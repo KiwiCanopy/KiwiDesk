@@ -96,6 +96,7 @@ extension KiwiCore {
             profile: profile,
             cause: .explicit
         )
+        recordLastUsed(named: name)
         return released
     }
 
@@ -123,6 +124,7 @@ extension KiwiCore {
         }
         if isConnectedMonitorSet(monitors) { clearSessionScreenOrder() }
         let released = try handOver(monitors, to: &profile)
+        recordLastUsed(named: name)
         if isConnectedMonitorSet(monitors),
             let current = profiles.currentName
         {

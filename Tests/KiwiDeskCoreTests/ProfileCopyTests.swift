@@ -43,8 +43,7 @@ struct ProfileCopyTests {
     }
 
     /// A source profile for OTHER hardware (a monitor set that
-    /// is not connected in tests), marked count-default, with
-    /// a keybinding override.
+    /// is not connected in tests), with a keybinding override.
     private func sourceProfile() -> Profile {
         Profile(
             name: "Dock",
@@ -53,7 +52,6 @@ struct ProfileCopyTests {
                     "LG:2560x1440", "Dell:1920x1080",
                 ])
             ],
-            isDefault: true,
             spaces: [SpaceID("code"), SpaceID("web")],
             spaceModes: [SpaceID("code"): .stack],
             settings: TilingSettings(),
@@ -100,8 +98,8 @@ struct ProfileCopyTests {
         // Spaces and modes survive.
         #expect(copy.spaces == sourceProfile().spaces)
         #expect(copy.spaceModes[SpaceID("code")] == .stack)
-        // The count-default flag must NOT be duplicated.
-        #expect(!copy.isDefault)
+        // A copy takes a fresh id, so no per-Mac default (#3648).
+        #expect(copy.id != sourceProfile().id)
     }
 
     @Test("Copy of the Starter ladder is not the baseline (#485)")
@@ -228,6 +226,6 @@ struct ProfileCopyTests {
         #expect(core.profiles.list().contains("Dock_1"))
         // The source is untouched.
         let source = try core.profiles.read(name: "Dock")
-        #expect(source.isDefault)
+        #expect(source.spaces == sourceProfile().spaces)
     }
 }

@@ -791,6 +791,12 @@ The rungs, in order:
 3. The **default for this screen count**, whatever screens are
    plugged in. The first profile saved for a count becomes its
    default; **make default** moves it.
+
+   :::unreleased
+   The default is this Mac's own, and only **make default** sets it:
+   saving a profile no longer makes it a default. Loading it saves
+   these screens under it.
+   :::
 4. A **built-in Standard** for that screen count, or a line
    saying nothing matches.
 

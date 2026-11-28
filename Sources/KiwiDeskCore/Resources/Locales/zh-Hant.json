@@ -2212,7 +2212,6 @@
   "profiles.delete.help": "刪除描述檔",
   "profiles.desktops.lua_owned": "桌面綁定由你的 init.lua 管理 — 請在該檔案中編輯其 %1$@ 行。",
   "profiles.desktops.no_sidecar": "桌面綁定儲存於 gui.json，但該檔案尚不存在 — 請切換到「即時」並儲存一次以建立它。",
-  "profiles.duplicate_default.help": "有多個相同數量的描述檔被標為預設；由字母順序最前的勝出。",
   "profiles.known.caption": "描述檔記住的螢幕組合。忘記一個不再使用的組合，其他螢幕組態不受影響。",
   "profiles.known.connected.help": "中斷這些螢幕的連接即可忘記此螢幕組態。",
   "profiles.known.count": "螢幕組態：%1$d",

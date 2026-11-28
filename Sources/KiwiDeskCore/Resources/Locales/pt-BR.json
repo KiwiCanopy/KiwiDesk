@@ -2212,7 +2212,6 @@
   "profiles.delete.help": "Excluir perfil",
   "profiles.desktops.lua_owned": "Seu init.lua define os vínculos de Mesa — edite as linhas de %1$@ nele.",
   "profiles.desktops.no_sidecar": "Os vínculos de Mesa ficam em gui.json, que ainda não existe — mude para Em uso e salve uma vez para criá-lo.",
-  "profiles.duplicate_default.help": "Vários perfis com essa quantidade estão marcados como padrão; vence o primeiro em ordem alfabética.",
   "profiles.known.caption": "Combinações de telas que seus perfis lembram. Esqueça a que você não vai usar mais; suas outras configurações continuam como estão.",
   "profiles.known.connected.help": "Desconecte estas telas para esquecer esta configuração.",
   "profiles.known.count": "configurações: %1$d",

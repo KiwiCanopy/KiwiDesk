@@ -107,6 +107,7 @@ struct StandardFallbackAnnounceTests {
         let core = try makeCore(heard: heard)
         core.handle(.displaysChanged([builtIn, external]))
         core.execute("save_profile", args: [.string("pair")])
+        core.execute("set_default_profile", args: [.string("pair")])
         core.handle(.displaysChanged([builtIn]))
         heard.counts = []
         core.handle(.displaysChanged([builtIn, other]))

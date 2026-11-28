@@ -2212,7 +2212,6 @@
   "profiles.delete.help": "Eliminar perfil",
   "profiles.desktops.lua_owned": "Tu init.lua controla las asignaciones de Escritorio — edita allí sus líneas de %1$@.",
   "profiles.desktops.no_sidecar": "Las asignaciones de Escritorio se guardan en gui.json, que aún no existe — cambia a En directo y guarda una vez para crearlo.",
-  "profiles.duplicate_default.help": "Varios perfiles de este número de pantallas están marcados como predeterminados; el primero alfabéticamente tiene prioridad.",
   "profiles.known.caption": "Combinaciones de pantallas que recuerdan tus perfiles. Olvida la que ya no vayas a usar; tus demás configuraciones se quedan como están.",
   "profiles.known.connected.help": "Desconecta estas pantallas para olvidar esta configuración.",
   "profiles.known.count": "configuraciones: %1$d",

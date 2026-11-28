@@ -24,8 +24,10 @@ extension KiwiCore {
     /// the re-choice after a profile edit, a delete or a restore
     /// calls `handleMonitorChange` itself: no screen arrived, so
     /// they announce nothing (#3646).
+    /// A default it loads where `announcing` also stores this
+    /// setup under the default (#3648), as no re-report does.
     func handleScreenChange(announcing: Bool) {
-        let fallback = handleMonitorChange()
+        let fallback = handleMonitorChange(storingDefault: announcing)
         guard announcing, let fallback else { return }
         onStandardFallback(fallback)
     }

@@ -62,10 +62,12 @@ extension Profile {
     /// are per-mille shares keyed by screen number (#3647,
     /// `migratingSplitsOntoNumbers`), 45 the bars' and the pocket's
     /// per-screen maps are keyed by screen number (#3647,
-    /// `migratingBarMapsOntoNumbers`).
+    /// `migratingBarMapsOntoNumbers`), 46 it carries no `"default"`
+    /// flag, a count's default being this Mac's (#3648,
+    /// `migratingDefaultFlagOut`).
     /// The bump is what RUNS a step: `needsMigration`
     /// short-circuits on it, so a step reaching this shape owes one
     /// whatever it rewrites — a retired key decodes to the default
     /// and an absent leaf to the NEW default, silently, without it.
-    public static let currentFormat = 45
+    public static let currentFormat = 46
 }

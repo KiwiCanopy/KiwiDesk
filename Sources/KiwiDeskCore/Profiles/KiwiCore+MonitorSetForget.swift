@@ -160,7 +160,7 @@ extension KiwiCore {
         // so what follows it runs for the holders that landed.
         defer { followForget(wanted, from: holders) }
         for var holder in profiles.allProfiles() {
-            guard ProfileManager.strip(wanted, from: &holder) != nil
+            guard ProfileManager.strip(wanted, from: &holder)
             else { continue }
             holder.settings.keepScreenEdges(
                 in: screenEdgeScope(

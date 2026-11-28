@@ -2212,7 +2212,6 @@
   "profiles.delete.help": "Supprimer le profil",
   "profiles.desktops.lua_owned": "Votre init.lua définit les associations de bureau : modifiez ses lignes %1$@ dans ce fichier.",
   "profiles.desktops.no_sidecar": "Les associations de bureau sont conservées dans gui.json, qui n'existe pas encore : basculez en direct et enregistrez une fois pour le créer.",
-  "profiles.duplicate_default.help": "Plusieurs profils de ce nombre sont marqués par défaut ; le premier dans l'ordre alphabétique l'emporte.",
   "profiles.known.caption": "Les combinaisons d'écrans mémorisées par vos profils. Oubliez celle que vous n'utiliserez plus ; vos autres configurations restent inchangées.",
   "profiles.known.connected.help": "Déconnectez ces écrans pour oublier cette configuration.",
   "profiles.known.count": "configurations : %1$d",

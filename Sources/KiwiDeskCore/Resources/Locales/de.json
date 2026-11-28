@@ -2212,7 +2212,6 @@
   "profiles.delete.help": "Profil löschen",
   "profiles.desktops.lua_owned": "Die Schreibtisch-Verknüpfungen stammen aus deiner init.lua — bearbeite dort ihre %1$@-Zeilen.",
   "profiles.desktops.no_sidecar": "Die Schreibtisch-Verknüpfungen liegen in gui.json, die es noch nicht gibt — wechsle zu Live und speichere einmal, um sie anzulegen.",
-  "profiles.duplicate_default.help": "Mehrere Profile für diese Bildschirmanzahl sind als Standard markiert; das alphabetisch erste gewinnt.",
   "profiles.known.caption": "Bildschirmkombinationen, die sich deine Profile merken. Vergiss eine, die du nicht mehr brauchst; deine anderen Setups bleiben, wie sie sind.",
   "profiles.known.connected.help": "Trenne diese Bildschirme, um dieses Bildschirm-Setup zu vergessen.",
   "profiles.known.count": "Setups: %1$d",

@@ -2212,7 +2212,6 @@
   "profiles.delete.help": "Elimina profilo",
   "profiles.desktops.lua_owned": "Il tuo init.lua definisce le associazioni delle Scrivanie: modifica lì le sue righe %1$@.",
   "profiles.desktops.no_sidecar": "Le associazioni delle Scrivanie sono conservate in gui.json, che non esiste ancora: passa a In uso e salva una volta per crearlo.",
-  "profiles.duplicate_default.help": "Più profili con questo numero di schermi sono contrassegnati come predefiniti; vince il primo in ordine alfabetico.",
   "profiles.known.caption": "Combinazioni di schermi che i tuoi profili ricordano. Dimentica quella che non userai più; le altre configurazioni restano come sono.",
   "profiles.known.connected.help": "Scollega questi schermi per dimenticare questa configurazione.",
   "profiles.known.count": "configurazioni: %1$d",

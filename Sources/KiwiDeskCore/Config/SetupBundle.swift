@@ -135,7 +135,9 @@ public struct SetupBundle: Codable, Sendable, Equatable {
     /// screen number (#3647), in a bundle's `[Profile]`.
     /// 57 = a profile's bar and pocket per-screen maps are keyed by
     /// screen number (#3647), in a bundle's `[Profile]`.
-    public static let currentFormat = 57
+    /// 58 = a bundle's `[Profile]` carries no `"default"` flag
+    /// (#3648); a restore seeds no Mac's default from one.
+    public static let currentFormat = 58
 
     public let format: Int
 

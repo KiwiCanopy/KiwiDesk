@@ -2212,7 +2212,6 @@
   "profiles.delete.help": "Delete profile",
   "profiles.desktops.lua_owned": "Your init.lua owns the Desktop bindings — edit its %1$@ lines there.",
   "profiles.desktops.no_sidecar": "Desktop bindings are kept in gui.json, which doesn't exist yet — switch to Live and save once to create it.",
-  "profiles.duplicate_default.help": "Several profiles of this count are marked default; the alphabetically first wins.",
   "profiles.known.caption": "Screen combinations your profiles remember. Forget one you won't use again; your other setups stay as they are.",
   "profiles.known.connected.help": "Disconnect these screens to forget this setup.",
   "profiles.known.count": "setups: %1$d",

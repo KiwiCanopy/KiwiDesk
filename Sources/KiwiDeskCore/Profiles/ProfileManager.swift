@@ -87,6 +87,10 @@ public final class ProfileManager {
     /// Where a migrated rewrite keeps the original (#1880), set by
     /// the core that owns the config directory; nil keeps none.
     var migrationBackups: URL?
+    /// This Mac's `machine.json`, which holds the per-count default
+    /// and last used (#3648); nil for a staging copy, which then
+    /// reads and writes neither.
+    var machine: MachineConfigStore?
 
     /// Fired after every profile write lands (#2324).
     var onProfileWritten: @MainActor () -> Void = {}
@@ -94,9 +98,15 @@ public final class ProfileManager {
     /// `ProfileIndex`, with the folder stamp it was built at.
     var idIndex: (stamp: Date?, index: ProfileIndex)?
 
+    /// The `"default"` flags the profile files carried when the
+    /// manager was made, read before any reader could strip them;
+    /// `seedLastProfiles` spends them once (#3648).
+    var legacyDefaults: [LegacyDefault]
+
     public init(directory: URL) {
         self.directory = directory
         owesSetSettle = Self.owesSettle(in: directory)
+        legacyDefaults = Self.legacyDefaults(in: directory)
     }
 
     public func list() -> [String] {
@@ -138,23 +148,18 @@ public final class ProfileManager {
         url(for: try validated(name))
     }
 
-    /// Saves the profile; auto-flags as count's default if first for count.
+    /// Saves the profile and adopts it. A default is never set here:
+    /// it is a deliberate act alone (#3648).
     func save(_ profile: Profile) throws {
         try NewerFormatOnDisk.refuseProfile(fileURL(name: profile.name))
-        var profile = profile
-        if !profile.isDefault,
-            defaultProfile(count: profile.monitorCount) == nil
-        {
-            profile.isDefault = true
-            try clearDormantDefaults(count: profile.monitorCount)
-        }
         adopt(try write(profile))
         standard = nil
         isDirty = false
     }
 
-    /// Deletes a profile, repairing orphaned count defaults; refuses
-    /// a file a newer build wrote (#2324).
+    /// Deletes a profile and drops it from this Mac's default and
+    /// last used, with no heir (#3648); refuses a file a newer build
+    /// wrote (#2324).
     func delete(name: String) throws {
         try NewerFormatOnDisk.refuseProfile(url(for: validated(name)))
         let deleted = try? read(name: name)
@@ -168,18 +173,8 @@ public final class ProfileManager {
             active = nil
             isDirty = true
         }
-        let counts =
-            deleted.map { [$0.monitorCount] }
-            ?? Array(Set(allProfiles().map(\.monitorCount)))
-        for count in counts
-        where defaultProfile(count: count) == nil {
-            if var heir = allProfiles().first(where: {
-                $0.monitorCount == count && !$0.isDormant
-            }) {
-                heir.isDefault = true
-                try write(heir)
-                try clearDormantDefaults(count: count)
-            }
+        if let deleted {
+            try forgetPerMac(deleted.id)
         }
     }
 

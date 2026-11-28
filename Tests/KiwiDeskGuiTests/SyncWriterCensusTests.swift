@@ -47,6 +47,8 @@ struct SyncWriterCensusTests {
         "KiwiCore+SharedLook.swift": (2, .crossing),
         "KiwiCore+Config.swift": (1, .seedWhenAbsent),
         "KiwiCore+GuiSpaces.swift": (1, .standsDown),
+        // A default loaded at a settled screen change (#3648).
+        "KiwiCore+DefaultSetup.swift": (1, .standsDown),
         "KiwiCore+ShortcutTopUp.swift": (3, .standsDown),
         "KiwiCore+SpaceShortcutDrop.swift": (2, .standsDown),
     ]

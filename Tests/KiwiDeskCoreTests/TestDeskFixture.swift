@@ -67,7 +67,6 @@ enum TestDeskFixture {
             monitorSets: [
                 MonitorSet(monitors: screens.map { "\($0):2560x1440" })
             ],
-            isDefault: true,
             spaces: spaces,
             spaceModes: modes,
             settings: TilingSettings(),

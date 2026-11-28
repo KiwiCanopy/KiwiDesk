@@ -6,9 +6,7 @@ extension ProfileManager {
     /// Hands every doubly-held set to the profile `match` loads for
     /// it today — the alphabetically first holder — and strips it
     /// from the rest through `claim`, so every exact match loads as
-    /// before. Where a stripped holder was its count's default, the
-    /// flag moves with the set, which the log says. Returns one line
-    /// per change, for the log.
+    /// before. Returns one line per change, for the log.
     ///
     /// Run at a crossing, never per boot: a duplicate hand-edited
     /// in later resolves as `match` always has (the #1530 ruling).
@@ -19,8 +17,6 @@ extension ProfileManager {
         for holder in allProfiles() {
             for set in holder.monitorSets
             where settled.insert(set.sortedKey).inserted {
-                let count = set.monitors.count
-                let fallback = defaultProfile(count: count)?.name
                 let released = try claim(set.monitors, for: holder.name)
                 guard !released.isEmpty else { continue }
                 lines.append(
@@ -29,13 +25,6 @@ extension ProfileManager {
                         + released.map { "'\($0)'" }
                         .joined(separator: ", ")
                 )
-                let now = defaultProfile(count: count)?.name
-                if now != fallback, let now {
-                    lines.append(
-                        "profiles: '\(now)' is now the default for "
-                            + "\(count) screen(s)"
-                    )
-                }
             }
         }
         owesSetSettle = false

@@ -2212,7 +2212,6 @@
   "profiles.delete.help": "删除描述文件",
   "profiles.desktops.lua_owned": "桌面关联由你的 init.lua 管理 — 请在该文件中编辑其 %1$@ 行。",
   "profiles.desktops.no_sidecar": "桌面关联保存在 gui.json 中，但该文件尚不存在 — 请切换到“运行中”并保存一次以创建它。",
-  "profiles.duplicate_default.help": "该显示器数量下有多个描述文件被标为默认，将采用字母顺序中的第一个。",
   "profiles.known.caption": "描述文件记住的屏幕组合。忘记一个不再使用的组合，其他屏幕组合不受影响。",
   "profiles.known.connected.help": "断开这些屏幕的连接即可忘记此屏幕组合。",
   "profiles.known.count": "屏幕组合：%1$d",

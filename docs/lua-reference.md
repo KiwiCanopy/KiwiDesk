@@ -9673,6 +9673,14 @@ setup to that profile, and `set_default_profile` refuses a profile
 that holds no setup (see [Profile Screen
 Setups](#profile-screen-setups)).
 
+:::unreleased
+`set_default_profile` sets **this Mac's** default for the profile's
+screen count, stored in this Mac's own folder, so two Macs sharing a
+profile folder keep their own. It accepts a profile that holds no
+setup. Saving, deleting or claiming a setup never sets or moves a
+default; deleting the default leaves its count with none.
+:::
+
 **Example:**
 
 ```lua
@@ -9935,6 +9943,13 @@ in this order:
    → loaded clean.
 3. **Count default** — the profile marked `default` for that screen
    count → loaded with the dirty flag.
+
+   :::unreleased
+   The default is this Mac's, set by `set_default_profile` or
+   **make default**. Loading it on a settled screen change saves the
+   connected screens' numbering under it, so it loads clean from
+   then on.
+   :::
 4. **Built-in Standard** — no saved profile for that count → a built-in
    positional layout composes silently; screens beyond its plan each
    get one space, so no screen is ever blank.

@@ -1146,8 +1146,7 @@ through the decode they start with (a restore's replace writes
 only after discarding the file): the decoder refuses that file, so a
 write would replace a setup it never read — on a synced config
 folder, another Mac's. A sequence that writes something else first
-refuses before it (`save`'s sibling defaults, the Lua adoption's
-ledger). A raw rewrite beside the doors asks the one predicate,
+refuses before it (the Lua adoption's ledger). A raw rewrite beside the doors asks the one predicate,
 `NewerFormatOnDisk.newerFormat(of:knows:)`, first, as the app-wide
 strip does, unless it rewrites only below the current format by
 construction, as `MigrationBackup` does. Every raw `.write(to:)` in
@@ -2025,8 +2024,12 @@ loaded with it. The obligations:
   Desktop binding's load never claim, because a claim there
   rewrites files the user did not touch — so a new caller of a
   claiming door registers in `MonitorSetClaimSeamTests`' census
-  with its reason, and one on those paths is refused. The ONE
-  exception is `settleSharedSets`, the one-time settle at the
+  with its reason, and one on those paths is refused. The ruled
+  monitor-change exception is `storeDefaultSetup` (#3648): a
+  count's default loaded at a settled screen change takes the
+  setup no profile holds, stripping nothing, and stands down
+  while `sync.adopting` is raised. The one-time exception is
+  `settleSharedSets`, the one-time settle at the
   format crossing and after a restore, which keeps each set with
   the profile `match` already loads for it
   (`MonitorSetSettleTests`); it never runs per boot.
@@ -2096,21 +2099,33 @@ loaded with it. The obligations:
   it (`ScreenFitTests`, `ScreenNumberFitTests`).
 - **Remove a set from a profile only through
   `ProfileManager.strip`** — a claim's release and
-  `forgetMonitorSet` (#3324) — never `Profile.release` beside it,
-  so a default left dormant drops its flag on every path; a
-  forget has no claimant, so the flag goes to nobody
-  (`MonitorSetForgetTests` ▸ `dormantDefaultClears`,
-  `MonitorSetDormantTests`).
+  `forgetMonitorSet` (#3324) — never `Profile.release` beside it
+  (`MonitorSetForgetTests`, `MonitorSetDormantTests`).
 - **Treat a profile with no set as dormant, never as invalid.** It
-  keeps its count in `monitor_count` and is never a count's
-  default: a reader asking for a fallback takes
-  `Profile.isUsableDefault`, a reader judging "is this profile for
-  these screens" takes `monitorCount` and `isDormant` rather than
-  `monitorSets.first`, and a writer of the default flag refuses a
-  dormant profile (`MonitorSetDormantTests`,
+  keeps its count in `monitor_count`; a reader judging "is this
+  profile for these screens" takes `monitorCount` and `isDormant`
+  rather than `monitorSets.first` (`MonitorSetDormantTests`,
   `MonitorSetHandOverTests`). The argument is
   `docs/design-decisions.md` ▸ *A monitor set belongs to one
   profile*.
+- **A count's default and its last used are this Mac's, and only a
+  deliberate act writes either (#3648).** Both live in
+  `machine.json` keyed by `ProfileID`, read and written through
+  `ProfileManager+Default` alone (`defaultProfile(count:)`,
+  `lastProfile(count:)`), never a flag on a profile, never
+  through `GuiConfig`. A default is set by `set_default_profile`,
+  the make default link or the New Screen Setup window's checkbox;
+  no save, delete, claim or settle sets or hands one on. Last used
+  is recorded through `KiwiCore.recordLastUsed(named:)` at an
+  explicit load, a Profiles page pick and a Save as New alone,
+  never in `apply(profile:)`, a screen-change match or a Desktop
+  binding's load; a Save, a copy and a stored-profile Save never
+  record (owner, 2026-11-27; `PerMacDefaultTests`). A dormant
+  profile may be a default; it answers only while its
+  `monitorCount` is the key. A delete drops its id from both maps
+  with no heir. A writer of `machine.json`'s other leaves loads the
+  file and overlays them (`GuiConfigStore.save`), or it drops both
+  maps.
 
 ## The two profile writes mean different things (#1179)
 

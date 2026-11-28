@@ -261,8 +261,8 @@ extension APIReference {
             .text("name")
         ),
         "set_default_profile": APIRecord(
-            "Sets the fallback profile for its screen count; "
-                + "refuses one that holds no screen setup.",
+            "Sets this Mac's default profile for its screen count, "
+                + "loaded for screens no profile holds.",
             .text("name")
         ),
         "list_profiles": APIRecord(

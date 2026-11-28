@@ -44,9 +44,11 @@ struct MachineConfigTests {
     /// is a `MachineConfig` field and the other way round.
     @Test("machineLocalFields is MachineConfig's field list")
     func registerMatchesTheFile() {
+        // The two profile maps are `ProfileManager`'s, never a
+        // `GuiConfig` leaf, so a Lua-owned setup keeps them (#3648).
         let fields = Set(fieldNames(MachineConfig()))
             .union(fieldNames(DesktopBindingsFile()))
-            .subtracting(["format"])
+            .subtracting(["format", "defaultProfiles", "lastProfiles"])
         #expect(fields == GuiConfig.machineLocalFields)
         let gui = Set(fieldNames(GuiConfig()))
         #expect(GuiConfig.machineLocalFields.isSubset(of: gui))
