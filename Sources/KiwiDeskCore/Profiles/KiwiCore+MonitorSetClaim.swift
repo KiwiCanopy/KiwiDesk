@@ -149,21 +149,22 @@ extension KiwiCore {
 
     /// The New Screen Setup window's Use (#3648): stores the
     /// connected setup under `name` in `order` — the numbers the
-    /// window showed — takes it from any other holder, loads `name`
-    /// and records it last used, as an explicit load does; where
-    /// `alwaysUse`, it becomes this Mac's default for the count.
-    /// Returns the profiles that lost the setup.
+    /// window showed — takes it from any other holder and records it
+    /// last used. A profile not live loads as `load_profile` does;
+    /// the live one takes the setup in place, as the Profiles page's
+    /// pick does, so its temporary Spaces and unsaved changes stay.
+    /// Where `alwaysUse`, it becomes this Mac's default for the
+    /// count. Returns the profiles that lost the setup.
     @discardableResult
     public func useForNewScreens(
         named name: String,
         order: ScreenOrder,
         alwaysUse: Bool
     ) throws -> [String] {
+        try checkNewScreensOrder(order)
         var profile = try profiles.read(name: name)
         let live = liveFingerprints
-        guard !live.isEmpty, profile.monitorCount == live.count,
-            MonitorSet(monitors: order.fingerprints).matches(live)
-        else {
+        guard profile.monitorCount == live.count else {
             throw ProfileSaveError.screenCountMismatch(
                 expected: profile.monitorCount,
                 live: live.count
@@ -174,7 +175,13 @@ extension KiwiCore {
             reordering: true
         )
         try profiles.write(profile)
-        let released = try loadProfile(named: name)
+        let released: [String]
+        if profiles.currentName == name {
+            refitLiveScreenOrder()
+            released = try claimMonitorSet(live, for: name)
+        } else {
+            released = try loadProfile(named: name)
+        }
         if alwaysUse { try profiles.setDefault(name: name) }
         return released
     }

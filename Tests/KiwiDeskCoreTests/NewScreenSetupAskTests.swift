@@ -40,7 +40,10 @@ struct NewScreenSetupAskTests {
             try core.guiConfigStore.save(GuiConfig())
             #expect(core.isGuiManaged)
         }
-        core.onNewScreenSetup = { heard.asks.append($0) }
+        core.onNewScreenSetup = { ask, announcing in
+            heard.reports.append(ask)
+            if announcing, let ask { heard.asks.append(ask) }
+        }
         return core
     }
 
@@ -49,7 +52,9 @@ struct NewScreenSetupAskTests {
         let heard = Heard()
         let core = try makeCore(heard: heard)
         core.handle(.displaysChanged([builtIn]))
-        #expect(heard.asks == [NewScreenSetup(screenCount: 1, suggested: nil)])
+        #expect(heard.asks.map(\.screenCount) == [1])
+        #expect(heard.asks.map(\.suggested) == [nil])
+        #expect(heard.asks.map(\.fingerprints) == [[builtIn.fingerprint]])
         #expect(core.profiles.currentName == nil)
     }
 
@@ -71,6 +76,23 @@ struct NewScreenSetupAskTests {
         core.handle(.displaysChanged([builtIn]))
         core.handle(.displaysChanged([builtIn]))
         #expect(heard.asks.count == 1)
+        // The re-report still tells an open window its screens.
+        #expect(heard.reports.count == 2)
+    }
+
+    /// A report that owes no ask says so, so an open window for
+    /// screens no longer connected can close.
+    @Test("a held setup reports no ask")
+    func heldSetupReportsNil() throws {
+        let heard = Heard()
+        let core = try makeCore(heard: heard)
+        core.handle(.displaysChanged([builtIn]))
+        core.execute("save_profile", args: [.string("solo")])
+        core.handle(.displaysChanged([builtIn, external]))
+        heard.reports = []
+        core.handle(.displaysChanged([builtIn]))
+        #expect(heard.reports.count == 1)
+        #expect(heard.reports.first.map { $0 == nil } == true)
     }
 
     @Test("the Starter recomposed for a new count asks")
@@ -113,6 +135,23 @@ struct NewScreenSetupAskTests {
         #expect(heard.asks.isEmpty)
     }
 
+    /// A default that loads records nothing: only a deliberate act
+    /// moves last used (#3648).
+    @Test("a count default's load leaves last used alone")
+    func defaultLoadRecordsNothing() throws {
+        let heard = Heard()
+        let core = try makeCore(heard: heard)
+        core.handle(.displaysChanged([builtIn, external]))
+        core.execute("save_profile", args: [.string("pair")])
+        core.execute("set_default_profile", args: [.string("pair")])
+        core.execute("save_profile", args: [.string("pair two")])
+        #expect(core.profiles.lastProfile(count: 2)?.name == "pair two")
+        core.handle(.displaysChanged([builtIn]))
+        core.handle(.displaysChanged([builtIn, other]))
+        #expect(core.profiles.currentName == "pair")
+        #expect(core.profiles.lastProfile(count: 2)?.name == "pair two")
+    }
+
     /// Later's preselection: the profile last used with that many
     /// screens runs for the session, claiming and recording nothing.
     @Test("the last used profile runs and is suggested, storing nothing")
@@ -126,9 +165,7 @@ struct NewScreenSetupAskTests {
         core.handle(.displaysChanged([builtIn]))
         heard.asks = []
         core.handle(.displaysChanged([builtIn, other]))
-        #expect(
-            heard.asks == [NewScreenSetup(screenCount: 2, suggested: "pair")]
-        )
+        #expect(heard.asks.map(\.suggested) == ["pair"])
         #expect(core.profiles.currentName == "pair")
         #expect(core.profiles.isDirty)
         let pair = try core.profiles.read(name: "pair")
@@ -173,14 +210,11 @@ struct NewScreenSetupAskTests {
         core.handle(.displaysChanged([builtIn, other]))
         let desk = try core.profiles.read(name: "desk")
         let live = core.liveFingerprints
-        #expect(
+        let ask = try #require(
             core.boundAsk(desk, desktop: 3, fingerprints: live)
-                == NewScreenSetup(
-                    screenCount: 2,
-                    suggested: "desk",
-                    boundDesktop: 3
-                )
         )
+        #expect(ask.suggested == "desk")
+        #expect(ask.boundDesktop == 3)
         let held = [builtIn, external].map(\.fingerprint)
         #expect(core.boundAsk(desk, desktop: 3, fingerprints: held) == nil)
         core.execute("save_profile", args: [.string("couch")])
@@ -191,4 +225,5 @@ struct NewScreenSetupAskTests {
 @MainActor
 private final class Heard {
     var asks: [NewScreenSetup] = []
+    var reports: [NewScreenSetup?] = []
 }

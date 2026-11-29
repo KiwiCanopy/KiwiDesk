@@ -11264,7 +11264,14 @@ bound to nothing and Escape is Later: a stray key can pick no
 answer, and Later stores nothing, so the window costs one glance
 and a click at worst. The profile it suggests already runs
 before the window opens, so dismissing it leaves the screens
-usable rather than blank.
+usable rather than blank. After a Desktop binding's load the window offers only Use
+of the bound profile and Later, and no checkbox: any other pick
+fights the binding and reopens the window on every visit to that
+Desktop, and a checkbox there would let a binding's pick become
+the count's default. Where another profile already holds the
+screens, the binding's load asks nothing, since the setup already
+has an answer. Later saves nothing even with the box ticked: the
+box belongs to the answer, and Later is no answer.
 
 Sparkle is the worked case
 ([#1011](https://github.com/KiwiCanopy/KiwiDesk/issues/1011)). It

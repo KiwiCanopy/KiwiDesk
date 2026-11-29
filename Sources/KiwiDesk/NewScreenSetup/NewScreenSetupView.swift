@@ -29,12 +29,6 @@ struct NewScreenSetupView: View {
                     )
                     .toggleStyle(.checkbox)
                 }
-                if let failure = model.failure {
-                    Text(failure)
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
             }
             .padding(.top, 4)
             .padding(.horizontal, UpdateWindowMetrics.inset)
@@ -43,6 +37,15 @@ struct NewScreenSetupView: View {
         }
         .frame(width: Self.width)
         .updateWindowGround()
+        .alert(
+            model.failure ?? "",
+            isPresented: Binding(
+                get: { model.failure != nil },
+                set: { if !$0 { model.failure = nil } }
+            )
+        ) {
+            Button(L("general.sync.ok", "OK")) { model.failure = nil }
+        }
         .alert(
             L("footer.save_as_new.title", "Save as new profile"),
             isPresented: $model.naming
@@ -120,8 +123,10 @@ struct NewScreenSetupView: View {
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(model.otherCounts, id: \.count) { group in
                     Text(
-                        NewScreenSetupWords.savedFor(group.count) + ": "
-                            + group.names.joined(separator: ", ")
+                        NewScreenSetupWords.savedFor(
+                            group.count,
+                            names: group.names
+                        )
                     )
                 }
             }

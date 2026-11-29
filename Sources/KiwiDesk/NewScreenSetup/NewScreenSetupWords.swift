@@ -34,9 +34,9 @@ enum NewScreenSetupWords {
         if let desktop = ask.boundDesktop, let name = ask.suggested {
             return L(
                 "new_screen_setup.status.bound",
-                "Desktop %1$d loaded %2$@ on these screens. %2$@ "
-                    + "hasn\u{2019}t been used with them before. Use it "
-                    + "here to keep these screen numbers.",
+                "Desktop %1$d loaded %2$@ on these screens. That "
+                    + "profile hasn\u{2019}t been used with them before. "
+                    + "Use it here to keep these screen numbers.",
                 desktop,
                 name
             )
@@ -78,15 +78,26 @@ enum NewScreenSetupWords {
         L("new_screen_setup.standard", "Standard setup")
     }
 
-    /// The greyed heading over profiles of another count.
-    static func savedFor(_ count: Int) -> String {
-        count == 1
-            ? L("new_screen_setup.saved_for.one", "Saved for 1 screen")
+    /// The greyed line naming profiles of another count.
+    static func savedFor(_ count: Int, names: [String]) -> String {
+        let list = ListFormatter.localizedString(byJoining: names)
+        return count == 1
+            ? L(
+                "new_screen_setup.saved_for.one",
+                "Saved for 1 screen: %1$@",
+                list
+            )
             : L(
                 "new_screen_setup.saved_for.many",
-                "Saved for %1$d screens",
-                count
+                "Saved for %1$d screens: %2$@",
+                count,
+                list
             )
+    }
+
+    /// A screen's number pop-up, named for its screen.
+    static func numberLabel(_ screen: String) -> String {
+        L("new_screen_setup.number.ax", "Number of %1$@", screen)
     }
 
     static func keepsTag(_ number: Int, profile: String) -> String {
@@ -242,6 +253,7 @@ enum NewScreenSetupWords {
         L("new_screen_setup.button.new", "New Profile…")
     }
 
+    /// The `?`; the controls it names are interpolated (#818).
     static var help: String {
         L(
             "new_screen_setup.help",
@@ -250,21 +262,30 @@ enum NewScreenSetupWords {
                 + "the screen numbered 2 gets Screen 2\u{2019}s Spaces on "
                 + "every setup the profile is used on. A screen the "
                 + "profile already knows keeps its number; a new one "
-                + "takes a free number.\n\nUse: these screens join the "
+                + "takes a free number.\n\n%1$@: these screens join the "
                 + "profile, so a change here changes it everywhere "
                 + "it\u{2019}s used.\nCopy: a new profile starts as that "
                 + "one; after that, the two change apart.\nNew profile "
                 + "from Standard: a new profile starts from KiwiDesk\u{2019}s "
-                + "Standard Spaces.\n\nLater keeps what\u{2019}s on the "
+                + "Standard Spaces.\n\n%2$@ keeps what\u{2019}s on the "
                 + "screens now and asks again next time. Always use makes "
                 + "the profile the default for that many screens; change "
-                + "it, or a screen\u{2019}s number, in Settings ▸ "
-                + "Screens."
+                + "it, or a screen\u{2019}s number, in %3$@ ▸ %4$@.",
+            useButton,
+            later,
+            L("home.title", "Settings"),
+            L("destination.monitors", "Screens")
         )
     }
 
     static func failed(_ error: Error) -> String {
-        L(
+        if case NewScreenSetupRefusal.noStandard = error {
+            return L(
+                "new_screen_setup.failed.no_standard",
+                "KiwiDesk has no Standard setup for this many screens."
+            )
+        }
+        return L(
             "new_screen_setup.failed",
             "The screens couldn\u{2019}t be set up: %1$@",
             NewerFormatText.detail(error)

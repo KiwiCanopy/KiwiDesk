@@ -53,10 +53,17 @@ struct NewScreenSetupPicture: View {
                     .foregroundStyle(.primary)
                     .accessibilityHidden(true)
                 UpdatePopUp(
-                    label: L("monitor_card.number.ax", "Screen number"),
+                    label: NewScreenSetupWords.numberLabel(
+                        screenName(screen)
+                    ),
                     selection: Binding(
                         get: { screen.number },
-                        set: { model.setNumber($0, for: screen.display) }
+                        set: {
+                            model.setNumber(
+                                $0,
+                                forScreenNumbered: screen.number
+                            )
+                        }
                     ),
                     options: (1...max(count, 1)).map {
                         (ScreenNumberBadge.face($0), $0)

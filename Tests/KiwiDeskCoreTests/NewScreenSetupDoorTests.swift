@@ -73,6 +73,11 @@ struct NewScreenSetupDoorTests {
         let screens = core.newScreenSetupScreens(for: nil, in: order)
         #expect(screens.allSatisfy { !$0.keeps })
         #expect(screens.allSatisfy { !$0.spaces.isEmpty })
+        // Swapped, Screen 1 still brings the leftmost place's Spaces.
+        let swapped = ScreenOrder(order.fingerprints.reversed())
+        let redrawn = core.newScreenSetupScreens(for: nil, in: swapped)
+        #expect(redrawn.map(\.display.id) == [laptop.id, dell.id])
+        #expect(redrawn.first?.spaces == screens.first?.spaces)
     }
 
     @Test("Use stores the shown numbers, records last used, claims")
@@ -106,6 +111,57 @@ struct NewScreenSetupDoorTests {
         #expect(core.profiles.defaultProfile(count: 2)?.name == "Desk")
     }
 
+    /// The live profile takes the setup in place: no explicit load,
+    /// so a Space made on the fly stays.
+    @Test("Use of the live profile keeps its temporary Spaces")
+    func useKeepsTemporaries() throws {
+        let core = try deskOnNewPair()
+        core.execute("create_space", args: [.string("42")])
+        #expect(core.state.workspaces[SpaceID("42")] != nil)
+        try core.useForNewScreens(
+            named: "Desk",
+            order: core.newScreenSetupOrder(for: "Desk"),
+            alwaysUse: false
+        )
+        #expect(core.state.workspaces[SpaceID("42")] != nil)
+        #expect(core.profiles.lastProfile(count: 2)?.name == "Desk")
+    }
+
+    @Test("a stale three-screen order draws no number past the screens")
+    func staleOrderIsSafe() throws {
+        let core = try deskOnNewPair()
+        let stale = ScreenOrder(
+            [lg.fingerprint, dell.fingerprint, laptop.fingerprint]
+        )
+        let screens = core.newScreenSetupScreens(for: nil, in: stale)
+        #expect(screens.map(\.display.id) == [dell.id, laptop.id])
+    }
+
+    @Test("twins are two screens in the picture")
+    func twinsAreTwoScreens() throws {
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent("kiwi-3648-twin-\(UUID().uuidString)")
+        )
+        try core.guiConfigStore.save(GuiConfig())
+        let left = Display(
+            id: DisplayID(7),
+            name: "TWIN",
+            frame: CGRect(x: 0, y: 0, width: 1920, height: 1080)
+        )
+        let right = Display(
+            id: DisplayID(8),
+            name: "TWIN",
+            frame: CGRect(x: 1920, y: 0, width: 1920, height: 1080)
+        )
+        core.handle(.displaysChanged([right, left]))
+        let order = core.newScreenSetupOrder(for: nil)
+        let screens = core.newScreenSetupScreens(for: nil, in: order)
+        #expect(screens.map(\.display.id) == [left.id, right.id])
+        #expect(screens.map(\.number) == [1, 2])
+    }
+
     @Test("Use takes the setup from its holder")
     func useClaims() throws {
         let core = try deskOnNewPair()
@@ -123,7 +179,7 @@ struct NewScreenSetupDoorTests {
     @Test("Use refuses an order that is not these screens")
     func useRefusesAForeignOrder() throws {
         let core = try deskOnNewPair()
-        #expect(throws: (any Error).self) {
+        #expect(throws: NewScreenSetupRefusal.screensChanged) {
             try core.useForNewScreens(
                 named: "Desk",
                 order: ScreenOrder([lg.fingerprint, laptop.fingerprint]),
@@ -162,6 +218,18 @@ struct NewScreenSetupDoorTests {
         #expect(fresh.set(matching: core.liveFingerprints) != nil)
         #expect(core.profiles.currentName == name)
         #expect(core.profiles.lastProfile(count: 2)?.name == name)
+        // Its order is the window's, not the left-to-right it saved.
+        let swapped = ScreenOrder([laptop.fingerprint, dell.fingerprint])
+        let again = try core.newProfileForNewScreens(
+            named: "Fresh",
+            order: swapped,
+            alwaysUse: false
+        )
+        #expect(
+            try core.profiles.read(name: again)
+                .set(matching: core.liveFingerprints)?.monitors
+                == swapped.fingerprints
+        )
     }
 
     @Test("the Screens row sets and clears this Mac's default")

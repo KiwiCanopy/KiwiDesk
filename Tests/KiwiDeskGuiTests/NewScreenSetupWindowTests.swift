@@ -43,16 +43,60 @@ struct NewScreenSetupWindowTests {
         let core = try core()
         var shown: [NewScreenSetup] = []
         let ask = NewScreenSetup(screenCount: 2, suggested: nil)
-        NewScreenSetupWindow.present(ask, core: core, tourShowing: true) {
-            window,
-            _ in shown.append(window.ask)
+        func present(_ announcing: Bool, tour: Bool) {
+            NewScreenSetupWindow.present(
+                ask,
+                announcing: announcing,
+                core: core,
+                tourShowing: tour
+            ) { window, _ in shown.append(window.ask) }
         }
+        present(true, tour: true)
         #expect(shown.isEmpty)
-        NewScreenSetupWindow.present(ask, core: core, tourShowing: false) {
-            window,
-            _ in shown.append(window.ask)
-        }
+        present(false, tour: false)
+        #expect(shown.isEmpty)
+        present(true, tour: false)
         #expect(shown == [ask])
+    }
+
+    /// A report for other screens, or one owing no ask, closes an
+    /// open window; a re-report of the same screens keeps it.
+    @Test("a report for other screens closes the window")
+    func verdicts() {
+        let open = ask(["A", "B"])
+        func verdict(
+            _ next: NewScreenSetup?,
+            _ announcing: Bool,
+            tour: Bool = false
+        ) -> NewScreenSetupWindow.Verdict {
+            NewScreenSetupWindow.verdict(
+                open: open,
+                ask: next,
+                announcing: announcing,
+                tourShowing: tour
+            )
+        }
+        #expect(verdict(nil, false) == .close)
+        #expect(verdict(ask(["B", "A"]), false) == .keep)
+        #expect(verdict(ask(["A", "C"]), false) == .close)
+        #expect(verdict(ask(["A", "C"]), true) == .show)
+        #expect(verdict(ask(["A", "C"]), true, tour: true) == .close)
+        #expect(
+            NewScreenSetupWindow.verdict(
+                open: nil,
+                ask: nil,
+                announcing: true,
+                tourShowing: false
+            ) == .keep
+        )
+    }
+
+    private func ask(_ screens: [String]) -> NewScreenSetup {
+        NewScreenSetup(
+            screenCount: screens.count,
+            suggested: nil,
+            fingerprints: screens
+        )
     }
 
     @Test("the window takes the update chrome, above the bars")
@@ -94,7 +138,7 @@ struct NewScreenSetupWindowTests {
         )
         #expect(model.choice == .use)
         let before = model.order.fingerprints
-        model.setNumber(1, for: model.screens[1].display)
+        model.setNumber(1, forScreenNumbered: 2)
         #expect(model.order.fingerprints == before.reversed())
         #expect(model.screens.map(\.number) == [1, 2])
     }
@@ -186,7 +230,10 @@ struct NewScreenSetupWindowTests {
                     + "NewScreenSetupWindow.retiredKey)"
             )
         )
-        #expect(wire.contains("core.onNewScreenSetup={"))
+        #expect(
+            wire.contains("core.onNewScreenSetup={[weakself]ask,announcingin")
+        )
+        #expect(wire.contains("announcing:announcing,"))
         #expect(wire.contains("NewScreenSetupWindow.present("))
         #expect(
             wire.contains(

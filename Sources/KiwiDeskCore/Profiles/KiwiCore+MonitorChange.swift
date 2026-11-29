@@ -137,11 +137,6 @@ extension KiwiCore {
                 )
                 return nil
             }
-            // On the starter setup baseline, recompose the
-            // setup at the live display count instead of a
-            // workflow Standard, so the five-per-display shape
-            // survives the change (#485). Any other baseline gets
-            // the count's built-in Standard, unchanged (#53).
             // No default: the window asks, and until it is answered
             // the profile last used with this many screens runs
             // (#3648), else the Standard below.
@@ -149,9 +144,15 @@ extension KiwiCore {
                 runOnUnheldSetup(last, logging: "last used profile")
                 return NewScreenSetup(
                     screenCount: displays.count,
-                    suggested: last.name
+                    suggested: last.name,
+                    fingerprints: fingerprints
                 )
             }
+            // On the starter setup baseline, recompose the
+            // setup at the live display count instead of a
+            // workflow Standard, so the five-per-display shape
+            // survives the change (#485). Any other baseline gets
+            // the count's built-in Standard, unchanged (#53).
             guard
                 let composed = composeMonitorChangeFallback(
                     displays: displays
@@ -172,7 +173,8 @@ extension KiwiCore {
             )
             return NewScreenSetup(
                 screenCount: displays.count,
-                suggested: nil
+                suggested: nil,
+                fingerprints: fingerprints
             )
         }
         return nil

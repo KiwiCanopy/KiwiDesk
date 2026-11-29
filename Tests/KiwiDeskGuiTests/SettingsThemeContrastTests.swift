@@ -82,8 +82,8 @@ struct SettingsThemeContrastTests {
     /// the point of running both.
     private let pairings: [Pairing] = [
         // `ink` and `ink2` on page are also the fallback of every
-        // `updateWindowGround` (the update window, the #3646
-        // notice), where `glassWindowGround` resolves `.primary` /
+        // `updateWindowGround` (the update window, the #3648
+        // window), where `glassWindowGround` resolves `.primary` /
         // `.secondary` to them (#3650).
         Pairing(
             "ink on page",

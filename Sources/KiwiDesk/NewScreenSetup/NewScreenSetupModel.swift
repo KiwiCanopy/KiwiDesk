@@ -21,6 +21,10 @@ final class NewScreenSetupModel: ObservableObject {
     @Published private(set) var choice: Choice
     @Published var alwaysUse = false
     @Published private(set) var order: ScreenOrder
+    /// The picture's screens, recomputed where the pick, the choice
+    /// or a number changes — never per render, since each read
+    /// reads the profile's file.
+    @Published private(set) var screens: [NewScreenSetupScreen] = []
     @Published var failure: String?
     /// Copy… or New Profile… waiting on a name.
     @Published var naming = false
@@ -35,12 +39,19 @@ final class NewScreenSetupModel: ObservableObject {
         self.close = close
         let names = core.newScreenSetupProfiles()
         profiles = names
-        otherCounts = names.isEmpty ? Self.otherCounts(core, ask) : []
+        otherCounts = names.isEmpty ? core.newScreenSetupOtherCounts() : []
         let suggested = ask.suggested.flatMap { names.contains($0) ? $0 : nil }
         picked = suggested ?? names.first
         // The Standard preselected: its own choice, the row greyed.
         choice = suggested == nil ? .new : .use
         order = core.newScreenSetupOrder(for: suggested)
+        redraw()
+    }
+
+    /// The choices the window offers.
+    var choices: [Choice] {
+        if isBound { return [.use] }
+        return picked == nil ? [.new] : [.use, .copy, .new]
     }
 
     /// The ask after a Desktop binding's load: Use and Later only.
@@ -50,8 +61,8 @@ final class NewScreenSetupModel: ObservableObject {
     /// Standard.
     var shown: String? { choice == .new ? nil : picked }
 
-    var screens: [NewScreenSetupScreen] {
-        core.newScreenSetupScreens(for: shown, in: order)
+    private func redraw() {
+        screens = core.newScreenSetupScreens(for: shown, in: order)
     }
 
     var screenCount: Int { ask.screenCount }
@@ -60,6 +71,7 @@ final class NewScreenSetupModel: ObservableObject {
         guard profiles.contains(name), name != picked else { return }
         picked = name
         if choice != .new { order = core.newScreenSetupOrder(for: name) }
+        redraw()
     }
 
     func choose(_ next: Choice) {
@@ -69,18 +81,20 @@ final class NewScreenSetupModel: ObservableObject {
         if wasNew != (next == .new) {
             order = core.newScreenSetupOrder(for: shown)
         }
+        redraw()
     }
 
-    /// Gives `display` `number`, swapping with the screen that held
-    /// it, so every screen keeps one number.
-    func setNumber(_ number: Int, for display: Display) {
+    /// Gives the screen holding `current` the number `number`,
+    /// swapping with the screen that held it, so every screen keeps
+    /// one number. Keyed by number, so a twin moves itself.
+    func setNumber(_ number: Int, forScreenNumbered current: Int) {
         var fingerprints = order.fingerprints
-        guard
-            let from = fingerprints.firstIndex(of: display.fingerprint),
+        guard fingerprints.indices.contains(current - 1),
             fingerprints.indices.contains(number - 1)
         else { return }
-        fingerprints.swapAt(from, number - 1)
+        fingerprints.swapAt(current - 1, number - 1)
         order = ScreenOrder(fingerprints)
+        redraw()
     }
 
     /// The checkbox's profile: the pick under Use, else the new one.
@@ -132,24 +146,16 @@ final class NewScreenSetupModel: ObservableObject {
         }
     }
 
+    /// Closes on success, and on screens that changed since the ask,
+    /// whose own report asks again; any other refusal stays to say why.
     private func run(_ act: () throws -> Any) {
         do {
             _ = try act()
             close()
+        } catch NewScreenSetupRefusal.screensChanged {
+            close()
         } catch {
             failure = NewScreenSetupWords.failed(error)
         }
-    }
-
-    private static func otherCounts(
-        _ core: KiwiCore,
-        _ ask: NewScreenSetup
-    ) -> [(count: Int, names: [String])] {
-        let all = core.profiles.allProfiles().filter {
-            $0.monitorCount > 0 && $0.monitorCount != ask.screenCount
-        }
-        return Dictionary(grouping: all, by: \.monitorCount)
-            .map { ($0.key, $0.value.map(\.name).sorted()) }
-            .sorted { $0.count < $1.count }
     }
 }

@@ -87,7 +87,9 @@ struct MonitorSetClaimSeamTests {
             "NewScreenSetupModel.swift": 1,
         ],
         "claimMonitorSet(": [
-            "KiwiCore+MonitorSetClaim.swift": 1,
+            // Declaration, and the New Screen Setup window's Use
+            // of the live profile, taken in place (#3648).
+            "KiwiCore+MonitorSetClaim.swift": 2,
             // The Profiles page's `+` pick.
             "SettingsModel+ScreenSetups.swift": 1,
         ],
@@ -151,18 +153,21 @@ struct MonitorSetClaimSeamTests {
         // one would hide the other's count.
         let names = files.map(\.lastPathComponent)
         #expect(Set(names).count == names.count)
+        // Whitespace-stripped, so a call wrapped after its `(`
+        // still counts.
         let sources = try files.map {
             (
                 $0.lastPathComponent,
                 SourceScan.stripComments(
                     try String(contentsOf: $0, encoding: .utf8)
-                )
+                ).filter { !$0.isWhitespace }
             )
         }
         for (door, allowed) in doorCallers {
+            let needle = door.filter { !$0.isWhitespace }
             var counts: [String: Int] = [:]
             for (name, source) in sources {
-                let hits = source.occurrences(of: door)
+                let hits = source.occurrences(of: needle)
                 if hits > 0 { counts[name] = hits }
             }
             #expect(

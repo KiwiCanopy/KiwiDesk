@@ -12,22 +12,38 @@ public struct NewScreenSetup: Sendable, Equatable {
     /// ordinary ask. A bound ask offers only Use and Later (#3648 ▸
     /// Sitting A ruling 2).
     public let boundDesktop: Int?
+    /// The screens asked about; an answer for others is stale.
+    public let fingerprints: [String]
 
     public init(
         screenCount: Int,
         suggested: String?,
-        boundDesktop: Int? = nil
+        boundDesktop: Int? = nil,
+        fingerprints: [String] = []
     ) {
         self.screenCount = screenCount
         self.suggested = suggested
         self.boundDesktop = boundDesktop
+        self.fingerprints = fingerprints
     }
 }
 
-/// Fired when a screen change owes a New Screen Setup answer
-/// (`KiwiCore.onNewScreenSetup`).
+/// Every screen report's answer (`KiwiCore.onNewScreenSetup`): the
+/// ask the connected screens owe, nil where none is owed, and
+/// whether the report announces it — the first report or a settled
+/// count change. An unannounced ask opens no window; it only tells
+/// an open one which screens are connected now.
 public typealias NewScreenSetupAsked =
-    @MainActor (NewScreenSetup) -> Void
+    @MainActor (_ ask: NewScreenSetup?, _ announcing: Bool) -> Void
+
+/// Why a New Screen Setup answer was refused. Structure only: the
+/// GUI narrates it.
+public enum NewScreenSetupRefusal: Error, Equatable, Sendable {
+    /// The connected screens are no longer the ones asked about.
+    case screensChanged
+    /// No built-in Standard plans for this many screens.
+    case noStandard
+}
 
 /// One connected screen as the window draws it for a profile: the
 /// number that profile's order gives it, whether the profile already

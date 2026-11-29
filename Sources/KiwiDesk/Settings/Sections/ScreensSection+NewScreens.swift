@@ -67,18 +67,14 @@ enum ScreensDefaultWords {
             "screens.default_profile.help",
             "When you connect screens no profile holds, KiwiDesk loads "
                 + "the default for that many screens without asking. "
-                + "With Ask each time, it asks which profile to use. "
-                + "Each Mac keeps its own defaults."
+                + "With %1$@, it asks which profile to use. "
+                + "Each Mac keeps its own defaults.",
+            ask
         )
     }
 }
 
 extension SettingsModel {
-    /// How many screens are connected now.
-    var connectedScreenCount: Int {
-        core.state.workspaces.allDisplays.count
-    }
-
     /// The profiles saved for the connected count, by name.
     var countDefaultChoices: [String] {
         let count = connectedScreenCount

@@ -17,8 +17,7 @@ extension KiwiCore {
     /// so a default it loads takes the setup.
     func handleScreenChange(announcing: Bool) {
         let ask = handleMonitorChange(storingDefault: true)
-        guard announcing, let ask else { return }
-        onNewScreenSetup(ask)
+        onNewScreenSetup(ask, announcing)
     }
 
     /// Runs `profile` on a setup it does not hold, for the session:
@@ -53,20 +52,47 @@ extension KiwiCore {
         return NewScreenSetup(
             screenCount: fingerprints.count,
             suggested: profile.name,
-            boundDesktop: desktop
+            boundDesktop: desktop,
+            fingerprints: fingerprints
         )
+    }
+
+    /// Profiles of other counts, by count — what the window lists
+    /// greyed where no profile has the connected count.
+    public func newScreenSetupOtherCounts() -> [(count: Int, names: [String])]
+    {
+        let count = state.workspaces.allDisplays.count
+        let others = profiles.allProfiles().filter {
+            $0.monitorCount > 0 && $0.monitorCount != count
+        }
+        return Dictionary(grouping: others, by: \.monitorCount)
+            .map { ($0.key, Self.byName($0.value.map(\.name))) }
+            .sorted { $0.count < $1.count }
+    }
+
+    /// Refuses an order that is not the connected screens'.
+    func checkNewScreensOrder(_ order: ScreenOrder) throws {
+        let live = liveFingerprints
+        guard !live.isEmpty, order.fingerprints.count == live.count,
+            MonitorSet(monitors: order.fingerprints).matches(live)
+        else { throw NewScreenSetupRefusal.screensChanged }
+    }
+
+    private static func byName(_ names: [String]) -> [String] {
+        names.sorted {
+            $0.localizedStandardCompare($1) == .orderedAscending
+        }
     }
 
     /// The profiles the window offers for the connected screens:
     /// every profile saved for that many, by name.
     public func newScreenSetupProfiles() -> [String] {
         let count = state.workspaces.allDisplays.count
-        return profiles.allProfiles()
-            .filter { $0.monitorCount == count }
-            .map(\.name)
-            .sorted {
-                $0.localizedStandardCompare($1) == .orderedAscending
-            }
+        return Self.byName(
+            profiles.allProfiles()
+                .filter { $0.monitorCount == count }
+                .map(\.name)
+        )
     }
 
     /// The order `name` numbers the connected screens in, nil
@@ -80,53 +106,35 @@ extension KiwiCore {
     /// The connected screens as the window draws them for `name`
     /// (nil: the Standard) in `order`: each one's number, whether
     /// the profile stores it at that number, and the Spaces the
-    /// number brings, by the resolve's own precedence — a Screen
-    /// pin, the Main role, then the numbered plan.
+    /// number brings through `SpacePlacement.resolve`, the resolve's
+    /// own precedence. Twins take their numbers in screen order.
     public func newScreenSetupScreens(
         for name: String?,
         in order: ScreenOrder
     ) -> [NewScreenSetupScreen] {
         let displays = state.workspaces.allDisplays
-        let numbered = order.fingerprints.enumerated().compactMap {
-            index,
-            fingerprint in
-            displays.first { $0.fingerprint == fingerprint }
-                .map { (number: index + 1, display: $0) }
-        }
-        let mainID = PositionalDisplays.liveMainID
+        let numbered = Self.numbered(displays, in: order)
         guard let name, let profile = try? profiles.read(name: name)
-        else {
-            // The Standard numbers left to right, so a number brings
-            // the Spaces it composed for that place.
-            let composed = composeMonitorChangeFallback(displays: displays)
-            let places = ScreenOrder.leftToRight(displays).fingerprints
-            return numbered.map { entry in
-                let place = displays.first {
-                    $0.fingerprint == places[entry.number - 1]
-                }
-                return NewScreenSetupScreen(
-                    display: entry.display,
-                    number: entry.number,
-                    keeps: false,
-                    spaces: (composed?.spaces ?? []).filter {
-                        composed?.assignment[$0] == place?.id
-                    }
-                )
-            }
-        }
+        else { return standardScreens(numbered, displays: displays) }
+        let mainID = PositionalDisplays.liveMainID
         let plan = SpacePlacement.numberedPlan(
             displays: displays,
             mainID: mainID
         )
+        let pins = order.runtime(profile.spaceMonitorMap)
         let mains = Set(profile.mainSpaces)
-        func screen(of space: SpaceID) -> DisplayID? {
-            if let slot = profile.spaceMonitorMap[space] {
-                return numbered.first { $0.number == slot.number }?
-                    .display.id
+        let landing = Dictionary(
+            uniqueKeysWithValues: profile.spaces.compactMap { space in
+                SpacePlacement.resolve(
+                    space: space,
+                    pins: pins,
+                    mainSpaces: mains,
+                    displays: displays,
+                    mainID: mainID,
+                    assignment: plan
+                ).map { (space, $0.display.id) }
             }
-            if mains.contains(space) { return mainID }
-            return plan[space]
-        }
+        )
         return numbered.map { entry in
             NewScreenSetupScreen(
                 display: entry.display,
@@ -137,10 +145,51 @@ extension KiwiCore {
                             == entry.display.fingerprint
                 },
                 spaces: profile.spaces.filter {
-                    screen(of: $0) == entry.display.id
+                    landing[$0] == entry.display.id
                 }
             )
         }
+    }
+
+    /// The Standard numbers left to right, so a number brings the
+    /// Spaces it composed for that place.
+    private func standardScreens(
+        _ numbered: [(number: Int, display: Display)],
+        displays: [Display]
+    ) -> [NewScreenSetupScreen] {
+        let composed = composeMonitorChangeFallback(displays: displays)
+        let places = Self.numbered(displays, in: .leftToRight(displays))
+        return numbered.map { entry in
+            let place = places.first { $0.number == entry.number }
+            return NewScreenSetupScreen(
+                display: entry.display,
+                number: entry.number,
+                keeps: false,
+                spaces: (composed?.spaces ?? []).filter {
+                    composed?.assignment[$0] == place?.display.id
+                }
+            )
+        }
+    }
+
+    /// `displays` with their numbers in `order`, each screen taken
+    /// once, twins in screen order — `numberedScreens`' rule over an
+    /// order of the window's.
+    static func numbered(
+        _ displays: [Display],
+        in order: ScreenOrder
+    ) -> [(number: Int, display: Display)] {
+        var left = displays.sorted(by: ScreenOrder.precedes)
+        var result: [(number: Int, display: Display)] = []
+        for (index, fingerprint) in order.fingerprints.enumerated() {
+            guard
+                let at = left.firstIndex(where: {
+                    $0.fingerprint == fingerprint
+                })
+            else { continue }
+            result.append((index + 1, left.remove(at: at)))
+        }
+        return result
     }
 
     /// Copy…: a new profile that starts as `source`, named from
@@ -153,6 +202,7 @@ extension KiwiCore {
         order: ScreenOrder,
         alwaysUse: Bool
     ) throws -> String {
+        try checkNewScreensOrder(order)
         var copy = try profiles.read(name: source)
         let name = try writeCopy(&copy, requested: requested)
         try useForNewScreens(named: name, order: order, alwaysUse: alwaysUse)
@@ -168,18 +218,15 @@ extension KiwiCore {
         order: ScreenOrder,
         alwaysUse: Bool
     ) throws -> String {
+        try checkNewScreensOrder(order)
         let displays = state.workspaces.allDisplays
         guard let composed = composeMonitorChangeFallback(displays: displays)
-        else {
-            throw ProfileSaveError.screenCountMismatch(
-                expected: 0,
-                live: displays.count
-            )
-        }
+        else { throw NewScreenSetupRefusal.noStandard }
         apply(composed: composed, forceRetile: false)
         let name = profiles.freeName(
             base: requested.trimmingCharacters(in: .whitespacesAndNewlines)
         )
+        // Save as New makes it live, so Use takes it in place.
         try persistProfile(named: name, modes: nil)
         try useForNewScreens(named: name, order: order, alwaysUse: alwaysUse)
         return name

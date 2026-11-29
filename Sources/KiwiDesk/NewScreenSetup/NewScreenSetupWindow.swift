@@ -16,17 +16,49 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
     let ask: NewScreenSetup
     private var window: NSWindow?
 
+    /// What a screen report does to the window: show a newer ask,
+    /// close one for screens no longer connected, or keep it.
+    enum Verdict: Equatable {
+        case show, close, keep
+    }
+
+    /// Nothing shows while the tour owns the screen — the next
+    /// connection asks again — and an ask for other screens closes
+    /// first.
+    static func verdict(
+        open: NewScreenSetup?,
+        ask: NewScreenSetup?,
+        announcing: Bool,
+        tourShowing: Bool
+    ) -> Verdict {
+        guard let ask else { return open == nil ? .keep : .close }
+        if announcing { return tourShowing ? .close : .show }
+        guard let open,
+            !MonitorSet(monitors: open.fingerprints).matches(ask.fingerprints)
+        else { return .keep }
+        return .close
+    }
+
     /// `show` is the seam a test reads; the app shows the window.
-    /// Nothing shows while the tour owns the screen: the next
-    /// connection asks again.
     static func present(
-        _ ask: NewScreenSetup,
+        _ ask: NewScreenSetup?,
+        announcing: Bool,
         core: KiwiCore,
         tourShowing: Bool,
-        show: (NewScreenSetupWindow, KiwiCore) -> Void = { $0.show(core: $1) }
+        show: (NewScreenSetupWindow, KiwiCore) -> Void = {
+            $0.show(core: $1)
+        }
     ) {
-        guard !tourShowing else { return }
+        let verdict = verdict(
+            open: open?.ask,
+            ask: ask,
+            announcing: announcing,
+            tourShowing: tourShowing
+        )
+        guard verdict != .keep else { return }
         open?.window?.close()
+        open = nil
+        guard verdict == .show, let ask else { return }
         show(NewScreenSetupWindow(ask), core)
     }
 
@@ -34,18 +66,32 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
     /// titled for VoiceOver and the Window menu, above the bars.
     static func makeWindow(model: NewScreenSetupModel) -> NSWindow {
         let view = NewScreenSetupView(model: model)
-        let probe = NSHostingView(
-            rootView: LocaleScopedRoot { view }
-                .environmentObject(LocalizationManager.shared)
-        )
+        let height = tallest(model)
         let window = UpdateWindowChrome.window(
             root: view,
-            height: probe.fittingSize.height + UpdateWindowMetrics.titleBar,
+            height: height + UpdateWindowMetrics.titleBar,
             width: NewScreenSetupView.width
         )
         window.title = NewScreenSetupWords.title
         window.level = BarPanel.aboveLevel
         return window
+    }
+
+    /// The content's height under its tallest choice, so a choice
+    /// that adds lines never pushes the footer out of the window,
+    /// whose height is fixed once built.
+    static func tallest(_ model: NewScreenSetupModel) -> CGFloat {
+        let original = model.choice
+        defer { model.choose(original) }
+        return model.choices.map { choice in
+            model.choose(choice)
+            return NSHostingView(
+                rootView: LocaleScopedRoot {
+                    NewScreenSetupView(model: model)
+                }
+                .environmentObject(LocalizationManager.shared)
+            ).fittingSize.height
+        }.max() ?? 0
     }
 
     private init(_ ask: NewScreenSetup) {

@@ -181,6 +181,12 @@ screen's Screen N badge on Settings ▸ Screens, and Save stores the
 order with the setup. A saved order is kept whatever the
 arrangement.
 
+:::unreleased
+When screens no profile holds connect, the New Screen Setup window
+shows these numbers and lets you change them before **Use** stores
+them.
+:::
+
 When a profile's splits fit the connected screens only under
 another numbering, that numbering is used until the screens or
 the profile change; a Save still stores the order shown on

@@ -14,12 +14,12 @@ import Foundation
 /// **This doc is where the own-window census lives** — the
 /// other sites cite it rather than re-listing, since a new own
 /// window falsifies every copy and reds none of them. As of
-/// #3646 the process builds five titled windows and several
+/// #3648 the process builds five titled windows and several
 /// panels:
 ///
 /// - **Settings** — marked, tiles. The one exception.
 /// - **The onboarding tour**, **the Config Issues window**,
-///   **the Standard notice** (`StandardFallbackNotice`, #3646),
+///   **the New Screen Setup window** (`NewScreenSetupWindow`, #3648),
 ///   **the update window** (`UpdateWindowController`) and
 ///   **update dialogs/alerts** (`NSAlert` / Sparkle) — titled,
 ///   main- or key-capable, unmarked, so they are tracked and
