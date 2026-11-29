@@ -208,4 +208,23 @@ struct PerMacDefaultTests {
         #expect(last(core, 2) == "Other")
         #expect(last(core, 1) == "Solo")
     }
+
+    /// A 0-screen profile has no count to key a default by (#335).
+    @Test("set_default_profile refuses a profile for no screen count")
+    func noCountIsRefused() throws {
+        let core = makeCore()
+        try core.profiles.write(
+            Profile(
+                name: "Empty",
+                monitorSets: [],
+                spaceModes: [:],
+                settings: TilingSettings()
+            )
+        )
+        #expect(
+            !core.execute("set_default_profile", args: [.string("Empty")])
+                .isSuccess
+        )
+        #expect(core.profiles.machineFile().defaultProfiles.isEmpty)
+    }
 }

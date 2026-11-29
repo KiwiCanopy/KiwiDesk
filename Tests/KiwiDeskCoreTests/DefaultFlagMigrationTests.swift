@@ -172,4 +172,28 @@ struct DefaultFlagMigrationTests {
         core.loadConfig()
         #expect(core.profiles.machineFile().lastProfiles == [1: mine])
     }
+
+    /// The old `match` never loaded a dormant default, so its flag
+    /// seeds nothing.
+    @Test("a flagged dormant profile seeds nothing")
+    func dormantFlagSeedsNothing() throws {
+        let dir =
+            testTemporaryDirectory
+            .appendingPathComponent("kiwi-3648-dormant-\(UUID().uuidString)")
+        try writeLegacy(
+            [
+                Profile(
+                    name: "Resting",
+                    monitorSets: [],
+                    monitorCount: 1,
+                    spaceModes: [:],
+                    settings: TilingSettings()
+                )
+            ],
+            in: dir
+        )
+        let core = makeTestCore(configDirectory: dir)
+        core.loadConfig()
+        #expect(core.profiles.machineFile().lastProfiles.isEmpty)
+    }
 }
