@@ -84,16 +84,4 @@ enum LookPickerText {
     static func wearing(_ name: String) -> String {
         L("look_picker.wearing", "Wearing %1$@", name)
     }
-
-    /// The card windows' demo titles: a terminal, Settings, a note.
-    static var terminalTitle: String {
-        L("look_picker.demo.terminal", "zsh — ~/KiwiDesk")
-    }
-    /// The Settings window's own name, never a copy of it.
-    static var settingsTitle: String {
-        L("home.title_ax", "KiwiDesk Settings")
-    }
-    static var noteTitle: String {
-        L("look_picker.demo.note", "Kiwi Cake")
-    }
 }

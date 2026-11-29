@@ -22,6 +22,8 @@ struct LookPickerRow: View {
                     entry: model.cards[index],
                     settings: model.settings,
                     spaceLabels: model.spaceLabels,
+                    activeSpace: model.activeSpace,
+                    desk: model.desk(index),
                     geometry: geometry,
                     distance: d
                 )
@@ -104,6 +106,8 @@ private struct LookPickerRowItem: View {
     let entry: LookPickerEntry
     let settings: TilingSettings
     let spaceLabels: [SpaceGlyph]
+    let activeSpace: Int
+    let desk: LookCardDesk?
     let geometry: LookPickerGeometry
     let distance: Int
 
@@ -120,8 +124,10 @@ private struct LookPickerRowItem: View {
         LookCardScene(
             settings: entry.painted(over: settings),
             spaceLabels: spaceLabels,
+            activeSpace: activeSpace,
+            desk: desk,
             scale: geometry.scale,
-            height: card.height
+            size: card.size
         )
         .frame(width: card.width, height: card.height)
         .overlay(SettingsTheme.visionVeil.opacity(shade))

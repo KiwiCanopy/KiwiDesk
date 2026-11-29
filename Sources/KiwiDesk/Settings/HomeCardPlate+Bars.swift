@@ -42,6 +42,9 @@ struct HomeCardBarsTile: View {
     /// False drops the outer stroke where the paint allows it:
     /// Simple's Space cards on the light plate (#3040).
     var drawsFrame = true
+    /// The screen's shape the frame draws: 16:10, or the look
+    /// picker card's screen (#3719).
+    var aspect: CGFloat = Self.screenAspect
     @Environment(\.schematicPalette) private var palette
 
     /// An App Bar item's art (#1740): an app's own icon, or its
@@ -176,7 +179,7 @@ struct HomeCardBarsTile: View {
                         ? 1 : 0
                 )
         )
-        .aspectRatio(Self.screenAspect, contentMode: .fit)
+        .aspectRatio(aspect, contentMode: .fit)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 

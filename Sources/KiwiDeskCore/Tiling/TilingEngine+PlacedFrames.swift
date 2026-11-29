@@ -147,27 +147,61 @@ extension TilingEngine {
     }
 
     /// One space's issued frames on `screen`, the window its layout
-    /// put in front and the area it fills, read without recording like
-    /// `placedFrames(state:recording: false)` — the App Bar's
+    /// put in front, the area it fills and the windows it parks off
+    /// the desk — a run's hidden members and Monocle's unshown ones
+    /// — read without recording like
+    /// `placedFrames(state:recording: false)`: the App Bar's
     /// visibility verdict (#2234), which needs only the Space its
-    /// bar draws.
+    /// bar draws, and the look picker's card (#3719), which hands
+    /// in the `settings` that card wears (nil reads the live ones).
     func placedFrames(
         of space: Space,
         on screen: NSScreen,
-        state: StateCoordinator
-    ) -> (frames: [WindowID: CGRect], front: WindowID?, usable: CGRect) {
+        state: StateCoordinator,
+        settings: TilingSettings? = nil
+    ) -> (
+        frames: [WindowID: CGRect],
+        front: WindowID?,
+        usable: CGRect,
+        parked: Set<WindowID>
+    ) {
         let held = monocleShownMembers
         defer { monocleShownMembers = held }
-        let input = layoutInput(state: state, space: space, screen: screen)
+        let input = layoutInput(
+            state: state,
+            space: space,
+            screen: screen,
+            settings: settings
+        )
+        let cover = Self.cover(of: input)
         return (
             issued(
-                laidOut(input, placed: true, cover: Self.cover(of: input)),
+                laidOut(input, placed: true, cover: cover),
                 input: input,
                 on: screen,
                 state: state
             ),
             input.context.focused,
-            input.context.usable
+            input.context.usable,
+            Self.parked(input, cover: cover)
         )
+    }
+
+    /// The windows `input`'s layout keeps off the desk: a run's
+    /// hidden members, and every Monocle member but its shown one,
+    /// parked or stacked beneath it.
+    private static func parked(
+        _ input: (space: Space, tiled: [WindowID], context: LayoutContext),
+        cover: RunCover?
+    ) -> Set<WindowID> {
+        var parked: Set<WindowID> = cover.map { Set($0.behind.keys) } ?? []
+        if input.space.mode == .monocle {
+            let shown = MonocleLayout.shownMember(
+                anchor: input.context.focused,
+                of: input.tiled
+            )
+            parked.formUnion(input.tiled.filter { $0 != shown })
+        }
+        return parked
     }
 }

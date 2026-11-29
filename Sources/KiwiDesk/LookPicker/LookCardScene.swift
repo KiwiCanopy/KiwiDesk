@@ -1,39 +1,53 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// A look's desk on the picker's card (#3038 ▸ Ruling 2026-11-23):
-/// three tiled windows at the look's gaps, rings and colours, and the
-/// look's bars at its own edges with the profile's Spaces and generic
-/// app symbols, over the look's ground. `scale` is the card's size
-/// against the screen it shows. Decorative to VoiceOver: the card's
-/// element speaks for it.
+/// A look's card in the picker (#3719, amending #3038 ▸ Ruling
+/// 2026-11-23): the focused Space's own windows where the look
+/// would place them, the look's rings and its bars at its own
+/// edges with the focused Space marked, over the look's ground.
+/// `desk` is Core's snapshot taken when the picker opened; nil or
+/// empty draws the ground and bars only. `scale` is the card's
+/// size against the screen it shows. Decorative to VoiceOver: the
+/// card's element speaks for it.
 struct LookCardScene: View {
     let settings: TilingSettings
     let spaceLabels: [SpaceGlyph]
+    /// The focused Space's place among `spaceLabels`.
+    let activeSpace: Int
+    let desk: LookCardDesk?
     let scale: CGFloat
-    /// The ground's haze reach, the card's height.
-    let height: CGFloat
+    /// The card's size; its height is also the ground's haze reach.
+    let size: CGSize
 
     var body: some View {
         ZStack {
-            LookGround(settings: settings, reach: height * 0.9)
+            LookGround(settings: settings, reach: size.height * 0.9)
             HomeCardBarsTile(
                 settings: settings,
                 pocketStands: false,
                 spaceCount: spaceLabels.count,
                 scale: scale * Self.barScale,
                 spaceLabels: spaceLabels,
-                wellContent: AnyView(
-                    LookCardWindows(settings: settings, scale: scale)
-                ),
+                activeSpace: activeSpace,
                 appArt: nil,
-                drawsChrome: false
+                drawsChrome: false,
+                aspect: size.width / max(size.height, 1)
             )
             .environment(
                 \.schematicPalette,
                 HomeCardPlate.darkPalette(settings)
             )
+            if let desk {
+                LookCardWindows(
+                    settings: settings,
+                    desk: desk,
+                    scale: scale,
+                    size: size
+                )
+            }
         }
+        .frame(width: size.width, height: size.height)
+        .clipped()
         .accessibilityHidden(true)
     }
 
@@ -42,31 +56,88 @@ struct LookCardScene: View {
     static let barScale: CGFloat = 2
 }
 
-/// The card's three windows: a terminal on the left, Settings above
-/// a note on the right, the terminal focused in the look's ring.
-/// Gaps and widths are the look's real points at the card's scale.
+/// The desk's windows, back to front, each at its frame mapped from
+/// the screen below the menu bar onto the card. The focused one
+/// wears the look's ring, the rest its unfocused ring where on.
 struct LookCardWindows: View {
     let settings: TilingSettings
+    let desk: LookCardDesk
+    let scale: CGFloat
+    let size: CGSize
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(desk.windows, id: \.id) { window in
+                let rect = mapped(window.frame)
+                LookCardWindow(
+                    settings: settings,
+                    name: window.appName,
+                    focused: window.focused,
+                    scale: scale
+                )
+                .frame(width: rect.width, height: rect.height)
+                .position(x: rect.midX, y: rect.midY)
+            }
+        }
+        .frame(
+            width: size.width,
+            height: size.height,
+            alignment: .topLeading
+        )
+    }
+
+    /// `frame`, in AX points, on the card, at one scale for both
+    /// axes so a card of another shape never stretches a window.
+    func mapped(_ frame: CGRect) -> CGRect {
+        let screen = desk.screen
+        let s = size.width / max(screen.width, 1)
+        return CGRect(
+            x: (frame.minX - screen.minX) * s,
+            y: (frame.minY - screen.minY) * s,
+            width: max(frame.width * s, 0),
+            height: max(frame.height * s, 0)
+        )
+    }
+}
+
+/// One window: a title strip with its app's name over light paper,
+/// and the ring outside its edge, reaching into the gap as the
+/// desk's ring does.
+struct LookCardWindow: View {
+    let settings: TilingSettings
+    let name: String
+    let focused: Bool
     let scale: CGFloat
 
     var body: some View {
-        let gaps = settings.gapsGlobal
-        let inner = gaps.inner.horizontal * scale
-        GeometryReader { well in
-            let side = max(0, (well.size.width - inner) * 0.42)
-            HStack(spacing: inner) {
-                window(LookPickerText.terminalTitle, dark: true, focused: true)
-                VStack(spacing: gaps.inner.vertical * scale) {
-                    window(LookPickerText.settingsTitle)
-                    window(LookPickerText.noteTitle)
-                }
-                .frame(width: side)
+        let border = settings.borderStyle
+        let ring = ringWidth
+        GeometryReader { box in
+            VStack(spacing: 0) {
+                titleStrip(width: box.size.width)
+                LookCardBody(scale: scale)
             }
+            .clipShape(windowShape)
         }
-        .padding(.leading, gaps.outer.left * scale)
-        .padding(.trailing, gaps.outer.right * scale)
-        .padding(.top, gaps.outer.top * scale)
-        .padding(.bottom, gaps.outer.bottom * scale)
+        .overlay {
+            Group {
+                if focused, border.enabled {
+                    ringShape.strokeBorder(
+                        SheenPaint.style(
+                            border.focusedColor,
+                            sheen: border.sheen
+                        ),
+                        lineWidth: ring
+                    )
+                } else if !focused, border.unfocusedEnabled {
+                    ringShape.strokeBorder(
+                        Color(kiwiHex: border.unfocusedColor),
+                        lineWidth: ring
+                    )
+                }
+            }
+            .padding(-ring)
+        }
     }
 
     /// The window keeps macOS's rounded corners; a square look
@@ -75,10 +146,12 @@ struct LookCardWindows: View {
         RoundedRectangle(cornerRadius: Self.windowRadius * scale)
     }
 
+    /// The ring's outer edge, round with the window's corner grown
+    /// by the ring's width.
     private var ringShape: RoundedRectangle {
         RoundedRectangle(
             cornerRadius: settings.borderStyle.cornerStyle == .square
-                ? 0 : Self.windowRadius * scale
+                ? 0 : Self.windowRadius * scale + ringWidth
         )
     }
 
@@ -86,53 +159,40 @@ struct LookCardWindows: View {
         max(1, settings.borderStyle.clampedWidth * scale)
     }
 
-    private func window(
-        _ title: String,
-        dark: Bool = false,
-        focused: Bool = false
-    ) -> some View {
-        let border = settings.borderStyle
-        return VStack(spacing: 0) {
-            titleBar(title)
-            LookCardBody(dark: dark, scale: scale)
-        }
-        .clipShape(windowShape)
-        .padding(ringWidth)
-        .overlay {
-            if focused, border.enabled {
-                ringShape.strokeBorder(
-                    SheenPaint.style(border.focusedColor, sheen: border.sheen),
-                    lineWidth: ringWidth
-                )
-            } else if !focused, border.unfocusedEnabled {
-                ringShape.strokeBorder(
-                    Color(kiwiHex: border.unfocusedColor),
-                    lineWidth: ringWidth
-                )
+    /// The app's name on one line, cut at its end, and no name
+    /// where too few letters would show.
+    private func titleStrip(width: CGFloat) -> some View {
+        let size = Self.titleSize(scale)
+        return ZStack {
+            SettingsTheme.lookWindowLine
+            if width >= size * Self.lettersShown {
+                Text(name)
+                    .font(.system(size: size, weight: .medium))
+                    .foregroundStyle(SettingsTheme.lookGround)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .padding(.horizontal, size * 0.5)
             }
         }
+        .frame(height: max(Self.titleBar * scale, size * 1.6))
     }
 
-    private func titleBar(_ title: String) -> some View {
-        Text(title)
-            .font(.system(size: titleSize, weight: .medium))
-            .foregroundStyle(SettingsTheme.lookGround)
-            .lineLimit(1)
-            .frame(maxWidth: .infinity)
-            .frame(height: titleSize * 2.1)
-            .background(SettingsTheme.lookWindowLine)
+    /// Readable at the card's size, 10 pt at least and never larger
+    /// than a real title.
+    static func titleSize(_ scale: CGFloat) -> CGFloat {
+        min(13, max(10, 13 * scale * 1.4))
     }
 
-    /// Readable at the card's size, never larger than a real title.
-    private var titleSize: CGFloat { min(13, max(10, 13 * scale * 1.4)) }
-
+    /// A strip narrower than this many title sizes shows no name.
+    static let lettersShown: CGFloat = 3
+    /// macOS's title bar, in screen points.
+    static let titleBar: CGFloat = 28
     static let windowRadius: CGFloat = 10
 }
 
-/// A window's body: placeholder lines, no words to translate — dark
-/// for the terminal, light paper otherwise.
+/// A window's body: light paper with placeholder lines, no words
+/// to translate.
 private struct LookCardBody: View {
-    let dark: Bool
     let scale: CGFloat
 
     var body: some View {
@@ -149,13 +209,14 @@ private struct LookCardBody: View {
                 height: box.size.height,
                 alignment: .topLeading
             )
+            .clipped()
         }
-        .background(dark ? SettingsTheme.lookGround : SettingsTheme.lookWindow)
+        .background(SettingsTheme.lookWindow)
     }
 
     private func line(_ unit: CGFloat, share: CGFloat) -> some View {
         Capsule()
-            .fill(SettingsTheme.lookWindowLine.opacity(dark ? 0.45 : 1))
+            .fill(SettingsTheme.lookWindowLine)
             .frame(height: unit * 0.7)
             .scaleEffect(x: share, anchor: .leading)
     }

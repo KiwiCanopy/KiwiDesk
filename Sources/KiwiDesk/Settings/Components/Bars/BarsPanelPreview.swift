@@ -122,19 +122,27 @@ struct BarsPanelPreview: View {
     /// #1535). A layout label reads the DRAFT's modes, so a
     /// temporary layout the bar shows is not drawn (#1179).
     static func spaceLabels(of config: GuiConfig) -> [SpaceGlyph] {
-        let modes = config.modes(for: config.spaces)
         let label = config.settings.spaceBarStyle.itemLabel
+        return labelledSpaces(of: config).map { id, mode in
+            KiwiCore.spaceBarLabel(
+                identifier: KiwiCore.spaceIdentifier(
+                    id: id,
+                    icon: config.settings.spaceIcons[id]
+                ),
+                mode: mode,
+                label: label
+            )
+        }
+    }
+
+    /// The Spaces `spaceLabels` draws, in order, with their modes:
+    /// the one list a reader indexing those labels takes.
+    static func labelledSpaces(
+        of config: GuiConfig
+    ) -> [(id: SpaceID, mode: LayoutMode)] {
+        let modes = config.modes(for: config.spaces)
         return config.spaces.compactMap { id in
-            modes[id].map { mode in
-                KiwiCore.spaceBarLabel(
-                    identifier: KiwiCore.spaceIdentifier(
-                        id: id,
-                        icon: config.settings.spaceIcons[id]
-                    ),
-                    mode: mode,
-                    label: label
-                )
-            }
+            modes[id].map { (id, $0) }
         }
     }
 }

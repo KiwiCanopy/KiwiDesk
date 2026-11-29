@@ -119,8 +119,9 @@ final class LookPickerController: NSObject {
     /// save the wear's own write: under the overlay it would re-render
     /// every card as the drop starts to fall (#3700).
     func settingsChanged(_ settings: TilingSettings) {
-        guard model?.phase == .browsing else { return }
-        model?.settings = settings
+        guard let model, model.phase == .browsing else { return }
+        model.settings = settings
+        model.desks = desks(for: model.cards, over: settings)
     }
 
     /// Closes at once, the puddle included; nothing is undone. A
@@ -162,13 +163,18 @@ final class LookPickerController: NSObject {
         let worn =
             current != nil
             ? 0 : Self.wornIndex(of: core.wornLibraryLook, in: entries)
+        let settings = core.tiler.settings
+        let config = core.loadGuiConfig()
         let model = LookPickerModel(
             cards: entries,
             worn: worn,
-            settings: core.tiler.settings,
-            spaceLabels: BarsPanelPreview.spaceLabels(
-                of: core.loadGuiConfig()
+            settings: settings,
+            spaceLabels: BarsPanelPreview.spaceLabels(of: config),
+            activeSpace: Self.labelIndex(
+                of: core.activeSpace?.id,
+                in: config
             ),
+            desks: desks(for: entries, over: settings),
             pictures: LookPickerPictures(
                 library: core.wallpaperLibrary,
                 maxPixels: Int(
@@ -180,6 +186,25 @@ final class LookPickerController: NSObject {
         )
         wire(model)
         return model
+    }
+
+    /// Each card's desk wearing its look over `settings`, taken
+    /// here and never in a view (#3719).
+    private func desks(
+        for cards: [LookPickerEntry],
+        over settings: TilingSettings
+    ) -> [LookCardDesk?] {
+        cards.map { core.lookCardDesk(wearing: $0.painted(over: settings)) }
+    }
+
+    /// `space`'s place among the Space Bar labels `config` draws,
+    /// the list `BarsPanelPreview.spaceLabels` builds; -1 for a
+    /// Space it draws no label for, such as a temporary one.
+    static func labelIndex(of space: SpaceID?, in config: GuiConfig) -> Int {
+        let labelled = BarsPanelPreview.labelledSpaces(of: config)
+        return space.flatMap { id in
+            labelled.firstIndex { $0.id == id }
+        } ?? -1
     }
 
     /// The card whose look the desk wears, by kind and name.

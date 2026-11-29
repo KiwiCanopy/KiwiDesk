@@ -24,11 +24,15 @@ extension TilingEngine {
     /// the shared core behind the focused `layoutInput` and the
     /// per-display retile loop. Pure over the passed screen, so a
     /// secondary display's space lays out against its own bounds.
+    /// `settings` is a what-if read's (the look picker's card,
+    /// #3719); nil reads the live ones.
     func layoutInput(
         state: StateCoordinator,
         space: Space,
-        screen: NSScreen
+        screen: NSScreen,
+        settings: TilingSettings? = nil
     ) -> (space: Space, tiled: [WindowID], context: LayoutContext) {
+        let settings = settings ?? self.settings
         // A Space with tiling off lays out as Floating (#3008).
         var space = space
         space.mode = state.placementMode(of: space)
@@ -40,7 +44,10 @@ extension TilingEngine {
         let region = visibleBounds(screen, for: space.id)
         // A full Monocle follow takes #2976's transform (#3063 ▸ 4).
         let follows = state.monocleFollowFills(space)
-        let bounds = follows ? region : layoutBounds(on: screen, for: space)
+        let bounds =
+            follows
+            ? region
+            : layoutBounds(on: screen, for: space, settings: settings)
         let tiled = state.effectiveTiledMembers(of: space)
         var context = settings.context(
             bounds: bounds,

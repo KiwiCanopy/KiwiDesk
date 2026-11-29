@@ -57,6 +57,11 @@ struct FrameSetReaderCensusTests {
             .issued,
             "an App Bar item dims by where its window sits (#2234)"
         ),
+        "KiwiCore+LookCardDesk.swift": (
+            .issued,
+            "a look picker card draws each window where the look "
+                + "would place it (#3719)"
+        ),
         "KiwiCore+Borders.swift": (
             .slots,
             "membership and fallback geometry; rings draw "

@@ -292,6 +292,17 @@ editing here:
   not place: no span, no midpoint, and the painted-strip clamp
   (#242) owns its relationship to a bar. Which files qualify
   lives in that map, not here.
+- **A what-if placement hands its settings through, never swaps
+  `tiler.settings` (#3719).** `layoutInput`, `layoutBounds(on:for:)`
+  and `shelfInput` take an optional `settings:` that
+  `placedFrames(of:on:state:settings:)` threads, so the look
+  picker's card places the desk wearing a look; a settings read
+  added anywhere under that pass takes the value handed in, never
+  `self.settings`, or every card silently shows the live look.
+  Swapping the live value fires its `didSet` hooks, which re-split
+  the screens and set the wallpaper (`LookCardDeskTests`; a new
+  live read under the pass is review's, since nothing scans for
+  one).
 - **A per-space override never carries `appBar`.** The shelf's
   reservation is answered per layout MODE and per screen
   (`shelfEdges(in:on:)`, #1948), and
