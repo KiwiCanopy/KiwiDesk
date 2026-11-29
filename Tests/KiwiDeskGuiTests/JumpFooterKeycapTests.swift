@@ -49,11 +49,13 @@ struct JumpFooterKeycapTests {
     func windowsKeycapsArePinned() throws {
         defer { LocalizationManager.shared.select("en") }
         // How many `collapseOrder` slots each draws as keycaps; nil
-        // where even all three leave a held state too wide, so the
+        // where even all four leave a held state too wide, so the
         // line sheds from the end.
+        // ⌘↩ New window joined (#3704), collapsing first to its own
+        // keycap: English then draws it as ⌘↩ alone.
         let pinned: [String: Int?] = [
-            "de": 2, "en": 0, "es": 0, "fr": 2, "it": 0, "ja": 0,
-            "ko": 0, "pt-BR": 2, "ru": nil, "zh-Hans": 0,
+            "de": 4, "en": 1, "es": 3, "fr": 3, "it": 3, "ja": 3,
+            "ko": 0, "pt-BR": 3, "ru": nil, "zh-Hans": 0,
             "zh-Hant": 0,
         ]
         let codes = try Self.locales()

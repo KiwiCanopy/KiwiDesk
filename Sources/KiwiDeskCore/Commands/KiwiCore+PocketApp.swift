@@ -101,8 +101,9 @@ extension KiwiCore {
     }
 
     /// A reopen with only minimized windows brings one back rather
-    /// than opening a new one, so they count.
-    private func showsAnyWindow(_ census: AppWindowCensus) -> Bool {
+    /// than opening a new one, so they count; KiwiHub's ⌘↩ asks it
+    /// too (#3704).
+    func showsAnyWindow(_ census: AppWindowCensus) -> Bool {
         census.visible + census.minimized.count > 0
     }
 

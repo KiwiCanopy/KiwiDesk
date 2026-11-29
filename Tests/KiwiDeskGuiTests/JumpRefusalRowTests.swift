@@ -209,6 +209,6 @@ struct JumpRefusalRowTests {
             modifiers: .shift,
             selectionMoves: false
         )
-        #expect(footer.lit == [4])
+        #expect(footer.lit == [5])
     }
 }

@@ -56,22 +56,37 @@ extension KiwiCore {
         case .failure(let refusal): return refusal.response
         case .success(let target): window = target
         }
-        // A window its App Rule files elsewhere is followed there,
-        // as an Open or Focus launch is (#1599).
-        if let app = window.appRef.listKey { oweLaunchFollow(app) }
-        openOrFocus.activate(window.pid)
-        windowActions.newWindow(window.pid) { [weak self] pressed in
-            guard !pressed, let self else { return }
-            // Nothing opened, so nothing is owed (#1599).
-            if let app = window.appRef.listKey {
-                launchFollow.forget(pending: app)
-            }
-            cueWindowAction(
+        pressNewWindowRow(
+            window.pid,
+            app: window.appRef.listKey,
+            activates: true
+        ) { [weak self] in
+            self?.cueWindowAction(
                 .noNewWindow(app: window.appName),
                 on: window.id
             )
         }
         return .ok()
+    }
+
+    /// Presses `pid`'s New Window row — the one door `new_window` and
+    /// KiwiHub's ⌘↩ (#3704) share. A window its App Rule files
+    /// elsewhere is followed there, as an Open or Focus launch is
+    /// (#1599); a press that opened nothing owes nothing and runs
+    /// `none`.
+    func pressNewWindowRow(
+        _ pid: pid_t,
+        app: String?,
+        activates: Bool,
+        none: @escaping @MainActor () -> Void
+    ) {
+        if let app { oweLaunchFollow(app) }
+        if activates { openOrFocus.activate(pid) }
+        windowActions.newWindow(pid) { [weak self] pressed in
+            guard !pressed, let self else { return }
+            if let app { launchFollow.forget(pending: app) }
+            none()
+        }
     }
 
     func closeWindow(_ args: [JSONValue]) -> CommandResponse {

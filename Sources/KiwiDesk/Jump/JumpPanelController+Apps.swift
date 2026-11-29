@@ -18,6 +18,18 @@ extension JumpPanelController {
     func wireApps(_ model: JumpModel) {
         model.openRefusal = { [weak self] in self?.core.openAppRefusal($0) }
         model.onOpenApp = { [weak self] in self?.openApp($0) }
+        model.newWindowRefusal = { [weak self] in
+            self?.core.newWindowRefusal($0)
+        }
+        model.onNewWindow = { [weak self] in self?.requestNewWindow($0) }
+    }
+
+    /// Closes on ⌘↩, then asks Core for a new window, which files
+    /// into the Space the panel opened over (#3704).
+    func requestNewWindow(_ target: JumpNewWindowTarget) {
+        guard dismiss(distrusting: true) else { return }
+        jumpLog.log("KiwiDesk: jump new window")
+        core.openNewWindow(target, on: hubArea)
     }
 
     /// Closes on an Applications row's ↩, then opens the app; no

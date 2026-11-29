@@ -94,7 +94,7 @@ struct JumpStaleModifierTests {
             scope: .windows,
             modifiers: model.heldModifiers
         )
-        #expect(stale.lit == [0, 4])
+        #expect(stale.lit == [0, 5])
         model.noteModifiers([])
         model.noteModifiers([.option])
         let fresh = JumpFooter(

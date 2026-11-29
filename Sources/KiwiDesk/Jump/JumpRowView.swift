@@ -96,6 +96,10 @@ struct JumpRowView: View {
         let digit = commandHeld && number != nil
         let speaks = digit || revealed
         if optionHeld { return ownsOption || speaks ? refusal.swap : nil }
+        // ⌘↩'s refusal, on the row its press revealed (#3704).
+        if !shiftHeld, revealed, let reason = refusal.newWindow {
+            return reason
+        }
         guard shiftHeld, ownsShift || speaks else { return nil }
         return refusal.move
     }
@@ -223,7 +227,8 @@ struct JumpRowView: View {
 
 /// VoiceOver's Move Here and Swap Here on a window row, each left
 /// off a row its pick would refuse (#2885) — a hidden app's row
-/// offers neither, having no window to move or swap.
+/// offers neither, having no window to move or swap — and Open New
+/// Window on every row (#3704).
 private struct MoveHereAction: ViewModifier {
     let entry: JumpEntry
     let run: (JumpPick) -> Void
@@ -241,6 +246,13 @@ private struct MoveHereAction: ViewModifier {
                     name: L("jump.row.ax.swap_here", "Swap Here"),
                     offered: entry.swapBlock == nil
                 ) { run(.swapHere) }
+            )
+            .modifier(
+                NamedAction(
+                    name: JumpAppText.newWindowAction,
+                    offered: entry.pid
+                        != ProcessInfo.processInfo.processIdentifier
+                ) { run(.newWindow) }
             )
     }
 }

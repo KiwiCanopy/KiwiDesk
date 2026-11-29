@@ -56,6 +56,8 @@ extension JumpModel {
             onDeadKey()
         case .side(let delta):
             stepTile(delta, wrap: !repeated)
+        case .newWindow:
+            pickNewWindow()
         case .stepScope, .keep, .settings, .swallow, .openSpace,
             .leaveSpace, .pickUp, .follow:
             break

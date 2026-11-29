@@ -113,22 +113,22 @@ struct JumpFooterLitTests {
     @Test("Windows puts ⇥ last and lights the opener under ⌥")
     func windowsOrderAndOpener() {
         LocalizationManager.shared.select("en")
-        // Jump · Move · Swap · digits · Apps · Next app · ⇥.
+        // Jump · Move · Swap · digits · ⌘↩ · Apps · Next app · ⇥.
         let rest = windows()
         #expect(
             rest.hints.suffix(3) == [
                 "← → Apps", "⌥⇥ Next app", next(.windows),
             ]
         )
-        #expect(rest.lit == [0, 6])
-        #expect(windows(.option).lit == [2, 5])
+        #expect(rest.lit == [0, 7])
+        #expect(windows(.option).lit == [2, 6])
         #expect(windows(.option).hints.last == next(.windows))
         let shifted = windows(.shift)
         #expect(shifted.hints.last == previous(.windows))
-        #expect(shifted.lit == [1, 6])
+        #expect(shifted.lit == [1, 7])
         let back = windows([.shift, .option])
-        #expect(back.hints[5] == "⌥⇧⇥ Previous app")
-        #expect(back.lit == [2, 5])
+        #expect(back.hints[6] == "⌥⇧⇥ Previous app")
+        #expect(back.lit == [2, 6])
         #expect(windows(.command).lit == [3])
     }
 
@@ -161,13 +161,13 @@ struct JumpFooterLitTests {
         }
         // A tap or a ✦ chord is drawn but never lit.
         #expect(footer("rcmd", [.command]).lit == [3])
-        #expect(footer("hyper+tab", []).lit == [0, 5])
+        #expect(footer("hyper+tab", []).lit == [0, 6])
         // ⌃ is read for the opener as the panel reads it; the other
         // hints' ⌃ reading is #3677's.
         let control = footer("ctrl+option+tab", [.control, .option])
-        #expect(control.lit.contains(4))
+        #expect(control.lit.contains(5))
         // The opener acts with nothing selected.
-        #expect(footer("option+tab", .option, selection: false).lit == [4])
+        #expect(footer("option+tab", .option, selection: false).lit == [5])
     }
 
     @Test("the side switch is the last hint everywhere")
@@ -212,13 +212,14 @@ struct JumpFooterLitTests {
         )
     }
 
-    @Test("the Windows line sheds Next app, then ⇥, then Apps")
+    @Test("the Windows line sheds ⌘↩, Next app, then ⇥, then Apps")
     func windowsShedOrder() {
         LocalizationManager.shared.select("en")
         let slots = windows().windowsSlots(held: [])
-        #expect(JumpFooter.kept(slots, shown: nil) == Array(0...6))
-        #expect(JumpFooter.kept(slots, shown: 6) == [0, 1, 2, 3, 4, 6])
-        #expect(JumpFooter.kept(slots, shown: 5) == [0, 1, 2, 3, 4])
+        #expect(JumpFooter.kept(slots, shown: nil) == Array(0...7))
+        #expect(JumpFooter.kept(slots, shown: 7) == [0, 1, 2, 3, 5, 6, 7])
+        #expect(JumpFooter.kept(slots, shown: 6) == [0, 1, 2, 3, 5, 7])
+        #expect(JumpFooter.kept(slots, shown: 5) == [0, 1, 2, 3, 5])
         #expect(JumpFooter.kept(slots, shown: 4) == [0, 1, 2, 3])
         #expect(JumpFooter.kept(slots, shown: 3) == [0, 1, 2])
         let drawn = windows().windowsDrawn(held: [], level: 0, shown: 6)

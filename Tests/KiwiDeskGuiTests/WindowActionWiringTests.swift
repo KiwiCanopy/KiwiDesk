@@ -35,8 +35,15 @@ struct WindowActionWiringTests {
     /// some apps ignore a menu press while in the background.
     @Test("New Window activates the app before it presses")
     func activateBeforePress() throws {
-        let body = try SourceScan.functionBody(
+        let command = try SourceScan.functionBody(
             of: "newWindow",
+            in: "KiwiCore+WindowActions.swift",
+            under: "Commands"
+        )
+        // The verb asks the shared press to activate (#3704).
+        #expect(command.contains("activates: true"))
+        let body = try SourceScan.functionBody(
+            of: "pressNewWindowRow",
             in: "KiwiCore+WindowActions.swift",
             under: "Commands"
         )
