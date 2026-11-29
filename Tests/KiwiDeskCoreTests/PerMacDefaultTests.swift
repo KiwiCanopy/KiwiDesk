@@ -164,4 +164,48 @@ struct PerMacDefaultTests {
         core.storeDefaultSetup("Work")
         #expect(try Data(contentsOf: file) != before)
     }
+
+    /// The same count, other screens: the live default is the
+    /// current profile, and it takes them too (the no-apply arm).
+    @Test("a same-count swap stores the setup under the live default")
+    func sameCountSwapStores() throws {
+        let core = makeCore()
+        connect(core, ["A", "B"])
+        try core.persistProfile(named: "Work", modes: nil)
+        try core.profiles.setDefault(name: "Work")
+        connect(core, ["X", "Y"])
+        #expect(core.profiles.currentName == "Work")
+        let work = try core.profiles.read(name: "Work")
+        #expect(work.set(matching: ["X:100x100", "Y:100x100"]) != nil)
+        #expect(work.set(matching: ["A:100x100", "B:100x100"]) != nil)
+    }
+
+    /// A re-choice after an edit or a delete is no screen report.
+    @Test("a re-choice with no screen report stores nothing")
+    func reChoiceStoresNothing() throws {
+        let core = makeCore()
+        connect(core, ["A", "B"])
+        try core.persistProfile(named: "Work", modes: nil)
+        connect(core, ["X", "Y"])
+        try core.profiles.setDefault(name: "Work")
+        core.handleMonitorChange()
+        let work = try core.profiles.read(name: "Work")
+        #expect(work.set(matching: core.liveFingerprints) == nil)
+    }
+
+    /// Last used with this many screens: a load on screens of
+    /// another count records nothing.
+    @Test("a load on another count records nothing")
+    func otherCountLoadRecordsNothing() throws {
+        let core = makeCore()
+        connect(core, ["A", "B"])
+        try core.persistProfile(named: "Pair", modes: nil)
+        connect(core, ["X", "Y"])
+        try core.persistProfile(named: "Other", modes: nil)
+        connect(core, ["C"])
+        try core.persistProfile(named: "Solo", modes: nil)
+        try core.loadProfile(named: "Pair")
+        #expect(last(core, 2) == "Other")
+        #expect(last(core, 1) == "Solo")
+    }
 }

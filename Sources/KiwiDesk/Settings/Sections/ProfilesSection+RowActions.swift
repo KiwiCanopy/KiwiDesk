@@ -43,9 +43,8 @@ extension ProfilesSection {
         )
     }
 
-    /// Inline text link to set profile as default. Greyed on a
-    /// dormant row, which cannot load as a fallback (#1530); the
-    /// row's own caption says why.
+    /// Inline text link to make the profile this Mac's default for
+    /// its count; a dormant one may be (#3648).
     func makeDefaultLink(
         _ summary: ProfileSummary
     ) -> some View {
@@ -58,16 +57,6 @@ extension ProfilesSection {
         .buttonStyle(.plain)
         .font(.caption)
         .linkHover()
-        .disabled(summary.isDormant)
-        .help(
-            summary.isDormant
-                ? L(
-                    "profiles.make_default.dormant_help",
-                    "Load this profile once so it has a screen "
-                        + "setup; then it can be the default."
-                )
-                : ""
-        )
     }
 
     /// A default is per screen count, so the link names its count

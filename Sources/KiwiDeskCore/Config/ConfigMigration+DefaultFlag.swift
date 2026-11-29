@@ -4,9 +4,9 @@ import Foundation
 /// per-Mac default ruling): a count's default is this Mac's,
 /// `machine.json`'s `default_profile`, and a flag cannot tell an
 /// automatic default from a chosen one, so it seeds nothing there.
-/// `KiwiCore.seedLastProfiles` reads the flags first, from bytes
-/// migrated short of this step (`migratedKeepingDefaultFlags`), and
-/// seeds `last_profile` alone. Reaches a profile root and a bundle's
+/// `ProfileManager.seedLastProfiles` seeds `last_profile` alone,
+/// from the flags each file's own bytes carried at launch. Reaches
+/// a profile root and a bundle's
 /// `profiles[]`; `gui.json` carries no profile
 /// (`DefaultFlagMigrationTests`).
 extension ConfigMigration {

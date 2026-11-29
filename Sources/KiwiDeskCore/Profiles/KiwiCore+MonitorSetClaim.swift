@@ -86,7 +86,8 @@ extension KiwiCore {
         var profile = try profiles.read(name: name)
         let live = liveFingerprints
         var released: [String] = []
-        if !live.isEmpty, profile.monitorCount == live.count {
+        let chosenHere = !live.isEmpty && profile.monitorCount == live.count
+        if chosenHere {
             released = try handOver(live, to: &profile)
         }
         // Explicit user load: the profile's spaces become
@@ -96,7 +97,9 @@ extension KiwiCore {
             profile: profile,
             cause: .explicit
         )
-        recordLastUsed(named: name)
+        // Last used with this many screens, only where it was
+        // chosen with them.
+        if chosenHere { recordLastUsed(named: name) }
         return released
     }
 

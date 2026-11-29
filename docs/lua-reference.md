@@ -9669,8 +9669,7 @@ end)
   screen count.
 
 `save_profile` and `load_profile` also hand the connected screen
-setup to that profile, and `set_default_profile` refuses a profile
-that holds no setup (see [Profile Screen
+setup to that profile (see [Profile Screen
 Setups](#profile-screen-setups)).
 
 :::unreleased
@@ -9941,12 +9940,12 @@ in this order:
    that cannot fire stands aside.
 2. **Exact match** — a profile stores exactly the connected screens
    → loaded clean.
-3. **Count default** — the profile marked `default` for that screen
-   count → loaded with the dirty flag.
+3. **Count default** — the default for that screen count → loaded
+   with the dirty flag.
 
    :::unreleased
    The default is this Mac's, set by `set_default_profile` or
-   **make default**. Loading it on a settled screen change saves the
+   **make default**. Loading it once the screens settle saves the
    connected screens' numbering under it, so it loads clean from
    then on.
    :::
@@ -10012,17 +10011,18 @@ from another profile, the command returns the names and why:
 `{"taken_from": ["Work"], "reason": "…"}`; otherwise it returns
 nothing. The first start after updating, and restoring a
 backup, settle every set several profiles hold onto the one that
-loads it today (the alphabetically first); if that leaves the
-count's default without a set, the default moves to the profile
-that kept it. After that, start-up, a
+loads it today (the alphabetically first). After that, start-up, a
 screen change and a Desktop binding never move a set, so two
 hand-edited profiles that hold the same set still resolve as
 before. A profile left with no set is *dormant*:
 its file keeps `"monitor_sets": []` beside `"monitor_count"`, it is
 never picked by its screens (a Desktop binding still loads it), it
-still loads by name, and it takes a set back on its next load. A
-dormant profile loses its default flag; the profile that took its
-set becomes the default unless the count already has another.
+still loads by name, and it takes a set back on its next load.
+
+:::unreleased
+A dormant profile that is its count's default stays the default,
+and loads for that count's screens when no profile holds them.
+:::
 
 #### list_monitor_sets, forget_monitor_set
 
@@ -10082,7 +10082,6 @@ stripped, grouped by namespace — `set_gap_override` becomes
 ```jsonc
 {
   "name": "Desk One",
-  "default": true,            // this count's fallback profile
   "monitor_sets": [
     { "monitors": ["Built-in Retina Display:1728x1117"] }
   ],

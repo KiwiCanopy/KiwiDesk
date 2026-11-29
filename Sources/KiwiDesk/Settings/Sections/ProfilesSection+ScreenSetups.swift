@@ -37,17 +37,10 @@ extension ProfilesSection {
     }
 
     private func dormantCaption(_ summary: ProfileSummary) -> String {
-        summary.isDefault
-            ? L(
-                "profiles.sets.dormant_default",
-                "No screen setup yet, so it isn't loaded as the "
-                    + "default — it takes one when you load it."
-            )
-            : L(
-                "profiles.sets.dormant",
-                "No screen setup yet — load it once to give it one; "
-                    + "then it can be the default."
-            )
+        L(
+            "profiles.sets.dormant",
+            "No screen setup yet — it takes one when you load it."
+        )
     }
 
     /// One setup: a passive capsule naming its screens.

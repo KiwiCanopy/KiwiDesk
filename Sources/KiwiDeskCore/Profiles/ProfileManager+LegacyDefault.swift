@@ -17,8 +17,9 @@ extension ProfileManager {
     }
 
     /// Every profile file below the strip's format that carries a
-    /// `true` flag, read from its bytes migrated short of the strip
-    /// (so an older file has its id). Reads, never writes.
+    /// `true` flag: the flag read from the file's own bytes, never
+    /// renamed, and its id, name and count from the bytes migrated
+    /// whole (so an older file has its id). Reads, never writes.
     static func legacyDefaults(in directory: URL) -> [LegacyDefault] {
         let files =
             (try? FileManager.default.contentsOfDirectory(
@@ -31,14 +32,14 @@ extension ProfileManager {
                 let stamp = try? JSONSerialization.jsonObject(with: raw)
                     as? [String: Any],
                 (stamp["format"] as? Int ?? 0)
-                    < ConfigMigration.defaultFlagProfileFormat
+                    < ConfigMigration.defaultFlagProfileFormat,
+                stamp[ConfigMigration.retiredDefaultFlagKey] as? Bool
+                    == true
             else { return nil }
-            let data = ConfigMigration.migratedKeepingDefaultFlags(raw) ?? raw
+            let data = ConfigMigration.migrated(raw) ?? raw
             guard
                 let root = try? JSONSerialization.jsonObject(with: data)
                     as? [String: Any],
-                root[ConfigMigration.retiredDefaultFlagKey] as? Bool
-                    == true,
                 let name = root["name"] as? String,
                 let id = (root["id"] as? String).map(ProfileID.init(raw:)),
                 let count = Self.legacyCount(of: root), count > 0

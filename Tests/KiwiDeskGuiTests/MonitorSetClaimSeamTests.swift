@@ -102,8 +102,8 @@ struct MonitorSetClaimSeamTests {
         ],
         "storeDefaultSetup(": [
             // Declaration, and the one monitor-change caller: a
-            // count's default loaded at a settled change takes the
-            // setup nobody holds, stripping nothing (#3648, ruled).
+            // count's default loaded for a settled screen report takes
+            // the setup nobody holds, stripping nothing (#3648, ruled).
             "KiwiCore+DefaultSetup.swift": 1,
             "KiwiCore+MonitorChange.swift": 1,
         ],

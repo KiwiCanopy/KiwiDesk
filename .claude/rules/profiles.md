@@ -1146,7 +1146,8 @@ through the decode they start with (a restore's replace writes
 only after discarding the file): the decoder refuses that file, so a
 write would replace a setup it never read — on a synced config
 folder, another Mac's. A sequence that writes something else first
-refuses before it (the Lua adoption's ledger). A raw rewrite beside the doors asks the one predicate,
+refuses before it (the Lua adoption's ledger). A raw rewrite
+beside the doors asks the one predicate,
 `NewerFormatOnDisk.newerFormat(of:knows:)`, first, as the app-wide
 strip does, unless it rewrites only below the current format by
 construction, as `MigrationBackup` does. Every raw `.write(to:)` in
@@ -2026,7 +2027,10 @@ loaded with it. The obligations:
   claiming door registers in `MonitorSetClaimSeamTests`' census
   with its reason, and one on those paths is refused. The ruled
   monitor-change exception is `storeDefaultSetup` (#3648): a
-  count's default loaded at a settled screen change takes the
+  count's default loaded for a screen report
+  (`handleScreenChange`: a settled change or a same-count report,
+  never an in-between report or a re-choice after an edit) takes
+  the
   setup no profile holds, stripping nothing, and stands down
   while `sync.adopting` is raised. The one-time exception is
   `settleSharedSets`, the one-time settle at the

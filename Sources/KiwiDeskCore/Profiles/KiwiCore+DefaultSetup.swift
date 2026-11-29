@@ -8,8 +8,9 @@ extension KiwiCore {
     /// per-Mac default ruling): a default is deliberate, so its
     /// Screen pins stick as Use's do. A ruled exception to "a
     /// monitor change never claims", and no claim: nothing holds the
-    /// setup, so nothing is stripped. Run at a settled screen change
-    /// alone, never during a sync's adoption. The #36 fit is now
+    /// setup, so nothing is stripped. Run for a screen report alone —
+    /// never an in-between one or a re-choice after an edit — and
+    /// never during a sync's adoption. The #36 fit is now
     /// exact, so the profile reads clean.
     func storeDefaultSetup(_ name: String) {
         let live = liveFingerprints

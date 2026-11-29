@@ -24147,7 +24147,8 @@ consequences:
   something; it loads only while its count is the connected one. A
   deleted profile leaves its count with no default and no last
   used, and no profile inherits either. A default that loads at a
-  settled screen change takes the connected setup in its live
+  screen report, never an in-between one, takes the
+  connected setup in its live
   order, so its Screen pins stick, the one monitor-change write of
   a profile. The crossing strips every stored flag and seeds only
   `last_profile` from it, the alphabetically first per count, read

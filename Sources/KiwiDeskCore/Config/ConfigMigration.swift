@@ -69,8 +69,6 @@ public enum ConfigMigration {
         migratingPinsOntoNumbers,
         migratingSplitsOntoNumbers,
         migratingBarMapsOntoNumbers,
-        // Last, so `migratedKeepingDefaultFlags` can stop short of
-        // it (#3648).
         migratingDefaultFlagOut,
     ]
 
@@ -166,22 +164,13 @@ public enum ConfigMigration {
         migrated(data, keepingMachineLeaves: true)
     }
 
-    /// `data` migrated short of the `"default"` strip, nil where
-    /// nothing migrates — what the last-used seeding reads the flags
-    /// from (#3648, `KiwiCore.seedLastProfiles`).
-    static func migratedKeepingDefaultFlags(_ data: Data) -> Data? {
-        migrated(data, keepingMachineLeaves: true, keepingFlags: true)
-    }
-
     private static func migrated(
         _ data: Data,
-        keepingMachineLeaves: Bool,
-        keepingFlags: Bool = false
+        keepingMachineLeaves: Bool
     ) -> Data? {
         guard needsMigration(data) else { return nil }
         var current = data
-        let kept = keepingFlags ? Array(steps.dropLast()) : steps
-        let run = keepingMachineLeaves ? kept : kept + [machineLeavesStep]
+        let run = keepingMachineLeaves ? steps : steps + [machineLeavesStep]
         for step in run {
             if let next = step(current) {
                 current = next
