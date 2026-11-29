@@ -17,7 +17,9 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
     private var window: NSWindow?
 
     /// What a screen report does to the window: show a newer ask,
-    /// close one for screens no longer connected, or keep it.
+    /// close one for screens no longer connected, or keep it. An
+    /// unannounced ask for other screens — a same-count swap —
+    /// replaces an open window, never opens one.
     enum Verdict: Equatable {
         case show, close, keep
     }
@@ -36,7 +38,7 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
         guard let open,
             !MonitorSet(monitors: open.fingerprints).matches(ask.fingerprints)
         else { return .keep }
-        return .close
+        return .show
     }
 
     /// `show` is the seam a test reads; the app shows the window.

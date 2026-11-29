@@ -147,7 +147,8 @@ final class NewScreenSetupModel: ObservableObject {
     }
 
     /// Closes on success, and on screens that changed since the ask,
-    /// whose own report asks again; any other refusal stays to say why.
+    /// whose report owes its own answer; any other refusal stays to
+    /// say why.
     private func run(_ act: () throws -> Any) {
         do {
             _ = try act()

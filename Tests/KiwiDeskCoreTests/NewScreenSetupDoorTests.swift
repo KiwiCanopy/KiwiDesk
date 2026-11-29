@@ -118,16 +118,23 @@ struct NewScreenSetupDoorTests {
         let core = try deskOnNewPair()
         core.execute("create_space", args: [.string("42")])
         #expect(core.state.workspaces[SpaceID("42")] != nil)
+        // An unsaved layout an explicit load would put back.
+        let space = try #require(core.state.workspaces.activeSpace)
+        let saved = try #require(core.state.workspaces[space]?.mode)
+        let picked: LayoutMode = saved == .monocle ? .stack : .monocle
+        core.execute("set_mode", args: [.string(picked.rawValue)])
+        #expect(core.state.workspaces[space]?.mode == picked)
         try core.useForNewScreens(
             named: "Desk",
             order: core.newScreenSetupOrder(for: "Desk"),
             alwaysUse: false
         )
         #expect(core.state.workspaces[SpaceID("42")] != nil)
+        #expect(core.state.workspaces[space]?.mode == picked)
         #expect(core.profiles.lastProfile(count: 2)?.name == "Desk")
     }
 
-    @Test("a stale three-screen order draws no number past the screens")
+    @Test("a stale three-screen order draws only connected screens")
     func staleOrderIsSafe() throws {
         let core = try deskOnNewPair()
         let stale = ScreenOrder(
@@ -135,6 +142,8 @@ struct NewScreenSetupDoorTests {
         )
         let screens = core.newScreenSetupScreens(for: nil, in: stale)
         #expect(screens.map(\.display.id) == [dell.id, laptop.id])
+        // A transient: the window closes on the report that made it.
+        #expect(screens.map(\.number) == [2, 3])
     }
 
     @Test("twins are two screens in the picture")

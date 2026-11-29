@@ -42,7 +42,11 @@ struct NewScreenSetupWindowTests {
     func presentObeysTheTour() throws {
         let core = try core()
         var shown: [NewScreenSetup] = []
-        let ask = NewScreenSetup(screenCount: 2, suggested: nil)
+        let ask = NewScreenSetup(
+            screenCount: 2,
+            suggested: nil,
+            fingerprints: []
+        )
         func present(_ announcing: Bool, tour: Bool) {
             NewScreenSetupWindow.present(
                 ask,
@@ -78,7 +82,7 @@ struct NewScreenSetupWindowTests {
         }
         #expect(verdict(nil, false) == .close)
         #expect(verdict(ask(["B", "A"]), false) == .keep)
-        #expect(verdict(ask(["A", "C"]), false) == .close)
+        #expect(verdict(ask(["A", "C"]), false) == .show)
         #expect(verdict(ask(["A", "C"]), true) == .show)
         #expect(verdict(ask(["A", "C"]), true, tour: true) == .close)
         #expect(
@@ -103,7 +107,11 @@ struct NewScreenSetupWindowTests {
     func window() throws {
         LocalizationManager.shared.select("en")
         let model = NewScreenSetupModel(
-            ask: NewScreenSetup(screenCount: 2, suggested: nil),
+            ask: NewScreenSetup(
+                screenCount: 2,
+                suggested: nil,
+                fingerprints: []
+            ),
             core: try core(),
             close: {}
         )
@@ -118,7 +126,11 @@ struct NewScreenSetupWindowTests {
     func standardPreselectsNew() throws {
         let core = try core(saving: ["Desk"])
         let model = NewScreenSetupModel(
-            ask: NewScreenSetup(screenCount: 2, suggested: nil),
+            ask: NewScreenSetup(
+                screenCount: 2,
+                suggested: nil,
+                fingerprints: []
+            ),
             core: core,
             close: {}
         )
@@ -132,7 +144,11 @@ struct NewScreenSetupWindowTests {
     func suggestionPicksUse() throws {
         let core = try core(saving: ["Desk"])
         let model = NewScreenSetupModel(
-            ask: NewScreenSetup(screenCount: 2, suggested: "Desk"),
+            ask: NewScreenSetup(
+                screenCount: 2,
+                suggested: "Desk",
+                fingerprints: []
+            ),
             core: core,
             close: {}
         )
@@ -148,7 +164,11 @@ struct NewScreenSetupWindowTests {
         let core = try core(saving: ["Desk"])
         var closed = false
         let model = NewScreenSetupModel(
-            ask: NewScreenSetup(screenCount: 2, suggested: "Desk"),
+            ask: NewScreenSetup(
+                screenCount: 2,
+                suggested: "Desk",
+                fingerprints: []
+            ),
             core: core,
             close: { closed = true }
         )
@@ -165,7 +185,8 @@ struct NewScreenSetupWindowTests {
             ask: NewScreenSetup(
                 screenCount: 2,
                 suggested: "Couch",
-                boundDesktop: 3
+                boundDesktop: 3,
+                fingerprints: []
             ),
             core: core,
             close: {}
@@ -181,7 +202,11 @@ struct NewScreenSetupWindowTests {
         let core = try core(saving: ["Desk"])
         var closed = false
         let model = NewScreenSetupModel(
-            ask: NewScreenSetup(screenCount: 2, suggested: "Desk"),
+            ask: NewScreenSetup(
+                screenCount: 2,
+                suggested: "Desk",
+                fingerprints: []
+            ),
             core: core,
             close: { closed = true }
         )
@@ -212,7 +237,11 @@ struct NewScreenSetupWindowTests {
         )
         #expect(
             NewScreenSetupWords.status(
-                NewScreenSetup(screenCount: 2, suggested: "Desk")
+                NewScreenSetup(
+                    screenCount: 2,
+                    suggested: "Desk",
+                    fingerprints: []
+                )
             ).hasSuffix("For now, they use Desk.")
         )
     }

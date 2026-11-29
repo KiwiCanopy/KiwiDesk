@@ -19,7 +19,7 @@ public struct NewScreenSetup: Sendable, Equatable {
         screenCount: Int,
         suggested: String?,
         boundDesktop: Int? = nil,
-        fingerprints: [String] = []
+        fingerprints: [String]
     ) {
         self.screenCount = screenCount
         self.suggested = suggested
