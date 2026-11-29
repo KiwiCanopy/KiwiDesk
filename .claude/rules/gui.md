@@ -2532,10 +2532,14 @@ press its own written chord names, and that press acts** — a
 Desktops hint through its `DesktopsHint` chord, a Windows pick
 through `JumpPick`, the opener through `JumpKey.isOpener` and
 `isBack` — never a modifier test beside them; a bare key lights
-only as ↩'s pick. **The side switch is the last hint on every
+only as ↩'s pick. **Each hint reads the set its own key reads**
+(#3677): a pick hint the latched `modifiers`, Tab, the opener and
+its back chord the footer's `now`, ⌃ counted, which the model
+publishes from the same `noteModifiers` call
+(`JumpStaleModifierTests` ▸ `footerLightsJump`). **The side switch is the last hint on every
 side**, lit wherever `JumpKey` reads Tab as a side step, so a
 hint added after it takes its light. A line fits on its widest
-held state, and the Windows line sheds by `JumpFooterSlot.Role`,
+held state, every pair in `JumpFooter.fittingStates`, and the Windows line sheds by `JumpFooterSlot.Role`,
 never by position (`JumpFooterLitTests`). The argument is
 `docs/design-decisions.md` ▸ *The footer lights one hint*, as
 amended by #3667.

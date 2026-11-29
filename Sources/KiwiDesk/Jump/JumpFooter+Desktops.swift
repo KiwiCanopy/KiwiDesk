@@ -51,7 +51,7 @@ extension JumpFooter {
         guard let desktops else { return [] }
         let enter = JumpKey.returnKey
         let digit = UInt16(JumpKey.digitRows[0])
-        let next = DesktopsHint(text: sideHint(modifiers))
+        let next = DesktopsHint(text: sideHint(now))
         let digits =
             desktops.digits > 1
             ? "⌘1–\(desktops.digits)" : "⌘1"

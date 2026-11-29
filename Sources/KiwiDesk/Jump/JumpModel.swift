@@ -9,8 +9,7 @@ import KiwiDeskCore
 final class JumpModel: ObservableObject {
     @Published private(set) var list: JumpList
     @Published private(set) var scope: JumpScope = .windows
-    /// The View side's lines, read fresh on each entry to it
-    /// (#2309).
+    /// The View side's lines, read fresh on each entry (#2309).
     @Published var view: ViewPickList?
     /// The Shortcuts side's sheet, read fresh on each entry to it
     /// (#2246).
@@ -25,8 +24,7 @@ final class JumpModel: ObservableObject {
     var shortcutCount: Int?
     /// The scroll the Shortcuts side's keys last asked for.
     @Published var sheetScroll = SheetScroll()
-    /// The Desktops side's reading and selection, read fresh on
-    /// each entry to it (#1229).
+    /// The Desktops side's reading and selection, fresh (#1229).
     @Published var desktops: DesktopsState?
     /// Its windows' app icons, read with it.
     @Published var desktopIcons: [pid_t: NSImage] = [:]
@@ -36,10 +34,11 @@ final class JumpModel: ObservableObject {
     @Published var desktopsSwell: DesktopsSwell?
     @Published private(set) var commandHeld = false
     @Published private(set) var shiftHeld = false
-    /// ⌥ previews Swap here (#2885).
     @Published private(set) var optionHeld = false
-    /// Bumped each time the panel becomes key; the field takes the
-    /// focus on every bump.
+    /// ⇧⌥⌘⌃ as held now, stale or not, which Tab and the opener's
+    /// footer hints read (#3677).
+    @Published private(set) var pressedModifiers: NSEvent.ModifierFlags = []
+    /// Bumped each time the panel becomes key; the field focuses.
     @Published private(set) var fieldFocusRequests = 0
 
     func requestFieldFocus() { fieldFocusRequests += 1 }
@@ -292,8 +291,7 @@ final class JumpModel: ObservableObject {
         self.pick(index, pick)
     }
     /// Modifiers still held from the chord that opened or stepped
-    /// the panel: none counts for a pick, a click or the lit hint
-    /// until it is let go (#3168).
+    /// the panel: none counts for a pick until it is let go (#3168).
     private(set) var staleModifiers: NSEvent.ModifierFlags = []
 
     /// The opener or a step fired with `flags` held.
@@ -314,6 +312,10 @@ final class JumpModel: ObservableObject {
     func noteModifiers(_ held: NSEvent.ModifierFlags) {
         // A modifier let go is fresh from then on.
         staleModifiers.formIntersection(held)
+        let pressed = held.intersection(
+            [.shift, .option, .command, .control]
+        )
+        if pressed != pressedModifiers { pressedModifiers = pressed }
         let flags = pickModifiers(held)
         let command = flags.contains(.command)
         let shift = flags.contains(.shift)

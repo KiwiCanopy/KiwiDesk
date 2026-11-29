@@ -205,7 +205,7 @@ struct JumpPanelShapeTests {
         // Asked of the footer's own call: the rows read the same
         // flag for their way-here column.
         let footer = try #require(footerFile.range(of: "JumpFooter("))
-        let call = footerFile[footer.lowerBound...].prefix(260)
+        let call = footerFile[footer.lowerBound...].prefix(320)
         #expect(call.contains("modifiers: model.heldModifiers"))
         #expect(call.contains("hasSelection: model.hasSelection"))
         // The field shows only the typing: its placeholder always,

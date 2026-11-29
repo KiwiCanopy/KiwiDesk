@@ -69,9 +69,11 @@ struct JumpFooterKeycapTests {
                 lastAppCombo: KeyCombo.parse("option+tab")
             )
             let level = levels.first { level in
-                JumpFooter.heldStates.allSatisfy {
-                    width(footer.windowsRow(held: $0, level: level))
-                        <= room
+                JumpFooter.fittingStates.allSatisfy {
+                    let held = NSEvent.ModifierFlags(rawValue: $0.latched)
+                    let row = footer.holding($0)
+                        .windowsRow(held: held, level: level)
+                    return width(row) <= room
                 }
             }
             print("footer keycaps \(code): \(level.map(String.init) ?? "-")")
@@ -142,8 +144,9 @@ struct JumpFooterKeycapTests {
             "case.collapsed(letlevel):windowsStable(level)",
             "windowsRow(held:modifiers,level:levels,shown:shown,"
                 + "lit:lit)}}row([],fixed:false)",
-            "ForEach(Self.heldStates,id:\\.rawValue){"
-                + "windowsRow(held:$0,level:level).hidden()}",
+            "ForEach(fittingWindows(level),id:\\.self){stateinholding(state)"
+                + ".windowsRow(held:NSEvent.ModifierFlags(rawValue:"
+                + "state.latched),level:level).hidden()}",
             "windowsRow(held:modifiers,level:level,lit:lit)",
             "collapsed.contains(index)&&!slot.held",
             // The row draws what `windowsDrawn` decided.

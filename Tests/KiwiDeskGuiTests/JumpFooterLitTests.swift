@@ -183,11 +183,11 @@ struct JumpFooterLitTests {
             footers.append(desktops(state))
         }
         for footer in footers {
-            for held in JumpFooter.heldStates {
-                let shown = footer.holding(held)
+            for state in JumpFooter.fittingStates {
+                let shown = footer.holding(state)
                 #expect(
-                    shown.hints.last == shown.sideHint(held),
-                    "\(footer.scope) \(held)"
+                    shown.hints.last == shown.sideHint(shown.now),
+                    "\(footer.scope) \(state)"
                 )
             }
         }
@@ -205,9 +205,7 @@ struct JumpFooterLitTests {
         #expect(chrome.contains("reversed(),id:\\.self){stable($0)}"))
         #expect(
             chrome.contains(
-                "ForEach(Self.heldStates,id:\\.rawValue){heldin"
-                    + "letfooter=holding(held)"
-                    + "footer.row(Array(footer.hints.prefix(shown))).hidden()}"
+                "ForEach(fittingLines(shown),id:\\.self){row($0).hidden()}"
             )
         )
     }

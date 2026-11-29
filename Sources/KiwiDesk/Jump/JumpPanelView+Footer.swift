@@ -12,6 +12,7 @@ extension JumpPanelView {
             footer: JumpFooter(
                 scope: model.scope,
                 modifiers: model.heldModifiers,
+                heldNow: model.pressedModifiers,
                 hasSelection: model.hasSelection,
                 selectionSwaps: !opens && selected?.swapBlock == nil,
                 selectionMoves: !opens && selected?.moveBlock == nil,
