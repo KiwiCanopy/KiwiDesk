@@ -24,6 +24,7 @@ struct JumpNewWindowTests {
 
     private func makeCore(
         visible: Int = 1,
+        minimized: [WindowID] = [],
         pressAnswers: Bool = true,
         running: Bool = true
     ) -> (KiwiCore, Recorder) {
@@ -37,10 +38,12 @@ struct JumpNewWindowTests {
             )
         }
         core.eventLoop.processIdentity.runs = { $0 == Self.pid }
-        core.openOrFocus.runningAppPID = { _ in running ? Self.pid : nil }
+        core.openOrFocus.runningAppPID = {
+            running && $0 == Self.notes ? Self.pid : nil
+        }
         core.openOrFocus.resolves = { $0 == Self.notes }
         core.openOrFocus.census = { _ in
-            KiwiCore.AppWindowCensus(visible: visible, minimized: [])
+            KiwiCore.AppWindowCensus(visible: visible, minimized: minimized)
         }
         core.openOrFocus.activate = { recorder.activated.append($0) }
         core.openOrFocus.openApp = { id, mode in
@@ -75,6 +78,15 @@ struct JumpNewWindowTests {
         #expect(recorder.pressed == [Self.pid])
         #expect(recorder.opened.map(\.0) == [Self.notes])
         #expect(recorder.opened.map(\.1) == [.reopen])
+    }
+
+    @Test("a minimized window counts as shown; an app row owes its follow")
+    func minimizedShowsAndAppRowOwes() {
+        let (core, recorder) = makeCore(visible: 0, minimized: [WindowID(5)])
+        #expect(core.openNewWindow(.app("App.Test.Notes")))
+        #expect(recorder.activated == [Self.pid])
+        #expect(recorder.opened.isEmpty)
+        #expect(core.launchFollow.owed() == Self.notes)
     }
 
     @Test("a press that opens nothing retires the follow")
@@ -128,18 +140,19 @@ struct JumpNewWindowTests {
             core.state.workspaces.assign(SpaceID(space), to: areas[area])
         }
         core.state.workspaces.activate(SpaceID(1))
-        var pressed: [pid_t] = []
+        var pressed: [SpaceID?] = []
         core.openOrFocus.runningAppPID = { _ in Self.pid }
         core.openOrFocus.census = { _ in
             KiwiCore.AppWindowCensus(visible: 1, minimized: [])
         }
         core.openOrFocus.activate = { _ in }
-        core.windowActions.newWindow = { pid, done in
-            pressed.append(pid)
+        // The Space is active by the press, so the window arrives
+        // there.
+        core.windowActions.newWindow = { _, done in
+            pressed.append(core.state.workspaces.activeSpace)
             done(true)
         }
         core.openNewWindow(.app(Self.notes), on: areas[1])
-        #expect(core.state.workspaces.activeSpace == SpaceID(4))
-        #expect(pressed == [Self.pid])
+        #expect(pressed == [SpaceID(4)])
     }
 }

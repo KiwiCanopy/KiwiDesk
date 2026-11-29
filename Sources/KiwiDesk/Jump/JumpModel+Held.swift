@@ -22,7 +22,7 @@ extension JumpModel {
     var opensNewWindow: Bool {
         guard scope == .windows else { return false }
         if let entry = list.selected?.entry {
-            return !EventLoop.isOwnProcess(entry.pid)
+            return entry.pid != ProcessInfo.processInfo.processIdentifier
         }
         return list.selection != nil || list.stripApp != nil
     }

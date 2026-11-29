@@ -250,7 +250,8 @@ private struct MoveHereAction: ViewModifier {
             .modifier(
                 NamedAction(
                     name: JumpAppText.newWindowAction,
-                    offered: !EventLoop.isOwnProcess(entry.pid)
+                    offered: entry.pid
+                        != ProcessInfo.processInfo.processIdentifier
                 ) { run(.newWindow) }
             )
     }

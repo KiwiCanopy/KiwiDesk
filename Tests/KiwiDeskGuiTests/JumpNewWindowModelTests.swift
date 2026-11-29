@@ -165,7 +165,8 @@ struct JumpNewWindowModelTests {
         let row = try squash("JumpRowView.swift")
         #expect(
             row.contains(
-                "name:JumpAppText.newWindowAction,offered:true"
+                "name:JumpAppText.newWindowAction,offered:entry.pid"
+                    + "!=ProcessInfo.processInfo.processIdentifier"
                     + "){run(.newWindow)}"
             )
         )
@@ -189,7 +190,22 @@ struct JumpNewWindowModelTests {
                 "Button(JumpAppText.newWindowAction,action:onNewWindow)"
             )
         )
+        let footer = try squash("JumpPanelView+Footer.swift")
+        #expect(footer.contains("opensNewWindow:model.opensNewWindow"))
+        // ⌘↩ is a pick the opener's stale modifiers leave alone.
+        #expect(JumpKey.newWindow.picks)
         let controller = try squash("JumpPanelController+Apps.swift")
+        #expect(
+            controller.contains(
+                "model.onNewWindow={[weakself]inself?.requestNewWindow($0)}"
+            )
+        )
+        #expect(
+            controller.contains(
+                "model.newWindowRefusal={[weakself]in"
+                    + "self?.core.newWindowRefusal($0)}"
+            )
+        )
         #expect(
             controller.contains("core.openNewWindow(target,on:hubArea)")
         )

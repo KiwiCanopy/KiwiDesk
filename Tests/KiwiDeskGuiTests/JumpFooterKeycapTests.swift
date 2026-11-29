@@ -51,10 +51,10 @@ struct JumpFooterKeycapTests {
         // How many `collapseOrder` slots each draws as keycaps; nil
         // where even all four leave a held state too wide, so the
         // line sheds from the end.
-        // ⌘↩ New window joined (#3704): most languages collapse two
-        // or three hints more.
+        // ⌘↩ New window joined (#3704), collapsing first to its own
+        // keycap: English then draws it as ⌘↩ alone.
         let pinned: [String: Int?] = [
-            "de": 4, "en": 2, "es": 3, "fr": 3, "it": 3, "ja": 3,
+            "de": 4, "en": 1, "es": 3, "fr": 3, "it": 3, "ja": 3,
             "ko": 0, "pt-BR": 3, "ru": nil, "zh-Hans": 0,
             "zh-Hant": 0,
         ]
