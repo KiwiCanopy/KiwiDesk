@@ -94,6 +94,23 @@ struct LookCardDeskTests {
         #expect(desk.windows.map(\.appName).contains("App 2"))
     }
 
+    /// A maximized window fills its screen while its slot stays a
+    /// third of it: the card draws where the window is sent.
+    @Test("The Current card takes the issued frames, not the slots")
+    func issuedNotSlots() throws {
+        let core = makeCore()
+        core.execute("toggle_maximized")
+        let live = try liveFrames(core)
+        let slots = core.tiler.calculatedFrames(
+            state: core.state,
+            recording: false
+        )
+        // Control: the maximize moves the window off its slot.
+        #expect(live[WindowID(1)] != nil)
+        #expect(live[WindowID(1)] != slots[WindowID(1)])
+        #expect(frames(try liveDesk(core))[WindowID(1)] == live[WindowID(1)])
+    }
+
     /// A card is a what-if pass: wearing another look never writes
     /// the live settings, whose hooks would retile the desk.
     @Test("A card never writes the live settings")
