@@ -16,8 +16,7 @@ extension SettingsModel {
         activeStandard = core.profiles.currentStandard
         activeStandardTitle = core.profiles.currentStandardTitle
         profileDirty = core.profiles.isDirty
-        duplicateDefaultCounts =
-            core.profiles.duplicateDefaultCounts()
+        let defaults = core.profiles.defaultIDs
         profileSummaries = core.profiles.allProfiles().map {
             profile in
             ProfileSummary(
@@ -26,8 +25,10 @@ extension SettingsModel {
                 count: profile.monitorCount,
                 sets: profile.monitorSets.map(\.sortedKey),
                 isDormant: profile.isDormant,
-                isUsableDefault: profile.isUsableDefault,
-                isDefault: profile.isDefault,
+                isDefault: ProfileManager.isDefault(
+                    profile,
+                    in: defaults
+                ),
                 matchesLive: profile.monitorSets.contains {
                     core.isConnectedMonitorSet($0.monitors)
                 },

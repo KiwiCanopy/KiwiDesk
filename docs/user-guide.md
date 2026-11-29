@@ -789,8 +789,13 @@ The rungs, in order:
    matching the moment you swap one out, unless you saved a set
    for the new hardware too.
 3. The **default for this screen count**, whatever screens are
-   plugged in. The first profile saved for a count becomes its
-   default; **make default** moves it.
+   plugged in.
+
+   :::unreleased
+   The default is this Mac's own: **make default** sets it, and
+   saving a profile never does. When it loads after you connect
+   screens, it saves them under it.
+   :::
 4. A **built-in Standard** for that screen count, or a line
    saying nothing matches.
 

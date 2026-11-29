@@ -8,8 +8,9 @@ import Foundation
 /// and composes the two files in one place.
 public struct MachineConfig: Codable, Equatable, Sendable {
     /// 1 = `desktop_spaces` (#2324); 2 = `desktop_area_spaces` keyed
-    /// by `N#id` (#3647 ▸ lane 3).
-    public static let currentFormat = 2
+    /// by `N#id` (#3647 ▸ lane 3); 3 = `default_profile` and
+    /// `last_profile`, this Mac's profile per screen count (#3648).
+    public static let currentFormat = 3
     /// The format whose `desktop_area_spaces` is keyed by screen
     /// number; an older file's fingerprint keys are dropped at read,
     /// memory that refills at the next Desktop switch.
@@ -22,10 +23,21 @@ public struct MachineConfig: Codable, Equatable, Sendable {
     /// by `N#id` area slot; a key an older build skips and its write
     /// drops: a split it cannot lay out.
     public var desktopAreaSpaces: [DesktopKey: [String: SpaceID]] = [:]
+    /// This Mac's default profile per screen count (#3648): loaded
+    /// silently where no profile holds the connected setup. Set only
+    /// by a deliberate act. Not a `GuiConfig` leaf: `ProfileManager`
+    /// reads and writes it, so a Lua-owned setup keeps it too.
+    public var defaultProfiles: [Int: ProfileID] = [:]
+    /// The profile last chosen per screen count on this Mac (#3648):
+    /// recorded only by a deliberate act, it preselects and never
+    /// loads on its own. Not a `GuiConfig` leaf, as above.
+    public var lastProfiles: [Int: ProfileID] = [:]
 
     public init() {}
 
-    /// The machine-local leaves of `config`.
+    /// The machine-local leaves of `config`; the two profile maps
+    /// are `ProfileManager`'s, so a writer of these leaves overlays
+    /// them on the stored file (`GuiConfigStore.save`).
     public init(of config: GuiConfig) {
         desktopSpaces = config.desktopSpaces
         desktopAreaSpaces = config.desktopAreaSpaces
@@ -43,6 +55,8 @@ public struct MachineConfig: Codable, Equatable, Sendable {
         case format
         case desktopSpaces = "desktop_spaces"
         case desktopAreaSpaces = "desktop_area_spaces"
+        case defaultProfiles = "default_profile"
+        case lastProfiles = "last_profile"
     }
 
     public init(from decoder: Decoder) throws {
@@ -63,12 +77,36 @@ public struct MachineConfig: Codable, Equatable, Sendable {
                 [DesktopKey: SpaceID].self,
                 forKey: .desktopSpaces
             ) ?? [:]
+        defaultProfiles = try Self.countMap(
+            container,
+            .defaultProfiles
+        )
+        lastProfiles = try Self.countMap(container, .lastProfiles)
         guard decoded >= Self.numberedAreaSpacesFormat else { return }
         desktopAreaSpaces =
             try container.decodeIfPresent(
                 [DesktopKey: [String: SpaceID]].self,
                 forKey: .desktopAreaSpaces
             ) ?? [:]
+    }
+
+    /// A `[count: ProfileID]` map, stored with string keys; a key
+    /// that is no positive count is dropped.
+    private static func countMap(
+        _ container: KeyedDecodingContainer<CodingKeys>,
+        _ key: CodingKeys
+    ) throws -> [Int: ProfileID] {
+        let raw =
+            try container.decodeIfPresent(
+                [String: ProfileID].self,
+                forKey: key
+            ) ?? [:]
+        var out: [Int: ProfileID] = [:]
+        for (count, id) in raw {
+            guard let count = Int(count), count > 0 else { continue }
+            out[count] = id
+        }
+        return out
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -83,6 +121,17 @@ public struct MachineConfig: Codable, Equatable, Sendable {
         let areas = desktopAreaSpaces.filter { $0.key.isIdentity }
         if !areas.isEmpty {
             try container.encode(areas, forKey: .desktopAreaSpaces)
+        }
+        for (key, map) in [
+            (CodingKeys.defaultProfiles, defaultProfiles),
+            (.lastProfiles, lastProfiles),
+        ] where !map.isEmpty {
+            try container.encode(
+                Dictionary(
+                    uniqueKeysWithValues: map.map { (String($0), $1) }
+                ),
+                forKey: key
+            )
         }
     }
 }

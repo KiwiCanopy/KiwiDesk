@@ -96,9 +96,10 @@ enum HomeCardContent {
                     "No profiles yet — start here"
                 )
             }
-            if let fallback = summaries.first(
-                where: \.isUsableDefault
-            ) {
+            // The connected count's default on this Mac (#3648).
+            if let fallback = summaries.first(where: {
+                $0.isDefault && $0.matchesConnectedCount
+            }) {
                 return L(
                     "home.card.profiles.subtitle",
                     "%1$d saved · %2$@ is default",

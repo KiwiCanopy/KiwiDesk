@@ -151,8 +151,6 @@ final class SettingsModel: ObservableObject {
     /// The user looks, the one in-memory copy of `looks.json`
     /// (#1684) — `refreshLooks` is its one writer.
     @Published var userLooks: [ShelfLook] = []
-    /// Screen counts where multiple profiles claim default flag.
-    @Published var duplicateDefaultCounts: [Int] = []
 
     /// Profile resolution summary snapshot refreshed by `refreshProfiles`
     /// (#678).

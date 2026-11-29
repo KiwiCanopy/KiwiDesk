@@ -17,13 +17,11 @@ private func makeCore() -> KiwiCore {
 
 private func profile(
     _ name: String,
-    _ sets: [[String]],
-    isDefault: Bool = false
+    _ sets: [[String]]
 ) -> Profile {
     Profile(
         name: name,
         monitorSets: sets.map { MonitorSet(monitors: $0) },
-        isDefault: isDefault,
         spaceModes: ["1": .bsp],
         settings: TilingSettings()
     )
@@ -62,7 +60,7 @@ struct MonitorSetSettleTests {
     func winnerKeepsIt() throws {
         let core = makeCore()
         try writeLegacy(core, profile("Work", [desk, vision]))
-        try writeLegacy(core, profile("Travel", [vision], isDefault: true))
+        try writeLegacy(core, profile("Travel", [vision]))
         let before = core.profiles.match(fingerprints: vision)
         #expect(before == .exact(try core.profiles.read(name: "Travel")))
 
@@ -79,20 +77,19 @@ struct MonitorSetSettleTests {
         )
     }
 
-    @Test("A profile left with no set goes dormant, its flag handed on")
+    @Test("A profile left with no set goes dormant, no default moved")
     func loserGoesDormant() throws {
         let core = makeCore()
         try writeLegacy(core, profile("Alpha", [desk]))
-        try writeLegacy(core, profile("Beta", [desk], isDefault: true))
+        try writeLegacy(core, profile("Beta", [desk]))
+        try core.profiles.setDefault(name: "Beta")
         let lines = try core.profiles.settleSharedSets()
-        #expect(try core.profiles.read(name: "Alpha").isUsableDefault)
         let beta = try core.profiles.read(name: "Beta")
         #expect(beta.isDormant)
-        #expect(!beta.isDefault)
         #expect(beta.monitorCount == 2)
-        // The fallback for an unknown two-screen setup moved, and
-        // the log says so.
-        #expect(lines.contains { $0.contains("'Alpha' is now the default") })
+        // This Mac's default stays where it was set (#3648).
+        #expect(core.profiles.defaultProfile(count: 2)?.name == "Beta")
+        #expect(!lines.contains { $0.contains("default") })
     }
 
     /// The update's launch: the files predate the manager, and a

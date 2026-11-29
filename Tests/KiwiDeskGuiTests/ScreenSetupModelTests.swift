@@ -167,26 +167,37 @@ struct ScreenSetupModelTests {
         #expect(model.cleanConfig.spacePins == core.livePins)
     }
 
-    @Test("Home names a default that can load, never a dormant one")
-    func homeNamesAUsableDefault() throws {
+    /// This Mac's default for the connected count, a dormant one
+    /// included (#3648); a default for another count is not named.
+    @Test("Home names this Mac's default for the connected count")
+    func homeNamesTheConnectedDefault() throws {
         LocalizationManager.shared.select("en")
         defer { LocalizationManager.shared.select(nil) }
         let core = makeCore()
-        try core.profiles.write(
-            Profile(
-                name: "Resting",
-                monitorSets: [],
-                monitorCount: 1,
-                isDefault: true,
-                spaceModes: [:],
-                settings: TilingSettings()
+        connect(core, ["A"])
+        for (name, count) in [("Resting", 1), ("Pair", 2)] {
+            try core.profiles.write(
+                Profile(
+                    name: name,
+                    monitorSets: [],
+                    monitorCount: count,
+                    spaceModes: [:],
+                    settings: TilingSettings()
+                )
             )
-        )
+        }
+        try core.profiles.setDefault(name: "Pair")
         let model = makeTestModel(core: core)
         model.refreshProfiles()
         #expect(
             HomeCardContent.subtitle(for: .profiles, model: model)
-                == "1 saved"
+                == "2 saved"
+        )
+        try core.profiles.setDefault(name: "Resting")
+        model.refreshProfiles()
+        #expect(
+            HomeCardContent.subtitle(for: .profiles, model: model)
+                == "2 saved · Resting is default"
         )
     }
 

@@ -107,9 +107,9 @@ struct ProfileCommandTests {
         let updated = try core.profiles.read(name: "desk")
         #expect(updated.settings.gapsGlobal == .uniform(4))
         #expect(updated.monitorSets.count == 1)
-        // Still one profile, still the count's default.
+        // Still one profile; a save sets no default (#3648).
         #expect(core.profiles.list() == ["desk"])
-        #expect(updated.isDefault)
+        #expect(core.profiles.defaultProfile(count: 1) == nil)
     }
 
     @Test("Updating onto other hardware appends a set")
@@ -212,7 +212,7 @@ struct ProfileCommandTests {
         #expect(core.profiles.currentStandard != nil)
     }
 
-    @Test("set_default_profile re-designates the count")
+    @Test("set_default_profile sets this Mac's default for the count")
     func setDefaultCommand() throws {
         let core = makeCore()
         connect(core, [display(1, "A")])
@@ -234,7 +234,15 @@ struct ProfileCommandTests {
             core.profiles.defaultProfile(count: 1)?.name
                 == "beta"
         )
-        #expect(try !core.profiles.read(name: "alpha").isDefault)
+        #expect(
+            core.execute(
+                "set_default_profile",
+                args: [.string("alpha")]
+            ).isSuccess
+        )
+        #expect(
+            core.profiles.defaultProfile(count: 1)?.name == "alpha"
+        )
     }
 
     @Test("Profile tiling survives a Lua config reload")

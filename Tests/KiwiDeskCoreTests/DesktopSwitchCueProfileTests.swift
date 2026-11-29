@@ -16,7 +16,6 @@ struct DesktopSwitchCueProfileTests {
         Profile(
             name: name,
             monitorSets: [MonitorSet(monitors: ["D1:100x100"])],
-            isDefault: false,
             spaceModes: ["1": .bsp],
             settings: TilingSettings()
         )

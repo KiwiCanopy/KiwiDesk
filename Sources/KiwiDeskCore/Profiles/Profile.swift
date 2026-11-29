@@ -21,8 +21,6 @@ public struct Profile: Codable, Sendable, Equatable {
     public private(set) var spaceMonitorMap: [SpaceID: ScreenSlotKey]
     /// Spaces assigned to Main role on current main display.
     public var mainSpaces: [SpaceID]
-    /// Default profile for this screen count.
-    public var isDefault: Bool
     /// Marks the starter-setup baseline (#466, #485). Survives
     /// edits (a tweaked mode keeps the identity) but not a "save
     /// as new" — an explicitly named copy is the user's own.
@@ -83,7 +81,6 @@ public struct Profile: Codable, Sendable, Equatable {
         monitorCount: Int? = nil,
         spaceMonitorMap: [SpaceID: ScreenSlotKey] = [:],
         mainSpaces: [SpaceID] = [],
-        isDefault: Bool = false,
         isStarterSetup: Bool = false,
         spaces: [SpaceID] = [],
         fallbackSpace: SpaceID? = nil,
@@ -113,7 +110,6 @@ public struct Profile: Codable, Sendable, Equatable {
             self.monitorSets.isEmpty ? monitorCount : nil
         self.spaceMonitorMap = spaceMonitorMap
         self.mainSpaces = mainSpaces.sorted { $0.raw < $1.raw }
-        self.isDefault = isDefault
         self.isStarterSetup = isStarterSetup
         self.spaces = SpaceID.deduplicated(spaces)
         self.fallbackSpace = fallbackSpace
@@ -192,11 +188,6 @@ public struct Profile: Codable, Sendable, Equatable {
                 [SpaceID].self,
                 forKey: .mainSpaces
             ) ?? []).sorted { $0.raw < $1.raw }
-        isDefault =
-            try container.decodeIfPresent(
-                Bool.self,
-                forKey: .isDefault
-            ) ?? false
         // Lenient: absent on every profile authored before #485
         // (and on user-authored copies), decoding to `false`.
         isStarterSetup =

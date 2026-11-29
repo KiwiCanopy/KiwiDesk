@@ -41,13 +41,11 @@ struct ProfileVerdictTests {
 
     private func profile(
         _ name: String,
-        monitors: [String],
-        isDefault: Bool = false
+        monitors: [String]
     ) -> Profile {
         Profile(
             name: name,
             monitorSets: [MonitorSet(monitors: monitors)],
-            isDefault: isDefault,
             spaceModes: ["1": .bsp],
             settings: TilingSettings()
         )
@@ -67,8 +65,9 @@ struct ProfileVerdictTests {
         let live = liveFingerprints(core)
         try core.profiles.save(profile("Desk", monitors: live))
         try core.profiles.save(
-            profile("Other", monitors: ["Absent:1x1"], isDefault: true)
+            profile("Other", monitors: ["Absent:1x1"])
         )
+        try core.profiles.setDefault(name: "Other")
         #expect(
             core.profileVerdict(activeBinding: nil).verdict
                 == .exactMonitors(name: "Desk")
@@ -79,12 +78,9 @@ struct ProfileVerdictTests {
     func countDefault() throws {
         let core = core()
         try core.profiles.save(
-            profile(
-                "Fallback",
-                monitors: ["Absent:1x1"],
-                isDefault: true
-            )
+            profile("Fallback", monitors: ["Absent:1x1"])
         )
+        try core.profiles.setDefault(name: "Fallback")
         #expect(
             core.profileVerdict(activeBinding: nil).verdict
                 == .countDefault(name: "Fallback")

@@ -95,11 +95,9 @@ extension KiwiCore {
             )
         )
         copy.id = .fresh()
-        copy.isDefault = false
         // A save-as-new copy is the user's own profile, never the
-        // beginner-Starter baseline — the sibling of `isDefault`
-        // here, and both identity flags the copy must neutralize
-        // (#485, AGENTS.md §5 mirror rule).
+        // beginner-Starter baseline (#485); a fresh id leaves it
+        // no per-Mac default or last used (#3648).
         copy.isStarterSetup = false
         // A 0-screen source has no count to keep dormant (#335).
         if copy.monitorCount > 0 {

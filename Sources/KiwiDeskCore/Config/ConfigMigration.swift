@@ -69,6 +69,7 @@ public enum ConfigMigration {
         migratingPinsOntoNumbers,
         migratingSplitsOntoNumbers,
         migratingBarMapsOntoNumbers,
+        migratingDefaultFlagOut,
     ]
 
     /// Runs after `steps`, and is skipped by

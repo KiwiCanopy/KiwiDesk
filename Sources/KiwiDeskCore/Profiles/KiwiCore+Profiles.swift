@@ -212,6 +212,9 @@ extension KiwiCore {
         else {
             let built = buildProfile(name: name, modes: modes)
             let released = try saveProfile(built)
+            // Save as New is deliberate; a Save of an existing
+            // profile never records (owner, 2026-11-27).
+            recordLastUsed(named: name)
             settleSessionScreenOrder(carried, savedAs: built)
             recordLookWrite(of: built)
             refreshConfigIssues()

@@ -6,13 +6,17 @@ import Testing
 
 @MainActor
 private func makeManager() -> ProfileManager {
-    ProfileManager(
-        directory:
-            testTemporaryDirectory
-            .appendingPathComponent(
-                "kiwi-profiles-\(UUID().uuidString)"
-            )
+    let root =
+        testTemporaryDirectory
+        .appendingPathComponent("kiwi-profiles-\(UUID().uuidString)")
+    let manager = ProfileManager(
+        directory: root.appendingPathComponent("profiles")
     )
+    // This Mac's folder, which holds the per-count default (#3648).
+    manager.machine = MachineConfigStore(
+        directory: root.appendingPathComponent("machine")
+    )
+    return manager
 }
 
 private func makeProfile(
@@ -20,7 +24,6 @@ private func makeProfile(
     monitors: [String],
     pins: [SpaceID: String] = [:],
     mains: [SpaceID] = [],
-    isDefault: Bool = false,
     modes: [SpaceID: LayoutMode] = ["1": .bsp]
 ) -> Profile {
     Profile(
@@ -31,7 +34,6 @@ private func makeProfile(
             over: [:]
         ),
         mainSpaces: mains,
-        isDefault: isDefault,
         spaceModes: modes,
         settings: TilingSettings(),
         // Whole seconds: profile files store ISO-8601 dates,
@@ -60,11 +62,7 @@ struct ProfileManagerTests {
         #expect(!manager.isDirty)
 
         let loaded = try manager.read(name: "Developer Rig")
-        // The first profile of a count is auto-flagged default.
-        #expect(loaded.isDefault)
-        var expected = profile
-        expected.isDefault = true
-        #expect(loaded == expected)
+        #expect(loaded == profile)
     }
 
     /// `read` is the one load door since #1249 deleted `load`,
@@ -100,10 +98,10 @@ struct ProfileManagerTests {
         try manager.save(
             makeProfile(
                 name: "a-default",
-                monitors: ["Dell 24:1920x1080"],
-                isDefault: true
+                monitors: ["Dell 24:1920x1080"]
             )
         )
+        try manager.setDefault(name: "a-default")
         let match = manager.match(
             fingerprints: ["LG 27:2560x1440"]
         )
@@ -123,6 +121,9 @@ struct ProfileManagerTests {
                 monitors: ["A:1x1", "B:2x2"]
             )
         )
+        // A save makes no default; only the deliberate act does.
+        #expect(manager.match(fingerprints: ["C:3x3", "D:4x4"]) == .none)
+        try manager.setDefault(name: "dual")
         let match = manager.match(
             fingerprints: ["C:3x3", "D:4x4"]
         )
@@ -137,23 +138,17 @@ struct ProfileManagerTests {
         )
     }
 
-    @Test("First profile of a count becomes its default")
-    func autoDefault() throws {
+    @Test("A save makes no default")
+    func saveMakesNoDefault() throws {
         let manager = makeManager()
         try manager.save(
             makeProfile(name: "first", monitors: ["A:1x1"])
         )
-        try manager.save(
-            makeProfile(name: "second", monitors: ["B:2x2"])
-        )
-        #expect(
-            manager.defaultProfile(count: 1)?.name == "first"
-        )
-        #expect(try !manager.read(name: "second").isDefault)
+        #expect(manager.defaultProfile(count: 1) == nil)
     }
 
-    @Test("Deleting the default hands the flag on")
-    func deleteReassignsDefault() throws {
+    @Test("Deleting the default leaves its count with none")
+    func deleteLeavesNoDefault() throws {
         let manager = makeManager()
         try manager.save(
             makeProfile(name: "alpha", monitors: ["A:1x1"])
@@ -161,11 +156,10 @@ struct ProfileManagerTests {
         try manager.save(
             makeProfile(name: "beta", monitors: ["B:2x2"])
         )
+        try manager.setDefault(name: "alpha")
         try manager.delete(name: "alpha")
         #expect(manager.list() == ["beta"])
-        #expect(
-            manager.defaultProfile(count: 1)?.name == "beta"
-        )
+        #expect(manager.defaultProfile(count: 1) == nil)
     }
 
     @Test("setDefault re-designates within the count")
@@ -181,8 +175,10 @@ struct ProfileManagerTests {
         #expect(
             manager.defaultProfile(count: 1)?.name == "beta"
         )
-        #expect(try !manager.read(name: "alpha").isDefault)
-        #expect(manager.duplicateDefaultCounts().isEmpty)
+        try manager.setDefault(name: "alpha")
+        #expect(
+            manager.defaultProfile(count: 1)?.name == "alpha"
+        )
     }
 
     @Test("freeName suffixes to the next free number")
@@ -282,67 +278,5 @@ struct ProfileManagerTests {
         )
         #expect(causes["shape"] == .unexpectedShape)
         #expect(causes["syntax"] == .malformedJSON)
-    }
-
-    @Test("Delete repairs a count left without a default")
-    func deleteRepairsDefaults() throws {
-        let directory =
-            testTemporaryDirectory
-            .appendingPathComponent(
-                "kiwi-profiles-\(UUID().uuidString)"
-            )
-        let manager = ProfileManager(directory: directory)
-        try manager.save(
-            makeProfile(name: "alpha", monitors: ["A:1x1"])
-        )
-        try "not json".write(
-            to: directory.appendingPathComponent(
-                "broken.json"
-            ),
-            atomically: true,
-            encoding: .utf8
-        )
-        // Simulate the hand-edited state where no profile of
-        // the count carries the default flag.
-        var plain = try manager.read(name: "alpha")
-        plain.isDefault = false
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        try encoder.encode(plain).write(
-            to: directory.appendingPathComponent("alpha.json")
-        )
-        // The deleted file is unreadable, so its count is
-        // unknown — every orphaned count gets repaired.
-        try manager.delete(name: "broken")
-        #expect(
-            manager.defaultProfile(count: 1)?.name == "alpha"
-        )
-    }
-
-    @Test("Deleting one duplicate default flags no third")
-    func deleteDuplicateDefault() throws {
-        let manager = makeManager()
-        try manager.save(
-            makeProfile(name: "alpha", monitors: ["A:1x1"])
-        )
-        try manager.save(
-            makeProfile(
-                name: "beta",
-                monitors: ["B:2x2"],
-                isDefault: true
-            )
-        )
-        // Hand-edited duplicate: alpha (auto) and beta both
-        // hold the flag for count 1.
-        #expect(
-            manager.duplicateDefaultCounts() == [1]
-        )
-        try manager.delete(name: "beta")
-        // alpha still holds the flag; the count has exactly
-        // one default and no heir was invented.
-        #expect(
-            manager.defaultProfile(count: 1)?.name == "alpha"
-        )
-        #expect(manager.duplicateDefaultCounts().isEmpty)
     }
 }

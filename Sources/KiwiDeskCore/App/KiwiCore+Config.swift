@@ -23,6 +23,8 @@ extension KiwiCore {
         // returns, so nothing is retired meanwhile.
         profiles.arrangementInFlight += 1
         defer { profiles.arrangementInFlight -= 1 }
+        // First: the flags it seeds from were read at launch (#3648).
+        profiles.seedLastProfiles()
         // Ahead of every gui.json write, which drops the group it
         // reads (#2978).
         crossPocketVisibility()

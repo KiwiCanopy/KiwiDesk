@@ -13,7 +13,8 @@ extension APIReference {
     /// this list or its ruled exemptions. Ruled out: a Desktop
     /// switch onto a bound Desktop loads its profile as a swipe
     /// does, which is the binding working; `set_default_profile`
-    /// replaces only a choice another call restores;
+    /// replaces only this Mac's choice, which another call
+    /// restores, and writes no profile file since #3648;
     /// `keep_settings` writes values the user asked to keep, and
     /// a set and a keep put the old one back (#1685).
     public static let destructive: Set<String> = [

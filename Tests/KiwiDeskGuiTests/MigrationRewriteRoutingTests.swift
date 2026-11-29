@@ -28,9 +28,12 @@ struct MigrationRewriteRoutingTests {
     /// check would stamp the file it asks about (#1530), and a
     /// backup is never rewritten; the corrupt-file judge (#2324
     /// ruling 13) only asks whether a file reads; the pocket
-    /// crossing (#2978) reads gui.json's capacity through the steps.
+    /// crossing (#2978) reads gui.json's capacity through the steps;
+    /// the default-flag capture (#3648) reads each profile's id and
+    /// count at launch, before any read strips its flag.
     private let inMemory: Set<String> = [
         "Profiles/ProfileManager+Settle.swift",
+        "Profiles/ProfileManager+LegacyDefault.swift",
         "App/KiwiCore+PocketVisibilityCrossing.swift",
         "App/KiwiCore+Backup.swift",
         "Config/CorruptFile.swift",

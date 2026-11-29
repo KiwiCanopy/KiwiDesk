@@ -147,55 +147,36 @@ struct MonitorSetHandOverTests {
         #expect(choices.map(\.isConnected) == [true, false, false])
     }
 
-    @Test("A dormant profile cannot be made the default")
-    func setDefaultRefusesDormant() throws {
+    @Test("A dormant profile can be made the default")
+    func setDefaultTakesDormant() throws {
         let core = makeCore()
         connect(core, ["A"])
         try core.persistProfile(named: "Work", modes: nil)
         try core.persistProfile(named: "Home", modes: nil)
         #expect(try core.profiles.read(name: "Work").isDormant)
-        #expect(throws: ProfileError.self) {
-            try core.profiles.setDefault(name: "Work")
-        }
-        #expect(core.profiles.defaultProfile(count: 1)?.name == "Home")
+        try core.profiles.setDefault(name: "Work")
+        #expect(core.profiles.defaultProfile(count: 1)?.name == "Work")
     }
 
-    @Test("A deleted default's heir is never a dormant profile")
-    func heirSkipsDormant() throws {
+    @Test("A deleted default leaves its count with none")
+    func deletedDefaultHasNoHeir() throws {
         let core = makeCore()
         connect(core, ["A"])
         try core.persistProfile(named: "Alpha", modes: nil)
         try core.persistProfile(named: "Beta", modes: nil)
         connect(core, ["C"])
         try core.persistProfile(named: "Charlie", modes: nil)
-        // Alpha is dormant; Beta holds A and is the default.
+        try core.profiles.setDefault(name: "Beta")
         try core.profiles.delete(name: "Beta")
-        #expect(try !core.profiles.read(name: "Alpha").isDefault)
-        #expect(
-            core.profiles.defaultProfile(count: 1)?.name == "Charlie"
-        )
+        #expect(core.profiles.defaultProfile(count: 1) == nil)
     }
 
-    /// A dormant default left by a hand edit loses its flag when
-    /// another profile becomes that count's default, so the count
-    /// never shows two.
-    @Test("A new default clears a dormant profile's stale flag")
-    func newDefaultClearsDormantFlag() throws {
+    @Test("A save never makes a default")
+    func saveMakesNoDefault() throws {
         let core = makeCore()
-        try core.profiles.write(
-            Profile(
-                name: "Resting",
-                monitorSets: [],
-                monitorCount: 1,
-                isDefault: true,
-                spaceModes: [:],
-                settings: TilingSettings()
-            )
-        )
         connect(core, ["A"])
         try core.persistProfile(named: "Work", modes: nil)
-        #expect(try core.profiles.read(name: "Work").isDefault)
-        #expect(try !core.profiles.read(name: "Resting").isDefault)
+        #expect(core.profiles.defaultProfile(count: 1) == nil)
     }
 
     /// A save never takes a set another profile owns — the live

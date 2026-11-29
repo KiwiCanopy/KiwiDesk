@@ -100,6 +100,13 @@ struct MonitorSetClaimSeamTests {
             "KiwiCore+Config.swift": 1,
             "KiwiCore+BackupRestore.swift": 1,
         ],
+        "storeDefaultSetup(": [
+            // Declaration, and the one monitor-change caller: a
+            // count's default loaded for a settled screen report takes
+            // the setup nobody holds, stripping nothing (#3648, ruled).
+            "KiwiCore+DefaultSetup.swift": 1,
+            "KiwiCore+MonitorChange.swift": 1,
+        ],
         "applyStandard(": [
             "KiwiCore+ProfileResolution.swift": 1,
             // The tour's Continue onto a preset (#3294).
