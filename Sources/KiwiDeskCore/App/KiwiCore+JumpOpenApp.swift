@@ -60,4 +60,6 @@ extension KiwiCore {
 public enum JumpOpenBlock: Sendable, Equatable {
     /// LaunchServices no longer finds the app.
     case notFound
+    /// KiwiDesk's own windows: KiwiHub opens none of its own.
+    case noNewWindow
 }

@@ -146,6 +146,12 @@ final class JumpModel: ObservableObject {
     /// Why the refused Applications row would not open, which it
     /// shows while `revealedRow` is that row.
     @Published var appRefusal: JumpOpenBlock?
+    /// Core's answer for ⌘↩ (#3704).
+    var newWindowRefusal: (JumpNewWindowTarget) -> JumpOpenBlock? = {
+        _ in nil
+    }
+    /// Opens a new window of an app; the panel closes first.
+    var onNewWindow: (JumpNewWindowTarget) -> Void = { _ in }
     /// Opens an Applications row's app; the panel closes first.
     var onOpenApp: (String) -> Void = { _ in }
     /// The row whose refused press swells its reason, for a beat.

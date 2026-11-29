@@ -48,6 +48,8 @@ struct JumpStripView: View {
             ),
             isDimmed: dimmed,
             onActivate: { model.clickTile(index) },
+            // All opens no window (#3704).
+            onNewWindow: index == 0 ? nil : { model.newWindow(tile: index) },
             onHover: {
                 model.hoverTile(index, pointer: model.currentPointer())
             },
@@ -71,6 +73,8 @@ struct JumpStripTile: View {
     let isLifted: Bool
     let isDimmed: Bool
     let onActivate: () -> Void
+    /// VoiceOver's Open New Window; nil on All (#3704).
+    var onNewWindow: (() -> Void)?
     let onHover: () -> Void
     let onHoverEnd: () -> Void
     @Environment(\.kiwiHubPaint) private var paint
@@ -98,6 +102,11 @@ struct JumpStripTile: View {
         // A dim is not a sentence: a tile with no match says why.
         .accessibilityHint(isDimmed ? JumpStripText.noMatch : "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityActions {
+            if let onNewWindow {
+                Button(JumpAppText.newWindowAction, action: onNewWindow)
+            }
+        }
     }
 
     private var content: some View {

@@ -192,6 +192,9 @@ final class JumpPanelController: NSObject {
         // After the dismiss, so the swap verb's #292 preflight reads
         // the app the panel handed back.
         case .swapHere: core.swapHere(entry.target, on: hubArea)
+        // The model opens through `onNewWindow`; this door is the
+        // same verb for a row handed here.
+        case .newWindow: core.openNewWindow(.process(entry.pid), on: hubArea)
         }
     }
 

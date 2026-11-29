@@ -223,7 +223,8 @@ struct JumpRowView: View {
 
 /// VoiceOver's Move Here and Swap Here on a window row, each left
 /// off a row its pick would refuse (#2885) — a hidden app's row
-/// offers neither, having no window to move or swap.
+/// offers neither, having no window to move or swap — and Open New
+/// Window on every row (#3704).
 private struct MoveHereAction: ViewModifier {
     let entry: JumpEntry
     let run: (JumpPick) -> Void
@@ -241,6 +242,12 @@ private struct MoveHereAction: ViewModifier {
                     name: L("jump.row.ax.swap_here", "Swap Here"),
                     offered: entry.swapBlock == nil
                 ) { run(.swapHere) }
+            )
+            .modifier(
+                NamedAction(
+                    name: JumpAppText.newWindowAction,
+                    offered: true
+                ) { run(.newWindow) }
             )
     }
 }

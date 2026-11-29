@@ -10,6 +10,10 @@ extension JumpModel {
     /// 4, 7). A row the snapshot refused that now goes ahead reaches
     /// the verb, which stays the authority.
     func pick(_ index: Int, _ pick: JumpPick) {
+        if pick == .newWindow {
+            pickNewWindow(at: index)
+            return
+        }
         if let app = list.appRow(index) {
             pickApp(index, app.app, pick)
             return
@@ -45,7 +49,7 @@ extension JumpModel {
 
     /// Shows and swells the refused row's reason, the panel kept
     /// open (Ruling 4, 7).
-    private func refuse(_ index: Int, spoken: String) {
+    func refuse(_ index: Int, spoken: String) {
         refusedRow = index
         // A key acts on the selection while the pointer may lift
         // another row: the refused row says why until let go.
@@ -67,6 +71,9 @@ extension JumpModel {
             moveRefusal(entry).map { JumpRowText.moveRefusedSpoken($0) }
         case .swapHere:
             swapRefusal(entry).map { JumpRowText.swapRefusedSpoken($0) }
+        // Asked apart, in `pickNewWindow(at:)`.
+        case .newWindow:
+            nil
         }
     }
 }

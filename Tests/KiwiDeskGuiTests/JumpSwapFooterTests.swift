@@ -29,7 +29,7 @@ struct JumpSwapFooterTests {
         #expect(lit(.option, swaps: false) == [])
         #expect(lit([.option, .command]) == [3])
         // Without ⌥ the refusal is not asked; ⇧⇥ lights beside it.
-        #expect(lit(.shift, swaps: false) == [1, 4])
+        #expect(lit(.shift, swaps: false) == [1, 5])
     }
 
     @Test("Move here and Swap here both show; ⌥ rewords the digits")

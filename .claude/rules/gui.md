@@ -2499,8 +2499,9 @@ from the verbs' own verdicts (`SwapBlock`, `moveHereVerdict`) —
 never a gate re-spelled in the GUI (`JumpRefusalRowTests` ▸
 `controllerWiring`, `pressAsksCore`; `RefusalCueSeamTests` ▸
 `noSoundOnlyCue`). **Which pick a Windows chord makes — ↩, a row
-click, a ⌘ digit — is read from `JumpPick.of` alone (#2931)**, never
-a modifier test beside it; a ↩ chord it answers nil for is
+click, a ⌘ digit — is read from `JumpPick.of` alone (#2931)**, the
+digits with ⌘ set aside, so ⌘ alone opens a new window on ↩ and a
+click only (#3704), never a modifier test beside it; a ↩ chord it answers nil for is
 `JumpKey.dead`, the system beep wired in the controller, and never
 a refusal (`JumpChordTableTests`). **An Applications row (#3704)
 takes the same door**: its ↩ asks Core's `openAppRefusal` and opens

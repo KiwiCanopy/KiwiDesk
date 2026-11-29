@@ -51,6 +51,9 @@ struct JumpAppRowView: View {
         .focusable(false)
         .accessibilityLabel(JumpAppText.spoken(match.app))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityAction(named: Text(JumpAppText.newWindowAction)) {
+            onActivate(.newWindow)
+        }
         .onContinuousHover { phase in
             if case .active = phase { onHover() } else { onHoverEnd() }
         }

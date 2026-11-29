@@ -36,6 +36,7 @@ enum JumpAppText {
     static func refused(_ block: JumpOpenBlock) -> String {
         switch block {
         case .notFound: L("jump.app.not_found", "Not found")
+        case .noNewWindow: L("jump.app.no_new_window", "No new window")
         }
     }
 
@@ -44,10 +45,34 @@ enum JumpAppText {
         _ app: JumpAppCandidate,
         _ block: JumpOpenBlock
     ) -> String {
+        refusedSpoken(app.name, block)
+    }
+
+    /// What VoiceOver hears for a refused open of `name`'s app.
+    static func refusedSpoken(
+        _ name: String,
+        _ block: JumpOpenBlock
+    ) -> String {
         switch block {
         case .notFound:
-            L("jump.app.ax.not_found", "Can't open: %1$@", app.name)
+            L("jump.app.ax.not_found", "Can't open: %1$@", name)
+        case .noNewWindow:
+            L(
+                "jump.app.ax.no_new_window",
+                "Can't open a new window: %1$@",
+                name
+            )
         }
+    }
+
+    /// ⌘↩'s hint (#3704).
+    static var footerNewWindow: String {
+        L("jump.footer.new_window", "%1$@ New window", "⌘↩")
+    }
+
+    /// The VoiceOver action on every row and tile (#3704).
+    static var newWindowAction: String {
+        L("jump.row.ax.new_window", "Open New Window")
     }
 
     /// The list's line where neither a window nor an app matches.

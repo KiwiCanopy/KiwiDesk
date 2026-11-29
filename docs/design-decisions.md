@@ -17512,6 +17512,39 @@ the Dock would. ⌘↩'s new window (#3704's third part) files into the
 "here" Space KiwiHub opened over, so on a split or second screen the
 two land apart on purpose.
 
+**⌘↩ opens a new window of the picked app (#3704, owner ruling
+2026-11-27, amending #2885 Ruling 1 and #2931's "⌘ never changes
+the pick").** [Rationale] The switcher reaches every app, so it is
+where a user asks for another window of one, and with ⌘ only adding
+the digits, ⌘↩ repeated ↩ for nothing. The amendment is narrow: ⌘
+changes ↩ and a row's click, never the digits, so ⌘1–9 stays a quick
+Jump and the digits' chord table is the old one with ⌘ set aside.
+⌘↩ and ⌘-click open a new window of the selected row's app — a
+window row, an Applications row — or of the strip's app where the
+strip is on a tile with no row selected, and are dead on All with
+nothing selected. ⇧⌘↩ and ⌥⌘↩ keep Move here and Swap here, so ⌘
+adds to them nothing new to learn. On the Desktops side ⌘↩ stays
+pick up (#3624): a different side, so the two never meet.
+
+The window lands where that app's new windows land: its App Rule's
+Space, which the launch follow carries the user to (#1599), else the
+"here" Space KiwiHub opened over (`moveHereSpace(in:)`, #3572),
+which becomes the active one before the app is asked, so the window
+arrives there as any new window does. Nothing forces a Move here
+afterwards: a window the app itself places elsewhere stays where the
+app put it. A running app is asked through its New Window row, not
+activated first where it shows no window here, since an activation
+would switch to a Desktop holding its windows (`pocket_app`'s
+reason); an app that is not running is launched. Core answers at the
+press (#2885), so an app that left refuses in the row and an app
+that has no New Window row is cued once its menu answers.
+
+The footer carries a resting "⌘↩ New window" hint, lit while ⌘ is
+held beside the digits (#3667), collapsing to the ⌘ keycap with them
+(#3249) and shed before Next app, since a chord the row's VoiceOver
+action also names is the first a short line can spare. VoiceOver
+offers "Open New Window" on every row.
+
 **KiwiHub's KiwiVision line has no Off chip: the item already on
 turns KiwiVision off (#2103 rulings 55–57, owner 2026-10-16).**
 Every other chip on the line turns something on, and

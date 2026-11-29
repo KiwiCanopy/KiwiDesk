@@ -17,6 +17,12 @@ extension JumpModel {
     /// opens and Move here and Swap here light for none (#3704).
     var selectionOpens: Bool { list.selectedApp != nil }
 
+    /// Whether ⌘↩ has an app: a selected row, or the strip's tile
+    /// (#3704).
+    var opensNewWindow: Bool {
+        scope == .windows && (list.selection != nil || list.stripApp != nil)
+    }
+
     /// Whether the side shown has a selection a pick acts on.
     var hasSelection: Bool {
         switch scope {

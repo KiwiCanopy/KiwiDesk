@@ -6,8 +6,9 @@ import Testing
 
 /// A modifier + ↩ on KiwiHub's Windows side picks what the same
 /// modifier + click picks, through the one `JumpPick.of` table
-/// (#2931 ▸ Ruling): ⌘ never changes the pick, any ⌃ picks nothing,
-/// and a chord that picks nothing beeps rather than refusing.
+/// (#2931 ▸ Ruling): ⌘ alone opens a new window and changes no
+/// other pick, never the digits (#3704), any ⌃ picks nothing, and a
+/// chord that picks nothing beeps rather than refusing.
 @MainActor
 @Suite("KiwiHub's one chord table")
 struct JumpChordTableTests {
@@ -47,13 +48,20 @@ struct JumpChordTableTests {
                 case .jump: .pick(moveHere: false)
                 case .moveHere: .pick(moveHere: true)
                 case .swapHere: .swapHere
+                case .newWindow: .newWindow
                 case nil: .dead
                 }
             #expect(returnKey(held) == expected, "\(held)")
-            #expect(
-                pick == JumpPick.of(held.subtracting(.command)),
-                "⌘ changed the pick: \(held)"
-            )
+            // ⌘ alone opens a new window; beside ⇧ or ⌥ it changes
+            // nothing (#3704).
+            if held == .command {
+                #expect(pick == .newWindow)
+            } else {
+                #expect(
+                    pick == JumpPick.of(held.subtracting(.command)),
+                    "⌘ changed the pick: \(held)"
+                )
+            }
             if held.contains(.control) {
                 #expect(pick == nil, "⌃ picked: \(held)")
             } else {
@@ -80,9 +88,10 @@ struct JumpChordTableTests {
                 continue
             }
             // Swap here is a Windows pick alone.
+            // ⌘ never changes the digits (#3704).
             let expected: JumpKey? =
-                switch JumpPick.of(held) {
-                case .jump: .quick(0, moveHere: false)
+                switch JumpPick.of(held.subtracting(.command)) {
+                case .jump, .newWindow: .quick(0, moveHere: false)
                 case .moveHere: .quick(0, moveHere: true)
                 case .swapHere: scope == .windows ? .quickSwap(0) : nil
                 case nil: nil

@@ -38,8 +38,10 @@ struct JumpKeyTests {
         #expect(key(36) == .pick(moveHere: false))
         #expect(key(76) == .pick(moveHere: false))
         #expect(key(36, .shift) == .pick(moveHere: true))
-        // ⌘ never changes the pick; ⌃ picks nothing (#2931).
-        #expect(key(36, .command) == .pick(moveHere: false))
+        // ⌘ alone opens a new window (#3704); ⌃ picks nothing
+        // (#2931).
+        #expect(key(36, .command) == .newWindow)
+        #expect(key(36, [.command, .shift]) == .pick(moveHere: true))
         #expect(key(36, .control) == .dead)
     }
 
