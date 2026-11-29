@@ -11,18 +11,45 @@ public enum ShelfGeometry {
 
     /// The strip on `edge` of visible bounds — the outer margin in
     /// from the screen edge (#1516). The bars take their segments
-    /// inside it (`ShelfArrangement`).
+    /// inside it (`ShelfArrangement`). A spanning plate with a
+    /// margin keeps it at both ends too, so a detached Full bar
+    /// floats evenly; a flush one runs edge to edge (#3723). The
+    /// reservation is carved on the edge's own axis only.
     public static func strip(
         in visible: CGRect,
         edge: AppBarEdge,
         shelf: KiwiShelf
     ) -> CGRect {
-        AppBarGeometry.barFrame(
+        let frame = AppBarGeometry.barFrame(
             in: visible,
             edge: edge,
             thickness: shelf.thickness,
             outer: shelf.outerMargin
         )
+        guard shelf.plateSpans, shelf.outerMargin > 0 else {
+            return frame
+        }
+        return endsInset(frame, edge: edge, by: shelf.outerMargin)
+    }
+
+    /// `frame` shortened by `inset` at both ends of its length,
+    /// centred, never a negative extent.
+    static func endsInset(
+        _ frame: CGRect,
+        edge: AppBarEdge,
+        by inset: CGFloat
+    ) -> CGRect {
+        var result = frame
+        if edge.isHorizontal {
+            let cut = min(inset, frame.width / 2)
+            result.origin.x += cut
+            result.size.width -= 2 * cut
+        } else {
+            let cut = min(inset, frame.height / 2)
+            result.origin.y += cut
+            result.size.height -= 2 * cut
+        }
+        return result
     }
 
     /// The strip of each of `edges`, in order: each is measured on
