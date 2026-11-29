@@ -201,9 +201,10 @@ final class LookPickerController: NSObject {
     /// the list `BarsPanelPreview.spaceLabels` builds; -1 for a
     /// Space it draws no label for, such as a temporary one.
     static func labelIndex(of space: SpaceID?, in config: GuiConfig) -> Int {
-        let modes = config.modes(for: config.spaces)
-        let labelled = config.spaces.filter { modes[$0] != nil }
-        return space.flatMap { labelled.firstIndex(of: $0) } ?? -1
+        let labelled = BarsPanelPreview.labelledSpaces(of: config)
+        return space.flatMap { id in
+            labelled.firstIndex { $0.id == id }
+        } ?? -1
     }
 
     /// The card whose look the desk wears, by kind and name.
