@@ -117,7 +117,7 @@ struct PerMacDefaultTests {
         _ = try core.copyProfile(
             named: "Work",
             to: "Copy",
-            with: try core.loadGuiConfig()
+            with: core.loadGuiConfig()
         )
         core.apply(
             profile: try core.profiles.read(name: "Work"),
