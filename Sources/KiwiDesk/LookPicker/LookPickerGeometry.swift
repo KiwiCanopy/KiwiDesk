@@ -10,14 +10,15 @@ struct LookPickerGeometry: Equatable {
     /// The height macOS's menu bar takes off the top.
     let menuBar: CGFloat
 
-    /// The card: 56 % of the width at 16:10, its height capped at
-    /// 62 % of the screen, centred a little above the middle.
+    /// The card: 56 % of the width in the shape of the screen below
+    /// the menu bar, its height capped at 62 % of the screen,
+    /// centred a little above the middle (#3719).
     var card: CGRect {
         var width = screen.width * Self.cardShare
-        var height = width / Self.cardAspect
+        var height = width / deskAspect
         if height > screen.height * Self.heightCap {
             height = screen.height * Self.heightCap
-            width = height * Self.cardAspect
+            width = height * deskAspect
         }
         let centre = CGPoint(
             x: screen.width / 2,
@@ -38,6 +39,12 @@ struct LookPickerGeometry: Equatable {
     /// The card's frosted frame, `framePad` round the card.
     var frame: CGRect {
         card.insetBy(dx: -Self.framePad, dy: -Self.framePad)
+    }
+
+    /// The shape of the desk the card maps: the screen below the
+    /// menu bar.
+    var deskAspect: CGFloat {
+        screen.width / max(screen.height - menuBar, 1)
     }
 
     /// How much smaller the card draws the desk than the screen.
@@ -122,7 +129,6 @@ struct LookPickerGeometry: Equatable {
     var nameSize: CGFloat { 34 * max(1, screen.width / 1512) }
 
     static let cardShare: CGFloat = 0.56
-    static let cardAspect: CGFloat = 1.6
     static let heightCap: CGFloat = 0.62
     static let centreShare: CGFloat = 0.46
     static let framePad: CGFloat = 12

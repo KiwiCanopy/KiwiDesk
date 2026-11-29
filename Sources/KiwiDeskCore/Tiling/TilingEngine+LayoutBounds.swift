@@ -27,8 +27,16 @@ extension TilingEngine {
     /// division, and the scrolling seed, off by the outer gap.
     /// Much smaller than the strip this fixed, and not a
     /// licence to assume the seam is exact.
-    func layoutBounds(on screen: NSScreen, for space: Space) -> CGRect {
-        let input = shelfInput(for: space.id, on: screen)
+    ///
+    /// `settings` is a what-if read's (the look picker's card,
+    /// #3719); nil reads the live ones.
+    func layoutBounds(
+        on screen: NSScreen,
+        for space: Space,
+        settings: TilingSettings? = nil
+    ) -> CGRect {
+        let settings = settings ?? self.settings
+        let input = shelfInput(for: space.id, on: screen, settings: settings)
         return settings.layoutBounds(
             from: visibleBounds(screen, for: space.id),
             mode: space.mode,
@@ -44,11 +52,13 @@ extension TilingEngine {
     /// bars.md). Every carve of a Space's bounds takes it.
     func shelfInput(
         for space: SpaceID,
-        on screen: NSScreen
+        on screen: NSScreen,
+        settings: TilingSettings? = nil
     ) -> (key: String?, pocketAtRest: Bool) {
+        let settings = settings ?? self.settings
         let area = spaceArea(space)
         return (
-            area.map(\.key) ?? gatedScreenSlot(of: screen),
+            area.map(\.key) ?? gatedScreenSlot(of: screen, in: settings),
             settings.pocketRests && (area?.lead ?? true)
         )
     }

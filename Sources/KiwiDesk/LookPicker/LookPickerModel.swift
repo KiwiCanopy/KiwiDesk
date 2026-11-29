@@ -42,6 +42,12 @@ final class LookPickerModel: ObservableObject {
     /// The live settings each card paints its look over.
     @Published var settings: TilingSettings
     let spaceLabels: [SpaceGlyph]
+    /// The focused Space's place among `spaceLabels`, which each
+    /// card's Space Bar marks.
+    let activeSpace: Int
+    /// Each card's desk, by index, taken once when the picker opened
+    /// (#3719); a rename keeps its card's.
+    let desks: [LookCardDesk?]
     /// Each card's picture, decoded once (#3478).
     let pictures: LookPickerPictures
 
@@ -61,6 +67,8 @@ final class LookPickerModel: ObservableObject {
         worn: Int?,
         settings: TilingSettings,
         spaceLabels: [SpaceGlyph],
+        activeSpace: Int = 0,
+        desks: [LookCardDesk?] = [],
         pictures: LookPickerPictures = .none
     ) {
         self.cards = cards
@@ -68,6 +76,8 @@ final class LookPickerModel: ObservableObject {
         self.selection = worn ?? 0
         self.settings = settings
         self.spaceLabels = spaceLabels
+        self.activeSpace = activeSpace
+        self.desks = desks
         self.pictures = pictures
         pictures.prepare(cards, over: settings)
     }
@@ -77,6 +87,11 @@ final class LookPickerModel: ObservableObject {
     }
 
     var isNaming: Bool { nameDraft != nil }
+
+    /// Card `index`'s desk, nil where none was taken.
+    func desk(_ index: Int) -> LookCardDesk? {
+        desks.indices.contains(index) ? desks[index] : nil
+    }
 
     /// `repeated` is the key held down: a step wraps on a fresh
     /// press only (#2897).

@@ -162,13 +162,19 @@ final class LookPickerController: NSObject {
         let worn =
             current != nil
             ? 0 : Self.wornIndex(of: core.wornLibraryLook, in: entries)
+        let settings = core.tiler.settings
+        let config = core.loadGuiConfig()
         let model = LookPickerModel(
             cards: entries,
             worn: worn,
-            settings: core.tiler.settings,
-            spaceLabels: BarsPanelPreview.spaceLabels(
-                of: core.loadGuiConfig()
-            ),
+            settings: settings,
+            spaceLabels: BarsPanelPreview.spaceLabels(of: config),
+            activeSpace: core.activeSpace
+                .flatMap { config.spaces.firstIndex(of: $0.id) } ?? 0,
+            // The desk is taken once, here, never in a view (#3719).
+            desks: entries.map {
+                core.lookCardDesk(wearing: $0.painted(over: settings))
+            },
             pictures: LookPickerPictures(
                 library: core.wallpaperLibrary,
                 maxPixels: Int(

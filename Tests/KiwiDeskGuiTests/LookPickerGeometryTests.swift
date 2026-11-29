@@ -4,12 +4,13 @@ import Testing
 @testable import KiwiDesk
 
 /// The picker's measures (#3038 ▸ Ruling 2026-11-23): the card 56 %
-/// wide at 16:10, its height capped at 62 %, stripes 6 % wide and
+/// wide in the shape of the screen below the menu bar (#3719), its
+/// height capped at 62 %, stripes 6 % wide and
 /// 88 % of the card tall, overlapping a quarter and stopping at the
 /// screen; the keys the panel reads; the quick name's fruit.
 @Suite("Look picker geometry and keys (#3038)")
 struct LookPickerGeometryTests {
-    @Test("a laptop's card is 56 % wide at 16:10")
+    @Test("a laptop's card is 56 % wide in the desk's shape")
     func laptopCard() {
         let geometry = LookPickerGeometry(
             screen: CGSize(width: 1512, height: 982),
@@ -17,19 +18,39 @@ struct LookPickerGeometryTests {
         )
         let card = geometry.card
         #expect(abs(card.width - 1512 * 0.56) < 0.5)
-        #expect(abs(card.width / card.height - 1.6) < 0.001)
+        #expect(abs(card.width / card.height - 1512 / 949) < 0.001)
         #expect(abs(card.midX - 756) < 0.5)
         #expect(card.midY < 982 / 2)
     }
 
-    @Test("an ultrawide's card is capped at 62 % of the height")
+    @Test("an ultrawide's card keeps its shape below the cap")
     func ultrawideCap() {
         let geometry = LookPickerGeometry(
             screen: CGSize(width: 3440, height: 1440),
             menuBar: 25
         )
-        #expect(abs(geometry.card.height - 1440 * 0.62) < 0.5)
-        #expect(abs(geometry.card.width / geometry.card.height - 1.6) < 0.001)
+        #expect(abs(geometry.card.width - 3440 * 0.56) < 0.5)
+        #expect(geometry.card.height <= 1440 * 0.62)
+        let aspect = geometry.card.width / geometry.card.height
+        #expect(abs(aspect - 3440 / 1415) < 0.001)
+    }
+
+    /// The card takes the screen's shape below the menu bar (#3719):
+    /// a 16:9 screen is not drawn 16:10, and a portrait one stands
+    /// upright.
+    @Test("the card follows the screen's shape")
+    func followsTheScreen() {
+        let wide = LookPickerGeometry(
+            screen: CGSize(width: 1920, height: 1105),
+            menuBar: 25
+        )
+        #expect(abs(wide.card.width / wide.card.height - 16 / 9) < 0.001)
+        let tall = LookPickerGeometry(
+            screen: CGSize(width: 1080, height: 1945),
+            menuBar: 25
+        )
+        #expect(abs(tall.card.width - 1080 * 0.56) < 0.5)
+        #expect(abs(tall.card.width / tall.card.height - 1080 / 1920) < 0.001)
     }
 
     @Test("stripes overlap a quarter and stop inside the screen")

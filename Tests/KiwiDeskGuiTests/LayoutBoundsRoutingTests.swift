@@ -137,6 +137,10 @@ struct LayoutBoundsRoutingTests {
         // Settings' Maximize lengths (#3460) read the frame that
         // `maximizedBounds` fills, on the same grounds as above.
         "App/KiwiCore+MaximizeRegion.swift": 1,
+        // The look picker's card (#3719) maps the screen below the
+        // menu bar, a containment box read for its top edge alone;
+        // its region is `layoutBounds(on:for:settings:)`.
+        "App/KiwiCore+LookCardDesk.swift": 1,
     ]
 
     @Test("Only the allowlisted files read raw display bounds")

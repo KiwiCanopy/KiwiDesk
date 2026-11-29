@@ -98,7 +98,12 @@ extension KiwiCore {
         _ tiled: [WindowID],
         in space: Space,
         front: Int?,
-        laid: (frames: [WindowID: CGRect], front: WindowID?, usable: CGRect)
+        laid: (
+            frames: [WindowID: CGRect],
+            front: WindowID?,
+            usable: CGRect,
+            parked: Set<WindowID>
+        )
     ) -> [WindowID: BarVisibility] {
         var verdicts: [WindowID: BarVisibility] = [:]
         switch space.mode {

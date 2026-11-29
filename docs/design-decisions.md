@@ -22734,6 +22734,47 @@ icons are the drawing Mac's, so a gallery PNG can differ with its
 macOS version. Only the gallery picture stands the pocket; a tile
 has no room for it.
 
+**[Principle] The look picker's card is my desk wearing the look
+(#3719, owner 2026-11-29, amending #3038's 2026-11-23 "Card
+content").** The picker answers "how will my screen look after ↩",
+which a fixed three-window specimen cannot: on a Scrolling Space
+that shows 1.2 windows, a card claiming three fit side by side
+promises a desk the user will not get, and a Space with its own
+gaps is drawn with gaps it will never wear. So the card draws the
+focused Space's real windows, placed by the engine's own pass with
+that card's look — the issued frames of
+`placedFrames(of:on:state:)` with a `settings:` handed in, minus
+the windows a run or Monocle parks — and floats at their real
+frames, since a look moves no float. It draws nothing the desk
+would not: one window is one window, Monocle its shown one, an
+empty Space only the ground and bars, overflow clipped with no
+"+n". The card takes the focused screen's shape below the menu bar
+within the 2026-11-23 caps, and the Space Bar marks the focused
+Space. The comparison between looks' own gaps and rings stays on
+`LookPlate`, whose specimen is the right picture where no desk is
+in question (Settings, the tour, the gallery).
+
+This departs from `docs/ui-patterns.md`'s "previews never draw
+live windows" (#125), and only as far as the reason for that rule
+allows. #125 keeps a preview from mutating or depending on the
+session: no AX read, no apply. The card keeps both. It reads
+Core's own window state, never Accessibility; the placement is a
+what-if pass that records nothing and never swaps
+`tiler.settings`, whose `didSet` hooks would retile, save and
+repaint the desk; and the desk is snapshotted once when the
+picker opens, so stepping through cards costs no read and the
+picture never changes under the user. Only window state is taken —
+frames, focus, the app's localized name — never pixels, so the
+picker needs no Screen Recording permission. A window draws as
+light paper titled with its app's name, never its title or icon:
+the name says whose window it is, and a title or a screenshot
+would put private content on a card that may be shared as a
+capture. Site captures are staged on the test desk, so the app
+carries no demo switch. The trade: the card is only as true as
+Core's state, so a window Core does not track — an ignored panel,
+a window on another Desktop — is missing from it, exactly as it is
+missing from the layout ↩ will run.
+
 **[Principle] Profiles share one look unless one keeps its own
 (#1752).** Keeping several profiles on the same look meant
 applying it once per profile, and the copies drifted apart

@@ -893,7 +893,10 @@ value* — the staged config as the user edits it, or the settings
 of whatever object the picture is of — never from live window
 state, no AX calls: a preview answers "what would this look
 like" without mutating the session, the #123 never-live-apply
-principle. No hover, no tap-to-inspect, no drag-to-preview, and
+principle. The look picker's card is the one picture that draws
+the desk, from a snapshot of Core's own state taken at open
+(`docs/design-decisions.md` ▸ *The look picker's card is my desk
+wearing the look*). No hover, no tap-to-inspect, no drag-to-preview, and
 **no idle animation** — a schematic eases between staged
 values, but nothing loops (a timer in every tile for a pane
 open seconds at a time is the cost that rules it out). *Every
