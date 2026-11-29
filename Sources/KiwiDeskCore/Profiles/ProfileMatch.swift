@@ -11,7 +11,6 @@ public enum ProfileMatch: Equatable {
 public enum ProfileError: Error, CustomStringConvertible {
     case invalidName(String)
     case nameTaken(String)
-    case noScreenCount(String)
 
     public var description: String {
         switch self {
@@ -19,8 +18,6 @@ public enum ProfileError: Error, CustomStringConvertible {
             return "invalid profile name: '\(name)'"
         case .nameTaken(let name):
             return "a profile named '\(name)' already exists"
-        case .noScreenCount(let name):
-            return "'\(name)' is saved for no screen count"
         }
     }
 }

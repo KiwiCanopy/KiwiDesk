@@ -43,9 +43,6 @@ extension ProfileManager {
     /// writer, so a count has one default by construction.
     func setDefault(name: String) throws {
         let chosen = try read(name: name)
-        guard chosen.monitorCount > 0 else {
-            throw ProfileError.noScreenCount(name)
-        }
         try updateMachine {
             $0.defaultProfiles[chosen.monitorCount] = chosen.id
         }

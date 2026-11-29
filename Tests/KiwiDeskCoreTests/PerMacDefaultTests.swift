@@ -4,6 +4,12 @@ import Testing
 
 @testable import KiwiDeskCore
 
+/// Counts profile writes for a test that must see none.
+@MainActor
+private final class WriteCount {
+    var count = 0
+}
+
 /// A count's default and its last used are this Mac's, in
 /// `machine.json`, and only a deliberate act writes either (#3648 ▸
 /// per-Mac default ruling and the 2026-11-27 Save ruling).
@@ -46,13 +52,17 @@ struct PerMacDefaultTests {
         let core = makeCore()
         connect(core, ["A"])
         try core.persistProfile(named: "Work", modes: nil)
-        let file = try core.profiles.fileURL(name: "Work")
-        let before = try Data(contentsOf: file)
+        let writes = WriteCount()
+        let wired = core.profiles.onProfileWritten
+        core.profiles.onProfileWritten = {
+            writes.count += 1
+            wired()
+        }
         #expect(
             core.execute("set_default_profile", args: [.string("Work")])
                 .isSuccess
         )
-        #expect(try Data(contentsOf: file) == before)
+        #expect(writes.count == 0)
         let work = try core.profiles.read(name: "Work")
         #expect(core.profiles.machineFile().defaultProfiles == [1: work.id])
         // A second Mac on the same profile folder keeps its own.
@@ -127,6 +137,7 @@ struct PerMacDefaultTests {
         #expect(core.profiles.defaultProfile(count: 1) == nil)
         #expect(last(core) == nil)
         #expect(core.profiles.machineFile().lastProfiles.isEmpty)
+        #expect(core.profiles.machineFile().defaultProfiles.isEmpty)
     }
 
     /// The default loads silently where no profile holds the
@@ -136,6 +147,8 @@ struct PerMacDefaultTests {
         let core = makeCore()
         connect(core, ["A", "B"])
         try core.persistProfile(named: "Work", modes: nil)
+        connect(core, ["P", "Q"])
+        try core.persistProfile(named: "Spare", modes: nil)
         try core.profiles.setDefault(name: "Work")
         connect(core, ["C"])
         connect(core, ["X", "Y"])
@@ -143,8 +156,9 @@ struct PerMacDefaultTests {
         let work = try core.profiles.read(name: "Work")
         #expect(work.set(matching: core.liveFingerprints) != nil)
         #expect(!core.profiles.isDirty)
-        // Last used stays the Save as New's: a load is no record.
-        #expect(last(core, 2) == "Work")
+        // Last used stays Spare's Save as New: a default load is no
+        // deliberate act.
+        #expect(last(core, 2) == "Spare")
     }
 
     /// A machine event: it writes no profile while a synced change
@@ -209,22 +223,18 @@ struct PerMacDefaultTests {
         #expect(last(core, 1) == "Solo")
     }
 
-    /// A 0-screen profile has no count to key a default by (#335).
-    @Test("set_default_profile refuses a profile for no screen count")
-    func noCountIsRefused() throws {
+    /// A map entry naming a profile of another count answers nothing:
+    /// the count's key is the profile's own count.
+    @Test("a default saved for another count answers nothing")
+    func mismatchedKeyAnswersNothing() throws {
         let core = makeCore()
-        try core.profiles.write(
-            Profile(
-                name: "Empty",
-                monitorSets: [],
-                spaceModes: [:],
-                settings: TilingSettings()
-            )
-        )
+        connect(core, ["A"])
+        try core.persistProfile(named: "Solo", modes: nil)
+        let solo = try core.profiles.read(name: "Solo")
+        try core.profiles.updateMachine { $0.defaultProfiles = [2: solo.id] }
+        #expect(core.profiles.defaultProfile(count: 2) == nil)
         #expect(
-            !core.execute("set_default_profile", args: [.string("Empty")])
-                .isSuccess
+            core.profiles.match(fingerprints: ["X:1x1", "Y:1x1"]) == .none
         )
-        #expect(core.profiles.machineFile().defaultProfiles.isEmpty)
     }
 }

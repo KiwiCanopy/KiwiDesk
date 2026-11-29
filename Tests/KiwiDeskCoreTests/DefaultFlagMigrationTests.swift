@@ -106,6 +106,24 @@ struct DefaultFlagMigrationTests {
         )
     }
 
+    @Test("a current bundle keeps a key named default")
+    func currentBundleStandsDown() throws {
+        var bundle = try encoded(
+            SetupBundle(
+                writtenBy: "test",
+                config: GuiConfig(),
+                profiles: [profile("Work", ["A:1x1"])],
+                palettes: []
+            )
+        )
+        var profiles = try #require(bundle["profiles"] as? [[String: Any]])
+        profiles[0]["default"] = true
+        bundle["profiles"] = profiles
+        #expect(
+            ConfigMigration.migratingDefaultFlagOut(try data(bundle)) == nil
+        )
+    }
+
     private func writeLegacy(_ profiles: [Profile], in dir: URL) throws {
         let folder = dir.appendingPathComponent("profiles")
         try FileManager.default.createDirectory(
