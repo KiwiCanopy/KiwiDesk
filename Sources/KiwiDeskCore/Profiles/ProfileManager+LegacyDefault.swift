@@ -71,14 +71,13 @@ extension ProfileManager {
         }
     }
 
+    /// The count of the first set; nil for a dormant profile, which
+    /// the old `match` never loaded as a default.
     private static func legacyCount(of root: [String: Any]) -> Int? {
         let key = Profile.CodingKeys.monitorSets.rawValue
-        if let sets = root[key] as? [[String: Any]],
+        guard let sets = root[key] as? [[String: Any]],
             let first = sets.first?["monitors"] as? [Any]
-        {
-            return first.count
-        }
-        return root[Profile.CodingKeys.dormantMonitorCount.rawValue]
-            as? Int
+        else { return nil }
+        return first.count
     }
 }

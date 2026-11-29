@@ -173,8 +173,14 @@ public final class ProfileManager {
             active = nil
             isDirty = true
         }
+        // The profile is gone either way; a per-Mac entry left
+        // behind names no file and reads as none.
         if let deleted {
-            try forgetPerMac(deleted.id)
+            do {
+                try forgetPerMac(deleted.id)
+            } catch {
+                onLog("profiles: per-Mac entries kept: \(error)")
+            }
         }
     }
 

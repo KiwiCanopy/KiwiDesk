@@ -136,8 +136,9 @@ struct DefaultFlagMigrationTests {
             in: dir
         )
         let core = makeTestCore(configDirectory: dir)
-        // A read before the load strips Zed's flag from its file.
-        _ = try core.profiles.read(name: "Zed")
+        // A read before the load strips Alpha's flag from its file,
+        // so a seed reading the files then would pick Zed.
+        _ = try core.profiles.read(name: "Alpha")
         core.loadConfig()
         #expect(core.profiles.lastProfile(count: 1)?.name == "Alpha")
         #expect(core.profiles.lastProfile(count: 2)?.name == "Pair")
