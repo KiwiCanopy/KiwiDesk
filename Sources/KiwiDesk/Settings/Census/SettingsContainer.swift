@@ -52,6 +52,9 @@ enum SettingsContainer: CaseIterable, Hashable {
     case layout
     case luaBindings
     case screenFingerprints
+    /// Screens' New screens card: this Mac's default per count
+    /// (#3648).
+    case newScreens
     /// Colors & glass' second role group (#1857).
     case secondAccent
     case monocle
@@ -121,7 +124,8 @@ enum SettingsContainer: CaseIterable, Hashable {
             .habits, .kiwishelf, .appliesImmediately, .layers,
             .layout,
             .looks, .luaBindings,
-            .screenFingerprints, .monocle, .gestures, .modifierKeys,
+            .screenFingerprints, .newScreens, .monocle, .gestures,
+            .modifierKeys,
             .moveWindows, .macosDesktops, .openApplications,
             .optionalSettings, .palettes, .perSpaceOverrides, .pocket,
             .pinnedToDisconnectedScreens,

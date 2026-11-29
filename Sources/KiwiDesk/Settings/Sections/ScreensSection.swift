@@ -31,6 +31,7 @@ struct ScreensSection: View {
                     .fixedSize(horizontal: false, vertical: true)
                 placementCard(rows: rows, gates: gates)
                 orphanCard(rows: rows, gates: gates)
+                newScreensCard()
                 fingerprintsDrawer(rows: rows)
             }
             .padding(.horizontal, SettingsMetrics.paneInset)

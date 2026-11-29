@@ -799,6 +799,15 @@ The rungs, in order:
 4. A **built-in Standard** for that screen count, or a line
    saying nothing matches.
 
+   :::unreleased
+   With no default, the **New Screen Setup** window asks which
+   profile these screens use and which screen is which number,
+   each time screens no profile holds connect. Until you answer,
+   the profile you last used here with that many screens runs,
+   else the Standard. Settings ▸ Screens ▸ **New screens** sets
+   this Mac's default instead of asking.
+   :::
+
 A new hardware combination therefore uses the Standard and marks
 the profile dirty until you Save on it; a profile saved for two
 *different* screens sorts after your exact matches but before

@@ -178,9 +178,10 @@ struct ScreensFamilyRows {
             return orderedDisplays.map {
                 ScreensRowInstance.display($0.fingerprint)
             }
-        case .placementUnavailable:
+        case .placementUnavailable, .defaultProfile:
             // Exactly one row, always — on-screen is the GATE's
-            // answer, not this seam's.
+            // answer, not this seam's; the default row is one row
+            // for the connected count (#3648).
             return [.banner]
         }
     }

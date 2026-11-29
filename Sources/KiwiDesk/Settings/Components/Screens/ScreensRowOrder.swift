@@ -20,12 +20,18 @@ enum ScreensRowOrder {
         .screens(.fingerprints)
     ]
 
+    /// New screens card rows (#3648).
+    static let newScreens: [SettingKey] = [
+        .screens(.defaultProfile)
+    ]
+
     /// All rows grouped by container.
     static let byContainer: [SettingsContainer: [SettingKey]] = [
         .spacePlacement: spacePlacement,
         .pinnedToDisconnectedScreens:
             pinnedToDisconnectedScreens,
         .screenFingerprints: screenFingerprints,
+        .newScreens: newScreens,
     ]
 
     /// Containers rendered with custom views rather than generic ForEach.
@@ -33,5 +39,6 @@ enum ScreensRowOrder {
         .spacePlacement,
         .pinnedToDisconnectedScreens,
         .screenFingerprints,
+        .newScreens,
     ]
 }

@@ -20,6 +20,10 @@ public enum ProfileVerdict: Equatable, Sendable {
     /// No exact set matches; this profile is the screen count's
     /// default.
     case countDefault(name: String)
+    /// No profile holds the screens and no default answers; the
+    /// profile last used with this many screens runs until the New
+    /// Screen Setup window is answered (#3648).
+    case lastUsed(name: String)
     /// No saved profile matches; a built-in layout composes.
     /// Carries its stable English `StandardLayout.name`, which
     /// the GUI localizes, and the starter's title when it is the
@@ -164,13 +168,17 @@ extension KiwiCore {
     /// The `.none` arm, mirroring `handleMonitorChange`'s: the
     /// `isGuiManaged` split first — a Lua-owned config adopts
     /// nothing, so its Spaces are placed by pin, else by number —
-    /// then the baseline-aware fallback (the starter setup while
+    /// then the profile last used with this many screens, then the
+    /// baseline-aware fallback (the starter setup while
     /// on the Starter baseline, else the count's Standard).
     private func fallbackVerdict(
         displays: [Display]
     ) -> ProfileVerdict {
         guard isGuiManaged else {
             return .placementByNumber(activeProfile: profiles.currentName)
+        }
+        if let last = profiles.lastProfile(count: displays.count) {
+            return .lastUsed(name: last.name)
         }
         guard
             let composed = composeMonitorChangeFallback(

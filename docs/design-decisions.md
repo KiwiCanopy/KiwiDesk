@@ -11249,18 +11249,22 @@ notification](#scheduled-update-reminders-are-a-mark-not-a-notification-1013)),
 and acting on that row is the user beginning the interaction, so
 the alert then comes forward under this entry's rule.
 
-**A notice about what the user's own act just did comes forward
-too ([#3646](https://github.com/KiwiCanopy/KiwiDesk/issues/3646),
-owner 2026-11-25).** Connecting a screen count no profile covers
-puts Spaces on the screens that the user never made; the window
-saying so answers that act, as the other-window-manager alert
-answers a launch, and offers nothing. Its one OK is also what
-Return and Escape give, so a key meant for the app in front lands
-on a window where every answer changes nothing, and it is shown
-once per screen count on a Mac, so it never becomes the reminder
-the paragraph above refuses. A window that asks for a choice on
-such a change ([#3648](https://github.com/KiwiCanopy/KiwiDesk/issues/3648))
-argues its own place here.
+**A window that asks about the user's own act comes forward too
+([#3648](https://github.com/KiwiCanopy/KiwiDesk/issues/3648),
+owner 2026-11-25, replacing #3646's notice).** Connecting screens no
+profile holds puts Spaces on them the user never chose; the New
+Screen Setup window answers that act, as the other-window-manager
+alert answers a launch, and asks for a decision only the user can
+make — which profile, which numbers. It asks at every such
+connection, not once per count, because a connection is the act;
+a same-count reconnect (a wake) is none, so it never becomes the
+reminder the paragraph above refuses. Coming forward while the
+user may still be typing into the app in front is why Return is
+bound to nothing and Escape is Later: a stray key can pick no
+answer, and Later stores nothing, so the window costs one glance
+and a click at worst. The profile it suggests already runs
+before the window opens, so dismissing it leaves the screens
+usable rather than blank.
 
 Sparkle is the worked case
 ([#1011](https://github.com/KiwiCanopy/KiwiDesk/issues/1011)). It

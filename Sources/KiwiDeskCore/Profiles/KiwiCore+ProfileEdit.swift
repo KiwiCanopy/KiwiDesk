@@ -89,6 +89,16 @@ extension KiwiCore {
     ) throws -> String {
         var copy = try profiles.read(name: name)
         applyProfileEdits(from: config, onto: &copy)
+        return try writeCopy(&copy, requested: requested)
+    }
+
+    /// Writes `copy` as a new, dormant profile named from
+    /// `requested` — the tail every copy door shares (#82, #3648).
+    /// Returns the name it took.
+    func writeCopy(
+        _ copy: inout Profile,
+        requested: String
+    ) throws -> String {
         copy.name = profiles.freeName(
             base: requested.trimmingCharacters(
                 in: .whitespacesAndNewlines

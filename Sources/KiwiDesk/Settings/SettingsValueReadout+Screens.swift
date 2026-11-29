@@ -36,7 +36,7 @@ extension SettingsValueReadout {
                 orders: orders
             )
         case .orphanPinClear, .fingerprints,
-            .placementUnavailable, .screenNumbers:
+            .placementUnavailable, .screenNumbers, .defaultProfile:
             // no model path — never booked by the diff
             return []
         }

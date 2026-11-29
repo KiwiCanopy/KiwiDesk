@@ -1,0 +1,219 @@
+import AppKit
+import KiwiDeskCore
+import SwiftUI
+
+/// The New Screen Setup window's content (#3648 ▸ Sitting A copy,
+/// revision 2): the header, the Profile row above the picture of
+/// that profile's numbers, the choices, the checkbox and the footer.
+/// Text on the glass takes the hierarchical styles (#3650).
+struct NewScreenSetupView: View {
+    @ObservedObject var model: NewScreenSetupModel
+    static let width: CGFloat = 540
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 14) {
+                header
+                profileRow
+                if model.screenCount > 1 {
+                    NewScreenSetupPicture(model: model)
+                }
+                if !model.isBound {
+                    NewScreenSetupChoices(model: model)
+                    Toggle(
+                        NewScreenSetupWords.alwaysUse(
+                            model.alwaysUseName,
+                            count: model.screenCount
+                        ),
+                        isOn: $model.alwaysUse
+                    )
+                    .toggleStyle(.checkbox)
+                }
+                if let failure = model.failure {
+                    Text(failure)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.top, 4)
+            .padding(.horizontal, UpdateWindowMetrics.inset)
+            .padding(.bottom, 18)
+            NewScreenSetupFooter(model: model)
+        }
+        .frame(width: Self.width)
+        .updateWindowGround()
+        .alert(
+            L("footer.save_as_new.title", "Save as new profile"),
+            isPresented: $model.naming
+        ) {
+            TextField(
+                L("footer.profile_name", "Profile name"),
+                text: $model.newName
+            )
+            Button(L("footer.save", "Save"), action: model.confirmName)
+                .disabled(model.newName.trimmed.isEmpty)
+            Button(L("footer.cancel", "Cancel"), role: .cancel) {
+                model.newName = ""
+            }
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .top, spacing: 16) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 48, height: 48)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(NewScreenSetupWords.headline(model.screenCount))
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                if model.screenCount > 1 {
+                    Text(NewScreenSetupWords.subline)
+                        .font(.system(size: 13))
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(NewScreenSetupWords.status(model.ask))
+                        .font(.system(size: 13))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HelpButton(explanation: NewScreenSetupWords.help)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// A pop-up only where more than one same-count profile exists;
+    /// greyed while New is picked. With none, the Standard and the
+    /// other counts' profiles, greyed.
+    @ViewBuilder private var profileRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(NewScreenSetupWords.profileLabel)
+                .foregroundStyle(.secondary)
+            if model.profiles.count > 1 && !model.isBound {
+                UpdatePopUp(
+                    label: NewScreenSetupWords.profileLabel,
+                    selection: Binding(
+                        get: { model.picked ?? "" },
+                        set: { model.pick($0) }
+                    ),
+                    options: model.profiles.map { ($0, $0) }
+                )
+                .disabled(model.choice == .new)
+            } else {
+                Text(model.picked ?? NewScreenSetupWords.standard)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(
+                        model.choice == .new && model.picked != nil
+                            ? .secondary : .primary
+                    )
+            }
+            Spacer(minLength: 0)
+        }
+        if !model.otherCounts.isEmpty {
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(model.otherCounts, id: \.count) { group in
+                    Text(
+                        NewScreenSetupWords.savedFor(group.count) + ": "
+                            + group.names.joined(separator: ", ")
+                    )
+                }
+            }
+            .font(.callout)
+            .foregroundStyle(.tertiary)
+        }
+    }
+}
+
+/// Use · Copy… · New profile from Standard…, each with its caption.
+/// Drawn as plain radio rows, since a native radio group's bezel
+/// adapts with the glass (#3666).
+struct NewScreenSetupChoices: View {
+    @ObservedObject var model: NewScreenSetupModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let name = model.picked {
+                row(
+                    .use,
+                    NewScreenSetupWords.useOption(name),
+                    NewScreenSetupWords.useCaption(name)
+                )
+                row(
+                    .copy,
+                    NewScreenSetupWords.copyOption(name),
+                    NewScreenSetupWords.copyCaption(name)
+                )
+            }
+            row(
+                .new,
+                NewScreenSetupWords.newOption,
+                NewScreenSetupWords.newCaption(model.screenCount)
+            )
+        }
+    }
+
+    private func row(
+        _ choice: NewScreenSetupModel.Choice,
+        _ title: String,
+        _ caption: String
+    ) -> some View {
+        let on = model.choice == choice
+        return Button {
+            model.choose(choice)
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: on ? "largecircle.fill.circle" : "circle")
+                    .foregroundStyle(
+                        on ? SettingsTheme.accent : Color.secondary
+                    )
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).foregroundStyle(.primary)
+                    Text(caption)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? [.isSelected] : [])
+    }
+}
+
+/// Later and the primary. Return is unbound, so typing while
+/// docking picks nothing; Escape is Later (#3648).
+struct NewScreenSetupFooter: View {
+    @ObservedObject var model: NewScreenSetupModel
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Spacer(minLength: 0)
+            Button(NewScreenSetupWords.later, action: model.close)
+                .settingsActionButton()
+                .updateActionGround()
+                .keyboardShortcut(.cancelAction)
+                .help(NewScreenSetupWords.laterHelp(model.ask.suggested))
+            Button(primaryTitle, action: model.primary)
+                .kiwiProminentButton()
+                .disabled(model.choice != .new && model.picked == nil)
+        }
+        .updateFooterBar()
+    }
+
+    private var primaryTitle: String {
+        switch model.choice {
+        case .use: NewScreenSetupWords.useButton
+        case .copy: NewScreenSetupWords.copyButton
+        case .new: NewScreenSetupWords.newButton
+        }
+    }
+}

@@ -48,9 +48,11 @@ extension ProfilesSection {
                 + "screen setups.\n"
                 + "3. The profile that holds the connected screen "
                 + "setup.\n"
-                + "4. The profile marked default for this many "
+                + "4. This Mac\u{2019}s default profile for this many "
                 + "screens.\n"
-                + "5. A built-in layout.\n\n"
+                + "5. Otherwise KiwiDesk asks which profile to use, and "
+                + "until you choose uses the one you last used with this "
+                + "many screens, or the Standard setup.\n\n"
                 + "Bind profiles to Desktops in %1$@, below. A "
                 + "binding counts only for a profile saved for as "
                 + "many screens as are connected.",
@@ -99,8 +101,16 @@ extension ProfilesSection {
         case .countDefault(let name):
             return L(
                 "profiles.which_loads.count_default",
-                "Right now: %1$@ → %2$@ (the default for this "
-                    + "screen count).",
+                "Right now: %1$@ → %2$@ (this Mac\u{2019}s default "
+                    + "for this many screens).",
+                screens,
+                name
+            )
+        case .lastUsed(let name):
+            return L(
+                "profiles.which_loads.last_used",
+                "Right now: %1$@ → %2$@ (last used with this many "
+                    + "screens, until you choose a profile for them).",
                 screens,
                 name
             )

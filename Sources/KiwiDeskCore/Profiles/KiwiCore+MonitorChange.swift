@@ -7,14 +7,15 @@ extension KiwiCore {
     /// Profile selection on monitor reconfiguration (#36):
     /// exact stored set → adopt clean; this Mac's default for the
     /// count (#3648) → load, and where `storingDefault`, take the
-    /// setup into it, else dirty; else compose the built-in
-    /// Standard (#53) → transient dirty state. Answers the
-    /// Standard it composed, which only the screen-change doors
-    /// announce (`handleScreenChange`, #3646).
+    /// setup into it, else dirty; else the profile last used with
+    /// this many screens, or the composed built-in Standard (#53),
+    /// for the session. Answers the New Screen Setup ask the
+    /// choice owes, which only the screen-change doors fire
+    /// (`handleScreenChange`).
     @discardableResult
     func handleMonitorChange(
         storingDefault: Bool = false
-    ) -> StandardFallback? {
+    ) -> NewScreenSetup? {
         let displays = state.workspaces.allDisplays
         guard !displays.isEmpty else { return nil }
         supersedeMonitorSettle()
@@ -59,7 +60,11 @@ extension KiwiCore {
                     "monitor change: loaded bound profile "
                         + "'\(pick.profile.name)'"
                 )
-                return nil
+                return boundAsk(
+                    pick.profile,
+                    desktop: binding.desktop,
+                    fingerprints: fingerprints
+                )
             case .failure(let refusal):
                 onLog(
                     "monitor change: "
@@ -68,7 +73,6 @@ extension KiwiCore {
             }
         }
 
-        var composedFallback: StandardFallback?
         switch profiles.match(fingerprints: fingerprints) {
         case .exact(let profile):
             if profile.name != profiles.currentName {
@@ -92,22 +96,7 @@ extension KiwiCore {
                 returnHeldSpacesWithoutApply(to: profile)
             }
         case .countDefault(let profile):
-            if profile.name != profiles.currentName {
-                apply(profile: profile, cause: .monitorChange)
-                onLog(
-                    "monitor change: loaded default profile "
-                        + "'\(profile.name)' (dirty)"
-                )
-            } else {
-                // The same profile on a same-count setup it does not
-                // hold: numbered by `screenOrder(holding:)` (#3648).
-                spacePins = keepingPins(
-                    of: Set(liveTemporarySpaces),
-                    over: runtimePins(of: profile)
-                )
-                returnHeldSpacesWithoutApply(to: profile)
-            }
-            profiles.markDirty()
+            runOnUnheldSetup(profile, logging: "default profile")
             if storingDefault { storeDefaultSetup(profile.name) }
         case .none:
             // A hand-written or hybrid Lua config keeps owning
@@ -153,6 +142,16 @@ extension KiwiCore {
             // workflow Standard, so the five-per-display shape
             // survives the change (#485). Any other baseline gets
             // the count's built-in Standard, unchanged (#53).
+            // No default: the window asks, and until it is answered
+            // the profile last used with this many screens runs
+            // (#3648), else the Standard below.
+            if let last = profiles.lastProfile(count: displays.count) {
+                runOnUnheldSetup(last, logging: "last used profile")
+                return NewScreenSetup(
+                    screenCount: displays.count,
+                    suggested: last.name
+                )
+            }
             guard
                 let composed = composeMonitorChangeFallback(
                     displays: displays
@@ -171,10 +170,11 @@ extension KiwiCore {
                 "monitor change: no matching profile, "
                     + "composed standard '\(composed.sourceName)'"
             )
-            composedFallback = StandardFallback(
-                screenCount: displays.count
+            return NewScreenSetup(
+                screenCount: displays.count,
+                suggested: nil
             )
         }
-        return composedFallback
+        return nil
     }
 }

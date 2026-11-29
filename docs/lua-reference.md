@@ -9966,6 +9966,22 @@ in this order:
    positional layout composes silently; screens beyond its plan each
    get one space, so no screen is ever blank.
 
+   :::unreleased
+   With no default, a GUI-managed config asks in the **New Screen
+   Setup** window which profile these screens use and which screen
+   is which number, every time a setup no profile holds connects —
+   never on a same-count reconnect such as a wake. Until you answer,
+   the profile last used on this Mac with that many screens runs,
+   dirty and without taking the setup, else the Standard above.
+   **Use** saves the setup, in the numbers the window shows, under
+   the profile and takes it from any other holder, as
+   `load_profile` does; **Later** saves nothing. After a Desktop
+   binding loads a profile that holds no setup for these screens
+   and no other profile holds them, the window offers only Use and
+   Later. Settings ▸ Screens ▸ **New screens** sets or clears this
+   Mac's default for the connected count.
+   :::
+
    The Standard only *owns tiling* when the config is GUI-managed: a
    `gui.json` sidecar exists *and* `init.lua` holds no code touching
    the managed vocabulary. With a hand-written — or hybrid — config,
