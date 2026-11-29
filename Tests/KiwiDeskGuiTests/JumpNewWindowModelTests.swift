@@ -191,7 +191,7 @@ struct JumpNewWindowModelTests {
         )
         #expect(
             strip.contains(
-                "Button(JumpAppText.newWindowAction,action:onNewWindow)"
+                ".modifier(TileNewWindowAction(run:onNewWindow))"
             )
         )
         let list = try squash("JumpPanelView+List.swift")
