@@ -56,6 +56,8 @@ struct MotionScopeCensusTests {
         "KiwiDesk/AppDelegate+TilingRow.swift": 1,
         // Jump to window's Jump and Bring here (#1875).
         "KiwiDeskCore/App/KiwiCore+JumpActions.swift": 2,
+        // KiwiHub's Applications row opens an app (#3704).
+        "KiwiDeskCore/App/KiwiCore+JumpOpenApp.swift": 1,
         // KiwiHub's Swap here (#2885).
         "KiwiDeskCore/App/KiwiCore+JumpSwap.swift": 1,
         // KiwiHub's Desktops side sends its verbs through one

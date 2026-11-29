@@ -85,12 +85,13 @@ struct FadingColumnTests {
         for source in [side, card] {
             #expect(source.occurrences(of: "ScrollView(") == 0)
         }
-        // The Windows list takes the same column (#3249).
+        // The Windows list takes the same column (#3249), its
+        // window and Applications rows alike (#3704).
         let panel = try read("JumpPanelView+List.swift")
         #expect(
             panel.contains(
                 "FadingColumn(selected:model.list.selection,"
-                    + "ids:Array(model.list.results.indices),"
+                    + "ids:Array(0..<model.list.rowCount),"
                     + "inset:Self.listPadding)"
             )
         )

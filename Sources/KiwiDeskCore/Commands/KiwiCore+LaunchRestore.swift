@@ -62,9 +62,7 @@ struct OpenOrFocusSeams {
     /// Whether LaunchServices finds the app — read at a KiwiHub
     /// press, so a row whose app left refuses in the panel (#3704).
     var resolves: @MainActor (String) -> Bool = { bundleID in
-        NSWorkspace.shared.urlForApplication(
-            withBundleIdentifier: bundleID
-        ) != nil
+        appURL(bundleID) != nil
     }
 
     /// Launches the app — the branch taken when it is not running,
@@ -82,11 +80,7 @@ struct OpenOrFocusSeams {
     var openApp: @MainActor (String, OpenAppMode) -> Bool = {
         bundleID,
         mode in
-        guard
-            let url = NSWorkspace.shared.urlForApplication(
-                withBundleIdentifier: bundleID
-            )
-        else { return false }
+        guard let url = appURL(bundleID) else { return false }
         let config = NSWorkspace.OpenConfiguration()
         config.createsNewApplicationInstance = mode == .newInstance
         config.activates = mode != .background
@@ -95,6 +89,14 @@ struct OpenOrFocusSeams {
             configuration: config
         )
         return true
+    }
+
+    /// LaunchServices' one lookup of an app by bundle id, the
+    /// launch and the press-time check alike.
+    private static func appURL(_ bundleID: String) -> URL? {
+        NSWorkspace.shared.urlForApplication(
+            withBundleIdentifier: bundleID
+        )
     }
 }
 
