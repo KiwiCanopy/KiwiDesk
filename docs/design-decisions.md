@@ -17508,9 +17508,7 @@ lists only the running apps rather than scanning on the hotkey path
 
 ↩ lands the app's window where a launch lands it, its App Rule's
 Space else the active one, and takes no "here": it opens the app as
-the Dock would. ⌘↩'s new window (#3704's third part) files into the
-"here" Space KiwiHub opened over, so on a split or second screen the
-two land apart on purpose.
+the Dock would, unlike ⌘↩ (the entry below).
 
 **⌘↩ opens a new window of the picked app (#3704, owner ruling
 2026-11-27, amending #2885 Ruling 1 and #2931's "⌘ never changes
@@ -17530,7 +17528,11 @@ The window lands where that app's new windows land: its App Rule's
 Space, which the launch follow carries the user to (#1599), else the
 "here" Space KiwiHub opened over (`moveHereSpace(in:)`, #3572),
 which becomes the active one before the app is asked, so the window
-arrives there as any new window does. Nothing forces a Move here
+arrives there as any new window does. A ruled app takes no such
+switch: the switch focuses a window of the Space it lands on, and
+that activation would retire the follow the press owed. The
+trade-off: a press the app answers with nothing has still switched
+to "here", which is where the user asked it to open. Nothing forces a Move here
 afterwards: a window the app itself places elsewhere stays where the
 app put it. A running app is asked through its New Window row, not
 activated first where it shows no window here, since an activation

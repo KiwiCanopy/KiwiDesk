@@ -58,8 +58,9 @@ struct JumpNewWindowModelTests {
         #expect(model.opensNewWindow)
         model.handle(.newWindow, repeated: false)
         #expect(opened == [.process(90)])
+        // Tile 2 is Notes, pid 20.
         model.newWindow(tile: 2)
-        #expect(opened.count == 2)
+        #expect(opened.last == .process(20))
         // All, nothing typed and nothing listed: no app to open.
         let empty = self.model(
             JumpSnapshot(entries: [], here: "1", hereIcon: nil)
@@ -83,6 +84,34 @@ struct JumpNewWindowModelTests {
         #expect(opened.isEmpty)
         #expect(refused.count == 1)
         #expect(model.revealedRow == 0)
+        #expect(model.appRefusal == .notFound)
+    }
+
+    @Test("a refused ⌘↩ draws its reason on the window row")
+    func rowDrawsTheReason() {
+        func row(revealed: Bool, shift: Bool = false) -> JumpRowView {
+            JumpRowView(
+                match: JumpSearch.matches(
+                    JumpStripTests.snapshot.entries,
+                    query: ""
+                )[0],
+                icon: nil,
+                isSelected: true,
+                ownsShift: true,
+                number: 1,
+                commandHeld: true,
+                shiftHeld: shift,
+                wayHere: nil,
+                refusal: JumpRowRefusal(newWindow: "Not found"),
+                revealed: revealed,
+                onActivate: { _ in },
+                pickModifiers: { [] }
+            )
+        }
+        #expect(row(revealed: true).shownRefusal == "Not found")
+        #expect(row(revealed: false).shownRefusal == nil)
+        // ⇧ speaks for Move here instead.
+        #expect(row(revealed: true, shift: true).shownRefusal == nil)
     }
 
     private func footer(
@@ -111,6 +140,8 @@ struct JumpNewWindowModelTests {
         #expect(!footer(.command, opens: false).lit.contains(index))
         #expect(!footer([.command, .shift]).lit.contains(index))
         let slots = resting.windowsSlots(held: [])
+        // The collapse counts by the hint's place.
+        #expect(slots[index].role == .newWindow)
         let kept = JumpFooter.kept(slots, shown: slots.count - 1)
         #expect(!kept.contains(index))
         let opener = try #require(

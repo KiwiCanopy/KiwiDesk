@@ -96,6 +96,10 @@ struct JumpRowView: View {
         let digit = commandHeld && number != nil
         let speaks = digit || revealed
         if optionHeld { return ownsOption || speaks ? refusal.swap : nil }
+        // ⌘↩'s refusal, on the row its press revealed (#3704).
+        if !shiftHeld, revealed, let reason = refusal.newWindow {
+            return reason
+        }
         guard shiftHeld, ownsShift || speaks else { return nil }
         return refusal.move
     }
@@ -246,7 +250,7 @@ private struct MoveHereAction: ViewModifier {
             .modifier(
                 NamedAction(
                     name: JumpAppText.newWindowAction,
-                    offered: true
+                    offered: !EventLoop.isOwnProcess(entry.pid)
                 ) { run(.newWindow) }
             )
     }

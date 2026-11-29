@@ -8270,7 +8270,7 @@ under **Pocket**.
 :::unreleased
 - **⌘Return** (or a ⌘-click) opens a new window of the selected
   row's app, or of the strip's app on its tile, in that app's App
-  Rule Space, else in the Space KiwiHub opened over.
+  Rule Space, else in the Space you are on.
 :::
 
 A window in native full screen is listed, and **Return** shows it

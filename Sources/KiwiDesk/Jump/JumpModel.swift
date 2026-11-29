@@ -321,7 +321,9 @@ final class JumpModel: ObservableObject {
         if command != commandHeld { commandHeld = command }
         if shift != shiftHeld { shiftHeld = shift }
         if option != optionHeld { optionHeld = option }
-        if !shift, !option, revealedRow != nil { revealedRow = nil }
+        if !shift, !option, !command, revealedRow != nil {
+            revealedRow = nil
+        }
     }
 
     /// The app strip's one door into the list (#3135): a tile slides

@@ -2489,6 +2489,9 @@ so neither can shadow it.
 
 **Every Windows-side pick — a key, a click, a digit, a VoiceOver
 action — goes through `JumpModel.pick`, never `onPick` beside it**,
+save ⌘↩ on a strip tile with no row, which takes the tile's own
+`JumpModel.newWindow(tile:)` door and asks Core the same way
+(#3704, `JumpNewWindowModelTests`),
 so a pick Core refuses at the press stays in the panel with its
 reason, its sound through Core's one `soundPanelRefusal` door and
 its words, and one Core lets through reaches the verb, whose pill
@@ -2499,9 +2502,9 @@ from the verbs' own verdicts (`SwapBlock`, `moveHereVerdict`) —
 never a gate re-spelled in the GUI (`JumpRefusalRowTests` ▸
 `controllerWiring`, `pressAsksCore`; `RefusalCueSeamTests` ▸
 `noSoundOnlyCue`). **Which pick a Windows chord makes — ↩, a row
-click, a ⌘ digit — is read from `JumpPick.of` alone (#2931)**, the
-digits with ⌘ set aside, so ⌘ alone opens a new window on ↩ and a
-click only (#3704), never a modifier test beside it; a ↩ chord it answers nil for is
+click, a ⌘ digit — is read from `JumpPick.of` alone (#2931, #3704),
+the digits reading it with ⌘ set aside, never a modifier test beside
+it; a ↩ chord it answers nil for is
 `JumpKey.dead`, the system beep wired in the controller, and never
 a refusal (`JumpChordTableTests`). **An Applications row (#3704)
 takes the same door**: its ↩ asks Core's `openAppRefusal` and opens

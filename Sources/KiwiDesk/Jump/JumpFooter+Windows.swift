@@ -43,7 +43,7 @@ extension JumpFooter {
     /// The hints that collapse, in order (#3249 ▸ Ruling 3); ↩ Jump
     /// never does.
     static let collapseOrder: [WindowsHint] = [
-        .swapHere, .newWindow, .digits, .moveHere,
+        .newWindow, .swapHere, .digits, .moveHere,
     ]
 
     /// Every chord of the three modifiers. A collapse level is chosen
@@ -98,7 +98,8 @@ extension JumpFooter {
     /// strip's tile, names an app (#3704).
     var windowsNewWindowLit: Set<Int> {
         guard opensNewWindow, newWindowPressed(modifiers) else { return [] }
-        return [WindowsHint.newWindow.rawValue]
+        let slots = windowsSlots(held: modifiers)
+        return Set(slots.indices.filter { slots[$0].role == .newWindow })
     }
 
     /// The lit Windows opener: its entry where the held keys press
@@ -145,13 +146,6 @@ extension JumpFooter {
             ),
             (.digits, Self.digitsHint(held), "⌘"),
         ]
-        // ⌘ alone presses ⌘↩ as well as the digits (#3667, #3704).
-        let newWindow = JumpFooterSlot(
-            text: JumpAppText.footerNewWindow,
-            keycap: "⌘",
-            held: newWindowPressed(held),
-            role: .newWindow
-        )
         return own.map { hint, text, keycap in
             JumpFooterSlot(
                 text: text,
@@ -159,7 +153,17 @@ extension JumpFooter {
                 held: keycap != nil && hint == worded
             )
         }
-            + [newWindow] + windowsNavigation(held)
+            // At `WindowsHint.newWindow`'s place, which the collapse
+            // counts by; ⌘ alone presses ⌘↩ as well as the digits
+            // (#3667).
+            + [
+                JumpFooterSlot(
+                    text: JumpAppText.footerNewWindow,
+                    keycap: "⌘↩",
+                    held: newWindowPressed(held),
+                    role: .newWindow
+                )
+            ] + windowsNavigation(held)
     }
 
     /// The Windows digits' hint: ⇧ and ⌥ already rewrite it to

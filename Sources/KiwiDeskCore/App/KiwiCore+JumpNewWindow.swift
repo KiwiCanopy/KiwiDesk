@@ -15,33 +15,38 @@ extension KiwiCore {
         case .app(let bundleID):
             let id = bundleID.lowercased()
             return openOrFocus.runningAppPID(id) != nil
-                || openOrFocus.resolves(id) ? nil : .notFound
+                ? nil : openAppRefusal(id)
         }
     }
 
     /// Opens a new window of `target`'s app: its New Window row where
-    /// it runs, a launch where it does not. The "here" Space of
-    /// `area` becomes active first, so the window arrives there; an
-    /// App Rule's Space takes it through the launch follow (#1599).
-    /// False where the app cannot be found.
+    /// it runs, a launch where it does not; nothing where
+    /// `newWindowRefusal` refuses. An app an App Rule places goes to
+    /// its Space through the launch follow (#1599); any other's
+    /// window arrives in the "here" Space of `area`, made active
+    /// first, since switching there for a ruled app would drop the
+    /// follow at the switch's own activation. False where it refused
+    /// or the app cannot be found.
     @discardableResult
     public func openNewWindow(
         _ target: JumpNewWindowTarget,
         on area: PlacementID? = nil
     ) -> Bool {
-        withUserMotion {
+        guard newWindowRefusal(target) == nil else { return false }
+        return withUserMotion {
             let pid: pid_t?
             let bundleID: String?
             switch target {
             case .process(let process):
                 pid = process
-                bundleID = eventLoop.processIdentity.appAt(process)?
-                    .ref.bundleID?.lowercased()
+                // Keyed as `new_window` keys the follow (#3211).
+                let app = eventLoop.processIdentity.appAt(process)
+                bundleID = app?.ref.listKey
             case .app(let id):
                 bundleID = id.lowercased()
                 pid = openOrFocus.runningAppPID(id.lowercased())
             }
-            if let here = moveHereSpace(in: area) {
+            if !appIsRuled(bundleID), let here = moveHereSpace(in: area) {
                 enterMoveHereSpace(here)
             }
             guard let pid else {
@@ -58,8 +63,7 @@ extension KiwiCore {
     /// windows; without the row it is reopened, as a Dock click does,
     /// and one showing windows is cued.
     private func pressNewAppWindow(_ pid: pid_t, bundleID: String?) {
-        let census = openOrFocus.census(pid)
-        let shows = census.visible + census.minimized.count > 0
+        let shows = showsAnyWindow(openOrFocus.census(pid))
         pressNewWindowRow(pid, app: bundleID, activates: shows) {
             [weak self] in
             guard let self else { return }
@@ -77,6 +81,16 @@ extension KiwiCore {
                 on: window.id
             )
         }
+    }
+}
+
+extension KiwiCore {
+    /// Whether an App Rule, bare or titled, names a Space for the
+    /// windows of the app `key` names, as a rule keys it.
+    fileprivate func appIsRuled(_ key: String?) -> Bool {
+        guard let app = key else { return false }
+        return state.appRules[app] != nil
+            || state.titledAppRules.hasRule(app: app)
     }
 }
 

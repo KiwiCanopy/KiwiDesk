@@ -65,10 +65,18 @@ extension JumpRowText {
 struct JumpRowRefusal: Equatable {
     var swap: String?
     var move: String?
+    /// Why ⌘↩ refused, set on the row a refused press revealed
+    /// (#3704); Core answers it only at the press.
+    var newWindow: String?
 
-    init(swap: String? = nil, move: String? = nil) {
+    init(
+        swap: String? = nil,
+        move: String? = nil,
+        newWindow: String? = nil
+    ) {
         self.swap = swap
         self.move = move
+        self.newWindow = newWindow
     }
 
     @MainActor

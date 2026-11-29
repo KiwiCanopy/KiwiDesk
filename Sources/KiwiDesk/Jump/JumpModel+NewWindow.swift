@@ -8,7 +8,7 @@ extension JumpModel {
     /// with no row; dead on All with nothing selected.
     func pickNewWindow() {
         if let index = list.selection {
-            pickNewWindow(at: index)
+            pick(index, .newWindow)
         } else if let app = list.stripApp {
             openNewWindow(.process(app.pid), name: app.name, row: nil)
         } else {

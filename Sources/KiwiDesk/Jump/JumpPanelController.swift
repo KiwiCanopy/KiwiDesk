@@ -176,6 +176,9 @@ final class JumpPanelController: NSObject {
     /// Closes on a pick, then runs it — once: a click during the
     /// exit fade picks nothing.
     func pick(_ entry: JumpEntry, _ pick: JumpPick) {
+        guard pick != .newWindow else {
+            return requestNewWindow(.process(entry.pid))
+        }
         guard
             dismiss(
                 distrusting: Self.distrustsHandoff(
@@ -192,9 +195,8 @@ final class JumpPanelController: NSObject {
         // After the dismiss, so the swap verb's #292 preflight reads
         // the app the panel handed back.
         case .swapHere: core.swapHere(entry.target, on: hubArea)
-        // The model opens through `onNewWindow`; this door is the
-        // same verb for a row handed here.
-        case .newWindow: core.openNewWindow(.process(entry.pid), on: hubArea)
+        // ⌘↩ took its one door above (#3704).
+        case .newWindow: break
         }
     }
 

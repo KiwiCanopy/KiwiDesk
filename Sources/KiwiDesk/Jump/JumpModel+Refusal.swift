@@ -24,6 +24,7 @@ extension JumpModel {
             onPick(entry, pick)
             return
         }
+        appRefusal = nil
         refuse(index, spoken: spoken)
     }
 
@@ -71,9 +72,10 @@ extension JumpModel {
             moveRefusal(entry).map { JumpRowText.moveRefusedSpoken($0) }
         case .swapHere:
             swapRefusal(entry).map { JumpRowText.swapRefusedSpoken($0) }
-        // Asked apart, in `pickNewWindow(at:)`.
         case .newWindow:
-            nil
+            newWindowRefusal(.process(entry.pid)).map {
+                JumpAppText.refusedSpoken(entry.app, $0)
+            }
         }
     }
 }
