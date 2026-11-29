@@ -89,10 +89,11 @@ public enum ShelfGeometry {
 
 extension KiwiShelf {
     /// How far the strip stops short of each end of its edge (pt):
-    /// the outer margin while the plate spans, so a detached Full
-    /// bar floats evenly, else 0 (#3723). The one answer the strip
-    /// and any preview read.
+    /// the outer margin wherever a plate draws, Full or Hug, so a
+    /// detached bar never touches the screen sides, else 0 (#3723
+    /// ▸ Ruling 2026-11-30). The one answer the strip and any
+    /// preview read.
     public var stripEndInset: CGFloat {
-        plateSpans ? max(outerMargin, 0) : 0
+        drawsPlate ? max(outerMargin, 0) : 0
     }
 }
