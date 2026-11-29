@@ -36,24 +36,28 @@ extension KiwiCore {
         return withUserMotion {
             let pid: pid_t?
             let bundleID: String?
+            // Keyed as `new_window` keys the follow (#3211): a name
+            // where the app has no bundle id.
+            let key: String?
             switch target {
             case .process(let process):
                 pid = process
-                // Keyed as `new_window` keys the follow (#3211).
-                let app = eventLoop.processIdentity.appAt(process)
-                bundleID = app?.ref.listKey
+                let ref = eventLoop.processIdentity.appAt(process)?.ref
+                bundleID = ref?.bundleID?.lowercased()
+                key = ref?.listKey
             case .app(let id):
                 bundleID = id.lowercased()
+                key = bundleID
                 pid = openOrFocus.runningAppPID(id.lowercased())
             }
-            if !appIsRuled(bundleID), let here = moveHereSpace(in: area) {
+            if !appIsRuled(key), let here = moveHereSpace(in: area) {
                 enterMoveHereSpace(here)
             }
             guard let pid else {
                 // Not running: the Applications row's launch.
                 return bundleID.map { openApp($0) } ?? false
             }
-            pressNewAppWindow(pid, bundleID: bundleID)
+            pressNewAppWindow(pid, bundleID: bundleID, key: key)
             return true
         }
     }
@@ -62,9 +66,13 @@ extension KiwiCore {
     /// activated first, which would switch to a Desktop holding its
     /// windows; without the row it is reopened, as a Dock click does,
     /// and one showing windows is cued.
-    private func pressNewAppWindow(_ pid: pid_t, bundleID: String?) {
+    private func pressNewAppWindow(
+        _ pid: pid_t,
+        bundleID: String?,
+        key: String?
+    ) {
         let shows = showsAnyWindow(openOrFocus.census(pid))
-        pressNewWindowRow(pid, app: bundleID, activates: shows) {
+        pressNewWindowRow(pid, app: key, activates: shows) {
             [weak self] in
             guard let self else { return }
             if !shows, let bundleID {

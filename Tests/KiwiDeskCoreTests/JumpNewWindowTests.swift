@@ -89,6 +89,29 @@ struct JumpNewWindowTests {
         #expect(core.launchFollow.owed() == Self.notes)
     }
 
+    @Test("a refused target opens nothing, by the verb's own ask")
+    func verbRefuses() {
+        let (core, recorder) = makeCore()
+        core.eventLoop.processIdentity.runs = { _ in false }
+        #expect(!core.openNewWindow(.process(Self.pid)))
+        #expect(recorder.pressed.isEmpty)
+    }
+
+    @Test("an app with no bundle id is keyed by its name")
+    func nameKeysTheFollow() {
+        let (core, recorder) = makeCore()
+        core.eventLoop.processIdentity.appAt = { asked in
+            RunningApp(
+                pid: asked,
+                activationPolicy: .regular,
+                ref: AppRef(bundleID: nil, name: "Tool")
+            )
+        }
+        #expect(core.openNewWindow(.process(Self.pid)))
+        #expect(recorder.pressed == [Self.pid])
+        #expect(core.launchFollow.owed() == "tool")
+    }
+
     @Test("a press that opens nothing retires the follow")
     func failedPressRetires() {
         let (core, _) = makeCore(pressAnswers: false)
@@ -154,5 +177,10 @@ struct JumpNewWindowTests {
         }
         core.openNewWindow(.app(Self.notes), on: areas[1])
         #expect(pressed == [SpaceID(4)])
+        // A ruled app goes to its rule's Space by the follow alone.
+        core.state.workspaces.activate(SpaceID(1))
+        core.state.appRules[Self.notes] = SpaceID(3)
+        core.openNewWindow(.app(Self.notes), on: areas[1])
+        #expect(pressed.last == SpaceID(1))
     }
 }

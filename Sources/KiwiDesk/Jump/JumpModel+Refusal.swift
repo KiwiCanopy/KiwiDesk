@@ -72,10 +72,9 @@ extension JumpModel {
             moveRefusal(entry).map { JumpRowText.moveRefusedSpoken($0) }
         case .swapHere:
             swapRefusal(entry).map { JumpRowText.swapRefusedSpoken($0) }
+        // `pick` hands ⌘↩ to `pickNewWindow(at:)` first.
         case .newWindow:
-            newWindowRefusal(.process(entry.pid)).map {
-                JumpAppText.refusedSpoken(entry.app, $0)
-            }
+            nil
         }
     }
 }

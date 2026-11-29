@@ -85,6 +85,10 @@ struct JumpNewWindowModelTests {
         #expect(refused.count == 1)
         #expect(model.revealedRow == 0)
         #expect(model.appRefusal == .notFound)
+        // A later Move here refusal shows its own reason, not ⌘↩'s.
+        model.moveRefusal = { _ in .fullScreen }
+        model.pick(0, .moveHere)
+        #expect(model.appRefusal == nil)
     }
 
     @Test("a refused ⌘↩ draws its reason on the window row")
@@ -190,6 +194,13 @@ struct JumpNewWindowModelTests {
                 "Button(JumpAppText.newWindowAction,action:onNewWindow)"
             )
         )
+        let list = try squash("JumpPanelView+List.swift")
+        #expect(
+            list.contains(
+                "refusal.newWindow=model.appRefusal.map(JumpAppText.refused)"
+            )
+        )
+        #expect(list.contains("refusal:refusal(index,entry),"))
         let footer = try squash("JumpPanelView+Footer.swift")
         #expect(footer.contains("opensNewWindow:model.opensNewWindow"))
         // ⌘↩ is a pick the opener's stale modifiers leave alone.
