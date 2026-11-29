@@ -102,9 +102,9 @@ struct JumpPanelShapeTests {
                 hasSelection: selection
             ).lit
         }
-        // Windows ends in ⇥ at 4, View at 3; Tab needs no selection.
-        #expect(lit(.windows) == [0, 4])
-        #expect(lit(.windows, .shift) == [1, 4])
+        // Windows ends in ⇥ at 5 (#3704), View at 3; Tab needs none.
+        #expect(lit(.windows) == [0, 5])
+        #expect(lit(.windows, .shift) == [1, 5])
         #expect(lit(.windows, .command) == [3])
         #expect(lit(.windows, [.shift, .command]) == [3])
         #expect(lit(.view) == [0, 3])
@@ -114,7 +114,7 @@ struct JumpPanelShapeTests {
         #expect(lit(.view, [.shift, .command]) == [])
         #expect(lit(.shortcuts) == [0])
         #expect(lit(.shortcuts, .command) == [])
-        #expect(lit(.windows, selection: false) == [4])
+        #expect(lit(.windows, selection: false) == [5])
         #expect(lit(.view, .command, selection: false) == [])
     }
 

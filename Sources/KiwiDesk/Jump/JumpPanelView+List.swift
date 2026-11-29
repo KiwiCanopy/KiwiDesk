@@ -103,7 +103,7 @@ extension JumpPanelView {
             optionHeld: model.optionHeld,
             wayHere: entry.movesHere && here != nil ? here : nil,
             waySwap: trades ? here : nil,
-            refusal: JumpRowRefusal(entry: entry),
+            refusal: refusal(index, entry),
             pulsing: model.refusedRow == index,
             revealed: model.revealedRow == index,
             onActivate: { pick in
@@ -143,6 +143,16 @@ extension JumpPanelView {
             },
             onHoverEnd: { model.endHover(.row(index)) }
         )
+    }
+
+    /// The row's reasons, ⌘↩'s on the row its refused press
+    /// revealed (#3704).
+    private func refusal(_ index: Int, _ entry: JumpEntry) -> JumpRowRefusal {
+        var refusal = JumpRowRefusal(entry: entry)
+        if model.revealedRow == index {
+            refusal.newWindow = model.appRefusal.map(JumpAppText.refused)
+        }
+        return refusal
     }
 
     func sectionHeader(_ section: JumpList.Section) -> some View {

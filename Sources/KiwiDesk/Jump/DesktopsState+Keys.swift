@@ -125,7 +125,8 @@ extension DesktopsState {
             return .act(.swapWindowHere(window))
         case .quick(let index, let moveHere):
             return digit(index, shift: moveHere)
-        case .quickSwap, .dead, .keep, .settings, .swallow, .stepScope:
+        case .quickSwap, .dead, .keep, .settings, .swallow, .stepScope,
+            .newWindow:
             return .dead
         }
     }

@@ -50,7 +50,8 @@ extension JumpModel {
                 setViewQuery("")
             }
         case .pick, .swapHere, .quick, .quickSwap, .page, .stepScope,
-            .swallow, .dead, .openSpace, .leaveSpace, .pickUp, .follow:
+            .swallow, .dead, .openSpace, .leaveSpace, .pickUp, .follow,
+            .newWindow:
             break
         }
     }

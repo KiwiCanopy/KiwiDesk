@@ -20,6 +20,9 @@ struct JumpFooter: View {
     /// Whether the selection is an Applications row, whose ↩ opens
     /// the app: the first hint then reads "↩ Open" (#3704).
     var selectionOpens = false
+    /// Whether ⌘↩ has an app to open a window of: a selected row, or
+    /// the strip on an app's tile (#3704).
+    var opensNewWindow = false
     /// How many items the View side's ⌘ digits reach on the
     /// selected line (#2309 ruling 7).
     var quickCount = 9
@@ -139,7 +142,10 @@ extension JumpFooter {
             case .shortcuts: break
             }
         }
-        if scope == .windows { lit.formUnion(windowsOpenerLit) }
+        if scope == .windows {
+            lit.formUnion(windowsOpenerLit)
+            lit.formUnion(windowsNewWindowLit)
+        }
         let count = hints.count
         if count > 0, tabSteps(modifiers) { lit.insert(count - 1) }
         return lit

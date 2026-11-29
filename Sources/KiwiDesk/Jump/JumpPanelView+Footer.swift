@@ -16,6 +16,7 @@ extension JumpPanelView {
                 selectionSwaps: !opens && selected?.swapBlock == nil,
                 selectionMoves: !opens && selected?.moveBlock == nil,
                 selectionOpens: opens,
+                opensNewWindow: model.opensNewWindow,
                 quickCount: model.viewQuickCount,
                 turnsOff: model.view?.selectionTurnsOff ?? false,
                 naming: model.isNaming,

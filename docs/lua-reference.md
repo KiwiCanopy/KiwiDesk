@@ -8267,6 +8267,12 @@ under **Pocket**.
   as [move_here](#move_here) does.
 - **⌘1** … **⌘9** pick one of the first nine results.
 
+:::unreleased
+- **⌘Return** (or a ⌘-click) opens a new window of the selected
+  row's app, or of the strip's app on its tile, in that app's App
+  Rule Space, else in the Space you are on.
+:::
+
 A window in native full screen is listed, and **Return** shows it
 on its own full-screen Space
 ([#2939](https://github.com/KiwiCanopy/KiwiDesk/issues/2939)).

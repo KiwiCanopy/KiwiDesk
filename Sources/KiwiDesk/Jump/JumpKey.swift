@@ -47,6 +47,8 @@ enum JumpKey: Equatable {
     case leaveSpace
     /// ⌘↩ on Desktops: pick the window up, or put it back.
     case pickUp
+    /// ⌘↩ on Windows: a new window of the selection's app (#3704).
+    case newWindow
     /// ⌃↩ on Desktops: the move or the drop, and follow.
     case follow
 
@@ -136,6 +138,7 @@ enum JumpKey: Equatable {
             case .jump: return .pick(moveHere: false)
             case .moveHere: return .pick(moveHere: true)
             case .swapHere: return .swapHere
+            case .newWindow: return .newWindow
             case nil: return .dead
             }
         default:
@@ -218,6 +221,7 @@ enum JumpKey: Equatable {
     var picks: Bool {
         switch self {
         case .pick, .swapHere, .quick, .quickSwap, .dead, .pickUp,
+            .newWindow,
             .follow:
             true
         default: false
@@ -274,9 +278,10 @@ enum JumpKey: Equatable {
         guard let index = digitRows.firstIndex(of: row) else {
             return nil
         }
-        // The digits pick as ↩ does: the one chord table.
-        switch JumpPick.of(held) {
-        case .jump: return .quick(index, moveHere: false)
+        // The digits pick as ↩ does, ⌘ never changing them: the one
+        // chord table (#3704).
+        switch JumpPick.of(held.subtracting(.command)) {
+        case .jump, .newWindow: return .quick(index, moveHere: false)
         case .moveHere: return .quick(index, moveHere: true)
         case .swapHere: return scope == .windows ? .quickSwap(index) : nil
         case nil: return nil
@@ -290,15 +295,21 @@ enum JumpPick: Equatable {
     case jump
     case moveHere
     case swapHere
+    /// ⌘↩ or ⌘-click: a new window of the row's app (#3704).
+    case newWindow
 
-    /// The pick ↩, a click and the ⌘ digits make under
-    /// `modifiers`, the one chord table: ⌘ never changes the pick,
-    /// and any ⌃ picks nothing — ⌃-click is the secondary click
-    /// and ⌃⌥ is kept for a follow (#2885 ▸ Ruling 1; #2931).
+    /// The pick ↩ and a click make under `modifiers`, the one chord
+    /// table: ⌘ alone opens a new window, ⌘ beside ⇧ or ⌥ changes
+    /// nothing, and any ⌃ picks nothing — ⌃-click is the secondary
+    /// click and ⌃⌥ is kept for a follow (#2885 ▸ Ruling 1; #2931,
+    /// amended by #3704). The digits read it with ⌘ set aside.
     static func of(_ modifiers: NSEvent.ModifierFlags) -> JumpPick? {
-        let held = modifiers.intersection([.shift, .option, .control])
+        let held = modifiers.intersection(
+            [.shift, .option, .control, .command]
+        )
         if held.contains(.control) { return nil }
         if held.contains(.option) { return .swapHere }
-        return held.contains(.shift) ? .moveHere : .jump
+        if held.contains(.shift) { return .moveHere }
+        return held == .command ? .newWindow : .jump
     }
 }

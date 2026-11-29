@@ -213,7 +213,7 @@ struct JumpStripShownTests {
             stripSteps: true,
             lastAppCombo: KeyCombo.parse("option+tab")
         ).lit
-        #expect(lit == [0, 6])
+        #expect(lit == [0, 7])
     }
 
     @Test("the hints reach the other sides not at all")

@@ -659,8 +659,10 @@ editing here:
   window does not exist when it is owed, and owed through the
   one `oweLaunchFollow` door: by Open or Focus, by `new_window`
   (#1518, which retires its own debt when the app answers that
-  it opened nothing), by the window switcher's un-minimize (#1875,
-  an open by the same rule), and by `noteAppActivation` for an
+  it opened nothing) and KiwiHub's ⌘↩ (#3704), both pressing
+  through the one `pressNewWindowRow` (`JumpNewWindowTests`), by
+  the window switcher's un-minimize (#1875, an open by the same
+  rule), and by `noteAppActivation` for an
   activation within `pressGrace` of a click or key-down, of a
   process started within `launchGrace` or showing no window (a
   reopen, an un-minimize — owner ruling 2026-09-23), or of a

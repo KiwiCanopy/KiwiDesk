@@ -73,6 +73,7 @@ struct JumpMoveHereTargetWiringTests {
             #expect(
                 source.occurrences(of: ".moveHere(")
                     + source.occurrences(of: ".swapHere(")
+                    + source.occurrences(of: ".openNewWindow(")
                     == source.occurrences(of: ",on:hubArea)"),
                 "\(file.lastPathComponent)"
             )
