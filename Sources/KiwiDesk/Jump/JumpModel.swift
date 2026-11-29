@@ -34,9 +34,9 @@ final class JumpModel: ObservableObject {
     @Published var desktopsSwell: DesktopsSwell?
     @Published private(set) var commandHeld = false
     @Published private(set) var shiftHeld = false
+    /// ⌥ previews Swap here (#2885).
     @Published private(set) var optionHeld = false
-    /// ⇧⌥⌘⌃ as held now, stale or not, which Tab and the opener's
-    /// footer hints read (#3677).
+    /// ⇧⌥⌘⌃ held now, stale or not, for Tab's and the opener's hints.
     @Published private(set) var pressedModifiers: NSEvent.ModifierFlags = []
     /// Bumped each time the panel becomes key; the field focuses.
     @Published private(set) var fieldFocusRequests = 0
@@ -292,7 +292,7 @@ final class JumpModel: ObservableObject {
     }
     /// Modifiers still held from the chord that opened or stepped
     /// the panel: none counts for a pick until it is let go (#3168).
-    private(set) var staleModifiers: NSEvent.ModifierFlags = []
+    @Published private(set) var staleModifiers: NSEvent.ModifierFlags = []
 
     /// The opener or a step fired with `flags` held.
     func latchOpener(_ flags: NSEvent.ModifierFlags) {

@@ -100,6 +100,7 @@ struct JumpStaleModifierTests {
     /// side switch 6.
     @Test("under the opener's ⌥, Jump and Next app light, ⇥ does not")
     func footerLightsJump() {
+        LocalizationManager.shared.select("en")
         let model = model()
         model.latchOpener([.option])
         #expect(model.pressedModifiers == .option)
@@ -110,6 +111,8 @@ struct JumpStaleModifierTests {
         #expect(footer(model).lit == [2, 5])
         // ⌃ held from ⌃⌥J counts in the held-now reading: Tab under
         // it steps no side.
+        model.latchOpener([.control])
+        #expect(footer(model).lit == [0])
         model.latchOpener([.control, .option])
         #expect(model.pressedModifiers == [.control, .option])
         #expect(footer(model).lit == [0])
@@ -120,22 +123,6 @@ struct JumpStaleModifierTests {
         let back = footer(model)
         #expect(back.lit == [1, 5])
         #expect(back.hints[5].contains("Previous app"))
-    }
-
-    /// The view hands the footer both sets.
-    @Test("the footer takes the keys held now from the model")
-    func footerWiring() throws {
-        let file = try SourceScan.strippedSource(
-            at: SourceScan.repoRoot(from: #filePath)
-                .appendingPathComponent(
-                    "Sources/KiwiDesk/Jump/JumpPanelView+Footer.swift"
-                )
-        ).split(whereSeparator: \.isWhitespace).joined()
-        #expect(
-            file.contains(
-                "modifiers:model.heldModifiers,heldNow:model.pressedModifiers,"
-            )
-        )
     }
 
     @Test("↩ and a digit under a stale ⌥ jump; a fresh ⌥ swaps")

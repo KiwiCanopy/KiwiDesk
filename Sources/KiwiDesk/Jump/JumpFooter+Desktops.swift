@@ -125,24 +125,20 @@ extension JumpFooter {
     /// reads the held keys as it reads the hint's own chord, and
     /// the press acts. A bare key lights only as ↩'s pick.
     var desktopsLit: Set<Int> {
-        let held = Self.held(modifiers)
-        func press(_ key: UInt16, _ chord: NSEvent.ModifierFlags) -> JumpKey? {
-            JumpKey.of(
-                keyCode: key,
-                modifiers: chord,
-                scope: .desktops,
-                naming: naming
-            )
-        }
         let entries = desktopsEntries
         return Set(
             entries.indices.filter { index in
                 let hint = entries[index]
                 guard let key = hint.key, hint.live,
                     !hint.chord.isEmpty || key == JumpKey.returnKey,
-                    let named = press(key, hint.chord)
+                    let named = JumpKey.of(
+                        keyCode: key,
+                        modifiers: hint.chord,
+                        scope: .desktops,
+                        naming: naming
+                    )
                 else { return false }
-                return press(key, held) == named
+                return press(key) == named
             }
         )
     }

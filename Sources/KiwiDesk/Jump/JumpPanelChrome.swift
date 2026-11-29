@@ -148,14 +148,6 @@ extension JumpFooter {
         return lit
     }
 
-    /// The held keys a pick hint reads: ⌃ is left out, since any ⌃
-    /// picks nothing.
-    static func held(
-        _ modifiers: NSEvent.ModifierFlags
-    ) -> NSEvent.ModifierFlags {
-        modifiers.intersection([.shift, .option, .command])
-    }
-
     /// What Tab does under `held`, ⌃ counted: step a side, forward
     /// or back, or nothing (nil), as the panel itself reads it.
     func tabStep(_ held: NSEvent.ModifierFlags) -> Bool? {
@@ -176,7 +168,7 @@ extension JumpFooter {
 
     /// The View side's pick: ↩ Apply, else its ⌘ digits.
     private var viewPick: Int? {
-        let held = Self.held(modifiers)
+        let held = modifiers
         let one = UInt16(JumpKey.digitRows[0])
         if case .quick(_, let moveHere) = JumpKey.of(
             keyCode: one,

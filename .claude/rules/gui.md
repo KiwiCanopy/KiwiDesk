@@ -2532,17 +2532,21 @@ press its own written chord names, and that press acts** — a
 Desktops hint through its `DesktopsHint` chord, a Windows pick
 through `JumpPick`, the opener through `JumpKey.isOpener` and
 `isBack` — never a modifier test beside them; a bare key lights
-only as ↩'s pick. **Each hint reads the set its own key reads**
-(#3677): a pick hint the latched `modifiers`, Tab, the opener and
-its back chord the footer's `now`, ⌃ counted, which the model
-publishes from the same `noteModifiers` call
-(`JumpStaleModifierTests` ▸ `footerLightsJump`). **The side switch is the last hint on every
-side**, lit wherever `JumpKey` reads Tab as a side step, so a
-hint added after it takes its light. A line fits on its widest
-held state, every pair in `JumpFooter.fittingStates`, and the Windows line sheds by `JumpFooterSlot.Role`,
-never by position (`JumpFooterLitTests`). The argument is
+only as ↩'s pick. **A hint reads the set its key's press reads
+in `JumpPanel.key(for:)`** (#3677): the latched `modifiers` where
+the key is in `JumpKey.picks` or is a built-in ← →, the footer's
+`now`, ⌃ counted, otherwise; both sets come from one
+`noteModifiers` call, and every footer mount passes both
+(`JumpFooterReadingTests` ▸ `readsAsThePanel`, `mountsPassBoth`).
+**The side switch is the last hint on every side**, lit wherever
+`JumpKey` reads Tab as a side step, so a hint added after it takes
+its light. A line fits on every state in
+`JumpFooter.fittingStates`, a state the model can reach joining it
+(`JumpFooterReadingTests` ▸ `modelStatesAreFitted`), and the
+Windows line sheds by `JumpFooterSlot.Role`, never by position
+(`JumpFooterLitTests`). The argument is
 `docs/design-decisions.md` ▸ *The footer lights one hint*, as
-amended by #3667.
+amended by #3667, and the opener latch's #3677 amendment.
 
 ## A sideways strip fades, follows and keeps its scroller (#2901)
 

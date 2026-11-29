@@ -58,9 +58,6 @@ extension JumpFooter {
     /// The hint `held` picks, read off `JumpKey` as the lit hint is:
     /// the digits where they answer the chord, else ↩'s pick.
     func windowsPick(_ held: NSEvent.ModifierFlags) -> WindowsHint? {
-        // ⌃ is left out: the chord that opened the panel may still
-        // be held when it draws.
-        let held = held.intersection([.shift, .option, .command])
         switch JumpKey.of(
             keyCode: UInt16(JumpKey.digitRows[0]),
             modifiers: held,
@@ -88,7 +85,7 @@ extension JumpFooter {
     func newWindowPressed(_ held: NSEvent.ModifierFlags) -> Bool {
         JumpKey.of(
             keyCode: JumpKey.returnKey,
-            modifiers: Self.held(held),
+            modifiers: held,
             scope: .windows,
             naming: naming
         ) == .newWindow
@@ -164,7 +161,7 @@ extension JumpFooter {
                     held: newWindowPressed(held),
                     role: .newWindow
                 )
-            ] + windowsNavigation(heldNow ?? held)
+            ] + windowsNavigation(now)
     }
 
     /// The Windows digits' hint: ⇧ and ⌥ already rewrite it to

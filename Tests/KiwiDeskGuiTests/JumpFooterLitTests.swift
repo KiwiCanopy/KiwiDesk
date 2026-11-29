@@ -162,8 +162,7 @@ struct JumpFooterLitTests {
         // A tap or a ✦ chord is drawn but never lit.
         #expect(footer("rcmd", [.command]).lit == [3])
         #expect(footer("hyper+tab", []).lit == [0, 6])
-        // ⌃ is read for the opener as the panel reads it; the other
-        // hints' ⌃ reading is #3677's.
+        // ⌃ is read for the opener as the panel reads it (#3677).
         let control = footer("ctrl+option+tab", [.control, .option])
         #expect(control.lit.contains(5))
         // The opener acts with nothing selected.

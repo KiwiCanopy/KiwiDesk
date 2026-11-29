@@ -4,13 +4,10 @@ import KiwiDeskCore
 /// What the footer and a pick read of the panel's state: the
 /// modifiers that count now, and whether anything is selected.
 extension JumpModel {
-    /// ⇧, ⌥ and ⌘ as held now, for the footer's one lit hint.
+    /// ⇧⌥⌘⌃ as a pick reads them, the stale ones left out: the
+    /// footer's pick hints light from them (#3168, #3677).
     var heldModifiers: NSEvent.ModifierFlags {
-        var flags: NSEvent.ModifierFlags = []
-        if shiftHeld { flags.insert(.shift) }
-        if optionHeld { flags.insert(.option) }
-        if commandHeld { flags.insert(.command) }
-        return flags
+        pressedModifiers.subtracting(staleModifiers)
     }
 
     /// Whether the selection is an Applications row: the footer's ↩

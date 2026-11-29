@@ -17456,10 +17456,15 @@ stood in full ink while Tab under that ⌥ steps the strip. The pick
 hints — the ↩ chords, the ⌘ digits, ← → — keep lighting from the
 latched set; Tab, the opener and its back chord light from the
 keys held now, ⌃ counted, the split `JumpPanel.key(for:)` already
-makes. No words or slots are added. Both sets publish from one
+makes; Desktops' ⌘↑ and ⌘↓, which are no picks, read the keys held
+now as well. The latched set is the keys held now less the stale
+ones, ⌃ kept, so a ⌃ pressed after the opener lights what ⌃↩ does,
+which on Windows is nothing. No words or slots are added. Both sets publish from one
 `noteModifiers` call, so ink may move between two hints once per
 open and never flickers, and a line fits on every pair the panel
-can draw, the latched set within the held one.
+can draw, the latched set within the held one. The footer mirrors
+the panel's split rather than sharing it, so a test holds each hint
+to the press `JumpPanel.key(for:)` reads (`JumpFooterReadingTests`).
 
 **A query never brings the strip in (#3704, owner ruling
 2026-11-27, amending #3168).** [Trade-off] A strip shown on All by

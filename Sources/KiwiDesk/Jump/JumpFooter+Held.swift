@@ -8,6 +8,25 @@ extension JumpFooter {
     /// The keys Tab, the opener and its back chord read.
     var now: NSEvent.ModifierFlags { heldNow ?? modifiers }
 
+    /// What `key` presses on this side, read as `JumpPanel.key(for:)`
+    /// reads it: the latched set where that read picks, else the
+    /// keys held now.
+    func press(_ key: UInt16) -> JumpKey? {
+        let latched = JumpKey.of(
+            keyCode: key,
+            modifiers: modifiers,
+            scope: scope,
+            naming: naming
+        )
+        if latched?.picks == true { return latched }
+        return JumpKey.of(
+            keyCode: key,
+            modifiers: now,
+            scope: scope,
+            naming: naming
+        )
+    }
+
     /// One state a line fits on: what a pick reads, and the keys
     /// held now, raw.
     struct Held: Hashable {
@@ -15,14 +34,17 @@ extension JumpFooter {
         let now: UInt
     }
 
-    /// Every state the panel draws: ⇧⌥⌘ held now, with or without
-    /// ⌃, and each part of them still latched from the opener.
-    static let fittingStates: [Held] = heldStates.flatMap { held in
-        [held, held.union(.control)].flatMap { now in
-            heldStates.filter { held.isSuperset(of: $0) }.map {
-                Held(latched: $0.rawValue, now: now.rawValue)
-            }
+    /// Every state the panel draws: ⇧⌥⌘⌃ held now, and each part of
+    /// them not latched from the opener.
+    static let fittingStates: [Held] = everySet.flatMap { now in
+        everySet.filter { now.isSuperset(of: $0) }.map {
+            Held(latched: $0.rawValue, now: now.rawValue)
         }
+    }
+
+    /// Every set of ⇧⌥⌘⌃.
+    static let everySet: [NSEvent.ModifierFlags] = heldStates.flatMap {
+        [$0, $0.union(.control)]
     }
 
     /// This footer in `state`.
