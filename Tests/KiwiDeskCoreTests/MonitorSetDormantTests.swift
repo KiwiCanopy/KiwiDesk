@@ -56,8 +56,9 @@ struct MonitorSetDormantTests {
         connect(core, ["A"])
         try core.persistProfile(named: "Work", modes: nil)
         try core.persistProfile(named: "Home", modes: nil)
+        try core.profiles.setDefault(name: "Home")
         // "Work" is dormant; an unknown one-screen set falls to
-        // the count default, which must be the live "Home".
+        // the count default, "Home".
         let match = core.profiles.match(
             fingerprints: ["Q:100x100"]
         )
@@ -69,37 +70,43 @@ struct MonitorSetDormantTests {
         )
     }
 
-    /// A hand-written dormant default: `claim` never leaves one, so
-    /// only a file can reach the matching skip this holds.
-    @Test("A dormant default is never the count's fallback")
-    func dormantDefaultNeverMatched() throws {
+    /// A dormant profile may be a count's default on this Mac
+    /// (owner, 2026-11-27), answering only for its own count.
+    @Test("A dormant default loads for its count")
+    func dormantDefaultMatches() throws {
         let core = makeCore()
         try core.profiles.write(
             Profile(
                 name: "Resting",
                 monitorSets: [],
                 monitorCount: 1,
-                isDefault: true,
                 spaceModes: [:],
                 settings: TilingSettings()
             )
         )
-        #expect(try core.profiles.read(name: "Resting").isDormant)
+        try core.profiles.setDefault(name: "Resting")
+        let resting = try core.profiles.read(name: "Resting")
+        #expect(resting.isDormant)
         #expect(
-            core.profiles.match(fingerprints: ["Q:100x100"]) == .none
+            core.profiles.match(fingerprints: ["Q:100x100"])
+                == .countDefault(resting)
         )
-        #expect(core.profiles.defaultProfile(count: 1) == nil)
+        #expect(
+            core.profiles.match(fingerprints: ["Q:1x1", "R:1x1"])
+                == .none
+        )
     }
 
-    @Test("A default left dormant hands its flag to the claimant")
-    func defaultMovesToClaimant() throws {
+    @Test("A default left dormant stays this Mac's default")
+    func defaultStaysWhenDormant() throws {
         let core = makeCore()
         connect(core, ["A"])
         try core.persistProfile(named: "Work", modes: nil)
-        #expect(try core.profiles.read(name: "Work").isDefault)
+        #expect(core.profiles.defaultProfile(count: 1) == nil)
+        try core.profiles.setDefault(name: "Work")
         try core.persistProfile(named: "Home", modes: nil)
-        #expect(try !core.profiles.read(name: "Work").isDefault)
-        #expect(core.profiles.defaultProfile(count: 1)?.name == "Home")
+        #expect(try core.profiles.read(name: "Work").isDormant)
+        #expect(core.profiles.defaultProfile(count: 1)?.name == "Work")
     }
 
     @Test("A dormant profile re-claims a set on its next load")

@@ -24128,6 +24128,36 @@ consequences:
   is never one. A copy made with **Save as new profile…** while
   editing a stored profile starts dormant too, because copying the
   source's sets would give each of them two owners.
+- **Amended (#3648, owner, 2026-11-25 and 2026-11-27): a count's
+  default is deliberate and this Mac's.** The default lived as a
+  flag in each profile file, set automatically by a first save, a
+  delete's heir and a claim's hand-off, so nobody remembered
+  choosing it, and two Macs sharing a profile folder shared one
+  answer. It now lives in `machine.json` as `default_profile`, one
+  per screen count by construction, beside `last_profile`, the
+  profile last chosen with that many screens, which only
+  preselects. Only a deliberate act writes either: a default comes
+  from **make default**, `set_default_profile` or the New Screen
+  Setup window's checkbox, and last used from an explicit load, a
+  Profiles page pick or a Save as New — never an apply, a
+  screen-change match or a Desktop binding's load, or a binding's
+  pick would quietly become the fallback. A Save, a copy and a
+  stored-profile Save never record. A dormant profile may now be a
+  default, since a deliberate choice needs no setup to mean
+  something; it loads only while its count is the connected one. A
+  deleted profile leaves its count with no default and no last
+  used, and no profile inherits either. A default that loads at a
+  screen report, never an in-between one, takes the
+  connected setup in its live
+  order, so its Screen pins stick, the one monitor-change write of
+  a profile. The crossing strips every stored flag and seeds only
+  `last_profile` from it, the alphabetically first per count, read
+  when the app starts and before any profile is read: a flag cannot
+  tell an automatic default from a chosen one, so a user who chose
+  one is asked once and one tick restores it. A second Mac on a
+  synced folder finds the flags gone and seeds nothing; a restore
+  seeds nothing, since `machine.json` never travels; and a failed
+  seed is not retried, which costs a preselection, not a load.
 - **Taking the connected set away from the loaded profile marks it
   unsaved.** No apply runs on a pick, so the pick re-judges the
   #36 fit itself.

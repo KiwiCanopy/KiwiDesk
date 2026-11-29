@@ -129,10 +129,12 @@ public struct GuiConfigStore {
         }
         // This Mac's file first: a failed write here leaves the
         // shared file as it was, and with it any carry still owed.
-        try machine.save(
-            MachineConfig(of: config),
-            backups: migrationBackups
-        )
+        // Onto the stored file: its profile maps are
+        // `ProfileManager`'s, and a fresh value would drop them.
+        var stored = machine.load()
+        stored.desktopSpaces = config.desktopSpaces
+        stored.desktopAreaSpaces = config.desktopAreaSpaces
+        try machine.save(stored, backups: migrationBackups)
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(),
             withIntermediateDirectories: true

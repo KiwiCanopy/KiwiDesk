@@ -54,7 +54,6 @@ struct DesktopBindingPerCountTests {
                     monitors: (1...screens).map { "D\($0):100x100" }
                 )
             ],
-            isDefault: false,
             spaceModes: ["1": .bsp],
             settings: TilingSettings()
         )

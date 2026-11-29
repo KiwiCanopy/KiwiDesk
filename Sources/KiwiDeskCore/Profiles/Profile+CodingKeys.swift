@@ -10,7 +10,6 @@ extension Profile {
         case dormantMonitorCount = "monitor_count"
         case spaceMonitorMap = "space_monitor_map"
         case mainSpaces = "main_spaces"
-        case isDefault = "default"
         case isStarterSetup = "starter_setup"
         case spaces
         case fallbackSpace = "fallback_space"

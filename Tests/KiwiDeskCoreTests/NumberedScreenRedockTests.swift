@@ -42,12 +42,12 @@ struct NumberedScreenRedockTests {
                     MonitorSet(monitors: ["X:100x100", "Y:100x100"])
                 ],
                 spaceMonitorMap: ["2": ScreenSlotKey(number: 2)!],
-                isDefault: isDefault,
                 spaces: ["1", "2"],
                 spaceModes: ["1": .bsp, "2": .bsp],
                 settings: TilingSettings()
             )
         )
+        if isDefault { try core.profiles.setDefault(name: "Work") }
         try core.loadProfile(named: "Work")
         #expect(core.spacePins["2"] == "Y:100x100")
     }

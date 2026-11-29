@@ -160,7 +160,6 @@ struct ProfilesSection: View {
             }
             if summary.isDefault {
                 BadgeChip(label: defaultBadge(summary.count))
-                duplicateDefaultWarning(summary)
             }
             // Only the exception is marked: sharing is the default
             // (#1752), and a Lua-owned config has no shared look.
@@ -176,24 +175,5 @@ struct ProfilesSection: View {
     /// (#1530) — the count last, behind a label (localization.md).
     private func defaultBadge(_ count: Int) -> String {
         L("profiles.badge.default_for", "default · screens: %1$d", count)
-    }
-
-    /// Warning shown when multiple profiles share a default flag for count.
-    @ViewBuilder private func duplicateDefaultWarning(
-        _ summary: ProfileSummary
-    ) -> some View {
-        if model.duplicateDefaultCounts.contains(summary.count) {
-            Image(systemName: "exclamationmark.triangle")
-                .foregroundStyle(SettingsTheme.warningInk)
-                .font(.caption)
-                .help(
-                    L(
-                        "profiles.duplicate_default.help",
-                        "Several profiles of this count "
-                            + "are marked default; the "
-                            + "alphabetically first wins."
-                    )
-                )
-        }
     }
 }

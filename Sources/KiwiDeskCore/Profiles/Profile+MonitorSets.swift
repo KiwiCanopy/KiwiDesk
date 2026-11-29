@@ -12,10 +12,6 @@ extension Profile {
     /// by hand, re-claiming a set on its next save or load (#1530).
     public var isDormant: Bool { monitorSets.isEmpty }
 
-    /// Is its screen count's default AND can load as one: a
-    /// dormant profile is never a count's fallback (#1530).
-    public var isUsableDefault: Bool { isDefault && !isDormant }
-
     /// The stored set covering `fingerprints` (compared as
     /// sorted arrays, not sets), if any.
     public func set(

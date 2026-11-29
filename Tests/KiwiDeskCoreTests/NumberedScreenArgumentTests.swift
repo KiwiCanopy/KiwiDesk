@@ -208,12 +208,12 @@ struct NumberedScreenArgumentTests {
                     MonitorSet(monitors: ["X:100x100", "Y:100x100"])
                 ],
                 spaceMonitorMap: ["2": ScreenSlotKey(number: 2)!],
-                isDefault: true,
                 spaces: ["1", "2"],
                 spaceModes: ["1": .bsp, "2": .bsp],
                 settings: TilingSettings()
             )
         )
+        try core.profiles.setDefault(name: "Work")
         core.handle(.displaysChanged([screenA, screenB]))
         #expect(core.profiles.currentName == "Work")
         #expect(core.spacePins["2"] == "B:100x100")

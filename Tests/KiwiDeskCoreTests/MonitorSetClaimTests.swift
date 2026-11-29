@@ -167,7 +167,6 @@ struct MonitorSetClaimTests {
         try core.persistProfile(named: "Alpha", modes: nil)
         var twin = try core.profiles.read(name: "Alpha")
         twin.name = "Beta"
-        twin.isDefault = false
         try core.profiles.write(twin)
         core.handleMonitorChange()
         #expect(try !core.profiles.read(name: "Alpha").isDormant)

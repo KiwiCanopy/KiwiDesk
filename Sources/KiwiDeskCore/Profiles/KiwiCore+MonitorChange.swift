@@ -5,13 +5,16 @@ import Foundation
 /// profile (or composed Standard) to apply when displays change.
 extension KiwiCore {
     /// Profile selection on monitor reconfiguration (#36):
-    /// exact stored set → adopt clean; the count's default
-    /// user profile → load dirty; else compose the built-in
+    /// exact stored set → adopt clean; this Mac's default for the
+    /// count (#3648) → load, and where `storingDefault`, take the
+    /// setup into it, else dirty; else compose the built-in
     /// Standard (#53) → transient dirty state. Answers the
     /// Standard it composed, which only the screen-change doors
     /// announce (`handleScreenChange`, #3646).
     @discardableResult
-    func handleMonitorChange() -> StandardFallback? {
+    func handleMonitorChange(
+        storingDefault: Bool = false
+    ) -> StandardFallback? {
         let displays = state.workspaces.allDisplays
         guard !displays.isEmpty else { return nil }
         supersedeMonitorSettle()
@@ -105,6 +108,7 @@ extension KiwiCore {
                 returnHeldSpacesWithoutApply(to: profile)
             }
             profiles.markDirty()
+            if storingDefault { storeDefaultSetup(profile.name) }
         case .none:
             // A hand-written or hybrid Lua config keeps owning
             // tiling: nothing is adopted, so with no active

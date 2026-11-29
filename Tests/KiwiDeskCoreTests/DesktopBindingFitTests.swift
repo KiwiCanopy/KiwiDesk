@@ -56,7 +56,6 @@ struct DesktopBindingFitTests {
         Profile(
             name: name,
             monitorSets: [MonitorSet(monitors: monitors)],
-            isDefault: false,
             spaceModes: ["1": .bsp],
             settings: TilingSettings()
         )

@@ -68,6 +68,7 @@ extension KiwiCore {
             directory: directory.appendingPathComponent("profiles")
         )
         manager.migrationBackups = migrationBackups(in: machine)
+        manager.machine = MachineConfigStore(directory: machine)
         return manager
     }
 

@@ -8,7 +8,6 @@ private func makeProfile(
     monitors: [String],
     pins: [SpaceID: String] = [:],
     mains: [SpaceID] = [],
-    isDefault: Bool = false,
     modes: [SpaceID: LayoutMode] = ["1": .bsp]
 ) -> Profile {
     Profile(
@@ -19,7 +18,6 @@ private func makeProfile(
             over: [:]
         ),
         mainSpaces: mains,
-        isDefault: isDefault,
         spaceModes: modes,
         settings: TilingSettings(),
         // Whole seconds: profile files store ISO-8601 dates,

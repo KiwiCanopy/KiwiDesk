@@ -98,8 +98,8 @@ struct MonitorSetForgetTests {
         #expect(!core.execute("forget_monitor_set", args: []).isSuccess)
     }
 
-    @Test("a default left dormant loses its flag, and nobody takes it")
-    func dormantDefaultClears() throws {
+    @Test("a default left dormant stays this Mac's default")
+    func dormantDefaultStays() throws {
         let core = makeCore()
         connect(core, ["A"])
         try core.persistProfile(named: "Home", modes: nil)
@@ -109,9 +109,8 @@ struct MonitorSetForgetTests {
         try core.forgetMonitorSet(fp("A"))
         let home = try core.profiles.read(name: "Home")
         #expect(home.isDormant)
-        #expect(!home.isDefault)
         #expect(home.monitorCount == 1)
-        #expect(try !core.profiles.read(name: "Other").isDefault)
+        #expect(core.profiles.defaultProfile(count: 1)?.name == "Home")
     }
 
     @Test("an open draft hears which setup left which profile")

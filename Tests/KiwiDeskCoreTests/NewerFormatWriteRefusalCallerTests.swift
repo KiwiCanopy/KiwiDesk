@@ -24,15 +24,11 @@ struct NewerFormatWriteRefusalCallerTests {
     }
 
     private func profile(
-        _ name: String,
-        dormant: Bool = false,
-        isDefault: Bool = false
+        _ name: String
     ) -> Profile {
         Profile(
             name: name,
-            monitorSets: dormant ? [] : [MonitorSet(monitors: ["A"])],
-            monitorCount: dormant ? 1 : nil,
-            isDefault: isDefault,
+            monitorSets: [MonitorSet(monitors: ["A"])],
             spaceModes: ["1": .bsp],
             settings: TilingSettings(),
             savedAt: Date(timeIntervalSince1970: 1_780_000_000)
@@ -82,31 +78,6 @@ struct NewerFormatWriteRefusalCallerTests {
             core.stripLegacyAppWide()
             let after = try Data(contentsOf: file)
             // The control: a current file IS stripped.
-            #expect((after == before) == newer)
-        }
-    }
-
-    @Test("A refused save rewrites no sibling first")
-    func saveRefusesBeforeSiblings() throws {
-        for newer in [false, true] {
-            let dir = try scratch()
-            defer { try? FileManager.default.removeItem(at: dir) }
-            let core = makeTestCore(configDirectory: dir)
-            try core.profiles.write(
-                profile("Old", dormant: true, isDefault: true)
-            )
-            try core.profiles.write(profile("Desk"))
-            let desk = try core.profiles.fileURL(name: "Desk")
-            if newer {
-                try rewrite(desk) {
-                    $0["format"] = Profile.currentFormat + 1
-                }
-            }
-            let old = try core.profiles.fileURL(name: "Old")
-            let before = try Data(contentsOf: old)
-            _ = try? core.profiles.save(profile("Desk"))
-            let after = try Data(contentsOf: old)
-            // The control: a current target clears the sibling.
             #expect((after == before) == newer)
         }
     }
