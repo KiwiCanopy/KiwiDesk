@@ -81,20 +81,24 @@ struct FullStripEndInsetTests {
         #expect(ends(strip(plain, .top), .top) != visibleEnds(.top))
     }
 
-    @Test("The window area is the same as under a hugging plate")
+    /// The reservation is carved on the edge's own axis alone: the
+    /// whole visible frame less outer margin plus thickness (40).
+    @Test("The window area loses the edge's own depth alone")
     func reservationUnchanged() {
+        let v = visible
+        let expected: [AppBarEdge: CGRect] = [
+            .top: CGRect(x: 0, y: 65, width: 1920, height: 1015),
+            .bottom: CGRect(x: 0, y: 25, width: 1920, height: 1015),
+            .left: CGRect(x: 40, y: 25, width: 1880, height: v.height),
+            .right: CGRect(x: 0, y: 25, width: 1880, height: v.height),
+        ]
         for edge in AppBarEdge.allCases {
             let full = ShelfGeometry.remainingFrame(
                 in: visible,
                 edges: [edge],
                 shelf: shelf(outer: 8)
             )
-            let hug = ShelfGeometry.remainingFrame(
-                in: visible,
-                edges: [edge],
-                shelf: shelf(outer: 8, fit: .hug)
-            )
-            #expect(full == hug, "\(edge)")
+            #expect(full == expected[edge], "\(edge)")
         }
     }
 
@@ -108,6 +112,14 @@ struct FullStripEndInsetTests {
         )
         #expect(rect.width == 0)
         #expect(rect.midX == narrow.midX)
+        let short = CGRect(x: 0, y: 0, width: 100, height: 10)
+        let side = ShelfGeometry.strip(
+            in: short,
+            edge: .left,
+            shelf: shelf(outer: 8)
+        )
+        #expect(side.height == 0)
+        #expect(side.midY == short.midY)
     }
 }
 

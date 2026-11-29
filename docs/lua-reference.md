@@ -3434,8 +3434,9 @@ Inert under `boxed` (the Settings control greys there).
 
 :::unreleased
 With an outer margin (`set_outer_margin`), a `full` plate keeps
-that margin at both ends of the edge too, so the bar floats the
-same distance from every side. At `0` it still runs edge to edge.
+that margin at both ends of the edge too, so its ends sit as far
+from the screen's sides as the bar sits from its own edge. At `0`
+it still runs edge to edge.
 :::
 
 **Example:**
