@@ -23054,6 +23054,18 @@ runs and `full` spans the whole edge. The objection to one plate
 fell away once every shared colour moved onto the shelf, since
 the shelf's Fill is then the only one there is.
 
+*Amendment (#3723, owner 2026-11-29): a detached `full` plate
+floats evenly.* With an outer margin above 0, a spanning plate's
+strip stops that margin short of both ends of its edge
+(`KiwiShelf.stripEndInset`), because a bar kept off its own edge
+but run into both sides read as two rules at once. At a margin of
+0 it stays edge to edge: a docked bar spanning the screen
+(Taskbar, Classic) is the intended look. Hug and Boxed take no
+end inset, since their run's own end pads already keep the items
+off the sides and a second inset would double the gap. The inset
+runs along the edge only, so the reservation and every window
+stay where they were.
+
 **One Liquid Glass switch governs every KiwiDesk surface that
 draws it.** (#1307, 2026-09-07; #1517.) Three surfaces — the two
 bars and the ⌃⌥K shortcuts panel (#1295) — under two

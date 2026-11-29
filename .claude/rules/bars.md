@@ -437,11 +437,20 @@ twice, was a question the user answered twice. The argument is
   `storedThicknessStays`). No scan sees a retune; it is review's.
 - **Measure the strips of several edges through the one
   `ShelfGeometry.strips`, the Space Bar's edge first** — at a
-  corner the earlier strip runs the whole edge and the later one
-  stops at its reservation, so the Space Bar, which draws in
-  every layout, never moves for an App Bar
+  corner the earlier strip runs to the corner, less its end
+  inset, and the later one stops at its reservation, so the Space
+  Bar, which draws in every layout, never moves for an App Bar
   (`ShelfSplitGeometryTests` ▸ `cornerYields`, and ▸
   `splitIsTwoPlans` through the live plan).
+- **Cut a strip's end inset in `ShelfGeometry.strip` alone, along
+  its length, from the one `KiwiShelf.stripEndInset`** (#3723) —
+  a spanning plate's outer margin, else 0 — so the plate, the
+  runs, the pocket slot, the handles and the click strip move
+  together; never inset the plate or a preview beside it, and
+  never let the inset reach `ShelfReservation`, which carves the
+  edge's own depth alone (`FullStripEndInsetTests` ▸
+  `reservationUnchanged`, `FullStripEndInsetPlanTests` ▸
+  `planStripIsInset`).
 - **An edge is a bar's own and never a layout's.** The App Bar's
   is global only — `AppBarStyle.layoutFixedKeys` names it, a
   layout's override refuses it, and `AppBarParityTests` mirrors
