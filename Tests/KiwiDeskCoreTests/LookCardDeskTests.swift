@@ -92,8 +92,22 @@ struct LookCardDeskTests {
         #expect(desk.windows.last?.id == WindowID(1))
         #expect(desk.windows.last?.focused == true)
         #expect(desk.windows.map(\.appName).contains("App 2"))
-        // The what-if pass left the live settings alone.
-        #expect(core.tiler.settings.gapsGlobal == Gaps())
+    }
+
+    /// A card is a what-if pass: wearing another look never writes
+    /// the live settings, whose hooks would retile the desk.
+    @Test("A card never writes the live settings")
+    func liveSettingsStay() throws {
+        let core = makeCore()
+        let before = core.tiler.settings
+        var writes = 0
+        core.onSettingsChange = { _ in writes += 1 }
+        let worn = wearingGaps(40, over: before)
+        // Control: the look moves the tiles, so the pass wore it.
+        let wide = try #require(core.lookCardDesk(wearing: worn))
+        #expect(frames(wide) != frames(try liveDesk(core)))
+        #expect(writes == 0)
+        #expect(core.tiler.settings == before)
     }
 
     @Test("A Space with its own gaps ignores the look's")
@@ -133,6 +147,7 @@ struct LookCardDeskTests {
         )
         #expect(desk.region.height < thin.height)
         #expect(bounds.contains(desk.region))
+        #expect(desk.windows.count == 3)
         for window in desk.windows {
             #expect(desk.region.contains(window.frame))
         }

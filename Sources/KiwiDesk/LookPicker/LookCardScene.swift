@@ -86,16 +86,16 @@ struct LookCardWindows: View {
         )
     }
 
-    /// `frame`, in AX points, on the card.
+    /// `frame`, in AX points, on the card, at one scale for both
+    /// axes so a card of another shape never stretches a window.
     func mapped(_ frame: CGRect) -> CGRect {
         let screen = desk.screen
-        let sx = size.width / max(screen.width, 1)
-        let sy = size.height / max(screen.height, 1)
+        let s = size.width / max(screen.width, 1)
         return CGRect(
-            x: (frame.minX - screen.minX) * sx,
-            y: (frame.minY - screen.minY) * sy,
-            width: max(frame.width * sx, 0),
-            height: max(frame.height * sy, 0)
+            x: (frame.minX - screen.minX) * s,
+            y: (frame.minY - screen.minY) * s,
+            width: max(frame.width * s, 0),
+            height: max(frame.height * s, 0)
         )
     }
 }

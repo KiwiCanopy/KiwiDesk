@@ -29,7 +29,8 @@ public struct LookCardDesk: Sendable, Equatable {
 
     /// The screen below the menu bar: the rect the card maps.
     public let screen: CGRect
-    /// The layout region the look's bars leave, before gaps.
+    /// The layout region the look's bars leave, before gaps
+    /// (`layoutBounds`); a full Monocle follow lays out past it.
     public let region: CGRect
     /// Back to front: the tiles in row order, then the floats, the
     /// focused window last.
@@ -47,8 +48,9 @@ extension KiwiCore {
     /// when the picker opens. A what-if pass: it records nothing
     /// and never swaps `tiler.settings`, whose hooks would retile
     /// the desk. Tiles take the issued frames less the windows the
-    /// layout parks; floats keep the frames state holds, since a
-    /// look moves none. Nil without a focused Space or a screen.
+    /// layout parks; floats keep their own frames, the one the App
+    /// Bar judges, since a look moves none. Nil without a focused
+    /// Space or a screen.
     public func lookCardDesk(
         wearing settings: TilingSettings
     ) -> LookCardDesk? {
@@ -79,7 +81,8 @@ extension KiwiCore {
                 laid.frames[id].map { (id, $0, false) }
             }
             + floats.compactMap { id in
-                state.windows[id].map { (id, $0.frame, true) }
+                (tiler.commandedFrame(of: id) ?? state.windows[id]?.frame)
+                    .map { (id, $0, true) }
             }
         let windows = placed.compactMap { id, frame, float in
             state.windows[id].map {

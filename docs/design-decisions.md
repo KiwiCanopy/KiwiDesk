@@ -22752,25 +22752,27 @@ empty Space only the ground and bars, overflow clipped with no
 within the 2026-11-23 caps, and the Space Bar marks the focused
 Space. The comparison between looks' own gaps and rings stays on
 `LookPlate`, whose specimen is the right picture where no desk is
-in question (Settings, the tour, the gallery).
+in question (▸ *A look's picture is a desk in the look*).
 
-This departs from `docs/ui-patterns.md`'s "previews never draw
-live windows" (#125), and only as far as the reason for that rule
-allows. #125 keeps a preview from mutating or depending on the
-session: no AX read, no apply. The card keeps both. It reads
-Core's own window state, never Accessibility; the placement is a
-what-if pass that records nothing and never swaps
-`tiler.settings`, whose `didSet` hooks would retile, save and
-repaint the desk; and the desk is snapshotted once when the
-picker opens, so stepping through cards costs no read and the
-picture never changes under the user. Only window state is taken —
-frames, focus, the app's localized name — never pixels, so the
-picker needs no Screen Recording permission. A window draws as
-light paper titled with its app's name, never its title or icon:
-the name says whose window it is, and a title or a screenshot
-would put private content on a card that may be shared as a
-capture. Site captures are staged on the test desk, so the app
-carries no demo switch. The trade: the card is only as true as
+This departs from `docs/ui-patterns.md`'s rule that layout
+schematics draw staged values, never live windows (#125), and only
+as far as the reason for that rule allows. #125 keeps a preview
+from mutating or depending on the session: no AX read, no apply.
+The card keeps both. It reads Core's own window state, never
+Accessibility; the placement is a what-if pass that records
+nothing and never swaps `tiler.settings`, whose `didSet` hooks
+would re-split the screens, set the look's wallpaper and repaint;
+and the desk is snapshotted when the picker opens, so stepping
+through cards costs no read and the picture never changes under
+the user; only a setting changed under the open picker places it
+again, since its bars and rings repaint live (#2604). Only window
+state is taken — frames, focus, the app's localized name — never
+pixels, so the picker needs no Screen Recording permission. A
+window draws as light paper titled with its app's name, never its
+title or icon: the name says whose window it is, and a title or a
+screenshot would put private content on a card that may be shared
+as a capture. Site captures are staged on the test desk, so the
+app carries no demo switch. The trade: the card is only as true as
 Core's state, so a window Core does not track — an ignored panel,
 a window on another Desktop — is missing from it, exactly as it is
 missing from the layout ↩ will run.

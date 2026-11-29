@@ -43,11 +43,12 @@ final class LookPickerModel: ObservableObject {
     @Published var settings: TilingSettings
     let spaceLabels: [SpaceGlyph]
     /// The focused Space's place among `spaceLabels`, which each
-    /// card's Space Bar marks.
+    /// card's Space Bar marks; -1 marks none.
     let activeSpace: Int
-    /// Each card's desk, by index, taken once when the picker opened
-    /// (#3719); a rename keeps its card's.
-    let desks: [LookCardDesk?]
+    /// Each card's desk, by index, taken when the picker opened and
+    /// again only when the settings change under it (#3719); a
+    /// rename keeps its card's.
+    @Published var desks: [LookCardDesk?]
     /// Each card's picture, decoded once (#3478).
     let pictures: LookPickerPictures
 
@@ -67,7 +68,7 @@ final class LookPickerModel: ObservableObject {
         worn: Int?,
         settings: TilingSettings,
         spaceLabels: [SpaceGlyph],
-        activeSpace: Int = 0,
+        activeSpace: Int = -1,
         desks: [LookCardDesk?] = [],
         pictures: LookPickerPictures = .none
     ) {
