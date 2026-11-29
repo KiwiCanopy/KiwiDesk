@@ -86,6 +86,20 @@ struct JumpFooterLitTests {
         }
     }
 
+    /// ⌘↑ is no pick, so a ⌘ still held from the opener lights it,
+    /// as the panel reads ↑ under it; ⌘↩ Pick up stays dim (#3677).
+    @Test("under a stale ⌘ inside a Space, Back lights and Pick up not")
+    func desktopsStaleCommand() {
+        LocalizationManager.shared.select("en")
+        let footer = JumpFooter(
+            scope: .desktops,
+            modifiers: [],
+            heldNow: .command,
+            desktops: DesktopsFooterState(Self.inside)
+        )
+        #expect(footer.lit == [0, 3])
+    }
+
     @Test("a carry ends in the side switch, and ⌘ lights Back")
     func desktopsCarrying() throws {
         LocalizationManager.shared.select("en")
