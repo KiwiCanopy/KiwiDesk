@@ -52,6 +52,12 @@ struct ScreenCardSharingTests {
                 Comment(rawValue: "the picture spells \(name)")
             )
         }
+        // A plate or outline in any shape: a fill, a background or
+        // a stroke of its own.
+        let flatPicture = try flat(window)
+        #expect(!flatPicture.contains(".stroke"))
+        #expect(!flatPicture.contains("SettingsTheme.sunken"))
+        #expect(!flatPicture.contains(".background("))
     }
 
     /// The Settings card draws no plate or outline beside the frame.
@@ -67,9 +73,14 @@ struct ScreenCardSharingTests {
     @Test("the window's badge stands on the card plate")
     func badgeIsOnThePlate() throws {
         let picture = try flat(window)
-        let frame = try #require(picture.range(of: "ScreenCardFrame("))
-        let header = try #require(picture.range(of: "ScreenCardHeader("))
-        #expect(frame.lowerBound < header.lowerBound)
+        // The header opens the frame's content closure: an overlay
+        // or a sibling after the frame breaks the run.
+        #expect(
+            picture.contains(
+                "edgeHovers:false){VStack(alignment:.leading,spacing:4){"
+                    + "ScreenCardHeader("
+            )
+        )
         let header2 = try flat(screens + "ScreenCardHeader.swift")
         #expect(header2.contains("ScreenNumberMenu("))
     }

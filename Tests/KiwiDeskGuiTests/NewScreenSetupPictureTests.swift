@@ -47,5 +47,11 @@ struct NewScreenSetupPictureTests {
         for card in cards {
             #expect(bounds.contains(card.rect), "\(card.rect)")
         }
+        // Centred on both axes, whichever one the box fills.
+        let box = cards.dropFirst().reduce(cards[0].rect) {
+            $0.union($1.rect)
+        }
+        #expect(abs(box.midX - canvas.width / 2) < 0.5, "\(box)")
+        #expect(abs(box.midY - canvas.height / 2) < 0.5, "\(box)")
     }
 }
