@@ -39,7 +39,7 @@ struct SettingEffectReportTests {
     }
 
     @Test("a style that plays as named reports no effect")
-    func slideReportsNothing() throws {
+    func fadeReportsNothing() throws {
         let core = try boxedCore()
         let response = KeepFixture.report(
             core,
@@ -61,5 +61,89 @@ struct SettingEffectReportTests {
             )
         )
         #expect(response.changes == nil)
+    }
+}
+
+/// Each covered visibility verb touches the leaf its probed pointer
+/// names, and carries the effect there (#3066).
+@Suite("Setter effect per visibility verb", .serialized)
+@MainActor
+struct SettingEffectVerbTests {
+    /// Both bars on top, every bar Hidden, the Pocket on top.
+    private func core(
+        _ adjust: (inout TilingSettings) -> Void
+    ) throws -> KiwiCore {
+        let core = try KeepFixture.core()
+        var settings = core.tiler.settings
+        settings.spaceBarStyle.setEdge(.top)
+        settings.appBarStyle.setEdge(.top)
+        settings.setEveryBarVisibility(.hidden)
+        settings.kiwishelf.pocketEdges.setEdge(.bottom)
+        adjust(&settings)
+        core.tiler.settings = settings
+        return core
+    }
+
+    private let kept = SettingEffect(
+        .besideAlwaysBar,
+        playsAs: .string("always")
+    )
+
+    private func effect(
+        _ core: KiwiCore,
+        _ command: String,
+        _ leaf: EffectLeaf
+    ) -> SettingEffect? {
+        let response = KeepFixture.report(
+            core,
+            command,
+            [.string("auto")]
+        )
+        let id = KeepPointer.string(leaf.path)
+        let touched = response.changes?.touched.first { $0.id == id }
+        #expect(touched != nil, "\(command) touched no \(id)")
+        return touched?.effect
+    }
+
+    @Test("the Space Bar's verb carries beside_always_bar")
+    func spaceBar() throws {
+        let core = try core {
+            $0.setAppBarVisibility(.always, in: .scrolling)
+        }
+        #expect(
+            effect(core, "space_bar.set_visibility", .spaceBarVisibility)
+                == kept
+        )
+    }
+
+    @Test("a layout's App Bar verb carries beside_always_bar")
+    func appBar() throws {
+        let core = try core { $0.spaceBarStyle.setVisibility(.always) }
+        #expect(
+            effect(
+                core,
+                "scroll.set_app_bar_visibility",
+                .appBarVisibility(.scrolling)
+            ) == kept
+        )
+    }
+
+    @Test("the Pocket's verb carries bar_on_pocket_edge")
+    func pocket() throws {
+        let core = try core {
+            $0.spaceBarStyle.setVisibility(.always)
+            $0.kiwishelf.pocketEdges.setEdge(.top)
+        }
+        #expect(
+            effect(
+                core,
+                "kiwishelf.set_pocket_visibility",
+                .pocketVisibility
+            )
+                == SettingEffect(
+                    .barOnPocketEdge,
+                    playsAs: .string("always")
+                )
+        )
     }
 }

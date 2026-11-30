@@ -84,6 +84,18 @@ struct SettingEffectTests {
         #expect(settings.effect(of: .pocketVisibility) == nil)
     }
 
+    @Test("a bar whose own value is not Auto carries no note")
+    func ownValueDecides() {
+        var settings = apart()
+        settings.setAppBarVisibility(.always, in: .scrolling)
+        settings.spaceBarStyle.setVisibility(.always)
+        // A screen's own Auto beside the Always App Bar.
+        settings.spaceBarStyle.setVisibility(.auto, on: "1")
+        #expect(settings.effect(of: .spaceBarVisibility) == nil)
+        settings.spaceBarStyle.visibility = .auto
+        #expect(settings.effect(of: .spaceBarVisibility) != nil)
+    }
+
     @Test("a reveal while no bar hides has no effect")
     func noBarHides() {
         var settings = apart()

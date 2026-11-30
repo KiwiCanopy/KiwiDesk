@@ -177,17 +177,17 @@ extension KiwiShelfCard {
         if let effect = SettingEffectCoverage.effect(
             of: key,
             in: model.config.settings
-        ) {
-            BarNoteRow(text: Self.showNote(effect.reason, key))
+        ), let text = Self.showNote(effect.reason, key) {
+            BarNoteRow(text: text)
         }
     }
 
     /// The Show rows' sentence for `reason`, by the row it sits
-    /// under.
+    /// under; nil for a reveal reason, which no Show row reads.
     static func showNote(
         _ reason: SettingEffect.Reason,
         _ key: SettingKey
-    ) -> String {
+    ) -> String? {
         let always = L("bar.visibility.always", "Always")
         switch reason {
         case .besideAlwaysBar where key == .spaceBar(.spaceBarVisibility):
@@ -212,10 +212,8 @@ extension KiwiShelfCard {
                 L("kiwishelf.show.pocket.auto", "Auto"),
                 always
             )
-        case .noPlate:
-            return BarsGateHelp.growPlaysAsUnfold
-        case .noBarHides:
-            return BarsGateHelp.sentence(for: .noBarHides)
+        case .noPlate, .noBarHides:
+            return nil
         }
     }
 

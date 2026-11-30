@@ -111,14 +111,19 @@ extension TilingSettings {
 
     /// Why `leaf`'s stored value does not take effect as named on
     /// some screen in some layout — the ONE verdict Settings' notes
-    /// and the setter's change report both read (#3066 ruling 4).
+    /// and the setter's change report both read (#3066 ruling 4). A
+    /// visibility is judged only while its own value is Auto, so a
+    /// screen's own Auto never notes another value.
     public func effect(of leaf: EffectLeaf) -> SettingEffect? {
         switch leaf {
         case .spaceBarVisibility:
+            guard spaceBarStyle.visibility == .auto else { return nil }
             return besideAlways(.space, in: LayoutMode.allCases)
         case .appBarVisibility(let mode):
+            guard appBarVisibility(in: mode) == .auto else { return nil }
             return besideAlways(.app, in: [mode])
         case .pocketVisibility:
+            guard kiwishelf.pocketVisibility == .auto else { return nil }
             let kept = screenVariants.contains { screen in
                 LayoutMode.allCases.contains {
                     screen.barKeepsAutoPocket(in: $0, on: nil)
