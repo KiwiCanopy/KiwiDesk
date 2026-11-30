@@ -17,6 +17,13 @@ extension KiwiCore {
     ) -> [ConfigIssue] {
         let final = keepDocument
         let base = TilingSettings().keepJSON ?? .null
+        // The reset keeps the live guess and the run starts from the
+        // default base, so the run is diffed against that.
+        let before = KeepPointer.setting(
+            .bool(FloatGuess.enabledByDefault),
+            at: [KeepRoot.floatAutomatically],
+            in: before
+        )
         let overridden = KeepPointer.diff(before, luaSet).filter {
             Self.isOverride(
                 $0,
@@ -117,10 +124,12 @@ extension KiwiCore {
         switch winner {
         case .profile(let name): return "\(name).json"
         case .standard:
-            let look =
-                path.first == KeepRoot.settings
-                && KeepJudge.isLookLeaf(Array(path.dropFirst()))
-            return look && isGuiManaged ? "gui.json" : nil
+            // Its rules are `gui.json`'s, its settings built in save
+            // the look it wears.
+            guard isGuiManaged else { return nil }
+            guard path.first == KeepRoot.settings else { return "gui.json" }
+            let look = KeepJudge.isLookLeaf(Array(path.dropFirst()))
+            return look ? "gui.json" : nil
         case .sidecar: return "gui.json"
         case .none: return nil
         }

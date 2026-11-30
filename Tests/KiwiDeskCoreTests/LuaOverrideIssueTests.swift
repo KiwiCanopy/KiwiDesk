@@ -133,6 +133,22 @@ struct LuaOverrideIssueTests {
         )
     }
 
+    /// Control: the float guess the reset keeps is no Lua value, so
+    /// a profile's own guess lists nothing on any reload.
+    @Test func keptGuessIsSilent() throws {
+        let core = try core()
+        let lua = "KiwiDesk.set_gap_global(7)"
+        try load(core, lua)
+        var profile = core.buildProfile(name: "desk", modes: nil)
+        profile.floatAutomatically = false
+        _ = try core.saveProfile(profile)
+        core.apply(profile: profile, cause: .explicit)
+        try load(core, lua)
+        try #require(!core.eventLoop.floatRules.guess.enabled)
+        try load(core, lua)
+        #expect(overridden(core).isEmpty)
+    }
+
     /// A Lua-owned config's rule global counts as Lua's, and the
     /// row names the rule by its root and key.
     @Test func ruleGlobalIsReported() throws {
