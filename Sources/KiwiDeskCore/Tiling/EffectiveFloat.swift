@@ -48,10 +48,11 @@
 /// The minimum window size a window is floored to is ruled onto
 /// it (#2237, `KiwiCore.minWindowSize(of:)`): every effective
 /// float takes Floating's, so one window always has one floor.
-/// `swap` by window id (#2509) refuses an effective float on
-/// either side, judged where it plays out
-/// (`isEffectiveFloatForPlacement`): a float has no slot to
-/// trade (`SwapWindowIDTests`).
+/// `swap` by window id (#2509) trades an effective float's frame
+/// for a tiled window's slot and refuses two, judged where it
+/// plays out (`isEffectiveFloatForPlacement`, #2887,
+/// `SwapFloatTradeTests`); its flag move reads the flag by ruling,
+/// a floating-mode member floating by its Space.
 /// `center_floating` (#3007) and `move_floating` (#2972) act on the
 /// focus anchor, judged there too: they refuse an anchor that is no
 /// effective float and re-file none (`FloatCentreCommandTests`,

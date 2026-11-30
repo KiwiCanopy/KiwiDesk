@@ -90,9 +90,10 @@ extension KiwiCore {
     }
 
     /// Swaps `lead` and `partner` — in place within one Space, a
-    /// trade between two (#2509). Both must hold a layout slot:
-    /// an effective float has none to trade and a native
-    /// full-screen window keeps its own Space (#670).
+    /// trade between two (#2509). A float trades its frame for a
+    /// tiled window's slot (#2887, `FloatTrade`); two floats have
+    /// no slot to trade and a native full-screen window keeps its
+    /// own Space (#670).
     func swapWindows(
         _ lead: WindowID,
         _ partner: WindowID,
@@ -109,12 +110,14 @@ extension KiwiCore {
         else {
             return .fail("window is in no Space")
         }
+        let trade = floatTrade(lead, partner)
         guard home == away else {
             moveWindow(
                 lead,
                 to: away,
                 follow: focus == .follows,
-                trading: partner
+                trading: partner,
+                floatTrade: trade
             )
             // The window a trade brings into the active Space sits
             // in an overflow pile at the slot it took, unstacked
@@ -127,10 +130,21 @@ extension KiwiCore {
                 scheduleScrollingZOrderRestoreIfOverflowing()
                 scheduleTrackZOrderRestoreIfOverflowing()
             }
+            // After the restores it may wait on; a follow's landing
+            // raises through `followSwitch`.
+            if let trade, focus != .follows { raiseTradedFloat(trade) }
             return .ok()
         }
         guard let space = state.workspaces[home] else {
             return .fail("window is in no Space")
+        }
+        if let trade {
+            commitFloatTrade(
+                trade,
+                in: space,
+                focusing: focus == .staysHere ? lead : nil
+            )
+            return .ok()
         }
         commitSwap(lead, partner, in: space)
         if focus == .staysHere {

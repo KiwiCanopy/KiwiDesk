@@ -264,11 +264,22 @@ extension KiwiCore {
 
     /// Swaps two members of `space` in its row, retiles and arms
     /// the z-order restore the swap owes — the one tail of the
-    /// directional swap and the window-id one (#2509).
-    func commitSwap(_ a: WindowID, _ b: WindowID, in space: Space) {
+    /// directional swap and the window-id one (#2509). `stateChange` names a
+    /// float trade's tiling window, which follows `on_state_change`
+    /// rather than `on_window_swap` (#2887 ▸ Ruling 6).
+    func commitSwap(
+        _ a: WindowID,
+        _ b: WindowID,
+        in space: Space,
+        stateChange: Set<WindowID> = []
+    ) {
         let crossedZones = crossesStackBoundary(a, b, in: space)
         state.workspaces.withSpace(space.id) { $0.swap(a, b) }
-        retile(animated: tiler.settings.animations.onWindowSwap)
+        if stateChange.isEmpty {
+            retile(animated: tiler.settings.animations.onWindowSwap)
+        } else {
+            retile(stateChange: stateChange)
+        }
         // Every arm reads the active Space: a two-id swap in a
         // Space nobody is on scrambles nothing on screen (#2509).
         guard space.id == state.workspaces.activeSpace else { return }

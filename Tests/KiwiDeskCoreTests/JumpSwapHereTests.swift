@@ -90,11 +90,13 @@ struct JumpSwapHereTests {
         #expect(recorder.logs.contains { $0.contains("denied swap_here") })
     }
 
-    @Test("a floating side is cued as the plain fact")
+    /// Two floats hold no slot to hand over (#2887).
+    @Test("a floating pair is cued as the plain fact")
     func floatingIsCued() {
         let (core, recorder) = makeCore()
         pair(core)
         track(core, 3, in: "2", floating: true)
+        floatMine(core)
         core.swapHere(.window(WindowID(3)))
         #expect(core.state.workspaces.space(of: WindowID(3)) == "2")
         #expect(cued(recorder, .cannotSwapFloating))
@@ -173,11 +175,12 @@ struct JumpSwapHereTests {
     }
 
     /// The CLI draws the same cues (Ruling 5).
-    @Test("the verb itself cues a float")
+    @Test("the verb itself cues a floating pair")
     func verbCues() {
         let (core, recorder) = makeCore()
         pair(core)
         track(core, 3, in: "2", floating: true)
+        floatMine(core)
         #expect(!core.execute("swap_here", args: [.number(3)]).isSuccess)
         #expect(cued(recorder, .cannotSwapFloating))
     }
@@ -188,6 +191,8 @@ struct JumpSwapHereTests {
         let (core, _) = makeCore()
         pair(core)
         track(core, 3, in: "2", floating: true)
+        // A float the trade cannot tile names the float (#2887).
+        core.eventLoop.detectedFloating[WindowID(3)] = .floats(.panel)
         track(core, 4, in: "2", fullscreen: true)
         func blocks() -> [JumpEntry.Target: JumpSwapBlock?] {
             Dictionary(
@@ -200,10 +205,9 @@ struct JumpSwapHereTests {
         #expect(seen[.window(WindowID(3))] == .floating)
         #expect(seen[.window(WindowID(4))] == .fullScreen)
         #expect(seen[.window(WindowID(2))] == .some(nil))
-        // Your own window floats: every row names yours.
-        var mine = core.state.windows[WindowID(1)]
-        mine?.isFloating = true
-        if let mine { core.state.windows.upsert(mine) }
+        // Your own window floats as a panel: every row names yours.
+        floatMine(core)
+        core.eventLoop.detectedFloating[WindowID(1)] = .floats(.panel)
         seen = blocks()
         #expect(seen[.window(WindowID(2))] == .yoursFloating)
         let moves = core.jumpSnapshot().entries.first {
@@ -216,13 +220,24 @@ struct JumpSwapHereTests {
     func rowSwapsHere() {
         let (core, _) = makeCore()
         pair(core)
+        // A user float trades its frame for your slot (#2887); a
+        // panel never tiles.
         track(core, 3, in: "2", floating: true)
+        track(core, 5, in: "2", floating: true)
+        core.eventLoop.detectedFloating[WindowID(5)] = .floats(.panel)
         let swaps = Dictionary(
             uniqueKeysWithValues: core.jumpSnapshot().entries.map {
                 ($0.target, $0.swapsHere)
             }
         )
         #expect(swaps[.window(WindowID(2))] == true)
-        #expect(swaps[.window(WindowID(3))] == false)
+        #expect(swaps[.window(WindowID(3))] == true)
+        #expect(swaps[.window(WindowID(5))] == false)
+    }
+
+    private func floatMine(_ core: KiwiCore) {
+        var mine = core.state.windows[WindowID(1)]
+        mine?.isFloating = true
+        if let mine { core.state.windows.upsert(mine) }
     }
 }

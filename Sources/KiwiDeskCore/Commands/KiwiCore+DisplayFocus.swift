@@ -120,11 +120,13 @@ extension KiwiCore {
     /// after the retile placed it — for every caller (#1727).
     /// `leaving` names the screen and front app a caller read
     /// before it activated `target` itself (#3191); nil reads them.
+    /// `stateChange` names the windows a float trade changed (#2887).
     func followSwitch(
         to target: SpaceID,
         focusing id: WindowID,
         arriving: Bool = false,
-        leaving: (screen: DisplayID?, frontmost: pid_t?)? = nil
+        leaving: (screen: DisplayID?, frontmost: pid_t?)? = nil,
+        stateChange: Set<WindowID> = []
     ) {
         let priorFrontmost =
             leaving.map(\.frontmost)
@@ -148,7 +150,8 @@ extension KiwiCore {
         spaceSwitchRetile(
             asSwitch: true,
             newcomer: arriving ? id : nil,
-            slide: slide
+            slide: slide,
+            stateChange: stateChange
         )
         raiseLandingFloats(thenFocus: id)
     }

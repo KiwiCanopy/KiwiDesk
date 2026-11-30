@@ -269,11 +269,22 @@ which `swap` then switches to. A second id swaps the two named
 windows, neither of which needs the focus; focus stays where it
 is unless one of them lands in the Space you are on, which then
 focuses it. Two windows in different Spaces, on one screen or
-two, trade places: each takes the other's slot. A floating
-window, a window in native full screen and a sticky window that
-cannot change Space are refused.
+two, trade places: each takes the other's slot. A window in
+native full screen and a sticky window that cannot change Space
+are refused.
 
-A window swapped with itself, a pocketed window and those three
+:::unreleased
+A floating window trades with a tiled one: it takes the tiled
+window's slot and tiles, and the tiled window floats at the
+floating window's frame, on its screen, whatever
+[`set_float_placement`](#set_float_placement) says, and stays
+floating when it reopens. A floating window
+[`make_tiled`](#make_tiled) would refuse to tile, and two floating
+windows, are refused. A direction swap never trades with a
+floating window.
+:::
+
+A window swapped with itself, a pocketed window and those
 refusals say why in a cue on the window.
 
 A direction followed by a window
