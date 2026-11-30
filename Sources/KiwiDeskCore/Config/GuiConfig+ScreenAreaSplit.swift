@@ -28,8 +28,8 @@ extension GuiConfig {
     ) -> ScreenAreaCopy? {
         guard let number = order.number(of: fingerprint),
             let next = split.splitting(id, axis, floor: floor),
-            let parent = ScreenSlotKey(number: number, areaID: id),
-            let minted = ScreenSlotKey(number: number, areaID: split.nextID)
+            let parent = order.key(number: number, areaID: id),
+            let minted = order.key(number: number, areaID: split.nextID)
         else { return nil }
         settings.displayAreas.store(next, on: fingerprint, order: order)
         let copy = ScreenAreaCopy(parent: parent, minted: minted)

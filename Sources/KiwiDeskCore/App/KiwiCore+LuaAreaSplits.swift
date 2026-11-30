@@ -30,10 +30,10 @@ extension KiwiCore {
 
     private func makeWhole(_ dropped: [String]) {
         for key in dropped {
-            guard let number = ScreenSlotKey(parsing: key)?.number,
+            guard let slot = ScreenSlotKey(parsing: key),
                 let previous = tiler.settings.displayAreas[key]
             else { continue }
-            storeShares(.whole(after: previous), number: number)
+            storeShares(.whole(after: previous), slot: slot)
         }
     }
 }

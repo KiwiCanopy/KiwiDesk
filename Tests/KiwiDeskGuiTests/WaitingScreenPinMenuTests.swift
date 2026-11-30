@@ -37,7 +37,7 @@ struct WaitingScreenPinMenuTests {
         let model = makeTestModel(core: core)
         model.reload()
         model.config.spaces = ["mail"]
-        model.config.spacePins = ["mail": ScreenSlotKey(number: 3)!]
+        model.config.spacePins = ["mail": ScreenSlotKey(count: 3, number: 3)!]
         model.cleanConfig = model.config
         return model
     }
@@ -46,7 +46,7 @@ struct WaitingScreenPinMenuTests {
     func selectsWaitingNumber() throws {
         LocalizationManager.shared.select("en")
         let model = makeModel()
-        let slot = try #require(ScreenSlotKey(number: 3))
+        let slot = try #require(ScreenSlotKey(count: 3, number: 3))
         let choice = model.screenChoice(of: "mail")
         #expect(choice == .waiting(slot))
         #expect(choice.title(in: model) == "Screen 3 offline")
@@ -60,7 +60,10 @@ struct WaitingScreenPinMenuTests {
         let model = makeModel()
         // The Picker's binding writes its selection through `place`.
         model.place("mail", model.screenChoice(of: "mail"))
-        #expect(model.config.spacePins["mail"] == ScreenSlotKey(number: 3))
+        #expect(
+            model.config.spacePins["mail"]
+                == ScreenSlotKey(count: 3, number: 3)
+        )
         #expect(model.config == model.cleanConfig)
     }
 
@@ -68,7 +71,9 @@ struct WaitingScreenPinMenuTests {
     func areaPinWaits() throws {
         LocalizationManager.shared.select("en")
         let model = makeModel()
-        let slot = try #require(ScreenSlotKey(number: 3, areaID: 2))
+        let slot = try #require(
+            ScreenSlotKey(count: 3, number: 3, areaID: 2)
+        )
         model.config.spacePins = ["mail": slot]
         model.cleanConfig = model.config
         let choice = model.screenChoice(of: "mail")

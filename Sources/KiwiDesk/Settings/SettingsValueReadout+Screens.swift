@@ -115,7 +115,8 @@ extension SettingsValueReadout {
             .filter { old[$0] != new[$0] }
             .sorted()
         return touched.map { key in
-            let number = Int(key) ?? 0
+            let slot = ScreenSlotKey(parsing: key)
+            let number = slot?.number ?? 0
             return .change(
                 census,
                 instance: key,
@@ -123,8 +124,8 @@ extension SettingsValueReadout {
                     base,
                     L("monitor_card.number_badge", "Screen %1$d", number)
                 ),
-                old: old[key].map { sizes($0, number, orders.old) } ?? unset,
-                new: new[key].map { sizes($0, number, orders.new) } ?? unset
+                old: old[key].map { sizes($0, slot, orders.old) } ?? unset,
+                new: new[key].map { sizes($0, slot, orders.new) } ?? unset
             )
         }
     }
@@ -133,10 +134,10 @@ extension SettingsValueReadout {
     /// where none holds it, in shares of the screen (‰).
     private static func sizes(
         _ shares: ScreenShares,
-        _ number: Int,
+        _ slot: ScreenSlotKey?,
         _ order: ScreenOrder?
     ) -> String {
-        guard let slot = ScreenSlotKey(number: number),
+        guard let slot,
             let key = order?.runtimeKey(of: slot),
             let split = shares.resolved(on: key.fingerprint)
         else { return shareSizes(shares) }

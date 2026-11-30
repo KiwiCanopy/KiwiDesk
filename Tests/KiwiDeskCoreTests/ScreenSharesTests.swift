@@ -87,7 +87,11 @@ struct ScreenSharesTests {
                 .splitting(0, .sideBySide)
         )
         var shares: [String: ScreenShares] = [:]
-        shares[number: 1] = ScreenShares(split, width: 1000, height: 1000)
+        shares[number: 1, in: order] = ScreenShares(
+            split,
+            width: 1000,
+            height: 1000
+        )
         let splits = shares.splits(order: order, floors: .unfloored)
         #expect(splits["A:2000x1000"]?.areas.map(\.w) == [1000, 1000])
         #expect(splits["B:1000x1000"] == nil)
@@ -113,15 +117,17 @@ struct ScreenSharesTests {
     @Test("a fingerprint-keyed split refuses to decode")
     func fingerprintKeyRefuses() throws {
         var settings = TilingSettings()
-        settings.displayAreas[number: 1] = .whole(after: nil)
-        let data = try JSONEncoder().encode(settings)
+        settings.displayAreas["1/1"] = .whole(after: nil)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .withoutEscapingSlashes
+        let data = try encoder.encode(settings)
         #expect(
             (try? JSONDecoder().decode(TilingSettings.self, from: data))
                 != nil
         )
         let text = try #require(String(data: data, encoding: .utf8))
         let bad = text.replacingOccurrences(
-            of: "\"1\":",
+            of: "\"1/1\":",
             with: "\"Wide:3440x1440\":"
         )
         #expect(

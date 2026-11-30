@@ -137,14 +137,15 @@ extension ConfigMigration {
                     sets.firstIndex(where: {
                         $0.contains(area.fingerprint)
                     }) == index,
-                    let place = order.firstIndex(of: area.fingerprint),
-                    let slot = ScreenSlotKey(
-                        number: place + 1,
-                        areaID: area.areaID
-                    ),
-                    out[slot.description] == nil
+                    let place = order.firstIndex(of: area.fingerprint)
                 else { continue }
-                out[slot.description] = map[key]
+                // Format 45's spelling, `N` or `N#id`, as written then.
+                let slot = ScreenSlotKey.typedSpelling(
+                    place + 1,
+                    areaID: area.areaID
+                )
+                guard out[slot] == nil else { continue }
+                out[slot] = map[key]
             }
         }
         return out

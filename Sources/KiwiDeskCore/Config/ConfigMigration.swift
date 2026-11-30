@@ -70,6 +70,7 @@ public enum ConfigMigration {
         migratingSplitsOntoNumbers,
         migratingBarMapsOntoNumbers,
         migratingDefaultFlagOut,
+        migratingSlotsOntoCounts,
     ]
 
     /// Runs after `steps`, and is skipped by

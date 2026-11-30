@@ -164,7 +164,7 @@ extension KiwiCore {
             else { continue }
             holder.settings.keepScreenEdges(
                 in: screenEdgeScope(
-                    monitorSets: holder.monitorSets,
+                    counts: holder.screenCounts,
                     shares: holder.settings.displayAreas,
                     order: screenOrder(holding: holder.monitorSets)
                 )

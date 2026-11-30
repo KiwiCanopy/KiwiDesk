@@ -7,7 +7,7 @@ extension Profile {
         var all = Set(spaces)
         all.formUnion(spaceModes.keys)
         all.formUnion(mainSpaces)
-        all.formUnion(spaceMonitorMap.keys)
+        all.formUnion(spaceMonitorMap.spaces)
         return all
     }
 

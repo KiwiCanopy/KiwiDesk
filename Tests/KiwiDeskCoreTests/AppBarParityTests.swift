@@ -103,11 +103,11 @@ struct AppBarCommandParityTests {
     /// or `AppBarStyle` drift apart.
     private static let everySetting: [AppBarCommandSetting] = [
         .edge(.left),
-        .screenEdge(.left, screen: "1"),
+        .screenEdge(.left, screen: "1/1"),
         .activeIndicator(.outline), .titleCap(40),
         .groupAdjacentWindows(false), .reserve(false),
         .visibility(.auto),
-        .screenVisibility(.hidden, screen: "1#1"),
+        .screenVisibility(.hidden, screen: "1/1#1"),
     ]
 
     @Test("Each command sets one matching field on style and bar")

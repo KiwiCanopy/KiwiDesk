@@ -20,7 +20,8 @@ struct MonitorSetAreaPinTests {
             ],
             over: [:]
         )
-        #expect(stored == [SpaceID("1"): ScreenSlotKey(number: 1, areaID: 2)!])
+        let slot = ScreenSlotKey(count: 1, number: 1, areaID: 2)!
+        #expect(stored == [SpaceID("1"): slot])
         let data = try JSONEncoder().encode(stored)
         let back = try JSONDecoder().decode(
             [SpaceID: ScreenSlotKey].self,

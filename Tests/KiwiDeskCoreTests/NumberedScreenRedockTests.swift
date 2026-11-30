@@ -41,13 +41,17 @@ struct NumberedScreenRedockTests {
                 monitorSets: [
                     MonitorSet(monitors: ["X:100x100", "Y:100x100"])
                 ],
-                spaceMonitorMap: ["2": ScreenSlotKey(number: 2)!],
+                spaceMonitorMap: ScreenPins([
+                    "2": ScreenSlotKey(count: 2, number: 2)!
+                ]),
                 spaces: ["1", "2"],
                 spaceModes: ["1": .bsp, "2": .bsp],
                 settings: TilingSettings()
             )
         )
-        if isDefault { try core.profiles.setDefault(name: "Work", count: 2) }
+        if isDefault {
+            try core.profiles.setDefault(name: "Work", count: 2)
+        }
         try core.loadProfile(named: "Work")
         #expect(core.spacePins["2"] == "Y:100x100")
     }
@@ -86,7 +90,7 @@ struct NumberedScreenRedockTests {
         let core = makeCore()
         try loadWork(core, isDefault: false)
         var work = try core.profiles.read(name: "Work")
-        work.pin("2", to: ScreenSlotKey(number: 1)!)
+        work.pin("2", to: ScreenSlotKey(count: 2, number: 1)!)
         try core.profiles.write(work)
         redock(core)
         #expect(core.spacePins["2"] == "A:100x100")

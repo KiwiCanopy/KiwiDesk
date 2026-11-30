@@ -82,11 +82,11 @@ extension GuiConfig {
             order: order
         )
         guard
-            let vanished = ScreenSlotKey(
+            let vanished = order.key(
                 number: number,
                 areaID: merged.vanished
             ),
-            let survivor = ScreenSlotKey(
+            let survivor = order.key(
                 number: number,
                 areaID: merged.survivor
             )

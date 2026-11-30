@@ -20,7 +20,8 @@ extension KiwiCore {
         config.mainSpaces = Set(profile.mainSpaces)
         config.spacePins =
             profile.set(matching: liveFingerprints) == nil
-            ? [:] : profile.spaceMonitorMap
+            ? [:]
+            : screenOrder(for: profile).view(of: profile.spaceMonitorMap)
         // The space set is the profile's own — NOT unioned with
         // the live sidecar's spaces, or editing a profile for
         // other hardware would graft this machine's spaces into

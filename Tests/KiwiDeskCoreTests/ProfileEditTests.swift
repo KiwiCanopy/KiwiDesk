@@ -97,7 +97,7 @@ struct ProfileEditTests {
         connect(core, [display(1, "A")])
 
         var cfg = try core.loadGuiConfig(editing: "multi")
-        cfg.spacePins[SpaceID(1)] = ScreenSlotKey(number: 1)
+        cfg.spacePins[SpaceID(1)] = ScreenSlotKey(count: 1, number: 1)
         try core.overwriteProfile(
             named: "multi",
             with: cfg,
@@ -231,7 +231,7 @@ struct ProfileEditTests {
         // No matching set → no pins come back for editing.
         #expect(cfg.spacePins.isEmpty)
         // Even a stray pin is dropped: {A} untouched, no {B} set.
-        cfg.spacePins[SpaceID(1)] = ScreenSlotKey(number: 1)
+        cfg.spacePins[SpaceID(1)] = ScreenSlotKey(count: 1, number: 1)
         try core.overwriteProfile(
             named: "deskA",
             with: cfg,
@@ -241,7 +241,7 @@ struct ProfileEditTests {
         let after = try core.profiles.read(name: "deskA")
         #expect(after.monitorSets.count == 1)
         #expect(after.set(matching: ["B:100x100"]) == nil)
-        #expect(after.spaceMonitorMap[SpaceID(1)] == nil)
+        #expect(after.spaceMonitorMap.view(count: 1)[SpaceID(1)] == nil)
     }
 
     @Test("reapplyIfInEffect hot-reloads the active profile")

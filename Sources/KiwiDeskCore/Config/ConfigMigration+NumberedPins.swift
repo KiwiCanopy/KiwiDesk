@@ -85,13 +85,11 @@ extension ConfigMigration {
                 // As written for format 43: the first place holding
                 // the screen, never a live helper's reading.
                 let key = ScreenAreaKey(parsing: pin)
-                if let index = monitors.firstIndex(of: key.fingerprint),
-                    let slot = ScreenSlotKey(
-                        number: index + 1,
+                if let index = monitors.firstIndex(of: key.fingerprint) {
+                    map[space] = ScreenSlotKey.typedSpelling(
+                        index + 1,
                         areaID: key.areaID
                     )
-                {
-                    map[space] = slot.description
                 }
             }
         }

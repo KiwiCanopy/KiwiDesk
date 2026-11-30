@@ -197,7 +197,7 @@ struct BarEdgeWriteCensusTests {
 
     /// `ScreenEdgeScope`'s memberwise init is module-wide, so its
     /// one home —
-    /// `KiwiCore.screenEdgeScope(monitorSets:shares:order:)`, which
+    /// `KiwiCore.screenEdgeScope(counts:shares:order:)`, which
     /// adds the connected screens — is held here.
     @Test("a ScreenEdgeScope is built only by screenEdgeScope")
     func scopeHasOneHome() throws {

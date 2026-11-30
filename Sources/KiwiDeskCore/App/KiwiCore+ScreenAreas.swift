@@ -178,7 +178,7 @@ extension KiwiCore {
     /// its runtime key; nil for any other string or a number no
     /// connected screen holds.
     func numberedArea(_ raw: String) -> (Display, ScreenAreaKey)? {
-        guard let slot = ScreenSlotKey(parsing: raw), slot.areaID > 0
+        guard let slot = ScreenSlotKey.typed(raw), slot.areaID > 0
         else { return nil }
         guard let screen = screen(numbered: slot.number) else {
             return nil
@@ -193,11 +193,12 @@ extension KiwiCore {
 /// The one store door for a split (#3517), shared by
 /// `set_display_areas` and the load's reset (#3573).
 extension KiwiCore {
-    /// Stores `shares` as Screen `number`'s split. A merged-away
-    /// area's keys move to the survivor in the same write as the
-    /// split, as a Settings merge's do (ruling 22).
-    func storeShares(_ shares: ScreenShares, number: Int) {
-        let key = String(number)
+    /// Stores `shares` as the split of `slot`, a screen number at its
+    /// count (#3644). A merged-away area's keys move to the survivor
+    /// in the same write as the split, as a Settings merge's do
+    /// (ruling 22).
+    func storeShares(_ shares: ScreenShares, slot: ScreenSlotKey) {
+        let key = slot.screen.description
         let previous = tiler.settings.displayAreas[key]
         var settings = tiler.settings
         let remaps =

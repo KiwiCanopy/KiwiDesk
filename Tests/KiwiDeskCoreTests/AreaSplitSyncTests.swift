@@ -48,7 +48,7 @@ struct AreaSplitSyncTests {
         let core = makeTestCore()
         var settings = core.tiler.settings
         // Screen 1's shares, before any screen gives the number one.
-        settings.displayAreas[number: 1] = ScreenShares(
+        settings.displayAreas["1/1"] = ScreenShares(
             try split(),
             width: 3440,
             height: 1440

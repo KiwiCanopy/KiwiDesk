@@ -104,14 +104,17 @@ extension SettingsModel {
     /// the Space Bar's, or any hosting layout's App Bar's.
     func screenShowKeys(_ bar: ScreenShowBar) -> Set<String> {
         let settings = config.settings
+        let keys: Set<String>
         switch bar {
         case .space:
-            return Set(settings.spaceBarStyle.visibilityOverride.keys)
+            keys = Set(settings.spaceBarStyle.visibilityOverride.keys)
         case .app:
-            return Set(
+            keys = Set(
                 settings.appBarHosts.flatMap(\.visibilityOverride.keys)
             )
         }
+        // Another count's values are that count's (#3644).
+        return keys.filter { screenOrder.holds(raw: $0) }
     }
 
     /// A bar Show row's `?` while some screen or area shows that
@@ -147,9 +150,8 @@ extension SettingsModel {
     /// where a connected screen holds its number, else as the diff
     /// words a Screen N key (`SettingsValueReadout.screenWords`).
     func perScreenName(key: String) -> String {
-        guard let slot = ScreenSlotKey(parsing: key),
-            let number = ScreenSlotKey(number: slot.number)
-        else { return key }
+        guard let slot = ScreenSlotKey(parsing: key) else { return key }
+        let number = slot.screen
         let split =
             areaKeys(ofNumber: slot.number).count > 1
             || slot.areaID != 0

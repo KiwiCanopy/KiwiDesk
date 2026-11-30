@@ -65,8 +65,8 @@ struct ScreenEdgeVerbTests {
         )
         #expect(
             core.tiler.settings.spaceBarStyle.edgeOverride == [
-                "2": .left,
-                "1": .right,
+                "2/2": .left,
+                "2/1": .right,
             ]
         )
         #expect(core.tiler.settings.spaceBarStyle.edge == .top)
@@ -89,7 +89,9 @@ struct ScreenEdgeVerbTests {
         let verb = "app_bar.set_edge"
         let left = JSONValue.string(Self.left.fingerprint)
         #expect(edge(core, verb, .string("bottom"), left).isSuccess)
-        #expect(core.tiler.settings.appBarStyle.edgeOverride == ["1": .bottom])
+        #expect(
+            core.tiler.settings.appBarStyle.edgeOverride == ["2/1": .bottom]
+        )
         #expect(edge(core, verb, .string("top"), left).isSuccess)
         #expect(core.tiler.settings.appBarStyle.edgeOverride.isEmpty)
         #expect(edge(core, verb, .string("bottom"), left).isSuccess)
@@ -138,7 +140,7 @@ struct ScreenEdgeVerbTests {
                 settings: TilingSettings()
             )
         )
-        #expect(core.liveScreenEdgeScope.screens.contains("3"))
+        #expect(core.liveScreenEdgeScope.screens.contains("3/3"))
         let verb = "space_bar.set_edge"
         for screen in ["Left", "Right"] {
             #expect(
@@ -171,7 +173,7 @@ struct ScreenEdgeVerbTests {
             [Self.left.fingerprint, Self.away],
             for: "Desk"
         )
-        #expect(core.liveScreenEdgeScope.screens == ["1", "2"])
+        #expect(core.liveScreenEdgeScope.screens == ["2/1", "2/2"])
         let verb = "space_bar.set_edge"
         for screen in ["Left", "Right"] {
             #expect(
@@ -204,7 +206,9 @@ struct ScreenEdgeVerbTests {
                 .string(Self.left.fingerprint)
             ).isSuccess
         )
-        #expect(core.tiler.settings.spaceBarStyle.edgeOverride == ["1": .left])
+        #expect(
+            core.tiler.settings.spaceBarStyle.edgeOverride == ["1/1": .left]
+        )
         #expect(core.tiler.settings.appBarStyle.edgeOverride.isEmpty)
         #expect(core.heldScreenCalls.isEmpty)
     }
@@ -212,8 +216,10 @@ struct ScreenEdgeVerbTests {
     @Test("A look sets the bars' edges and keeps each screen's own")
     func lookKeepsScreenEdges() {
         var settings = TilingSettings()
-        settings.spaceBarStyle.edgeOverride = ["1": .left, "2": .bottom]
-        settings.appBarStyle.edgeOverride = ["1": .right]
+        settings.spaceBarStyle.edgeOverride = [
+            "2/1": .left, "2/2": .bottom,
+        ]
+        settings.appBarStyle.edgeOverride = ["2/1": .right]
         for bar in ["space_bar", "app_bar"] {
             ShelfLook.apply(
                 path: "\(bar).edge",
@@ -225,9 +231,11 @@ struct ScreenEdgeVerbTests {
         #expect(settings.appBarStyle.edge == .bottom)
         // Untouched, the entry the look's edge now equals too.
         #expect(
-            settings.spaceBarStyle.edgeOverride == ["1": .left, "2": .bottom]
+            settings.spaceBarStyle.edgeOverride == [
+                "2/1": .left, "2/2": .bottom,
+            ]
         )
-        #expect(settings.appBarStyle.edgeOverride == ["1": .right])
+        #expect(settings.appBarStyle.edgeOverride == ["2/1": .right])
     }
 
     /// The layouts' refusal and the retired per-layout edge verbs

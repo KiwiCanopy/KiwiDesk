@@ -21,15 +21,18 @@ struct BarSlotDoorTests {
         #expect(order.number(of: twin) == 2)
         let lead = ScreenAreaKey(fingerprint: twin, areaID: 0)
         let area = ScreenAreaKey(fingerprint: twin, areaID: 2)
-        #expect(order.slot(of: lead) == ScreenSlotKey(number: 2))
-        #expect(order.slot(of: area) == ScreenSlotKey(number: 2, areaID: 2))
+        #expect(order.slot(of: lead) == ScreenSlotKey(count: 3, number: 2))
+        #expect(
+            order.slot(of: area)
+                == ScreenSlotKey(count: 3, number: 2, areaID: 2)
+        )
         let core = makeTestCore()
-        #expect(core.barKey(of: area, order: order) == "2#2")
+        #expect(core.barKey(of: area, order: order) == "3/2#2")
         // A runtime pin to the twin is stored under the number it
         // reads, never dropped.
         #expect(
             order.storing(runtime: ["9": twin], over: [:])
-                == ["9": ScreenSlotKey(number: 2)!]
+                == ["9": ScreenSlotKey(count: 3, number: 2)!]
         )
     }
 
@@ -56,13 +59,10 @@ struct BarSlotDoorTests {
     func scopeKeepsTheTwinsNumber() {
         let core = makeTestCore()
         let scope = core.screenEdgeScope(
-            monitorSets: [
-                MonitorSet(monitors: [twin, twin]),
-                MonitorSet(monitors: [twin, other]),
-            ],
+            counts: [2],
             shares: [:],
             order: ScreenOrder([twin, twin])
         )
-        #expect(scope.screens == ["1", "2"])
+        #expect(scope.screens == ["2/1", "2/2"])
     }
 }

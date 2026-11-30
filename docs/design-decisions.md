@@ -24396,25 +24396,25 @@ too, and the clearing of per-screen bar edges above ends with the
 fingerprint-keyed maps.
 
 *Amended (#3644, owner, 2026-11-30): one owner per setup, setups of
-any count.* One profile keeps one list of Spaces for every screen
-count, and each count its own arrangement on numbered screens, so a
-profile may come to hold setups of several counts. "Strip it from
-same-count siblings" becomes "strip it from every other profile":
-a setup is one exact combination of screens, so only a profile
-holding that very combination ever loses it, and the count filter
-never narrowed anything a match could reach. Dormancy becomes per
-count: a count whose last setup is claimed stays known with its
-arrangement, and a profile is dormant — never auto-matched,
-loadable by hand — only while it holds no setup at all; one built
+any count.* A profile may hold setups of several screen counts, so
+"strip it from same-count siblings" becomes "strip it from every
+other profile": a setup is one exact combination of screens, so
+only a profile holding that very combination ever loses it, and
+the count filter never narrowed anything a match could reach.
+Dormancy becomes per count: a count whose last setup is claimed
+stays known, stored as `screen_counts` beside the setups (the
+`monitor_count` of a dormant profile, generalised, and written
+only for counts no setup holds, so the two can never disagree),
+and its arrangement stays with it. A profile is dormant — never
+auto-matched, loadable by hand — only while it holds no setup at
+all. A reader asking whether a profile is for these screens asks
+whether it knows their count, never the first setup's length,
+which `ScreenCountReaderCensusTests` holds in both trees. One built
 while no screen was known knows the count 0 alone, and no file
 keeps it, since a profile with neither a setup nor a count is
-refused on read. A reader
-asking whether a profile is for these screens asks whether it
-knows their count, never the first setup's length, which
-`ScreenCountReaderCensusTests` holds in both trees. Existing
-profiles split by count ("Dual" and "Laptop") are not merged
-(ruling 5): a merge nobody chose is the one change this crossing
-must not make.
+refused on read. Existing profiles split by count ("Dual" and
+"Laptop") are not merged (ruling 5): a merge nobody chose is the
+one change this crossing must not make.
 
 *The card's order (#3374, owner, 2026-11-17, amending the above).*
 The connected setup leads, then the rest by screen count, then by
@@ -24596,6 +24596,33 @@ The consequences:
 - **Copy says which form of a screen's name it means.** Known
   screen setups keeps naming screens by name, since every setup
   there has its own Screen 1.
+- **Amended (#3644, owner, 2026-11-30): the count is part of the
+  number.** One profile now keeps an arrangement for each screen
+  count it knows, so a stored number names its count: `C/N`, or
+  `C/N#id` for an area — `2/1#3` is Screen 1's area 3 at two
+  screens. Every number-keyed map stays where it was with the
+  longer key (the splits, the bars' and the pocket's six maps, the
+  areas' Desktop memory), and a Space keeps one pin per count,
+  stored as a list: `{"A": ["1/1", "2/2"]}`. A nested block per
+  count was refused: it moves seven maps for nothing the key cannot
+  say. The spelling holds three properties. It never reads as a
+  fingerprint, which is always `name:WxH` and so carries a colon a
+  number never does. It never reads as the format-46 `N`, so a file
+  that missed the crossing is refused, not silently numbered at the
+  wrong count. And it keeps `#` in the one place `ScreenAreaKey`
+  puts it, so an area reads the same way in both spellings. The
+  crossing is lossless: a file's numbers all belong to its one
+  count, and a number past that count — a value kept for a screen
+  not connected — lands at the count of exactly that many screens,
+  where it would first have shown. The areas' Desktop memory is
+  dropped and refills, as at its first crossing. `ScreenOrder`
+  stays the one crossing: it holds only its own count's numbers,
+  projects only those onto the screens, and a write replaces only
+  those, so an edit at one count never touches another's. What a
+  user types stays `N` or `N#id`, read at the connected count, and
+  a typed number past the connected screens is stored at the count
+  of exactly that many. Until a profile stores an arrangement for
+  a count, its Spaces there are placed as an unpinned Space is.
 
 **[Principle]**
 

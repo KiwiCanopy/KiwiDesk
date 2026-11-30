@@ -113,13 +113,11 @@ struct SimplePreviewTests {
             )
         )
         let space = SpaceID("a")
-        model.config.spacePins[space] = ScreenSlotKey(number: 2)
+        let two = ScreenSlotKey(count: 2, number: 2)
+        model.config.spacePins[space] = two
         #expect(model.pin(of: space) == nil)
-        #expect(
-            model.screenChoice(of: space)
-                == .waiting(ScreenSlotKey(number: 2)!)
-        )
-        #expect(model.config.spacePins[space] == ScreenSlotKey(number: 2))
+        #expect(model.screenChoice(of: space) == .waiting(two!))
+        #expect(model.config.spacePins[space] == two)
     }
 
     /// A card drawing the stored settings would ignore a hovered

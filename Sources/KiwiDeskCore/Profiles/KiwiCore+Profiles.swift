@@ -175,7 +175,7 @@ extension KiwiCore {
             monitorSets: [set],
             spaceMonitorMap: pinOrder.storing(
                 runtime: capturedPins(alsoOf: extra),
-                over: [:]
+                over: ScreenPins()
             ),
             mainSpaces: mainSpaces.sorted { $0.raw < $1.raw },
             // Carry the starter-setup identity when the live

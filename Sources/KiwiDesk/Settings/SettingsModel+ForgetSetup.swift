@@ -103,7 +103,7 @@ extension SettingsModel {
         cleanConfig.profileBindings.forgetSetup(monitors)
         if (editingProfile ?? core.profiles.currentName) == name {
             let scope = core.screenEdgeScope(
-                monitorSets: draftMonitorSets,
+                counts: draftScreenCounts,
                 shares: config.settings.displayAreas,
                 order: screenOrder
             )

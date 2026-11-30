@@ -124,7 +124,7 @@ extension Profile {
             spaceModes[id] = nil
             mainSpaces.removeAll { $0 == id }
             if fallbackSpace == id { fallbackSpace = nil }
-            self.pin(id, to: nil)
+            unpinAll(id)
             settings.removeSpace(id)
         case .kept(let leaves):
             settings = leaves.applied(to: settings)
@@ -161,7 +161,7 @@ extension GuiConfig {
         case .replaceSpaces(let set):
             spaces = set.spaces
             spaceModes = set.spaceModes.filter { $0.value != .bsp }
-            spacePins = set.pins
+            spacePins = set.pins.view(count: set.count)
             mainSpaces = Set(set.mainSpaces)
             fallbackSpace = set.fallbackSpace
         }

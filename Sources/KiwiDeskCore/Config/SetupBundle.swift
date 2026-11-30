@@ -137,7 +137,9 @@ public struct SetupBundle: Codable, Sendable, Equatable {
     /// screen number (#3647), in a bundle's `[Profile]`.
     /// 58 = a bundle's `[Profile]` carries no `"default"` flag
     /// (#3648); a restore seeds no Mac's default from one.
-    public static let currentFormat = 58
+    /// 59 = a bundle's `[Profile]` names each screen number's screen
+    /// count and keeps a pin per count (#3644).
+    public static let currentFormat = 59
 
     public let format: Int
 

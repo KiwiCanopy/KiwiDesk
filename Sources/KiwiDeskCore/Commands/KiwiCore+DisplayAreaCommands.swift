@@ -34,10 +34,10 @@ extension KiwiCore {
         guard let target = splitTarget(args.first, rest) else {
             return .fail("unknown screen: \(args.first?.stringValue ?? "")")
         }
-        guard let number = target.number else {
+        guard let slot = target.slot else {
             return .fail("a screen with no number holds no split")
         }
-        let previous = tiler.settings.displayAreas[number: number]
+        let previous = tiler.settings.displayAreas[slot.description]
         let split: ScreenSplit
         switch parseAreas(
             rest,
@@ -78,26 +78,34 @@ extension KiwiCore {
                 height: target.size.height,
                 keeping: previous
             ),
-            number: number
+            slot: slot
         )
         luaAreaSplits.note(
-            String(number),
-            tiler.settings.displayAreas[number: number]
+            slot.description,
+            tiler.settings.displayAreas[slot.description]
         )
         return .ok()
     }
 
-    /// The number a split names and the extent its sizes are read
-    /// against: a connected screen's own, else for a bare number the
-    /// extent the sizes or rects span. Nil for an unknown screen; a
-    /// nil number for a screen no order numbers.
+    /// The screen number a split names, at its screen count
+    /// (#3644), and the extent its sizes are read against: a
+    /// connected screen's own, else for a bare number the extent the
+    /// sizes or rects span. Nil for an unknown screen; a nil number
+    /// for a screen no order numbers.
     private func splitTarget(
         _ arg: JSONValue?,
         _ rest: [JSONValue]
-    ) -> (number: Int?, size: (width: Int, height: Int), connected: Bool)? {
+    ) -> (
+        slot: ScreenSlotKey?,
+        size: (width: Int, height: Int),
+        connected: Bool
+    )? {
+        let order = liveScreenOrder
         if let screen = splitScreen(arg) {
             return (
-                liveScreenOrder.number(of: screen.fingerprint),
+                order.number(of: screen.fingerprint).flatMap {
+                    order.key(number: $0)
+                },
                 (screen.width, screen.height),
                 true
             )
@@ -110,10 +118,13 @@ extension KiwiCore {
             let set = profiles.active?.monitorSets.first {
                 $0.monitors.contains(raw)
             }
-            return (set?.order.number(of: raw), size, false)
+            let slot = set.flatMap { set in
+                set.order.number(of: raw).flatMap { set.order.key(number: $0) }
+            }
+            return (slot, size, false)
         }
         guard let number = arg?.intValue, number >= 1 else { return nil }
-        return (number, Self.extent(of: rest), false)
+        return (order.storedKey(number: number), Self.extent(of: rest), false)
     }
 
     /// The extent `args` span when no screen gives one: the sizes'
@@ -169,9 +180,9 @@ extension KiwiCore {
         else { return .fail("expected an area and a name") }
         let order = liveScreenOrder
         guard
-            let slot = ScreenSlotKey(parsing: raw)
+            let slot = order.storedKey(typed: raw)
                 ?? order.slot(of: ScreenAreaKey(parsing: raw)),
-            var shares = tiler.settings.displayAreas[number: slot.number],
+            var shares = tiler.settings.displayAreas[slot.screen.description],
             let at = shares.areas.firstIndex(where: {
                 $0.id == slot.areaID
             })
@@ -201,8 +212,8 @@ extension KiwiCore {
         }
         let old = shares
         shares.areas[at].name = trimmed.isEmpty ? nil : trimmed
-        tiler.settings.displayAreas[number: slot.number] = shares
-        luaAreaSplits.rename(String(slot.number), from: old, to: shares)
+        tiler.settings.displayAreas[slot.screen.description] = shares
+        luaAreaSplits.rename(slot.screen.description, from: old, to: shares)
         return .ok()
     }
 
@@ -311,9 +322,11 @@ extension KiwiCore {
                 return .object([
                     "key": .string(placement.key.description),
                     // Screen N's area, as a script names it (#3647).
-                    "numbered_key": screen.flatMap {
-                        ScreenSlotKey(number: $0, areaID: area.id)
-                    }.map { .string($0.description) } ?? .null,
+                    "numbered_key": screen.map {
+                        .string(
+                            ScreenSlotKey.typedSpelling($0, areaID: area.id)
+                        )
+                    } ?? .null,
                     "name": area.name.map(JSONValue.string) ?? .null,
                     "x": .number(Double(area.x)),
                     "y": .number(Double(area.y)),

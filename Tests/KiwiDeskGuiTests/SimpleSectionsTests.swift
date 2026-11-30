@@ -34,7 +34,8 @@ struct SimpleSectionsTests {
         let space = SpaceID("1")
         model.place(space, .screen(screen.fingerprint))
         // The draft stores the number the screen holds (#3647).
-        #expect(model.config.spacePins[space] == ScreenSlotKey(number: 1))
+        let one = ScreenSlotKey(count: 1, number: 1)
+        #expect(model.config.spacePins[space] == one)
         #expect(
             model.screenChoice(of: space) == .screen(screen.fingerprint)
         )

@@ -9,19 +9,21 @@ import Foundation
 public struct MachineConfig: Codable, Equatable, Sendable {
     /// 1 = `desktop_spaces` (#2324); 2 = `desktop_area_spaces` keyed
     /// by `N#id` (#3647 ▸ lane 3); 3 = `default_profile` and
-    /// `last_profile`, this Mac's profile per screen count (#3648).
-    public static let currentFormat = 3
+    /// `last_profile`, this Mac's profile per screen count (#3648);
+    /// 4 = `desktop_area_spaces` keyed by `C/N#id`, its screen count
+    /// named (#3644).
+    public static let currentFormat = 4
     /// The format whose `desktop_area_spaces` is keyed by screen
-    /// number; an older file's fingerprint keys are dropped at read,
-    /// memory that refills at the next Desktop switch.
-    static let numberedAreaSpacesFormat = 2
+    /// number at its screen count; an older file's keys are dropped
+    /// at read, memory that refills at the next Desktop switch.
+    static let numberedAreaSpacesFormat = 4
 
     public var format = MachineConfig.currentFormat
     /// `GuiConfig.desktopSpaces`.
     public var desktopSpaces: [DesktopKey: SpaceID] = [:]
     /// `GuiConfig.desktopAreaSpaces` (#3517), keyed by Desktop then
-    /// by `N#id` area slot; a key an older build skips and its write
-    /// drops: a split it cannot lay out.
+    /// by `C/N#id` area slot (#3644); a key an older build skips
+    /// and its write drops: a split it cannot lay out.
     public var desktopAreaSpaces: [DesktopKey: [String: SpaceID]] = [:]
     /// This Mac's default profile per screen count (#3648): loaded
     /// silently where no profile holds the connected setup. Set only

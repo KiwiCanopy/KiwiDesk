@@ -182,7 +182,7 @@ struct AreaShelfDriverTests {
                 $0.kiwishelf.pocketEdges.setEdge(.bottom)
                 // The right area's own edge, Screen 1's area 1: read
                 // for the screen, its strip would be the top one.
-                $0.spaceBarStyle.edgeOverride["1#1"] = .left
+                $0.spaceBarStyle.edgeOverride["1/1#1"] = .left
             }
         )
         defer { NativeSpaces.currentSpaceIsUserOverride = nil }

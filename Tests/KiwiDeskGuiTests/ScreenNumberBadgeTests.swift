@@ -37,7 +37,7 @@ struct ScreenNumberBadgeTests {
         let model = makeTestModel(core: core)
         model.reload()
         model.config.spaces = ["1", "2"]
-        model.config.spacePins = ["2": ScreenSlotKey(number: 2)!]
+        model.config.spacePins = ["2": ScreenSlotKey(count: 2, number: 2)!]
         model.cleanConfig = model.config
         return (core, model)
     }
@@ -78,7 +78,9 @@ struct ScreenNumberBadgeTests {
         #expect(model.screenNumber(of: b) == 2)
         #expect(ScreenNumberBadge.face(2) == "Screen 2")
         model.place("1", .screen("B:100x100"))
-        #expect(model.config.spacePins["1"] == ScreenSlotKey(number: 2))
+        #expect(
+            model.config.spacePins["1"] == ScreenSlotKey(count: 2, number: 2)
+        )
     }
 
     @Test("a pin to a number no connected screen holds reads offline")
@@ -86,7 +88,7 @@ struct ScreenNumberBadgeTests {
         LocalizationManager.shared.select("en")
         let (_, model) = try makeModel()
         model.config.spaces = ["1", "2", "3"]
-        model.config.spacePins["3"] = ScreenSlotKey(number: 3)!
+        model.config.spacePins["3"] = ScreenSlotKey(count: 3, number: 3)!
         #expect(model.waitingPins == ["3": 3])
         #expect(model.spacePinBadge("3") == .offline)
         #expect(model.offlinePinLabel("3") == "Screen 3 offline")
@@ -132,7 +134,9 @@ struct ScreenNumberBadgeTests {
                 monitorSets: [
                     MonitorSet(monitors: ["A:100x100", "B:100x100"])
                 ],
-                spaceMonitorMap: ["2": ScreenSlotKey(number: 2)!],
+                spaceMonitorMap: ScreenPins(
+                    ["2": ScreenSlotKey(count: 2, number: 2)!]
+                ),
                 spaces: ["1", "2"],
                 spaceModes: ["1": .bsp, "2": .bsp],
                 settings: TilingSettings()

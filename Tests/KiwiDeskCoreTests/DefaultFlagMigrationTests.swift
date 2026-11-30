@@ -203,7 +203,7 @@ struct DefaultFlagMigrationTests {
                 Profile(
                     name: "Resting",
                     monitorSets: [],
-                    dormantCount: 1,
+                    screenCounts: [1],
                     spaceModes: [:],
                     settings: TilingSettings()
                 )

@@ -52,7 +52,9 @@ struct StoredDraftScreenOrderTests {
                 monitorSets: [
                     MonitorSet(monitors: ["B:100x100", "A:100x100"])
                 ],
-                spaceMonitorMap: ["2": ScreenSlotKey(number: 1)!],
+                spaceMonitorMap: ScreenPins(
+                    ["2": ScreenSlotKey(count: 2, number: 1)!]
+                ),
                 spaces: ["1", "2", "3"],
                 spaceModes: ["1": .bsp, "2": .bsp, "3": .bsp],
                 settings: TilingSettings()
@@ -65,13 +67,15 @@ struct StoredDraftScreenOrderTests {
         #expect(model.target == .storedProfile("Other"))
         #expect(model.pin(of: "2") == "B:100x100")
         model.place("3", .screen("A:100x100"))
-        #expect(model.config.spacePins["3"] == ScreenSlotKey(number: 2))
+        #expect(
+            model.config.spacePins["3"] == ScreenSlotKey(count: 2, number: 2)
+        )
         model.saveEditedProfile()
         let saved = try core.profiles.read(name: "Other")
         #expect(
-            saved.spaceMonitorMap == [
-                "2": ScreenSlotKey(number: 1)!,
-                "3": ScreenSlotKey(number: 2)!,
+            saved.spaceMonitorMap.view(count: 2) == [
+                "2": ScreenSlotKey(count: 2, number: 1)!,
+                "3": ScreenSlotKey(count: 2, number: 2)!,
             ]
         )
     }

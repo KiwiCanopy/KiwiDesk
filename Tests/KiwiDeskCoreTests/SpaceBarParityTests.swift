@@ -60,8 +60,8 @@ struct SpaceBarCommandParityTests {
     private static let everySetting: [SpaceBarCommandSetting] = [
         .reserve(false), .visibility(.auto),
         .edge(.left),
-        .screenEdge(.left, screen: "1"),
-        .screenVisibility(.hidden, screen: "1#1"),
+        .screenEdge(.left, screen: "1/1"),
+        .screenVisibility(.hidden, screen: "1/1#1"),
         .glyphSpan(8), .glyphGap(3), .frontAppTitleCap(40),
         .inactiveContent(.count), .itemLabel(.layout),
         .activeIndicator(.edgeMark),

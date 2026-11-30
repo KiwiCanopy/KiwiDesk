@@ -151,7 +151,7 @@ struct ScreenEdgeRowsTests {
     @Test("a screen's pick stores its edge; the bar's edge clears it")
     func pickStoresAndClears() {
         let model = model()
-        let dell = "2"
+        let dell = "2/2"
         model.screenEdge(\.spaceBarStyle, on: dell).wrappedValue = .left
         #expect(
             model.config.settings.spaceBarStyle.edgeOverride == [dell: .left]
@@ -170,14 +170,16 @@ struct ScreenEdgeRowsTests {
     @Test("a pick is judged over the draft's screens, absent ones too")
     func scopeIsTheDraft() {
         let model = model()
-        for screen in ["1", "2", "3"] {
+        // The connected count's numbers and the profile's own
+        // four-screen ones (#3644).
+        for screen in ["2/1", "2/2", "4/1", "4/2", "4/3"] {
             model.screenEdge(\.appBarStyle, on: screen).wrappedValue = .left
         }
         let bar = model.config.settings.appBarStyle
         #expect(bar.edge == .top)
-        #expect(bar.edge(on: "4") == .top)
+        #expect(bar.edge(on: "4/4") == .top)
         #expect(bar.screensDiffer)
-        model.screenEdge(\.appBarStyle, on: "4").wrappedValue = .left
+        model.screenEdge(\.appBarStyle, on: "4/4").wrappedValue = .left
         #expect(model.config.settings.appBarStyle.edge == .left)
         #expect(model.config.settings.appBarStyle.edgeOverride.isEmpty)
     }
@@ -186,7 +188,7 @@ struct ScreenEdgeRowsTests {
     func barRowShowsNoSelection() {
         let model = model()
         #expect(model.barEdge(\.spaceBarStyle).wrappedValue == .top)
-        model.screenEdge(\.spaceBarStyle, on: "2")
+        model.screenEdge(\.spaceBarStyle, on: "2/2")
             .wrappedValue = .left
         #expect(model.barEdge(\.spaceBarStyle).wrappedValue == nil)
         #expect(model.barEdge(\.appBarStyle).wrappedValue == .top)
@@ -205,7 +207,7 @@ struct ScreenEdgeRowsTests {
             BarsGates(settings: model.config.settings).bothBarsReason
                 == .barsSplit
         )
-        model.screenEdge(\.appBarStyle, on: "2")
+        model.screenEdge(\.appBarStyle, on: "2/2")
             .wrappedValue = .top
         #expect(
             BarsGates(settings: model.config.settings).bothBarsReason
@@ -223,7 +225,7 @@ struct ScreenEdgeRowsTests {
             ColorsAndGlassGates(settings: model.config.settings)
                 .focusedItemInert
         )
-        model.screenEdge(\.spaceBarStyle, on: "2")
+        model.screenEdge(\.spaceBarStyle, on: "2/2")
             .wrappedValue = .top
         #expect(
             !ColorsAndGlassGates(settings: model.config.settings)
@@ -234,7 +236,7 @@ struct ScreenEdgeRowsTests {
     @Test("the Home cards read the main screen's edges")
     func homeIsTheMainScreen() {
         let model = model()
-        model.screenEdge(\.spaceBarStyle, on: "1")
+        model.screenEdge(\.spaceBarStyle, on: "2/1")
             .wrappedValue = .bottom
         #expect(model.homeSettings.spaceBarStyle.edge == .bottom)
         #expect(model.homeSettings.appBarStyle.edge == .top)

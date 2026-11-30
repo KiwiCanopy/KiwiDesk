@@ -87,8 +87,9 @@ struct NumberedSplitMigrationTests {
         root["format"] = 43
         let out = try #require(ConfigMigration.migrated(data(root)))
         let read = try JSONDecoder().decode(Profile.self, from: out)
-        // A is Screen 1 in the first set; C's 1 in the second loses.
-        #expect(read.settings.displayAreas == ["1": expectedHalves])
+        // A is Screen 1 in the first set; C's 1 in the second loses,
+        // and the 46→47 step puts it on the sets' count.
+        #expect(read.settings.displayAreas == ["2/1": expectedHalves])
     }
 
     @Test("a backup's profiles cross")
@@ -120,7 +121,7 @@ struct NumberedSplitMigrationTests {
         // B is Screen 2 in the profile's first set.
         #expect(
             read.profiles.first?.settings.displayAreas
-                == ["2": expectedHalves]
+                == ["2/2": expectedHalves]
         )
     }
 

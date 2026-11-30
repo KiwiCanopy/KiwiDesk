@@ -95,7 +95,7 @@ struct BootDisplayAreaTests {
             )
             #expect(core.heldScreenCalls.isEmpty)
             #expect(
-                core.tiler.settings.displayAreas[number: 2]?.areas
+                core.tiler.settings.displayAreas["2/2"]?.areas
                     .map(\.w) == [500, 500]
             )
             dock(core)
@@ -191,12 +191,13 @@ struct BootDisplayAreaTests {
             let core = try makeCore()
             try load(core, #"space_bar.set_edge("left", 2)"#)
             #expect(
-                core.tiler.settings.spaceBarStyle.edgeOverride == ["2": .left]
+                core.tiler.settings.spaceBarStyle.edgeOverride
+                    == ["2/2": .left]
             )
             dock(core)
             let second = try #require(
                 core.state.workspaces.allDisplays.first {
-                    core.screenSlot(of: $0.id) == "2"
+                    core.screenSlot(of: $0.id) == "2/2"
                 }
             )
             #expect(core.settings(on: second.id).spaceBarStyle.edge == .left)

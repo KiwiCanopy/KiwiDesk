@@ -44,7 +44,7 @@ struct ScreenNumberFitTests {
         model.config.settings.minWindowSizes = MinWindowSizes(
             all: .square(floor)
         )
-        model.config.settings.displayAreas[number: 1] = ScreenShares(
+        model.config.settings.displayAreas["2/1"] = ScreenShares(
             areas: [
                 ScreenArea(id: 0, x: 0, y: 0, w: 500, h: 1000),
                 ScreenArea(id: 1, x: 500, y: 0, w: 500, h: 1000),

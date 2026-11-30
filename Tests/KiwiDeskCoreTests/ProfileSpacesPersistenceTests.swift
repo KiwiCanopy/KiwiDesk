@@ -15,7 +15,7 @@ private func makeProfile(
         monitorSets: [MonitorSet(monitors: monitors)],
         spaceMonitorMap: ScreenOrder(monitors).storing(
             runtime: pins,
-            over: [:]
+            over: ScreenPins()
         ),
         mainSpaces: mains,
         spaceModes: modes,

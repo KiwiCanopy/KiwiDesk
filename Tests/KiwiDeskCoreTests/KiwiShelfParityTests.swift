@@ -82,7 +82,7 @@ struct KiwiShelfCommandParityTests {
             .revealTimeout(5), .revealStyle(.grow), .fillFade(40),
             .tintHubAndPlates(false), .readingContrast(3),
             .pocketEdge(.left),
-            .pocketScreenEdge(.left, screen: "1"), .pocketPosition(30),
+            .pocketScreenEdge(.left, screen: "1/1"), .pocketPosition(30),
             .pocketVisibility(.hidden), .maximizedVisibility(.hidden),
             .pocketDragReveal(false), .menuBarIcon(.layout),
         ]

@@ -39,7 +39,7 @@ extension SettingsModel {
     /// screens (#3647 ▸ lane 3c).
     var draftScreenNumbers: [Int] {
         core.barNumbers(
-            count: draftMonitorSets.map(\.monitors.count).max() ?? 0,
+            count: screenOrder.count,
             order: screenOrder
         )
     }
@@ -54,6 +54,16 @@ extension SettingsModel {
             return sets.map { MonitorSet(monitors: $0) }
         }
         return [MonitorSet(monitors: displays.map(\.fingerprint))]
+    }
+
+    /// The draft profile's screen counts (#3644): the edit target's,
+    /// else the connected count — what a per-screen write's scope
+    /// keeps.
+    var draftScreenCounts: Set<Int> {
+        let name = editingProfile ?? core.profiles.currentName
+        let page = profileSummaries.first { $0.name == name }
+        if let counts = page?.counts, !counts.isEmpty { return counts }
+        return [displays.count]
     }
 
     /// Whether a bar has screens or areas to tell apart: none while
@@ -73,11 +83,18 @@ extension SettingsModel {
     /// The keys Screen `number`'s rows take: `N`, then each area's
     /// `N#id` in reading order where its stored split has areas.
     func areaKeys(ofNumber number: Int) -> [String] {
-        guard let shares = config.settings.displayAreas[number: number],
+        let order = screenOrder
+        guard
+            let shares = config.settings.displayAreas[
+                number: number,
+                in: order
+            ],
             !shares.isWhole
-        else { return ["\(number)"] }
+        else {
+            return order.key(number: number).map { [$0.description] } ?? []
+        }
         return ScreenArea.readingOrder(shares.areas).compactMap {
-            ScreenSlotKey(number: number, areaID: $0.id)?.description
+            order.key(number: number, areaID: $0.id)?.description
         }
     }
 
@@ -91,7 +108,12 @@ extension SettingsModel {
         var keys = Set(
             draftScreenNumbers.flatMap { areaKeys(ofNumber: $0) }
         )
-        keys.formUnion(config.settings[keyPath: bar].edgeOverride.keys)
+        // Another count's values are that count's (#3644).
+        keys.formUnion(
+            config.settings[keyPath: bar].edgeOverride.keys.filter {
+                screenOrder.holds(raw: $0)
+            }
+        )
         keys.formUnion(show.map { screenShowKeys($0) } ?? [])
         return Self.ordered(
             keys.map { key in
@@ -166,7 +188,7 @@ extension SettingsModel {
                     edge,
                     on: screen,
                     among: self.core.screenEdgeScope(
-                        monitorSets: self.draftMonitorSets,
+                        counts: self.draftScreenCounts,
                         shares: self.config.settings.displayAreas,
                         order: self.screenOrder
                     )

@@ -83,7 +83,7 @@ struct ScreenEdgeRowsFallbackTests {
         let model = model()
         #expect(model.core.profiles.currentName == nil)
         let rows = Set(model.screenEdgeRows(\.spaceBarStyle).map(\.id))
-        #expect(rows == ["1", "2"])
+        #expect(rows == ["2/1", "2/2"])
         #expect(model.offersScreenEdges(\.spaceBarStyle))
     }
 }

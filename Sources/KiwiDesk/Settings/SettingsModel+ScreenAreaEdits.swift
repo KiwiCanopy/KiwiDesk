@@ -68,11 +68,13 @@ extension SettingsModel {
         .survivor.areaID
         // Merged back to whole where the saved setup had no split:
         // nothing to keep, so the Save books no row for a no-op.
-        if let number = screenOrder.number(of: fingerprint),
-            config.settings.displayAreas[number: number]?.isWhole == true,
-            cleanConfig.settings.displayAreas[number: number] == nil
+        let order = screenOrder
+        if let number = order.number(of: fingerprint),
+            config.settings.displayAreas[number: number, in: order]?
+                .isWhole == true,
+            cleanConfig.settings.displayAreas[number: number, in: order] == nil
         {
-            config.settings.displayAreas[number: number] = nil
+            config.settings.displayAreas[number: number, in: order] = nil
         }
         return survivor
     }

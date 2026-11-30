@@ -48,7 +48,7 @@ extension KiwiCore {
         else { return false }
         if arg.intValue != nil { return false }
         guard let raw = arg.stringValue else { return false }
-        return ScreenSlotKey(parsing: raw) == nil
+        return ScreenSlotKey.typed(raw) == nil
     }
 
     /// Holds a settings write until a screen is known; `replay` runs

@@ -15,8 +15,8 @@ struct ScreenAreaSplitDiffTests {
     @Test("the minted area's copied edge and Show are rows")
     func copiedEntriesAreRows() throws {
         var clean = GuiConfig()
-        clean.settings.appBarStyle.edgeOverride["1"] = .left
-        clean.settings.spaceBarStyle.visibilityOverride["1"] = .hidden
+        clean.settings.appBarStyle.edgeOverride["1/1"] = .left
+        clean.settings.spaceBarStyle.visibilityOverride["1/1"] = .hidden
         var edited = clean
         let whole = ScreenSplit.whole(width: 2560, height: 1440)
         let split = edited.splitArea(
