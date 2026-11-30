@@ -41,6 +41,8 @@ struct ConfigMigrationShelfRoutingTests {
             // #3647's bar-map crossing: a walk by path, no
             // textual edit.
             "Config/ConfigMigration+NumberedBarMaps.swift",
+            // #3644's count prefix over the same six maps, by path.
+            "Config/ConfigMigration+SlotsOntoCounts.swift",
             "Appearance/ColorPalette+Apply.swift",
             "Appearance/ColorPaletteKeys.swift",
             "Appearance/ShelfLook+Apply.swift",

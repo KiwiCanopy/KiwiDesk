@@ -130,14 +130,12 @@ struct PerScreenAreaNameTests {
         defer { LocalizationManager.shared.select(nil) }
         let model = try model(named: nil)
         model.config.settings.kiwishelf.pocketEdges.edgeOverride = [
-            "3": .left
+            "1/1#1": .left
         ]
         let ids = model.screenScopes.map(\.id)
         #expect(ids.count == Set(ids).count)
         #expect(ids.contains("1/1#1"))
-        #expect(ids.contains("3"))
         #expect(model.hasOwnSettings("1/1#1"))
-        #expect(model.hasOwnSettings("3"))
         #expect(!model.hasOwnSettings("1/1"))
     }
 

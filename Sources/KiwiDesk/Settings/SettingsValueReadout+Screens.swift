@@ -77,7 +77,7 @@ extension SettingsValueReadout {
             // No screen holds N: the area's stored name, else its
             // place in the stored split, else its number.
             let whole = ScreenShares.whole
-            let split = shares[String(slot.number)]?
+            let split = shares[slot.screen.description]?
                 .resolved(width: whole, height: whole)
             let area =
                 split?.areas.first { $0.id == slot.areaID }?.name

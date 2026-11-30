@@ -151,7 +151,7 @@ public struct Profile: Codable, Sendable, Equatable {
         monitorSets = try container.decode(
             [MonitorSet].self,
             forKey: .monitorSets
-        ).filter { !$0.monitors.isEmpty }
+        )
         let counts = try container.decodeIfPresent(
             [Int].self,
             forKey: .dormantScreenCounts
@@ -278,7 +278,6 @@ public struct Profile: Codable, Sendable, Equatable {
         _ set: MonitorSet,
         reordering: Bool = false
     ) {
-        guard !set.monitors.isEmpty else { return }
         if let at = monitorSets.firstIndex(where: { $0.matches(set) }) {
             if reordering { monitorSets[at] = set }
         } else {

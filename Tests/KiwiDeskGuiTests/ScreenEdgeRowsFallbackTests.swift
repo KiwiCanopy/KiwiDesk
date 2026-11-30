@@ -73,9 +73,12 @@ struct ScreenEdgeRowsFallbackTests {
         _ = core.execute("load_profile", args: [.string("Desk")])
         #expect(core.profiles.currentName == "Desk")
         #expect(model.editingProfile == nil)
-        // The page lists three screens: Screen 3 is the absent one.
-        let rows = model.screenEdgeRows(\.spaceBarStyle).map(\.id)
-        #expect(rows.contains("3"), "rows: \(rows)")
+        // The page lists three screens, the absent one among them.
+        #expect(
+            model.draftMonitorSets.map(\.monitors)
+                == [[main.fingerprint, dell.fingerprint, absent]]
+        )
+        #expect(model.draftScreenCounts == [3])
     }
 
     @Test("with no profile loaded, the connected screens answer")
@@ -84,6 +87,7 @@ struct ScreenEdgeRowsFallbackTests {
         #expect(model.core.profiles.currentName == nil)
         let rows = Set(model.screenEdgeRows(\.spaceBarStyle).map(\.id))
         #expect(rows == ["2/1", "2/2"])
+        #expect(model.draftScreenCounts == [2])
         #expect(model.offersScreenEdges(\.spaceBarStyle))
     }
 }

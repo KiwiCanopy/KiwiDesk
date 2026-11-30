@@ -63,58 +63,53 @@ struct ScreenEdgeRowsTests {
         return model
     }
 
-    @Test("one row per screen number, the connected ones first")
+    /// Rows are the connected count's numbers (#3644): a value Desk
+    /// keeps for its four screens is that count's, not these two's.
+    @Test("one row per connected screen number, in order")
     func rowsAreOrdered() {
-        let rows = model().screenEdgeRows(\.spaceBarStyle)
-        #expect(rows.map(\.id) == ["1", "2", "3", "4"])
-        #expect(rows.map(\.present) == [true, true, false, false])
+        let model = model()
+        model.config.settings.spaceBarStyle.edgeOverride = ["4/3": .left]
+        let rows = model.screenEdgeRows(\.spaceBarStyle)
+        #expect(rows.map(\.id) == ["2/1", "2/2"])
+        #expect(rows.map(\.present) == [true, true])
+    }
+
+    /// `model()` with the main screen alone connected.
+    private func oneScreenModel() -> SettingsModel {
+        let model = model()
+        model.core.state.workspaces.removeDisplay(dell.id)
+        model.profileSummaries = [
+            ProfileSummary(
+                name: "Desk",
+                profileID: .legacy(name: "Desk"),
+                counts: [1],
+                sets: [[main.fingerprint]],
+                defaultCounts: [],
+                matchesLive: false,
+                matchesConnectedCount: true,
+                spaceCount: 0,
+                shortcutOverrideCount: 0
+            )
+        ]
+        return model
     }
 
     @Test("the rows hide while the profile holds one screen")
     func oneScreenHides() {
-        let model = model()
-        #expect(model.offersScreenEdges(\.spaceBarStyle))
-        model.profileSummaries = [
-            ProfileSummary(
-                name: "Desk",
-                profileID: .legacy(name: "Desk"),
-                counts: [1],
-                sets: [[main.fingerprint]],
-                defaultCounts: [],
-                matchesLive: false,
-                matchesConnectedCount: true,
-                spaceCount: 0,
-                shortcutOverrideCount: 0
-            )
-        ]
-        #expect(!model.offersScreenEdges(\.spaceBarStyle))
+        #expect(model().offersScreenEdges(\.spaceBarStyle))
+        #expect(!oneScreenModel().offersScreenEdges(\.spaceBarStyle))
     }
 
-    /// An edge Lua stored for a screen outside the profile still
-    /// draws a differing edge, so its row shows — on a one-screen
+    /// An edge Lua stored for the one screen apart from the bar's
+    /// draws a differing edge, so its row shows on a one-screen
     /// profile too — and the other bar's drawer stays hidden.
     @Test("a screen with its own edge gets a row, even on one screen")
     func outsideScreenHasARow() {
-        let model = model()
-        model.profileSummaries = [
-            ProfileSummary(
-                name: "Desk",
-                profileID: .legacy(name: "Desk"),
-                counts: [1],
-                sets: [[main.fingerprint]],
-                defaultCounts: [],
-                matchesLive: false,
-                matchesConnectedCount: true,
-                spaceCount: 0,
-                shortcutOverrideCount: 0
-            )
-        ]
-        model.config.settings.spaceBarStyle.edgeOverride = ["3": .left]
+        let model = oneScreenModel()
+        model.config.settings.spaceBarStyle.edgeOverride = ["1/1": .left]
         #expect(model.offersScreenEdges(\.spaceBarStyle))
         #expect(!model.offersScreenEdges(\.appBarStyle))
-        #expect(
-            model.screenEdgeRows(\.spaceBarStyle).map(\.id) == ["1", "3"]
-        )
+        #expect(model.screenEdgeRows(\.spaceBarStyle).map(\.id) == ["1/1"])
     }
 
     /// Connected twins read the lower number's values, so the higher

@@ -94,7 +94,9 @@ extension ConfigMigration {
         if dormant != nil, first == nil {
             profile[slotCountsCountsKey] = [count]
         }
-        if let pins = profile[slotCountsPinsKey] as? [String: Any] {
+        if let pins = profile[slotCountsPinsKey] as? [String: Any],
+            !pins.isEmpty
+        {
             profile[slotCountsPinsKey] = pins.mapValues { pin -> Any in
                 guard let raw = pin as? String else { return pin }
                 return [counted(raw, count: count)]
@@ -125,9 +127,8 @@ extension ConfigMigration {
     ) -> Bool {
         guard let head = path.first else { return false }
         if path.count == 1 {
-            guard let map = node[head] as? [String: Any] else {
-                return false
-            }
+            guard let map = node[head] as? [String: Any], !map.isEmpty
+            else { return false }
             var out: [String: Any] = [:]
             for key in map.keys.sorted() {
                 out[counted(key, count: count)] = map[key]
