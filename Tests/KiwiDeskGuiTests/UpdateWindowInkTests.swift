@@ -11,8 +11,10 @@ import Testing
 /// holds no native control (gui.md).
 ///
 /// Scans the comment- and literal-blanked sources of both windows'
-/// folders. Trades a hierarchical style reached through a helper
-/// defined elsewhere (`linkHover()`, which the cards resolve).
+/// folders. Trades a style reached through a helper or a view
+/// defined outside them: `linkHover()`, which the cards resolve,
+/// and the screen cards New Screen Setup composes from
+/// `Settings/Components/Screens`, which review holds.
 /// Off the main actor: one read of two folders.
 @Suite("Update window inks (#3734)")
 struct UpdateWindowInkTests {
@@ -39,10 +41,12 @@ struct UpdateWindowInkTests {
         }
     }
 
-    /// `.primary` … `.quaternary` as a style: after a delimiter or
-    /// on `Color`, so `model.primary` does not count.
+    /// `.primary` … `.quaternary` as a style: after a delimiter, or
+    /// on `Color` or a `…ShapeStyle` type, so `model.primary` does
+    /// not count. Trades a style on any other qualifier (a typealias)
+    /// and one passed through a variable named elsewhere.
     private static var hierarchical: Regex<Substring> {
-        /(?:[\s(:?,]|Color)\.(?:primary|secondary|tertiary|quaternary)\b/
+        /(?:[\s(:?,\[!]|Color|ShapeStyle)\.(?:prim|second|terti|quatern)ary\b/
     }
 
     @Test("text names a SettingsTheme ink, never a hierarchical style")
@@ -70,14 +74,18 @@ struct UpdateWindowInkTests {
         #expect(found == Self.layered, "two-layer styles: \(found)")
     }
 
-    /// `.foregroundStyle(` calls whose arguments split at depth 0.
+    /// `foregroundStyle(` calls — dotted or implicit-self, at an
+    /// identifier boundary — whose arguments split at depth 0.
     private static func layeredCalls(in text: String) -> Int {
-        let needle = ".foregroundStyle("
+        let needle = "foregroundStyle("
         var count = 0
         var rest = Substring(text)
         while let hit = rest.range(of: needle) {
+            let before = rest[..<hit.lowerBound].last
+            let bounded = !(before.map(Self.isIdentifier) ?? false)
             let tail = String(rest[hit.lowerBound...])
-            if let args = SourceScan.callArguments(of: needle, in: tail),
+            if bounded,
+                let args = SourceScan.callArguments(of: needle, in: tail),
                 Self.splitsAtTopLevel(args)
             {
                 count += 1
@@ -85,6 +93,10 @@ struct UpdateWindowInkTests {
             rest = rest[hit.upperBound...]
         }
         return count
+    }
+
+    private static func isIdentifier(_ character: Character) -> Bool {
+        character.isLetter || character.isNumber || character == "_"
     }
 
     private static func splitsAtTopLevel(_ args: String) -> Bool {
@@ -102,6 +114,27 @@ struct UpdateWindowInkTests {
             }
         }
         return false
+    }
+
+    /// The census admits the cards because they hold no native
+    /// control: every file that mounts one spells none. Trades a
+    /// control inside a view the mounting file names but another
+    /// file defines (`UpdateSpotlightRows`), which review holds.
+    @Test("a card with a two-layer style holds no native control")
+    func cardsHoldNoNativeControl() throws {
+        let mounts = try Self.sources().filter {
+            $0.1.contains(".updateNotesCard()")
+                || $0.1.contains("UpdateHighlightsPanel(")
+        }
+        #expect(mounts.count >= 3, "mounts: \(mounts.map(\.0))")
+        let controls = [
+            "Toggle(", "Picker(", "UpdatePopUp(", "toggleStyle(",
+            "TextField(", "Stepper(", "Slider(",
+        ]
+        for (name, text) in mounts {
+            let found = controls.filter { text.contains($0) }
+            #expect(found.isEmpty, "\(name) mounts a card over \(found)")
+        }
     }
 
     /// A card's ground is fixed, so the card itself resolves

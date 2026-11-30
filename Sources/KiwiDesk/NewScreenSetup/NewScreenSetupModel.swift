@@ -67,10 +67,13 @@ final class NewScreenSetupModel: ObservableObject {
 
     var screenCount: Int { ask.screenCount }
 
+    /// Picks a same-count profile; refused while New is chosen, since
+    /// a greyed `.menu` picker may still pick (gui.md).
     func pick(_ name: String) {
-        guard profiles.contains(name), name != picked else { return }
+        guard choice != .new, profiles.contains(name), name != picked
+        else { return }
         picked = name
-        if choice != .new { order = core.newScreenSetupOrder(for: name) }
+        order = core.newScreenSetupOrder(for: name)
         redraw()
     }
 

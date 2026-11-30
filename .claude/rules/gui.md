@@ -1964,16 +1964,23 @@ Every surface, border and ink in the Settings tree comes from
   the header and the empty-icon placeholder both shipped
   green-on-green for an afternoon.
 - **No `foregroundStyle` with a secondary layer on a container
-  holding a native control** (#3734). A native checkbox paints its
-  unchecked face with the secondary layer of a hierarchical style
-  set above it: a window-wide `.foregroundStyle(.primary,
-  .secondary)` drew the New Screen Setup window's unchecked box as
-  a solid dark grey square (macOS 27.2, 2026-11-30). Set the ink on
-  each `Text` from `SettingsTheme` instead. The Update and New
+  holding a native bezel control** — a checkbox, a radio group, a
+  switch, a pop-up (#3734). A checkbox paints its unchecked face
+  with the secondary layer of a hierarchical style set above it:
+  a window-wide `.foregroundStyle(.primary, .secondary)` drew the
+  New Screen Setup window's unchecked box as a solid dark grey
+  square (macOS 27.2, 2026-11-30). The others are unmeasured and
+  take the same rule. Set the ink on each `Text`
+  from `SettingsTheme` instead, and leave a native control's own
+  label its system ink. A tinted panel's styles (the bullet on
+  `panelGlassChrome` below) sit over a text field, which paints
+  no secondary face, so they are outside this. The Update and New
   Screen Setup windows' ground, `updateWindowGround()`, is
   `SettingsTheme.card` and sets no style
-  (`UpdateWindowGroundTests`), and their text takes a
-  `SettingsTheme` ink by name (`UpdateWindowInkTests`).
+  (`UpdateWindowGroundTests`); their folders spell no hierarchical
+  style, and only a notes card holding no native control sets a
+  two-layer one (`UpdateWindowInkTests`). Any other container is
+  held by review.
 
 ## Source-scanning guards have scan ROOTS, and a new tree joins them
 

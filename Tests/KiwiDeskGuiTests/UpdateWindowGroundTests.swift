@@ -82,18 +82,36 @@ struct UpdateWindowGroundTests {
         }
     }
 
-    /// The window under the ground is opaque too, so nothing shows
-    /// through where the content does not reach.
-    @Test("the window is opaque")
-    func windowIsOpaque() {
+    /// The window under the ground is the card too, in both
+    /// appearances, so its edges and title-bar strip match.
+    @Test("the window's background is the card")
+    func windowIsTheCard() throws {
         let window = UpdateWindowChrome.window(
             root: EmptyView(),
             height: UpdateWindowMetrics.minHeight
         )
         #expect(window.isOpaque)
-        #expect(
-            window.backgroundColor.usingColorSpace(.sRGB)?
-                .alphaComponent == 1
-        )
+        var drawn: [[Int]] = []
+        for name in [NSAppearance.Name.aqua, .darkAqua] {
+            let appearance = try #require(NSAppearance(named: name))
+            var pair: [[Int]] = []
+            appearance.performAsCurrentDrawingAppearance {
+                pair = [window.backgroundColor, NSColor(SettingsTheme.card)]
+                    .map(Self.rgba)
+            }
+            #expect(pair[0] == pair[1], "\(name): \(pair)")
+            drawn.append(pair[0])
+        }
+        #expect(drawn[0] != drawn[1], "the background froze: \(drawn)")
+        #expect(drawn.allSatisfy { $0.last == 255 }, "translucent")
+    }
+
+    private static func rgba(_ color: NSColor) -> [Int] {
+        guard let srgb = color.usingColorSpace(.sRGB) else { return [] }
+        return [
+            srgb.redComponent, srgb.greenComponent, srgb.blueComponent,
+            srgb.alphaComponent,
+        ]
+        .map { Int(($0 * 255).rounded()) }
     }
 }

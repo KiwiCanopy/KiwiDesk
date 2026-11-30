@@ -102,11 +102,9 @@ struct NewScreenSetupView: View {
             if model.profiles.count > 1 && !model.isBound {
                 UpdatePopUp(
                     label: NewScreenSetupWords.profileLabel,
-                    // A greyed `.menu` picker may still pick (gui.md),
-                    // so the setter holds the gate too.
                     selection: Binding(
                         get: { model.picked ?? "" },
-                        set: { if model.choice != .new { model.pick($0) } }
+                        set: { model.pick($0) }
                     ),
                     options: model.profiles.map { ($0, $0) }
                 )
@@ -139,11 +137,21 @@ struct NewScreenSetupView: View {
 }
 
 /// Use · Copy… · New profile from Standard…, each with its caption,
-/// as a native radio group (#3734).
+/// as a native radio group (#3734); New alone, where no same-count
+/// profile exists, as its words.
 struct NewScreenSetupChoices: View {
     @ObservedObject var model: NewScreenSetupModel
 
-    var body: some View {
+    @ViewBuilder var body: some View {
+        // One choice is no choice: its words, with no radio.
+        if model.choices.count == 1, let only = model.choices.first {
+            option(only)
+        } else {
+            group
+        }
+    }
+
+    private var group: some View {
         Picker(
             selection: Binding(
                 get: { model.choice },

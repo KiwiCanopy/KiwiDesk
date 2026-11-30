@@ -11,8 +11,8 @@ import Testing
 extension SettingsThemeContrastTests {
     /// A segmented control's unselected label over its track, and
     /// over the hover lift above it, on every ground a picker
-    /// stands on — the update window's tab strip on its control
-    /// ground, `card` (#3666).
+    /// stands on — the update window's tab strip on its ground,
+    /// `card` (#3734).
     private static let segments: [Pairing] =
         [
             ("card", SettingsTheme.card),
@@ -160,7 +160,8 @@ extension SettingsThemeContrastTests {
             on: SettingsTheme.card,
             layers: [SettingsTheme.chipHover]
         ),
-        // The update window's pop-up chevron held down (#3666).
+        // A pop-up trigger's chevron held down
+        // (`settingsPopUpTrigger()`, #3666).
         Pairing(
             "ink2 on a pressed pop-up trigger on card",
             SettingsTheme.ink2,
