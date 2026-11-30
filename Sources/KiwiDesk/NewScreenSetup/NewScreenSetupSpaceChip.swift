@@ -1,0 +1,64 @@
+import KiwiDeskCore
+import SwiftUI
+
+/// A Space in the New Screen Setup picture (#3644 ▸ previews item
+/// 1): a chip whose "Screen N" pull-down moves it, a checkmark on
+/// its screen. No drag: a pick is its own undo and keeps one
+/// keyboard path. A Space that follows the main screen offers one
+/// greyed item saying so; where nothing moves — one screen, the
+/// Standard, New — the chip is a plain label, greyed under New.
+struct NewScreenSetupSpaceChip: View {
+    @ObservedObject var model: NewScreenSetupModel
+    let space: SpaceID
+
+    var body: some View {
+        if model.movesSpaces {
+            menu
+        } else {
+            SpaceChip(label: space.raw)
+                .foregroundStyle(SettingsTheme.ink)
+                .opacity(model.greysPicture ? 0.4 : 1)
+                .accessibilityLabel(space.raw)
+        }
+    }
+
+    private var menu: some View {
+        let current = model.screenNumber(of: space)
+        return Menu {
+            if model.followingMain.contains(space) {
+                Button(NewScreenSetupWords.followsMain) {}
+                    .disabled(true)
+            } else {
+                ForEach(1...max(model.screens.count, 1), id: \.self) {
+                    number in
+                    Toggle(
+                        ScreenNumberBadge.face(number),
+                        isOn: Binding(
+                            get: { current == number },
+                            set: { _ in
+                                model.move(space, toScreen: number)
+                            }
+                        )
+                    )
+                }
+            }
+        } label: {
+            Text(space.raw)
+        }
+        .menuStyle(.borderlessButton)
+        .neutralMenuLabel()
+        .font(.caption)
+        .fixedSize()
+        .padding(.horizontal, 6)
+        .padding(.vertical, 1)
+        .background(Capsule().fill(.tint.opacity(0.15)))
+        .overlay(Capsule().strokeBorder(.tint.opacity(0.4)))
+        .accessibilityLabel(
+            NewScreenSetupWords.spaceLabel(space.raw)
+        )
+        .accessibilityValue(
+            current.map(ScreenNumberBadge.face)
+                ?? NewScreenSetupWords.followsMain
+        )
+    }
+}

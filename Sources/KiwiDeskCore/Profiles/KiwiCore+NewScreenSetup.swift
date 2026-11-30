@@ -73,23 +73,6 @@ extension KiwiCore {
         )
     }
 
-    /// Profiles that do not know the connected count, under each
-    /// count they know — what the window lists greyed where no
-    /// profile has the connected count.
-    public func newScreenSetupOtherCounts() -> [(count: Int, names: [String])]
-    {
-        let count = state.workspaces.allDisplays.count
-        var others: [Int: [String]] = [:]
-        for profile in profiles.allProfiles()
-        where !profile.knows(count: count) {
-            for known in profile.screenCounts where known > 0 {
-                others[known, default: []].append(profile.name)
-            }
-        }
-        return others.map { ($0.key, Self.byName($0.value)) }
-            .sorted { $0.count < $1.count }
-    }
-
     /// Refuses an order that is not the connected screens'.
     func checkNewScreensOrder(_ order: ScreenOrder) throws {
         let live = liveFingerprints
@@ -116,95 +99,6 @@ extension KiwiCore {
         guard let name, let profile = try? profiles.read(name: name)
         else { return .leftToRight(state.workspaces.allDisplays) }
         return screenOrder(for: profile)
-    }
-
-    /// The connected screens as the window draws them for `name`
-    /// (nil: the Standard) in `order`: each one's number, whether
-    /// the profile stores it at that number, and the Spaces the
-    /// number brings through `SpacePlacement.resolve`, the resolve's
-    /// own precedence. Twins take their numbers in screen order.
-    public func newScreenSetupScreens(
-        for name: String?,
-        in order: ScreenOrder
-    ) -> [NewScreenSetupScreen] {
-        let displays = state.workspaces.allDisplays
-        let numbered = Self.numbered(displays, in: order)
-        guard let name, let profile = try? profiles.read(name: name)
-        else { return standardScreens(numbered, displays: displays) }
-        let mainID = PositionalDisplays.liveMainID
-        let plan = SpacePlacement.numberedPlan(
-            displays: displays,
-            mainID: mainID
-        )
-        let pins = order.runtime(arrangement(of: profile, in: order))
-        let mains = Set(profile.mainSpaces)
-        let landing = Dictionary(
-            uniqueKeysWithValues: profile.spaces.compactMap { space in
-                SpacePlacement.resolve(
-                    space: space,
-                    pins: pins,
-                    mainSpaces: mains,
-                    displays: displays,
-                    mainID: mainID,
-                    assignment: plan
-                ).map { (space, $0.display.id) }
-            }
-        )
-        return numbered.map { entry in
-            NewScreenSetupScreen(
-                display: entry.display,
-                number: entry.number,
-                keeps: profile.monitorSets.contains {
-                    $0.monitors.indices.contains(entry.number - 1)
-                        && $0.monitors[entry.number - 1]
-                            == entry.display.fingerprint
-                },
-                spaces: profile.spaces.filter {
-                    landing[$0] == entry.display.id
-                }
-            )
-        }
-    }
-
-    /// The Standard numbers left to right, so a number brings the
-    /// Spaces it composed for that place.
-    private func standardScreens(
-        _ numbered: [(number: Int, display: Display)],
-        displays: [Display]
-    ) -> [NewScreenSetupScreen] {
-        let composed = composeMonitorChangeFallback(displays: displays)
-        let places = Self.numbered(displays, in: .leftToRight(displays))
-        return numbered.map { entry in
-            let place = places.first { $0.number == entry.number }
-            return NewScreenSetupScreen(
-                display: entry.display,
-                number: entry.number,
-                keeps: false,
-                spaces: (composed?.spaces ?? []).filter {
-                    composed?.assignment[$0] == place?.display.id
-                }
-            )
-        }
-    }
-
-    /// `displays` with their numbers in `order`, each screen taken
-    /// once, twins in screen order — `numberedScreens`' rule over an
-    /// order of the window's.
-    static func numbered(
-        _ displays: [Display],
-        in order: ScreenOrder
-    ) -> [(number: Int, display: Display)] {
-        var left = displays.sorted(by: ScreenOrder.precedes)
-        var result: [(number: Int, display: Display)] = []
-        for (index, fingerprint) in order.fingerprints.enumerated() {
-            guard
-                let at = left.firstIndex(where: {
-                    $0.fingerprint == fingerprint
-                })
-            else { continue }
-            result.append((index + 1, left.remove(at: at)))
-        }
-        return result
     }
 
     /// Copy…: a new profile that starts as `source`, named from

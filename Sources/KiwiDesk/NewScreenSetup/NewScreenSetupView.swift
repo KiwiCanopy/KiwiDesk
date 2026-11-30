@@ -15,9 +15,7 @@ struct NewScreenSetupView: View {
             VStack(alignment: .leading, spacing: 14) {
                 header
                 profileRow
-                if model.screenCount > 1 {
-                    NewScreenSetupPicture(model: model)
-                }
+                NewScreenSetupPicture(model: model)
                 if !model.isBound {
                     NewScreenSetupChoices(model: model)
                     Toggle(
@@ -92,47 +90,48 @@ struct NewScreenSetupView: View {
         }
     }
 
-    /// A pop-up only where more than one same-count profile exists;
-    /// greyed while New is picked. With none, the Standard and the
-    /// other counts' profiles, greyed.
-    @ViewBuilder private var profileRow: some View {
+    /// Every profile and the Standard setup in one pop-up, greyed
+    /// under New with a profile picked; a bound ask names its
+    /// profile. The Standard line follows while the Standard is
+    /// picked (#3644 ▸ previews ruling 7).
+    private var profileRow: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            profileMenu
+            if model.picked == nil {
+                Text(NewScreenSetupWords.standardLine(model.screenCount))
+                    .font(.callout)
+                    .foregroundStyle(SettingsTheme.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var profileMenu: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(NewScreenSetupWords.profileLabel)
                 .foregroundStyle(SettingsTheme.ink2)
-            if model.profiles.count > 1 && !model.isBound {
+            if model.profiles.isEmpty || model.isBound {
+                Text(model.picked ?? NewScreenSetupWords.standard)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(SettingsTheme.ink)
+            } else {
                 UpdatePopUp(
                     label: NewScreenSetupWords.profileLabel,
                     selection: Binding(
-                        get: { model.picked ?? "" },
+                        get: { model.picked },
                         set: { model.pick($0) }
                     ),
-                    options: model.profiles.map { ($0, $0) }
+                    options: profileOptions
                 )
-                .disabled(model.choice == .new)
-            } else {
-                Text(model.picked ?? NewScreenSetupWords.standard)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(
-                        model.choice == .new && model.picked != nil
-                            ? SettingsTheme.ink2 : SettingsTheme.ink
-                    )
+                .disabled(!model.picksProfile)
             }
             Spacer(minLength: 0)
         }
-        if !model.otherCounts.isEmpty {
-            VStack(alignment: .leading, spacing: 2) {
-                ForEach(model.otherCounts, id: \.count) { group in
-                    Text(
-                        NewScreenSetupWords.savedFor(
-                            group.count,
-                            names: group.names
-                        )
-                    )
-                }
-            }
-            .font(.callout)
-            .foregroundStyle(SettingsTheme.ink2)
-        }
+    }
+
+    private var profileOptions: [(title: String, value: String?)] {
+        model.profiles.map { ($0, String?.some($0)) }
+            + [(NewScreenSetupWords.standard, String?.none)]
     }
 }
 

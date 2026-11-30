@@ -2,10 +2,10 @@ import KiwiDeskCore
 import SwiftUI
 
 /// Screens ▸ New screens (#3648): this Mac's default profile for the
-/// connected screen count, which loads without asking where no
-/// profile holds the screens, or Ask each time, which opens the New
-/// Screen Setup window. Written at once, so the card carries the
-/// live-setting note.
+/// connected screen count, which loads without asking, with the
+/// suggested arrangement, where no profile holds the screens (#3644),
+/// or Ask each time, which opens the New Screen Setup window. Written
+/// at once, so the card carries the live-setting note.
 extension ScreensSection {
     @ViewBuilder func newScreensCard() -> some View {
         let count = model.connectedScreenCount
@@ -64,11 +64,13 @@ enum ScreensDefaultWords {
 
     static var help: String {
         L(
-            "screens.default_profile.help",
-            "When you connect screens no profile holds, KiwiDesk loads "
-                + "the default for that many screens without asking. "
-                + "With %1$@, it asks which profile to use. "
-                + "Each Mac keeps its own defaults.",
+            "screens.default_profile.help.arranged",
+            "When you connect screens a profile hasn\u{2019}t been used "
+                + "with, KiwiDesk loads the default for that many "
+                + "screens without asking and arranges its Spaces as "
+                + "suggested. With %1$@, it asks which profile to use "
+                + "and where its Spaces go. Each Mac keeps its own "
+                + "defaults.",
             ask
         )
     }

@@ -16,8 +16,8 @@ enum NewScreenSetupWords {
                 "Choose the profile for this screen"
             )
             : L(
-                "new_screen_setup.headline.many",
-                "Choose the numbers and the profile for these screens"
+                "new_screen_setup.headline.arrange",
+                "Choose the profile and where its Spaces go"
             )
     }
 
@@ -76,23 +76,6 @@ enum NewScreenSetupWords {
     /// The Profile row's name for the Standard.
     static var standard: String {
         L("new_screen_setup.standard", "Standard setup")
-    }
-
-    /// The greyed line naming profiles of another count.
-    static func savedFor(_ count: Int, names: [String]) -> String {
-        let list = LocalizedList.join(names)
-        return count == 1
-            ? L(
-                "new_screen_setup.saved_for.one",
-                "Saved for 1 screen: %1$@",
-                list
-            )
-            : L(
-                "new_screen_setup.saved_for.many",
-                "Saved for %1$d screens: %2$@",
-                count,
-                list
-            )
     }
 
     /// A screen's number pop-up, named for its screen.

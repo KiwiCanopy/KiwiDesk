@@ -33,6 +33,25 @@ extension ScreenOrder {
         }
     }
 
+    /// The screen each Space of `pins` comes from, read from the
+    /// source `suggesting` reads (#3644 ▸ previews ruling 1): the
+    /// number its screen holds here where that screen is connected,
+    /// else its number at the source count, a screen gone. The New
+    /// Screen Setup window names a Space shown off that number.
+    public func homes(
+        _ pins: ScreenPins,
+        sets: [MonitorSet],
+        counts: Set<Int>
+    ) -> [SpaceID: Int] {
+        guard let source = suggestionSource(sets: sets, counts: counts)
+        else { return [:] }
+        let carried = carriedNumbers(from: source.monitors)
+        return pins.view(count: source.count).mapValues { slot in
+            carried.isEmpty
+                ? slot.number : carried[slot.number] ?? slot.number
+        }
+    }
+
     /// The source a suggestion reads: a stored set, or a bare count
     /// with no screens to match.
     private func suggestionSource(

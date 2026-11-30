@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import KiwiDeskCore
 import SwiftUI
 
@@ -15,6 +16,8 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
 
     let ask: NewScreenSetup
     private var window: NSWindow?
+    /// Grows the window as a move adds a caption (#3644).
+    private var growth: AnyCancellable?
 
     /// What a screen report does to the window: show a newer ask,
     /// close one for screens no longer connected, or keep it. An
@@ -87,13 +90,18 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
         defer { model.choose(original) }
         return model.choices.map { choice in
             model.choose(choice)
-            return NSHostingView(
-                rootView: LocaleScopedRoot {
-                    NewScreenSetupView(model: model)
-                }
-                .environmentObject(LocalizationManager.shared)
-            ).fittingSize.height
+            return fitting(model)
         }.max() ?? 0
+    }
+
+    /// The content's natural height for the model as it stands.
+    static func fitting(_ model: NewScreenSetupModel) -> CGFloat {
+        NSHostingView(
+            rootView: LocaleScopedRoot {
+                NewScreenSetupView(model: model)
+            }
+            .environmentObject(LocalizationManager.shared)
+        ).fittingSize.height
     }
 
     private init(_ ask: NewScreenSetup) {
@@ -109,10 +117,31 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
         window.delegate = self
         window.center()
         self.window = window
+        growth = model.$screens.dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak window, weak model] _ in
+                if let window, let model { Self.grow(window, to: model) }
+            }
         NSApp.forceFront(window)
     }
 
+    /// Grows `window` downwards to `model`'s content, measured as
+    /// `makeWindow` measures it, never shrinking it, so a caption a
+    /// move adds never pushes the footer out and a Restore never
+    /// makes it jump.
+    static func grow(_ window: NSWindow, to model: NewScreenSetupModel) {
+        let needed = fitting(model) + UpdateWindowMetrics.titleBar
+        let current = window.contentRect(forFrameRect: window.frame)
+            .height
+        guard needed > current + 0.5 else { return }
+        var frame = window.frame
+        frame.origin.y -= needed - current
+        frame.size.height += needed - current
+        window.setFrame(frame, display: true, animate: false)
+    }
+
     func windowWillClose(_ notification: Notification) {
+        growth = nil
         if Self.open === self { Self.open = nil }
     }
 }

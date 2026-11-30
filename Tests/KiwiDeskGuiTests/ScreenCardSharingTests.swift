@@ -67,7 +67,7 @@ struct ScreenCardSharingTests {
         #expect(!texts.isEmpty)
         for text in texts {
             #expect(
-                ["line)", "tag)", "screen.spaces"].contains {
+                ["line)", "tag)"].contains {
                     text.hasPrefix($0)
                 },
                 Comment(rawValue: "an unlisted Text(\(text.prefix(30))")
