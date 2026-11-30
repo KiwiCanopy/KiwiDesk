@@ -67,8 +67,12 @@ struct UpdateWindowInkTests {
     func layeredStylesAreCensused() throws {
         var found: [String: Int] = [:]
         for (name, text) in try Self.sources() {
-            let squashed = text.filter { !$0.isWhitespace }
-            let count = Self.layeredCalls(in: squashed)
+            // One space per run, none before a paren: `return
+            // foregroundStyle(` keeps its boundary, and `foregroundStyle
+            // (` still meets the needle.
+            let spaced = text.replacing(/\s+/, with: " ")
+                .replacing(" (", with: "(")
+            let count = Self.layeredCalls(in: spaced)
             if count > 0 { found[name] = count }
         }
         #expect(found == Self.layered, "two-layer styles: \(found)")
