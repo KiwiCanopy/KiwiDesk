@@ -383,6 +383,7 @@
   "config_issues.gui_config_unreadable": "読み込めなかったため、ルールとショートカットは適用されていません。",
   "config_issues.header": "設定の一部を読み込めませんでした。",
   "config_issues.lua_error": "このファイルでエラーが発生しました: %1$@",
+  "config_issues.lua_overridden": "設定を読み込むたびに、init.lua が「%1$@」に設定した値を置き換えます。",
   "config_issues.lua_vm_unavailable": "Lua エンジンを起動できなかったため、設定は一切適用されていません。",
   "config_issues.missing_font_family": "バーのフォント「%1$@」がインストールされていないため、バーは%2$@で描画されます。",
   "config_issues.newer_format": "より新しいKiwiDeskで保存されているため、このバージョンでは読み込めず、変更せずにそのままにします。同期を続けるには、KiwiDeskをアップデートしてください。",

@@ -383,6 +383,7 @@
   "config_issues.gui_config_unreadable": "Couldn't be read, so your rules and shortcuts were not applied.",
   "config_issues.header": "Parts of the configuration could not be loaded.",
   "config_issues.lua_error": "This file raised an error: %1$@",
+  "config_issues.lua_overridden": "Replaces the value init.lua sets for '%1$@' each time the config loads.",
   "config_issues.lua_vm_unavailable": "The Lua engine couldn't start, so none of your configuration was applied.",
   "config_issues.missing_font_family": "The bar font “%1$@” isn't installed, so the bars draw in %2$@.",
   "config_issues.newer_format": "Saved by a newer KiwiDesk, so this version can't read it and leaves it unchanged. Update KiwiDesk to keep syncing.",

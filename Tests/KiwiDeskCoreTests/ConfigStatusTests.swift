@@ -71,6 +71,13 @@ struct ConfigStatusTests {
                     "name": .string("Mono"),
                 ]
             ),
+            (
+                .luaOverridden(setting: "kiwishelf.dim_factor"),
+                [
+                    "kind": .string("lua_overridden"),
+                    "setting": .string("kiwishelf.dim_factor"),
+                ]
+            ),
         ]
         core.configIssues = cases.map {
             ConfigIssue(source: "init.lua", kind: $0.0)

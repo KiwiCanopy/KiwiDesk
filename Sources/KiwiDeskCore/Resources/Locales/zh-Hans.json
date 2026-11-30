@@ -383,6 +383,7 @@
   "config_issues.gui_config_unreadable": "无法读取，因此你的规则和快捷键未生效。",
   "config_issues.header": "部分配置无法载入。",
   "config_issues.lua_error": "此文件引发了错误：%1$@",
+  "config_issues.lua_overridden": "每次加载配置时，都会替换 init.lua 为“%1$@”设置的值。",
   "config_issues.lua_vm_unavailable": "Lua 引擎无法启动，因此你的配置均未生效。",
   "config_issues.missing_font_family": "栏字体“%1$@”未安装，因此栏以%2$@绘制。",
   "config_issues.newer_format": "由更新版本的 KiwiDesk 保存，当前版本无法读取，因此保持不变。请更新 KiwiDesk 以继续同步。",

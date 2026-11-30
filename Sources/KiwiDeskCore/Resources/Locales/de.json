@@ -383,6 +383,7 @@
   "config_issues.gui_config_unreadable": "Konnte nicht gelesen werden, deine Regeln und Tastenkürzel wurden daher nicht angewendet.",
   "config_issues.header": "Einige Teile der Konfiguration konnten nicht geladen werden.",
   "config_issues.lua_error": "Diese Datei hat einen Fehler ausgelöst: %1$@",
+  "config_issues.lua_overridden": "Ersetzt bei jedem Laden der Konfiguration den Wert, den init.lua für „%1$@“ setzt.",
   "config_issues.lua_vm_unavailable": "Die Lua-Engine konnte nicht starten, daher wurde nichts von deiner Konfiguration angewendet.",
   "config_issues.missing_font_family": "Die Leistenschrift „%1$@“ ist nicht installiert, daher zeichnen die Leisten in %2$@.",
   "config_issues.newer_format": "Von einem neueren KiwiDesk gespeichert, daher kann diese Version die Datei nicht lesen und lässt sie unverändert. Aktualisiere KiwiDesk, um weiter zu synchronisieren.",
