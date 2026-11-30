@@ -39,19 +39,25 @@ public struct TouchedLeaf: Codable, Sendable, Equatable {
     public var stored: Bool
     /// The live value when judged; nil where the leaf is absent.
     public var value: JSONValue?
+    /// Why the value does not take effect as named, on some screen
+    /// in some layout (#3066); nil where it does, or where no note
+    /// covers the leaf.
+    public var effect: SettingEffect?
 
     public init(
         id: String,
         owner: KeepOwner,
         notKeepable: NotKeepable?,
         stored: Bool = false,
-        value: JSONValue? = nil
+        value: JSONValue? = nil,
+        effect: SettingEffect? = nil
     ) {
         self.id = id
         self.owner = owner
         self.notKeepable = notKeepable
         self.stored = stored
         self.value = value
+        self.effect = effect
     }
 
     /// This leaf as the wire carries it.
@@ -60,7 +66,7 @@ public struct TouchedLeaf: Codable, Sendable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, owner, stored, value
+        case id, owner, stored, value, effect
         case notKeepable = "not_keepable"
     }
 }

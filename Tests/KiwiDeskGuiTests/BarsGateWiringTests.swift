@@ -45,16 +45,19 @@ struct BarsGateWiringTests {
     @Test("each bar block gate is wired to the resolver")
     func blocksConsultTheResolver() throws {
         let consults: [String: [String]] = [
-            // An auto bar beside an always one is noted under each
-            // row it can be set on (#761), over every screen's edges.
+            // An auto bar beside an always one (#761) and an Auto
+            // Pocket a shown bar keeps up (#2978) are noted under
+            // each Show row from Core's one setter verdict (#3066).
             "Components/Bars/KiwiShelfCard+Placement.swift": [
-                "besideAlwaysNote(.space,in:[.monocle,.scrolling])",
-                "besideAlwaysNote(.app,in:[.monocle])",
-                "besideAlwaysNote(.app,in:[.scrolling])",
-                // And an Auto Pocket a shown bar keeps up (#2978).
-                "autoPocketNotecase.kiwishelf(.pocketDragReveal):",
-                "screen.barKeepsAutoPocket(in:$0,on:nil)",
-                "model.config.settings.screenVariants",
+                ".spaceBarShow)effectNote(key)"
+                    + "case.layoutAppBar(.monocleAppBarVisibility):",
+                "monocleMaximizesNote}else{effectNote(key)}",
+                ".scrollingShowIn)effectNote(key)"
+                    + "case.kiwishelf(.pocketVisibility):",
+                ".pocketShow)effectNote(key)"
+                    + "case.kiwishelf(.pocketDragReveal):",
+                "SettingEffectCoverage.effect(of:key,"
+                    + "in:model.config.settings)",
             ],
             // Each bar and Pocket hangs under Position unruled
             // (#761, #3612).
