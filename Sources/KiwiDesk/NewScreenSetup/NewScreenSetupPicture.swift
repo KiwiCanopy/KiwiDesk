@@ -61,6 +61,8 @@ struct NewScreenSetupPicture: View {
             canvas: canvas,
             hostsChips: false
         )
+        // The layout's rects start at zero; its contentSize is unset
+        // without chips, so size the box from the rects.
         guard let first = layout.displays.first else { return [] }
         let box = layout.displays.dropFirst()
             .reduce(first.rect) { $0.union($1.rect) }
@@ -68,10 +70,7 @@ struct NewScreenSetupPicture: View {
         return layout.displays.map {
             ScreenArrangement.Drawn(
                 display: $0.display,
-                rect: $0.rect.offsetBy(
-                    dx: origin.x - box.minX,
-                    dy: origin.y - box.minY
-                )
+                rect: $0.rect.offsetBy(dx: origin.x, dy: origin.y)
             )
         }
     }
