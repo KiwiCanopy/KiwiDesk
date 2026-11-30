@@ -25,6 +25,9 @@ struct SpaceResolveCallerSeamTests {
         "Profiles/KiwiCore+MonitorChange.swift": 2,
         "Profiles/KiwiCore+MonitorSettle.swift": 1,
         "Profiles/KiwiCore+MonitorSetClaim.swift": 1,
+        // The New Screen Setup window's Later on the live profile,
+        // a screen setup's arrangement (#3644).
+        "Profiles/KiwiCore+NewScreenArrangement.swift": 1,
         "Profiles/KiwiCore+HeldSpaceBoot.swift": 1,
         "App/KiwiCore+GuiConfig.swift": 1,
         "App/KiwiCore+Reset.swift": 1,

@@ -191,7 +191,14 @@ extension KiwiCore {
     private func followForget(_ setup: [String], from holders: [String]) {
         guard !holders.isEmpty else { return }
         if let current = profiles.currentName, holders.contains(current) {
-            // Or the next Save writes the live copy's edges back.
+            // Or the next Save writes the live copy's splits and
+            // edges back. The connected count's stay (#3644).
+            let count = setup.count
+            if count != liveFingerprints.count,
+                profiles.active?.screenCounts.contains(count) == false
+            {
+                tiler.settings.dropAreas(count: count)
+            }
             tiler.settings.keepScreenEdges(in: liveScreenEdgeScope)
         }
         forgetSetupBindings(setup)

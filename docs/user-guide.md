@@ -794,7 +794,7 @@ The rungs, in order:
    :::unreleased
    The default is this Mac's own: **make default** sets it, and
    saving a profile never does. When it loads after you connect
-   screens, it saves them under it if it has been used with that
+   screens, it saves them under it if it has been saved for that
    many screens; otherwise it arranges its Spaces as suggested and
    saves nothing.
    :::
@@ -813,12 +813,6 @@ The rungs, in order:
 
 A profile saved for two *different* screens sorts after your
 exact matches but before one-screen profiles.
-
-:::unreleased
-A new hardware combination runs the profile you last used with
-that many screens, or the Standard, marked dirty until you answer
-the New Screen Setup window or Save on it.
-:::
 
 ### The Profile Banner
 
@@ -850,8 +844,13 @@ keeps that look as its own.
 ### Saving
 
 **Save** writes to the current target and adds or refreshes the
-connected screen setup; it is greyed when the connected screen
-count differs from the profile's. A screen setup the profile has
+connected screen setup.
+
+:::unreleased
+Save works at any screen count: on screens the profile has not
+been saved for, it adds them and the arrangement shown.
+:::
+ A screen setup the profile has
 no set for is itself an unsaved change, listed as a **Screens**
 row. On a temporary layout or a built-in Standard the slot reads
 **Save as New Profile…**.

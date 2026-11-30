@@ -66,6 +66,16 @@ extension KiwiCore {
         return stored.pins
     }
 
+    /// Ends Later's arrangement for `name`, nil for whichever
+    /// profile it is: a Save that stored it, Use, and every end of
+    /// the session's screen order.
+    func endSessionArrangement(for name: String? = nil) {
+        guard let stored = profiles.sessionArrangement,
+            name == nil || stored.profile == name
+        else { return }
+        profiles.sessionArrangement = nil
+    }
+
     /// Runs `pins` as `name`'s arrangement on the connected screens
     /// for the session; nil ends it.
     func setSessionArrangement(

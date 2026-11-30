@@ -21,17 +21,15 @@ extension SettingsModel {
     }
 
     /// The renames a Save carries: each from a Space the baseline
-    /// lists to one the draft lists, where neither name is still
-    /// another Space's — save a name another rename took or gave,
-    /// as in a swap.
+    /// lists to one the draft lists, where the new name is no
+    /// untouched stored Space's. The old name may be listed again,
+    /// by a rename (a swap) or a Space added under it.
     var spaceRenamesToCarry: [SpaceID: SpaceID] {
         let renamed = screenNumbering.renamedSpaces
         let stored = Set(cleanConfig.spaces)
         let drafted = Set(config.spaces)
-        let taken = Set(renamed.values)
         return renamed.filter { from, to in
             stored.contains(from) && drafted.contains(to)
-                && (!drafted.contains(from) || taken.contains(from))
                 && (!stored.contains(to) || renamed[to] != nil)
         }
     }

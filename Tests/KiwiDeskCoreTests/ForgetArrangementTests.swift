@@ -74,6 +74,21 @@ struct ForgetArrangementTests {
         #expect(desk.settings.spaceBarStyle.edgeOverride == ["1/1": .left])
     }
 
+    @Test("a forget from the live profile survives its next Save")
+    func liveForgetSurvivesSave() throws {
+        let core = try desk()
+        try core.loadProfile(named: "Desk")
+        #expect(core.tiler.settings.displayAreas["2/1"] != nil)
+        try core.forgetMonitorSet([lg, laptop.fingerprint])
+        #expect(core.tiler.settings.displayAreas["2/1"] == nil)
+        try core.persistProfile(named: "Desk", modes: nil)
+        let desk = try core.profiles.read(name: "Desk")
+        #expect(desk.screenCounts == [1])
+        #expect(desk.settings.displayAreas["2/1"] == nil)
+        #expect(desk.settings.spaceBarStyle.edgeOverride["2/1"] == nil)
+        #expect(desk.settings.displayAreas["1/1"] != nil)
+    }
+
     @Test("a profile's only count stays dormant with its arrangement")
     func onlyCountStaysDormant() throws {
         let core = try desk(oneOnly: true)

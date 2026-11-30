@@ -114,7 +114,10 @@ extension SettingsModel {
             cleanConfig.settings.keepScreenEdges(in: scope)
             // A count whose arrangement went takes its splits too
             // (#3644 ▸ data-model ruling 7).
-            if !draftScreenCounts.contains(monitors.count) {
+            // The connected count's live copy stays (Core keeps it).
+            if !draftScreenCounts.contains(monitors.count),
+                monitors.count != connectedScreenCount
+            {
                 config.settings.dropAreas(count: monitors.count)
                 cleanConfig.settings.dropAreas(count: monitors.count)
             }

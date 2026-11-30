@@ -222,7 +222,10 @@ struct MonitorSetClaimSeamTests {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
-            let hits = source.occurrences(of: ".upsert(")
+            // `.admit(count:` adds a count with no setup (#3644).
+            let hits =
+                source.occurrences(of: ".upsert(")
+                + source.occurrences(of: ".admit(count:")
             guard hits > 0 else { continue }
             counts[String(file.path.dropFirst(prefix.count))] = hits
         }
@@ -231,8 +234,9 @@ struct MonitorSetClaimSeamTests {
             // A renumber of a set the profile already holds.
             profiles + "KiwiCore+ProfileEdit.swift": 1,
             // A Save, one of the two doors that admit a count
-            // (#3644).
-            profiles + "KiwiCore+Profiles.swift": 1,
+            // (#3644): its setup, or the count alone on screens
+            // another profile holds.
+            profiles + "KiwiCore+Profiles.swift": 2,
             // A count's default, behind `knows(count:)`.
             profiles + "KiwiCore+DefaultSetup.swift": 1,
             // The load's and pick's hand-over, its callers behind

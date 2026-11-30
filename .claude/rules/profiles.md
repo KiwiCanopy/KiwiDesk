@@ -2162,7 +2162,8 @@ loaded with it. The obligations:
   profile only behind `knows(count:)` or at one of the two doors
   that admit a count — the New Screen Setup window's Use and a Save
   (#3644) — and registers in `MonitorSetClaimSeamTests` ▸
-  `upsertCallersAreCensused`.
+  `upsertCallersAreCensused`, which counts `.admit(count:`
+  beside `.upsert(`.
 - **A count's default and its last used are this Mac's, and only a
   deliberate act writes either (#3648).** Both live in
   `machine.json` keyed by `ProfileID`, read and written through
@@ -2176,9 +2177,11 @@ loaded with it. The obligations:
   never in `apply(profile:)`, a screen-change match or a Desktop
   binding's load; a Save, a copy and a stored-profile Save never
   record (owner, 2026-11-27; `PerMacDefaultTests`). Any profile
-  may be a default, dormant or not, and it answers whatever counts
-  it knows: a default outlives its arrangement (#3644 ▸ previews
-  ruling 6). Use never sets one. A delete drops its id from both maps
+  may be a default, dormant or not, and a reader of the default
+  filters by no `knows(count:)`: at a count its profile does not
+  know it loads with the suggestion, so a default outlives its
+  arrangement (#3644 ▸ previews ruling 6). Use sets one only
+  through its checkbox. A delete drops its id from both maps
   with no heir. A writer of `machine.json`'s other leaves loads the
   file and overlays them (`GuiConfigStore.save`), or it drops both
   maps.

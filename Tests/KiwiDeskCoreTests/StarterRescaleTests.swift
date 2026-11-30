@@ -198,17 +198,19 @@ struct StarterRescaleTests {
         #expect(Set(blocks.flatMap { $0 }).count == 3)
     }
 
-    @Test("a non-ladder baseline still falls to a Standard")
-    func nonLadderFallsToStandard() throws {
+    /// A non-ladder profile running when a second display appears
+    /// keeps running with the suggestion (#3644 ▸ per-count default
+    /// ruling 1) rather than the workflow Standard.
+    @Test("a non-ladder running profile keeps running")
+    func nonLadderKeepsRunning() throws {
         let core = makeGuiManagedCore()
         connect(core, [display(1, "A")])
         core.state.workspaces.ensureSpace(SpaceID(1))
         core.execute("save_profile", args: [.string("desk")])
-        // A second display appears; "desk" covers only one screen
-        // and isn't the ladder, so the workflow Standard resolves.
         connect(core, [display(2, "B", x: 100)])
         core.handleMonitorChange()
-        #expect(core.profiles.currentStandard == "Developer")
+        #expect(core.profiles.currentName == "desk")
+        #expect(core.profiles.currentStandard == nil)
         #expect(!core.isOnStarterBaseline)
     }
 

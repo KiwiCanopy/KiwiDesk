@@ -24682,7 +24682,7 @@ The consequences:
   dormant with the arrangement it ran, so the 2026-09-23 rule
   (the setup stays with its owner) and "Save adds the setup" both
   hold. A default outlives its arrangement (previews ruling 6):
-  the per-Mac maps no longer filter by the counts a profile knows.
+  the per-Mac maps do not filter by the counts a profile knows.
   Forgetting a count's last setup forgets its pins, splits and
   bar values with it (ruling 7), through
   `Profile.forgetArrangement(count:)` and the edge scope the

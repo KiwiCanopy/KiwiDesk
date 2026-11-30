@@ -47,6 +47,14 @@ struct SpaceRenameCarryTests {
         #expect(model.spaceRenamesToCarry == [a: b, b: a])
     }
 
+    @Test("a Space added under the old name leaves the carry")
+    func addUnderTheOldNameKeepsTheCarry() {
+        let model = model()
+        model.renameSpace(from: a, to: SpaceID("Mail"))
+        model.config.spaces.append(a)
+        #expect(model.spaceRenamesToCarry == [a: SpaceID("Mail")])
+    }
+
     @Test("renaming back carries nothing")
     func renameBackCarriesNothing() {
         let model = model()

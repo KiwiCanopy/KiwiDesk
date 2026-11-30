@@ -47,9 +47,7 @@ extension KiwiCore {
         )
         profile.takePins(pins, through: order)
         try profiles.write(profile)
-        if profiles.sessionArrangement?.profile == name {
-            profiles.sessionArrangement = nil
-        }
+        endSessionArrangement(for: name)
         let released: [String]
         if profiles.currentName == name {
             refitLiveScreenOrder()

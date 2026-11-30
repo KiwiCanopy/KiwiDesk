@@ -261,6 +261,8 @@ extension KiwiCore {
                 capturedPins(alsoOf: extra),
                 through: carried ?? screenOrder(for: existing)
             )
+            // It stored Later's arrangement as the profile's own.
+            endSessionArrangement(for: name)
         }
         let fresh = buildProfile(name: name, modes: modes)
         existing.spaces = fresh.spaces
