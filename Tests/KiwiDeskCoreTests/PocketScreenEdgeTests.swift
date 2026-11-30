@@ -56,7 +56,10 @@ struct PocketScreenEdgeTests {
         #expect(set(core, .string("left"), .string("Left")).isSuccess)
         #expect(!set(core, .string("top"), .string(Self.away)).isSuccess)
         #expect(set(core, .string("top"), .number(3)).isSuccess)
-        #expect(shelf(core).pocketEdgeOverride == ["1": .left, "3": .top])
+        // Screen 3 of no connected setup waits under three screens.
+        #expect(
+            shelf(core).pocketEdgeOverride == ["2/1": .left, "3/3": .top]
+        )
         #expect(shelf(core).pocketEdge == .bottom)
         let refused = set(core, .string("left"), .string("Nope"))
         #expect(refused.error == KiwiCore.unknownScreen)
@@ -127,10 +130,12 @@ struct PocketScreenEdgeTests {
     func keepScreensDrops() {
         var settings = TilingSettings()
         settings.kiwishelf.pocketEdgeOverride = [
-            "1": .left, "3": .top,
+            "2/1": .left, "3/3": .top,
         ]
-        settings.keepScreenEdges(in: ScreenEdgeScope(screens: ["1", "2"]))
-        #expect(settings.kiwishelf.pocketEdgeOverride == ["1": .left])
+        settings.keepScreenEdges(
+            in: ScreenEdgeScope(screens: ["2/1", "2/2"])
+        )
+        #expect(settings.kiwishelf.pocketEdgeOverride == ["2/1": .left])
     }
 
     @Test("the map encodes sparse and round-trips")
@@ -141,9 +146,9 @@ struct PocketScreenEdgeTests {
             !String(decoding: empty, as: UTF8.self)
                 .contains("pocket_edge_override")
         )
-        shelf.pocketEdgeOverride = ["2": .right]
+        shelf.pocketEdgeOverride = ["2/2": .right]
         let data = try JSONEncoder().encode(shelf)
         let back = try JSONDecoder().decode(KiwiShelf.self, from: data)
-        #expect(back.pocketEdgeOverride == ["2": .right])
+        #expect(back.pocketEdgeOverride == ["2/2": .right])
     }
 }

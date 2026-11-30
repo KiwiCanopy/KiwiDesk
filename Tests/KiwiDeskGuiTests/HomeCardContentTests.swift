@@ -246,7 +246,7 @@ struct HomeCardContentTests {
             HomeCardContent.subtitle(for: .screens, model: model)
                 == single
         )
-        model.config.spacePins = ["2": ScreenSlotKey(number: 2)!]
+        model.config.spacePins = ["2": ScreenSlotKey(count: 1, number: 1)!]
         #expect(
             HomeCardContent.subtitle(for: .screens, model: model)
                 != single

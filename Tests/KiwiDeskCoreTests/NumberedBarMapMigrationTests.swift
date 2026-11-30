@@ -88,12 +88,15 @@ struct NumberedBarMapMigrationTests {
         let read = try JSONDecoder().decode(Profile.self, from: out)
         let s = read.settings
         // A is Screen 1 in the first set; C's 1 in the second loses,
-        // and a fingerprint no set holds is dropped.
-        let numbered: [String: AppBarEdge] = ["1": .left, "2#2": .top]
+        // and a fingerprint no set holds is dropped. The 46→47 step
+        // puts each number on the sets' count, two screens.
+        let numbered: [String: AppBarEdge] = [
+            "2/1": .left, "2/2#2": .top,
+        ]
         #expect(s.spaceBarStyle.edgeOverride == numbered)
         #expect(s.appBarStyle.edgeOverride == numbered)
         #expect(s.kiwishelf.pocketEdgeOverride == numbered)
-        let shown: [String: ShelfVisibility] = ["2": .hidden]
+        let shown: [String: ShelfVisibility] = ["2/2": .hidden]
         #expect(s.spaceBarStyle.visibilityOverride == shown)
         #expect(s.monocle.appBar.visibilityOverride == shown)
         #expect(s.scrolling.appBar.visibilityOverride == shown)
@@ -128,7 +131,7 @@ struct NumberedBarMapMigrationTests {
                 default:
                     Array(s.scrolling.appBar.visibilityOverride.keys)
                 }
-            #expect(keys == ["2"], "\(path)")
+            #expect(keys == ["2/2"], "\(path)")
         }
     }
 
@@ -162,7 +165,7 @@ struct NumberedBarMapMigrationTests {
         let read = try decoder.decode(SetupBundle.self, from: out)
         #expect(
             read.profiles.first?.settings.spaceBarStyle.edgeOverride
-                == ["2": .left]
+                == ["2/2": .left]
         )
     }
 
@@ -242,7 +245,7 @@ struct NumberedBarMapMigrationTests {
             #expect(throws: Never.self, "\(path)") {
                 try JSONDecoder().decode(
                     TilingSettings.self,
-                    from: settings(path, key: "1")
+                    from: settings(path, key: "1/1")
                 )
             }
             #expect(throws: DecodingError.self, "\(path)") {
@@ -257,12 +260,12 @@ struct NumberedBarMapMigrationTests {
     @Test("a look never carries a per-screen path")
     func lookCarriesNone() {
         var settings = TilingSettings()
-        settings.spaceBarStyle.edgeOverride = ["1": .left]
-        settings.appBarStyle.edgeOverride = ["1": .top]
-        settings.kiwishelf.pocketEdgeOverride = ["1": .right]
-        settings.spaceBarStyle.visibilityOverride = ["1": .hidden]
-        settings.monocle.appBar.visibilityOverride = ["1": .hidden]
-        settings.scrolling.appBar.visibilityOverride = ["1": .hidden]
+        settings.spaceBarStyle.edgeOverride = ["1/1": .left]
+        settings.appBarStyle.edgeOverride = ["1/1": .top]
+        settings.kiwishelf.pocketEdgeOverride = ["1/1": .right]
+        settings.spaceBarStyle.visibilityOverride = ["1/1": .hidden]
+        settings.monocle.appBar.visibilityOverride = ["1/1": .hidden]
+        settings.scrolling.appBar.visibilityOverride = ["1/1": .hidden]
         let body = LookBody(of: settings)
         #expect(!body.style.isEmpty)
         for path in ConfigMigration.numberedBarMapPaths {

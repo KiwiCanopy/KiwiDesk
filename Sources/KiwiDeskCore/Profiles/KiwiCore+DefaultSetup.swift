@@ -19,9 +19,7 @@ extension KiwiCore {
             profile.set(matching: live) == nil,
             !isOwnedElsewhere(live, than: name)
         else { return }
-        guard profile.upsert(liveMonitorSet, reordering: false) else {
-            return
-        }
+        profile.upsert(liveMonitorSet, reordering: false)
         do {
             try profiles.write(profile)
             if profiles.currentName == name { profiles.markClean() }

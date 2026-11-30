@@ -25,7 +25,7 @@ struct AreaDesktopMemoryPersistenceTests {
     }
 
     private var shown: [String: SpaceID] {
-        ["1#1": SpaceID("2")]
+        ["1/1#1": SpaceID("2")]
     }
 
     @Test("machine.json carries the identity entries alone")
@@ -120,17 +120,17 @@ struct AreaDesktopMemoryPersistenceTests {
     func mergeMovesTheEntry() {
         var config = GuiConfig()
         config.desktopAreaSpaces = [
-            .identity(stamp): ["1#2": SpaceID("5")]
+            .identity(stamp): ["1/1#2": SpaceID("5")]
         ]
         config.apply(
             ScreenAreaRemap(
-                vanished: ScreenSlotKey(number: 1, areaID: 2)!,
-                survivor: ScreenSlotKey(number: 1, areaID: 1)!
+                vanished: ScreenSlotKey(count: 1, number: 1, areaID: 2)!,
+                survivor: ScreenSlotKey(count: 1, number: 1, areaID: 1)!
             )
         )
         #expect(
             config.desktopAreaSpaces[.identity(stamp)]
-                == ["1#1": SpaceID("5")]
+                == ["1/1#1": SpaceID("5")]
         )
     }
 
@@ -139,11 +139,13 @@ struct AreaDesktopMemoryPersistenceTests {
     /// switch refills, and keeps the Desktop cursor.
     @Test("an older machine.json's area memory is dropped at read")
     func olderAreaMemoryIsDropped() throws {
+        // Format 3's `N#id` keys name no count (#3644), as format 1's
+        // fingerprints named no number.
         let old = """
-            {"format": 1,
+            {"format": 3,
              "desktop_spaces": {"\(stamp.raw)": "1"},
              "desktop_area_spaces":
-               {"\(stamp.raw)": {"Wide:3440x1440#1": "2"}}}
+               {"\(stamp.raw)": {"1#1": "2"}}}
             """
         let read = try JSONDecoder().decode(
             MachineConfig.self,
@@ -151,9 +153,9 @@ struct AreaDesktopMemoryPersistenceTests {
         )
         #expect(read.desktopAreaSpaces.isEmpty)
         let current = old.replacingOccurrences(
-            of: "\"format\": 1",
+            of: "\"format\": 3",
             with: "\"format\": \(MachineConfig.currentFormat)"
-        )
+        ).replacingOccurrences(of: "\"1#1\"", with: "\"1/1#1\"")
         let kept = try JSONDecoder().decode(
             MachineConfig.self,
             from: Data(current.utf8)

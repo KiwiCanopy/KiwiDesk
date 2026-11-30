@@ -302,7 +302,7 @@ struct SettingsCodingTests {
     /// (#1948).
     @Test("A bar's per-screen edges sit sparse beside its edge")
     func screenEdgesEncodeSparse() throws {
-        let screen = "2"
+        let screen = "2/2"
         var settings = TilingSettings()
         let plain = try object(
             JSONSerialization.jsonObject(

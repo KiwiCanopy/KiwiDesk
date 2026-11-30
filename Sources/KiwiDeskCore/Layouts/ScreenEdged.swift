@@ -28,7 +28,7 @@ public protocol ScreenEdged {
 
 /// The screen numbers and areas a per-screen edge write judges its
 /// collapse over and a forget keeps — made only by
-/// `KiwiCore.screenEdgeScope(monitorSets:shares:order:)`, so no
+/// `KiwiCore.screenEdgeScope(counts:shares:order:)`, so no
 /// write can judge fewer.
 public struct ScreenEdgeScope: Sendable, Equatable {
     let screens: Set<String>

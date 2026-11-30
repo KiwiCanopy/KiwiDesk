@@ -16,7 +16,7 @@ private func makeProfile(
         monitorSets: [MonitorSet(monitors: monitors)],
         spaceMonitorMap: ScreenOrder(monitors).storing(
             runtime: pins,
-            over: [:]
+            over: ScreenPins()
         ),
         mainSpaces: mains,
         spaceModes: modes,
@@ -43,10 +43,12 @@ struct ProfileModelTests {
             runtime: [SpaceID(1): "A:1x1", SpaceID(2): "GONE:9x9"],
             over: [:]
         )
-        #expect(stored == [SpaceID(1): ScreenSlotKey(number: 1)!])
+        #expect(stored == [SpaceID(1): ScreenSlotKey(count: 1, number: 1)!])
     }
 
-    @Test("Mismatched set lengths drop; first is canonical")
+    /// A profile holds setups of any counts (#3644): no set of
+    /// another length is dropped, and each length is a known count.
+    @Test("Sets of every length stay, each its own count")
     func setLengthSanitization() {
         let profile = Profile(
             name: "p",
@@ -58,8 +60,8 @@ struct ProfileModelTests {
             spaceModes: [:],
             settings: TilingSettings()
         )
-        #expect(profile.monitorSets.count == 2)
-        #expect(profile.screenCounts == [2])
+        #expect(profile.monitorSets.count == 3)
+        #expect(profile.screenCounts == [1, 2])
     }
 
     @Test("A profile with zero valid sets fails to decode")
@@ -165,27 +167,21 @@ struct ProfileModelTests {
         #expect(json.contains("\"space_modes\":{\"1\""))
     }
 
-    @Test("Upsert keeps the same set's order, refuses new lengths")
+    /// A set of another length joins too (#3644).
+    @Test("Upsert keeps the same set's order, takes new lengths")
     func upsert() {
         var profile = makeProfile(
             name: "p",
             monitors: ["A:1x1", "C:3x3"]
         )
-        let sameSet = profile.upsert(
-            MonitorSet(monitors: ["C:3x3", "A:1x1"])
-        )
-        #expect(sameSet)
+        profile.upsert(MonitorSet(monitors: ["C:3x3", "A:1x1"]))
         #expect(profile.monitorSets.count == 1)
         #expect(profile.monitorSets[0].monitors == ["A:1x1", "C:3x3"])
-        let newSet = profile.upsert(
-            MonitorSet(monitors: ["B:2x2", "D:4x4"])
-        )
-        #expect(newSet)
+        profile.upsert(MonitorSet(monitors: ["B:2x2", "D:4x4"]))
         #expect(profile.monitorSets.count == 2)
-        let wrongLength = profile.upsert(
-            MonitorSet(monitors: ["C:3x3"])
-        )
-        #expect(!wrongLength)
+        profile.upsert(MonitorSet(monitors: ["C:3x3"]))
+        #expect(profile.monitorSets.count == 3)
+        #expect(profile.screenCounts == [1, 2])
     }
 
     /// Derived from `currentFormat`, never spelled: the subject is

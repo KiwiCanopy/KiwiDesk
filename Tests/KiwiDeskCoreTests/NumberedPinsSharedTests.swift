@@ -53,7 +53,9 @@ struct NumberedPinsSharedTests {
                 MonitorSet(monitors: home),
                 MonitorSet(monitors: cowork),
             ],
-            spaceMonitorMap: ["2": ScreenSlotKey(number: 2)!],
+            spaceMonitorMap: ScreenPins([
+                "2": ScreenSlotKey(count: 2, number: 2)!
+            ]),
             spaces: ["1", "2"],
             spaceModes: ["1": .bsp, "2": .bsp],
             settings: TilingSettings()
@@ -83,9 +85,9 @@ struct NumberedPinsSharedTests {
         try core.persistProfile(named: "Work", modes: nil)
         let saved = try core.profiles.read(name: "Work")
         #expect(
-            saved.spaceMonitorMap == [
-                "1": ScreenSlotKey(number: 2)!,
-                "2": ScreenSlotKey(number: 1)!,
+            saved.spaceMonitorMap.view(count: 2) == [
+                "1": ScreenSlotKey(count: 2, number: 2)!,
+                "2": ScreenSlotKey(count: 2, number: 1)!,
             ]
         )
         connect(core, cowork)
@@ -106,7 +108,10 @@ struct NumberedPinsSharedTests {
         core.spacePins = ["1": "C:100x100"]
         try core.persistProfile(named: "Work", modes: nil)
         let saved = try core.profiles.read(name: "Work")
-        #expect(saved.spaceMonitorMap == ["1": ScreenSlotKey(number: 2)!])
+        #expect(
+            saved.spaceMonitorMap.view(count: 2)
+                == ["1": ScreenSlotKey(count: 2, number: 2)!]
+        )
         #expect(core.liveScreenOrder.fingerprints == cowork.reversed())
     }
 
@@ -125,7 +130,10 @@ struct NumberedPinsSharedTests {
             saved.monitorSets.map(\.monitors)
                 == [["B:100x100", "A:100x100"]]
         )
-        #expect(saved.spaceMonitorMap == ["1": ScreenSlotKey(number: 2)!])
+        #expect(
+            saved.spaceMonitorMap.view(count: 2)
+                == ["1": ScreenSlotKey(count: 2, number: 2)!]
+        )
     }
 }
 
@@ -169,6 +177,9 @@ struct NumberedPinsCreateTests {
         try core.persistProfile(named: "New", modes: nil)
         let saved = try core.profiles.read(name: "New")
         #expect(saved.monitorSets.map(\.monitors) == [held])
-        #expect(saved.spaceMonitorMap == ["1": ScreenSlotKey(number: 1)!])
+        #expect(
+            saved.spaceMonitorMap.view(count: 2)
+                == ["1": ScreenSlotKey(count: 2, number: 1)!]
+        )
     }
 }

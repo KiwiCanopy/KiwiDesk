@@ -24,7 +24,7 @@ enum AppBarCommandSetting {
     /// write judges, so `apply(to:)` writes nothing for it and
     /// `KiwiCore` applies it through `ScreenEdged.setEdge(_:on:
     /// among:)` with
-    /// `screenEdgeScope(monitorSets:shares:order:)`.
+    /// `screenEdgeScope(counts:shares:order:)`.
     case screenEdge(AppBarEdge, screen: String)
     case activeIndicator(AppBarStyle.ActiveIndicator)
     case titleCap(Int)

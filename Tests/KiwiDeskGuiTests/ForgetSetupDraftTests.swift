@@ -44,7 +44,7 @@ struct ForgetSetupDraftTests {
     private func seeded() throws -> (SettingsModel, KiwiCore) {
         let core = makeTestCore()
         try core.guiConfigStore.save(GuiConfig())
-        core.tiler.settings.spaceBarStyle.edgeOverride = ["2": .right]
+        core.tiler.settings.spaceBarStyle.edgeOverride = ["2/2": .right]
         connect(core, ["A", "B"])
         try core.persistProfile(named: "Desk", modes: nil)
         connect(core, ["A", "C"])
@@ -96,7 +96,7 @@ struct ForgetSetupDraftTests {
         #expect(model.cleanConfig.profileBindings[.number(1)] == nil)
         for config in [model.config, model.cleanConfig] {
             #expect(
-                config.settings.spaceBarStyle.edgeOverride == ["2": .right]
+                config.settings.spaceBarStyle.edgeOverride == ["2/2": .right]
             )
         }
         #expect(model.isDirty)
@@ -119,28 +119,28 @@ struct ForgetSetupDraftTests {
         #expect(reply.isSuccess, "\(reply.error ?? "")")
         for config in [model.config, model.cleanConfig] {
             #expect(
-                config.settings.spaceBarStyle.edgeOverride == ["2": .right]
+                config.settings.spaceBarStyle.edgeOverride == ["2/2": .right]
             )
             #expect(config.profileBindings[.number(1)] == nil)
         }
         #expect(!model.isDirty)
     }
 
-    /// Screen 5 is past every setup's count, so only the holder gate
+    /// No setup holds five screens, so only the holder gate
     /// keeps its edge.
     @Test("a draft of another profile keeps its edges")
     func otherDraftKeepsEdges() throws {
         let (model, core) = try seeded()
         model.config.settings.appBarStyle.edgeOverride = [
-            "5": .left
+            "5/5": .left
         ]
         model.cleanConfig.settings.appBarStyle.edgeOverride = [
-            "5": .left
+            "5/5": .left
         ]
         model.adoptForgottenSetup(Self.ab, from: "Elsewhere")
         #expect(
             model.config.settings.appBarStyle.edgeOverride
-                == ["5": .left]
+                == ["5/5": .left]
         )
         #expect(model.cleanConfig.profileBindings[.number(1)] == nil)
         _ = core

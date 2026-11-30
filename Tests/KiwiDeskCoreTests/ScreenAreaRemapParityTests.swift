@@ -13,9 +13,9 @@ import Testing
 // until it is classified.
 //
 // Since #3647 lane 3 an area belongs to a screen NUMBER: the probe
-// is the slot `1#2`, and a map holding the fingerprint form
-// `Wide:3440x1440#2` reds, so a fingerprint-keyed map left behind,
-// or a new one, reds until it moves to numbers.
+// is the slot `1/1#2` (one screen, #3644), and a map holding the
+// fingerprint form `Wide:3440x1440#2` reds, so a fingerprint-keyed
+// map left behind, or a new one, reds until it moves to numbers.
 //
 // Stated limitations: a map whose String sits inside a struct
 // element (`[K: SomeStruct]` holding a key in a field) reads as
@@ -28,8 +28,8 @@ import Testing
 // — and `mergeTakesTheDoor` and `applyCopiesEveryMap` hold them.
 
 private let screen = "Wide:3440x1440"
-private let vanished = ScreenSlotKey(number: 1, areaID: 2)!
-private let survivor = ScreenSlotKey(number: 1, areaID: 1)!
+private let vanished = ScreenSlotKey(count: 1, number: 1, areaID: 2)!
+private let survivor = ScreenSlotKey(count: 1, number: 1, areaID: 1)!
 private let order = ScreenOrder([screen])
 /// The fingerprint form of `vanished`, which no map may hold.
 private let oldKey = ScreenAreaKey(fingerprint: screen, areaID: 2)
@@ -151,8 +151,8 @@ struct ScreenAreaRemapParityTests {
     @Test("a twin's higher number remaps no runtime key")
     func twinHigherNumberRemapsNothing() throws {
         let twins = ScreenOrder([screen, "B:1000x1000", screen])
-        let high = try #require(ScreenSlotKey(number: 3, areaID: 2))
-        let into = try #require(ScreenSlotKey(number: 3, areaID: 1))
+        let high = try #require(twins.key(number: 3, areaID: 2))
+        let into = try #require(twins.key(number: 3, areaID: 1))
         let remap = ScreenAreaRemap(vanished: high, survivor: into)
         #expect(remap.runtime(in: twins) == nil)
         var config = populated()
@@ -160,7 +160,10 @@ struct ScreenAreaRemapParityTests {
         config.apply(remap)
         #expect(config.settings.appBarStyle.edgeOverride == before)
         // The lower number still remaps.
-        let low = ScreenAreaRemap(vanished: vanished, survivor: survivor)
+        let low = ScreenAreaRemap(
+            vanished: try #require(twins.key(number: 1, areaID: 2)),
+            survivor: try #require(twins.key(number: 1, areaID: 1))
+        )
         #expect(low.runtime(in: twins) != nil)
     }
 
@@ -207,9 +210,12 @@ struct ScreenAreaRemapParityTests {
         #expect(remap.survivor == survivor)
         #expect(
             config.spacePins[SpaceID("1")]
-                == ScreenSlotKey(number: 1, areaID: 1)
+                == ScreenSlotKey(count: 1, number: 1, areaID: 1)
         )
-        #expect(config.settings.displayAreas[number: 1]?.areas.count == 2)
+        #expect(
+            config.settings.displayAreas[number: 1, in: order]?.areas.count
+                == 2
+        )
         let refused = config.mergeAreas(0, 9, on: screen, order: order)
         #expect(refused == nil)
     }
@@ -230,7 +236,7 @@ struct ScreenAreaSplitCopyParityTests {
     @Test("a split's apply copies every per-area bar map")
     func applyCopiesEveryMap() {
         var config = populated()
-        let minted = ScreenSlotKey(number: 1, areaID: 7)!
+        let minted = ScreenSlotKey(count: 1, number: 1, areaID: 7)!
         config.apply(ScreenAreaCopy(parent: vanished, minted: minted))
         let maps = stringMaps(config).filter {
             notAreaKeyed[$0.label] == nil && notCopied[$0.label] == nil
@@ -252,7 +258,7 @@ struct ScreenAreaSplitCopyParityTests {
     func splitTakesTheDoor() throws {
         var config = GuiConfig()
         let whole = ScreenSplit.whole(width: 3440, height: 1440)
-        config.settings.appBarStyle.edgeOverride["1"] = .left
+        config.settings.appBarStyle.edgeOverride["1/1"] = .left
         let split = config.splitArea(
             0,
             .sideBySide,
@@ -263,16 +269,19 @@ struct ScreenAreaSplitCopyParityTests {
         )
         let copy = try #require(split)
         let minted = try #require(
-            ScreenSlotKey(number: 1, areaID: whole.nextID)
+            order.key(number: 1, areaID: whole.nextID)
         )
         #expect(
             copy
                 == ScreenAreaCopy(
-                    parent: ScreenSlotKey(number: 1)!,
+                    parent: ScreenSlotKey(count: 1, number: 1)!,
                     minted: minted
                 )
         )
-        #expect(config.settings.displayAreas[number: 1]?.areas.count == 2)
+        #expect(
+            config.settings.displayAreas[number: 1, in: order]?.areas.count
+                == 2
+        )
         #expect(
             config.settings.appBarStyle.edgeOverride[minted.description]
                 == .left

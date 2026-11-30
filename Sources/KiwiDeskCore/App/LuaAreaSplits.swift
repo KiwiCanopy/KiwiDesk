@@ -25,7 +25,9 @@ struct LuaAreaSplits {
     /// Starts recording a config load. A load still waiting on held
     /// splits ends as finished: the reset dropped what it held.
     mutating func beginLoad() {
-        if awaiting != nil { lastLoad = written }
+        if awaiting != nil {
+            lastLoad = written.merging(lastLoad) { own, _ in own }
+        }
         awaiting = nil
         declared = []
         written = [:]
@@ -78,11 +80,14 @@ struct LuaAreaSplits {
     /// split of Lua's. A kept load `holding` a split for the first
     /// screen report keeps its record open and settles in
     /// `endHeld`, so a screen it names by number is never made
-    /// whole first.
+    /// whole first. Only a key `settles` — one at the connected
+    /// count — is judged; another count's stays in the record,
+    /// since this load could not name it (#3644).
     mutating func endLoad(
         stored: [String: ScreenShares],
         kept: Bool,
-        holding: Bool
+        holding: Bool,
+        settles: (String) -> Bool
     ) -> [String] {
         guard let declared else { return [] }
         self.declared = nil
@@ -91,31 +96,43 @@ struct LuaAreaSplits {
             return []
         }
         defer {
-            lastLoad = kept ? written : [:]
+            lastLoad = kept ? carried(settles) : [:]
             written = [:]
         }
         guard kept else { return [] }
-        return dropped(declared: declared, stored: stored)
+        return dropped(declared: declared, stored: stored, settles)
     }
 
     /// Ends a load whose held splits the drain stored, as `endLoad`
     /// would have; nothing while no load waits.
-    mutating func endHeld(stored: [String: ScreenShares]) -> [String] {
+    mutating func endHeld(
+        stored: [String: ScreenShares],
+        settles: (String) -> Bool
+    ) -> [String] {
         guard let declared = awaiting else { return [] }
         awaiting = nil
         defer {
-            lastLoad = written
+            lastLoad = carried(settles)
             written = [:]
         }
-        return dropped(declared: declared, stored: stored)
+        return dropped(declared: declared, stored: stored, settles)
+    }
+
+    /// This load's record, beside the last load's entries of counts
+    /// it did not settle.
+    private func carried(_ settles: (String) -> Bool) -> [String: ScreenShares]
+    {
+        written.merging(lastLoad.filter { !settles($0.key) }) { own, _ in own }
     }
 
     private func dropped(
         declared: Set<String>,
-        stored: [String: ScreenShares]
+        stored: [String: ScreenShares],
+        _ settles: (String) -> Bool
     ) -> [String] {
         lastLoad.keys.sorted().filter { number in
-            !declared.contains(number)
+            settles(number)
+                && !declared.contains(number)
                 && stored[number] == lastLoad[number]
         }
     }

@@ -35,7 +35,7 @@ struct HeldSpaceDesk {
             monitorSets: [MonitorSet(monitors: screens)],
             spaceMonitorMap: ScreenOrder(screens).storing(
                 runtime: pins,
-                over: [:]
+                over: ScreenPins()
             ),
             spaces: spaces,
             spaceModes: modes,

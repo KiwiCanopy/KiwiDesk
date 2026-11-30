@@ -7,7 +7,7 @@ extension Profile {
         var all = Set(spaces)
         all.formUnion(spaceModes.keys)
         all.formUnion(mainSpaces)
-        all.formUnion(spaceMonitorMap.keys)
+        all.formUnion(spaceMonitorMap.spaces)
         return all
     }
 
@@ -22,5 +22,20 @@ extension Profile {
         let extra = declaredSpaces.subtracting(stored)
         return spaces
             + SpaceID.numericLexicalSorted(Array(extra))
+    }
+
+    /// Drops the pins of every Space the profile no longer lists,
+    /// whatever their count: a Save's draft holds one count's pins,
+    /// so a Space it removed would come back by another count's
+    /// (#3644, #68). A profile listing no Space keeps them all. A
+    /// writer adding a Space lists it in `spaces`, never by its pin
+    /// alone, or the next Save at another count drops it.
+    mutating func unpinUnlisted() {
+        guard !spaces.isEmpty else { return }
+        let listed = Set(spaces).union(spaceModes.keys).union(mainSpaces)
+        for space in Array(spaceMonitorMap.spaces)
+        where !listed.contains(space) {
+            unpinAll(space)
+        }
     }
 }

@@ -260,19 +260,19 @@ struct AreaDesktopMemoryTests {
         let merged = try #require(three.merging(2, 1)?.split)
         let desktop = DesktopKey.number(3)
         core.desktopMemory.areaSpaces[desktop] = [
-            "1#2": SpaceID(5), "1#1": SpaceID(4),
+            "2/1#2": SpaceID(5), "2/1#1": SpaceID(4),
         ]
-        core.desktopMemory.areaSpaces[.number(4)] = ["1#2": SpaceID(5)]
+        core.desktopMemory.areaSpaces[.number(4)] = ["2/1#2": SpaceID(5)]
         core.remapAreaSpaces(
-            from: ["1": ScreenShares(three, width: 3440, height: 1440)],
-            to: ["1": ScreenShares(merged, width: 3440, height: 1440)]
+            from: ["2/1": ScreenShares(three, width: 3440, height: 1440)],
+            to: ["2/1": ScreenShares(merged, width: 3440, height: 1440)]
         )
         #expect(
-            core.desktopMemory.areaSpaces[desktop] == ["1#1": SpaceID(4)]
+            core.desktopMemory.areaSpaces[desktop] == ["2/1#1": SpaceID(4)]
         )
         #expect(
             core.desktopMemory.areaSpaces[.number(4)]
-                == ["1#1": SpaceID(5)]
+                == ["2/1#1": SpaceID(5)]
         )
     }
 
@@ -312,7 +312,7 @@ struct AreaDesktopMemoryTests {
         #expect(core.persistedDesktopAreaSpaces() == [:])
     }
 
-    /// The `N#id` slot an area's Desktop memory is filed under.
+    /// The `C/N#id` slot an area's Desktop memory is filed under.
     private func slot(_ core: KiwiCore, _ area: PlacementID) -> String? {
         core.state.workspaces[placement: area].flatMap {
             core.liveScreenOrder.slot(of: $0.key)?.description

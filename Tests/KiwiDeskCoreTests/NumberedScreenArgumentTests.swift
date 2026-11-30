@@ -154,7 +154,7 @@ struct NumberedScreenArgumentTests {
         let right = try splitScreenOne(core)
         let stored = core.tiler.settings.displayAreas
         // Stored as Screen 1's shares, never by fingerprint.
-        #expect(stored.keys.sorted() == ["1"])
+        #expect(stored.keys.sorted() == ["2/1"])
         let named = core.execute(
             "set_display_area_name",
             args: [.string("1#1"), .string("Code")]
@@ -207,7 +207,9 @@ struct NumberedScreenArgumentTests {
                 monitorSets: [
                     MonitorSet(monitors: ["X:100x100", "Y:100x100"])
                 ],
-                spaceMonitorMap: ["2": ScreenSlotKey(number: 2)!],
+                spaceMonitorMap: ScreenPins([
+                    "2": ScreenSlotKey(count: 2, number: 2)!
+                ]),
                 spaces: ["1", "2"],
                 spaceModes: ["1": .bsp, "2": .bsp],
                 settings: TilingSettings()

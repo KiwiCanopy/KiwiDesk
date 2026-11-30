@@ -203,4 +203,44 @@ struct MonitorSetClaimSeamTests {
         #expect(!body.isEmpty)
         #expect(body.contains("claimLiveSet(heldBy: profile)"))
     }
+
+    /// Who may add a setup to a profile (#3644). A setup of a count
+    /// the profile does not know makes that count known with no
+    /// arrangement, so each caller asks `knows(count:)` first, or
+    /// is the one door a ruling lets admit a count. A new caller
+    /// registers here with which it is. The scan reads both source
+    /// trees by spelling, so another type's `upsert(` is listed too;
+    /// whether a caller's guard holds is review's.
+    @Test("a profile's setups are added only at the counted doors")
+    func upsertCallersAreCensused() throws {
+        let root = coreRoot.deletingLastPathComponent()
+        let prefix = root.path + "/"
+        var counts: [String: Int] = [:]
+        for file in try SourceScan.swiftSources(under: root) {
+            let source = SourceScan.stripComments(
+                try String(contentsOf: file, encoding: .utf8)
+            )
+            let hits = source.occurrences(of: ".upsert(")
+            guard hits > 0 else { continue }
+            counts[String(file.path.dropFirst(prefix.count))] = hits
+        }
+        let profiles = "KiwiDeskCore/Profiles/"
+        let expected = [
+            // A renumber of a set the profile already holds.
+            profiles + "KiwiCore+ProfileEdit.swift": 1,
+            // A Save, behind `knows(count:)`.
+            profiles + "KiwiCore+Profiles.swift": 1,
+            // A count's default, which answers only a profile that
+            // knows that count.
+            profiles + "KiwiCore+DefaultSetup.swift": 1,
+            // The load's and pick's hand-over, its callers behind
+            // `knows(count:)`, and the New Screen Setup window's
+            // Use, behind it too.
+            profiles + "KiwiCore+MonitorSetClaim.swift": 2,
+            // A tracked window's record, never a profile's setup.
+            "KiwiDeskCore/State/StateCoordinator+WindowCreated.swift": 1,
+        ]
+        #expect(!counts.isEmpty)
+        #expect(counts == expected, "upsert( callers: \(counts)")
+    }
 }

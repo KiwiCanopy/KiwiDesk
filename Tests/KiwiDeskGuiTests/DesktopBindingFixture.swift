@@ -42,13 +42,13 @@ enum DesktopBindingFixture {
             Profile(
                 id: summary.profileID,
                 name: summary.name,
-                monitorSets: [
+                monitorSets: summary.counts.sorted().map { count in
                     MonitorSet(
-                        monitors: (1...(summary.counts.max() ?? 1)).map {
+                        monitors: (1...count).map {
                             "\(summary.name)\($0):100x100"
                         }
                     )
-                ],
+                },
                 spaceModes: [:],
                 settings: TilingSettings()
             )

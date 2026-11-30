@@ -24,7 +24,9 @@ extension ScreenArea {
         guard !name.isEmpty else { return nil }
         // `N#id` names Screen N's area in Lua (#3647), so it is a
         // number too.
-        if name.allSatisfy(\.isNumber) || ScreenSlotKey(parsing: name) != nil {
+        if name.allSatisfy(\.isNumber) || ScreenSlotKey.typed(name) != nil
+            || ScreenSlotKey(parsing: name) != nil
+        {
             return .number
         }
         let otherArea = splits.contains { fingerprint, split in

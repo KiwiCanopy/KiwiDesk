@@ -57,13 +57,13 @@ extension KiwiCore {
         )
     }
 
-    /// Whether `key`, an `N#id` slot, names an area of Screen N's
+    /// Whether `key`, a `C/N#id` slot, names an area of Screen N's
     /// stored split — connected or not, so an unplugged screen's
     /// memory stays live for its return. An unsplit number holds no
     /// area here.
     func isStoredArea(_ key: String) -> Bool {
         guard let slot = ScreenSlotKey(parsing: key) else { return false }
-        return tiler.settings.displayAreas[number: slot.number]?.areas
+        return tiler.settings.displayAreas[slot.screen.description]?.areas
             .contains { $0.id == slot.areaID } ?? false
     }
 
@@ -90,7 +90,7 @@ extension KiwiCore {
     ) -> [ScreenAreaRemap] {
         old.sorted { $0.key < $1.key }.flatMap { key, before in
             guard let after = new[key],
-                let number = ScreenSlotKey(parsing: key)?.number
+                let slot = ScreenSlotKey(parsing: key)
             else { return [ScreenAreaRemap]() }
             let kept = Set(after.areas.map(\.id))
             return before.areas.filter { !kept.contains($0.id) }
@@ -101,11 +101,13 @@ extension KiwiCore {
                             $0.rect.contains(middle)
                         }),
                         let vanished = ScreenSlotKey(
-                            number: number,
+                            count: slot.count,
+                            number: slot.number,
                             areaID: area.id
                         ),
                         let into = ScreenSlotKey(
-                            number: number,
+                            count: slot.count,
+                            number: slot.number,
                             areaID: survivor.id
                         )
                     else { return nil }

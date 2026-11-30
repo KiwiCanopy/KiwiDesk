@@ -41,7 +41,7 @@ struct ScreenFitRefitTests {
         core.handle(.displaysChanged([laptop, wide]))
         var settings = TilingSettings()
         settings.minWindowSizes = MinWindowSizes(all: .square(floor))
-        settings.displayAreas[number: 1] = ScreenShares(
+        settings.displayAreas["2/1"] = ScreenShares(
             areas: [
                 ScreenArea(id: 0, x: 0, y: 0, w: 500, h: 1000),
                 ScreenArea(id: 1, x: 500, y: 0, w: 500, h: 1000),
@@ -58,7 +58,9 @@ struct ScreenFitRefitTests {
                         laptop.fingerprint, other.fingerprint,
                     ]),
                 ],
-                spaceMonitorMap: ["2": ScreenSlotKey(number: 1)!],
+                spaceMonitorMap: ScreenPins([
+                    "2": ScreenSlotKey(count: 2, number: 1)!
+                ]),
                 spaces: ["1", "2"],
                 spaceModes: ["1": .bsp, "2": .bsp],
                 settings: settings

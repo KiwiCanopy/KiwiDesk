@@ -56,10 +56,10 @@ struct PerScreenAreaNameTests {
             away.areas[right].name = named
         }
         model.config.settings.displayAreas = [
-            "1": ScreenShares(away, width: 1920, height: 1080)
+            "1/1": ScreenShares(away, width: 1920, height: 1080)
         ]
         model.config.settings.spaceBarStyle.visibilityOverride = [
-            "1#1": .hidden
+            "1/1#1": .hidden
         ]
         return model
     }
@@ -78,9 +78,9 @@ struct PerScreenAreaNameTests {
         defer { LocalizationManager.shared.select(nil) }
         let model = try model(named: nil)
         let rows = names(model)
-        #expect(rows["1"] == "Wide – Left")
-        #expect(rows["1#1"] == "Wide – Right")
-        #expect(rows["1#1"] == model.areaName(1, on: wide))
+        #expect(rows["1/1"] == "Wide – Left")
+        #expect(rows["1/1#1"] == "Wide – Right")
+        #expect(rows["1/1#1"] == model.areaName(1, on: wide))
     }
 
     @Test("a disconnected area reads its stored name, else its position")
@@ -88,10 +88,12 @@ struct PerScreenAreaNameTests {
         defer { LocalizationManager.shared.select(nil) }
         let named = try model(named: "Notes")
         named.core.state.workspaces.removeDisplay(wide.id)
-        #expect(names(named)["1#1"] == "Screen 1 – Notes")
+        #expect(named.perScreenName(key: "1/1#1") == "Screen 1 – Notes")
         let positional = try model(named: nil)
         positional.core.state.workspaces.removeDisplay(wide.id)
-        #expect(names(positional)["1#1"] == "Screen 1 – Right")
+        #expect(
+            positional.perScreenName(key: "1/1#1") == "Screen 1 – Right"
+        )
     }
 
     @Test("a whole screen reads its own name")
@@ -100,7 +102,7 @@ struct PerScreenAreaNameTests {
         let model = try model(named: nil)
         model.config.settings.displayAreas = [:]
         let rows = names(model)
-        #expect(rows["1"] == model.areaName(nil, on: wide))
+        #expect(rows["1/1"] == model.areaName(nil, on: wide))
     }
 
     @Test("a split screen's areas list in reading order, not A–Z")
@@ -108,7 +110,7 @@ struct PerScreenAreaNameTests {
         defer { LocalizationManager.shared.select(nil) }
         let model = try model(named: nil)
         model.config.settings.displayAreas = [
-            "1": ScreenShares(
+            "1/1": ScreenShares(
                 try #require(
                     ScreenSplit.whole(width: 3440, height: 1440)
                         .splitting(0, .stacked)
@@ -128,15 +130,13 @@ struct PerScreenAreaNameTests {
         defer { LocalizationManager.shared.select(nil) }
         let model = try model(named: nil)
         model.config.settings.kiwishelf.pocketEdges.edgeOverride = [
-            "3": .left
+            "1/1#1": .left
         ]
         let ids = model.screenScopes.map(\.id)
         #expect(ids.count == Set(ids).count)
-        #expect(ids.contains("1#1"))
-        #expect(ids.contains("3"))
-        #expect(model.hasOwnSettings("1#1"))
-        #expect(model.hasOwnSettings("3"))
-        #expect(!model.hasOwnSettings("1"))
+        #expect(ids.contains("1/1#1"))
+        #expect(model.hasOwnSettings("1/1#1"))
+        #expect(!model.hasOwnSettings("1/1"))
     }
 
     @Test("an area no stored split places is numbered")

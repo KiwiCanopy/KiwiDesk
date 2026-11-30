@@ -45,7 +45,7 @@ struct SettingKeyModelParityTests {
         settings.monocle.appBar.visibilityOverride["S:1x1"] = .hidden
         settings.scrolling.appBar.visibilityOverride["S:1x1"] = .hidden
         settings.kiwishelf.pocketEdgeOverride["S:1x1"] = .left
-        settings.displayAreas[number: 1] = .whole(after: nil)
+        settings.displayAreas["1/1"] = .whole(after: nil)
         return settings
     }
 

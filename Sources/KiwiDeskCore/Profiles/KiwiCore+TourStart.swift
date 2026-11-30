@@ -46,7 +46,7 @@ extension KiwiCore {
         {
             return .untouched(layout)
         }
-        let live = profile.spaceSet()
+        let live = profile.spaceSet(count: liveScreenOrder.count)
         if profile.isStarterSetup,
             let starter = offered.first(where: { $0.starterTitle != nil }),
             let planned = spaceSet(for: starter),
@@ -120,13 +120,16 @@ extension KiwiCore {
     }
 
     /// Two arrangements alike on screen: Spaces in order, each one's
-    /// layout (`bsp` where unstated), the Main role and the pins.
+    /// layout (`bsp` where unstated), the Main role and the pins at
+    /// the screen count they were laid out at.
     static func sameArrangement(_ lhs: SpaceSet, _ rhs: SpaceSet) -> Bool {
         let modes = { (set: SpaceSet) in
             set.spaces.map { set.spaceModes[$0] ?? .bsp }
         }
         return lhs.spaces == rhs.spaces && modes(lhs) == modes(rhs)
             && Set(lhs.mainSpaces) == Set(rhs.mainSpaces)
-            && lhs.pins == rhs.pins
+            && lhs.count == rhs.count
+            && lhs.pins.view(count: lhs.count)
+                == rhs.pins.view(count: rhs.count)
     }
 }

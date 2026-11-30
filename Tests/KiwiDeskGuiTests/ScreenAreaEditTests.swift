@@ -175,13 +175,13 @@ struct ScreenAreaEditTests {
         let base = GuiConfig()
         for changed in [other, named] {
             var old = base
-            old.settings.displayAreas[number: 1] = ScreenShares(
+            old.settings.displayAreas["1/1"] = ScreenShares(
                 one,
                 width: 3440,
                 height: 1440
             )
             var new = base
-            new.settings.displayAreas[number: 1] = ScreenShares(
+            new.settings.displayAreas["1/1"] = ScreenShares(
                 changed,
                 width: 3440,
                 height: 1440

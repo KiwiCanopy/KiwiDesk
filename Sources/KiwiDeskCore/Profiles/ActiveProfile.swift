@@ -22,14 +22,15 @@ struct ActiveProfile {
     let declaredSpaces: Set<SpaceID>
     /// The screen counts the profile knows (#3644) — what the
     /// binding door asks about the profile ALREADY live (#1436),
-    /// so it never re-reads the file to learn them (#1245).
+    /// so it never re-reads the file to learn them (#1245). Like
+    /// the monitor sets it follows every write of the file.
     let screenCounts: Set<Int>
     /// Whether it is the starter setup — what the onboarding and
     /// Settings title ask without re-reading the file (#1662).
     let isStarterSetup: Bool
     /// Its monitor sets — what a bar's per-screen edge write
     /// judges beside the connected screens (#1948,
-    /// `KiwiCore.screenEdgeScope(monitorSets:shares:order:)`).
+    /// `KiwiCore.screenEdgeScope(counts:shares:order:)`).
     /// Unlike the Spaces it follows every write of the file, since a claim
     /// moves a set without an apply (`refiled(_:)`).
     let monitorSets: [MonitorSet]
@@ -41,7 +42,7 @@ struct ActiveProfile {
     /// Its number-keyed Screen pins — what a monitor change
     /// re-numbers on the new screens without a read (#3647). Like
     /// the monitor sets it follows every write of the file.
-    let screenPins: [SpaceID: ScreenSlotKey]
+    let screenPins: ScreenPins
 
     init(_ profile: Profile) {
         name = profile.name
@@ -62,7 +63,7 @@ struct ActiveProfile {
         isStarterSetup: Bool,
         monitorSets: [MonitorSet],
         lensesLeftOut: Set<String>,
-        screenPins: [SpaceID: ScreenSlotKey]
+        screenPins: ScreenPins
     ) {
         self.name = name
         self.id = id
@@ -104,7 +105,7 @@ struct ActiveProfile {
             name: name,
             id: id,
             declaredSpaces: declaredSpaces,
-            screenCounts: screenCounts,
+            screenCounts: profile.screenCounts,
             isStarterSetup: isStarterSetup,
             monitorSets: profile.monitorSets,
             lensesLeftOut: Self.leftOut(profile),

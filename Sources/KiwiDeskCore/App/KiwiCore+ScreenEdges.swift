@@ -28,7 +28,7 @@ extension KiwiCore {
     }
 
     /// The key a screen's or area's bar values take in `order`,
-    /// `N` or `N#id`, nil for a screen with no number there: the
+    /// `C/N` or `C/N#id` (#3644), nil for a screen with no number there: the
     /// one translation every bar reader takes, `screenSlot(of:)`
     /// and Settings' draft included (#3647 ▸ lane 3c).
     public func barKey(of key: ScreenAreaKey, order: ScreenOrder) -> String? {
@@ -225,32 +225,35 @@ extension KiwiCore {
 
     /// The ONE scope a per-screen edge write judges its collapse
     /// over (`ScreenEdged.setEdge(_:on:among:)`) and a forget keeps
-    /// (#3647 ▸ lane 3c): every number from 1 to the profile's screen
-    /// count, or the connected screens' where `order` holds more,
-    /// and the `N#id` of every area `shares` stores — the write adds
-    /// the entries' own. A writer hands it the monitor sets, shares
-    /// and order of the profile it writes: the verb the live
-    /// profile's (`liveScreenEdgeScope`), a Settings writer its
-    /// draft's, never an empty list in their place.
+    /// (#3647 ▸ lane 3c): at every screen count the profile knows and
+    /// the connected one (#3644), every number from 1 to that count,
+    /// and the `C/N#id` of every area `shares` stores — the write adds
+    /// the entries' own. A writer hands it the counts, shares and
+    /// order of the profile it writes: the verb the live profile's
+    /// (`liveScreenEdgeScope`), a Settings writer its draft's, never
+    /// an empty set in their place.
     public func screenEdgeScope(
-        monitorSets: [MonitorSet],
+        counts: Set<Int>,
         shares: [String: ScreenShares],
         order: ScreenOrder
     ) -> ScreenEdgeScope {
-        let count = max(
-            monitorSets.map(\.monitors.count).max() ?? 0,
-            order.fingerprints.count
-        )
         // Every number, a twin's higher one too: the scope is also
         // what a forget keeps, and another setup may hold a screen
         // under that number.
-        let numbers = (0..<count).compactMap {
-            ScreenSlotKey(number: $0 + 1)?.description
-        }
-        let areas = shares.flatMap { number, split in
+        let numbers = counts.union([order.count]).filter { $0 > 0 }
+            .flatMap { count in
+                (1...count).compactMap {
+                    ScreenSlotKey(count: count, number: $0)?.description
+                }
+            }
+        let areas = shares.flatMap { key, split in
             split.areas.filter { $0.id != 0 }.compactMap { area in
-                Int(number).flatMap {
-                    ScreenSlotKey(number: $0, areaID: area.id)?.description
+                ScreenSlotKey(parsing: key).flatMap {
+                    ScreenSlotKey(
+                        count: $0.count,
+                        number: $0.number,
+                        areaID: area.id
+                    )?.description
                 }
             }
         }
@@ -271,11 +274,11 @@ extension KiwiCore {
     }
 
     /// The scope for a write of the live settings: the adopted
-    /// profile's monitor sets, which follow every write of its
+    /// profile's screen counts, which follow every write of its
     /// file (`ActiveProfile.refiled(_:)`), and the live splits.
     var liveScreenEdgeScope: ScreenEdgeScope {
         screenEdgeScope(
-            monitorSets: profiles.active?.monitorSets ?? [],
+            counts: profiles.active?.screenCounts ?? [],
             shares: tiler.settings.displayAreas,
             order: liveScreenOrder
         )

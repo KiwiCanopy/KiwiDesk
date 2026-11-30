@@ -104,14 +104,49 @@ public struct ScreenOrder: Equatable, Sendable {
     /// runtime cannot tell apart. Nil for a screen outside the order.
     public func slot(of key: ScreenAreaKey) -> ScreenSlotKey? {
         number(of: key.fingerprint).flatMap {
-            ScreenSlotKey(number: $0, areaID: key.areaID)
+            self.key(number: $0, areaID: key.areaID)
         }
     }
 
-    /// Whether a screen of this order holds `slot`'s number; a
-    /// stored number it does not hold waits, and a write keeps it.
+    /// How many screens this order numbers: the count every number
+    /// it reads or writes belongs to (#3644).
+    public var count: Int { fingerprints.count }
+
+    /// Screen `number` at this order's count, or one of its areas;
+    /// nil for a number past the order.
+    public func key(number: Int, areaID: Int = 0) -> ScreenSlotKey? {
+        ScreenSlotKey(count: count, number: number, areaID: areaID)
+    }
+
+    /// The key a number a user types stores under (#3644): this
+    /// count's where the order holds it, else the setup of exactly
+    /// `number` screens, the first that has it — so a value written
+    /// for a screen not connected waits for it.
+    public func storedKey(number: Int, areaID: Int = 0) -> ScreenSlotKey? {
+        key(number: number, areaID: areaID)
+            ?? ScreenSlotKey(count: number, number: number, areaID: areaID)
+    }
+
+    /// A typed `N` or `N#id` (Lua, the CLI) as a stored key through
+    /// `storedKey(number:areaID:)`; nil for anything else.
+    public func storedKey(typed raw: String) -> ScreenSlotKey? {
+        ScreenSlotKey.typed(raw).flatMap {
+            storedKey(number: $0.number, areaID: $0.areaID)
+        }
+    }
+
+    /// Whether a screen of this order holds `slot`'s number: one of
+    /// this order's count (#3644). A stored number it does not hold —
+    /// another count's, or one past the order — waits, and a write
+    /// keeps it.
     public func holds(_ slot: ScreenSlotKey) -> Bool {
-        slot.number <= fingerprints.count
+        slot.count == count && slot.number <= count
+    }
+
+    /// Whether `raw`, a stored `C/N` or `C/N#id` key, names a
+    /// screen of this order; false for anything else.
+    public func holds(raw: String) -> Bool {
+        ScreenSlotKey(parsing: raw).map(holds) ?? false
     }
 
     /// The number `fingerprint` answers to: the lower one for twins,
@@ -127,8 +162,8 @@ public struct ScreenOrder: Equatable, Sendable {
             .map { $0 + 1 }
     }
 
-    /// Stored pins as the runtime keys them; a number past the order
-    /// is left out.
+    /// Stored pins as the runtime keys them; a number this order does
+    /// not hold — another count's, or past the order — is left out.
     public func runtime(
         _ stored: [SpaceID: ScreenSlotKey]
     ) -> [SpaceID: String] {
@@ -136,9 +171,10 @@ public struct ScreenOrder: Equatable, Sendable {
     }
 
     /// Runtime pins as stored. A pin to a screen outside the order
-    /// is dropped; a Space it does not pin keeps a stored number past
-    /// the order — its screen not connected, or a hand edit (#3647 ▸
-    /// no-fit ruling).
+    /// is dropped; a Space it does not pin keeps a stored number this
+    /// order does not hold — another count's (#3644), its screen not
+    /// connected, or a hand edit (#3647 ▸ no-fit ruling) — and a pin
+    /// it writes replaces only this count's.
     public func storing(
         runtime: [SpaceID: String],
         over stored: [SpaceID: ScreenSlotKey]
@@ -150,6 +186,40 @@ public struct ScreenOrder: Equatable, Sendable {
             }
         }
         return result
+    }
+
+    /// A profile's pins at this order's count — the one view of
+    /// them a draft, a live seed or an apply reads (#3644).
+    public func view(of pins: ScreenPins) -> [SpaceID: ScreenSlotKey] {
+        pins.view(count: count)
+    }
+
+    /// A profile's pins as the runtime keys them on these screens:
+    /// this count's alone.
+    public func runtime(_ pins: ScreenPins) -> [SpaceID: String] {
+        runtime(view(of: pins))
+    }
+
+    /// `view`, numbers of this order, as this count's pins of
+    /// `stored`: every other count's stay as stored (#3644 ▸
+    /// "count-1 edits never touch count-2 pins"). The one merge a
+    /// write of a profile's pins takes.
+    public func storing(
+        view: [SpaceID: ScreenSlotKey],
+        over stored: ScreenPins
+    ) -> ScreenPins {
+        var result = stored
+        result.replace(count: count, with: view.filter { holds($0.value) })
+        return result
+    }
+
+    /// Runtime pins as this count's pins of `stored`, every other
+    /// count's kept.
+    public func storing(
+        runtime: [SpaceID: String],
+        over stored: ScreenPins
+    ) -> ScreenPins {
+        storing(view: storing(runtime: runtime, over: [:]), over: stored)
     }
 
     /// This order with Screen `number` given to `fingerprint`, the

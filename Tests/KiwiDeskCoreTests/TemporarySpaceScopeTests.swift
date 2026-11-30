@@ -150,7 +150,7 @@ struct TemporarySpaceScopeTests {
         let added = AddedSpace(
             after: SpaceID(1),
             mode: .monocle,
-            pin: ScreenSlotKey(number: 1),
+            pin: ScreenSlotKey(count: 1, number: 1),
             icon: "star"
         )
         var profile = desk.profile(
@@ -178,7 +178,7 @@ struct TemporarySpaceScopeTests {
         #expect(profile.spaces == [SpaceID(1), SpaceID(7)])
         #expect(profile.spaceModes[SpaceID(7)] == draft.spaceModes[SpaceID(7)])
         #expect(
-            profile.spaceMonitorMap[SpaceID(7)]
+            profile.spaceMonitorMap.view(count: 1)[SpaceID(7)]
                 == draft.spacePins[SpaceID(7)]
         )
         #expect(
@@ -191,7 +191,7 @@ struct TemporarySpaceScopeTests {
         #expect(profile.mainSpaces.isEmpty)
         #expect(profile.fallbackSpace == nil)
         #expect(
-            profile.spaceMonitorMap[SpaceID(2)] == nil
+            profile.spaceMonitorMap.slots[SpaceID(2)] == nil
         )
         #expect(draft.spacePins[SpaceID(2)] == nil)
         #expect(profile.settings.spaceIcons[SpaceID(2)] == nil)

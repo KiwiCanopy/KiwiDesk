@@ -62,12 +62,13 @@ struct NumberedPinMigrationTests {
         ]
     }
 
-    private var numbered: [SpaceID: ScreenSlotKey] {
-        [
-            "2": ScreenSlotKey(number: 2)!,
-            "3": ScreenSlotKey(number: 1, areaID: 2)!,
-            "4": ScreenSlotKey(number: 2)!,
-        ]
+    /// At the sets' count, two screens: the 46→47 step's spelling.
+    private var numbered: ScreenPins {
+        ScreenPins([
+            "2": ScreenSlotKey(count: 2, number: 2)!,
+            "3": ScreenSlotKey(count: 2, number: 1, areaID: 2)!,
+            "4": ScreenSlotKey(count: 2, number: 2)!,
+        ])
     }
 
     @Test("a profile's pins cross onto numbers, the first set winning")
@@ -119,7 +120,10 @@ struct NumberedPinMigrationTests {
         oldShape(&root, format: 42, maps: [["1": "T:100x100"]])
         let out = try #require(ConfigMigration.migrated(data(root)))
         let read = try JSONDecoder().decode(Profile.self, from: out)
-        #expect(read.spaceMonitorMap == ["1": ScreenSlotKey(number: 1)!])
+        #expect(
+            read.spaceMonitorMap
+                == ScreenPins(["1": ScreenSlotKey(count: 2, number: 1)!])
+        )
     }
 
     /// The gate is the format, since the moved key keeps its name: a
@@ -138,7 +142,7 @@ struct NumberedPinMigrationTests {
     @Test("a stored pin that is no number refuses the file")
     func strictDecode() throws {
         var root = try encoded(profile)
-        root["space_monitor_map"] = ["1": "A:100x100"]
+        root["space_monitor_map"] = ["1": ["A:100x100"]]
         #expect(throws: DecodingError.self) {
             try JSONDecoder().decode(Profile.self, from: data(root))
         }

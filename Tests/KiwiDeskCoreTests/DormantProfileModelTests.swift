@@ -15,17 +15,18 @@ private func makeProfile(monitors: [String]) -> Profile {
 }
 
 /// The dormant profile's file shape (#1530): no monitor set
-/// beside a `monitor_count`, amending #36's "zero sets is invalid".
+/// beside its `screen_counts` (#3644), amending #36's "zero sets is
+/// invalid".
 /// Split from `ProfileModelTests` at the §2.1 target.
 @Suite("Dormant profile file shape (#1530)")
 struct DormantProfileModelTests {
     /// #1530 amends #36: zero sets is valid when the count rides
     /// along — a dormant profile.
-    @Test("A dormant profile decodes from its monitor_count")
+    @Test("A dormant profile decodes from its screen_counts")
     func dormantDecodes() throws {
         let json = """
             {"id": "T", "name": "resting", "monitor_sets": [],
-             "monitor_count": 2,
+             "screen_counts": [2],
              "space_modes": {}, "settings": {},
              "saved_at": "2026-06-01T00:00:00Z"}
             """
@@ -39,11 +40,11 @@ struct DormantProfileModelTests {
         #expect(profile.screenCounts == [2])
     }
 
-    @Test("A zero monitor_count does not make a dormant profile")
+    @Test("A zero screen count does not make a dormant profile")
     func zeroCountRefused() {
         let json = """
             {"id": "T", "name": "broken", "monitor_sets": [],
-             "monitor_count": 0,
+             "screen_counts": [0],
              "space_modes": {}, "settings": {},
              "saved_at": "2026-06-01T00:00:00Z"}
             """
@@ -75,21 +76,22 @@ struct DormantProfileModelTests {
             from: encoder.encode(profile)
         )
         #expect(back == profile)
-        let wrongCount = profile.upsert(
-            MonitorSet(monitors: ["C:3x3"])
-        )
-        #expect(!wrongCount)
-        let woke = profile.upsert(
-            MonitorSet(monitors: ["C:3x3", "D:4x4"])
-        )
-        #expect(woke)
+        // A set of another count joins and leaves 2 dormant (#3644).
+        profile.upsert(MonitorSet(monitors: ["C:3x3"]))
         #expect(!profile.isDormant)
-        // A profile holding a set writes no `monitor_count`: the
-        // set states the count.
+        #expect(profile.screenCounts == [1, 2])
+        let other = try #require(
+            String(data: encoder.encode(profile), encoding: .utf8)
+        )
+        #expect(other.contains("screen_counts"))
+        profile.upsert(MonitorSet(monitors: ["C:3x3", "D:4x4"]))
+        #expect(profile.knows(count: 2))
+        // A profile holding a set of every count it knows writes no
+        // `screen_counts`: the sets state them.
         let json = try #require(
             String(data: encoder.encode(profile), encoding: .utf8)
         )
-        #expect(!json.contains("monitor_count"))
+        #expect(!json.contains("screen_counts"))
     }
 
     /// A profile built while no screen was known (#3644): its one

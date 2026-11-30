@@ -12,16 +12,30 @@ struct ScreenFitTests {
     private let laptop = "Laptop:1512x982"
     private let floors = AreaFloors(sideBySide: 800, stacked: 400)
 
+    /// `shares` on Screen `number` at every count up to three, the
+    /// stored keys naming their count (#3644).
+    private static func onEveryCount(
+        _ number: Int,
+        _ shares: ScreenShares
+    ) -> [String: ScreenShares] {
+        Dictionary(
+            uniqueKeysWithValues: (number...3).map {
+                ("\($0)/\(number)", shares)
+            }
+        )
+    }
+
     /// Screen 1 split side by side into halves.
     private var halves: [String: ScreenShares] {
-        [
-            "1": ScreenShares(
+        Self.onEveryCount(
+            1,
+            ScreenShares(
                 areas: [
                     ScreenArea(id: 0, x: 0, y: 0, w: 500, h: 1000),
                     ScreenArea(id: 1, x: 500, y: 0, w: 500, h: 1000),
                 ]
             )
-        ]
+        )
     }
 
     @Test("a split narrower than the floor draws whole, naming its axis")
@@ -123,14 +137,15 @@ struct ScreenFitTests {
 
     @Test("a stacked split's widths are not judged")
     func stackedWidthsAreNotJudged() {
-        let stacked: [String: ScreenShares] = [
-            "1": ScreenShares(
+        let stacked = Self.onEveryCount(
+            1,
+            ScreenShares(
                 areas: [
                     ScreenArea(id: 0, x: 0, y: 0, w: 1000, h: 500),
                     ScreenArea(id: 1, x: 0, y: 500, w: 1000, h: 500),
                 ]
             )
-        ]
+        )
         let wide = AreaFloors(sideBySide: 2000, stacked: 100)
         let order = ScreenOrder([laptop])
         #expect(stacked.split(on: laptop, order: order, floors: wide) != nil)
@@ -182,15 +197,16 @@ struct ScreenFitTests {
     @Test("an area failing both cuts names the width")
     func widthIsNamedFirst() {
         // The left half is split again top to bottom.
-        let quarters: [String: ScreenShares] = [
-            "1": ScreenShares(
+        let quarters = Self.onEveryCount(
+            1,
+            ScreenShares(
                 areas: [
                     ScreenArea(id: 0, x: 0, y: 0, w: 500, h: 500),
                     ScreenArea(id: 1, x: 500, y: 0, w: 500, h: 1000),
                     ScreenArea(id: 2, x: 0, y: 500, w: 500, h: 500),
                 ]
             )
-        ]
+        )
         let floors = AreaFloors(sideBySide: 800, stacked: 600)
         #expect(
             quarters.verdict(
@@ -207,8 +223,9 @@ struct ScreenFitTests {
     func fewestMovedWins() {
         let a = "A:3440x1440"
         let b = "B:3440x1440"
-        var both = halves
-        both["2"] = halves["1"]
+        let both = halves.merging(
+            Self.onEveryCount(2, halves["1/1"]!)
+        ) { kept, _ in kept }
         let base = ScreenOrder([laptop, a, b])
         #expect(
             base.fitting(both, floors: floors) == ScreenOrder([b, a, laptop])

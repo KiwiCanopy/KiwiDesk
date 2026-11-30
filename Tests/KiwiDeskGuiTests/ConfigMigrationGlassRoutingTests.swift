@@ -34,6 +34,7 @@ struct ConfigMigrationGlassRoutingTests {
             "Config/ConfigMigration+KiwiShelf.swift",
             "Config/ConfigMigration+BarEdges.swift",
             "Config/ConfigMigration+NumberedSplits.swift",
+            "Config/ConfigMigration+SlotsOntoCounts.swift",
             // The keep document's root (#1685), never a file.
             "Commands/KiwiCore+ChangeReport.swift",
             // `kiwivision.current`'s answer key (#2103), never a file.

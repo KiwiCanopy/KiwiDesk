@@ -243,8 +243,12 @@ extension KiwiCore {
         // The draft numbered its pins in this profile's own order,
         // `screenOrder(for:)` (#3647).
         if profile.set(matching: liveFingerprints) != nil {
-            profile.takePins(config.spacePins)
+            profile.takePins(
+                config.spacePins,
+                through: screenOrder(for: profile)
+            )
         }
+        profile.unpinUnlisted()
         profile.savedAt = .now
     }
 }

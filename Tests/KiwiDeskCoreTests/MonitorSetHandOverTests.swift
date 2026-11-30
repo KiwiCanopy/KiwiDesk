@@ -76,7 +76,7 @@ struct MonitorSetHandOverTests {
             Profile(
                 name: "Solo",
                 monitorSets: [],
-                dormantCount: 2,
+                screenCounts: [2],
                 spaces: ["1"],
                 spaceModes: ["1": .bsp],
                 settings: TilingSettings()

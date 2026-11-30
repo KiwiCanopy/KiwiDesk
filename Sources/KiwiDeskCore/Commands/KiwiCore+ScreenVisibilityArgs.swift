@@ -78,13 +78,13 @@ extension KiwiCore {
             if let screen = screen(numbered: number) {
                 return screenKeys(screen.id)
             }
-            return ScreenSlotKey(number: number).map { [$0.description] }
+            return order.storedKey(number: number).map { [$0.description] }
         }
         guard let raw = arg.stringValue else { return nil }
-        if let numbered = ScreenSlotKey(parsing: raw) {
-            guard let screen = screen(numbered: numbered.number) else {
-                return [numbered.description]
-            }
+        if let numbered = order.storedKey(typed: raw) {
+            guard let screen = screen(numbered: numbered.number),
+                order.holds(numbered)
+            else { return [numbered.description] }
             guard numbered.areaID > 0, let (_, key) = numberedArea(raw)
             else { return screenKeys(screen.id) }
             return areaSlot(keyed: key, on: screen, slot).map { [$0] } ?? []
@@ -123,7 +123,8 @@ extension KiwiCore {
         let lead = ScreenAreaKey(fingerprint: screen.fingerprint, areaID: 0)
         guard key.areaID > 0,
             let number = liveScreenOrder.number(of: screen.fingerprint),
-            tiler.settings.displayAreas[number: number]?.areas
+            tiler.settings.displayAreas[number: number, in: liveScreenOrder]?
+                .areas
                 .contains(where: { $0.id == key.areaID }) == true
         else { return slot(lead) }
         return slot(key)

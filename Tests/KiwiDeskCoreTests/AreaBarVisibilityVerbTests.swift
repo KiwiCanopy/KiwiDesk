@@ -45,7 +45,7 @@ struct AreaBarVisibilityVerbTests {
         #expect(set.isSuccess)
         #expect(
             core.tiler.settings.spaceBarStyle.visibilityOverride
-                == ["1#1": .hidden]
+                == ["1/1#1": .hidden]
         )
         // The bar's own value stores nothing for the area.
         core.execute(
@@ -74,7 +74,7 @@ struct AreaBarVisibilityVerbTests {
         )
         #expect(
             core.tiler.settings.spaceBarStyle.visibilityOverride
-                == ["1": .hidden]
+                == ["1/1": .hidden]
         )
         // A screen no setup holds has no number to store under.
         let away = core.execute(
@@ -101,7 +101,7 @@ struct AreaBarVisibilityVerbTests {
         )
         #expect(
             core.tiler.settings.monocle.appBar.visibilityOverride == [
-                "1": .hidden, "1#1": .hidden,
+                "1/1": .hidden, "1/1#1": .hidden,
             ]
         )
     }
@@ -144,7 +144,7 @@ struct AreaBarVisibilityVerbTests {
         #expect(layout.isSuccess)
         #expect(
             core.tiler.settings.scrolling.appBar.visibilityOverride
-                == ["1": .hidden]
+                == ["1/1": .hidden]
         )
         #expect(core.tiler.settings.scrolling.appBar.visibility == .always)
         #expect(
@@ -176,7 +176,7 @@ struct AreaBarVisibilityVerbTests {
         )
         #expect(
             core.tiler.settings.monocle.appBar.visibilityOverride
-                == ["1#1": .hidden]
+                == ["1/1#1": .hidden]
         )
         let set = core.execute(
             "monocle.set_app_bar_visibility",
@@ -190,7 +190,7 @@ struct AreaBarVisibilityVerbTests {
         )
         #expect(
             core.tiler.settings.scrolling.appBar.visibilityOverride
-                == ["1#1": .hidden]
+                == ["1/1#1": .hidden]
         )
     }
 }

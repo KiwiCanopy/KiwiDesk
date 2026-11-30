@@ -21,7 +21,10 @@ extension KiwiCore {
             spaces: composed.spaces,
             spaceModes: composed.spaceModes,
             mainSpaces: placement.mains,
-            pins: liveScreenOrder.storing(runtime: placement.pins, over: [:])
+            pins: ScreenPins(
+                liveScreenOrder.storing(runtime: placement.pins, over: [:])
+            ),
+            count: liveScreenOrder.count
         )
     }
 
@@ -33,7 +36,7 @@ extension KiwiCore {
         else { return nil }
         return TourSpacesBaseline(
             profile: name,
-            spaces: profile.spaceSet()
+            spaces: profile.spaceSet(count: liveScreenOrder.count)
         )
     }
 

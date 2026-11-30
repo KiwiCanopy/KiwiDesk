@@ -55,7 +55,7 @@ struct AreaEdgeTests {
         // Stored by Screen N (#3647 ▸ lane 3c).
         #expect(
             core.liveScreenEdgeScope.screens.isSuperset(
-                of: ["1", "1#1", "1#2"]
+                of: ["1/1", "1/1#1", "1/1#2"]
             )
         )
     }
@@ -64,11 +64,11 @@ struct AreaEdgeTests {
     func lookupIsExact() {
         var style = SpaceBarStyle()
         style.setEdge(.top)
-        style.edgeOverride = ["1": .left]
-        #expect(style.edge(on: "1") == .left)
-        #expect(style.edge(on: "1#1") == .top)
-        style.edgeOverride["1#1"] = .bottom
-        #expect(style.edge(on: "1#1") == .bottom)
+        style.edgeOverride = ["1/1": .left]
+        #expect(style.edge(on: "1/1") == .left)
+        #expect(style.edge(on: "1/1#1") == .top)
+        style.edgeOverride["1/1#1"] = .bottom
+        #expect(style.edge(on: "1/1#1") == .bottom)
     }
 
     @Test("setting area 1 leaves areas 0 and 2 where they were")
@@ -80,9 +80,9 @@ struct AreaEdgeTests {
         )
         #expect(set.isSuccess)
         let style = core.tiler.settings.spaceBarStyle
-        #expect(style.edgeOverride == ["1#1": .bottom])
-        #expect(style.edge(on: "1") == .top)
-        #expect(style.edge(on: "1#2") == .top)
+        #expect(style.edgeOverride == ["1/1#1": .bottom])
+        #expect(style.edge(on: "1/1") == .top)
+        #expect(style.edge(on: "1/1#2") == .top)
     }
 
     @Test("a fingerprint writes area 0 alone")
@@ -93,9 +93,9 @@ struct AreaEdgeTests {
             args: [.string("left"), .string(fp)]
         )
         let style = core.tiler.settings.spaceBarStyle
-        #expect(style.edgeOverride == ["1": .left])
-        #expect(style.edge(on: "1#1") == .top)
-        #expect(style.edge(on: "1#2") == .top)
+        #expect(style.edgeOverride == ["1/1": .left])
+        #expect(style.edge(on: "1/1#1") == .top)
+        #expect(style.edge(on: "1/1#2") == .top)
     }
 
     @Test("a physical screen, by number or name, writes every area")
@@ -112,7 +112,7 @@ struct AreaEdgeTests {
             )
             #expect(set.isSuccess, "\(screen)")
             let style = core.tiler.settings.spaceBarStyle
-            for key in ["1", "1#1", "1#2"] {
+            for key in ["1/1", "1/1#1", "1/1#2"] {
                 #expect(style.edge(on: key) == .bottom, "\(screen) \(key)")
             }
         }
@@ -129,7 +129,7 @@ struct AreaEdgeTests {
         }
         var style = core.tiler.settings.spaceBarStyle
         #expect(style.edge == .top)
-        #expect(style.edge(on: "1#2") == .top)
+        #expect(style.edge(on: "1/1#2") == .top)
         core.execute(
             "space_bar.set_edge",
             args: [.string("bottom"), .string("1#2")]

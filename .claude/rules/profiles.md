@@ -560,10 +560,10 @@ the GUI keeps those readings for its DRAFT records at refresh time,
 so a new writer of `config.profileBindings`, or a new change to
 what the gate reads, re-reads them through
 `refreshBindingReadings`; a scope names a setup of its profile's
-own count, the verb refusing any other since it could never fire
-(`DesktopBindingScopeGateTests` ▸ `verbTakesScreens`); a
-writer files through `DesktopBinding.bind(_:countOf:)` —
-same count AND same scope replaces, anything else adds, an unsaved
+known counts, the verb refusing any other since it could never
+fire (`DesktopBindingScopeGateTests` ▸ `verbTakesScreens`); a
+writer files through `DesktopBinding.bind(_:countOf:)` — a count
+in common AND same scope replaces, anything else adds, an unsaved
 name replaces an unsaved name of the same scope
 (`recordAlgebra`, `verbAddsAndReplaces`;
 `DesktopBindingScopeModelTests` ▸ `overlapReplaces`,
@@ -1093,8 +1093,9 @@ The obligations below bind this directory:
   branch, so the one total resolve places it; a config load
   clears what is held (`BootSpacePinTests` ▸ `bootPinApplies`).
   A config load's split or bar per-screen value naming a screen by
-  fingerprint or name waits the same way — a number or `N#id` is
-  stored at once (#3647) — in call order with the pins in the one
+  fingerprint, a name, a number or `N#id` waits the same way — a
+  number for its count, which no screen yet names (#3644) — in
+  call order with the pins in the one
   `heldScreenCalls`: held at its verb's own body (the split write,
   the bars' screen seams) through `holdsNumberedScreenArg`, an
   area's name while a held split stands, and replayed through that
@@ -1391,8 +1392,8 @@ read every writer takes (`persistedDesktopSpaces`,
 `machine.json` has no `moves` entry and no `ConfigMigration`
 route, so a change of its shape gates on `MachineConfig`'s format
 inside its decoder, dropping the old leaf whole, never reading a
-bad value: `desktop_area_spaces`, keyed `N#id` since format 2
-(#3647, `AreaDesktopMemoryPersistenceTests` ▸
+bad value: `desktop_area_spaces`, keyed `C/N#id` since format 4
+(#3647, #3644, `AreaDesktopMemoryPersistenceTests` ▸
 `olderAreaMemoryIsDropped`).
 
 **A followed sync folder is a mirror, and a change it brings is
@@ -2025,7 +2026,8 @@ loaded with it. The obligations:
 - **Claim only at the ruled doors.** A save or create of the live
   arrangement (through `saveProfile`'s tail), an explicit load
   (`loadProfile`) and the Profiles page's pick (`claimMonitorSet`)
-  hand the set over and strip it from same-count siblings, the
+  hand the set over and strip it from every other profile,
+  whatever counts it knows (#3644), the
   load and the pick through the one `handOver`, which hands over
   the order the set's holder stored and none of its pins, as a
   create does (#3647, `MonitorSetHandOverTests` ▸
@@ -2115,16 +2117,37 @@ loaded with it. The obligations:
   `ProfileManager.strip`** — a claim's release and
   `forgetMonitorSet` (#3324) — never `Profile.release` beside it
   (`MonitorSetForgetTests`, `MonitorSetDormantTests`).
-- **Treat a profile with no set as dormant, never as invalid.** It
-  keeps its count in `monitor_count`; a reader judging "is this
-  profile for these screens" asks `knows(count:)` or
-  `screenCounts`, and `isDormant` only for "holds no set at all",
-  never a set's length: `monitorSets.first` and `monitorSets[0]`
-  are refused in both trees, since a profile may come to know
-  several counts (#3644, `ScreenCountReaderCensusTests`,
-  `MonitorSetDormantTests`, `MonitorSetHandOverTests`). The argument is
+- **Treat a profile with no set as dormant, never as invalid, and
+  a count with no set as known (#3644).** A profile holds setups of
+  any counts; a count whose last setup was claimed stays in
+  `screen_counts`, written only for counts no setup holds. A
+  reader judging "is this profile for these screens" asks
+  `knows(count:)` or `screenCounts`, and `isDormant` only for "holds
+  no setup at all", never a set's length: `monitorSets.first` and
+  `monitorSets[0]` are refused in both trees
+  (`ScreenCountReaderCensusTests`, `MonitorSetDormantTests`,
+  `MonitorSetHandOverTests`). The argument is
   `docs/design-decisions.md` ▸ *A monitor set belongs to one
   profile*.
+- **A stored screen number names its count: `C/N` or `C/N#id`
+  (#3644).** Mint one through the order that numbers it
+  (`ScreenOrder.key(number:areaID:)`), or `storedKey` for a number
+  a user typed, never `ScreenSlotKey(count:…)` beside a reader with
+  an order in hand; a typed `N` or `N#id` parses through
+  `ScreenSlotKey.typed` alone. A profile's pins are one per count
+  (`ScreenPins`), read as one count's view through
+  `ScreenOrder.view(of:)` / `runtime(_:)` and written back through
+  `storing(view:over:)` or `storing(runtime:over:)`, which keep
+  every other count's; replacing them whole is the Space replace's
+  `replacePins(with:)` alone (`SlotsOntoCountsMigrationTests`). A
+  writer of a profile's Space list drops an unlisted Space's pins
+  at every count through `Profile.unpinUnlisted`, or a draft
+  holding one count's pins brings a deleted Space back by
+  another's, and lists a Space it adds in `spaces`, never by its
+  pin alone (`SaveUnpinsUnlistedTests`). A writer adds a setup to
+  a profile only behind `knows(count:)` or at a door a ruling lets
+  admit a count, and registers in `MonitorSetClaimSeamTests` ▸
+  `upsertCallersAreCensused`.
 - **A count's default and its last used are this Mac's, and only a
   deliberate act writes either (#3648).** Both live in
   `machine.json` keyed by `ProfileID`, read and written through

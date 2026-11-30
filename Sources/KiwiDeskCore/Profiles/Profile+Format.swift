@@ -64,10 +64,31 @@ extension Profile {
     /// per-screen maps are keyed by screen number (#3647,
     /// `migratingBarMapsOntoNumbers`), 46 it carries no `"default"`
     /// flag, a count's default being this Mac's (#3648,
-    /// `migratingDefaultFlagOut`).
+    /// `migratingDefaultFlagOut`), 47 its screen numbers name their
+    /// screen count, a Space keeps a pin per count, and the dormant
+    /// `monitor_count` is `screen_counts` (#3644,
+    /// `migratingSlotsOntoCounts`).
     /// The bump is what RUNS a step: `needsMigration`
     /// short-circuits on it, so a step reaching this shape owes one
     /// whatever it rewrites — a retired key decodes to the default
     /// and an absent leaf to the NEW default, silently, without it.
-    public static let currentFormat = 46
+    public static let currentFormat = 47
+
+    /// Throws where `container`'s `format` is newer than this build
+    /// reads; an absent one is 0.
+    static func refuseNewerFormat(
+        in container: KeyedDecodingContainer<CodingKeys>
+    ) throws {
+        let decoded =
+            try container.decodeIfPresent(Int.self, forKey: .format) ?? 0
+        guard decoded <= currentFormat else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .format,
+                in: container,
+                debugDescription:
+                    "profile format \(decoded) is newer "
+                    + "than supported \(currentFormat)"
+            )
+        }
+    }
 }

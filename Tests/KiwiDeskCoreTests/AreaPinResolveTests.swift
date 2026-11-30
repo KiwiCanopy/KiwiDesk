@@ -73,10 +73,10 @@ struct AreaPinResolveTests {
         )
         core.state.workspaces.upsertDisplay(laptop)
         // The laptop, to the left, is now Screen 1 (#3647): the
-        // wide screen's split moves with it to Screen 2.
+        // wide screen's split moves with it to Screen 2 of two.
         let shares = core.tiler.settings.displayAreas
-        let one = try #require(shares["1"])
-        core.tiler.settings.displayAreas = ["2": one]
+        let one = try #require(shares["1/1"])
+        core.tiler.settings.displayAreas = ["2/2": one]
         core.spacePins[SpaceID(2)] = "\(wide.fingerprint)#1"
         core.resolveSpaceDisplays(mainID: laptop.id)
         #expect(core.state.workspaces.display(of: SpaceID(2)) == wide.id)

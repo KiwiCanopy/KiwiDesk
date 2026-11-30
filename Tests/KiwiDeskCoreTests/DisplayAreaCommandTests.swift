@@ -88,7 +88,7 @@ struct DisplayAreaCommandTests {
         )
         #expect(reply.isSuccess)
         // Kept whole, so its next id outlives the merge (ruling 21).
-        #expect(core.tiler.settings.displayAreas["1"]?.isWhole == true)
+        #expect(core.tiler.settings.displayAreas["1/1"]?.isWhole == true)
     }
 
     @Test func brokenSplitsAreRefused() {
@@ -170,7 +170,7 @@ struct DisplayAreaCommandTests {
             ScreenSplit.whole(width: 3440, height: 1440)
                 .splitting(0, .sideBySide)
         )
-        settings.displayAreas[number: 1] = ScreenShares(
+        settings.displayAreas["1/1"] = ScreenShares(
             split,
             width: 3440,
             height: 1440

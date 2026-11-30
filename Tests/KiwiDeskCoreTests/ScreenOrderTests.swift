@@ -35,8 +35,11 @@ struct ScreenOrderTests {
     }
 
     @Test(
-        "a stored key is N or N#area, nothing else",
-        arguments: ["0", "01", "1#0", "1#", "#1", "a", "1#2#3", "-1", ""]
+        "a stored key is C/N or C/N#area, nothing else",
+        arguments: [
+            "2", "2#1", "1/0", "1/01", "01/1", "1/2", "1/1#0", "1/1#",
+            "1/#1", "/1", "a", "1/1#2#3", "1/-1", "1/1/1", "",
+        ]
     )
     func refusesOtherKeys(raw: String) {
         #expect(ScreenSlotKey(parsing: raw) == nil)
@@ -44,22 +47,29 @@ struct ScreenOrderTests {
 
     @Test("a stored key round-trips its area")
     func parsesKeys() {
-        #expect(ScreenSlotKey(parsing: "2") == ScreenSlotKey(number: 2))
         #expect(
-            ScreenSlotKey(parsing: "3#4")
-                == ScreenSlotKey(number: 3, areaID: 4)
+            ScreenSlotKey(parsing: "2/2")
+                == ScreenSlotKey(count: 2, number: 2)
         )
-        #expect(ScreenSlotKey(number: 3, areaID: 4)?.description == "3#4")
+        #expect(
+            ScreenSlotKey(parsing: "3/3#4")
+                == ScreenSlotKey(count: 3, number: 3, areaID: 4)
+        )
+        #expect(
+            ScreenSlotKey(count: 3, number: 3, areaID: 4)?.description
+                == "3/3#4"
+        )
     }
 
     @Test("twins number by the lower, and both resolve")
     func twins() {
         let order = ScreenOrder(["A:1x1", "T:1x1", "T:1x1"])
         let key = ScreenAreaKey(fingerprint: "T:1x1")
-        #expect(order.slot(of: key) == ScreenSlotKey(number: 2))
+        #expect(order.slot(of: key) == ScreenSlotKey(count: 3, number: 2))
         #expect(order.numbers(of: "T:1x1") == [2, 3])
         #expect(
-            order.runtimeKey(of: ScreenSlotKey(number: 3)!)?.description
+            order.runtimeKey(of: ScreenSlotKey(count: 3, number: 3)!)?
+                .description
                 == "T:1x1"
         )
     }
@@ -70,16 +80,42 @@ struct ScreenOrderTests {
         let stored = order.storing(
             runtime: ["1": "A:1x1#2", "2": "Gone:1x1"],
             over: [
-                "2": ScreenSlotKey(number: 1)!,
-                "3": ScreenSlotKey(number: 2)!,
+                "2": ScreenSlotKey(count: 1, number: 1)!,
+                "3": ScreenSlotKey(count: 2, number: 2)!,
             ]
         )
         #expect(
             stored == [
-                "1": ScreenSlotKey(number: 1, areaID: 2)!,
-                "3": ScreenSlotKey(number: 2)!,
+                "1": ScreenSlotKey(count: 1, number: 1, areaID: 2)!,
+                "3": ScreenSlotKey(count: 2, number: 2)!,
             ]
         )
         #expect(order.runtime(stored) == ["1": "A:1x1#2"])
+    }
+
+    /// A write at one count keeps every other count's pins (#3644),
+    /// through the store's doors and the profile's.
+    @Test("storing one count keeps the other counts' pins")
+    func storingKeepsOtherCounts() throws {
+        let one = try #require(ScreenSlotKey(count: 1, number: 1))
+        let two = try #require(ScreenSlotKey(count: 2, number: 2))
+        let first = try #require(ScreenSlotKey(count: 2, number: 1))
+        let order = ScreenOrder(["A:1x1", "B:1x1"])
+        let stored = ScreenPins(["1": one, "2": two])
+        let written = order.storing(view: ["2": first], over: stored)
+        #expect(written.view(count: 1) == ["1": one])
+        #expect(written.view(count: 2) == ["2": first])
+        var profile = Profile(
+            name: "p",
+            monitorSets: [MonitorSet(monitors: ["A:1x1", "B:1x1"])],
+            spaceMonitorMap: stored,
+            spaceModes: [:],
+            settings: TilingSettings()
+        )
+        profile.takePins(["2": first], through: order)
+        #expect(profile.spaceMonitorMap.view(count: 1) == ["1": one])
+        profile.storePins(["2": "B:1x1"], through: order)
+        #expect(profile.spaceMonitorMap.view(count: 1) == ["1": one])
+        #expect(profile.spaceMonitorMap.view(count: 2) == ["2": two])
     }
 }

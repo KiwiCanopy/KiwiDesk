@@ -50,9 +50,9 @@ struct MonitorSetForgetCascadeTests {
     /// holds.
     private func desk(_ core: KiwiCore) throws {
         core.tiler.settings.spaceBarStyle.edgeOverride = [
-            "1": .left, "2": .right, "2#3": .bottom,
+            "2/1": .left, "2/2": .right, "2/2#3": .bottom,
         ]
-        core.tiler.settings.appBarStyle.edgeOverride = ["2": .top]
+        core.tiler.settings.appBarStyle.edgeOverride = ["2/2": .top]
         connect(core, ["A", "B"])
         try core.persistProfile(named: "Desk", modes: nil)
         connect(core, ["A", "C"])
@@ -65,9 +65,9 @@ struct MonitorSetForgetCascadeTests {
         try desk(core)
         try core.forgetMonitorSet(fp("A", "B"))
         let stored = try core.profiles.read(name: "Desk")
-        let kept: [String: AppBarEdge] = ["1": .left, "2": .right]
+        let kept: [String: AppBarEdge] = ["2/1": .left, "2/2": .right]
         #expect(stored.settings.spaceBarStyle.edgeOverride == kept)
-        #expect(stored.settings.appBarStyle.edgeOverride == ["2": .top])
+        #expect(stored.settings.appBarStyle.edgeOverride == ["2/2": .top])
         // The live copy too, or the next Save writes it back.
         #expect(core.tiler.settings.spaceBarStyle.edgeOverride == kept)
     }

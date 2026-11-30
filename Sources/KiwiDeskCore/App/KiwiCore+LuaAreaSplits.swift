@@ -15,7 +15,8 @@ extension KiwiCore {
             luaAreaSplits.endLoad(
                 stored: tiler.settings.displayAreas,
                 kept: kept,
-                holding: heldScreenCalls.contains(where: \.isSplit)
+                holding: heldScreenCalls.contains(where: \.isSplit),
+                settles: liveScreenOrder.holds(raw:)
             )
         )
     }
@@ -24,16 +25,19 @@ extension KiwiCore {
     /// drain stored it (#3640).
     func settleHeldLuaAreaSplits() {
         makeWhole(
-            luaAreaSplits.endHeld(stored: tiler.settings.displayAreas)
+            luaAreaSplits.endHeld(
+                stored: tiler.settings.displayAreas,
+                settles: liveScreenOrder.holds(raw:)
+            )
         )
     }
 
     private func makeWhole(_ dropped: [String]) {
         for key in dropped {
-            guard let number = ScreenSlotKey(parsing: key)?.number,
+            guard let slot = ScreenSlotKey(parsing: key),
                 let previous = tiler.settings.displayAreas[key]
             else { continue }
-            storeShares(.whole(after: previous), number: number)
+            storeShares(.whole(after: previous), slot: slot)
         }
     }
 }

@@ -9,51 +9,63 @@ public struct SpaceSet: Sendable, Equatable {
     public let spaceModes: [SpaceID: LayoutMode]
     /// The Spaces that take the Main role.
     public let mainSpaces: [SpaceID]
-    /// Each pinned Space's screen number, as stored (#3647).
-    public let pins: [SpaceID: ScreenSlotKey]
+    /// Each pinned Space's screen numbers, as stored (#3647): one
+    /// per screen count (#3644).
+    public let pins: ScreenPins
+    /// The screen count the set was laid out at: the count whose pins
+    /// it replaces, and whose view a draft takes.
+    public let count: Int
     public let fallbackSpace: SpaceID?
 
     public init(
         spaces: [SpaceID],
         spaceModes: [SpaceID: LayoutMode],
         mainSpaces: [SpaceID],
-        pins: [SpaceID: ScreenSlotKey],
+        pins: ScreenPins,
+        count: Int,
         fallbackSpace: SpaceID? = nil
     ) {
         self.spaces = spaces
         self.spaceModes = spaceModes
         self.mainSpaces = mainSpaces
         self.pins = pins
+        self.count = count
         self.fallbackSpace = fallbackSpace
     }
 }
 
 extension Profile {
-    /// This profile's arrangement with all its pins, which belong to
-    /// its numbers whatever screens are connected, so a Revert
-    /// restores them all.
-    func spaceSet() -> SpaceSet {
+    /// This profile's arrangement with all its pins, at every count,
+    /// so a Revert restores them all; `count` is the connected one.
+    func spaceSet(count: Int) -> SpaceSet {
         SpaceSet(
             spaces: orderedSpaces,
             spaceModes: spaceModes,
             mainSpaces: mainSpaces,
             pins: spaceMonitorMap,
+            count: count,
             fallbackSpace: fallbackSpace
         )
     }
 
-    /// Replaces the arrangement, its pins included; a stored number
-    /// `order` does not hold stays for a Space `set` keeps and does
-    /// not pin (#3647 ▸ no-fit ruling).
+    /// Replaces the arrangement, its pins included: `order`'s count's
+    /// pins become `set`'s, every count `set` carries takes its pins,
+    /// and another count's pin stays for a Space `set` keeps (#3644).
     mutating func replaceSpaces(with set: SpaceSet, order: ScreenOrder) {
-        let waiting = spaceMonitorMap.filter {
-            !order.holds($0.value) && set.pins[$0.key] == nil
-                && set.spaces.contains($0.key)
+        var pins = ScreenPins()
+        for (space, slots) in spaceMonitorMap.slots
+        where set.spaces.contains(space) {
+            for slot in slots where slot.count != order.count {
+                pins.pin(space, to: slot)
+            }
+        }
+        for (space, slots) in set.pins.slots {
+            for slot in slots { pins.pin(space, to: slot) }
         }
         spaces = set.spaces
         spaceModes = set.spaceModes
         mainSpaces = set.mainSpaces
         fallbackSpace = set.fallbackSpace
-        takePins(set.pins.merging(waiting) { own, _ in own })
+        replacePins(with: pins)
     }
 }

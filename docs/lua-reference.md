@@ -855,9 +855,18 @@ per-screen edge and visibility verbs and a layout's
 `areas[].numbered_key`.
 
 A split belongs to a screen number, not to a screen: it is stored
-under `display_areas` keyed by `"N"`, as shares of the screen, and
-draws on whichever screen holds Screen N, so a renumber moves it and
-another setup of the same count takes it. Sizes are read against
+under `display_areas` as shares of the screen, and draws on
+whichever screen holds Screen N, so a renumber moves it and another
+setup of the same count takes it.
+
+:::unreleased
+A stored split is keyed by `"C/N"`, Screen N at C screens (`"2/1"`
+is Screen 1 of two), so a profile keeps a split per screen count.
+A number given while `init.lua` loads before any screen is known
+waits for the first screen report, as a fingerprint does.
+:::
+
+Sizes are read against
 the screen they name and kept to 1/1000 of it. A fingerprint names
 the number its screen holds now; a number given while no screen is
 known yet is stored at once, its sizes read against their own sum.
@@ -4606,15 +4615,24 @@ and visibilities of the area it came from; areas a
 
 A screen's own edge and visibility belong to its screen number, not
 to the screen: the bars' and the pocket's `edge_override` and
-`visibility_override` maps are keyed by `"N"`, and an area's by
-`"N#id"`, so a renumber moves them with the number and another
-setup of the same count takes them. A number or `"N#id"` is stored
-at once, even before a screen is known; a fingerprint names the
-number its screen holds now, a screen that is not connected the
-number the live profile's first setup holding it gives it. Two
-screens of one model read the lower number's values. `forget_monitor_set` keeps
-every number up to the profile's screen count, and drops only an
+`visibility_override` maps are keyed by screen number, so a
+renumber moves them with the number and another setup of the same
+count takes them. A number or `"N#id"` is stored at once, even
+before a screen is known; a fingerprint names the number its screen
+holds now, a screen that is not connected the number the live
+profile's first setup holding it gives it. Two screens of one model
+read the lower number's values. `forget_monitor_set` drops only an
 area's values the profile's splits no longer hold.
+
+:::unreleased
+The maps are keyed by `"C/N"`, Screen N at C screens, and an
+area's by `"C/N#id"`. A number or `"N#id"` given to a verb is
+stored at the connected count, or, past the connected screens, at
+the count of exactly that many; while `init.lua` loads before
+any screen is known, it waits for the first screen report.
+`forget_monitor_set` keeps every number up to each screen count the
+profile knows.
+:::
 
 ```lua
 space_bar.set_edge("top")
@@ -9961,12 +9979,12 @@ restart of the Mac ends every hold
 
 ### Profile Screen Setups
 
-A profile covers concrete **screen setups** of one screen count — each a list
-of screen fingerprints.
+A profile covers concrete **screen setups** — each a list of screen
+fingerprints.
 
 Each setup lists its screens in the order that numbers them, and
-the profile's Screen pins name a screen by that number, so every
-setup the profile holds shares one set of pins ([Profile JSON
+the profile's Screen pins name a screen by that number, so the
+setups of one screen count share one set of pins ([Profile JSON
 Format](#profile-json-format)).
 
 Updating a profile while a new combination is connected
@@ -10059,11 +10077,17 @@ Explicitly loading a profile whose stored sets don't cover the
 connected screens works, but the state loads *dirty* until you
 update the profile on this hardware or return to a covered set.
 
+:::unreleased
+Its Screen pins are kept for the screen counts it was saved for, so
+on a count it was not saved for its Spaces are placed as Spaces
+with no pin.
+:::
+
 A screen setup belongs to one profile. `save_profile` (unless
 another profile owns the set), `load_profile` of a profile saved
 for as many screens, and creating a profile hand the connected set
 to that profile and remove it from every other
-profile with that count.
+profile.
 
 A set a profile takes keeps the order its previous owner stored and
 carries none of that owner's pins; the profile that takes it applies
@@ -10078,7 +10102,7 @@ loads it today (the alphabetically first). After that, start-up, a
 screen change and a Desktop binding never move a set, so two
 hand-edited profiles that hold the same set still resolve as
 before. A profile left with no set is *dormant*:
-its file keeps `"monitor_sets": []` beside `"monitor_count"`, it is
+its file keeps `"monitor_sets": []` beside the count it knows, it is
 never picked by its screens (a Desktop binding still loads it), it
 still loads by name, and it takes a set back on its next load.
 
@@ -10148,7 +10172,7 @@ stripped, grouped by namespace — `set_gap_override` becomes
   "monitor_sets": [
     { "monitors": ["Built-in Retina Display:1728x1117"] }
   ],
-  "space_monitor_map": { "2": "1" },  // Space → screen number (sparse)
+  "space_monitor_map": { "2": ["1/1"] },  // Space → number per count
   "main_spaces": ["1"],       // follow the main screen
   "fallback_space": "1",      // rehome target
   "saved_at": "2026-07-04T12:00:00Z",
@@ -10213,11 +10237,23 @@ stripped, grouped by namespace — `set_gap_override` becomes
 ```
 
 `space_monitor_map` sits at the profile's top level, beside
-`monitor_sets`, and pins each Space to a screen NUMBER: `"2": "2"`
-pins Space 2 to Screen 2, `"3": "1#2"` to area 2 of Screen 1. A
-monitor set lists its screens in the order that numbers them, so
-Screen 1 is the first fingerprint in `monitors`, and every set the
-profile holds shares the one map. Reorder `monitors` to renumber
+`monitor_sets`, and pins each Space to a screen NUMBER. A monitor
+set lists its screens in the order that numbers them, so Screen 1
+is the first fingerprint in `monitors`, and the sets of one screen
+count share that count's pins.
+
+:::unreleased
+Each Space holds a list of numbers, at most one per screen count:
+`"2": ["2/2"]` pins Space 2 to Screen 2 of two screens, `"3":
+["1/1", "2/1#2"]` pins Space 3 to the only screen at one screen and
+to area 2 of Screen 1 at two. A stored number is `C/N`, or `C/N#id`
+for an area, C the screen count. A dormant profile keeps
+`"screen_counts"`, the counts it knows with no setup, where it kept
+`"monitor_count"`. A file an older release wrote crosses on its
+first read, each number taking the profile's screen count.
+:::
+
+Reorder `monitors` to renumber
 the screens. A file written by an older release crosses on its
 first read, numbering each screen by its place in the set's
 `monitors`; where two sets pinned one Space differently, the first

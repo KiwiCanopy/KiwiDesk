@@ -55,7 +55,9 @@ struct SessionScreenOrderTests {
                 monitorSets: [
                     MonitorSet(monitors: ["A:400x400", "B:400x400"])
                 ],
-                spaceMonitorMap: ["2": ScreenSlotKey(number: 2)!],
+                spaceMonitorMap: ScreenPins([
+                    "2": ScreenSlotKey(count: 2, number: 2)!
+                ]),
                 spaces: ["1", "2"],
                 spaceModes: ["1": .bsp, "2": .bsp],
                 settings: TilingSettings()
@@ -117,7 +119,7 @@ struct SessionScreenOrderTests {
         try loadWork(core)
         var settings = TilingSettings()
         settings.minWindowSizes = MinWindowSizes(all: .square(100))
-        settings.displayAreas[number: 1] = ScreenShares(
+        settings.displayAreas["2/1"] = ScreenShares(
             areas: [
                 ScreenArea(id: 0, x: 0, y: 0, w: 500, h: 1000),
                 ScreenArea(id: 1, x: 500, y: 0, w: 500, h: 1000),
@@ -171,7 +173,9 @@ struct SessionScreenOrderTests {
         let home = Profile(
             name: "Home",
             monitorSets: [MonitorSet(monitors: ["A:400x400", "B:400x400"])],
-            spaceMonitorMap: ["2": ScreenSlotKey(number: 2)!],
+            spaceMonitorMap: ScreenPins([
+                "2": ScreenSlotKey(count: 2, number: 2)!
+            ]),
             spaces: ["1", "2"],
             spaceModes: ["1": .bsp, "2": .bsp],
             settings: TilingSettings()
@@ -251,7 +255,9 @@ struct SessionScreenOrderTests {
         #expect(core.screenNumber(of: left.id) == 1)
         #expect(core.screenNumber(of: right.id) == 2)
         #expect(core.screenNumber(of: newcomer.id) == 3)
-        #expect(core.spacePins["2"] == "B:400x400")
+        // Work keeps no arrangement for three screens, so none of
+        // its two-screen pins applies there (#3644).
+        #expect(core.spacePins["2"] == nil)
         // A Save stores the order it was live under.
         try core.persistProfile(named: "Three", modes: nil)
         let three = try core.profiles.read(name: "Three")
@@ -297,12 +303,15 @@ struct SessionScreenOrderTests {
         )
         #expect(core.spacePins[seed] == extra.fingerprint)
         #expect(
-            core.storedPins()[seed] == ScreenSlotKey(number: 3)
+            core.storedPins()[seed] == ScreenSlotKey(count: 3, number: 3)
         )
         try core.persistProfile(named: "Three", modes: nil)
         let three = try core.profiles.read(name: "Three")
         #expect(three.spaces.contains(seed))
-        #expect(three.spaceMonitorMap[seed] == ScreenSlotKey(number: 3))
+        #expect(
+            three.spaceMonitorMap.view(count: 3)[seed]
+                == ScreenSlotKey(count: 3, number: 3)
+        )
         #expect(
             three.monitorSets.map(\.monitors)
                 == [["A:400x400", "B:400x400", "C:400x400"]]

@@ -46,7 +46,7 @@ struct LayerGestureMigrationTests {
         Profile(
             name: "Work",
             monitorSets: [],
-            dormantCount: 1,
+            screenCounts: [1],
             spaceModes: [:],
             settings: TilingSettings()
         )

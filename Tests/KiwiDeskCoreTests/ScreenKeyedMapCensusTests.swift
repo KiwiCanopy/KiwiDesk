@@ -13,7 +13,7 @@ import Testing
 /// `isScreenKeyed` names by type and a new type joins.
 @Suite("Screen-keyed map census (#3517)")
 struct ScreenKeyedMapCensusTests {
-    private static let gone = "3#1"
+    private static let gone = "3/3#1"
 
     /// The dotted paths of every screen-keyed map under `value`.
     private func screenKeyedMaps(
@@ -41,7 +41,7 @@ struct ScreenKeyedMapCensusTests {
     }
 
     /// An area in scope, whose entries every map keeps.
-    private static let kept = "1#1"
+    private static let kept = "2/1#1"
 
     /// Settings with every screen-keyed map holding `keys`.
     private func fill(_ keys: [String] = [gone]) -> TilingSettings {
@@ -70,7 +70,7 @@ struct ScreenKeyedMapCensusTests {
         var kept = fill([Self.gone, Self.kept])
         let maps = screenKeyedMaps(in: kept)
         kept.keepScreenEdges(
-            in: ScreenEdgeScope(screens: ["1", "1#1"])
+            in: ScreenEdgeScope(screens: ["2/1", "2/1#1"])
         )
         for path in maps {
             #expect(

@@ -6,10 +6,17 @@ import Foundation
 /// takes the split of the number `order` gives it, twins the lower
 /// number's; a screen no number reaches draws whole.
 extension Dictionary where Key == String, Value == ScreenShares {
-    /// The shares Screen `number` holds.
-    public subscript(number number: Int) -> ScreenShares? {
-        get { self[String(number)] }
-        set { self[String(number)] = newValue }
+    /// The shares Screen `number` holds at `order`'s count (#3644);
+    /// nil, and a write ignored, for a number past the order.
+    public subscript(
+        number number: Int,
+        in order: ScreenOrder
+    ) -> ScreenShares? {
+        get { order.key(number: number).flatMap { self[$0.description] } }
+        set {
+            guard let key = order.key(number: number) else { return }
+            self[key.description] = newValue
+        }
     }
 
     /// The verdict on the split the screen `fingerprint` takes under
@@ -22,7 +29,7 @@ extension Dictionary where Key == String, Value == ScreenShares {
     ) -> ScreenSplit.Verdict {
         guard let number = order.number(of: fingerprint),
             let size = ScreenShares.size(of: fingerprint),
-            let shares = self[number: number]
+            let shares = self[number: number, in: order]
         else { return .whole }
         return ScreenSplit.verdict(
             shares.resolved(width: size.width, height: size.height),
@@ -90,12 +97,12 @@ extension Dictionary where Key == String, Value == ScreenShares {
         guard let number = order.number(of: fingerprint),
             let size = ScreenShares.size(of: fingerprint)
         else { return false }
-        self[number: number] = split.map {
+        self[number: number, in: order] = split.map {
             ScreenShares(
                 $0,
                 width: size.width,
                 height: size.height,
-                keeping: self[number: number]
+                keeping: self[number: number, in: order]
             )
         }
         return true

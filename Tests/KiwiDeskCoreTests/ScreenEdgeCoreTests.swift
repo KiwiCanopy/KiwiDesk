@@ -76,11 +76,11 @@ struct ScreenEdgeCoreTests {
         core.tiler.visibleBounds = { _ in visible }
         core.tiler.settings.barEdge = .top
         core.tiler.settings.kiwishelf.thickness = 40
-        core.tiler.settings.spaceBarStyle.edgeOverride = ["1": .left]
+        core.tiler.settings.spaceBarStyle.edgeOverride = ["1/1": .left]
         let space = Space(id: SpaceID("1"), mode: .bsp)
-        core.tiler.screenSlot = { _ in "1" }
+        core.tiler.screenSlot = { _ in "1/1" }
         let onA = core.tiler.layoutBounds(on: screen, for: space)
-        core.tiler.screenSlot = { _ in "2" }
+        core.tiler.screenSlot = { _ in "2/2" }
         let onB = core.tiler.layoutBounds(on: screen, for: space)
         let reserve = core.tiler.settings.kiwishelf.reservation
         #expect(onA.minX == visible.minX + reserve)
@@ -98,11 +98,11 @@ struct ScreenEdgeCoreTests {
         defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         // Another screen's edge leaves this one on the bar's.
         core.tiler.settings.spaceBarStyle.edgeOverride = [
-            "2": .left
+            "2/2": .left
         ]
         core.updateBars()
         #expect(core.spaceBars.shownStrips.first?.edge == .top)
-        core.tiler.settings.spaceBarStyle.edgeOverride = ["1": .left]
+        core.tiler.settings.spaceBarStyle.edgeOverride = ["1/1": .left]
         core.updateBars()
         let space = try #require(core.spaceBars.shownStrips.first)
         let app = try #require(core.appBars.shownStrips.first)
@@ -129,7 +129,7 @@ struct ScreenEdgeCoreTests {
     func floatRegionPerScreen() throws {
         let (core, _, _) = try #require(makeCore(mode: .floating))
         defer { NativeSpaces.currentSpaceIsUserOverride = nil }
-        core.tiler.settings.spaceBarStyle.edgeOverride = ["1": .left]
+        core.tiler.settings.spaceBarStyle.edgeOverride = ["1/1": .left]
         core.updateBars()
         let space = try #require(
             core.state.workspaces.space(of: Self.window)
@@ -152,7 +152,7 @@ struct ScreenEdgeCoreTests {
         #expect(
             core.tiler.screenSlot(screen) == core.screenSlot(of: display.id)
         )
-        #expect(core.tiler.screenSlot(screen) == "1")
+        #expect(core.tiler.screenSlot(screen) == "1/1")
         core.state.apply(.displaysChanged([]))
         #expect(core.tiler.screenSlot(screen) == nil)
     }
@@ -167,7 +167,7 @@ struct ScreenEdgeCoreTests {
         let (core, display, _) = try #require(makeCore(mode: .bsp))
         defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         #expect(core.spaceSlideAxis(on: display.id) == .horizontal)
-        core.tiler.settings.spaceBarStyle.edgeOverride = ["1": .left]
+        core.tiler.settings.spaceBarStyle.edgeOverride = ["1/1": .left]
         #expect(core.spaceSlideAxis(on: display.id) == .vertical)
     }
 
