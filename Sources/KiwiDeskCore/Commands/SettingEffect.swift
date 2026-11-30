@@ -62,13 +62,52 @@ public enum EffectLeaf: Hashable, Sendable, CaseIterable {
     /// moves it.
     public var path: [String] { Self.paths[self] ?? [] }
 
+    /// The map a screen's or area's own value of this leaf is kept
+    /// in (#3517), nil for a leaf no screen overrides: a write
+    /// scoped to screen `k` touches this path plus `k`.
+    public var screenPath: [String]? { Self.screenPaths[self] }
+
     /// The covered leaf at a keep pointer path, if any.
     public static func at(_ path: [String]) -> EffectLeaf? {
         leaves[path]
     }
 
+    /// The covered leaf and the screen a screen-scoped pointer
+    /// names, if any.
+    public static func onScreen(
+        _ path: [String]
+    ) -> (leaf: EffectLeaf, screen: String)? {
+        guard let screen = path.last,
+            let leaf = screenLeaves[Array(path.dropLast())]
+        else { return nil }
+        return (leaf, screen)
+    }
+
+    /// Every leaf the probe's two writes differ in — one, for a
+    /// setter that writes its leaf alone (`SettingEffectTests`).
+    static func probe(_ leaf: EffectLeaf, on screen: String?) -> [[String]] {
+        var a = TilingSettings()
+        var b = TilingSettings()
+        leaf.write(.always, .slide, into: &a, on: screen)
+        leaf.write(.hidden, .fade, into: &b, on: screen)
+        return KeepPointer.diff(a.keepJSON, b.keepJSON)
+    }
+
+    static let probeScreen = "1"
+
     private static let paths: [EffectLeaf: [String]] = Dictionary(
-        uniqueKeysWithValues: allCases.map { ($0, $0.probedPath) }
+        uniqueKeysWithValues: allCases.map {
+            ($0, [KeepRoot.settings] + (probe($0, on: nil).first ?? []))
+        }
+    )
+
+    private static let screenPaths: [EffectLeaf: [String]] = Dictionary(
+        uniqueKeysWithValues: allCases.compactMap { leaf in
+            guard leaf.screenScoped,
+                let full = probe(leaf, on: probeScreen).first
+            else { return nil }
+            return (leaf, [KeepRoot.settings] + full.dropLast())
+        }
     )
 
     private static let leaves: [[String]: EffectLeaf] = Dictionary(
@@ -76,86 +115,42 @@ public enum EffectLeaf: Hashable, Sendable, CaseIterable {
         uniquingKeysWith: { first, _ in first }
     )
 
-    private var probedPath: [String] {
-        var a = TilingSettings()
-        var b = TilingSettings()
-        write(0, into: &a)
-        write(1, into: &b)
-        let leaf = KeepPointer.diff(a.keepJSON, b.keepJSON).first ?? []
-        return [KeepRoot.settings] + leaf
-    }
+    private static let screenLeaves: [[String]: EffectLeaf] = Dictionary(
+        screenPaths.map { ($0.value, $0.key) },
+        uniquingKeysWith: { first, _ in first }
+    )
 
-    /// Writes one of two distinct values, through the setter Settings
-    /// and the verb share.
-    private func write(_ pick: Int, into settings: inout TilingSettings) {
-        let shown: ShelfVisibility = pick == 0 ? .always : .hidden
+    /// Whether a screen or area holds a value of its own.
+    private var screenScoped: Bool {
         switch self {
-        case .spaceBarVisibility:
+        case .spaceBarVisibility, .appBarVisibility: return true
+        case .pocketVisibility, .revealStyle: return false
+        }
+    }
+
+    /// Writes a value through the setter Settings and the verb
+    /// share, on `screen` where one is named.
+    private func write(
+        _ shown: ShelfVisibility,
+        _ style: KiwiShelf.RevealStyle,
+        into settings: inout TilingSettings,
+        on screen: String?
+    ) {
+        switch (self, screen) {
+        case (.spaceBarVisibility, nil):
             settings.spaceBarStyle.setVisibility(shown)
-        case .appBarVisibility(let mode):
+        case (.spaceBarVisibility, let screen?):
+            settings.spaceBarStyle.setVisibility(shown, on: screen)
+        case (.appBarVisibility(let mode), nil):
             settings.setAppBarVisibility(shown, in: mode)
-        case .pocketVisibility:
+        case (.appBarVisibility(let mode), let screen?):
+            guard let path = TilingSettings.appBarPath(for: mode)
+            else { return }
+            settings[keyPath: path].setVisibility(shown, on: screen)
+        case (.pocketVisibility, _):
             settings.kiwishelf.pocketVisibility = shown
-        case .revealStyle:
-            settings.kiwishelf.revealStyle = pick == 0 ? .slide : .fade
+        case (.revealStyle, _):
+            settings.kiwishelf.revealStyle = style
         }
-    }
-}
-
-extension TilingSettings {
-    /// The effect at a keep pointer path, nil where the leaf is not
-    /// covered or takes effect as named.
-    public func effect(at path: [String]) -> SettingEffect? {
-        EffectLeaf.at(path).flatMap(effect(of:))
-    }
-
-    /// Why `leaf`'s stored value does not take effect as named on
-    /// some screen in some layout — the ONE verdict Settings' notes
-    /// and the setter's change report both read (#3066 ruling 4). A
-    /// visibility is judged only while its own value is Auto, so a
-    /// screen's own Auto never notes another value.
-    public func effect(of leaf: EffectLeaf) -> SettingEffect? {
-        switch leaf {
-        case .spaceBarVisibility:
-            guard spaceBarStyle.visibility == .auto else { return nil }
-            return besideAlways(.space, in: LayoutMode.allCases)
-        case .appBarVisibility(let mode):
-            guard appBarVisibility(in: mode) == .auto else { return nil }
-            return besideAlways(.app, in: [mode])
-        case .pocketVisibility:
-            guard kiwishelf.pocketVisibility == .auto else { return nil }
-            let kept = screenVariants.contains { screen in
-                LayoutMode.allCases.contains {
-                    screen.barKeepsAutoPocket(in: $0, on: nil)
-                }
-            }
-            return kept
-                ? SettingEffect(
-                    .barOnPocketEdge,
-                    playsAs: .string(ShelfVisibility.always.rawValue)
-                ) : nil
-        case .revealStyle:
-            if !someBarHides { return SettingEffect(.noBarHides) }
-            let played = kiwishelf.playedRevealStyle
-            return played == kiwishelf.revealStyle
-                ? nil
-                : SettingEffect(.noPlate, playsAs: .string(played.rawValue))
-        }
-    }
-
-    /// An Auto `bar` an Always bar on its edge keeps shown, on some
-    /// screen in one of `modes` (#761).
-    private func besideAlways(
-        _ bar: ShelfBar,
-        in modes: [LayoutMode]
-    ) -> SettingEffect? {
-        let kept = screenVariants.contains { screen in
-            modes.contains { screen.autoReadsAlways(bar, in: $0, on: nil) }
-        }
-        return kept
-            ? SettingEffect(
-                .besideAlwaysBar,
-                playsAs: .string(ShelfVisibility.always.rawValue)
-            ) : nil
     }
 }

@@ -116,6 +116,25 @@ struct SettingEffectVerbTests {
         )
     }
 
+    @Test("a screen-scoped write carries its screen's effect")
+    func screenScoped() throws {
+        let core = try core {
+            $0.setAppBarVisibility(.always, in: .scrolling)
+        }
+        let response = KeepFixture.report(
+            core,
+            "space_bar.set_visibility",
+            [.string("auto"), .string("1")]
+        )
+        #expect(response.isSuccess, "\(response.error ?? "")")
+        let prefix = KeepPointer.string(
+            EffectLeaf.spaceBarVisibility.screenPath ?? []
+        )
+        let leaf = KeepFixture.leaf(response, prefix + "/")
+        #expect(leaf != nil, "no screen-scoped leaf touched")
+        #expect(leaf?.effect == kept)
+    }
+
     @Test("a layout's App Bar verb carries beside_always_bar")
     func appBar() throws {
         let core = try core { $0.spaceBarStyle.setVisibility(.always) }

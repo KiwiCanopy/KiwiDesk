@@ -54,7 +54,11 @@ struct SetterNoteTests {
     func wiring() throws {
         let needles: [String: [String]] = [
             "Sources/KiwiDesk/CLIMain.swift": [
-                "letrequest=CommandRequest.reporting(",
+                "letkind=APIReference.entry(named:command)"
+                    + ".map(APIReference.kind(of:))"
+                    + "letrequest=kind==.query"
+                    + "?CommandRequest(command:command,args:sent)"
+                    + ":CommandRequest.reporting(command,args:sent)",
                 "fornoteinSetterNote.lines(response.changes){"
                     + "FileHandle.standardError.write(",
             ],

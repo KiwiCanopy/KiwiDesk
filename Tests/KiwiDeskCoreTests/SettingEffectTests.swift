@@ -43,6 +43,41 @@ struct SettingEffectTests {
         }
     }
 
+    @Test("each probe writes its leaf alone, on a screen too")
+    func probeTouchesOneLeaf() {
+        for leaf in EffectLeaf.allCases {
+            #expect(EffectLeaf.probe(leaf, on: nil).count == 1, "\(leaf)")
+            guard let scoped = leaf.screenPath else { continue }
+            #expect(
+                EffectLeaf.probe(leaf, on: EffectLeaf.probeScreen).count
+                    == 1,
+                "\(leaf) on a screen"
+            )
+            let path = scoped + ["2"]
+            #expect(EffectLeaf.onScreen(path)?.leaf == leaf)
+            #expect(EffectLeaf.onScreen(path)?.screen == "2")
+        }
+        #expect(EffectLeaf.spaceBarVisibility.screenPath != nil)
+        #expect(EffectLeaf.revealStyle.screenPath == nil)
+    }
+
+    @Test("a screen's own Auto is judged on that screen")
+    func screenScoped() {
+        var settings = apart()
+        settings.setAppBarVisibility(.always, in: .scrolling)
+        settings.spaceBarStyle.setVisibility(.always)
+        settings.spaceBarStyle.setVisibility(.auto, on: "2")
+        let path =
+            (EffectLeaf.spaceBarVisibility.screenPath ?? []) + ["2"]
+        #expect(
+            settings.effect(at: path)
+                == SettingEffect(.besideAlwaysBar, playsAs: always)
+        )
+        // Another edge on that screen keeps it apart.
+        settings.appBarStyle.setEdge(.left)
+        #expect(settings.effect(at: path) == nil)
+    }
+
     @Test("an Auto bar beside an Always one plays as Always")
     func besideAlways() {
         var settings = apart()

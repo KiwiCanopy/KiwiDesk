@@ -128,11 +128,14 @@ private func runSocketCommand(
     }
     rest = CLIPathArguments.resolved(rest, command: command)
     let args = rest.map { JSONValue.string($0) }
-    // The report carries a setter's note (#3066).
-    let request = CommandRequest.reporting(
-        command,
-        args: args.isEmpty ? nil : args
-    )
+    // The report carries a setter's note (#3066); a query changes
+    // nothing, so it asks for none.
+    let sent = args.isEmpty ? nil : args
+    let kind = APIReference.entry(named: command).map(APIReference.kind(of:))
+    let request =
+        kind == .query
+        ? CommandRequest(command: command, args: sent)
+        : CommandRequest.reporting(command, args: sent)
 
     let client: SocketClient
     do {
