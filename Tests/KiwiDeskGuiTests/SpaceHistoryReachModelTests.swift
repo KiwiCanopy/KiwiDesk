@@ -45,7 +45,7 @@ struct SpaceHistoryReachModelTests {
             profileID: .legacy(name: name),
             counts: [count],
             sets: [],
-            isDefault: false,
+            defaultCounts: [],
             matchesLive: false,
             matchesConnectedCount: false,
             spaceCount: 0,

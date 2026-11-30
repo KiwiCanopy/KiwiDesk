@@ -62,11 +62,11 @@ public enum DesktopBindingRefusal: Error {
             let counted =
                 saved.count == 1
                 ? "profile '\(saved[0].name)' is for "
-                    + ProfileSaveError.spelled(saved[0].counts)
+                    + Profile.spelled(saved[0].counts)
                 : "profiles "
                     + saved.map {
                         "'\($0.name)' for "
-                            + ProfileSaveError.spelled($0.counts)
+                            + Profile.spelled($0.counts)
                     }
                     .joined(separator: ", ")
             return

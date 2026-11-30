@@ -44,7 +44,7 @@ extension KiwiCore {
         {
             return .fail(
                 "profile '\(profile)' is saved for "
-                    + "\(ProfileSaveError.spelled(saved.screenCounts)) "
+                    + "\(Profile.spelled(saved.screenCounts)) "
                     + "screen(s); the setup names \(setup.count)"
             )
         }

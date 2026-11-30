@@ -37,13 +37,32 @@ extension ProfileManager {
         _ profile: Profile,
         in ids: [Int: ProfileID]
     ) -> Bool {
-        ids.contains { $0.value == profile.id && profile.knows(count: $0.key) }
+        !defaultCounts(of: profile, in: ids).isEmpty
+    }
+
+    /// The counts `ids` names `profile` the default for, among the
+    /// counts it knows: a reader asking about one count asks this,
+    /// never `isDefault` beside a count of its own.
+    public static func defaultCounts(
+        of profile: Profile,
+        in ids: [Int: ProfileID]
+    ) -> Set<Int> {
+        let own = ids.filter { count, id in
+            id == profile.id && profile.knows(count: count)
+        }
+        return Set(own.keys)
     }
 
     /// Makes `name` the default for `count` screens on this Mac — the
     /// one writer, so a count has one default by construction.
     func setDefault(name: String, count: Int) throws {
         let chosen = try read(name: name)
+        guard chosen.knows(count: count) else {
+            throw ProfileSaveError.screenCountMismatch(
+                expected: chosen.screenCounts,
+                live: count
+            )
+        }
         try updateMachine { $0.defaultProfiles[count] = chosen.id }
     }
 

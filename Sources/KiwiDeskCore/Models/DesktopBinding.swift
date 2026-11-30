@@ -99,7 +99,8 @@ public struct DesktopBinding: Hashable, Sendable, Codable {
     }
 
     /// Whether two entries' counts meet: both pending, or both known
-    /// and sharing a count.
+    /// and sharing a count. The overlap form stands only until an
+    /// entry carries its own count (#3644 ▸ ruling 6).
     static func overlap(_ a: Set<Int>?, _ b: Set<Int>?) -> Bool {
         guard let a, let b else { return a == nil && b == nil }
         return !a.isDisjoint(with: b)

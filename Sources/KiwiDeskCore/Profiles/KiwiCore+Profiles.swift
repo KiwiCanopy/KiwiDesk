@@ -8,14 +8,9 @@ enum ProfileSaveError: Error, CustomStringConvertible {
         switch self {
         case .screenCountMismatch(let expected, let live):
             return
-                "profile is for \(Self.spelled(expected)) screen(s), "
+                "profile is for \(Profile.spelled(expected)) screen(s), "
                 + "\(live) connected"
         }
-    }
-
-    /// `counts` for a machine reply, ascending: `2`, `1 or 2`.
-    static func spelled(_ counts: Set<Int>) -> String {
-        counts.sorted().map(String.init).joined(separator: " or ")
     }
 }
 

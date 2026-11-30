@@ -39,7 +39,7 @@ struct PerScreenAreaNameTests {
                 profileID: .legacy(name: "Desk"),
                 counts: [1],
                 sets: [[wide.fingerprint], [gone]],
-                isDefault: false,
+                defaultCounts: [],
                 matchesLive: false,
                 matchesConnectedCount: false,
                 spaceCount: 0,

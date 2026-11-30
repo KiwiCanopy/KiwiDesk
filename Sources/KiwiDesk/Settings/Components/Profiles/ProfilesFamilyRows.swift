@@ -118,7 +118,7 @@ struct ProfilesFamilyRows {
             (
                 summary.matchesLive ? 0 : 1,
                 summary.matchesConnectedCount ? 0 : 1,
-                summary.counts.min() ?? 0,
+                summary.lowestCount,
                 summary.name
             )
         }

@@ -252,26 +252,32 @@ struct ProfileSummary: Identifiable {
     let sets: [[String]]
     /// Holds no screen combination (#1530).
     var isDormant = false
-    /// This Mac's default for its count (#3648); a dormant one
-    /// may be.
-    let isDefault: Bool
+    /// The counts it is this Mac's default for (#3648, #3644); a
+    /// dormant one may be.
+    let defaultCounts: Set<Int>
     let matchesLive: Bool
     let matchesConnectedCount: Bool
     let spaceCount: Int
     let shortcutOverrideCount: Int
     var id: String { name }
 
-    /// Whether it knows `count` screens; one that knows none
-    /// answers for zero, as `Profile.knows(count:)` does.
-    func knows(count: Int) -> Bool {
-        counts.isEmpty ? count == 0 : counts.contains(count)
+    /// Whether it is this Mac's default for some count.
+    var isDefault: Bool { !defaultCounts.isEmpty }
+
+    /// Whether it knows `count` screens: its counts are
+    /// `Profile.screenCounts`, which names 0 for a profile that knows
+    /// no screens.
+    func knows(count: Int) -> Bool { counts.contains(count) }
+
+    /// The one count a caption or an order naming a single number
+    /// takes: `connected` where the profile knows it, else its
+    /// lowest. Every GUI reader collapsing `counts` goes through it.
+    func shownCount(connected: Int) -> Int {
+        knows(count: connected) ? connected : lowestCount
     }
 
-    /// The count a caption naming one number names: `connected`
-    /// where the profile knows it, else its lowest.
-    func shownCount(connected: Int) -> Int {
-        knows(count: connected) ? connected : counts.min() ?? 0
-    }
+    /// Its lowest count, the order key where no count is connected.
+    var lowestCount: Int { counts.min() ?? 0 }
 }
 
 /// Unparseable profile with failure cause (#246).

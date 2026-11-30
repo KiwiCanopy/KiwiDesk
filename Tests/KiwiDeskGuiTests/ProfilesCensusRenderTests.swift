@@ -28,7 +28,7 @@ struct ProfilesCensusRenderTests {
             profileID: .legacy(name: name),
             counts: [1],
             sets: [],
-            isDefault: false,
+            defaultCounts: [],
             matchesLive: false,
             // One screen against this suite's one census screen,
             // so every fixture profile ties on the count key and

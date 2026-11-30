@@ -289,8 +289,10 @@ public struct Profile: Codable, Sendable, Equatable {
         _ set: MonitorSet,
         reordering: Bool = false
     ) -> Bool {
+        // One count per profile until #3644 stores more; a profile
+        // that knows no screens yet takes any.
         let counts = screenCounts
-        guard counts.isEmpty || counts.contains(set.monitors.count)
+        guard counts == [0] || counts.contains(set.monitors.count)
         else { return false }
         if let at = monitorSets.firstIndex(where: { $0.matches(set) }) {
             if reordering { monitorSets[at] = set }

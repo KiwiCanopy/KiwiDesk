@@ -26,8 +26,8 @@ extension SettingsModel {
                 counts: profile.screenCounts,
                 sets: profile.monitorSets.map(\.sortedKey),
                 isDormant: profile.isDormant,
-                isDefault: ProfileManager.isDefault(
-                    profile,
+                defaultCounts: ProfileManager.defaultCounts(
+                    of: profile,
                     in: defaults
                 ),
                 matchesLive: profile.monitorSets.contains {

@@ -91,4 +91,27 @@ struct DormantProfileModelTests {
         )
         #expect(!json.contains("monitor_count"))
     }
+
+    /// A profile saved while no screen was known (#3644): its one
+    /// count is 0, as `monitorCount` 0 was, so every reader of the
+    /// count set — `knows`, the filing count, the binding overlap —
+    /// answers for zero screens alike.
+    @Test("A profile that knows no screen knows count 0")
+    func zeroCountProfile() {
+        let profile = Profile(
+            name: "bare",
+            monitorSets: [],
+            spaceModes: [:],
+            settings: TilingSettings()
+        )
+        #expect(profile.screenCounts == [0])
+        #expect(profile.knows(count: 0))
+        #expect(!profile.knows(count: 1))
+        #expect(profile.filingCount(connected: 0) == 0)
+        #expect(profile.filingCount(connected: 2) == 0)
+        #expect(profile.sets(count: 0).isEmpty)
+        #expect(Profile.spelled(profile.screenCounts) == "0")
+        #expect(DesktopBinding.overlap([0], profile.screenCounts))
+        #expect(!DesktopBinding.overlap([1], profile.screenCounts))
+    }
 }

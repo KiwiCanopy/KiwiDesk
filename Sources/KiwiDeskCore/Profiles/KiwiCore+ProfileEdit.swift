@@ -110,7 +110,7 @@ extension KiwiCore {
         // no per-Mac default or last used (#3648).
         copy.isStarterSetup = false
         // A 0-screen source has no count to keep dormant (#335).
-        if !copy.screenCounts.isEmpty {
+        if !copy.knows(count: 0) {
             for set in copy.monitorSets { copy.release(set.monitors) }
         }
         // A copy touches no global file, so a follower's copy whose

@@ -89,7 +89,7 @@ extension SettingsModel {
     var countDefault: String? {
         let count = connectedScreenCount
         return profileSummaries.first {
-            $0.knows(count: count) && $0.isDefault
+            $0.defaultCounts.contains(count)
         }?.name
     }
 
