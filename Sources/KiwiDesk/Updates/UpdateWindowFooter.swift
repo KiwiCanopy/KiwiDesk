@@ -37,7 +37,7 @@ struct UpdateWindowFooter: View {
                 )
             )
             .font(.system(size: 11))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(SettingsTheme.ink2)
         case .downloading(let received, let expected):
             progress(
                 fraction: expected.map {
@@ -52,7 +52,7 @@ struct UpdateWindowFooter: View {
         case .failed(let failure):
             Label {
                 Text(Self.failureText(failure))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(SettingsTheme.ink2)
             } icon: {
                 Image(systemName: "exclamationmark.triangle")
                     .foregroundStyle(SettingsTheme.warningInk)
@@ -74,7 +74,7 @@ struct UpdateWindowFooter: View {
             .accessibilityLabel(text)
             Text(text)
                 .font(.system(size: 12))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(SettingsTheme.ink2)
                 .accessibilityHidden(true)
         }
     }
@@ -157,7 +157,6 @@ struct UpdateWindowFooter: View {
         case .downloading, .preparing, .installing:
             Button(L("update.window.cancel", "Cancel"), action: session.cancel)
                 .settingsActionButton()
-                .updateActionGround()
                 .keyboardShortcut(.cancelAction)
                 .disabled(!session.canCancel)
                 .accessibilityFocused($answerFocused)
@@ -173,7 +172,6 @@ struct UpdateWindowFooter: View {
     private var later: some View {
         Button(L("update.window.later", "Later"), action: session.later)
             .settingsActionButton()
-            .updateActionGround()
             .keyboardShortcut(.cancelAction)
     }
 
@@ -212,7 +210,7 @@ struct WhatsNewFooter: View {
 
 extension View {
     /// Every update window's pinned footer bar: on the window's
-    /// glass with no ground of its own, set off by its hairline
+    /// ground with no ground of its own, set off by its hairline
     /// (#3111).
     func updateFooterBar() -> some View {
         padding(.horizontal, 16)

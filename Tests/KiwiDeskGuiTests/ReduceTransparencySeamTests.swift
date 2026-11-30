@@ -188,7 +188,7 @@ struct ReduceTransparencySeamTests {
     /// and why — a row reading it for its reason is the same value,
     /// not a second gate; a second `glassGround` gate cannot.
     private static let allowedGuiReaders: [String: String] = [
-        "GlassChrome.swift": "gates the glass branch and its inks (#3650)",
+        "GlassChrome.swift": "gates the glass branch",
         "PanelGlass.swift": "takes the panels' Fill inks down (#2569)",
         // A grey under the same OS value, not a second gate (#1418).
         "GlassCard.swift": "greys the Liquid Glass row with its reason",

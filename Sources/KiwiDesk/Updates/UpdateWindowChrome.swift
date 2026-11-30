@@ -97,9 +97,9 @@ enum UpdateWindowChrome {
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
-        // The glass ground draws the window's backdrop (#1849).
-        window.isOpaque = false
-        window.backgroundColor = .clear
+        // The card ground is opaque (#3734); the window's own
+        // background matches it under the content's edges.
+        window.backgroundColor = NSColor(SettingsTheme.card)
         window.title = L("update.window.window_title", "KiwiDesk Update")
         window.isReleasedWhenClosed = false
         window.animationBehavior = .documentWindow
