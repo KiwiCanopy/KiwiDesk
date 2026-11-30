@@ -46,29 +46,9 @@ extension KiwiCore {
                 self.refreshConfigIssues()
             }
         case "set_default_profile":
-            return namedProfileCommand(args) { name in
-                let profile = try self.profiles.read(name: name)
-                let connected = self.liveFingerprints.count
-                // Files under the connected count, any profile
-                // (#3644); with no screen known, its one count.
-                guard
-                    let count = connected > 0
-                        ? connected
-                        : profile.filingCount(connected: connected)
-                else {
-                    throw ProfileSaveError.screenCountMismatch(
-                        expected: profile.screenCounts,
-                        live: connected
-                    )
-                }
-                try self.profiles.setDefault(name: name, count: count)
-            }
+            return setDefaultProfileCommand(args)
         case "list_profiles":
-            return .ok(
-                .array(
-                    profiles.list().map { .string($0) }
-                )
-            )
+            return .ok(.array(profileRows()))
         case "get_profile_status":
             return .ok(
                 .object([

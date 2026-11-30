@@ -9712,6 +9712,7 @@ end)
 - `delete_profile(name)` — a name string.
 - `set_default_profile(name)` — a name string (sets the profile to
   load for this screen count when no exact match exists).
+- `list_profiles()` — nothing.
 
 **Does:**
 
@@ -9724,6 +9725,14 @@ end)
   a count reverts that count to its built-in Standard.
 - `set_default_profile` marks a profile as the fallback for the
   connected screen count.
+- `list_profiles` returns every profile by name.
+
+:::unreleased
+`list_profiles` returns one `{name, screen_counts, default_counts}`
+table per profile, sorted by name: `screen_counts` lists the screen
+counts the profile knows, empty for a profile file that does not
+read, and `default_counts` the counts it is this Mac's default for.
+:::
 
 `save_profile` and `load_profile` also hand the connected screen
 setup to that profile (see [Profile Screen
@@ -9731,7 +9740,10 @@ Setups](#profile-screen-setups)).
 
 :::unreleased
 `set_default_profile` sets **this Mac's** default for the connected
-screen count, whatever counts the profile knows, stored in this Mac's own folder, so two Macs sharing a
+screen count, or for the count its optional second argument names (a
+whole number from 1), whatever counts the profile knows; a `nil` or
+`""` name clears that count's default instead, as Settings ▸ Screens
+▸ New screens' Ask each time does. It is stored in this Mac's own folder, so two Macs sharing a
 profile folder keep their own. It accepts a profile that holds no
 setup. Saving, deleting or claiming a setup never sets or moves a
 default; deleting the default leaves its count with none.
@@ -9751,6 +9763,7 @@ KiwiDesk.save_profile("Developer Rig")
 KiwiDesk.load_profile("Developer Rig")
 KiwiDesk.delete_profile("Developer Rig")
 KiwiDesk.set_default_profile("Developer Rig")
+KiwiDesk.set_default_profile("Developer Rig", 1)
 ```
 
 **Profiles are the single source of truth for tiling.** A profile
@@ -10170,6 +10183,11 @@ and loads for that count's screens when no profile holds them.
   connected setup comes first, then the rest by screen count, then
   by the screens' names, as Settings ▸ Profiles ▸ **Known screen
   setups** lists them.
+
+  :::unreleased
+  Each row also carries `screen_counts`, the screen counts its
+  profile knows.
+  :::
 - `forget_monitor_set` removes that exact combination from the
   profile holding it; every other setup, including
   ones sharing a screen, stays. A binding kept in `bindings.json`

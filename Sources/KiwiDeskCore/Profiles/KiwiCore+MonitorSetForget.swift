@@ -227,7 +227,10 @@ extension KiwiCore {
         _ args: [JSONValue]
     ) -> CommandResponse {
         guard command == "forget_monitor_set" else {
-            return .ok(.array(knownMonitorSets().map(Self.row)))
+            let counts = screenCountsByProfile()
+            return .ok(
+                .array(knownMonitorSets().map { Self.row($0, counts) })
+            )
         }
         let screens = args.compactMap(\.stringValue)
         guard !screens.isEmpty, screens.count == args.count,
@@ -255,10 +258,16 @@ extension KiwiCore {
         }
     }
 
-    private static func row(_ set: KnownMonitorSet) -> JSONValue {
+    /// A setup's row; `screen_counts` names the counts its profile
+    /// knows (#3644).
+    private static func row(
+        _ set: KnownMonitorSet,
+        _ counts: [String: JSONValue]
+    ) -> JSONValue {
         .object([
             "screens": .array(set.monitors.map { .string($0) }),
             "profile": .string(set.profile),
+            "screen_counts": counts[set.profile] ?? .array([]),
             "connected": .bool(set.isConnected),
             "last_of_profile": .bool(set.isProfilesLast),
         ])

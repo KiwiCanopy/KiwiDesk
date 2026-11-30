@@ -101,7 +101,9 @@ struct CLICompleterTests {
                 ]),
                 "windows": .array([.object(["id": .number(4711)])]),
             ]),
-            "list_profiles": .array([.string("Dual Monitor")]),
+            "list_profiles": .array([
+                .object(["name": .string("Dual Monitor")])
+            ]),
             "look.list": .object([
                 "looks": .array([.object(["name": .string("Glass")])])
             ]),

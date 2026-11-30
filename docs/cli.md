@@ -1125,9 +1125,19 @@ reference](lua-reference.md#bind_profile_to_desktop)).
 
 `list_monitor_sets` prints the stored screen setups in the order
 Settings lists them: the connected one first, then by screen count,
-then by the screens' names. `forget_monitor_set` takes every screen
-fingerprint of one stored screen setup, as `list_monitor_sets`
-prints them
+then by the screens' names.
+
+:::unreleased
+`set_default_profile` takes a screen count after the name
+(`kiwidesk set_default_profile Desk 1`), and a blank name clears
+that count's default (`kiwidesk set_default_profile "" 2`);
+`list_profiles` and
+`list_monitor_sets` report screen counts
+([Lua reference](lua-reference.md#save_profile-load_profile-delete_profile-set_default_profile)).
+:::
+
+`forget_monitor_set` takes every screen fingerprint of one stored
+screen setup, as `list_monitor_sets` prints them
 (`kiwidesk forget_monitor_set "Built-in Retina Display:1512x982"
 "BenQ GW2480:1920x1080"`). A refusal prints its `reason` code,
 writes the reason to stderr and exits 1

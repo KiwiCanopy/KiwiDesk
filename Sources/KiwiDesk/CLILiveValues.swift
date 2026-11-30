@@ -67,8 +67,7 @@ struct CLILiveValues {
         case .windows:
             return field("id", of: data["windows"])
         case .profiles:
-            guard case .array(let rows) = data else { return [] }
-            return rows.compactMap(\.stringValue)
+            return field("name", of: data)
         case .looks:
             return field("name", of: data["looks"])
         case .savedLooks:

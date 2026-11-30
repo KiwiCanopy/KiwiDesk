@@ -252,8 +252,8 @@ extension APIReference {
             .text("name")
         ),
         "load_profile": APIRecord(
-            "Loads a profile, claiming the connected screen setup "
-                + "where its screen count fits.",
+            "Loads a profile; claims the connected setup at a known "
+                + "count, else places Spaces as suggested.",
             .text("name")
         ),
         "delete_profile": APIRecord(
@@ -261,19 +261,21 @@ extension APIReference {
             .text("name")
         ),
         "set_default_profile": APIRecord(
-            "Sets this Mac's default profile for the connected "
-                + "screen count.",
-            .text("name")
+            "Sets or, with a blank name, clears this Mac's default "
+                + "profile for a screen count.",
+            .text("name"),
+            .integer("screen_count", optional: true)
         ),
         "list_profiles": APIRecord(
-            "Lists all available profile names."
+            "Lists every profile with the screen counts it knows and "
+                + "those it is this Mac's default for."
         ),
         "get_profile_status": APIRecord(
             "Returns the active profile and whether it is dirty."
         ),
         "list_monitor_sets": APIRecord(
-            "Lists every stored screen setup with its screens, its "
-                + "profile and whether it is connected."
+            "Lists every stored screen setup: screens, profile, its "
+                + "screen counts, whether connected."
         ),
         "forget_monitor_set": APIRecord(
             "Forgets a stored screen setup, named by all its screen "
