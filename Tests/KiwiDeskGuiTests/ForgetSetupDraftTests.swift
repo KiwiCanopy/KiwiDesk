@@ -136,6 +136,7 @@ struct ForgetSetupDraftTests {
         connect(core, ["A"])
         try core.persistProfile(named: "Desk", modes: nil)
         connect(core, ["A", "B"])
+        core.tiler.settings.spaceBarStyle.edgeOverride = ["2/1": .left]
         core.tiler.settings.displayAreas["2/1"] = ScreenShares(
             areas: [
                 ScreenArea(id: 0, x: 0, y: 0, w: 500, h: 1000),
@@ -159,9 +160,12 @@ struct ForgetSetupDraftTests {
             args: Self.ab.map { .string($0) }
         )
         #expect(reply.isSuccess, "\(reply.error ?? "")")
-        #expect(try !core.profiles.read(name: "Desk").knows(count: 2))
+        let desk = try core.profiles.read(name: "Desk")
+        #expect(!desk.knows(count: 2))
+        #expect(desk.settings.spaceBarStyle.edgeOverride["2/1"] == nil)
         for config in [model.config, model.cleanConfig] {
             #expect(config.settings.displayAreas["2/1"] == nil)
+            #expect(config.settings.spaceBarStyle.edgeOverride["2/1"] == nil)
         }
     }
 

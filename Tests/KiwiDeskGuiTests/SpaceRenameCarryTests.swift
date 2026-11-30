@@ -55,6 +55,22 @@ struct SpaceRenameCarryTests {
         #expect(model.spaceRenamesToCarry == [a: SpaceID("Mail")])
     }
 
+    @Test("a rename of a Space the draft added carries nothing")
+    func newSpaceCarriesNothing() {
+        let model = model()
+        model.config.spaces.append(SpaceID("X"))
+        model.renameSpace(from: SpaceID("X"), to: SpaceID("Y"))
+        #expect(model.spaceRenamesToCarry.isEmpty)
+    }
+
+    @Test("a renamed Space deleted after carries nothing")
+    func deletedAfterCarriesNothing() {
+        let model = model()
+        model.renameSpace(from: a, to: SpaceID("Mail"))
+        model.config.removeSpace(SpaceID("Mail"))
+        #expect(model.spaceRenamesToCarry.isEmpty)
+    }
+
     @Test("renaming back carries nothing")
     func renameBackCarriesNothing() {
         let model = model()

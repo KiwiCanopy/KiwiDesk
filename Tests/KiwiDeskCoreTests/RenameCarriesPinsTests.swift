@@ -70,4 +70,43 @@ struct RenameCarriesPinsTests {
         #expect(saved.spaceMonitorMap.view(count: 1)[renamed] == key("1/1"))
         #expect(saved.spaceMonitorMap.view(count: 2)[b] == key("2/2"))
     }
+
+    /// The live Save: the draft's rename applied live, then
+    /// `persistProfile` with the log.
+    @Test("a live Save carries the other count's pin")
+    func liveSaveCarries() throws {
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent("kiwi-3644-rnl-\(UUID().uuidString)")
+        )
+        try core.guiConfigStore.save(GuiConfig())
+        core.handle(.displaysChanged([laptop]))
+        var desk = Profile(
+            name: "Desk",
+            monitorSets: [
+                MonitorSet(monitors: [laptop.fingerprint]),
+                MonitorSet(monitors: ["LG:2560x1440", laptop.fingerprint]),
+            ],
+            spaces: [a, b],
+            spaceModes: [:],
+            settings: TilingSettings()
+        )
+        desk.replacePins(with: ScreenPins([a: key("1/1")]))
+        desk.pin(a, to: key("2/1"))
+        try core.profiles.write(desk)
+        try core.loadProfile(named: "Desk")
+        var config = core.loadGuiConfig()
+        let didRename = config.renameSpace(from: a, to: renamed)
+        #expect(didRename)
+        core.applyProfileScopedState(from: config, applyingModesFor: [])
+        _ = try core.persistProfile(
+            named: "Desk",
+            modes: nil,
+            renamedSpaces: [a: renamed]
+        )
+        let saved = try core.profiles.read(name: "Desk")
+        #expect(saved.spaceMonitorMap.view(count: 2)[renamed] == key("2/1"))
+        #expect(saved.spaceMonitorMap.view(count: 2)[a] == nil)
+    }
 }

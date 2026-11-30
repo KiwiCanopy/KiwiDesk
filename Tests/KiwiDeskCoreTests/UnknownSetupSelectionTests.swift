@@ -137,6 +137,52 @@ struct UnknownSetupSelectionTests {
         #expect(try !core.profiles.read(name: "Desk").knows(count: 1))
     }
 
+    @Test("Use refuses a Space the profile does not declare")
+    func useRefusesAnUndeclaredSpace() throws {
+        let heard = Heard()
+        let (core, _, _) = try deskUnplugged(heard: heard)
+        unplug(core)
+        let order = core.newScreenSetupOrder(for: "Desk")
+        #expect(throws: NewScreenSetupRefusal.arrangementInvalid) {
+            try core.useForNewScreens(
+                named: "Desk",
+                order: order,
+                arrangement: [
+                    SpaceID("Ghost"): ScreenSlotKey(count: 1, number: 1)!
+                ],
+                alwaysUse: false
+            )
+        }
+    }
+
+    /// Another profile holds the laptop alone: the Save takes
+    /// nothing from it, and Desk keeps the count dormant with the
+    /// arrangement it ran.
+    @Test("a Save on screens another profile holds admits the count")
+    func saveOnAHeldSetupAdmitsTheCount() throws {
+        let heard = Heard()
+        let (core, lgSpace, _) = try deskUnplugged(heard: heard)
+        unplug(core)
+        try core.profiles.write(
+            Profile(
+                name: "Solo",
+                monitorSets: [MonitorSet(monitors: [laptop.fingerprint])],
+                spaceModes: [:],
+                settings: TilingSettings()
+            )
+        )
+        _ = try core.persistProfile(named: "Desk", modes: nil)
+        let desk = try core.profiles.read(name: "Desk")
+        #expect(desk.knows(count: 1))
+        #expect(desk.sets(count: 1).isEmpty)
+        #expect(
+            desk.spaceMonitorMap.view(count: 1)[lgSpace]
+                == ScreenSlotKey(count: 1, number: 1)
+        )
+        let solo = try core.profiles.read(name: "Solo")
+        #expect(solo.set(matching: [laptop.fingerprint]) != nil)
+    }
+
     @Test("Later runs the shown arrangement for the session alone")
     func laterRunsForTheSession() throws {
         let heard = Heard()

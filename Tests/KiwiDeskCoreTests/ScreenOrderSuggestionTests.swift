@@ -111,9 +111,10 @@ struct ScreenOrderSuggestionTests {
     @Test("the set sharing the most screens is the source")
     func mostSharedIsTheSource() {
         let pins = ScreenPins([a: key("2/2"), b: key("3/3")])
+        // The most-shared set first, so "the last stored wins" fails.
         let sets = [
-            MonitorSet(monitors: ["X", "Y"]),
             MonitorSet(monitors: ["L", "M", "MAC"]),
+            MonitorSet(monitors: ["X", "Y"]),
         ]
         let view = ScreenOrder(["MAC"]).suggesting(
             pins,
@@ -136,6 +137,17 @@ struct ScreenOrderSuggestionTests {
             counts: [2, 4]
         )
         #expect(view == [a: key("1/1")])
+    }
+
+    @Test("a second twin takes the second connected twin")
+    func secondTwinTakesTheSecond() {
+        let pins = ScreenPins([a: key("3/2")])
+        let view = ScreenOrder(["T", "T"]).suggesting(
+            pins,
+            sets: [MonitorSet(monitors: ["T", "T", "T"])],
+            counts: [3]
+        )
+        #expect(view == [a: key("2/2")])
     }
 
     @Test("twins carry in stored order, each screen once")
