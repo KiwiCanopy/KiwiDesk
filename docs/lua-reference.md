@@ -9741,7 +9741,9 @@ Setups](#profile-screen-setups)).
 :::unreleased
 `set_default_profile` sets **this Mac's** default for the connected
 screen count, or for the count its optional second argument names (a
-whole number from 1), whatever counts the profile knows, stored in this Mac's own folder, so two Macs sharing a
+whole number from 1), whatever counts the profile knows; a `nil` or
+`""` name clears that count's default instead, as Settings ▸ Screens
+▸ New screens' Ask each time does. It is stored in this Mac's own folder, so two Macs sharing a
 profile folder keep their own. It accepts a profile that holds no
 setup. Saving, deleting or claiming a setup never sets or moves a
 default; deleting the default leaves its count with none.

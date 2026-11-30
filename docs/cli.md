@@ -1129,7 +1129,9 @@ then by the screens' names.
 
 :::unreleased
 `set_default_profile` takes a screen count after the name
-(`kiwidesk set_default_profile Desk 1`); `list_profiles` and
+(`kiwidesk set_default_profile Desk 1`), and a blank name clears
+that count's default (`kiwidesk set_default_profile "" 2`);
+`list_profiles` and
 `list_monitor_sets` report screen counts
 ([Lua reference](lua-reference.md#save_profile-load_profile-delete_profile-set_default_profile)).
 :::

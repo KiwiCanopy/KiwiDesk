@@ -40,11 +40,13 @@ extension KiwiCore {
     }
 
     /// `set_default_profile(name, screen_count?)`: this Mac's default
-    /// for that count, else for the connected one — any profile, at any
-    /// count (#3644 ▸ per-count default ruling 2). With no screen
-    /// known and no count given, the profile's one count.
+    /// for that count, else for the connected one — any profile, at
+    /// any count (#3644 ▸ per-count default ruling 2). With no screen
+    /// known and no count given, the profile's one count. A nil or
+    /// blank name clears the count's default through Settings' own
+    /// door, `setDefaultProfile(nil, count:)`.
     func setDefaultProfileCommand(_ args: [JSONValue]) -> CommandResponse {
-        guard let name = args.first?.stringValue, !name.isEmpty else {
+        guard let first = args.first else {
             return .fail("expected profile name")
         }
         var asked: Int?
@@ -53,13 +55,27 @@ extension KiwiCore {
                 raw == raw.rounded(),
                 let screens = raw.finiteInt, screens >= 1
             else {
-                return .fail("screens must be a whole number from 1")
+                return .fail("screen_count must be a whole number from 1")
             }
             asked = screens
         }
+        let connected = liveFingerprints.count
         do {
+            guard let name = first.stringValue, !name.isEmpty else {
+                guard first == .null || first.stringValue == "" else {
+                    return .fail("expected profile name")
+                }
+                guard let count = asked ?? (connected > 0 ? connected : nil)
+                else {
+                    return .fail(
+                        "clearing a default needs a screen count while "
+                            + "no screen is connected"
+                    )
+                }
+                try setDefaultProfile(nil, count: count)
+                return .ok()
+            }
             let profile = try profiles.read(name: name)
-            let connected = liveFingerprints.count
             guard
                 let count = asked
                     ?? (connected > 0
@@ -71,7 +87,7 @@ extension KiwiCore {
                     live: connected
                 )
             }
-            try profiles.setDefault(name: name, count: count)
+            try setDefaultProfile(name, count: count)
             return .ok()
         } catch {
             return .fail("\(error)")

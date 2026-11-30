@@ -152,6 +152,58 @@ struct ProfileVerbScreenCountTests {
         #expect(core.profiles.defaultProfile(count: 1)?.name == "Desk")
     }
 
+    @Test("a nil or blank name clears the count's default")
+    func blankNameClears() throws {
+        let (core, _, _) = try deskOnTheLaptop()
+        for blank: JSONValue in [.null, .string("")] {
+            try core.setDefaultProfile("Desk", count: 2)
+            let cleared = core.execute(
+                "set_default_profile",
+                args: [blank, .number(2)]
+            )
+            #expect(cleared.isSuccess, "\(cleared.error ?? "")")
+            #expect(core.profiles.defaultProfile(count: 2) == nil)
+        }
+    }
+
+    @Test("a blank name with no count clears the connected count's")
+    func blankNameClearsTheConnectedCount() throws {
+        let (core, _, _) = try deskOnTheLaptop()
+        try core.setDefaultProfile("Desk", count: 1)
+        try core.setDefaultProfile("Desk", count: 2)
+        let cleared = core.execute("set_default_profile", args: [.null])
+        #expect(cleared.isSuccess, "\(cleared.error ?? "")")
+        #expect(core.profiles.defaultProfile(count: 1) == nil)
+        #expect(core.profiles.defaultProfile(count: 2)?.name == "Desk")
+    }
+
+    @Test("Lua's nil name reaches the clear")
+    func luaNilClears() throws {
+        let (core, _, _) = try deskOnTheLaptop()
+        core.loadConfig()
+        try core.setDefaultProfile("Desk", count: 2)
+        let lua = try #require(core.lua)
+        let ran = lua.run("KiwiDesk.set_default_profile(nil, 2)")
+        if case .failure(let error) = ran {
+            Issue.record("Lua refused the clear: \(error)")
+        }
+        #expect(core.profiles.defaultProfile(count: 2) == nil)
+    }
+
+    @Test("a blank name with a bad count clears nothing")
+    func blankNameRefusesABadCount() throws {
+        let (core, _, _) = try deskOnTheLaptop()
+        try core.setDefaultProfile("Desk", count: 1)
+        for bad: JSONValue in [.number(0), .number(1.5), .string("two")] {
+            let set = core.execute(
+                "set_default_profile",
+                args: [.string(""), bad]
+            )
+            #expect(!set.isSuccess, "accepted \(bad)")
+        }
+        #expect(core.profiles.defaultProfile(count: 1)?.name == "Desk")
+    }
+
     @Test("set_default_profile refuses a count below one")
     func defaultRefusesNoScreens() throws {
         let (core, _, _) = try deskOnTheLaptop()

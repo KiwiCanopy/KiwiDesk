@@ -261,8 +261,8 @@ extension APIReference {
             .text("name")
         ),
         "set_default_profile": APIRecord(
-            "Sets this Mac's default profile for a screen count, "
-                + "the connected one unless given.",
+            "Sets or, with a blank name, clears this Mac's default "
+                + "profile for a screen count.",
             .text("name"),
             .integer("screen_count", optional: true)
         ),
