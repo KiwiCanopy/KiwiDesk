@@ -42,7 +42,7 @@ struct NewScreenSetupPicture: View {
             ForEach(captions(screens), id: \.self) { line in
                 Text(line)
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(SettingsTheme.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

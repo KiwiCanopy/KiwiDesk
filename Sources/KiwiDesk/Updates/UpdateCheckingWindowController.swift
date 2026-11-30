@@ -85,7 +85,7 @@ struct UpdateCheckingView: View {
                         )
                     )
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(SettingsTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                     ProgressView()
@@ -103,7 +103,7 @@ struct UpdateCheckingView: View {
     }
 }
 
-/// The checking window's footer: one Cancel on the window's glass.
+/// The checking window's footer: one Cancel.
 struct UpdateCheckingFooter: View {
     let cancel: () -> Void
 
@@ -112,7 +112,6 @@ struct UpdateCheckingFooter: View {
             Spacer(minLength: 0)
             Button(L("update.window.cancel", "Cancel"), action: cancel)
                 .settingsActionButton()
-                .updateActionGround()
                 .keyboardShortcut(.cancelAction)
         }
         .updateFooterBar()

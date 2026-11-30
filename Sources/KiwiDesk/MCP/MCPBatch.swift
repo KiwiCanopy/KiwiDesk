@@ -16,8 +16,8 @@ struct MCPBatch {
             if !outcome.ok { break }
         }
         let failed = outcomes.last.flatMap { $0.ok ? nil : $0 }
-        var lines = outcomes.filter(\.ok).map {
-            "\($0.request.command): ok"
+        var lines = outcomes.filter(\.ok).flatMap {
+            ["\($0.request.command): ok"] + $0.notes
         }
         if let failed {
             lines.append("\(failed.request.command) failed: \(failed.text)")

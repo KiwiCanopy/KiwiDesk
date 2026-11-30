@@ -137,28 +137,17 @@ private struct UpdateWindowLayout<Footer: View>: View {
 }
 
 extension View {
-    /// The window's ground: glass like the system alert it
-    /// replaces, so it answers Reduce transparency alone and not
-    /// the overlays' switch (#1849). SwiftUI keeps the content
-    /// below the transparent title bar; only the ground runs up
-    /// behind the traffic lights.
-    ///
-    /// The regular glass adapts to the backdrop, not the appearance:
-    /// text drawn on it takes `.primary` / `.secondary`, which the
-    /// page fallback resolves to `ink` / `ink2`; text on a card
-    /// keeps a concrete `SettingsTheme` ink (#3650). The New Screen
-    /// Setup window (#3648) shares this ground.
+    /// The window's ground, shared by the New Screen Setup window
+    /// (#3648): the Settings card, opaque, run up behind the
+    /// transparent title bar (#3734). It sets no `foregroundStyle`:
+    /// a native checkbox paints its unchecked face with a
+    /// hierarchical style's secondary layer, so each `Text` takes
+    /// its own `SettingsTheme` ink (gui.md).
     func updateWindowGround() -> some View {
-        // The tint BELOW the glass, so the ground sits outside the
-        // tinted environment (gui.md, as `JumpPanelView`).
         tint(SettingsTheme.accent)
-            .glassWindowGround(
-                enabled: true,
-                variant: .regular,
-                fallback: AnyShapeStyle(SettingsTheme.page),
-                primary: SettingsTheme.ink,
-                secondary: SettingsTheme.ink2
-            )
+            .background {
+                SettingsTheme.card.ignoresSafeArea()
+            }
     }
 }
 
@@ -215,12 +204,12 @@ private struct UpdateWindowHeader: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(SettingsTheme.ink)
                     .accessibilityAddTraits(.isHeader)
                 if !subtitle.isEmpty {
                     Text(subtitle)
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(SettingsTheme.ink2)
                 }
                 if let picking {
                     ReleasePicker(picking: picking)

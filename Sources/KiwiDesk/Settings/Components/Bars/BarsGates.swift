@@ -43,8 +43,11 @@ struct BarsGates {
     /// Resolves a row's declared runtime gate (#2228).
     func inertReason(for key: SettingKey) -> InertReason? {
         switch key {
-        case .kiwishelf(.revealStyle),
-            .colours(.animationsOnReveal):
+        case .kiwishelf(.revealStyle):
+            // Core's setter verdict (#3066 ruling 4).
+            let effect = SettingEffectCoverage.effect(of: key, in: settings)
+            return effect?.reason == .noBarHides ? .noBarHides : nil
+        case .colours(.animationsOnReveal):
             return settings.someBarHides ? nil : .noBarHides
         case .kiwishelf(.handleThickness):
             return settings.someHandleRests ? nil : .noHandle
@@ -74,11 +77,13 @@ struct BarsGates {
         settings.kiwishelf.backgroundStyle == .boxed
     }
 
-    /// True when Core plays the Grow pick as Unfold (#2556), read
-    /// from `playedRevealStyle` rather than re-derived here.
+    /// True when Core plays the Grow pick as Unfold (#2556): the
+    /// setter verdict's `no_plate` (#3066 ruling 4).
     var growPlaysAsUnfold: Bool {
-        settings.kiwishelf.revealStyle == .grow
-            && settings.kiwishelf.playedRevealStyle == .unfold
+        SettingEffectCoverage.effect(
+            of: .kiwishelf(.revealStyle),
+            in: settings
+        )?.reason == .noPlate
     }
 
     /// Why the font weight is inert: the family is not installed.
