@@ -24626,8 +24626,9 @@ The consequences:
   A Live config's pins, with no profile loaded, take the count
   connected when they are made (owner ruling 3 on the roadmap
   questions): `gui.json` stores no pins, so there is no stored
-  value to cross, and the session's pins are always the connected
-  count's.
+  value to cross. The crossing has no `gui.json` step and leaves
+  `GuiConfig.currentFormat` where it was, and the session's pins
+  are always the connected count's.
 
 **[Principle]**
 
