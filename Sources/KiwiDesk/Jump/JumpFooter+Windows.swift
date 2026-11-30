@@ -47,8 +47,8 @@ extension JumpFooter {
     ]
 
     /// Every chord of the three modifiers. A collapse level is chosen
-    /// only where all of them fit, so a press never changes which
-    /// hints are keycaps.
+    /// only where every state over them fits (`fittingStates`), so a
+    /// press never changes which hints are keycaps.
     static let heldStates: [NSEvent.ModifierFlags] = [
         [], .shift, .option, .command, [.shift, .option],
         [.shift, .command], [.option, .command],
@@ -58,9 +58,6 @@ extension JumpFooter {
     /// The hint `held` picks, read off `JumpKey` as the lit hint is:
     /// the digits where they answer the chord, else ↩'s pick.
     func windowsPick(_ held: NSEvent.ModifierFlags) -> WindowsHint? {
-        // ⌃ is left out: the chord that opened the panel may still
-        // be held when it draws.
-        let held = held.intersection([.shift, .option, .command])
         switch JumpKey.of(
             keyCode: UInt16(JumpKey.digitRows[0]),
             modifiers: held,
@@ -88,7 +85,7 @@ extension JumpFooter {
     func newWindowPressed(_ held: NSEvent.ModifierFlags) -> Bool {
         JumpKey.of(
             keyCode: JumpKey.returnKey,
-            modifiers: Self.held(held),
+            modifiers: held,
             scope: .windows,
             naming: naming
         ) == .newWindow
@@ -105,7 +102,7 @@ extension JumpFooter {
     /// The lit Windows opener: its entry where the held keys press
     /// its chord, with or without a selection (#3667).
     var windowsOpenerLit: Set<Int> {
-        guard openerLit(modifiers) else { return [] }
+        guard openerLit(now) else { return [] }
         let slots = windowsSlots(held: modifiers)
         return Set(slots.indices.filter { slots[$0].role == .opener })
     }
@@ -122,8 +119,9 @@ extension JumpFooter {
         }
     }
 
-    /// Jump, Move here, Swap here, the digits, then the navigation
-    /// hints, worded for `held`, the side switch last (#3667).
+    /// Jump, Move here, Swap here, the digits, worded for `held`,
+    /// then the navigation hints, worded for the keys held now
+    /// (#3677), the side switch last (#3667).
     func windowsSlots(held: NSEvent.ModifierFlags) -> [JumpFooterSlot] {
         let worded = windowsPick(held)
         let own: [(WindowsHint, String, String?)] = [
@@ -163,7 +161,7 @@ extension JumpFooter {
                     held: newWindowPressed(held),
                     role: .newWindow
                 )
-            ] + windowsNavigation(held)
+            ] + windowsNavigation(now)
     }
 
     /// The Windows digits' hint: ⇧ and ⌥ already rewrite it to
@@ -219,8 +217,11 @@ extension JumpFooter {
     /// fit is decided once per locale and a press only re-words it.
     private func windowsStable(_ level: Int) -> some View {
         ZStack {
-            ForEach(Self.heldStates, id: \.rawValue) {
-                windowsRow(held: $0, level: level).hidden()
+            ForEach(fittingWindows(level), id: \.self) { state in
+                holding(state).windowsRow(
+                    held: NSEvent.ModifierFlags(rawValue: state.latched),
+                    level: level
+                ).hidden()
             }
             windowsRow(held: modifiers, level: level, lit: lit)
         }

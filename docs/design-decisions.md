@@ -17449,6 +17449,23 @@ terminal's tab key, and so was a heavier swap chord, which would
 change #2885's chords for everyone to fix one path. Taking over ⌘⇥
 itself stays the opt-in #3136.
 
+*Amended (#3677, owner ruling 2026-11-27): each footer hint reads
+the set its own key reads.* The latch is a pick's, and the footer
+read it whole, so with the opener's ⌥ still down "⇥ <next side>"
+stood in full ink while Tab under that ⌥ steps the strip. The pick
+hints — the ↩ chords, the ⌘ digits, ← → — keep lighting from the
+latched set; Tab, the opener and its back chord light from the
+keys held now, ⌃ counted, the split `JumpPanel.key(for:)` already
+makes; Desktops' ⌘↑ and ⌘↓, which are no picks, read the keys held
+now as well. The latched set is the keys held now less the stale
+ones, ⌃ kept, so a ⌃ pressed after the opener lights what ⌃↩ does,
+which on Windows is nothing. No words or slots are added. Both sets publish from one
+`noteModifiers` call, so ink may move between two hints once per
+open and never flickers, and a line fits on every pair the panel
+can draw, the latched set within the held one. The footer mirrors
+the panel's split rather than sharing it, so a test holds each hint
+to the press `JumpPanel.key(for:)` reads (`JumpFooterReadingTests`).
+
 **A query never brings the strip in (#3704, owner ruling
 2026-11-27, amending #3168).** [Trade-off] A strip shown on All by
 a query would answer "which apps hold a match" with its dimmed

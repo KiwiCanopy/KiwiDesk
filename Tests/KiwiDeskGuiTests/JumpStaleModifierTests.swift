@@ -86,22 +86,43 @@ struct JumpStaleModifierTests {
         #expect(model.pickModifiers([.option]).isEmpty)
     }
 
-    @Test("Jump lights while the opener's ⌥ is held")
+    private func footer(_ model: JumpModel) -> JumpFooter {
+        JumpFooter(
+            scope: .windows,
+            modifiers: model.heldModifiers,
+            heldNow: model.pressedModifiers,
+            lastAppCombo: KeyCombo.parse("option+tab")
+        )
+    }
+
+    /// Each hint reads its own key's set (#3677): ↩ the latched one,
+    /// Tab and the opener the keys held now. Jump 0, Next app 5, the
+    /// side switch 6.
+    @Test("under the opener's ⌥, Jump and Next app light, ⇥ does not")
     func footerLightsJump() {
+        LocalizationManager.shared.select("en")
         let model = model()
         model.latchOpener([.option])
-        let stale = JumpFooter(
-            scope: .windows,
-            modifiers: model.heldModifiers
-        )
-        #expect(stale.lit == [0, 5])
+        #expect(model.pressedModifiers == .option)
+        #expect(footer(model).lit == [0, 5])
         model.noteModifiers([])
+        #expect(footer(model).lit == [0, 6])
         model.noteModifiers([.option])
-        let fresh = JumpFooter(
-            scope: .windows,
-            modifiers: model.heldModifiers
-        )
-        #expect(fresh.lit == [2])
+        #expect(footer(model).lit == [2, 5])
+        // ⌃ held from ⌃⌥J counts in the held-now reading: Tab under
+        // it steps no side.
+        model.latchOpener([.control])
+        #expect(footer(model).lit == [0])
+        model.latchOpener([.control, .option])
+        #expect(model.pressedModifiers == [.control, .option])
+        #expect(footer(model).lit == [0])
+        model.noteModifiers([.option])
+        #expect(footer(model).lit == [0, 5])
+        // ⇧ joining the stale ⌥ words and lights the back chord.
+        model.noteModifiers([.shift, .option])
+        let back = footer(model)
+        #expect(back.lit == [1, 5])
+        #expect(back.hints[5].contains("Previous app"))
     }
 
     @Test("↩ and a digit under a stale ⌥ jump; a fresh ⌥ swaps")
