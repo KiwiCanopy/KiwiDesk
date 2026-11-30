@@ -128,8 +128,9 @@ private func runSocketCommand(
     }
     rest = CLIPathArguments.resolved(rest, command: command)
     let args = rest.map { JSONValue.string($0) }
-    let request = CommandRequest(
-        command: command,
+    // The report carries a setter's note (#3066).
+    let request = CommandRequest.reporting(
+        command,
         args: args.isEmpty ? nil : args
     )
 
@@ -161,6 +162,9 @@ private func runSocketCommand(
                     Data("\(note)\n".utf8)
                 )
             }
+        }
+        for note in SetterNote.lines(response.changes) {
+            FileHandle.standardError.write(Data("\(note)\n".utf8))
         }
         if let error = response.error {
             FileHandle.standardError.write(
