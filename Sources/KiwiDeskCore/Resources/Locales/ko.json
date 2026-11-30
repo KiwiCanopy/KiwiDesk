@@ -383,6 +383,7 @@
   "config_issues.gui_config_unreadable": "읽을 수 없어 규칙과 단축키가 적용되지 않았습니다.",
   "config_issues.header": "설정의 일부를 불러올 수 없습니다.",
   "config_issues.lua_error": "이 파일에서 오류가 발생했습니다: %1$@",
+  "config_issues.lua_overridden": "설정을 로드할 때마다 init.lua가 ‘%1$@’에 설정한 값을 대체합니다.",
   "config_issues.lua_vm_unavailable": "Lua 엔진을 시작할 수 없어 설정이 전혀 적용되지 않았습니다.",
   "config_issues.missing_font_family": "바 서체 ‘%1$@’이(가) 설치되어 있지 않아 바가 %2$@(으)로 그려집니다.",
   "config_issues.newer_format": "더 새로운 버전의 KiwiDesk에서 저장되어 이 버전에서는 읽을 수 없으므로 변경하지 않고 그대로 둡니다. 계속 동기화하려면 KiwiDesk를 업데이트하십시오.",

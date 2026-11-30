@@ -81,6 +81,11 @@ extension KiwiCore {
                 fields["message"] = .string(message)
             }
             return fields
+        case .luaOverridden(let setting):
+            return [
+                "kind": .string("lua_overridden"),
+                "setting": .string(setting),
+            ]
         }
     }
 
