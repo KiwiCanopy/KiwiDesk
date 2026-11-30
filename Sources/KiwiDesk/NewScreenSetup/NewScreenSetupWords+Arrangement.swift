@@ -64,7 +64,7 @@ extension NewScreenSetupWords {
 
     /// The one greyed item of a Space that follows the main screen.
     static var followsMain: String {
-        L("new_screen_setup.follows_main", "Follows the main screen")
+        L("monitor_card.follows_main", "Follows main screen")
     }
 
     /// A Space chip's pull-down, named for its Space.

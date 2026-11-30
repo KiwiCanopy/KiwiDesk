@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import Testing
@@ -90,10 +91,12 @@ struct NewScreenSetupArrangementTests {
         try core.profiles.write(desk)
         let model = model(core, suggested: "Desk")
         #expect(model.followingMain == [space])
-        let from = model.screenNumber(of: space)
-        model.move(space, toScreen: from == 1 ? 2 : 1)
+        // Off its stored number, so the move would write a key if
+        // nothing refused it, whichever screen the host calls main.
+        let stored = model.arrangement[space]?.number
+        model.move(space, toScreen: stored == 1 ? 2 : 1)
         #expect(!model.isEdited)
-        #expect(model.screenNumber(of: space) == from)
+        #expect(model.arrangement[space]?.number == stored)
     }
 
     @Test("picking another profile drops the edits silently")
@@ -199,5 +202,75 @@ struct NewScreenSetupArrangementTests {
                 "The main screen in System Settings ▸ Displays"
             )
         )
+    }
+
+    /// Desk knows three screens; the third is gone, so its Spaces
+    /// land on Screen 1 and are captioned there, by their old
+    /// number, as the suggestion opens.
+    @Test("a gone screen's Spaces are captioned where they land")
+    func goneScreenIsCaptioned() throws {
+        let core = try core(saving: [])
+        let third = Display(
+            id: DisplayID(7),
+            name: "LG",
+            frame: CGRect(x: 3360, y: 0, width: 1920, height: 1080)
+        )
+        core.handle(.displaysChanged([left, right, third]))
+        core.execute("save_profile", args: [.string("Desk")])
+        var desk = try core.profiles.read(name: "Desk")
+        let moved = try #require(desk.spaces.last)
+        desk.mainSpaces = []
+        desk.pin(moved, to: try #require(ScreenSlotKey(parsing: "3/3")))
+        try core.profiles.write(desk)
+        core.handle(.displaysChanged([left, right]))
+        let model = model(core, suggested: "Desk")
+        #expect(model.homes[moved] == .gone(3))
+        let landing = try #require(
+            model.screens.first { $0.spaces.contains(moved) }
+        )
+        #expect(
+            model.moved(onto: landing).contains {
+                $0.from == 3 && $0.spaces.contains(moved)
+            }
+        )
+    }
+
+    /// Later keeps the pick running whatever the radio says: the
+    /// radio is the primary button's choice.
+    @Test("Later under New runs the picked profile's edits")
+    func laterUnderNewRunsThePick() throws {
+        let core = try core(saving: ["Desk"])
+        let model = model(core, suggested: "Desk")
+        let space = try moveOne(model)
+        let key = try #require(model.order.key(number: 2))
+        model.choose(.new)
+        model.later()
+        let desk = try core.profiles.read(name: "Desk")
+        #expect(core.arrangement(of: desk, in: model.order)[space] == key)
+    }
+
+    /// A move's caption adds a line; the window grows to its
+    /// tallest choice and never shrinks back.
+    @Test("the window grows with a caption and never shrinks")
+    func windowGrows() throws {
+        LocalizationManager.shared.select("en")
+        let model = model(try core(saving: ["Desk"]), suggested: "Desk")
+        let window = NewScreenSetupWindow.makeWindow(model: model)
+        func height() -> CGFloat {
+            window.contentRect(forFrameRect: window.frame).height
+        }
+        let before = height()
+        _ = try moveOne(model)
+        NewScreenSetupWindow.grow(window, to: model)
+        let grown = height()
+        #expect(grown > before)
+        #expect(
+            grown + 0.5
+                >= NewScreenSetupWindow.tallest(model)
+                + UpdateWindowMetrics.titleBar
+        )
+        model.restoreSuggestion()
+        NewScreenSetupWindow.grow(window, to: model)
+        #expect(height() == grown)
     }
 }

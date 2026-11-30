@@ -96,30 +96,6 @@ enum NewScreenSetupWords {
         L("new_screen_setup.tag.new", "new · takes %1$d", number)
     }
 
-    static func keepsCaption(
-        _ screen: String,
-        number: Int,
-        profile: String
-    ) -> String {
-        L(
-            "new_screen_setup.caption.keeps",
-            "%1$@ keeps Screen %2$d, as in %3$@.",
-            screen,
-            number,
-            profile
-        )
-    }
-
-    static func takesCaption(_ screen: String, number: Int) -> String {
-        L(
-            "new_screen_setup.caption.takes",
-            "%1$@ takes Screen %2$d, in place of a screen that "
-                + "isn\u{2019}t connected.",
-            screen,
-            number
-        )
-    }
-
     static var standardCaption: String {
         L(
             "new_screen_setup.caption.standard",

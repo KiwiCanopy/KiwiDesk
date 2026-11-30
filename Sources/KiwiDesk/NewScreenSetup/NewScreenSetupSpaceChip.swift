@@ -22,6 +22,15 @@ struct NewScreenSetupSpaceChip: View {
         }
     }
 
+    /// What VoiceOver hears: its screen, or that it follows the
+    /// main screen, which the arrow alone says on screen.
+    private func value(_ current: Int?) -> String {
+        if model.followingMain.contains(space) || current == nil {
+            return NewScreenSetupWords.followsMain
+        }
+        return current.map(ScreenNumberBadge.face) ?? ""
+    }
+
     private var menu: some View {
         let current = model.screenNumber(of: space)
         return Menu {
@@ -52,19 +61,19 @@ struct NewScreenSetupSpaceChip: View {
             }
         }
         .menuStyle(.borderlessButton)
+        // AppKit draws the title in the control font, so the size
+        // is the control's, never a `.font` (gui.md ▸ #3415).
+        .controlSize(.small)
         .neutralMenuLabel()
-        .font(.caption)
         .fixedSize()
         .padding(.horizontal, 6)
         .padding(.vertical, 1)
-        .background(Capsule().fill(.tint.opacity(0.15)))
-        .overlay(Capsule().strokeBorder(.tint.opacity(0.4)))
+        .background(Capsule().fill(SettingsTheme.chipRest))
+        .overlay(Capsule().strokeBorder(SettingsTheme.chipEdge))
+        .menuTriggerHover()
         .accessibilityLabel(
             NewScreenSetupWords.spaceLabel(space.raw)
         )
-        .accessibilityValue(
-            current.map(ScreenNumberBadge.face)
-                ?? NewScreenSetupWords.followsMain
-        )
+        .accessibilityValue(value(current))
     }
 }

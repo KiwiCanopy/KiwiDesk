@@ -56,8 +56,9 @@ struct NewScreenSetupPicture: View {
                         NewScreenSetupWords.restore,
                         action: model.restoreSuggestion
                     )
-                    .buttonStyle(.link)
-                    .font(.callout)
+                    .settingsActionButton()
+                    .controlSize(.small)
+                    .disabled(model.greysPicture)
                 }
             }
         }
@@ -148,9 +149,10 @@ struct NewScreenSetupPicture: View {
         )
     }
 
-    /// The tags, only where the profile knew at least one screen.
+    /// The tags, only where the profile knew at least one screen
+    /// and a second screen leaves a number to keep.
     private func tag(_ screen: NewScreenSetupScreen) -> String? {
-        guard let name = model.picked,
+        guard let name = model.picked, model.screens.count > 1,
             model.screens.contains(where: \.keeps)
         else { return nil }
         return screen.keeps
@@ -165,48 +167,29 @@ struct NewScreenSetupPicture: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// One sentence per screen where the profile knew one, the
-    /// Standard's rule under New, then one per screen that also
-    /// shows another number's Spaces (#3644 ▸ previews item 1).
+    /// One sentence per screen that also shows another number's
+    /// Spaces (#3644 ▸ previews item 1); the tags carry what a
+    /// screen keeps.
     private func captions(_ screens: [NewScreenSetupScreen]) -> [String] {
-        var lines: [String] = []
-        if let name = model.picked, screens.contains(where: \.keeps) {
-            lines += screens.map { screen in
-                let label = screenName(screen)
-                return screen.keeps
-                    ? NewScreenSetupWords.keepsCaption(
-                        label,
-                        number: screen.number,
-                        profile: name
-                    )
-                    : NewScreenSetupWords.takesCaption(
-                        label,
-                        number: screen.number
-                    )
-            }
-        } else if model.picked == nil {
-            lines.append(NewScreenSetupWords.standardCaption)
-        }
-        for screen in screens {
-            for group in model.moved(onto: screen) {
-                lines.append(
-                    NewScreenSetupWords.movedCaption(
-                        screenName(screen),
-                        from: group.from,
-                        spaces: LocalizedList.join(
-                            group.spaces.map(\.raw)
-                        )
-                    )
+        screens.flatMap { screen in
+            model.moved(onto: screen).map { group in
+                NewScreenSetupWords.movedCaption(
+                    screenName(screen),
+                    from: group.from,
+                    spaces: LocalizedList.join(group.spaces.map(\.raw))
                 )
             }
         }
-        return lines
     }
 
     /// How the picture answers: a move and a swap where the chips
-    /// move, the one screen's whole list, else the swap alone.
+    /// move, what New makes under New, the one screen's whole list,
+    /// else the swap alone.
     private func lastCaption(_ screens: [NewScreenSetupScreen]) -> String {
         if model.movesSpaces { return NewScreenSetupWords.movesCaption }
+        // Under New the greyed picture is the pick's, and New lays
+        // out the Standard left to right instead.
+        if model.greysPicture { return NewScreenSetupWords.standardCaption }
         if screens.count == 1, let name = model.picked {
             return NewScreenSetupWords.oneScreenCaption(name)
         }

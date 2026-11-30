@@ -33,22 +33,31 @@ extension ScreenOrder {
         }
     }
 
-    /// The screen each Space of `pins` comes from, read from the
-    /// source `suggesting` reads (#3644 ▸ previews ruling 1): the
-    /// number its screen holds here where that screen is connected,
-    /// else its number at the source count, a screen gone. The New
-    /// Screen Setup window names a Space shown off that number.
+    /// Where a Space of a suggestion comes from (#3644 ▸ previews
+    /// item 1): a connected screen, by the number it holds here, or
+    /// a screen gone, by its number at the source count. The two
+    /// numberings can share an integer, so they never share a case.
+    public enum Home: Hashable, Sendable {
+        case screen(Int)
+        case gone(Int)
+    }
+
+    /// Each Space of `pins`'s home, read from the source
+    /// `suggesting` reads; with no source screen connected, a number
+    /// this order holds stays a screen and the rest are gone.
     public func homes(
         _ pins: ScreenPins,
         sets: [MonitorSet],
         counts: Set<Int>
-    ) -> [SpaceID: Int] {
+    ) -> [SpaceID: Home] {
         guard let source = suggestionSource(sets: sets, counts: counts)
         else { return [:] }
-        let carried = carriedNumbers(from: source.monitors)
+        var carried = carriedNumbers(from: source.monitors)
+        if carried.isEmpty {
+            for number in 1...count { carried[number] = number }
+        }
         return pins.view(count: source.count).mapValues { slot in
-            carried.isEmpty
-                ? slot.number : carried[slot.number] ?? slot.number
+            carried[slot.number].map(Home.screen) ?? .gone(slot.number)
         }
     }
 

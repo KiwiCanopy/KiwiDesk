@@ -29,7 +29,7 @@ final class NewScreenSetupModel: ObservableObject {
     /// Suggestion puts back.
     private(set) var suggestion: [SpaceID: ScreenSlotKey]
     /// The screen each of the pick's Spaces comes from.
-    private(set) var homes: [SpaceID: Int] = [:]
+    private(set) var homes: [SpaceID: ScreenOrder.Home] = [:]
     /// The pick's Spaces that follow the main screen.
     private(set) var followingMain: Set<SpaceID> = []
     /// The picture's screens, recomputed where the pick, a number
@@ -41,7 +41,7 @@ final class NewScreenSetupModel: ObservableObject {
     @Published var naming = false
     @Published var newName = ""
 
-    let core: KiwiCore
+    private let core: KiwiCore
     let close: () -> Void
     /// The order the ask opened with, which already runs.
     private let openedOrder: ScreenOrder
@@ -145,13 +145,13 @@ final class NewScreenSetupModel: ObservableObject {
     }
 
     /// Recomputes the picture and its captions' inputs.
-    func reread() {
+    private func reread() {
         homes = core.newScreenSetupHomes(for: picked, in: order)
         followingMain = core.newScreenSetupFollowingMain(for: picked)
         redraw()
     }
 
-    func redraw() {
+    private func redraw() {
         screens = core.newScreenSetupScreens(
             for: picked,
             in: order,

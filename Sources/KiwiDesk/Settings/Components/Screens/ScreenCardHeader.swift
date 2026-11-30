@@ -6,7 +6,8 @@ import SwiftUI
 /// Screens page and the New Screen Setup window draw one header
 /// (#3648 ▸ owner, 2026-11-30). The name takes no press, the chip
 /// only its help; both are read from the card's own label
-/// (`spokenName`); the badge is its own element.
+/// (`spokenName`), which every host's element takes, since the chip
+/// itself is hidden; the badge is its own element.
 struct ScreenCardHeader: View {
     let number: Int?
     let count: Int

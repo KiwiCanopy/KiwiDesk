@@ -26,18 +26,36 @@ extension NewScreenSetupModel {
         screens.first { $0.spaces.contains(space) }?.number
     }
 
-    /// The captions under `screen`: one per screen number whose
-    /// Spaces it also shows, in number order, each naming those
+    /// The captions under `screen`: one per home whose Spaces it
+    /// also shows — another connected screen's number, or a gone
+    /// screen's, which may equal this one's — each naming those
     /// Spaces in declared order.
     func moved(
         onto screen: NewScreenSetupScreen
     ) -> [(from: Int, spaces: [SpaceID])] {
-        var groups: [Int: [SpaceID]] = [:]
+        var groups: [ScreenOrder.Home: [SpaceID]] = [:]
+        var homesInOrder: [ScreenOrder.Home] = []
         for space in screen.spaces where !followingMain.contains(space) {
-            guard let home = homes[space], home != screen.number
+            guard let home = homes[space], home != .screen(screen.number)
             else { continue }
+            if groups[home] == nil { homesInOrder.append(home) }
             groups[home, default: []].append(space)
         }
-        return groups.keys.sorted().map { ($0, groups[$0] ?? []) }
+        return homesInOrder.sorted { Self.rank($0) < Self.rank($1) }
+            .map { (Self.number($0), groups[$0] ?? []) }
+    }
+
+    private static func number(_ home: ScreenOrder.Home) -> Int {
+        switch home {
+        case .screen(let number), .gone(let number): number
+        }
+    }
+
+    /// Connected screens first, each kind by number.
+    private static func rank(_ home: ScreenOrder.Home) -> (Int, Int) {
+        switch home {
+        case .screen(let number): (0, number)
+        case .gone(let number): (1, number)
+        }
     }
 }

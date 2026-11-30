@@ -121,7 +121,8 @@ struct NewScreenSetupView: View {
                         get: { model.picked },
                         set: { model.pick($0) }
                     ),
-                    options: profileOptions
+                    options: profileOptions,
+                    setsLastApart: true
                 )
                 .disabled(!model.picksProfile)
             }

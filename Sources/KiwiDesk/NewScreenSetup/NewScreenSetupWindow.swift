@@ -84,7 +84,7 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
 
     /// The content's height under its tallest choice, so a choice
     /// that adds lines never pushes the footer out of the window,
-    /// whose height is fixed once built.
+    /// whose height only ever grows (`grow`).
     static func tallest(_ model: NewScreenSetupModel) -> CGFloat {
         let original = model.choice
         defer { model.choose(original) }
@@ -117,7 +117,10 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
         window.delegate = self
         window.center()
         self.window = window
-        growth = model.$screens.dropFirst()
+        // A pick changes the choices and a redraw the captions; a
+        // radio choice alone stays inside `tallest`'s measure.
+        growth = model.$screens.map { _ in () }.dropFirst()
+            .merge(with: model.$picked.map { _ in () }.dropFirst())
             .receive(on: RunLoop.main)
             .sink { [weak window, weak model] _ in
                 if let window, let model { Self.grow(window, to: model) }
@@ -125,19 +128,19 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
         NSApp.forceFront(window)
     }
 
-    /// Grows `window` downwards to `model`'s content, measured as
+    /// Grows `window` downwards to `model`'s tallest choice, as
     /// `makeWindow` measures it, never shrinking it, so a caption a
-    /// move adds never pushes the footer out and a Restore never
-    /// makes it jump.
+    /// move adds or a pick's choices never push the footer out and
+    /// a Restore never makes it jump.
     static func grow(_ window: NSWindow, to model: NewScreenSetupModel) {
-        let needed = fitting(model) + UpdateWindowMetrics.titleBar
+        let needed = tallest(model) + UpdateWindowMetrics.titleBar
         let current = window.contentRect(forFrameRect: window.frame)
             .height
         guard needed > current + 0.5 else { return }
         var frame = window.frame
         frame.origin.y -= needed - current
         frame.size.height += needed - current
-        window.setFrame(frame, display: true, animate: false)
+        window.setFrame(frame, display: true)
     }
 
     func windowWillClose(_ notification: Notification) {

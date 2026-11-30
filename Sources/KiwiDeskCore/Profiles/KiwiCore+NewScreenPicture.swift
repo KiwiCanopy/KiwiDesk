@@ -59,20 +59,21 @@ extension KiwiCore {
         }
     }
 
-    /// The screen number each of `name`'s Spaces comes from in
-    /// `order` (#3644 ▸ previews ruling 1): its own number where the
-    /// profile knows the connected count, else `ScreenOrder.homes`.
-    /// A Space shown on another number was moved there, by the
-    /// suggestion or the user. Empty for the Standard.
+    /// Where each of `name`'s Spaces comes from in `order` (#3644 ▸
+    /// previews item 1): the screen `arrangement(of:in:)` puts it on
+    /// where the profile knows the connected count, else
+    /// `ScreenOrder.homes`. A Space shown off its home was moved, by
+    /// the suggestion or the user. Empty for the Standard.
     public func newScreenSetupHomes(
         for name: String?,
         in order: ScreenOrder
-    ) -> [SpaceID: Int] {
+    ) -> [SpaceID: ScreenOrder.Home] {
         guard let name, let profile = try? profiles.read(name: name)
         else { return [:] }
         guard !profile.screenCounts.contains(order.count) else {
-            return order.view(of: profile.spaceMonitorMap)
-                .mapValues(\.number)
+            return arrangement(of: profile, in: order).mapValues {
+                .screen($0.number)
+            }
         }
         return order.homes(
             profile.spaceMonitorMap,

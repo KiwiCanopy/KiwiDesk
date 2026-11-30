@@ -84,6 +84,9 @@ struct AnnouncedValueTests {
         // the gesture pop-up's text-only face, named "Gesture".
         "GestureListCard.swift": 1,
         "GestureListRow+Gesture.swift": 1,
+        // #3644: a Space chip's Screen pull-down in the New Screen
+        // Setup window, named for its Space.
+        "NewScreenSetupSpaceChip.swift": 1,
     ]
 
     @Test("a named picker or menu gives its value back")

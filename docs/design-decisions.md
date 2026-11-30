@@ -11276,7 +11276,12 @@ owner 2026-11-25, replacing #3646's notice).** Connecting screens no
 profile holds puts Spaces on them the user never chose; the New
 Screen Setup window answers that act, as the other-window-manager
 alert answers a launch, and asks for a decision only the user can
-make — which profile, which numbers. It asks at every such
+make — which profile, which numbers, and which screen each Space
+goes to. **Amended ([#3644](https://github.com/KiwiCanopy/KiwiDesk/issues/3644),
+owner 2026-11-30):** a Space moves through its own "Screen N"
+pull-down, never a drag: picking its own screen again is the undo,
+and one control serves the pointer, the keyboard and VoiceOver.
+It asks at every such
 connection, not once per count, because a connection is the act;
 a same-count reconnect (a wake) is none, so it never becomes the
 reminder the paragraph above refuses. Coming forward while the
