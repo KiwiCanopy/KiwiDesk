@@ -2137,7 +2137,15 @@ loaded with it. The obligations:
   `ScreenOrder.view(of:)` / `runtime(_:)` and written back through
   `storing(view:over:)` or `storing(runtime:over:)`, which keep
   every other count's; replacing them whole is the Space replace's
-  `replacePins(with:)` alone (`SlotsOntoCountsMigrationTests`).
+  `replacePins(with:)` alone (`SlotsOntoCountsMigrationTests`). A
+  writer of a profile's Space list drops an unlisted Space's pins
+  at every count through `Profile.unpinUnlisted`, or a draft
+  holding one count's pins brings a deleted Space back by
+  another's, and lists a Space it adds in `spaces`, never by its
+  pin alone (`SaveUnpinsUnlistedTests`). A writer adds a setup to
+  a profile only behind `knows(count:)` or at a door a ruling lets
+  admit a count, and registers in `MonitorSetClaimSeamTests` ▸
+  `upsertCallersAreCensused`.
 - **A count's default and its last used are this Mac's, and only a
   deliberate act writes either (#3648).** Both live in
   `machine.json` keyed by `ProfileID`, read and written through

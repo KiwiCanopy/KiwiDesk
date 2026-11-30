@@ -27,7 +27,9 @@ extension Profile {
     /// Drops the pins of every Space the profile no longer lists,
     /// whatever their count: a Save's draft holds one count's pins,
     /// so a Space it removed would come back by another count's
-    /// (#3644, #68). A profile listing no Space keeps them all.
+    /// (#3644, #68). A profile listing no Space keeps them all. A
+    /// writer adding a Space lists it in `spaces`, never by its pin
+    /// alone, or the next Save at another count drops it.
     mutating func unpinUnlisted() {
         guard !spaces.isEmpty else { return }
         let listed = Set(spaces).union(spaceModes.keys).union(mainSpaces)

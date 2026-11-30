@@ -20,9 +20,9 @@ extension KiwiCore {
     /// `set_display_areas`' write, without the retile. The split is
     /// stored as the shares of a screen number (#3647 ▸ lane 3): a
     /// connected screen's by its own size, else a number's by the
-    /// argument's own extent. A screen named by fingerprint or name
-    /// while none is known waits for the first report, whose drain
-    /// replays this body (#3640).
+    /// argument's own extent. A screen named while none is known —
+    /// a number too, which needs a count (#3644) — waits for the
+    /// first report, whose drain replays this body (#3640).
     func storeDisplayAreas(_ args: [JSONValue]) -> CommandResponse {
         if holdsNumberedScreenArg(args.first) {
             holdSettingsCall(split: true) { [unowned self] in
