@@ -37,9 +37,33 @@ struct UnplugFocusTests {
         #expect(core.state.workspaces.activeSpace == space)
         #expect(core.focusedWindowID == WindowID(10))
         #expect(log.lines.contains { $0.contains("unplug focus: Space") })
+        #expect(core.state.settling == SettlingReading())
     }
 
+    /// The user moved to another Space of the surviving screen
+    /// before the settle: the survivor owes no switch back.
     @Test("a focus on a screen still connected moves nothing")
+    func survivorStaysWhereTheUserWent() async throws {
+        let (core, log) = try focused(on: 13)
+        core.timings.monitorSettleDelay = .milliseconds(100)
+        core.handle(.displaysChanged([desk.builtIn]))
+        core.state.workspaces.activate(SpaceID(2))
+        await core.deferred.task(for: .monitorSettle)?.value
+        #expect(core.state.workspaces.activeSpace == SpaceID(2))
+        #expect(!log.lines.contains { $0.contains("unplug focus") })
+    }
+
+    @Test("a full-screen focus owes no follow")
+    func fullScreenOwesNothing() throws {
+        let (core, log) = try focused(on: 10)
+        var window = try #require(core.state.windows[WindowID(10)])
+        window.isFullscreen = true
+        core.state.windows.upsert(window)
+        core.handle(.displaysChanged([desk.builtIn]))
+        #expect(!log.lines.contains { $0.contains("unplug focus: Space") })
+    }
+
+    @Test("a focus on a screen still connected owes nothing")
     func survivorMovesNothing() throws {
         let (core, log) = try focused(on: 13)
         core.handle(.displaysChanged([desk.builtIn]))
