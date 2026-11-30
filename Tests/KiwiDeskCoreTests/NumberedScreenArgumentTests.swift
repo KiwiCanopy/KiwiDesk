@@ -213,7 +213,7 @@ struct NumberedScreenArgumentTests {
                 settings: TilingSettings()
             )
         )
-        try core.profiles.setDefault(name: "Work")
+        try core.profiles.setDefault(name: "Work", count: 2)
         core.handle(.displaysChanged([screenA, screenB]))
         #expect(core.profiles.currentName == "Work")
         #expect(core.spacePins["2"] == "B:100x100")

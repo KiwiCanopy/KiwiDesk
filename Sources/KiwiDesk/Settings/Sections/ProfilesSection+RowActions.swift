@@ -51,7 +51,7 @@ extension ProfilesSection {
         Button {
             model.makeDefault(named: summary.name)
         } label: {
-            Text(makeDefaultTitle(summary.count))
+            Text(makeDefaultTitle(shownCount(summary)))
                 .underline()
         }
         .buttonStyle(.plain)

@@ -67,7 +67,7 @@ struct ProfileVerdictTests {
         try core.profiles.save(
             profile("Other", monitors: ["Absent:1x1"])
         )
-        try core.profiles.setDefault(name: "Other")
+        try core.profiles.setDefault(name: "Other", count: 1)
         #expect(
             core.profileVerdict(activeBinding: nil).verdict
                 == .exactMonitors(name: "Desk")
@@ -80,7 +80,7 @@ struct ProfileVerdictTests {
         try core.profiles.save(
             profile("Fallback", monitors: ["Absent:1x1"])
         )
-        try core.profiles.setDefault(name: "Fallback")
+        try core.profiles.setDefault(name: "Fallback", count: 1)
         #expect(
             core.profileVerdict(activeBinding: nil).verdict
                 == .countDefault(name: "Fallback")

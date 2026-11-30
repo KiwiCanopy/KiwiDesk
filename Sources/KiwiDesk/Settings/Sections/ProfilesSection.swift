@@ -129,9 +129,14 @@ struct ProfilesSection: View {
         }
     }
 
+    /// The one count a row's caption names (#3644).
+    func shownCount(_ summary: ProfileSummary) -> Int {
+        summary.shownCount(connected: model.connectedScreenCount)
+    }
+
     private func counters(_ summary: ProfileSummary) -> ProfileCounters {
         ProfileCounters(
-            screens: summary.count,
+            screens: shownCount(summary),
             spaces: summary.spaceCount,
             overrides: summary.shortcutOverrideCount
         )
@@ -159,7 +164,7 @@ struct ProfilesSection: View {
                 )
             }
             if summary.isDefault {
-                BadgeChip(label: defaultBadge(summary.count))
+                BadgeChip(label: defaultBadge(shownCount(summary)))
             }
             // Only the exception is marked: sharing is the default
             // (#1752), and a Lua-owned config has no shared look.

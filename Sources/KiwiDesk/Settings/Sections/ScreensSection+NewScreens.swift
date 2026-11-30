@@ -78,7 +78,7 @@ extension SettingsModel {
     /// The profiles saved for the connected count, by name.
     var countDefaultChoices: [String] {
         let count = connectedScreenCount
-        return profileSummaries.filter { $0.count == count }
+        return profileSummaries.filter { $0.knows(count: count) }
             .map(\.name)
             .sorted {
                 $0.localizedStandardCompare($1) == .orderedAscending
@@ -89,7 +89,7 @@ extension SettingsModel {
     var countDefault: String? {
         let count = connectedScreenCount
         return profileSummaries.first {
-            $0.count == count && $0.isDefault
+            $0.defaultCounts.contains(count)
         }?.name
     }
 

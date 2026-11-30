@@ -45,6 +45,10 @@ public struct ConfigIssue: Sendable, Equatable, Identifiable {
             chord: String,
             reason: DeadShortcutReason
         )
+        /// The stored config replaced, in this load, a value
+        /// `init.lua` set (#3615); `setting` is its JSON key and the
+        /// issue's source the file that won.
+        case luaOverridden(setting: String)
     }
 
     /// Source filename (`init.lua`, `gui.json`, or `<profile>.json`).

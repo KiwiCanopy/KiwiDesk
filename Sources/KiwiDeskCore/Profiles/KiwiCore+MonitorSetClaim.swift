@@ -86,7 +86,7 @@ extension KiwiCore {
         var profile = try profiles.read(name: name)
         let live = liveFingerprints
         var released: [String] = []
-        let chosenHere = !live.isEmpty && profile.monitorCount == live.count
+        let chosenHere = !live.isEmpty && profile.knows(count: live.count)
         if chosenHere {
             released = try handOver(live, to: &profile)
         }
@@ -99,7 +99,7 @@ extension KiwiCore {
         )
         // Last used with this many screens, only where it was
         // chosen with them.
-        if chosenHere { recordLastUsed(named: name) }
+        if chosenHere { recordLastUsed(named: name, count: live.count) }
         return released
     }
 
@@ -119,15 +119,15 @@ extension KiwiCore {
         for name: String
     ) throws -> [String] {
         var profile = try profiles.read(name: name)
-        guard monitors.count == profile.monitorCount else {
+        guard profile.knows(count: monitors.count) else {
             throw ProfileSaveError.screenCountMismatch(
-                expected: profile.monitorCount,
+                expected: profile.screenCounts,
                 live: monitors.count
             )
         }
         if isConnectedMonitorSet(monitors) { clearSessionScreenOrder() }
         let released = try handOver(monitors, to: &profile)
-        recordLastUsed(named: name)
+        recordLastUsed(named: name, count: monitors.count)
         if isConnectedMonitorSet(monitors),
             let current = profiles.currentName
         {
@@ -164,9 +164,9 @@ extension KiwiCore {
         try checkNewScreensOrder(order)
         var profile = try profiles.read(name: name)
         let live = liveFingerprints
-        guard profile.monitorCount == live.count else {
+        guard profile.knows(count: live.count) else {
             throw ProfileSaveError.screenCountMismatch(
-                expected: profile.monitorCount,
+                expected: profile.screenCounts,
                 live: live.count
             )
         }
@@ -182,12 +182,14 @@ extension KiwiCore {
         } else {
             released = try loadProfile(named: name)
         }
-        if alwaysUse { try profiles.setDefault(name: name) }
+        if alwaysUse {
+            try profiles.setDefault(name: name, count: live.count)
+        }
         return released
     }
 
-    /// The sets `name` could take: every set a profile of its
-    /// screen count holds, plus the connected one where it fits,
+    /// The sets `name` could take: every set a profile holds of a
+    /// screen count it knows, plus the connected one where it fits,
     /// minus its own — the connected one first, then by owner.
     public func claimableMonitorSets(
         for name: String
@@ -195,7 +197,8 @@ extension KiwiCore {
         guard let profile = try? profiles.read(name: name)
         else { return [] }
         let own = Set(profile.monitorSets.map(\.sortedKey))
-        return monitorSets(count: profile.monitorCount)
+        return profile.screenCounts.sorted()
+            .flatMap { monitorSets(count: $0) }
             .filter {
                 !own.contains(MonitorSet(monitors: $0.monitors).sortedKey)
             }
@@ -208,9 +211,11 @@ extension KiwiCore {
     /// profile's claimable sets are drawn from (#1530).
     public func monitorSets(count: Int) -> [ClaimableMonitorSet] {
         let peers = profiles.allProfiles().filter {
-            $0.monitorCount == count
+            $0.knows(count: count)
         }
-        var sets = Set(peers.flatMap { $0.monitorSets.map(\.sortedKey) })
+        var sets = Set(
+            peers.flatMap { $0.sets(count: count).map(\.sortedKey) }
+        )
         let live = MonitorSet(monitors: liveFingerprints).sortedKey
         if !live.isEmpty, live.count == count { sets.insert(live) }
         return

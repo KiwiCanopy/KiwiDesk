@@ -36,15 +36,15 @@ extension KiwiCore {
                 "expected screen fingerprints (see list_monitors)"
             )
         }
-        // A scope names a setup of the profile's own count, or the
-        // entry could never fire (#1609); an unsaved profile is
-        // judged once its file exists, as the count is.
+        // A scope names a setup of a count the profile knows (#1609,
+        // #3644); an unsaved profile is judged once its file exists.
         if !setup.isEmpty,
-            let count = (try? profiles.read(name: profile))?.monitorCount,
-            count != setup.count
+            let saved = try? profiles.read(name: profile),
+            !saved.knows(count: setup.count)
         {
             return .fail(
-                "profile '\(profile)' is saved for \(count) "
+                "profile '\(profile)' is saved for "
+                    + "\(Profile.spelled(saved.screenCounts)) "
                     + "screen(s); the setup names \(setup.count)"
             )
         }

@@ -12,8 +12,8 @@ typealias BindingResolutions =
 struct BindingResolver: Equatable {
     /// Core's verdict per entry, from the last refresh.
     let resolutions: [DesktopBinding.Entry.Key: BindingResolution]
-    /// Each readable saved profile's screen count, by name.
-    let counts: [String: Int]
+    /// Each readable saved profile's screen counts, by name (#3644).
+    let counts: [String: Set<Int>]
     /// The saved profiles' ids, by name — what a picker's pick
     /// files, never a lookup of a stored entry.
     let pickable: [String: ProfileID]
@@ -27,7 +27,7 @@ struct BindingResolver: Equatable {
     ) {
         self.resolutions = resolutions
         counts = Dictionary(
-            profiles.map { ($0.name, $0.count) },
+            profiles.map { ($0.name, $0.counts) },
             uniquingKeysWith: { first, _ in first }
         )
         pickable = Dictionary(
@@ -41,7 +41,7 @@ struct BindingResolver: Equatable {
     /// fixture with no Core to resolve through.
     init(counts: [String: Int]) {
         resolutions = [:]
-        self.counts = counts
+        self.counts = counts.mapValues { [$0] }
         pickable = [:]
         liveID = nil
     }
@@ -73,9 +73,9 @@ struct BindingResolver: Equatable {
         name(of: entry) ?? entry.name
     }
 
-    /// The screen count `entry`'s profile is saved for, nil where
-    /// it has none — the binding algebra's `countOf`.
-    func count(of entry: DesktopBinding.Entry) -> Int? {
+    /// The screen counts `entry`'s profile knows, nil where it has
+    /// none — the binding algebra's `countOf`.
+    func counts(of entry: DesktopBinding.Entry) -> Set<Int>? {
         name(of: entry).flatMap { counts[$0] }
     }
 

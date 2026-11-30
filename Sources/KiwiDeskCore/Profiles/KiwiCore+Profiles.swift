@@ -2,13 +2,13 @@ import Foundation
 
 /// Thrown when a profile save cannot honor the live monitors.
 enum ProfileSaveError: Error, CustomStringConvertible {
-    case screenCountMismatch(expected: Int, live: Int)
+    case screenCountMismatch(expected: Set<Int>, live: Int)
 
     var description: String {
         switch self {
         case .screenCountMismatch(let expected, let live):
             return
-                "profile is for \(expected) screen(s), "
+                "profile is for \(Profile.spelled(expected)) screen(s), "
                 + "\(live) connected"
         }
     }
@@ -47,7 +47,18 @@ extension KiwiCore {
             }
         case "set_default_profile":
             return namedProfileCommand(args) { name in
-                try self.profiles.setDefault(name: name)
+                let profile = try self.profiles.read(name: name)
+                guard
+                    let count = profile.filingCount(
+                        connected: self.liveFingerprints.count
+                    )
+                else {
+                    throw ProfileSaveError.screenCountMismatch(
+                        expected: profile.screenCounts,
+                        live: self.liveFingerprints.count
+                    )
+                }
+                try self.profiles.setDefault(name: name, count: count)
             }
         case "list_profiles":
             return .ok(
@@ -214,7 +225,7 @@ extension KiwiCore {
             let released = try saveProfile(built)
             // Save as New is deliberate; a Save of an existing
             // profile never records (owner, 2026-11-27).
-            recordLastUsed(named: name)
+            recordLastUsed(named: name, count: liveFingerprints.count)
             settleSessionScreenOrder(carried, savedAs: built)
             recordLookWrite(of: built)
             refreshConfigIssues()
@@ -223,9 +234,9 @@ extension KiwiCore {
         }
         let extra = modes.map { Set($0.keys) } ?? Set(liveTemporarySpaces)
         let live = liveMonitorSet
-        guard existing.monitorCount == live.monitors.count else {
+        guard existing.knows(count: live.monitors.count) else {
             throw ProfileSaveError.screenCountMismatch(
-                expected: existing.monitorCount,
+                expected: existing.screenCounts,
                 live: live.monitors.count
             )
         }

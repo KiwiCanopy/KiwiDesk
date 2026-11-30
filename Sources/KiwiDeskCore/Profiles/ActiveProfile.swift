@@ -20,10 +20,10 @@ struct ActiveProfile {
     /// asks it without reading the file (#1245).
     let id: ProfileID
     let declaredSpaces: Set<SpaceID>
-    /// The screen count the profile is saved for — what the
+    /// The screen counts the profile knows (#3644) — what the
     /// binding door asks about the profile ALREADY live (#1436),
-    /// so it never re-reads the file to learn it (#1245).
-    let monitorCount: Int
+    /// so it never re-reads the file to learn them (#1245).
+    let screenCounts: Set<Int>
     /// Whether it is the starter setup — what the onboarding and
     /// Settings title ask without re-reading the file (#1662).
     let isStarterSetup: Bool
@@ -47,7 +47,7 @@ struct ActiveProfile {
         name = profile.name
         id = profile.id
         declaredSpaces = profile.declaredSpaces
-        monitorCount = profile.monitorCount
+        screenCounts = profile.screenCounts
         isStarterSetup = profile.isStarterSetup
         monitorSets = profile.monitorSets
         lensesLeftOut = Self.leftOut(profile)
@@ -58,7 +58,7 @@ struct ActiveProfile {
         name: String,
         id: ProfileID,
         declaredSpaces: Set<SpaceID>,
-        monitorCount: Int,
+        screenCounts: Set<Int>,
         isStarterSetup: Bool,
         monitorSets: [MonitorSet],
         lensesLeftOut: Set<String>,
@@ -67,7 +67,7 @@ struct ActiveProfile {
         self.name = name
         self.id = id
         self.declaredSpaces = declaredSpaces
-        self.monitorCount = monitorCount
+        self.screenCounts = screenCounts
         self.isStarterSetup = isStarterSetup
         self.monitorSets = monitorSets
         self.lensesLeftOut = lensesLeftOut
@@ -87,7 +87,7 @@ struct ActiveProfile {
             name: new,
             id: id,
             declaredSpaces: declaredSpaces,
-            monitorCount: monitorCount,
+            screenCounts: screenCounts,
             isStarterSetup: isStarterSetup,
             monitorSets: monitorSets,
             lensesLeftOut: lensesLeftOut,
@@ -104,7 +104,7 @@ struct ActiveProfile {
             name: name,
             id: id,
             declaredSpaces: declaredSpaces,
-            monitorCount: monitorCount,
+            screenCounts: screenCounts,
             isStarterSetup: isStarterSetup,
             monitorSets: profile.monitorSets,
             lensesLeftOut: Self.leftOut(profile),

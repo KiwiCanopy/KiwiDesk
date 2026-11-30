@@ -57,18 +57,19 @@ extension SettingsModel {
     var copyWaitsOnReach: Bool { !reachEdits.isEmpty }
 
     /// Profiles in the order the edit-target menu lists them: the
-    /// loaded one first, then the connected screen count's, then
-    /// the rest by count, each in saved order.
+    /// loaded one first, then those knowing the connected screen
+    /// count, then the rest, highest count first, each in saved
+    /// order.
     var profileMenuOrder: [String] {
         let loaded = activeProfile
         let connected = displays.count
         let rest = profileSummaries.filter { $0.name != loaded }
         let ordered = rest.enumerated().sorted { lhs, rhs in
-            let l = lhs.element.count
-            let r = rhs.element.count
-            if (l == connected) != (r == connected) {
-                return l == connected
-            }
+            let lHere = lhs.element.knows(count: connected)
+            let rHere = rhs.element.knows(count: connected)
+            if lHere != rHere { return lHere }
+            let l = lhs.element.shownCount(connected: connected)
+            let r = rhs.element.shownCount(connected: connected)
             if l != r { return l > r }
             return lhs.offset < rhs.offset
         }.map(\.element.name)

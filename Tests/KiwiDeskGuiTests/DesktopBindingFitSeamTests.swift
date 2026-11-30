@@ -66,7 +66,7 @@ struct DesktopBindingFitSeamTests {
             let gate = text.occurrences(of: "func boundProfile(")
             if gate > 0 { gates[key] = gate }
             let judgement = text.occurrences(
-                of: "static func of(\n        profileCount:"
+                of: "static func of(\n        profileCounts:"
             )
             if judgement > 0 { judgements[key] = judgement }
         }

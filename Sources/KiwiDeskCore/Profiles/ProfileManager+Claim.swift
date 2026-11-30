@@ -3,9 +3,9 @@ import Foundation
 /// A monitor combination belongs to one profile: the one most
 /// recently stored or loaded with it (#1530).
 extension ProfileManager {
-    /// Strips the combination `monitors` from every OTHER profile
-    /// of that screen count, so `name` alone holds it. Returns the
-    /// profiles that lost it, sorted.
+    /// Strips the combination `monitors` from every OTHER profile,
+    /// whatever counts it knows (#3644), so `name` alone holds it.
+    /// Returns the profiles that lost it, sorted.
     ///
     /// Non-adopting writes only. The caller writes `name`'s own set
     /// first. Boot calls this only through the one-time
@@ -17,10 +17,7 @@ extension ProfileManager {
         for name: String
     ) throws -> [String] {
         var released: [String] = []
-        for var other in allProfiles()
-        where other.name != name
-            && other.monitorCount == monitors.count
-        {
+        for var other in allProfiles() where other.name != name {
             guard Self.strip(monitors, from: &other) else { continue }
             try write(other)
             released.append(other.name)

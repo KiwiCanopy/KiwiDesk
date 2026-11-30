@@ -13,7 +13,7 @@ extension DesktopsGroup {
         case .count(let count, _):
             return model.profileSummaries.filter {
                 DesktopBindingRefusal.of(
-                    profileCount: $0.count,
+                    profileCounts: $0.counts,
                     connected: count
                 ) == nil
             }
@@ -36,7 +36,7 @@ extension DesktopsGroup {
                 scope: setup,
                 preferring: resolver.live(model.activeProfile)
             )
-            .first { resolver.count(of: $0) == count }
+            .first { resolver.counts(of: $0)?.contains(count) == true }
             .map(resolver.shownName)
         case .orphan(let name):
             return orphanKeys(record, name).isEmpty ? nil : name
@@ -106,13 +106,13 @@ extension DesktopsGroup {
         case (.count(_, let setup), let profile?):
             record.bind(
                 resolver.entry(named: profile, setup: setup),
-                countOf: resolver.count(of:)
+                countOf: resolver.counts(of:)
             )
         case (.count(let count, let setup), nil):
             record.unbind(
                 count: count,
                 setup: setup,
-                countOf: resolver.count(of:)
+                countOf: resolver.counts(of:)
             )
         case (.orphan(let name), _):
             for key in orphanKeys(record, name) { record.unbind(key) }

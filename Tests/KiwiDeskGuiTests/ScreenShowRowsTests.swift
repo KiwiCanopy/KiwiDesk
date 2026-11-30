@@ -33,9 +33,9 @@ struct ScreenShowRowsTests {
             ProfileSummary(
                 name: "Desk",
                 profileID: .legacy(name: "Desk"),
-                count: 1,
+                counts: [1],
                 sets: [[wide.fingerprint]],
-                isDefault: false,
+                defaultCounts: [],
                 matchesLive: false,
                 matchesConnectedCount: false,
                 spaceCount: 0,

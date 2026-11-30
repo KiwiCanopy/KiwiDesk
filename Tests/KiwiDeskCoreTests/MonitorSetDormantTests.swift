@@ -56,7 +56,7 @@ struct MonitorSetDormantTests {
         connect(core, ["A"])
         try core.persistProfile(named: "Work", modes: nil)
         try core.persistProfile(named: "Home", modes: nil)
-        try core.profiles.setDefault(name: "Home")
+        try core.profiles.setDefault(name: "Home", count: 1)
         // "Work" is dormant; an unknown one-screen set falls to
         // the count default, "Home".
         let match = core.profiles.match(
@@ -79,12 +79,12 @@ struct MonitorSetDormantTests {
             Profile(
                 name: "Resting",
                 monitorSets: [],
-                monitorCount: 1,
+                dormantCount: 1,
                 spaceModes: [:],
                 settings: TilingSettings()
             )
         )
-        try core.profiles.setDefault(name: "Resting")
+        try core.profiles.setDefault(name: "Resting", count: 1)
         let resting = try core.profiles.read(name: "Resting")
         #expect(resting.isDormant)
         #expect(
@@ -103,7 +103,7 @@ struct MonitorSetDormantTests {
         connect(core, ["A"])
         try core.persistProfile(named: "Work", modes: nil)
         #expect(core.profiles.defaultProfile(count: 1) == nil)
-        try core.profiles.setDefault(name: "Work")
+        try core.profiles.setDefault(name: "Work", count: 1)
         try core.persistProfile(named: "Home", modes: nil)
         #expect(try core.profiles.read(name: "Work").isDormant)
         #expect(core.profiles.defaultProfile(count: 1)?.name == "Work")
@@ -133,7 +133,7 @@ struct MonitorSetDormantTests {
         )
         let copy = try core.profiles.read(name: name)
         #expect(copy.isDormant)
-        #expect(copy.monitorCount == 1)
+        #expect(copy.screenCounts == [1])
         #expect(try !core.profiles.read(name: "Work").isDormant)
     }
 }

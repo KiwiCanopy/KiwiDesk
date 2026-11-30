@@ -175,7 +175,7 @@ struct DesktopBindingPerCountTests {
             return
         }
         #expect(saved.map(\.name) == ["Laptop", "Dual"])
-        #expect(saved.map(\.count) == [1, 2])
+        #expect(saved.map(\.counts) == [[1], [2]])
         #expect(connected == 3)
         let line = refusal.narrative(binding: binding)
         #expect(line.contains("'Laptop' for 1, 'Dual' for 2 screen(s)"))
@@ -294,7 +294,7 @@ struct DesktopBindingPerCountTests {
     /// empties it.
     @Test("bind, unbind and rename on the record")
     func recordAlgebra() {
-        var counts = ["A1": 1, "B1": 1, "C2": 2]
+        var counts: [String: Set<Int>] = ["A1": [1], "B1": [1], "C2": [2]]
         var record = DesktopBinding(profiles: [], desktop: 1)
         record.bind(.init(name: "A1")) { counts[$0.name] }
         record.bind(.init(name: "C2")) { counts[$0.name] }
@@ -305,12 +305,12 @@ struct DesktopBindingPerCountTests {
         #expect(record.names == ["C2", "B1", "Unsaved too"])
         // "Unsaved too" is saved at 1 screen: two on one count
         // until the next bind of either evicts the other.
-        counts["Unsaved too"] = 1
+        counts["Unsaved too"] = [1]
         record.bind(.init(name: "B1")) { counts[$0.name] }
         #expect(record.names == ["C2", "B1"])
         record.relabel(nil, from: "C2", to: "Docked")
         #expect(record.names == ["Docked", "B1"])
-        counts["Docked"] = 2
+        counts["Docked"] = [2]
         let stillBound = record.unbind(count: 2) { counts[$0.name] }
         #expect(!stillBound)
         #expect(record.names == ["B1"])
