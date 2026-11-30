@@ -86,6 +86,20 @@ struct JumpFooterLitTests {
         }
     }
 
+    /// ⌘↑ is no pick, so a ⌘ still held from the opener lights it,
+    /// as the panel reads ↑ under it; ⌘↩ Pick up stays dim (#3677).
+    @Test("under a stale ⌘ inside a Space, Back lights and Pick up not")
+    func desktopsStaleCommand() {
+        LocalizationManager.shared.select("en")
+        let footer = JumpFooter(
+            scope: .desktops,
+            modifiers: [],
+            heldNow: .command,
+            desktops: DesktopsFooterState(Self.inside)
+        )
+        #expect(footer.lit == [0, 3])
+    }
+
     @Test("a carry ends in the side switch, and ⌘ lights Back")
     func desktopsCarrying() throws {
         LocalizationManager.shared.select("en")
@@ -162,8 +176,7 @@ struct JumpFooterLitTests {
         // A tap or a ✦ chord is drawn but never lit.
         #expect(footer("rcmd", [.command]).lit == [3])
         #expect(footer("hyper+tab", []).lit == [0, 6])
-        // ⌃ is read for the opener as the panel reads it; the other
-        // hints' ⌃ reading is #3677's.
+        // ⌃ is read for the opener as the panel reads it (#3677).
         let control = footer("ctrl+option+tab", [.control, .option])
         #expect(control.lit.contains(5))
         // The opener acts with nothing selected.
@@ -183,11 +196,11 @@ struct JumpFooterLitTests {
             footers.append(desktops(state))
         }
         for footer in footers {
-            for held in JumpFooter.heldStates {
-                let shown = footer.holding(held)
+            for state in JumpFooter.fittingStates {
+                let shown = footer.holding(state)
                 #expect(
-                    shown.hints.last == shown.sideHint(held),
-                    "\(footer.scope) \(held)"
+                    shown.hints.last == shown.sideHint(shown.now),
+                    "\(footer.scope) \(state)"
                 )
             }
         }
@@ -205,9 +218,7 @@ struct JumpFooterLitTests {
         #expect(chrome.contains("reversed(),id:\\.self){stable($0)}"))
         #expect(
             chrome.contains(
-                "ForEach(Self.heldStates,id:\\.rawValue){heldin"
-                    + "letfooter=holding(held)"
-                    + "footer.row(Array(footer.hints.prefix(shown))).hidden()}"
+                "ForEach(fittingLines(shown),id:\\.self){row($0).hidden()}"
             )
         )
     }

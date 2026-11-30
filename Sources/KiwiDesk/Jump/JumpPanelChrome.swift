@@ -8,8 +8,13 @@ import SwiftUI
 /// keeps its index, so a lit one stays lit while it is shown.
 struct JumpFooter: View {
     let scope: JumpScope
-    /// The modifiers held now, which decide the lit hints.
+    /// The modifiers a pick reads, the opener's still-held ones
+    /// left out (#3168): the pick hints light from them.
     var modifiers: NSEvent.ModifierFlags = []
+    /// The keys held now, ⌃ included, which Tab, the opener and its
+    /// back chord read, as the panel does (#3677); nil reads
+    /// `modifiers`, nothing being latched.
+    var heldNow: NSEvent.ModifierFlags?
     /// Whether a row or tile is selected; with none, nothing lights.
     var hasSelection = true
     /// Whether Swap here would trade the selected row, and whether
@@ -73,25 +78,17 @@ struct JumpFooter: View {
         .lineLimit(1)
     }
 
-    /// The first `shown` hints as wide as under any held chord, so
+    /// The first `shown` hints as wide as under any held state, so
     /// a press re-words the line and never sheds the hint it lights
     /// (#3667, as #3249 fits the Windows line).
     private func stable(_ shown: Int) -> some View {
         ZStack {
-            ForEach(Self.heldStates, id: \.rawValue) { held in
-                let footer = holding(held)
-                footer.row(Array(footer.hints.prefix(shown))).hidden()
+            ForEach(fittingLines(shown), id: \.self) {
+                row($0).hidden()
             }
             row(Array(hints.prefix(shown)))
         }
         .fixedSize(horizontal: true, vertical: false)
-    }
-
-    /// This footer under `held`.
-    func holding(_ held: NSEvent.ModifierFlags) -> JumpFooter {
-        var footer = self
-        footer.modifiers = held
-        return footer
     }
 
     /// One candidate line of `shown`; a line that is not `fixed`
@@ -147,24 +144,16 @@ extension JumpFooter {
             lit.formUnion(windowsNewWindowLit)
         }
         let count = hints.count
-        if count > 0, tabSteps(modifiers) { lit.insert(count - 1) }
+        if count > 0, tabSteps(now) { lit.insert(count - 1) }
         return lit
     }
 
-    /// The held keys a hint reads: ⌃ is left out, since the chord
-    /// that opened the panel may still be held when it draws.
-    static func held(
-        _ modifiers: NSEvent.ModifierFlags
-    ) -> NSEvent.ModifierFlags {
-        modifiers.intersection([.shift, .option, .command])
-    }
-
-    /// What Tab does under `held`: step a side, forward or back,
-    /// or nothing (nil), as the panel itself reads it.
+    /// What Tab does under `held`, ⌃ counted: step a side, forward
+    /// or back, or nothing (nil), as the panel itself reads it.
     func tabStep(_ held: NSEvent.ModifierFlags) -> Bool? {
         let key = JumpKey.of(
             keyCode: JumpKey.tab,
-            modifiers: Self.held(held),
+            modifiers: held,
             scope: scope,
             naming: naming
         )
@@ -179,7 +168,7 @@ extension JumpFooter {
 
     /// The View side's pick: ↩ Apply, else its ⌘ digits.
     private var viewPick: Int? {
-        let held = Self.held(modifiers)
+        let held = modifiers
         let one = UInt16(JumpKey.digitRows[0])
         if case .quick(_, let moveHere) = JumpKey.of(
             keyCode: one,
@@ -214,7 +203,7 @@ extension JumpFooter {
     }
 
     var hints: [String] {
-        let other = sideHint(modifiers)
+        let other = sideHint(now)
         switch scope {
         case .desktops:
             return desktopsHints
