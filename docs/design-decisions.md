@@ -24386,8 +24386,10 @@ holding that very combination ever loses it, and the count filter
 never narrowed anything a match could reach. Dormancy becomes per
 count: a count whose last setup is claimed stays known with its
 arrangement, and a profile is dormant — never auto-matched,
-loadable by hand — only while it holds no setup at all; one saved
-while no screen was known knows the count 0 alone. A reader
+loadable by hand — only while it holds no setup at all; one built
+while no screen was known knows the count 0 alone, and no file
+keeps it, since a profile with neither a setup nor a count is
+refused on read. A reader
 asking whether a profile is for these screens asks whether it
 knows their count, never the first setup's length, which
 `ScreenCountReaderCensusTests` holds in both trees. Existing

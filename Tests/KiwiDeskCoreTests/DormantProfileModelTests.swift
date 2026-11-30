@@ -92,7 +92,7 @@ struct DormantProfileModelTests {
         #expect(!json.contains("monitor_count"))
     }
 
-    /// A profile saved while no screen was known (#3644): its one
+    /// A profile built while no screen was known (#3644): its one
     /// count is 0, as `monitorCount` 0 was, so every reader of the
     /// count set — `knows`, the filing count, the binding overlap —
     /// answers for zero screens alike.
@@ -113,5 +113,13 @@ struct DormantProfileModelTests {
         #expect(Profile.spelled(profile.screenCounts) == "0")
         #expect(DesktopBinding.overlap([0], profile.screenCounts))
         #expect(!DesktopBinding.overlap([1], profile.screenCounts))
+        let dual = Profile(
+            name: "dual",
+            monitorSets: [MonitorSet(monitors: ["A:1x1", "B:1x1"])],
+            spaceModes: [:],
+            settings: TilingSettings()
+        )
+        #expect(dual.screenCounts == [2])
+        #expect(!dual.knows(count: 0))
     }
 }

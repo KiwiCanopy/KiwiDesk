@@ -168,7 +168,8 @@ struct ScreenSetupModelTests {
     }
 
     /// This Mac's default for the connected count, a dormant one
-    /// included (#3648); a default for another count is not named.
+    /// included (#3648), on Home and the Screens page; a default for
+    /// another count is not named.
     @Test("Home names this Mac's default for the connected count")
     func homeNamesTheConnectedDefault() throws {
         LocalizationManager.shared.select("en")
@@ -193,12 +194,14 @@ struct ScreenSetupModelTests {
             HomeCardContent.subtitle(for: .profiles, model: model)
                 == "2 saved"
         )
+        #expect(model.countDefault == nil)
         try core.profiles.setDefault(name: "Resting", count: 1)
         model.refreshProfiles()
         #expect(
             HomeCardContent.subtitle(for: .profiles, model: model)
                 == "2 saved · Resting is default"
         )
+        #expect(model.countDefault == "Resting")
     }
 
     /// Two same-named setups held by DIFFERENT profiles read
