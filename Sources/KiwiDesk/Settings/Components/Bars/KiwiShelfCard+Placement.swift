@@ -188,21 +188,20 @@ extension KiwiShelfCard {
         _ reason: SettingEffect.Reason,
         _ key: SettingKey
     ) -> String? {
-        let always = L("bar.visibility.always", "Always")
         switch reason {
         case .besideAlwaysBar where key == .spaceBar(.spaceBarVisibility):
             return L(
                 "kiwishelf.show.space_bar.beside_always",
                 "Stays shown while an App Bar set to %1$@ "
                     + "shares its edge.",
-                always
+                L("bar.visibility.always", "Always")
             )
         case .besideAlwaysBar:
             return L(
                 "kiwishelf.show.app_bar.beside_always",
                 "Stays shown: the Space Bar on its edge is "
                     + "set to %1$@.",
-                always
+                L("bar.visibility.always", "Always")
             )
         case .barOnPocketEdge:
             return L(
@@ -210,7 +209,7 @@ extension KiwiShelfCard {
                 "On %1$@, the Pocket stays shown while a bar on its "
                     + "edge is set to %2$@.",
                 L("kiwishelf.show.pocket.auto", "Auto"),
-                always
+                L("bar.visibility.always", "Always")
             )
         case .noPlate, .noBarHides:
             return nil
