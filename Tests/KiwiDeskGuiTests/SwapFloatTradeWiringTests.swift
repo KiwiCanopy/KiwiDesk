@@ -16,18 +16,19 @@ struct SwapFloatTradeWiringTests {
         )
     }
 
-    @Test("the raise is the float tier's own door")
+    @Test("the raise takes the focus's raise doors")
     func raiseTakesTheDoor() throws {
         let raise = try body(
             "raiseTradedFloat",
             in: "KiwiCore+SwapFloatTrade.swift"
         )
-        #expect(raise.contains("raiseFloatsAndSticky(thenFocus:"))
-        // Owed while tiles move, or a restore draining after it
-        // buries the new float (#2284).
+        // The focus's own raise doors, which owe the raise while
+        // tiles move, so a restore draining later cannot bury the
+        // new float (#2284).
         #expect(
             raise.filter { !$0.isWhitespace }.contains(
-                "iftiledPlaneMoving{floatRaiseDebt.owed=focus}"
+                "if!raiseFloatsForFocusedFloat(){"
+                    + "raiseFloatsAbove(afterFocusing:focus)}"
             )
         )
     }
@@ -79,7 +80,11 @@ struct SwapFloatTradeWiringTests {
             "moveWindow",
             in: "KiwiCore+MoveWindow.swift"
         ).filter { !$0.isWhitespace }
-        #expect(move.contains("stateChange:changed"))
+        #expect(
+            move.contains(
+                "followSwitch(to:target,focusing:window,stateChange:changed)"
+            )
+        )
         #expect(move.contains("retile(animated:true,stateChange:changed)"))
         let follow = try SourceScan.functionBody(
             of: "followSwitch",

@@ -41,8 +41,9 @@ extension KiwiCore {
     private func tradedFrame(
         of id: WindowID
     ) -> StateCoordinator.FloatFrame? {
-        if let saved = state.maximizedFloatReturn[id] { return saved }
-        if let pid = state.windows[id]?.pid,
+        // `floatFrameToRemember` answers a Maximize's return first.
+        if state.maximizedFloatReturn[id] == nil,
+            let pid = state.windows[id]?.pid,
             let capture = tiler.stashOriginal(id)
         {
             return .init(pid: pid, frame: capture)
@@ -103,19 +104,17 @@ extension KiwiCore {
     /// The float tier lifted once over the tiled plane, so the new
     /// float never sits under it (#2887 ▸ Ruling 7), where it
     /// landed in the active Space; a follow's landing raises
-    /// through `followSwitch`. Owed to the plane's rest while tiles
-    /// still move, so a restore draining later cannot bury it
-    /// (#2284).
+    /// through `followSwitch`. It takes the focus's own raise
+    /// doors, which owe it to the tiled plane's rest while tiles
+    /// still move (#2284, #2985).
     func raiseTradedFloat(_ trade: FloatTrade) {
         guard
             state.workspaces.space(of: trade.tiled)
                 == state.workspaces.activeSpace,
             let focus = focusedWindowID
         else { return }
-        if tiledPlaneMoving {
-            floatRaiseDebt.owed = focus
-        } else {
-            raiseFloatsAndSticky(thenFocus: focus)
+        if !raiseFloatsForFocusedFloat() {
+            raiseFloatsAbove(afterFocusing: focus)
         }
     }
 }

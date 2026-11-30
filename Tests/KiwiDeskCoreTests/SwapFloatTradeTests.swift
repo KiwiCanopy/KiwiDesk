@@ -140,6 +140,22 @@ struct SwapFloatTradeTests {
         #expect(frames[WindowID(2)] == Self.floatFrame)
     }
 
+    /// A maximized float hands over the frame its Maximize returns
+    /// to, the one `make_tiled` files (#3036), never the fill.
+    @Test("a maximized float hands over its return frame")
+    func maximizedHandsTheReturn() {
+        var frames: [WindowID: CGRect] = [:]
+        let core = Self.makeCore { frames[$0] = $1 }
+        let back = CGRect(x: 400, y: 300, width: 450, height: 350)
+        core.state.maximizedFloatReturn[WindowID(3)] = .init(
+            pid: 900_002,
+            frame: back
+        )
+        #expect(core.execute("swap", args: [.number(3)]).isSuccess)
+        #expect(frames[WindowID(2)] == back)
+        #expect(core.state.floatFrames[WindowID(3)]?.frame == back)
+    }
+
     @Test("a parked Space seeds the capture's frame and writes nothing")
     func parkedSpaceSeeds() {
         var frames: [WindowID: CGRect] = [:]
@@ -205,8 +221,10 @@ struct SwapFloatTradeTests {
         #expect(floats(core, 2))
         #expect(!floats(core, 6))
         #expect(row(core, Self.one) == [1, 6, 3])
-        let landed =
-            frames[WindowID(2)] ?? core.tiler.stashOriginal(WindowID(2))
-        #expect(landed == Self.parkedFrame)
+        // The switch's pass delivers the capture as one instant set.
+        #expect(
+            core.tiler.recentInstantTarget(WindowID(2)) == Self.parkedFrame
+        )
+        #expect(frames[WindowID(2)] == nil)
     }
 }
