@@ -35,7 +35,8 @@ struct SyncWriterCensusTests {
         "KiwiCore+LookReach.swift": (1, .userAct),
         "KiwiCore+SharedLookWrite.swift": (2, .userAct),
         "KiwiCore+KeepLayouts.swift": (1, .userAct),
-        "KiwiCore+MonitorSetClaim.swift": (1, .userAct),
+        // The hand-over, and the New Screen Setup window's Use (#3648).
+        "KiwiCore+MonitorSetClaim.swift": (2, .userAct),
         "KiwiCore+MonitorSetForget.swift": (1, .userAct),
         "KiwiCore+ProfileEdit.swift": (2, .userAct),
         "KiwiCore+ProfileSpaces.swift": (1, .userAct),

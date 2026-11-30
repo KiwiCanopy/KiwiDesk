@@ -80,7 +80,7 @@ enum NewScreenSetupWords {
 
     /// The greyed line naming profiles of another count.
     static func savedFor(_ count: Int, names: [String]) -> String {
-        let list = ListFormatter.localizedString(byJoining: names)
+        let list = LocalizedList.join(names)
         return count == 1
             ? L(
                 "new_screen_setup.saved_for.one",
