@@ -150,13 +150,34 @@ struct JumpRefusalRowTests {
     @Test("both families of reason are worded")
     func reasonsAreWorded() {
         LocalizationManager.shared.select("en")
-        #expect(JumpRowText.refusal(JumpSwapBlock.floating) == "Floating")
+        #expect(
+            JumpRowText.refusal(JumpSwapBlock.floating)
+                == "Can't be swapped"
+        )
         #expect(
             JumpRowText.refusal(JumpSwapBlock.yoursFloating)
-                == "Yours is floating"
+                == "Yours can't be swapped"
         )
         #expect(JumpRowText.refusal(.otherDesktop(2)) == "Desktop 2")
         #expect(JumpRowText.refusal(JumpMoveBlock.sticky) == "Sticky")
+    }
+
+    /// A label that already says the swap is off is read alone, so
+    /// VoiceOver never hears "Can't swap" twice (#2887, owner
+    /// 2026-11-30); every other reason keeps the frame.
+    @Test("VoiceOver reads a refusal label once")
+    func spokenRefusalReadsOnce() {
+        LocalizationManager.shared.select("en")
+        #expect(
+            JumpRowText.swapRefusedSpoken(.floating) == "Can't be swapped"
+        )
+        #expect(
+            JumpRowText.swapRefusedSpoken(.yoursFloating)
+                == "Yours can't be swapped"
+        )
+        #expect(
+            JumpRowText.swapRefusedSpoken(.sticky) == "Can't swap: Sticky"
+        )
     }
 
     private func row(
