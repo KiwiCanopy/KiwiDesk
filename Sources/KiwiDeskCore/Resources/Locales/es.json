@@ -383,6 +383,7 @@
   "config_issues.gui_config_unreadable": "No se pudo leer, así que tus reglas y atajos no se aplicaron.",
   "config_issues.header": "Algunas partes de la configuración no se pudieron cargar.",
   "config_issues.lua_error": "Este archivo generó un error: %1$@",
+  "config_issues.lua_overridden": "Sustituye el valor que init.lua define para «%1$@» cada vez que se carga la configuración.",
   "config_issues.lua_vm_unavailable": "El motor de Lua no pudo iniciarse, así que no se aplicó nada de tu configuración.",
   "config_issues.missing_font_family": "La fuente de las barras «%1$@» no está instalada, así que las barras dibujan en %2$@.",
   "config_issues.newer_format": "Lo guardó un KiwiDesk más reciente, así que esta versión no puede leerlo y lo deja sin cambios. Actualiza KiwiDesk para seguir sincronizando.",

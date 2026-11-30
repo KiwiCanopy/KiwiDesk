@@ -118,6 +118,8 @@ extension KiwiCore {
         // a guarded unknown call is non-fatal, so it must land
         // here as an issue to stay visible (#39).
         var typos: [ConfigIssue] = []
+        // The run's writes, against #3615's override rows.
+        let beforeLua = keepDocument
         luaAreaSplits.beginLoad()  // settled at the tail (#3573)
         let declaredOrder = recordingSpaceReferences {
             typos = recordingTypoIssues {
@@ -155,7 +157,9 @@ extension KiwiCore {
         // a profile applied later (reapplyActiveProfileState /
         // applyDesktopBinding below) re-registers with its
         // own override via apply(profile:) (#55 phase 6).
+        let luaSet: JSONValue
         if isGuiManaged {
+            luaSet = luaRunDocument
             applyStructuredConfig()
             // Seed GUI-only spaces before the active profile
             // (below) or a monitor change ensures its own on
@@ -166,12 +170,17 @@ extension KiwiCore {
             applyConfigGlobals(from: fresh)
             captureLuaKeybindings(from: fresh)
             applyLuaSpaceOrder(declaredOrder)
+            // Its globals are Lua's own too.
+            luaSet = luaRunDocument
         }
         // Lua declarations are only the global base. Put the
         // active profile's tiling and sparse behavior overrides
         // back on top, then drop a split init.lua stopped
         // declaring, before the native-Space binding's final say.
-        settleLuaAreaSplits(kept: !reapplyActiveProfileState())
+        let reapplied = reapplyActiveProfileState()
+        settleLuaAreaSplits(kept: !reapplied)
+        // Not a later binding's apply (#3615 ruling).
+        issues += luaOverriddenIssues(beforeLua, luaSet, reapplied: reapplied)
         // The current Desktop may carry a binding that
         // the config just (re)declared. Window-rule reconcile
         // stays deferred until this final profile wins. A

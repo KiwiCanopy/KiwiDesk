@@ -73,6 +73,13 @@ enum ConfigIssueText {
             return unknownSymbol(layer: layer, chord: chord, symbol: symbol)
         case .deadShortcut(let layer, let chord, let reason):
             return deadShortcut(layer: layer, chord: chord, reason: reason)
+        case .luaOverridden(let setting):
+            return L(
+                "config_issues.lua_overridden",
+                "Replaces the value init.lua sets for '%1$@' each "
+                    + "time the config loads.",
+                setting
+            )
         }
     }
 

@@ -98,6 +98,16 @@ says how a setting in `init.lua` behaves beside a `gui.json`.
 To keep the GUI in charge, put settings and rules in the Settings
 app, or **Adopt** an existing file.
 
+:::unreleased
+At a config load, when the live profile or `gui.json` replaces a
+value `init.lua` set, Config Issues lists it: one row per setting,
+with the file whose value won. A setting is named by its JSON key
+(`kiwishelf.dim_factor`, `refusal.sound`), a rule by its family and
+key (`app_rules[com.apple.mail]`). A profile applied later — a
+Desktop binding, a screen change — adds no row. What it cannot see
+is in [Accepted limitations](accepted-limitations.md).
+:::
+
 ## Navigation & Movement
 
 The verbs you bind to shortcuts to move focus and windows
@@ -11006,6 +11016,11 @@ sync folder's status. Each issue carries its `source` file, a
 - `retired_call`, with its `name` and a `replacement`, the verb
   that replaces it, or `nil` where nothing does.
 - `missing_font_family`, with its `name`.
+
+:::unreleased
+- `lua_overridden`, with the `setting` `init.lua` set that the
+  `source` file replaced at the config load.
+:::
 
 A shortcut whose `symbol` is no SF Symbol is
 `unknown_shortcut_symbol`, with its `layer`, `chord` and `symbol`.
