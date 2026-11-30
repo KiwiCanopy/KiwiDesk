@@ -143,10 +143,10 @@ struct UpdateNotesGroupList: View {
 }
 
 extension View {
-    /// The plain card every pane but Highlights sits in, so the
-    /// notes read on the window's glass (#1849). Its fill is fixed,
-    /// so `.primary` / `.secondary` inside it, a link's included,
-    /// resolve to `ink` / `ink2` rather than follow the glass (#3650).
+    /// The plain card every pane but Highlights sits in, edged by
+    /// its hairline on the window's card ground (#1849). It resolves
+    /// `.primary` / `.secondary` inside it, a link's included, to
+    /// `ink` / `ink2` (#3650), and holds no native control (gui.md).
     func updateNotesCard() -> some View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         return

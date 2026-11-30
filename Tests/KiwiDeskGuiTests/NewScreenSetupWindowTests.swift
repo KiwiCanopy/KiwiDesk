@@ -124,7 +124,7 @@ struct NewScreenSetupWindowTests {
 
     @Test("the Standard preselected picks New, the profile row greyed")
     func standardPreselectsNew() throws {
-        let core = try core(saving: ["Desk"])
+        let core = try core(saving: ["Desk", "Studio"])
         let model = NewScreenSetupModel(
             ask: NewScreenSetup(
                 screenCount: 2,
@@ -135,9 +135,16 @@ struct NewScreenSetupWindowTests {
             close: {}
         )
         #expect(model.choice == .new)
-        #expect(model.picked == "Desk")
+        let first = try #require(model.picked)
         #expect(model.shown == nil)
         #expect(model.alwaysUseName == nil)
+        // The greyed pop-up may still pick; the model refuses it.
+        let other = try #require(model.profiles.first { $0 != first })
+        model.pick(other)
+        #expect(model.picked == first)
+        model.choose(.use)
+        model.pick(other)
+        #expect(model.picked == other)
     }
 
     @Test("a suggestion picks Use, and a badge swaps two numbers")

@@ -121,8 +121,7 @@ struct ButtonChipStyleTests {
         #expect(face.contains(":AnyShape(bezel)"))
         #expect(face.contains("shape.fill("))
         #expect(face.contains("bezel.strokeBorder("))
-        // One home for the shape, read by the face and the update
-        // window's ground (#3666).
+        // One home for the shape, read by the face (#3666).
         #expect(
             face.contains(
                 "privatevarbezel:RoundedRectangle{"

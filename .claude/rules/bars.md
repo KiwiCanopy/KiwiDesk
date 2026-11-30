@@ -29,6 +29,11 @@ paths:
   # like the live plan does; a hand placement there is this
   # file's defect, not gui.md's.
   - "Sources/KiwiDesk/Settings/HomeCardPlate+ShelfStrip.swift"
+  # The Show and Reveal verdict and its readers (#3066).
+  - "Sources/KiwiDeskCore/Commands/*SettingEffect*.swift"
+  - "Sources/KiwiDesk/Settings/Census/SettingEffectCoverage.swift"
+  - "Sources/KiwiDesk/Settings/Components/Bars/BarsGates.swift"
+  - "Sources/KiwiDesk/Settings/Components/Bars/KiwiShelfCard+Placement.swift"
   - "Sources/KiwiDeskCore/Layouts/KiwiShelf*.swift"
   - "Sources/KiwiDeskCore/Layouts/Shelf*.swift"
   - "Sources/KiwiDeskCore/Layouts/PocketMarkGeometry.swift"
@@ -244,6 +249,18 @@ twice, was a question the user answered twice. The argument is
   `BarReserveTests` holds the fold, `BarReserveCoreTests` the
   float region and the skipped pass, `BarReserveVerbTests` the
   global-only refusal.
+- **A Show or Reveal value that plays as another, or has no
+  effect, is answered by the one `TilingSettings.effect(of:)` (#3066
+  ruling 4)**: Settings' note under the row maps its `SettingKey`
+  through `SettingEffectCoverage` and keeps only the sentence, and
+  the setter's change report carries the same verdict, which the CLI
+  and `kiwidesk mcp` narrate through the one `SetterNote`. A new
+  such reason joins `SettingEffect.Reason` with its `EffectLeaf` and
+  its `SetterNote.cause`, or its gate key joins
+  `SettingEffectCoverage.noSetterNote` with its reason
+  (`SettingEffectCoverageTests`, `SetterNoteTests` ▸ `wiring`). A
+  note drawn under a row with no census gate is outside that census
+  and is review's.
 - **Fold each bar's own visibility into its edge inside the one
   `barEdges(space:app:)` (#761)** — the Space Bar's stored value,
   and the App Bar's for the layout being laid out, read through the

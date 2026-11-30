@@ -70,7 +70,7 @@ extension KiwiShelfCard {
                 SettingsCatalog.bars.kiwishelfEach.children
                     .spaceBarShow
             )
-            besideAlwaysNote(.space, in: [.monocle, .scrolling])
+            effectNote(key)
         case .layoutAppBar(.monocleAppBarVisibility):
             let maximizes = model.config.settings.maximizesWindows(
                 in: .monocle
@@ -89,7 +89,7 @@ extension KiwiShelfCard {
             if maximizes {
                 monocleMaximizesNote
             } else {
-                besideAlwaysNote(.app, in: [.monocle])
+                effectNote(key)
             }
         case .layoutAppBar(.scrollingAppBarVisibility):
             visibilityRow(
@@ -102,7 +102,7 @@ extension KiwiShelfCard {
                 SettingsCatalog.bars.kiwishelfEach.children
                     .scrollingShowIn
             )
-            besideAlwaysNote(.app, in: [.scrolling])
+            effectNote(key)
         case .kiwishelf(.pocketVisibility):
             visibilityRow(
                 L("kiwishelf.show.label", "Show"),
@@ -114,7 +114,7 @@ extension KiwiShelfCard {
                 SettingsCatalog.bars.kiwishelfEach.children
                     .pocketShow
             )
-            autoPocketNote
+            effectNote(key)
         case .kiwishelf(.pocketDragReveal):
             ToggleRow(
                 label: SettingsCatalog.bars.kiwishelfEach.children
@@ -170,56 +170,49 @@ extension KiwiShelfCard {
         )
     }
 
-    /// Under an `auto` bar beside an `always` one on its edge: it
-    /// stays shown there (#761) — Core's verdict, on any screen's
-    /// edges (`screenVariants`).
-    @ViewBuilder private func besideAlwaysNote(
-        _ bar: ShelfBar,
-        in modes: [LayoutMode]
-    ) -> some View {
-        let screens = model.config.settings.screenVariants
-        if screens.contains(where: { screen in
-            modes.contains {
-                screen.autoReadsAlways(bar, in: $0, on: nil)
-            }
-        }) {
-            BarNoteRow(
-                text: bar == .space
-                    ? L(
-                        "kiwishelf.show.space_bar.beside_always",
-                        "Stays shown while an App Bar set to %1$@ "
-                            + "shares its edge.",
-                        L("bar.visibility.always", "Always")
-                    )
-                    : L(
-                        "kiwishelf.show.app_bar.beside_always",
-                        "Stays shown: the Space Bar on its edge is "
-                            + "set to %1$@.",
-                        L("bar.visibility.always", "Always")
-                    )
-            )
+    /// Under a Show row whose stored value plays as another: Core's
+    /// one verdict (`SettingEffectCoverage`, #3066), judged on any
+    /// screen in any layout (#761, #2978); the sentence is ours.
+    @ViewBuilder private func effectNote(_ key: SettingKey) -> some View {
+        if let effect = SettingEffectCoverage.effect(
+            of: key,
+            in: model.config.settings
+        ), let text = Self.showNote(effect.reason, key) {
+            BarNoteRow(text: text)
         }
     }
 
-    /// Under an Auto Pocket on the edge of a bar shown at rest: it
-    /// stays shown there (#2978) — Core's verdict, on any screen's
-    /// edges in any layout.
-    @ViewBuilder private var autoPocketNote: some View {
-        let screens = model.config.settings.screenVariants
-        if screens.contains(where: { screen in
-            LayoutMode.allCases.contains {
-                screen.barKeepsAutoPocket(in: $0, on: nil)
-            }
-        }) {
-            BarNoteRow(
-                text: L(
-                    "kiwishelf.show.pocket.beside_always",
-                    "On %1$@, the Pocket stays shown while a bar on its "
-                        + "edge is set to %2$@.",
-                    L("kiwishelf.show.pocket.auto", "Auto"),
-                    L("bar.visibility.always", "Always")
-                )
+    /// The Show rows' sentence for `reason`, by the row it sits
+    /// under; nil for a reveal reason, which no Show row reads.
+    static func showNote(
+        _ reason: SettingEffect.Reason,
+        _ key: SettingKey
+    ) -> String? {
+        switch reason {
+        case .besideAlwaysBar where key == .spaceBar(.spaceBarVisibility):
+            return L(
+                "kiwishelf.show.space_bar.beside_always",
+                "Stays shown while an App Bar set to %1$@ "
+                    + "shares its edge.",
+                L("bar.visibility.always", "Always")
             )
+        case .besideAlwaysBar:
+            return L(
+                "kiwishelf.show.app_bar.beside_always",
+                "Stays shown: the Space Bar on its edge is "
+                    + "set to %1$@.",
+                L("bar.visibility.always", "Always")
+            )
+        case .barOnPocketEdge:
+            return L(
+                "kiwishelf.show.pocket.beside_always",
+                "On %1$@, the Pocket stays shown while a bar on its "
+                    + "edge is set to %2$@.",
+                L("kiwishelf.show.pocket.auto", "Auto"),
+                L("bar.visibility.always", "Always")
+            )
+        case .noPlate, .noBarHides:
+            return nil
         }
     }
 

@@ -38,6 +38,25 @@ struct ChangeReportWireTests {
         )
     }
 
+    @Test("a leaf's effect carries reason and plays_as")
+    func effectKeys() throws {
+        let effect = SettingEffect(.noPlate, playsAs: .string("unfold"))
+        #expect(try keys(effect) == ["reason", "plays_as"])
+        let leaf = TouchedLeaf(
+            id: "/a",
+            owner: .none,
+            notKeepable: nil,
+            effect: effect
+        )
+        #expect(try keys(leaf).contains("effect"))
+        #expect(
+            SettingEffect.Reason.allCases.map(\.rawValue) == [
+                "beside_always_bar", "bar_on_pocket_edge", "no_plate",
+                "no_bar_hides",
+            ]
+        )
+    }
+
     @Test("a report carries profile, touched and watched")
     func reportKeys() throws {
         let report = ChangeReport(profile: "Work")

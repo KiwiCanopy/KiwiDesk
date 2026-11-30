@@ -21,7 +21,6 @@ struct UpdateNotesTabStrip: View {
                 widest(options)
                 SegmentedPicker(selection: $selection, options: options)
                     .fixedSize()
-                    .updateControlGround(Capsule())
                     .accessibilityLabel(Self.label)
             }
             UpdatePopUp(

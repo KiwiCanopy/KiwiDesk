@@ -3719,6 +3719,11 @@ An `"auto"` bar's handle already runs the bar's length, so
 
 On a `"boxed"` shelf `"grow"` plays as `"unfold"`.
 
+:::unreleased
+From Lua this call reports nothing; from the CLI or an AI app,
+see [Raw IPC Protocol](cli.md#raw-ipc-protocol).
+:::
+
 **Example:**
 
 ```lua

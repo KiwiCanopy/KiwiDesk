@@ -1952,9 +1952,11 @@ fact about its command*. The obligations:
   (`AppRuleKeepTests` ▸ `leftOutRuleIsShared`). The stored
   values are no adoption state — #1245's rule answers a question
   about the live profile from `ActiveProfile` because the switch
-  path asks it; a change report asks only for an MCP session, so
-  `keepJudge` reads the file once and every verdict of that
-  answer takes that one read. `look.current` is the second such
+  path asks it; a change report asks only for an MCP session or
+  a CLI call, which asks for every command to carry a setter's
+  note (#3066), so `keepJudge` reads the file once — only where
+  the call touched a leaf — and every verdict of that answer
+  takes that one read. `look.current` is the second such
   MCP-time reader, through `liveWearsSharedLook`; a new reader on
   the switch path answers from adoption state instead.
   Settings' **Live, not saved** rows (#2262) and `revert_settings`

@@ -1,38 +1,22 @@
 import SwiftUI
 
-/// A pop-up on the update window's glass (#3666 ruling): a `Menu`
-/// holding the inline `Picker`, its trigger the pop-up seal's
-/// capsule on the opaque ground. A native `.menu` picker's bezel
-/// adapts with the glass and its label does not.
+/// The update windows' pop-up (#3734): a native `.menu` picker on
+/// the opaque card ground, named for VoiceOver and valued with its
+/// choice (#812).
 struct UpdatePopUp<Value: Hashable>: View {
     let label: String
     @Binding var selection: Value
     let options: [(title: String, value: Value)]
 
     var body: some View {
-        Menu {
-            Picker(label, selection: $selection) {
-                ForEach(options, id: \.value) { option in
-                    Text(option.title).tag(option.value)
-                }
-            }
-            .pickerStyle(.inline)
-            .labelsHidden()
-        } label: {
-            HStack(spacing: 6) {
-                Text(title)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption2)
-                    .foregroundStyle(SettingsTheme.ink2)
+        Picker(label, selection: $selection) {
+            ForEach(options, id: \.value) { option in
+                Text(option.title).tag(option.value)
             }
         }
-        // The button style draws the label whole, as the profile
-        // chip's does; the seal makes the capsule the hit area.
-        .menuStyle(.button)
-        .settingsPopUpTrigger()
+        .labelsHidden()
+        .pickerStyle(.menu)
         .neutralMenuLabel()
-        .menuIndicator(.hidden)
-        .updateControlGround(Capsule())
         .fixedSize()
         .accessibilityLabel(label)
         .accessibilityValue(title)

@@ -84,7 +84,7 @@ struct ScreenCardSharingTests {
     }
 
     /// The header's badge stands inside the frame's content, on the
-    /// card's opaque plate (gui.md ▸ #3666's card exception).
+    /// card's plate, as on the Screens page (#3648).
     @Test("the window's badge stands on the card plate")
     func badgeIsOnThePlate() throws {
         let picture = try flat(window)

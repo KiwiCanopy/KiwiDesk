@@ -15,6 +15,8 @@ struct BarsGrowFallbackTests {
         for reveal in KiwiShelf.RevealStyle.allCases {
             for background in KiwiShelf.BackgroundStyle.allCases {
                 var settings = TilingSettings()
+                // A bar hides, so the reveal is live (#3066).
+                settings.spaceBarStyle.setVisibility(.hidden)
                 settings.kiwishelf.revealStyle = reveal
                 settings.kiwishelf.backgroundStyle = background
                 let shelf = settings.kiwishelf
