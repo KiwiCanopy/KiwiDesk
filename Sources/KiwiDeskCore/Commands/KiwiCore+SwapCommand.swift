@@ -119,7 +119,6 @@ extension KiwiCore {
                 trading: partner,
                 floatTrade: trade
             )
-            if let trade, focus != .follows { raiseTradedFloat(trade) }
             // The window a trade brings into the active Space sits
             // in an overflow pile at the slot it took, unstacked
             // (#150, #193); the gate keeps a trade between Spaces
@@ -131,6 +130,9 @@ extension KiwiCore {
                 scheduleScrollingZOrderRestoreIfOverflowing()
                 scheduleTrackZOrderRestoreIfOverflowing()
             }
+            // After the restores it may wait on; a follow's landing
+            // raises through `followSwitch`.
+            if let trade, focus != .follows { raiseTradedFloat(trade) }
             return .ok()
         }
         guard let space = state.workspaces[home] else {

@@ -34,7 +34,8 @@ extension KiwiCore {
     func spaceSwitchRetile(
         asSwitch: Bool,
         newcomer: WindowID? = nil,
-        slide: SpaceSlideIntent? = nil
+        slide: SpaceSlideIntent? = nil,
+        stateChange: Set<WindowID> = []
     ) {
         // A Space switch closes an open key sequence (#1871).
         if asSwitch { closeKeySequence() }
@@ -58,7 +59,8 @@ extension KiwiCore {
             retile(
                 animated: false,
                 pass: .reissue,
-                newlyCreatedWindow: newcomer
+                newlyCreatedWindow: newcomer,
+                stateChange: stateChange
             )
         }
         if asSwitch {

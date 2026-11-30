@@ -54,6 +54,10 @@ struct SwapFloatTradeTests {
         file(core, 4, in: two)
         file(core, 5, in: two)
         file(core, 6, in: two, frame: .zero, floating: true)
+        // Placed before the capture, so no later pass reads Space 2
+        // as shown and delivers it.
+        core.retile()
+        #expect(!core.state.workspaces.visibleSpaces.contains(two))
         core.tiler.seedStash(WindowID(6), frame: parkedFrame)
         core.state.workspaces.focus(WindowID(2), in: one)
         #expect(core.focusedWindowID == WindowID(2))
@@ -185,5 +189,24 @@ struct SwapFloatTradeTests {
         #expect(!core.state.userFloated.contains(WindowID(1)))
         // Space 3 is unshown: the frame is seeded for its visit.
         #expect(core.tiler.stashOriginal(WindowID(1)) == Self.floatFrame)
+    }
+
+    /// Focus follows your window into the float's parked Space,
+    /// which the switch shows: it lands at the capture's frame.
+    @Test("a follow lands your window at the parked float's frame")
+    func followLandsAtTheFrame() {
+        var frames: [WindowID: CGRect] = [:]
+        let core = Self.makeCore { frames[$0] = $1 }
+        // The fixture's own pass laid 2 out in its slot.
+        frames = [:]
+        #expect(core.execute("swap", args: [.number(6)]).isSuccess)
+        #expect(core.state.workspaces.activeSpace == Self.two)
+        #expect(core.focusedWindowID == WindowID(2))
+        #expect(floats(core, 2))
+        #expect(!floats(core, 6))
+        #expect(row(core, Self.one) == [1, 6, 3])
+        let landed =
+            frames[WindowID(2)] ?? core.tiler.stashOriginal(WindowID(2))
+        #expect(landed == Self.parkedFrame)
     }
 }

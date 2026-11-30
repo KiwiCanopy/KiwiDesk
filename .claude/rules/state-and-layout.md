@@ -570,8 +570,8 @@ editing here:
   `fileTrade` alone and placed by `placeFloating(_:at:)`, never
   centred or re-anchored; its flags move ahead of the trade in
   `writeFloatTrade` (`PendingSpaceSeamTests` counts the caller,
-  `SwapFloatTradeTests` holds the trade). The ledger is bounded and per window,
-  rekeyed on a tab switch; a new route that produces a departure
+  `SwapFloatTradeTests` holds the trade). The ledger is bounded
+  and per window, rekeyed on a tab switch; a new route that produces a departure
   claims through the gone handler rather than beside it, and
   `PendingSpaceSeamTests` is the register of those wirings.
   `DesktopMoveSpaceTargetTests` drives both routes and the

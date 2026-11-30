@@ -83,6 +83,10 @@ extension KiwiCore {
         floatTrade: FloatTrade? = nil
     ) {
         let from = state.workspaces.space(of: window)
+        // A float trade rides only a trade (#2887), and names both
+        // windows in the pass that draws them: each changes state.
+        let floatTrade = partner == nil ? nil : floatTrade
+        let changed = floatTrade.map { Set([$0.float, $0.tiled]) } ?? []
         // A pocketed window is filed by its own key alone (#2446).
         guard !state.isPocketed(window),
             partner.map({ !state.isPocketed($0) }) ?? true
@@ -134,7 +138,11 @@ extension KiwiCore {
         if follow {
             // The one copy of the follow-shaped switch — the
             // capture/raise/settle ordering lives on it.
-            followSwitch(to: target, focusing: window)
+            followSwitch(
+                to: target,
+                focusing: window,
+                stateChange: changed
+            )
         } else if movedHeldFocus
             || from == state.workspaces.activeSpace
             || target == state.workspaces.activeSpace,
@@ -181,12 +189,8 @@ extension KiwiCore {
         if !follow {
             // The follow branch retiled inside `followSwitch`
             // (a follow IS a space switch — same policy and force
-            // contract). A float trade names its tiling window
-            // (#2887 ▸ Ruling 6).
-            retile(
-                animated: true,
-                stateChange: floatTrade.map { [$0.float] } ?? []
-            )
+            // contract).
+            retile(animated: true, stateChange: changed)
         }
     }
 

@@ -23,10 +23,17 @@ struct SwapFloatTradeWiringTests {
             in: "KiwiCore+SwapFloatTrade.swift"
         )
         #expect(raise.contains("raiseFloatsAndSticky(thenFocus:"))
+        // Owed while tiles move, or a restore draining after it
+        // buries the new float (#2284).
+        #expect(
+            raise.filter { !$0.isWhitespace }.contains(
+                "iftiledPlaneMoving{floatRaiseDebt.owed=focus}"
+            )
+        )
     }
 
-    /// One Space: after the retile `commitSwap` runs and the
-    /// placement, so the raise lifts the window at its frame.
+    /// One Space: after the retile `commitSwap` runs, with the
+    /// restore it arms, and the placement.
     @Test("a trade in one Space raises after its retile")
     func sameSpaceRaisesLast() throws {
         let commit = try body(
@@ -55,10 +62,30 @@ struct SwapFloatTradeWiringTests {
                 "if let trade, focus != .follows { raiseTradedFloat(trade) }"
             )
         )
-        let move = swap.range(of: "moveWindow(")
+        // After `moveWindow` and the restores it arms.
+        let arm = swap.range(of: "scheduleTrackZOrderRestoreIfOverflowing(")
         let raise = swap.range(of: "raiseTradedFloat(trade)")
-        if let move, let raise {
-            #expect(move.upperBound < raise.lowerBound)
+        #expect(arm != nil && raise != nil)
+        if let arm, let raise {
+            #expect(arm.upperBound < raise.lowerBound)
         }
+    }
+
+    /// A follow names both windows in its switch's pass (#2887 ▸
+    /// Ruling 6), as a plain move names them in its own.
+    @Test("a follow names both windows in the switch's pass")
+    func followNamesBoth() throws {
+        let move = try body(
+            "moveWindow",
+            in: "KiwiCore+MoveWindow.swift"
+        ).filter { !$0.isWhitespace }
+        #expect(move.contains("stateChange:changed"))
+        #expect(move.contains("retile(animated:true,stateChange:changed)"))
+        let follow = try SourceScan.functionBody(
+            of: "followSwitch",
+            in: "KiwiCore+DisplayFocus.swift",
+            under: "Commands"
+        ).filter { !$0.isWhitespace }
+        #expect(follow.contains("stateChange:stateChange"))
     }
 }

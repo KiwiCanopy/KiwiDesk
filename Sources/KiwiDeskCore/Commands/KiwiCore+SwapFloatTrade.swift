@@ -9,9 +9,12 @@ struct FloatTrade: Equatable {
     let float: WindowID
     /// The side that tiles now and floats after, at `frame`.
     let tiled: WindowID
-    /// Where the float sits: a parked one's stash capture, never
+    /// Where the float sits, as `make_tiled` files it: a maximized
+    /// float's return frame, a parked one's stash capture, never
     /// its corner; nil where no frame could be read.
-    let frame: CGRect?
+    let filed: StateCoordinator.FloatFrame?
+
+    var frame: CGRect? { filed?.frame }
 }
 
 extension KiwiCore {
@@ -27,9 +30,24 @@ extension KiwiCore {
         return FloatTrade(
             float: float,
             tiled: tiled,
-            frame: tiler.stashOriginal(float)
-                ?? floatFrameToRemember(float)?.frame
+            filed: tradedFrame(of: float)
         )
+    }
+
+    /// Where a float sits as it is traded, read once for its filing
+    /// and its hand-over (#2887 ▸ Ruling 4): a maximized float's
+    /// return frame, else a parked one's stash capture, the frame
+    /// the restore will deliver, else `floatFrameToRemember`.
+    private func tradedFrame(
+        of id: WindowID
+    ) -> StateCoordinator.FloatFrame? {
+        if let saved = state.maximizedFloatReturn[id] { return saved }
+        if let pid = state.windows[id]?.pid,
+            let capture = tiler.stashOriginal(id)
+        {
+            return .init(pid: pid, frame: capture)
+        }
+        return floatFrameToRemember(id)
     }
 
     /// The flags and frames the trade moves (#2887 ▸ Rulings 3, 4),
@@ -40,11 +58,8 @@ extension KiwiCore {
     /// Spaces decide (Ruling 5).
     func writeFloatTrade(_ trade: FloatTrade) {
         guard let float = state.windows[trade.float] else { return }
-        if let frame = trade.frame {
-            state.floatFrames[trade.float] = .init(
-                pid: float.pid,
-                frame: frame
-            )
+        if let filed = trade.filed {
+            state.floatFrames[trade.float] = filed
         }
         state.floatFrames[trade.tiled] = nil
         guard float.isFloating else { return }
@@ -77,6 +92,9 @@ extension KiwiCore {
         )
         if let frame = trade.frame {
             placeFloating(trade.tiled, at: frame)
+        } else {
+            // No frame to hand over: placed as a Float places it.
+            placeFloating(trade.tiled, asStateChange: true)
         }
         if let lead { focusWindow(lead, warp: true) }
         raiseTradedFloat(trade)
@@ -85,12 +103,19 @@ extension KiwiCore {
     /// The float tier lifted once over the tiled plane, so the new
     /// float never sits under it (#2887 ▸ Ruling 7), where it
     /// landed in the active Space; a follow's landing raises
-    /// through `followSwitch`.
+    /// through `followSwitch`. Owed to the plane's rest while tiles
+    /// still move, so a restore draining later cannot bury it
+    /// (#2284).
     func raiseTradedFloat(_ trade: FloatTrade) {
         guard
             state.workspaces.space(of: trade.tiled)
-                == state.workspaces.activeSpace
+                == state.workspaces.activeSpace,
+            let focus = focusedWindowID
         else { return }
-        raiseFloatsAndSticky(thenFocus: focusedWindowID)
+        if tiledPlaneMoving {
+            floatRaiseDebt.owed = focus
+        } else {
+            raiseFloatsAndSticky(thenFocus: focus)
+        }
     }
 }
