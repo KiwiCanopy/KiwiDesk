@@ -4,8 +4,10 @@ import Foundation
 /// per Space, at most one number per count, so a Space may sit on
 /// Screen 2 at two screens and on Screen 1 at one. Stored as
 /// `{"A": ["1/1", "2/2"]}`; a Space with two numbers of one count,
-/// or with none, refuses the file. A reader takes one count's view
-/// through `ScreenOrder`, the one crossing, never the whole map.
+/// or with none, refuses the file. A reader projecting pins onto
+/// screens takes one count's view through `ScreenOrder`, the one
+/// crossing; `view(count:)` is for a writer that already holds the
+/// count it writes at.
 public struct ScreenPins: Equatable, Sendable, Codable {
     /// Each pinned Space's numbers, ascending, one per count.
     public private(set) var slots: [SpaceID: [ScreenSlotKey]] = [:]
@@ -59,12 +61,6 @@ public struct ScreenPins: Equatable, Sendable, Codable {
     /// Drops every pin of `space`, whatever its count.
     public mutating func removeAll(of space: SpaceID) {
         slots[space] = nil
-    }
-
-    /// `space`'s pins under `other`, an earlier holder's replaced.
-    public mutating func move(_ space: SpaceID, to other: SpaceID) {
-        guard let moved = slots.removeValue(forKey: space) else { return }
-        slots[other] = moved
     }
 
     public init(from decoder: Decoder) throws {

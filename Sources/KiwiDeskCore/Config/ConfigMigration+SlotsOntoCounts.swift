@@ -88,10 +88,10 @@ extension ConfigMigration {
             .first { !$0.isEmpty }?.count
         let dormant = profile.removeValue(forKey: slotCountsRetiredCountKey)
         var changed = dormant != nil
-        guard let count = first ?? (dormant as? Int), count > 0 else {
-            return changed
-        }
-        if dormant != nil, first == nil {
+        // No count to read — a profile built while no screen was
+        // known: each number lands at its own count, as one past C.
+        let count = first ?? (dormant as? Int) ?? 0
+        if dormant != nil, first == nil, count > 0 {
             profile[slotCountsCountsKey] = [count]
         }
         if let pins = profile[slotCountsPinsKey] as? [String: Any],
@@ -145,15 +145,26 @@ extension ConfigMigration {
 
     /// Format 46's `N` or `N#id` at `count` screens; a number past
     /// `count` at its own; anything else as it stood, for the
-    /// decoder to refuse as before.
+    /// decoder to refuse as before. Format 46's grammar is spelled
+    /// here as history, never read off today's parser.
     static func counted(_ raw: String, count: Int) -> String {
-        guard let typed = ScreenSlotKey.typed(raw),
-            let key = ScreenSlotKey(
-                count: max(count, typed.number),
-                number: typed.number,
-                areaID: typed.areaID
-            )
+        let parts = raw.split(
+            separator: "#",
+            maxSplits: 1,
+            omittingEmptySubsequences: false
+        )
+        guard parts.count <= 2, let number = parts.first.flatMap(whole),
+            parts.count == 1 || (parts.last.flatMap(whole) ?? 0) > 0
         else { return raw }
-        return key.description
+        let area = parts.count == 2 ? "#\(parts[1])" : ""
+        return "\(max(count, number))/\(number)\(area)"
+    }
+
+    /// Format 46's digits: from 1, ASCII, no leading zero.
+    private static func whole(_ text: Substring) -> Int? {
+        guard !text.isEmpty, text.first != "0",
+            text.allSatisfy({ $0.isASCII && $0.isNumber })
+        else { return nil }
+        return Int(text)
     }
 }

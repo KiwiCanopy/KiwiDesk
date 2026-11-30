@@ -248,6 +248,7 @@ extension KiwiCore {
                 through: screenOrder(for: profile)
             )
         }
+        profile.unpinUnlisted()
         profile.savedAt = .now
     }
 }

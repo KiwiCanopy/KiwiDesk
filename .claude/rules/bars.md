@@ -184,8 +184,8 @@ twice, was a question the user answered twice. The argument is
   edge naming its reason too (▸ `guiReadersAreCensused`).
   **Write a bar's edge through the `ScreenEdged` doors** —
   `setEdge(_:)` for every screen, `setEdge(_:on:among:)` for one,
-  judged over the one `KiwiCore.screenEdgeScope(monitorSets:shares:order:)`
-  handed the written profile's monitor sets and splits, which adds
+  judged over the one `KiwiCore.screenEdgeScope(counts:shares:order:)`
+  handed the written profile's screen counts and splits, which adds
   every area of each screen (#3517, `AreaEdgeTests` ▸
   `scopeHoldsTheAreas`), and
   `setEdgeKeepingScreens(_:)` for a look, which leaves the
@@ -198,11 +198,11 @@ twice, was a question the user answered twice. The argument is
   (`ScreenEdgeTests` ▸ `judgementsReadDrawnEdges`), and no
   caller collapses by hand (`BarEdgeWriteCensusTests` ▸
   `rawWritesAreCensused`); `ScreenEdgeScope` is built only by
-  `screenEdgeScope(monitorSets:shares:order:)` (`BarEdgeWriteCensusTests`
+  `screenEdgeScope(counts:shares:order:)` (`BarEdgeWriteCensusTests`
   ▸ `scopeHasOneHome`). **A per-area map is read exactly and
   fanned out on write (#3517 rulings 7, 14, 16, 22, 30)** — every
   `edge_override`, `pocket_edge_override` and `visibility_override`:
-  an entry applies to its own key alone, the bare number `N` being
+  an entry applies to its own key alone, the screen's `C/N` being
   area 0's and never "the whole screen", and a key with no entry
   takes the bar's own value (each layout's, for the App Bar); give
   no read a fallback chain, no write a sibling pin, and no map a
@@ -211,8 +211,8 @@ twice, was a question the user answered twice. The argument is
   `KiwiCore.areaKeys(named:)`: a physical screen, by number or
   connected name, writes every area it lays out in, and a
   fingerprint, an area key or an area name writes that one key
-  (`AreaEdgeTests`). **The maps are keyed by Screen N, `N` and
-  `N#id` (#3647 ▸ lane 3c)**: a reader keys them through the one
+  (`AreaEdgeTests`). **The maps are keyed by Screen N at its count,
+  `C/N` and `C/N#id` (#3647 ▸ lane 3c, #3644)**: a reader keys them through the one
   `KiwiCore.screenSlot(of:)` / `areaKey(of:)`, wired to the
   engine's `screenSlot` seam, or, in Settings, `barKey(of:order:)`
   over the draft's order — never a fingerprint, which is the

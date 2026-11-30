@@ -15,7 +15,8 @@ extension KiwiCore {
             luaAreaSplits.endLoad(
                 stored: tiler.settings.displayAreas,
                 kept: kept,
-                holding: heldScreenCalls.contains(where: \.isSplit)
+                holding: heldScreenCalls.contains(where: \.isSplit),
+                settles: liveScreenOrder.holds(raw:)
             )
         )
     }
@@ -24,7 +25,10 @@ extension KiwiCore {
     /// drain stored it (#3640).
     func settleHeldLuaAreaSplits() {
         makeWhole(
-            luaAreaSplits.endHeld(stored: tiler.settings.displayAreas)
+            luaAreaSplits.endHeld(
+                stored: tiler.settings.displayAreas,
+                settles: liveScreenOrder.holds(raw:)
+            )
         )
     }
 

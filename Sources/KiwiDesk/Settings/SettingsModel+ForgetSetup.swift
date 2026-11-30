@@ -102,8 +102,13 @@ extension SettingsModel {
         config.profileBindings.forgetSetup(monitors)
         cleanConfig.profileBindings.forgetSetup(monitors)
         if (editingProfile ?? core.profiles.currentName) == name {
+            // The holder's own counts, as Core's forget read them:
+            // a stale summary would drop another count's values.
+            let counts =
+                (try? core.profiles.read(name: name))?.screenCounts
+                ?? draftScreenCounts
             let scope = core.screenEdgeScope(
-                counts: draftScreenCounts,
+                counts: counts,
                 shares: config.settings.displayAreas,
                 order: screenOrder
             )

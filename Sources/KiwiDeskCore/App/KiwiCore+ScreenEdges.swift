@@ -28,7 +28,7 @@ extension KiwiCore {
     }
 
     /// The key a screen's or area's bar values take in `order`,
-    /// `N` or `N#id`, nil for a screen with no number there: the
+    /// `C/N` or `C/N#id` (#3644), nil for a screen with no number there: the
     /// one translation every bar reader takes, `screenSlot(of:)`
     /// and Settings' draft included (#3647 ▸ lane 3c).
     public func barKey(of key: ScreenAreaKey, order: ScreenOrder) -> String? {

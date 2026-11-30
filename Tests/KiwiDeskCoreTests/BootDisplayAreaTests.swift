@@ -82,10 +82,10 @@ struct BootDisplayAreaTests {
         #expect(areas(core) == 1)
     }
 
-    /// A number names a split's own key (#3647 ▸ lane 3), so it is
-    /// stored at once as Screen 2's shares, read against its sizes,
-    /// and nothing waits for the report.
-    @Test("a split by number is stored at once, held by nothing")
+    /// A stored number names its count (#3644), and none is known
+    /// before the report, so a number waits too and is stored at
+    /// the count the report connects — Screen 1 of two, never of one.
+    @Test("a split by number waits for the report's count")
     func numberSplitApplies() throws {
         try externalMain {
             let core = try makeCore()
@@ -93,13 +93,22 @@ struct BootDisplayAreaTests {
                 core,
                 #"KiwiDesk.set_display_areas(2, "side_by_side", 756, 756)"#
             )
+            #expect(core.tiler.settings.displayAreas.isEmpty)
+            dock(core)
             #expect(core.heldScreenCalls.isEmpty)
             #expect(
                 core.tiler.settings.displayAreas["2/2"]?.areas
                     .map(\.w) == [500, 500]
             )
-            dock(core)
             #expect(areas(core) == 2)
+            let screenOne = try makeCore()
+            try load(
+                screenOne,
+                #"KiwiDesk.set_display_areas(1, "side_by_side", 1280, 1280)"#
+            )
+            dock(screenOne)
+            #expect(screenOne.tiler.settings.displayAreas["1/1"] == nil)
+            #expect(screenOne.tiler.settings.displayAreas["2/1"] != nil)
         }
     }
 
@@ -183,24 +192,25 @@ struct BootDisplayAreaTests {
         )
     }
 
-    /// A number is stored at once (#3647 ▸ lane 3c), and the
-    /// screen holding it at the report draws it.
+    /// A number waits for the report's count (#3644), and the
+    /// screen holding it there draws it.
     @Test("a bar edge by number lands on that screen at the report")
     func edgeByNumberApplies() throws {
         try externalMain {
             let core = try makeCore()
-            try load(core, #"space_bar.set_edge("left", 2)"#)
+            try load(core, #"space_bar.set_edge("left", 1)"#)
+            #expect(core.tiler.settings.spaceBarStyle.edgeOverride.isEmpty)
+            dock(core)
             #expect(
                 core.tiler.settings.spaceBarStyle.edgeOverride
-                    == ["2/2": .left]
+                    == ["2/1": .left]
             )
-            dock(core)
-            let second = try #require(
+            let first = try #require(
                 core.state.workspaces.allDisplays.first {
-                    core.screenSlot(of: $0.id) == "2/2"
+                    core.screenSlot(of: $0.id) == "2/1"
                 }
             )
-            #expect(core.settings(on: second.id).spaceBarStyle.edge == .left)
+            #expect(core.settings(on: first.id).spaceBarStyle.edge == .left)
         }
     }
 

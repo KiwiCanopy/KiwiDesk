@@ -34,10 +34,11 @@ enum HeldScreenCall {
 extension KiwiCore {
     /// Whether a settings write naming `arg` as its screen waits for
     /// the first screen report (#3647 ▸ lane 3): a config load runs
-    /// with no screen known. A number or `N#id` is stored at once
-    /// and never waits; a fingerprint, an area key or a name waits,
-    /// since only the order at the first report gives it a number.
-    /// A call outside a load answers as it always did. Every verb
+    /// with no screen known. Every screen waits — a fingerprint, an
+    /// area key or a name for its number, and a number or `N#id`
+    /// for its count, since a stored number names the count it was
+    /// read at and none is known yet (#3644). A call outside a load
+    /// answers as it always did. Every verb
     /// whose map is keyed by screen number takes it — the splits and
     /// the bars' per-screen values; `pin_space_to_display` holds any
     /// screen while none is known, its runtime pins being keyed by
@@ -46,9 +47,7 @@ extension KiwiCore {
         guard luaAreaSplits.isRecording,
             state.workspaces.allDisplays.isEmpty, let arg
         else { return false }
-        if arg.intValue != nil { return false }
-        guard let raw = arg.stringValue else { return false }
-        return ScreenSlotKey.typed(raw) == nil
+        return arg.intValue != nil || arg.stringValue != nil
     }
 
     /// Holds a settings write until a screen is known; `replay` runs

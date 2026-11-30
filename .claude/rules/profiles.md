@@ -1093,8 +1093,9 @@ The obligations below bind this directory:
   branch, so the one total resolve places it; a config load
   clears what is held (`BootSpacePinTests` ▸ `bootPinApplies`).
   A config load's split or bar per-screen value naming a screen by
-  fingerprint or name waits the same way — a number or `N#id` is
-  stored at once (#3647) — in call order with the pins in the one
+  fingerprint, a name, a number or `N#id` waits the same way — a
+  number for its count, which no screen yet names (#3644) — in
+  call order with the pins in the one
   `heldScreenCalls`: held at its verb's own body (the split write,
   the bars' screen seams) through `holdsNumberedScreenArg`, an
   area's name while a held split stands, and replayed through that

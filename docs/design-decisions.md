@@ -24623,6 +24623,19 @@ The consequences:
   a typed number past the connected screens is stored at the count
   of exactly that many. Until a profile stores an arrangement for
   a count, its Spaces there are placed as an unpinned Space is.
+  A number a user types names no count, so it is read at the
+  connected count, and one past the connected screens lands at
+  exactly N screens, the fewest that have a Screen N, where it
+  would first show. The cost is `init.lua`'s: a number it types
+  is stored at the count connected when it runs, and a screen
+  change does not run it again, so a Lua config's per-screen
+  splits, edges and visibilities follow a new count only from its
+  next reload, where a format-46 `N` applied at every count. No
+  crossing reaches a script, and reading a typed number at every
+  count would give one value to arrangements the ruling keeps
+  apart. A load before any screen is reported holds a typed number
+  as it holds a fingerprint, so it lands at the count the first
+  report connects.
   A Live config's pins, with no profile loaded, take the count
   connected when they are made (owner ruling 3 on the roadmap
   questions): `gui.json` stores no pins, so there is no stored

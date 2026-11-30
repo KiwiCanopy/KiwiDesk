@@ -259,6 +259,7 @@ extension KiwiCore {
         existing.fallbackSpace = fresh.fallbackSpace
         existing.spaceModes = fresh.spaceModes
         existing.mainSpaces = fresh.mainSpaces
+        existing.unpinUnlisted()
         existing.settings = fresh.settings
         existing.savedAt = .now
         let released = try saveProfile(existing)

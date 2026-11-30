@@ -862,6 +862,8 @@ setup of the same count takes it.
 :::unreleased
 A stored split is keyed by `"C/N"`, Screen N at C screens (`"2/1"`
 is Screen 1 of two), so a profile keeps a split per screen count.
+A number given while `init.lua` loads before any screen is known
+waits for the first screen report, as a fingerprint does.
 :::
 
 Sizes are read against
@@ -4621,8 +4623,10 @@ area's values the profile's splits no longer hold.
 The maps are keyed by `"C/N"`, Screen N at C screens, and an
 area's by `"C/N#id"`. A number or `"N#id"` given to a verb is
 stored at the connected count, or, past the connected screens, at
-the count of exactly that many. `forget_monitor_set` keeps every
-number up to each screen count the profile knows.
+the count of exactly that many; while `init.lua` loads before
+any screen is known, it waits for the first screen report.
+`forget_monitor_set` keeps every number up to each screen count the
+profile knows.
 :::
 
 ```lua

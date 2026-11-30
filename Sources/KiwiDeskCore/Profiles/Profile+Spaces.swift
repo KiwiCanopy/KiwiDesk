@@ -23,4 +23,17 @@ extension Profile {
         return spaces
             + SpaceID.numericLexicalSorted(Array(extra))
     }
+
+    /// Drops the pins of every Space the profile no longer lists,
+    /// whatever their count: a Save's draft holds one count's pins,
+    /// so a Space it removed would come back by another count's
+    /// (#3644, #68). A profile listing no Space keeps them all.
+    mutating func unpinUnlisted() {
+        guard !spaces.isEmpty else { return }
+        let listed = Set(spaces).union(spaceModes.keys).union(mainSpaces)
+        for space in Array(spaceMonitorMap.spaces)
+        where !listed.contains(space) {
+            unpinAll(space)
+        }
+    }
 }
