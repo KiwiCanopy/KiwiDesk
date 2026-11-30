@@ -3194,6 +3194,13 @@ it).
 is flush. From the border inwards: outer margin, the strip, inner
 margin, then the windows' own outer gap.
 
+:::unreleased
+Above `0`, the bar keeps at least the outer margin from the
+screen's sides at both ends of its edge too, whatever its
+background, so it never touches them. At `0` a `full` plate runs
+edge to edge.
+:::
+
 **Example:**
 
 ```lua
@@ -3431,13 +3438,6 @@ sections while both show — plus one item gap per end. `full`
 spans the whole edge. A section whose items overflow fills its
 part of the edge, so the plate reaches across it either way.
 Inert under `boxed` (the Settings control greys there).
-
-:::unreleased
-With an outer margin (`set_outer_margin`), a `full` plate keeps
-that margin at both ends of the edge too, so its ends sit as far
-from the screen's sides as the bar sits from its own edge. At `0`
-it still runs edge to edge.
-:::
 
 **Example:**
 

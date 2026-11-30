@@ -55,7 +55,8 @@ struct BarMarginTests {
         let strip = ShelfGeometry.strip(in: visible, edge: .top, shelf: shelf)
         #expect(strip.minY == visible.minY + 8)
         #expect(strip.height == 32)
-        #expect(strip.width == visible.width)
+        // A margined strip keeps the margin at its ends too (#3723).
+        #expect(strip.width == visible.width - 16)
         let remaining = ShelfGeometry.remainingFrame(
             in: visible,
             edges: [.top],
