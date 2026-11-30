@@ -226,7 +226,7 @@ struct NewScreenSetupArrangementTests {
         core.handle(.displaysChanged([left, right]))
         let model = model(core, suggested: "Desk")
         #expect(model.homes[moved] == .gone(3))
-        #expect(model.change == .fewer(gone: [3]))
+        #expect(model.change == ScreenOrder.Change(gone: [3]))
         LocalizationManager.shared.select("en")
         #expect(
             NewScreenSetupWords.status(model.ask, change: model.change)

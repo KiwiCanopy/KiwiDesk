@@ -73,36 +73,36 @@ extension NewScreenSetupWords {
     }
 
     /// The status line where `name` runs a suggestion: the Spaces
-    /// of gone screens that land on Screen 1, or the screens that
-    /// take a new number.
+    /// of gone screens that land on Screen 1, else the screens that
+    /// take a new number. A gone screen outranks a new one, since
+    /// its Spaces moved; a new screen beside it goes unnamed.
     static func changeStatus(
         _ name: String,
         change: ScreenOrder.Change,
         one: Bool
     ) -> String {
-        switch change {
-        case .fewer(let gone):
-            return fewer(name, gone: gone, one: one)
-        case .more(let added):
-            guard added.count == 1, let number = added.first else {
-                return L(
-                    "new_screen_setup.status.more.several",
-                    "%1$@ hasn\u{2019}t been used with these screens "
-                        + "before. For now, the new screens take Screens "
-                        + "%2$@, with one new Space each.",
-                    name,
-                    numbers(added)
-                )
-            }
+        if !change.gone.isEmpty {
+            return fewer(name, gone: change.gone, one: one)
+        }
+        let added = change.added
+        guard added.count == 1, let number = added.first else {
             return L(
-                "new_screen_setup.status.more",
+                "new_screen_setup.status.more.several",
                 "%1$@ hasn\u{2019}t been used with these screens "
-                    + "before. For now, the new screen takes Screen %2$d "
-                    + "with one new Space.",
+                    + "before. For now, the new screens take Screens "
+                    + "%2$@, with one new Space each.",
                 name,
-                number
+                numbers(added)
             )
         }
+        return L(
+            "new_screen_setup.status.more",
+            "%1$@ hasn\u{2019}t been used with these screens "
+                + "before. For now, the new screen takes Screen %2$d "
+                + "with one new Space.",
+            name,
+            number
+        )
     }
 
     private static func fewer(

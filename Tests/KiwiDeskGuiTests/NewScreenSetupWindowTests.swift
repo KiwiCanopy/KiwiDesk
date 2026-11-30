@@ -244,7 +244,8 @@ struct NewScreenSetupWindowTests {
                     screenCount: 2,
                     suggested: "Desk",
                     fingerprints: []
-                )
+                ),
+                change: nil
             ).hasSuffix("For now, they use Desk.")
         )
     }

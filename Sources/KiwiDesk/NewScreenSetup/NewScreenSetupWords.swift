@@ -32,7 +32,7 @@ enum NewScreenSetupWords {
     /// suggestion did (#3644 ▸ previews copy deck).
     static func status(
         _ ask: NewScreenSetup,
-        change: ScreenOrder.Change? = nil
+        change: ScreenOrder.Change?
     ) -> String {
         let one = ask.screenCount == 1
         if let desktop = ask.boundDesktop, let name = ask.suggested {

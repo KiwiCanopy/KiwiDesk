@@ -24,10 +24,7 @@ extension ScreenOrder {
             let source = suggestionSource(sets: sets, counts: counts),
             let first = key(number: 1)
         else { return [:] }
-        var carried = carriedNumbers(from: source.monitors)
-        if carried.isEmpty {
-            for number in 1...count { carried[number] = number }
-        }
+        let carried = carried(from: source)
         return pins.view(count: source.count).mapValues { slot in
             carried[slot.number].flatMap { key(number: $0) } ?? first
         }
@@ -52,10 +49,7 @@ extension ScreenOrder {
     ) -> [SpaceID: Home] {
         guard let source = suggestionSource(sets: sets, counts: counts)
         else { return [:] }
-        var carried = carriedNumbers(from: source.monitors)
-        if carried.isEmpty {
-            for number in 1...count { carried[number] = number }
-        }
+        let carried = carried(from: source)
         return pins.view(count: source.count).mapValues { slot in
             carried[slot.number].map(Home.screen) ?? .gone(slot.number)
         }
@@ -63,10 +57,16 @@ extension ScreenOrder {
 
     /// What the suggestion changes against its source (#3644 ▸
     /// previews copy deck): the source's numbers whose screens are
-    /// gone, or this order's numbers no source screen held.
-    public enum Change: Equatable, Sendable {
-        case fewer(gone: [Int])
-        case more(added: [Int])
+    /// gone, and this order's numbers no source screen held. A count
+    /// change can do both, when a screen is also swapped.
+    public struct Change: Equatable, Sendable {
+        public let gone: [Int]
+        public let added: [Int]
+
+        public init(gone: [Int] = [], added: [Int] = []) {
+            self.gone = gone
+            self.added = added
+        }
     }
 
     /// The change `suggesting` makes for `sets` and `counts`; nil
@@ -77,19 +77,26 @@ extension ScreenOrder {
     ) -> Change? {
         guard let source = suggestionSource(sets: sets, counts: counts)
         else { return nil }
-        var carried = carriedNumbers(from: source.monitors)
-        if carried.isEmpty {
-            for number in 1...min(count, source.count) {
-                carried[number] = number
-            }
-        }
-        if source.count > count {
-            let gone = (1...source.count).filter { carried[$0] == nil }
-            return gone.isEmpty ? nil : .fewer(gone: gone)
-        }
+        let carried = carried(from: source)
         let held = Set(carried.values)
-        let added = (1...count).filter { !held.contains($0) }
-        return added.isEmpty ? nil : .more(added: added)
+        let change = Change(
+            gone: (1...source.count).filter { carried[$0] == nil },
+            added: (1...count).filter { !held.contains($0) }
+        )
+        return change.gone.isEmpty && change.added.isEmpty ? nil : change
+    }
+
+    /// The source's numbers carried onto this order, or, with no
+    /// source screen connected, each number both hold kept as it is
+    /// — the one fallback the suggestion, its homes and its change
+    /// read.
+    private func carried(
+        from source: (count: Int, monitors: [String])
+    ) -> [Int: Int] {
+        let carried = carriedNumbers(from: source.monitors)
+        guard carried.isEmpty else { return carried }
+        let both = 1...min(count, source.count)
+        return Dictionary(uniqueKeysWithValues: both.map { ($0, $0) })
     }
 
     /// The source a suggestion reads: a stored set, or a bare count

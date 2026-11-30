@@ -83,14 +83,16 @@ extension KiwiCore {
     }
 
     /// What the suggestion for `name` in `order` changes, which the
-    /// window's status line names; nil for the Standard and where
-    /// the profile knows the connected count.
+    /// window's status line names; nil for the Standard, where the
+    /// profile knows the connected count, and while Later's
+    /// arrangement runs instead of the suggestion.
     public func newScreenSetupChange(
         for name: String?,
         in order: ScreenOrder
     ) -> ScreenOrder.Change? {
         guard let name, let profile = try? profiles.read(name: name),
-            !profile.screenCounts.contains(order.count)
+            !profile.screenCounts.contains(order.count),
+            sessionArrangement(for: name, count: order.count) == nil
         else { return nil }
         return order.change(
             sets: profile.monitorSets,

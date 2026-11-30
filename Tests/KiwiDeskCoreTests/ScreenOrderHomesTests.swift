@@ -69,16 +69,16 @@ struct ScreenOrderHomesTests {
         let sets = [MonitorSet(monitors: ["L", "M", "R"])]
         #expect(
             ScreenOrder(["L", "M"]).change(sets: sets, counts: [3])
-                == .fewer(gone: [3])
+                == ScreenOrder.Change(gone: [3])
         )
         #expect(
             ScreenOrder(["M"]).change(sets: sets, counts: [3])
-                == .fewer(gone: [1, 3])
+                == ScreenOrder.Change(gone: [1, 3])
         )
         // No screen shared: the numbers past this order are gone.
         #expect(
             ScreenOrder(["X"]).change(sets: sets, counts: [3])
-                == .fewer(gone: [2, 3])
+                == ScreenOrder.Change(gone: [2, 3])
         )
     }
 
@@ -87,15 +87,32 @@ struct ScreenOrderHomesTests {
         let sets = [MonitorSet(monitors: ["L", "M"])]
         #expect(
             ScreenOrder(["L", "M", "R"]).change(sets: sets, counts: [2])
-                == .more(added: [3])
+                == ScreenOrder.Change(added: [3])
         )
         // L survives as Screen 2; Screen 1 is the new one.
         #expect(
             ScreenOrder(["R", "L"]).change(
                 sets: [MonitorSet(monitors: ["L"])],
                 counts: [1]
-            ) == .more(added: [1])
+            ) == ScreenOrder.Change(added: [1])
         )
         #expect(ScreenOrder(["X"]).change(sets: [], counts: []) == nil)
+    }
+
+    /// A laptop and a home monitor H, now at the office with A and
+    /// B: H is gone and two screens are new, both at once.
+    @Test("a swap beside a count change names both")
+    func changeNamesASwapToo() {
+        let sets = [MonitorSet(monitors: ["L", "H"])]
+        #expect(
+            ScreenOrder(["L", "A", "B"]).change(sets: sets, counts: [2])
+                == ScreenOrder.Change(gone: [2], added: [2, 3])
+        )
+        #expect(
+            ScreenOrder(["L", "X"]).change(
+                sets: [MonitorSet(monitors: ["L", "M", "R"])],
+                counts: [3]
+            ) == ScreenOrder.Change(gone: [2, 3], added: [2])
+        )
     }
 }
