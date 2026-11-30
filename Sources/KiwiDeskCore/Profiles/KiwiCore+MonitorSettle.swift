@@ -58,12 +58,17 @@ extension KiwiCore {
         retireOrphanedHealSeeds()
         // Read before the choice, whose own apply may focus.
         let owed = unplugFocusStanding()
+        let commanded = eventLoop.lastCommandedFocus
         handleScreenChange(announcing: true)
-        payUnplugFocus(owed)
-        state.settlingScreens = [:]
-        state.settlingFocus = nil
+        // Any focus the choice commanded (a #3191 restore follow)
+        // outranks it.
+        let followed =
+            eventLoop.lastCommandedFocus == commanded
+            && payUnplugFocus(owed)
+        state.settling = SettlingReading()
         emitMonitorChange()
-        if !defersEventRetiles { retile() }
+        // The follow's switch laid the screens out (#11).
+        if !followed, !defersEventRetiles { retile() }
     }
 
     /// Any profile apply outranks a pending settle — a user's
@@ -72,8 +77,7 @@ extension KiwiCore {
     func supersedeMonitorSettle() {
         guard monitorSettlePending else { return }
         deferred.cancel(.monitorSettle)
-        state.settlingScreens = [:]
-        state.settlingFocus = nil
+        state.settling = SettlingReading()
         emitMonitorChange()
     }
 }

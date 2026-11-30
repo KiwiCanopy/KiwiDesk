@@ -46,14 +46,62 @@ struct UnplugFocusTests {
         #expect(!log.lines.contains { $0.contains("unplug focus") })
     }
 
+    /// The wall clock steps between the report and the press, since
+    /// `makeTestCore` freezes it and a tie reads as "since".
     @Test("a press since the report stands the follow down")
     func pressStandsDown() async throws {
         let (core, log) = try focused(on: 10)
+        let base = core.wallClock()
         core.timings.monitorSettleDelay = .milliseconds(100)
         core.handle(.displaysChanged([desk.builtIn]))
+        core.wallClock = { base.addingTimeInterval(1) }
         core.stampLeftClick(at: CGPoint(x: 10, y: 10))
         await core.deferred.task(for: .monitorSettle)?.value
         #expect(log.lines.contains { $0.contains("not followed") })
+        #expect(!log.lines.contains { $0.contains("unplug focus: Space") })
+    }
+
+    @Test("a press before the report still follows")
+    func pressBeforeFollows() async throws {
+        let (core, log) = try focused(on: 10)
+        let base = core.wallClock()
+        core.stampLeftClick(at: CGPoint(x: 10, y: 10))
+        core.wallClock = { base.addingTimeInterval(1) }
+        core.timings.monitorSettleDelay = .milliseconds(100)
+        core.handle(.displaysChanged([desk.builtIn]))
+        await core.deferred.task(for: .monitorSettle)?.value
+        #expect(log.lines.contains { $0.contains("unplug focus: Space") })
+    }
+
+    @Test("a commanded focus since the report stands the follow down")
+    func commandedFocusStandsDown() async throws {
+        let (core, log) = try focused(on: 10)
+        core.timings.monitorSettleDelay = .milliseconds(100)
+        core.handle(.displaysChanged([desk.builtIn]))
+        core.focusWindow(WindowID(13), refocusRetile: false, warp: false)
+        await core.deferred.task(for: .monitorSettle)?.value
+        #expect(log.lines.contains { $0.contains("not followed") })
+        #expect(!log.lines.contains { $0.contains("unplug focus: Space") })
+    }
+
+    @Test("a load inside the wait drops the owed focus")
+    func supersedeDropsTheDebt() throws {
+        let (core, log) = try focused(on: 10)
+        core.timings.monitorSettleDelay = .milliseconds(100)
+        core.handle(.displaysChanged([desk.builtIn]))
+        #expect(core.state.settling.focus?.window == WindowID(10))
+        core.execute("load_profile", args: [.string("solo")])
+        #expect(core.state.settling == SettlingReading())
+        #expect(!log.lines.contains { $0.contains("unplug focus: Space") })
+    }
+
+    @Test("a sticky focus owes no follow")
+    func stickyOwesNothing() throws {
+        let (core, log) = try focused(on: 10)
+        var window = try #require(core.state.windows[WindowID(10)])
+        window.stickyScope = .global
+        core.state.windows.upsert(window)
+        core.handle(.displaysChanged([desk.builtIn]))
         #expect(!log.lines.contains { $0.contains("unplug focus: Space") })
     }
 }

@@ -13,7 +13,7 @@ struct UnplugFocus: Equatable {
 
 /// What a display report reads before it folds: each Space's
 /// screen and the focused window's.
-struct SettlingReading {
+struct SettlingReading: Equatable {
     var screens: [SpaceID: String] = [:]
     var focus: UnplugFocus?
 }
@@ -45,15 +45,14 @@ extension KiwiCore {
 
     /// The first report of a settling change keeps its reading.
     func noteSettling(_ reading: SettlingReading) {
-        state.settlingScreens = reading.screens
-        state.settlingFocus = reading.focus
+        state.settling = reading
     }
 
     /// The focus the settling change still owes: none after a press
     /// or a commanded focus since its first report, read before the
     /// settle's own profile choice.
     func unplugFocusStanding() -> UnplugFocus? {
-        guard let owed = state.settlingFocus else { return nil }
+        guard let owed = state.settling.focus else { return nil }
         guard
             !leftPress(since: owed.wallAt),
             !eventLoop.focusCommanded(since: owed.at)
@@ -71,19 +70,27 @@ extension KiwiCore {
     /// window's screen is gone, its Space becomes the active one on
     /// the screen it landed on, through the follow-shaped switch so
     /// the float raise and the slide come along. Stands down for a
-    /// window gone and a focus already there.
-    func payUnplugFocus(_ owed: UnplugFocus?) {
+    /// window gone (a re-keyed tab or a minimize included), full
+    /// screen or sticky — a visitor homed elsewhere is sticky
+    /// (#1225) — and a focus already there. A twin's screen reads
+    /// as connected while its twin is (#3496), and a same-count swap
+    /// owes nothing: its stand-in takes the number. True where it
+    /// switched, which laid the screens out.
+    @discardableResult
+    func payUnplugFocus(_ owed: UnplugFocus?) -> Bool {
         guard let owed, !liveFingerprints.contains(owed.screen) else {
-            return
+            return false
         }
         let id = owed.window
-        guard state.windows[id] != nil,
+        guard let window = state.windows[id],
+            !window.isFullscreen, !window.isSticky,
             let space = state.workspaces.space(of: id),
             state.workspaces.display(of: space) != nil,
             state.workspaces.activeSpace != space
                 || focusedWindowID != id
-        else { return }
+        else { return false }
         onLog("unplug focus: Space \(space.raw) follows w\(id.raw) (#3644)")
         followSwitch(to: space, focusing: id)
+        return true
     }
 }
