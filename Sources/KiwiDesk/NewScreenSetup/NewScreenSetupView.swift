@@ -79,10 +79,15 @@ struct NewScreenSetupView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(NewScreenSetupWords.status(model.ask))
-                        .font(.system(size: 13))
-                        .foregroundStyle(SettingsTheme.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(
+                        NewScreenSetupWords.status(
+                            model.ask,
+                            change: model.change
+                        )
+                    )
+                    .font(.system(size: 13))
+                    .foregroundStyle(SettingsTheme.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
                     HelpButton(explanation: NewScreenSetupWords.help)
                 }
             }

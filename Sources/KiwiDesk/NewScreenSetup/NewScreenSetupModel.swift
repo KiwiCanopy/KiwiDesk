@@ -14,6 +14,9 @@ final class NewScreenSetupModel: ObservableObject {
     }
 
     let ask: NewScreenSetup
+    /// What the suggestion running now changed, which the status
+    /// line names; nil for the Standard and a known count.
+    let change: ScreenOrder.Change?
     /// Every profile, by name (#3644 ▸ per-count default ruling 3).
     let profiles: [String]
     /// The Profile menu's pick; nil is the Standard setup.
@@ -41,10 +44,10 @@ final class NewScreenSetupModel: ObservableObject {
     @Published var naming = false
     @Published var newName = ""
 
-    private let core: KiwiCore
+    let core: KiwiCore
     let close: () -> Void
     /// The order the ask opened with, which already runs.
-    private let openedOrder: ScreenOrder
+    let openedOrder: ScreenOrder
 
     init(ask: NewScreenSetup, core: KiwiCore, close: @escaping () -> Void) {
         self.ask = ask
@@ -58,6 +61,7 @@ final class NewScreenSetupModel: ObservableObject {
         let opened = core.newScreenSetupOrder(for: suggested)
         order = opened
         openedOrder = opened
+        change = core.newScreenSetupChange(for: suggested, in: opened)
         let suggestion = core.newScreenSetupArrangement(
             for: suggested,
             in: opened
@@ -161,91 +165,4 @@ final class NewScreenSetupModel: ObservableObject {
 
     /// The checkbox's profile: the pick under Use, else the new one.
     var alwaysUseName: String? { choice == .use ? picked : nil }
-
-    /// Later: runs what the window shows, edits included, for the
-    /// session alone (#3644 ▸ previews ruling 1); what the ask
-    /// opened with already runs.
-    func later() {
-        guard
-            picked != ask.suggested || order != openedOrder || isEdited
-        else { return close() }
-        let name = picked
-        let chosen = name == nil ? nil : arrangement
-        run {
-            try core.laterForNewScreens(
-                named: name,
-                order: order,
-                arrangement: chosen
-            )
-        }
-    }
-
-    /// The primary button: Use answers at once; Copy… and New
-    /// Profile… ask a name first.
-    func primary() {
-        switch choice {
-        case .use:
-            guard let picked else { return }
-            let chosen = arrangement
-            run {
-                try core.useForNewScreens(
-                    named: picked,
-                    order: order,
-                    arrangement: chosen,
-                    alwaysUse: alwaysUse && !isBound
-                )
-            }
-        case .copy, .new:
-            newName = ""
-            naming = true
-        }
-    }
-
-    /// The name alert's Save. Copy… starts with the arrangement the
-    /// window shows (#3644 ▸ previews ruling 4); New Profile… lays
-    /// out the Standard, numbered left to right where a profile's
-    /// numbers are what the greyed picture shows.
-    func confirmName() {
-        let name = newName
-        newName = ""
-        switch choice {
-        case .use: return
-        case .copy:
-            guard let picked else { return }
-            let chosen = arrangement
-            run {
-                try core.copyForNewScreens(
-                    of: picked,
-                    named: name,
-                    order: order,
-                    arrangement: chosen,
-                    alwaysUse: alwaysUse
-                )
-            }
-        case .new:
-            let standard =
-                picked == nil ? order : core.newScreenSetupOrder(for: nil)
-            run {
-                try core.newProfileForNewScreens(
-                    named: name,
-                    order: standard,
-                    alwaysUse: alwaysUse
-                )
-            }
-        }
-    }
-
-    /// Closes on success, and on screens that changed since the ask,
-    /// whose report owes its own answer; any other refusal stays to
-    /// say why.
-    private func run(_ act: () throws -> Any) {
-        do {
-            _ = try act()
-            close()
-        } catch NewScreenSetupRefusal.screensChanged {
-            close()
-        } catch {
-            failure = NewScreenSetupWords.failed(error)
-        }
-    }
 }

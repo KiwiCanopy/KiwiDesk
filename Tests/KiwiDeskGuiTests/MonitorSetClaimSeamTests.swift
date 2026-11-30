@@ -76,15 +76,15 @@ struct MonitorSetClaimSeamTests {
             // Copy… and New Profile…, each Using what it made.
             "KiwiCore+NewScreenSetup.swift": 2,
             // The window's primary button.
-            "NewScreenSetupModel.swift": 1,
+            "NewScreenSetupModel+Answers.swift": 1,
         ],
         "copyForNewScreens(": [
             "KiwiCore+NewScreenSetup.swift": 1,
-            "NewScreenSetupModel.swift": 1,
+            "NewScreenSetupModel+Answers.swift": 1,
         ],
         "newProfileForNewScreens(": [
             "KiwiCore+NewScreenSetup.swift": 1,
-            "NewScreenSetupModel.swift": 1,
+            "NewScreenSetupModel+Answers.swift": 1,
         ],
         "claimMonitorSet(": [
             // Declaration.

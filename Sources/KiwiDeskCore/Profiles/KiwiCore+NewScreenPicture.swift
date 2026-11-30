@@ -82,6 +82,22 @@ extension KiwiCore {
         )
     }
 
+    /// What the suggestion for `name` in `order` changes, which the
+    /// window's status line names; nil for the Standard and where
+    /// the profile knows the connected count.
+    public func newScreenSetupChange(
+        for name: String?,
+        in order: ScreenOrder
+    ) -> ScreenOrder.Change? {
+        guard let name, let profile = try? profiles.read(name: name),
+            !profile.screenCounts.contains(order.count)
+        else { return nil }
+        return order.change(
+            sets: profile.monitorSets,
+            counts: profile.screenCounts
+        )
+    }
+
     /// `name`'s Spaces that follow the main screen, which no screen
     /// number moves; empty for the Standard.
     public func newScreenSetupFollowingMain(

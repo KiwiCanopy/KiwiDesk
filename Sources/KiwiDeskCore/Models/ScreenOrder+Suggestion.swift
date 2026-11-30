@@ -61,6 +61,37 @@ extension ScreenOrder {
         }
     }
 
+    /// What the suggestion changes against its source (#3644 ▸
+    /// previews copy deck): the source's numbers whose screens are
+    /// gone, or this order's numbers no source screen held.
+    public enum Change: Equatable, Sendable {
+        case fewer(gone: [Int])
+        case more(added: [Int])
+    }
+
+    /// The change `suggesting` makes for `sets` and `counts`; nil
+    /// with no source, or where nothing is gone or added.
+    public func change(
+        sets: [MonitorSet],
+        counts: Set<Int>
+    ) -> Change? {
+        guard let source = suggestionSource(sets: sets, counts: counts)
+        else { return nil }
+        var carried = carriedNumbers(from: source.monitors)
+        if carried.isEmpty {
+            for number in 1...min(count, source.count) {
+                carried[number] = number
+            }
+        }
+        if source.count > count {
+            let gone = (1...source.count).filter { carried[$0] == nil }
+            return gone.isEmpty ? nil : .fewer(gone: gone)
+        }
+        let held = Set(carried.values)
+        let added = (1...count).filter { !held.contains($0) }
+        return added.isEmpty ? nil : .more(added: added)
+    }
+
     /// The source a suggestion reads: a stored set, or a bare count
     /// with no screens to match.
     private func suggestionSource(

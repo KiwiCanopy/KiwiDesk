@@ -28,8 +28,12 @@ enum NewScreenSetupWords {
         )
     }
 
-    /// What runs now, which Later keeps.
-    static func status(_ ask: NewScreenSetup) -> String {
+    /// What runs now, which Later keeps; `change` names what its
+    /// suggestion did (#3644 ▸ previews copy deck).
+    static func status(
+        _ ask: NewScreenSetup,
+        change: ScreenOrder.Change? = nil
+    ) -> String {
         let one = ask.screenCount == 1
         if let desktop = ask.boundDesktop, let name = ask.suggested {
             return L(
@@ -53,6 +57,9 @@ enum NewScreenSetupWords {
                     "KiwiDesk hasn\u{2019}t used these screens together "
                         + "before. For now, they use the Standard setup."
                 )
+        }
+        if let change {
+            return changeStatus(name, change: change, one: one)
         }
         return one
             ? L(

@@ -1,3 +1,4 @@
+import AppKit
 import KiwiDeskCore
 import SwiftUI
 
@@ -15,8 +16,13 @@ struct NewScreenSetupSpaceChip: View {
         if model.movesSpaces {
             menu
         } else {
-            SpaceChip(label: space.raw)
+            // The movable chip's size and plate, so a radio flip
+            // changes only the grey.
+            Text(space.raw)
+                .font(.system(size: NSFont.smallSystemFontSize))
                 .foregroundStyle(SettingsTheme.ink)
+                .lineLimit(1)
+                .chipPlate()
                 .opacity(model.greysPicture ? 0.4 : 1)
                 .accessibilityLabel(space.raw)
         }
@@ -66,14 +72,21 @@ struct NewScreenSetupSpaceChip: View {
         .controlSize(.small)
         .neutralMenuLabel()
         .fixedSize()
-        .padding(.horizontal, 6)
-        .padding(.vertical, 1)
-        .background(Capsule().fill(SettingsTheme.chipRest))
-        .overlay(Capsule().strokeBorder(SettingsTheme.chipEdge))
+        .chipPlate()
         .menuTriggerHover()
         .accessibilityLabel(
             NewScreenSetupWords.spaceLabel(space.raw)
         )
         .accessibilityValue(value(current))
+    }
+}
+
+extension View {
+    /// A New Screen Setup Space chip's plate, movable or not.
+    fileprivate func chipPlate() -> some View {
+        padding(.horizontal, 6)
+            .padding(.vertical, 1)
+            .background(Capsule().fill(SettingsTheme.chipRest))
+            .overlay(Capsule().strokeBorder(SettingsTheme.chipEdge))
     }
 }

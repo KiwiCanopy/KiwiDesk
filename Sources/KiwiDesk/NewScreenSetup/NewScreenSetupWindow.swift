@@ -117,15 +117,23 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
         window.delegate = self
         window.center()
         self.window = window
-        // A pick changes the choices and a redraw the captions; a
-        // radio choice alone stays inside `tallest`'s measure.
-        growth = model.$screens.map { _ in () }.dropFirst()
+        growth = Self.watchGrowth(of: window, for: model)
+        NSApp.forceFront(window)
+    }
+
+    /// Grows `window` after each pick and redraw of `model`: a pick
+    /// changes the choices and a redraw the captions; a radio
+    /// choice alone stays inside `tallest`'s measure.
+    static func watchGrowth(
+        of window: NSWindow,
+        for model: NewScreenSetupModel
+    ) -> AnyCancellable {
+        model.$screens.map { _ in () }.dropFirst()
             .merge(with: model.$picked.map { _ in () }.dropFirst())
             .receive(on: RunLoop.main)
             .sink { [weak window, weak model] _ in
-                if let window, let model { Self.grow(window, to: model) }
+                if let window, let model { grow(window, to: model) }
             }
-        NSApp.forceFront(window)
     }
 
     /// Grows `window` downwards to `model`'s tallest choice, as

@@ -1,0 +1,94 @@
+import Foundation
+import KiwiDeskCore
+
+/// The New Screen Setup window's answers (#3648, #3644): Later, Use,
+/// Copy… and New Profile…, each through its Core door with the
+/// arrangement the window shows.
+extension NewScreenSetupModel {
+    /// Later: runs what the window shows, edits included, for the
+    /// session alone (#3644 ▸ previews ruling 1); what the ask
+    /// opened with already runs.
+    func later() {
+        guard
+            picked != ask.suggested || order != openedOrder || isEdited
+        else { return close() }
+        let name = picked
+        let chosen = name == nil ? nil : arrangement
+        run {
+            try core.laterForNewScreens(
+                named: name,
+                order: order,
+                arrangement: chosen
+            )
+        }
+    }
+
+    /// The primary button: Use answers at once; Copy… and New
+    /// Profile… ask a name first.
+    func primary() {
+        switch choice {
+        case .use:
+            guard let picked else { return }
+            let chosen = arrangement
+            run {
+                try core.useForNewScreens(
+                    named: picked,
+                    order: order,
+                    arrangement: chosen,
+                    alwaysUse: alwaysUse && !isBound
+                )
+            }
+        case .copy, .new:
+            newName = ""
+            naming = true
+        }
+    }
+
+    /// The name alert's Save. Copy… starts with the arrangement the
+    /// window shows (#3644 ▸ previews ruling 4); New Profile… lays
+    /// out the Standard, numbered left to right where a profile's
+    /// numbers are what the greyed picture shows.
+    func confirmName() {
+        let name = newName
+        newName = ""
+        switch choice {
+        case .use: return
+        case .copy:
+            guard let picked else { return }
+            let chosen = arrangement
+            run {
+                try core.copyForNewScreens(
+                    of: picked,
+                    named: name,
+                    order: order,
+                    arrangement: chosen,
+                    alwaysUse: alwaysUse
+                )
+            }
+        case .new:
+            let standard =
+                picked == nil ? order : core.newScreenSetupOrder(for: nil)
+            run {
+                try core.newProfileForNewScreens(
+                    named: name,
+                    order: standard,
+                    alwaysUse: alwaysUse
+                )
+            }
+        }
+    }
+
+    /// Closes on success, and on screens that changed since the ask,
+    /// whose report owes its own answer; any other refusal stays to
+    /// say why.
+    private func run(_ act: () throws -> Any) {
+        do {
+            _ = try act()
+            close()
+        } catch NewScreenSetupRefusal.screensChanged {
+            close()
+        } catch {
+            failure = NewScreenSetupWords.failed(error)
+        }
+    }
+}

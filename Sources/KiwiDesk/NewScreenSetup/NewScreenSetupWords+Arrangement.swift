@@ -71,4 +71,88 @@ extension NewScreenSetupWords {
     static func spaceLabel(_ space: String) -> String {
         L("new_screen_setup.space.ax", "Screen for Space %1$@", space)
     }
+
+    /// The status line where `name` runs a suggestion: the Spaces
+    /// of gone screens that land on Screen 1, or the screens that
+    /// take a new number.
+    static func changeStatus(
+        _ name: String,
+        change: ScreenOrder.Change,
+        one: Bool
+    ) -> String {
+        switch change {
+        case .fewer(let gone):
+            return fewer(name, gone: gone, one: one)
+        case .more(let added):
+            guard added.count == 1, let number = added.first else {
+                return L(
+                    "new_screen_setup.status.more.several",
+                    "%1$@ hasn\u{2019}t been used with these screens "
+                        + "before. For now, the new screens take Screens "
+                        + "%2$@, with one new Space each.",
+                    name,
+                    numbers(added)
+                )
+            }
+            return L(
+                "new_screen_setup.status.more",
+                "%1$@ hasn\u{2019}t been used with these screens "
+                    + "before. For now, the new screen takes Screen %2$d "
+                    + "with one new Space.",
+                name,
+                number
+            )
+        }
+    }
+
+    private static func fewer(
+        _ name: String,
+        gone: [Int],
+        one: Bool
+    ) -> String {
+        switch (gone.count == 1 ? gone.first : nil, one) {
+        case (let number?, true):
+            L(
+                "new_screen_setup.status.fewer.one",
+                "%1$@ hasn\u{2019}t been used on this screen on its own "
+                    + "before. For now, Screen %2$d\u{2019}s Spaces show "
+                    + "here too.",
+                name,
+                number
+            )
+        case (let number?, false):
+            L(
+                "new_screen_setup.status.fewer.many",
+                "%1$@ hasn\u{2019}t been used with these screens "
+                    + "before. For now, Screen %2$d\u{2019}s Spaces show "
+                    + "on Screen 1.",
+                name,
+                number
+            )
+        case (nil, true):
+            L(
+                "new_screen_setup.status.fewer.one.several",
+                "%1$@ hasn\u{2019}t been used on this screen on its own "
+                    + "before. For now, the Spaces of Screens %2$@ show "
+                    + "here too.",
+                name,
+                numbers(gone)
+            )
+        case (nil, false):
+            L(
+                "new_screen_setup.status.fewer.many.several",
+                "%1$@ hasn\u{2019}t been used with these screens "
+                    + "before. For now, the Spaces of Screens %2$@ show "
+                    + "on Screen 1.",
+                name,
+                numbers(gone)
+            )
+        }
+    }
+
+    /// Screen numbers as a list ("2 and 3"): bare numbers, so no
+    /// word in the frame has to agree with them.
+    private static func numbers(_ numbers: [Int]) -> String {
+        LocalizedList.join(numbers.map(String.init))
+    }
 }

@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import CoreGraphics
 import Foundation
 import Testing
@@ -225,6 +226,14 @@ struct NewScreenSetupArrangementTests {
         core.handle(.displaysChanged([left, right]))
         let model = model(core, suggested: "Desk")
         #expect(model.homes[moved] == .gone(3))
+        #expect(model.change == .fewer(gone: [3]))
+        LocalizationManager.shared.select("en")
+        #expect(
+            NewScreenSetupWords.status(model.ask, change: model.change)
+                == "Desk hasn\u{2019}t been used with these screens "
+                + "before. For now, Screen 3\u{2019}s Spaces show on "
+                + "Screen 1."
+        )
         let landing = try #require(
             model.screens.first { $0.spaces.contains(moved) }
         )
@@ -259,9 +268,12 @@ struct NewScreenSetupArrangementTests {
         func height() -> CGFloat {
             window.contentRect(forFrameRect: window.frame).height
         }
+        let watch = NewScreenSetupWindow.watchGrowth(of: window, for: model)
+        defer { watch.cancel() }
         let before = height()
         _ = try moveOne(model)
-        NewScreenSetupWindow.grow(window, to: model)
+        // The sink runs on the main run loop's next turn.
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
         let grown = height()
         #expect(grown > before)
         #expect(
@@ -270,7 +282,7 @@ struct NewScreenSetupArrangementTests {
                 + UpdateWindowMetrics.titleBar
         )
         model.restoreSuggestion()
-        NewScreenSetupWindow.grow(window, to: model)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
         #expect(height() == grown)
     }
 }
