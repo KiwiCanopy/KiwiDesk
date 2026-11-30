@@ -24623,6 +24623,11 @@ The consequences:
   a typed number past the connected screens is stored at the count
   of exactly that many. Until a profile stores an arrangement for
   a count, its Spaces there are placed as an unpinned Space is.
+  A Live config's pins, with no profile loaded, take the count
+  connected when they are made (owner ruling 3 on the roadmap
+  questions): `gui.json` stores no pins, so there is no stored
+  value to cross, and the session's pins are always the connected
+  count's.
 
 **[Principle]**
 
