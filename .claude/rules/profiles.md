@@ -1973,6 +1973,14 @@ fact about its command*. The obligations:
   — never per render (`UnsavedLiveSettingsTests`,
   `SettingsLiveRowsTests` ▸ `wiringReadsTheVerdict`). A further
   reader of that shape, beyond these two, is a ruling here.
+  The config load's Lua-override rows (#3615) are a ruled third
+  reader: they take `keepJudge` once per load, only where a leaf
+  qualifies, and read from it the owner alone, to send a shared
+  look or shared rules leaf to `gui.json`; every other row names
+  the store the load re-applied, read off
+  `reapplyActiveProfileState`'s answer, never where a keep would
+  land, which differs on a Lua-owned load
+  (`LuaOverrideIssueTests`, `LuaOverrideGuiManagedTests`).
 - **A revert puts back only what that reading names (#2411).**
   `revert_settings` reads the same `unsavedLiveLeaves` judgement,
   and Settings hands it the reading's own keep ids, never ids

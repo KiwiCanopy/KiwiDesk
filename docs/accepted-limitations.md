@@ -705,3 +705,15 @@ first Desktop switch on that screen leaves them behind, and the
 Desktop shown uses the override, then the global value, until you
 resize again.
 
+:::unreleased
+Config Issues lists a value `init.lua` sets that the stored config
+replaces only where the `init.lua` run changed it
+([#3615](https://github.com/KiwiCanopy/KiwiDesk/issues/3615)): the
+load compares the settings before and after the run. So a line that
+sets a setting to its default, or to the value it already held — one
+set from the command line since the last load — lists nothing, and a
+value a built-in layout replaces, rather than a profile or
+`gui.json`, lists nothing either. A row names the file the load
+re-applied; a Desktop bound to another profile loads that profile
+after, so on that Desktop the screen shows the other profile's value.
+:::

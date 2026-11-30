@@ -99,11 +99,13 @@ To keep the GUI in charge, put settings and rules in the Settings
 app, or **Adopt** an existing file.
 
 :::unreleased
-When the live profile or `gui.json` replaces a value `init.lua`
-set, at a config load, Config Issues lists it: one row per
-setting, named by its JSON key (`kiwishelf.dim_factor`) under the
-file whose value won. A profile applied later — a Desktop binding,
-a screen change — adds no row.
+At a config load, when the live profile or `gui.json` replaces a
+value `init.lua` set, Config Issues lists it: one row per setting,
+with the file whose value won. A setting is named by its JSON key
+(`kiwishelf.dim_factor`, `refusal.sound`), a rule by its family and
+key (`app_rules[com.apple.mail]`). A profile applied later — a
+Desktop binding, a screen change — adds no row. What it cannot see
+is in [Accepted limitations](accepted-limitations.md).
 :::
 
 ## Navigation & Movement

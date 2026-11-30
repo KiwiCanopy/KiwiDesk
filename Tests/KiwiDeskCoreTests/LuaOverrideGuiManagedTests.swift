@@ -66,6 +66,49 @@ struct LuaOverrideGuiManagedTests {
         #expect(rows(core) == ["layout.bsp.ratio_h": "desk.json"])
     }
 
+    /// With no profile live, `gui.json`'s structured apply is what
+    /// replaces a rule value Lua set.
+    @Test func sidecarRuleNamesTheSidecar() throws {
+        let core = try core()
+        try load(core, #"KiwiDesk.set_focus_wrap("off")"#)
+        try #require(core.isGuiManaged)
+        try #require(core.profiles.currentName == nil)
+        #expect(rows(core) == ["focus_wrap": "gui.json"])
+    }
+
+    /// Control: Lua putting the value `gui.json` stores is silent.
+    @Test func sidecarSameValueIsSilent() throws {
+        let core = try core()
+        var config = GuiConfig()
+        config.focusWrap = .off
+        try core.guiConfigStore.save(config)
+        try load(core, #"KiwiDesk.set_focus_wrap("off")"#)
+        try #require(core.focusWrap.mode == .off)
+        #expect(rows(core).isEmpty)
+    }
+
+    /// A look leaf a following profile wears names the shared look's
+    /// file.
+    @Test func sharedLookNamesTheSidecar() throws {
+        let core = try core()
+        let lua = "kiwishelf.set_dim_factor(0.3)"
+        try load(core, lua)
+        var profile = core.buildProfile(name: "desk", modes: nil)
+        // The follower's copy beside `gui.json`'s, as a look write
+        // stamps both.
+        profile.settings.kiwishelf.dimFactor = 0.6
+        _ = try core.saveProfile(profile)
+        core.apply(profile: profile, cause: .explicit)
+        try #require(core.liveWearsSharedLook)
+        var config = try #require(core.guiConfigStore.load())
+        var look = try #require(config.look)
+        look.style["kiwishelf.dim_factor"] = .number(0.6)
+        config.look = look
+        try core.guiConfigStore.save(config)
+        try load(core, lua)
+        #expect(rows(core) == ["kiwishelf.dim_factor": "gui.json"])
+    }
+
     /// Control: the profile storing Lua's own value is silent.
     @Test func sameValueIsSilent() throws {
         let core = try core()
@@ -74,6 +117,9 @@ struct LuaOverrideGuiManagedTests {
         try #require(profile.settings.bsp.splitRatioH == 0.7)
         _ = try core.saveProfile(profile)
         core.apply(profile: profile, cause: .explicit)
+        // A live change since, so only the equal stored value keeps
+        // the leaf silent.
+        core.tiler.settings.bsp.splitRatioH = 0.5
         try load(core, Self.ratioLua)
         #expect(rows(core).isEmpty)
     }
