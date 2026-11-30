@@ -16,7 +16,7 @@ enum DesktopBindingFixture {
         ProfileSummary(
             name: name,
             profileID: .legacy(name: name),
-            count: count,
+            counts: [count],
             sets: [],
             isDefault: false,
             matchesLive: false,
@@ -44,7 +44,7 @@ enum DesktopBindingFixture {
                 name: summary.name,
                 monitorSets: [
                     MonitorSet(
-                        monitors: (1...summary.count).map {
+                        monitors: (1...(summary.counts.max() ?? 1)).map {
                             "\(summary.name)\($0):100x100"
                         }
                     )

@@ -23963,6 +23963,14 @@ screen count, the collapsed setups chip counts in words
 The preset card leaves with the Presets section (#3294); the
 rule holds for the profile row.
 
+*Amended (#3644, owner, 2026-11-30): the screen counter counts the
+counts a profile knows.* One profile may now keep an arrangement
+for more than one screen count, so its row reads the counts it
+knows as a range, "1–2 screens · 6 Spaces", and counts with a gap
+as "1 or 3 screens". The counter still identifies rather than
+describes: which Spaces sit where at each count is the Screens
+page's, at the connected count.
+
 **[Principle]**
 
 **The rule that picks a profile is written down, not inferred from
@@ -24060,6 +24068,14 @@ cannot judge and the binding waits too, rather than loading a
 profile that the boot scan's monitor change would then replace;
 that first monitor change fires it.
 
+*Amended (#3644, owner, 2026-11-30): "its profile's screen count"
+is every count the profile knows.* One profile may now keep an
+arrangement for more than one count, so the gate asks whether the
+bound profile knows the connected count — holds a setup of it, or
+kept it when its last such setup was claimed — and the narration
+names every count it knows. The judgement stays one function, over
+a set of counts; nothing else about the gate moves.
+
 **[Principle]**
 
 **A Desktop holds one profile per screen count for all screen
@@ -24099,6 +24115,19 @@ headers.
 
 The Presets card leaves this pane (#3294); the Desktop table's
 own grouping stands without it.
+
+*Amended (#3644, owner, 2026-11-30): a profile no longer carries
+one count for life.* A profile knows every count it holds a setup
+of, so a binding entry's counts are its profile's set of counts,
+and the algebra's "same count" becomes "a count in common": binding
+a profile that shares a count with an entry of the same scope
+replaces that entry, and one sharing none adds beside it. For
+profiles of one count that reads exactly as before. A profile of
+several counts is listed under each count group it knows. Desktop
+bindings keep binding per screen count, as the ruling's item 6
+says; the screen-count picker at the list's top is where one count
+of such a profile is bound apart from its others, and the record
+still stores no count until then.
 
 **[Principle]**
 
@@ -24346,6 +24375,24 @@ and the bars' and pocket's per-screen values belong to the
 profile's screen numbers, so they stay, on a profile left dormant
 too, and the clearing of per-screen bar edges above ends with the
 fingerprint-keyed maps.
+
+*Amended (#3644, owner, 2026-11-30): one owner per setup, setups of
+any count.* One profile keeps one list of Spaces for every screen
+count, and each count its own arrangement on numbered screens, so a
+profile may hold setups of several counts. "Strip it from
+same-count siblings" becomes "strip it from every other profile":
+a setup is one exact combination of screens, so only a profile
+holding that very combination ever loses it, and the count filter
+never narrowed anything a match could reach. Dormancy becomes per
+count: a count whose last setup is claimed stays known with its
+arrangement, and a profile is dormant — never auto-matched,
+loadable by hand — only while it holds no setup at all. A reader
+asking whether a profile is for these screens asks whether it
+knows their count, never the first setup's length, which
+`ScreenCountReaderCensusTests` holds in both trees. Existing
+profiles split by count ("Dual" and "Laptop") are not merged
+(ruling 5): a merge nobody chose is the one change this crossing
+must not make.
 
 *The card's order (#3374, owner, 2026-11-17, amending the above).*
 The connected setup leads, then the rest by screen count, then by

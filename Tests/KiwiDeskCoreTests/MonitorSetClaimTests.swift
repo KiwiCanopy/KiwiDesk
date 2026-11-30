@@ -64,7 +64,7 @@ struct MonitorSetClaimTests {
         #expect(released == ["Work"])
         let work = try core.profiles.read(name: "Work")
         #expect(work.isDormant)
-        #expect(work.monitorCount == 2)
+        #expect(work.screenCounts == [2])
         let home = try core.profiles.read(name: "Home")
         #expect(home.set(matching: fingerprints(["A", "B"])) != nil)
     }

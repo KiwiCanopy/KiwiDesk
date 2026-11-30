@@ -47,7 +47,7 @@ struct NumberedScreenRedockTests {
                 settings: TilingSettings()
             )
         )
-        if isDefault { try core.profiles.setDefault(name: "Work") }
+        if isDefault { try core.profiles.setDefault(name: "Work", count: 2) }
         try core.loadProfile(named: "Work")
         #expect(core.spacePins["2"] == "Y:100x100")
     }

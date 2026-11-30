@@ -104,19 +104,21 @@ struct ProfileEditTargetMenu: View {
         model.profileMenuOrder.filter { $0 != model.activeProfile }
     }
 
-    /// `others` split by the screen count each is saved for.
+    /// `others` split by the screen counts each knows, a profile of
+    /// several counts listed under each (#3644).
     private var groups: [(count: Int, names: [String])] {
         let counts = Dictionary(
-            model.profileSummaries.map { ($0.name, $0.count) },
+            model.profileSummaries.map { ($0.name, $0.counts) },
             uniquingKeysWith: { first, _ in first }
         )
         var result: [(count: Int, names: [String])] = []
         for name in others {
-            let count = counts[name] ?? 0
-            if let at = result.firstIndex(where: { $0.count == count }) {
-                result[at].names.append(name)
-            } else {
-                result.append((count, [name]))
+            for count in (counts[name] ?? [0]).sorted() {
+                if let at = result.firstIndex(where: { $0.count == count }) {
+                    result[at].names.append(name)
+                } else {
+                    result.append((count, [name]))
+                }
             }
         }
         return result

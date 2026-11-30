@@ -82,11 +82,11 @@ struct MonitorSetSettleTests {
         let core = makeCore()
         try writeLegacy(core, profile("Alpha", [desk]))
         try writeLegacy(core, profile("Beta", [desk]))
-        try core.profiles.setDefault(name: "Beta")
+        try core.profiles.setDefault(name: "Beta", count: 2)
         let lines = try core.profiles.settleSharedSets()
         let beta = try core.profiles.read(name: "Beta")
         #expect(beta.isDormant)
-        #expect(beta.monitorCount == 2)
+        #expect(beta.screenCounts == [2])
         // This Mac's default stays where it was set (#3648).
         #expect(core.profiles.defaultProfile(count: 2)?.name == "Beta")
         #expect(!lines.contains { $0.contains("default") })

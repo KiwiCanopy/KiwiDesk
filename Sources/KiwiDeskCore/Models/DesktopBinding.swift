@@ -14,8 +14,8 @@ import Foundation
 public struct DesktopBinding: Hashable, Sendable, Codable {
     /// What this Desktop selects (#1436, #1609): per screen
     /// count, one entry for all screen setups and one per
-    /// specific setup. The count is each profile's own
-    /// `monitorCount`, read at the gate and never stored here;
+    /// specific setup. The counts are each profile's own
+    /// `screenCounts`, read at the gate and never stored here;
     /// which one loads is `KiwiCore.boundProfile(of:)`'s to
     /// decide against the connected screens. Never empty: a
     /// record with nothing bound is removed rather than kept.
@@ -66,9 +66,9 @@ public struct DesktopBinding: Hashable, Sendable, Codable {
     }
 
     /// Files `entry` on this Desktop: every OVERLAPPING entry goes
-    /// — saved for the same screen count AND scoped alike — and the
-    /// others stay (#1436, #1609). `countOf` reads an entry's
-    /// profile count — nil for one with no profile yet, which is a
+    /// — saved for an overlapping screen count AND scoped alike —
+    /// and the others stay (#1436, #1609, #3644). `countOf` reads an
+    /// entry's profile counts — nil for one with no profile yet, a
     /// class of its own: two such entries cannot be told apart, so
     /// the newer replaces the older, and each is judged once its
     /// file exists. An entry already filed keeps its place, its
@@ -76,12 +76,12 @@ public struct DesktopBinding: Hashable, Sendable, Codable {
     /// since a profile re-saved at another count can put two on one.
     public mutating func bind(
         _ entry: Entry,
-        countOf: (Entry) -> Int?
+        countOf: (Entry) -> Set<Int>?
     ) {
-        let count = countOf(entry)
+        let counts = countOf(entry)
         entries.removeAll {
             $0 != entry && $0.setup == entry.setup
-                && countOf($0) == count
+                && Self.overlap(countOf($0), counts)
         }
         if let at = entries.firstIndex(of: entry) {
             entries[at] = entry
@@ -98,6 +98,13 @@ public struct DesktopBinding: Hashable, Sendable, Codable {
         return entries.isEmpty
     }
 
+    /// Whether two entries' counts meet: both pending, or both known
+    /// and sharing a count.
+    static func overlap(_ a: Set<Int>?, _ b: Set<Int>?) -> Bool {
+        guard let a, let b else { return a == nil && b == nil }
+        return !a.isDisjoint(with: b)
+    }
+
     /// Drops every entry saved for `count` and scoped to `setup`
     /// (nil: all screen setups) — what one bind of that count
     /// and scope would replace; true when the record is now
@@ -106,11 +113,11 @@ public struct DesktopBinding: Hashable, Sendable, Codable {
     public mutating func unbind(
         count: Int,
         setup: [String]? = nil,
-        countOf: (Entry) -> Int?
+        countOf: (Entry) -> Set<Int>?
     ) -> Bool {
         let scope = Entry.canonical(setup)
         entries.removeAll {
-            $0.setup == scope && countOf($0) == count
+            $0.setup == scope && countOf($0)?.contains(count) == true
         }
         return entries.isEmpty
     }

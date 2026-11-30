@@ -94,7 +94,7 @@ struct ProfileCountersTests {
         let row = try squashed("Sections/ProfilesSection.swift")
         #expect(
             row.contains(
-                "ProfileCounters(screens:summary.count,"
+                "ProfileCounters(screens:shownCount(summary),"
                     + "spaces:summary.spaceCount,"
                     + "overrides:summary.shortcutOverrideCount)"
             )

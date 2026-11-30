@@ -286,7 +286,7 @@ extension KiwiCore {
     ) throws -> String {
         guard let composed = composedOnLive(layout) else {
             throw ProfileSaveError.screenCountMismatch(
-                expected: layout.screenCount,
+                expected: [layout.screenCount],
                 live: state.workspaces.allDisplays.count
             )
         }

@@ -36,7 +36,7 @@ struct DormantProfileModelTests {
             from: Data(json.utf8)
         )
         #expect(profile.isDormant)
-        #expect(profile.monitorCount == 2)
+        #expect(profile.screenCounts == [2])
     }
 
     @Test("A zero monitor_count does not make a dormant profile")
@@ -65,7 +65,7 @@ struct DormantProfileModelTests {
         let released = profile.release(["B:2x2", "A:1x1"])
         #expect(released)
         #expect(profile.isDormant)
-        #expect(profile.monitorCount == 2)
+        #expect(profile.screenCounts == [2])
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         let decoder = JSONDecoder()

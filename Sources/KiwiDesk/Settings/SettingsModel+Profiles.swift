@@ -37,7 +37,7 @@ extension SettingsModel {
                 $0.name == name
             })
         else { return false }
-        return summary.count == displays.count
+        return summary.knows(count: displays.count)
     }
 
     /// Tooltip explanation when active profile screen count differs from
@@ -49,7 +49,7 @@ extension SettingsModel {
         guard !displays.isEmpty, let name = activeProfile,
             let summary = profileSummaries.first(where: {
                 $0.name == name
-            }), summary.count != displays.count
+            }), !summary.knows(count: displays.count)
         else { return nil }
         // Names the button that takes this state, interpolated
         // rather than quoted (#818).
@@ -58,7 +58,7 @@ extension SettingsModel {
             "\"%1$@\" is for %2$d screen(s); %3$d connected. "
                 + "%4$@ to keep this setup.",
             name,
-            summary.count,
+            summary.shownCount(connected: displays.count),
             displays.count,
             L("footer.save_as_new_profile", "Save as New Profile…")
         )
@@ -247,7 +247,8 @@ struct ProfileSummary: Identifiable {
     let name: String
     /// What a Desktop binding names (#2324).
     let profileID: ProfileID
-    let count: Int
+    /// The screen counts it knows (#3644).
+    let counts: Set<Int>
     let sets: [[String]]
     /// Holds no screen combination (#1530).
     var isDormant = false
@@ -259,6 +260,18 @@ struct ProfileSummary: Identifiable {
     let spaceCount: Int
     let shortcutOverrideCount: Int
     var id: String { name }
+
+    /// Whether it knows `count` screens; one that knows none
+    /// answers for zero, as `Profile.knows(count:)` does.
+    func knows(count: Int) -> Bool {
+        counts.isEmpty ? count == 0 : counts.contains(count)
+    }
+
+    /// The count a caption naming one number names: `connected`
+    /// where the profile knows it, else its lowest.
+    func shownCount(connected: Int) -> Int {
+        knows(count: connected) ? connected : counts.min() ?? 0
+    }
 }
 
 /// Unparseable profile with failure cause (#246).

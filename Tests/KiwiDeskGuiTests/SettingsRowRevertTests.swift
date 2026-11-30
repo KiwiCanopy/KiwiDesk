@@ -157,7 +157,7 @@ struct SettingsRowRevertTests {
             ProfileSummary(
                 name: "Desk",
                 profileID: .legacy(name: "Desk"),
-                count: 0,
+                counts: [],
                 sets: [],
                 isDefault: true,
                 matchesLive: false,

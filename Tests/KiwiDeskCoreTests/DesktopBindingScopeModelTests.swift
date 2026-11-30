@@ -11,7 +11,9 @@ import Testing
 struct DesktopBindingScopeModelTests {
     private let vision = ["Sidecar:3360x1440"]
     private let wide = ["Sidecar:5120x1440"]
-    private let counts = ["Starter": 1, "Vision": 1, "Solo": 1, "Dual": 2]
+    private let counts: [String: Set<Int>] = [
+        "Starter": [1], "Vision": [1], "Solo": [1], "Dual": [2],
+    ]
 
     private func record() -> DesktopBinding {
         DesktopBinding(profiles: [], desktop: 1)

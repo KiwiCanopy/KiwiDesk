@@ -23,7 +23,7 @@ extension SettingsModel {
             ProfileSummary(
                 name: profile.name,
                 profileID: profile.id,
-                count: profile.monitorCount,
+                counts: profile.screenCounts,
                 sets: profile.monitorSets.map(\.sortedKey),
                 isDormant: profile.isDormant,
                 isDefault: ProfileManager.isDefault(
@@ -33,8 +33,9 @@ extension SettingsModel {
                 matchesLive: profile.monitorSets.contains {
                     core.isConnectedMonitorSet($0.monitors)
                 },
-                matchesConnectedCount: profile.monitorCount
-                    == displays.count,
+                matchesConnectedCount: profile.knows(
+                    count: displays.count
+                ),
                 spaceCount: profile.declaredSpaces.count,
                 shortcutOverrideCount:
                     profile.layers?.overrideCount ?? 0
@@ -64,7 +65,7 @@ extension SettingsModel {
             screens: resolved.screens
         )
         bindableSetups = Dictionary(
-            uniqueKeysWithValues: Set(profileSummaries.map(\.count))
+            uniqueKeysWithValues: Set(profileSummaries.flatMap(\.counts))
                 .map { ($0, core.monitorSets(count: $0)) }
         )
         adoptRekeyedBindings()

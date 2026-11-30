@@ -42,7 +42,7 @@ struct ScreenEdgeRowsTests {
             ProfileSummary(
                 name: "Desk",
                 profileID: .legacy(name: "Desk"),
-                count: 4,
+                counts: [4],
                 sets: [
                     [
                         main.fingerprint, dell.fingerprint,
@@ -78,7 +78,7 @@ struct ScreenEdgeRowsTests {
             ProfileSummary(
                 name: "Desk",
                 profileID: .legacy(name: "Desk"),
-                count: 1,
+                counts: [1],
                 sets: [[main.fingerprint]],
                 isDefault: false,
                 matchesLive: false,
@@ -100,7 +100,7 @@ struct ScreenEdgeRowsTests {
             ProfileSummary(
                 name: "Desk",
                 profileID: .legacy(name: "Desk"),
-                count: 1,
+                counts: [1],
                 sets: [[main.fingerprint]],
                 isDefault: false,
                 matchesLive: false,
@@ -136,7 +136,7 @@ struct ScreenEdgeRowsTests {
             ProfileSummary(
                 name: "Desk",
                 profileID: .legacy(name: "Desk"),
-                count: 2,
+                counts: [2],
                 sets: [[dell.fingerprint, dell.fingerprint]],
                 isDefault: false,
                 matchesLive: false,

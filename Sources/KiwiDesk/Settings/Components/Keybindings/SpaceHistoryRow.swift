@@ -87,7 +87,7 @@ extension SettingsModel {
         guard let name = editingProfile,
             let count =
                 profileSummaries
-                .first(where: { $0.name == name })?.count
+                .first(where: { $0.name == name })?.counts.max()
         else { return false }
         return !SpaceHistoryKind.choiceMatters(screens: count)
     }

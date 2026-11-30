@@ -26,7 +26,7 @@ struct ProfilesCensusRenderTests {
         ProfileSummary(
             name: name,
             profileID: .legacy(name: name),
-            count: 1,
+            counts: [1],
             sets: [],
             isDefault: false,
             matchesLive: false,

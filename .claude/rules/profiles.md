@@ -529,9 +529,9 @@ The obligations that fall on a change here:
 profile named by id, as *A binding names its profile by id* below
 states — the scope the sorted screen fingerprints of one setup,
 nil for all setups —
-and never a count beside them: a count is each profile's own
-`monitorCount`, and a writer that wants one stored re-argues the
-design entry rather than adding a field. It is read by
+and never a count beside them: the counts are each profile's own
+`screenCounts` (#3644), and a writer that wants one stored
+re-argues the design entry rather than adding a field. It is read by
 `boundProfile(of:)`, the one gate, in the one rank
 `DesktopBinding.ranked(for:preferring:)` gives — entries scoped to
 the connected setup, then those for all setups, each tier with the
@@ -583,7 +583,7 @@ profile ALREADY live only where the gate's own rank would pick it,
 asked through the read-free `bindingPicksLiveProfile(_:)` beside
 the gate and never by re-checking the list or the count by hand,
 nor by re-reading the live file on a swipe (#1245,
-`ActiveProfile.monitorCount`, `DesktopBindingPerCountTests` ▸
+`ActiveProfile.screenCounts`, `DesktopBindingPerCountTests` ▸
 `liveProfileIsNotReread`; `DesktopBindingScopeGateTests` ▸
 `standDownAsksTheScope`); which profiles a count group OFFERS,
 and which count LEADS, is the bind-fit question asked of
@@ -2107,9 +2107,12 @@ loaded with it. The obligations:
   (`MonitorSetForgetTests`, `MonitorSetDormantTests`).
 - **Treat a profile with no set as dormant, never as invalid.** It
   keeps its count in `monitor_count`; a reader judging "is this
-  profile for these screens" takes `monitorCount` and `isDormant`
-  rather than `monitorSets.first` (`MonitorSetDormantTests`,
-  `MonitorSetHandOverTests`). The argument is
+  profile for these screens" asks `knows(count:)` or
+  `screenCounts`, and `isDormant` only for "holds no set at all",
+  never a set's length: `monitorSets.first` and `monitorSets[0]`
+  are refused in both trees, since a profile may come to know
+  several counts (#3644, `ScreenCountReaderCensusTests`,
+  `MonitorSetDormantTests`, `MonitorSetHandOverTests`). The argument is
   `docs/design-decisions.md` ▸ *A monitor set belongs to one
   profile*.
 - **A count's default and its last used are this Mac's, and only a
@@ -2125,8 +2128,8 @@ loaded with it. The obligations:
   never in `apply(profile:)`, a screen-change match or a Desktop
   binding's load; a Save, a copy and a stored-profile Save never
   record (owner, 2026-11-27; `PerMacDefaultTests`). A dormant
-  profile may be a default; it answers only while its
-  `monitorCount` is the key. A delete drops its id from both maps
+  profile may be a default; it answers only while it knows the
+  key's count. A delete drops its id from both maps
   with no heir. A writer of `machine.json`'s other leaves loads the
   file and overlays them (`GuiConfigStore.save`), or it drops both
   maps.

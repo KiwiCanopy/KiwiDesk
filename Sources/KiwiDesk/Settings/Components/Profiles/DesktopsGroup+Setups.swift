@@ -74,7 +74,8 @@ extension DesktopsGroup {
         let resolver = bindingResolver
         return (model.bindableSetups[count]?.count ?? 0) >= 2
             || row.binding?.entries.contains {
-                $0.setup != nil && resolver.count(of: $0) == count
+                $0.setup != nil
+                    && resolver.counts(of: $0)?.contains(count) == true
             } == true
     }
 
@@ -168,7 +169,7 @@ extension DesktopsGroup {
     /// For a setup nobody holds: this Mac's default for the count
     /// (#3648), else its first profile.
     private func fallbackProfile(_ count: Int) -> String? {
-        let peers = model.profileSummaries.filter { $0.count == count }
+        let peers = model.profileSummaries.filter { $0.knows(count: count) }
         return (peers.first { $0.isDefault } ?? peers.first)?.name
     }
 

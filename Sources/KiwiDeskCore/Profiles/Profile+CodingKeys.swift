@@ -7,7 +7,7 @@ extension Profile {
         case id
         case name
         case monitorSets = "monitor_sets"
-        case dormantMonitorCount = "monitor_count"
+        case dormantScreenCount = "monitor_count"
         case spaceMonitorMap = "space_monitor_map"
         case mainSpaces = "main_spaces"
         case isStarterSetup = "starter_setup"

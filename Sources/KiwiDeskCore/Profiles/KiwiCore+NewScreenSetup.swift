@@ -57,16 +57,20 @@ extension KiwiCore {
         )
     }
 
-    /// Profiles of other counts, by count — what the window lists
-    /// greyed where no profile has the connected count.
+    /// Profiles that do not know the connected count, under each
+    /// count they know — what the window lists greyed where no
+    /// profile has the connected count.
     public func newScreenSetupOtherCounts() -> [(count: Int, names: [String])]
     {
         let count = state.workspaces.allDisplays.count
-        let others = profiles.allProfiles().filter {
-            $0.monitorCount > 0 && $0.monitorCount != count
+        var others: [Int: [String]] = [:]
+        for profile in profiles.allProfiles()
+        where !profile.knows(count: count) {
+            for known in profile.screenCounts {
+                others[known, default: []].append(profile.name)
+            }
         }
-        return Dictionary(grouping: others, by: \.monitorCount)
-            .map { ($0.key, Self.byName($0.value.map(\.name))) }
+        return others.map { ($0.key, Self.byName($0.value)) }
             .sorted { $0.count < $1.count }
     }
 
@@ -90,7 +94,7 @@ extension KiwiCore {
         let count = state.workspaces.allDisplays.count
         return Self.byName(
             profiles.allProfiles()
-                .filter { $0.monitorCount == count }
+                .filter { $0.knows(count: count) }
                 .map(\.name)
         )
     }

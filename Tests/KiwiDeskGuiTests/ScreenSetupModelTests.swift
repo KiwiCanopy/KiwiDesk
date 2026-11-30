@@ -180,20 +180,20 @@ struct ScreenSetupModelTests {
                 Profile(
                     name: name,
                     monitorSets: [],
-                    monitorCount: count,
+                    dormantCount: count,
                     spaceModes: [:],
                     settings: TilingSettings()
                 )
             )
         }
-        try core.profiles.setDefault(name: "Pair")
+        try core.profiles.setDefault(name: "Pair", count: 2)
         let model = makeTestModel(core: core)
         model.refreshProfiles()
         #expect(
             HomeCardContent.subtitle(for: .profiles, model: model)
                 == "2 saved"
         )
-        try core.profiles.setDefault(name: "Resting")
+        try core.profiles.setDefault(name: "Resting", count: 1)
         model.refreshProfiles()
         #expect(
             HomeCardContent.subtitle(for: .profiles, model: model)

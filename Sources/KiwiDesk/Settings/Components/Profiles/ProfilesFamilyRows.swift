@@ -118,7 +118,7 @@ struct ProfilesFamilyRows {
             (
                 summary.matchesLive ? 0 : 1,
                 summary.matchesConnectedCount ? 0 : 1,
-                summary.count,
+                summary.counts.min() ?? 0,
                 summary.name
             )
         }
@@ -197,12 +197,12 @@ struct ProfilesFamilyRows {
         profiles: [ProfileSummary],
         connected: Int
     ) -> BindingCounts {
-        let counts = Set(profiles.map(\.count)).sorted()
+        let counts = Set(profiles.flatMap(\.counts)).sorted()
         var leading: Int?
         var unknown = false
         for count in counts where leading == nil {
             switch DesktopBindingRefusal.of(
-                profileCount: count,
+                profileCounts: [count],
                 connected: connected
             ) {
             case nil: leading = count
@@ -230,7 +230,7 @@ struct ProfilesFamilyRows {
         var setups: [[String]] = []
         for entry in row.binding?.entries ?? [] {
             guard let setup = entry.setup,
-                resolver.count(of: entry) == count,
+                resolver.counts(of: entry)?.contains(count) == true,
                 !setups.contains(setup)
             else { continue }
             setups.append(setup)

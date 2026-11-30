@@ -115,7 +115,7 @@ extension KiwiCore {
     func starterProfileName() -> String? {
         let count = liveFingerprints.count
         return profiles.allProfiles().first {
-            $0.isStarterSetup && $0.monitorCount == count
+            $0.isStarterSetup && $0.knows(count: count)
         }?.name
     }
 

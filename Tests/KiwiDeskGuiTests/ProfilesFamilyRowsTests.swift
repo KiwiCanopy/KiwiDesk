@@ -34,7 +34,7 @@ struct ProfilesFamilyRowsTests {
         ProfileSummary(
             name: name,
             profileID: .legacy(name: name),
-            count: count,
+            counts: [count],
             sets: [],
             isDefault: false,
             matchesLive: matchesLive,

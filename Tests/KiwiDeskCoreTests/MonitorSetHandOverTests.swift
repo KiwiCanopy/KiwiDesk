@@ -76,7 +76,7 @@ struct MonitorSetHandOverTests {
             Profile(
                 name: "Solo",
                 monitorSets: [],
-                monitorCount: 2,
+                dormantCount: 2,
                 spaces: ["1"],
                 spaceModes: ["1": .bsp],
                 settings: TilingSettings()
@@ -154,7 +154,7 @@ struct MonitorSetHandOverTests {
         try core.persistProfile(named: "Work", modes: nil)
         try core.persistProfile(named: "Home", modes: nil)
         #expect(try core.profiles.read(name: "Work").isDormant)
-        try core.profiles.setDefault(name: "Work")
+        try core.profiles.setDefault(name: "Work", count: 1)
         #expect(core.profiles.defaultProfile(count: 1)?.name == "Work")
     }
 
@@ -166,7 +166,7 @@ struct MonitorSetHandOverTests {
         try core.persistProfile(named: "Beta", modes: nil)
         connect(core, ["C"])
         try core.persistProfile(named: "Charlie", modes: nil)
-        try core.profiles.setDefault(name: "Beta")
+        try core.profiles.setDefault(name: "Beta", count: 1)
         try core.profiles.delete(name: "Beta")
         #expect(core.profiles.defaultProfile(count: 1) == nil)
     }

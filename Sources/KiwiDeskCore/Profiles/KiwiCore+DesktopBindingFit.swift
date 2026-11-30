@@ -11,14 +11,14 @@ public enum DesktopBindingRefusal: Error {
     /// a pending name has none (#2324). `names` are the labels.
     case missing(names: [String])
     /// No bound profile is saved for the connected count;
-    /// `saved` is each READABLE one with its count, in binding
+    /// `saved` is each READABLE one with its counts, in binding
     /// order (#1436) — an unreadable sibling is not among them.
     case screenCount(saved: [SavedCount], connected: Int)
 
-    /// One readable bound profile and the count it is saved for.
+    /// One readable bound profile and the counts it knows (#3644).
     public struct SavedCount: Equatable, Sendable {
         public let name: String
-        public let count: Int
+        public let counts: Set<Int>
     }
     /// No display reading yet: the first config load runs before
     /// the loop publishes displays, and a paused engine discovers
@@ -28,16 +28,17 @@ public enum DesktopBindingRefusal: Error {
     /// the connected one (#1609).
     case otherSetups
 
-    /// The count verdict alone, pure; nil where `profileCount`
-    /// fits `connected`. A `.screenCount` from here carries no
-    /// census — `saved` is empty, since one count names no
-    /// profile; the gate fills it over the binding.
+    /// The count verdict alone, pure; nil where `profileCounts`, the
+    /// counts a profile knows (#3644), hold `connected`. A
+    /// `.screenCount` from here carries no census — `saved` is
+    /// empty, since counts name no profile; the gate fills it over
+    /// the binding.
     public static func of(
-        profileCount: Int,
+        profileCounts: Set<Int>,
         connected: Int
     ) -> DesktopBindingRefusal? {
         if connected == 0 { return .displaysUnknown }
-        guard profileCount == connected else {
+        guard profileCounts.contains(connected) else {
             return .screenCount(saved: [], connected: connected)
         }
         return nil
@@ -60,9 +61,13 @@ public enum DesktopBindingRefusal: Error {
         case .screenCount(let saved, let connected):
             let counted =
                 saved.count == 1
-                ? "profile '\(saved[0].name)' is for \(saved[0].count)"
+                ? "profile '\(saved[0].name)' is for "
+                    + ProfileSaveError.spelled(saved[0].counts)
                 : "profiles "
-                    + saved.map { "'\($0.name)' for \($0.count)" }
+                    + saved.map {
+                        "'\($0.name)' for "
+                            + ProfileSaveError.spelled($0.counts)
+                    }
                     .joined(separator: ", ")
             return
                 "\(counted) screen(s), \(connected) connected; "
@@ -155,7 +160,7 @@ extension KiwiCore {
                 continue
             }
             switch DesktopBindingRefusal.of(
-                profileCount: profile.monitorCount,
+                profileCounts: profile.screenCounts,
                 connected: connected
             ) {
             case nil:
@@ -164,7 +169,7 @@ extension KiwiCore {
                 waiting = true
             case .screenCount?:
                 saved.append(
-                    .init(name: name, count: profile.monitorCount)
+                    .init(name: name, counts: profile.screenCounts)
                 )
             case .unreadable?, .otherSetups?, .missing?:
                 break
@@ -192,12 +197,12 @@ extension KiwiCore {
         DesktopBinding.Entry(id: pendingID(name), name: name, setup: setup)
     }
 
-    /// The screen count an entry's profile is saved for, nil where
-    /// it has no readable profile — the binding algebra's `countOf`.
-    func bindingCount(of entry: DesktopBinding.Entry) -> Int? {
+    /// The screen counts an entry's profile knows, nil where it has
+    /// no readable profile — the binding algebra's `countOf`.
+    func bindingCount(of entry: DesktopBinding.Entry) -> Set<Int>? {
         guard case .profile(let file) = bindingResolution(of: entry)
         else { return nil }
-        return (try? profiles.read(name: file))?.monitorCount
+        return (try? profiles.read(name: file))?.screenCounts
     }
 
     /// The live profile as a binding names it, from adoption state.
@@ -217,7 +222,7 @@ extension KiwiCore {
     /// sends it to `boundProfile(of:)`.
     func bindingPicksLiveProfile(_ binding: DesktopBinding) -> Bool {
         guard let live = liveProfileRef,
-            let count = profiles.currentMonitorCount,
+            let counts = profiles.currentScreenCounts,
             let first = binding.ranked(
                 for: liveFingerprints,
                 preferring: live
@@ -225,7 +230,7 @@ extension KiwiCore {
             DesktopBinding.names(first, live)
         else { return false }
         return DesktopBindingRefusal.of(
-            profileCount: count,
+            profileCounts: counts,
             connected: state.workspaces.allDisplays.count
         ) == nil
     }
