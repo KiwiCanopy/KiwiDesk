@@ -4,12 +4,20 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// A detached Full shelf floats evenly (#3723): with an outer
-/// margin and a spanning plate the strip keeps that margin at
-/// both ends of its length too. A flush shelf, a hugging plate
-/// and Boxed keep the whole edge, and the reservation never moves.
-@Suite("Full strip end inset (#3723)")
-struct FullStripEndInsetTests {
+/// Every look a shelf can wear: both fits on a plate, and Boxed,
+/// whose fit is inert.
+private let stripLooks:
+    [(AppBarStyle.BackgroundFit, AppBarStyle.BackgroundStyle)] = [
+        (.full, .plain), (.hug, .plain), (.hug, .boxed),
+    ]
+
+/// A detached shelf never touches the screen sides (#3723 and its
+/// 2026-11-30 ruling and addendum): with an outer margin the
+/// strip keeps that margin at both ends of its length too, under
+/// Full, Hug and Boxed alike. A flush shelf keeps the whole edge,
+/// and the reservation never moves.
+@Suite("Strip end inset (#3723)")
+struct StripEndInsetTests {
     // Pinned (#531): every number below reasons from it.
     private let visible = CGRect(x: 0, y: 25, width: 1920, height: 1055)
 
@@ -40,45 +48,39 @@ struct FullStripEndInsetTests {
     }
 
     @Test(
-        "A margined Full strip keeps the margin at both ends",
+        "A margined strip keeps the margin at both ends",
         arguments: [AppBarEdge.top, .bottom, .left, .right]
     )
-    func marginedFullIsInset(edge: AppBarEdge) {
-        let full = strip(shelf(outer: 8), edge)
+    func marginedStripIsInset(edge: AppBarEdge) {
         let whole = visibleEnds(edge)
-        #expect(ends(full, edge) == [whole[0] + 8, whole[1] - 8])
-        // The depth axis is the margin's alone, as before.
-        let hug = strip(shelf(outer: 8, fit: .hug), edge)
-        #expect(
-            edge.isHorizontal
-                ? full.minY == hug.minY && full.height == hug.height
-                : full.minX == hug.minX && full.width == hug.width
-        )
-        // Control: a hugging plate keeps the whole edge.
-        #expect(ends(hug, edge) == whole)
+        let inset = [whole[0] + 8, whole[1] - 8]
+        for (fit, style) in stripLooks {
+            let rect = strip(shelf(outer: 8, fit: fit, style: style), edge)
+            #expect(ends(rect, edge) == inset, "\(fit) \(style)")
+            // The depth axis is the margin's alone, as before.
+            let depth = edge.isHorizontal ? rect.height : rect.width
+            #expect(depth == 32, "\(fit) \(style)")
+        }
     }
 
     @Test(
-        "A flush Full strip runs edge to edge",
+        "A flush strip runs edge to edge",
         arguments: [AppBarEdge.top, .bottom, .left, .right]
     )
-    func flushFullSpans(edge: AppBarEdge) {
-        #expect(ends(strip(shelf(outer: 0), edge), edge) == visibleEnds(edge))
-        // Control: the same Full shelf with a margin is inset.
-        #expect(
-            ends(strip(shelf(outer: 1), edge), edge) != visibleEnds(edge)
-        )
-    }
-
-    /// Boxed draws no plate, and its boxes already sit inside the
-    /// strip's end pads, so a second inset would double the gap.
-    @Test("Boxed keeps the whole edge under a margin")
-    func boxedIsNotInsetTwice() {
-        let boxed = shelf(outer: 8, style: .boxed)
-        #expect(ends(strip(boxed, .top), .top) == visibleEnds(.top))
-        // Control: the same shelf plain is inset.
-        let plain = shelf(outer: 8)
-        #expect(ends(strip(plain, .top), .top) != visibleEnds(.top))
+    func flushSpans(edge: AppBarEdge) {
+        for (fit, style) in stripLooks {
+            let flush = strip(shelf(outer: 0, fit: fit, style: style), edge)
+            #expect(ends(flush, edge) == visibleEnds(edge), "\(fit) \(style)")
+            // Control: the same shelf with a margin is inset.
+            let detached = strip(
+                shelf(outer: 1, fit: fit, style: style),
+                edge
+            )
+            #expect(
+                ends(detached, edge) != visibleEnds(edge),
+                "\(fit) \(style)"
+            )
+        }
     }
 
     /// The reservation is carved on the edge's own axis alone: the
@@ -125,15 +127,19 @@ struct FullStripEndInsetTests {
 
 /// The live plan measures its strips through the same inset.
 @MainActor
-@Suite("Full strip end inset, live plan (#3723)")
-struct FullStripEndInsetPlanTests {
-    private func plan(fit: AppBarStyle.BackgroundFit) -> KiwiCore.ShelfPlan? {
+@Suite("Strip end inset, live plan (#3723)")
+struct StripEndInsetPlanTests {
+    private func plan(
+        fit: AppBarStyle.BackgroundFit,
+        style: AppBarStyle.BackgroundStyle = .plain,
+        outer: CGFloat = 8
+    ) -> KiwiCore.ShelfPlan? {
         let core = makeTestCore()
         var settings = core.tiler.settings
         settings.kiwishelf.thickness = 32
-        settings.kiwishelf.outerMargin = 8
+        settings.kiwishelf.outerMargin = outer
         settings.kiwishelf.backgroundFit = fit
-        settings.kiwishelf.backgroundStyle = .plain
+        settings.kiwishelf.backgroundStyle = style
         settings.spaceBarStyle.visibility = .always
         settings.spaceBarStyle.edge = .top
         let item = SpaceBarOverlay.Item(
@@ -155,14 +161,19 @@ struct FullStripEndInsetPlanTests {
         ).first
     }
 
-    @Test("A margined Full plan's strip is inset at both ends")
+    @Test("A margined plan's strip is inset at both ends")
     func planStripIsInset() throws {
-        let full = try #require(plan(fit: .full))
-        #expect(full.strip.minX == 8)
-        #expect(full.strip.maxX == CGFloat(1592))
-        // Control: a hugging plate's plan spans the edge.
-        let hug = try #require(plan(fit: .hug))
-        #expect(hug.strip.minX == 0)
-        #expect(hug.strip.maxX == 1600)
+        for (fit, style) in stripLooks {
+            let placed = try #require(plan(fit: fit, style: style))
+            #expect(placed.strip.minX == 8, "\(fit) \(style)")
+            #expect(placed.strip.maxX == CGFloat(1592), "\(fit) \(style)")
+            // Control: the same shelf flush spans the edge.
+            let flush = try #require(
+                plan(fit: fit, style: style, outer: 0)
+            )
+            #expect(flush.strip.minX == 0, "\(fit) \(style)")
+            #expect(flush.strip.maxX == CGFloat(1600), "\(fit) \(style)")
+        }
     }
+
 }

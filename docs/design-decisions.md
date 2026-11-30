@@ -23088,11 +23088,21 @@ strip stops that margin short of both ends of its edge
 (`KiwiShelf.stripEndInset`), because a bar kept off its own edge
 but run into both sides read as two rules at once. At a margin of
 0 it stays edge to edge: a docked bar spanning the screen
-(Taskbar, Classic) is the intended look. Hug and Boxed take no
-end inset, since their run's own end pads already keep the items
-off the sides and a second inset would double the gap. The inset
-runs along the edge only, so the reservation and every window
-stay where they were.
+(Taskbar, Classic) is the intended look. The inset runs along
+the edge only, so the reservation and every window stay where
+they were.
+*Amended again (#3723 ▸ Ruling, owner 2026-11-30): whatever its
+fit.* A bar with an outer margin above 0 never touches the screen
+sides, so a `hug` plate takes the same end inset — an overflowing
+one fills its part of the edge and ran into the side, and a
+fitting one at a leading or trailing alignment started at it.
+*Addendum (owner, 2026-11-30): Boxed too.* A Boxed shelf's end
+boxes kept only the run's end pad from the sides — an item gap on
+the App Bar, none at a gap of 0 — so a Boxed edge with a margin
+insets its strip the same way, its end boxes sitting margin plus
+item gap from the sides, as items on a plate do. The end boxes
+of the bundled Pill and Sakura looks move in by their margin
+(8 and 10 pt), and that shift is intended.
 
 **One Liquid Glass switch governs every KiwiDesk surface that
 draws it.** (#1307, 2026-09-07; #1517.) Three surfaces — the two
