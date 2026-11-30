@@ -43,7 +43,13 @@ struct NewScreenSetupSpaceChip: View {
                 }
             }
         } label: {
-            Text(space.raw)
+            // The Screens page's Main-role glyph (#3644 ▸ previews
+            // item 1).
+            if model.followingMain.contains(space) {
+                Label(space.raw, systemImage: "arrow.right")
+            } else {
+                Text(space.raw)
+            }
         }
         .menuStyle(.borderlessButton)
         .neutralMenuLabel()
