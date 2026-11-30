@@ -47,6 +47,7 @@ extension KiwiCore {
                 + "\(owed.space.raw), the one it left empty"
         )
         let leaving = (focusedScreen, frontmostPIDProvider?())
+        state.settling.restoreFollowed = true  // outranks #3644's
         state.workspaces.activate(owed.space)
         retile(pass: pass)
         followSwitch(

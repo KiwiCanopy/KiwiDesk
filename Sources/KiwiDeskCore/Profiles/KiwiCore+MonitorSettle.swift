@@ -58,13 +58,10 @@ extension KiwiCore {
         retireOrphanedHealSeeds()
         // Read before the choice, whose own apply may focus.
         let owed = unplugFocusStanding()
-        let commanded = eventLoop.lastCommandedFocus
         handleScreenChange(announcing: true)
-        // Any focus the choice commanded (a #3191 restore follow)
-        // outranks it.
+        // A restore follow the choice paid (#3191) outranks it.
         let followed =
-            eventLoop.lastCommandedFocus == commanded
-            && payUnplugFocus(owed)
+            !state.settling.restoreFollowed && payUnplugFocus(owed)
         state.settling = SettlingReading()
         emitMonitorChange()
         // The follow's switch laid the screens out (#11).

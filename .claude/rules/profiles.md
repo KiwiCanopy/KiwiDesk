@@ -1560,8 +1560,8 @@ reported screens at once and OWES the profile choice to
   the focused window and its screen in the one
   `StateCoordinator.settling` value (`noteSettling`), written and
   cleared whole; the settle asks `unplugFocusStanding` before its
-  profile choice, any focus the choice commanded (a #3191 restore
-  follow) outranks it, and it pays through `followSwitch` in place
+  profile choice, a #3191 restore follow the choice paid outranks
+  it (`SettlingReading.restoreFollowed`), and it pays through `followSwitch` in place
   of the settle's own retile (`UnplugFocusTests`). Only a
   screen-count change owes it, since a same-count swap hands the
   screen's number to a stand-in, and a twin's screen reads as

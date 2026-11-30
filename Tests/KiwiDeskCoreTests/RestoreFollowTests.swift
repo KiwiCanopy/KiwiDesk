@@ -93,6 +93,8 @@ struct RestoreFollowTests {
         #expect(core.state.workspaces.space(of: w1) == "2")
         #expect(core.state.workspaces.activeSpace == "2")
         #expect(core.focusedWindowID == w1)
+        // It outranks a settling change's unplug follow (#3644).
+        #expect(core.state.settling.restoreFollowed)
     }
 
     @Test("A composed Standard's restore follows the same way")
@@ -111,6 +113,7 @@ struct RestoreFollowTests {
         #expect(core.state.workspaces.space(of: w1) == "2")
         #expect(core.state.workspaces.space(of: w3) == "1")
         #expect(core.state.workspaces.activeSpace == "1")
+        #expect(!core.state.settling.restoreFollowed)
     }
 
     /// The switch handler activates the arriving Space itself.

@@ -95,6 +95,18 @@ struct UnplugFocusTests {
         #expect(!log.lines.contains { $0.contains("unplug focus: Space") })
     }
 
+    /// The restore follow (#3191) pays inside the choice and marks
+    /// the reading; `RestoreFollowTests` holds the mark's writer.
+    @Test("a restore follow paid during the settle outranks it")
+    func restoreFollowOutranks() async throws {
+        let (core, log) = try focused(on: 10)
+        core.timings.monitorSettleDelay = .milliseconds(100)
+        core.handle(.displaysChanged([desk.builtIn]))
+        core.state.settling.restoreFollowed = true
+        await core.deferred.task(for: .monitorSettle)?.value
+        #expect(!log.lines.contains { $0.contains("unplug focus: Space") })
+    }
+
     @Test("a sticky focus owes no follow")
     func stickyOwesNothing() throws {
         let (core, log) = try focused(on: 10)

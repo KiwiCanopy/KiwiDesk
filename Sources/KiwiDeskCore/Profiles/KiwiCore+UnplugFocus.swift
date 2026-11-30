@@ -16,6 +16,10 @@ struct UnplugFocus: Equatable {
 struct SettlingReading: Equatable {
     var screens: [SpaceID: String] = [:]
     var focus: UnplugFocus?
+    /// A #3191 restore follow paid while the change settled, which
+    /// outranks the unplug follow. Set by every paid restore follow;
+    /// the next settling report writes the reading whole.
+    var restoreFollowed = false
 }
 
 extension KiwiCore {
