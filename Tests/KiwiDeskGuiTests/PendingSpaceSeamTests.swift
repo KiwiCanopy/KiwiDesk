@@ -81,6 +81,10 @@ struct PendingSpaceSeamTests {
         // `moveWindow` asks no sticky gate for a trade's partner:
         // its one `trading:` caller does, ahead of the move (#445).
         ("trading:", ["KiwiCore+SwapCommand.swift"]),
+        // The third ruled no-re-anchor filing (#2887): a float
+        // trade's frame, handed to the shared settle by the one
+        // trade door alone.
+        ("placedAt:", ["KiwiCore+MoveWindow.swift"]),
     ]
 
     /// The helper's callers are counted above; nothing else pins
@@ -123,6 +127,15 @@ struct PendingSpaceSeamTests {
             )
         )
         #expect(trade?.contains("settleFiling(") == true)
+        // A traded frame is placed as it stands, ahead of and
+        // instead of the entering placement and the re-anchor.
+        let placed = settle?.range(of: "placeFloating(window, at:")
+        let entering = settle?.range(of: "placeEnteringFloat(")
+        #expect(placed != nil && entering != nil)
+        if let placed, let entering {
+            #expect(placed.lowerBound < entering.lowerBound)
+        }
+        #expect(settle?.contains("} else if from != target") == true)
     }
 
     @Test("each wiring exists exactly once per named file")

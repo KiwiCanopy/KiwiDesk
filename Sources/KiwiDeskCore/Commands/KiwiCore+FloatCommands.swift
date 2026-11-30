@@ -79,11 +79,7 @@ extension KiwiCore {
         // the flip really tiles it — a floating-mode member made
         // tiled still floats (#1675).
         let floatFrame = !floating ? floatFrameToRemember(id) : nil
-        if reason == .rule {
-            state.setTiledOverRule(id, !floating)
-        } else {
-            state.setFloating(id, floating)
-        }
+        writeFloatFlag(id, floating, reason: reason)
         if let floatFrame, wasFloating,
             !isEffectiveFloatForPlacement(id)
         {
@@ -96,5 +92,20 @@ extension KiwiCore {
             placeFloating(id, asStateChange: true)
         }
         return .ok()
+    }
+
+    /// The one flag write of a Float or a Tile: over a float rule
+    /// it is the Tile over the rule (#2975), else the user's float.
+    /// `reason` is `tileRefusal(of:)`, read before the write.
+    func writeFloatFlag(
+        _ id: WindowID,
+        _ floating: Bool,
+        reason: AutoFloatReason?
+    ) {
+        if reason == .rule {
+            state.setTiledOverRule(id, !floating)
+        } else {
+            state.setFloating(id, floating)
+        }
     }
 }

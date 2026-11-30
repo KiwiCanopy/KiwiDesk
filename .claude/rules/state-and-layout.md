@@ -564,8 +564,14 @@ editing here:
   must never re-anchor; routing it through `fileMembership`
   would move the float off the drop, and
   `PendingSpaceSeamTests` ▸ `dropCommitNeverReanchors` holds its
-  body free of both. The ledger is bounded and per window,
-  rekeyed on a tab switch; a new route that produces a departure
+  body free of both. A float trade (#2887) is the third: the
+  window that floats takes the float's frame, already on the
+  target's screen, through `settleFiling`'s `placedAt`, handed by
+  `fileTrade` alone and placed by `placeFloating(_:at:)`, never
+  centred or re-anchored; its flags move ahead of the trade in
+  `writeFloatTrade` (`PendingSpaceSeamTests` counts the caller,
+  `SwapFloatTradeTests` holds the trade). The ledger is bounded
+  and per window, rekeyed on a tab switch; a new route that produces a departure
   claims through the gone handler rather than beside it, and
   `PendingSpaceSeamTests` is the register of those wirings.
   `DesktopMoveSpaceTargetTests` drives both routes and the
