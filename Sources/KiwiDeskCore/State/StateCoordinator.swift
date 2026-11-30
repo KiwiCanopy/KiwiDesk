@@ -127,6 +127,9 @@ public struct StateCoordinator: Sendable {
     /// report's own resolve erases for an unpinned Space. Written
     /// by the event arm, read by the hold, cleared by the settle.
     var settlingScreens: [SpaceID: String] = [:]
+    /// The focused window and its screen at that first report — the
+    /// focus a vanished screen owes (#3644). Same writers.
+    var settlingFocus: UnplugFocus?
 
     /// Recency per window (#1840) and per app (#3135), one tick.
     var focusRecency: [WindowID: FocusStamp] = [:]

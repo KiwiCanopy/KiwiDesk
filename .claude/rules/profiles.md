@@ -1555,6 +1555,13 @@ reported screens at once and OWES the profile choice to
   `load_profile` inside the wait is never undone when it fires
   (`MonitorChangeSettleTests` ▸ `loadInsideTheWaitStands`). A
   profile door that reaches none of the three owes the call.
+- **The focus a vanished screen owes is read with the settling
+  screens and paid at the settle (#3644).** The first report keeps
+  the focused window and its screen beside `settlingScreens`
+  (`noteSettling`); the settle asks `unplugFocusStanding` before its
+  profile choice, whose own apply may command a focus, and pays
+  through `followSwitch` after it; every clear of `settlingScreens`
+  clears it (`UnplugFocusTests`).
 - **Ask `monitorSettlePending`, never the scheduler slot.**
 - **A fixture settles inline, never skips the step.**
   `makeTestCore` pins `timings.monitorSettleDelay` to nil, which
