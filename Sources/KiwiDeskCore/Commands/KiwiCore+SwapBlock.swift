@@ -9,8 +9,12 @@ enum SwapBlock: Equatable {
     case unfiled(WindowID)
     /// In native full screen, its own macOS Space (#670).
     case fullScreen(WindowID)
-    /// An effective float holds no slot.
+    /// An effective float with no slot to hand over: a direction
+    /// swap's window, or both sides of an id swap (#2887).
     case floating(WindowID)
+    /// A float the trade would tile where `make_tiled` refuses
+    /// (#2887 ▸ Ruling 2).
+    case tileRefused(WindowID, AutoFloatReason)
     /// The sticky gate keeps the window out of a Space (#445);
     /// `scope` is the one its pill names.
     case sticky(WindowID, scope: StickyScope)
@@ -22,8 +26,9 @@ extension KiwiCore {
     func swapBlock(_ lead: WindowID, _ partner: WindowID) -> SwapBlock? {
         guard lead != partner else { return .sameWindow(lead) }
         for id in [lead, partner] {
-            if let block = slotBlock(id) { return block }
+            if let block = filingBlock(id) { return block }
         }
+        if let block = floatTradeBlock(lead, partner) { return block }
         guard let home = state.workspaces.space(of: lead),
             let away = state.workspaces.space(of: partner),
             home != away
@@ -40,12 +45,40 @@ extension KiwiCore {
         return nil
     }
 
-    /// Why `id` holds no slot to swap, nil where it does.
+    /// Why `id` holds no slot a direction swap can step, nil where
+    /// it does.
     func slotBlock(_ id: WindowID) -> SwapBlock? {
-        // A pocketed window is a member of no Space (#2446).
+        if let block = filingBlock(id) { return block }
+        if isEffectiveFloatForPlacement(id) { return .floating(id) }
+        return nil
+    }
+
+    /// Why `id` holds no place at all: in no Space (#2446), or in
+    /// its own macOS Space.
+    private func filingBlock(_ id: WindowID) -> SwapBlock? {
         if state.workspaces.space(of: id) == nil { return .unfiled(id) }
         if state.windows[id]?.isFullscreen == true { return .fullScreen(id) }
-        if isEffectiveFloatForPlacement(id) { return .floating(id) }
+        return nil
+    }
+
+    /// A float side's gate (#2887 ▸ Ruling 2): one float, which
+    /// `make_tiled` would tile, beside a window no sticky scope
+    /// keeps in place — across Spaces the #445 gate asks that.
+    private func floatTradeBlock(
+        _ lead: WindowID,
+        _ partner: WindowID
+    ) -> SwapBlock? {
+        let floats = [lead, partner].filter(isEffectiveFloatForPlacement)
+        guard let float = floats.first else { return nil }
+        guard floats.count == 1 else { return .floating(lead) }
+        if let reason = tileRefused(float) {
+            return .tileRefused(float, reason)
+        }
+        for id in [lead, partner] {
+            if let scope = state.windows[id]?.stickyScope, scope != .none {
+                return .sticky(id, scope: scope)
+            }
+        }
         return nil
     }
 
@@ -76,6 +109,10 @@ extension KiwiCore {
         case .floating(let id):
             cueWindowAction(.cannotSwapFloating, on: id)
             return .fail("floating window \(id.raw) cannot be swapped")
+        case .tileRefused(let id, let reason):
+            // `make_tiled`'s own cue and answer (#2887 ▸ Ruling 2).
+            cueTileRefusal(id, reason)
+            return .fail(reason.failure)
         case .sticky(let id, let scope):
             // The sticky gate's own pill.
             flashStickyMoveBlocked(id, scope: scope)

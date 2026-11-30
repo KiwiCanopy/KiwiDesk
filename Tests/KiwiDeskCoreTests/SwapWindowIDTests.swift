@@ -48,7 +48,6 @@ struct SwapWindowIDTests {
         _ core: KiwiCore,
         _ raw: UInt32,
         in space: SpaceID,
-        floating: Bool = false,
         fullscreen: Bool = false
     ) {
         core.state.windows.upsert(
@@ -56,7 +55,6 @@ struct SwapWindowIDTests {
                 id: WindowID(raw),
                 pid: 900_002,
                 appName: "B",
-                isFloating: floating,
                 isFullscreen: fullscreen
             )
         )
@@ -174,23 +172,9 @@ struct SwapWindowIDTests {
         #expect(response.error == "cannot swap a window with itself")
     }
 
-    /// A float has no slot to trade: refused on either side, the
-    /// flag or a floating-mode Space alike (`EffectiveFloat`).
-    @Test("an effective float is refused on either side")
-    func floatRefused() {
-        let core = makeCore()
-        file(core, 900_005, in: Self.two, floating: true)
-        let flagged = core.execute("swap", args: [.number(900_005)])
-        #expect(flagged.error == "floating window 900005 cannot be swapped")
-        core.state.workspaces.setMode(Self.two, .floating)
-        let member = core.execute(
-            "swap",
-            args: [.number(900_001), .number(900_003)]
-        )
-        #expect(member.error == "floating window 900003 cannot be swapped")
-        #expect(row(core, Self.one) == [900_001, 900_002])
-        #expect(row(core, Self.two) == [900_003, 900_004, 900_005])
-    }
+    /// A float trades its frame for a slot (#2887); the trade and
+    /// its refusals are `SwapFloatTradeTests`' and
+    /// `SwapFloatTradeRefusalTests`'.
 
     @Test("a native full-screen window is refused")
     func fullscreenRefused() {
