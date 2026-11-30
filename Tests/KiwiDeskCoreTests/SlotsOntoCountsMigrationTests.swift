@@ -36,6 +36,9 @@ struct SlotsOntoCountsMigrationTests {
         settings.monocle.appBar.visibilityOverride[
             key(2).description
         ] = .auto
+        settings.scrolling.appBar.visibilityOverride[
+            key(1).description
+        ] = .hidden
         return Profile(
             name: "Desk",
             monitorSets: [MonitorSet(monitors: Self.screens)],
@@ -176,6 +179,54 @@ struct SlotsOntoCountsMigrationTests {
         #expect(ConfigMigration.counted("3", count: 2) == "3/3")
         #expect(ConfigMigration.counted("2#4", count: 2) == "2/2#4")
         #expect(ConfigMigration.counted("x", count: 2) == "x")
+        #expect(ConfigMigration.counted("01", count: 2) == "01")
+        #expect(ConfigMigration.counted("1#0", count: 2) == "1#0")
+    }
+
+    /// Empty maps hold no number, so a file with nothing else to
+    /// cross is left as written.
+    @Test("a profile with only empty maps is not rewritten")
+    func emptyMapsStandDown() throws {
+        var root = try legacyProfile(
+            Profile(
+                name: "Empty",
+                monitorSets: [MonitorSet(monitors: Self.screens)],
+                spaceModes: ["1": .bsp],
+                settings: TilingSettings(),
+                savedAt: Date(timeIntervalSince1970: 1_780_000_000)
+            )
+        )
+        root["space_monitor_map"] = [String: Any]()
+        var settings = try #require(root["settings"] as? [String: Any])
+        settings["display_areas"] = [String: Any]()
+        var bar = settings["space_bar"] as? [String: Any] ?? [:]
+        bar["edge_override"] = [String: Any]()
+        settings["space_bar"] = bar
+        root["settings"] = settings
+        let stale = try data(root)
+        #expect(ConfigMigration.migratingSlotsOntoCounts(stale) == nil)
+    }
+
+    /// A profile saved while no screen was known has no count to
+    /// read, so each number lands at its own, as one past the count
+    /// does, and the file still decodes.
+    @Test("a profile with no count crosses each number at its own")
+    func countlessCrosses() throws {
+        var settings = TilingSettings()
+        let one = try #require(ScreenSlotKey(count: 1, number: 1))
+        settings.spaceBarStyle.edgeOverride[one.description] = .left
+        let original = Profile(
+            name: "Bare",
+            monitorSets: [MonitorSet(monitors: [])],
+            spaceMonitorMap: ScreenPins(["2": one]),
+            spaceModes: ["2": .bsp],
+            settings: settings,
+            savedAt: Date(timeIntervalSince1970: 1_780_000_000)
+        )
+        let out = try #require(
+            ConfigMigration.migrated(data(legacyProfile(original)))
+        )
+        #expect(try decoded(Profile.self, out) == original)
     }
 
     @Test("a backup's profiles cross")

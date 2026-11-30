@@ -74,6 +74,30 @@ struct LuaAreaSplitReloadTests {
         #expect(areas(core) == 1)
     }
 
+    /// A load settles its own screen count alone (#3644): the split
+    /// a load left at one screen is another count's while two are
+    /// connected, so a reload there keeps it, and the next reload
+    /// at one screen that drops it still makes it whole.
+    @Test func otherCountsSplitWaits() throws {
+        let core = try core()
+        try load(core, split)
+        let alone = try #require(core.tiler.settings.displayAreas["1/1"])
+        #expect(!alone.isWhole)
+        core.state.workspaces.upsertDisplay(
+            Display(
+                id: DisplayID(900_574),
+                name: "Side",
+                frame: CGRect(x: 3440, y: 0, width: 1920, height: 1080)
+            )
+        )
+        try load(core, "-- no areas")
+        #expect(core.tiler.settings.displayAreas["1/1"] == alone)
+        core.state.workspaces.removeDisplay(DisplayID(900_574))
+        try load(core, "-- no areas")
+        #expect(areas(core) == 1)
+        #expect(core.tiler.settings.displayAreas["1/1"]?.isWhole != false)
+    }
+
     /// A split written outside a load is not Lua's to undo.
     @Test func splitMadeElsewhereStays() throws {
         let core = try core()

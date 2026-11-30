@@ -92,4 +92,30 @@ struct ScreenOrderTests {
         )
         #expect(order.runtime(stored) == ["1": "A:1x1#2"])
     }
+
+    /// A write at one count keeps every other count's pins (#3644),
+    /// through the store's doors and the profile's.
+    @Test("storing one count keeps the other counts' pins")
+    func storingKeepsOtherCounts() throws {
+        let one = try #require(ScreenSlotKey(count: 1, number: 1))
+        let two = try #require(ScreenSlotKey(count: 2, number: 2))
+        let first = try #require(ScreenSlotKey(count: 2, number: 1))
+        let order = ScreenOrder(["A:1x1", "B:1x1"])
+        let stored = ScreenPins(["1": one, "2": two])
+        let written = order.storing(view: ["2": first], over: stored)
+        #expect(written.view(count: 1) == ["1": one])
+        #expect(written.view(count: 2) == ["2": first])
+        var profile = Profile(
+            name: "p",
+            monitorSets: [MonitorSet(monitors: ["A:1x1", "B:1x1"])],
+            spaceMonitorMap: stored,
+            spaceModes: [:],
+            settings: TilingSettings()
+        )
+        profile.takePins(["2": first], through: order)
+        #expect(profile.spaceMonitorMap.view(count: 1) == ["1": one])
+        profile.storePins(["2": "B:1x1"], through: order)
+        #expect(profile.spaceMonitorMap.view(count: 1) == ["1": one])
+        #expect(profile.spaceMonitorMap.view(count: 2) == ["2": two])
+    }
 }
