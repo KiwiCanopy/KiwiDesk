@@ -115,7 +115,9 @@ extension KiwiCore {
                     // past the screens waits.
                     spacePins = keepingPins(
                         of: Set(liveTemporarySpaces),
-                        over: liveScreenOrder.runtime(active.screenPins)
+                        over: liveScreenOrder.runtime(
+                            arrangement(of: active, in: liveScreenOrder)
+                        )
                     )
                 }
                 // NOT redundant with the deferred resolve:
@@ -138,13 +140,15 @@ extension KiwiCore {
                 return nil
             }
             // No default: the window asks, and until it is answered
-            // the profile last used with this many screens runs
-            // (#3648), else the Standard below.
-            if let last = profiles.lastProfile(count: displays.count) {
-                runOnUnheldSetup(last, logging: "last used profile")
+            // its preselection runs with its arrangement (#3644 ▸
+            // per-count default ruling 1): the profile last used with
+            // this many screens, else the one running now, else the
+            // Standard below. A starter desk keeps #485's recompose.
+            if let pick = preselectedProfile(count: displays.count) {
+                runOnUnheldSetup(pick.profile, logging: pick.why)
                 return NewScreenSetup(
                     screenCount: displays.count,
-                    suggested: last.name,
+                    suggested: pick.profile.name,
                     fingerprints: fingerprints
                 )
             }

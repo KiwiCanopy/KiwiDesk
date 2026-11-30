@@ -30,7 +30,7 @@ struct SimpleSpaceCard: View {
                     space: space,
                     isAvailable: { !model.takenSpaceNames.contains($0) },
                     onRename: {
-                        model.config.renameSpace(from: space, to: $0)
+                        model.renameSpace(from: space, to: $0)
                     },
                     onNotice: onNotice,
                     width: nil

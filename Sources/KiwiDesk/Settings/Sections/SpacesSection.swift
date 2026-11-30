@@ -121,7 +121,7 @@ struct SpacesSection: View {
                     space: space,
                     isAvailable: { !takenSpaces.contains($0) },
                     onRename: {
-                        model.config.renameSpace(
+                        model.renameSpace(
                             from: space,
                             to: $0
                         )

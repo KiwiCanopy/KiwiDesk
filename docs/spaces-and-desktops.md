@@ -164,6 +164,11 @@ setup shares keep their numbers and each new screen takes a number
 none of them holds, left to right. Where several saved setups
 share screens, the one sharing the most counts, then the first
 saved.
+
+With fewer screens than any setup the profile has saved, and none
+saved for this many, the screens of the saved setup sharing the
+most keep its order as Screen 1 onwards, and the others follow,
+left to right.
 :::
 
 A setup the profile has not saved is numbered **left to right**

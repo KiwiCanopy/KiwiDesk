@@ -8,16 +8,19 @@ import Foundation
 /// their own answers. Each is written only by a deliberate act.
 extension ProfileManager {
     /// The count's default profile on this Mac; nil where none is
-    /// set, its profile is gone, or it is for another count. A
-    /// dormant profile may be one (owner, 2026-11-27).
+    /// set or its profile is gone. A dormant profile may be one
+    /// (owner, 2026-11-27), and so may one that no longer knows the
+    /// count: a default outlives its arrangement (#3644 ▸ previews
+    /// ruling 6).
     public func defaultProfile(count: Int) -> Profile? {
-        profile(machineFile().defaultProfiles[count], count: count)
+        profile(machineFile().defaultProfiles[count])
     }
 
     /// The profile last chosen on this Mac with `count` screens,
-    /// nil as `defaultProfile(count:)` reads nil.
+    /// nil as `defaultProfile(count:)` reads nil; it still answers
+    /// after the count's arrangement was forgotten.
     public func lastProfile(count: Int) -> Profile? {
-        profile(machineFile().lastProfiles[count], count: count)
+        profile(machineFile().lastProfiles[count])
     }
 
     /// Whether `profile` is its count's default on this Mac; a
@@ -31,8 +34,7 @@ extension ProfileManager {
         machineFile().defaultProfiles
     }
 
-    /// Whether `ids` names `profile` the default for a count it
-    /// knows (#3644).
+    /// Whether `ids` names `profile` the default for some count.
     public static func isDefault(
         _ profile: Profile,
         in ids: [Int: ProfileID]
@@ -40,29 +42,22 @@ extension ProfileManager {
         !defaultCounts(of: profile, in: ids).isEmpty
     }
 
-    /// The counts `ids` names `profile` the default for, among the
-    /// counts it knows: a reader asking about one count asks this,
-    /// never `isDefault` beside a count of its own.
+    /// The counts `ids` names `profile` the default for, known or
+    /// not (#3644 ▸ previews ruling 6): a reader asking about one
+    /// count asks this, never `isDefault` beside a count of its own.
     public static func defaultCounts(
         of profile: Profile,
         in ids: [Int: ProfileID]
     ) -> Set<Int> {
-        let own = ids.filter { count, id in
-            id == profile.id && profile.knows(count: count)
-        }
-        return Set(own.keys)
+        Set(ids.filter { $0.value == profile.id }.keys)
     }
 
     /// Makes `name` the default for `count` screens on this Mac — the
-    /// one writer, so a count has one default by construction.
+    /// one writer, so a count has one default by construction. Any
+    /// profile may be one: at a count it does not know it loads with
+    /// the suggestion (#3644 ▸ per-count default ruling 2).
     func setDefault(name: String, count: Int) throws {
         let chosen = try read(name: name)
-        guard chosen.knows(count: count) else {
-            throw ProfileSaveError.screenCountMismatch(
-                expected: chosen.screenCounts,
-                live: count
-            )
-        }
         try updateMachine { $0.defaultProfiles[count] = chosen.id }
     }
 
@@ -119,19 +114,16 @@ extension ProfileManager {
         try machine.save(file, backups: migrationBackups)
     }
 
-    private func profile(_ id: ProfileID?, count: Int) -> Profile? {
-        guard let id,
-            let found = allProfiles().first(where: { $0.id == id }),
-            found.knows(count: count)
-        else { return nil }
-        return found
+    private func profile(_ id: ProfileID?) -> Profile? {
+        guard let id else { return nil }
+        return allProfiles().first { $0.id == id }
     }
 }
 
 extension KiwiCore {
     /// Sets this Mac's default for `count` screens to `name`, or
     /// none for nil — the Screens page's "Default profile" row, a
-    /// deliberate act (#3648). `name` must be saved for `count`.
+    /// deliberate act (#3648), for any profile (#3644).
     public func setDefaultProfile(_ name: String?, count: Int) throws {
         guard let name else {
             try profiles.clearDefault(count: count)

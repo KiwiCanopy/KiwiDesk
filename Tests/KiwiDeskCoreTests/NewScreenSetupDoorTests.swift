@@ -248,8 +248,8 @@ struct NewScreenSetupDoorTests {
         #expect(core.profiles.defaultProfile(count: 2)?.name == "Desk")
         try core.setDefaultProfile(nil, count: 2)
         #expect(core.profiles.defaultProfile(count: 2) == nil)
-        #expect(throws: (any Error).self) {
-            try core.setDefaultProfile("Desk", count: 1)
-        }
+        // Any profile may be a count's default (#3644).
+        try core.setDefaultProfile("Desk", count: 1)
+        #expect(core.profiles.defaultProfile(count: 1)?.name == "Desk")
     }
 }

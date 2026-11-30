@@ -142,13 +142,16 @@ extension KiwiCore {
     }
 
     /// Forgets the stored setup `monitors` through the one strip a
-    /// claim takes (`ProfileManager.strip`): it leaves its holder
-    /// with its pins, nobody takes it, and a default left dormant
-    /// keeps no flag. The holder's per-screen bar edges outside
-    /// its remaining setups and the connected screens go, and so
-    /// does every stored Desktop binding entry scoped to the
-    /// setup. Returns the holders, sorted — one, save a
-    /// hand-edited duplicate `settleSharedSets` has not settled.
+    /// claim takes (`ProfileManager.strip`): nobody takes it, and a
+    /// default left dormant keeps no flag. Where it was its holder's
+    /// last setup of that count, the count's arrangement goes too
+    /// (`Profile.forgetArrangement(count:)`), save a holder's only
+    /// count, which stays dormant with its pins. The holder's
+    /// per-screen bar edges outside its remaining setups and the
+    /// connected screens go, and so does every stored Desktop
+    /// binding entry scoped to the setup. Returns the holders,
+    /// sorted — one, save a hand-edited duplicate
+    /// `settleSharedSets` has not settled.
     @discardableResult
     public func forgetMonitorSet(_ monitors: [String]) throws -> [String] {
         let wanted = MonitorSet(monitors: monitors).sortedKey
@@ -162,11 +165,16 @@ extension KiwiCore {
         for var holder in profiles.allProfiles() {
             guard ProfileManager.strip(wanted, from: &holder)
             else { continue }
+            // The count's last setup takes its arrangement with it
+            // (#3644 ▸ data-model ruling 7), the bars' keys through
+            // the scope below.
+            holder.forgetArrangement(count: wanted.count)
             holder.settings.keepScreenEdges(
                 in: screenEdgeScope(
                     counts: holder.screenCounts,
                     shares: holder.settings.displayAreas,
-                    order: screenOrder(holding: holder.monitorSets)
+                    order: screenOrder(holding: holder.monitorSets),
+                    forgetting: wanted.count
                 )
             )
             try profiles.write(holder)
@@ -183,7 +191,14 @@ extension KiwiCore {
     private func followForget(_ setup: [String], from holders: [String]) {
         guard !holders.isEmpty else { return }
         if let current = profiles.currentName, holders.contains(current) {
-            // Or the next Save writes the live copy's edges back.
+            // Or the next Save writes the live copy's splits and
+            // edges back. The connected count's stay (#3644).
+            let count = setup.count
+            if count != liveFingerprints.count,
+                profiles.active?.screenCounts.contains(count) == false
+            {
+                tiler.settings.dropAreas(count: count)
+            }
             tiler.settings.keepScreenEdges(in: liveScreenEdgeScope)
         }
         forgetSetupBindings(setup)

@@ -75,11 +75,10 @@ enum ScreensDefaultWords {
 }
 
 extension SettingsModel {
-    /// The profiles saved for the connected count, by name.
+    /// Every profile, by name: any may be a count's default (#3644 ▸
+    /// per-count default rulings 2 and 3).
     var countDefaultChoices: [String] {
-        let count = connectedScreenCount
-        return profileSummaries.filter { $0.knows(count: count) }
-            .map(\.name)
+        profileSummaries.map(\.name)
             .sorted {
                 $0.localizedStandardCompare($1) == .orderedAscending
             }

@@ -24634,7 +24634,7 @@ The consequences:
   user types stays `N` or `N#id`, read at the connected count, and
   a typed number past the connected screens is stored at the count
   of exactly that many. Until a profile stores an arrangement for
-  a count, its Spaces there are placed as an unpinned Space is.
+  a count, its Spaces there take the suggestion (the next bullet).
   A number a user types names no count, so it is read at the
   connected count, and one past the connected screens lands at
   exactly N screens, the fewest that have a Screen N, where it
@@ -24654,6 +24654,49 @@ The consequences:
   value to cross. The crossing has no `gui.json` step and leaves
   `GuiConfig.currentFormat` where it was, and the session's pins
   are always the connected count's.
+- **Amended (#3644, owner, 2026-11-30): a count a profile does not
+  know takes the suggestion, computed at one door.** Every reader
+  of a profile's pins on the connected screens goes through
+  `KiwiCore.arrangement(of:in:)`, which answers the count's own
+  pins, else the suggestion (`ScreenOrder.suggesting`), with the
+  window's Later over either for the session. One door, because
+  the suggestion reached through each caller would be lost by the
+  first re-apply that forgot it: a wake, a reload or a same-count
+  re-report would drop Later's edits. The suggestion reads the
+  stored setup sharing the most connected screens (the nearer
+  count on a tie, then the first stored): a Space on a screen still
+  connected stays on it, a missing screen's Spaces land on Screen 1
+  in declared order (data-model rulings 1 and 2), and a setup
+  sharing no screen is read number for number — Screen 2 stays
+  Screen 2 where one exists, since the ruling puts numbers, not
+  hardware, first. Its pins are whole screens: the count has no
+  split yet, and copying one would store a choice nobody made.
+  A smaller setup is numbered with its survivors first, in their
+  stored order (`ScreenOrder.shrinking`), after a same-count
+  stand-in, so a count the profile knows is never renumbered by a
+  larger one. Only Use and a Save admit a count: a default that
+  loads at a count its profile does not know runs the suggestion
+  and stores nothing, or a deliberate act would leave an empty
+  arrangement behind that no longer falls back to the suggestion.
+  A Save onto screens another profile holds keeps the count
+  dormant with the arrangement it ran, so the 2026-09-23 rule
+  (the setup stays with its owner) and "Save adds the setup" both
+  hold. A default outlives its arrangement (previews ruling 6):
+  the per-Mac maps do not filter by the counts a profile knows.
+  Forgetting a count's last setup forgets its pins, splits and
+  bar values with it (ruling 7), through
+  `Profile.forgetArrangement(count:)` and the edge scope the
+  forget hands; a profile's only count stays dormant with its
+  arrangement, as #1530 keeps a claimed profile's, since an empty
+  view there could never fall back to a suggestion. A forget of a
+  setup of the count the live profile runs at leaves the live copy
+  as it was, and its next Save writes it back — a Save at any count
+  adds the setup anyway. A Settings rename carries a Space's pins at
+  every count: the draft holds one count's view, so it logs the
+  rename (stored id → draft id, `ScreenNumbering.renamedSpaces`)
+  and both Save doors move the other counts' pins before
+  `unpinUnlisted`; a rename is otherwise indistinguishable from a
+  delete and an add.
 
 **[Principle]**
 

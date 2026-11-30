@@ -28,10 +28,12 @@ extension KiwiCore {
         named name: String,
         with config: GuiConfig,
         writingRules: Bool,
-        screenOrder: ScreenOrder? = nil
+        screenOrder: ScreenOrder? = nil,
+        renamedSpaces: [SpaceID: SpaceID] = [:]
     ) throws {
         var existing = try profiles.read(name: name)
         let stored = existing
+        existing.carryPins(renamed: renamedSpaces)
         applyProfileEdits(from: config, onto: &existing)
         // A renumber of the connected setup it holds (#3647 ▸ lane 2).
         if let screenOrder,

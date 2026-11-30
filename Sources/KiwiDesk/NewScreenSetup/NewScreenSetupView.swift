@@ -214,7 +214,7 @@ struct NewScreenSetupFooter: View {
     var body: some View {
         HStack(spacing: 10) {
             Spacer(minLength: 0)
-            Button(NewScreenSetupWords.later, action: model.close)
+            Button(NewScreenSetupWords.later, action: model.later)
                 .settingsActionButton()
                 .keyboardShortcut(.cancelAction)
                 .help(NewScreenSetupWords.laterHelp(model.ask.suggested))

@@ -30,38 +30,11 @@ extension SettingsModel {
         }
     }
 
-    /// Whether active profile matches connected screen count for update.
+    /// Whether the active profile can take a Save: at any screen
+    /// count, which a Save adds (#3644).
     var updateEnabled: Bool {
-        guard let name = activeProfile,
-            let summary = profileSummaries.first(where: {
-                $0.name == name
-            })
-        else { return false }
-        return summary.knows(count: displays.count)
-    }
-
-    /// Tooltip explanation when active profile screen count differs from
-    /// connected screens.
-    var updateHint: String? {
-        // No screens known (paused, or before the boot scan
-        // publishes) is not a mismatch; Core's gate says the
-        // same (`DesktopBindingRefusal.displaysUnknown`).
-        guard !displays.isEmpty, let name = activeProfile,
-            let summary = profileSummaries.first(where: {
-                $0.name == name
-            }), !summary.knows(count: displays.count)
-        else { return nil }
-        // Names the button that takes this state, interpolated
-        // rather than quoted (#818).
-        return L(
-            "profiles.update_hint",
-            "\"%1$@\" is for %2$d screen(s); %3$d connected. "
-                + "%4$@ to keep this setup.",
-            name,
-            summary.shownCount(connected: displays.count),
-            displays.count,
-            L("footer.save_as_new_profile", "Save as New Profile…")
-        )
+        guard let name = activeProfile else { return false }
+        return profileSummaries.contains { $0.name == name }
     }
 
     /// Persists edited tiling into the active profile; refreshes its setup.
@@ -151,7 +124,8 @@ extension SettingsModel {
                 // but not yet declared until this write (#1790).
                 modes: config.modes(
                     for: core.capturedSpaces.map(\.id) + config.spaces
-                )
+                ),
+                renamedSpaces: spaceRenamesToCarry
             )
         } catch {
             profileWarning = L(

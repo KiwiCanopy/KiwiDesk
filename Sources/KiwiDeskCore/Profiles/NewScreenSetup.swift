@@ -6,7 +6,8 @@ import Foundation
 public struct NewScreenSetup: Sendable, Equatable {
     public let screenCount: Int
     /// The profile applied for now: the one last used with this
-    /// many screens, or the bound profile; nil for the Standard.
+    /// many screens, else the one running (#3644), or the bound
+    /// profile; nil for the Standard.
     public let suggested: String?
     /// The Desktop whose binding loaded `suggested`, nil for the
     /// ordinary ask. A bound ask offers only Use and Later (#3648 ▸
@@ -43,6 +44,9 @@ public enum NewScreenSetupRefusal: Error, Equatable, Sendable {
     case screensChanged
     /// No built-in Standard plans for this many screens.
     case noStandard
+    /// An arrangement names a screen past the connected ones, another
+    /// count's number, or a Space the profile does not list.
+    case arrangementInvalid
 }
 
 /// One connected screen as the window draws it for a profile: the

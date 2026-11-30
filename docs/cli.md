@@ -766,7 +766,7 @@ every lens with why it cannot turn on.
 | Profiles | `save_profile` | name (updates in place when it exists; see [Profile Screen Setups](lua-reference.md#profile-screen-setups)) |
 | | `load_profile` | name (see [Profile Screen Setups](lua-reference.md#profile-screen-setups)) |
 | | `delete_profile` | name |
-| | `set_default_profile` | name (this Mac's default for its screen count) |
+| | `set_default_profile` | name (this Mac's default for the connected screen count) |
 | | `list_profiles` | — |
 | | `get_profile_status` | — (returns `{name, standard, isDirty}`) |
 | | `bind_profile_to_desktop` | Desktop number, profile, screen fingerprints… (optional; scopes the binding to that setup) (fires when that Desktop becomes current on the main screen and the profile is saved for the connected screen count) |

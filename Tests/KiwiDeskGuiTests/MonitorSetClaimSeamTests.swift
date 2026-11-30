@@ -67,12 +67,12 @@ struct MonitorSetClaimSeamTests {
             "KiwiCore+TourStart.swift": 1,
             // The New Screen Setup window's Use (#3648), after it
             // stores the numbers the window showed.
-            "KiwiCore+MonitorSetClaim.swift": 1,
+            "KiwiCore+NewScreenArrangement.swift": 1,
         ],
         "useForNewScreens(": [
             // Declaration: the window's Use, a deliberate act that
             // takes the connected setup from any holder (#3648).
-            "KiwiCore+MonitorSetClaim.swift": 1,
+            "KiwiCore+NewScreenArrangement.swift": 1,
             // Copy… and New Profile…, each Using what it made.
             "KiwiCore+NewScreenSetup.swift": 2,
             // The window's primary button.
@@ -87,9 +87,11 @@ struct MonitorSetClaimSeamTests {
             "NewScreenSetupModel.swift": 1,
         ],
         "claimMonitorSet(": [
-            // Declaration, and the New Screen Setup window's Use
-            // of the live profile, taken in place (#3648).
-            "KiwiCore+MonitorSetClaim.swift": 2,
+            // Declaration.
+            "KiwiCore+MonitorSetClaim.swift": 1,
+            // The New Screen Setup window's Use of the live
+            // profile, taken in place (#3648).
+            "KiwiCore+NewScreenArrangement.swift": 1,
             // The Profiles page's `+` pick.
             "SettingsModel+ScreenSetups.swift": 1,
         ],
@@ -220,7 +222,10 @@ struct MonitorSetClaimSeamTests {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
-            let hits = source.occurrences(of: ".upsert(")
+            // `.admit(count:` adds a count with no setup (#3644).
+            let hits =
+                source.occurrences(of: ".upsert(")
+                + source.occurrences(of: ".admit(count:")
             guard hits > 0 else { continue }
             counts[String(file.path.dropFirst(prefix.count))] = hits
         }
@@ -228,15 +233,18 @@ struct MonitorSetClaimSeamTests {
         let expected = [
             // A renumber of a set the profile already holds.
             profiles + "KiwiCore+ProfileEdit.swift": 1,
-            // A Save, behind `knows(count:)`.
-            profiles + "KiwiCore+Profiles.swift": 1,
-            // A count's default, which answers only a profile that
-            // knows that count.
+            // A Save, one of the two doors that admit a count
+            // (#3644): its setup, or the count alone on screens
+            // another profile holds.
+            profiles + "KiwiCore+Profiles.swift": 2,
+            // A count's default, behind `knows(count:)`.
             profiles + "KiwiCore+DefaultSetup.swift": 1,
             // The load's and pick's hand-over, its callers behind
-            // `knows(count:)`, and the New Screen Setup window's
-            // Use, behind it too.
-            profiles + "KiwiCore+MonitorSetClaim.swift": 2,
+            // `knows(count:)`.
+            profiles + "KiwiCore+MonitorSetClaim.swift": 1,
+            // The New Screen Setup window's Use, the other door
+            // that admits a count (#3644).
+            profiles + "KiwiCore+NewScreenArrangement.swift": 1,
             // A tracked window's record, never a profile's setup.
             "KiwiDeskCore/State/StateCoordinator+WindowCreated.swift": 1,
         ]

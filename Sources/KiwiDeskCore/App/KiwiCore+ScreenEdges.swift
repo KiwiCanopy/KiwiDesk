@@ -231,16 +231,23 @@ extension KiwiCore {
     /// the entries' own. A writer hands it the counts, shares and
     /// order of the profile it writes: the verb the live profile's
     /// (`liveScreenEdgeScope`), a Settings writer its draft's, never
-    /// an empty set in their place.
+    /// an empty set in their place. A forget names the count whose
+    /// arrangement it dropped as `forgetting`, which the connected
+    /// count then does not keep (#3644 ▸ data-model ruling 7).
     public func screenEdgeScope(
         counts: Set<Int>,
         shares: [String: ScreenShares],
-        order: ScreenOrder
+        order: ScreenOrder,
+        forgetting: Int? = nil
     ) -> ScreenEdgeScope {
         // Every number, a twin's higher one too: the scope is also
         // what a forget keeps, and another setup may hold a screen
         // under that number.
-        let numbers = counts.union([order.count]).filter { $0 > 0 }
+        var kept = counts.union([order.count])
+        if let forgetting, !counts.contains(forgetting) {
+            kept.remove(forgetting)
+        }
+        let numbers = kept.filter { $0 > 0 }
             .flatMap { count in
                 (1...count).compactMap {
                     ScreenSlotKey(count: count, number: $0)?.description
