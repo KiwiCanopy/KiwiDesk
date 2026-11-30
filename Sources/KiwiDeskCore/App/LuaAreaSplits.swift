@@ -25,7 +25,9 @@ struct LuaAreaSplits {
     /// Starts recording a config load. A load still waiting on held
     /// splits ends as finished: the reset dropped what it held.
     mutating func beginLoad() {
-        if awaiting != nil { lastLoad = written }
+        if awaiting != nil {
+            lastLoad = written.merging(lastLoad) { own, _ in own }
+        }
         awaiting = nil
         declared = []
         written = [:]

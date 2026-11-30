@@ -211,6 +211,19 @@ struct BootDisplayAreaTests {
                 }
             )
             #expect(core.settings(on: first.id).spaceBarStyle.edge == .left)
+            // An area's `N#id` waits too, and lands at that count.
+            let area = try makeCore()
+            try load(
+                area,
+                #"KiwiDesk.set_display_areas(1, "side_by_side", 1280, 1280)"#
+                    + "\n" + #"space_bar.set_edge("right", "1#1")"#
+            )
+            #expect(area.tiler.settings.spaceBarStyle.edgeOverride.isEmpty)
+            dock(area)
+            #expect(
+                area.tiler.settings.spaceBarStyle.edgeOverride["2/1#1"]
+                    == .right
+            )
         }
     }
 

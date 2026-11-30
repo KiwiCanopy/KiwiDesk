@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 
@@ -45,6 +46,30 @@ struct SaveUnpinsUnlistedTests {
         let saved = try core.profiles.read(name: "Desk")
         #expect(!saved.declaredSpaces.contains(SpaceID("2")))
         #expect(saved.spaceMonitorMap.isEmpty)
+    }
+
+    /// The live Save and `save_profile` take `persistProfile`, which
+    /// lists the live Spaces: Space 2 is not live, so its pin at two
+    /// screens goes with it.
+    @Test("a live Save drops an unlisted Space's pins")
+    func liveSaveUnpins() throws {
+        let core = makeTestCore()
+        core.state.workspaces.upsertDisplay(
+            Display(
+                id: DisplayID(900_644),
+                name: "A",
+                frame: CGRect(x: 0, y: 0, width: 100, height: 100)
+            )
+        )
+        try core.profiles.save(desk())
+        #expect(
+            !core.state.workspaces.allSpaces.map(\.id)
+                .contains(SpaceID("2"))
+        )
+        try core.persistProfile(named: "Desk", modes: nil)
+        let saved = try core.profiles.read(name: "Desk")
+        #expect(!saved.declaredSpaces.contains(SpaceID("2")))
+        #expect(saved.spaceMonitorMap.view(count: 2).isEmpty)
     }
 
     @Test("a listed Space keeps its other counts' pins")

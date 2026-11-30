@@ -47,7 +47,8 @@ extension KiwiCore {
         guard luaAreaSplits.isRecording,
             state.workspaces.allDisplays.isEmpty, let arg
         else { return false }
-        return arg.intValue != nil || arg.stringValue != nil
+        // A number reads as a string too.
+        return arg.stringValue != nil
     }
 
     /// Holds a settings write until a screen is known; `replay` runs

@@ -208,7 +208,9 @@ struct MonitorSetClaimSeamTests {
     /// the profile does not know makes that count known with no
     /// arrangement, so each caller asks `knows(count:)` first, or
     /// is the one door a ruling lets admit a count. A new caller
-    /// registers here with which it is.
+    /// registers here with which it is. The scan reads Core's
+    /// `Profiles/`, where every profile write lives; a caller
+    /// elsewhere is review's.
     @Test("a profile's setups are added only at the counted doors")
     func upsertCallersAreCensused() throws {
         let root = coreRoot.appendingPathComponent("Profiles")
