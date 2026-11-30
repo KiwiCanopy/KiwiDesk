@@ -9712,6 +9712,7 @@ end)
 - `delete_profile(name)` — a name string.
 - `set_default_profile(name)` — a name string (sets the profile to
   load for this screen count when no exact match exists).
+- `list_profiles()` — nothing.
 
 **Does:**
 
@@ -9724,6 +9725,20 @@ end)
   a count reverts that count to its built-in Standard.
 - `set_default_profile` marks a profile as the fallback for the
   connected screen count.
+- `list_profiles` returns every profile by name.
+
+:::unreleased
+`set_default_profile(name, screens)` takes a screen count as its
+second argument, a whole number from 1, and sets the default for that
+many screens instead of the connected count.
+
+`list_profiles` returns one `{name, screen_counts}` table per
+profile, sorted by name; `screen_counts` lists the screen counts the
+profile knows, and is empty for a profile file that does not read.
+
+`load_profile` on a screen count the profile does not know places its
+Spaces as [suggested](#the-suggested-arrangement) and saves nothing.
+:::
 
 `save_profile` and `load_profile` also hand the connected screen
 setup to that profile (see [Profile Screen
@@ -9751,6 +9766,7 @@ KiwiDesk.save_profile("Developer Rig")
 KiwiDesk.load_profile("Developer Rig")
 KiwiDesk.delete_profile("Developer Rig")
 KiwiDesk.set_default_profile("Developer Rig")
+KiwiDesk.set_default_profile("Developer Rig", 1)
 ```
 
 **Profiles are the single source of truth for tiling.** A profile
@@ -10170,6 +10186,11 @@ and loads for that count's screens when no profile holds them.
   connected setup comes first, then the rest by screen count, then
   by the screens' names, as Settings ▸ Profiles ▸ **Known screen
   setups** lists them.
+
+  :::unreleased
+  Each row also carries `screen_counts`, the screen counts its
+  profile knows.
+  :::
 - `forget_monitor_set` removes that exact combination from the
   profile holding it; every other setup, including
   ones sharing a screen, stays. A binding kept in `bindings.json`
