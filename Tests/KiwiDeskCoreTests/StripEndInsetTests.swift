@@ -4,6 +4,13 @@ import Testing
 
 @testable import KiwiDeskCore
 
+/// Every look a shelf can wear: both fits on a plate, and Boxed,
+/// whose fit is inert.
+private let stripLooks:
+    [(AppBarStyle.BackgroundFit, AppBarStyle.BackgroundStyle)] = [
+        (.full, .plain), (.hug, .plain), (.hug, .boxed),
+    ]
+
 /// A detached shelf never touches the screen sides (#3723 and its
 /// 2026-11-30 ruling and addendum): with an outer margin the
 /// strip keeps that margin at both ends of its length too, under
@@ -40,13 +47,6 @@ struct StripEndInsetTests {
         ends(visible, edge)
     }
 
-    /// Every look a shelf can wear: both fits on a plate, and
-    /// Boxed, whose fit is inert.
-    private static let looks:
-        [(
-            AppBarStyle.BackgroundFit, AppBarStyle.BackgroundStyle
-        )] = [(.full, .plain), (.hug, .plain), (.hug, .boxed)]
-
     @Test(
         "A margined strip keeps the margin at both ends",
         arguments: [AppBarEdge.top, .bottom, .left, .right]
@@ -54,7 +54,7 @@ struct StripEndInsetTests {
     func marginedStripIsInset(edge: AppBarEdge) {
         let whole = visibleEnds(edge)
         let inset = [whole[0] + 8, whole[1] - 8]
-        for (fit, style) in Self.looks {
+        for (fit, style) in stripLooks {
             let rect = strip(shelf(outer: 8, fit: fit, style: style), edge)
             #expect(ends(rect, edge) == inset, "\(fit) \(style)")
             // The depth axis is the margin's alone, as before.
@@ -68,15 +68,18 @@ struct StripEndInsetTests {
         arguments: [AppBarEdge.top, .bottom, .left, .right]
     )
     func flushSpans(edge: AppBarEdge) {
-        for (fit, style) in Self.looks {
+        for (fit, style) in stripLooks {
             let flush = strip(shelf(outer: 0, fit: fit, style: style), edge)
-            #expect(ends(flush, edge) == visibleEnds(edge), "\(style)")
+            #expect(ends(flush, edge) == visibleEnds(edge), "\(fit) \(style)")
             // Control: the same shelf with a margin is inset.
             let detached = strip(
                 shelf(outer: 1, fit: fit, style: style),
                 edge
             )
-            #expect(ends(detached, edge) != visibleEnds(edge), "\(style)")
+            #expect(
+                ends(detached, edge) != visibleEnds(edge),
+                "\(fit) \(style)"
+            )
         }
     }
 
@@ -160,18 +163,16 @@ struct StripEndInsetPlanTests {
 
     @Test("A margined plan's strip is inset at both ends")
     func planStripIsInset() throws {
-        let looks: [(AppBarStyle.BackgroundFit, AppBarStyle.BackgroundStyle)] =
-            [(.full, .plain), (.hug, .plain), (.hug, .boxed)]
-        for (fit, style) in looks {
+        for (fit, style) in stripLooks {
             let placed = try #require(plan(fit: fit, style: style))
-            #expect(placed.strip.minX == 8, "\(style)")
-            #expect(placed.strip.maxX == CGFloat(1592), "\(style)")
+            #expect(placed.strip.minX == 8, "\(fit) \(style)")
+            #expect(placed.strip.maxX == CGFloat(1592), "\(fit) \(style)")
             // Control: the same shelf flush spans the edge.
             let flush = try #require(
                 plan(fit: fit, style: style, outer: 0)
             )
-            #expect(flush.strip.minX == 0, "\(style)")
-            #expect(flush.strip.maxX == CGFloat(1600), "\(style)")
+            #expect(flush.strip.minX == 0, "\(fit) \(style)")
+            #expect(flush.strip.maxX == CGFloat(1600), "\(fit) \(style)")
         }
     }
 
