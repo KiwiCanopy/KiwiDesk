@@ -140,7 +140,8 @@ extension MCPTools {
                 ok: response.isSuccess,
                 data: response.data,
                 error: response.isSuccess
-                    ? nil : (response.error ?? "failed")
+                    ? nil : (response.error ?? "failed"),
+                notes: SetterNote.lines(response.changes)
             )
         } catch {
             return MCPOutcome(
@@ -159,11 +160,15 @@ struct MCPOutcome {
     let ok: Bool
     let data: JSONValue?
     let error: String?
+    /// The setter notes the change report carried (#3066).
+    var notes: [String] = []
 
-    /// What the model reads: the reason, or the data.
+    /// What the model reads: the reason, or the data, then each
+    /// setter note.
     var text: String {
         if let error { return error }
-        return data.map(MCPTools.text(of:)) ?? "ok"
+        let body = data.map(MCPTools.text(of:)) ?? "ok"
+        return ([body] + notes).joined(separator: "\n")
     }
 
     var step: JSONValue {

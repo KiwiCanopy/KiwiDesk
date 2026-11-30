@@ -1550,6 +1550,30 @@ changed (`rule_profiles`):
 kiwidesk keep_settings /settings/border/width
 ```
 
+:::unreleased
+A touched leaf whose value has no effect, or plays as another, on
+some screen or in some layout carries an `effect`: a `reason` and,
+where it plays as another value, `plays_as`. The first set covers
+the bars' and the Pocket's visibility set without a screen, and
+the reveal style:
+`beside_always_bar` (an `auto` bar shares its edge with an `always`
+one, so it stays shown), `bar_on_pocket_edge` (an `auto` Pocket sits
+on the edge of a bar shown at rest), `no_plate` (`grow` on a `boxed`
+background plays as `unfold`) and `no_bar_hides` (no bar ever hides,
+so the reveal style does nothing). A write that changes nothing
+touches no leaf, so it carries no `effect`. The CLI asks for the
+report on every command and prints one line per `effect` to
+stderr; `kiwidesk mcp` appends the same line to its answer. With a
+`boxed` background and a bar that hides, it prints this one line
+(wrapped here):
+
+```sh
+kiwidesk kiwishelf.set_reveal_style grow
+# note: /settings/kiwishelf/reveal_style: grow plays as unfold: \
+#   a boxed background draws no plate to grow from.
+```
+:::
+
 `revert_settings` is its twin: it puts those ids back to the value
 the live profile or its shared look stores, applied live, and
 answers which ones it `reverted` and which it could not

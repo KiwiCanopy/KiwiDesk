@@ -227,7 +227,8 @@ struct KeepJudge {
                 owner: owner,
                 notKeepable: refusal,
                 stored: refusal == nil && liveValue == storedValue,
-                value: liveValue
+                value: liveValue,
+                effect: liveSettings.effect(at: path)
             )
         }
         let rest = Array(path.dropFirst())
