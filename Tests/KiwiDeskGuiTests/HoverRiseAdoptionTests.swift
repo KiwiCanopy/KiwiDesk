@@ -30,7 +30,10 @@ struct HoverRiseAdoptionTests {
                 "Components/Looks/PaletteTile.swift",
                 ".hoverRise(risen&&rises,in:"
             ),
-            ("Components/Screens/ScreenCard.swift", ".hoverRise(risen,in:"),
+            (
+                "Components/Screens/ScreenCardFrame.swift",
+                ".hoverRise(risen,in:"
+            ),
         ] {
             let source = try squashed(path)
             #expect(source.contains(needle), Comment(rawValue: path))

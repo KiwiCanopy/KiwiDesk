@@ -25,6 +25,25 @@ struct ScreenCard: View {
 
     var body: some View {
         let split = drag?.split ?? model.areaSplit(of: display)
+        ScreenCardFrame(
+            size: size,
+            isMain: isMain,
+            risen: risen,
+            edgeHovers: risen && model.areaSplit(of: display) == nil
+        ) {
+            cardContent(split)
+        }
+        .onHover { hovering = $0 }
+        // Over the next card, which would cover the shadow.
+        .zIndex(risen ? 1 : 0)
+        // The band may drop a narrow card's name; hover still has it.
+        .help(split == nil ? "" : model.screenLabel(display))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(model.screenLabel(display))
+        .accessibilityValue(splitValue)
+    }
+
+    private func cardContent(_ split: ScreenSplit?) -> some View {
         ZStack(alignment: .topLeading) {
             ForEach(panes(split), id: \.id) { pane in
                 paneView(pane, split: split)
@@ -41,31 +60,6 @@ struct ScreenCard: View {
                 capsules(split)
             }
         }
-        .frame(
-            width: size.width,
-            height: size.height,
-            alignment: .topLeading
-        )
-        .background(plate)
-        .overlay(border)
-        .clipShape(RoundedRectangle(cornerRadius: 6))
-        // Main screen accent glow (#758, ui-designer 2026-08-09).
-        .compositingGroup()
-        .shadow(
-            color: isMain
-                ? SettingsTheme.accent.opacity(0.55)
-                : .clear,
-            radius: isMain ? 6 : 0
-        )
-        .hoverRise(risen, in: RoundedRectangle(cornerRadius: 6))
-        .onHover { hovering = $0 }
-        // Over the next card, which would cover the shadow.
-        .zIndex(risen ? 1 : 0)
-        // The band may drop a narrow card's name; hover still has it.
-        .help(split == nil ? "" : model.screenLabel(display))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(model.screenLabel(display))
-        .accessibilityValue(splitValue)
     }
 
     /// Checked by ID rather than fingerprint for duplicate screens
@@ -274,29 +268,6 @@ struct ScreenCard: View {
                 }
             }
         }
-    }
-
-    private var plate: some View {
-        RoundedRectangle(cornerRadius: 6)
-            // The soft green, not the white card surface (owner,
-            // 2026-08-09 — the prototype's own colouring).
-            .fill(SettingsTheme.sunken)
-            .shadow(radius: 0.5, y: 0.5)
-    }
-
-    /// A whole screen's hover edge is the card's; a split card's
-    /// panes take it instead, so the outline stays at rest.
-    private var border: some View {
-        let edge = risen && model.areaSplit(of: display) == nil
-        return RoundedRectangle(cornerRadius: 6)
-            .strokeBorder(
-                edge
-                    ? SettingsTheme.hoverEdge
-                    : SettingsTheme.ink3.opacity(0.5),
-                lineWidth: edge
-                    ? SettingsTheme.hoverEdgeStroke
-                    : SettingsTheme.screenCardStroke
-            )
     }
 
     /// The card's value: how it is split, the panes saying the rest.

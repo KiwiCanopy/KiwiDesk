@@ -2,32 +2,40 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The connected screens as the picked profile numbers them
-/// (#3648): placed as they stand on the desk, each with its number
-/// large, its Screen N pop-up, the Spaces that number brings and,
-/// where the profile knew a screen, whether it keeps its number.
-/// Redrawn when the pick changes.
+/// (#3648): the Screens page's own cards (`ScreenCardFrame`) laid out
+/// by its arrangement (`ScreenArrangement.layout`), each with its
+/// number pop-up (`ScreenNumberMenu`), its number large, the Spaces
+/// that number brings and, where the profile knew a screen, whether
+/// it keeps its number. Redrawn when the pick changes.
 struct NewScreenSetupPicture: View {
     @ObservedObject var model: NewScreenSetupModel
-    static let height: CGFloat = 170
+    static let height: CGFloat = 200
 
     var body: some View {
         let screens = model.screens
         VStack(alignment: .leading, spacing: 8) {
             GeometryReader { proxy in
-                let rects = Self.fit(
-                    screens.map(\.display.frame),
+                let layout = ScreenArrangement.layout(
+                    displays: screens.map(\.display),
+                    mainID: PositionalDisplays.liveMainID,
+                    canvas: proxy.size,
+                    hostsChips: false
+                )
+                let origin = ScreenArrangement.origin(
+                    of: layout.contentSize,
                     in: proxy.size
                 )
                 ZStack(alignment: .topLeading) {
-                    ForEach(Array(screens.enumerated()), id: \.element.id) {
-                        index,
-                        screen in
-                        card(screen, count: screens.count)
-                            .frame(
-                                width: rects[index].width,
-                                height: rects[index].height
-                            )
-                            .offset(x: rects[index].minX, y: rects[index].minY)
+                    ForEach(layout.displays) { drawn in
+                        if let screen = screens.first(where: {
+                            $0.id == drawn.id
+                        }) {
+                            card(screen, size: drawn.rect.size)
+                                .offset(
+                                    x: origin.x + drawn.rect.minX,
+                                    y: origin.y + drawn.rect.minY
+                                )
+                        }
                     }
                 }
             }
@@ -44,57 +52,58 @@ struct NewScreenSetupPicture: View {
 
     private func card(
         _ screen: NewScreenSetupScreen,
-        count: Int
+        size: CGSize
     ) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("\(screen.number)")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundStyle(.primary)
-                    .accessibilityHidden(true)
-                UpdatePopUp(
-                    label: NewScreenSetupWords.numberLabel(
-                        screenName(screen)
-                    ),
-                    selection: Binding(
-                        get: { screen.number },
-                        set: {
+        ScreenCardFrame(
+            size: size,
+            isMain: screen.display.id == PositionalDisplays.liveMainID,
+            risen: false,
+            edgeHovers: false
+        ) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 0) {
+                    ScreenNumberMenu(
+                        number: screen.number,
+                        count: model.screens.count,
+                        label: NewScreenSetupWords.numberLabel(
+                            screenName(screen)
+                        ),
+                        pick: {
                             model.setNumber(
                                 $0,
                                 forScreenNumbered: screen.number
                             )
                         }
-                    ),
-                    options: (1...max(count, 1)).map {
-                        (ScreenNumberBadge.face($0), $0)
-                    }
-                )
-            }
-            Text(screenName(screen))
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            Text(screen.spaces.map(\.description).joined(separator: " · "))
-                .font(.caption)
-                .foregroundStyle(.primary)
-                .lineLimit(2)
-            Spacer(minLength: 0)
-            if let tag = tag(screen) {
-                Text(tag)
+                    )
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .padding(.trailing, 4)
+                    .layoutPriority(3)
+                    Text(screenName(screen))
+                        .font(.caption)
+                        .foregroundStyle(SettingsTheme.ink2)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                Text("\(screen.number)")
+                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .foregroundStyle(SettingsTheme.ink)
+                    .accessibilityHidden(true)
+                Text(
+                    screen.spaces.map(\.description)
+                        .joined(separator: " · ")
+                )
+                .font(.caption)
+                .foregroundStyle(SettingsTheme.ink)
+                .lineLimit(2)
+                Spacer(minLength: 0)
+                if let tag = tag(screen) {
+                    Text(tag)
+                        .font(.caption2)
+                        .foregroundStyle(SettingsTheme.ink2)
+                }
             }
+            .padding(ScreenCardChips.cardPadding)
         }
-        .padding(8)
-        .frame(
-            maxWidth: .infinity,
-            maxHeight: .infinity,
-            alignment: .topLeading
-        )
-        .background(
-            RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(SettingsTheme.hairline)
-        )
     }
 
     /// The screen's name, a twin by its position (#3502).
@@ -138,35 +147,5 @@ struct NewScreenSetupPicture: View {
         }
         lines.append(NewScreenSetupWords.pictureCaption)
         return lines
-    }
-
-    /// `frames` (AppKit, y up) scaled into `size`, y flipped,
-    /// centred, with a small gap between neighbours.
-    static func fit(_ frames: [CGRect], in size: CGSize) -> [CGRect] {
-        guard let first = frames.first, size.width > 0 else {
-            return frames.map { _ in .zero }
-        }
-        let bounds = frames.dropFirst().reduce(first) { $0.union($1) }
-        let scale = min(
-            size.width / max(bounds.width, 1),
-            size.height / max(bounds.height, 1)
-        )
-        let drawn = CGSize(
-            width: bounds.width * scale,
-            height: bounds.height * scale
-        )
-        let origin = CGPoint(
-            x: (size.width - drawn.width) / 2,
-            y: (size.height - drawn.height) / 2
-        )
-        return frames.map { frame in
-            CGRect(
-                x: origin.x + (frame.minX - bounds.minX) * scale,
-                y: origin.y + (bounds.maxY - frame.maxY) * scale,
-                width: frame.width * scale,
-                height: frame.height * scale
-            )
-            .insetBy(dx: 3, dy: 3)
-        }
     }
 }

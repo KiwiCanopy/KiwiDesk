@@ -208,6 +208,11 @@ struct ScreensGateWiringTests {
                 "BadgeChip(label:model.offlinePinLabel(space))"
             ],
             "Components/Screens/ScreenCard.swift": [
+                // The card hands its main verdict to the shared
+                // frame (#3648), which draws the glow below.
+                "isMain:isMain,"
+            ],
+            "Components/Screens/ScreenCardFrame.swift": [
                 // The main display's glow (#758). Decoration —
                 // the badge is the answer — but a decoration
                 // branch deletes as silently as any other. TWO

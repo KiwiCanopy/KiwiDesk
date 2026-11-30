@@ -139,10 +139,8 @@ struct ScreenNumberFitTests {
                 )
         )
         #expect(
-            badge.contains(
-                ".disabled(\ncurrent != number\n"
-                    + "&& !model.screenNumberFits("
-            )
+            badge.contains(".disabled(number != choice && !fits(choice))")
         )
+        #expect(badge.contains("model.screenNumberFits("))
     }
 }
