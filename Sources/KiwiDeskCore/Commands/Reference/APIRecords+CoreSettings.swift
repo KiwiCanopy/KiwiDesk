@@ -264,10 +264,11 @@ extension APIReference {
             "Sets this Mac's default profile for a screen count, "
                 + "the connected one unless given.",
             .text("name"),
-            .integer("screens", optional: true)
+            .integer("screen_count", optional: true)
         ),
         "list_profiles": APIRecord(
-            "Lists every profile with the screen counts it knows."
+            "Lists every profile with the screen counts it knows and "
+                + "those it is this Mac's default for."
         ),
         "get_profile_status": APIRecord(
             "Returns the active profile and whether it is dirty."

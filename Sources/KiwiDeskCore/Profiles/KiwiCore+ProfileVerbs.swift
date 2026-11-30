@@ -4,15 +4,21 @@ import Foundation
 /// `list_profiles`' rows and `set_default_profile`'s count. English
 /// — a machine contract (core-boundaries.md).
 extension KiwiCore {
-    /// One row per profile file, sorted by name: its name and the
-    /// screen counts it knows. A file that does not read lists no
-    /// count, so it stays nameable for `delete_profile`.
+    /// One row per profile file, sorted by name: its name, the
+    /// screen counts it knows and those it is this Mac's default
+    /// for. A file that does not read lists no count, so it stays
+    /// nameable for `delete_profile`.
     func profileRows() -> [JSONValue] {
-        profiles.scan().map { name, result in
-            .object([
+        let defaults = profiles.defaultIDs
+        return profiles.scan().map { name, result in
+            let profile = try? result.get()
+            return .object([
                 "name": .string(name),
-                "screen_counts": Self.counts(
-                    (try? result.get())?.screenCounts ?? []
+                "screen_counts": Self.counts(profile?.screenCounts ?? []),
+                "default_counts": Self.counts(
+                    profile.map {
+                        ProfileManager.defaultCounts(of: $0, in: defaults)
+                    } ?? []
                 ),
             ])
         }
@@ -33,8 +39,8 @@ extension KiwiCore {
         .array(counts.sorted().map { .number(Double($0)) })
     }
 
-    /// `set_default_profile(name, screens?)`: this Mac's default for
-    /// `screens`, else for the connected count — any profile, at any
+    /// `set_default_profile(name, screen_count?)`: this Mac's default
+    /// for that count, else for the connected one — any profile, at any
     /// count (#3644 ▸ per-count default ruling 2). With no screen
     /// known and no count given, the profile's one count.
     func setDefaultProfileCommand(_ args: [JSONValue]) -> CommandResponse {

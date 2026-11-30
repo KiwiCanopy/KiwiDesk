@@ -133,6 +133,15 @@ struct ProfileVerbScreenCountTests {
         #expect(set.isSuccess, "\(set.error ?? "")")
         #expect(core.profiles.defaultProfile(count: 3)?.name == "Desk")
         #expect(core.profiles.defaultProfile(count: 1) == nil)
+        guard case .array(let rows)? = core.execute("list_profiles").data,
+            let desk = rows.first(where: {
+                field($0, "name") == .string("Desk")
+            })
+        else {
+            Issue.record("list_profiles answered no Desk row")
+            return
+        }
+        #expect(counts(field(desk, "default_counts")) == [3])
     }
 
     @Test("set_default_profile with no count files under the connected one")

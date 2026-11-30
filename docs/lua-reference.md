@@ -9728,16 +9728,10 @@ end)
 - `list_profiles` returns every profile by name.
 
 :::unreleased
-`set_default_profile(name, screens)` takes a screen count as its
-second argument, a whole number from 1, and sets the default for that
-many screens instead of the connected count.
-
-`list_profiles` returns one `{name, screen_counts}` table per
-profile, sorted by name; `screen_counts` lists the screen counts the
-profile knows, and is empty for a profile file that does not read.
-
-`load_profile` on a screen count the profile does not know places its
-Spaces as [suggested](#the-suggested-arrangement) and saves nothing.
+`list_profiles` returns one `{name, screen_counts, default_counts}`
+table per profile, sorted by name: `screen_counts` lists the screen
+counts the profile knows, empty for a profile file that does not
+read, and `default_counts` the counts it is this Mac's default for.
 :::
 
 `save_profile` and `load_profile` also hand the connected screen
@@ -9746,7 +9740,8 @@ Setups](#profile-screen-setups)).
 
 :::unreleased
 `set_default_profile` sets **this Mac's** default for the connected
-screen count, whatever counts the profile knows, stored in this Mac's own folder, so two Macs sharing a
+screen count, or for the count its optional second argument names (a
+whole number from 1), whatever counts the profile knows, stored in this Mac's own folder, so two Macs sharing a
 profile folder keep their own. It accepts a profile that holds no
 setup. Saving, deleting or claiming a setup never sets or moves a
 default; deleting the default leaves its count with none.
