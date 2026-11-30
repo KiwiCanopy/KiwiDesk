@@ -13,28 +13,27 @@ struct NewScreenSetupPicture: View {
 
     var body: some View {
         let screens = model.screens
+        let mainID = SettingsModel.mainDisplay(
+            among: screens.map(\.display)
+        )?.id
         VStack(alignment: .leading, spacing: 8) {
             GeometryReader { proxy in
-                let layout = ScreenArrangement.layout(
-                    displays: screens.map(\.display),
-                    mainID: PositionalDisplays.liveMainID,
-                    canvas: proxy.size,
-                    hostsChips: false
-                )
-                let origin = ScreenArrangement.origin(
-                    of: layout.contentSize,
+                let drawn = Self.cards(
+                    screens.map(\.display),
+                    mainID: mainID,
                     in: proxy.size
                 )
                 ZStack(alignment: .topLeading) {
-                    ForEach(layout.displays) { drawn in
+                    ForEach(drawn) { entry in
                         if let screen = screens.first(where: {
-                            $0.id == drawn.id
+                            $0.id == entry.id
                         }) {
-                            card(screen, size: drawn.rect.size)
-                                .offset(
-                                    x: origin.x + drawn.rect.minX,
-                                    y: origin.y + drawn.rect.minY
-                                )
+                            card(
+                                screen,
+                                size: entry.rect.size,
+                                isMain: screen.id == mainID
+                            )
+                            .offset(x: entry.rect.minX, y: entry.rect.minY)
                         }
                     }
                 }
@@ -47,39 +46,66 @@ struct NewScreenSetupPicture: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .accessibilityElement(children: .contain)
+    }
+
+    /// The cards as the Screens arrangement lays them out, centred
+    /// in `canvas` on their bounding box.
+    static func cards(
+        _ displays: [Display],
+        mainID: DisplayID?,
+        in canvas: CGSize
+    ) -> [ScreenArrangement.Drawn] {
+        let layout = ScreenArrangement.layout(
+            displays: displays,
+            mainID: mainID,
+            canvas: canvas,
+            hostsChips: false
+        )
+        guard let first = layout.displays.first else { return [] }
+        let box = layout.displays.dropFirst()
+            .reduce(first.rect) { $0.union($1.rect) }
+        let origin = ScreenArrangement.origin(of: box.size, in: canvas)
+        return layout.displays.map {
+            ScreenArrangement.Drawn(
+                display: $0.display,
+                rect: $0.rect.offsetBy(
+                    dx: origin.x - box.minX,
+                    dy: origin.y - box.minY
+                )
+            )
+        }
     }
 
     private func card(
         _ screen: NewScreenSetupScreen,
-        size: CGSize
+        size: CGSize,
+        isMain: Bool
     ) -> some View {
         ScreenCardFrame(
             size: size,
-            isMain: screen.display.id == PositionalDisplays.liveMainID,
+            isMain: isMain,
             risen: false,
             edgeHovers: false
         ) {
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 0) {
-                    ScreenNumberMenu(
-                        number: screen.number,
-                        count: model.screens.count,
-                        label: NewScreenSetupWords.numberLabel(
-                            screenName(screen)
-                        ),
-                        pick: {
-                            model.setNumber(
-                                $0,
-                                forScreenNumbered: screen.number
-                            )
-                        }
-                    )
-                    .font(.caption)
-                    .padding(.trailing, 4)
-                    .layoutPriority(3)
-                    Text(screenName(screen))
-                        .font(.caption)
+                ScreenCardHeader(
+                    number: screen.number,
+                    count: model.screens.count,
+                    label: NewScreenSetupWords.numberLabel(
+                        screenName(screen)
+                    ),
+                    fits: { _ in true },
+                    pick: {
+                        model.setNumber($0, forScreenNumbered: screen.number)
+                    },
+                    name: screenName(screen),
+                    isMain: isMain
+                )
+                // Under the header, so a short card clips the list,
+                // never the tag the pick changes.
+                if let tag = tag(screen) {
+                    Text(tag)
+                        .font(.caption2)
                         .foregroundStyle(SettingsTheme.ink2)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -96,14 +122,11 @@ struct NewScreenSetupPicture: View {
                 .foregroundStyle(SettingsTheme.ink)
                 .lineLimit(2)
                 Spacer(minLength: 0)
-                if let tag = tag(screen) {
-                    Text(tag)
-                        .font(.caption2)
-                        .foregroundStyle(SettingsTheme.ink2)
-                }
             }
             .padding(ScreenCardChips.cardPadding)
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(screenName(screen))
     }
 
     /// The screen's name, a twin by its position (#3502).

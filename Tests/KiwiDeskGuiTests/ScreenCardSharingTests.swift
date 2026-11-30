@@ -4,10 +4,11 @@ import Testing
 @testable import KiwiDesk
 
 /// The Screens page and the New Screen Setup window draw one screen
-/// card and one number badge (#3648 ▸ owner, 2026-11-30): each takes
-/// `ScreenCardFrame` and `ScreenNumberMenu`, and neither draws a
-/// plate, an outline or a number pop-up of its own. Off the main
-/// actor: a read of four files.
+/// card, one header and one number badge (#3648 ▸ owner,
+/// 2026-11-30): each takes `ScreenCardFrame`, `ScreenCardHeader` and
+/// `ScreenNumberMenu`, the window lays them out through the Screens
+/// arrangement, and it draws no plate, outline or pop-up of its own.
+/// Off the main actor: a read of three files.
 @Suite("One screen card for Settings and the setup window (#3648)")
 struct ScreenCardSharingTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
@@ -15,38 +16,61 @@ struct ScreenCardSharingTests {
     private func source(_ path: String) throws -> String {
         try SourceScan.strippedSource(
             at: Self.root.appendingPathComponent(path)
-        ).filter { !$0.isWhitespace }
+        )
+    }
+
+    private func flat(_ path: String) throws -> String {
+        try source(path).filter { !$0.isWhitespace }
     }
 
     private let screens = "Sources/KiwiDesk/Settings/Components/Screens/"
     private let window =
         "Sources/KiwiDesk/NewScreenSetup/NewScreenSetupPicture.swift"
 
-    @Test("both pictures draw the shared card")
+    @Test("both pictures draw the shared card and header")
     func cardIsShared() throws {
-        let card = try source(screens + "ScreenCard.swift")
+        #expect(
+            try flat(screens + "ScreenCard.swift").contains("ScreenCardFrame(")
+        )
+        let pane = try flat(screens + "ScreenAreaPane.swift")
+        #expect(pane.contains("ScreenCardHeader("))
+        let picture = try flat(window)
+        #expect(picture.contains("ScreenCardFrame("))
+        #expect(picture.contains("ScreenCardHeader("))
+        #expect(picture.contains("ScreenArrangement.layout("))
+    }
+
+    /// Any spelling of a shape, a pop-up or a menu in the window's
+    /// picture is a drawing of its own beside the shared one.
+    @Test("the window draws no card or pop-up of its own")
+    func windowDrawsNoCopy() throws {
         let picture = try source(window)
-        for text in [card, picture] {
-            #expect(text.contains("ScreenCardFrame("))
-            #expect(!text.contains(".fill(SettingsTheme.sunken)"))
-            #expect(!text.contains(".strokeBorder("))
+        for name in ["RoundedRectangle", "Menu", "Picker", "UpdatePopUp"] {
+            let pattern = try Regex(#"\b"# + name + #"\s*[({]"#)
+            #expect(
+                !picture.contains(pattern),
+                Comment(rawValue: "the picture spells \(name)")
+            )
         }
     }
 
-    @Test("both badges draw the shared number menu")
-    func badgeIsShared() throws {
-        let badge = try source(screens + "ScreenNumberBadge.swift")
-        let picture = try source(window)
-        #expect(badge.contains("ScreenNumberMenu(number:number,"))
-        #expect(picture.contains("ScreenNumberMenu(number:screen.number,"))
-        #expect(!picture.contains("UpdatePopUp("))
-        #expect(!picture.contains("Menu{"))
+    /// The Settings card draws no plate or outline beside the frame.
+    @Test("the Settings card draws no plate or outline of its own")
+    func cardDrawsNoCopy() throws {
+        let card = try flat(screens + "ScreenCard.swift")
+        #expect(!card.contains(".stroke"))
+        #expect(!card.contains("SettingsTheme.sunken"))
     }
 
-    @Test("the window lays its cards out by the Screens arrangement")
-    func arrangementIsShared() throws {
-        #expect(
-            try source(window).contains("ScreenArrangement.layout(")
-        )
+    /// The header's badge stands inside the frame's content, on the
+    /// card's opaque plate (gui.md ▸ #3666's card exception).
+    @Test("the window's badge stands on the card plate")
+    func badgeIsOnThePlate() throws {
+        let picture = try flat(window)
+        let frame = try #require(picture.range(of: "ScreenCardFrame("))
+        let header = try #require(picture.range(of: "ScreenCardHeader("))
+        #expect(frame.lowerBound < header.lowerBound)
+        let header2 = try flat(screens + "ScreenCardHeader.swift")
+        #expect(header2.contains("ScreenNumberMenu("))
     }
 }

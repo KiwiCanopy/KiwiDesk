@@ -2,10 +2,10 @@ import Foundation
 import KiwiDeskCore
 import SwiftUI
 
-/// Screen card in the Screens arrangement preview (#678, #758): the
-/// plate, outline, main glow and rise of one physical screen, laid
-/// with one `ScreenAreaPane` per area and, on a split screen, the
-/// dividers between them (#3517 rulings 24, 25, 27).
+/// Screen card in the Screens arrangement preview (#678, #758): one
+/// physical screen inside `ScreenCardFrame`, laid with one
+/// `ScreenAreaPane` per area and, on a split screen, the dividers
+/// between them (#3517 rulings 24, 25, 27).
 struct ScreenCard: View {
     @ObservedObject var model: SettingsModel
     let display: Display

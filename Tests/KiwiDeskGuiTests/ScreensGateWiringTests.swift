@@ -193,8 +193,13 @@ struct ScreensGateWiringTests {
                 "overflowChip(assignments,split.overflow)",
                 // The number badge leads a whole screen's pane
                 // (#3647), a split card's band (#3697).
-                "ifleads{HStack(spacing:0){"
-                    + "ScreenNumberBadge(model:model,display:display)",
+                "ifleads{letanyFits=model.anyScreenOrderFits"
+                    + "ScreenCardHeader(",
+            ],
+            "Components/Screens/ScreenCardHeader.swift": [
+                // The header the pane and the setup window share
+                // draws the pull-down (#3648).
+                "ifletnumber{ScreenNumberMenu("
             ],
             "Components/Screens/ScreenCardBand.swift": [
                 "ScreenNumberBadge(model:model,display:display)"

@@ -136,14 +136,22 @@ struct ScreenAreaPane: View {
     /// which a click passes through and VoiceOver hears on the label.
     @ViewBuilder private var header: some View {
         if leads {
-            HStack(spacing: 0) {
-                ScreenNumberBadge(model: model, display: display)
-                    .font(.caption)
-                    .padding(.trailing, 4)
-                    .layoutPriority(3)
-                headerText
-            }
-            .frame(height: ScreenCardChips.headerHeight)
+            let anyFits = model.anyScreenOrderFits
+            ScreenCardHeader(
+                number: model.screenNumber(of: display),
+                count: model.screenNumberCount,
+                label: L("monitor_card.number.ax", "Screen number"),
+                fits: {
+                    model.screenNumberFits(
+                        $0,
+                        for: display,
+                        anyFits: anyFits
+                    )
+                },
+                pick: { model.useScreenNumber($0, for: display) },
+                name: model.screenLabel(display),
+                isMain: isMain
+            )
         } else if let label = nameLine {
             Text(label)
                 .font(.caption2)
@@ -166,29 +174,6 @@ struct ScreenAreaPane: View {
             return nil
         }
         return model.areaLabel(area, on: display)
-    }
-
-    /// The name and the Main chip, which VoiceOver reads from the
-    /// pane's own label; the badge is its own element. It takes no
-    /// press, so one over a neighbour reaches that pane.
-    private var headerText: some View {
-        HStack(spacing: 0) {
-            Text(model.screenLabel(display))
-                .lineLimit(1)
-                .truncationMode(.tail)
-            if isMain {
-                BadgeChip(
-                    label: L("monitor_card.main_badge", "main")
-                )
-                .padding(.leading, 4)
-                .layoutPriority(2)
-            }
-            Spacer(minLength: 0)
-        }
-        .font(.caption)
-        .bold()
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 
     @ViewBuilder private var chips: some View {

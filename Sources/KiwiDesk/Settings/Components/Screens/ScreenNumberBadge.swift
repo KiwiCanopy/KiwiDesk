@@ -44,7 +44,7 @@ struct ScreenNumberMenu: View {
     let count: Int
     /// The control's VoiceOver name.
     let label: String
-    var fits: (Int) -> Bool = { _ in true }
+    let fits: (Int) -> Bool
     let pick: (Int) -> Void
 
     var body: some View {

@@ -431,7 +431,7 @@ synonym:
   the save pill's "Screen numbers" row, whose label names the noun
   for every entry ("1 LG UltraWide · 2 Studio Display"), and the New
   Screen Setup window's tags ("keeps 1, as in Desk", "new · takes
-  2"), which sit beside the card's Screen N badge (owner,
+  2"), which sit beside the card's large screen number (owner,
   2026-11-30, #3648). A sentence
   naming a pinned number says "Screen N"; one naming the physical
   screen says its name. Where every setup has its own Screen 1 —

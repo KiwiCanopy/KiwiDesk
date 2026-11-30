@@ -49,6 +49,11 @@ struct HoverRiseAdoptionTests {
             )
             #expect(!source.contains("chipRest"), Comment(rawValue: path))
         }
+        // The Settings card hands its pointer state to the shared
+        // frame, or the frame's rise answers nothing there (#3648).
+        let card = try squashed("Components/Screens/ScreenCard.swift")
+        #expect(card.contains("risen:risen,"))
+        #expect(card.contains("edgeHovers:risen&&"))
     }
 
     /// `offset` before `contentShape`: a hit area that rose with the
