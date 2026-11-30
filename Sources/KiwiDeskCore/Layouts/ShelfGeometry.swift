@@ -91,8 +91,8 @@ extension KiwiShelf {
     /// How far the strip stops short of each end of its edge (pt):
     /// the outer margin wherever a plate draws, Full or Hug, so a
     /// detached bar never touches the screen sides, else 0 (#3723
-    /// ▸ Ruling 2026-11-30). The one answer the strip and any
-    /// preview read.
+    /// ▸ Ruling 2026-11-30). The one answer: a preview that draws
+    /// the margin reads it too.
     public var stripEndInset: CGFloat {
         drawsPlate ? max(outerMargin, 0) : 0
     }

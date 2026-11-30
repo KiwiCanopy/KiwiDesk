@@ -23061,8 +23061,9 @@ strip stops that margin short of both ends of its edge
 but run into both sides read as two rules at once. At a margin of
 0 it stays edge to edge: a docked bar spanning the screen
 (Taskbar, Classic) is the intended look. Boxed takes no end
-inset, since its boxes sit inside the run's own end pads and draw
-no plate to reach the sides. The inset runs along the edge only,
+inset: it draws no plate, so its end boxes keep only the run's
+end pad from the sides — an item gap on the App Bar, none at a
+gap of 0. The inset runs along the edge only,
 so the reservation and every window stay where they were.
 *Amended again (#3723 ▸ Ruling, owner 2026-11-30): whatever its
 fit.* A bar with an outer margin above 0 never touches the screen

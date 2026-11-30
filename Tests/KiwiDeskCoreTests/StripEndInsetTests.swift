@@ -76,10 +76,9 @@ struct StripEndInsetTests {
         }
     }
 
-    /// Boxed draws no plate, and its boxes already sit inside the
-    /// strip's end pads, so a second inset would double the gap.
+    /// Boxed draws no plate, so its strip spans the edge.
     @Test("Boxed keeps the whole edge under a margin")
-    func boxedIsNotInsetTwice() {
+    func boxedKeepsTheEdge() {
         let boxed = shelf(outer: 8, style: .boxed)
         #expect(ends(strip(boxed, .top), .top) == visibleEnds(.top))
         // Control: the same shelf plain is inset, either fit.

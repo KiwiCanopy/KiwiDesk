@@ -3195,9 +3195,10 @@ is flush. From the border inwards: outer margin, the strip, inner
 margin, then the windows' own outer gap.
 
 :::unreleased
-Above `0`, a `plain` plate keeps the same distance from the
-screen's sides at both ends of its edge, `full` or `hug`, so the
-bar never touches them. At `0` a `full` plate runs edge to edge.
+Above `0`, a `plain` plate keeps at least the outer margin from
+the screen's sides at both ends of its edge, `full` or `hug`, so
+the bar never touches them. At `0` a `full` plate runs edge to
+edge.
 :::
 
 **Example:**
