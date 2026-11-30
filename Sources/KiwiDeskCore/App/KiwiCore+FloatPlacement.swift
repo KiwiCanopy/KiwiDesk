@@ -44,6 +44,47 @@ extension KiwiCore {
         guard let target = floatPlacementTarget(for: id) else {
             return false
         }
+        writePlacement(window, target, asStateChange: asStateChange)
+        return true
+    }
+
+    /// Places `id` at a traded float's `frame` (#2887 ▸ Ruling 4),
+    /// whatever `float_placement` says: confined to its placement
+    /// region at no less than its minimum, seeded on a Space no
+    /// screen shows, else written as a state change. Returns
+    /// whether it wrote or seeded.
+    @discardableResult
+    func placeFloating(_ id: WindowID, at frame: CGRect) -> Bool {
+        guard let window = state.windows[id], seedsPlacement(id),
+            let space = floatPlacementSpace(of: id),
+            let region = floatGrowBounds(on: space)
+        else { return false }
+        let bound = tiler.sizeBound(for: id)
+        let target = FloatPlacement.restored(
+            frame,
+            in: region,
+            minimum: CGSize(
+                width: bound?.minWidth ?? 0,
+                height: bound?.minHeight ?? 0
+            )
+        )
+        if placementIsSeed(id) {
+            seedPlacement(id, target)
+            return true
+        }
+        // A capture left from a park would be delivered over it.
+        tiler.forgetStash(id)
+        writePlacement(window, target, asStateChange: true)
+        return true
+    }
+
+    /// The one write of a placement onto a shown Space.
+    private func writePlacement(
+        _ window: ManagedWindow,
+        _ target: CGRect,
+        asStateChange: Bool
+    ) {
+        let id = window.id
         let base = currentFrame(of: id, fallback: window.frame)
         // A state change springs its size, so the shrink to the
         // float size slides instead of snapping (#2676).
@@ -61,7 +102,6 @@ extension KiwiCore {
         // must not read as the app refusing the last tiled ask, or
         // the next tiled space places the float's size as residue.
         tiler.forgetSizeBound(id)
-        return true
     }
 
     /// Whether `placeFloating` only seeds `id`'s placement: its
@@ -70,51 +110,6 @@ extension KiwiCore {
         floatPlacementSpace(of: id).map {
             !state.workspaces.visibleSpaces.contains($0)
         } ?? false
-    }
-
-    /// Whether a detected float may be placed now: not while event
-    /// retiles are deferred (boot, a sweep chunk: the frame is the
-    /// app's, not a slot), never a window a drag holds or in its
-    /// own macOS Space (#670) — asked at the flip and at its
-    /// held payment (#2627).
-    func detectedFloatPlaceable(_ id: WindowID) -> Bool {
-        !defersEventRetiles && seedsPlacement(id)
-    }
-
-    /// What a detection flip owes (#1820), read before the fold:
-    /// a window that was no effective float and now floats is
-    /// placed as the float verbs place one, and an effective
-    /// float detection tiles files its frame as `make_tiled`
-    /// does (#1675), so a rule coming back returns it there.
-    enum DetectedFlip {
-        case floats(WindowID)
-        case tiles(WindowID, StateCoordinator.FloatFrame?)
-    }
-
-    func detectedFlip(_ event: KiwiEvent) -> DetectedFlip? {
-        guard case .windowFloatChanged(let id, let floating) = event,
-            state.windows[id] != nil
-        else { return nil }
-        let wasFloat = isEffectiveFloatForPlacement(id)
-        if floating { return wasFloat ? nil : .floats(id) }
-        return wasFloat ? .tiles(id, floatFrameToRemember(id)) : nil
-    }
-
-    /// Pays `detectedFlip`'s debt once the fold has run: a float
-    /// flip lands where `detectedFloatPlaceable`, a tile one only
-    /// where the fold really tiled the window.
-    func settleDetectedFlip(_ flip: DetectedFlip?) {
-        switch flip {
-        case .floats(let id):
-            guard detectedFloatPlaceable(id) else { return }
-            placeDetectedFloat(id)
-        case .tiles(let id, let frame):
-            guard let frame, !isEffectiveFloatForPlacement(id)
-            else { return }
-            state.floatFrames[id] = frame
-        case nil:
-            break
-        }
     }
 
     /// Places a window a move verb just filed into a floating
@@ -157,7 +152,7 @@ extension KiwiCore {
     /// remembered frame. Never a window in its own macOS Space
     /// (#670): nothing parks it, so a seed would be re-delivered
     /// every retile; never one a drag holds.
-    private func seedsPlacement(_ id: WindowID) -> Bool {
+    func seedsPlacement(_ id: WindowID) -> Bool {
         guard let window = state.windows[id] else { return false }
         return !window.isFullscreen && tiler.dragExemptWindow != id
     }

@@ -89,7 +89,9 @@ extension KiwiCore {
         switch block {
         case .sameWindow: return .yours
         case .unfiled(let id): theirs = id == window
-        case .fullScreen(let id), .floating(let id): theirs = id == window
+        case .fullScreen(let id), .floating(let id),
+            .tileRefused(let id, _):
+            theirs = id == window
         case .sticky(let id, _): theirs = id == window
         }
         switch (block, theirs) {
@@ -98,8 +100,11 @@ extension KiwiCore {
         case (.unfiled, false): return .nothingHere
         case (.fullScreen, true): return .fullScreen
         case (.fullScreen, false): return .yoursFullScreen
-        case (.floating, true): return .floating
-        case (.floating, false): return .yoursFloating
+        // A float the trade cannot tile, or a pair of floats
+        // (#2887): the plain fact names the side that floats.
+        case (.floating, true), (.tileRefused, true): return .floating
+        case (.floating, false), (.tileRefused, false):
+            return .yoursFloating
         case (.sticky, true): return .sticky
         case (.sticky, false): return .yoursSticky
         case (.sameWindow, _): return .yours

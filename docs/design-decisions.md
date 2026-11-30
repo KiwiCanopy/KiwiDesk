@@ -302,8 +302,27 @@ verb, named for `move_here`, so neither verb answers a question
 the user did not ask. Two ids name no window as yours, so they
 move no focus beyond #1518's rule that a window filed into the
 Space you are on takes it. A trade keeps both slots — index,
-track break and weights — and refuses a float, which has no
-slot, and a native full-screen window.
+track break and weights — and refuses a native full-screen
+window.
+
+**Amended ([#2887](https://github.com/KiwiCanopy/KiwiDesk/issues/2887),
+owner 2026-11-30): a swap trades places, and a float's place is
+its frame.** An id swap of a float with a tiled window hands each
+the other's place: the float takes the slot and tiles, the tiled
+window floats at the float's exact frame, in one Space or across
+Spaces and screens. Refusing it because "a float has no slot"
+read the slot as the only kind of place there is; a float's frame
+is where the user put it, and handing it over is the move the
+user named. The frame is taken whatever `float_placement` says,
+`keep` included, since placement replaces a layout slot and this
+frame never was one, and across screens it is delivered as it
+stands rather than centred or translated, since it already lies
+on the screen the window lands on. The float side must be one
+`make_tiled` would tile, and two floats still refuse: neither
+has a slot to hand over. A **direction** swap stays slot-only, a
+float having no neighbour in a direction: a press aimed at a
+neighbour that takes a frame instead would read as the window
+vanishing from the row.
 
 The **pointer** is not a second decision. On one screen it
 follows focus only where *mouse follows focus* is on, through the

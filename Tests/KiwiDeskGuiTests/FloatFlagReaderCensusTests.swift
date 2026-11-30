@@ -126,6 +126,10 @@ struct FloatFlagReaderCensusTests {
         // The bar menu's Float/Tile label and submenu ticks name
         // the flag their verbs write (#1518, as #1697).
         "App/KiwiCore+BarWindowMenus.swift": [.ruledToStay: 2],
+        // A float trade moves the user float only off a flagged
+        // float; a floating-mode Space's member floats by its Space,
+        // and the trade writes no flag there (#2887 ▸ Ruling 5).
+        "Commands/KiwiCore+SwapFloatTrade.swift": [.ruledToStay: 1],
     ]
 
     private func pinned(_ file: String) -> Int? {

@@ -98,6 +98,9 @@ struct TileRefusalSeamTests {
                 // The Tile over a rule's reader and its carried
                 // restore (#2975).
                 "App/KiwiCore+TileOverRule.swift": 2,
+                // A float trade's flag move, a Float and a Tile
+                // through the verbs' one writer (#2887).
+                "Commands/KiwiCore+SwapFloatTrade.swift": 2,
             ]
         )
     }

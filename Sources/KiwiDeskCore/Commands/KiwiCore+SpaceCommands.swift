@@ -134,12 +134,17 @@ extension KiwiCore {
     /// #1708 float placement or else the #444 re-anchor, the #22
     /// focus stamp and `window_moved_to_space`. `takesFocus` nil
     /// is a restore's, which touches no focus and tells no one.
+    /// `placedAt` is a float trade's frame (#2887), already on the
+    /// target's screen: placed as it stands, never centred or
+    /// re-anchored — the third ruled no-re-anchor filing, beside
+    /// the #492 drop-commit and Move here's hop.
     func settleFiling(
         _ window: WindowID,
         into target: SpaceID,
         from: SpaceID?,
         wasFloat: Bool,
-        takesFocus: Bool?
+        takesFocus: Bool?,
+        placedAt frame: CGRect? = nil
     ) {
         // A target named by an undeclared id takes its screen now:
         // the re-anchor and a follow's Space cue read it (#1994).
@@ -147,7 +152,9 @@ extension KiwiCore {
         // Its BSP splits stay with the Space it left (#3672); a
         // window from no Space (out of the Pocket) keeps its own.
         if let from, from != target { forgetBspSplits(of: window) }
-        if from != target,
+        if let frame {
+            placeFloating(window, at: frame)
+        } else if from != target,
             !placeEnteringFloat(window, wasFloat: wasFloat)
         {
             reanchorFloat(window, to: target)

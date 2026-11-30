@@ -79,7 +79,8 @@ extension KiwiCore {
         _ window: WindowID,
         to target: SpaceID,
         follow: Bool,
-        trading partner: WindowID? = nil
+        trading partner: WindowID? = nil,
+        floatTrade: FloatTrade? = nil
     ) {
         let from = state.workspaces.space(of: window)
         // A pocketed window is filed by its own key alone (#2446).
@@ -112,7 +113,7 @@ extension KiwiCore {
         let movedHeldFocus =
             held == window || (held != nil && held == partner)
         if let partner {
-            fileTrade(window, partner)
+            fileTrade(window, partner, floatTrade: floatTrade)
             if !follow { moveLatch.stamp(partner) }
         } else {
             fileMembership(window, into: target, from: from)
@@ -180,8 +181,12 @@ extension KiwiCore {
         if !follow {
             // The follow branch retiled inside `followSwitch`
             // (a follow IS a space switch — same policy and force
-            // contract).
-            retile(animated: true)
+            // contract). A float trade names its tiling window
+            // (#2887 ▸ Ruling 6).
+            retile(
+                animated: true,
+                stateChange: floatTrade.map { [$0.float] } ?? []
+            )
         }
     }
 
@@ -192,11 +197,18 @@ extension KiwiCore {
     /// in the active Space moves the focus trackers; the other is
     /// its Space's focus for the next visit, whoever held focus,
     /// so the pair's order decides nothing.
-    func fileTrade(_ a: WindowID, _ b: WindowID) {
+    /// A float trade's flags move first (#2887), and the window that
+    /// floats takes the float's frame through `placedAt`.
+    func fileTrade(
+        _ a: WindowID,
+        _ b: WindowID,
+        floatTrade trade: FloatTrade? = nil
+    ) {
         guard let from = state.workspaces.space(of: a),
             let to = state.workspaces.space(of: b),
             from != to
         else { return }
+        if let trade { writeFloatTrade(trade) }
         let active = state.workspaces.activeSpace
         let filings = [(a, to, from), (b, from, to)].map {
             window,
@@ -218,7 +230,9 @@ extension KiwiCore {
                 into: filing.target,
                 from: filing.origin,
                 wasFloat: filing.wasFloat,
-                takesFocus: filing.takesFocus
+                takesFocus: filing.takesFocus,
+                placedAt: trade?.tiled == filing.window
+                    ? trade?.frame : nil
             )
         }
     }

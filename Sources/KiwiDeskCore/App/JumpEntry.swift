@@ -155,6 +155,8 @@ public enum JumpTier: Int, Comparable, CaseIterable, Sendable {
 /// Why KiwiHub's Swap here would trade nothing (#2885): the row's
 /// window blocks it, or yours does. Core names it; the GUI words it.
 public enum JumpSwapBlock: Sendable, Equatable {
+    /// A float the trade cannot tile, or one of two floats: a
+    /// float `make_tiled` would tile trades (#2887).
     case floating
     case fullScreen
     case sticky
@@ -167,6 +169,7 @@ public enum JumpSwapBlock: Sendable, Equatable {
     case otherDesktop(Int?)
     /// The row is your own window.
     case yours
+    /// Yours floats where `floating` says the row's would.
     case yoursFloating
     case yoursFullScreen
     case yoursSticky
