@@ -93,6 +93,31 @@ struct SettingEffectTests {
         #expect(settings.effect(of: .spaceBarVisibility) == nil)
     }
 
+    @Test("another screen's own Always bar notes the bar's value")
+    func anyScreenDecides() {
+        var settings = apart()
+        settings.spaceBarStyle.setVisibility(.auto)
+        #expect(settings.effect(of: .spaceBarVisibility) == nil)
+        // Only screen 2's own App Bar is Always.
+        settings.scrolling.appBar.setVisibility(.always, on: "2")
+        #expect(
+            settings.effect(of: .spaceBarVisibility)
+                == SettingEffect(.besideAlwaysBar, playsAs: always)
+        )
+    }
+
+    @Test("another screen's own Always Space Bar notes the App Bar")
+    func anyScreenDecidesForTheAppBar() {
+        var settings = apart()
+        settings.setAppBarVisibility(.auto, in: .scrolling)
+        #expect(settings.effect(of: .appBarVisibility(.scrolling)) == nil)
+        settings.spaceBarStyle.setVisibility(.always, on: "2")
+        #expect(
+            settings.effect(of: .appBarVisibility(.scrolling))
+                == SettingEffect(.besideAlwaysBar, playsAs: always)
+        )
+    }
+
     @Test("the App Bar's note is its own layout's")
     func appBarPerLayout() {
         var settings = apart()
