@@ -69,7 +69,7 @@ extension KiwiCore {
     /// Ends Later's arrangement for `name`, nil for whichever
     /// profile it is: a Save that stored it, Use, and every end of
     /// the session's screen order.
-    func endSessionArrangement(for name: String? = nil) {
+    func endSessionArrangement(for name: String?) {
         guard let stored = profiles.sessionArrangement,
             name == nil || stored.profile == name
         else { return }

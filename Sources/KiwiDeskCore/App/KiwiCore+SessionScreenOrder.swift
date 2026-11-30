@@ -42,7 +42,7 @@ extension KiwiCore {
     /// Save that wrote it.
     func clearSessionScreenOrder() {
         profiles.setSessionScreenOrder(nil, for: nil)
-        endSessionArrangement()
+        endSessionArrangement(for: nil)
     }
 
     /// Clears the override once a Save stored `profile` in its order.

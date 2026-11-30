@@ -114,9 +114,12 @@ extension SettingsModel {
             cleanConfig.settings.keepScreenEdges(in: scope)
             // A count whose arrangement went takes its splits too
             // (#3644 ▸ data-model ruling 7).
-            // The connected count's live copy stays (Core keeps it).
+            // The live draft keeps the connected count's splits, as
+            // Core keeps the live copy's; a stored draft follows
+            // the file.
             if !draftScreenCounts.contains(monitors.count),
-                monitors.count != connectedScreenCount
+                editingProfile != nil
+                    || monitors.count != connectedScreenCount
             {
                 config.settings.dropAreas(count: monitors.count)
                 cleanConfig.settings.dropAreas(count: monitors.count)
