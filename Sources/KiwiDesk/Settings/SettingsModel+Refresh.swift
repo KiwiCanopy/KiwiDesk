@@ -17,6 +17,7 @@ extension SettingsModel {
         activeStandardTitle = core.profiles.currentStandardTitle
         profileDirty = core.profiles.isDirty
         let defaults = core.profiles.defaultIDs
+        connectedScreenCount = displays.count
         profileSummaries = core.profiles.allProfiles().map {
             profile in
             ProfileSummary(

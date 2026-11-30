@@ -48,6 +48,13 @@ extension ProfileManager {
         }
     }
 
+    /// Leaves `count` with no default on this Mac: the Screens
+    /// page's Ask each time (#3648).
+    func clearDefault(count: Int) throws {
+        guard machineFile().defaultProfiles[count] != nil else { return }
+        try updateMachine { $0.defaultProfiles[count] = nil }
+    }
+
     /// Records `profile` as last used with its count, for a
     /// deliberate act alone: an explicit load, a Profiles page
     /// pick, a Save as New — never an apply, a screen-change match
@@ -104,6 +111,24 @@ extension ProfileManager {
 }
 
 extension KiwiCore {
+    /// Sets this Mac's default for `count` screens to `name`, or
+    /// none for nil — the Screens page's "Default profile" row, a
+    /// deliberate act (#3648). `name` must be saved for `count`.
+    public func setDefaultProfile(_ name: String?, count: Int) throws {
+        guard let name else {
+            try profiles.clearDefault(count: count)
+            return
+        }
+        let profile = try profiles.read(name: name)
+        guard profile.monitorCount == count else {
+            throw ProfileSaveError.screenCountMismatch(
+                expected: profile.monitorCount,
+                live: count
+            )
+        }
+        try profiles.setDefault(name: name)
+    }
+
     /// Records the profile now stored as `name` as last used with
     /// its count, at a deliberate act alone (#3648): an explicit
     /// load, a Profiles page pick, a Save as New. The one caller of

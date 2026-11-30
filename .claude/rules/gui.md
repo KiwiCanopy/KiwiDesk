@@ -2092,7 +2092,12 @@ Obligations:
   A new kind of control on that glass extends that suite in the
   same change, and so does a control the glass composes from a
   file outside `Updates/` that calls neither modifier, which the
-  suite's file scan cannot see. A second `glassWindowGround` surface that needs the
+  suite's file scan cannot see. A control drawn inside a
+  `ScreenCardFrame`'s content stands on the card's opaque plate,
+  whose inks the contrast suite measures, and takes the Screens
+  page's own control there, not `UpdatePopUp` (owner, 2026-11-30,
+  #3648; `ScreenCardSharingTests` ▸ `badgeIsOnThePlate`,
+  `windowDrawsNoCopy`). A second `glassWindowGround` surface that needs the
   ground asks the owner before it is lifted out of Updates into a
   `docs/ui-patterns.md` convention (#3666 ruling).
 - **A tinted panel's text takes the hierarchical styles `panelGlassChrome`

@@ -10,6 +10,9 @@ enum ScreensKey: String, CaseIterable, Hashable {
     case placementUnavailable = "(state) monitors.placementUnavailable"
     /// The draft's renumber of the connected screens (#3647).
     case screenNumbers = "(state) monitors.screen_numbers"
+    /// This Mac's default profile for the connected count (#3648),
+    /// per Mac and written at once.
+    case defaultProfile = "(action) screens.default_profile"
 }
 
 extension ScreensKey {
@@ -28,6 +31,8 @@ extension ScreensKey {
             )
         case .fingerprints:
             return .row(.screens, .screenFingerprints, .showMore)
+        case .defaultProfile:
+            return .row(.screens, .newScreens, .atRest)
         case .placementUnavailable:
             return .row(
                 .screens,
@@ -54,6 +59,9 @@ extension ScreensKey {
             return .text("monitor_card.number.ax")
         case .orphanPinClear:
             return .text("monitors.clear_pin.label")
+        // Its label names the connected count (#3648).
+        case .defaultProfile:
+            return .dynamic
         case .fingerprints:
             return .text(
                 "monitors.advanced.title",

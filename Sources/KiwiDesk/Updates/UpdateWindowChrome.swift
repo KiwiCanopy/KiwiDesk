@@ -3,7 +3,7 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The one window every update answer shares (#1542, #1849),
-/// borrowed by the Standard notice (#3646): titled, not tiled —
+/// borrowed by the New Screen Setup window (#3648): titled, not tiled —
 /// it carries no `OwnWindowTiling` mark — not miniaturizable,
 /// closable, `UpdateWindowMetrics.width` wide and opening at its
 /// content between the ruled heights.

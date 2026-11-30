@@ -65,9 +65,31 @@ struct MonitorSetClaimSeamTests {
             // The tour's Continue onto the starter (#3294): an
             // explicit load the user chose on the Spaces step.
             "KiwiCore+TourStart.swift": 1,
+            // The New Screen Setup window's Use (#3648), after it
+            // stores the numbers the window showed.
+            "KiwiCore+MonitorSetClaim.swift": 1,
+        ],
+        "useForNewScreens(": [
+            // Declaration: the window's Use, a deliberate act that
+            // takes the connected setup from any holder (#3648).
+            "KiwiCore+MonitorSetClaim.swift": 1,
+            // Copy… and New Profile…, each Using what it made.
+            "KiwiCore+NewScreenSetup.swift": 2,
+            // The window's primary button.
+            "NewScreenSetupModel.swift": 1,
+        ],
+        "copyForNewScreens(": [
+            "KiwiCore+NewScreenSetup.swift": 1,
+            "NewScreenSetupModel.swift": 1,
+        ],
+        "newProfileForNewScreens(": [
+            "KiwiCore+NewScreenSetup.swift": 1,
+            "NewScreenSetupModel.swift": 1,
         ],
         "claimMonitorSet(": [
-            "KiwiCore+MonitorSetClaim.swift": 1,
+            // Declaration, and the New Screen Setup window's Use
+            // of the live profile, taken in place (#3648).
+            "KiwiCore+MonitorSetClaim.swift": 2,
             // The Profiles page's `+` pick.
             "SettingsModel+ScreenSetups.swift": 1,
         ],
@@ -77,6 +99,8 @@ struct MonitorSetClaimSeamTests {
             // The Settings Save. Keep writes layouts alone and
             // claims nothing (#1790, `keepLayouts`).
             "SettingsModel+Profiles.swift": 1,
+            // New Profile… in the New Screen Setup window (#3648).
+            "KiwiCore+NewScreenSetup.swift": 1,
         ],
         "saveProfile(": [
             // The one write door (#1249) and its callers: the two
@@ -129,18 +153,21 @@ struct MonitorSetClaimSeamTests {
         // one would hide the other's count.
         let names = files.map(\.lastPathComponent)
         #expect(Set(names).count == names.count)
+        // Whitespace-stripped, so a call wrapped after its `(`
+        // still counts.
         let sources = try files.map {
             (
                 $0.lastPathComponent,
                 SourceScan.stripComments(
                     try String(contentsOf: $0, encoding: .utf8)
-                )
+                ).filter { !$0.isWhitespace }
             )
         }
         for (door, allowed) in doorCallers {
+            let needle = door.filter { !$0.isWhitespace }
             var counts: [String: Int] = [:]
             for (name, source) in sources {
-                let hits = source.occurrences(of: door)
+                let hits = source.occurrences(of: needle)
                 if hits > 0 { counts[name] = hits }
             }
             #expect(

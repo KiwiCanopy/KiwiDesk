@@ -101,7 +101,8 @@ struct LiveSettingNoteTests {
             ],
             Comment(rawValue: "\(values)")
         )
-        #expect(values["LiveSettingNote.text"] == 4)
+        // 5 with #3648's New screens card, this Mac's default.
+        #expect(values["LiveSettingNote.text"] == 5)
     }
 
     /// General's title is the note as a second key, so the two are

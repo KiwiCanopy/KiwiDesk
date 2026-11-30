@@ -131,6 +131,13 @@ struct ScreenNumberFitTests {
             )
         )
         // The badge greys through the model's one predicate.
+        let pane = try SourceScan.normalizedFile(
+            SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent(
+                    "Sources/KiwiDesk/Settings/Components/Screens/"
+                        + "ScreenAreaPane.swift"
+                )
+        )
         let badge = try SourceScan.normalizedFile(
             SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(
@@ -139,10 +146,22 @@ struct ScreenNumberFitTests {
                 )
         )
         #expect(
-            badge.contains(
-                ".disabled(\ncurrent != number\n"
-                    + "&& !model.screenNumberFits("
-            )
+            badge.contains(".disabled(number != choice && !fits(choice))")
         )
+        // Each model door hands the predicate on: the band's badge,
+        // the card menu's items and the whole card's header.
+        for (type, file) in [
+            ("struct ScreenNumberBadge", badge),
+            ("struct ScreenNumberItems", badge),
+            ("struct ScreenAreaPane", pane),
+        ] {
+            let body = try #require(
+                SourceScan.declarationBody(after: type, in: file)
+            )
+            #expect(
+                body.contains("model.screenNumberFits("),
+                Comment(rawValue: type)
+            )
+        }
     }
 }

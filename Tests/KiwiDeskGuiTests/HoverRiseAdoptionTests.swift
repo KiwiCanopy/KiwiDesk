@@ -30,7 +30,10 @@ struct HoverRiseAdoptionTests {
                 "Components/Looks/PaletteTile.swift",
                 ".hoverRise(risen&&rises,in:"
             ),
-            ("Components/Screens/ScreenCard.swift", ".hoverRise(risen,in:"),
+            (
+                "Components/Screens/ScreenCardFrame.swift",
+                ".hoverRise(risen,in:"
+            ),
         ] {
             let source = try squashed(path)
             #expect(source.contains(needle), Comment(rawValue: path))
@@ -46,6 +49,11 @@ struct HoverRiseAdoptionTests {
             )
             #expect(!source.contains("chipRest"), Comment(rawValue: path))
         }
+        // The Settings card hands its pointer state to the shared
+        // frame, or the frame's rise answers nothing there (#3648).
+        let card = try squashed("Components/Screens/ScreenCard.swift")
+        #expect(card.contains("risen:risen,"))
+        #expect(card.contains("edgeHovers:risen&&"))
     }
 
     /// `offset` before `contentShape`: a hit area that rose with the

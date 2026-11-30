@@ -13,7 +13,7 @@ import Testing
 ///
 /// The subject is the glass, not a folder: the Updates files and
 /// any other file that draws `updateWindowGround()` or
-/// `updateFooterBar()` (the Standard notice). Three control kinds
+/// `updateFooterBar()` (the New Screen Setup window). Three control kinds
 /// are held — a pop-up, an action button, the tab strip's
 /// segments; a further kind on this glass extends this suite.
 /// Off the main actor: one read of the source tree.
@@ -52,8 +52,8 @@ struct UpdateControlGroundTests {
         }
         #expect(found.count >= 25, "scanned \(found.count) files")
         #expect(
-            found.contains { $0.0 == "StandardFallbackView.swift" },
-            "the scan no longer reaches the Standard notice"
+            found.contains { $0.0 == "NewScreenSetupView.swift" },
+            "the scan no longer reaches the New Screen Setup window"
         )
         return found
     }

@@ -313,8 +313,8 @@ public final class KiwiCore {
     public var onLiveProfileWritten: LiveProfileWrite = { _, _ in }
     public var onShortcutsDropped: ShortcutsDropped = { _ in }
     public var onShortcutsAdded: ShortcutsAdded = { _ in }
-    /// A screen change composed the Standard (#3646).
-    public var onStandardFallback: StandardFallbackComposed = { _ in }
+    /// A screen change owes a New Screen Setup answer (#3648).
+    public var onNewScreenSetup: NewScreenSetupAsked = { _, _ in }
     /// A verb saved or deleted a look (#1685): Settings re-reads.
     public var onLookLibraryChanged: @MainActor () -> Void = {}
     /// An outside rule write landed (#1685): a draft adopts it.

@@ -146,8 +146,8 @@ extension View {
     /// The regular glass adapts to the backdrop, not the appearance:
     /// text drawn on it takes `.primary` / `.secondary`, which the
     /// page fallback resolves to `ink` / `ink2`; text on a card
-    /// keeps a concrete `SettingsTheme` ink (#3650). The #3646
-    /// notice shares this ground.
+    /// keeps a concrete `SettingsTheme` ink (#3650). The New Screen
+    /// Setup window (#3648) shares this ground.
     func updateWindowGround() -> some View {
         // The tint BELOW the glass, so the ground sits outside the
         // tinted environment (gui.md, as `JumpPanelView`).

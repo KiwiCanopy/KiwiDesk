@@ -143,7 +143,7 @@ struct ReduceMotionReachTests {
         "LookPicker/LookPickerController.swift": (1, "its seam, at show"),
         "Settings/SettingsWindowController.swift":
             (1, "SettingsView writes macOS's setting, live"),
-        "StandardNotice/StandardFallbackNotice.swift":
+        "NewScreenSetup/NewScreenSetupWindow.swift":
             (1, "a measuring probe; the window is UpdateWindowChrome's"),
         "Shortcuts/KeySequenceHintController.swift":
             (1, "ReduceMotion.isOn at draw"),

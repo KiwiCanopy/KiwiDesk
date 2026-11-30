@@ -12,13 +12,50 @@ struct ScreenNumberBadge: View {
     var body: some View {
         // Nil only for a screen outside a stale draft order.
         if let number = model.screenNumber(of: display) {
-            menu(Self.face(number))
+            let anyFits = model.anyScreenOrderFits
+            ScreenNumberMenu(
+                number: number,
+                count: model.screenNumberCount,
+                label: L("monitor_card.number.ax", "Screen number"),
+                fits: {
+                    model.screenNumberFits(
+                        $0,
+                        for: display,
+                        anyFits: anyFits
+                    )
+                },
+                pick: { model.useScreenNumber($0, for: display) }
+            )
         }
     }
 
-    private func menu(_ face: String) -> some View {
+    /// "Screen N".
+    static func face(_ number: Int) -> String {
+        L("monitor_card.number_badge", "Screen %1$d", number)
+    }
+}
+
+/// The number pull-down itself, draft-free, so the Screens page and
+/// the New Screen Setup window draw one badge (#3648 ▸ owner,
+/// 2026-11-30): `number`'s face, and a choice per number that `fits`
+/// greys.
+struct ScreenNumberMenu: View {
+    let number: Int
+    let count: Int
+    /// The control's VoiceOver name.
+    let label: String
+    let fits: (Int) -> Bool
+    let pick: (Int) -> Void
+
+    var body: some View {
+        let face = ScreenNumberBadge.face(number)
         Menu {
-            ScreenNumberItems(model: model, display: display)
+            ScreenNumberChoices(
+                number: number,
+                count: count,
+                fits: fits,
+                pick: pick
+            )
         } label: {
             Text(face)
         }
@@ -26,13 +63,8 @@ struct ScreenNumberBadge: View {
         .neutralMenuLabel()
         .menuTriggerHover()
         .fixedSize()
-        .accessibilityLabel(L("monitor_card.number.ax", "Screen number"))
+        .accessibilityLabel(label)
         .accessibilityValue(face)
-    }
-
-    /// "Screen N".
-    static func face(_ number: Int) -> String {
-        L("monitor_card.number_badge", "Screen %1$d", number)
     }
 }
 
@@ -79,25 +111,36 @@ struct ScreenNumberItems: View {
     let display: Display
 
     var body: some View {
-        let current = model.screenNumber(of: display)
         let anyFits = model.anyScreenOrderFits
-        ForEach(1...max(model.screenNumberCount, 1), id: \.self) { number in
+        ScreenNumberChoices(
+            number: model.screenNumber(of: display),
+            count: model.screenNumberCount,
+            fits: {
+                model.screenNumberFits($0, for: display, anyFits: anyFits)
+            },
+            pick: { model.useScreenNumber($0, for: display) }
+        )
+    }
+}
+
+/// A choice per number, checkmarked at `number`; a number that does
+/// not `fit` greys (#3647).
+struct ScreenNumberChoices: View {
+    let number: Int?
+    let count: Int
+    let fits: (Int) -> Bool
+    let pick: (Int) -> Void
+
+    var body: some View {
+        ForEach(1...max(count, 1), id: \.self) { choice in
             Toggle(
-                L("monitor_card.number.use", "Use as Screen %1$d", number),
+                L("monitor_card.number.use", "Use as Screen %1$d", choice),
                 isOn: Binding(
-                    get: { current == number },
-                    set: { _ in model.useScreenNumber(number, for: display) }
+                    get: { number == choice },
+                    set: { _ in pick(choice) }
                 )
             )
-            // A number whose split cannot fit here greys (#3647).
-            .disabled(
-                current != number
-                    && !model.screenNumberFits(
-                        number,
-                        for: display,
-                        anyFits: anyFits
-                    )
-            )
+            .disabled(number != choice && !fits(choice))
         }
     }
 }

@@ -9962,9 +9962,31 @@ in this order:
    connected screens' numbering under it, so it loads clean from
    then on.
    :::
-4. **Built-in Standard** — no saved profile for that count → a built-in
-   positional layout composes silently; screens beyond its plan each
-   get one space, so no screen is ever blank.
+4. **No default** — no profile holds these screens and this Mac has
+   no default for the count → the built-in Standard composes; screens
+   beyond its plan each get one space, so no screen is ever blank.
+
+   :::unreleased
+   With no default, a GUI-managed config asks in the **New Screen
+   Setup** window which profile these screens use and which screen
+   is which number, every time a setup no profile holds connects —
+   never on a same-count reconnect such as a wake. Until you answer,
+   the profile last used on this Mac with that many screens runs,
+   dirty and without taking the setup, else the Standard above.
+   **Use** saves the setup, in the numbers the window shows, under
+   the profile and takes it from any other holder, as
+   `load_profile` does; **Later** saves nothing. A profile counts
+   as last used when `load_profile` or the Profiles page loads it,
+   when a new name is saved, or when the window's Use takes it —
+   never when a Desktop binding, a default or a screen change loads
+   it. When screens connect and a Desktop binding loads a profile
+   that holds no setup for them, and no other profile holds them,
+   the window offers only Use and Later; a binding's load on a
+   Desktop switch never asks. While the first-launch tour is open
+   the window waits for the next connection. Settings ▸ Screens ▸
+   **New screens** sets or clears this Mac's default for the
+   connected count.
+   :::
 
    The Standard only *owns tiling* when the config is GUI-managed: a
    `gui.json` sidecar exists *and* `init.lua` holds no code touching
@@ -9972,8 +9994,10 @@ in this order:
    your Lua-declared tiling stays authoritative and spaces are only
    placed on screens: by their Screen pins, else by number.
 
-On a setup of its count it does not hold — a count default, or the
-live profile staying on after a screen change — a profile numbers
+On a setup of its count it does not hold — a count default, the
+profile last used with the count until the New Screen Setup window
+is answered, or the live profile staying on after a screen change —
+a profile numbers
 the screens left to right, ties top to bottom, and its Screen pins
 apply in that order.
 

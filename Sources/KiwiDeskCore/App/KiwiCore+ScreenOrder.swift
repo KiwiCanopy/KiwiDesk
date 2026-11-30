@@ -65,18 +65,7 @@ extension KiwiCore {
     func numberedScreens(
         _ displays: [Display]
     ) -> [(number: Int, display: Display)] {
-        var left = displays.sorted(by: ScreenOrder.precedes)
-        var result: [(number: Int, display: Display)] = []
-        let order = liveScreenOrder
-        for (index, fingerprint) in order.fingerprints.enumerated() {
-            guard
-                let at = left.firstIndex(where: {
-                    $0.fingerprint == fingerprint
-                })
-            else { continue }
-            result.append((index + 1, left.remove(at: at)))
-        }
-        return result
+        Self.numbered(displays, in: liveScreenOrder)
     }
 
     /// The connected screen numbered `number`, nil where none is.

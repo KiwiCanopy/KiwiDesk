@@ -126,7 +126,11 @@ extension SettingsModel {
     /// ONE derivation, because the picture reads it twice — the
     /// tray and the "main" badge; a second derivation by
     /// fingerprint produced two answers on a twin-screen desk.
-    var mainDisplay: Display? {
+    var mainDisplay: Display? { Self.mainDisplay(among: displays) }
+
+    /// The main screen among `displays`, the one derivation the
+    /// Screens picture and the New Screen Setup window share (#3648).
+    static func mainDisplay(among displays: [Display]) -> Display? {
         let mainID = PositionalDisplays.liveMainID
         return displays.first { $0.id == mainID }
             ?? PositionalDisplays.ordered(

@@ -796,13 +796,26 @@ The rungs, in order:
    saving a profile never does. When it loads after you connect
    screens, it saves them under it.
    :::
-4. A **built-in Standard** for that screen count, or a line
-   saying nothing matches.
+4. With no default, a **built-in Standard** for that screen
+   count, or a line saying nothing matches.
 
-A new hardware combination therefore uses the Standard and marks
-the profile dirty until you Save on it; a profile saved for two
-*different* screens sorts after your exact matches but before
-one-screen profiles.
+   :::unreleased
+   With no default, the **New Screen Setup** window asks which
+   profile these screens use and which screen is which number,
+   each time screens no profile holds connect. Until you answer,
+   the profile you last used here with that many screens runs,
+   else the Standard. Settings ▸ Screens ▸ **New screens** sets
+   this Mac's default instead of asking.
+   :::
+
+A profile saved for two *different* screens sorts after your
+exact matches but before one-screen profiles.
+
+:::unreleased
+A new hardware combination runs the profile you last used with
+that many screens, or the Standard, marked dirty until you answer
+the New Screen Setup window or Save on it.
+:::
 
 ### The Profile Banner
 

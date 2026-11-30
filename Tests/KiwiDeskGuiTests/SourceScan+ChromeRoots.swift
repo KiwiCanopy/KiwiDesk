@@ -43,7 +43,8 @@ enum ChromeScanRoots {
     ///
     /// Jump joined in the change that created it (#1875): its
     /// panel draws a selection fill and plain buttons. LookPicker
-    /// joined in the change that created it (#3038).
+    /// joined in the change that created it (#3038), NewScreenSetup
+    /// in the change that replaced the Standard notice (#3648).
     static let paths = [
         "Sources/KiwiDesk/Settings",
         "Sources/KiwiDesk/Onboarding",
@@ -53,7 +54,7 @@ enum ChromeScanRoots {
         "Sources/KiwiDesk/CuePlate",
         "Sources/KiwiDesk/Jump",
         "Sources/KiwiDesk/LookPicker",
-        "Sources/KiwiDesk/StandardNotice",
+        "Sources/KiwiDesk/NewScreenSetup",
     ]
 
     static func urls(from filePath: String) -> [URL] {

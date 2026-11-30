@@ -137,6 +137,8 @@ final class SettingsModel: ObservableObject {
     @Published var writeLatch: NewerFormatOnDisk?
     /// Saved profiles' rows: setups, screen count, matches (#36).
     @Published var profileSummaries: [ProfileSummary] = []
+    /// The screen count `profileSummaries` was read against (#3648).
+    @Published var connectedScreenCount = 0
     /// Every stored screen setup, Core's order (#3324).
     @Published var knownSetups: [KnownMonitorSet] = []
     /// Un-decodable profiles shown greyed with reveal and delete

@@ -37,7 +37,7 @@ struct SettingsThemeMetricTests {
         "panelPlateRadius": "BarsPanelPreview.swift",
         "disclosureRadius": "SettingsDisclosure.swift",
         "chipRadius": "Chips.swift",
-        "screenCardStroke": "ScreenCard.swift",
+        "screenCardStroke": "ScreenCardFrame.swift",
         "screenCardStrokeSelected": "ScreenAreaPane.swift",
         "screenStandScale": "ScreenArrangement+Areas.swift",
         "screenStandMin": "ScreenArrangement+Areas.swift",

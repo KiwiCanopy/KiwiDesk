@@ -429,7 +429,10 @@ synonym:
   copy names it "Screen 2", through the `monitor_card.number_badge`
   frame, and never a bare numeral, which reads as a count — except in
   the save pill's "Screen numbers" row, whose label names the noun
-  for every entry ("1 LG UltraWide · 2 Studio Display"). A sentence
+  for every entry ("1 LG UltraWide · 2 Studio Display"), and the New
+  Screen Setup window's tags ("keeps 1, as in Desk", "new · takes
+  2"), which sit beside the card's large screen number (owner,
+  2026-11-30, #3648). A sentence
   naming a pinned number says "Screen N"; one naming the physical
   screen says its name. Where every setup has its own Screen 1 —
   Known screen setups — copy names screens by name alone.

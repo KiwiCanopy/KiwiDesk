@@ -106,6 +106,11 @@ struct ScreensChromeWiringTests {
         let card = try squashed(
             "Components/Screens/ScreenCard.swift"
         )
+        // The card's border is drawn by the frame it shares with the
+        // New Screen Setup window (#3648).
+        let frame = try squashed(
+            "Components/Screens/ScreenCardFrame.swift"
+        )
         let pane = try squashed(
             "Components/Screens/ScreenAreaPane.swift"
         )
@@ -113,18 +118,18 @@ struct ScreensChromeWiringTests {
             pane.contains(
                 "lineWidth:SettingsTheme.screenCardStrokeSelected"
             )
-                && card.contains(
-                    "lineWidth:edge?SettingsTheme.hoverEdgeStroke"
+                && frame.contains(
+                    "lineWidth:edgeHovers?SettingsTheme.hoverEdgeStroke"
                         + ":SettingsTheme.screenCardStroke)"
                 )
                 // A split card's outline stays at rest; its panes
                 // take the hover edge (#3517).
                 && card.contains(
-                    "letedge=risen&&model.areaSplit(of:display)==nil"
+                    "edgeHovers:risen&&model.areaSplit(of:display)==nil"
                 ),
             Comment(
                 rawValue:
-                    "ScreenCard's border no longer takes both "
+                    "The card frame's border no longer takes both "
                     + "weights from SettingsTheme"
             )
         )

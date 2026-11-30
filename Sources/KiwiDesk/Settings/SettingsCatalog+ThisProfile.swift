@@ -130,6 +130,11 @@ struct ScreensControls: Sendable {
         "monitors.orphan_pins.title",
         "Pinned Spaces waiting for a screen"
     )
+    /// This Mac's default profile per screen count (#3648).
+    let newScreens = SettingsControl(
+        "screens.new_screens.title",
+        "New screens"
+    )
     let screenFingerprints = SettingsDrawer(
         "monitors.advanced.title",
         "Screen fingerprints"
