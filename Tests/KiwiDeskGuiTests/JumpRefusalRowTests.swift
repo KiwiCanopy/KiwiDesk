@@ -52,13 +52,13 @@ struct JumpRefusalRowTests {
         #expect(picked.isEmpty)
         #expect(
             spoken == [
-                "Can't swap: Floating",
+                "Can't be swapped",
                 "Can't move here: Full Screen",
                 "Can't move here: Full Screen",
             ]
         )
         model.handle(.quickSwap(0), repeated: false)
-        #expect(spoken.last == "Can't swap: Floating")
+        #expect(spoken.last == "Can't be swapped")
         #expect(model.revealedRow == 0)
         // A jump is never refused here.
         model.handle(.pick(moveHere: false), repeated: false)
@@ -199,7 +199,7 @@ struct JumpRefusalRowTests {
             shiftHeld: shift,
             optionHeld: option,
             wayHere: nil,
-            refusal: JumpRowRefusal(swap: "Floating", move: "Sticky"),
+            refusal: JumpRowRefusal(swap: "Can't be swapped", move: "Sticky"),
             onActivate: { _ in },
             pickModifiers: { [] }
         )
@@ -207,10 +207,13 @@ struct JumpRefusalRowTests {
 
     @Test("the reason shows on the row its modifier speaks for")
     func reasonFollowsTheModifier() {
-        #expect(row(owns: true, option: true).shownRefusal == "Floating")
+        #expect(
+            row(owns: true, option: true).shownRefusal
+                == "Can't be swapped"
+        )
         #expect(
             row(owns: true, shift: true, option: true).shownRefusal
-                == "Floating"
+                == "Can't be swapped"
         )
         #expect(row(owns: true, shift: true).shownRefusal == "Sticky")
         #expect(row(owns: false, option: true).shownRefusal == nil)
