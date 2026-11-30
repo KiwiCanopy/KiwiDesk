@@ -444,7 +444,7 @@ twice, was a question the user answered twice. The argument is
   `splitIsTwoPlans` through the live plan).
 - **Cut a strip's end inset in `ShelfGeometry.strip` alone, along
   its length, from the one `KiwiShelf.stripEndInset`** (#3723) —
-  the outer margin wherever a plate draws, else 0 — so the plate, the
+  the outer margin, under every fit and style — so the plate, the
   runs, the pocket slot, the handles and the click strip move
   together; never inset the plate or a preview beside it, and
   never let the inset reach `ShelfReservation`, which carves the
