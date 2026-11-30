@@ -10040,7 +10040,7 @@ in this order:
    profile's Screen pins for that many screens, and takes the setup
    from any other holder, as `load_profile` does. **Later** saves nothing and
    runs what the window shows for the session on these screens,
-   until a profile is loaded or saved. A profile counts
+   until a profile is loaded or the arrangement is saved. A profile counts
    as last used when `load_profile` or the Profiles page loads it,
    when a new name is saved, or when the window's Use takes it —
    never when a Desktop binding, a default or a screen change loads
