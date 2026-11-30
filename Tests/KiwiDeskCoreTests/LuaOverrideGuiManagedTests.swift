@@ -76,6 +76,29 @@ struct LuaOverrideGuiManagedTests {
         #expect(rows(core) == ["focus_wrap": "gui.json"])
     }
 
+    /// A float guess Lua sets is read off the base it declared, not
+    /// the live guess the load keeps until its tail.
+    @Test func floatGuessNamesTheSidecar() throws {
+        let core = try core()
+        let lua = "KiwiDesk.set_float_automatically(false)"
+        try load(core, lua)
+        try load(core, lua)
+        #expect(rows(core) == ["float_automatically": "gui.json"])
+    }
+
+    /// Control: a live guess Lua never set lists nothing.
+    @Test func keptGuessIsSilent() throws {
+        let core = try core()
+        let lua = "kiwishelf.set_dim_factor(0.3)"
+        try load(core, lua)
+        core.installFloatRules(
+            FloatRules([], guess: FloatGuess(enabled: false))
+        )
+        try load(core, lua)
+        try #require(core.eventLoop.floatRules.guess.enabled)
+        #expect(rows(core).isEmpty)
+    }
+
     /// Control: Lua putting the value `gui.json` stores is silent.
     @Test func sidecarSameValueIsSilent() throws {
         let core = try core()

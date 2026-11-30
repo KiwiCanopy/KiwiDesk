@@ -17,8 +17,8 @@ extension KiwiCore {
     ) -> [ConfigIssue] {
         let final = keepDocument
         let base = TilingSettings().keepJSON ?? .null
-        // The reset keeps the live guess and the run starts from the
-        // default base, so the run is diffed against that.
+        // The run's float guess is its base, which starts from the
+        // default (`luaRunDocument`).
         let before = KeepPointer.setting(
             .bool(FloatGuess.enabledByDefault),
             at: [KeepRoot.floatAutomatically],
@@ -45,6 +45,17 @@ extension KiwiCore {
                 )
             }
         }
+    }
+
+    /// The keep document as the `init.lua` run left it: the float
+    /// guess is the base the run declared, which a load's verbs
+    /// write in place of the live guess the reset keeps.
+    var luaRunDocument: JSONValue {
+        KeepPointer.setting(
+            .bool(globalRuleBase.floatAutomatically),
+            at: [KeepRoot.floatAutomatically],
+            in: keepDocument
+        )
     }
 
     /// Whether the apply moved a leaf Lua set. A layout leaf counts
@@ -124,9 +135,10 @@ extension KiwiCore {
         switch winner {
         case .profile(let name): return "\(name).json"
         case .standard:
-            // Its rules are `gui.json`'s, its settings built in save
-            // the look it wears.
-            guard isGuiManaged else { return nil }
+            // Its rules are `gui.json`'s; its layouts and settings
+            // are built in, save the look it wears.
+            guard isGuiManaged, path.first != KeepRoot.spaceModes
+            else { return nil }
             guard path.first == KeepRoot.settings else { return "gui.json" }
             let look = KeepJudge.isLookLeaf(Array(path.dropFirst()))
             return look ? "gui.json" : nil

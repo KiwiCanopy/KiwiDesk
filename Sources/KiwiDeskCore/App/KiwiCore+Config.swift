@@ -159,7 +159,7 @@ extension KiwiCore {
         // own override via apply(profile:) (#55 phase 6).
         let luaSet: JSONValue
         if isGuiManaged {
-            luaSet = keepDocument
+            luaSet = luaRunDocument
             applyStructuredConfig()
             // Seed GUI-only spaces before the active profile
             // (below) or a monitor change ensures its own on
@@ -171,7 +171,7 @@ extension KiwiCore {
             captureLuaKeybindings(from: fresh)
             applyLuaSpaceOrder(declaredOrder)
             // Its globals are Lua's own too.
-            luaSet = keepDocument
+            luaSet = luaRunDocument
         }
         // Lua declarations are only the global base. Put the
         // active profile's tiling and sparse behavior overrides
