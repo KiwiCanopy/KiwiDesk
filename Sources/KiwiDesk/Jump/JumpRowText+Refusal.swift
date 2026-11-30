@@ -8,8 +8,10 @@ extension JumpRowText {
     /// Swap here's reason: the row's window's state, or yours.
     static func refusal(_ block: JumpSwapBlock) -> String {
         switch block {
+        // A float the trade cannot tile, or a pair of floats
+        // (#2887): the refusal itself, since no one state names it.
         case .floating:
-            L("jump.place.swap_block.floating", "Floating")
+            L("jump.place.swap_block.cannot_swap", "Can't be swapped")
         case .fullScreen:
             L("jump.status.fullscreen", "Full Screen")
         case .sticky:
@@ -29,7 +31,10 @@ extension JumpRowText {
         case .yours:
             L("jump.place.swap_block.yours", "Your window")
         case .yoursFloating:
-            L("jump.place.swap_block.yours_floating", "Yours is floating")
+            L(
+                "jump.place.swap_block.yours_cannot_swap",
+                "Yours can't be swapped"
+            )
         case .yoursFullScreen:
             L(
                 "jump.place.swap_block.yours_full_screen",
@@ -50,9 +55,19 @@ extension JumpRowText {
         }
     }
 
-    /// What VoiceOver hears for a refused press (Ruling 8).
+    /// What VoiceOver hears for a refused press (Ruling 8): a label
+    /// that already says the swap is off is read alone (#2887).
     static func swapRefusedSpoken(_ block: JumpSwapBlock) -> String {
-        L("jump.ax.swap_refused", "Can't swap: %1$@", refusal(block))
+        // No `default`: a new reason decides whether its label
+        // already says the swap is off.
+        switch block {
+        case .floating, .yoursFloating:
+            refusal(block)
+        case .fullScreen, .sticky, .pocketed, .unfiled, .minimized,
+            .hiddenApp, .otherDesktop, .yours, .yoursFullScreen,
+            .yoursSticky, .nothingHere:
+            L("jump.ax.swap_refused", "Can't swap: %1$@", refusal(block))
+        }
     }
 
     static func moveRefusedSpoken(_ block: JumpMoveBlock) -> String {

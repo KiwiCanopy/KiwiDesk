@@ -16905,6 +16905,16 @@ once (none under Reduce Motion), the refusal sound plays where it is
 on, and VoiceOver hears "Can't swap: …". Refusal and dead-end
 feedback stay apart (#435/#436), so the panel never shakes.
 
+*Amended (#2887, owner 2026-11-30): a refused float says it can't
+be swapped.* Once a float `make_tiled` would tile trades its frame
+for a slot, the floats left refused (one detection keeps floating,
+or a pair) have no single state to name, and "Floating" read as the
+reason a trade now overcomes. Their rows read "Can't be swapped" and
+"Yours can't be swapped" instead. VoiceOver reads those two labels
+alone, since the frame would say "Can't swap" twice; every other
+reason keeps it. "Stays floating" was refused: it reads as a window
+that swaps and stays floating.
+
 *Amended (#3249, owner via the ui-designer, 2026-11-12): Swap here
 has its own hint beside Move here*, worded at rest so it is found
 without holding ⌥; Move here no longer reads Swap here under ⌥, and
