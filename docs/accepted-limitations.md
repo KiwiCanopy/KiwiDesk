@@ -145,6 +145,17 @@ lower of their two numbers, and a Space pinned to the second twin
 lands on the first after a Save. On another setup of that count the
 pin follows that lower number
 ([#3647](https://github.com/KiwiCanopy/KiwiDesk/issues/3647)).
+
+:::unreleased
+A pair of twins and a twin used alone are setups of two different
+screen counts, and a profile keeps a separate arrangement for each
+count ([#3644](https://github.com/KiwiCanopy/KiwiDesk/issues/3644)).
+So a Screen pin made with both twins connected does not follow a
+twin used alone: on one screen the profile's Spaces are placed as
+Spaces with no pin until it has an arrangement for one screen. The
+same holds for a split and for the bars' and the pocket's
+per-screen values.
+:::
 The same holds for a split: both twins draw the lower number's, and
 the higher number's own split shows only on a setup where that
 number has a screen of its own. At the upgrade, a split is kept
