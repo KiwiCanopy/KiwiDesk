@@ -58,9 +58,21 @@ struct ScreenCardSharingTests {
         #expect(!flatPicture.contains(".stroke"))
         #expect(!flatPicture.contains("SettingsTheme.sunken"))
         #expect(!flatPicture.contains(".background("))
-        // The number is drawn only by the header's badge; a second,
-        // larger copy beside it was dropped (owner, 2026-11-30).
-        #expect(!flatPicture.contains("Text(\"\\(screen.number)"))
+        // The header's badge is the card's one drawing of the number
+        // (owner, 2026-11-30, #3648). An allow-list of the picture's
+        // texts, so no spelling or alias of the number slips past; it
+        // trades a new text owing an entry here.
+        let texts = flatPicture.components(separatedBy: "Text(")
+            .dropFirst()
+        #expect(!texts.isEmpty)
+        for text in texts {
+            #expect(
+                ["line)", "tag)", "screen.spaces"].contains {
+                    text.hasPrefix($0)
+                },
+                Comment(rawValue: "an unlisted Text(\(text.prefix(30))")
+            )
+        }
     }
 
     /// The Settings card draws no plate or outline beside the frame.
