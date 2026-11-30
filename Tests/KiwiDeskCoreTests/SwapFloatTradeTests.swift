@@ -151,6 +151,8 @@ struct SwapFloatTradeTests {
             pid: 900_002,
             frame: back
         )
+        // A capture beside it never outranks the return.
+        core.tiler.seedStash(WindowID(3), frame: Self.parkedFrame)
         #expect(core.execute("swap", args: [.number(3)]).isSuccess)
         #expect(frames[WindowID(2)] == back)
         #expect(core.state.floatFrames[WindowID(3)]?.frame == back)
@@ -186,6 +188,37 @@ struct SwapFloatTradeTests {
         #expect(!floats(core, 3))
         #expect(floats(core, 4))
         #expect(frames[WindowID(4)] == Self.floatFrame)
+    }
+
+    /// A window arriving from a parked Space still reads its corner;
+    /// a write would leave the stranded-float net to re-centre it,
+    /// so the restore delivers the frame (device, 2026-11-30).
+    @Test("a parked arrival is seeded, never written over its corner")
+    func parkedArrivalIsSeeded() throws {
+        var frames: [WindowID: CGRect] = [:]
+        let core = Self.makeCore { frames[$0] = $1 }
+        // The park's own screen seam, pinned (#878).
+        let screen = CGRect(x: 0, y: 0, width: 1600, height: 1000)
+        core.tiler.allScreenBounds = { [screen] }
+        let corner = TilingEngine.stashFrame(
+            CGRect(x: 0, y: 0, width: 600, height: 400),
+            in: screen,
+            corner: .bottomRight
+        )
+        try #require(core.tiler.looksStashed(corner))
+        core.state.apply(.windowResized(WindowID(4), corner))
+        frames = [:]
+        let response = core.execute(
+            "swap",
+            args: [.number(3), .number(4)]
+        )
+        #expect(response.isSuccess)
+        #expect(frames[WindowID(4)] == nil)
+        // Seeded, then sent by the trade's own pass.
+        let sent =
+            core.tiler.stashOriginal(WindowID(4))
+            ?? core.tiler.recentInstantTarget(WindowID(4))
+        #expect(sent == Self.floatFrame)
     }
 
     @Test("a floating Space's member trades with no flag written")

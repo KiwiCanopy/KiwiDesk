@@ -51,7 +51,8 @@ extension KiwiCore {
     /// Places `id` at a traded float's `frame` (#2887 ▸ Ruling 4),
     /// whatever `float_placement` says: confined to its placement
     /// region at no less than its minimum, seeded on a Space no
-    /// screen shows, else written as a state change. Returns
+    /// screen shows or for a window still parked, else written as
+    /// a state change. Returns
     /// whether it wrote or seeded.
     @discardableResult
     func placeFloating(_ id: WindowID, at frame: CGRect) -> Bool {
@@ -68,7 +69,10 @@ extension KiwiCore {
                 height: bound?.minHeight ?? 0
             )
         )
-        if placementIsSeed(id) {
+        // A window still at its park — arriving from a Space no
+        // screen showed — is delivered by the restore, or the
+        // stranded-float net reads the corner and re-centres it.
+        if placementIsSeed(id) || tiler.looksStashed(window.frame) {
             seedPlacement(id, target)
             return true
         }
