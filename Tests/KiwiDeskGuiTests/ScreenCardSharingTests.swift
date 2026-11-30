@@ -58,6 +58,9 @@ struct ScreenCardSharingTests {
         #expect(!flatPicture.contains(".stroke"))
         #expect(!flatPicture.contains("SettingsTheme.sunken"))
         #expect(!flatPicture.contains(".background("))
+        // The number is drawn only by the header's badge; a second,
+        // larger copy beside it was dropped (owner, 2026-11-30).
+        #expect(!flatPicture.contains("Text(\"\\(screen.number)"))
     }
 
     /// The Settings card draws no plate or outline beside the frame.
