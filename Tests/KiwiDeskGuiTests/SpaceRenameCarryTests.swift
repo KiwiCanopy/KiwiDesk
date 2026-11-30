@@ -1,0 +1,103 @@
+import Foundation
+import Testing
+
+@testable import KiwiDesk
+@testable import KiwiDeskCore
+
+/// A Settings rename is logged for the Save (#3644): the draft holds
+/// one screen count's pins, so `SettingsModel.renameSpace` records
+/// stored id → draft id and the Save hands Core what still holds.
+/// Every Settings door that renames a Space takes it, never
+/// `config.renameSpace` beside it, or that rename loses its pins at
+/// the other counts on Save.
+@MainActor
+@Suite("A Settings rename carries its pins (#3644)")
+struct SpaceRenameCarryTests {
+    private let a = SpaceID("A")
+    private let b = SpaceID("B")
+
+    private func model() -> SettingsModel {
+        let model = makeTestModel()
+        model.config.spaces = [a, b]
+        model.cleanConfig = model.config
+        return model
+    }
+
+    @Test("a rename is carried from the stored id")
+    func renameIsCarried() {
+        let model = model()
+        #expect(model.renameSpace(from: a, to: SpaceID("Mail")))
+        #expect(model.spaceRenamesToCarry == [a: SpaceID("Mail")])
+    }
+
+    @Test("a chain carries from the stored id to the last name")
+    func chainCarries() {
+        let model = model()
+        model.renameSpace(from: a, to: SpaceID("Mail"))
+        model.renameSpace(from: SpaceID("Mail"), to: SpaceID("Post"))
+        #expect(model.spaceRenamesToCarry == [a: SpaceID("Post")])
+    }
+
+    @Test("a swap through a spare name carries both ways")
+    func swapCarries() {
+        let model = model()
+        model.renameSpace(from: a, to: SpaceID("tmp"))
+        model.renameSpace(from: b, to: a)
+        model.renameSpace(from: SpaceID("tmp"), to: b)
+        #expect(model.spaceRenamesToCarry == [a: b, b: a])
+    }
+
+    @Test("renaming back carries nothing")
+    func renameBackCarriesNothing() {
+        let model = model()
+        model.renameSpace(from: a, to: SpaceID("Mail"))
+        model.renameSpace(from: SpaceID("Mail"), to: a)
+        #expect(model.spaceRenamesToCarry.isEmpty)
+    }
+
+    @Test("a refused rename logs nothing")
+    func refusedLogsNothing() {
+        let model = model()
+        #expect(!model.renameSpace(from: a, to: b))
+        #expect(model.screenNumbering.renamedSpaces.isEmpty)
+    }
+
+    @Test("config.renameSpace( is spelled only in the rename door")
+    func oneRenameDoor() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk")
+        var hits: [String: Int] = [:]
+        for file in try SourceScan.swiftSources(under: root) {
+            let source = SourceScan.stripComments(
+                try String(contentsOf: file, encoding: .utf8)
+            )
+            let count = source.occurrences(of: "config.renameSpace(")
+            guard count > 0 else { continue }
+            hits[file.lastPathComponent] = count
+        }
+        #expect(hits == ["SettingsModel+SpaceRename.swift": 1])
+    }
+
+    @Test("both Save doors hand Core the renames")
+    func saveDoorsHandTheRenames() throws {
+        let settings = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk/Settings")
+        for name in [
+            "SettingsModel+Profiles.swift",
+            "SettingsModel+ProfileOverrides.swift",
+        ] {
+            let source = SourceScan.stripComments(
+                try String(
+                    contentsOf: settings.appendingPathComponent(name),
+                    encoding: .utf8
+                )
+            )
+            #expect(
+                source.occurrences(
+                    of: "renamedSpaces: spaceRenamesToCarry"
+                ) == 1,
+                "\(name) hands no renames"
+            )
+        }
+    }
+}

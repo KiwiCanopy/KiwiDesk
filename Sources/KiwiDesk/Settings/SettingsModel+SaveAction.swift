@@ -69,7 +69,7 @@ extension SettingsModel {
         }
         switch primarySaveAction {
         case .updateActiveProfile:
-            return profileSaveBlockedReason ?? updateHint
+            return profileSaveBlockedReason
         case .saveAsNewProfile:
             return profileSaveBlockedReason
         case .saveLua, .updateStoredProfile, .saveGlobalsOnly:

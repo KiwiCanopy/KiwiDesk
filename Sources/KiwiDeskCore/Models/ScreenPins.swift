@@ -58,6 +58,23 @@ public struct ScreenPins: Equatable, Sendable, Codable {
         slots[space] = kept.isEmpty ? nil : kept
     }
 
+    /// Moves each renamed Space's pins, at every count, to its new
+    /// id (`renamed`: old id → new id, applied at once, so a swap
+    /// holds); a Space no entry names keeps its own.
+    public func renaming(_ renamed: [SpaceID: SpaceID]) -> ScreenPins {
+        var result = self
+        for from in renamed.keys { result.slots[from] = nil }
+        for (from, to) in renamed {
+            result.slots[to] = slots[from]
+        }
+        return result
+    }
+
+    /// Drops every pin of `count` screens: a forgotten arrangement.
+    public mutating func drop(count: Int) {
+        for space in Array(slots.keys) { unpin(space, count: count) }
+    }
+
     /// Drops every pin of `space`, whatever its count.
     public mutating func removeAll(of space: SpaceID) {
         slots[space] = nil

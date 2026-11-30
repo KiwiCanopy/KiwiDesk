@@ -277,12 +277,6 @@ extension InterpolatedLabelTests {
         // #2460, #3433. The switch's `?` names the Go to Desktop
         //    row by its label key.
         "shortcuts.base.help": 1,
-        // 7. #1394. A screen-count mismatch is the one drift
-        //    Save cannot take up, so the hint that greys Save
-        //    and the header's status line both name the button
-        //    that can — interpolated, never quoted (#818).
-        "profiles.update_hint": 1,
-        "profile_header.status.unsaved_monitor_count": 1,
         // #1393: an unreadable profile's line names the Profiles
         // destination; the copy's grey reason names Save.
         "app_rules.reach.unreadable": 1,

@@ -107,10 +107,17 @@ extension SettingsModel {
             let scope = core.screenEdgeScope(
                 counts: draftScreenCounts,
                 shares: config.settings.displayAreas,
-                order: screenOrder
+                order: screenOrder,
+                forgetting: monitors.count
             )
             config.settings.keepScreenEdges(in: scope)
             cleanConfig.settings.keepScreenEdges(in: scope)
+            // A count whose arrangement went takes its splits too
+            // (#3644 ▸ data-model ruling 7).
+            if !draftScreenCounts.contains(monitors.count) {
+                config.settings.dropAreas(count: monitors.count)
+                cleanConfig.settings.dropAreas(count: monitors.count)
+            }
         }
         refreshBindingReadings()
         recomputeDirty()

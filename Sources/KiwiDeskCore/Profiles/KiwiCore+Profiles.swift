@@ -48,14 +48,17 @@ extension KiwiCore {
         case "set_default_profile":
             return namedProfileCommand(args) { name in
                 let profile = try self.profiles.read(name: name)
+                let connected = self.liveFingerprints.count
+                // Files under the connected count, any profile
+                // (#3644); with no screen known, its one count.
                 guard
-                    let count = profile.filingCount(
-                        connected: self.liveFingerprints.count
-                    )
+                    let count = connected > 0
+                        ? connected
+                        : profile.filingCount(connected: connected)
                 else {
                     throw ProfileSaveError.screenCountMismatch(
                         expected: profile.screenCounts,
-                        live: self.liveFingerprints.count
+                        live: connected
                     )
                 }
                 try self.profiles.setDefault(name: name, count: count)
@@ -200,10 +203,10 @@ extension KiwiCore {
     /// Persists the live configuration under `name`: an
     /// existing profile is updated (settings overwritten, the
     /// live monitor set added or refreshed), a new name creates
-    /// a profile with only the live set. Updating a profile of
-    /// a different screen count is refused — that state needs
-    /// "save as new" (#36). Either way the profile claims the
-    /// live set; returns the profiles that lost it (#1530).
+    /// a profile with only the live set. A Save at a screen count
+    /// the profile does not know adds it (#3644). Either way the
+    /// profile claims the live set; returns the profiles that lost
+    /// it (#1530).
     ///
     /// `modes` is REQUIRED so every call site chooses (the
     /// `forceRetile` pattern, §5). Nil means capture live —
@@ -215,7 +218,8 @@ extension KiwiCore {
     @discardableResult
     public func persistProfile(
         named name: String,
-        modes: [SpaceID: LayoutMode]?
+        modes: [SpaceID: LayoutMode]?,
+        renamedSpaces: [SpaceID: SpaceID] = [:]
     ) throws -> [String] {
         // A renumber goes with the live arrangement it numbers.
         let carried = sessionScreenOrder
@@ -233,22 +237,26 @@ extension KiwiCore {
             return released
         }
         let extra = modes.map { Set($0.keys) } ?? Set(liveTemporarySpaces)
+        existing.carryPins(renamed: renamedSpaces)
         let live = liveMonitorSet
-        guard existing.knows(count: live.monitors.count) else {
-            throw ProfileSaveError.screenCountMismatch(
-                expected: existing.screenCounts,
-                live: live.monitors.count
-            )
-        }
+        let count = live.monitors.count
+        // A Save at any screen count adds the connected setup (#3644).
         // A set ANOTHER profile owns stays with it: the live profile
         // is on those screens through a binding or a set moved away
-        // by hand, and a save takes nothing (owner, 2026-09-23).
-        // Its pins are numbered in the order of the set it holds, or
-        // of the one it takes now (#3647).
-        if existing.set(matching: live.monitors) != nil
+        // by hand, and a save takes nothing (owner, 2026-09-23) —
+        // save a count it does not know, which it keeps as dormant
+        // with the arrangement it ran. Its pins are numbered in the
+        // order of the set it holds, or of the one it takes now
+        // (#3647).
+        let owned =
+            existing.set(matching: live.monitors) != nil
             || !isOwnedElsewhere(live.monitors, than: name)
-        {
-            existing.upsert(live, reordering: carried != nil)
+        if owned || !existing.knows(count: count) {
+            if owned {
+                existing.upsert(live, reordering: carried != nil)
+            } else {
+                existing.admit(count: count)
+            }
             existing.storePins(
                 capturedPins(alsoOf: extra),
                 through: carried ?? screenOrder(for: existing)

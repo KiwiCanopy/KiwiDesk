@@ -12,18 +12,32 @@ struct ScreenOrderSession: Equatable {
     var fitted: FittedScreenOrder?
     /// The order an apply installs, set by its two doors alone.
     var inFlight: ScreenOrder?
+    /// The arrangement the New Screen Setup window's Later runs for a
+    /// profile on one setup (#3644 ▸ previews ruling 1).
+    var arrangement: SessionArrangement?
 
     /// A delete of `profile` drops what was its.
     mutating func forget(_ profile: String) {
         if override?.profile == profile { override = nil }
         if fitted?.profile == profile { fitted = nil }
+        if arrangement?.profile == profile { arrangement = nil }
     }
 
     /// A rename carries what was `old`'s to `new`.
     mutating func rename(_ old: String, to new: String) {
         if override?.profile == old { override?.profile = new }
         if fitted?.profile == old { fitted?.profile = new }
+        if arrangement?.profile == old { arrangement?.profile = new }
     }
+}
+
+/// Pins a profile runs with on one setup for the session, numbered
+/// at that setup's count; nothing stores them.
+struct SessionArrangement: Equatable {
+    var profile: String
+    /// The setup's screens, as `MonitorSet.sortedKey`.
+    var screens: [String]
+    var pins: [SpaceID: ScreenSlotKey]
 }
 
 /// The fit rule's order and the base order it was chosen from.
@@ -44,6 +58,13 @@ extension ProfileManager {
         screenOrders.override = order.map {
             .init(profile: name, order: $0)
         }
+    }
+
+    /// The Later arrangement and its profile, read through
+    /// `KiwiCore+ScreenArrangement`.
+    var sessionArrangement: SessionArrangement? {
+        get { screenOrders.arrangement }
+        set { screenOrders.arrangement = newValue }
     }
 
     /// The order an apply installs while it runs.

@@ -9737,6 +9737,14 @@ setup. Saving, deleting or claiming a setup never sets or moves a
 default; deleting the default leaves its count with none.
 :::
 
+:::unreleased
+`set_default_profile` files the default under the connected screen
+count, whatever counts the profile knows. `save_profile` works at
+any screen count and adds the connected setup to the profile; where
+another profile holds that setup, the profile keeps the screen count
+and its arrangement without taking the setup.
+:::
+
 **Example:**
 
 ```lua
@@ -10006,6 +10014,16 @@ in this order:
    connected screens' numbering under it, so it loads clean from
    then on.
    :::
+
+   :::unreleased
+   Any profile can be a count's default, also one never used with
+   that many screens: it loads without asking, its Spaces placed as
+   [suggested](#the-suggested-arrangement), and saves nothing until
+   you save it or answer Use. A default stays after every setup of
+   its count is forgotten from its profile. The default beats a
+   profile that knows this many screens with other screens
+   connected.
+   :::
 4. **No default** — no profile holds these screens and this Mac has
    no default for the count → the built-in Standard composes; screens
    beyond its plan each get one space, so no screen is ever blank.
@@ -10016,10 +10034,16 @@ in this order:
    is which number, every time a setup no profile holds connects —
    never on a same-count reconnect such as a wake. Until you answer,
    the profile last used on this Mac with that many screens runs,
-   dirty and without taking the setup, else the Standard above.
-   **Use** saves the setup, in the numbers the window shows, under
-   the profile and takes it from any other holder, as
-   `load_profile` does; **Later** saves nothing. A profile counts
+   else the profile running now, else the Standard above — dirty,
+   without taking the setup, its Spaces placed as
+   [suggested](#the-suggested-arrangement). The window lists every
+   profile. **Use** saves the setup, in the numbers the window
+   shows, under the profile, with the arrangement it shows as the
+   profile's Screen pins for that many screens, and takes the setup
+   from any other holder, as `load_profile` does; Use never makes
+   the profile the count's default. **Later** saves nothing and
+   runs what the window shows until the screens change or a
+   profile is loaded. A profile counts
    as last used when `load_profile` or the Profiles page loads it,
    when a new name is saved, or when the window's Use takes it —
    never when a Desktop binding, a default or a screen change loads
@@ -10078,9 +10102,32 @@ connected screens works, but the state loads *dirty* until you
 update the profile on this hardware or return to a covered set.
 
 :::unreleased
-Its Screen pins are kept for the screen counts it was saved for, so
-on a count it was not saved for its Spaces are placed as Spaces
-with no pin.
+Its Screen pins are kept for the screen counts it was saved for. On
+a count it was not saved for, its Spaces take the suggested
+arrangement.
+
+#### The suggested arrangement
+
+A profile on a screen count it has no arrangement for places its
+Spaces from the saved setup sharing the most connected screens (the
+nearer count on a tie):
+
+- A Space pinned to a screen that is still connected stays on that
+  screen.
+- A Space pinned to a screen that is missing goes to Screen 1, in
+  the profile's Space order.
+- A Space with no pin stays unpinned.
+- An extra screen gets one new Space, as any empty screen does.
+- With no saved screen connected, a Space keeps its number where
+  that many screens exist, else goes to Screen 1.
+
+Pins of the suggestion take a whole screen. A smaller setup numbers
+its screens in the saved setup's order, the screens it does not
+know after them, left to right. `save_profile`, a Settings Save or
+the New Screen Setup window's Use stores the arrangement for that
+many screens. Forgetting the last saved setup of a screen count
+forgets that count's arrangement — its Screen pins, splits and
+per-screen bar values — unless the profile knows no other count.
 :::
 
 A screen setup belongs to one profile. `save_profile` (unless

@@ -39,16 +39,12 @@ extension SettingsDiffRowSource {
                     .screens(.fingerprints),
                     instance: driftInstance,
                     label: L("diff.drift.screens", "Screens"),
-                    // A screen-count mismatch is the one drift
-                    // Save cannot take up; the hint that greys
-                    // Save says so, and the row says the same.
-                    note: model.updateHint
-                        ?? L(
-                            "diff.drift.screens.unsaved",
-                            "This screen setup isn't saved in "
-                                + "\u{201C}%1$@\u{201D} yet.",
-                            name
-                        )
+                    note: L(
+                        "diff.drift.screens.unsaved",
+                        "This screen setup isn't saved in "
+                            + "\u{201C}%1$@\u{201D} yet.",
+                        name
+                    )
                 )
             ]
         case .noMatch:

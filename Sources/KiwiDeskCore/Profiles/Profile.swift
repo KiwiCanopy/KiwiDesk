@@ -212,62 +212,7 @@ public struct Profile: Codable, Sendable, Equatable {
             Date.self,
             forKey: .savedAt
         )
-        layers = try container.decodeIfPresent(
-            KeyLayerOverride.self,
-            forKey: .layers
-        )
-        appRules = try container.decodeIfPresent(
-            AppRuleOverride.self,
-            forKey: .appRules
-        )
-        titledAppRules = try container.decodeIfPresent(
-            AppRuleOverride.self,
-            forKey: .titledAppRules
-        )
-        floatRules = try container.decodeIfPresent(
-            RuleListOverride.self,
-            forKey: .floatRules
-        )
-        ignoreRules = try container.decodeIfPresent(
-            RuleListOverride.self,
-            forKey: .ignoreRules
-        )
-        scrollGesture = try container.decodeIfPresent(
-            ScrollGestureOverride.self,
-            forKey: .scrollGesture
-        )
-        gesture = try container.decodeIfPresent(
-            LayerGestures.self,
-            forKey: .gesture
-        )
-        spaceHistory = try container.decodeIfPresent(
-            SpaceHistoryKind.self,
-            forKey: .spaceHistory
-        )
-        modeCycle = try ModeCycle.decodedIfPresent(
-            container,
-            forKey: .modeCycle
-        )
-        focusWrap = try container.decodeIfPresent(
-            FocusWrap.self,
-            forKey: .focusWrap
-        )
-        floatAutomatically = try container.decodeIfPresent(
-            Bool.self,
-            forKey: .floatAutomatically
-        )
-        tileRules = try container.decodeIfPresent(
-            RuleListOverride.self,
-            forKey: .tileRules
-        )
-        look = try container.decodeIfPresent(
-            LookReference.self,
-            forKey: .look
-        )
-        lensReach = try container.decodeIfPresent(
-            [String: Bool].self,
-            forKey: .lensReach
-        )
+        try decodeOverrides(from: container)
     }
 
     /// Adds the set, or keeps the one covering the same screens
@@ -322,6 +267,13 @@ public struct Profile: Codable, Sendable, Equatable {
         spaceMonitorMap = pins
     }
 
+    /// Carries the pins of every Space a draft renamed (old id →
+    /// new id) to its new id at every count, ahead of
+    /// `unpinUnlisted` (#3644).
+    mutating func carryPins(renamed: [SpaceID: SpaceID]) {
+        spaceMonitorMap = spaceMonitorMap.renaming(renamed)
+    }
+
     /// Drops every pin of `space`, whatever its count: a Space the
     /// profile no longer holds.
     mutating func unpinAll(_ space: SpaceID) {
@@ -340,8 +292,33 @@ public struct Profile: Codable, Sendable, Equatable {
         else { return false }
         let count = monitorSets[index].monitors.count
         monitorSets.remove(at: index)
+        admit(count: count)
+        return true
+    }
+
+    /// Keeps `count` known with no set of its own: a released set's
+    /// count, or a Save on screens another profile holds (#3644).
+    mutating func admit(count: Int) {
         dormantScreenCounts = Self.dormant(
             Set(dormantScreenCounts ?? []).union([count]),
+            beside: monitorSets
+        )
+    }
+
+    /// Forgets `count`'s arrangement where no set of it is left
+    /// (#3644 ▸ data-model ruling 7): its pins, its number-keyed
+    /// splits, and the count itself, which the profile stops knowing
+    /// — unless it is the only count left, which stays dormant with
+    /// its arrangement (#1530). False where nothing was dropped. The
+    /// bars' per-screen maps follow through the caller's edge scope.
+    @discardableResult
+    mutating func forgetArrangement(count: Int) -> Bool {
+        guard sets(count: count).isEmpty, screenCounts != [count]
+        else { return false }
+        spaceMonitorMap.drop(count: count)
+        settings.dropAreas(count: count)
+        dormantScreenCounts = Self.dormant(
+            Set(dormantScreenCounts ?? []).subtracting([count]),
             beside: monitorSets
         )
         return true

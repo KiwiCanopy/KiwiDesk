@@ -255,9 +255,10 @@ struct SessionScreenOrderTests {
         #expect(core.screenNumber(of: left.id) == 1)
         #expect(core.screenNumber(of: right.id) == 2)
         #expect(core.screenNumber(of: newcomer.id) == 3)
-        // Work keeps no arrangement for three screens, so none of
-        // its two-screen pins applies there (#3644).
-        #expect(core.spacePins["2"] == nil)
+        // Work keeps no arrangement for three screens, so its
+        // two-screen pins reach them as suggested: Space 2 stays on
+        // B (#3644).
+        #expect(core.spacePins["2"] == "B:400x400")
         // A Save stores the order it was live under.
         try core.persistProfile(named: "Three", modes: nil)
         let three = try core.profiles.read(name: "Three")

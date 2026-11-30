@@ -2,9 +2,10 @@ import Foundation
 
 /// The New Screen Setup window's Core half (#3648): when a screen
 /// report finds a setup no profile holds and no default answers,
-/// the profile last used with that many screens (else the Standard)
-/// runs for the session, claiming and recording nothing, and the
-/// GUI is asked. Use, Copy… and New Profile… are the deliberate
+/// the profile last used with that many screens, else the one
+/// running now, else the Standard runs for the session with its
+/// arrangement (#3644), claiming and recording nothing, and the GUI
+/// is asked. Use, Copy… and New Profile… are the deliberate
 /// acts that store the answer.
 extension KiwiCore {
     /// The profile choice of a change in the connected screens,
@@ -36,6 +37,21 @@ extension KiwiCore {
             returnHeldSpacesWithoutApply(to: profile)
         }
         profiles.markDirty()
+    }
+
+    /// The New Screen Setup window's preselection short of the
+    /// Standard: last used with `count` screens, else the profile
+    /// running now, unless it is the starter desk.
+    func preselectedProfile(
+        count: Int
+    ) -> (profile: Profile, why: String)? {
+        if let last = profiles.lastProfile(count: count) {
+            return (last, "last used profile")
+        }
+        guard let active = profiles.active, !active.isStarterSetup,
+            let running = try? profiles.read(name: active.name)
+        else { return nil }
+        return (running, "running profile")
     }
 
     /// The ask a binding's load owes (#3648 ▸ Sitting A rulings 2
@@ -89,14 +105,9 @@ extension KiwiCore {
     }
 
     /// The profiles the window offers for the connected screens:
-    /// every profile saved for that many, by name.
+    /// every profile, by name (#3644 ▸ per-count default ruling 3).
     public func newScreenSetupProfiles() -> [String] {
-        let count = state.workspaces.allDisplays.count
-        return Self.byName(
-            profiles.allProfiles()
-                .filter { $0.knows(count: count) }
-                .map(\.name)
-        )
+        Self.byName(profiles.allProfiles().map(\.name))
     }
 
     /// The order `name` numbers the connected screens in, nil
@@ -125,7 +136,7 @@ extension KiwiCore {
             displays: displays,
             mainID: mainID
         )
-        let pins = order.runtime(profile.spaceMonitorMap)
+        let pins = order.runtime(arrangement(of: profile, in: order))
         let mains = Set(profile.mainSpaces)
         let landing = Dictionary(
             uniqueKeysWithValues: profile.spaces.compactMap { space in
@@ -197,19 +208,26 @@ extension KiwiCore {
     }
 
     /// Copy…: a new profile that starts as `source`, named from
-    /// `requested`, then Use on these screens in `order`. Returns
-    /// the name the copy took.
+    /// `requested`, then Use on these screens in `order` with
+    /// `arrangement`, nil for the source's own (#3644 ▸ previews
+    /// ruling 4). Returns the name the copy took.
     @discardableResult
     public func copyForNewScreens(
         of source: String,
         named requested: String,
         order: ScreenOrder,
+        arrangement: [SpaceID: ScreenSlotKey]? = nil,
         alwaysUse: Bool
     ) throws -> String {
         try checkNewScreensOrder(order)
         var copy = try profiles.read(name: source)
         let name = try writeCopy(&copy, requested: requested)
-        try useForNewScreens(named: name, order: order, alwaysUse: alwaysUse)
+        try useForNewScreens(
+            named: name,
+            order: order,
+            arrangement: arrangement,
+            alwaysUse: alwaysUse
+        )
         return name
     }
 

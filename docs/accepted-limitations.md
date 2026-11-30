@@ -151,10 +151,12 @@ A pair of twins and a twin used alone are setups of two different
 screen counts, and a profile keeps a separate arrangement for each
 count ([#3644](https://github.com/KiwiCanopy/KiwiDesk/issues/3644)).
 So a Screen pin made with both twins connected does not follow a
-twin used alone: on one screen the profile's Spaces are placed as
-Spaces with no pin until it has an arrangement for one screen. The
-same holds for a split and for the bars' and the pocket's
-per-screen values.
+twin used alone the way it would a named screen: on one screen the
+profile's Spaces take the [suggested
+arrangement](lua-reference.md#the-suggested-arrangement) until it
+has an arrangement for one screen, and the suggestion carries the
+first twin's Spaces only. A split and the bars' and the pocket's
+per-screen values do not carry.
 :::
 The same holds for a split: both twins draw the lower number's, and
 the higher number's own split shows only on a setup where that

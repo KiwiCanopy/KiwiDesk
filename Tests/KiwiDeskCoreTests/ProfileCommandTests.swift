@@ -131,8 +131,10 @@ struct ProfileCommandTests {
         #expect(profile.monitorSets.count == 2)
     }
 
-    @Test("Updating with a different screen count fails")
-    func updateCountMismatch() {
+    /// A Save works at any screen count and adds the connected
+    /// setup (#3644).
+    @Test("Updating at another screen count adds that count")
+    func updateAddsTheCount() throws {
         let core = makeCore()
         connect(core, [display(1, "A")])
         core.execute(
@@ -144,7 +146,9 @@ struct ProfileCommandTests {
             "save_profile",
             args: [.string("single")]
         )
-        #expect(!response.isSuccess)
+        #expect(response.isSuccess)
+        let single = try core.profiles.read(name: "single")
+        #expect(single.screenCounts == [1, 2])
     }
 
     @Test("Path-escaping profile names are rejected")

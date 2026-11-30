@@ -4,7 +4,8 @@ import KiwiDeskCore
 
 /// The New Screen Setup window's state (#3648): the pick, the
 /// choice, the numbers on the screens and the checkbox. Every answer
-/// goes through a Core door; Later stores nothing.
+/// goes through a Core door; Later stores nothing, and runs what the
+/// window shows for the session (#3644).
 @MainActor
 final class NewScreenSetupModel: ObservableObject {
     enum Choice: Hashable {
@@ -32,6 +33,8 @@ final class NewScreenSetupModel: ObservableObject {
 
     private let core: KiwiCore
     let close: () -> Void
+    /// The order the ask opened with, which already runs.
+    private let openedOrder: ScreenOrder
 
     init(ask: NewScreenSetup, core: KiwiCore, close: @escaping () -> Void) {
         self.ask = ask
@@ -44,8 +47,19 @@ final class NewScreenSetupModel: ObservableObject {
         picked = suggested ?? names.first
         // The Standard preselected: its own choice, the row greyed.
         choice = suggested == nil ? .new : .use
-        order = core.newScreenSetupOrder(for: suggested)
+        let opened = core.newScreenSetupOrder(for: suggested)
+        order = opened
+        openedOrder = opened
         redraw()
+    }
+
+    /// Later: what runs is what the window shows, for the session
+    /// alone; the preselection unchanged already runs.
+    func later() {
+        guard shown != ask.suggested || order != openedOrder else {
+            return close()
+        }
+        run { try core.laterForNewScreens(named: shown, order: order) }
     }
 
     /// The choices the window offers.

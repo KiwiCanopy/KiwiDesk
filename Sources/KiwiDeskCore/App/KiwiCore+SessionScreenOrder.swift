@@ -37,10 +37,12 @@ extension KiwiCore {
         if retiling { retile() }
     }
 
-    /// Ends the override: an explicit load or pick, a composed apply,
-    /// the #634 reset, and a Save that wrote it.
+    /// Ends the override, and Later's arrangement with it (#3644): an
+    /// explicit load or pick, a composed apply, the #634 reset, and a
+    /// Save that wrote it.
     func clearSessionScreenOrder() {
         profiles.setSessionScreenOrder(nil, for: nil)
+        profiles.sessionArrangement = nil
     }
 
     /// Clears the override once a Save stored `profile` in its order.
@@ -60,6 +62,10 @@ extension KiwiCore {
     ) {
         if let carried {
             profiles.setSessionScreenOrder(carried, for: profile.name)
+        }
+        // The Save captured Later's arrangement as the profile's own.
+        if profiles.sessionArrangement?.profile == profile.name {
+            profiles.sessionArrangement = nil
         }
         clearSessionScreenOrder(ifStoredIn: profile)
     }

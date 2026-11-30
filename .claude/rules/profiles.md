@@ -2043,7 +2043,8 @@ loaded with it. The obligations:
   (`handleScreenChange`: a settled change or a same-count report,
   never an in-between report or a re-choice after an edit) takes
   the
-  setup no profile holds, stripping nothing, and stands down
+  setup no profile holds, stripping nothing, only at a count the
+  profile knows, and stands down
   while `sync.adopting` is raised. The one-time exception is
   `settleSharedSets`, the one-time settle at the
   format crossing and after a restore, which keeps each set with
@@ -2058,7 +2059,11 @@ loaded with it. The obligations:
   fingerprint-keyed `spacePins` only through the order of the set
   that profile holds for the connected screens** —
   `KiwiCore.screenOrder(for:)`, `liveScreenOrder` for the live one,
-  `KiwiCore.runtimePins(of:)` — and decide a base order only at
+  `KiwiCore.runtimePins(of:)` — read a profile's pins on the
+  connected screens only through `KiwiCore.arrangement(of:in:)`,
+  which supplies the suggestion at a count the profile does not
+  know and Later's session arrangement over either (#3644,
+  `UnknownSetupSelectionTests`), and decide a base order only at
   `screenOrder(holding:)` (the set that covers the screens, else
   `ScreenOrder.continuing`, else left to right; #3647 ▸ lane 2,
   #3648, `ScreenOrderContinuingTests`), never an order of a
@@ -2116,7 +2121,12 @@ loaded with it. The obligations:
 - **Remove a set from a profile only through
   `ProfileManager.strip`** — a claim's release and
   `forgetMonitorSet` (#3324) — never `Profile.release` beside it
-  (`MonitorSetForgetTests`, `MonitorSetDormantTests`).
+  (`MonitorSetForgetTests`, `MonitorSetDormantTests`). A forget
+  that removes a count's last setup also forgets that count's
+  arrangement through `Profile.forgetArrangement(count:)`, ahead
+  of the edge scope it hands `forgetting:`; a claim keeps the
+  count dormant with its pins (#3644 ▸ data-model ruling 7,
+  `ForgetArrangementTests`).
 - **Treat a profile with no set as dormant, never as invalid, and
   a count with no set as known (#3644).** A profile holds setups of
   any counts; a count whose last setup was claimed stays in
@@ -2144,9 +2154,14 @@ loaded with it. The obligations:
   at every count through `Profile.unpinUnlisted`, or a draft
   holding one count's pins brings a deleted Space back by
   another's, and lists a Space it adds in `spaces`, never by its
-  pin alone (`SaveUnpinsUnlistedTests`). A writer adds a setup to
-  a profile only behind `knows(count:)` or at a door a ruling lets
-  admit a count, and registers in `MonitorSetClaimSeamTests` ▸
+  pin alone (`SaveUnpinsUnlistedTests`). A Settings door that
+  renames a Space goes through `SettingsModel.renameSpace`, and
+  both Save doors hand Core its log, which carries the other
+  counts' pins before `unpinUnlisted` (`SpaceRenameCarryTests`,
+  `RenameCarriesPinsTests`). A writer adds a setup or a count to a
+  profile only behind `knows(count:)` or at one of the two doors
+  that admit a count — the New Screen Setup window's Use and a Save
+  (#3644) — and registers in `MonitorSetClaimSeamTests` ▸
   `upsertCallersAreCensused`.
 - **A count's default and its last used are this Mac's, and only a
   deliberate act writes either (#3648).** Both live in
@@ -2160,9 +2175,10 @@ loaded with it. The obligations:
   explicit load, a Profiles page pick and a Save as New alone,
   never in `apply(profile:)`, a screen-change match or a Desktop
   binding's load; a Save, a copy and a stored-profile Save never
-  record (owner, 2026-11-27; `PerMacDefaultTests`). A dormant
-  profile may be a default; it answers only while it knows the
-  key's count. A delete drops its id from both maps
+  record (owner, 2026-11-27; `PerMacDefaultTests`). Any profile
+  may be a default, dormant or not, and it answers whatever counts
+  it knows: a default outlives its arrangement (#3644 ▸ previews
+  ruling 6). Use never sets one. A delete drops its id from both maps
   with no heir. A writer of `machine.json`'s other leaves loads the
   file and overlays them (`GuiConfigStore.save`), or it drops both
   maps.

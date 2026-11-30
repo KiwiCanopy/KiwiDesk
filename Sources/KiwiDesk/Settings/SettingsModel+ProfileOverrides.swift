@@ -58,7 +58,8 @@ extension SettingsModel {
                 named: name,
                 with: config,
                 writingRules: ruleReachStored == nil,
-                screenOrder: screenNumbering.draft
+                screenOrder: screenNumbering.draft,
+                renamedSpaces: spaceRenamesToCarry
             )
         } catch {
             profileWarning = L(

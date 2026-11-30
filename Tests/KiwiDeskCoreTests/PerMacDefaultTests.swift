@@ -223,18 +223,20 @@ struct PerMacDefaultTests {
         #expect(last(core, 1) == "Solo")
     }
 
-    /// A map entry naming a profile of another count answers nothing:
-    /// the count's key is the profile's own count.
-    @Test("a default saved for another count answers nothing")
-    func mismatchedKeyAnswersNothing() throws {
+    /// A default outlives its arrangement (#3644 ▸ previews ruling
+    /// 6): a map entry naming a profile of another count still
+    /// answers, and matches as that count's default.
+    @Test("a default for a count its profile does not know answers")
+    func defaultForAnUnknownCountAnswers() throws {
         let core = makeCore()
         connect(core, ["A"])
         try core.persistProfile(named: "Solo", modes: nil)
         let solo = try core.profiles.read(name: "Solo")
         try core.profiles.updateMachine { $0.defaultProfiles = [2: solo.id] }
-        #expect(core.profiles.defaultProfile(count: 2) == nil)
+        #expect(core.profiles.defaultProfile(count: 2)?.name == "Solo")
         #expect(
-            core.profiles.match(fingerprints: ["X:1x1", "Y:1x1"]) == .none
+            core.profiles.match(fingerprints: ["X:1x1", "Y:1x1"])
+                == .countDefault(solo)
         )
     }
 }

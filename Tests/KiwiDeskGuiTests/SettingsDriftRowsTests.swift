@@ -64,12 +64,11 @@ struct SettingsDriftRowsTests {
         #expect(anchor.anchor == "monitors.advanced.title")
     }
 
-    /// A count mismatch is the drift Save cannot take up, and
-    /// the row narrates the same hint that greys Save. One
-    /// display is pinned (#660): with none known there is no
-    /// mismatch to narrate, and the hint stays nil (#1394).
-    @Test("a screen-count mismatch narrates the update hint")
-    func countMismatchNarratesTheHint() throws {
+    /// A Save at any screen count adds the connected setup
+    /// (#3644), so a profile of another count narrates the plain
+    /// unsaved-setup note and keeps Save open.
+    @Test("a screen-count mismatch is an unsaved setup Save takes")
+    func countMismatchIsSavable() throws {
         pinEnglish()
         let model = driftedModel(count: 2)
         model.core.state.workspaces.upsertDisplay(
@@ -79,11 +78,11 @@ struct SettingsDriftRowsTests {
                 frame: CGRect(x: 0, y: 0, width: 100, height: 100)
             )
         )
-        let hint = try #require(model.updateHint)
+        #expect(model.updateEnabled)
         let row = try #require(
             SettingsDiffRowSource.rows(for: model).first
         )
-        #expect(row.changeNote == hint)
+        #expect(row.changeNote?.contains("isn't saved") == true)
     }
 
     /// A Profile row jumps to the Profiles ROOT, never a labelled

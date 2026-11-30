@@ -97,9 +97,17 @@ public struct TilingSettings: Sendable, Equatable {
     /// never changes whether a look reads applied.
     public var lookWallpaper: LookWallpaper?
     /// Each split screen number's areas as shares (#3517, #3647),
-    /// keyed by the bare number `"N"`; a number absent here is
+    /// keyed by its stored `C/N` (#3644); a number absent here is
     /// whole. Read in points only through `ScreenShares+Order`.
     public var displayAreas: [String: ScreenShares] = [:]
 
     public init() {}
+
+    /// Drops every split of `count` screens: a forgotten
+    /// arrangement (#3644 ▸ data-model ruling 7).
+    public mutating func dropAreas(count: Int) {
+        displayAreas = displayAreas.filter {
+            ScreenSlotKey(parsing: $0.key)?.count != count
+        }
+    }
 }

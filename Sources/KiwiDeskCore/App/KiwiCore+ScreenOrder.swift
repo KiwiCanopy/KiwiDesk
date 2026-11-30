@@ -52,9 +52,12 @@ extension KiwiCore {
     /// `profile`'s pins as the runtime keys them on the connected
     /// screens, through its order: a setup it does not hold is
     /// numbered by `screenOrder(holding:)`, so its pins apply there
-    /// too (#3647 ▸ lane 2). The one door every apply takes.
+    /// too (#3647 ▸ lane 2), and a count it does not know takes the
+    /// suggestion (`arrangement(of:in:)`, #3644). The one door every
+    /// apply takes.
     func runtimePins(of profile: Profile) -> [SpaceID: String] {
-        screenOrder(for: profile).runtime(profile.spaceMonitorMap)
+        let order = screenOrder(for: profile)
+        return order.runtime(arrangement(of: profile, in: order))
     }
 
     /// `displays` that hold a number, in Screen N order, each with

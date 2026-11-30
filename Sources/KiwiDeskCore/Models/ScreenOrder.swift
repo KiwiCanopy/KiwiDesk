@@ -29,8 +29,10 @@ public struct ScreenOrder: Equatable, Sendable {
     /// connected screens (the first stored on a tie) keeps their
     /// numbers and each new screen takes a free one. New screens go
     /// left to right, ties top to bottom, and a twin past a set's
-    /// copies is new. Nil where no set qualifies, or one covers the
-    /// screens (`order(matching:)`'s case).
+    /// copies is new. With fewer screens than every set and no set
+    /// of their count, `shrinking`'s order (#3644). Nil where no set
+    /// qualifies, or one covers the screens (`order(matching:)`'s
+    /// case).
     public static func continuing(
         _ sets: [MonitorSet],
         displays: [Display]
@@ -57,12 +59,15 @@ public struct ScreenOrder: Equatable, Sendable {
             }
             best = (known.count, ScreenOrder(order))
         }
-        return best?.order
+        if let order = best?.order { return order }
+        guard !sets.contains(where: { $0.monitors.count == sorted.count })
+        else { return nil }
+        return shrinking(sets, sorted: sorted)
     }
 
     /// The slots of `set` a connected screen holds, each screen
     /// taken once in stored order, and the screens left over.
-    private static func knownSlots(
+    static func knownSlots(
         _ set: MonitorSet,
         among sorted: [Display]
     ) -> (slots: Set<Int>, rest: [Display]) {
