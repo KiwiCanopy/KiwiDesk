@@ -58,7 +58,8 @@ extension SettingsModel {
 
     /// Profiles in the order the edit-target menu lists them: the
     /// loaded one first, then those knowing the connected screen
-    /// count, then the rest by count, each in saved order.
+    /// count, then the rest, highest count first, each in saved
+    /// order.
     var profileMenuOrder: [String] {
         let loaded = activeProfile
         let connected = displays.count

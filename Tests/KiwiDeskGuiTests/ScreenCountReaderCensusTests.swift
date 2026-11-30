@@ -7,14 +7,15 @@ import Testing
 /// naming one count takes `filingCount(connected:)` or the GUI's
 /// `ProfileSummary.shownCount(connected:)`. This scan reds, in either
 /// source tree, the shapes that read a profile's count off one set —
-/// `monitorSets.first` with no search closure after it,
-/// `monitorSets.last`, `monitorSets[0]` — an element picked from the
-/// counts (`min`, `max`, `first`, `last` on `screenCounts` or a
-/// summary's `counts`) outside the two files that own the collapse,
-/// and the retired `monitorCount` name in any spelling. Comments are
+/// `monitorSets.first` or `.last` with no search closure after it,
+/// `monitorSets[0]` — an element picked from the counts (`min`,
+/// `max`, `first`, `last` or a `sorted()` end on `screenCounts`,
+/// `currentScreenCounts` or a summary's `counts`) outside the two
+/// files that own the collapse, each spared whole — and the retired
+/// `monitorCount` name in any spelling. Comments are
 /// stripped and whitespace around `.` and `?` is joined, so a chain
 /// split across lines is read whole. A search, `monitorSets.first
-/// { … }` or `first(where:)`, finds a set and is spared. A set or a
+/// { … }` or `last(where:)`, finds a set and is spared. A set or a
 /// count set read through another name (`let sets =
 /// profile.monitorSets; sets.first`) or a `max()` over the sets'
 /// lengths is review's.
@@ -22,11 +23,14 @@ import Testing
 struct ScreenCountReaderCensusTests {
     static let setReader =
         #"monitorSets\??\.first(?!\s*\{|[A-Za-z]|\(where:)|"#
-        + #"monitorSets\??\.last(?![A-Za-z])|monitorSets\??\[0\]|"#
+        + #"monitorSets\??\.last(?!\s*\{|[A-Za-z]|\(where:)|"#
+        + #"monitorSets\??\[0\]|"#
         + #"\bmonitorCount\b|MonitorCount\b"#
 
     static let countPicker =
-        #"(\bscreenCounts|\.counts)\??\.(min|max|first|last)(?![A-Za-z])"#
+        #"(\bscreenCounts|ScreenCounts|\.counts)\??\."#
+        + #"(sorted\(\)(\.(first|last)(?![A-Za-z])|\[)|"#
+        + #"(min|max|first|last)(?![A-Za-z]))"#
 
     /// The files that own the one collapse of a count set.
     static let collapseOwners: Set<String> = [
@@ -105,10 +109,15 @@ struct ScreenCountReaderCensusTests {
         #expect(try !set("p.monitorSets.first(where: { $0.matches(x) })"))
         #expect(try !set("p.monitorSets.firstIndex(where: { f($0) })"))
         #expect(try !set("p.monitorSets.lastIndex(where: { f($0) })"))
+        #expect(try !set("p.monitorSets.last { $0.matches(x) }"))
+        #expect(try !set("p.monitorSets.last(where: { f($0) })"))
         #expect(try pick("p.screenCounts.min()"))
         #expect(try pick("p.screenCounts\n    .max() ?? 0"))
         #expect(try pick("summary.counts.first"))
         #expect(try pick("summary.counts?.last"))
+        #expect(try pick("profiles.currentScreenCounts?.max()"))
+        #expect(try pick("p.screenCounts.sorted().first"))
+        #expect(try pick("p.screenCounts.sorted()[0]"))
         #expect(try !pick("p.screenCounts.sorted()"))
         #expect(try !pick("p.screenCounts.contains(2)"))
         #expect(try !pick("snapshot.counts.retiles"))

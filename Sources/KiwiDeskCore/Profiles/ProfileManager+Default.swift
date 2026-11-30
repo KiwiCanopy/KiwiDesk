@@ -137,13 +137,6 @@ extension KiwiCore {
             try profiles.clearDefault(count: count)
             return
         }
-        let profile = try profiles.read(name: name)
-        guard profile.knows(count: count) else {
-            throw ProfileSaveError.screenCountMismatch(
-                expected: profile.screenCounts,
-                live: count
-            )
-        }
         try profiles.setDefault(name: name, count: count)
     }
 

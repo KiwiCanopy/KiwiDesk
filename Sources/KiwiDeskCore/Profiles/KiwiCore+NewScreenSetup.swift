@@ -66,7 +66,7 @@ extension KiwiCore {
         var others: [Int: [String]] = [:]
         for profile in profiles.allProfiles()
         where !profile.knows(count: count) {
-            for known in profile.screenCounts {
+            for known in profile.screenCounts where known > 0 {
                 others[known, default: []].append(profile.name)
             }
         }
