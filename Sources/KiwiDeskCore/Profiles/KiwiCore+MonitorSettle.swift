@@ -56,10 +56,16 @@ extension KiwiCore {
     func settleMonitorChange() {
         deferred.cancel(.monitorSettle)
         retireOrphanedHealSeeds()
+        // Read before the choice, whose own apply may focus.
+        let owed = unplugFocusStanding()
         handleScreenChange(announcing: true)
-        state.settlingScreens = [:]
+        // A restore follow the choice paid (#3191) outranks it.
+        let followed =
+            !state.settling.restoreFollowed && payUnplugFocus(owed)
+        state.settling = SettlingReading()
         emitMonitorChange()
-        if !defersEventRetiles { retile() }
+        // The follow's switch laid the screens out (#11).
+        if !followed, !defersEventRetiles { retile() }
     }
 
     /// Any profile apply outranks a pending settle — a user's
@@ -68,20 +74,7 @@ extension KiwiCore {
     func supersedeMonitorSettle() {
         guard monitorSettlePending else { return }
         deferred.cancel(.monitorSettle)
-        state.settlingScreens = [:]
+        state.settling = SettlingReading()
         emitMonitorChange()
-    }
-
-    /// Each Space's screen fingerprint before a display report
-    /// folds — only a report pays for the read.
-    func spaceScreens(for event: KiwiEvent) -> [SpaceID: String] {
-        guard case .displaysChanged = event else { return [:] }
-        var screens: [SpaceID: String] = [:]
-        for display in state.workspaces.allDisplays {
-            for space in state.workspaces.spaces(on: display.id) {
-                screens[space] = display.fingerprint
-            }
-        }
-        return screens
     }
 }

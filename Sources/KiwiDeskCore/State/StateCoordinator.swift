@@ -122,11 +122,14 @@ public struct StateCoordinator: Sendable {
     /// the snapshot does not carry them again and a closed window
     /// holds a Space across one restart at most.
     var unjudgedFilings: Set<WindowID> = []
-    /// Each Space's screen fingerprint as the first report of a
-    /// screen-count change found it (#1507) — the one fact the
-    /// report's own resolve erases for an unpinned Space. Written
-    /// by the event arm, read by the hold, cleared by the settle.
-    var settlingScreens: [SpaceID: String] = [:]
+    /// What the first report of a screen-count change read before
+    /// its fold (#1507, #3644): each Space's screen, which the
+    /// report's own resolve erases for an unpinned Space, and the
+    /// focus a vanished screen owes. Written whole by the event arm,
+    /// cleared whole by the settle and its supersede.
+    var settling = SettlingReading()
+    /// Each Space's screen at that report, read by the hold.
+    var settlingScreens: [SpaceID: String] { settling.screens }
 
     /// Recency per window (#1840) and per app (#3135), one tick.
     var focusRecency: [WindowID: FocusStamp] = [:]

@@ -55,7 +55,7 @@ extension KiwiCore {
         let preEventFrame = preEventFrame(of: event)
         let goneWindowPID = goneWindowPID(of: event)
         let priorDisplayCount = state.workspaces.allDisplays.count
-        let priorScreens = spaceScreens(for: event)
+        let prior = settlingReading(for: event)
         if case .appLaunched(let pid, _, let bundleID) = event {
             otherWindowManagers.noteLaunch(pid: pid, bundleID: bundleID)
         }
@@ -87,9 +87,7 @@ extension KiwiCore {
             desktopMemory.shownUserSpaces = [:]
             drainHeldScreenCalls()  // #3631: resolve inputs first
             if monitorChangeSettles(priorCount: priorDisplayCount) {
-                if !monitorSettlePending {
-                    state.settlingScreens = priorScreens
-                }
+                if !monitorSettlePending { noteSettling(prior) }
                 scheduleMonitorSettle()
                 settleRetiles = true
                 // Owed: windows wait for the profile, bars re-home.

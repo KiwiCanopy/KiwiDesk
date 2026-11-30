@@ -10131,6 +10131,10 @@ nearer count on a tie):
 - With no saved screen connected, a Space keeps its number where
   that many screens exist, else goes to Screen 1.
 
+When the screen of the focused window is unplugged, that window's
+Space becomes the active Space on the screen it lands on, unless you
+click or a command moves the focus before the change settles.
+
 Pins of the suggestion take a whole screen. `save_profile`, a Settings Save or
 the New Screen Setup window's Use stores the arrangement for that
 many screens. Forgetting the last saved setup of a screen count
