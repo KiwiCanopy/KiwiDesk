@@ -7,7 +7,7 @@ import KiwiDeskCore
 /// goes through a Core door; Later stores nothing.
 @MainActor
 final class NewScreenSetupModel: ObservableObject {
-    enum Choice: Equatable {
+    enum Choice: Hashable {
         case use, copy, new
     }
 

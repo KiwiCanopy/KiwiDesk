@@ -5,12 +5,12 @@ import Testing
 
 @testable import KiwiDesk
 
-/// Every update window's footer sits on the window's glass: it
+/// Every update window's footer sits on the window's ground: it
 /// paints no ground of its own, only its hairline (#3111).
 /// `@MainActor` for `ImageRenderer`: six footer renders of a few
 /// hundred points and one scan of the Updates folder's ~35 files.
 @MainActor
-@Suite("Update footer on glass (#3111)")
+@Suite("Update footer on the window ground (#3111)")
 struct UpdateFooterGlassTests {
     private static let width: CGFloat = 400
     /// Rendered at an explicit 2x (pixel probes, tests.md).
@@ -28,8 +28,8 @@ struct UpdateFooterGlassTests {
     }
 
     /// The corner inside the bar's padding, clear of every label
-    /// and button, is transparent — the glass shows through — while
-    /// the hairline above it still draws.
+    /// and button, is transparent — the window's ground shows
+    /// through — while the hairline above it still draws.
     @Test(
         "the footer paints only its hairline",
         arguments: [ColorScheme.light, .dark]
@@ -57,7 +57,7 @@ struct UpdateFooterGlassTests {
 
     /// The renders cover the footers alone; a ground added where a
     /// window mounts one is caught here: no Updates source paints
-    /// the opaque panel token over the glass.
+    /// the panel token over the window's ground.
     @Test("no update window paints the panel ground")
     func noPanelGround() throws {
         let root = SourceScan.repoRoot(from: #filePath)

@@ -69,7 +69,7 @@ struct AnnouncedValueTests {
         // key because the button beside it names the export.
         "GeneralSection+LogExport.swift": 1,
         // #2308: What's new's release menu and the tab strip's
-        // fallback, one pop-up named by each caller (#3666).
+        // fallback, one native pop-up named by each caller (#3734).
         "UpdatePopUp.swift": 1,
         // #2544: a Lua binding's shortcut group menu, named for its
         // row.

@@ -1963,6 +1963,17 @@ Every surface, border and ink in the Settings tree comes from
   colour. A container-level foreground plus a tinted row is how
   the header and the empty-icon placeholder both shipped
   green-on-green for an afternoon.
+- **No `foregroundStyle` with a secondary layer on a container
+  holding a native control** (#3734). A native checkbox paints its
+  unchecked face with the secondary layer of a hierarchical style
+  set above it: a window-wide `.foregroundStyle(.primary,
+  .secondary)` drew the New Screen Setup window's unchecked box as
+  a solid dark grey square (macOS 27.2, 2026-11-30). Set the ink on
+  each `Text` from `SettingsTheme` instead. The Update and New
+  Screen Setup windows' ground, `updateWindowGround()`, is
+  `SettingsTheme.card` and sets no style
+  (`UpdateWindowGroundTests`), and their text takes a
+  `SettingsTheme` ink by name (`UpdateWindowInkTests`).
 
 ## Source-scanning guards have scan ROOTS, and a new tree joins them
 
@@ -2071,35 +2082,6 @@ Obligations:
   panel, never restated here. Moving either is a device sitting,
   not a tidy-up; `GlassChromeSeamTests` holds that both
   parameters reach the branch.
-- **Text drawn straight on an untinted window ground takes
-  `.primary` / `.secondary`, never an ink by name; text on a card
-  over it keeps its concrete ink** (#3650). Regular glass adapts
-  to the backdrop, not the appearance, so a fixed light ink sinks
-  on glass gone dark. Such a ground is `glassWindowGround`, which
-  decides glass once for the ground and the inks and hands the
-  fallback the concrete inks the contrast suite measures on it;
-  the update window's ground is the instance
-  (`UpdateGlassTextTests`, `GlassWindowGroundInksTests`).
-- **A control on the update window's glass stands on the opaque
-  control ground** (#3666) — any view drawn on
-  `updateWindowGround()` or `updateFooterBar()`: a pop-up is
-  `UpdatePopUp`, an action button adds `updateActionGround()`,
-  and the tab strip's segments sit on `updateControlGround`, whose
-  `card` the contrast suite measures the faces on
-  (`UpdateControlGroundTests`). As measured on macOS 27.2,
-  2026-11-27, a native `.menu` bezel adapts with the glass while
-  its label does not, and a chip's translucent face greys with it.
-  A new kind of control on that glass extends that suite in the
-  same change, and so does a control the glass composes from a
-  file outside `Updates/` that calls neither modifier, which the
-  suite's file scan cannot see. A control drawn inside a
-  `ScreenCardFrame`'s content stands on the card's opaque plate,
-  whose inks the contrast suite measures, and takes the Screens
-  page's own control there, not `UpdatePopUp` (owner, 2026-11-30,
-  #3648; `ScreenCardSharingTests` ▸ `badgeIsOnThePlate`,
-  `windowDrawsNoCopy`). A second `glassWindowGround` surface that needs the
-  ground asks the owner before it is lifted out of Updates into a
-  `docs/ui-patterns.md` convention (#3666 ruling).
 - **A tinted panel's text takes the hierarchical styles `panelGlassChrome`
   sets, never an ink by name.** While the panel wears the Fill, on
   glass or over its material (`PanelGlass.shelf`), it sets

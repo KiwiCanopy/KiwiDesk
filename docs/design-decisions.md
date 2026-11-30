@@ -746,10 +746,12 @@ Done that answers Sparkle. Two answers to one question used to
 look like two apps. Only that reason is ours: a check refused
 because the system is too old or too new keeps Sparkle's own
 explanation, which says what to do about it. The window's ground
-is the system glass, as the alert it replaced was, and only
-Reduce transparency stands it down — not the Liquid Glass switch,
-which governs KiwiDesk's overlays on the desktop rather than a
-window.
+is the Settings window's card, opaque in both appearances, and
+the New Screen Setup window shares it (#3734). It first stood on
+the system glass, as the alert it replaced did, and every control
+on that glass then needed an opaque ground and an ink of its own;
+one ground the controls are designed for lets each of them stay
+the native control, with no per-control patch to keep in step.
 
 **What stays Sparkle's:** the check, the download and the install
 themselves — the window only draws them. A check the user started

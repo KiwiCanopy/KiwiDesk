@@ -5,7 +5,7 @@ import SwiftUI
 /// The New Screen Setup window's content (#3648 ▸ Sitting A copy,
 /// revision 2): the header, the Profile row above the picture of
 /// that profile's numbers, the choices, the checkbox and the footer.
-/// Text on the glass takes the hierarchical styles (#3650).
+/// Each text takes its own `SettingsTheme` ink (#3734).
 struct NewScreenSetupView: View {
     @ObservedObject var model: NewScreenSetupModel
     static let width: CGFloat = 540
@@ -71,19 +71,19 @@ struct NewScreenSetupView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(NewScreenSetupWords.headline(model.screenCount))
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(SettingsTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 if model.screenCount > 1 {
                     Text(NewScreenSetupWords.subline)
                         .font(.system(size: 13))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(SettingsTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(NewScreenSetupWords.status(model.ask))
                         .font(.system(size: 13))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(SettingsTheme.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                     HelpButton(explanation: NewScreenSetupWords.help)
                 }
@@ -98,13 +98,15 @@ struct NewScreenSetupView: View {
     @ViewBuilder private var profileRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(NewScreenSetupWords.profileLabel)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(SettingsTheme.ink2)
             if model.profiles.count > 1 && !model.isBound {
                 UpdatePopUp(
                     label: NewScreenSetupWords.profileLabel,
+                    // A greyed `.menu` picker may still pick (gui.md),
+                    // so the setter holds the gate too.
                     selection: Binding(
                         get: { model.picked ?? "" },
-                        set: { model.pick($0) }
+                        set: { if model.choice != .new { model.pick($0) } }
                     ),
                     options: model.profiles.map { ($0, $0) }
                 )
@@ -114,7 +116,7 @@ struct NewScreenSetupView: View {
                     .fontWeight(.semibold)
                     .foregroundStyle(
                         model.choice == .new && model.picked != nil
-                            ? .secondary : .primary
+                            ? SettingsTheme.ink2 : SettingsTheme.ink
                     )
             }
             Spacer(minLength: 0)
@@ -131,66 +133,68 @@ struct NewScreenSetupView: View {
                 }
             }
             .font(.callout)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(SettingsTheme.ink2)
         }
     }
 }
 
-/// Use · Copy… · New profile from Standard…, each with its caption.
-/// Drawn as plain radio rows, since a native radio group's bezel
-/// adapts with the glass (#3666).
+/// Use · Copy… · New profile from Standard…, each with its caption,
+/// as a native radio group (#3734).
 struct NewScreenSetupChoices: View {
     @ObservedObject var model: NewScreenSetupModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let name = model.picked {
-                row(
-                    .use,
-                    NewScreenSetupWords.useOption(name),
-                    NewScreenSetupWords.useCaption(name)
-                )
-                row(
-                    .copy,
-                    NewScreenSetupWords.copyOption(name),
-                    NewScreenSetupWords.copyCaption(name)
-                )
+        Picker(
+            selection: Binding(
+                get: { model.choice },
+                set: { model.choose($0) }
+            )
+        ) {
+            ForEach(model.choices, id: \.self) { choice in
+                option(choice).tag(choice)
             }
-            row(
-                .new,
+        } label: {
+            EmptyView()
+        }
+        .pickerStyle(.radioGroup)
+        .labelsHidden()
+    }
+
+    private func option(
+        _ choice: NewScreenSetupModel.Choice
+    ) -> some View {
+        let (title, caption) = words(choice)
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(title).foregroundStyle(SettingsTheme.ink)
+            Text(caption)
+                .font(.callout)
+                .foregroundStyle(SettingsTheme.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.bottom, 6)
+    }
+
+    private func words(
+        _ choice: NewScreenSetupModel.Choice
+    ) -> (String, String) {
+        let name = model.picked ?? ""
+        switch choice {
+        case .use:
+            return (
+                NewScreenSetupWords.useOption(name),
+                NewScreenSetupWords.useCaption(name)
+            )
+        case .copy:
+            return (
+                NewScreenSetupWords.copyOption(name),
+                NewScreenSetupWords.copyCaption(name)
+            )
+        case .new:
+            return (
                 NewScreenSetupWords.newOption,
                 NewScreenSetupWords.newCaption(model.screenCount)
             )
         }
-    }
-
-    private func row(
-        _ choice: NewScreenSetupModel.Choice,
-        _ title: String,
-        _ caption: String
-    ) -> some View {
-        let on = model.choice == choice
-        return Button {
-            model.choose(choice)
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: on ? "largecircle.fill.circle" : "circle")
-                    .foregroundStyle(
-                        on ? SettingsTheme.accent : Color.secondary
-                    )
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).foregroundStyle(.primary)
-                    Text(caption)
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? [.isSelected] : [])
     }
 }
 
@@ -204,7 +208,6 @@ struct NewScreenSetupFooter: View {
             Spacer(minLength: 0)
             Button(NewScreenSetupWords.later, action: model.close)
                 .settingsActionButton()
-                .updateActionGround()
                 .keyboardShortcut(.cancelAction)
                 .help(NewScreenSetupWords.laterHelp(model.ask.suggested))
             Button(primaryTitle, action: model.primary)
