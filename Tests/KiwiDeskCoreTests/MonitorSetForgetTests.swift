@@ -103,13 +103,13 @@ struct MonitorSetForgetTests {
         let core = makeCore()
         connect(core, ["A"])
         try core.persistProfile(named: "Home", modes: nil)
-        try core.profiles.setDefault(name: "Home")
+        try core.profiles.setDefault(name: "Home", count: 1)
         connect(core, ["B"])
         try core.persistProfile(named: "Other", modes: nil)
         try core.forgetMonitorSet(fp("A"))
         let home = try core.profiles.read(name: "Home")
         #expect(home.isDormant)
-        #expect(home.monitorCount == 1)
+        #expect(home.screenCounts == [1])
         #expect(core.profiles.defaultProfile(count: 1)?.name == "Home")
     }
 

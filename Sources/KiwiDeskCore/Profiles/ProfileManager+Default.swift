@@ -31,21 +31,39 @@ extension ProfileManager {
         machineFile().defaultProfiles
     }
 
-    /// Whether `profile` is the default `ids` names for its count.
+    /// Whether `ids` names `profile` the default for a count it
+    /// knows (#3644).
     public static func isDefault(
         _ profile: Profile,
         in ids: [Int: ProfileID]
     ) -> Bool {
-        ids[profile.monitorCount] == profile.id
+        !defaultCounts(of: profile, in: ids).isEmpty
     }
 
-    /// Makes `name` its count's default on this Mac — the one
-    /// writer, so a count has one default by construction.
-    func setDefault(name: String) throws {
-        let chosen = try read(name: name)
-        try updateMachine {
-            $0.defaultProfiles[chosen.monitorCount] = chosen.id
+    /// The counts `ids` names `profile` the default for, among the
+    /// counts it knows: a reader asking about one count asks this,
+    /// never `isDefault` beside a count of its own.
+    public static func defaultCounts(
+        of profile: Profile,
+        in ids: [Int: ProfileID]
+    ) -> Set<Int> {
+        let own = ids.filter { count, id in
+            id == profile.id && profile.knows(count: count)
         }
+        return Set(own.keys)
+    }
+
+    /// Makes `name` the default for `count` screens on this Mac — the
+    /// one writer, so a count has one default by construction.
+    func setDefault(name: String, count: Int) throws {
+        let chosen = try read(name: name)
+        guard chosen.knows(count: count) else {
+            throw ProfileSaveError.screenCountMismatch(
+                expected: chosen.screenCounts,
+                live: count
+            )
+        }
+        try updateMachine { $0.defaultProfiles[count] = chosen.id }
     }
 
     /// Leaves `count` with no default on this Mac: the Screens
@@ -60,11 +78,11 @@ extension ProfileManager {
     /// pick, a Save as New — never an apply, a screen-change match
     /// or a Desktop binding's load (#3648). A failed write is
     /// logged: last used only preselects.
-    func recordLastUsed(_ profile: Profile) {
-        guard profile.monitorCount > 0 else { return }
+    func recordLastUsed(_ profile: Profile, count: Int) {
+        guard count > 0, profile.knows(count: count) else { return }
         do {
             try updateMachine {
-                $0.lastProfiles[profile.monitorCount] = profile.id
+                $0.lastProfiles[count] = profile.id
             }
         } catch {
             onLog("profiles: last used not recorded: \(error)")
@@ -104,7 +122,7 @@ extension ProfileManager {
     private func profile(_ id: ProfileID?, count: Int) -> Profile? {
         guard let id,
             let found = allProfiles().first(where: { $0.id == id }),
-            found.monitorCount == count
+            found.knows(count: count)
         else { return nil }
         return found
     }
@@ -119,24 +137,18 @@ extension KiwiCore {
             try profiles.clearDefault(count: count)
             return
         }
-        let profile = try profiles.read(name: name)
-        guard profile.monitorCount == count else {
-            throw ProfileSaveError.screenCountMismatch(
-                expected: profile.monitorCount,
-                live: count
-            )
-        }
-        try profiles.setDefault(name: name)
+        try profiles.setDefault(name: name, count: count)
     }
 
     /// Records the profile now stored as `name` as last used with
-    /// its count, at a deliberate act alone (#3648): an explicit
-    /// load, a Profiles page pick, a Save as New. The one caller of
-    /// `recordLastUsed`, so every door reads the id the file keeps.
-    func recordLastUsed(named name: String) {
+    /// `count` screens, at a deliberate act alone (#3648): an
+    /// explicit load, a Profiles page pick, a Save as New. The one
+    /// caller of `recordLastUsed`, so every door reads the id the
+    /// file keeps.
+    func recordLastUsed(named name: String, count: Int) {
         guard let profile = try? profiles.read(name: name) else {
             return
         }
-        profiles.recordLastUsed(profile)
+        profiles.recordLastUsed(profile, count: count)
     }
 }

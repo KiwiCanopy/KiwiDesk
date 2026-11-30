@@ -31,7 +31,7 @@ struct DesktopBindingIDModelTests {
     @Test("A re-bind refreshes the label in place")
     func bindRefreshesTheLabel() {
         var binding = record(.init(id: work, name: "Work"))
-        binding.bind(.init(id: work, name: "Office")) { _ in 1 }
+        binding.bind(.init(id: work, name: "Office")) { _ in [1] }
         #expect(binding.entries.count == 1)
         #expect(binding.entries[0].name == "Office")
     }

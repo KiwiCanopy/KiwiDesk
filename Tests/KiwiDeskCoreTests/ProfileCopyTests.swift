@@ -92,7 +92,7 @@ struct ProfileCopyTests {
         // A set belongs to one profile, so the copy takes none
         // and waits dormant at the source's count (#1530).
         #expect(copy.isDormant)
-        #expect(copy.monitorCount == 2)
+        #expect(copy.screenCounts == [2])
         // The sparse keybinding override survives.
         #expect(copy.layers == sourceProfile().layers)
         // Spaces and modes survive.

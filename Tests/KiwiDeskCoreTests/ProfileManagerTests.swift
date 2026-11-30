@@ -101,7 +101,7 @@ struct ProfileManagerTests {
                 monitors: ["Dell 24:1920x1080"]
             )
         )
-        try manager.setDefault(name: "a-default")
+        try manager.setDefault(name: "a-default", count: 1)
         let match = manager.match(
             fingerprints: ["LG 27:2560x1440"]
         )
@@ -123,7 +123,7 @@ struct ProfileManagerTests {
         )
         // A save makes no default; only the deliberate act does.
         #expect(manager.match(fingerprints: ["C:3x3", "D:4x4"]) == .none)
-        try manager.setDefault(name: "dual")
+        try manager.setDefault(name: "dual", count: 2)
         let match = manager.match(
             fingerprints: ["C:3x3", "D:4x4"]
         )
@@ -156,7 +156,7 @@ struct ProfileManagerTests {
         try manager.save(
             makeProfile(name: "beta", monitors: ["B:2x2"])
         )
-        try manager.setDefault(name: "alpha")
+        try manager.setDefault(name: "alpha", count: 1)
         try manager.delete(name: "alpha")
         #expect(manager.list() == ["beta"])
         #expect(manager.defaultProfile(count: 1) == nil)
@@ -171,11 +171,11 @@ struct ProfileManagerTests {
         try manager.save(
             makeProfile(name: "beta", monitors: ["B:2x2"])
         )
-        try manager.setDefault(name: "beta")
+        try manager.setDefault(name: "beta", count: 1)
         #expect(
             manager.defaultProfile(count: 1)?.name == "beta"
         )
-        try manager.setDefault(name: "alpha")
+        try manager.setDefault(name: "alpha", count: 1)
         #expect(
             manager.defaultProfile(count: 1)?.name == "alpha"
         )

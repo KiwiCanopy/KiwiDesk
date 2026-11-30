@@ -40,9 +40,9 @@ struct ScreenEdgeRowsFallbackTests {
             ProfileSummary(
                 name: "Desk",
                 profileID: .legacy(name: "Desk"),
-                count: 3,
+                counts: [3],
                 sets: [[main.fingerprint, dell.fingerprint, absent]],
-                isDefault: false,
+                defaultCounts: [],
                 matchesLive: false,
                 matchesConnectedCount: false,
                 spaceCount: 0,

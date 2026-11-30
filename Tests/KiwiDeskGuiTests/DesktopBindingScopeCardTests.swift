@@ -157,7 +157,7 @@ struct DesktopBindingScopeCardTests {
         var new = old
         new.profileBindings[live]?.bind(
             .init(name: "Laptop", setup: vision)
-        ) { _ in 1 }
+        ) { _ in [1] }
         let rows = SettingsValueReadout.profilesRows(
             .profileBindings,
             old: old,

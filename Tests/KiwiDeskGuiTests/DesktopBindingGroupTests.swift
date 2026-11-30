@@ -26,7 +26,7 @@ struct DesktopBindingGroupTests {
 
     private var counts: [String: Int] {
         Dictionary(
-            profiles.map { ($0.name, $0.count) },
+            profiles.map { ($0.name, $0.counts.max() ?? 0) },
             uniquingKeysWith: { first, _ in first }
         )
     }
@@ -160,7 +160,7 @@ struct DesktopBindingGroupTests {
         )
         let renamed = try #require(row.binding?.entries.first)
         #expect(resolver.shownName(of: renamed) == "Laptop")
-        #expect(resolver.count(of: renamed) == 1)
+        #expect(resolver.counts(of: renamed) == [1])
     }
 
     /// Every row once per count, and the orphans last.
@@ -313,7 +313,7 @@ struct DesktopBindingGroupTests {
         let row = try squashed("DesktopsGroup+Write.swift")
         #expect(
             row.contains(
-                "DesktopBindingRefusal.of(profileCount:$0.count,"
+                "DesktopBindingRefusal.of(profileCounts:$0.counts,"
                     + "connected:count)==nil"
             )
         )

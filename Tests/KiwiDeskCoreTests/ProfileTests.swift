@@ -59,7 +59,7 @@ struct ProfileModelTests {
             settings: TilingSettings()
         )
         #expect(profile.monitorSets.count == 2)
-        #expect(profile.monitorCount == 2)
+        #expect(profile.screenCounts == [2])
     }
 
     @Test("A profile with zero valid sets fails to decode")

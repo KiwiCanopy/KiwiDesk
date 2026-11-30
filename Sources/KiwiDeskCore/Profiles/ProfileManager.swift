@@ -13,9 +13,9 @@ public final class ProfileManager {
     public var currentName: String? { active?.name }
     /// The live profile's id, from adoption state (#2324).
     public var currentID: ProfileID? { active?.id }
-    /// The live profile's screen count, from adoption state
-    /// (#1436, #1245).
-    public var currentMonitorCount: Int? { active?.monitorCount }
+    /// The live profile's screen counts, from adoption state
+    /// (#1436, #1245, #3644).
+    public var currentScreenCounts: Set<Int>? { active?.screenCounts }
 
     /// The active profile as one value — what `currentName` reads
     /// from, and what a Desktop switch asks for the declared

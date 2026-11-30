@@ -13,7 +13,7 @@ public struct Profile: Codable, Sendable, Equatable {
     public private(set) var monitorSets: [MonitorSet]
     /// The screen count of a DORMANT profile — one whose last set
     /// another profile claimed (#1530). Nil while it holds a set.
-    private(set) var dormantMonitorCount: Int?
+    private(set) var dormantScreenCount: Int?
     /// Screen pin per Space, by the number its screen holds in
     /// whichever setup is connected (#3647, sparse); the runtime
     /// reads it through `ScreenOrder`. Written only through the doors
@@ -78,7 +78,7 @@ public struct Profile: Codable, Sendable, Equatable {
         id: ProfileID = .fresh(),
         name: String,
         monitorSets: [MonitorSet],
-        monitorCount: Int? = nil,
+        dormantCount: Int? = nil,
         spaceMonitorMap: [SpaceID: ScreenSlotKey] = [:],
         mainSpaces: [SpaceID] = [],
         isStarterSetup: Bool = false,
@@ -106,8 +106,8 @@ public struct Profile: Codable, Sendable, Equatable {
         self.id = id
         self.name = name
         self.monitorSets = Self.sanitized(monitorSets)
-        self.dormantMonitorCount =
-            self.monitorSets.isEmpty ? monitorCount : nil
+        self.dormantScreenCount =
+            self.monitorSets.isEmpty ? dormantCount : nil
         self.spaceMonitorMap = spaceMonitorMap
         self.mainSpaces = mainSpaces.sorted { $0.raw < $1.raw }
         self.isStarterSetup = isStarterSetup
@@ -165,9 +165,9 @@ public struct Profile: Codable, Sendable, Equatable {
         )
         let dormantCount = try container.decodeIfPresent(
             Int.self,
-            forKey: .dormantMonitorCount
+            forKey: .dormantScreenCount
         )
-        dormantMonitorCount =
+        dormantScreenCount =
             monitorSets.isEmpty ? dormantCount : nil
         guard !monitorSets.isEmpty || (dormantCount ?? 0) > 0
         else {
@@ -289,14 +289,17 @@ public struct Profile: Codable, Sendable, Equatable {
         _ set: MonitorSet,
         reordering: Bool = false
     ) -> Bool {
-        guard monitorCount == 0 || set.monitors.count == monitorCount
+        // One count per profile until #3644 stores more; a profile
+        // that knows no screens yet takes any.
+        let counts = screenCounts
+        guard counts == [0] || counts.contains(set.monitors.count)
         else { return false }
         if let at = monitorSets.firstIndex(where: { $0.matches(set) }) {
             if reordering { monitorSets[at] = set }
         } else {
             monitorSets.append(set)
         }
-        dormantMonitorCount = nil
+        dormantScreenCount = nil
         return true
     }
 
@@ -332,9 +335,9 @@ public struct Profile: Codable, Sendable, Equatable {
                 $0.matches(monitors)
             })
         else { return false }
-        let count = monitorCount
+        let count = monitorSets[index].monitors.count
         monitorSets.remove(at: index)
-        if monitorSets.isEmpty { dormantMonitorCount = count }
+        if monitorSets.isEmpty { dormantScreenCount = count }
         return true
     }
 }

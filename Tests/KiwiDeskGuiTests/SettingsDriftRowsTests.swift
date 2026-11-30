@@ -26,9 +26,9 @@ struct SettingsDriftRowsTests {
         ProfileSummary(
             name: name,
             profileID: .legacy(name: name),
-            count: count,
+            counts: [count],
             sets: [],
-            isDefault: true,
+            defaultCounts: [count],
             matchesLive: false,
             matchesConnectedCount: count == 0,
             spaceCount: 0,
