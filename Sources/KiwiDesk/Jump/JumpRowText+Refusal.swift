@@ -58,10 +58,14 @@ extension JumpRowText {
     /// What VoiceOver hears for a refused press (Ruling 8): a label
     /// that already says the swap is off is read alone (#2887).
     static func swapRefusedSpoken(_ block: JumpSwapBlock) -> String {
+        // No `default`: a new reason decides whether its label
+        // already says the swap is off.
         switch block {
         case .floating, .yoursFloating:
             refusal(block)
-        default:
+        case .fullScreen, .sticky, .pocketed, .unfiled, .minimized,
+            .hiddenApp, .otherDesktop, .yours, .yoursFullScreen,
+            .yoursSticky, .nothingHere:
             L("jump.ax.swap_refused", "Can't swap: %1$@", refusal(block))
         }
     }
