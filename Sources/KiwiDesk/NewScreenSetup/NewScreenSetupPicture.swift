@@ -4,9 +4,9 @@ import SwiftUI
 /// The connected screens as the picked profile numbers them
 /// (#3648): the Screens page's own cards (`ScreenCardFrame`) laid out
 /// by its arrangement (`ScreenArrangement.layout`), each with its
-/// number pop-up (`ScreenNumberMenu`), its number large, the Spaces
-/// that number brings and, where the profile knew a screen, whether
-/// it keeps its number. Redrawn when the pick changes.
+/// number pop-up (`ScreenNumberMenu`), the Spaces that number brings
+/// and, where the profile knew a screen, whether it keeps its number.
+/// Redrawn when the pick changes.
 struct NewScreenSetupPicture: View {
     @ObservedObject var model: NewScreenSetupModel
     static let height: CGFloat = 200
@@ -109,10 +109,6 @@ struct NewScreenSetupPicture: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
-                Text("\(screen.number)")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundStyle(SettingsTheme.ink)
-                    .accessibilityHidden(true)
                 Text(
                     screen.spaces.map(\.description)
                         .joined(separator: " · ")
