@@ -14,6 +14,8 @@ struct PendingDiscard: Identifiable {
         case deleteProfile(name: String)
         /// A stored screen setup, by its label (#3324).
         case forgetSetup(label: String)
+        /// The Starter rebuilt in place (#3754).
+        case restoreStarter
         /// Save / Discard / Cancel before a close or quit (#2049).
         case leave(DraftLeave.Intent)
     }
@@ -42,6 +44,11 @@ struct PendingDiscard: Identifiable {
                 "Forget “%1$@”?",
                 label
             )
+        case .restoreStarter:
+            return L(
+                "profiles.starter.restore.confirm.title",
+                "Restore the Starter?"
+            )
         case .leave(.close):
             return L(
                 "discard.leave.close.title",
@@ -60,7 +67,7 @@ struct PendingDiscard: Identifiable {
     @MainActor var cancelLabel: String {
         switch kind {
         case .discard, .leave: return L("discard.cancel", "Cancel")
-        case .deleteProfile, .forgetSetup:
+        case .deleteProfile, .forgetSetup, .restoreStarter:
             return L("profiles.delete.confirm.cancel", "Cancel")
         }
     }
@@ -70,7 +77,7 @@ struct PendingDiscard: Identifiable {
     /// Cancel where Save is blocked (`DiscardConfirmation`).
     var cancelIsDefault: Bool {
         switch kind {
-        case .deleteProfile, .forgetSetup: return true
+        case .deleteProfile, .forgetSetup, .restoreStarter: return true
         case .discard, .leave: return false
         }
     }
