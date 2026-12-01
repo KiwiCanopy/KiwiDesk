@@ -78,7 +78,8 @@ struct ProfilesSection: View {
             "profiles.saved.empty_own",
             "You haven\u{2019}t saved a profile of your own yet, so the "
                 + "Starter runs and adapts when your screens change. "
-                + "Save as New Profile… keeps your setup as your own."
+                + "%1$@ keeps your setup as your own.",
+            L("footer.save_as_new_profile", "Save as New Profile…")
         )
     }
 

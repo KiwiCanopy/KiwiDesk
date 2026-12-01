@@ -41,6 +41,7 @@
 (action) profiles.rename
 (action) profiles.sets.forget
 (action) profiles.sets.move
+(action) profiles.starter.load
 (action) shortcuts.import
 (action) shortcuts.restore_defaults
 (action) space_override.reset_all

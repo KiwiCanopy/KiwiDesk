@@ -39,6 +39,20 @@ extension KiwiCore {
         profiles.markDirty()
     }
 
+    /// Whether a change no profile answers asks at all — only on a
+    /// desk with a profile of the user's own (#3644 ▸ newcomers
+    /// ruling 1) — and the preselection it runs meanwhile. The one
+    /// gate `handleMonitorChange` and the verdict both read.
+    func askedPreselection(
+        count: Int
+    ) -> (
+        asks: Bool,
+        pick: (profile: Profile, why: String, lastUsed: Bool)?
+    ) {
+        guard profiles.hasOwnProfile else { return (false, nil) }
+        return (true, preselectedProfile(count: count))
+    }
+
     /// The New Screen Setup window's preselection short of the
     /// Standard: last used with `count` screens, else the profile
     /// running now, unless it is the starter desk. `lastUsed` says

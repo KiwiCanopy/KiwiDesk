@@ -2,9 +2,9 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The Built-in card: one Starter row standing for every Starter
-/// file (#3644 ▸ Profiles page split ruling 2). No second line,
-/// no rename, delete or make default; the "loaded" badge, else
-/// Load.
+/// file (#3644 ▸ Profiles page split ruling 2). No counters and no
+/// second line, since it adapts to any screens; no rename, delete
+/// or make default; the "loaded" badge, else Load.
 extension ProfilesSection {
     @ViewBuilder var builtInSection: some View {
         if let starter = ProfilesFamilyRows.starterRow(
@@ -18,11 +18,6 @@ extension ProfilesSection {
 
     private func starterRow(_ starter: ProfileSummary) -> some View {
         HStack(alignment: .center) {
-            // The counters' column, left empty: the Starter adapts
-            // to any screens, so it names no count.
-            Color.clear
-                .frame(width: ProfileCounters.columnWidth, height: 1)
-                .accessibilityHidden(true)
             Text(Self.starterName)
                 .lineLimit(1)
                 .truncationMode(.tail)

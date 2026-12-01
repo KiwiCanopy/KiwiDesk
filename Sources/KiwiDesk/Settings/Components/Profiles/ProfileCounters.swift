@@ -12,9 +12,10 @@ struct ProfileCounters: View {
     let spaces: Int
     var overrides = 0
 
-    /// One-digit screens beside two-digit Spaces at `.subheadline`
-    /// measure ~69 pt; a wider count grows its own row.
-    static let columnWidth: CGFloat = 72
+    /// A span of screens ("1–2") beside two-digit Spaces at
+    /// `.subheadline` measures ~83 pt (#3644); a gap ("1 or 3")
+    /// grows its own row.
+    static let columnWidth: CGFloat = 84
 
     var sentence: String {
         Self.sentence(screens: screens, spaces: spaces, overrides: overrides)

@@ -51,10 +51,12 @@ extension ProfilesSection {
                 + "4. This Mac\u{2019}s default profile for this many "
                 + "screens.\n"
                 + "5. Otherwise KiwiDesk asks which profile to use and "
-                + "where its Spaces go, and until you choose uses the "
-                + "one you last used with this many screens, else the "
-                + "one running now with a suggested arrangement, or "
-                + "the Standard setup.\n\n"
+                + "where its Spaces go. Until you choose, it runs the "
+                + "profile you last used with this many screens, else "
+                + "the one running now with its Spaces arranged as "
+                + "suggested, else the Standard setup. Until you save "
+                + "a profile of your own, it doesn\u{2019}t ask: the "
+                + "Starter adapts to your screens.\n\n"
                 + "Bind profiles to Desktops in %1$@, below. A "
                 + "binding counts only for a profile that knows as "
                 + "many screens as are connected.",
@@ -144,8 +146,8 @@ extension ProfilesSection {
             if name == StarterSetup.name {
                 return L(
                     "profiles.which_loads.starter",
-                    "Right now: %1$@ → the Starter, which adapts "
-                        + "when your screens change.",
+                    "Right now: %1$@ → the Starter (no profile of "
+                        + "yours holds these screens).",
                     screens
                 )
             }

@@ -15,6 +15,11 @@ enum ProfilesRowOrder {
         .profiles(.profileBindings)
     ]
 
+    /// The Built-in card's one Starter row (#3644).
+    static let builtInProfiles: [SettingKey] = [
+        .profiles(.starterLoad)
+    ]
+
     /// The Known screen setups card's row, one per setup (#3324).
     static let knownScreenSetups: [SettingKey] = [
         .profiles(.profilesForgetSetup)
@@ -25,6 +30,7 @@ enum ProfilesRowOrder {
         .savedProfiles: savedProfiles,
         .profilesPerMacOSSpace: profilesPerMacOSSpace,
         .knownScreenSetups: knownScreenSetups,
+        .builtInProfiles: builtInProfiles,
     ]
 
     /// Containers rendered with custom bespoke views expanding dynamic
@@ -33,5 +39,6 @@ enum ProfilesRowOrder {
         .savedProfiles,
         .profilesPerMacOSSpace,
         .knownScreenSetups,
+        .builtInProfiles,
     ]
 }

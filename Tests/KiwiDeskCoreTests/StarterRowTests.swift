@@ -62,10 +62,10 @@ struct StarterRowTests {
         try manager.write(
             profile("Laptop", monitors: ["A:1x1"], starter: true)
         )
-        #expect(manager.ownProfileNames.isEmpty)
+        #expect(manager.profileSplit(connected: 1).own.isEmpty)
         #expect(!manager.hasOwnProfile)
         try manager.write(profile("Desk", monitors: ["B:1x1"], starter: false))
-        #expect(manager.ownProfileNames == ["Desk"])
+        #expect(manager.profileSplit(connected: 1).own == ["Desk"])
         #expect(manager.hasOwnProfile)
     }
 
@@ -75,20 +75,20 @@ struct StarterRowTests {
     func starterRowRule() throws {
         let core = try core("row")
         let manager = core.profiles
-        #expect(manager.starterRow(connected: 1) == nil)
+        #expect(manager.profileSplit(connected: 1).starter == nil)
         try manager.write(profile("A", monitors: ["A:1x1"], starter: true))
         let pair = try manager.write(
             profile("B", monitors: ["A:1x1", "B:1x1"], starter: true)
         )
         try manager.write(profile("Mine", monitors: ["C:1x1"], starter: false))
-        #expect(manager.starterRow(connected: 2) == "B")
-        #expect(manager.starterRow(connected: 1) == "A")
-        #expect(manager.starterRow(connected: 3) == "A")
+        #expect(manager.profileSplit(connected: 2).starter == "B")
+        #expect(manager.profileSplit(connected: 1).starter == "A")
+        #expect(manager.profileSplit(connected: 3).starter == "A")
         manager.recordLastUsed(pair, count: 2)
-        #expect(manager.starterRow(connected: 3) == "B")
+        #expect(manager.profileSplit(connected: 3).starter == "B")
         let loaded = core.execute("load_profile", args: [.string("A")])
         #expect(loaded.isSuccess)
-        #expect(manager.starterRow(connected: 2) == "A")
+        #expect(manager.profileSplit(connected: 2).starter == "A")
     }
 
     /// While the desk is only the Starter, the verdict names the

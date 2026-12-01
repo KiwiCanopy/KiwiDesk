@@ -183,9 +183,7 @@ extension KiwiCore {
         guard isGuiManaged else {
             return .placementByNumber(activeProfile: profiles.currentName)
         }
-        if profiles.hasOwnProfile,
-            let pick = preselectedProfile(count: displays.count)
-        {
+        if let pick = askedPreselection(count: displays.count).pick {
             return pick.lastUsed
                 ? .lastUsed(name: pick.profile.name)
                 : .suggested(name: pick.profile.name)

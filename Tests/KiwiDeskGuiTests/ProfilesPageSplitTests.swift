@@ -76,7 +76,8 @@ struct ProfilesPageSplitTests {
         #expect(screensRangePhrase([1, 3, 5]) == "1, 3 or 5 screens")
         #expect(screensRangePhrase([]) == "0 screens")
         #expect(screenCountDigits([1, 2]) == "1–2")
-        #expect(screenCountDigits([1, 3]) == "1, 3")
+        #expect(screenCountDigits([1, 3]) == "1 or 3")
+        #expect(screenCountDigits([1, 3, 5]) == "1, 3 or 5")
         #expect(
             ProfileCounters.sentence(screens: [1, 2], spaces: 6)
                 == "1–2 screens · 6 Spaces"
@@ -113,13 +114,12 @@ struct ProfilesPageSplitTests {
             connectedScreens: 1
         )
         #expect(
-            rows.rows(for: .profiles(.profilesLoad))
-                == ["Desk", "Travel", "Laptop"].map {
-                    ProfilesRowInstance.profile($0)
-                }
+            rows.rows(for: .profiles(.starterLoad))
+                == [ProfilesRowInstance.profile("Laptop")]
         )
         for family in [
-            ProfilesKey.profilesDelete, .profilesRename, .isDefault,
+            ProfilesKey.profilesLoad, .profilesDelete, .profilesRename,
+            .isDefault,
             .profilesAddScreenSetup,
         ] {
             #expect(
@@ -157,6 +157,62 @@ struct ProfilesPageSplitTests {
         #expect(!card.contains("screenSetupsLine("))
     }
 
+    /// The refresh marks the one Starter row Core names, over the
+    /// files it decoded once.
+    @Test("the refresh marks exactly Core's Starter row")
+    func refreshMarksTheRow() throws {
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent("kiwi-row-\(UUID().uuidString)")
+        )
+        try core.guiConfigStore.save(GuiConfig())
+        for (name, starter) in [("A", true), ("B", true), ("Mine", false)] {
+            var profile = Profile(
+                name: name,
+                monitorSets: [MonitorSet(monitors: ["\(name):1x1"])],
+                spaceModes: ["1": .bsp],
+                settings: TilingSettings(),
+                savedAt: Date(timeIntervalSince1970: 1_780_000_000)
+            )
+            profile.isStarterSetup = starter
+            try core.profiles.write(profile)
+        }
+        let model = makeTestModel(core: core)
+        model.refreshProfiles()
+        let rows = model.profileSummaries.filter(\.isStarterRow)
+        #expect(rows.map(\.name) == ["A"])
+        #expect(
+            core.profiles.profileSplit(connected: 0).starter == "A"
+        )
+        #expect(
+            ProfilesFamilyRows.ownProfiles(model.profileSummaries)
+                .map(\.name) == ["Mine"]
+        )
+    }
+
+    /// KiwiHub's Profile line takes Core's one split.
+    @Test("KiwiHub reads the own profiles and the Starter row")
+    func kiwiHubWiring() throws {
+        let source = SourceScan.stripComments(
+            try String(
+                contentsOf: SourceScan.repoRoot(from: #filePath)
+                    .appendingPathComponent(
+                        "Sources/KiwiDesk/Jump/JumpPanelController+View.swift"
+                    ),
+                encoding: .utf8
+            )
+        )
+        .split(whereSeparator: \.isWhitespace).joined()
+        #expect(source.contains("letsplit=profiles.profileSplit("))
+        #expect(
+            source.contains(
+                "profiles:(profiles.currentName,split.own,split.starter,"
+            )
+        )
+        #expect(!source.contains("profiles.list()"))
+    }
+
     @Test("Which profile loads names the Starter and a suggestion")
     func verdictNames() {
         pinEnglish()
@@ -185,8 +241,8 @@ struct ProfilesPageSplitTests {
         #expect(says(.lastUsed(name: "Laptop")).contains("the Starter"))
         #expect(
             says(.builtInStandard(name: StarterSetup.name, title: nil))
-                == "Right now: 2 screens → the Starter, which adapts "
-                + "when your screens change."
+                == "Right now: 2 screens → the Starter (no profile of "
+                + "yours holds these screens)."
         )
         #expect(says(.exactMonitors(name: "Desk")).contains("→ Desk ("))
     }
@@ -222,7 +278,7 @@ struct ProfilesPageSplitTests {
         )
         #expect(
             SettingsModel.forgetLead(set(last: true, takes: true))
-                .hasPrefix("This is the last setup")
+                == SettingsModel.forgetLead(set(last: true, takes: false))
         )
     }
 }

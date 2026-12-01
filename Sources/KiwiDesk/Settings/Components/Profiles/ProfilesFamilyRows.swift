@@ -263,15 +263,14 @@ struct ProfilesFamilyRows {
         for family: ProfilesKey
     ) -> [ProfilesRowInstance]? {
         switch family {
-        case .profilesDelete, .profilesRename, .isDefault,
+        case .profilesLoad, .profilesDelete, .profilesRename, .isDefault,
             .profilesAddScreenSetup:
             return Self.ownProfiles(profiles)
                 .map { ProfilesRowInstance.profile($0.name) }
-        case .profilesLoad:
+        case .starterLoad:
             // The Starter's row offers Load alone (split ruling 2).
-            let starter = Self.starterRow(profiles).map { [$0] } ?? []
-            return (Self.ownProfiles(profiles) + starter)
-                .map { ProfilesRowInstance.profile($0.name) }
+            return Self.starterRow(profiles)
+                .map { [ProfilesRowInstance.profile($0.name)] } ?? []
         case .profileBindings:
             let rows = Self.desktops(
                 onMain: mainDesktops,

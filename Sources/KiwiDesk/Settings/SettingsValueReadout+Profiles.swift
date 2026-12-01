@@ -16,7 +16,7 @@ extension SettingsValueReadout {
                 old: old.profileBindings,
                 new: new.profileBindings
             )
-        case .profilesLoad, .profilesDelete, .profilesRename,
+        case .profilesLoad, .starterLoad, .profilesDelete, .profilesRename,
             .profilesAddScreenSetup, .profilesForgetSetup,
             .isDefault, .isStarterSetup:
             // no model path — never booked by the diff

@@ -78,6 +78,8 @@ enum SettingsContainer: CaseIterable, Hashable {
     case profilesPerMacOSSpace
     /// Profiles' Known screen setups card (#3324).
     case knownScreenSetups
+    /// Profiles' Built-in card: the one Starter row (#3644).
+    case builtInProfiles
     case savedProfiles
     case scrolling
     /// "Shared look" on Looks & Animations (#1752).
@@ -129,7 +131,7 @@ enum SettingsContainer: CaseIterable, Hashable {
             .moveWindows, .macosDesktops, .openApplications,
             .optionalSettings, .palettes, .perSpaceOverrides, .pocket,
             .pinnedToDisconnectedScreens,
-            .profilesPerMacOSSpace, .knownScreenSetups,
+            .profilesPerMacOSSpace, .knownScreenSetups, .builtInProfiles,
             .floatRules, .secondAccent,
             .spaceRules, .automaticFloating,
             .savedProfiles, .scrolling, .sharedLook, .sizeAndFloat,

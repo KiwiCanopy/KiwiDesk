@@ -10,42 +10,56 @@ extension ProfileManager {
     /// counts as theirs: only the seed and a Standard's apply stamp
     /// the Starter, so the window keeps asking. COST: decodes every
     /// profile file, once per unmatched screen change.
-    public var hasOwnProfile: Bool { !ownProfileNames.isEmpty }
+    public var hasOwnProfile: Bool {
+        !profileSplit(connected: 0).own.isEmpty
+    }
 
-    /// The user's own profiles by file name, sorted; an undecodable
-    /// file is theirs, as for `hasOwnProfile`. COST: decodes every
-    /// profile file.
-    public var ownProfileNames: [String] {
-        scan().compactMap { entry in
+    /// The user's own profiles by file name, sorted, an undecodable
+    /// file among them as for `hasOwnProfile`, and the one Starter
+    /// row (`starterRow(connected:among:)`). COST: decodes every
+    /// profile file once.
+    public func profileSplit(
+        connected: Int
+    ) -> (own: [String], starter: String?) {
+        var own: [String] = []
+        var starters: [Profile] = []
+        for entry in scan() {
             guard case .success(let profile) = entry.result else {
-                return entry.name
+                own.append(entry.name)
+                continue
             }
-            return profile.isStarterSetup ? nil : entry.name
+            if profile.isStarterSetup {
+                starters.append(profile)
+            } else {
+                own.append(entry.name)
+            }
         }
+        return (own, starterRow(connected: connected, among: starters))
     }
 
     /// The one Starter file a list shows for every Starter file
-    /// (per count, or a tour's copy): the loaded one, else one that
-    /// knows `connected` screens, else the one this Mac last used
-    /// with some count, else the first by name; nil with none
-    /// (split ruling 2). COST: decodes every profile file.
-    public func starterRow(connected: Int) -> String? {
-        let starters = allProfiles().filter(\.isStarterSetup)
+    /// among `profiles` (per count, or a tour's copy): the loaded
+    /// one, else one that knows `connected` screens, else one this
+    /// Mac last used with some count, else the first by name; nil
+    /// with none (split ruling 2). Nothing dates a use, so the
+    /// last-used rung takes the highest count's entry first.
+    public func starterRow(
+        connected: Int,
+        among profiles: [Profile]
+    ) -> String? {
+        let starters = profiles.filter(\.isStarterSetup)
         if let current = currentName,
             starters.contains(where: { $0.name == current })
         {
             return current
         }
         let used = machineFile().lastProfiles
-        let lastHere = used[connected]
         let knowing = starters.filter { $0.knows(count: connected) }
-        if let pick = knowing.first(where: { $0.id == lastHere })
+        if let pick = knowing.first(where: { $0.id == used[connected] })
             ?? knowing.first
         {
             return pick.name
         }
-        // Higher counts first: a stable order where nothing dates
-        // the uses.
         for count in used.keys.sorted(by: >) {
             if let pick = starters.first(where: { $0.id == used[count] }) {
                 return pick.name

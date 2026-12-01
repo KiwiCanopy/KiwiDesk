@@ -225,7 +225,8 @@ struct ForgetSetupDraftTests {
             monitors: Self.ab,
             profile: "Desk",
             isConnected: false,
-            isProfilesLast: true
+            isProfilesLast: true,
+            takesArrangement: false
         )
         #expect(model.forgetMessage(last).contains("load it by hand"))
     }

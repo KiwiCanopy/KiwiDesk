@@ -62,6 +62,9 @@ extension JumpPanelController {
             : ViewPickText.held(hold())
         let layout = pickerSpace.flatMap(core.layoutPickerState(for:))
         let profiles = core.profiles
+        let split = profiles.profileSplit(
+            connected: core.state.workspaces.allDisplays.count
+        )
         let broken = Set(profiles.brokenProfiles().map(\.name))
         let visionChord = ShortcutsOpenBinding.comboGlyphs(
             core: core,
@@ -73,12 +76,7 @@ extension JumpPanelController {
             items: Self.items(
                 layout: layout,
                 profiles: (
-                    profiles.currentName,
-                    profiles.ownProfileNames,
-                    profiles.starterRow(
-                        connected: core.state.workspaces.allDisplays.count
-                    ),
-                    broken
+                    profiles.currentName, split.own, split.starter, broken
                 ),
                 vision: (core.kiwiVisionActive, core.kiwiVisionLensChoices),
                 visionChord: visionChord,

@@ -17,7 +17,7 @@ func screensPhrase(_ count: Int) -> String {
 func screensRangePhrase(_ counts: Set<Int>) -> String {
     let runs = ScreenCountRuns(counts).runs
     guard runs.count > 1 else {
-        let run = runs.first ?? (0...0)
+        let run = runs[0]
         return run.count == 1
             ? screensPhrase(run.lowerBound)
             : L(
@@ -27,26 +27,30 @@ func screensRangePhrase(_ counts: Set<Int>) -> String {
                 run.upperBound
             )
     }
-    let pieces = runs.map(screenRunText)
-    let head = pieces.dropLast().joined(
-        separator: L("profiles.screens.list_separator", ", ")
-    )
-    return L(
-        "profiles.screens.either",
-        "%1$@ or %2$@ screens",
-        head,
-        pieces[pieces.count - 1]
-    )
+    let (head, last) = screenRunPieces(runs)
+    return L("profiles.screens.either", "%1$@ or %2$@ screens", head, last)
 }
 
-/// The counters' digits for the same counts: "2", "1–2", "1, 3".
+/// The counters' digits for the same counts: "2", "1–2", "1 or 3".
 @MainActor
 func screenCountDigits(_ counts: Set<Int>) -> String {
     let runs = ScreenCountRuns(counts).runs
-    guard !runs.isEmpty else { return screenRunText(0...0) }
-    return runs.map(screenRunText).joined(
-        separator: L("profiles.screens.list_separator", ", ")
-    )
+    guard runs.count > 1 else { return screenRunText(runs[0]) }
+    let (head, last) = screenRunPieces(runs)
+    return L("profiles.screens.either_bare", "%1$@ or %2$@", head, last)
+}
+
+/// Every run but the last joined as a list, and the last, for an
+/// "or" frame: ("1, 3", "5").
+@MainActor
+private func screenRunPieces(
+    _ runs: [ClosedRange<Int>]
+) -> (head: String, last: String) {
+    let pieces = runs.map(screenRunText)
+    let head = pieces.dropLast().dropFirst().reduce(pieces[0]) {
+        L("profiles.screens.list_pair", "%1$@, %2$@", $0, $1)
+    }
+    return (head, pieces[pieces.count - 1])
 }
 
 /// One run, bare: "3" or "1–2".
@@ -63,7 +67,7 @@ private func screenRunText(_ run: ClosedRange<Int>) -> String {
 }
 
 /// Screen counts grouped into ascending runs of consecutive
-/// counts; a profile knowing no screens reads as 0.
+/// counts, never empty: a profile knowing no screens reads as 0.
 struct ScreenCountRuns: Equatable {
     let runs: [ClosedRange<Int>]
 

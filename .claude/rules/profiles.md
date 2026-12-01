@@ -375,7 +375,7 @@ change here:
   Starter from the user's own (#3644 ▸ Profiles page split
   ruling 4).** The page partitions through
   `ProfilesFamilyRows.ownProfiles` and `starterRow`, and KiwiHub
-  through `ProfileManager.ownProfileNames` and `starterRow`, which
+  through `ProfileManager.profileSplit` and `starterRow`, which
   picks the one Starter file that stands for every one: a reader
   of "the user's own" takes those, never a filter of its own,
   and the New Screen Setup window, New screens, the per-count
