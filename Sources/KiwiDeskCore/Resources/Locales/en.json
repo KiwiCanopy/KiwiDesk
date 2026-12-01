@@ -2469,6 +2469,7 @@
   "settings.save_blocked_newer_format": "A newer KiwiDesk saved %1$@, so this version won't overwrite it. Update KiwiDesk to keep syncing.",
   "settings.tiling_idle": "KiwiDesk isn't tiling yet — your windows stay where they are.",
   "settings.write_refused_newer_format": "A newer KiwiDesk saved %1$@, so this version left it unchanged. Update KiwiDesk to keep syncing.",
+  "settings.write_refused_starter": "This is the built-in starter setup, so no save changes it. %1$@ keeps your setup as your own.",
   "shelf.reveal_refused.app_beside": "App Bar stays shown beside the Space Bar",
   "shelf.reveal_refused.app_empty": "No windows for the App Bar here",
   "shelf.reveal_refused.app_set": "App Bar is set to %1$@",

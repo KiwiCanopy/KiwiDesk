@@ -14,6 +14,9 @@ extension SettingsModel {
         case updateActiveProfile
         /// Save as New Profile modal trigger.
         case saveAsNewProfile
+        /// A stored Starter's draft saved as a copy, since no Save
+        /// writes the Starter (#3644 ▸ newcomers ruling 5).
+        case copyStoredStarter
         /// Writes gui.json global settings only when permission is paused
         /// (#516).
         case saveGlobalsOnly
@@ -21,7 +24,9 @@ extension SettingsModel {
 
     var primarySaveAction: PrimarySaveAction {
         if editingLua { return .saveLua }
-        if editingStoredProfile { return .updateStoredProfile }
+        if editingStoredProfile {
+            return editingStarter ? .copyStoredStarter : .updateStoredProfile
+        }
         // Global changes while the core is not running only write
         // gui.json (#516, #2050).
         if coreHold != .running, core.isGuiManaged, globalsChanged {
@@ -39,15 +44,27 @@ extension SettingsModel {
     /// adoption state.
     var starterLoaded: Bool { core.profiles.activeIsStarterSetup }
 
+    /// Whether the stored target is the Starter, read off the
+    /// summaries `refreshProfiles` built.
+    var editingStarter: Bool {
+        guard let name = editingProfile else { return false }
+        return profileSummaries.first { $0.name == name }?.isBuiltIn
+            ?? false
+    }
+
     /// The one primary Save (#2049): the footer's slot and the
     /// close / quit question both read these, so their verb, gate
     /// and effect cannot drift apart. `FitGapsAction` names the
     /// verb off `primarySaveAction` with literal labels, which
     /// #818's interpolation guard reads.
     var primarySaveLabel: String {
-        primarySaveAction == .saveAsNewProfile
-            ? L("footer.save_as_new_profile", "Save as New Profile…")
-            : L("footer.save", "Save")
+        switch primarySaveAction {
+        case .saveAsNewProfile, .copyStoredStarter:
+            return L("footer.save_as_new_profile", "Save as New Profile…")
+        case .saveLua, .updateStoredProfile, .updateActiveProfile,
+            .saveGlobalsOnly:
+            return L("footer.save", "Save")
+        }
     }
 
     /// Whether the primary Save can run now.
@@ -67,6 +84,10 @@ extension SettingsModel {
                 && (isDirty || profileDirty || liveUnsaved)
         case .saveAsNewProfile:
             return profileSaveBlockedReason == nil
+        case .copyStoredStarter:
+            // A checklist choice reaches other profiles, which a copy
+            // cannot carry (#1393).
+            return isDirty && !copyWaitsOnReach
         }
     }
 
@@ -80,7 +101,8 @@ extension SettingsModel {
             return profileSaveBlockedReason
         case .saveAsNewProfile:
             return profileSaveBlockedReason
-        case .saveLua, .updateStoredProfile, .saveGlobalsOnly:
+        case .saveLua, .updateStoredProfile, .saveGlobalsOnly,
+            .copyStoredStarter:
             return nil
         }
     }
@@ -109,6 +131,8 @@ extension SettingsModel {
         case .updateActiveProfile: updateActiveProfile()
         case .saveGlobalsOnly: saveGlobalsWhilePaused()
         case .saveAsNewProfile: newProfileNamingRequested = true
+        // The footer asks a stored Starter's name as a copy (#3644).
+        case .copyStoredStarter: newProfileNamingRequested = true
         }
         // Every Save re-checks the Hyper remap (#3550).
         core.recheckHyperKey()

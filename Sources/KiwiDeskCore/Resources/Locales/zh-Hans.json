@@ -2469,6 +2469,7 @@
   "settings.save_blocked_newer_format": "更新版本的 KiwiDesk 保存了 %1$@，因此当前版本不会覆盖它。请更新 KiwiDesk 以继续同步。",
   "settings.tiling_idle": "KiwiDesk 尚未开始平铺 — 你的窗口会留在原处。",
   "settings.write_refused_newer_format": "更新版本的 KiwiDesk 保存了 %1$@，因此当前版本未作更改。请更新 KiwiDesk 以继续同步。",
+  "settings.write_refused_starter": "这是内置的初始设置，保存不会更改它。%1$@可将你的设置保留为你自己的。",
   "shelf.reveal_refused.app_beside": "App Bar 在 Space Bar 旁保持显示",
   "shelf.reveal_refused.app_empty": "此处没有可供 App Bar 显示的窗口",
   "shelf.reveal_refused.app_set": "App Bar 设为“%1$@”",

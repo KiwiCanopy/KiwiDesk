@@ -103,6 +103,10 @@ public enum NotKeepable: String, Codable, Sendable, CaseIterable {
     /// The write did not land because a newer KiwiDesk wrote the
     /// file it goes to, which this build leaves read-only (#2490).
     case newerFormat = "newer_format"
+    /// The live profile is the built-in Starter, which no keep
+    /// writes (#3644 ▸ newcomers ruling 5); a profile of the user's
+    /// own takes it.
+    case builtInStarter = "built_in_starter"
     /// The leaf cannot be laid over the stored profile — alone, or
     /// with the leaves kept beside it — so nothing was written.
     case conflicting
@@ -114,7 +118,8 @@ public enum NotKeepable: String, Codable, Sendable, CaseIterable {
     /// leaf kept alone — so a caller holding it asks again.
     public var isLiftable: Bool {
         switch self {
-        case .temporarySpace, .notWritten, .newerFormat, .conflicting:
+        case .temporarySpace, .notWritten, .newerFormat, .conflicting,
+            .builtInStarter:
             return true
         case .luaOwned, .noProfile, .appWide, .unknown: return false
         }

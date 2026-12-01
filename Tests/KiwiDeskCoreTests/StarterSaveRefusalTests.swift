@@ -48,7 +48,7 @@ struct StarterSaveRefusalTests {
         let (core, starter) = try seeded()
         let before = try savedAt(core, starter)
         let answer = core.execute("save_profile", args: [.string(starter)])
-        #expect(!answer.isSuccess)
+        #expect(answer.error == "\(StarterSaveRefusal())")
         #expect(try savedAt(core, starter) == before)
         // The control: the same verb saves a profile of the user's.
         let own = core.execute("save_profile", args: [.string("Mine")])
@@ -58,7 +58,7 @@ struct StarterSaveRefusalTests {
     @Test("the Settings door onto the Starter is refused")
     func settingsDoorRefuses() throws {
         let (core, starter) = try seeded()
-        #expect(throws: ProfileSaveError.self) {
+        #expect(throws: StarterSaveRefusal.self) {
             try core.persistProfile(named: starter, modes: [:])
         }
         #expect(core.profiles.currentName == starter)
@@ -82,7 +82,7 @@ struct StarterSaveRefusalTests {
             "set_mode",
             args: [.string(space.id.raw), .string(mode.rawValue)]
         )
-        #expect(throws: ProfileSaveError.self) { try core.keepLayouts() }
+        #expect(throws: StarterSaveRefusal.self) { try core.keepLayouts() }
         let stored = try core.profiles.read(name: starter)
         #expect(stored.spaceModes[space.id] != mode)
         let picker = try #require(core.layoutPickerState(for: space.id))
@@ -123,5 +123,45 @@ struct StarterSaveRefusalTests {
         )
         let name = try core.applyStandard(preset)
         #expect(!(try core.profiles.read(name: name).isStarterSetup))
+    }
+
+    /// The stored-profile Save (Settings' banner on the Starter
+    /// while another profile is live) is a user save too.
+    @Test("the stored-profile Save onto the Starter is refused")
+    func storedSaveRefuses() throws {
+        let (core, starter) = try seeded()
+        core.execute("save_profile", args: [.string("Mine")])
+        #expect(core.profiles.currentName == "Mine")
+        let before = try savedAt(core, starter)
+        #expect(throws: StarterSaveRefusal.self) {
+            try core.overwriteProfile(
+                named: starter,
+                with: GuiConfig(),
+                writingRules: false
+            )
+        }
+        #expect(try savedAt(core, starter) == before)
+    }
+
+    /// An upgrader's Starter may carry rules of its own; Save as
+    /// New keeps them in the user's profile, the Starter as it was.
+    @Test("a Save as New off the Starter carries its own rules")
+    func saveAsNewCarriesTheRules() throws {
+        let (core, starter) = try seeded()
+        var stored = try core.profiles.read(name: starter)
+        stored.appRules = AppRuleOverride(rules: ["com.example.a": "2"])
+        try core.profiles.write(stored)
+        try core.persistProfile(named: "My Setup", modes: [:])
+        let mine = try core.profiles.read(name: "My Setup")
+        #expect(mine.appRules?.rules["com.example.a"] == "2")
+        #expect(!mine.isStarterSetup)
+        #expect(mine.id != stored.id)
+        // The control: the Starter still has its rules and identity,
+        // and the connected setup is the user's profile's now.
+        let after = try core.profiles.read(name: starter)
+        #expect(after.appRules?.rules["com.example.a"] == "2")
+        #expect(after.isStarterSetup)
+        #expect(mine.set(matching: core.liveFingerprints) != nil)
+        #expect(after.set(matching: core.liveFingerprints) == nil)
     }
 }

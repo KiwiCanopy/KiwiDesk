@@ -13,9 +13,7 @@ extension KiwiCore {
     public func keepLayouts() throws {
         guard let name = profiles.currentName else { return }
         var profile = try profiles.read(name: name)
-        guard !profile.isStarterSetup else {
-            throw ProfileSaveError.starterIsBuiltIn
-        }
+        try refuseStarterSave(profile)
         let declared = profile.declaredSpaces
         var kept = false
         for space in capturedSpaces

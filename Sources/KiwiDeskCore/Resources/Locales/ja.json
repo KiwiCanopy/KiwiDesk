@@ -2469,6 +2469,7 @@
   "settings.save_blocked_newer_format": "より新しいKiwiDeskが%1$@を保存したため、このバージョンでは上書きしません。同期を続けるには、KiwiDeskをアップデートしてください。",
   "settings.tiling_idle": "KiwiDeskはまだタイル表示を開始していません — ウインドウはそのままの位置にあります。",
   "settings.write_refused_newer_format": "より新しいKiwiDeskが%1$@を保存したため、このバージョンでは変更せずにそのままにしました。同期を続けるには、KiwiDeskをアップデートしてください。",
+  "settings.write_refused_starter": "これは内蔵のスタート設定なので、保存しても変更されません。%1$@で自分の設定として残せます。",
   "shelf.reveal_refused.app_beside": "App BarはSpace Barと並んで表示されたままです",
   "shelf.reveal_refused.app_empty": "ここにはApp Bar用のウインドウがありません",
   "shelf.reveal_refused.app_set": "App Barは「%1$@」に設定されています",

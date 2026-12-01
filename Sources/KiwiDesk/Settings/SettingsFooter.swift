@@ -67,6 +67,11 @@ struct SettingsFooter: View {
         .onChange(of: model.newProfileNamingRequested) { _, asked in
             guard asked else { return }
             model.newProfileNamingRequested = false
+            // A stored Starter's Save names a copy (#3644).
+            if model.editingStarter {
+                namingProfileCopy = true
+                return
+            }
             prefillNewProfileName()
             namingNewProfile = true
         }
@@ -76,8 +81,13 @@ struct SettingsFooter: View {
         .onChange(of: namingNewProfile) { was, now in
             if was && !now { model.namingEnded() }
         }
+        .onChange(of: namingProfileCopy) { was, now in
+            if was && !now { model.namingEnded() }
+        }
         .onDisappear {
-            if namingNewProfile { model.namingEnded() }
+            if namingNewProfile || namingProfileCopy {
+                model.namingEnded()
+            }
         }
         .alert(
             saveAsNewTitle,

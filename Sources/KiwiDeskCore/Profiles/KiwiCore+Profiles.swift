@@ -3,8 +3,6 @@ import Foundation
 /// Thrown when a profile save cannot honor the live monitors.
 enum ProfileSaveError: Error, CustomStringConvertible {
     case screenCountMismatch(expected: Set<Int>, live: Int)
-    /// A user save onto the Starter (#3644 ▸ newcomers ruling 5).
-    case starterIsBuiltIn
 
     var description: String {
         switch self {
@@ -12,9 +10,6 @@ enum ProfileSaveError: Error, CustomStringConvertible {
             return
                 "profile is for \(Profile.spelled(expected)) screen(s), "
                 + "\(live) connected"
-        case .starterIsBuiltIn:
-            return "a save never overwrites the built-in Starter; "
-                + "save under a new name"
         }
     }
 }
@@ -187,8 +182,8 @@ extension KiwiCore {
     /// the profile does not know adds it (#3644). Either way the
     /// profile claims the live set; returns the profiles that lost
     /// it (#1530). A user save never writes the Starter: an existing
-    /// one refuses, and a new one is the user's own (#3644 ▸
-    /// newcomers ruling 5).
+    /// one refuses, and a new name while the Starter is loaded
+    /// starts from `starterTemplate` (#3644 ▸ newcomers ruling 5).
     ///
     /// `modes` is REQUIRED so every call site chooses (the
     /// `forceRetile` pattern, §5). Nil means capture live —
@@ -205,8 +200,10 @@ extension KiwiCore {
     ) throws -> [String] {
         // A renumber goes with the live arrangement it numbers.
         let carried = sessionScreenOrder
-        guard var existing = try? profiles.read(name: name)
-        else {
+        let stored = try? profiles.read(name: name)
+        if let stored { try refuseStarterSave(stored) }
+        let template = stored == nil ? starterTemplate(named: name) : nil
+        guard var existing = stored ?? template else {
             let built = buildProfile(
                 name: name,
                 modes: modes,
@@ -221,9 +218,6 @@ extension KiwiCore {
             refreshConfigIssues()
             if modes == nil { adoptedWholeLive(name) }
             return released
-        }
-        guard !existing.isStarterSetup else {
-            throw ProfileSaveError.starterIsBuiltIn
         }
         let extra = modes.map { Set($0.keys) } ?? Set(liveTemporarySpaces)
         existing.carryPins(renamed: renamedSpaces)
@@ -266,6 +260,9 @@ extension KiwiCore {
         existing.settings = fresh.settings
         existing.savedAt = .now
         let released = try saveProfile(existing)
+        if template != nil {
+            recordLastUsed(named: name, count: liveFingerprints.count)
+        }
         settleSessionScreenOrder(carried, savedAs: existing)
         recordLookWrite(of: existing)
         // Re-saving repairs an unreadable profile — clear its

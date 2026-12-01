@@ -51,4 +51,43 @@ struct StarterSaveAsNewTests {
         #expect(!model.starterLoaded)
         #expect(model.primarySaveAction == .updateActiveProfile)
     }
+
+    /// The banner's Starter while another profile is live: its Save
+    /// is a copy, never a write of the Starter.
+    @Test("a stored Starter's Save is Save as New Profile…")
+    func storedStarterSavesACopy() throws {
+        LocalizationManager.shared.select("en")
+        let model = try makeModel()
+        let starter = try #require(model.core.profiles.currentName)
+        model.saveAsNewProfile(named: "My Setup")
+        model.selectEditTarget(starter)
+        #expect(model.editingStarter)
+        #expect(model.primarySaveAction == .copyStoredStarter)
+        #expect(model.primarySaveLabel == "Save as New Profile…")
+        // The control: another stored profile keeps its Save.
+        model.selectEditTarget(nil)
+        model.saveAsNewProfile(named: "Other")
+        model.selectEditTarget("My Setup")
+        #expect(!model.editingStarter)
+        #expect(model.primarySaveAction == .updateStoredProfile)
+    }
+
+    /// A rule the Starter keeps as its own, edited on its page, goes
+    /// with the Save as New into the user's profile.
+    @Test("a Save as New writes the page's own rule into the new profile")
+    func ownRuleFollowsTheSave() throws {
+        let model = try makeModel()
+        let core = model.core
+        let starter = try #require(core.profiles.currentName)
+        var stored = try core.profiles.read(name: starter)
+        stored.appRules = AppRuleOverride(rules: ["com.example.a": "1"])
+        try core.profiles.write(stored)
+        model.reload()
+        model.config.appRules["com.example.a"] = SpaceID("2")
+        model.saveAsNewProfile(named: "My Setup")
+        let mine = try core.profiles.read(name: "My Setup")
+        #expect(mine.appRules?.rules["com.example.a"] == SpaceID("2"))
+        let after = try core.profiles.read(name: starter)
+        #expect(after.appRules?.rules["com.example.a"] == SpaceID("1"))
+    }
 }

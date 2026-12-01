@@ -78,11 +78,10 @@ extension SettingsModel {
     /// one that fails keeps the draft and cancels the leave.
     func saveAndLeave(_ pending: PendingDiscard) {
         pendingDiscard = nil
-        let needsName = primarySaveAction == .saveAsNewProfile
         performPrimarySave()
         // A latched Save asks no name, so the leave settles now
         // rather than wait for a prompt that never opens (#2324).
-        guard !(needsName && newProfileNamingRequested) else { return }
+        guard !newProfileNamingRequested else { return }
         finishLeave(proceeding: !isDirty)
     }
 

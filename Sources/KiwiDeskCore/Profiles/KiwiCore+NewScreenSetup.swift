@@ -41,18 +41,15 @@ extension KiwiCore {
 
     /// The New Screen Setup window's preselection short of the
     /// Standard: last used with `count` screens, else the profile
-    /// running now where it is one of the user's own, never the
-    /// Starter (`ProfileManager.ownProfiles`, #3644).
+    /// running now, unless it is the starter desk.
     func preselectedProfile(
         count: Int
     ) -> (profile: Profile, why: String)? {
         if let last = profiles.lastProfile(count: count) {
             return (last, "last used profile")
         }
-        guard let name = profiles.currentName,
-            let running = profiles.ownProfiles.first(where: {
-                $0.name == name
-            })
+        guard let active = profiles.active, !active.isStarterSetup,
+            let running = try? profiles.read(name: active.name)
         else { return nil }
         return (running, "running profile")
     }

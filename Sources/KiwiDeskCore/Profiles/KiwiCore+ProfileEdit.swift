@@ -32,6 +32,7 @@ extension KiwiCore {
         renamedSpaces: [SpaceID: SpaceID] = [:]
     ) throws {
         var existing = try profiles.read(name: name)
+        try refuseStarterSave(existing)  // #3644 ▸ newcomers ruling 5
         let stored = existing
         existing.carryPins(renamed: renamedSpaces)
         applyProfileEdits(from: config, onto: &existing)

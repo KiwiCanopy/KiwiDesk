@@ -126,7 +126,12 @@ extension SettingsModel {
     /// cannot: Save is blocked, or wants a name it has to ask for.
     var syncSaveBlockedReason: String? {
         if let reason = primarySaveBlockedReason { return reason }
-        guard primarySaveAction == .saveAsNewProfile else { return nil }
+        switch primarySaveAction {
+        case .saveAsNewProfile, .copyStoredStarter: break
+        case .saveLua, .updateStoredProfile, .updateActiveProfile,
+            .saveGlobalsOnly:
+            return nil
+        }
         return L(
             "general.sync.save_needs_name",
             "A new profile needs a name first. Name it, then copy."

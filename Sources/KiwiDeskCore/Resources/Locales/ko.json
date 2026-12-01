@@ -2469,6 +2469,7 @@
   "settings.save_blocked_newer_format": "더 새로운 버전의 KiwiDesk가 %1$@ 파일을 저장했으므로 이 버전에서는 덮어쓰지 않습니다. 계속 동기화하려면 KiwiDesk를 업데이트하십시오.",
   "settings.tiling_idle": "KiwiDesk가 아직 타일 배치를 시작하지 않았습니다 — 윈도우는 지금 있는 자리에 그대로 있습니다.",
   "settings.write_refused_newer_format": "더 새로운 버전의 KiwiDesk가 %1$@ 파일을 저장했으므로 이 버전에서는 변경하지 않고 그대로 두었습니다. 계속 동기화하려면 KiwiDesk를 업데이트하십시오.",
+  "settings.write_refused_starter": "내장된 시작 설정이므로 저장해도 변경되지 않습니다. %1$@(으)로 나만의 설정으로 보관할 수 있습니다.",
   "shelf.reveal_refused.app_beside": "App Bar가 Space Bar 옆에서 계속 표시됨",
   "shelf.reveal_refused.app_empty": "여기에는 App Bar에 표시할 윈도우가 없음",
   "shelf.reveal_refused.app_set": "App Bar가 ‘%1$@’(으)로 설정되어 있음",

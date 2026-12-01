@@ -73,7 +73,12 @@ extension JumpPanelView {
                 chord: "⌘,"
             ) { model.handle(.settings, repeated: false) }
         case .view:
-            if let layout = model.view?.layout,
+            if model.view?.layout?.savesAsNew == true {
+                KeyPanelChordButton(
+                    title: ViewPickText.newProfile,
+                    chord: "⌘S"
+                ) { model.handle(.keep, repeated: false) }
+            } else if let layout = model.view?.layout,
                 let profile = layout.profile
             {
                 KeyPanelChordButton(

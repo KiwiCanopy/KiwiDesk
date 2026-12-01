@@ -5,7 +5,11 @@ import SwiftUI
 extension SettingsFooter {
     /// Secondary action slot for saving a profile copy.
     @ViewBuilder var copySlot: some View {
-        if model.editingLua {
+        // On the Starter the primary Save is already Save as New
+        // (#3644 ▸ newcomers ruling 5).
+        if model.editingLua || model.editingStarter
+            || model.starterLoaded && !model.editingStoredProfile
+        {
             EmptyView()
         } else if model.editingStoredProfile {
             // A copy takes this profile's draft; a checklist change

@@ -3,6 +3,9 @@ import Foundation
 extension KeepJudge {
     /// The newer-format latch on the files `owner`'s keep writes.
     func latch(of owner: KeepOwner) -> NotKeepable? {
+        if owner == .profile, profileIsStarter, !profileIsNewer {
+            return .builtInStarter
+        }
         let latched: Bool
         switch owner {
         case .profile: latched = profileIsNewer

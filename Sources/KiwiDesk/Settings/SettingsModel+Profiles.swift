@@ -116,6 +116,9 @@ extension SettingsModel {
                 applyingModesFor: edited
             )
         }
+        // Saved as new off the Starter, the page's own rules go with
+        // the user's profile, never back into the Starter (#3644).
+        let starter = starterLoaded ? core.profiles.currentName : nil
         var saved = true
         do {
             try core.persistProfile(
@@ -139,6 +142,10 @@ extension SettingsModel {
                 core.setSessionScreenOrder(priorOrder)
             }
             saved = false
+        }
+        if saved, let starter {
+            ruleReachStored = core.ruleReachSnapshot(leavingOut: starter)
+            reachPage = name
         }
         // Profile files first: the gui.json write below reloads
         // the config, which re-reads the loaded profile's rules.
@@ -233,6 +240,8 @@ struct ProfileSummary: Identifiable {
     let matchesConnectedCount: Bool
     let spaceCount: Int
     let shortcutOverrideCount: Int
+    /// The built-in Starter, which no user save writes (#3644).
+    var isBuiltIn = false
     var id: String { name }
 
     /// Whether it is this Mac's default for some count.

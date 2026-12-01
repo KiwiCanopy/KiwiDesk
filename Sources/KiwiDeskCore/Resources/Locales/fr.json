@@ -2469,6 +2469,7 @@
   "settings.save_blocked_newer_format": "Un KiwiDesk plus récent a enregistré %1$@ : cette version ne l'écrasera donc pas. Mettez KiwiDesk à jour pour continuer la synchronisation.",
   "settings.tiling_idle": "KiwiDesk n'a pas encore démarré la mosaïque — vos fenêtres restent où elles sont.",
   "settings.write_refused_newer_format": "Un KiwiDesk plus récent a enregistré %1$@ : cette version l'a donc laissé inchangé. Mettez KiwiDesk à jour pour continuer la synchronisation.",
+  "settings.write_refused_starter": "Il s’agit de la configuration de départ intégrée, aucun enregistrement ne la modifie donc. %1$@ conserve votre configuration comme la vôtre.",
   "shelf.reveal_refused.app_beside": "L'App Bar reste affichée à côté de la Space Bar",
   "shelf.reveal_refused.app_empty": "Aucune fenêtre pour l'App Bar ici",
   "shelf.reveal_refused.app_set": "L'App Bar est réglée sur « %1$@ »",

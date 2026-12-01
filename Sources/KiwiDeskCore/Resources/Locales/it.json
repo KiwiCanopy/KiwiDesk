@@ -2469,6 +2469,7 @@
   "settings.save_blocked_newer_format": "Un KiwiDesk più recente ha salvato %1$@, quindi questa versione non lo sovrascriverà. Aggiorna KiwiDesk per continuare a sincronizzare.",
   "settings.tiling_idle": "KiwiDesk non ha ancora avviato l'affiancamento — le tue finestre restano dove sono.",
   "settings.write_refused_newer_format": "Un KiwiDesk più recente ha salvato %1$@, quindi questa versione l'ha lasciato invariato. Aggiorna KiwiDesk per continuare a sincronizzare.",
+  "settings.write_refused_starter": "Questa è la configurazione iniziale integrata, quindi nessun salvataggio la modifica. %1$@ mantiene la tua configurazione come tua.",
   "shelf.reveal_refused.app_beside": "La App Bar resta visibile accanto alla Space Bar",
   "shelf.reveal_refused.app_empty": "Nessuna finestra per l'App Bar qui",
   "shelf.reveal_refused.app_set": "La App Bar è impostata su «%1$@»",

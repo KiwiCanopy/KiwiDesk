@@ -2469,6 +2469,7 @@
   "settings.save_blocked_newer_format": "Ein neueres KiwiDesk hat %1$@ gespeichert, daher überschreibt diese Version die Datei nicht. Aktualisiere KiwiDesk, um weiter zu synchronisieren.",
   "settings.tiling_idle": "KiwiDesk kachelt noch nicht — deine Fenster bleiben, wo sie sind.",
   "settings.write_refused_newer_format": "Ein neueres KiwiDesk hat %1$@ gespeichert, daher hat diese Version die Datei unverändert gelassen. Aktualisiere KiwiDesk, um weiter zu synchronisieren.",
+  "settings.write_refused_starter": "Das ist die mitgelieferte Startkonfiguration, deshalb ändert sie kein Speichern. %1$@ behält deine Einrichtung als deine eigene.",
   "shelf.reveal_refused.app_beside": "App Bar bleibt neben der Space Bar sichtbar",
   "shelf.reveal_refused.app_empty": "Hier keine Fenster für die App Bar",
   "shelf.reveal_refused.app_set": "App Bar steht auf „%1$@“",
