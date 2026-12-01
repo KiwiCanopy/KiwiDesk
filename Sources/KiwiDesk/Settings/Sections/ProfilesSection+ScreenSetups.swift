@@ -168,7 +168,25 @@ extension ProfilesSection {
                 )
             }
             ForEach(groups, id: \.count) { group in
-                setupSection(group, for: summary)
+                let labels = model.setupLabels(group.sets.map(\.monitors))
+                Section(screensPhrase(group.count)) {
+                    ForEach(group.sets.indices, id: \.self) { index in
+                        Button {
+                            model.claimScreenSetup(
+                                group.sets[index].monitors,
+                                for: summary.name
+                            )
+                        } label: {
+                            Text(labels[index])
+                            Text(
+                                choiceDetail(
+                                    group.sets[index],
+                                    isNew: isNew(group, for: summary)
+                                )
+                            )
+                        }
+                    }
+                }
             }
         } label: {
             // The icon ink, which the neutral menu label's own ink
@@ -193,29 +211,15 @@ extension ProfilesSection {
         )
     }
 
-    /// One screen count's setups under its count. Which counts the
+    /// Whether `group`'s rows read as a new count. Which counts the
     /// profile knows is Core's (`known`); that a profile knowing no
     /// count marks none new, since every row would say it, is this
     /// page's ruling (#3768).
-    private func setupSection(
+    private func isNew(
         _ group: ClaimableSetGroup,
         for summary: ProfileSummary
-    ) -> some View {
-        let labels = model.setupLabels(group.sets.map(\.monitors))
-        let isNew = !group.known && summary.counts.contains { $0 > 0 }
-        return Section(screensPhrase(group.count)) {
-            ForEach(group.sets.indices, id: \.self) { index in
-                Button {
-                    model.claimScreenSetup(
-                        group.sets[index].monitors,
-                        for: summary.name
-                    )
-                } label: {
-                    Text(labels[index])
-                    Text(choiceDetail(group.sets[index], isNew: isNew))
-                }
-            }
-        }
+    ) -> Bool {
+        !group.known && summary.counts.contains { $0 > 0 }
     }
 
     private func choiceDetail(
