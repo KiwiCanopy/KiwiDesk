@@ -235,4 +235,34 @@ struct DesktopBindingCountPinTests {
         #expect(changed)
         #expect(record.entries == [.init(name: "Desk", count: 2)])
     }
+
+    /// Bound only for other counts: the refusal names each profile
+    /// by the file its id resolves to, never a stale label, with
+    /// every count it is bound for merged into one row.
+    @Test("an other-count refusal names the profile once, by its file")
+    func otherCountCensusMerges() throws {
+        defer { reset() }
+        pinTopology()
+        let core = makeCore()
+        connect(core, 1)
+        let desk = try core.profiles.write(
+            profile("Desk", counts: [2, 3])
+        )
+        let binding = DesktopBinding(
+            entries: [
+                .init(id: desk.id, name: "Old label", count: 2),
+                .init(id: desk.id, name: "Old label", count: 3),
+            ],
+            desktop: 1
+        )
+        guard
+            case .failure(.screenCount(let saved, 1)) =
+                core.boundProfile(of: binding)
+        else {
+            Issue.record("other-count entries did not stand aside")
+            return
+        }
+        #expect(saved.map(\.name) == ["Desk"])
+        #expect(saved.map(\.counts) == [[2, 3]])
+    }
 }
