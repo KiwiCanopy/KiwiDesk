@@ -2123,8 +2123,7 @@ loaded with it. The obligations:
 
 - **Claim only at the ruled doors.** A save or create of the live
   arrangement (through `saveProfile`'s tail), an explicit load
-  (`loadProfile`) and the Profiles page's pick (`claimMonitorSet`,
-  which may add a count the profile does not know, #3768)
+  (`loadProfile`) and the Profiles page's pick (`claimMonitorSet`)
   hand the set over and strip it from every other profile,
   whatever counts it knows (#3644), the
   load and the pick through the one `handOver`, which hands over
@@ -2263,13 +2262,16 @@ loaded with it. The obligations:
   `RenameCarriesPinsTests`). A writer adds a setup or a count to a
   profile only behind `knows(count:)` or at one of the three doors
   that admit a count — the New Screen Setup window's Use, a Save
-  (#3644) and the Profiles page's pick (#3768), Use and the pick
-  storing the count's arrangement through the one
-  `Profile.upsert(_:arrangement:shownIn:)`, the pick reading the
-  suggestion before the set lands (`MonitorSetClaimNewCountTests`) — or where the Starter's restore re-admits the counts its
-  file knew (#3754), and registers in `MonitorSetClaimSeamTests` ▸
-  `upsertCallersAreCensused`, which counts `.admit(count:`
-  beside `.upsert(`.
+  (#3644) and the Profiles page's pick (#3768) — or where the
+  Starter's restore re-admits the counts its file knew (#3754), and
+  registers in `MonitorSetClaimSeamTests` ▸
+  `upsertCallersAreCensused`, which counts `.admit(count:` beside
+  `.upsert(`. A door that admits a count with its arrangement
+  stores it through the one `Profile.upsert(_:arrangement:shownIn:)`,
+  reading the suggestion before the set lands, and a pick admitting
+  a count stores the set ahead of `handOver`, an unheld connected
+  one in the order it is shown in, as Use does
+  (`MonitorSetClaimNewCountTests`).
 - **A count's default and its last used are this Mac's, and only a
   deliberate act writes either (#3648).** Both live in
   `machine.json` keyed by `ProfileID`, read and written through

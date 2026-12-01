@@ -2332,7 +2332,7 @@
   "profiles.sets.add.held_by": "Actualmente en «%1$@»",
   "profiles.sets.add.new": "Nuevo número de pantallas para este perfil",
   "profiles.sets.add.new_connected": "Nuevo número de pantallas para este perfil · conectada ahora",
-  "profiles.sets.add.new_connected_held_by": "Nuevo número de pantallas para este perfil · conectada · en «%1$@»",
+  "profiles.sets.add.new_connected_held_by": "Nuevo número de pantallas para este perfil · conectada · actualmente en «%1$@»",
   "profiles.sets.add.new_held_by": "Nuevo número de pantallas para este perfil · actualmente en «%1$@»",
   "profiles.sets.chip.ax": "Configuración de pantallas: %1$@",
   "profiles.sets.collapsed": "configuraciones: %1$d",

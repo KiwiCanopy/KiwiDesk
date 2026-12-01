@@ -193,8 +193,10 @@ extension ProfilesSection {
         )
     }
 
-    /// One screen count's setups under its count. A profile that
-    /// knows no screen count marks none new: every row would say it.
+    /// One screen count's setups under its count. Which counts the
+    /// profile knows is Core's (`known`); that a profile knowing no
+    /// count marks none new, since every row would say it, is this
+    /// page's ruling (#3768).
     private func setupSection(
         _ group: ClaimableSetGroup,
         for summary: ProfileSummary
@@ -220,7 +222,9 @@ extension ProfilesSection {
         _ choice: ClaimableMonitorSet,
         isNew: Bool
     ) -> String {
-        let owner = choice.owner.map(model.holderName)
+        let owner = choice.owner.map {
+            model.isBuiltIn($0) ? Self.starterName : $0
+        }
         switch (isNew, choice.isConnected, owner) {
         case (false, true, let owner?):
             return L(
@@ -242,7 +246,7 @@ extension ProfilesSection {
             return L(
                 "profiles.sets.add.new_connected_held_by",
                 "New screen count for this profile · connected · "
-                    + "in “%1$@”",
+                    + "currently in “%1$@”",
                 owner
             )
         case (true, true, nil):

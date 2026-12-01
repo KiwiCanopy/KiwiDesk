@@ -73,19 +73,16 @@ struct MonitorSetClaimNewCountTests {
         ScreenSlotKey(count: count, number: number)!
     }
 
-    /// Lab holds Dell + LG + laptop, stored Dell first; Desk holds
-    /// LG + laptop with a Space on each, and those two are
-    /// connected. The suggestion carries LG and the laptop to the
-    /// numbers they hold in Lab's order, 2 and 3.
+    /// Lab holds Dell + LG + laptop stored laptop first, neither
+    /// sorted nor left to right; Desk holds LG + laptop with a Space
+    /// on each, and those two are connected. The menu hands the set
+    /// sorted; the suggestion reads Lab's order, where the LG is
+    /// Screen 3 and the laptop Screen 1.
     @Test("a stored set seeds the suggestion in its holder's order")
     func storedSetSeedsTheSuggestion() throws {
         let core = try makeCore()
-        try save(
-            core,
-            "Lab",
-            on: [dell, lg, laptop],
-            order: [dell, lg, laptop]
-        )
+        let labOrder = [laptop, dell, lg]
+        try save(core, "Lab", on: [dell, lg, laptop], order: labOrder)
         let lab = try core.profiles.read(name: "Lab")
         let spaces = try save(
             core,
@@ -94,16 +91,21 @@ struct MonitorSetClaimNewCountTests {
             order: [lg, laptop],
             pins: [slot(2, 1), slot(2, 2)]
         )
-        let three = [dell, lg, laptop].map(\.fingerprint)
+        let three = MonitorSet(
+            monitors: [dell, lg, laptop].map(\.fingerprint)
+        ).sortedKey
         #expect(!core.isConnectedMonitorSet(three))
         let released = try core.claimMonitorSet(three, for: "Desk")
         #expect(released == ["Lab"])
         let desk = try core.profiles.read(name: "Desk")
         #expect(desk.screenCounts == [2, 3])
-        #expect(desk.set(matching: three)?.monitors == three)
+        #expect(
+            desk.set(matching: three)?.monitors
+                == labOrder.map(\.fingerprint)
+        )
         let pins = desk.spaceMonitorMap.view(count: 3)
-        #expect(pins[spaces[0]] == slot(3, 2))
-        #expect(pins[spaces[1]] == slot(3, 3))
+        #expect(pins[spaces[0]] == slot(3, 3))
+        #expect(pins[spaces[1]] == slot(3, 1))
         // The two-screen arrangement is untouched.
         #expect(desk.spaceMonitorMap.view(count: 2)[spaces[0]] == slot(2, 1))
         // Lab keeps the count, dormant, with its own pins.
@@ -111,6 +113,54 @@ struct MonitorSetClaimNewCountTests {
         #expect(after.isDormant)
         #expect(after.knows(count: 3))
         #expect(after.spaceMonitorMap == lab.spaceMonitorMap)
+    }
+
+    /// Home stores LG + laptop with the LG first; Desk knows the
+    /// laptop alone, so it shows the pair laptop first, and Later
+    /// runs Desk's first Space on the LG, its second on the laptop.
+    /// The pick keeps Later's arrangement, by screen, in Home's
+    /// order, ends it, and the live pins stay after the refit.
+    @Test("the connected set, held in another order, keeps Later's")
+    func heldConnectedSetKeepsLater() throws {
+        let core = try makeCore()
+        try save(core, "Home", on: [lg, laptop], order: [lg, laptop])
+        let spaces = try save(
+            core,
+            "Desk",
+            on: [laptop],
+            order: [laptop],
+            pins: [slot(1, 1), slot(1, 1)]
+        )
+        core.handle(.displaysChanged([lg, laptop]))
+        core.execute("load_profile", args: [.string("Desk")])
+        #expect(core.profiles.currentName == "Desk")
+        let shown = core.newScreenSetupOrder(for: "Desk")
+        #expect(shown.fingerprints == [laptop, lg].map(\.fingerprint))
+        try core.laterForNewScreens(
+            named: "Desk",
+            order: shown,
+            arrangement: [spaces[0]: slot(2, 2), spaces[1]: slot(2, 1)]
+        )
+        let two = MonitorSet(
+            monitors: [lg, laptop].map(\.fingerprint)
+        ).sortedKey
+        let released = try core.claimMonitorSet(two, for: "Desk")
+        #expect(released == ["Home"])
+        let desk = try core.profiles.read(name: "Desk")
+        #expect(
+            desk.set(matching: two)?.monitors
+                == [lg, laptop].map(\.fingerprint)
+        )
+        let pins = desk.spaceMonitorMap.view(count: 2)
+        #expect(pins[spaces[0]] == slot(2, 1))
+        #expect(pins[spaces[1]] == slot(2, 2))
+        #expect(core.profiles.sessionArrangement == nil)
+        #expect(!core.profiles.isDirty)
+        let onLG = ScreenAreaKey(fingerprint: lg.fingerprint).description
+        let onLaptop = ScreenAreaKey(fingerprint: laptop.fingerprint)
+            .description
+        #expect(core.spacePins[spaces[0]] == onLG)
+        #expect(core.spacePins[spaces[1]] == onLaptop)
     }
 
     /// Desk knows LG + laptop; only the laptop is connected, held

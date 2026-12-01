@@ -56,7 +56,8 @@ extension KiwiCore {
     /// one hand-over. A set the profile does not hold yet arrives
     /// in the order its current owner stored, else in the live
     /// order, and carries no pins: the profile's own numbered pins
-    /// reach it (#3647).
+    /// reach it (#3647). A pick admitting a count has stored the set
+    /// already (`admitCount`, #3768).
     private func handOver(
         _ monitors: [String],
         to profile: inout Profile
@@ -121,9 +122,14 @@ extension KiwiCore {
         for name: String
     ) throws -> [String] {
         var profile = try profiles.read(name: name)
+        guard !monitors.isEmpty else {
+            throw ProfileSaveError.screenCountMismatch(
+                expected: profile.screenCounts,
+                live: 0
+            )
+        }
         let connected = isConnectedMonitorSet(monitors)
-        let admitting =
-            !monitors.isEmpty && !profile.knows(count: monitors.count)
+        let admitting = !profile.knows(count: monitors.count)
         if admitting {
             try admitCount(of: monitors, connected: connected, to: &profile)
         }
@@ -151,8 +157,8 @@ extension KiwiCore {
 
     /// Gives `profile` the count of `monitors`, which it does not
     /// know, with the suggestion `arrangement(of:in:)` answers in
-    /// the order the set is shown in — the holder's, else the
-    /// window's for the connected set (#3768). Read before the set
+    /// the order the set is shown in — the window's for the
+    /// connected set, else the holder's (#3768). Read before the set
     /// lands: after it the count is known and has no pins.
     private func admitCount(
         of monitors: [String],

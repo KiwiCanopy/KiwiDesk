@@ -101,10 +101,8 @@ struct ScreenSetupModelTests {
         #expect(choices.last?.owner == "Alpha")
     }
 
-    @Test("A Starter file holding a setup reads as the Starter")
-    func starterHolderReadsAsTheStarter() throws {
-        LocalizationManager.shared.select("en")
-        defer { LocalizationManager.shared.select(nil) }
+    @Test("A Starter file holding a setup is the built-in one")
+    func starterHolderIsBuiltIn() throws {
         let core = makeCore()
         connect(core, ["A"])
         try core.persistProfile(named: "Ultrawide", modes: nil)
@@ -115,8 +113,8 @@ struct ScreenSetupModelTests {
         try core.persistProfile(named: "Home", modes: nil)
         let model = makeTestModel(core: core)
         model.refreshProfiles()
-        #expect(model.holderName("Ultrawide") == "Starter")
-        #expect(model.holderName("Home") == "Home")
+        #expect(model.isBuiltIn("Ultrawide"))
+        #expect(!model.isBuiltIn("Home"))
     }
 
     @Test("Picking a setup moves it and refreshes the rows")

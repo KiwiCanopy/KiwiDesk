@@ -2332,7 +2332,7 @@
   "profiles.sets.add.held_by": "Сейчас в «%1$@»",
   "profiles.sets.add.new": "Новое число экранов для этого профиля",
   "profiles.sets.add.new_connected": "Новое число экранов для этого профиля · сейчас подключена",
-  "profiles.sets.add.new_connected_held_by": "Новое число экранов для этого профиля · подключена · в «%1$@»",
+  "profiles.sets.add.new_connected_held_by": "Новое число экранов для этого профиля · подключена · сейчас в «%1$@»",
   "profiles.sets.add.new_held_by": "Новое число экранов для этого профиля · сейчас в «%1$@»",
   "profiles.sets.chip.ax": "Конфигурация экранов: %1$@",
   "profiles.sets.collapsed": "конфигураций: %1$d",

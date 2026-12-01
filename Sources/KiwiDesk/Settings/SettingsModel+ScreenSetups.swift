@@ -17,11 +17,10 @@ extension SettingsModel {
         core.claimableMonitorSetGroups(for: name)
     }
 
-    /// The name a setup's holder goes by on the Profiles page: the
-    /// Starter's one noun for any Starter file, else its name.
-    func holderName(_ owner: String) -> String {
-        let builtIn = profileSummaries.first { $0.name == owner }?.isBuiltIn
-        return builtIn == true ? L("profiles.starter.name", "Starter") : owner
+    /// Whether `name` is a Starter file, which the Profiles page
+    /// names by the Starter's one noun.
+    func isBuiltIn(_ name: String) -> Bool {
+        profileSummaries.first { $0.name == name }?.isBuiltIn ?? false
     }
 
     /// Gives `monitors` to `name`, taking it from the profile that

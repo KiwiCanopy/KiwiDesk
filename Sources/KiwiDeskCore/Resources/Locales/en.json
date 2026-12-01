@@ -2332,7 +2332,7 @@
   "profiles.sets.add.held_by": "Currently in “%1$@”",
   "profiles.sets.add.new": "New screen count for this profile",
   "profiles.sets.add.new_connected": "New screen count for this profile · connected now",
-  "profiles.sets.add.new_connected_held_by": "New screen count for this profile · connected · in “%1$@”",
+  "profiles.sets.add.new_connected_held_by": "New screen count for this profile · connected · currently in “%1$@”",
   "profiles.sets.add.new_held_by": "New screen count for this profile · currently in “%1$@”",
   "profiles.sets.chip.ax": "Screen setup: %1$@",
   "profiles.sets.collapsed": "setups: %1$d",
