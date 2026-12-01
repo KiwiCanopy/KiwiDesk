@@ -152,8 +152,8 @@ struct DesktopBindingSlotWriteTests {
             DesktopBindingFixture.summary("Solo", count: 1),
             to: model
         )
-        model.config.profileBindings[live] = DesktopBinding(
-            profiles: ["Laptop", "Solo"],
+        model.config.profileBindings[live] = Self.pinned(
+            [("Laptop", 1), ("Solo", 1)],
             desktop: 1
         )
         model.activeProfile = "Solo"
@@ -165,4 +165,20 @@ struct DesktopBindingSlotWriteTests {
         #expect(card.boundName(key: live, slot: all) == "Laptop")
     }
 
+    /// An unpinned entry is the orphan row's: a count slot never
+    /// names it, so the slot and the gate never disagree (#3644).
+    @Test("a count slot never names an unpinned orphan")
+    func slotSkipsTheUnpinned() {
+        let (card, model) = DesktopBindingFixture.makeCard()
+        model.config.profileBindings[live] = DesktopBinding(
+            profiles: ["Vanished"],
+            desktop: 1
+        )
+        let all = BindingSlot.count(1, setup: nil)
+        #expect(card.boundName(key: live, slot: all) == nil)
+        #expect(
+            card.boundName(key: live, slot: .orphan("Vanished"))
+                == "Vanished"
+        )
+    }
 }

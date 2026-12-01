@@ -1115,9 +1115,8 @@ alike, `_border`, `_border_color`, `_border_alignment`,
 starting `<verb> was retired: the drag markers' look is fixed`,
 and the ghost is off for a fresh setup.
 
-`bind_profile_to_desktop` files one profile per screen count on a
-Desktop, for all screen setups: a second profile of another count
-adds beside the first, the same count replaces it.
+`bind_profile_to_desktop` files a profile per screen count on a
+Desktop ([Lua reference](lua-reference.md#bind_profile_to_desktop)).
 
 Screen fingerprints after the profile, as `list_monitors` prints
 them, scope the binding to that one screen setup ([Lua

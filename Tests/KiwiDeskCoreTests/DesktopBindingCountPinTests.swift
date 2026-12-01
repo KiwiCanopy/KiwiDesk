@@ -215,4 +215,24 @@ struct DesktopBindingCountPinTests {
         }
         #expect(pick.profile.name == "Desk")
     }
+
+    /// A pin made by the promotion stands down for an entry already
+    /// pinned for that count and scope, even one filed AFTER it in
+    /// binding order, so the later bind keeps winning.
+    @Test("a new pin yields to a pinned twin, wherever it sits")
+    func pinYieldsToALaterTwin() {
+        var record = DesktopBinding(
+            entries: [
+                .init(name: "Draft"),
+                .init(name: "Desk", count: 2),
+            ],
+            desktop: 1
+        )
+        let changed = record.promote(
+            { _ in nil },
+            counts: { $0.name == "Draft" ? [2] : nil }
+        )
+        #expect(changed)
+        #expect(record.entries == [.init(name: "Desk", count: 2)])
+    }
 }

@@ -24175,11 +24175,11 @@ it, at the first load, to every count its profile knows then, one
 entry per count. Until then it answers for every count its profile
 knows, as before, so nothing stops firing for the pass that has not
 run yet. An entry whose profile cannot be read stays unpinned and
-reads as an orphan until it resolves. The bind verb files one entry per count its profile
-knows, so `init.lua` re-declares at each load what the profile
-knows then. The bindings file and the backup bundle bump their
-formats so an older build refuses a file whose entries it would
-fire at every count.
+reads as an orphan until it resolves. The bind verb files one entry
+per count its profile knows, so `init.lua` re-declares at each load
+what the profile knows then. The bindings file and the backup bundle
+bump their formats so an older build refuses a file whose entries it
+would fire at every count.
 
 **[Principle]**
 

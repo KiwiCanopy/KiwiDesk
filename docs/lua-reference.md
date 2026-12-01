@@ -9828,7 +9828,8 @@ KiwiDesk.set_space_icon("chat", "")  -- clear
 **Does:** when that Desktop becomes current **on the main
 screen** (the one with the menu bar), KiwiDesk loads the
 bound profile — its spaces, layouts, and settings — provided
-the profile is saved for the connected screen count; otherwise
+the binding and the profile are for the connected screen count;
+otherwise
 the binding stands aside, the current profile stays, and a
 screen change picks by the connected screens instead. Desktops
 without a binding keep whatever profile is active. A binding
@@ -9860,8 +9861,9 @@ Each binding is for one screen count. A call binds the profile for
 every screen count it knows at that moment, one binding per count; a
 count the profile learns later is not added. A profile not saved yet
 is bound for the counts it knows once it is saved. A binding saved
-before this release stays on the screen count its profile had when
-KiwiDesk first loads it.
+before this release stays on the screen counts its profile knows
+when KiwiDesk first loads it; one whose profile cannot be read then
+takes the counts the profile knows once it can.
 :::
 
 ```lua
@@ -10021,7 +10023,7 @@ teaches it that combination. When screens change, KiwiDesk resolves
 in this order:
 
 1. **Desktop binding** — a profile bound to the Desktop your main
-   screen is on and saved for the connected screen count
+   screen is on for the connected screen count
    ([bind_profile_to_desktop](#bind_profile_to_desktop)); a binding
    that cannot fire stands aside.
 2. **Exact match** — a profile stores exactly the connected screens

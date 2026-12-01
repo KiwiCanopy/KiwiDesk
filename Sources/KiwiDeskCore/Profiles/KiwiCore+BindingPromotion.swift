@@ -54,4 +54,64 @@ extension KiwiCore {
         else { return nil }
         return holder.file
     }
+
+    // MARK: - Counts (#3644)
+
+    /// Files `bind_profile_to_desktop`'s entries on `binding`: one
+    /// per count the profile knows now, or one left unpinned for a
+    /// profile not saved yet (#3644); a scoped entry carries its
+    /// setup's count.
+    func fileBinding(
+        of name: String,
+        setup: [String]?,
+        into binding: inout DesktopBinding
+    ) {
+        let entry = bindingEntry(named: name, setup: setup)
+        let counts = entry.count.map { [$0] } ?? bindingCounts(of: entry)
+        for count in counts?.sorted() ?? [] {
+            binding.bind(
+                DesktopBinding.Entry(
+                    id: entry.id,
+                    name: name,
+                    setup: setup,
+                    count: count
+                )
+            )
+        }
+        if counts == nil { binding.bind(entry) }
+    }
+
+    /// The screen counts an entry's profile knows, nil where it has
+    /// no readable profile or knows none — what the pin reads
+    /// (#3644). A profile that knows no screen reads count 0, which
+    /// no entry may be pinned to.
+    func bindingCounts(of entry: DesktopBinding.Entry) -> Set<Int>? {
+        guard case .profile(let file) = bindingResolution(of: entry),
+            let counts = (try? profiles.read(name: file))?.screenCounts
+                .filter({ $0 >= 1 }),
+            !counts.isEmpty
+        else { return nil }
+        return counts
+    }
+
+    /// The bound profiles' counts for a refusal where every entry
+    /// for these screens is bound for another count: by the name
+    /// each entry resolves to, else its label, in binding order.
+    func otherCountCensus(
+        _ binding: DesktopBinding,
+        here: Set<[String]?>
+    ) -> [DesktopBindingRefusal.SavedCount] {
+        var order: [String] = []
+        var counts: [String: Set<Int>] = [:]
+        for entry in binding.entries where here.contains(entry.setup) {
+            guard let count = entry.count else { continue }
+            var name = entry.name
+            if case .profile(let file) = bindingResolution(of: entry) {
+                name = file
+            }
+            if counts[name] == nil { order.append(name) }
+            counts[name, default: []].insert(count)
+        }
+        return order.map { .init(name: $0, counts: counts[$0] ?? []) }
+    }
 }

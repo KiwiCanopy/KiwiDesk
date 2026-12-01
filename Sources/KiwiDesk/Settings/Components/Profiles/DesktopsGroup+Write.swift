@@ -32,12 +32,14 @@ extension DesktopsGroup {
         switch slot {
         case .count(let count, let setup):
             let resolver = bindingResolver
+            // Pinned entries alone: an unpinned one is the orphan
+            // row's, whose profile no reading counts (#3644).
             return record.ranked(
                 count: count,
                 scope: setup,
                 preferring: resolver.live(model.activeProfile)
             )
-            .first
+            .first { $0.count == count }
             .map(resolver.shownName)
         case .orphan(let name):
             return orphanKeys(record, name).isEmpty ? nil : name

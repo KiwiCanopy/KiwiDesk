@@ -133,8 +133,8 @@ public struct DesktopBinding: Hashable, Sendable, Codable {
     /// name, its label kept, and each unpinned one pinned to every
     /// count `counts` reads for its profile, one entry per count —
     /// the ONE pin of an unpinned entry (#3644 ▸ roadmap ruling 2).
-    /// A pin made here stands down for an entry already filed
-    /// earlier for that count and scope. True when any changed.
+    /// A pin made here stands down for any entry already pinned for
+    /// that count and scope, wherever it sits. True when any changed.
     @discardableResult
     public mutating func promote(
         _ resolve: (String) -> ProfileID?,
@@ -142,6 +142,11 @@ public struct DesktopBinding: Hashable, Sendable, Codable {
     ) -> Bool {
         var changed = false
         var kept: [Entry] = []
+        // Pins already filed, wherever they sit: a pin made here
+        // stands down for any of them, so the bind that filed it wins.
+        let filedPins = Set(
+            entries.filter { $0.count != nil }.map { Slot($0) }
+        )
         for entry in entries {
             var named = entry
             if entry.id == nil, let id = resolve(entry.name) {
@@ -161,12 +166,14 @@ public struct DesktopBinding: Hashable, Sendable, Codable {
             // Only a pin made here stands down for a twin; an entry
             // already pinned stays as filed.
             let pinnedHere = named.count == nil && filed[0].count != nil
-            for pin in filed
-            where !pinnedHere
-                || !kept.contains(where: {
-                    $0.setup == pin.setup && $0.count == pin.count
-                })
-            {
+            for pin in filed {
+                let slot = Slot(pin)
+                if pinnedHere,
+                    filedPins.contains(slot)
+                        || kept.contains(where: { Slot($0) == slot })
+                {
+                    continue
+                }
                 kept.append(pin)
             }
         }
@@ -249,6 +256,16 @@ public struct DesktopBinding: Hashable, Sendable, Codable {
         }
         return listed.filter { Self.names($0, live) }
             + listed.filter { !Self.names($0, live) }
+    }
+
+    /// An entry's count and scope: what one bind replaces.
+    private struct Slot: Hashable {
+        let setup: [String]?
+        let count: Int?
+        init(_ entry: Entry) {
+            setup = entry.setup
+            count = entry.count
+        }
     }
 
     private enum CodingKeys: String, CodingKey {

@@ -271,6 +271,12 @@ only to a one-screen profile stands aside on two, and KiwiDesk
 picks by your screens ([Which Profile
 Loads](user-guide.md#which-profile-loads)).
 
+:::unreleased
+Each binding is for the screen counts its profile knew when you
+bound it. A count the profile learns later gets no binding until you
+add one.
+:::
+
 **A binding can also be for one screen setup.** Within a screen
 count, a Desktop can hold a profile for each particular set of
 screens you name, beside the one for all its other setups: with

@@ -528,16 +528,20 @@ The obligations that fall on a change here:
 `DesktopBinding.entries` lists (profile, count, scope) entries — the
 profile named by id, as *A binding names its profile by id* below
 states — the scope the sorted screen fingerprints of one setup,
-nil for all setups, and the count the screen count the entry binds
-for, a scoped entry's its setup's length (#3644). A nil count is
-an entry not pinned yet — stored before counts, or bound before its
-profile existed — which answers for every count its profile knows
-until it is pinned; pin one only in
-`DesktopBinding.promote`, run by `promotePendingBindings`, to the
-counts its profile knows then, and file a fresh entry per count
-only at the bind verb, so a binding never follows a count its
-profile learns later (`DesktopBindingWriterSeamTests` ▸
-`pinHasTwoHomes`, `DesktopBindingCountPinTests`). It is read by
+nil for all setups — and the screen count it binds for, a scoped
+entry's being its setup's length (#3644). A nil count is an entry
+not pinned yet — stored before counts, or bound before its profile
+existed — which answers for every count its profile knows until it
+is pinned. Pin one only in `DesktopBinding.promote`, run by
+`promotePendingBindings`, to the counts its profile knows then; a
+writer that files a NEW entry names its count in the construction
+(the bind verb, one entry per count the profile knows; the
+Desktops card, its slot's count), so a binding never follows a
+count its profile learns later (`DesktopBindingWriterSeamTests` ▸
+`pinHasOneHome`, `DesktopBindingCountPinTests`). A count slot of
+the card names pinned entries alone; an unpinned one is its orphan
+row's (`DesktopBindingSlotWriteTests` ▸ `slotSkipsTheUnpinned`).
+It is read by
 `boundProfile(of:)`, the one gate, in the one rank
 `DesktopBinding.ranked(for:preferring:)` gives — entries of the
 connected count, those scoped to
@@ -643,9 +647,10 @@ obligations:
   `promotePendingBindings` door gives it one; that door also sets
   an id entry's label to its profile's current name. It runs at a
   config load and after every profile write
-  (`ProfileManager.onProfileWritten`), and writes the stored map
-  and promotes the runtime map in place, never an entry `init.lua`
-  declared, which that file re-declares by name on every load
+  (`ProfileManager.onProfileWritten`), writes the stored map where
+  the GUI manages it, and promotes and pins the runtime map in place,
+  an entry `init.lua` declared included — which that file
+  re-declares by name on every load, so nothing of it is stored
   (`DesktopBindingByIDTests` ▸ `pendingPromotes`).
 - **`bindings.json` has one write door, `saveBindings`.** A
   `gui.json` write leaves it alone unless its writer authors

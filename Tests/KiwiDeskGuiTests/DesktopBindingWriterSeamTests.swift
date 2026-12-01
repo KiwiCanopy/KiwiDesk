@@ -110,14 +110,13 @@ struct DesktopBindingWriterSeamTests {
         )
     }
 
-    /// An entry's count is pinned in two places only (#3644): the
-    /// promotion, which pins an unpinned entry once to its
-    /// profile's counts, and the bind verb, which files a fresh
-    /// entry per count. A third `.pinnedToCount(` would let an
-    /// entry follow counts its profile learns later (roadmap
-    /// ruling 2).
-    @Test("an entry's count is pinned only by the promotion and verb")
-    func pinHasTwoHomes() throws {
+    /// An unpinned entry is pinned in one place only (#3644): the
+    /// promotion, once, to its profile's counts then. A second
+    /// `.pinnedToCount(` would let an entry follow counts its
+    /// profile learns later (roadmap ruling 2); a writer filing a
+    /// NEW entry names its count in the construction instead.
+    @Test("an unpinned entry is pinned only by the promotion")
+    func pinHasOneHome() throws {
         let root = SourceScan.repoRoot(from: #filePath)
         var sites: [String: Int] = [:]
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
@@ -131,10 +130,7 @@ struct DesktopBindingWriterSeamTests {
             }
         }
         #expect(
-            sites == [
-                "DesktopBinding.swift": 1,
-                "KiwiCore+DesktopBindingFit.swift": 1,
-            ],
+            sites == ["DesktopBinding.swift": 1],
             "\(sites): pin a binding entry only through promote"
         )
     }

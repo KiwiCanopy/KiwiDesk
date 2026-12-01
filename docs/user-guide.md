@@ -783,7 +783,7 @@ The rungs, in order:
 
 1. A **Desktop binding** on the Desktop your main screen is on
    ([macOS Desktops](#macos-desktops-mission-control)), when
-   a bound profile is saved for this many screens. With none
+   a profile is bound there for this many screens. With none
    the binding stands aside and the rungs below decide.
 2. An **exact screen match** — these exact screens. It stops
    matching the moment you swap one out, unless you saved a set
