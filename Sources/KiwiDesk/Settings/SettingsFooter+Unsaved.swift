@@ -140,7 +140,9 @@ extension SettingsFooter {
         else { return nil }
         return LiveKeep(
             profile: profile,
-            refusals: model.liveKeepRefusals
+            refusals: model.liveKeepRefusals,
+            blocked: model.starterLoaded
+                ? NewerFormatText.detail(StarterSaveRefusal()) : nil
         ) { [model] ids in
             model.keepLive(ids)
         }

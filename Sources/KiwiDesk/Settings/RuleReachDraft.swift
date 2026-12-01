@@ -98,6 +98,7 @@ struct RuleReachEdits: Equatable {
             }
             return edit
         }
+        edits.lenses?.reach = (lenses?.reach ?? [:]).mapValues(swap)
         return edits
     }
 }

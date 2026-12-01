@@ -121,4 +121,23 @@ struct StarterSaveAsNewTests {
         ]
         #expect(model.primarySaveBlockedReason != nil)
     }
+
+    /// Every pick naming the Starter moves: a rule's reach, a
+    /// layer's holders and a lens's reach.
+    @Test("handing the Starter's picks reaches every family")
+    func handingReachesEveryFamily() {
+        var edits = RuleReachEdits()
+        edits.reach[.space] = ["a": .listed(["Starter", "Work"])]
+        edits.layers["L"] = LayerEdit(
+            stored: nil,
+            members: LayerMembers(shared: false, profiles: ["Starter"])
+        )
+        var lenses = LensEdits(stored: [])
+        lenses.reach["Writing"] = ["Starter"]
+        edits.lenses = lenses
+        let handed = edits.handing("Starter", to: "Mine")
+        #expect(handed.reach[.space]?["a"] == .listed(["Mine", "Work"]))
+        #expect(handed.layers["L"]?.members?.profiles == ["Mine"])
+        #expect(handed.lenses?.reach["Writing"] == ["Mine"])
+    }
 }

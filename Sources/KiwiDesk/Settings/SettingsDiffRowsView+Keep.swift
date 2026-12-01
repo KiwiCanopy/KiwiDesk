@@ -8,6 +8,9 @@ import SwiftUI
 struct LiveKeep {
     let profile: String
     let refusals: [String: NotKeepable]
+    /// Why no keep can run, greying every Keep: the Starter is
+    /// loaded, which no keep writes (#3644).
+    let blocked: String?
     let perform: ([String]) -> LiveKeepOutcome?
 
     /// Keeps `ids` and speaks the outcome once: a kept row leaves
@@ -71,8 +74,9 @@ struct LiveKeepButton: View {
         Button(L("diff.live.keep", "Keep"), action: action)
             .settingsActionButton()
             .controlSize(.small)
-            .help(hint)
-            .accessibilityHint(hint)
+            .disabled(keep.blocked != nil)
+            .help(keep.blocked ?? hint)
+            .accessibilityHint(keep.blocked ?? hint)
     }
 
     private var hint: String {
@@ -96,8 +100,9 @@ struct LiveKeepAllButton: View {
         }
         .settingsActionButton()
         .controlSize(.small)
-        .help(hint)
-        .accessibilityHint(hint)
+        .disabled(keep.blocked != nil)
+        .help(keep.blocked ?? hint)
+        .accessibilityHint(keep.blocked ?? hint)
     }
 
     private var hint: String {
