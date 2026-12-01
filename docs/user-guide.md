@@ -803,8 +803,9 @@ The rungs, in order:
 
    :::unreleased
    With no default, the **New Screen Setup** window asks which
-   profile these screens use and which screen is which number,
-   each time screens no profile holds connect. Until you answer,
+   profile these screens use and, with more than one screen,
+   which screen is which number and where each Space goes, each
+   time screens no profile holds connect. Until you answer,
    the profile you last used here with that many screens runs,
    else the profile running now, else the Standard. Settings ▸
    Screens ▸ **New screens** sets this Mac's default instead of

@@ -16,8 +16,8 @@ enum NewScreenSetupWords {
                 "Choose the profile for this screen"
             )
             : L(
-                "new_screen_setup.headline.many",
-                "Choose the numbers and the profile for these screens"
+                "new_screen_setup.headline.arrange",
+                "Choose the profile and where its Spaces go"
             )
     }
 
@@ -28,8 +28,12 @@ enum NewScreenSetupWords {
         )
     }
 
-    /// What runs now, which Later keeps.
-    static func status(_ ask: NewScreenSetup) -> String {
+    /// What runs now, which Later keeps; `change` names what its
+    /// suggestion did (#3644 ▸ previews copy deck).
+    static func status(
+        _ ask: NewScreenSetup,
+        change: ScreenOrder.Change?
+    ) -> String {
         let one = ask.screenCount == 1
         if let desktop = ask.boundDesktop, let name = ask.suggested {
             return L(
@@ -53,6 +57,9 @@ enum NewScreenSetupWords {
                     "KiwiDesk hasn\u{2019}t used these screens together "
                         + "before. For now, they use the Standard setup."
                 )
+        }
+        if let change {
+            return changeStatus(name, change: change, one: one)
         }
         return one
             ? L(
@@ -78,23 +85,6 @@ enum NewScreenSetupWords {
         L("new_screen_setup.standard", "Standard setup")
     }
 
-    /// The greyed line naming profiles of another count.
-    static func savedFor(_ count: Int, names: [String]) -> String {
-        let list = LocalizedList.join(names)
-        return count == 1
-            ? L(
-                "new_screen_setup.saved_for.one",
-                "Saved for 1 screen: %1$@",
-                list
-            )
-            : L(
-                "new_screen_setup.saved_for.many",
-                "Saved for %1$d screens: %2$@",
-                count,
-                list
-            )
-    }
-
     /// A screen's number pop-up, named for its screen.
     static func numberLabel(_ screen: String) -> String {
         L("new_screen_setup.number.ax", "Number of %1$@", screen)
@@ -111,30 +101,6 @@ enum NewScreenSetupWords {
 
     static func newTag(_ number: Int) -> String {
         L("new_screen_setup.tag.new", "new · takes %1$d", number)
-    }
-
-    static func keepsCaption(
-        _ screen: String,
-        number: Int,
-        profile: String
-    ) -> String {
-        L(
-            "new_screen_setup.caption.keeps",
-            "%1$@ keeps Screen %2$d, as in %3$@.",
-            screen,
-            number,
-            profile
-        )
-    }
-
-    static func takesCaption(_ screen: String, number: Int) -> String {
-        L(
-            "new_screen_setup.caption.takes",
-            "%1$@ takes Screen %2$d, in place of a screen that "
-                + "isn\u{2019}t connected.",
-            screen,
-            number
-        )
     }
 
     static var standardCaption: String {

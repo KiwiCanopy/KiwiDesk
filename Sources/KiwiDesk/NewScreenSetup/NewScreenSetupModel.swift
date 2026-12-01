@@ -3,9 +3,10 @@ import Foundation
 import KiwiDeskCore
 
 /// The New Screen Setup window's state (#3648): the pick, the
-/// choice, the numbers on the screens and the checkbox. Every answer
-/// goes through a Core door; Later stores nothing, and runs what the
-/// window shows for the session (#3644).
+/// choice, the numbers on the screens, where the picked profile's
+/// Spaces go (#3644) and the checkbox. Every answer goes through a
+/// Core door; Later stores nothing, and runs what the window shows
+/// for the session.
 @MainActor
 final class NewScreenSetupModel: ObservableObject {
     enum Choice: Hashable {
@@ -13,28 +14,40 @@ final class NewScreenSetupModel: ObservableObject {
     }
 
     let ask: NewScreenSetup
-    /// Every profile saved for this many screens.
+    /// What the suggestion running now changed, which the status
+    /// line names; nil for the Standard and a known count.
+    let change: ScreenOrder.Change?
+    /// Every profile, by name (#3644 ▸ per-count default ruling 3).
     let profiles: [String]
-    /// Profiles of other counts, by count — shown greyed only where
-    /// no same-count profile exists (Sitting A ruling 5).
-    let otherCounts: [(count: Int, names: [String])]
+    /// The Profile menu's pick; nil is the Standard setup.
     @Published private(set) var picked: String?
     @Published private(set) var choice: Choice
     @Published var alwaysUse = false
+    /// The order the picture's profile numbers the screens in.
     @Published private(set) var order: ScreenOrder
-    /// The picture's screens, recomputed where the pick, the choice
-    /// or a number changes — never per render, since each read
-    /// reads the profile's file.
+    /// Where the picked profile's Spaces go, edits included; empty
+    /// for the Standard, which lays itself out.
+    @Published private(set) var arrangement: [SpaceID: ScreenSlotKey]
+    /// Core's suggestion for the pick in `order`, which Restore
+    /// Suggestion puts back.
+    private(set) var suggestion: [SpaceID: ScreenSlotKey]
+    /// The screen each of the pick's Spaces comes from.
+    private(set) var homes: [SpaceID: ScreenOrder.Home] = [:]
+    /// The pick's Spaces that follow the main screen.
+    private(set) var followingMain: Set<SpaceID> = []
+    /// The picture's screens, recomputed where the pick, a number
+    /// or a Space's screen changes — never per render, since each
+    /// read reads the profile's file.
     @Published private(set) var screens: [NewScreenSetupScreen] = []
     @Published var failure: String?
     /// Copy… or New Profile… waiting on a name.
     @Published var naming = false
     @Published var newName = ""
 
-    private let core: KiwiCore
+    let core: KiwiCore
     let close: () -> Void
     /// The order the ask opened with, which already runs.
-    private let openedOrder: ScreenOrder
+    let openedOrder: ScreenOrder
 
     init(ask: NewScreenSetup, core: KiwiCore, close: @escaping () -> Void) {
         self.ask = ask
@@ -42,24 +55,20 @@ final class NewScreenSetupModel: ObservableObject {
         self.close = close
         let names = core.newScreenSetupProfiles()
         profiles = names
-        otherCounts = names.isEmpty ? core.newScreenSetupOtherCounts() : []
         let suggested = ask.suggested.flatMap { names.contains($0) ? $0 : nil }
-        picked = suggested ?? names.first
-        // The Standard preselected: its own choice, the row greyed.
+        picked = suggested
         choice = suggested == nil ? .new : .use
         let opened = core.newScreenSetupOrder(for: suggested)
         order = opened
         openedOrder = opened
-        redraw()
-    }
-
-    /// Later: what runs is what the window shows, for the session
-    /// alone; the preselection unchanged already runs.
-    func later() {
-        guard shown != ask.suggested || order != openedOrder else {
-            return close()
-        }
-        run { try core.laterForNewScreens(named: shown, order: order) }
+        change = core.newScreenSetupChange(for: suggested, in: opened)
+        let suggestion = core.newScreenSetupArrangement(
+            for: suggested,
+            in: opened
+        )
+        self.suggestion = suggestion
+        arrangement = suggestion
+        reread()
     }
 
     /// The choices the window offers.
@@ -71,109 +80,88 @@ final class NewScreenSetupModel: ObservableObject {
     /// The ask after a Desktop binding's load: Use and Later only.
     var isBound: Bool { ask.boundDesktop != nil }
 
-    /// The profile whose numbers the picture shows; nil for the
-    /// Standard.
-    var shown: String? { choice == .new ? nil : picked }
-
-    private func redraw() {
-        screens = core.newScreenSetupScreens(for: shown, in: order)
-    }
-
     var screenCount: Int { ask.screenCount }
 
-    /// Picks a same-count profile; refused while New is chosen, since
-    /// a greyed `.menu` picker may still pick (gui.md).
-    func pick(_ name: String) {
-        guard choice != .new, profiles.contains(name), name != picked
-        else { return }
-        picked = name
-        order = core.newScreenSetupOrder(for: name)
-        redraw()
+    /// Whether the Profile menu takes a pick: not under New with a
+    /// profile picked, whose row greys (#171), nor on a bound ask.
+    var picksProfile: Bool {
+        !isBound && !(choice == .new && picked != nil)
     }
 
-    func choose(_ next: Choice) {
-        guard next != choice, next == .new || picked != nil else { return }
-        let wasNew = choice == .new
-        choice = next
-        if wasNew != (next == .new) {
-            order = core.newScreenSetupOrder(for: shown)
+    /// Picks a profile, nil the Standard: the pick shows its own
+    /// numbers and suggestion, and edits drop without asking (#3644
+    /// ▸ previews ruling 2). Refused where the menu greys, since a
+    /// greyed `.menu` picker may still pick (gui.md).
+    func pick(_ name: String?) {
+        guard picksProfile, name != picked,
+            name.map(profiles.contains) ?? true
+        else { return }
+        picked = name
+        if name == nil {
+            choice = .new
+        } else if choice == .new {
+            choice = .use
         }
-        redraw()
+        order = core.newScreenSetupOrder(for: name)
+        restoreSuggestion()
+    }
+
+    /// A radio choice; the pick, its numbers and its edits stay.
+    func choose(_ next: Choice) {
+        guard next != choice, choices.contains(next) else { return }
+        choice = next
     }
 
     /// Gives the screen holding `current` the number `number`,
     /// swapping with the screen that held it, so every screen keeps
-    /// one number. Keyed by number, so a twin moves itself.
+    /// one number. A Space keeps its number, so it follows it; an
+    /// unedited arrangement takes the suggestion for the new order.
     func setNumber(_ number: Int, forScreenNumbered current: Int) {
         var fingerprints = order.fingerprints
         guard fingerprints.indices.contains(current - 1),
             fingerprints.indices.contains(number - 1)
         else { return }
+        let edited = isEdited
         fingerprints.swapAt(current - 1, number - 1)
         order = ScreenOrder(fingerprints)
+        suggestion = core.newScreenSetupArrangement(for: picked, in: order)
+        if !edited { arrangement = suggestion }
+        reread()
+    }
+
+    /// Moves `space` to the screen numbered `number`, slotted in
+    /// declared order (#3644 ▸ data-model ruling 2); its own screen
+    /// back is the undo. A Space following the main screen stays.
+    func move(_ space: SpaceID, toScreen number: Int) {
+        guard movesSpaces, !followingMain.contains(space),
+            let key = order.key(number: number)
+        else { return }
+        arrangement[space] = key
         redraw()
+    }
+
+    /// Puts the pick's suggestion back, dropping every edit.
+    func restoreSuggestion() {
+        suggestion = core.newScreenSetupArrangement(for: picked, in: order)
+        arrangement = suggestion
+        reread()
+    }
+
+    /// Recomputes the picture and its captions' inputs.
+    private func reread() {
+        homes = core.newScreenSetupHomes(for: picked, in: order)
+        followingMain = core.newScreenSetupFollowingMain(for: picked)
+        redraw()
+    }
+
+    private func redraw() {
+        screens = core.newScreenSetupScreens(
+            for: picked,
+            in: order,
+            arrangement: picked == nil ? nil : arrangement
+        )
     }
 
     /// The checkbox's profile: the pick under Use, else the new one.
     var alwaysUseName: String? { choice == .use ? picked : nil }
-
-    /// The primary button: Use answers at once; Copy… and New
-    /// Profile… ask a name first.
-    func primary() {
-        switch choice {
-        case .use:
-            guard let picked else { return }
-            run {
-                try core.useForNewScreens(
-                    named: picked,
-                    order: order,
-                    alwaysUse: alwaysUse && !isBound
-                )
-            }
-        case .copy, .new:
-            newName = ""
-            naming = true
-        }
-    }
-
-    /// The name alert's Save.
-    func confirmName() {
-        let name = newName
-        newName = ""
-        switch choice {
-        case .use: return
-        case .copy:
-            guard let picked else { return }
-            run {
-                try core.copyForNewScreens(
-                    of: picked,
-                    named: name,
-                    order: order,
-                    alwaysUse: alwaysUse
-                )
-            }
-        case .new:
-            run {
-                try core.newProfileForNewScreens(
-                    named: name,
-                    order: order,
-                    alwaysUse: alwaysUse
-                )
-            }
-        }
-    }
-
-    /// Closes on success, and on screens that changed since the ask,
-    /// whose report owes its own answer; any other refusal stays to
-    /// say why.
-    private func run(_ act: () throws -> Any) {
-        do {
-            _ = try act()
-            close()
-        } catch NewScreenSetupRefusal.screensChanged {
-            close()
-        } catch {
-            failure = NewScreenSetupWords.failed(error)
-        }
-    }
 }

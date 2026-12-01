@@ -10052,8 +10052,9 @@ in this order:
 
    :::unreleased
    With no default, a GUI-managed config asks in the **New Screen
-   Setup** window which profile these screens use and which screen
-   is which number, every time a setup no profile holds connects —
+   Setup** window which profile these screens use and, with more
+   than one screen, which screen is which number and where each
+   Space goes, every time a setup no profile holds connects —
    never on a same-count reconnect such as a wake. Until you answer,
    the profile last used on this Mac with that many screens runs,
    else the profile running now, else the Standard above — dirty,
@@ -10062,9 +10063,12 @@ in this order:
    profile. **Use** saves the setup, in the numbers the window
    shows, under the profile, with the arrangement it shows as the
    profile's Screen pins for that many screens, and takes the setup
-   from any other holder, as `load_profile` does. **Later** saves nothing and
-   runs what the window shows for the session on these screens,
-   until a profile is loaded or the arrangement is saved. A profile counts
+   from any other holder, as `load_profile` does. **Copy…** starts
+   a new profile with the arrangement the window shows; picking
+   another profile in the window drops the moves made so far.
+   **Later** saves nothing and runs what the window shows for the
+   session on these screens, until a profile is loaded or the
+   arrangement is saved. A profile counts
    as last used when `load_profile` or the Profiles page loads it,
    when a new name is saved, or when the window's Use takes it —
    never when a Desktop binding, a default or a screen change loads

@@ -188,8 +188,8 @@ arrangement.
 
 :::unreleased
 When screens no profile holds connect, the New Screen Setup window
-shows these numbers and lets you change them before **Use** stores
-them.
+shows these numbers and which Spaces each screen gets, and lets you
+change both before **Use** stores them.
 :::
 
 When a profile's splits fit the connected screens only under

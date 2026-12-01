@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import KiwiDeskCore
 import SwiftUI
 
@@ -15,6 +16,8 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
 
     let ask: NewScreenSetup
     private var window: NSWindow?
+    /// Grows the window as a move adds a caption (#3644).
+    private var growth: AnyCancellable?
 
     /// What a screen report does to the window: show a newer ask,
     /// close one for screens no longer connected, or keep it. An
@@ -81,19 +84,24 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
 
     /// The content's height under its tallest choice, so a choice
     /// that adds lines never pushes the footer out of the window,
-    /// whose height is fixed once built.
+    /// whose height only ever grows (`grow`).
     static func tallest(_ model: NewScreenSetupModel) -> CGFloat {
         let original = model.choice
         defer { model.choose(original) }
         return model.choices.map { choice in
             model.choose(choice)
-            return NSHostingView(
-                rootView: LocaleScopedRoot {
-                    NewScreenSetupView(model: model)
-                }
-                .environmentObject(LocalizationManager.shared)
-            ).fittingSize.height
+            return fitting(model)
         }.max() ?? 0
+    }
+
+    /// The content's natural height for the model as it stands.
+    static func fitting(_ model: NewScreenSetupModel) -> CGFloat {
+        NSHostingView(
+            rootView: LocaleScopedRoot {
+                NewScreenSetupView(model: model)
+            }
+            .environmentObject(LocalizationManager.shared)
+        ).fittingSize.height
     }
 
     private init(_ ask: NewScreenSetup) {
@@ -105,14 +113,54 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
         let model = NewScreenSetupModel(ask: ask, core: core) {
             [weak self] in self?.window?.close()
         }
-        let window = Self.makeWindow(model: model)
+        let (window, growth) = Self.open(model: model)
+        self.growth = growth
         window.delegate = self
         window.center()
         self.window = window
         NSApp.forceFront(window)
     }
 
+    /// The window `show` opens, with the watch that grows it: the
+    /// one door, so a test reads the wiring `show` takes.
+    static func open(
+        model: NewScreenSetupModel
+    ) -> (window: NSWindow, growth: AnyCancellable) {
+        let window = makeWindow(model: model)
+        return (window, watchGrowth(of: window, for: model))
+    }
+
+    /// Grows `window` after each redraw of `model`, which every
+    /// pick, move and renumber ends in; a radio choice alone stays
+    /// inside `tallest`'s measure.
+    static func watchGrowth(
+        of window: NSWindow,
+        for model: NewScreenSetupModel
+    ) -> AnyCancellable {
+        model.$screens.dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak window, weak model] _ in
+                if let window, let model { grow(window, to: model) }
+            }
+    }
+
+    /// Grows `window` downwards to `model`'s tallest choice, as
+    /// `makeWindow` measures it, never shrinking it, so a caption a
+    /// move adds or a pick's choices never push the footer out and
+    /// a Restore never makes it jump.
+    static func grow(_ window: NSWindow, to model: NewScreenSetupModel) {
+        let needed = tallest(model) + UpdateWindowMetrics.titleBar
+        let current = window.contentRect(forFrameRect: window.frame)
+            .height
+        guard needed > current + 0.5 else { return }
+        var frame = window.frame
+        frame.origin.y -= needed - current
+        frame.size.height += needed - current
+        window.setFrame(frame, display: true)
+    }
+
     func windowWillClose(_ notification: Notification) {
+        growth = nil
         if Self.open === self { Self.open = nil }
     }
 }

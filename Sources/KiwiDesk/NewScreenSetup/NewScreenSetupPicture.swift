@@ -38,12 +38,24 @@ struct NewScreenSetupPicture: View {
                     }
                 }
             }
+            // One screen too: a shorter canvas narrows the card until
+            // the main chip leaves no room for the screen's name.
             .frame(height: Self.height)
             ForEach(captions(screens), id: \.self) { line in
-                Text(line)
-                    .font(.callout)
-                    .foregroundStyle(SettingsTheme.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
+                caption(line)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                caption(lastCaption(screens))
+                Spacer(minLength: 0)
+                if model.isEdited {
+                    Button(
+                        NewScreenSetupWords.restore,
+                        action: model.restoreSuggestion
+                    )
+                    .settingsActionButton()
+                    .controlSize(.small)
+                    .disabled(model.greysPicture)
+                }
             }
         }
     }
@@ -100,6 +112,7 @@ struct NewScreenSetupPicture: View {
                     name: screenName(screen),
                     isMain: isMain
                 )
+                .disabled(model.greysPicture)
                 // Under the header, so a short card clips the list,
                 // never the tag the pick changes.
                 if let tag = tag(screen) {
@@ -109,19 +122,19 @@ struct NewScreenSetupPicture: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
-                Text(
-                    screen.spaces.map(\.description)
-                        .joined(separator: " · ")
-                )
-                .font(.caption)
-                .foregroundStyle(SettingsTheme.ink)
-                .lineLimit(2)
+                FlowLayout(spacing: 4) {
+                    ForEach(screen.spaces, id: \.self) { space in
+                        NewScreenSetupSpaceChip(model: model, space: space)
+                    }
+                }
                 Spacer(minLength: 0)
             }
             .padding(ScreenCardChips.cardPadding)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(screenName(screen))
+        .accessibilityLabel(
+            ScreenCardHeader.spokenName(screenName(screen), isMain: isMain)
+        )
     }
 
     /// The screen's name, a twin by its position (#3502).
@@ -132,9 +145,10 @@ struct NewScreenSetupPicture: View {
         )
     }
 
-    /// The tags, only where the profile knew at least one screen.
+    /// The tags, only where the profile knew at least one screen
+    /// and a second screen leaves a number to keep.
     private func tag(_ screen: NewScreenSetupScreen) -> String? {
-        guard let name = model.shown,
+        guard let name = model.picked, model.screens.count > 1,
             model.screens.contains(where: \.keeps)
         else { return nil }
         return screen.keeps
@@ -142,28 +156,39 @@ struct NewScreenSetupPicture: View {
             : NewScreenSetupWords.newTag(screen.number)
     }
 
-    /// One sentence per screen where the profile knew one, the
-    /// Standard's rule under New, then how to swap two screens.
+    private func caption(_ line: String) -> some View {
+        Text(line)
+            .font(.callout)
+            .foregroundStyle(SettingsTheme.ink2)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// One sentence per screen that also shows another number's
+    /// Spaces (#3644 ▸ previews item 1); the tags carry what a
+    /// screen keeps.
     private func captions(_ screens: [NewScreenSetupScreen]) -> [String] {
-        var lines: [String] = []
-        if let name = model.shown, screens.contains(where: \.keeps) {
-            lines += screens.map { screen in
-                let label = screenName(screen)
-                return screen.keeps
-                    ? NewScreenSetupWords.keepsCaption(
-                        label,
-                        number: screen.number,
-                        profile: name
-                    )
-                    : NewScreenSetupWords.takesCaption(
-                        label,
-                        number: screen.number
-                    )
+        screens.flatMap { screen in
+            model.moved(onto: screen).map { group in
+                NewScreenSetupWords.movedCaption(
+                    screenName(screen),
+                    from: group.from,
+                    spaces: LocalizedList.join(group.spaces.map(\.raw))
+                )
             }
-        } else if model.shown == nil {
-            lines.append(NewScreenSetupWords.standardCaption)
         }
-        lines.append(NewScreenSetupWords.pictureCaption)
-        return lines
+    }
+
+    /// How the picture answers: a move and a swap where the chips
+    /// move, what New makes under New, the one screen's whole list,
+    /// else the swap alone.
+    private func lastCaption(_ screens: [NewScreenSetupScreen]) -> String {
+        if model.movesSpaces { return NewScreenSetupWords.movesCaption }
+        // Under New the greyed picture is the pick's, and New lays
+        // out the Standard left to right instead.
+        if model.greysPicture { return NewScreenSetupWords.standardCaption }
+        if screens.count == 1, let name = model.picked {
+            return NewScreenSetupWords.oneScreenCaption(name)
+        }
+        return NewScreenSetupWords.pictureCaption
     }
 }

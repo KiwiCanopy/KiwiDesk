@@ -39,7 +39,12 @@ struct ScreenCard: View {
         // The band may drop a narrow card's name; hover still has it.
         .help(split == nil ? "" : model.screenLabel(display))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(model.screenLabel(display))
+        .accessibilityLabel(
+            ScreenCardHeader.spokenName(
+                model.screenLabel(display),
+                isMain: isMain
+            )
+        )
         .accessibilityValue(splitValue)
     }
 

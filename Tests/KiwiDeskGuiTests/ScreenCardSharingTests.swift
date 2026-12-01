@@ -67,12 +67,31 @@ struct ScreenCardSharingTests {
         #expect(!texts.isEmpty)
         for text in texts {
             #expect(
-                ["line)", "tag)", "screen.spaces"].contains {
+                ["line)", "tag)"].contains {
                     text.hasPrefix($0)
                 },
                 Comment(rawValue: "an unlisted Text(\(text.prefix(30))")
             )
         }
+    }
+
+    /// The window's Space chip draws only its Space's name, so the
+    /// header's badge stays the card's one drawing of a number, and
+    /// a card names the main screen through the shared header.
+    @Test("the window's chips draw no number of their own")
+    func chipsDrawNoNumber() throws {
+        let chip = try flat(
+            "Sources/KiwiDesk/NewScreenSetup/NewScreenSetupSpaceChip.swift"
+        )
+        let texts = chip.components(separatedBy: "Text(").dropFirst()
+        #expect(!texts.isEmpty)
+        for text in texts {
+            #expect(
+                text.hasPrefix("space.raw)"),
+                Comment(rawValue: "an unlisted Text(\(text.prefix(30))")
+            )
+        }
+        #expect(try flat(window).contains("ScreenCardHeader.spokenName("))
     }
 
     /// The Settings card draws no plate or outline beside the frame.
