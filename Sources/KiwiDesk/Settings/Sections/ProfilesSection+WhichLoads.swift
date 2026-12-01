@@ -50,19 +50,36 @@ extension ProfilesSection {
                 + "setup.\n"
                 + "4. This Mac\u{2019}s default profile for this many "
                 + "screens.\n"
-                + "5. Otherwise KiwiDesk asks which profile to use, and "
-                + "until you choose uses the one you last used with this "
-                + "many screens, or the Standard setup.\n\n"
+                + "5. Otherwise KiwiDesk asks which profile to use and "
+                + "where its Spaces go. Until you choose, it runs the "
+                + "profile you last used with this many screens, else "
+                + "the one running now with its Spaces arranged as "
+                + "suggested, else the Standard setup. Until you save "
+                + "a profile of your own, it doesn\u{2019}t ask: the "
+                + "Starter adapts to your screens.\n\n"
                 + "Bind profiles to Desktops in %1$@, below. A "
-                + "binding counts only for a profile saved for as "
+                + "binding counts only for a profile that knows as "
                 + "many screens as are connected.",
             L("desktops.title", "Profiles per macOS Desktop")
         )
     }
 
+    /// A verdict's profile as the page names it: a Starter file
+    /// reads "the Starter" (split ruling 3).
+    private var verdictName: (String) -> String {
+        let starters = Set(
+            model.profileSummaries.filter(\.isBuiltIn).map(\.name)
+        )
+        return { name in
+            starters.contains(name)
+                ? L("profiles.which_loads.the_starter", "the Starter")
+                : name
+        }
+    }
+
     /// Explains active profile resolution verdict for live monitors
     /// (#36, #96).
-    private var verdictSentence: String {
+    var verdictSentence: String {
         // Count and verdict from ONE snapshot: reading the count
         // live beside a snapshotted verdict lets the sentence name
         // a profile that matched a different display set. The
@@ -70,11 +87,12 @@ extension ProfilesSection {
         // renders "1 screens" and no catalog can repair a frame.
         let resolution = model.profileResolution
         let screens = screensPhrase(resolution.screens)
+        let named = verdictName
         switch resolution.verdict {
         case .boundToDesktop(let desktop, let reading):
             // The rung the binding took (#1609): the user set a
             // scope, not a count, so the scope is what it names.
-            let name = reading.name
+            let name = named(reading.name)
             return reading.setup == nil
                 ? L(
                     "profiles.which_loads.bound_all",
@@ -96,7 +114,7 @@ extension ProfilesSection {
                 "Right now: %1$@ → %2$@ (it holds this screen "
                     + "setup).",
                 screens,
-                name
+                named(name)
             )
         case .countDefault(let name):
             return L(
@@ -104,7 +122,7 @@ extension ProfilesSection {
                 "Right now: %1$@ → %2$@ (this Mac\u{2019}s default "
                     + "for this many screens).",
                 screens,
-                name
+                named(name)
             )
         case .lastUsed(let name):
             return L(
@@ -112,9 +130,27 @@ extension ProfilesSection {
                 "Right now: %1$@ → %2$@ (last used with this many "
                     + "screens, until you choose a profile for them).",
                 screens,
-                name
+                named(name)
+            )
+        case .suggested(let name):
+            return L(
+                "profiles.which_loads.suggested",
+                "Right now: %1$@ → %2$@ (a suggested arrangement, "
+                    + "until you choose one).",
+                screens,
+                named(name)
             )
         case .builtInStandard(let name, let title):
+            // While the Starter runs it is named so (#3644 ▸
+            // Profiles page split ruling 3).
+            if name == StarterSetup.name {
+                return L(
+                    "profiles.which_loads.starter",
+                    "Right now: %1$@ → the Starter (no profile of "
+                        + "yours holds these screens).",
+                    screens
+                )
+            }
             // Named, not "a built-in layout": the name is what
             // the Presets card offers, so the two surfaces say
             // the same word. Core carries the stable English
@@ -149,7 +185,7 @@ extension ProfilesSection {
                 "Right now: %1$@ → %2$@ keeps the layout; KiwiDesk "
                     + "places Spaces on screens by number.",
                 screens,
-                active
+                named(active)
             )
         case .none:
             return L(

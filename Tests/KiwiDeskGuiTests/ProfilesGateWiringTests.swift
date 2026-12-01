@@ -101,7 +101,10 @@ struct ProfilesGateWiringTests {
         }
         let consults: [String: [String]] = [
             "Sections/ProfilesSection.swift": [
-                "ProfilesFamilyRows.orderedProfiles("
+                "ProfilesFamilyRows.ownProfiles("
+            ],
+            "Sections/ProfilesSection+BuiltIn.swift": [
+                "ProfilesFamilyRows.starterRow("
             ],
             "Components/Profiles/DesktopsGroup.swift": [
                 "ProfilesFamilyRows.desktops("

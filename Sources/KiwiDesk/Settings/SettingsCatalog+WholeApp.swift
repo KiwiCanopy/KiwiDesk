@@ -8,6 +8,11 @@ struct ProfilesControls: Sendable {
         "profiles.saved.title",
         "Your profiles"
     )
+    /// The Starter's card under Your profiles (#3644).
+    let builtIn = SettingsControl(
+        "profiles.built_in.title",
+        "Built-in"
+    )
     /// Resolution readout card (#678 turn 13a).
     let whichProfileLoads = SettingsControl(
         "profiles.which_loads.title",

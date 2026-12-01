@@ -125,6 +125,23 @@ struct ProfilesFamilyRows {
         return summaries.sorted { key($0) < key($1) }
     }
 
+    /// "Your profiles": the user's own, in `orderedProfiles` order
+    /// (#3644 ▸ Profiles page split ruling 1). The page is the one
+    /// reader that partitions; every other list keeps the Starter.
+    static func ownProfiles(
+        _ summaries: [ProfileSummary]
+    ) -> [ProfileSummary] {
+        orderedProfiles(summaries.filter { !$0.isBuiltIn })
+    }
+
+    /// The Built-in card's one Starter row, nil with no Starter
+    /// file (split ruling 2).
+    static func starterRow(
+        _ summaries: [ProfileSummary]
+    ) -> ProfileSummary? {
+        summaries.first(where: \.isStarterRow)
+    }
+
     /// The card's rows: every Desktop on the main screen, every
     /// bound Desktop wherever it lives, and every binding whose
     /// Desktop no reading can name (#888, #1147).
@@ -246,10 +263,14 @@ struct ProfilesFamilyRows {
         for family: ProfilesKey
     ) -> [ProfilesRowInstance]? {
         switch family {
-        case .profilesLoad, .profilesDelete, .profilesRename,
-            .isDefault, .profilesAddScreenSetup:
-            return Self.orderedProfiles(profiles)
+        case .profilesLoad, .profilesDelete, .profilesRename, .isDefault,
+            .profilesAddScreenSetup:
+            return Self.ownProfiles(profiles)
                 .map { ProfilesRowInstance.profile($0.name) }
+        case .starterLoad:
+            // The Starter's row offers Load alone (split ruling 2).
+            return Self.starterRow(profiles)
+                .map { [ProfilesRowInstance.profile($0.name)] } ?? []
         case .profileBindings:
             let rows = Self.desktops(
                 onMain: mainDesktops,

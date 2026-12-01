@@ -24,8 +24,8 @@ struct ViewPickItemsTests {
     )
 
     private func items(
-        profiles: (String?, [String], Set<String>) = (
-            "Laptop", ["Laptop", "Studio", "Old"], ["Old"]
+        profiles: (String?, [String], String?, Set<String>) = (
+            "Laptop", ["Laptop", "Studio", "Old"], nil, ["Old"]
         ),
         vision: VisionActive = .off,
         lenses: [VisionLensChoice] = [],
@@ -57,10 +57,10 @@ struct ViewPickItemsTests {
             ]
         )
         #expect(all.last?.name == "Save as New Profile…")
-        let two = items(profiles: ("Laptop", ["Laptop", "Studio"], []))
+        let two = items(profiles: ("Laptop", ["Laptop", "Studio"], nil, []))
         #expect(two[.profile]?.count == 3)
         for few in [[], ["Laptop"]] {
-            let lines = items(profiles: (few.first, few, []))
+            let lines = items(profiles: (few.first, few, nil, []))
             #expect(lines[.profile] == nil, "\(few)")
             var list = ViewPickList(
                 layout: layout,
@@ -85,6 +85,30 @@ struct ViewPickItemsTests {
         #expect(profiles.first?.isCurrent == true)
     }
 
+    /// Own profiles, then the one Starter, then the save chip; the
+    /// line waits for the first save (#3644 ▸ Profiles page split
+    /// ruling 5).
+    @Test("the Starter sits after the own profiles")
+    func starterSitsLast() throws {
+        LocalizationManager.shared.select("en")
+        let line = try #require(
+            items(profiles: ("Widescreen", ["Desk"], "Widescreen", []))[
+                .profile
+            ]
+        )
+        try #require(line.count == 3)
+        #expect(
+            line.map(\.pick) == [
+                .profile("Desk"), .profile("Widescreen"), .newProfile,
+            ]
+        )
+        #expect(line[1].name == "Starter")
+        #expect(line[1].spellings == ["Widescreen"])
+        #expect(line[1].isCurrent)
+        let newcomer = items(profiles: ("Laptop", [], "Laptop", []))
+        #expect(newcomer[.profile] == nil)
+    }
+
     @Test("KiwiVision marks its state and carries its shortcut")
     func visionLine() {
         LocalizationManager.shared.select("en")
@@ -101,7 +125,7 @@ struct ViewPickItemsTests {
         let lua =
             JumpPanelController.items(
                 layout: nil,
-                profiles: (nil, [], []),
+                profiles: (nil, [], nil, []),
                 vision: (.off, []),
                 visionChord: nil,
                 lensChord: { _ in nil },
@@ -255,7 +279,7 @@ struct ViewPickItemsTests {
         LocalizationManager.shared.select("en")
         let lines = JumpPanelController.items(
             layout: nil,
-            profiles: ("Laptop", ["Laptop", "Studio"], []),
+            profiles: ("Laptop", ["Laptop", "Studio"], nil, []),
             vision: (.off, []),
             visionChord: nil,
             lensChord: { _ in nil },

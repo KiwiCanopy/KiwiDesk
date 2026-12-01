@@ -22,7 +22,7 @@ struct ViewPickVisionLineTests {
     ) -> ViewPickList {
         let items = JumpPanelController.items(
             layout: nil,
-            profiles: ("Laptop", ["Laptop", "Studio"], []),
+            profiles: ("Laptop", ["Laptop", "Studio"], nil, []),
             vision: (vision, lenses.map { VisionLensChoice(name: $0) }),
             visionChord: nil,
             lensChord: { _ in nil },

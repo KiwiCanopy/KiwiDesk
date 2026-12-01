@@ -7,13 +7,15 @@ import SwiftUI
 /// `sentence` as its name's `.accessibilityValue`
 /// (`ProfileCountersTests`).
 struct ProfileCounters: View {
-    let screens: Int
+    /// Every screen count the profile knows (#3644).
+    let screens: Set<Int>
     let spaces: Int
     var overrides = 0
 
-    /// One-digit screens beside two-digit Spaces at `.subheadline`
-    /// measure ~69 pt; a wider count grows its own row.
-    static let columnWidth: CGFloat = 72
+    /// A span of screens ("1–2") beside two-digit Spaces at
+    /// `.subheadline` measures ~83 pt (#3644); a gap ("1 or 3")
+    /// grows its own row.
+    static let columnWidth: CGFloat = 84
 
     var sentence: String {
         Self.sentence(screens: screens, spaces: spaces, overrides: overrides)
@@ -21,8 +23,8 @@ struct ProfileCounters: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            count(screens, symbol: "display")
-            count(spaces, symbol: "squares.below.rectangle")
+            count(screenCountDigits(screens), symbol: "display")
+            count(String(spaces), symbol: "squares.below.rectangle")
         }
         .font(.subheadline)
         .monospacedDigit()
@@ -34,17 +36,17 @@ struct ProfileCounters: View {
         .accessibilityHidden(true)
     }
 
-    private func count(_ value: Int, symbol: String) -> some View {
+    private func count(_ value: String, symbol: String) -> some View {
         HStack(spacing: 3) {
             Image(systemName: symbol).imageScale(.medium)
-            Text(verbatim: "\(value)")
+            Text(verbatim: value)
         }
     }
 
-    /// "1 screen · 4 Spaces", with the override count third when a
-    /// profile carries any.
+    /// "1–2 screens · 4 Spaces", with the override count third when
+    /// a profile carries any.
     static func sentence(
-        screens: Int,
+        screens: Set<Int>,
         spaces: Int,
         overrides: Int = 0
     ) -> String {
@@ -52,14 +54,14 @@ struct ProfileCounters: View {
             return L(
                 "profiles.summary.pair",
                 "%1$@ · %2$@",
-                screensPhrase(screens),
+                screensRangePhrase(screens),
                 spacesPhrase(spaces)
             )
         }
         return L(
             "profiles.summary.triple",
             "%1$@ · %2$@ · %3$@",
-            screensPhrase(screens),
+            screensRangePhrase(screens),
             spacesPhrase(spaces),
             overridesPhrase(overrides)
         )

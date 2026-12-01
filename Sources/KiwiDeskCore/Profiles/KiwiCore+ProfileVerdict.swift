@@ -24,6 +24,10 @@ public enum ProfileVerdict: Equatable, Sendable {
     /// profile last used with this many screens runs until the New
     /// Screen Setup window is answered (#3648).
     case lastUsed(name: String)
+    /// No profile holds the screens, none was used with this many,
+    /// and the profile running now runs on with the suggested
+    /// arrangement until the window is answered (#3644).
+    case suggested(name: String)
     /// No saved profile matches; a built-in layout composes.
     /// Carries its stable English `StandardLayout.name`, which
     /// the GUI localizes, and the starter's title when it is the
@@ -168,17 +172,21 @@ extension KiwiCore {
     /// The `.none` arm, mirroring `handleMonitorChange`'s: the
     /// `isGuiManaged` split first — a Lua-owned config adopts
     /// nothing, so its Spaces are placed by pin, else by number —
-    /// then the profile last used with this many screens, then the
-    /// baseline-aware fallback (the starter setup while
-    /// on the Starter baseline, else the count's Standard).
+    /// then, on a desk with a profile of the user's own, the
+    /// window's preselection (last used with this many screens,
+    /// else the one running now), then the baseline-aware fallback
+    /// (the starter setup while on the Starter baseline, else the
+    /// count's Standard).
     private func fallbackVerdict(
         displays: [Display]
     ) -> ProfileVerdict {
         guard isGuiManaged else {
             return .placementByNumber(activeProfile: profiles.currentName)
         }
-        if let last = profiles.lastProfile(count: displays.count) {
-            return .lastUsed(name: last.name)
+        if let pick = askedPreselection(count: displays.count).pick {
+            return pick.lastUsed
+                ? .lastUsed(name: pick.profile.name)
+                : .suggested(name: pick.profile.name)
         }
         guard
             let composed = composeMonitorChangeFallback(

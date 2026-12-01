@@ -365,12 +365,26 @@ change here:
   at `applyStandard` of the Starter. A profile of the user's own
   is one with the flag false, read through
   `ProfileManager.hasOwnProfile`, which the
-  newcomer gate in `handleMonitorChange` and `boundAsk` reads,
+  newcomer gate reads — `boundAsk` directly, and a change no
+  profile answers through the one `askedPreselection(count:)`,
+  which `handleMonitorChange` and the Which profile loads verdict
+  both take, never `hasOwnProfile` beside `preselectedProfile`
+  (`StarterRowTests` ▸ `newcomerVerdict`, `suggestedVerdict`) —
   and Settings through `ProfileSummary.isBuiltIn`, set at its one
   construction point (`StarterSaveRefusalTests`, `StarterKeepRefusalTests`,
   `StarterNewcomerAskTests`, `StarterSaveAsNewTests`). The argument
   is `docs/design-decisions.md`'s #485 entry and its #3644
   amendment.
+- **Only the Profiles page and KiwiHub's Profile line split the
+  Starter from the user's own (#3644 ▸ Profiles page split
+  ruling 4).** The page partitions through
+  `ProfilesFamilyRows.ownProfiles` and `starterRow`, and KiwiHub
+  through `ProfileManager.profileSplit` and `starterRow`, which
+  picks the one Starter file that stands for every one: a reader
+  of "the user's own" takes those, never a filter of its own,
+  and the New Screen Setup window, New screens, the per-count
+  default picker and the Desktop bindings keep listing every
+  profile (`StarterRowTests`, `ProfilesPageSplitTests`).
 - **Which entry point a call site takes is a rule, not a
   preference.** `StandardProfiles.workflows` is the
   hardware-agnostic list; `all(sizes:)` / `layouts(for:sizes:)`
@@ -2178,7 +2192,10 @@ loaded with it. The obligations:
   (`MonitorSetForgetTests`, `MonitorSetDormantTests`). A forget
   that removes a count's last setup also forgets that count's
   arrangement through `Profile.forgetArrangement(count:)`, ahead
-  of the edge scope it hands `forgetting:`; a claim keeps the
+  of the edge scope it hands `forgetting:`, both taken per holder
+  through the one `KiwiCore.forgetting(_:from:)`, which the forget
+  confirm runs on a copy (`StarterRowTests` ▸
+  `forgetTakesArrangement`); a claim keeps the
   count dormant with its pins (#3644 ▸ data-model ruling 7,
   `ForgetArrangementTests`).
 - **Treat a profile with no set as dormant, never as invalid, and

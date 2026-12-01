@@ -146,8 +146,8 @@ extension KiwiCore {
             // Standard below. A starter desk keeps #485's recompose,
             // and a desk with no profile of the user's own asks
             // nothing (#3644 ▸ newcomers ruling 1).
-            let asks = profiles.hasOwnProfile
-            if asks, let pick = preselectedProfile(count: displays.count) {
+            let (asks, pick) = askedPreselection(count: displays.count)
+            if let pick {
                 runOnUnheldSetup(pick.profile, logging: pick.why)
                 return NewScreenSetup(
                     screenCount: displays.count,

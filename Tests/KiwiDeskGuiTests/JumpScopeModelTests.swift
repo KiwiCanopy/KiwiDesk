@@ -28,7 +28,7 @@ struct JumpScopeModelTests {
             kiwiVisionOn: false,
             items: JumpPanelController.items(
                 layout: space ? layout : nil,
-                profiles: ("Dual", ["Dual", "Studio"], []),
+                profiles: ("Dual", ["Dual", "Studio"], nil, []),
                 vision: (.off, []),
                 visionChord: nil,
                 lensChord: { _ in nil },

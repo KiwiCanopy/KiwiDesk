@@ -161,8 +161,11 @@ struct ProfilesCensusRenderTests {
         let drawsNothing: Set<SettingKey> = [
             .profiles(.isStarterSetup)
         ]
+        // A Starter row, so the Built-in card's key has its one row.
+        var starter = summary("Starter")
+        starter.isStarterRow = true
         let expander = ProfilesFamilyRows(
-            profiles: [summary("Desk"), summary("Laptop")],
+            profiles: [summary("Desk"), summary("Laptop"), starter],
             mainDesktops: [1, 2, 3],
             desktopKeys: [1: .number(1), 2: .number(2), 3: .number(3)],
             presentKeys: [.number(1), .number(2), .number(3)],
@@ -174,7 +177,8 @@ struct ProfilesCensusRenderTests {
                     monitors: ["Desk:100x100"],
                     profile: "Desk",
                     isConnected: false,
-                    isProfilesLast: true
+                    isProfilesLast: true,
+                    takesArrangement: false
                 )
             ]
         )

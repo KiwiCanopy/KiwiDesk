@@ -11,17 +11,23 @@ public struct KnownMonitorSet: Hashable, Sendable {
     /// The profile holds no other setup, so forgetting this one
     /// leaves it dormant (#1530).
     public let isProfilesLast: Bool
+    /// Forgetting it also forgets its count's arrangement — the
+    /// count's last setup in a profile knowing another count
+    /// (`Profile.forgetArrangement(count:)`, #3644).
+    public let takesArrangement: Bool
 
     public init(
         monitors: [String],
         profile: String,
         isConnected: Bool,
-        isProfilesLast: Bool
+        isProfilesLast: Bool,
+        takesArrangement: Bool
     ) {
         self.monitors = monitors
         self.profile = profile
         self.isConnected = isConnected
         self.isProfilesLast = isProfilesLast
+        self.takesArrangement = takesArrangement
     }
 }
 
@@ -134,11 +140,45 @@ extension KiwiCore {
                         monitors: set.sortedKey,
                         profile: profile.name,
                         isConnected: isConnectedMonitorSet(set.monitors),
-                        isProfilesLast: profile.monitorSets.count == 1
+                        isProfilesLast: profile.monitorSets.count == 1,
+                        takesArrangement: Self.forgetTakesArrangement(
+                            set.sortedKey,
+                            from: profile
+                        )
                     )
                 }
             }
             .sorted(by: KnownMonitorSet.listOrder(in: Self.listLocale))
+    }
+
+    /// Whether forgetting `monitors` from `profile` drops its
+    /// count's arrangement: `forgetting` run on a copy, so the
+    /// confirm and the write read one rule.
+    static func forgetTakesArrangement(
+        _ monitors: [String],
+        from profile: Profile
+    ) -> Bool {
+        var copy = profile
+        return forgetting(monitors, from: &copy) == .tookArrangement
+    }
+
+    /// What a forget did to one holder (`forgetting`).
+    enum HolderForget: Equatable {
+        case notHeld, setOnly, tookArrangement
+    }
+
+    /// A forget's step on one holder: the strip, then the count's
+    /// arrangement where it was the count's last setup (#3644 ▸
+    /// data-model ruling 7). The write and the confirm both take it.
+    static func forgetting(
+        _ monitors: [String],
+        from holder: inout Profile
+    ) -> HolderForget {
+        guard ProfileManager.strip(monitors, from: &holder) else {
+            return .notHeld
+        }
+        return holder.forgetArrangement(count: monitors.count)
+            ? .tookArrangement : .setOnly
     }
 
     /// Forgets the stored setup `monitors` through the one strip a
@@ -163,12 +203,9 @@ extension KiwiCore {
         // so what follows it runs for the holders that landed.
         defer { followForget(wanted, from: holders) }
         for var holder in profiles.allProfiles() {
-            guard ProfileManager.strip(wanted, from: &holder)
+            // The bars' keys follow through the scope below.
+            guard Self.forgetting(wanted, from: &holder) != .notHeld
             else { continue }
-            // The count's last setup takes its arrangement with it
-            // (#3644 ▸ data-model ruling 7), the bars' keys through
-            // the scope below.
-            holder.forgetArrangement(count: wanted.count)
             holder.settings.keepScreenEdges(
                 in: screenEdgeScope(
                     counts: holder.screenCounts,

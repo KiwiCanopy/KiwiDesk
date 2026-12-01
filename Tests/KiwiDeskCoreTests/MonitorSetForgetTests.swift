@@ -157,7 +157,8 @@ struct MonitorSetForgetTests {
                 monitors: names.map { "\($0):100x100" }.sorted(),
                 profile: profile,
                 isConnected: connected,
-                isProfilesLast: false
+                isProfilesLast: false,
+                takesArrangement: false
             )
         }
         let stored = [
@@ -194,7 +195,8 @@ struct MonitorSetForgetTests {
                 monitors: ["BenQ:\(size)"],
                 profile: profile,
                 isConnected: false,
-                isProfilesLast: false
+                isProfilesLast: false,
+                takesArrangement: false
             )
         }
         let sorted = [set("1920x1080", "A"), set("800x600", "Z")]
@@ -213,7 +215,8 @@ struct MonitorSetForgetTests {
                 monitors: ["\(name):100x100"],
                 profile: profile,
                 isConnected: false,
-                isProfilesLast: false
+                isProfilesLast: false,
+                takesArrangement: false
             )
         }
         let sorted = [
@@ -236,7 +239,8 @@ struct MonitorSetForgetTests {
                 monitors: ["\(name):100x100"],
                 profile: "P",
                 isConnected: false,
-                isProfilesLast: false
+                isProfilesLast: false,
+                takesArrangement: false
             )
         }
         func order(_ locale: String) -> [String] {
