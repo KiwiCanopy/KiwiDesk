@@ -241,7 +241,7 @@ extension JumpPanelController {
                 with: .keyDown,
                 location: .zero,
                 modifierFlags: .control,
-                timestamp: ProcessInfo.processInfo.systemUptime,
+                timestamp: 0,
                 windowNumber: panel.windowNumber,
                 context: nil,
                 characters: "\r",

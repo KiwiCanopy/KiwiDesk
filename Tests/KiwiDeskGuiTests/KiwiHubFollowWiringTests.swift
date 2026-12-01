@@ -74,14 +74,12 @@ struct KiwiHubFollowWiringTests {
         let reading = try source(
             "Sources/KiwiDeskCore/Events/EventLoop+RaiseStandDown.swift"
         )
-        let call = try body(
-            after: "return OwnKeyWindowReading",
-            in: reading,
-            open: "(",
-            close: ")"
+        let read = try body(
+            after: "ownKeyWindowReading() -> OwnKeyWindowReading?",
+            in: reading
         )
-        #expect(call.contains("as? KiwiHubSideReporting"))
-        #expect(call.contains("kiwiHubSide: isKiwiHub"))
+        let gate = try body(after: "if reading.isKiwiHub", in: read)
+        #expect(gate.contains("as? KiwiHubSideReporting"))
     }
 
     @Test("a side switch re-reads the hold")

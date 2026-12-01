@@ -119,9 +119,7 @@ extension EventLoop {
         while let parent = classified.sheetParent {
             classified = parent
         }
-        let isKiwiHub =
-            classified.identifier?.rawValue == KiwiHubSide.panelIdentifier
-        return OwnKeyWindowReading(
+        var reading = OwnKeyWindowReading(
             number: key.windowNumber,
             isDialog: classifiesAsOwnDialog(
                 isModal: app.modalWindow === classified
@@ -133,10 +131,14 @@ extension EventLoop {
             floatsOverWindows: classified is NSPanel
                 && app.modalWindow !== key
                 && floatsAboveWindows(key.level),
-            isKiwiHub: isKiwiHub,
-            kiwiHubSide: isKiwiHub
-                ? (classified as? KiwiHubSideReporting)?.kiwiHubSide : nil
+            isKiwiHub: classified.identifier?.rawValue
+                == KiwiHubSide.panelIdentifier
         )
+        if reading.isKiwiHub {
+            let side = (classified as? KiwiHubSideReporting)?.kiwiHubSide
+            reading.kiwiHubSide = side
+        }
+        return reading
     }
 
     /// Whether an own window at `level` floats over every app
