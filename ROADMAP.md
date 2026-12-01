@@ -33,9 +33,3 @@ that section is free.
 -->
 
 ## Next on my list
-
-_As of 2026-11-26_
-
-- A look picker: one shortcut opens your looks full screen, step through them with a preview, and apply one, wallpaper included
-- Numbered screens: one profile gives every setup with the same number of screens the same Spaces and splits
-- Later: one configuration that follows you across setups, whatever the number of screens
