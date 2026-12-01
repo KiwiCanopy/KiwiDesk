@@ -41,13 +41,16 @@ extension KiwiCore {
             displays: state.workspaces.allDisplays,
             mainID: PositionalDisplays.liveMainID
         )
-        // Ahead of the apply: its adoption would end an owed
-        // crossing with the old file's values, and its switch would
-        // put back windows where the last seed left them.
-        forgetAppWideCapture(of: name)
+        // Ahead of the apply, whose switch would put windows back
+        // where the last seed left them; every Starter file shares
+        // this Standard, so its sizes go for all of them.
         forgetArrangementSession(.standard(StarterSetup.name))
         try materializeStandard(layout, as: { name }) { profile in
             for count in known { profile.admit(count: count) }
+            // Ahead of the save's adoption, which would end an owed
+            // crossing with the old file's values; past every step
+            // that can throw but the write itself.
+            forgetAppWideCapture(of: name)
         }
         // After it: the apply files the old file's arrangement.
         forgetArrangementSession(.profile(name))

@@ -107,7 +107,10 @@ struct AppWideSeamTests {
             // which the Starter's restore shares (#3754).
             (
                 "profiles.delete(",
-                ["forgetAppWideCapture(of:", "forgetArrangementSession("]
+                [
+                    "forgetAppWideCapture(of:",
+                    "forgetArrangementSession(.profile(",
+                ]
             ),
             ("profiles.rename(", ["renameAppWideCapture("]),
             (

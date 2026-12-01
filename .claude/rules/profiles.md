@@ -395,13 +395,13 @@ change here:
   (`materializeStandard`), under the same name, so the write door
   keeps its id and Desktop bindings, this Mac's default and last
   used keep naming it; it is an explicit load, claiming the
-  connected setup and recording last used. It forgets the old
-  file's app-wide capture and the Starter Standard's session
-  ahead of the apply, which would adopt the one and put windows
-  back by the other, and the profile's own session after it,
-  since the apply files that — the sessions through the delete's
-  `forgetArrangementSession`, the capture through its own
-  `forgetAppWideCapture` ahead of the apply. A held Space of the old file keeps
+  connected setup and recording last used. Forget in order: the
+  Starter Standard's session before the apply, whose switch would
+  put windows back by it; the old file's app-wide capture after the
+  apply and before the save, whose adoption would end an owed
+  crossing with it; the profile's own session after the save,
+  since the apply files it — each session through the delete's
+  `forgetArrangementSession`. A held Space of the old file keeps
   its windows and goes home into the restored Starter as for any
   return. Never rewrite every Starter file: each is its own id
   (`StarterRestoreTests`, `StarterRestoreWiringTests`). The argument is

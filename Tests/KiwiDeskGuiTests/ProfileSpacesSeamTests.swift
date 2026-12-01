@@ -40,12 +40,12 @@ struct ProfileSpacesSeamTests {
             "State/StateCoordinator.swift": 1,
             // The door, plus #1802's snapshot capture and boot
             // adoption, which stay inside it.
-            "Profiles/KiwiCore+ProfileSpaces.swift": 5,
+            // and `forgetArrangementSession`, which the delete and
+            // the Starter's restore take (#3754).
+            "Profiles/KiwiCore+ProfileSpaces.swift": 6,
             "App/KiwiCore+RekeyEvent.swift": 1,
             "App/KiwiCore+Reset.swift": 1,
-            // The rename's ender, and `forgetArrangementSession`,
-            // which the delete and the Starter's restore take (#3754).
-            "Profiles/KiwiCore+ProfileRename.swift": 2,
+            "Profiles/KiwiCore+ProfileRename.swift": 1,
         ],
         // The Desktop axis' cursor. `KiwiCore+AwayWindows` reads
         // it to file a boot-census window under the Space its
