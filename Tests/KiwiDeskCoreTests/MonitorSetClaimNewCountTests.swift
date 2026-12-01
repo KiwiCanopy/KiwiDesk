@@ -26,6 +26,11 @@ struct MonitorSetClaimNewCountTests {
         name: "LAPTOP",
         frame: CGRect(x: 2560, y: 0, width: 1440, height: 900)
     )
+    private let wide = Display(
+        id: DisplayID(4),
+        name: "WIDE",
+        frame: CGRect(x: 4000, y: 0, width: 3440, height: 1440)
+    )
 
     private func makeCore() throws -> KiwiCore {
         let core = makeTestCore(
@@ -74,10 +79,11 @@ struct MonitorSetClaimNewCountTests {
     }
 
     /// Lab holds Dell + LG + laptop stored laptop first, neither
-    /// sorted nor left to right; Desk holds LG + laptop with a Space
-    /// on each, and those two are connected. The menu hands the set
-    /// sorted; the suggestion reads Lab's order, where the LG is
-    /// Screen 3 and the laptop Screen 1.
+    /// sorted nor left to right; Desk holds LG + wide with a Space
+    /// on each. The menu hands the set sorted, Dell first. The
+    /// suggestion reads Lab's order: the LG is Screen 3 there, and
+    /// the wide screen's Space, its screen missing, lands on Lab's
+    /// Screen 1, the laptop.
     @Test("a stored set seeds the suggestion in its holder's order")
     func storedSetSeedsTheSuggestion() throws {
         let core = try makeCore()
@@ -87,8 +93,8 @@ struct MonitorSetClaimNewCountTests {
         let spaces = try save(
             core,
             "Desk",
-            on: [lg, laptop],
-            order: [lg, laptop],
+            on: [lg, wide],
+            order: [lg, wide],
             pins: [slot(2, 1), slot(2, 2)]
         )
         let three = MonitorSet(
@@ -196,6 +202,17 @@ struct MonitorSetClaimNewCountTests {
         #expect(core.spacePins[spaces[1]] == key)
     }
 
+    @Test("an empty pick is refused and stores nothing")
+    func emptyPickIsRefused() throws {
+        let core = try makeCore()
+        try save(core, "Desk", on: [lg, laptop], order: [lg, laptop])
+        let before = try core.profiles.read(name: "Desk")
+        #expect(throws: ProfileSaveError.self) {
+            try core.claimMonitorSet([], for: "Desk")
+        }
+        #expect(try core.profiles.read(name: "Desk") == before)
+    }
+
     @Test("the Starter gives its setup up like any holder")
     func starterIsASource() throws {
         let core = try makeCore()
@@ -229,11 +246,6 @@ struct MonitorSetClaimNewCountTests {
     @Test("groups: known counts first, then the others, ascending")
     func groupOrder() throws {
         let core = try makeCore()
-        let wide = Display(
-            id: DisplayID(4),
-            name: "WIDE",
-            frame: CGRect(x: 4000, y: 0, width: 3440, height: 1440)
-        )
         let saves: [(String, [Display])] = [
             ("Desk", [dell, lg, laptop]),
             ("Lab", [dell, lg, laptop]),
