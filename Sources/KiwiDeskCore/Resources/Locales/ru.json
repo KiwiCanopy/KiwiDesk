@@ -424,6 +424,7 @@
   "desktop_overview.footer.jump": "%1$@ Перейти",
   "desktop_overview.footer.jump_desktop": "%1$@ Перейти на Рабочий стол",
   "desktop_overview.footer.move_desktop": "%1$@ Переместить на Рабочий стол",
+  "desktop_overview.footer.move_follow": "%1$@ Переместить окно и перейти",
   "desktop_overview.footer.move_here": "%1$@ Переместить сюда",
   "desktop_overview.footer.move_there": "%1$@ Переместить окно туда",
   "desktop_overview.footer.open_space": "%1$@ Открыть пространство",

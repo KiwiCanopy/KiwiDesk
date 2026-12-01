@@ -424,6 +424,7 @@
   "desktop_overview.footer.jump": "%1$@ Springen",
   "desktop_overview.footer.jump_desktop": "%1$@ Zum Schreibtisch springen",
   "desktop_overview.footer.move_desktop": "%1$@ Auf den Schreibtisch verschieben",
+  "desktop_overview.footer.move_follow": "%1$@ Fenster verschieben & folgen",
   "desktop_overview.footer.move_here": "%1$@ Hierher verschieben",
   "desktop_overview.footer.move_there": "%1$@ Fenster dorthin verschieben",
   "desktop_overview.footer.open_space": "%1$@ Space öffnen",
