@@ -2,7 +2,7 @@ import KiwiDeskCore
 import SwiftUI
 
 /// One Applications row (#3704): the app's icon, its name with the
-/// match bold, "Not open" or "Open, no windows" on the right, and its
+/// match bold, "Launch" or "Reopen" on the right, and its
 /// ⌘ number while ⌘ is held. It draws the window row's metrics, fill
 /// and hover, so the two sections read as one list.
 struct JumpAppRowView: View {

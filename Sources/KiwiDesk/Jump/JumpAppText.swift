@@ -10,11 +10,12 @@ enum JumpAppText {
         L("jump.section.applications", "Applications")
     }
 
-    /// A row's right-hand label.
+    /// A row's right-hand label: what ↩ does, a launch or, for a
+    /// running app with no window, a Dock-style reopen (#3769).
     static func state(_ app: JumpAppCandidate) -> String {
         app.running
-            ? L("jump.app.open_no_windows", "Open, no windows")
-            : L("jump.app.not_open", "Not open")
+            ? L("jump.app.reopen", "Reopen")
+            : L("jump.app.launch", "Launch")
     }
 
     /// The row as VoiceOver reads it.

@@ -17663,7 +17663,7 @@ for the same intent. So under a query, below the window rows, an
 ranked by Core's own name matcher (`JumpSearch.nameMatch`, the
 tiers the window rows' app names rank by), a running app first on
 a tie, at most five rows, each labelled "Not open" or "Open, no
-windows". It shows under a query only, never at rest, because the
+windows" (now "Launch" or "Reopen", amended below, #3769). It shows under a query only, never at rest, because the
 calm opening is a list of windows to go back to, and an app the
 user did not name is not one. The ⌘ digits run on through these
 rows, since a digit numbers what is drawn. App rows never become
@@ -17695,6 +17695,20 @@ lists only the running apps rather than scanning on the hotkey path
 ↩ lands the app's window where a launch lands it, its App Rule's
 Space else the active one, and takes no "here": it opens the app as
 the Dock would, unlike ⌘↩ (the entry below).
+
+*Amended (#3769, owner ruling 2026-12-01): a row's label names
+what ↩ does.* "Not open" and "Open, no windows" described the
+app's state, which the section header and the missing window rows
+already say, and left the press unnamed. The label now reads
+**Launch** for an app that is not running and **Reopen** for a
+running one with no window. Reopen, never "Open new window": ↩ is
+the Dock-style reopen above, and the app decides whether it opens
+a window, while a new window is ⌘↩'s, which the row names only
+while ⌘ is held. The footer stays "↩ Open" on these rows, since a hint that
+changed with each selected row would jump under the arrow keys.
+VoiceOver keeps the state wording ("application, not open"),
+because a spoken row names what it is before what it does, and
+↩'s action is the row's default.
 
 **⌘↩ opens a new window of the picked app (#3704, owner ruling
 2026-11-27, amending #2885 Ruling 1 and #2931's "⌘ never changes

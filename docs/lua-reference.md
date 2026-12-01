@@ -8399,8 +8399,8 @@ the strip on the app of the window you used last.
 :::unreleased
 Under a query on **All**, below the windows, **Applications** lists
 up to five apps whose name matches, installed or running, with no
-window in the list, each marked **Not open** or **Open, no
-windows**. **Return** (or a
+window in the list, each marked with what **Return** does:
+**Launch**, or **Reopen** for a running app. **Return** (or a
 click) opens the app, or has a running one open a window; the ⌘
 digits count on through these rows, and **⇧Return** and
 **⌥Return** do nothing on them. Where nothing on **All** matches,
