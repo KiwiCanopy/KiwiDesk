@@ -2279,6 +2279,7 @@
   "profiles.known.forget.button": "Dimentica",
   "profiles.known.forget.confirm.dormant": "«%1$@» mantiene le sue impostazioni, ma dovrai caricarlo a mano finché non riceverà di nuovo una configurazione di schermi.",
   "profiles.known.forget.confirm.message.last": "È l'ultima configurazione con %2$@ in «%1$@», quindi se ne va anche la disposizione dei suoi spazi su %2$@, insieme ai bordi delle barre per schermo. Le Scrivanie associate a questa configurazione perdono questa associazione. Le sue configurazioni con un altro numero di schermi restano come sono.",
+  "profiles.known.forget.confirm.message.last_only": "È l'unica configurazione di «%1$@», quindi se ne va anche la disposizione dei suoi spazi su %2$@, insieme ai bordi delle barre per schermo. Le Scrivanie associate a questa configurazione perdono questa associazione.",
   "profiles.known.forget.confirm.message.only": "Questa configurazione esce da «%1$@». Le Scrivanie associate a questa configurazione perdono questa associazione.",
   "profiles.known.forget.confirm.message.shared": "Questa configurazione esce da «%1$@». Le sue altre configurazioni con %2$@ mantengono la disposizione dei suoi spazi. Le Scrivanie associate a questa configurazione perdono questa associazione.",
   "profiles.known.forget.confirm.no_undo": "Questa operazione non può essere annullata.",

@@ -2279,6 +2279,7 @@
   "profiles.known.forget.button": "忘记",
   "profiles.known.forget.confirm.dormant": "“%1$@”会保留其设置，但在重新获得屏幕组合之前，你需要手动加载它。",
   "profiles.known.forget.confirm.message.last": "这是“%1$@”中 %2$@的最后一个屏幕组合，因此其空间在 %2$@上的排列方式也会一并移除，连同按显示器设置的栏边缘。关联到此屏幕组合的桌面将失去该关联。其他显示器数量的屏幕组合保持不变。",
+  "profiles.known.forget.confirm.message.last_only": "这是“%1$@”中唯一的屏幕组合，因此其空间在 %2$@上的排列方式也会一并移除，连同按显示器设置的栏边缘。关联到此屏幕组合的桌面将失去该关联。",
   "profiles.known.forget.confirm.message.only": "此屏幕组合将从“%1$@”中移除。关联到此屏幕组合的桌面将失去该关联。",
   "profiles.known.forget.confirm.message.shared": "此屏幕组合将从“%1$@”中移除。%2$@的其他屏幕组合会保留其空间的排列方式。关联到此屏幕组合的桌面将失去该关联。",
   "profiles.known.forget.confirm.no_undo": "此操作无法撤销。",

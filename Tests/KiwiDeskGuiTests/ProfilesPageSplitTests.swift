@@ -167,23 +167,28 @@ struct ProfilesPageSplitTests {
                 .appendingPathComponent("kiwi-row-\(UUID().uuidString)")
         )
         try core.guiConfigStore.save(GuiConfig())
+        var written: [String: Profile] = [:]
         for (name, starter) in [("A", true), ("B", true), ("Mine", false)] {
             var profile = Profile(
                 name: name,
-                monitorSets: [MonitorSet(monitors: ["\(name):1x1"])],
+                monitorSets: [
+                    MonitorSet(monitors: ["\(name):1x1", "\(name)2:1x1"])
+                ],
                 spaceModes: ["1": .bsp],
                 settings: TilingSettings(),
                 savedAt: Date(timeIntervalSince1970: 1_780_000_000)
             )
             profile.isStarterSetup = starter
-            try core.profiles.write(profile)
+            written[name] = try core.profiles.write(profile)
         }
+        // B, not the first by name: this Mac last used it.
+        core.profiles.recordLastUsed(try #require(written["B"]), count: 2)
         let model = makeTestModel(core: core)
         model.refreshProfiles()
         let rows = model.profileSummaries.filter(\.isStarterRow)
-        #expect(rows.map(\.name) == ["A"])
+        #expect(rows.map(\.name) == ["B"])
         #expect(
-            core.profiles.profileSplit(connected: 0).starter == "A"
+            core.profiles.profileSplit(connected: 0).starter == "B"
         )
         #expect(
             ProfilesFamilyRows.ownProfiles(model.profileSummaries)
@@ -278,7 +283,10 @@ struct ProfilesPageSplitTests {
         )
         #expect(
             SettingsModel.forgetLead(set(last: true, takes: true))
-                == SettingsModel.forgetLead(set(last: true, takes: false))
+                == "This is the only setup in “Desk”, so how its Spaces "
+                + "are arranged on 2 screens goes too, with the "
+                + "per-screen bar edges. Desktops bound to this setup "
+                + "lose that binding."
         )
     }
 }

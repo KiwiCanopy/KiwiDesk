@@ -2279,6 +2279,7 @@
   "profiles.known.forget.button": "削除",
   "profiles.known.forget.confirm.dormant": "「%1$@」の設定は残りますが、再び画面構成が割り当てられるまでは手動で読み込む必要があります。",
   "profiles.known.forget.confirm.message.last": "これは「%1$@」で%2$@の最後の画面構成なので、%2$@でのスペースの配置も、画面ごとのバーの端と一緒に削除されます。この画面構成に割り当てられたデスクトップは、その割り当てを失います。ほかの画面数の画面構成はそのまま残ります。",
+  "profiles.known.forget.confirm.message.last_only": "これは「%1$@」の唯一の画面構成なので、%2$@でのスペースの配置も、画面ごとのバーの端と一緒に削除されます。この画面構成に割り当てられたデスクトップは、その割り当てを失います。",
   "profiles.known.forget.confirm.message.only": "この画面構成は「%1$@」から外れます。この画面構成に割り当てられたデスクトップは、その割り当てを失います。",
   "profiles.known.forget.confirm.message.shared": "この画面構成は「%1$@」から外れます。%2$@のほかの画面構成では、スペースの配置はそのまま残ります。この画面構成に割り当てられたデスクトップは、その割り当てを失います。",
   "profiles.known.forget.confirm.no_undo": "この操作は取り消せません。",

@@ -45,7 +45,19 @@ extension SettingsModel {
     /// dormant on a profile's only count.
     static func forgetLead(_ setup: KnownMonitorSet) -> String {
         let count = screensPhrase(setup.monitors.count)
-        // A profile's only setup: the dormant sentence follows.
+        // A profile's only setup: the dormant sentence follows. Its
+        // count's arrangement still goes where it knows another.
+        if setup.isProfilesLast, setup.takesArrangement {
+            return L(
+                "profiles.known.forget.confirm.message.last_only",
+                "This is the only setup in “%1$@”, so how its Spaces "
+                    + "are arranged on %2$@ goes too, with the "
+                    + "per-screen bar edges. Desktops bound to this "
+                    + "setup lose that binding.",
+                setup.profile,
+                count
+            )
+        }
         if setup.isProfilesLast {
             return L(
                 "profiles.known.forget.confirm.message.only",

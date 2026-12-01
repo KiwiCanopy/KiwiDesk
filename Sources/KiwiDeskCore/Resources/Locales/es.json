@@ -2279,6 +2279,7 @@
   "profiles.known.forget.button": "Olvidar",
   "profiles.known.forget.confirm.dormant": "«%1$@» conserva sus ajustes, pero tendrás que cargarlo a mano hasta que vuelva a tener una configuración de pantallas.",
   "profiles.known.forget.confirm.message.last": "Es la última configuración con %2$@ en «%1$@», así que también se va cómo se organizan sus espacios en %2$@, junto con los bordes de barra por pantalla. Los Escritorios asignados a esta configuración pierden esa asignación. Sus configuraciones con otra cantidad de pantallas se quedan como están.",
+  "profiles.known.forget.confirm.message.last_only": "Es la única configuración de «%1$@», así que también se va cómo se organizan sus espacios en %2$@, junto con los bordes de barra por pantalla. Los Escritorios asignados a esta configuración pierden esa asignación.",
   "profiles.known.forget.confirm.message.only": "Esta configuración sale de «%1$@». Los Escritorios asignados a esta configuración pierden esa asignación.",
   "profiles.known.forget.confirm.message.shared": "Esta configuración sale de «%1$@». Sus otras configuraciones con %2$@ conservan cómo se organizan sus espacios en ellas. Los Escritorios asignados a esta configuración pierden esa asignación.",
   "profiles.known.forget.confirm.no_undo": "Esta acción no se puede deshacer.",

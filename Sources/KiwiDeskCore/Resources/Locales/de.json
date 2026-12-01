@@ -2279,6 +2279,7 @@
   "profiles.known.forget.button": "Vergessen",
   "profiles.known.forget.confirm.dormant": "„%1$@“ behält seine Einstellungen, aber du musst es von Hand laden, bis es wieder ein Bildschirm-Setup erhält.",
   "profiles.known.forget.confirm.message.last": "Dies ist das letzte Setup für %2$@ in „%1$@“, daher entfällt auch die Anordnung seiner Spaces für %2$@, zusammen mit den Leistenkanten pro Bildschirm. Schreibtische, die mit diesem Setup verknüpft sind, verlieren diese Verknüpfung. Seine Setups mit anderer Bildschirmanzahl bleiben, wie sie sind.",
+  "profiles.known.forget.confirm.message.last_only": "Dies ist das einzige Setup in „%1$@“, daher entfällt auch die Anordnung seiner Spaces für %2$@, zusammen mit den Leistenkanten pro Bildschirm. Schreibtische, die mit diesem Setup verknüpft sind, verlieren diese Verknüpfung.",
   "profiles.known.forget.confirm.message.only": "Dieses Setup wird aus „%1$@“ entfernt. Schreibtische, die mit diesem Setup verknüpft sind, verlieren diese Verknüpfung.",
   "profiles.known.forget.confirm.message.shared": "Dieses Setup wird aus „%1$@“ entfernt. Die anderen Setups des Profils für %2$@ behalten die Anordnung seiner Spaces. Schreibtische, die mit diesem Setup verknüpft sind, verlieren diese Verknüpfung.",
   "profiles.known.forget.confirm.no_undo": "Dies kann nicht rückgängig gemacht werden.",

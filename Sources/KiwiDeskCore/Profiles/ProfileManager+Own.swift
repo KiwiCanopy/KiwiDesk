@@ -10,9 +10,7 @@ extension ProfileManager {
     /// counts as theirs: only the seed and a Standard's apply stamp
     /// the Starter, so the window keeps asking. COST: decodes every
     /// profile file, once per unmatched screen change.
-    public var hasOwnProfile: Bool {
-        !profileSplit(connected: 0).own.isEmpty
-    }
+    public var hasOwnProfile: Bool { !partition().own.isEmpty }
 
     /// The user's own profiles by file name, sorted, an undecodable
     /// file among them as for `hasOwnProfile`, and the one Starter
@@ -21,6 +19,12 @@ extension ProfileManager {
     public func profileSplit(
         connected: Int
     ) -> (own: [String], starter: String?) {
+        let (own, starters) = partition()
+        return (own, starterRow(connected: connected, among: starters))
+    }
+
+    /// Own file names and decoded Starter files, one decode each.
+    private func partition() -> (own: [String], starters: [Profile]) {
         var own: [String] = []
         var starters: [Profile] = []
         for entry in scan() {
@@ -34,7 +38,7 @@ extension ProfileManager {
                 own.append(entry.name)
             }
         }
-        return (own, starterRow(connected: connected, among: starters))
+        return (own, starters)
     }
 
     /// The one Starter file a list shows for every Starter file

@@ -2279,6 +2279,7 @@
   "profiles.known.forget.button": "Forget",
   "profiles.known.forget.confirm.dormant": "“%1$@” keeps its settings, but you'll have to load it by hand until it gets a screen setup again.",
   "profiles.known.forget.confirm.message.last": "This is the last setup with %2$@ in “%1$@”, so how its Spaces are arranged on %2$@ goes too, with the per-screen bar edges. Desktops bound to this setup lose that binding. Its setups with other screen counts stay as they are.",
+  "profiles.known.forget.confirm.message.last_only": "This is the only setup in “%1$@”, so how its Spaces are arranged on %2$@ goes too, with the per-screen bar edges. Desktops bound to this setup lose that binding.",
   "profiles.known.forget.confirm.message.only": "This setup leaves “%1$@”. Desktops bound to this setup lose that binding.",
   "profiles.known.forget.confirm.message.shared": "This setup leaves “%1$@”. Its other setups with %2$@ keep how its Spaces are arranged on them. Desktops bound to this setup lose that binding.",
   "profiles.known.forget.confirm.no_undo": "You can't undo this.",

@@ -2279,6 +2279,7 @@
   "profiles.known.forget.button": "Oublier",
   "profiles.known.forget.confirm.dormant": "« %1$@ » conserve ses réglages, mais vous devrez le charger manuellement jusqu'à ce qu'il obtienne de nouveau une configuration d'écrans.",
   "profiles.known.forget.confirm.message.last": "C'est la dernière configuration avec %2$@ dans « %1$@ » : la façon dont ses espaces sont disposés sur %2$@ disparaît donc aussi, avec les bords de barre par écran. Les bureaux associés à cette configuration perdent cette association. Ses configurations avec un autre nombre d'écrans restent inchangées.",
+  "profiles.known.forget.confirm.message.last_only": "C'est la seule configuration de « %1$@ » : la façon dont ses espaces sont disposés sur %2$@ disparaît donc aussi, avec les bords de barre par écran. Les bureaux associés à cette configuration perdent cette association.",
   "profiles.known.forget.confirm.message.only": "Cette configuration est retirée de « %1$@ ». Les bureaux associés à cette configuration perdent cette association.",
   "profiles.known.forget.confirm.message.shared": "Cette configuration est retirée de « %1$@ ». Ses autres configurations avec %2$@ conservent la disposition de ses espaces. Les bureaux associés à cette configuration perdent cette association.",
   "profiles.known.forget.confirm.no_undo": "Cette action est irréversible.",
