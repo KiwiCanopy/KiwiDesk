@@ -7,19 +7,19 @@ public struct StarterSaveRefusal: Error, CustomStringConvertible {
     public init() {}
 
     public var description: String {
-        "the starter setup is built in and no save overwrites it; "
-            + "save under a new name"
+        "the Starter is built in, so saving can't change it; save "
+            + "under a new name to keep your changes as a profile of "
+            + "your own"
     }
 }
 
 /// A user save never writes the Starter (#3644 ▸ newcomers ruling
-/// 5): the one refusal every user-save door takes, and the template
-/// a Save as New starts from while the Starter is loaded.
+/// 5, as amended 2026-12-01): the one refusal the save doors take,
+/// and the template a Save as New starts from while the Starter is
+/// loaded. A Keep is no save and writes the Starter.
 extension KiwiCore {
     /// Refuses a user save onto `profile` when it is the Starter.
-    /// `persistProfile`, `overwriteProfile` and `keepLayouts` call
-    /// it; `keep(paths:)` judges the same fact as
-    /// `NotKeepable.builtInStarter`.
+    /// `persistProfile` and `overwriteProfile` call it.
     func refuseStarterSave(_ profile: Profile) throws {
         if profile.isStarterSetup { throw StarterSaveRefusal() }
     }

@@ -20,8 +20,7 @@ struct JumpScopeModelTests {
             live: .grid,
             drifted: keepArmed,
             profile: profile,
-            keepArmed: keepArmed,
-            savesAsNew: false
+            keepArmed: keepArmed
         )
         return ViewPickList(
             layout: space ? layout : nil,

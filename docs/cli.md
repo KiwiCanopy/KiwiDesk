@@ -285,12 +285,6 @@ sending `get_config_status` through `run`. When `keep` cannot write
 a change because a newer KiwiDesk wrote the file it goes to, it
 says so (`newer_format`) instead of reporting a plain failed write.
 
-:::unreleased
-While the starter setup is loaded, `keep` writes nothing into it
-and says so (`built_in_starter`); `save_profile` under a new name
-keeps the live setup as a profile of your own.
-:::
-
 `looks` takes an `action` — each `look.*` verb that can be undone —
 and that verb's arguments by name; `look.delete` goes through
 `run_destructive`. The AI page's **Make a new look** prompt offers to

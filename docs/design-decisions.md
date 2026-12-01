@@ -16178,6 +16178,21 @@ whose only profile is the Starter gets no New Screen Setup window:
 false, and until one exists the Starter recomposes silently, as
 macOS extends the desktop.
 
+*Amended again (#3644, owner, 2026-12-01): Keep is no save.* Every
+one-click live change persists in the Starter's file — Keep, Keep
+All and Keep in Profile, a Space added or removed, Glyphs per
+Space, shelf paint, a wallpaper, the tour's Spaces step — so the
+Starter refuses only the Settings Save, `save_profile` and
+overwrite. Refusing every live write would owe each door its own
+Save as New offer, lose the tour's result at relaunch and push a
+newcomer into a profile before they asked; creating a profile on
+a live write would open the New Screen Setup window from a menu
+click and leave bindings and per-Mac defaults on the Starter; and
+dropping the refusal would let a whole desk saved into the Starter
+be replaced by the generated layout at the next screen count. A
+hand edit of the Starter's file is honored, and a Starter file that
+fails to read reads as the user's own.
+
 **Nothing KiwiDesk writes may give an action a second chord in a
 layer; Lua may (#1797).** [Rationale] A Shortcuts row is one action
 in one layer, so a second chord for the same action is drawn

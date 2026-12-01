@@ -83,11 +83,6 @@ enum MCPWording {
                 + "leaves read-only; update KiwiDesk here or make the "
                 + "change on the Mac that wrote it ("
                 + "\(KiwiCore.configStatusCommand) names the file)"
-        case .builtInStarter:
-            why =
-                "the live profile is the built-in starter setup, which "
-                + "no keep writes; save_profile under a new name keeps "
-                + "the live setup as a profile of your own"
         case .conflicting:
             why =
                 "it cannot be written into the profile together "

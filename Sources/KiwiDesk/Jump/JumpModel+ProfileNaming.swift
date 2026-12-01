@@ -20,12 +20,9 @@ extension JumpModel {
     /// Save as New Profile… was picked: the field names the
     /// profile, pre-filled with a free name and selected.
     func beginNaming() {
-        // The user's first profile off the Starter is Settings'
-        // "My Setup" (#3644 ▸ newcomers ruling 5).
-        let base =
-            view?.layout?.savesAsNew == true
-            ? ViewPickText.firstProfileBase : ViewPickText.newProfileBase
-        let start = newProfileName(base) ?? base
+        let start =
+            newProfileName(ViewPickText.newProfileBase)
+            ?? ViewPickText.newProfileBase
         let target = newProfileName(start)
         naming = ProfileNaming(text: start, target: target)
         requestFieldSelectAll()
