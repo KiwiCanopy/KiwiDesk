@@ -306,7 +306,8 @@ struct DesktopBindingGroupTests {
         // stands down with no display reading (#1436 review).
         #expect(
             card.contains(
-                "ifcounts.leading==nil,!counts.displaysUnknown{"
+                "ifcounts.leading==nil,!counts.displaysUnknown,"
+                    + "shownCount==model.displays.count{"
                     + "caption(noProfileForCount)"
             )
         )

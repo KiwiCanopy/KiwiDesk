@@ -479,6 +479,7 @@
   "desktops.scope.others.many": "화면이 %1$d개인 나머지 모든 화면 구성",
   "desktops.scope.others.one": "화면이 1개인 나머지 모든 화면 구성",
   "desktops.scope.remove": "%1$@용 프로필 제거",
+  "desktops.screen_count": "화면 수",
   "desktops.title": "macOS 데스크탑별 프로필",
   "destination.ai": "AI",
   "destination.app_rules": "앱 규칙",

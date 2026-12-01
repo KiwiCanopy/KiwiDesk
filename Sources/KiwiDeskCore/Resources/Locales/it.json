@@ -479,6 +479,7 @@
   "desktops.scope.others.many": "Tutte le altre configurazioni con %1$d schermi",
   "desktops.scope.others.one": "Tutte le altre configurazioni con 1 schermo",
   "desktops.scope.remove": "Rimuovi il profilo per %1$@",
+  "desktops.screen_count": "Numero di schermi",
   "desktops.title": "Profili per Scrivania di macOS",
   "destination.ai": "IA",
   "destination.app_rules": "Regole app",

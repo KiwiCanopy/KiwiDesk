@@ -479,6 +479,7 @@
   "desktops.scope.others.many": "Alle anderen Bildschirm-Setups mit %1$d Bildschirmen",
   "desktops.scope.others.one": "Alle anderen Bildschirm-Setups mit 1 Bildschirm",
   "desktops.scope.remove": "Profil für %1$@ entfernen",
+  "desktops.screen_count": "Anzahl der Bildschirme",
   "desktops.title": "Profile pro macOS-Schreibtisch",
   "destination.ai": "KI",
   "destination.app_rules": "App-Regeln",
