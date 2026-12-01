@@ -212,13 +212,13 @@ take a suggested one: those of a screen that is missing show on
 Screen 1, in the profile's Space order, and an extra screen gets one
 new Space. So when a profile stays on after you unplug a screen, the
 missing screen's Spaces move onto Screen 1 with their windows, and
-plugging the screen back in puts them home.
+plugging the screen back in puts them home. When the screen holding
+the focused window goes away, that window's Space becomes the one
+shown where the window lands.
 
-The suggestion runs until you keep an arrangement: the New Screen
-Setup window's **Use**, or a Save. The user guide's [One Profile on
-Every Screen
-Setup](user-guide.md#one-profile-on-every-screen-setup) covers the
-window and where to change an arrangement later.
+The suggestion runs until an arrangement is kept: **Use** or
+**Copy…** in the [New Screen Setup
+window](user-guide.md#one-profile-on-every-screen-setup), or a Save.
 :::
 
 ## Every Desktop keeps its own Space, and its own windows

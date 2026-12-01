@@ -775,21 +775,18 @@ that overflows.
 ### One Profile on Every Screen Setup
 
 :::unreleased
-A profile works on any number of screens. It keeps one list of
-Spaces for all of them and, for each screen count, an arrangement
-of its own: which Spaces sit on which [numbered
-screen](spaces-and-desktops.md#how-screens-are-numbered), how each
-screen is split, and each screen's bar edges, so plugging a monitor
-in or unplugging one needs no second profile. On the Profiles page, each profile's row counts the
-screen counts it knows — `1–2`, or `1 or 3` with a gap.
+A profile works on any number of screens: one list of Spaces, and
+an [arrangement](spaces-and-desktops.md#one-profile-every-screen-count)
+for each screen count, so plugging a screen in or unplugging one
+needs no second profile.
 
 The **New Screen Setup** window opens when the connected screens
 are a setup no profile holds, plugging in or unplugging alike, and
 this Mac has no [default](#which-profile-loads) for that many
-screens. Its picture starts from a suggestion: the Spaces of a
-screen that is gone show on Screen 1, in the profile's Space order,
-and an extra screen takes the next number with one new Space. Move
-Spaces and renumber screens there before you answer.
+screens. Its picture starts from the [suggested
+arrangement](spaces-and-desktops.md#one-profile-every-screen-count).
+With more than one screen, move Spaces and renumber screens there
+before you answer.
 
 The **Profile** menu lists every profile. It preselects the one you
 last used here with that many screens, else the one running now,
@@ -800,9 +797,16 @@ and shows that profile's own suggestion.
   profile, so they load it from then on without asking.
 - **Copy…** makes a new profile that starts as the picked one, with
   the arrangement shown.
+- **New profile from Standard…** makes a new profile from the
+  Standard Spaces, laid out for these screens; it is the only
+  choice while the Standard setup is picked.
 - **Later** runs what the window shows and saves nothing, until you
-  load a profile. The window asks again the next time these screens
-  connect.
+  load a profile or Save. The window asks again the next time these
+  screens connect.
+
+When a Desktop binding loads a profile on screens no profile holds,
+the window opens even with a default set, and offers only **Use**
+and **Later**.
 
 **Always use ‹profile› for N screens** makes the profile this Mac's
 default for that many screens: any setup of that count no profile
@@ -811,21 +815,15 @@ holds then loads it without the window, arranged as suggested.
 changes the default for the connected count, and **Ask each time**
 brings the window back.
 
-When the screen holding the focused window goes away, that window's
-Space becomes the one shown where the window lands.
-
 While the [starter setup](#your-first-run) is your only profile,
-nothing asks: it rearranges itself for the screens you connect, and
-the window starts with the first profile you save. A hand-written
-`init.lua` never gets the window.
+nothing asks, and the window starts with the first profile you
+save. A config `init.lua` manages never gets the window.
 
 Change where each Space goes later on Settings ▸
 [Screens](#screens), then **Save**. Profiles ▸ **Known screen
 setups** forgets one combination of screens; forgetting a profile's
 last setup of a screen count forgets that count's arrangement too,
-unless it is the only count the profile knows. [Desktop
-bindings](#macos-desktops-mission-control) are kept per screen
-count.
+unless it is the only count the profile knows.
 :::
 
 ### Which Profile Loads
@@ -917,8 +915,8 @@ been saved for, it adds them and the arrangement shown.
 :::
 
 A screen setup the profile has no set for is itself an unsaved
-change, listed as a **Screens** row. On a temporary layout or a built-in Standard the slot reads
-**Save as New Profile…**.
+change, listed as a **Screens** row. On a temporary layout or a
+built-in Standard the slot reads **Save as New Profile…**.
 
 Loading a profile saved for this many screens moves the connected
 screen setup to it from any other profile, so the next time these
@@ -951,8 +949,7 @@ editable profile; presets cannot be deleted.
 
 :::unreleased
 **Your profiles** lists the profiles you saved. The starter setup
-is the one **Starter** row in the **Built-in** card below it, which
-loads but is not renamed, deleted or made a default.
+is the one **Starter** row in the **Built-in** card below it.
 :::
 
 Presets are picked on the setup tour's Spaces step, under **Start
