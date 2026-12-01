@@ -16181,8 +16181,9 @@ the profile flagged `isStarterSetup`, it recomposes for new screens
 while it is the baseline, and it stays listed as a built-in. What
 changes is who may stamp and overwrite it, and the flag no longer
 rides re-saves, since no save reaches it. `buildProfile` now takes
-the flag from its caller — true only at `applyStandard` of the
-Starter, which the seed and the tour take — so a first save while a
+the flag from its caller — true only where `materializeStandard`
+builds the Starter's layout: its apply, which the seed and the tour
+take, and its restore (#3754 below) — so a first save while a
 recomposed Starter Standard runs is the user's own profile, not a
 second Starter (the `currentStandard` read described above is
 retired). And every user save refuses the Starter —
@@ -16226,6 +16227,21 @@ leave the rest pending. That Save skips the live-Spaces merge,
 because a live Space is Keep's to declare on the Starter and the
 merge would stage its mode as a profile change the Save leaves
 behind.
+
+*Amended (#3754, owner, 2026-12-01): the Starter is restored in
+place.* Re-applying the preset picks a free name and adds a
+`Starter_2` beside the edited file, so the restore instead rebuilds
+the generator's layout for the connected screens under the file's
+own name: the write door keeps that file's id, its stamp stays, and
+Desktop bindings, this Mac's default and last used keep naming it.
+It loads the Starter — a file written without the apply would need a
+second way to build a profile, and would claim screens for a
+profile that is not live — and keeps every count the old file knew,
+so a binding pinned to another count does not stand aside. Only the
+file the Profiles page's Built-in row shows is rewritten: each
+Starter file is its own id, and merging them would move what names
+the others. Do not route it back through `applyStandard`'s free
+name. (#3754)
 
 **Nothing KiwiDesk writes may give an action a second chord in a
 layer; Lua may (#1797).** [Rationale] A Shortcuts row is one action

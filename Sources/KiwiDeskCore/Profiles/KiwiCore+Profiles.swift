@@ -35,12 +35,9 @@ extension KiwiCore {
         case "delete_profile":
             return namedProfileCommand(args) { name in
                 try self.profiles.delete(name: name)
-                self.forgetSessionRatios(under: .profile(name))  // #2921
-                // #1230: a deleted profile's partitioning has
-                // nothing left to describe. Before the monitor
-                // change, which may apply another profile.
-                self.state.profilePartitioning.forget(name)
-                self.forgetAppWideCapture(of: name)
+                // Before the monitor change, which may apply
+                // another profile.
+                self.forgetArrangementSession(.profile(name))
                 self.handleMonitorChange()
                 // A broken profile's issue clears with it.
                 self.refreshConfigIssues()
@@ -63,6 +60,18 @@ extension KiwiCore {
             )
         default:
             return .fail("unknown command: \(command)")
+        }
+    }
+
+    /// What an arrangement left in this session — its sizes
+    /// (#2921), its #1230 partitioning and, for a profile, its
+    /// app-wide capture (#1975) — dropped once its file is deleted
+    /// or rebuilt (#3754), so none of it comes back over the next.
+    func forgetArrangementSession(_ arrangement: HeldOrigin.Arrangement) {
+        forgetSessionRatios(under: arrangement)
+        state.profilePartitioning.forget(arrangement)
+        if case .profile(let name) = arrangement {
+            forgetAppWideCapture(of: name)
         }
     }
 

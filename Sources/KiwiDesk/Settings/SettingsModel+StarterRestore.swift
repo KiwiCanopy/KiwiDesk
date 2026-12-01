@@ -25,7 +25,7 @@ extension SettingsModel {
                 "profiles.starter.restore.confirm.message_dirty",
                 "The Starter is rebuilt for the screens connected now "
                     + "and loads on them. Its Spaces, layouts, "
-                    + "everything kept into it and edits to its file "
+                    + "everything kept in it and edits to its file "
                     + "go, with how it arranged other screen counts. "
                     + "Your own profiles keep their settings, and the "
                     + "edits you haven't saved are discarded. You "
@@ -35,7 +35,7 @@ extension SettingsModel {
                 "profiles.starter.restore.confirm.message",
                 "The Starter is rebuilt for the screens connected now "
                     + "and loads on them. Its Spaces, layouts, "
-                    + "everything kept into it and edits to its file "
+                    + "everything kept in it and edits to its file "
                     + "go, with how it arranged other screen counts. "
                     + "Your own profiles keep their settings. You "
                     + "can't undo this."

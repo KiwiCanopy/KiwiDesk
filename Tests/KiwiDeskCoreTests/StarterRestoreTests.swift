@@ -139,4 +139,21 @@ struct StarterRestoreTests {
         #expect(after.spaceModes == mine.spaceModes)
         #expect(after.id == mine.id)
     }
+
+    @Test("the old file's session leftovers do not cross the restore")
+    func sessionLeftoversAreForgotten() throws {
+        let (core, starter) = try seeded()
+        var captured = AppWideSettings()
+        captured.refusalSound = !captured.refusalSound
+        core.appWideLedger.owed = [starter: captured]
+        try core.restoreStarter(named: starter)
+        // The crossing ended on the settled values, never the old
+        // file's capture, as a fresh seed's would.
+        #expect(core.appWideLedger.owed == nil)
+        #expect(core.appWideLedger.live.refusalSound != captured.refusalSound)
+        // The apply filed the old file's arrangement; it is gone.
+        #expect(
+            !core.state.profilePartitioning.hasRecord(for: .profile(starter))
+        )
+    }
 }

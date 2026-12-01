@@ -4,7 +4,8 @@ import SwiftUI
 /// The Built-in card: one Starter row standing for every Starter
 /// file (#3644 ▸ Profiles page split ruling 2). No counters and no
 /// second line, since it adapts to any screens; no rename, delete
-/// or make default; the "loaded" badge, else Load.
+/// or make default; the "loaded" badge, else Load, and Restore
+/// (#3754).
 extension ProfilesSection {
     @ViewBuilder var builtInSection: some View {
         if let starter = ProfilesFamilyRows.starterRow(

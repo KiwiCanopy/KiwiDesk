@@ -122,9 +122,11 @@ struct ProfilePartitioning: Sendable {
         }
     }
 
-    /// A saved profile deleted — a Standard is never deleted.
-    mutating func forget(_ profile: String) {
-        byArrangement[.profile(profile)] = nil
+    /// An arrangement's record dropped: a saved profile deleted, or
+    /// the Starter rebuilt in place with the Standard it is built
+    /// from (#3754).
+    mutating func forget(_ arrangement: Arrangement) {
+        byArrangement[arrangement] = nil
     }
 
     mutating func rename(_ old: String, to new: String) {

@@ -26,24 +26,31 @@ extension KiwiCore {
     /// file's) and its stamp, so Desktop bindings, per-Mac defaults
     /// and last used keep naming it; every count it knew stays
     /// known, dormant where the restore holds no setup of it.
-    /// Throws `StarterRestoreRefusal` unless `name` is a Starter.
+    /// Throws `StarterRestoreRefusal` where no file of that name is
+    /// the Starter, and a read error as it comes.
     public func restoreStarter(named name: String) throws {
-        guard let stored = try? profiles.read(name: name),
-            stored.isStarterSetup
-        else { throw StarterRestoreRefusal(name: name) }
+        guard profiles.list().contains(name) else {
+            throw StarterRestoreRefusal(name: name)
+        }
+        let stored = try profiles.read(name: name)
+        guard stored.isStarterSetup else {
+            throw StarterRestoreRefusal(name: name)
+        }
         let known = stored.screenCounts.filter { $0 > 0 }
         let layout = StarterSetup.standardLayout(
             displays: state.workspaces.allDisplays,
             mainID: PositionalDisplays.liveMainID
         )
+        // Ahead of the apply: its adoption would end an owed
+        // crossing with the old file's values, and its switch would
+        // put back windows where the last seed left them.
+        forgetAppWideCapture(of: name)
+        forgetArrangementSession(.standard(StarterSetup.name))
         try materializeStandard(layout, as: { name }) { profile in
             for count in known { profile.admit(count: count) }
         }
-        // What the old file's arrangement left in this session goes
-        // with it, as on a delete, or it comes back over the restore.
-        forgetSessionRatios(under: .profile(name))
-        state.profilePartitioning.forget(name)
-        forgetAppWideCapture(of: name)
+        // After it: the apply files the old file's arrangement.
+        forgetArrangementSession(.profile(name))
         recordLastUsed(named: name, count: liveFingerprints.count)
         // An open draft's baseline follows the rewritten file.
         profiles.onCapturedLive(name, .wholeLive)

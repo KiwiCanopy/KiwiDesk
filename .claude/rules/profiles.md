@@ -373,7 +373,9 @@ change here:
   Starter out (`ruleReachSnapshot(leavingOut:)`), since a reach
   ties every profile holding the same rule.
   `buildProfile` takes `isStarterSetup` from its caller: true only
-  at `applyStandard` of the Starter. A profile of the user's own
+  where `materializeStandard` builds the Starter's layout — its
+  apply (the seed, the tour) and its restore (#3754). A profile
+  of the user's own
   is one with the flag false, read through
   `ProfileManager.hasOwnProfile`, which the
   newcomer gate reads — `boundAsk` directly, and a change no
@@ -393,10 +395,16 @@ change here:
   (`materializeStandard`), under the same name, so the write door
   keeps its id and Desktop bindings, this Mac's default and last
   used keep naming it; it is an explicit load, claiming the
-  connected setup and recording last used, and forgets what the old
-  file's arrangement left in the session as a delete does. Never
-  rewrite every Starter file: each is its own id
-  (`StarterRestoreTests`).
+  connected setup and recording last used. It forgets the old
+  file's app-wide capture and the Starter Standard's session
+  ahead of the apply, which would adopt the one and put windows
+  back by the other, and the profile's own session after it,
+  since the apply files that, both through the delete's
+  `forgetArrangementSession`. A held Space of the old file keeps
+  its windows and goes home into the restored Starter as for any
+  return. Never rewrite every Starter file: each is its own id
+  (`StarterRestoreTests`, `StarterRestoreWiringTests`). The argument is
+  `docs/design-decisions.md`'s #485 entry and its #3754 amendment.
 - **Only the Profiles page and KiwiHub's Profile line split the
   Starter from the user's own (#3644 ▸ Profiles page split
   ruling 4).** The page partitions through
@@ -2253,8 +2261,8 @@ loaded with it. The obligations:
   `RenameCarriesPinsTests`). A writer adds a setup or a count to a
   profile only behind `knows(count:)` or at one of the two doors
   that admit a count — the New Screen Setup window's Use and a Save
-  (#3644), beside the Starter's restore, which keeps only the counts
-  its file knew (#3754) — and registers in `MonitorSetClaimSeamTests` ▸
+  (#3644) — or where the Starter's restore re-admits the counts its
+  file knew (#3754), and registers in `MonitorSetClaimSeamTests` ▸
   `upsertCallersAreCensused`, which counts `.admit(count:`
   beside `.upsert(`.
 - **A count's default and its last used are this Mac's, and only a
