@@ -36,8 +36,8 @@ struct ProfilesSection: View {
     private var areaCaption: String {
         L(
             "profiles.area.caption",
-            "A profile is your whole setup, remembered per "
-                + "screen arrangement."
+            "A profile is a set of Spaces with their layouts and shortcuts, "
+                + "remembered per screen setup."
         )
     }
 

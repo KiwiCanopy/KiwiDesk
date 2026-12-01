@@ -56,7 +56,7 @@ extension ProfilesSection {
                 + "where its Spaces go. Until you choose, it runs the "
                 + "profile you last used with this many screens, else "
                 + "the one running now with its Spaces arranged as "
-                + "suggested, else the Standard setup.\n\n"
+                + "suggested, else the Standard Spaces.\n\n"
                 + "Bind profiles to Desktops in %1$@, below. A "
                 + "binding counts only for a profile that knows as "
                 + "many screens as are connected.",

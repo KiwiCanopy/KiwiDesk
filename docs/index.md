@@ -120,4 +120,4 @@ However you installed it, remove KiwiDesk from **System Settings ›
 Privacy & Security › Accessibility** with the − button; macOS
 keeps that entry until you do. If you added KiwiDesk to Claude
 Desktop, remove it from Claude Desktop's extensions. A folder
-chosen under **Sync across Macs** keeps its copy of your setup.
+chosen under **Sync across Macs** keeps its copy of your configuration.

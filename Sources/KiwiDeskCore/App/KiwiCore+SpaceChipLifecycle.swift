@@ -147,7 +147,7 @@ extension KiwiCore {
         case .held(nil):
             return L(
                 "bar.menu.delete_space.held_standard",
-                "Goes back when its setup returns"
+                "Goes back when its screens return"
             )
         }
     }

@@ -110,7 +110,7 @@ struct LiveOnlySpaceRow: View {
                     ? ""
                     : L(
                         "spaces.add_to_profile.no_profile",
-                        "Save this setup as a profile first"
+                        "Save these Spaces as a profile first"
                     )
             )
     }

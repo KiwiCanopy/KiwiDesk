@@ -193,7 +193,7 @@ restoring it takes them from the profile that becomes active.
 `~/.config/KiwiDesk/gui.json` holds the global base
 configuration. On a fresh install it is created at first launch
 with the [default shortcuts](#default-shortcuts); on a
-hand-written setup, the first time you Save in Settings.
+hand-written configuration, the first time you Save in Settings.
 
 **Keeping several Macs in sync.** Pick a folder under Settings ›
 General › Sync across Macs: iCloud Drive, or any folder Dropbox,
@@ -211,14 +211,14 @@ edits leaves your edits in place, and Save writes them on top. A
 setting both Macs changed waits for Save, which lists each one in
 a sheet where you pick Yours or Theirs; Save stays dimmed until
 every row is picked, and `init.lua` edited on both is one row for
-the whole file. When
-both Macs changed the setup while the folder could not be reached,
-nothing is copied until you choose a side with Compare and Copy.
-KiwiDesk never reads a conflict copy a sync app leaves beside the
-files (`gui 2.json`, a "conflicted copy"); the line under the
-switch names it. Reset All Settings turns the switch off, so the
-folder keeps the setup the other Macs use; turning it back on, or
-restoring a backup while it is on, asks which setup to keep with
+the whole file. When both Macs changed the configuration while
+the folder could not be reached, nothing is copied until you
+choose a side with Compare and Copy. KiwiDesk never reads a
+conflict copy a sync app leaves beside the files (`gui 2.json`, a
+"conflicted copy"); the line under the switch names it. Reset All
+Settings turns the switch off, so the folder keeps the
+configuration the other Macs use; turning it back on, or restoring
+a backup while it is on, asks which configuration to keep with
 Compare and Copy.
 
 When an update moves `gui.json`, a profile, your palettes or your
@@ -798,7 +798,7 @@ before you answer.
 
 The **Profile** menu lists every profile. It preselects the one you
 last used here with that many screens, else the one running now,
-else the Standard setup. Picking another profile drops your edits
+else the Standard Spaces. Picking another profile drops your edits
 and shows that profile's own suggestion.
 
 - **Use** adds these screens and the arrangement shown to the
@@ -807,7 +807,7 @@ and shows that profile's own suggestion.
   the arrangement shown.
 - **New profile from Standard…** makes a new profile from the
   Standard Spaces, laid out for these screens; it is the only
-  choice while the Standard setup is picked.
+  choice while the Standard Spaces are picked.
 - **Later** runs what the window shows and saves nothing, until you
   load a profile or Save. The window asks again the next time these
   screens connect.
@@ -875,7 +875,7 @@ The rungs, in order:
    profile these screens use ([One Profile on Every Screen
    Setup](#one-profile-on-every-screen-setup)). Until you answer,
    the profile you last used here with that many screens runs,
-   else the profile running now, else the Standard.
+   else the profile running now, else the Standard Spaces.
    :::
 
 A profile saved for two *different* screens sorts after your

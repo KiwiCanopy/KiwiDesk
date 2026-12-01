@@ -29,7 +29,7 @@ extension SyncText {
             return L(
                 "general.sync.status.both",
                 "This Mac and the folder both changed. Choose which "
-                    + "setup to keep with %1$@.",
+                    + "configuration to keep with %1$@.",
                 compareName
             )
         case .conflictCopy(let name):
@@ -42,13 +42,13 @@ extension SyncText {
         case .newerOnAnotherMac:
             return L(
                 "general.sync.status.newer",
-                "A newer KiwiDesk on another Mac changed this setup. "
+                "A newer KiwiDesk on another Mac changed this configuration. "
                     + "Update to keep syncing."
             )
         case .newerHere:
             return L(
                 "general.sync.status.newer_here",
-                "A newer KiwiDesk changed this Mac's setup. Update to "
+                "A newer KiwiDesk changed this Mac's configuration. Update to "
                     + "keep syncing."
             )
         }
@@ -67,13 +67,13 @@ extension SyncText {
         guard let mac else {
             return L(
                 "general.sync.arrived.unnamed",
-                "Your setup changed on another Mac. Saving keeps your "
+                "Your configuration changed on another Mac. Saving keeps your "
                     + "edits on top of it."
             )
         }
         return L(
             "general.sync.arrived",
-            "Your setup changed on %1$@. Saving keeps your edits on "
+            "Your configuration changed on %1$@. Saving keeps your edits on "
                 + "top of it.",
             mac
         )

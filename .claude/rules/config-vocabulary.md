@@ -425,6 +425,27 @@ synonym:
   the one copy of how that is decided). The argument, and the
   counts it was decided on, are `docs/design-decisions.md` ▸
   Vocabulary: a screen is a screen.
+- **setup** — a combination of screens, a **screen setup** (owner,
+  #3644 ▸ ruling 2026-12-01; extended by #3757): what a profile
+  holds and Known screen setups lists. Copy spends the noun on that alone; the verb sense of
+  setting something up stays ("KiwiDesk Setup", the AI page's
+  setup prompt). Never call a profile, a Space arrangement, the
+  Standard fallback or what sync copies a *setup*: a profile is a
+  *profile*, what it lays out its *Spaces*, the fallback **the
+  Standard Spaces** (below), and what sync copies the
+  **configuration**, defined once in `general.sync.help`. A catalog
+  spends its screen-setup word there alone too, so those other
+  senses take another word in it; #3757's ruling lists the words
+  each catalog avoids. Binds copy and new `docs/` prose, as **the
+  Starter** does; existing docs sentences are a sweep of their own.
+- **the Standard Spaces** — the Spaces KiwiDesk lays out for a
+  screen count no profile holds, until a profile is picked
+  (`new_screen_setup.standard`, #3757). Copy names it **the
+  Standard Spaces**, its verbs plural; never the *Standard setup*,
+  being no combination of screens, nor a *Standard profile*, being
+  no profile. "New profile from Standard…" and the profile banner's
+  "Standard: ‹name›" keep the short form, naming where a profile
+  starts and which Standard runs.
 - **Screen N** — the number a profile gives a screen (#3647):
   copy names it "Screen 2", through the `monitor_card.number_badge`
   frame, and never a bare numeral, which reads as a count — except in
@@ -442,9 +463,8 @@ synonym:
   Built-in card). Copy names it **the Starter**, capitalised, every
   Starter file reading as that one noun (#3644 ▸ ruling
   2026-12-01); its generated name (**Ultrawide**, **Widescreen +
-  1**) is a title, not a second noun. A *setup* is only a
-  combination of screens, a screen setup, so never call the
-  profile one. Retired as its name: *starter setup*, *starter
+  1**) is a title, not a second noun. Never call it a *setup*
+  (**setup**, above). Retired as its name: *starter setup*, *starter
   profile*. Binds copy — a label, a catalog value, CLI text — and
   new `docs/` prose; the existing docs sentences are a sweep of
   their own.

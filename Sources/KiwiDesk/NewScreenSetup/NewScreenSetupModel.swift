@@ -19,7 +19,7 @@ final class NewScreenSetupModel: ObservableObject {
     let change: ScreenOrder.Change?
     /// Every profile, by name (#3644 ▸ per-count default ruling 3).
     let profiles: [String]
-    /// The Profile menu's pick; nil is the Standard setup.
+    /// The Profile menu's pick; nil is the Standard Spaces.
     @Published private(set) var picked: String?
     @Published private(set) var choice: Choice
     @Published var alwaysUse = false

@@ -182,8 +182,8 @@ struct NewScreenSetupArrangementTests {
         #expect(model.picked == "Desk")
         #expect(
             NewScreenSetupWords.standardLine(2)
-                == "The Standard setup lays out its Spaces "
-                + "automatically for these screens."
+                == "The Standard Spaces lay out automatically for "
+                + "these screens."
         )
     }
 
