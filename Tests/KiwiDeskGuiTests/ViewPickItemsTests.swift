@@ -89,12 +89,14 @@ struct ViewPickItemsTests {
     /// line waits for the first save (#3644 ▸ Profiles page split
     /// ruling 5).
     @Test("the Starter sits after the own profiles")
-    func starterSitsLast() {
+    func starterSitsLast() throws {
         LocalizationManager.shared.select("en")
-        let line =
+        let line = try #require(
             items(profiles: ("Widescreen", ["Desk"], "Widescreen", []))[
                 .profile
-            ] ?? []
+            ]
+        )
+        try #require(line.count == 3)
         #expect(
             line.map(\.pick) == [
                 .profile("Desk"), .profile("Widescreen"), .newProfile,

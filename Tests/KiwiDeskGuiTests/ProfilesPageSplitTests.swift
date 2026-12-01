@@ -93,11 +93,12 @@ struct ProfilesPageSplitTests {
     /// Only the page partitions; the Starter keeps Load alone.
     @Test("own profiles and the one Starter row split the page")
     func split() {
+        // Out of display order, a built-in not the row first.
         let all = [
-            summary("Desk"),
-            summary("Laptop", builtIn: true, starterRow: true),
             summary("Widescreen + 1", builtIn: true),
-            summary("Travel"),
+            summary("Travel", counts: [3]),
+            summary("Laptop", builtIn: true, starterRow: true),
+            summary("Desk"),
         ]
         #expect(
             ProfilesFamilyRows.ownProfiles(all).map(\.name)
@@ -136,6 +137,8 @@ struct ProfilesPageSplitTests {
     func pageWiring() throws {
         let page = try squashed("Sections/ProfilesSection.swift")
         #expect(page.contains("profileSectionbuiltInSectionDesktopsGroup"))
+        #expect(page.contains("ForEach(orderedSummaries)"))
+        #expect(!page.contains("ForEach(model.profileSummaries)"))
         #expect(
             page.contains(
                 "iforderedSummaries.isEmpty&&model.brokenProfiles.isEmpty"
@@ -225,6 +228,7 @@ struct ProfilesPageSplitTests {
         page.model.profileSummaries = [
             summary("Desk"),
             summary("Laptop", builtIn: true, starterRow: true),
+            summary("Widescreen + 1", builtIn: true),
         ]
         func says(_ verdict: ProfileVerdict) -> String {
             page.model.profileResolution = ProfileResolution(
@@ -244,6 +248,10 @@ struct ProfilesPageSplitTests {
                 + "screen setup)."
         )
         #expect(says(.lastUsed(name: "Laptop")).contains("the Starter"))
+        // Every Starter file reads so, not only the shown row.
+        #expect(
+            says(.lastUsed(name: "Widescreen + 1")).contains("the Starter")
+        )
         #expect(
             says(.builtInStandard(name: StarterSetup.name, title: nil))
                 == "Right now: 2 screens → the Starter (no profile of "

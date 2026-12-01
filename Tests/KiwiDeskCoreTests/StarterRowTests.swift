@@ -67,6 +67,51 @@ struct StarterRowTests {
         try manager.write(profile("Desk", monitors: ["B:1x1"], starter: false))
         #expect(manager.profileSplit(connected: 1).own == ["Desk"])
         #expect(manager.hasOwnProfile)
+        // A file that does not decode counts as the user's own.
+        try Data("{".utf8).write(
+            to: manager.directory.appendingPathComponent("Broken.json")
+        )
+        #expect(manager.profileSplit(connected: 1).own == ["Broken", "Desk"])
+    }
+
+    @Test("an unreadable file alone is a profile of the user's own")
+    func unreadableIsOwn() throws {
+        let manager = try core("broken").profiles
+        try manager.write(
+            profile("Laptop", monitors: ["A:1x1"], starter: true)
+        )
+        try Data("{".utf8).write(
+            to: manager.directory.appendingPathComponent("Broken.json")
+        )
+        #expect(manager.hasOwnProfile)
+    }
+
+    /// Each rung's own tie-break: a used file among those knowing the
+    /// count, the highest count's last use, and only Starter files.
+    @Test("the Starter row's tie-breaks")
+    func starterRowTieBreaks() throws {
+        let manager = try core("ties").profiles
+        let one = try manager.write(
+            profile("A", monitors: ["A:1x1", "B:1x1"], starter: true)
+        )
+        let two = try manager.write(
+            profile("B", monitors: ["A:1x1", "C:1x1"], starter: true)
+        )
+        #expect(manager.profileSplit(connected: 2).starter == "A")
+        manager.recordLastUsed(two, count: 2)
+        #expect(manager.profileSplit(connected: 2).starter == "B")
+        let three = try manager.write(
+            profile(
+                "C",
+                monitors: ["A:1x1", "B:1x1", "C:1x1"],
+                starter: true
+            )
+        )
+        manager.recordLastUsed(one, count: 2)
+        manager.recordLastUsed(three, count: 3)
+        #expect(manager.profileSplit(connected: 4).starter == "C")
+        let own = profile("0wn", monitors: ["Z:1x1"], starter: false)
+        #expect(manager.starterRow(connected: 9, among: [own]) == nil)
     }
 
     /// The loaded one, else one knowing the count, else the one
