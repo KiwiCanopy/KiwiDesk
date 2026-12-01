@@ -352,15 +352,19 @@ change here:
   added or removed, the bar's Glyphs per Space and shelf rows, a
   wallpaper attach and the tour's Spaces step
   (`writeThroughLiveProfile`), keeping the `isStarterSetup` stamp
-  (`StarterKeepTests`). So do the writers that are no save:
-  `applyStandard` (the seed and the tour), a claim, a strip or a
-  settle of its sets, the shared look's re-stamps, a checklist or
-  `shortcut.*` reach through `saveRuleReach`, and `saveLookReach`.
-  A new door that writes a profile states which kind it is — a
-  save, refused, or a live change, written; nothing scans for one.
-  A hand edit of the Starter's file is honored, and a file that
-  fails to decode reads as the user's own
-  (`ProfileManager.hasOwnProfile`). A Save as New while the
+  (the Keep doors: `StarterKeepTests`). So do the writers that are
+  no save: `applyStandard` (the seed and the tour), a claim, a
+  strip or a settle of its sets, the shared look's re-stamps, a
+  checklist or `shortcut.*` reach through `saveRuleReach`, and
+  `saveLookReach`. A door that commits a whole draft or the whole
+  live desk under a profile's name is a save and calls
+  `refuseStarterSave`; a door that writes the one change the user
+  just made is a live change and writes. A new door that writes a
+  profile joins one of the two lists in this bullet, which is the
+  register; nothing scans for one. Never refuse or rewrite a hand
+  edit of the Starter's file outside Reset All and Restore Starter
+  (#3754), and count a profile file that fails to decode as the
+  user's own (`ProfileManager.hasOwnProfile`). A Save as New while the
   Starter is loaded starts from `starterTemplate`, so the Starter's
   own rules go with it, and Settings re-pins its rule reach — the
   page's picks and a staged look switch with it — to the new

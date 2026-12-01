@@ -445,7 +445,9 @@ synonym:
   1**) is a title, not a second noun. A *setup* is only a
   combination of screens, a screen setup, so never call the
   profile one. Retired as its name: *starter setup*, *starter
-  profile*.
+  profile*. Binds copy — a label, a catalog value, CLI text — and
+  new `docs/` prose; the existing docs sentences are a sweep of
+  their own.
 - **duration** vs **speed** vs **rate** vs **delay** — name the
   quantity you STORE. A time a thing takes is a **duration**
   (`animations.set_duration`,

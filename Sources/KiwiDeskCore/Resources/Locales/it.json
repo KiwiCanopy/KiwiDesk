@@ -2350,7 +2350,7 @@
   "profiles.which_loads.placement_by_number_profile": "In questo momento: %1$@ → %2$@ continua a definire il layout; KiwiDesk colloca gli spazi sugli schermi in base al loro numero.",
   "profiles.which_loads.rule": "KiwiDesk usa un solo profilo per tutti i tuoi schermi insieme.",
   "profiles.which_loads.standard": "In questo momento: %1$@ → il layout integrato %2$@ (nessun profilo salvato corrisponde).",
-  "profiles.which_loads.starter": "In questo momento: %1$@ → il profilo Iniziale (nessun tuo profilo contiene questa configurazione di schermi).",
+  "profiles.which_loads.starter": "In questo momento: %1$@ → il profilo Iniziale (nessuno dei tuoi profili contiene questa configurazione di schermi).",
   "profiles.which_loads.suggested": "In questo momento: %1$@ → %2$@ (una disposizione suggerita, finché non ne scegli una).",
   "profiles.which_loads.the_starter": "il profilo Iniziale",
   "profiles.which_loads.title": "Quale profilo viene caricato",

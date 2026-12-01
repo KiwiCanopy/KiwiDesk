@@ -763,7 +763,7 @@ every lens with why it cannot turn on.
 | | `get_state` | — (returns `{active_space, spaces, windows, away_windows, monitor_count, desktop, exec_running}`; `desktop` is the main screen's current Desktop; `away_windows` lists the windows on Desktops no screen shows, each with `id`, `app`, `bundle_id`, `space_id` and `desktop` (`nil` on a full-screen Space), and each space object carries its own `away_windows` ids, its screen's `display` id and whether it is `shown`) |
 | | `reload_config` | — |
 | | `version` | — (returns `{version, commit}`) |
-| Profiles | `save_profile` | name (updates in place when it exists, never the starter setup's; see [Profile Screen Setups](lua-reference.md#profile-screen-setups)) |
+| Profiles | `save_profile` | name (updates in place when it exists, never the Starter's; see [Profile Screen Setups](lua-reference.md#profile-screen-setups)) |
 | | `load_profile` | name (see [Profile Screen Setups](lua-reference.md#profile-screen-setups)) |
 | | `delete_profile` | name |
 | | `set_default_profile` | name (this Mac's default for the connected screen count) |

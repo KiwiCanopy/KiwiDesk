@@ -67,7 +67,10 @@ struct StarterKeepTests {
         let path = try #require(KeepPointer.path("/settings/border/width"))
         let outcome = core.keep(paths: [path])
         #expect(outcome.refused.isEmpty)
-        #expect(try core.profiles.read(name: "Desk").isStarterSetup)
+        let stored = try core.profiles.read(name: "Desk")
+        #expect(stored.settings.borderStyle.width == 9)
+        #expect(stored.isStarterSetup)
+        // Nil is "nothing unsaved".
         #expect(core.unsavedLiveSettings()?.leaves.isEmpty ?? true)
     }
 }
