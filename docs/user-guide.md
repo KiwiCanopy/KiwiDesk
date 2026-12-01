@@ -506,8 +506,16 @@ raise targets it, and its space tiles as if it were away; it
 keeps its slot and tiles back when it leaves fullscreen.
 
 **The pills.** Focusing or swapping toward an edge with no window
-there bounces the ring; the window never moves. A refused resize
-bounces and shows a frosted pill:
+there bounces the ring; the window never moves.
+
+:::unreleased
+With Wrap around set to This screen or All screens, focus and
+swap go round instead; the ring bounces only where there is
+nowhere to go — with Wrap around Off, or across a Scrolling or
+Monocle row.
+:::
+
+A refused resize bounces and shows a frosted pill:
 
 - *Minimum window size reached* — the window can shrink no
   further than the configured minimum.

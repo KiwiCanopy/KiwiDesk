@@ -45,6 +45,8 @@ struct MaximizeWindowEndTests {
     @Test("A refused swap leaves it standing")
     func refusedSwapKeeps() {
         let core = makeCore()
+        // Off, or the edge swap wraps (#3755) and is no refusal.
+        core.execute("set_focus_wrap", args: [.string("off")])
         let response = core.execute("swap", args: [.string("left")])
         #expect(!response.isSuccess)
         #expect(maximized(core) == w1)

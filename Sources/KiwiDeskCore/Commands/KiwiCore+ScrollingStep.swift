@@ -10,17 +10,16 @@ extension KiwiCore {
     /// move to the previous/next tiled index — the row is the
     /// flat array, so array order IS spatial order, and slots
     /// pinned at a shared edge sliver (#142) cannot mislead a
-    /// geometric search. Past an end: `focus` wraps to the far
-    /// end when `wraps` (#168, This screen, #2493), else falls through;
-    /// `swap` never wraps (a wrapping swap would teleport the
-    /// window across the whole row). Nil (→ geometric
-    /// navigation) for cross-axis directions, for a floating
-    /// focused window, and for a non-wrapping step past the
-    /// row's ends — at an end no tiled window lies further along
-    /// the axis (slot positions are monotonic in array index),
-    /// so the tiled search fails and only the float tier (#488)
-    /// can answer; pinned twins are all tiled, so the
-    /// fall-through can never land on one.
+    /// geometric search. Past an end both wrap to the far end
+    /// when `wraps` (#168, This screen, #2493, #3755), a swap
+    /// pushing the window there and the rest closing up; else
+    /// nil (→ geometric navigation) for cross-axis directions,
+    /// for a floating focused window, and for a non-wrapping
+    /// step past the row's ends — at an end no tiled window
+    /// lies further along the axis (slot positions are
+    /// monotonic in array index), so the tiled search fails and
+    /// only the float tier (#488) can answer; pinned twins are
+    /// all tiled, so the fall-through can never land on one.
     func scrollingStep(
         _ direction: Direction,
         space: Space,
@@ -68,15 +67,11 @@ extension KiwiCore {
             if refuseSwapOntoTraveler(target, in: space) {
                 return .ok()
             }
-            state.workspaces.withSpace(space.id) {
-                $0.swap(focused, target)
+            if Self.isWrap(from: index, to: targetIndex, step: step) {
+                pushWrap(focused, to: target, in: tiled, space: space)
+            } else {
+                commitSwap(focused, target, in: space)
             }
-            retile(
-                animated: tiler.settings.animations.onWindowSwap
-            )
-            // The array-step swap moves a window along the row and
-            // can land it in an overflowing edge pile (#150).
-            scheduleScrollingZOrderRestoreIfOverflowing()
         } else {
             // A scroll gesture passes false: a pointer moved
             // mid-gesture would carry it off its own screen.

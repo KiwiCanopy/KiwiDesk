@@ -2200,6 +2200,29 @@ reads the same setting (#2592): any value but Off wraps it round
 its own screen's Spaces, so one row answers what every key does
 at its end.
 
+**The swap keys follow the same setting, going round to where a
+focus key would land: a row pushes, a geometric layout trades
+([#3755](https://github.com/KiwiCanopy/KiwiDesk/issues/3755),
+owner ruling 2026-12-01).** A swap that stopped where focus
+wrapped gave one row two answers on neighbouring keys. The rule
+is that past the edge the key carries on doing what it does in
+that layout. In a row — Scrolling's and Monocle's order, a
+Track's own track — a step passes a neighbour, so the wrap is a
+deck of cards: `A B C D` swapped right from D gives `D A B C`,
+and the opposite key undoes it. A trade (`D B C A`) would send
+A, a window nobody touched, to the far end. In BSP, Stack and
+Grid a step is a trade, so the wrap trades; a push there would
+reflow every slot between the two ends. A Track window alone in its track is a card — its track
+goes to the far end of the track order — and one sharing its
+track is a cell that trades. Under *All screens* the hop trades
+through the window-id trade (#2509), so a window comes back; one
+that goes over alone is `move_to_display`'s. The traveler refusal
+(#435) holds on the wrap, a run holding a traveler or a handed
+break (#1387) trades rather than pushes, and a swap never trades
+a float, from either side. The row is
+called *Wrap around*; its key stays `focus_wrap`, since a rename
+would owe a crossing for a label.
+
 The three switches cross to the default, All screens, whatever
 they stored, and a one-shot step drops them from every file (owner
 ruling 2026-10-23). A stored `false` cannot say whether anyone
@@ -19348,7 +19371,7 @@ configurable; a generic `SpaceSettingsOverride` was rejected
 for exactly that reason. Two boundary notes: **Monocle** has a
 single eligible override, focus **orientation** (which
 directional keys cycle the window order and which axis the App
-Bar follows); **Wrap focus** is deliberately *not* per-space.
+Bar follows); **Wrap around** is deliberately *not* per-space.
 The editor's
 *saved for other layouts* breakdown reads one reflective
 `fieldCount` over these six models, so a new override field is

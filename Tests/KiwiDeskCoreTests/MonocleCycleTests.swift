@@ -122,7 +122,7 @@ struct MonocleCycleTests {
         )
     }
 
-    @Test("swap reorders the sequence but never wraps")
+    @Test("swap reorders the sequence and wraps under This screen")
     func swapReorders() {
         let core = makeMonocleCore()
         #expect(
@@ -132,17 +132,16 @@ struct MonocleCycleTests {
         #expect(
             core.activeSpace?.windows == [w2, w1, w3]
         )
-        // swap never wraps (#168), even with focus wrap on: from
-        // the first slot, left is a no-op — a wrapping swap would
-        // teleport the window end to end.
+        // Past the first slot a swap goes round to the last,
+        // the rest closing up (#3755).
         core.execute("set_focus_wrap", args: [.string("this_screen")])
         core.state.workspaces.focus(w2, in: SpaceID(1))
         #expect(
-            !core.execute("swap", args: [.string("left")])
+            core.execute("swap", args: [.string("left")])
                 .isSuccess
         )
         #expect(
-            core.activeSpace?.windows == [w2, w1, w3]
+            core.activeSpace?.windows == [w1, w3, w2]
         )
     }
 

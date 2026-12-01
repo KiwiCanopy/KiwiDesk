@@ -5,7 +5,7 @@ import SwiftUI
 /// card behind a divider — a sub-header, the tiling toggle's key
 /// row, then its three options, each in the shared setting row's
 /// shape (#2670) with its own "Applies to". Drawn whatever the
-/// key's binding, as Wrap focus is: the menu row and Lua pause
+/// key's binding, as Wrap around is: the menu row and Lua pause
 /// tiling too. The hide rows grey with their reason where they
 /// would hide nothing.
 struct TilingOffRows<Key: View>: View {

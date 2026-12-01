@@ -22,7 +22,7 @@ struct SpaceHistoryState {
 /// order (#1655, rulings 2026-10-09). All of them act on the focused
 /// screen and never create a Space; the history refuses at an end
 /// with the row-end bump the ⌃⌥⌘ + scroll step makes (#1519), and
-/// the order step wraps unless Wrap focus is Off (#2592).
+/// the order step wraps unless Wrap around is Off (#2592).
 extension KiwiCore {
     /// Records what every area shows now, and what the focused
     /// screen shows, as visits. Every arrival — a key, a click, a
