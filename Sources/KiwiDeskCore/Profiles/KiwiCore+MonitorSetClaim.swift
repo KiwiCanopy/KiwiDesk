@@ -177,7 +177,6 @@ extension KiwiCore {
             shownIn: order
         )
         try profiles.write(profile)
-        if connected { endSessionArrangement(for: profile.name) }
     }
 
     /// Every set a profile saved for `count` screens holds, plus

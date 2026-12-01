@@ -119,7 +119,8 @@ struct MonitorSetClaimNewCountTests {
     /// laptop alone, so it shows the pair laptop first, and Later
     /// runs Desk's first Space on the LG, its second on the laptop.
     /// The pick keeps Later's arrangement, by screen, in Home's
-    /// order, ends it, and the live pins stay after the refit.
+    /// order, Later ends with the session's order, and the live pins
+    /// follow.
     @Test("the connected set, held in another order, keeps Later's")
     func heldConnectedSetKeepsLater() throws {
         let core = try makeCore()

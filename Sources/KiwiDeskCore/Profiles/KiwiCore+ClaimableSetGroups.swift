@@ -26,23 +26,20 @@ extension KiwiCore {
             }
         )
         counts.insert(liveFingerprints.count)
-        return
-            counts
-            .filter { $0 > 0 }
-            .sorted {
-                (profile.knows(count: $0) ? 0 : 1, $0)
-                    < (profile.knows(count: $1) ? 0 : 1, $1)
+        return counts.sorted {
+            (profile.knows(count: $0) ? 0 : 1, $0)
+                < (profile.knows(count: $1) ? 0 : 1, $1)
+        }
+        .compactMap { count in
+            let sets = monitorSets(count: count).filter {
+                !own.contains(MonitorSet(monitors: $0.monitors).sortedKey)
             }
-            .compactMap { count in
-                let sets = monitorSets(count: count).filter {
-                    !own.contains(MonitorSet(monitors: $0.monitors).sortedKey)
-                }
-                guard !sets.isEmpty else { return nil }
-                return ClaimableSetGroup(
-                    count: count,
-                    known: profile.knows(count: count),
-                    sets: sets
-                )
-            }
+            guard !sets.isEmpty else { return nil }
+            return ClaimableSetGroup(
+                count: count,
+                known: profile.knows(count: count),
+                sets: sets
+            )
+        }
     }
 }
