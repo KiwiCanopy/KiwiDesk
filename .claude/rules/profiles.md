@@ -365,7 +365,11 @@ change here:
   at `applyStandard` of the Starter. A profile of the user's own
   is one with the flag false, read through
   `ProfileManager.hasOwnProfile`, which the
-  newcomer gate in `handleMonitorChange` and `boundAsk` reads,
+  newcomer gate reads — `boundAsk` directly, and a change no
+  profile answers through the one `askedPreselection(count:)`,
+  which `handleMonitorChange` and the Which profile loads verdict
+  both take, never `hasOwnProfile` beside `preselectedProfile`
+  (`StarterRowTests` ▸ `newcomerVerdict`, `suggestedVerdict`) —
   and Settings through `ProfileSummary.isBuiltIn`, set at its one
   construction point (`StarterSaveRefusalTests`, `StarterKeepRefusalTests`,
   `StarterNewcomerAskTests`, `StarterSaveAsNewTests`). The argument
@@ -2188,7 +2192,10 @@ loaded with it. The obligations:
   (`MonitorSetForgetTests`, `MonitorSetDormantTests`). A forget
   that removes a count's last setup also forgets that count's
   arrangement through `Profile.forgetArrangement(count:)`, ahead
-  of the edge scope it hands `forgetting:`; a claim keeps the
+  of the edge scope it hands `forgetting:`, both taken per holder
+  through the one `KiwiCore.forgetting(_:from:)`, which the forget
+  confirm runs on a copy (`StarterRowTests` ▸
+  `forgetTakesArrangement`); a claim keeps the
   count dormant with its pins (#3644 ▸ data-model ruling 7,
   `ForgetArrangementTests`).
 - **Treat a profile with no set as dormant, never as invalid, and
