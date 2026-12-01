@@ -59,6 +59,7 @@ struct DesktopsGroup: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                countMenu
                 rows.modifier(GreyOut(active: reason != nil))
                 if let reason {
                     Text(ProfilesGateHelp.sentence(for: reason))
@@ -131,9 +132,8 @@ struct DesktopsGroup: View {
         if desktopRows.isEmpty {
             emptyHint
         } else {
-            countMenu
-            if counts.leading == nil, !counts.displaysUnknown,
-                shownCount == model.displays.count
+            if counts.leading == nil, let connected = counts.connected,
+                shownCount == connected
             {
                 caption(noProfileForCount)
             }

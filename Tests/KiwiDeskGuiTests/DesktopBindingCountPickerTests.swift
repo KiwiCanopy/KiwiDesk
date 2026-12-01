@@ -15,13 +15,19 @@ struct DesktopBindingCountPickerTests {
     private func counts(
         leading: Int?,
         others: [Int],
-        unknown: Bool = false
+        unknown: Bool = false,
+        connected: Int? = nil
     ) -> BindingCounts {
         BindingCounts(
             leading: leading,
             others: others,
-            displaysUnknown: unknown
+            displaysUnknown: unknown,
+            connected: connected
         )
+    }
+
+    private func entry(_ name: String, _ count: Int) -> DesktopBinding.Entry {
+        .init(id: .legacy(name: name), name: name, count: count)
     }
 
     /// The connected count leads, known to a profile or not; the
@@ -30,30 +36,45 @@ struct DesktopBindingCountPickerTests {
     func choicesLeadWithConnected() {
         #expect(
             ProfilesFamilyRows.countChoices(
-                counts(leading: 2, others: [1, 3]),
-                connected: 2
+                counts(leading: 2, others: [1, 3], connected: 2)
             ) == [2, 1, 3]
         )
         // No profile knows the connected count: it still leads,
         // so the caption can say so under its own name.
         #expect(
             ProfilesFamilyRows.countChoices(
-                counts(leading: nil, others: [3, 1]),
-                connected: 2
+                counts(leading: nil, others: [3, 1], connected: 2)
             ) == [2, 1, 3]
         )
         #expect(
             ProfilesFamilyRows.countChoices(
-                counts(leading: nil, others: [1, 2], unknown: true),
-                connected: 0
+                counts(leading: nil, others: [1, 2], unknown: true)
             ) == [1, 2]
         )
         // One count known and connected: one choice, so no menu.
         #expect(
             ProfilesFamilyRows.countChoices(
-                counts(leading: 1, others: []),
-                connected: 1
+                counts(leading: 1, others: [], connected: 1)
             ) == [1]
+        )
+    }
+
+    /// The connected count is Core's fit reading, taken once:
+    /// none with no display reading.
+    @Test("the connected count is read once, through Core")
+    func connectedIsCores() {
+        let profiles = DesktopBindingFixture.profiles
+        #expect(
+            ProfilesFamilyRows.bindingCounts(
+                profiles: profiles,
+                connected: 0
+            ).connected == nil
+        )
+        #expect(
+            ProfilesFamilyRows.bindingCounts(
+                profiles: profiles,
+                connected: 4
+            ).connected == 4
         )
     }
 
@@ -79,6 +100,82 @@ struct DesktopBindingCountPickerTests {
         )
     }
 
+    /// Every count group draws under exactly one choice and the
+    /// orphans under each, so the menu reaches every instance the
+    /// census lists — over the union, since each pick alone can be
+    /// right while a group falls through all of them.
+    @Test("the choices reach every group exactly once")
+    func choicesReachEveryGroup() {
+        let rows = ProfilesFamilyRows.desktops(
+            onMain: [1],
+            keys: [1: live],
+            present: [live, .number(1)],
+            screens: [:],
+            bindings: [
+                live: DesktopBinding(
+                    entries: [entry("Laptop", 1), entry("Gone", 4)],
+                    desktop: 1
+                )
+            ]
+        )
+        for connected in [0, 1, 2, 5] {
+            let counts = ProfilesFamilyRows.bindingCounts(
+                profiles: DesktopBindingFixture.profiles,
+                connected: connected
+            )
+            let all = ProfilesFamilyRows.bindingGroups(
+                rows: rows,
+                counts: counts,
+                resolver: BindingResolver(
+                    counts: ["Laptop": 1, "Dual": 2, "Triple": 3]
+                )
+            )
+            let choices = ProfilesFamilyRows.countChoices(counts)
+            let drawn = choices.map {
+                ProfilesFamilyRows.groups(all, showing: $0)
+            }
+            for group in all {
+                let times = drawn.filter { $0.contains(group) }.count
+                if case .orphans = group {
+                    #expect(times == choices.count)
+                } else {
+                    #expect(times == 1, "\(group) at \(connected)")
+                }
+            }
+        }
+    }
+
+    /// An entry pinned to a count no saved profile knows draws
+    /// under no choice, so it is an orphan, cleared from its row.
+    @Test("an entry at an unknown count is an orphan")
+    func unknownCountIsAnOrphan() throws {
+        let (card, model) = DesktopBindingFixture.makeCard()
+        model.config.profileBindings[live] = DesktopBinding(
+            entries: [entry("Laptop", 1), entry("Laptop", 4)],
+            desktop: 1
+        )
+        let resolver = card.bindingResolver
+        let counts = card.counts
+        #expect(
+            ProfilesFamilyRows.isOrphan(
+                entry("Laptop", 4),
+                counts: counts,
+                resolver: resolver
+            )
+        )
+        #expect(
+            !ProfilesFamilyRows.isOrphan(
+                entry("Laptop", 1),
+                counts: counts,
+                resolver: resolver
+            )
+        )
+        #expect(card.boundName(key: live, slot: .orphan("Laptop")) != nil)
+        card.write(nil, key: live, slot: .orphan("Laptop"))
+        let left = try #require(model.config.profileBindings[live])
+        #expect(left.entries.map(\.count) == [1])
+    }
+
     /// Only the shown count's group draws; the orphans stay below
     /// whatever is picked.
     @Test("one count's group draws, the orphans always")
@@ -97,17 +194,12 @@ struct DesktopBindingCountPickerTests {
         )
         let all = ProfilesFamilyRows.bindingGroups(
             rows: rows,
-            counts: counts(leading: 2, others: [1, 3]),
+            counts: counts(leading: 2, others: [1, 3], connected: 2),
             resolver: BindingResolver(counts: ["Laptop": 1])
         )
         try #require(all.count == 4)
-        let shown = ProfilesFamilyRows.groups(all, showing: 1)
-        #expect(shown == [all[1], all[3]])
         #expect(
-            shown.last.map { group in
-                if case .orphans = group { return true }
-                return false
-            } == true
+            ProfilesFamilyRows.groups(all, showing: 1) == [all[1], all[3]]
         )
         #expect(ProfilesFamilyRows.groups(all, showing: nil) == [all[3]])
     }
@@ -119,20 +211,21 @@ struct DesktopBindingCountPickerTests {
     func pinnedEntryShowsUnderItsCount() {
         let (card, model) = DesktopBindingFixture.makeCard()
         model.config.profileBindings[live] = DesktopBinding(
-            entries: [
-                .init(id: .legacy(name: "Laptop"), name: "Laptop", count: 1)
-            ],
+            entries: [entry("Laptop", 1)],
             desktop: 1
         )
-        let row = card.desktopRows.first { $0.key == live }!
-        #expect(card.bound(row, slot: .count(1, setup: nil)) == "Laptop")
-        #expect(card.bound(row, slot: .count(2, setup: nil)) == nil)
+        #expect(
+            card.boundName(key: live, slot: .count(1, setup: nil))
+                == "Laptop"
+        )
+        #expect(card.boundName(key: live, slot: .count(2, setup: nil)) == nil)
     }
 
-    /// The view's half: the menu is drawn above the rows, the rows
-    /// are the narrowed groups, the caption speaks only while the
-    /// connected count shows, and the menu offers the derived
-    /// choices under their titles.
+    /// The view's half: the menu sits outside the card's dim — it
+    /// writes nothing — the rows are the narrowed groups, the
+    /// caption speaks only while the connected count shows, and a
+    /// pick of the connected count stores none, so the card
+    /// follows a screen change.
     @Test("the card draws the menu over the shown groups")
     func cardWiring() throws {
         func squashed(_ name: String) throws -> String {
@@ -148,17 +241,23 @@ struct DesktopBindingCountPickerTests {
             .joined()
         }
         let card = try squashed("DesktopsGroup.swift")
-        #expect(card.contains("countMenuif"))
+        #expect(
+            card.contains("countMenurows.modifier(GreyOut(active:")
+        )
         #expect(card.contains("ForEach(shownGroups,"))
         #expect(card.contains("ProfilesFamilyRows.groups("))
         #expect(card.contains("showing:shownCount"))
-        #expect(card.contains("shownCount==model.displays.count{"))
         let menu = try squashed("DesktopsGroup+CountPicker.swift")
-        #expect(menu.contains("ifcountChoices.count>1,"))
-        #expect(menu.contains("ProfilesFamilyRows.countChoices("))
+        #expect(menu.contains("countChoices.count>1,"))
+        #expect(menu.contains("ProfilesFamilyRows.countChoices(counts)"))
         #expect(menu.contains("ProfilesFamilyRows.shownCount("))
-        #expect(menu.contains("set:{pickedCount=$0}"))
+        #expect(
+            menu.contains("pickedCount=$0==countChoices.first?nil:$0")
+        )
         #expect(menu.contains("Text(countTitle(count)).tag(count)"))
         #expect(menu.contains("spokenValue:countTitle(shown)"))
+        #expect(menu.contains("ifcount==counts.connected{"))
+        let write = try squashed("DesktopsGroup+Write.swift")
+        #expect(write.contains("ProfilesFamilyRows.isOrphan("))
     }
 }

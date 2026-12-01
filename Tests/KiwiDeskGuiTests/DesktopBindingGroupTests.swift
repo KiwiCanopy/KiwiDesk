@@ -56,7 +56,8 @@ struct DesktopBindingGroupTests {
                 == BindingCounts(
                     leading: 2,
                     others: [1, 3],
-                    displaysUnknown: false
+                    displaysUnknown: false,
+                    connected: 2
                 )
         )
         #expect(docked.all == [2, 1, 3])
@@ -83,7 +84,8 @@ struct DesktopBindingGroupTests {
                 == BindingCounts(
                     leading: nil,
                     others: [2],
-                    displaysUnknown: false
+                    displaysUnknown: false,
+                    connected: 1
                 )
         )
     }
@@ -306,9 +308,8 @@ struct DesktopBindingGroupTests {
         // stands down with no display reading (#1436 review).
         #expect(
             card.contains(
-                "ifcounts.leading==nil,!counts.displaysUnknown,"
-                    + "shownCount==model.displays.count{"
-                    + "caption(noProfileForCount)"
+                "ifcounts.leading==nil,letconnected=counts.connected,"
+                    + "shownCount==connected{caption(noProfileForCount)"
             )
         )
         let row = try squashed("DesktopsGroup+Write.swift")

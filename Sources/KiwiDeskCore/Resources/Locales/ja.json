@@ -479,7 +479,7 @@
   "desktops.scope.others.many": "画面%1$d台のその他すべての画面構成",
   "desktops.scope.others.one": "画面1台のその他すべての画面構成",
   "desktops.scope.remove": "%1$@向けのプロファイル割り当てを解除",
-  "desktops.screen_count": "画面の数",
+  "desktops.screen_count": "画面数",
   "desktops.title": "macOSのデスクトップごとのプロファイル",
   "destination.ai": "AI",
   "destination.app_rules": "アプリルール",

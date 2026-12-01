@@ -745,6 +745,11 @@ there the expansion is per live INSTANCE in every container it
 draws — a row per saved profile, per Desktop, held by
 `instanceCounts` in `ProfilesCensusRenderTests` because set
 equality over `SettingKey` cannot see a collapse to one row.
+A view-local selector that narrows such a family to one part at
+a time — the Desktop bindings' Screen count menu (#3644) — leaves
+the census listing every instance, and its choices cover every
+part the expansion draws (`DesktopBindingCountPickerTests` ▸
+`choicesReachEveryGroup`).
 Screens has the pair too (`ScreensFamilyRows`), and adds the
 case where several families must be read TOGETHER: its three
 placement families partition the declared spaces — carded (a

@@ -6,10 +6,7 @@ import SwiftUI
 /// drawn only where there are two counts to choose between.
 extension DesktopsGroup {
     var countChoices: [Int] {
-        ProfilesFamilyRows.countChoices(
-            counts,
-            connected: model.displays.count
-        )
+        ProfilesFamilyRows.countChoices(counts)
     }
 
     var shownCount: Int? {
@@ -19,16 +16,24 @@ extension DesktopsGroup {
         )
     }
 
-    /// The menu's row, shown only with two or more choices.
+    /// The menu's row, shown only with two or more choices. It
+    /// writes nothing, so it stays live on an inert card.
     @ViewBuilder var countMenu: some View {
-        if countChoices.count > 1, let shown = shownCount {
+        if !desktopRows.isEmpty, countChoices.count > 1,
+            let shown = shownCount
+        {
             let label = L("desktops.screen_count", "Screen count")
             DropdownRow(label: label, spokenValue: countTitle(shown)) {
                 Picker(
                     label,
                     selection: Binding(
                         get: { shown },
-                        set: { pickedCount = $0 }
+                        // The connected count is no pick: the card
+                        // follows a screen change while it shows.
+                        set: {
+                            pickedCount =
+                                $0 == countChoices.first ? nil : $0
+                        }
                     )
                 ) {
                     ForEach(countChoices, id: \.self) { count in
@@ -42,8 +47,7 @@ extension DesktopsGroup {
     /// "For your N screens" for the connected count, else
     /// "For N screens".
     func countTitle(_ count: Int) -> String {
-        let connected = model.displays.count
-        if count == connected, !counts.displaysUnknown {
+        if count == counts.connected {
             return count == 1
                 ? L("presets.for_your.one", "For your 1 screen")
                 : L(

@@ -24213,6 +24213,20 @@ what the profile knows then. The bindings file and the backup bundle
 bump their formats so an older build refuses a file whose entries it
 would fire at every count.
 
+*Amended a third time (#3644, owner, 2026-11-30, ruling 6): the
+card shows one count at a time behind a Screen count menu.* The
+refusal of a count control above is reversed: with a profile
+holding several counts, stacked groups repeat every Desktop once
+per count and the card grows with each count learned. The menu
+lists the connected count first as *For your N screens*, then each
+count a saved profile knows, and opens on the connected count, so
+what it shows on arrival is what fires; the cost accepted is that
+the other counts are hidden until picked. It draws only with two or
+more counts, so a single-count user still sees the card unchanged
+and headerless; the connected count's caption draws only while that
+count is picked, and the *Couldn't load* group stays below
+whatever is picked, since it belongs to no count.
+
 **[Principle]**
 
 **A Desktop binding for all screen setups outranks the profile

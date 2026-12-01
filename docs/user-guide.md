@@ -1336,11 +1336,14 @@ number](spaces-and-desktops.md#a-binding-follows-its-desktop-not-its-number).
 Under a row, the screen its Desktop is on — for a *not present*
 row, the screen it was last seen on.
 
-With profiles saved for more than one screen count, the card
-groups its rows by count, and a pick in a group binds a profile
-for that count alone ([a binding fires only for its profile's
-screen
+:::unreleased
+With profiles saved for more than one screen count, a **Screen
+count** menu tops the card, set to your connected screens; the
+card shows that count's bindings, and a pick binds a profile for
+that count alone ([a binding fires only for its profile's screen
 count](spaces-and-desktops.md#the-main-screen-chooses-the-profile)).
+:::
+
 A bound name no saved profile carries sits in a last *Couldn't
 load* group; None clears it.
 

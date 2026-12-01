@@ -653,9 +653,8 @@ step — a bare name still decodes as an all-setups entry and an
 object carries `setup` — so its bump of both is the refusal an
 older reader owes, with no `ConfigMigration` step beside it
 (`DesktopBindingScopeModelTests` ▸ `storedShape`).
-The card's shape — count groups, no count control, setup rows
-top-down in the ladder's order — is `docs/design-decisions.md`
-▸ Profiles' ruling, not restated here.
+The card's shape is `docs/design-decisions.md` ▸ Profiles'
+#1436 ruling and its amendments, not restated here.
 
 ## A binding names its profile by id (#2324 ruling 11)
 

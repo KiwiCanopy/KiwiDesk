@@ -50,6 +50,10 @@ struct BindingCounts: Hashable {
     /// Core's `.displaysUnknown` — rather than because no
     /// profile is saved for the connected count.
     let displaysUnknown: Bool
+    /// The connected count, nil with no display reading — Core's
+    /// fit judgement, the one reading the card's menu, titles and
+    /// caption take (#3644).
+    var connected: Int? = nil
     var all: [Int] { (leading.map { [$0] } ?? []) + others }
 }
 
@@ -228,10 +232,16 @@ struct ProfilesFamilyRows {
                 break
             }
         }
+        let fits =
+            DesktopBindingRefusal.of(
+                profileCounts: [connected],
+                connected: connected
+            ) == nil
         return BindingCounts(
             leading: leading,
             others: counts.filter { $0 != leading },
-            displaysUnknown: unknown
+            displaysUnknown: unknown,
+            connected: fits ? connected : nil
         )
     }
 
