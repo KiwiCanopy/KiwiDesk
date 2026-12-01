@@ -424,6 +424,7 @@
   "desktop_overview.footer.jump": "%1$@ Vai",
   "desktop_overview.footer.jump_desktop": "%1$@ Vai alla Scrivania",
   "desktop_overview.footer.move_desktop": "%1$@ Sposta sulla Scrivania",
+  "desktop_overview.footer.move_follow": "%1$@ Sposta la finestra e segui",
   "desktop_overview.footer.move_here": "%1$@ Sposta qui",
   "desktop_overview.footer.move_there": "%1$@ Sposta la finestra lì",
   "desktop_overview.footer.open_space": "%1$@ Apri spazio",

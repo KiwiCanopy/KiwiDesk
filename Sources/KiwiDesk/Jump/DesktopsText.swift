@@ -57,6 +57,14 @@ enum DesktopsText {
         )
     }
 
+    static var moveFollow: String {
+        L(
+            "desktop_overview.footer.move_follow",
+            "%1$@ Move window & follow",
+            "⌃↩"
+        )
+    }
+
     static var moveHere: String {
         L("desktop_overview.footer.move_here", "%1$@ Move here", "⇧↩")
     }

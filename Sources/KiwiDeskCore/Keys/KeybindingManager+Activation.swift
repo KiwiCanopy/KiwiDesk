@@ -28,20 +28,8 @@ extension KeybindingManager {
             _ = armKeyboardTap(.empty)
             return
         }
-        // Either-side rows first, so a pair collapsing onto one
-        // Carbon chord keeps the same one every launch (#2601).
-        let rows = bindings(for: layer).sorted {
-            ($0.key.modifiers.isSided ? 1 : 0, $0.key.comboString() ?? "")
-                < (
-                    $1.key.modifiers.isSided ? 1 : 0,
-                    $1.key.comboString() ?? ""
-                )
-        }
-        let arming = KeyboardTapArming(
-            rows: rows.map { ($0.key, $0.value) },
-            leaders: sequences(for: layer).map { ($0.leader, $0) },
-            distinguishingSides: modifierSides
-        )
+        let rows = orderedRows(layer)
+        let arming = arming(rows, layer: layer)
         // A sequence's leader takes its chord (#1871).
         for (combo, _) in arming.heldByLeader {
             activationFailures.insert(combo)
@@ -129,5 +117,31 @@ extension KeybindingManager {
         box.id = id
         activeBindings[id] = LiveBinding(ref: ref, combo: combo)
         return true
+    }
+}
+
+extension KeybindingManager {
+    /// `layer`'s rows, either-side first, so a pair collapsing onto
+    /// one Carbon chord keeps the same one every launch (#2601).
+    func orderedRows(_ layer: String) -> [(key: KeyCombo, value: Int32)] {
+        bindings(for: layer).sorted {
+            ($0.key.modifiers.isSided ? 1 : 0, $0.key.comboString() ?? "")
+                < (
+                    $1.key.modifiers.isSided ? 1 : 0,
+                    $1.key.comboString() ?? ""
+                )
+        }
+    }
+
+    /// The tap's arming of `rows` beside `layer`'s sequences.
+    func arming(
+        _ rows: [(key: KeyCombo, value: Int32)],
+        layer: String
+    ) -> KeyboardTapArming<Int32, KeySequence> {
+        KeyboardTapArming(
+            rows: rows.map { ($0.key, $0.value) },
+            leaders: sequences(for: layer).map { ($0.leader, $0) },
+            distinguishingSides: modifierSides
+        )
     }
 }

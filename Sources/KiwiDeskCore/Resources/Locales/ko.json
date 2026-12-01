@@ -424,6 +424,7 @@
   "desktop_overview.footer.jump": "%1$@ 이동",
   "desktop_overview.footer.jump_desktop": "%1$@ 데스크탑으로 이동",
   "desktop_overview.footer.move_desktop": "%1$@ 데스크탑으로 옮기기",
+  "desktop_overview.footer.move_follow": "%1$@ 윈도우 옮기기 및 추종",
   "desktop_overview.footer.move_here": "%1$@ 여기로 옮기기",
   "desktop_overview.footer.move_there": "%1$@ 윈도우를 그곳으로 옮기기",
   "desktop_overview.footer.open_space": "%1$@ 공간 열기",

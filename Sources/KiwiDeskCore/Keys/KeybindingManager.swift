@@ -12,10 +12,9 @@ public final class KeybindingManager {
     /// the layer actually changed. Core wires it to the
     /// `layer_change` event (#1168); everything else — the menu
     /// bar's icon included — listens on the bus.
-    var onLayerChange: @MainActor (String, String) -> Void = {
-        _,
-        _ in
-    }
+    var onLayerChange: @MainActor (String, String) -> Void = { _, _ in }
+    /// The tap took ⌃↩ for the Desktop overview's follow (#3761).
+    public var onKiwiHubFollow: @MainActor () -> Void = {}
 
     public private(set) var currentLayer = defaultLayer
     /// True while a hotkey's Lua callback runs (#184): failure
@@ -156,7 +155,7 @@ public final class KeybindingManager {
     /// The taps the keyboard tap holds (#1229);
     /// `KiwiCore.ownKeyWindowDidChange` is its one writer.
     var modifierTapHold = ModifierTapHold.none {
-        didSet { keyboardTap?.holdTaps(modifierTapHold) }
+        didSet { holdChanged(from: oldValue) }
     }
     /// The refs whose structured binding runs a KiwiHub side's own
     /// Lua, carried as `opensKiwiHubSide`; set by `replaceLayers`,

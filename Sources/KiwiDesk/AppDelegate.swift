@@ -129,6 +129,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         core.uiBridge.onKiwihubShowLastApp = { [weak jumpPanel] in
             jumpPanel?.toggleLastApp()
         }
+        // The overview's ⌃↩, taken ahead of macOS (#3761).
+        core.keys.onKiwiHubFollow = { [weak jumpPanel] in
+            jumpPanel?.deliverFollowChord()
+        }
         // ⌃⌥⇧L opens or closes the look picker (#3038).
         let lookPicker = LookPickerController(core: core)
         self.lookPicker = lookPicker
