@@ -29,7 +29,8 @@ extension SettingsModel {
                     + "go, with how it arranged other screen counts. "
                     + "Your own profiles keep their settings, and the "
                     + "edits you haven't saved are discarded. You "
-                    + "can't undo this."
+                    + "can't undo this. Other screen counts are set up "
+                    + "again when you connect them."
             )
             : L(
                 "profiles.starter.restore.confirm.message",
@@ -38,7 +39,8 @@ extension SettingsModel {
                     + "everything kept in it and edits to its file "
                     + "go, with how it arranged other screen counts. "
                     + "Your own profiles keep their settings. You "
-                    + "can't undo this."
+                    + "can't undo this. Other screen counts are set up "
+                    + "again when you connect them."
             )
     }
 
