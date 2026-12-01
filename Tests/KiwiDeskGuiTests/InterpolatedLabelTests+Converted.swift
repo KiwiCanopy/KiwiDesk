@@ -297,6 +297,7 @@ extension InterpolatedLabelTests {
         // The Track drawer's `?` (#1440): names the Layout
         // Defaults pane where the layout is tuned.
         "shortcuts.tracks.help": 1,
+        "shortcuts.focus_wrap.help": 3,  // the row layouts (#3755)
         // The Mac Checklist (#1365): authored interpolating from
         // the start. Two captions name Open or Focus; the Dock
         // habit names the Space Bar too; the big-windows habit

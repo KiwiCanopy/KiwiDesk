@@ -11,10 +11,11 @@ extension KiwiCore {
     /// Steps `focus`/`swap` in a track space: directions along
     /// the axis move within the focused track, directions
     /// across it jump to the adjacent track's window nearest by
-    /// centre (#2619). Past an end, `focus` wraps when
-    /// `wraps` (#168 twin, This screen, #2493: within the track along
-    /// the axis, last <-> first track across it); `swap` never
-    /// wraps. Nil falls through to the geometric search — which
+    /// centre (#2619). Past an end, `focus` and `swap` wrap when
+    /// `wraps` (#168 twin, This screen, #2493: within the track
+    /// along the axis, last <-> first track across it), a swap as
+    /// `commitTrackSwap` says (#3755). Nil
+    /// falls through to the geometric search — which
     /// keeps cross-monitor focus alive and, with unequal track
     /// lengths, may pick a diagonally-nearest window past a
     /// track end rather than failing outright (the scrolling
@@ -70,8 +71,11 @@ extension KiwiCore {
             pile.contains($0) || lensSkip($0)
         }
         let target: WindowID?
+        var step = 0
+        var along = true
         switch direction {
         case .up where vertical, .left where !vertical:
+            step = -1
             target = alongTarget(
                 step: -1,
                 index: index,
@@ -81,6 +85,7 @@ extension KiwiCore {
                 skip: skip
             )
         case .down where vertical, .right where !vertical:
+            step = 1
             target = alongTarget(
                 step: 1,
                 index: index,
@@ -90,6 +95,7 @@ extension KiwiCore {
                 skip: skip
             )
         case .left where vertical, .up where !vertical:
+            (step, along) = (-1, false)
             target = acrossTarget(
                 step: -1,
                 track: track,
@@ -103,6 +109,7 @@ extension KiwiCore {
                 skip: skip
             )
         case .right where vertical, .down where !vertical:
+            (step, along) = (1, false)
             target = acrossTarget(
                 step: 1,
                 track: track,
@@ -133,13 +140,16 @@ extension KiwiCore {
             if refuseSwapOntoTraveler(target, in: space) {
                 return .ok()
             }
-            state.workspaces.withSpace(space.id) {
-                $0.swap(focused, target)
-            }
-            retile(
-                animated: tiler.settings.animations.onWindowSwap
+            commitTrackSwap(
+                focused,
+                target,
+                step: step,
+                along: along,
+                track: track,
+                ranges: ranges,
+                tiled: tiled,
+                space: space
             )
-            scheduleTrackZOrderRestoreIfOverflowing()
         } else {
             focusWindow(target, warp: warp)
         }

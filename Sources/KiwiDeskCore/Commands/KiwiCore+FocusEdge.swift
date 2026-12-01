@@ -1,10 +1,13 @@
 import CoreGraphics
 import Foundation
 
-/// What a focus key met at its last window that way (#2493): the
-/// press, the setting it acts under and where it stood.
+/// What a focus or swap key met at its last window that way
+/// (#2493, #3755): the press, the setting it acts under and where
+/// it stood.
 struct FocusEdge {
     let args: [JSONValue]
+    /// A swap trades with the window a focus would land on.
+    let swapping: Bool
     let direction: Direction
     let mode: FocusWrap
     let space: Space
@@ -28,26 +31,25 @@ extension KiwiCore {
     /// the window nearest the opposite edge; All screens hops to
     /// the nearest screen that way showing a window, wrapping round
     /// its band, and wraps this screen where no other one has one.
+    /// A swap trades with the window focus would land on (#3755).
     /// A layout's own steps reach this only past the end of their
     /// order, a run's hidden windows included (#2235).
     func focusPastEdge(_ edge: FocusEdge) -> CommandResponse? {
+        // A swap from a window with no slot — a float — stops, as
+        // the window-id swap refuses it (#3755).
+        if edge.swapping, slotBlock(edge.focused) != nil { return nil }
         switch edge.mode {
         case .off:
             return nil
         case .thisScreen:
             return wrapThisScreen(edge)
         case .allScreens:
-            if let hop = hopScreens(
-                from: edge.space.id,
-                in: edge.direction,
-                band: edge.frame,
-                leaving: edge.focused
-            ) {
+            if let hop = hopScreens(edge) {
                 return hop
             }
             return navigate(
                 edge.args,
-                swapping: false,
+                swapping: edge.swapping,
                 warp: edge.warp,
                 origin: edge.origin,
                 wrap: .thisScreen
@@ -58,7 +60,8 @@ extension KiwiCore {
     /// The geometric wrap: the window nearest the edge opposite
     /// the press, in the focused window's band, seeded through
     /// `Navigation.neighbor` — BSP, Stack and Grid alone, the
-    /// array-order layouts wrapping in their own steps.
+    /// array-order layouts wrapping in their own steps. A swap
+    /// trades with it, refused onto a traveler (#435).
     private func wrapThisScreen(_ edge: FocusEdge) -> CommandResponse? {
         guard [.bsp, .stack, .grid].contains(edge.space.mode) else {
             return nil
@@ -81,7 +84,7 @@ extension KiwiCore {
                     from: edge.focused,
                     tiled: state.effectiveTiledMembers(of: edge.space),
                     in: edge.space,
-                    swapping: false
+                    swapping: edge.swapping
                 )
             )
         else { return nil }
@@ -92,7 +95,13 @@ extension KiwiCore {
             direction: edge.direction,
             skip: edge.skip
         )
-        focusWindow(landing, warp: edge.warp)
+        if edge.swapping {
+            if !refuseSwapOntoTraveler(landing, in: edge.space) {
+                commitSwap(edge.focused, landing, in: edge.space)
+            }
+        } else {
+            focusWindow(landing, warp: edge.warp)
+        }
         return .ok()
     }
 
@@ -130,33 +139,40 @@ extension KiwiCore {
     }
 
     /// The hop, switched to through the one `followSwitch`, which
-    /// raises, focuses and hands the pointer over (#2548).
-    private func hopScreens(
-        from origin: SpaceID,
-        in direction: Direction,
-        band: CGRect,
-        leaving: WindowID
-    ) -> CommandResponse? {
+    /// raises, focuses and hands the pointer over (#2548). A swap
+    /// trades across the screens instead (#3755), focus following
+    /// the window unless the swap named it (#2509).
+    private func hopScreens(_ edge: FocusEdge) -> CommandResponse? {
         guard
             let hop = hopTarget(
-                from: origin,
-                in: direction,
-                band: band,
-                leaving: leaving
+                from: edge.space.id,
+                in: edge.direction,
+                band: edge.frame,
+                leaving: edge.focused,
+                swapping: edge.swapping
             )
         else { return nil }
+        if edge.swapping {
+            return swapWindows(
+                edge.focused,
+                hop.window,
+                focus: edge.origin == nil ? .follows : .untouched
+            )
+        }
         followSwitch(to: hop.space, focusing: hop.window)
         return .ok()
     }
 
     /// The first screen in `hopOrder` whose shown Space has a window
     /// to land on, and that window; `leaving` is the window the
-    /// press left, nil from an empty Space.
+    /// press left, nil from an empty Space. A swap's never lands
+    /// on a float and breaks a tie by order, not focus history.
     private func hopTarget(
         from origin: SpaceID,
         in direction: Direction,
         band: CGRect,
-        leaving: WindowID?
+        leaving: WindowID?,
+        swapping: Bool = false
     ) -> (space: SpaceID, window: WindowID)? {
         guard let here = state.workspaces.placement(of: origin)
         else { return nil }
@@ -179,7 +195,8 @@ extension KiwiCore {
                     entering: direction,
                     band: band,
                     bounds: bounds,
-                    leaving: leaving
+                    leaving: leaving,
+                    swapping: swapping
                 )
             else { continue }
             return (shown, landing)
@@ -192,14 +209,16 @@ extension KiwiCore {
     /// edge at the band's cross position — the whole screen's where
     /// the band meets none. A lens's skipped windows and a run's
     /// hidden ones are never landed on; a Space with no tiled
-    /// window offers its floats. A tie returns to the window that
-    /// held focus before `leaving` (#2619).
+    /// window offers its floats, save to a swap. A tie returns to
+    /// the window that held focus before `leaving` (#2619); a
+    /// swap's takes the first in order.
     func landing(
         in space: Space,
         entering direction: Direction,
         band: CGRect,
         bounds: CGRect,
-        leaving: WindowID?
+        leaving: WindowID?,
+        swapping: Bool = false
     ) -> WindowID? {
         let skip = lensKeySkip() ?? { _ in false }
         let hidden = runHidden
@@ -216,11 +235,12 @@ extension KiwiCore {
         // Floats keep the plain score, as the float tier does.
         var tie = navigationTie(
             from: leaving,
-            tiled: [],
+            tiled: swapping ? tiled : [],
             in: space,
-            swapping: false
+            swapping: swapping
         )
         if candidates.isEmpty {
+            guard !swapping else { return nil }
             tie = .none
             candidates = state.floatingFocusCandidates(of: space)
                 .filter { !skip($0) }

@@ -61,8 +61,8 @@ private func startDummyPan(_ core: KiwiCore) -> Bool {
 }
 
 /// Focus wrap under This screen (#168, #2493): with it set,
-/// stepping `focus` past a row end lands on the far end; `swap`
-/// still never wraps.
+/// stepping `focus` past a row end lands on the far end, and
+/// `swap` pushes the window there, the rest closing up (#3755).
 @Suite("Scrolling wrap focus (#168)", .serialized)
 @MainActor
 struct ScrollingWrapFocusTests {
@@ -92,8 +92,8 @@ struct ScrollingWrapFocusTests {
         #expect(core.activeSpace?.focused == WindowID(3))
     }
 
-    @Test("Swap never wraps, even with the toggle on")
-    func swapStillStopsAtEnds() {
+    @Test("Swap wraps by pushing to the far end")
+    func swapPushesToFarEnd() {
         let core = makeCore()
         let space = makeScrollingSpace(
             core,
@@ -101,14 +101,38 @@ struct ScrollingWrapFocusTests {
             focus: WindowID(3)
         )
         core.execute("set_focus_wrap", args: [.string("this_screen")])
-        // At the last window, swapping right finds nothing to
-        // trade with (a wrapping swap would teleport the window
-        // across the whole row) — the order stays put.
-        let right = core.execute(
-            "swap",
-            args: [.string("right")]
+        #expect(
+            core.execute("swap", args: [.string("right")])
+                .isSuccess
         )
-        #expect(!right.isSuccess)
+        #expect(
+            core.state.workspaces[space]?.windows
+                == [3, 1, 2].map { WindowID($0) }
+        )
+        // And back the other way: the opposite key undoes it.
+        #expect(
+            core.execute("swap", args: [.string("left")])
+                .isSuccess
+        )
+        #expect(
+            core.state.workspaces[space]?.windows
+                == [1, 2, 3].map { WindowID($0) }
+        )
+    }
+
+    @Test("Swap stops at the ends under Off")
+    func swapStopsUnderOff() {
+        let core = makeCore()
+        let space = makeScrollingSpace(
+            core,
+            windows: 3,
+            focus: WindowID(3)
+        )
+        core.execute("set_focus_wrap", args: [.string("off")])
+        #expect(
+            !core.execute("swap", args: [.string("right")])
+                .isSuccess
+        )
         #expect(
             core.state.workspaces[space]?.windows
                 == [1, 2, 3].map { WindowID($0) }

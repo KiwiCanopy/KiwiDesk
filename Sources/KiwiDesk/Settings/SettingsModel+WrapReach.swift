@@ -1,7 +1,7 @@
 import KiwiDeskCore
 
 extension SettingsModel {
-    /// The Wrap focus row's checklist (#2493).
+    /// The Wrap around row's checklist (#2493).
     func wrapReach() -> RuleReachReading? {
         guard let reach = encodedReach else { return nil }
         let key = RuleReachTable<FocusWrap>.focusWrapKey

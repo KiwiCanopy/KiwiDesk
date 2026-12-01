@@ -134,17 +134,6 @@ struct TrackNavigateTests {
         #expect(core.activeSpace?.focused == WindowID(1))
     }
 
-    @Test("swap never wraps")
-    func swapNeverWraps() {
-        let core = makeCore()
-        _ = makeTrackSpace(core, windows: 3, focus: WindowID(3))
-        core.execute("set_focus_wrap", args: [.string("this_screen")])
-        #expect(
-            !core.execute("swap", args: [.string("right")])
-                .isSuccess
-        )
-    }
-
     @Test("Across-axis swap trades windows between tracks")
     func acrossSwap() {
         let core = makeCore()
