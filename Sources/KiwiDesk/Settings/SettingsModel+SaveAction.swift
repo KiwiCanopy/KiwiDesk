@@ -44,6 +44,17 @@ extension SettingsModel {
     /// adoption state.
     var starterLoaded: Bool { core.profiles.activeIsStarterSetup }
 
+    /// Why a stored Starter's copy waits: a checklist choice reaches
+    /// other profiles, which a copy cannot carry (#1393, #3644).
+    static var starterCopyWaits: String {
+        L(
+            "footer.save_copy.starter_reach_blocked",
+            "This draft changes other profiles too, which a new "
+                + "profile can't carry. Undo that change to save "
+                + "this setup as a new profile."
+        )
+    }
+
     /// Whether the stored target is the Starter, read off the
     /// summaries `refreshProfiles` built.
     var editingStarter: Bool {
@@ -101,8 +112,9 @@ extension SettingsModel {
             return profileSaveBlockedReason
         case .saveAsNewProfile:
             return profileSaveBlockedReason
-        case .saveLua, .updateStoredProfile, .saveGlobalsOnly,
-            .copyStoredStarter:
+        case .copyStoredStarter:
+            return copyWaitsOnReach ? Self.starterCopyWaits : nil
+        case .saveLua, .updateStoredProfile, .saveGlobalsOnly:
             return nil
         }
     }

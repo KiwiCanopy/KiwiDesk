@@ -73,6 +73,33 @@ struct RuleReachEdits: Equatable {
             && removal.values.allSatisfy(\.isEmpty)
             && layers.isEmpty && deletedLayers.isEmpty && lenses == nil
     }
+
+    /// These edits with every pick of profile `old` naming `new`
+    /// instead: a Save as New off the Starter hands the page's
+    /// picks to the profile it made (#3644).
+    func handing(_ old: String, to new: String) -> Self {
+        func swap(_ names: Set<String>) -> Set<String> {
+            names.contains(old)
+                ? names.subtracting([old]).union([new]) : names
+        }
+        var edits = self
+        edits.reach = reach.mapValues { rules in
+            rules.mapValues { picked in
+                switch picked {
+                case .shared(let joining): .shared(joining: swap(joining))
+                case .listed(let names): .listed(swap(names))
+                }
+            }
+        }
+        edits.layers = layers.mapValues { edit in
+            var edit = edit
+            if let held = edit.members?.profiles {
+                edit.members?.profiles = swap(held)
+            }
+            return edit
+        }
+        return edits
+    }
 }
 
 /// One layer's draft edit (#2022): the name it is stored under,

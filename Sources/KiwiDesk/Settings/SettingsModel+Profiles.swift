@@ -146,6 +146,9 @@ extension SettingsModel {
         if saved, let starter {
             ruleReachStored = core.ruleReachSnapshot(leavingOut: starter)
             reachPage = name
+            suppressDirty = true
+            reachEdits = reachEdits.handing(starter, to: name)
+            suppressDirty = false
         }
         // Profile files first: the gui.json write below reloads
         // the config, which re-reads the loaded profile's rules.

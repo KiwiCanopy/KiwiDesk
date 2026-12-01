@@ -90,4 +90,35 @@ struct StarterSaveAsNewTests {
         let after = try core.profiles.read(name: starter)
         #expect(after.appRules?.rules["com.example.a"] == SpaceID("1"))
     }
+
+    /// A tick naming the Starter on its own page is handed to the
+    /// new profile, never left to reach the Starter or nothing.
+    @Test("a reach tick naming the Starter follows the Save as New")
+    func reachTickFollowsTheSave() throws {
+        let model = try makeModel()
+        let core = model.core
+        let starter = try #require(core.profiles.currentName)
+        model.config.appRules["com.example.b"] = SpaceID("2")
+        model.reachEdits.reach[.space] = [
+            "com.example.b": .listed([starter])
+        ]
+        model.saveAsNewProfile(named: "My Setup")
+        let mine = try core.profiles.read(name: "My Setup")
+        #expect(mine.appRules?.rules["com.example.b"] == SpaceID("2"))
+        let after = try core.profiles.read(name: starter)
+        #expect(after.appRules?.rules["com.example.b"] == nil)
+    }
+
+    @Test("a stored Starter's copy says why a checklist change waits")
+    func starterCopyWaitSays() throws {
+        let model = try makeModel()
+        let starter = try #require(model.core.profiles.currentName)
+        model.saveAsNewProfile(named: "My Setup")
+        model.selectEditTarget(starter)
+        #expect(model.primarySaveBlockedReason == nil)
+        model.reachEdits.reach[.space] = [
+            "com.example.c": .listed(["My Setup"])
+        ]
+        #expect(model.primarySaveBlockedReason != nil)
+    }
 }

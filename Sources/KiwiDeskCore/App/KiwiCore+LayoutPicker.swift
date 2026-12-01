@@ -143,7 +143,7 @@ public struct LayoutPickerState: Equatable, Sendable {
         drifted: Bool,
         profile: String?,
         keepArmed: Bool,
-        savesAsNew: Bool = false
+        savesAsNew: Bool
     ) {
         self.space = space
         self.live = live

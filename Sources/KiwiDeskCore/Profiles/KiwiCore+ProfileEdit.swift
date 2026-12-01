@@ -102,20 +102,15 @@ extension KiwiCore {
         _ copy: inout Profile,
         requested: String
     ) throws -> String {
-        copy.name = profiles.freeName(
-            base: requested.trimmingCharacters(
-                in: .whitespacesAndNewlines
-            )
+        makeOwnCopy(
+            &copy,
+            named: profiles.freeName(
+                base: requested.trimmingCharacters(
+                    in: .whitespacesAndNewlines
+                )
+            ),
+            keeping: nil
         )
-        copy.id = .fresh()
-        // A save-as-new copy is the user's own profile, never the
-        // beginner-Starter baseline (#485); a fresh id leaves it
-        // no per-Mac default or last used (#3648).
-        copy.isStarterSetup = false
-        // A 0-screen source has no count to keep dormant (#335).
-        if !copy.knows(count: 0) {
-            for set in copy.monitorSets { copy.release(set.monitors) }
-        }
         // A copy touches no global file, so a follower's copy whose
         // look the draft changed keeps that look as its own rather
         // than writing the shared one (#1752).

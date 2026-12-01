@@ -639,6 +639,7 @@
   "footer.save_as_new_profile": "Salva come nuovo profilo…",
   "footer.save_copy": "Salva copia",
   "footer.save_copy.reach_blocked": "Questa bozza modifica anche altri profili. Usa prima «%1$@», poi salva una copia.",
+  "footer.save_copy.starter_reach_blocked": "Questa bozza modifica anche altri profili, cosa che un nuovo profilo non può portare con sé. Annulla quella modifica per salvare questa configurazione come nuovo profilo.",
   "footer.save_copy_as.message": "Duplica «%1$@» con le modifiche in sospeso e le personalizzazioni delle scorciatoie; la copia riceve una configurazione di schermi la prima volta che la carichi. La copia diventa l’oggetto della modifica; il layout in esecuzione non cambia.",
   "footer.save_copy_as.title": "Salva come nuovo profilo",
   "footer.unsaved.count": "%1$d modifiche non salvate",

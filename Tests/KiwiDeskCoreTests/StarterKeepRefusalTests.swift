@@ -60,4 +60,21 @@ struct StarterKeepRefusalTests {
         let leaf = try #require(KeepFixture.leaf(mode, "/space_modes"))
         #expect(leaf.notKeepable == .builtInStarter)
     }
+
+    /// A live change on the Starter keeps its row and its revert:
+    /// only the keep is refused, which Save as New stands in for.
+    @Test("a live change on the Starter is listed and reverts")
+    func starterRevertStands() throws {
+        let core = try core(starter: true)
+        let stored = core.tiler.settings.borderStyle.width
+        _ = core.execute("border.set_width", args: [.number(9)])
+        let unsaved = try #require(core.unsavedLiveSettings())
+        #expect(!unsaved.leaves.isEmpty)
+        let response = core.execute(
+            KiwiCore.revertSettingsCommand,
+            args: [.string("/settings/border/width")]
+        )
+        #expect(response.isSuccess)
+        #expect(core.tiler.settings.borderStyle.width == stored)
+    }
 }

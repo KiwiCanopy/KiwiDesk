@@ -74,8 +74,11 @@ extension KiwiCore {
         // whether a keep could write it.
         var leaves: [[String]: JSONValue?] = [:]
         for path in paths {
+            // A leaf the Starter refuses is still unsaved: its row
+            // and its revert stand, and Save as New keeps it (#3644).
             guard let verdict = judge.verdict(of: path),
                 verdict.notKeepable == nil
+                    || verdict.notKeepable == .builtInStarter
             else { continue }
             // `updateValue`: a nil subscript write would drop the
             // entry, and a stored absence is a value to put back.
