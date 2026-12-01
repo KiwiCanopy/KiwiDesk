@@ -36,11 +36,7 @@ extension JumpModel {
         case .quick(let index, moveHere: false):
             if let item = view.quick(index) { applyView(item) }
         case .keep:
-            if view.layout?.savesAsNew == true {
-                // The Starter's ⌘S names a profile of the user's own
-                // (#3644 ▸ newcomers ruling 5).
-                if !isNaming { beginNaming() }
-            } else if let layout = view.layout, layout.keepArmed,
+            if let layout = view.layout, layout.keepArmed,
                 layout.profile != nil
             {
                 onKeep()

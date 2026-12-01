@@ -117,10 +117,7 @@ extension KiwiCore {
                 )
             }
         }
-        // No Keep onto the Starter, which no save writes (#3644).
-        if let profile = profiles.currentName,
-            !profiles.activeIsStarterSetup
-        {
+        if let profile = profiles.currentName {
             layout += [
                 .separator,
                 .action(

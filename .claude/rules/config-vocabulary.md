@@ -436,6 +436,18 @@ synonym:
   naming a pinned number says "Screen N"; one naming the physical
   screen says its name. Where every setup has its own Screen 1 —
   Known screen setups — copy names screens by name alone.
+- **the Starter** — the built-in profile KiwiDesk seeds from the
+  screens a Mac has and recomposes when they change (#485; the
+  profile flagged `isStarterSetup`, its one row in the Profiles page's
+  Built-in card). Copy names it **the Starter**, capitalised, every
+  Starter file reading as that one noun (#3644 ▸ ruling
+  2026-12-01); its generated name (**Ultrawide**, **Widescreen +
+  1**) is a title, not a second noun. A *setup* is only a
+  combination of screens, a screen setup, so never call the
+  profile one. Retired as its name: *starter setup*, *starter
+  profile*. Binds copy — a label, a catalog value, CLI text — and
+  new `docs/` prose; the existing docs sentences are a sweep of
+  their own.
 - **duration** vs **speed** vs **rate** vs **delay** — name the
   quantity you STORE. A time a thing takes is a **duration**
   (`animations.set_duration`,

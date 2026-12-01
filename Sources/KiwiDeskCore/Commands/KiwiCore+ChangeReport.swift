@@ -174,7 +174,6 @@ extension KiwiCore {
             profileIsNewer: managed && stored == nil
                 && liveProfileIsNewer(),
             sidecarIsNewer: managed && guiConfigWriteLatch() != nil,
-            profileIsStarter: stored?.isStarterSetup ?? false,
             liveSettings: tiler.settings,
             liveSpaces: Set(state.workspaces.allSpaces.map(\.id))
         )
@@ -202,9 +201,6 @@ struct KeepJudge {
     /// A store a shared write lands in is a newer build's, read
     /// before any write so the report and the keep agree (#2490).
     let sidecarIsNewer: Bool
-    /// The live profile is the Starter, which no keep writes
-    /// (#3644 ▸ newcomers ruling 5).
-    let profileIsStarter: Bool
     let liveSettings: TilingSettings
     let liveSpaces: Set<SpaceID>
 

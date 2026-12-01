@@ -255,7 +255,7 @@ struct ProfilesPageSplitTests {
         #expect(
             says(.builtInStandard(name: StarterSetup.name, title: nil))
                 == "Right now: 2 screens → the Starter (no profile of "
-                + "yours holds these screens)."
+                + "yours holds this screen setup)."
         )
         #expect(says(.exactMonitors(name: "Desk")).contains("→ Desk ("))
     }
@@ -274,9 +274,10 @@ struct ProfilesPageSplitTests {
         }
         #expect(
             SettingsModel.forgetLead(set(last: false, takes: false))
-                == "This setup leaves “Desk”. Its other setups with 2 "
-                + "screens keep how its Spaces are arranged on them. "
-                + "Desktops bound to this setup lose that binding."
+                == "This setup leaves “Desk”. “Desk” keeps its Space "
+                + "arrangement and per-screen bar edges for 2 screens "
+                + "in its other setups. Desktops bound to this setup "
+                + "lose that binding."
         )
         #expect(
             SettingsModel.forgetLead(set(last: false, takes: true))
@@ -291,10 +292,10 @@ struct ProfilesPageSplitTests {
         )
         #expect(
             SettingsModel.forgetLead(set(last: true, takes: true))
-                == "This is the only setup in “Desk”, so how its Spaces "
-                + "are arranged on 2 screens goes too, with the "
-                + "per-screen bar edges. Desktops bound to this setup "
-                + "lose that binding."
+                == "This is the only setup in “Desk”, so its Space "
+                + "arrangement and per-screen bar edges for 2 screens "
+                + "go too. Desktops bound to this setup lose that "
+                + "binding."
         )
     }
 }

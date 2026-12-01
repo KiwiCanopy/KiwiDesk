@@ -9710,7 +9710,7 @@ end)
 - `save_profile(name)` — a name string; updates if it exists.
 
   :::unreleased
-  The starter setup's profile is never updated: a save naming it is
+  The Starter is never updated by a save: a save naming it is
   refused, so save under a new name.
   :::
 - `load_profile(name)` — a name string.

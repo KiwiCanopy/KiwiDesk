@@ -167,8 +167,7 @@ struct SettingsLiveKeepTests {
         )
         let keep = LiveKeep(
             profile: "Odd",
-            refusals: model.liveKeepRefusals,
-            blocked: nil
+            refusals: model.liveKeepRefusals
         ) { _ in nil }
         #expect(keep.refusal(for: stays) != nil)
         // An unrelated live change keeps the reason; the leaf
@@ -197,8 +196,7 @@ struct SettingsLiveKeepTests {
         func text(_ reason: NotKeepable) -> String? {
             LiveKeep(
                 profile: "Odd",
-                refusals: ["x": reason],
-                blocked: nil
+                refusals: ["x": reason]
             ) { _ in nil }
             .refusal(for: row)
         }

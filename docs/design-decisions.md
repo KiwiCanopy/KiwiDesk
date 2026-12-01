@@ -16157,17 +16157,17 @@ Starter.* The identity rule above holds unchanged: the Starter is
 the profile flagged `isStarterSetup`, it recomposes for new screens
 while it is the baseline, and it stays listed as a built-in. What
 changes is who may stamp and overwrite it, and the flag no longer
-rides re-saves, since none reaches it. `buildProfile` now takes
+rides re-saves, since no save reaches it. `buildProfile` now takes
 the flag from its caller — true only at `applyStandard` of the
 Starter, which the seed and the tour take — so a first save while a
 recomposed Starter Standard runs is the user's own profile, not a
 second Starter (the `currentStandard` read described above is
 retired). And every user save refuses the Starter —
 `save_profile` from the CLI, Lua and MCP, KiwiHub's Save as New,
-the stored-profile Save, Keep and `keep_settings` — while the
-writes that are no save (the tour's paint, a bar row, a Space
-added to the profile, a rule checklist reaching it) still land,
-since ruling 2 counts unsaved edits as the Starter's own. A Save
+the Settings Save and the stored-profile Save — while the writes
+that are no save (Keep, the tour's paint, a bar row, a Space added
+to the profile, a rule checklist reaching it) still land, since
+ruling 2 counts unsaved edits as the Starter's own. A Save
 as New off the Starter starts from its file, so rules it kept
 go with the user's profile; the Settings Save reads "Save as New
 Profile…" while the Starter is loaded and names the user's first
@@ -16177,6 +16177,19 @@ whose only profile is the Starter gets no New Screen Setup window:
 "a profile of their own" is any profile with `isStarterSetup`
 false, and until one exists the Starter recomposes silently, as
 macOS extends the desktop.
+
+*Amended again (#3644, owner, 2026-12-01): Keep is no save.* Every
+one-click live change persists in the Starter's file — Keep, Keep
+All and Keep in Profile, a Space added or removed, Glyphs per
+Space, shelf paint, a wallpaper, the tour's Spaces step — so the
+Starter refuses only the Settings Save, `save_profile` and
+overwrite. Refusing every live write would owe each door its own
+Save as New offer, lose the tour's result at relaunch and push a
+newcomer into a profile before they asked; creating a profile on
+a live write would open the New Screen Setup window from a menu
+click and leave bindings and per-Mac defaults on the Starter; and
+dropping the refusal would let a whole desk saved into the Starter
+be replaced by the generated layout at the next screen count.
 
 **Nothing KiwiDesk writes may give an action a second chord in a
 layer; Lua may (#1797).** [Rationale] A Shortcuts row is one action

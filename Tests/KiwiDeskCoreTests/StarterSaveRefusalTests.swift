@@ -71,24 +71,6 @@ struct StarterSaveRefusalTests {
         #expect(core.saveProfileAsUser("Mine"))
     }
 
-    @Test("Keep onto the Starter is refused and not offered")
-    func keepRefuses() throws {
-        let (core, starter) = try seeded()
-        let space = try #require(core.state.workspaces.allSpaces.first)
-        let before = try core.profiles.read(name: starter)
-        let mode: LayoutMode =
-            before.spaceModes[space.id] == .grid ? .bsp : .grid
-        core.execute(
-            "set_mode",
-            args: [.string(space.id.raw), .string(mode.rawValue)]
-        )
-        #expect(throws: StarterSaveRefusal.self) { try core.keepLayouts() }
-        let stored = try core.profiles.read(name: starter)
-        #expect(stored.spaceModes[space.id] != mode)
-        let picker = try #require(core.layoutPickerState(for: space.id))
-        #expect(picker.profile == nil)
-    }
-
     /// Settings passes modes, so this is the draft-commit shape of a
     /// Save as New: it creates and adopts the user's own profile.
     @Test("a Save as New from the Starter switches to the user's own")

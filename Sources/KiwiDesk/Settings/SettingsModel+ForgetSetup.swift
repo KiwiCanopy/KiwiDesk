@@ -50,10 +50,10 @@ extension SettingsModel {
         if setup.isProfilesLast, setup.takesArrangement {
             return L(
                 "profiles.known.forget.confirm.message.last_only",
-                "This is the only setup in “%1$@”, so how its Spaces "
-                    + "are arranged on %2$@ goes too, with the "
-                    + "per-screen bar edges. Desktops bound to this "
-                    + "setup lose that binding.",
+                "This is the only setup in “%1$@”, so its Space "
+                    + "arrangement and per-screen bar edges for %2$@ "
+                    + "go too. Desktops bound to this setup lose that "
+                    + "binding.",
                 setup.profile,
                 count
             )
@@ -69,20 +69,21 @@ extension SettingsModel {
         if setup.takesArrangement {
             return L(
                 "profiles.known.forget.confirm.message.last",
-                "This is the last setup with %2$@ in “%1$@”, so how "
-                    + "its Spaces are arranged on %2$@ goes too, with "
-                    + "the per-screen bar edges. Desktops bound to this "
-                    + "setup lose that binding. Its setups with other "
-                    + "screen counts stay as they are.",
+                "This is the last setup with %2$@ in “%1$@”, so its "
+                    + "Space arrangement and per-screen bar edges for "
+                    + "%2$@ go too. Desktops bound to this setup lose "
+                    + "that binding. “%1$@” keeps its setups for other "
+                    + "screen counts.",
                 setup.profile,
                 count
             )
         }
         return L(
             "profiles.known.forget.confirm.message.shared",
-            "This setup leaves “%1$@”. Its other setups with %2$@ "
-                + "keep how its Spaces are arranged on them. Desktops "
-                + "bound to this setup lose that binding.",
+            "This setup leaves “%1$@”. “%1$@” keeps its Space "
+                + "arrangement and per-screen bar edges for %2$@ in "
+                + "its other setups. Desktops bound to this setup "
+                + "lose that binding.",
             setup.profile,
             count
         )

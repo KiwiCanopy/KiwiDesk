@@ -1090,8 +1090,10 @@ and the same setup is always available as a preset of that name.
 
 :::unreleased
 No save writes it: while it is loaded, Save reads **Save as New
-Profile…** and keeps your setup as a profile of your own, and the
-view picker's `⌘S` does the same in place of Keep in Profile.
+Profile…** and keeps your changes as a profile of your own. A
+one-click change still lands in it: **Keep in Profile**, Settings'
+**Keep** and **Keep All**, adding or removing a Space, **Glyphs per
+Space**, the shelf's paint, a wallpaper and the setup tour.
 :::
 
 The tour offers the same setup as **Suggested** under **Start

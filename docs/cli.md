@@ -285,12 +285,6 @@ sending `get_config_status` through `run`. When `keep` cannot write
 a change because a newer KiwiDesk wrote the file it goes to, it
 says so (`newer_format`) instead of reporting a plain failed write.
 
-:::unreleased
-While the starter setup is loaded, `keep` writes nothing into it
-and says so (`built_in_starter`); `save_profile` under a new name
-keeps the live setup as a profile of your own.
-:::
-
 `looks` takes an `action` — each `look.*` verb that can be undone —
 and that verb's arguments by name; `look.delete` goes through
 `run_destructive`. The AI page's **Make a new look** prompt offers to
@@ -769,7 +763,7 @@ every lens with why it cannot turn on.
 | | `get_state` | — (returns `{active_space, spaces, windows, away_windows, monitor_count, desktop, exec_running}`; `desktop` is the main screen's current Desktop; `away_windows` lists the windows on Desktops no screen shows, each with `id`, `app`, `bundle_id`, `space_id` and `desktop` (`nil` on a full-screen Space), and each space object carries its own `away_windows` ids, its screen's `display` id and whether it is `shown`) |
 | | `reload_config` | — |
 | | `version` | — (returns `{version, commit}`) |
-| Profiles | `save_profile` | name (updates in place when it exists, never the starter setup's; see [Profile Screen Setups](lua-reference.md#profile-screen-setups)) |
+| Profiles | `save_profile` | name (updates in place when it exists, never the Starter's; see [Profile Screen Setups](lua-reference.md#profile-screen-setups)) |
 | | `load_profile` | name (see [Profile Screen Setups](lua-reference.md#profile-screen-setups)) |
 | | `delete_profile` | name |
 | | `set_default_profile` | name (this Mac's default for the connected screen count) |
