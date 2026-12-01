@@ -1,5 +1,6 @@
 import AppKit
 import KiwiDeskCore
+import SwiftUI
 import Testing
 
 @testable import KiwiDesk
@@ -55,25 +56,50 @@ struct JumpFooterLitTests {
         LocalizationManager.shared.select("en")
         let state = Self.outside
         try #require(DesktopsFooterState(state).digits > 0)
-        // Jump · Move window there · Open Space · digits · ⇥.
+        // Jump · Move window there · Move window & follow · Open
+        // Space · digits · ⇥; ⌃↩ stands at rest (#3769).
         let cases: [(NSEvent.ModifierFlags, Set<Int>)] = [
-            ([], [0, 4]), (.shift, [1, 4]), (.option, []),
-            (.command, [2, 3]), ([.shift, .command], [3]),
+            ([], [0, 5]), (.shift, [1, 5]), (.option, []),
+            (.command, [3, 4]), ([.shift, .command], [4]),
             ([.option, .command], []), ([.shift, .option], []),
-            (.control, [1]),
+            (.control, [2]),
         ]
         for (held, lit) in cases {
             #expect(desktops(state, held).lit == lit, "\(held)")
         }
-        // ⌃ shows follow in Move's slot, as ⌥ shows Swap (#3761).
+        for held in [NSEvent.ModifierFlags(), .control] {
+            let hints = desktops(state, held).hints
+            #expect(hints[1] == "⇧↩ Move window there")
+            #expect(hints[2] == "⌃↩ Move window & follow")
+        }
+        // Folded where the line runs short, a keycap ⌃ lights, so
+        // the fold is narrower in every held state.
+        let folded = desktops(state).folding(true)
+        #expect(folded.hints[2] == JumpFooter.followKeycap)
+        #expect(folded.keeps == 3)
+        let control = NSEvent.ModifierFlags.control.rawValue
+        let held = folded.holding(.init(latched: control, now: control))
+        #expect(held.hints[2] == JumpFooter.followKeycap)
+        #expect(held.lit == [2])
+        func width(_ footer: JumpFooter) -> CGFloat {
+            JumpFooter.fittingStates.map { state in
+                let line = footer.holding(state)
+                return NSHostingController(
+                    rootView: line.row(line.hints).font(.caption)
+                )
+                .sizeThatFits(in: CGSize(width: 4000, height: 400)).width
+            }
+            .max() ?? 0
+        }
+        #expect(width(folded) < width(desktops(state)) - 40)
         #expect(
-            desktops(state, .control).hints[1]
-                == "⌃↩ Move window & follow"
+            desktops(state).fitSteps.map(\.folded)
+                == [false] + Array(repeating: true, count: 4)
         )
         let shifted = desktops(state, .shift).hints
         #expect(shifted.last == previous(.desktops))
         // ⇧ alone still rewrites the digits, unlit (owner).
-        #expect(shifted[3].hasPrefix("⇧⌘1"))
+        #expect(shifted[4].hasPrefix("⇧⌘1"))
         #expect(desktops(state, .option).hints.last == next(.desktops))
     }
 
@@ -221,7 +247,12 @@ struct JumpFooterLitTests {
                 )
         )
         .split(whereSeparator: \.isWhitespace).joined()
-        #expect(chrome.contains("reversed(),id:\\.self){stable($0)}"))
+        #expect(
+            chrome.contains(
+                "ForEach(fitSteps,id:\\.self){stepin"
+                    + "folding(step.folded).stable(step.shown)}"
+            )
+        )
         #expect(
             chrome.contains(
                 "ForEach(fittingLines(shown),id:\\.self){row($0).hidden()}"

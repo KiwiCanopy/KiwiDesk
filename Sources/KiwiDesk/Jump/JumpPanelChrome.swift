@@ -46,6 +46,9 @@ struct JumpFooter: View {
     /// leaves its hint out (#3159). Its ⇧ form steps the strip back
     /// (#3135).
     var lastAppCombo: KeyCombo?
+    /// Whether the Desktops overview draws ⌃↩'s hint as its keycap
+    /// where the line runs short (#3769).
+    var followFolded = false
 
     @Environment(\.kiwiDeskReduceMotion) var reduceMotion
 
@@ -63,11 +66,10 @@ struct JumpFooter: View {
     }
 
     private var fitted: some View {
-        let hints = hints
-        return ViewThatFits(in: .horizontal) {
+        ViewThatFits(in: .horizontal) {
             // A side's leading hints never shed (#1229 ▸ Footer).
-            ForEach((keeps...hints.count).reversed(), id: \.self) {
-                stable($0)
+            ForEach(fitSteps, id: \.self) { step in
+                folding(step.folded).stable(step.shown)
             }
             // Past every candidate the line truncates rather than
             // spill onto the side's controls.
@@ -94,15 +96,19 @@ struct JumpFooter: View {
     /// One candidate line of `shown`; a line that is not `fixed`
     /// truncates to the room it is given.
     func row(_ shown: [String], fixed: Bool = true) -> some View {
-        HStack(spacing: 8) {
+        let entries = scope == .desktops ? desktopsEntries : []
+        let keycaps = Set(entries.indices.filter { entries[$0].keycap })
+        return HStack(spacing: 8) {
             ForEach(Array(shown.enumerated()), id: \.offset) { index, hint in
+                let ink =
+                    lit.contains(index)
+                    ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)
                 if index > 0 { Text(verbatim: "·") }
-                Text(hint)
-                    .foregroundStyle(
-                        lit.contains(index)
-                            ? AnyShapeStyle(.primary)
-                            : AnyShapeStyle(.secondary)
-                    )
+                if keycaps.contains(index) {
+                    JumpKeycap(glyph: hint).foregroundStyle(ink)
+                } else {
+                    Text(hint).foregroundStyle(ink)
+                }
             }
             .accessibilityHidden(true)
         }
@@ -110,12 +116,13 @@ struct JumpFooter: View {
     }
 
     /// How many leading hints never shed: the Desktops side's ↩
-    /// pair, or its three carry keys (#1229); every other side
+    /// chords, or its three carry keys (#1229); every other side
     /// sheds them all.
     var keeps: Int {
         switch scope {
         case .desktops:
-            let floor = desktops?.isCarrying == true ? 3 : 2
+            let three = desktops?.isCarrying == true || showsFollow
+            let floor = three ? 3 : 2
             return min(floor, hints.count)
         case .windows, .shortcuts, .view:
             return 0

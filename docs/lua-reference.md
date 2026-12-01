@@ -8508,8 +8508,9 @@ panel has the keyboard.
 macOS ships **⌃Return** as **Show contextual menu**, which takes
 the press before an app sees it. While the overview has the
 keyboard, KiwiDesk takes **⌃Return** first, so both of its
-follows work and System Settings stays as it is. Holding **⌃**
-shows the follow in the footer, in place of **⇧Return**'s move.
+follows work and System Settings stays as it is. The footer
+names the follow beside **⇧Return**'s move; where the footer runs
+short it shows as a **⌃** key, which holding **⌃** lights.
 :::
 
 The overview lays each screen out as a column instead, left to

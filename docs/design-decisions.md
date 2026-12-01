@@ -17394,6 +17394,16 @@ behind. KiwiDesk's own keyboard tap sees ⌃↩ ahead of macOS
 setting. A layer that binds ⌃↩ keeps it, as a shortcut on any
 KiwiHub key does.
 
+*Amended (#3769, owner ruling 2026-12-01): the footer names ⌃↩ at
+rest.* Shown only while ⌃ was held, in ⇧↩'s slot, the follow was a
+chord the user had to know before the footer would tell it. It now
+stands beside Move window there at rest, as the Windows side names
+its chords, and where the line runs short it folds to its ⌃ keycap
+before any other hint sheds, as #3249 folds the Windows line,
+rather than dropping out. Holding ⌃ lights it; folded, it stays a
+keycap under ⌃ too, so the folded line is narrower in every held
+state, as a Windows keycap stays one.
+
 The keys the side adds are stored names, `open_space`,
 `leave_space`, `pick_up` and `follow`, so `kiwihub.set_key` can add
 an alternative to each; the built-in key keeps working (#2600).

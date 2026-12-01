@@ -147,8 +147,23 @@ struct JumpFooterFitTests {
             )
         )
         #expect(chrome.contains("ViewThatFits(in: .horizontal)"))
-        // Every hint sheds, but a side's `keeps` floor (#1229).
-        #expect(chrome.contains("(keeps...hints.count).reversed()"))
+        // Every hint sheds, but a side's `keeps` floor (#1229);
+        // ⌃↩ folds before one does (#3769).
+        let desktops = SourceScan.stripComments(
+            try String(
+                contentsOf: root.appendingPathComponent(
+                    "JumpFooter+Desktops.swift"
+                ),
+                encoding: .utf8
+            )
+        )
+        #expect(desktops.contains("(keeps...hints.count).reversed()"))
+        #expect(
+            chrome.contains(
+                "ForEach(fitSteps, id: \\.self) { step in\n"
+                    + "                folding(step.folded).stable(step.shown)"
+            )
+        )
         // The last candidate, which ViewThatFits takes when none
         // fits, truncates instead of spilling.
         let chars = Array(chrome)

@@ -38,12 +38,18 @@ struct DesktopsHint {
     var chord: NSEvent.ModifierFlags = []
     /// Whether the press would act on the selection.
     var live = true
+    /// Whether it draws as its keycap, folded (#3769). Set by the
+    /// fold alone, never the held keys: the hidden measuring lines
+    /// read it off the footer as it stands.
+    var keycap = false
 }
 
 /// The Desktops side's hints, most important first, shed from the
-/// end; ↩ and ⇧↩, or ↩ ⌃↩ Esc while carrying, never shed, and the
-/// side switch stands last (#3667). Holding ⇧, ⌥ or ⌘ rewrites
-/// them as on the other sides, and ⌃ shows follow (#3761).
+/// end; ↩ ⇧↩ ⌃↩, ↩ and ⇧↩ inside a Space, or ↩ ⌃↩ Esc
+/// while carrying, never shed, the side switch last (#3667).
+/// Holding ⇧, ⌥ or ⌘ rewrites them as on the other sides; ⌃↩
+/// stands at rest, folding to its keycap before a hint sheds, which
+/// ⌃ lights (#3769).
 extension JumpFooter {
     var desktopsHints: [String] { desktopsEntries.map(\.text) }
 
@@ -111,15 +117,54 @@ extension JumpFooter {
             key: JumpKey.down,
             chord: .command
         )
-        // ⌃ shows follow in Move's slot, as ⌥ shows Swap (#3761).
-        let follows = modifiers.contains(.control)
         let there = DesktopsHint(
-            text: follows ? DesktopsText.moveFollow : DesktopsText.moveThere,
+            text: DesktopsText.moveThere,
             key: enter,
-            chord: follows ? .control : .shift
+            chord: .shift
         )
-        return [jump, there, open]
+        // Folded, it stays a keycap under ⌃ and lights, so the fold
+        // is narrower in every held state, as a Windows keycap.
+        let follow = DesktopsHint(
+            text: followFolded ? Self.followKeycap : DesktopsText.moveFollow,
+            key: enter,
+            chord: .control,
+            keycap: followFolded
+        )
+        return [jump, there, follow, open]
             + (desktops.digits > 0 ? [desktop] : []) + [next]
+    }
+
+    /// ⌃↩ Move window & follow folded to its key (#3769).
+    static let followKeycap = "⌃"
+
+    /// Whether this line carries ⌃↩ Move window & follow, which
+    /// folds rather than sheds.
+    var showsFollow: Bool {
+        guard let desktops else { return false }
+        return !desktops.isCarrying && !desktops.isInside
+    }
+
+    /// One candidate of the shedding line: `shown` hints, ⌃↩ folded
+    /// or worded.
+    struct FitStep: Hashable {
+        let folded: Bool
+        let shown: Int
+    }
+
+    /// The line in full, then, where ⌃↩ stands, folded to its keycap
+    /// before any hint sheds (#3769, as #3249 folds the Windows line).
+    var fitSteps: [FitStep] {
+        let shown = (keeps...hints.count).reversed()
+        let worded = shown.map { FitStep(folded: false, shown: $0) }
+        guard showsFollow, let full = worded.first else { return worded }
+        return [full] + shown.map { FitStep(folded: true, shown: $0) }
+    }
+
+    /// This footer with ⌃↩ folded or worded.
+    func folding(_ folded: Bool) -> JumpFooter {
+        var footer = self
+        footer.followFolded = folded
+        return footer
     }
 
     /// The hints the held keys press, as indices into
