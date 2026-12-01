@@ -1094,6 +1094,9 @@ Profile…** and keeps your changes as a profile of your own. A
 one-click change still lands in it: **Keep in Profile**, Settings'
 **Keep** and **Keep All**, adding or removing a Space, **Glyphs per
 Space**, the shelf's paint, a wallpaper and the setup tour.
+A change only to what `gui.json` holds — the settings
+[Saving](#saving) lists as saved while management is paused —
+reads **Save** and writes `gui.json` alone.
 :::
 
 The tour offers the same setup as **Suggested** under **Start
