@@ -133,6 +133,16 @@ struct NewScreenSetupStatusTests {
         #expect(
             core.newScreenSetupChange(for: "Desk", in: model.order) == nil
         )
+        // Use adds two screens to Desk, which also knows three: the
+        // three-screen setup is still a source, so only the count
+        // guard says nothing is suggested here.
+        let again = self.model(core, suggested: "Desk")
+        again.primary()
+        let desk = try core.profiles.read(name: "Desk")
+        #expect(desk.screenCounts == [2, 3])
+        #expect(
+            core.newScreenSetupChange(for: "Desk", in: again.order) == nil
+        )
     }
 
     @Test("a gone screen outranks a new one; new screens take forms")
