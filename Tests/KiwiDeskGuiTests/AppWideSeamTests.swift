@@ -103,7 +103,12 @@ struct AppWideSeamTests {
         // A wholesale discard is the third spelling: restore and
         // reset each name a forget of every capture.
         let doors = [
-            ("profiles.delete(", ["forgetAppWideCapture(of:"]),
+            // The delete forgets through the arrangement's helper,
+            // which the Starter's restore shares (#3754).
+            (
+                "profiles.delete(",
+                ["forgetAppWideCapture(of:", "forgetArrangementSession("]
+            ),
             ("profiles.rename(", ["renameAppWideCapture("]),
             (
                 "discardArtifacts(",

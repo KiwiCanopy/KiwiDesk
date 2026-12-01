@@ -399,8 +399,9 @@ change here:
   file's app-wide capture and the Starter Standard's session
   ahead of the apply, which would adopt the one and put windows
   back by the other, and the profile's own session after it,
-  since the apply files that, both through the delete's
-  `forgetArrangementSession`. A held Space of the old file keeps
+  since the apply files that — the sessions through the delete's
+  `forgetArrangementSession`, the capture through its own
+  `forgetAppWideCapture` ahead of the apply. A held Space of the old file keeps
   its windows and goes home into the restored Starter as for any
   return. Never rewrite every Starter file: each is its own id
   (`StarterRestoreTests`, `StarterRestoreWiringTests`). The argument is

@@ -43,8 +43,9 @@ struct ProfileSpacesSeamTests {
             "Profiles/KiwiCore+ProfileSpaces.swift": 5,
             "App/KiwiCore+RekeyEvent.swift": 1,
             "App/KiwiCore+Reset.swift": 1,
-            "Profiles/KiwiCore+ProfileRename.swift": 1,
-            "Profiles/KiwiCore+Profiles.swift": 1,
+            // The rename's ender, and `forgetArrangementSession`,
+            // which the delete and the Starter's restore take (#3754).
+            "Profiles/KiwiCore+ProfileRename.swift": 2,
         ],
         // The Desktop axis' cursor. `KiwiCore+AwayWindows` reads
         // it to file a boot-census window under the Space its

@@ -63,18 +63,6 @@ extension KiwiCore {
         }
     }
 
-    /// What an arrangement left in this session — its sizes
-    /// (#2921), its #1230 partitioning and, for a profile, its
-    /// app-wide capture (#1975) — dropped once its file is deleted
-    /// or rebuilt (#3754), so none of it comes back over the next.
-    func forgetArrangementSession(_ arrangement: HeldOrigin.Arrangement) {
-        forgetSessionRatios(under: arrangement)
-        state.profilePartitioning.forget(arrangement)
-        if case .profile(let name) = arrangement {
-            forgetAppWideCapture(of: name)
-        }
-    }
-
     /// A save or load: answers with the profiles that lost the
     /// connected combination to it (#1530).
     private func claimingProfileCommand(

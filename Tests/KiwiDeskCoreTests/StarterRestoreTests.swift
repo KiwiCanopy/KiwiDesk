@@ -156,4 +156,37 @@ struct StarterRestoreTests {
             !core.state.profilePartitioning.hasRecord(for: .profile(starter))
         )
     }
+
+    @Test("the Starter Standard's sizes on another Desktop go too")
+    func standardSessionIsForgotten() throws {
+        let (core, starter) = try seeded()
+        // A Desktop no screen shows, so the apply's own clear of the
+        // shown Desktops cannot reach it.
+        let away: SkyLight.SpaceID = 990_001
+        var sizes = SessionRatios()
+        sizes.masterRatio = 0.3
+        let standard = HeldOrigin.Arrangement.standard(StarterSetup.name)
+        core.desktopMemory.sessionRatios[away] = [
+            standard: [SpaceID(1): sizes]
+        ]
+        try core.restoreStarter(named: starter)
+        #expect(core.desktopMemory.sessionRatios[away]?[standard] == nil)
+    }
+
+    @Test("a Starter file that will not read fails, never as a refusal")
+    func unreadableFileFails() throws {
+        let (core, _) = try seeded()
+        let path = core.profiles.directory
+            .appendingPathComponent("Broken.json")
+        let bytes = Data("{ not json".utf8)
+        try bytes.write(to: path)
+        #expect(core.profiles.list().contains("Broken"))
+        var thrown: Error?
+        do { try core.restoreStarter(named: "Broken") } catch {
+            thrown = error
+        }
+        #expect(thrown != nil)
+        #expect(!(thrown is StarterRestoreRefusal))
+        #expect(try Data(contentsOf: path) == bytes)
+    }
 }
