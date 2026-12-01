@@ -63,7 +63,8 @@
 /// space have none to mark (owner ruling 2026-09-13,
 /// `SpaceBarBadgeTests`) — and the on-window floating mark
 /// beside it, for the same reason (#1799,
-/// `KiwiCore+StickyMarks`, `FloatingMarkDriverTests`) — and the
+/// `KiwiCore+StickyMarks`, `FloatingMarkDriverTests`) and KiwiHub's
+/// row mark (#3769, `KiwiCore+JumpList`) — and the
 /// arrival's screen-home
 /// stand-down (`StateCoordinator.screenHome`, #1362): the flag
 /// TRAVELS with the window and survives a re-file, so a flag

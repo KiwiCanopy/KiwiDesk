@@ -123,6 +123,10 @@ struct FloatFlagReaderCensusTests {
         "App/KiwiCore+SpaceBarItems.swift": [.ruledToStay: 3],
         // The on-window floating mark, the badge's twin (#1799).
         "App/KiwiCore+StickyMarks.swift": [.ruledToStay: 1],
+        // KiwiHub's row mark, the on-window mark's in a row (#3769),
+        // and the entry's own field.
+        "App/KiwiCore+JumpList.swift": [.ruledToStay: 1],
+        "App/JumpEntry.swift": [.identity: 1],
         // The bar menu's Float/Tile label and submenu ticks name
         // the flag their verbs write (#1518, as #1697).
         "App/KiwiCore+BarWindowMenus.swift": [.ruledToStay: 2],

@@ -143,11 +143,15 @@ struct JumpRowView: View {
                 .truncationMode(.tail)
                 .frame(minWidth: Self.titleMinWidth, alignment: .leading)
             Spacer(minLength: 12)
-            trailing
-                .font(.callout)
-                .foregroundStyle(secondaryInk)
-                .lineLimit(1)
-                .layoutPriority(1)
+            // The state mark stays put under ⇧, ⌥ and a refusal.
+            HStack(spacing: 8) {
+                JumpRowMarkGlyph(entry: match.entry)
+                trailing
+            }
+            .font(.callout)
+            .foregroundStyle(secondaryInk)
+            .lineLimit(1)
+            .layoutPriority(1)
             if showsNumber, let number {
                 Text(verbatim: Self.digitChord(number, shiftHeld, optionHeld))
                     .font(.callout.monospacedDigit())
