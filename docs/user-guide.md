@@ -1337,15 +1337,22 @@ Under a row, the screen its Desktop is on — for a *not present*
 row, the screen it was last seen on.
 
 :::unreleased
-With profiles saved for more than one screen count, a **Screen
-count** menu tops the card, set to your connected screens; the
-card shows that count's bindings, and a pick binds a profile for
-that count alone ([a binding fires only for its profile's screen
+Where your profiles and your connected screens make more than one
+screen count, a **Screen count** menu tops the card, set to your
+connected screens; the card shows that count's bindings, and a pick
+binds a profile for that count alone ([a binding fires only for
+its profile's screen
 count](spaces-and-desktops.md#the-main-screen-chooses-the-profile)).
 :::
 
 A bound name no saved profile carries sits in a last *Couldn't
 load* group; None clears it.
+
+:::unreleased
+A binding for a screen count none of your profiles knows is listed
+under that count below the others, whichever count is picked; None
+clears it.
+:::
 
 **A binding fires when its Desktop becomes current on your main
 screen** (the one with the menu bar) and it holds a profile saved

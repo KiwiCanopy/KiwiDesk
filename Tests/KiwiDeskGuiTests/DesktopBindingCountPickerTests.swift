@@ -15,13 +15,11 @@ struct DesktopBindingCountPickerTests {
     private func counts(
         leading: Int?,
         others: [Int],
-        unknown: Bool = false,
         connected: Int? = nil
     ) -> BindingCounts {
         BindingCounts(
             leading: leading,
             others: others,
-            displaysUnknown: unknown,
             connected: connected
         )
     }
@@ -48,7 +46,7 @@ struct DesktopBindingCountPickerTests {
         )
         #expect(
             ProfilesFamilyRows.countChoices(
-                counts(leading: nil, others: [1, 2], unknown: true)
+                counts(leading: nil, others: [1, 2])
             ) == [1, 2]
         )
         // One count known and connected: one choice, so no menu.
@@ -170,6 +168,18 @@ struct DesktopBindingCountPickerTests {
                 resolver: resolver
             )
         )
+        // Listed under its count, never as a missing profile.
+        let groups = ProfilesFamilyRows.bindingGroups(
+            rows: card.desktopRows,
+            counts: counts,
+            resolver: resolver
+        )
+        guard case .orphans(let orphans)? = groups.last else {
+            Issue.record("no orphan group")
+            return
+        }
+        #expect(orphans.map(\.strayCount) == [4])
+        #expect(orphans.map(\.unreadable) == [false])
         #expect(card.boundName(key: live, slot: .orphan("Laptop")) != nil)
         card.write(nil, key: live, slot: .orphan("Laptop"))
         let left = try #require(model.config.profileBindings[live])
@@ -257,6 +267,8 @@ struct DesktopBindingCountPickerTests {
         #expect(menu.contains("Text(countTitle(count)).tag(count)"))
         #expect(menu.contains("spokenValue:countTitle(shown)"))
         #expect(menu.contains("ifcount==counts.connected{"))
+        #expect(card.contains("!$0.unreadable&&$0.strayCount==nil"))
+        #expect(card.contains("SettingsGroupHeader(countTitle(count))"))
         let write = try squashed("DesktopsGroup+Write.swift")
         #expect(write.contains("ProfilesFamilyRows.isOrphan("))
     }

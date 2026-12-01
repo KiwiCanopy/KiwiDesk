@@ -24222,7 +24222,7 @@ lists the connected count first as *For your N screens*, then each
 count a saved profile knows, and opens on the connected count, so
 what it shows on arrival is what fires; the cost accepted is that
 the other counts are hidden until picked. It draws only with two or
-more counts, so a single-count user still sees the card unchanged
+more choices, so a single-count user still sees the card unchanged
 and headerless; the connected count's caption draws only while that
 count is picked, and the *Couldn't load* group stays below
 whatever is picked, since it belongs to no count.

@@ -158,13 +158,32 @@ struct DesktopsGroup: View {
             // Core's verdict (#2324 ruling 10): a profile that is
             // gone reads as missing, a file that exists and will
             // not decode as "Couldn't load".
+            // A saved profile pinned to a count no profile knows is
+            // listed under that count, never as missing (#3644).
             let unreadable = orphans.filter(\.unreadable)
-            let missing = orphans.filter { !$0.unreadable }
+            let missing = orphans.filter {
+                !$0.unreadable && $0.strayCount == nil
+            }
+            let stray = orphans.filter {
+                !$0.unreadable && $0.strayCount != nil
+            }
             if !missing.isEmpty {
                 SettingsGroupHeader(
                     L("desktops.missing.title", "Missing profiles")
                 )
                 ForEach(missing, id: \.self) { orphan in
+                    orphanRow(orphan.row, profile: orphan.profile)
+                }
+            }
+            ForEach(
+                Array(Set(stray.compactMap(\.strayCount))).sorted(),
+                id: \.self
+            ) { count in
+                SettingsGroupHeader(countTitle(count))
+                ForEach(
+                    stray.filter { $0.strayCount == count },
+                    id: \.self
+                ) { orphan in
                     orphanRow(orphan.row, profile: orphan.profile)
                 }
             }

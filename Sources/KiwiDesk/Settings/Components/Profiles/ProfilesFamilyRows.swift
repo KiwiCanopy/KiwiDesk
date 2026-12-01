@@ -46,10 +46,6 @@ enum BindingGroup: Hashable {
 struct BindingCounts: Hashable {
     let leading: Int?
     let others: [Int]
-    /// Nothing leads because there is no display reading yet —
-    /// Core's `.displaysUnknown` — rather than because no
-    /// profile is saved for the connected count.
-    let displaysUnknown: Bool
     /// The connected count, nil with no display reading — Core's
     /// fit judgement, the one reading the card's menu, titles and
     /// caption take (#3644).
@@ -65,6 +61,9 @@ struct OrphanBinding: Hashable {
     /// Core read the profile's file and it will not decode; else it
     /// is missing (#2324).
     var unreadable = false
+    /// The profile is saved, but its entry is pinned to this count,
+    /// which no saved profile knows (#3644).
+    var strayCount: Int? = nil
 }
 
 /// Instance representing expanded row in Profiles census (#678).
@@ -219,18 +218,11 @@ struct ProfilesFamilyRows {
         connected: Int
     ) -> BindingCounts {
         let counts = Set(profiles.flatMap(\.counts)).sorted()
-        var leading: Int?
-        var unknown = false
-        for count in counts where leading == nil {
-            switch DesktopBindingRefusal.of(
-                profileCounts: [count],
+        let leading = counts.first {
+            DesktopBindingRefusal.of(
+                profileCounts: [$0],
                 connected: connected
-            ) {
-            case nil: leading = count
-            case .displaysUnknown?: unknown = true
-            case .screenCount?, .unreadable?, .otherSetups?, .missing?:
-                break
-            }
+            ) == nil
         }
         let fits =
             DesktopBindingRefusal.of(
@@ -240,7 +232,6 @@ struct ProfilesFamilyRows {
         return BindingCounts(
             leading: leading,
             others: counts.filter { $0 != leading },
-            displaysUnknown: unknown,
             connected: fits ? connected : nil
         )
     }

@@ -23,7 +23,11 @@ extension ProfilesFamilyRows {
                     profile: name,
                     unreadable: orphans.contains {
                         $0.name == name && resolver.isUnreadable($0)
+                    },
+                    strayCount: orphans.filter {
+                        $0.name == name && resolver.name(of: $0) != nil
                     }
+                    .compactMap(\.count).min()
                 )
             }
         }
