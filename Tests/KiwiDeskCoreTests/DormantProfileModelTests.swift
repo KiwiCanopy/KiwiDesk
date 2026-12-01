@@ -113,8 +113,6 @@ struct DormantProfileModelTests {
         #expect(profile.filingCount(connected: 2) == 0)
         #expect(profile.sets(count: 0).isEmpty)
         #expect(Profile.spelled(profile.screenCounts) == "0")
-        #expect(DesktopBinding.overlap([0], profile.screenCounts))
-        #expect(!DesktopBinding.overlap([1], profile.screenCounts))
         let dual = Profile(
             name: "dual",
             monitorSets: [MonitorSet(monitors: ["A:1x1", "B:1x1"])],

@@ -127,8 +127,23 @@ extension KiwiCore {
             preferring: liveProfileRef
         )
         if ranked.isEmpty, !binding.entries.isEmpty {
+            if connected == 0 { return .failure(.displaysUnknown) }
+            // Bound only for other counts (#3644): the entries'
+            // counts are the census, read off the record.
+            let here: Set<[String]?> = [
+                nil, DesktopBinding.Entry.canonical(liveFingerprints),
+            ]
+            let counted = binding.entries.filter {
+                here.contains($0.setup) && $0.count != nil
+            }
+            guard !counted.isEmpty else { return .failure(.otherSetups) }
             return .failure(
-                connected == 0 ? .displaysUnknown : .otherSetups
+                .screenCount(
+                    saved: counted.map {
+                        .init(name: $0.name, counts: [$0.count ?? 0])
+                    },
+                    connected: connected
+                )
             )
         }
         var saved: [DesktopBindingRefusal.SavedCount] = []
@@ -189,7 +204,8 @@ extension KiwiCore {
     }
 
     /// The entry a bind of `name` files: by the id of the profile
-    /// saved under that name, else pending (#2324).
+    /// saved under that name, else pending (#2324), unpinned —
+    /// `promotePendingBindings` pins it (#3644).
     func bindingEntry(
         named name: String,
         setup: [String]? = nil
@@ -197,12 +213,33 @@ extension KiwiCore {
         DesktopBinding.Entry(id: pendingID(name), name: name, setup: setup)
     }
 
+    /// Files `bind_profile_to_desktop`'s entries on `binding`: one
+    /// per count the profile knows now, or one left unpinned for a
+    /// profile not saved yet (#3644); a scoped entry carries its
+    /// setup's count.
+    func fileBinding(
+        of name: String,
+        setup: [String]?,
+        into binding: inout DesktopBinding
+    ) {
+        let entry = bindingEntry(named: name, setup: setup)
+        let counts = entry.count.map { [$0] } ?? bindingCounts(of: entry)
+        for filed in counts?.sorted().map(entry.pinnedToCount) ?? [entry] {
+            binding.bind(filed)
+        }
+    }
+
     /// The screen counts an entry's profile knows, nil where it has
-    /// no readable profile — the binding algebra's `countOf`.
-    func bindingCount(of entry: DesktopBinding.Entry) -> Set<Int>? {
-        guard case .profile(let file) = bindingResolution(of: entry)
+    /// no readable profile or knows none — what the pin reads
+    /// (#3644). A profile that knows no screen reads count 0, which
+    /// no entry may be pinned to.
+    func bindingCounts(of entry: DesktopBinding.Entry) -> Set<Int>? {
+        guard case .profile(let file) = bindingResolution(of: entry),
+            let counts = (try? profiles.read(name: file))?.screenCounts
+                .filter({ $0 >= 1 }),
+            !counts.isEmpty
         else { return nil }
-        return (try? profiles.read(name: file))?.screenCounts
+        return counts
     }
 
     /// The live profile as a binding names it, from adoption state.

@@ -9855,6 +9855,15 @@ first, and the one saved for as many screens as are connected
 loads; a call with a profile of the same count replaces it. A
 profile not saved yet replaces any other not saved yet.
 
+:::unreleased
+Each binding is for one screen count. A call binds the profile for
+every screen count it knows at that moment, one binding per count; a
+count the profile learns later is not added. A profile not saved yet
+is bound for the counts it knows once it is saved. A binding saved
+before this release stays on the screen count its profile had when
+KiwiDesk first loads it.
+:::
+
 ```lua
 -- Desktop 3 docked and undocked: one profile per screen count,
 -- for all setups.

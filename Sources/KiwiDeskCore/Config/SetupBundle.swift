@@ -139,7 +139,9 @@ public struct SetupBundle: Codable, Sendable, Equatable {
     /// (#3648); a restore seeds no Mac's default from one.
     /// 59 = a bundle's `[Profile]` names each screen number's screen
     /// count and keeps a pin per count (#3644).
-    public static let currentFormat = 59
+    /// 60 = a bundle's `profile_bindings` entries name their screen
+    /// count (#3644); no step, as `DesktopBindingsFile` 2.
+    public static let currentFormat = 60
 
     public let format: Int
 

@@ -7,7 +7,12 @@ import Foundation
 /// whole and never touches `machine.json`.
 public struct DesktopBindingsFile: Codable, Equatable, Sendable {
     /// 1 = `profile_bindings` (#2324).
-    public static let currentFormat = 1
+    /// 2 = an entry names the screen count it binds for
+    /// (`screen_count`, #3644), so an older build refuses the file
+    /// rather than firing a binding at every count. No step: a
+    /// format-1 entry reads unpinned, and `promotePendingBindings`
+    /// pins it to its profile's counts at the first load.
+    public static let currentFormat = 2
 
     public var format = DesktopBindingsFile.currentFormat
     /// `GuiConfig.profileBindings`.

@@ -73,8 +73,7 @@ extension KiwiCore {
         }) {
             binding.screen = screen
         }
-        let entry = bindingEntry(named: profile, setup: setup)
-        binding.bind(entry, countOf: bindingCount(of:))
+        fileBinding(of: profile, setup: setup, into: &binding)
         desktopBindings[key] = binding
         if !profiles.list().contains(profile) {
             onLog(

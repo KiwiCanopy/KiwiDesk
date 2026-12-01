@@ -525,15 +525,22 @@ The obligations that fall on a change here:
 
 ## A Desktop binding is a per-count, per-scope LIST, judged at the gate (#1436, #1609)
 
-`DesktopBinding.entries` lists (profile, scope) entries — the
+`DesktopBinding.entries` lists (profile, count, scope) entries — the
 profile named by id, as *A binding names its profile by id* below
 states — the scope the sorted screen fingerprints of one setup,
-nil for all setups —
-and never a count beside them: the counts are each profile's own
-`screenCounts` (#3644), and a writer that wants one stored
-re-argues the design entry rather than adding a field. It is read by
+nil for all setups, and the count the screen count the entry binds
+for, a scoped entry's its setup's length (#3644). A nil count is
+an entry not pinned yet — stored before counts, or bound before its
+profile existed — which answers for every count its profile knows
+until it is pinned; pin one only in
+`DesktopBinding.promote`, run by `promotePendingBindings`, to the
+counts its profile knows then, and file a fresh entry per count
+only at the bind verb, so a binding never follows a count its
+profile learns later (`DesktopBindingWriterSeamTests` ▸
+`pinHasTwoHomes`, `DesktopBindingCountPinTests`). It is read by
 `boundProfile(of:)`, the one gate, in the one rank
-`DesktopBinding.ranked(for:preferring:)` gives — entries scoped to
+`DesktopBinding.ranked(for:preferring:)` gives — entries of the
+connected count, those scoped to
 the connected setup, then those for all setups, each tier with the
 LIVE profile first where listed and then binding order, an entry
 scoped to another setup not ranked at all — picking the first
@@ -545,7 +552,7 @@ elsewhere (`DesktopBindingPerCountTests` ▸ `gatePicksTheFit`,
 `DesktopBindingScopeGateTests` ▸ `specificOutranksAll`,
 `otherSetupsStandAside`; `DesktopBindingSlotWriteTests` ▸
 `pickerPrefersTheLiveEntry`) — a slot's picker reading one tier of
-that rank through `ranked(scope:preferring:)`, never a hand copy
+that rank through `ranked(count:scope:preferring:)`, never a hand copy
 of the live-first rule. The gate outranks the setup's holder
 (#1530, `DesktopBindingScopeGateTests` ▸ `readingNamesTheHolder`)
 — ruled in `docs/design-decisions.md` ▸ Profiles, not restated
@@ -562,9 +569,9 @@ what the gate reads, re-reads them through
 `refreshBindingReadings`; a scope names a setup of its profile's
 known counts, the verb refusing any other since it could never
 fire (`DesktopBindingScopeGateTests` ▸ `verbTakesScreens`); a
-writer files through `DesktopBinding.bind(_:countOf:)` — a count
-in common AND same scope replaces, anything else adds, an unsaved
-name replaces an unsaved name of the same scope
+writer files through `DesktopBinding.bind(_:)` — the same count
+AND scope replaces, anything else adds, an unpinned entry replaces
+an unpinned one of the same scope
 (`recordAlgebra`, `verbAddsAndReplaces`;
 `DesktopBindingScopeModelTests` ▸ `overlapReplaces`,
 `unbindIsScoped`, `renameKeepsScope`) — the entries are never

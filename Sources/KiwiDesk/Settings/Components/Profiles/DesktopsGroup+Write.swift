@@ -33,10 +33,11 @@ extension DesktopsGroup {
         case .count(let count, let setup):
             let resolver = bindingResolver
             return record.ranked(
+                count: count,
                 scope: setup,
                 preferring: resolver.live(model.activeProfile)
             )
-            .first { resolver.counts(of: $0)?.contains(count) == true }
+            .first
             .map(resolver.shownName)
         case .orphan(let name):
             return orphanKeys(record, name).isEmpty ? nil : name
@@ -103,17 +104,12 @@ extension DesktopsGroup {
         }
         let resolver = bindingResolver
         switch (slot, profile) {
-        case (.count(_, let setup), let profile?):
+        case (.count(let count, let setup), let profile?):
             record.bind(
-                resolver.entry(named: profile, setup: setup),
-                countOf: resolver.counts(of:)
+                resolver.entry(named: profile, setup: setup, count: count)
             )
         case (.count(let count, let setup), nil):
-            record.unbind(
-                count: count,
-                setup: setup,
-                countOf: resolver.counts(of:)
-            )
+            record.unbind(count: count, setup: setup)
         case (.orphan(let name), _):
             for key in orphanKeys(record, name) { record.unbind(key) }
         }

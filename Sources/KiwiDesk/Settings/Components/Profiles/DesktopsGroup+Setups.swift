@@ -71,11 +71,9 @@ extension DesktopsGroup {
     /// setups or more — with one, there is nothing to add — or the
     /// record already scopes one of that count (#1609).
     func offersSetups(count: Int, row: DesktopRow) -> Bool {
-        let resolver = bindingResolver
-        return (model.bindableSetups[count]?.count ?? 0) >= 2
+        (model.bindableSetups[count]?.count ?? 0) >= 2
             || row.binding?.entries.contains {
-                $0.setup != nil
-                    && resolver.counts(of: $0)?.contains(count) == true
+                $0.setup != nil && $0.count == count
             } == true
     }
 
