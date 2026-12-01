@@ -56,7 +56,7 @@ struct DesktopBindingGroupTests {
                 == BindingCounts(
                     leading: 2,
                     others: [1, 3],
-                    displaysUnknown: false
+                    connected: 2
                 )
         )
         #expect(docked.all == [2, 1, 3])
@@ -68,8 +68,7 @@ struct DesktopBindingGroupTests {
             unknown
                 == BindingCounts(
                     leading: nil,
-                    others: [1, 2, 3],
-                    displaysUnknown: true
+                    others: [1, 2, 3]
                 )
         )
         // A count no profile is saved for is no group at all,
@@ -83,7 +82,7 @@ struct DesktopBindingGroupTests {
                 == BindingCounts(
                     leading: nil,
                     others: [2],
-                    displaysUnknown: false
+                    connected: 1
                 )
         )
     }
@@ -141,8 +140,7 @@ struct DesktopBindingGroupTests {
             rows: listed,
             counts: BindingCounts(
                 leading: 1,
-                others: [2],
-                displaysUnknown: false
+                others: [2]
             ),
             resolver: resolver
         )
@@ -178,8 +176,7 @@ struct DesktopBindingGroupTests {
             rows: listed,
             counts: BindingCounts(
                 leading: 2,
-                others: [1, 3],
-                displaysUnknown: false
+                others: [1, 3]
             ),
             resolver: BindingResolver(counts: counts)
         )
@@ -201,8 +198,7 @@ struct DesktopBindingGroupTests {
             ]),
             counts: BindingCounts(
                 leading: 1,
-                others: [],
-                displaysUnknown: false
+                others: []
             ),
             resolver: BindingResolver(counts: counts)
         )
@@ -306,8 +302,8 @@ struct DesktopBindingGroupTests {
         // stands down with no display reading (#1436 review).
         #expect(
             card.contains(
-                "ifcounts.leading==nil,!counts.displaysUnknown{"
-                    + "caption(noProfileForCount)"
+                "ifcounts.leading==nil,letconnected=counts.connected,"
+                    + "shownCount==connected{caption(noProfileForCount)"
             )
         )
         let row = try squashed("DesktopsGroup+Write.swift")

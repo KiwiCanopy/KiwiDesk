@@ -11,6 +11,9 @@ import SwiftUI
 struct DesktopsGroup: View {
     @ObservedObject var model: SettingsModel
     @State private var expanded: Bool
+    /// The Screen count menu's pick; nil shows the connected
+    /// count (#3644).
+    @State var pickedCount: Int?
 
     init(model: SettingsModel) {
         self.model = model
@@ -56,6 +59,7 @@ struct DesktopsGroup: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                countMenu
                 rows.modifier(GreyOut(active: reason != nil))
                 if let reason {
                     Text(ProfilesGateHelp.sentence(for: reason))
@@ -119,19 +123,21 @@ struct DesktopsGroup: View {
         )
     }
 
-    /// The count groups, then the orphans (#1436). A group
-    /// whose count has no saved profile is not drawn — a
-    /// None-only picker is a dead control — so a connected count
-    /// with none takes the caption in its place; with no display
-    /// reading at all there is no connected count to speak of.
+    /// The shown count's group, then the orphans (#1436, #3644).
+    /// A count with no saved profile has no group — a None-only
+    /// picker is a dead control — so the connected count with
+    /// none takes the caption in its place while it is shown; with
+    /// no display reading there is no connected count to speak of.
     @ViewBuilder private var rows: some View {
         if desktopRows.isEmpty {
             emptyHint
         } else {
-            if counts.leading == nil, !counts.displaysUnknown {
+            if counts.leading == nil, let connected = counts.connected,
+                shownCount == connected
+            {
                 caption(noProfileForCount)
             }
-            ForEach(groups, id: \.self) { group in
+            ForEach(shownGroups, id: \.self) { group in
                 groupView(group)
             }
         }
@@ -142,7 +148,9 @@ struct DesktopsGroup: View {
     ) -> some View {
         switch group {
         case .count(let count, let leads, let rows):
-            if drawsHeaders { header(forCount: count, leads: leads) }
+            if drawsHeader(leads: leads) {
+                SettingsGroupHeader(countTitle(count)).padding(.top, 4)
+            }
             ForEach(rows, id: \.key) { row in
                 desktopBlock(row, count: count, leads: leads)
             }
@@ -150,13 +158,32 @@ struct DesktopsGroup: View {
             // Core's verdict (#2324 ruling 10): a profile that is
             // gone reads as missing, a file that exists and will
             // not decode as "Couldn't load".
+            // A saved profile pinned to a count no profile knows is
+            // listed under that count, never as missing (#3644).
             let unreadable = orphans.filter(\.unreadable)
-            let missing = orphans.filter { !$0.unreadable }
+            let missing = orphans.filter {
+                !$0.unreadable && $0.strayCount == nil
+            }
+            let stray = orphans.filter {
+                !$0.unreadable && $0.strayCount != nil
+            }
             if !missing.isEmpty {
                 SettingsGroupHeader(
                     L("desktops.missing.title", "Missing profiles")
                 )
                 ForEach(missing, id: \.self) { orphan in
+                    orphanRow(orphan.row, profile: orphan.profile)
+                }
+            }
+            ForEach(
+                Array(Set(stray.compactMap(\.strayCount))).sorted(),
+                id: \.self
+            ) { count in
+                SettingsGroupHeader(countTitle(count))
+                ForEach(
+                    stray.filter { $0.strayCount == count },
+                    id: \.self
+                ) { orphan in
                     orphanRow(orphan.row, profile: orphan.profile)
                 }
             }
@@ -171,33 +198,11 @@ struct DesktopsGroup: View {
         }
     }
 
-    /// Headers only where there is more than one group to tell
-    /// apart, or where the one drawn is not the leading one — a
-    /// single-count user sees the card unchanged.
-    private var drawsHeaders: Bool {
-        guard groups.count == 1, case .count(_, let leads, _) = groups[0]
-        else { return true }
-        return !leads
-    }
-
-    private func header(forCount count: Int, leads: Bool) -> some View {
-        let title: String
-        if leads {
-            title =
-                count == 1
-                ? L("presets.for_your.one", "For your 1 screen")
-                : L(
-                    "presets.for_your.many",
-                    "For your %1$d screens",
-                    count
-                )
-        } else {
-            title =
-                count == 1
-                ? L("desktops.for_count.one", "For 1 screen")
-                : L("desktops.for_count.many", "For %1$d screens", count)
-        }
-        return SettingsGroupHeader(title).padding(.top, 4)
+    /// A header only where no menu names the count and the one
+    /// group drawn is not the connected count's — a single-count
+    /// user sees the card unchanged.
+    private func drawsHeader(leads: Bool) -> Bool {
+        countChoices.count < 2 && !leads
     }
 
     private var emptyHint: some View {
@@ -249,16 +254,20 @@ struct DesktopsGroup: View {
     }
 
     /// The groups from the same derivation the census expands
-    /// (`ProfilesFamilyRows.bindingGroups`).
-    private var groups: [BindingGroup] {
-        ProfilesFamilyRows.bindingGroups(
-            rows: desktopRows,
-            counts: counts,
-            resolver: bindingResolver
+    /// (`ProfilesFamilyRows.bindingGroups`), narrowed to the
+    /// shown count.
+    private var shownGroups: [BindingGroup] {
+        ProfilesFamilyRows.groups(
+            ProfilesFamilyRows.bindingGroups(
+                rows: desktopRows,
+                counts: counts,
+                resolver: bindingResolver
+            ),
+            showing: shownCount
         )
     }
 
-    private var counts: BindingCounts {
+    var counts: BindingCounts {
         ProfilesFamilyRows.bindingCounts(
             profiles: model.profileSummaries,
             connected: model.displays.count

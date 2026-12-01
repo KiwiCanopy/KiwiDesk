@@ -37,7 +37,9 @@ struct DesktopBindingFitSeamTests {
             // asked of the one judgement (#1437's forward
             // obligation).
             profilesDir + "DesktopsGroup+Write.swift": 1,
-            profilesDir + "ProfilesFamilyRows.swift": 1,
+            // …and #3644: whether the connected count fits at all,
+            // the Screen count menu's first choice.
+            profilesDir + "ProfilesFamilyRows.swift": 2,
         ]
     }
 

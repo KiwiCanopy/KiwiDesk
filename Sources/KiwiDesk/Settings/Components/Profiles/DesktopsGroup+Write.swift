@@ -42,21 +42,26 @@ extension DesktopsGroup {
             .first { $0.count == count }
             .map(resolver.shownName)
         case .orphan(let name):
-            return orphanKeys(record, name).isEmpty ? nil : name
+            return orphans(record, name).isEmpty ? nil : name
         }
     }
 
     /// The entries an orphan row labelled `name` stands for: bound
-    /// under that label and naming no saved profile.
-    func orphanKeys(
+    /// under that label and drawn by no count group.
+    func orphans(
         _ record: DesktopBinding,
         _ name: String
-    ) -> [DesktopBinding.Entry.Key] {
+    ) -> [DesktopBinding.Entry] {
         let resolver = bindingResolver
+        let counts = counts
         return record.entries.filter {
-            $0.name == name && resolver.name(of: $0) == nil
+            $0.name == name
+                && ProfilesFamilyRows.isOrphan(
+                    $0,
+                    counts: counts,
+                    resolver: resolver
+                )
         }
-        .map(\.key)
     }
 
     /// `bound` by key, for a test that holds no row.
@@ -113,7 +118,16 @@ extension DesktopsGroup {
         case (.count(let count, let setup), nil):
             record.unbind(count: count, setup: setup)
         case (.orphan(let name), _):
-            for key in orphanKeys(record, name) { record.unbind(key) }
+            // A profile that still resolves keeps its entries at
+            // the counts it knows, so only the stray count goes;
+            // that count no profile knows binds nothing else.
+            for entry in orphans(record, name) {
+                if resolver.name(of: entry) == nil {
+                    record.unbind(entry.key)
+                } else if let count = entry.count {
+                    record.unbind(count: count, setup: entry.setup)
+                }
+            }
         }
         defer { model.refreshBindingReadings() }
         guard !record.entries.isEmpty else {

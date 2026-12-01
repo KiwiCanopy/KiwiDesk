@@ -479,6 +479,7 @@
   "desktops.scope.others.many": "Все остальные конфигурации с числом экранов: %1$d",
   "desktops.scope.others.one": "Все остальные конфигурации с 1 экраном",
   "desktops.scope.remove": "Убрать профиль для конфигурации экранов %1$@",
+  "desktops.screen_count": "Число экранов",
   "desktops.title": "Профили по рабочим столам macOS",
   "destination.ai": "ИИ",
   "destination.app_rules": "Правила приложений",

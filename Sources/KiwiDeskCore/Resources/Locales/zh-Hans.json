@@ -479,6 +479,7 @@
   "desktops.scope.others.many": "其他所有含 %1$d 台显示器的屏幕组合",
   "desktops.scope.others.one": "其他所有含 1 台显示器的屏幕组合",
   "desktops.scope.remove": "移除 %1$@ 下的描述文件",
+  "desktops.screen_count": "显示器数量",
   "desktops.title": "每个 macOS 桌面的描述文件",
   "destination.ai": "AI",
   "destination.app_rules": "App 规则",

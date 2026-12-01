@@ -24,7 +24,9 @@ struct SettingsCatalogDrawerTests {
         "shortcuts.tracks.move",
         // Profiles per macOS Desktop: one binding row per Desktop,
         // `.dynamic`, since the switch cue left for Shortcuts ▸
-        // macOS Desktops (#2655).
+        // macOS Desktops (#2655). A row under a count the Screen
+        // count menu does not show is undrawn (#3644): a child
+        // landing there owes the landing a pick of its count.
         "desktops.title",
         // Maximize's screen shapes not connected (#3062): each row
         // is a shape, and its cells are the card's own columns.

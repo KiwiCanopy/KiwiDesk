@@ -479,6 +479,7 @@
   "desktops.scope.others.many": "All other screen setups with %1$d screens",
   "desktops.scope.others.one": "All other screen setups with 1 screen",
   "desktops.scope.remove": "Remove the profile for %1$@",
+  "desktops.screen_count": "Screen count",
   "desktops.title": "Profiles per macOS Desktop",
   "destination.ai": "AI",
   "destination.app_rules": "App Rules",
