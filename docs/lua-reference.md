@@ -263,15 +263,16 @@ sharing its track, the window trades places with the one focus
 lands on. Under `all_screens` a row's window moves over to the
 next screen and nothing comes back: from Scrolling, Monocle or
 along a Track's track it enters the Space that screen shows, an
-empty one too, at the end nearest the press in Scrolling and
-Monocle, and where [`move_to_space`](#move_to_space) would put it
-in any other layout. A screen showing a full-screen Space refuses
-it. Across a row, across a Track's tracks, and in BSP, Stack and
-Grid it trades with the window that focus lands on in the next
-screen instead, and so does a sticky window that cannot change
-Space; a screen whose Space holds only floating windows is passed
-over. Focus follows the window, and a floating window stops at
-the edge. A swap that names its window moves no focus.
+empty one too. A Scrolling or Monocle row there that runs the
+way you pressed takes it at the end nearest the press; anywhere
+else it lands where [`move_to_space`](#move_to_space) would put
+it. A screen showing a full-screen Space refuses it. Across a
+row, across a Track's tracks, in BSP, Stack and Grid, and for a
+sticky window, it trades instead with the window that focus
+lands on in the next screen, passing over a screen whose Space
+holds only floating windows. Focus follows the window, and a
+floating window stops at the edge. A swap that names its
+window moves no focus.
 :::
 
 Where several windows tie, `swap` takes the first of them in

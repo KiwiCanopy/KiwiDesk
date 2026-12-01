@@ -52,45 +52,36 @@ extension KiwiCore {
 
     /// Moves a row's window into the Space the next screen in
     /// `hopOrder` shows — an empty one too, which focus's hop
-    /// skips — at the end nearest the press, through
-    /// `moveToSpace` and its refusals. Focus follows unless the
-    /// swap named its window (#2509). Nil leaves the trade:
-    /// no other screen, or a sticky window the move would refuse.
+    /// skips — at the end nearest the press, through the screen
+    /// moves' one door. Focus follows unless the swap named its
+    /// window (#2509). Nil leaves #3755's trade: no other screen,
+    /// or a sticky window, as ruled.
     func moveOverScreens(_ edge: FocusEdge) -> CommandResponse? {
         guard edge.swapping, edge.alongRow,
-            let here = state.workspaces.placement(of: edge.space.id)
+            state.windows[edge.focused]?.isSticky != true,
+            let (area, target) = hopAreas(
+                from: edge.space.id,
+                in: edge.direction,
+                band: edge.frame
+            ).first
         else { return nil }
-        let order = ScreenHop.hopOrder(
-            from: here,
-            in: edge.direction,
-            band: edge.frame,
-            among: placementFrames()
-        )
-        guard
-            let (area, target) = order.lazy.compactMap({ area in
-                self.state.workspaces.activeSpace(on: area).map {
-                    (area, $0)
-                }
-            }).first(where: { $0.1 != edge.space.id }),
-            stickyMoveBlock(edge.focused, to: target) == nil
-        else { return nil }
-        if let refusal = spaceMoveRefusal(edge.focused) {
-            return refusal
-        }
-        // A screen on a full-screen or system Space takes no
-        // window, as `move_to_display` refuses it (#3117).
-        guard screenShowsUserSpace(on: area.display) else {
-            let refusal = WindowActionRefusal.screenShowsFullScreen
-            cueWindowAction(refusal, on: edge.focused)
-            return .fail(refusal.logReason)
-        }
-        return moveToSpace(
-            edge.focused,
-            target,
+        let response = moveToScreen(
+            area,
+            window: edge.focused,
             follow: edge.origin == nil,
             at: state.workspaces[target].flatMap {
                 orderSide(of: $0, entering: edge.direction)
             }
         )
+        // The move reorders both rows, as the trade it stands in
+        // for does, so it arms that trade's restores (#150, #193).
+        let active = state.workspaces.activeSpace
+        if response.isSuccess,
+            active == edge.space.id || active == target
+        {
+            scheduleScrollingZOrderRestoreIfOverflowing()
+            scheduleTrackZOrderRestoreIfOverflowing()
+        }
+        return response
     }
 }

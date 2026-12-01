@@ -40,7 +40,11 @@ private func ids(_ raw: [UInt32]) -> [WindowID] {
 /// Space 1 (11, 12) lays out on a left screen no `NSScreen`
 /// backs, Spaces 2 (21, 22) and 3 (empty) on the host's main
 /// screen, so a screenless runner skips.
-@Suite("Swap moves a row's window over screens (#3756)", .serialized)
+@Suite(
+    "Swap moves a row's window over screens (#3756)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct SwapMoveOverScreensTests {
     private let left = DisplayID(9_998)
@@ -105,6 +109,8 @@ struct SwapMoveOverScreensTests {
         #expect(core.state.workspaces.lastFocused == WindowID(12))
     }
 
+    /// The back is also where any move appends; the front case
+    /// above is the one that tells the placement apart.
     @Test("a press toward the start enters at the back")
     func leftEntersAtTheBack() {
         guard let (core, _) = twoScreens("scrolling") else { return }
@@ -182,24 +188,40 @@ struct SwapMoveOverScreensTests {
         #expect(core.state.workspaces.activeSpace == SpaceID("1"))
     }
 
-    /// A global sticky window refuses every Space move; the row
-    /// falls back to the trade, whose own gate answers (#445).
+    /// A sticky window falls back to #3755's trade, as ruled: a
+    /// screen-sticky one trades onto the other screen, where a
+    /// move-over would send it alone.
     @Test("a sticky window falls back to the trade")
     func stickyTrades() throws {
         guard let (core, _) = twoScreens("scrolling") else { return }
         var sticky = try #require(core.state.windows[WindowID(12)])
+        sticky.stickyScope = .display
+        core.state.windows.upsert(sticky)
+        #expect(swap(core, "right").isSuccess)
+        #expect(members(core, "1") == ids([11, 21]))
+        #expect(members(core, "2") == ids([12, 22]))
+    }
+
+    /// A global sticky window meets the trade's own sticky gate,
+    /// which refuses; nothing moves.
+    @Test("a global sticky window is refused by the trade")
+    func globalStickyRefused() throws {
+        guard let (core, _) = twoScreens("scrolling") else { return }
+        var sticky = try #require(core.state.windows[WindowID(12)])
         sticky.stickyScope = .global
         core.state.windows.upsert(sticky)
-        _ = swap(core, "right")
+        #expect(!swap(core, "right").isSuccess)
         #expect(members(core, "1") == ids([11, 12]))
         #expect(members(core, "2") == ids([21, 22]))
     }
 
+    /// Pinned on the instance's seams, never the process-global
+    /// override `FullscreenStandDownTests` holds.
     @Test("a screen on a full-screen Space refuses the move")
     func fullScreenRefuses() {
         guard let (core, main) = twoScreens("scrolling") else { return }
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
-        NativeSpaces.currentSpaceIsUserOverride = { $0 != main }
+        core.desktopMemory.readDisplayUUID = { $0 == main ? "FS" : "U" }
+        core.desktopMemory.shownUserSpaces = ["FS": false, "U": true]
         let refused = swap(core, "right")
         #expect(
             refused.error

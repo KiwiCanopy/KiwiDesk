@@ -34,9 +34,7 @@ extension KiwiCore {
     }
 
     /// Files the focused window into the Space an area shows
-    /// (#3517). A screen on a native full-screen or system Space
-    /// takes no window, since that Space hides whatever is filed
-    /// under it.
+    /// (#3517).
     private func moveToScreen(
         _ area: PlacementID,
         follow: Bool
@@ -44,6 +42,20 @@ extension KiwiCore {
         guard let window = focusedWindowID else {
             return .fail("no focused window")
         }
+        return moveToScreen(area, window: window, follow: follow)
+    }
+
+    /// Files `window` into the Space an area shows, the one door
+    /// the screen moves and a row swap's move-over (#3756) share;
+    /// `placement` is `moveToSpace`'s. A screen on a native
+    /// full-screen or system Space takes no window, since that
+    /// Space hides whatever is filed under it.
+    func moveToScreen(
+        _ area: PlacementID,
+        window: WindowID,
+        follow: Bool,
+        at placement: SpawnPlacement? = nil
+    ) -> CommandResponse {
         // Ahead of the screen's verdict, so the window's own
         // refusal names it; `moveToSpace` asks again (#3119).
         if let refusal = spaceMoveRefusal(window) { return refusal }
@@ -55,6 +67,6 @@ extension KiwiCore {
         guard let shown = state.workspaces.activeSpace(on: area) else {
             return .fail("no Space on that screen")
         }
-        return moveToSpace(window, shown, follow: follow)
+        return moveToSpace(window, shown, follow: follow, at: placement)
     }
 }
