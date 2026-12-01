@@ -17,29 +17,48 @@ extension DesktopsGroup {
     }
 
     /// The menu's row, shown only with two or more choices. It
-    /// writes nothing, so it stays live on an inert card.
+    /// writes nothing, so it stays live on an inert card. The pop-up
+    /// is as wide as its widest choice, so a pick never moves it
+    /// (#3769). Real pop-ups measure it: a `Text` misses the chrome.
     @ViewBuilder var countMenu: some View {
         if !desktopRows.isEmpty, countChoices.count > 1,
             let shown = shownCount
         {
             let label = L("desktops.screen_count", "Screen count")
             DropdownRow(label: label, spokenValue: countTitle(shown)) {
-                Picker(
-                    label,
-                    selection: Binding(
-                        get: { shown },
-                        // The connected count is no pick: the card
-                        // follows a screen change while it shows.
-                        set: {
-                            pickedCount =
-                                $0 == countChoices.first ? nil : $0
-                        }
-                    )
-                ) {
-                    ForEach(countChoices, id: \.self) { count in
-                        Text(countTitle(count)).tag(count)
+                ZStack {
+                    ForEach(countChoices, id: \.self) {
+                        countPicker(label, .constant($0)).hidden()
                     }
                 }
+                .accessibilityHidden(true)
+                .overlay(alignment: .leading) {
+                    countPicker(
+                        label,
+                        Binding(
+                            get: { shown },
+                            // The connected count is no pick: the
+                            // card follows a screen change while it
+                            // shows.
+                            set: {
+                                pickedCount =
+                                    $0 == countChoices.first ? nil : $0
+                            }
+                        )
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+    }
+
+    private func countPicker(
+        _ label: String,
+        _ selection: Binding<Int>
+    ) -> some View {
+        Picker(label, selection: selection) {
+            ForEach(countChoices, id: \.self) { count in
+                Text(countTitle(count)).tag(count)
             }
         }
     }

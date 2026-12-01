@@ -272,6 +272,19 @@ struct DesktopBindingCountPickerTests {
         )
         #expect(menu.contains("Text(countTitle(count)).tag(count)"))
         #expect(menu.contains("spokenValue:countTitle(shown)"))
+        // As wide as its widest choice, so a pick never moves it
+        // (#3769): every choice measured hidden, the live pop-up
+        // laid over them at their width.
+        #expect(
+            menu.contains(
+                "ForEach(countChoices,id:\\.self){countPicker(label,"
+                    + ".constant($0)).hidden()}}.accessibilityHidden(true)"
+                    + ".overlay(alignment:.leading){countPicker("
+            )
+        )
+        #expect(
+            menu.contains(".frame(maxWidth:.infinity,alignment:.leading)")
+        )
         #expect(menu.contains("ifcount==counts.connected{"))
         #expect(card.contains("!$0.unreadable&&$0.strayCount==nil"))
         // The stray header with the list it heads: the count
