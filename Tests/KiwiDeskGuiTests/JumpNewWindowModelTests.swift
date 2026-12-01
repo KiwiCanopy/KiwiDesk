@@ -152,7 +152,9 @@ struct JumpNewWindowModelTests {
             slots.firstIndex { $0.role == .opener }
         )
         #expect(kept.contains(opener))
-        #expect(JumpFooter.collapseOrder.contains(.newWindow))
+        #expect(
+            JumpFooter.collapseOrder.joined().contains(WindowsHint.newWindow)
+        )
     }
 
     /// Every row and every app tile offers the VoiceOver action, and
