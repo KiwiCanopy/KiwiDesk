@@ -330,7 +330,7 @@ final class JumpPanelController: NSObject {
         model.onStripToggle = { [weak self] in
             DispatchQueue.main.async { self?.refit(animated: true) }
         }
-        // Refit after the outgoing scope's fade, which lays it out.
+        // Refit once the outgoing scope's fade stops laying it out.
         model.onScopeChange = { [weak self] in
             guard let self else { return }
             self.core.kiwiHubSideDidChange()  // the tap's hold (#3761)

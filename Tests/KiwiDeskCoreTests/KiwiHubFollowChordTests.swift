@@ -140,11 +140,14 @@ struct KiwiHubFollowChordTests {
             made.append(tap)
             return tap
         }
-        core.keys.bind(try #require(KeyCombo.parse("ctrl+return")), ref: 1)
         core.eventLoop.ownKeyWindow = { Self.hub(.desktops) }
         core.ownKeyWindowDidChange()
-        let ids = made.last?.rows.map(\.id) ?? []
-        #expect(!ids.contains(KeyboardTap.kiwiHubFollowID))
+        #expect(core.keys.modifierTapHold.takesFollowChord)
+        let armed = try #require(made.last)
+        #expect(armed.rows.map(\.id) == [KeyboardTap.kiwiHubFollowID])
+        core.keys.bind(try #require(KeyCombo.parse("ctrl+return")), ref: 1)
+        let ids = made.last?.stopped == true ? [] : made.last?.rows.map(\.id)
+        #expect(ids?.contains(KeyboardTap.kiwiHubFollowID) == false)
     }
 
     /// The recorder suspends the keys; a re-arm while suspended
@@ -170,5 +173,30 @@ struct KiwiHubFollowChordTests {
         core.keys.activate(core.keys.currentLayer)
         let tap = made.last
         #expect(tap?.rows.isEmpty == true || tap?.stopped == true)
+    }
+
+    /// With sides told apart a sided ⌃↩ rides the tap and wins its
+    /// own side, so the follow stays armed for the other.
+    @Test("a sided ⌃↩ leaves the follow its other side")
+    @MainActor
+    func sidedBindingKeepsTheOtherSide() throws {
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent("kiwi-follow-\(UUID().uuidString)")
+        )
+        var made: [FakeKeyboardTap] = []
+        core.keys.makeKeyboardTap = { consumers, fire, _ in
+            let tap = FakeKeyboardTap(consumers, fire)
+            made.append(tap)
+            return tap
+        }
+        core.keys.modifierSides = true
+        core.keys.bind(try #require(KeyCombo.parse("rctrl+return")), ref: 1)
+        core.eventLoop.ownKeyWindow = { Self.hub(.desktops) }
+        core.ownKeyWindowDidChange()
+        let ids = made.last?.rows.map(\.id) ?? []
+        #expect(ids.contains(KeyboardTap.kiwiHubFollowID))
+        #expect(ids.count == 2)
     }
 }

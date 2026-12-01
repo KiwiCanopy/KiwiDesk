@@ -42,8 +42,9 @@ extension KeybindingManager {
         }
     }
 
-    /// Whether the current layer binds ⌃↩, either side, as a row
-    /// or a leader.
+    /// Whether the current layer answers ⌃↩ on both sides, as a row
+    /// or a leader: a sided one does so only while sides are off,
+    /// when Carbon reads it either-side; on, it wins its side alone.
     private func layerBindsFollowChord() -> Bool {
         let combos =
             Array(bindings(for: currentLayer).keys)
@@ -51,6 +52,7 @@ extension KeybindingManager {
         return combos.contains {
             $0.keyCode == UInt32(kVK_Return)
                 && $0.modifiers.unsided == .control
+                && (!modifierSides || !$0.modifiers.isSided)
         }
     }
 }

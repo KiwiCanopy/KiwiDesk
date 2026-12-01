@@ -20,10 +20,13 @@ struct KiwiHubFollowWiringTests {
         )
     }
 
-    /// The balanced `{…}` body after `opener`'s first match.
-    private func body(after opener: String, in text: String) throws
-        -> String
-    {
+    /// The balanced `open`…`close` run after `opener`'s first match.
+    private func body(
+        after opener: String,
+        in text: String,
+        open: Character = "{",
+        close: Character = "}"
+    ) throws -> String {
         let range = try #require(text.range(of: opener))
         let chars = Array(text)
         var cursor = text.distance(
@@ -34,8 +37,8 @@ struct KiwiHubFollowWiringTests {
             SourceScan.balanced(
                 chars,
                 from: &cursor,
-                open: "{",
-                close: "}"
+                open: open,
+                close: close
             )
         )
     }
@@ -53,7 +56,14 @@ struct KiwiHubFollowWiringTests {
         let reading = try source(
             "Sources/KiwiDeskCore/Events/EventLoop+RaiseStandDown.swift"
         )
-        #expect(reading.contains("as? KiwiHubSideReporting"))
+        let call = try body(
+            after: "return OwnKeyWindowReading",
+            in: reading,
+            open: "(",
+            close: ")"
+        )
+        #expect(call.contains("as? KiwiHubSideReporting"))
+        #expect(call.contains("kiwiHubSide: isKiwiHub"))
     }
 
     @Test("a side switch re-reads the hold")
