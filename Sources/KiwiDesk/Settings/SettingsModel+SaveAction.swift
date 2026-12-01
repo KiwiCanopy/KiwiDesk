@@ -27,9 +27,17 @@ extension SettingsModel {
         if coreHold != .running, core.isGuiManaged, globalsChanged {
             return .saveGlobalsOnly
         }
-        if activeProfile != nil { return .updateActiveProfile }
+        // A Save never writes the Starter: it names a profile of the
+        // user's own instead (#3644 ▸ newcomers ruling 5).
+        if activeProfile != nil, !starterLoaded {
+            return .updateActiveProfile
+        }
         return .saveAsNewProfile
     }
+
+    /// Whether the loaded profile is the Starter, from Core's
+    /// adoption state.
+    var starterLoaded: Bool { core.profiles.activeIsStarterSetup }
 
     /// The one primary Save (#2049): the footer's slot and the
     /// close / quit question both read these, so their verb, gate

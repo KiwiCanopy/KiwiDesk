@@ -135,7 +135,11 @@ struct ProfileSaveAsymmetryTests {
     @Test("buildProfile never fabricates the override diffs")
     func buildProfileHasNoDiffs() {
         let core = makeCore()
-        let built = core.buildProfile(name: "Work", modes: nil)
+        let built = core.buildProfile(
+            name: "Work",
+            modes: nil,
+            isStarterSetup: false
+        )
         #expect(built.layers == nil)
         #expect(built.appRules == nil)
         #expect(built.floatRules == nil)

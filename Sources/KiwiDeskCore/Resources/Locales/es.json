@@ -628,6 +628,7 @@
   "floating.mark.help": "Dibuja una pequeña marca en la esquina superior derecha de una ventana flotante, también en un espacio con el diseño %1$@. Una ventana que flota solo por el diseño de su espacio no recibe marca.",
   "footer.cancel": "Cancelar",
   "footer.default_profile_name": "Mi configuración",
+  "footer.name_your_profile": "Pon nombre a tu perfil",
   "footer.profile_name": "Nombre del perfil",
   "footer.revert": "Revertir cambios",
   "footer.save": "Guardar",

@@ -628,6 +628,7 @@
   "floating.mark.help": "Zeichnet eine kleine Markierung in der oberen rechten Ecke eines schwebenden Fensters — auch in einem Space mit dem Layout %1$@. Ein Fenster, das nur wegen des Layouts seines Space schwebt, erhält keine Markierung.",
   "footer.cancel": "Abbrechen",
   "footer.default_profile_name": "Mein Setup",
+  "footer.name_your_profile": "Profil benennen",
   "footer.profile_name": "Profilname",
   "footer.revert": "Änderungen verwerfen",
   "footer.save": "Sichern",

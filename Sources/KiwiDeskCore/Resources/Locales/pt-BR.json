@@ -628,6 +628,7 @@
   "floating.mark.help": "Desenha uma pequena marca no canto superior direito de uma janela flutuante, inclusive em um espaço com o layout %1$@. Uma janela que flutua só por causa do layout do seu espaço não recebe marca.",
   "footer.cancel": "Cancelar",
   "footer.default_profile_name": "Minha configuração",
+  "footer.name_your_profile": "Dê um nome ao seu perfil",
   "footer.profile_name": "Nome do perfil",
   "footer.revert": "Reverter alterações",
   "footer.save": "Salvar",

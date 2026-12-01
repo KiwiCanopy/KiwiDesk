@@ -809,7 +809,10 @@ The rungs, in order:
    the profile you last used here with that many screens runs,
    else the profile running now, else the Standard. Settings ▸
    Screens ▸ **New screens** sets this Mac's default instead of
-   asking.
+   asking. While the built-in Starter is your only profile,
+   nothing asks: the Starter rearranges itself for the new
+   screens, and the window starts with the first profile you
+   save.
    :::
 
 A profile saved for two *different* screens sorts after your

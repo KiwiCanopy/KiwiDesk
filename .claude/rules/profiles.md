@@ -340,6 +340,20 @@ change here:
   `liveStarterTitle()`, one asking about the resolving Standard
   alone `currentStandardTitle` — adoption state, never the file
   (`StarterShapeTests`, `StarterRescaleTests`).
+- **A user save never writes the Starter (#3644 ▸ newcomers
+  ruling 5).** Refuse it in `persistProfile`'s existing-profile
+  branch, never at a door, so `save_profile` from the CLI, Lua and
+  MCP, KiwiHub's Save as New and the Settings Save all meet it;
+  Keep (`keepLayouts`) refuses the same way and is not offered on
+  the Starter. `buildProfile` takes `isStarterSetup` from its
+  caller: true only at `applyStandard` of the Starter, false at
+  every user save. A profile of the user's own is one with the
+  flag false, read through `ProfileManager.ownProfiles` /
+  `hasOwnProfile`, which the newcomer gate in `handleMonitorChange`
+  and `boundAsk` and the New Screen Setup preselection share
+  (`StarterSaveRefusalTests`, `StarterNewcomerAskTests`). The
+  argument is `docs/design-decisions.md`'s #485 entry and its
+  #3644 amendment.
 - **Which entry point a call site takes is a rule, not a
   preference.** `StandardProfiles.workflows` is the
   hardware-agnostic list; `all(sizes:)` / `layouts(for:sizes:)`

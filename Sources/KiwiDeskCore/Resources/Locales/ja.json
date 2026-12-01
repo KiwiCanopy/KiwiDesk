@@ -628,6 +628,7 @@
   "floating.mark.help": "フローティングウインドウの右上隅に小さなマークを描画します。%1$@レイアウトのスペースにあるウインドウも対象です。スペースのレイアウトだけが理由でフローティングになっているウインドウには、マークは付きません。",
   "footer.cancel": "キャンセル",
   "footer.default_profile_name": "マイ設定",
+  "footer.name_your_profile": "プロファイルに名前を付ける",
   "footer.profile_name": "プロファイル名",
   "footer.revert": "変更を元に戻す",
   "footer.save": "保存",

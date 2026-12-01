@@ -124,7 +124,11 @@ struct ScreenFitApplyTests {
         let core = makeCore()
         try loadDesk(core)
         core.spacePins["2"] = wide.fingerprint
-        let built = core.buildProfile(name: "Copy", modes: nil)
+        let built = core.buildProfile(
+            name: "Copy",
+            modes: nil,
+            isStarterSetup: false
+        )
         #expect(
             built.spaceMonitorMap.view(count: 2)["2"]
                 == ScreenSlotKey(count: 2, number: 1)

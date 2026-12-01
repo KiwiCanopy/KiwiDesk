@@ -80,10 +80,7 @@ struct SettingsFooter: View {
             if namingNewProfile { model.namingEnded() }
         }
         .alert(
-            L(
-                "footer.save_as_new.title",
-                "Save as new profile"
-            ),
+            saveAsNewTitle,
             isPresented: $namingNewProfile
         ) {
             TextField(
@@ -190,6 +187,14 @@ struct SettingsFooter: View {
             .padding(.vertical, 10)
             .background(SettingsTheme.savePill)
         }
+    }
+
+    /// On the Starter the prompt names the user's first profile
+    /// (#3644 ▸ newcomers ruling 5).
+    private var saveAsNewTitle: String {
+        model.starterLoaded
+            ? L("footer.name_your_profile", "Name your profile")
+            : L("footer.save_as_new.title", "Save as new profile")
     }
 
     private var saveAsNewMessage: String {

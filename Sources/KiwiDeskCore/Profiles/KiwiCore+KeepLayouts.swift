@@ -8,10 +8,14 @@ extension KiwiCore {
     /// never which Spaces exist, their order or pins, and never a
     /// temporary or held Space. Non-adopting; an open draft's
     /// baseline follows through `onCapturedLive`. A no-op with no
-    /// profile live or nothing to keep.
+    /// profile live or nothing to keep. Keep is a user save, so it
+    /// refuses the Starter (#3644 ▸ newcomers ruling 5).
     public func keepLayouts() throws {
         guard let name = profiles.currentName else { return }
         var profile = try profiles.read(name: name)
+        guard !profile.isStarterSetup else {
+            throw ProfileSaveError.starterIsBuiltIn
+        }
         let declared = profile.declaredSpaces
         var kept = false
         for space in capturedSpaces

@@ -214,20 +214,18 @@ struct StarterRescaleTests {
         #expect(!core.isOnStarterBaseline)
     }
 
-    @Test("saving a recomposed ladder Standard stays the baseline")
-    func savingTransientLadderKeepsFlag() throws {
+    /// Re-ruled by #3644 (newcomers ruling 5): a save of the
+    /// recomposed Starter is the user's own profile.
+    @Test("saving a recomposed ladder Standard is the user's own")
+    func savingTransientLadderIsOwn() throws {
         let core = try onStarterBaseline()
         connect(core, [display(2, "B", x: 100)])
         core.handleMonitorChange()
         // A transient Starter Standard is on screen (5 spaces).
         #expect(core.profiles.currentStandard == "Starter")
-        // The user saves it under a new name.
         core.execute("save_profile", args: [.string("Both")])
-        // buildProfile tags it from currentStandard, so the saved
-        // profile is still the ladder baseline — a later change
-        // won't drop them to a workflow Standard.
-        #expect(try core.profiles.read(name: "Both").isStarterSetup)
-        #expect(core.isOnStarterBaseline)
+        #expect(!(try core.profiles.read(name: "Both").isStarterSetup))
+        #expect(!core.isOnStarterBaseline)
     }
 
     @Test("a reload on the transient ladder re-applies the ladder")

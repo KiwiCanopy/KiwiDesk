@@ -628,6 +628,7 @@
   "floating.mark.help": "Dessine une petite marque dans le coin supérieur droit d'une fenêtre flottante, y compris dans un espace en disposition %1$@. Une fenêtre qui flotte uniquement à cause de la disposition de son espace ne reçoit aucune marque.",
   "footer.cancel": "Annuler",
   "footer.default_profile_name": "Ma configuration",
+  "footer.name_your_profile": "Nommez votre profil",
   "footer.profile_name": "Nom du profil",
   "footer.revert": "Annuler les modifications",
   "footer.save": "Enregistrer",

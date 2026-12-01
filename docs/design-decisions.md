@@ -16151,6 +16151,26 @@ make `apply(composed:)` discard its assignment again — each
 reintroduces
 #485. (#485)
 
+*Amended (#3644, owner, 2026-11-30): a user save never writes the
+Starter.* The identity rule above holds unchanged: the Starter is
+the profile flagged `isStarterSetup`, it recomposes for new screens
+while it is the baseline, and it stays listed as a built-in. What
+changes is who may stamp and overwrite it. `buildProfile` now takes
+the flag from its caller — true only at `applyStandard` of the
+Starter, which the seed and the tour take — so a first save while a
+recomposed Starter Standard runs is the user's own profile, not a
+second Starter (the `currentStandard` read described above is
+retired). And `persistProfile` refuses an existing Starter, so
+`save_profile` from the CLI, Lua and MCP, KiwiHub's Save as New
+and Keep cannot overwrite it; the Settings Save reads "Save as New
+Profile…" while the Starter is loaded and names the user's first
+profile instead. Upgraders who already saved edits into the
+Starter keep them there; their next Save creates their own. A desk
+whose only profile is the Starter gets no New Screen Setup window:
+"a profile of their own" is any profile with `isStarterSetup`
+false, and until one exists the Starter recomposes silently, as
+macOS extends the desktop.
+
 **Nothing KiwiDesk writes may give an action a second chord in a
 layer; Lua may (#1797).** [Rationale] A Shortcuts row is one action
 in one layer, so a second chord for the same action is drawn

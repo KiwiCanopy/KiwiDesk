@@ -62,7 +62,9 @@ extension KiwiCore {
             space: id,
             live: drift.live,
             drifted: drift.drifted,
-            profile: profiles.currentName,
+            // No Keep onto the Starter, which no save writes (#3644).
+            profile: profiles.activeIsStarterSetup
+                ? nil : profiles.currentName,
             keepArmed: drift.keepArmed
         )
     }

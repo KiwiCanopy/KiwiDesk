@@ -58,7 +58,11 @@ struct LuaOverrideGuiManagedTests {
         try load(core, Self.ratioLua)
         try #require(core.isGuiManaged)
         try #require(rows(core).isEmpty)
-        var profile = core.buildProfile(name: "desk", modes: nil)
+        var profile = core.buildProfile(
+            name: "desk",
+            modes: nil,
+            isStarterSetup: false
+        )
         profile.settings.bsp.splitRatioH = 0.4
         _ = try core.saveProfile(profile)
         core.apply(profile: profile, cause: .explicit)
@@ -116,7 +120,11 @@ struct LuaOverrideGuiManagedTests {
         let core = try core()
         let lua = "kiwishelf.set_dim_factor(0.3)"
         try load(core, lua)
-        var profile = core.buildProfile(name: "desk", modes: nil)
+        var profile = core.buildProfile(
+            name: "desk",
+            modes: nil,
+            isStarterSetup: false
+        )
         // The follower's copy beside `gui.json`'s, as a look write
         // stamps both.
         profile.settings.kiwishelf.dimFactor = 0.6
@@ -136,7 +144,11 @@ struct LuaOverrideGuiManagedTests {
     @Test func sameValueIsSilent() throws {
         let core = try core()
         try load(core, Self.ratioLua)
-        let profile = core.buildProfile(name: "desk", modes: nil)
+        let profile = core.buildProfile(
+            name: "desk",
+            modes: nil,
+            isStarterSetup: false
+        )
         try #require(profile.settings.bsp.splitRatioH == 0.7)
         _ = try core.saveProfile(profile)
         core.apply(profile: profile, cause: .explicit)

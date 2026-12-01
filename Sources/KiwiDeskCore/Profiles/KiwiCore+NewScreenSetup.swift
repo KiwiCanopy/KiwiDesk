@@ -41,15 +41,18 @@ extension KiwiCore {
 
     /// The New Screen Setup window's preselection short of the
     /// Standard: last used with `count` screens, else the profile
-    /// running now, unless it is the starter desk.
+    /// running now where it is one of the user's own, never the
+    /// Starter (`ProfileManager.ownProfiles`, #3644).
     func preselectedProfile(
         count: Int
     ) -> (profile: Profile, why: String)? {
         if let last = profiles.lastProfile(count: count) {
             return (last, "last used profile")
         }
-        guard let active = profiles.active, !active.isStarterSetup,
-            let running = try? profiles.read(name: active.name)
+        guard let name = profiles.currentName,
+            let running = profiles.ownProfiles.first(where: {
+                $0.name == name
+            })
         else { return nil }
         return (running, "running profile")
     }
@@ -63,7 +66,8 @@ extension KiwiCore {
         fingerprints: [String]
     ) -> NewScreenSetup? {
         guard profile.set(matching: fingerprints) == nil,
-            !isOwnedElsewhere(fingerprints, than: profile.name)
+            !isOwnedElsewhere(fingerprints, than: profile.name),
+            profiles.hasOwnProfile  // #3644 ▸ newcomers ruling 1
         else { return nil }
         return NewScreenSetup(
             screenCount: fingerprints.count,

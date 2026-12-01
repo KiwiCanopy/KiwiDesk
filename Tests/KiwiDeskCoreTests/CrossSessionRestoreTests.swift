@@ -259,7 +259,11 @@ struct CrossSessionRestoreTests: CrossSessionFixture {
             in: core
         )
         arrange(core)
-        let other = core.buildProfile(name: "Other", modes: nil)
+        let other = core.buildProfile(
+            name: "Other",
+            modes: nil,
+            isStarterSetup: false
+        )
         core.profiles.becameLive(other, fits: true)
         core.handle(.windowCreated(window(30, "app.zen", "Zen Browser")))
         core.crossSessionSettlePass()

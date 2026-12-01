@@ -124,7 +124,11 @@ struct CrossSessionRestorePhaseTests: CrossSessionFixture {
         let seen = recording(core)
         leave(previous([(F.hidden, "app.zen", "Zen Browser")]), in: core)
         arrange(core)
-        let other = core.buildProfile(name: "Other", modes: nil)
+        let other = core.buildProfile(
+            name: "Other",
+            modes: nil,
+            isStarterSetup: false
+        )
         core.profiles.becameLive(other, fits: true)
         core.handle(.windowCreated(window(30, "app.zen", "Zen Browser")))
         #expect(seen() == [.placing(placed: 0, total: 1), .none])
