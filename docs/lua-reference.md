@@ -248,9 +248,24 @@ direction; the two trade slots in the layout. The neighbor is
 found the way `focus` finds it, including the window-order
 stepping on a monocle or scrolling orientation axis and in
 track spaces, where a cross-axis swap trades the two windows
-between their tracks and the track boundaries stay put. `swap`
-never wraps at the ends, whatever
-[`set_focus_wrap`](#set_focus_wrap) says.
+between their tracks and the track boundaries stay put.
+
+:::unreleased
+At the last window that way, `swap` follows
+[`set_focus_wrap`](#set_focus_wrap), going round to where `focus`
+would land; under `off` it stops. Under `this_screen` a row goes
+round like a deck of cards: in Scrolling, Monocle and along a
+Track's track, the window moves to the far end and the rest close
+up, so `A B C D` swapped right from D gives `D A B C`. A Track
+window alone in its track takes the whole track to the far end of
+the track order. In BSP, Stack and Grid, and from a Track window
+sharing its track, the window trades places with the one focus
+lands on. Under `all_screens` it trades with the window focus
+lands on on the next screen, and focus follows it; a swap that
+names its window moves no focus. A window that should go over
+with nothing coming back is
+[`move_to_display`](#move_to_display_last--move_to_display)'s.
+:::
 
 Where several windows tie, `swap` takes the first of them in
 window order and never the window focus came from.
@@ -355,7 +370,7 @@ takes it: a swipe with ⌃⌥⌘, a mouse's sideways wheel with ⌃⌥.
 
 Past the last Space it wraps to the first, and past the first to
 the last, on the same screen — never onto another one. With
-[Wrap focus](#set_focus_wrap) `off` it stops there instead: the
+[Wrap around](#set_focus_wrap) `off` it stops there instead: the
 focused window's ring bumps toward the step, as at the end of a
 row, and nothing switches. A screen with one Space stops there
 too. A wrap slides in the key's direction.
@@ -1503,7 +1518,12 @@ KiwiDesk.set_space_history("all_screens")
 (default `"all_screens"`).
 
 **Does:** what [`focus`](#focus) does at the last window in the
-pressed direction, in every layout. `swap` never wraps.
+pressed direction, in every layout.
+
+:::unreleased
+[`swap`](#swap) follows it too, going round to where focus would
+land: a row pushes, a geometric layout trades.
+:::
 
 - `off`: focus stops there; the ring bumps toward the edge and
   the command fails with `no window <direction> of focus`.
@@ -1535,7 +1555,7 @@ Space.
 
 It is stored like the Space history: `focus_wrap` in `gui.json`
 is the value every profile uses, and a profile may keep its own,
-which the **Wrap focus** row's **Applies to** under Shortcuts ▸
+which the **Wrap around** row's **Applies to** under Shortcuts ▸
 Built-in ▸ Focus writes. The verb sets the
 shared value for the running session and never reaches a file; a
 profile's own value still wins.

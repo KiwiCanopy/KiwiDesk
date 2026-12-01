@@ -1,7 +1,7 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Focus ▸ Wrap focus (#2493): one menu row directly above the
+/// Focus ▸ Wrap around (#2493, #3755): one menu row directly above the
 /// direction keys it governs, in the shared setting row's shape
 /// (#2670). Never greyed on one screen: a profile outlives a
 /// docking, and This screen and All screens then simply act alike.
@@ -46,20 +46,23 @@ struct FocusWrapRow: View {
     }
 }
 
-/// What the Wrap focus row is called and how its value reads — one
+/// What the Wrap around row is called and how its value reads — one
 /// home for the row, the diff pill and the checklist.
 @MainActor
 enum FocusWrapWords {
     static var title: String {
-        L("shortcuts.focus_wrap", "Wrap focus")
+        L("shortcuts.focus_wrap", "Wrap around")
     }
 
     static var help: String {
         L(
             "shortcuts.focus_wrap.help",
             "%1$@: past the last window, focus returns to the first "
-                + "on the same screen. %2$@: it continues to the next "
-                + "screen, and past the last screen back to the first. "
+                + "on the same screen. A swapped window goes to that "
+                + "end in Scrolling, Monocle and Track, and trades "
+                + "places with the window there in other layouts. "
+                + "%2$@: both continue to the next screen, and past "
+                + "the last screen back to the first. "
                 + "With one screen, both work the same. Either way, the "
                 + "next and previous Space keys go round the screen's "
                 + "Spaces, and “%3$@” stops them at the last one.",

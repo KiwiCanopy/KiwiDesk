@@ -105,11 +105,48 @@ struct FocusWrapTests {
         #expect(focused(core) == WindowID(1))
     }
 
-    @Test("A swap never wraps")
-    func swapNeverWraps() {
+    @Test("A swap wraps by trading with focus's landing (#3755)")
+    func swapWraps() {
         let core = pair()
         core.execute("set_focus_wrap", args: [.string("this_screen")])
+        #expect(core.navigate([.string("right")], swapping: true).isSuccess)
+        #expect(
+            core.state.workspaces["1"]?.windows
+                == [WindowID(2), WindowID(1)]
+        )
+        #expect(focused(core) == WindowID(2))
+    }
+
+    /// A tiled-sticky traveler homed on Space 2 injects at index 0
+    /// on Space 1: it takes the left half, 1 and 2 stack on the
+    /// right. The wrap from 1 lands on it and is refused (#435).
+    @Test("A wrapping swap onto a traveler is refused")
+    func swapWrapRefusesTraveler() {
+        let core = pair()
+        core.state.workspaces.ensureSpace("2")
+        var sticky = window(9)
+        sticky.stickyScope = .global
+        core.state.windows.upsert(sticky)
+        core.state.workspaces.add(WindowID(9), to: "2")
+        core.state.workspaces.focus(WindowID(1), in: "1")
+        core.execute("set_focus_wrap", args: [.string("this_screen")])
+        #expect(core.navigate([.string("right")], swapping: true).isSuccess)
+        #expect(
+            core.state.workspaces["1"]?.windows
+                == [WindowID(1), WindowID(2)]
+        )
+        #expect(core.state.workspaces["2"]?.windows == [WindowID(9)])
+    }
+
+    @Test("A swap stops at the last window under Off")
+    func swapStopsUnderOff() {
+        let core = pair()
+        core.execute("set_focus_wrap", args: [.string("off")])
         #expect(!core.navigate([.string("right")], swapping: true).isSuccess)
+        #expect(
+            core.state.workspaces["1"]?.windows
+                == [WindowID(1), WindowID(2)]
+        )
     }
 
     @Test("set_focus_wrap reads its values from the type")

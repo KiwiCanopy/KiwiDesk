@@ -61,8 +61,7 @@ extension KiwiCore {
             return .ok()
         }
         let skip = lensKeySkip() ?? { _ in false }
-        let wrapMode: FocusWrap =
-            swapping ? .off : wrap ?? focusWrap.mode
+        let wrapMode = wrap ?? focusWrap.mode
         let wraps = wrapMode == .thisScreen
         // Monocle windows all share one frame, so geometric
         // neighbor search finds nothing. Directions on the
@@ -224,10 +223,11 @@ extension KiwiCore {
                 )
         else {
             // The last window that way: the focus-wrap setting
-            // decides (#2493), a swap never wraps.
+            // decides, for a swap too (#2493, #3755).
             if let response = focusPastEdge(
                 FocusEdge(
                     args: args,
+                    swapping: swapping,
                     direction: direction,
                     mode: wrapMode,
                     space: space,

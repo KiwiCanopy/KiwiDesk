@@ -92,11 +92,13 @@ enum SettingsSearchSynonyms {
                 "direction",
             ]
         // The row replaced each layout's own "Wrap focus" (#2493),
-        // so a search from those pages still reaches it.
+        // so a search from those pages still reaches it; it governs
+        // the swap keys too (#3755).
         case .shortcuts(.focusWrap):
             return [
-                "loop", "around", "edge", "next screen", "monitor",
-                "scrolling", "monocle", "track",
+                "loop", "edge", "next screen", "monitor",
+                "scrolling", "monocle", "track", "wrap focus",
+                "swap", "move",
             ]
         // The words a user splitting a screen arrives with (#3616).
         case .screens(.displayAreas):

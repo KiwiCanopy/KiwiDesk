@@ -134,14 +134,79 @@ struct TrackNavigateTests {
         #expect(core.activeSpace?.focused == WindowID(1))
     }
 
-    @Test("swap never wraps")
-    func swapNeverWraps() {
+    /// #3755: a window alone in its track moves the whole track
+    /// round to the far end, the other tracks shifting along.
+    @Test("swap across moves a lone window's track to the far end")
+    func swapWrapsLoneTrack() {
         let core = makeCore()
-        _ = makeTrackSpace(core, windows: 3, focus: WindowID(3))
+        let space = makeTrackSpace(
+            core,
+            windows: 3,
+            focus: WindowID(3)
+        )
         core.execute("set_focus_wrap", args: [.string("this_screen")])
         #expect(
-            !core.execute("swap", args: [.string("right")])
+            core.execute("swap", args: [.string("right")])
                 .isSuccess
+        )
+        let after = core.state.workspaces[space]
+        #expect(after?.windows == [3, 1, 2].map { WindowID($0) })
+        #expect(
+            TrackLayout.counts(
+                of: after?.windows ?? [],
+                breaks: after?.trackBreaks ?? [],
+                cap: 0
+            ) == [1, 1, 1]
+        )
+    }
+
+    /// #3755: along its track the window goes round to the
+    /// track's far end and the rest close up; the head's break,
+    /// handed mark and width go to whatever heads it now.
+    @Test("swap along pushes within the track, keeping its head")
+    func swapWrapsWithinTrack() {
+        let core = makeCore()
+        let space = makeTrackSpace(
+            core,
+            windows: 4,
+            focus: WindowID(4)
+        )
+        setHeads(core, space: space, heads: [WindowID(2)])
+        core.state.workspaces.withSpace(space) {
+            $0.handedBreaks = [WindowID(2)]
+            $0.trackWeights = [WindowID(2): 0.7]
+        }
+        core.execute("set_focus_wrap", args: [.string("this_screen")])
+        #expect(
+            core.execute("swap", args: [.string("down")])
+                .isSuccess
+        )
+        let after = core.state.workspaces[space]
+        #expect(after?.windows == [1, 4, 2, 3].map { WindowID($0) })
+        #expect(after?.trackBreaks == [WindowID(4)])
+        #expect(after?.handedBreaks == [WindowID(4)])
+        #expect(after?.trackWeights == [WindowID(4): 0.7])
+    }
+
+    /// #3755: a window sharing its track is a cell, not a card —
+    /// across the wrap it trades, as Grid does.
+    @Test("swap across from a shared track trades")
+    func swapWrapTradesFromSharedTrack() {
+        let core = makeCore()
+        let space = makeTrackSpace(
+            core,
+            windows: 3,
+            focus: WindowID(3)
+        )
+        setHeads(core, space: space, heads: [WindowID(2)])
+        core.execute("set_focus_wrap", args: [.string("this_screen")])
+        #expect(
+            core.execute("swap", args: [.string("right")])
+                .isSuccess
+        )
+        #expect(
+            core.state.workspaces[space]?.windows
+                == [3, 2, 1].map { WindowID($0) }
         )
     }
 

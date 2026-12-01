@@ -134,11 +134,10 @@ extension KiwiCore {
         // float that way the shared dead-end cue fires, like
         // every other layout's single-window edge.
         guard tiled.count > 1 else { return nil }
-        // Focus wraps the carousel under This screen (#2493);
-        // `swap` never wraps, matching scrolling/track (a wrapping
-        // swap would teleport a window end to end). At an end
-        // without a wrap: fall through. Every monocle window shares
-        // one frame, so the TILED search finds no neighbor; only
+        // Focus and swap wrap the carousel under This screen
+        // (#2493, #3755). At an end without a wrap: fall through.
+        // Every monocle window shares one frame, so the TILED
+        // search finds no neighbor; only
         // the float tier (#488) can answer — a deliberate float
         // hop, never an accidental tile jump — and with no float
         // that way the command cleanly fails.
@@ -156,16 +155,14 @@ extension KiwiCore {
             if refuseSwapOntoTraveler(target, in: space) {
                 return .ok()
             }
-            state.workspaces.withSpace(space.id) {
-                $0.swap(focused, target)
+            if Self.isWrap(from: index, to: next, step: step) {
+                pushWrap(focused, to: target, in: tiled, space: space)
+            } else {
+                state.workspaces.withSpace(space.id) {
+                    $0.swap(focused, target)
+                }
+                finishRowReorder(in: space)
             }
-            // Gate on `on_window_swap` like the geometric path and
-            // `scrollingStep` (#149) — a bare `retile()` obeyed
-            // `on_relayout` instead, so swap animations diverged
-            // from every other swap.
-            retile(
-                animated: tiler.settings.animations.onWindowSwap
-            )
         } else {
             focusWindow(target, warp: warp)
         }
