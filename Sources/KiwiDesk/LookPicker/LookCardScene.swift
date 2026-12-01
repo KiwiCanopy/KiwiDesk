@@ -72,6 +72,9 @@ struct LookCardWindows: View {
                 LookCardWindow(
                     settings: settings,
                     name: window.appName,
+                    icon: window.bundleID.map {
+                        AppIconCache.shared.icon(forBundleID: $0)
+                    },
                     focused: window.focused,
                     scale: scale
                 )
@@ -100,12 +103,16 @@ struct LookCardWindows: View {
     }
 }
 
-/// One window: a title strip with its app's name over light paper,
+/// One window: a title strip with its app's icon and name over light
+/// paper,
 /// and the ring outside its edge, reaching into the gap as the
 /// desk's ring does.
 struct LookCardWindow: View {
     let settings: TilingSettings
     let name: String
+    /// The app's icon, nil where none is known: the strip then shows
+    /// the name alone (#3769).
+    var icon: NSImage?
     let focused: Bool
     let scale: CGFloat
 
@@ -163,18 +170,47 @@ struct LookCardWindow: View {
     /// where too few letters would show.
     private func titleStrip(width: CGFloat) -> some View {
         let size = Self.titleSize(scale)
+        let shows = Self.titleShows(width: width, size: size, icon: icon)
         return ZStack {
             SettingsTheme.lookWindowLine
-            if width >= size * Self.lettersShown {
-                Text(name)
-                    .font(.system(size: size, weight: .medium))
-                    .foregroundStyle(SettingsTheme.lookGround)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .padding(.horizontal, size * 0.5)
+            // Icon and name centred as one group, as a macOS title
+            // with its proxy icon (#3769).
+            HStack(spacing: size * Self.iconGap) {
+                if shows.icon, let icon {
+                    Image(nsImage: icon)
+                        .resizable()
+                        .frame(
+                            width: size * Self.iconSide,
+                            height: size * Self.iconSide
+                        )
+                }
+                if shows.name {
+                    Text(name)
+                        .font(.system(size: size, weight: .medium))
+                        .foregroundStyle(SettingsTheme.lookGround)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
             }
+            .padding(.horizontal, size * 0.5)
         }
         .frame(height: max(Self.titleBar * scale, size * 1.6))
+    }
+
+    /// What a strip `width` wide shows at title size `size`: icon
+    /// and name, then the icon alone, then nothing; with no icon
+    /// the name alone from `lettersShown` sizes (#3769).
+    static func titleShows(
+        width: CGFloat,
+        size: CGFloat,
+        icon: NSImage?
+    ) -> (icon: Bool, name: Bool) {
+        guard icon != nil else {
+            return (false, width >= size * lettersShown)
+        }
+        let both = iconSide + iconGap + lettersShown + 1
+        if width >= size * both { return (true, true) }
+        return (width >= size * (iconSide + 1), false)
     }
 
     /// Readable at the card's size, 10 pt at least and never larger
@@ -185,6 +221,10 @@ struct LookCardWindow: View {
 
     /// A strip narrower than this many title sizes shows no name.
     static let lettersShown: CGFloat = 3
+    /// The icon's side and its gap to the name, in title sizes: the
+    /// title's line height, as a 16 pt proxy icon by a 13 pt title.
+    static let iconSide: CGFloat = 1.25
+    static let iconGap: CGFloat = 0.35
     /// macOS's title bar, in screen points.
     static let titleBar: CGFloat = 28
     static let windowRadius: CGFloat = 10
