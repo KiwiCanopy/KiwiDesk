@@ -91,6 +91,61 @@ struct JumpNewWindowModelTests {
         #expect(model.appRefusal == nil)
     }
 
+    /// The row names ⌘↩ where the chord table reads the held keys
+    /// as ⌘↩ and its app can open one (#3769 3b).
+    @Test("⌘ alone names New window on the acted row")
+    func rowNamesNewWindow() throws {
+        LocalizationManager.shared.select("en")
+        let model = model()
+        let own = ProcessInfo.processInfo.processIdentifier
+        model.noteModifiers(.command)
+        #expect(model.namesNewWindow(nil))
+        #expect(model.namesNewWindow(own + 1))
+        #expect(!model.namesNewWindow(own))
+        for held in [
+            NSEvent.ModifierFlags([.control, .command]),
+            [.shift, .command], [.option, .command], [],
+        ] {
+            model.noteModifiers(held)
+            #expect(!model.namesNewWindow(nil), "\(held)")
+        }
+        // A ⌘ held over from the opener names nothing (#3168).
+        model.latchOpener(.command)
+        #expect(!model.namesNewWindow(nil))
+        #expect(JumpAppText.rowNewWindow == "↩ New window")
+        // Both rows draw it on the acted row only.
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk/Jump")
+        func squash(_ file: String) throws -> String {
+            try SourceScan.strippedSource(
+                at: root.appendingPathComponent(file)
+            )
+            .split(whereSeparator: \.isWhitespace).joined()
+        }
+        #expect(
+            try squash("JumpRowView.swift").contains(
+                "}elseifnamesNewWindow{Text(JumpAppText.rowNewWindow)"
+            )
+        )
+        let list = try squash("JumpPanelView+List.swift")
+        #expect(
+            list.contains(
+                "namesNewWindow:index==acted&&model.namesNewWindow(nil)"
+            )
+        )
+        #expect(
+            list.contains(
+                "namesNewWindow:index==acted"
+                    + "&&model.namesNewWindow(entry.pid)"
+            )
+        )
+        #expect(
+            try squash("JumpAppRowView.swift").contains(
+                "namesNewWindow?JumpAppText.rowNewWindow"
+            )
+        )
+    }
+
     @Test("a refused ⌘↩ draws its reason on the window row")
     func rowDrawsTheReason() {
         func row(revealed: Bool, shift: Bool = false) -> JumpRowView {
@@ -171,8 +226,8 @@ struct JumpNewWindowModelTests {
         let row = try squash("JumpRowView.swift")
         #expect(
             row.contains(
-                "name:JumpAppText.newWindowAction,offered:entry.pid"
-                    + "!=ProcessInfo.processInfo.processIdentifier"
+                "name:JumpAppText.newWindowAction,"
+                    + "offered:JumpAppText.opensNewWindow(entry.pid)"
                     + "){run(.newWindow)}"
             )
         )

@@ -17,6 +17,9 @@ struct JumpRowView: View {
     /// The ⌘ number this row takes, nil from row 10 on.
     let number: Int?
     let commandHeld: Bool
+    /// ⌘↩ acts on this row now: its label names it, as ⇧ and ⌥
+    /// name their picks (`JumpModel.namesNewWindow`, #3769).
+    var namesNewWindow = false
     let shiftHeld: Bool
     var optionHeld = false
     /// The current Space, drawn after the arrow; nil where ⇧
@@ -165,7 +168,10 @@ struct JumpRowView: View {
         // here takes its room the same way, alone or with ⌘.
         .animation(
             reduceMotion ? nil : .easeOut(duration: 0.15),
-            value: [showsNumber, showsRoute, shownRefusal != nil]
+            value: [
+                showsNumber, showsRoute, shownRefusal != nil,
+                namesNewWindow,
+            ]
         )
         .padding(.horizontal, Self.padding)
         .frame(height: Self.height)
@@ -190,6 +196,8 @@ struct JumpRowView: View {
                 text: reason,
                 pulsing: pulsing && !reduceMotion
             )
+        } else if namesNewWindow {
+            Text(JumpAppText.rowNewWindow).fixedSize()
         } else {
             route(place)
         }
@@ -254,8 +262,7 @@ private struct MoveHereAction: ViewModifier {
             .modifier(
                 NamedAction(
                     name: JumpAppText.newWindowAction,
-                    offered: entry.pid
-                        != ProcessInfo.processInfo.processIdentifier
+                    offered: JumpAppText.opensNewWindow(entry.pid)
                 ) { run(.newWindow) }
             )
     }

@@ -961,6 +961,7 @@
   "jump.row.ax.titled": "%1$@, %2$@",
   "jump.row.current": "Janela atual",
   "jump.row.current_placed": "Janela atual · %1$@",
+  "jump.row.new_window": "%1$@ Nova janela",
   "jump.row.title": "%1$@ · %2$@",
   "jump.scope.desktops": "Mesas",
   "jump.scope.label": "Mostrar",

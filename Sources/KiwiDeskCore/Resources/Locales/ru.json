@@ -961,6 +961,7 @@
   "jump.row.ax.titled": "%1$@, %2$@",
   "jump.row.current": "Текущее окно",
   "jump.row.current_placed": "Текущее окно · %1$@",
+  "jump.row.new_window": "%1$@ Новое окно",
   "jump.row.title": "%1$@ · %2$@",
   "jump.scope.desktops": "Рабочие столы",
   "jump.scope.label": "Показывать",

@@ -27,7 +27,8 @@ struct JumpRowMotionTests {
         #expect(row.components(separatedBy: ".animation(").count == 2)
         #expect(
             row.contains(
-                "value:[showsNumber,showsRoute,shownRefusal!=nil])"
+                "value:[showsNumber,showsRoute,shownRefusal!=nil,"
+                    + "namesNewWindow,])"
             )
         )
     }

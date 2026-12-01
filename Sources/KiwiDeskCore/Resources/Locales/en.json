@@ -961,6 +961,7 @@
   "jump.row.ax.titled": "%1$@, %2$@",
   "jump.row.current": "Current window",
   "jump.row.current_placed": "Current window · %1$@",
+  "jump.row.new_window": "%1$@ New window",
   "jump.row.title": "%1$@ · %2$@",
   "jump.scope.desktops": "Desktops",
   "jump.scope.label": "Show",

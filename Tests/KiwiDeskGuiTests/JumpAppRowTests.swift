@@ -227,7 +227,9 @@ struct JumpAppRowTests {
         #expect(list.contains("ForEach(0..<list.rowCount,id:\\.self)"))
         #expect(list.contains("ids:Array(0..<model.list.rowCount)"))
         #expect(
-            list.contains("ifletapp=list.appRow(index){appRow(index,app)}")
+            list.contains(
+                "ifletapp=list.appRow(index){appRow(index,app,acted:acted)}"
+            )
         )
     }
 }

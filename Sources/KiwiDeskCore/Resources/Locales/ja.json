@@ -961,6 +961,7 @@
   "jump.row.ax.titled": "%1$@、%2$@",
   "jump.row.current": "現在のウインドウ",
   "jump.row.current_placed": "現在のウインドウ · %1$@",
+  "jump.row.new_window": "%1$@ 新規ウインドウ",
   "jump.row.title": "%1$@ · %2$@",
   "jump.scope.desktops": "デスクトップ",
   "jump.scope.label": "表示",

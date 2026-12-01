@@ -961,6 +961,7 @@
   "jump.row.ax.titled": "%1$@, %2$@",
   "jump.row.current": "Fenêtre actuelle",
   "jump.row.current_placed": "Fenêtre actuelle · %1$@",
+  "jump.row.new_window": "%1$@ Nouvelle fenêtre",
   "jump.row.title": "%1$@ · %2$@",
   "jump.scope.desktops": "Bureaux",
   "jump.scope.label": "Afficher",

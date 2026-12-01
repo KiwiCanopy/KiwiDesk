@@ -961,6 +961,7 @@
   "jump.row.ax.titled": "%1$@，%2$@",
   "jump.row.current": "目前視窗",
   "jump.row.current_placed": "目前視窗 · %1$@",
+  "jump.row.new_window": "%1$@ 新增視窗",
   "jump.row.title": "%1$@ · %2$@",
   "jump.scope.desktops": "桌面",
   "jump.scope.label": "顯示",

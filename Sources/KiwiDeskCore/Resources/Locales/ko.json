@@ -961,6 +961,7 @@
   "jump.row.ax.titled": "%1$@, %2$@",
   "jump.row.current": "현재 윈도우",
   "jump.row.current_placed": "현재 윈도우 · %1$@",
+  "jump.row.new_window": "%1$@ 새로운 윈도우",
   "jump.row.title": "%1$@ · %2$@",
   "jump.scope.desktops": "데스크탑",
   "jump.scope.label": "표시",

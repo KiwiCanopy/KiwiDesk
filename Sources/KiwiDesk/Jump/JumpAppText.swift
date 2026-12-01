@@ -71,6 +71,18 @@ enum JumpAppText {
         L("jump.footer.new_window", "%1$@ New window", "⌘↩")
     }
 
+    /// A row's right-hand label while ⌘ alone is held: what ⌘↩
+    /// does there (#3769).
+    static var rowNewWindow: String {
+        L("jump.row.new_window", "%1$@ New window", "↩")
+    }
+
+    /// Whether ⌘↩ can open a window of `pid`'s app: never one of
+    /// KiwiDesk's own; nil, an Applications row, always can.
+    static func opensNewWindow(_ pid: pid_t?) -> Bool {
+        pid != ProcessInfo.processInfo.processIdentifier
+    }
+
     /// The VoiceOver action on every row and tile (#3704).
     static var newWindowAction: String {
         L("jump.row.ax.new_window", "Open New Window")
