@@ -280,9 +280,12 @@ editing here:
     included, and only while
     `modifierSides` is on, save the Desktop overview's ⌃↩, armed
     by `followRows` while `ModifierTapHold` reads the overview key
-    and no layer row or leader binds ⌃↩, and fired to the panel,
-    since macOS answers ⌃↩ first (#3761, `KiwiHubFollowChordTests`,
-    `KiwiHubFollowWiringTests`); every other chord stays a Carbon
+    and no layer row or leader binds ⌃↩ either-side, or sided while
+    `modifierSides` is off, and fired to the panel, since macOS
+    answers ⌃↩ first (#3761, `KiwiHubFollowChordTests`,
+    `KiwiHubFollowWiringTests`); its id, `kiwiHubFollowID`, sits in
+    the leaders' range, so a side row fires through `fire`, never
+    `fireOrOpen`; every other chord stays a Carbon
     hotkey (`ModifierSideRoutingTests` ▸ `onRoutes`,
     `KeyboardTapArmingTests` ▸ `sidedLeaderTaps`,
     `managerArmsTheSort`).

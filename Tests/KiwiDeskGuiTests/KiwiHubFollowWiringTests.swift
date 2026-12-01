@@ -43,6 +43,24 @@ struct KiwiHubFollowWiringTests {
         )
     }
 
+    /// How often `needle` occurs across the GUI tree, comments
+    /// stripped: a second writer of a once-wired hook reds here.
+    private func writers(of needle: String) throws -> Int {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk")
+        return try SourceScan.swiftSources(under: root).reduce(0) {
+            $0
+                + (try SourceScan.strippedSource(at: $1))
+                .components(separatedBy: needle).count - 1
+        }
+    }
+
+    @Test("each hook has one writer in the GUI tree")
+    func oneWriterEach() throws {
+        #expect(try writers(of: "onKiwiHubFollow =") == 1)
+        #expect(try writers(of: "model.onScopeChange =") == 1)
+    }
+
     @Test("the key window reports its side, read only for KiwiHub")
     func sideIsReported() throws {
         let gui = try source(
