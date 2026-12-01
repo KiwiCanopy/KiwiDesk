@@ -88,7 +88,7 @@ struct ConfigOwnerMovedTests {
         model.config.appRules["mail"] = SpaceID("2")
         try writeForeignLua(model)
 
-        model.saveGlobalsWhilePaused()
+        model.saveGlobals(mergingLiveSpaces: true)
 
         // Only the warning can red: the door's own ownership guard
         // already kept gui.json unwritten before #2183.

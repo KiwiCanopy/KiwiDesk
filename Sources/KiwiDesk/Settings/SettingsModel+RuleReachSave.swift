@@ -30,13 +30,19 @@ extension SettingsModel {
         return written
     }
 
-    private func writeRuleReach() -> RuleReachWrite {
-        // With no page — a built-in live — the layered snapshot
-        // carries the lens crossings alone.
+    /// The snapshot a Save writes, nil when it would write
+    /// nothing — the one pick the write and the Starter's Save
+    /// (`profileOwnedChanged`, #3759) read. With no page — a
+    /// built-in live — the layered snapshot carries the lens
+    /// crossings alone.
+    var pendingReach: RuleReachSnapshot? {
         guard let reach = encodedReach ?? layeredReach, reach.isEdited
-        else {
-            return .nothing
-        }
+        else { return nil }
+        return reach
+    }
+
+    private func writeRuleReach() -> RuleReachWrite {
+        guard let reach = pendingReach else { return .nothing }
         do {
             try core.saveRuleReach(reach, keysLeftTo: editingProfile)
             return .landed

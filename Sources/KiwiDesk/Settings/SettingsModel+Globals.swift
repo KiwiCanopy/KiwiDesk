@@ -37,16 +37,41 @@ extension SettingsModel {
         return probe != saved
     }
 
-    /// Writes `gui.json` and nothing else (#516) — no global
-    /// field has a monitor dependency, so the #335 gate that
-    /// rightly blocks profile saves while AX is off must not
-    /// reach them. Its own narrow method on purpose: routing
-    /// through `persist(named:)` drags in warnings naming a
-    /// profile this save never touched.
-    func saveGlobalsWhilePaused() {
+    /// Whether the draft changed anything outside the `gui.json`
+    /// globals: a config value the clean globals laid over the
+    /// draft leave apart, a staged write to another profile's file
+    /// (`stagedOutsideConfig`), or a rule-reach write landing in the
+    /// loaded Starter's own file, such as an edit to a rule it
+    /// overrides (#3759).
+    var profileOwnedChanged: Bool {
+        var probe = config
+        Self.copyGlobals(from: cleanConfig, into: &probe)
+        return probe != cleanConfig || luaSource != cleanLuaSource
+            || stagedOutsideConfig > 0 || reachWritesStarter
+    }
+
+    /// Whether the draft's rule-reach write rewrites the loaded
+    /// Starter's file, asked of Core's one per-profile verdict.
+    private var reachWritesStarter: Bool {
+        guard starterLoaded, let starter = core.profiles.currentName,
+            let reach = pendingReach
+        else { return false }
+        return reach.writesProfile(starter, keysLeftTo: editingProfile)
+    }
+
+    /// Writes `gui.json`'s globals and lands the staged checklist
+    /// and look-switch writes, never a profile's values (#516) —
+    /// no global field has a monitor dependency, so the #335 gate
+    /// that blocks profile saves while AX is off must not reach
+    /// it. Its own narrow method: `persist(named:)` drags in
+    /// warnings naming a profile this save never touched. The
+    /// Starter's caller passes `mergingLiveSpaces: false` (a live
+    /// Space is Keep's to declare there) and relies on
+    /// `profileOwnedChanged` to leave no staged write (#3759).
+    func saveGlobals(mergingLiveSpaces: Bool) {
         // Self-guarding on the CANONICAL predicate: a write that
-        // can seize config ownership must not depend on its only
-        // caller remembering to check (§5 — refine the one
+        // can seize config ownership must not depend on its
+        // callers remembering to check (§5 — refine the one
         // `isGuiManaged` predicate, never mirror it).
         if let moved = staleDraftReason {
             profileWarning = moved
@@ -58,8 +83,8 @@ extension SettingsModel {
         // append StateCoordinator's boot default and the saved
         // list silently grows a spurious "1" on every save
         // (caught by a probe: the save wrote ["work","mail","1"]).
-        if core.state.workspaces.allSpaces.map(\.id)
-            != [SpaceID(1)]
+        if mergingLiveSpaces,
+            core.state.workspaces.allSpaces.map(\.id) != [SpaceID(1)]
         {
             core.mergeLiveSpaces(
                 into: &config,

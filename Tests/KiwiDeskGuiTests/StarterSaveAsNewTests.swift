@@ -139,4 +139,107 @@ struct StarterSaveAsNewTests {
         #expect(core.lookReach()[starter] == follows)
         #expect(core.lookReach()["My Setup"] == !follows)
     }
+
+    /// A draft changing only `gui.json` globals saves plainly: the
+    /// globals file takes it, the Starter's file and the profile
+    /// list stay as they were (#3759).
+    @Test("a globals-only draft on the Starter saves plainly")
+    func globalsOnlySavesPlainly() throws {
+        LocalizationManager.shared.select("en")
+        let model = try makeModel()
+        let core = model.core
+        let starter = try #require(core.profiles.currentName)
+        let starterFile = try core.profiles.fileURL(name: starter)
+        let starterBytes = try Data(contentsOf: starterFile)
+        let profiles = core.profiles.list()
+        let wrap: FocusWrap =
+            model.config.focusWrap == .off ? .thisScreen : .off
+        model.config.focusWrap = wrap
+        #expect(model.primarySaveAction == .saveGlobalsOnStarter)
+        #expect(model.primarySaveLabel == "Save")
+        #expect(model.primarySaveEnabled)
+        model.performPrimarySave()
+        #expect(!model.newProfileNamingRequested)
+        #expect(core.guiConfigStore.load()?.focusWrap == wrap)
+        #expect(try Data(contentsOf: starterFile) == starterBytes)
+        #expect(core.profiles.list() == profiles)
+        #expect(!model.isDirty)
+    }
+
+    /// A draft changing a global and a profile-owned value is
+    /// Save as New Profile… whole.
+    @Test("a mixed draft on the Starter stays Save as New")
+    func mixedDraftSavesAsNew() throws {
+        let model = try makeModel()
+        model.config.focusWrap =
+            model.config.focusWrap == .off ? .thisScreen : .off
+        model.config.settings.gapsGlobal.inner.horizontal += 7
+        #expect(model.globalsChanged)
+        #expect(model.profileOwnedChanged)
+        #expect(model.primarySaveAction == .saveAsNewProfile)
+    }
+
+    /// A staged look switch writes the Starter's file, so beside a
+    /// global it makes the draft Save as New too.
+    @Test("a staged look switch beside a global stays Save as New")
+    func lookSwitchBesideGlobalSavesAsNew() throws {
+        let model = try makeModel()
+        let starter = try #require(model.core.profiles.currentName)
+        guard let follows = model.core.lookReach()[starter] else {
+            Issue.record("the Starter has no look switch")
+            return
+        }
+        model.config.focusWrap =
+            model.config.focusWrap == .off ? .thisScreen : .off
+        #expect(model.primarySaveAction == .saveGlobalsOnStarter)
+        model.setLookFollows(starter, !follows)
+        #expect(model.primarySaveAction == .saveAsNewProfile)
+    }
+
+    /// The Starter's globals Save writes no live Space: Keep
+    /// declares one there, and the merge would stage its mode as a
+    /// profile change the Save leaves behind.
+    @Test("the Starter's globals Save merges no live Space")
+    func globalsSaveMergesNoLiveSpace() throws {
+        let model = try makeModel()
+        let core = model.core
+        core.state.workspaces.ensureSpace(SpaceID("net"))
+        core.initDeclaredSpaces.insert(SpaceID("net"))
+        model.config.focusWrap =
+            model.config.focusWrap == .off ? .thisScreen : .off
+        #expect(model.primarySaveAction == .saveGlobalsOnStarter)
+        model.performPrimarySave()
+        let stored = core.guiConfigStore.load()?.spaces ?? []
+        #expect(!stored.contains(SpaceID("net")))
+        #expect(!model.isDirty)
+    }
+
+    /// A global the Starter overrides lands in the Starter's own
+    /// file, so its edit is Save as New.
+    @Test("an edit to a global the Starter overrides is Save as New")
+    func starterOverrideSavesAsNew() throws {
+        let model = try makeModel()
+        let core = model.core
+        let starter = try #require(core.profiles.currentName)
+        var stored = try core.profiles.read(name: starter)
+        stored.focusWrap = .off
+        try core.profiles.write(stored)
+        model.reload()
+        #expect(model.config.focusWrap == .off)
+        model.config.focusWrap = .thisScreen
+        #expect(model.primarySaveAction == .saveAsNewProfile)
+    }
+
+    /// A new rule reaching only the Starter writes its file too.
+    @Test("a rule reaching only the Starter is Save as New")
+    func ruleReachingStarterSavesAsNew() throws {
+        let model = try makeModel()
+        let starter = try #require(model.core.profiles.currentName)
+        model.config.appRules["com.example.c"] = SpaceID("2")
+        model.reachEdits.reach[.space] = [
+            "com.example.c": .listed([starter])
+        ]
+        model.recomputeDirty()
+        #expect(model.primarySaveAction == .saveAsNewProfile)
+    }
 }

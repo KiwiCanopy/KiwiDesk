@@ -85,7 +85,7 @@ struct RuleReachSaveWiringTests {
         model.setProfile(.space, "mail", "Home", false)
         model.config.appRules["mail"] = SpaceID("2")
 
-        model.saveGlobalsWhilePaused()
+        model.saveGlobals(mergingLiveSpaces: true)
 
         #expect(
             model.core.guiConfigStore.load()?.appRules["mail"] == SpaceID("1")

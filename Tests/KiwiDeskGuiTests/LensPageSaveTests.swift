@@ -127,7 +127,7 @@ struct LensPageSaveTests {
 
         let paused = try makeModel()
         paused.deleteLens("Reading")
-        paused.saveGlobalsWhilePaused()
+        paused.saveGlobals(mergingLiveSpaces: true)
         #expect(storedNames(paused) == ["Writing"])
         let base = luas(paused.core.guiConfigStore.load()?.layers)
         #expect(!base.contains(reading))

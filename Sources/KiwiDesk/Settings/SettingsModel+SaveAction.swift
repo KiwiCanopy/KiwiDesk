@@ -20,6 +20,9 @@ extension SettingsModel {
         /// Writes gui.json global settings only when permission is paused
         /// (#516).
         case saveGlobalsOnly
+        /// Writes gui.json alone on the Starter when only global
+        /// settings changed: they never belong to it (#3759).
+        case saveGlobalsOnStarter
     }
 
     var primarySaveAction: PrimarySaveAction {
@@ -36,6 +39,13 @@ extension SettingsModel {
         // user's own instead (#3644 ▸ newcomers ruling 5).
         if activeProfile != nil, !starterLoaded {
             return .updateActiveProfile
+        }
+        // Globals alone never fork the Starter; a mixed draft does,
+        // whole (#3759).
+        if starterLoaded, core.isGuiManaged, globalsChanged,
+            !profileOwnedChanged
+        {
+            return .saveGlobalsOnStarter
         }
         return .saveAsNewProfile
     }
@@ -73,7 +83,7 @@ extension SettingsModel {
         case .saveAsNewProfile, .copyStoredStarter:
             return L("footer.save_as_new_profile", "Save as New Profile…")
         case .saveLua, .updateStoredProfile, .updateActiveProfile,
-            .saveGlobalsOnly:
+            .saveGlobalsOnly, .saveGlobalsOnStarter:
             return L("footer.save", "Save")
         }
     }
@@ -86,7 +96,7 @@ extension SettingsModel {
         switch primarySaveAction {
         case .saveLua, .updateStoredProfile:
             return isDirty
-        case .saveGlobalsOnly:
+        case .saveGlobalsOnly, .saveGlobalsOnStarter:
             return isDirty && core.isGuiManaged
         case .updateActiveProfile:
             // Blocked while permission is paused (#335).
@@ -114,7 +124,8 @@ extension SettingsModel {
             return profileSaveBlockedReason
         case .copyStoredStarter:
             return copyWaitsOnReach ? Self.starterCopyWaits : nil
-        case .saveLua, .updateStoredProfile, .saveGlobalsOnly:
+        case .saveLua, .updateStoredProfile, .saveGlobalsOnly,
+            .saveGlobalsOnStarter:
             return nil
         }
     }
@@ -141,7 +152,9 @@ extension SettingsModel {
         case .saveLua: saveLuaSource()
         case .updateStoredProfile: saveEditedProfile()
         case .updateActiveProfile: updateActiveProfile()
-        case .saveGlobalsOnly: saveGlobalsWhilePaused()
+        case .saveGlobalsOnly: saveGlobals(mergingLiveSpaces: true)
+        case .saveGlobalsOnStarter:
+            saveGlobals(mergingLiveSpaces: false)
         case .saveAsNewProfile: newProfileNamingRequested = true
         // The footer asks a stored Starter's name as a copy (#3644).
         case .copyStoredStarter: newProfileNamingRequested = true

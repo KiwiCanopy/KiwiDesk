@@ -137,6 +137,29 @@ struct RuleReachFamilyParityTests {
         }
     }
 
+    /// The per-profile verdict the save and the Starter's Save
+    /// read (#3759).
+    private func judge() throws -> String {
+        try SourceScan.functionBody(
+            of: "touch",
+            in: "RuleReachSnapshot+ProfileWrite.swift",
+            under: "Profiles"
+        )
+    }
+
+    @Test("the per-profile verdict judges every family")
+    func touchJudgesEveryFamily() throws {
+        let body = try judge()
+        for family in try families() {
+            // A table's touched keys, or a list family's override.
+            #expect(
+                body.contains("hit(\(family))")
+                    || body.contains("\(family).floatRuleOverride("),
+                "the save's verdict never judges \(family)"
+            )
+        }
+    }
+
     @Test("the lens marks, no table family, are judged and written too")
     func lensReachIsWritten() throws {
         let save = try SourceScan.functionBody(
@@ -145,8 +168,9 @@ struct RuleReachFamilyParityTests {
             under: "Profiles"
         )
         #expect(save.contains("snapshot.lensReach"))
-        #expect(save.contains("snapshot.fileLensReach"))
+        #expect(save.contains("snapshot.touch("))
         #expect(save.contains("profile.lensReach ="))
+        #expect(try judge().contains("fileLensReach"))
         let text = try source("KiwiCore+RuleReach.swift")
         let start = try #require(
             text.range(of: "public var isEdited: Bool {")
