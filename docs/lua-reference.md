@@ -260,9 +260,11 @@ up, so `A B C D` swapped right from D gives `D A B C`. A Track
 window alone in its track takes the whole track to the far end of
 the track order. In BSP, Stack and Grid, and from a Track window
 sharing its track, the window trades places with the one focus
-lands on. Under `all_screens` it trades with the window focus
-lands on on the next screen, and focus follows it; a swap that
-names its window moves no focus. A window that should go over
+lands on. Under `all_screens` it trades with the window that
+focus lands on in the next screen, and focus follows it; a
+screen whose Space holds only floating windows is passed over,
+and a floating window stops at the edge. A swap that names its
+window moves no focus. A window that should go over
 with nothing coming back is
 [`move_to_display`](#move_to_display_last--move_to_display)'s.
 :::

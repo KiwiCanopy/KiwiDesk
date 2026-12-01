@@ -158,10 +158,7 @@ extension KiwiCore {
             if Self.isWrap(from: index, to: next, step: step) {
                 pushWrap(focused, to: target, in: tiled, space: space)
             } else {
-                state.workspaces.withSpace(space.id) {
-                    $0.swap(focused, target)
-                }
-                finishRowReorder(in: space)
+                commitSwap(focused, target, in: space)
             }
         } else {
             focusWindow(target, warp: warp)

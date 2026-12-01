@@ -27,7 +27,7 @@ final class ScrollSpaceStepSession {
 /// previous or next Space in the Space order of the screen under
 /// the pointer — one per trackpad swipe, one per wheel notch, a
 /// fast roll or a spinning wheel once (`ScrollStepMeter`). Past
-/// an end it wraps as the keys do (#2592), or under Wrap focus Off
+/// an end it wraps as the keys do (#2592), or under Wrap around Off
 /// stops, where the shown Space's focus bumps its ring toward the
 /// step as a row end does (#436), and it never moves the pointer.
 extension KiwiCore {
@@ -60,7 +60,7 @@ extension KiwiCore {
     /// display setting and never changes reach (#1519 ruling).
     /// The one step the gesture and `focus_space_previous` /
     /// `_next` (#1655) share. Past an end it wraps round that
-    /// area's order unless Wrap focus is Off, never onto another
+    /// area's order unless Wrap around is Off, never onto another
     /// area or screen (#2592, #3517); false where it stops, which
     /// bumps. `scrolled` is required: this step is the one both
     /// inputs share (#2971).

@@ -58,17 +58,21 @@ enum FocusWrapWords {
         L(
             "shortcuts.focus_wrap.help",
             "%1$@: past the last window, focus returns to the first "
-                + "on the same screen. A swapped window goes to that "
-                + "end in Scrolling, Monocle and Track, and trades "
-                + "places with the window there in other layouts. "
-                + "%2$@: both continue to the next screen, and past "
-                + "the last screen back to the first. "
+                + "on the same screen. A swapped window goes to the "
+                + "far end in %4$@ and %5$@ and along a %6$@ track, "
+                + "and trades places with the window there otherwise. "
+                + "%2$@: focus and a swapped window continue to the "
+                + "next screen, and past the last screen back to the "
+                + "first. "
                 + "With one screen, both work the same. Either way, the "
                 + "next and previous Space keys go round the screen's "
                 + "Spaces, and “%3$@” stops them at the last one.",
             value(.thisScreen),
             value(.allScreens),
-            value(.off)
+            value(.off),
+            L("layout.scrolling.name", "Scrolling"),
+            L("layout.monocle.name", "Monocle"),
+            L("layout.track.name", "Track")
         )
     }
 

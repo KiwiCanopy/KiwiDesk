@@ -92,6 +92,24 @@ struct FocusWrapScreensTests {
         #expect(core.state.workspaces.lastFocused == WindowID(21))
     }
 
+    /// #3755: a swap past the last window trades with the window
+    /// focus would land on there, and focus follows it.
+    @Test("past the last window a swap trades across screens")
+    func swapTradesAcrossScreens() {
+        guard let core = twoScreens() else { return }
+        #expect(core.navigate([.string("right")], swapping: true).isSuccess)
+        #expect(
+            core.state.workspaces[SpaceID("1")]?.windows
+                == [WindowID(11), WindowID(21)]
+        )
+        #expect(
+            core.state.workspaces[SpaceID("2")]?.windows
+                == [WindowID(12), WindowID(22)]
+        )
+        #expect(core.state.workspaces.activeSpace == SpaceID("2"))
+        #expect(core.state.workspaces.lastFocused == WindowID(12))
+    }
+
     @Test("past the last screen focus wraps back to the first")
     func wrapsBackAround() {
         guard let core = twoScreens() else { return }

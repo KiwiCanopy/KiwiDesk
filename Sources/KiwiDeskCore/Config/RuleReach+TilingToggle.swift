@@ -3,7 +3,7 @@ import Foundation
 // The tiling toggle's start value and its two hide ticks as
 // `RuleReachTable`s (#3089): the base is `gui.json`'s app-wide
 // `tiling` group and each profile's value its sparse override, so
-// a row reaches all profiles or a list, as Wrap focus does. The
+// a row reaches all profiles or a list, as Wrap around does. The
 // start is one family and the ticks a second over two keys.
 
 extension RuleReachTable where Value == Bool {

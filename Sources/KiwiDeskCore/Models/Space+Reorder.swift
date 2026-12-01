@@ -3,7 +3,7 @@ import Foundation
 /// The in-array reorders and the scrolling-rest release they
 /// share (#1353). `swap` stays in `SpaceModel.swift` for the
 /// track-boundary bookkeeping it carries; it calls the same
-/// release.
+/// release, as Track's `moveTrack` does through `rewrite`.
 extension Space {
     /// Forgets which slot the scrolling rest was measured
     /// against, so the next pass holds the viewport and pans only
@@ -57,6 +57,49 @@ extension Space {
         windows = windows.map { id in
             tiled.contains(id) ? (reordered.next() ?? id) : id
         }
+        releaseScrollSlot()
+        endMaximize()
+    }
+
+    /// Moves `window` to `target`'s place in `run`, the rest of the
+    /// run closing up behind it — a row's wrap (#3755): `A B C D`,
+    /// D onto A, gives `D A B C`. `run` lists members in array
+    /// order, contiguous among the tiled ones. Refused — the caller
+    /// trades — unless every id is a member (a tiled-sticky
+    /// traveler is none, #414), only the run's head holds a track
+    /// break, and none holds a handed one (#1387), whose departure
+    /// record names its holder. The head's break and weight go to
+    /// whatever heads the run now.
+    public mutating func push(
+        _ window: WindowID,
+        to target: WindowID,
+        in run: [WindowID]
+    ) -> Bool {
+        guard window != target,
+            let at = run.firstIndex(of: target),
+            run.contains(window),
+            run.allSatisfy(windows.contains),
+            !run.dropFirst().contains(where: trackBreaks.contains),
+            !run.contains(where: handedBreaks.contains)
+        else { return false }
+        var next = run.filter { $0 != window }
+        next.insert(window, at: min(at, next.count))
+        if let old = run.first, let new = next.first, old != new {
+            if trackBreaks.remove(old) != nil { trackBreaks.insert(new) }
+            if let weight = trackWeights.removeValue(forKey: old) {
+                trackWeights[new] = weight
+            }
+        }
+        rewrite(next, over: run)
+        return true
+    }
+
+    /// Writes `order` into the slots `slots` hold, in array order,
+    /// and releases as every reorder does.
+    mutating func rewrite(_ order: [WindowID], over slots: [WindowID]) {
+        let indices = slots.compactMap { windows.firstIndex(of: $0) }
+            .sorted()
+        for (index, id) in zip(indices, order) { windows[index] = id }
         releaseScrollSlot()
         endMaximize()
     }

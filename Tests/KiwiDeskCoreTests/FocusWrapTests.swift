@@ -119,8 +119,9 @@ struct FocusWrapTests {
 
     /// A tiled-sticky traveler homed on Space 2 injects at index 0
     /// on Space 1: it takes the left half, 1 and 2 stack on the
-    /// right. The wrap from 1 lands on it and is refused (#435).
-    @Test("A wrapping swap onto a traveler is refused")
+    /// right. The wrap from 1 lands on it and nothing moves; the
+    /// refusal's pill is a cue no state records (#435).
+    @Test("A wrapping swap onto a traveler moves nothing")
     func swapWrapRefusesTraveler() {
         let core = pair()
         core.state.workspaces.ensureSpace("2")
@@ -136,6 +137,45 @@ struct FocusWrapTests {
                 == [WindowID(1), WindowID(2)]
         )
         #expect(core.state.workspaces["2"]?.windows == [WindowID(9)])
+    }
+
+    /// A traveler at index 1 of a Scrolling row: the wrap from 2
+    /// lands on 1, and the run holding the traveler, which is no
+    /// member to reorder, trades rather than pushes (#3755).
+    @Test("A row holding a traveler trades at the wrap")
+    func swapWrapTradesPastTraveler() {
+        let core = pair()
+        core.execute("set_mode", args: [.string("1"), .string("scrolling")])
+        core.state.workspaces.ensureSpace("2")
+        core.state.windows.upsert(window(100))
+        core.state.workspaces.add(WindowID(100), to: "2")
+        var sticky = window(9)
+        sticky.stickyScope = .global
+        core.state.windows.upsert(sticky)
+        core.state.workspaces.add(WindowID(9), to: "2")
+        core.state.workspaces.focus(WindowID(2), in: "1")
+        core.execute("set_focus_wrap", args: [.string("this_screen")])
+        #expect(core.navigate([.string("right")], swapping: true).isSuccess)
+        #expect(
+            core.state.workspaces["1"]?.windows
+                == [WindowID(2), WindowID(1)]
+        )
+    }
+
+    /// The window-id swap refuses a float (`slotBlock`); the wrap
+    /// does not trade one into a slot either (#3755).
+    @Test("A swap from a float stops at the edge")
+    func swapFromFloatStops() {
+        let core = pair()
+        core.execute("set_focus_wrap", args: [.string("this_screen")])
+        var float = window(2, x: 740)
+        float.isFloating = true
+        core.state.windows.upsert(float)
+        #expect(!core.navigate([.string("right")], swapping: true).isSuccess)
+        #expect(
+            core.state.workspaces["1"]?.windows
+                == [WindowID(1), WindowID(2)]
+        )
     }
 
     @Test("A swap stops at the last window under Off")

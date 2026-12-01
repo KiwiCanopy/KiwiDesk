@@ -70,10 +70,7 @@ extension KiwiCore {
             if Self.isWrap(from: index, to: targetIndex, step: step) {
                 pushWrap(focused, to: target, in: tiled, space: space)
             } else {
-                state.workspaces.withSpace(space.id) {
-                    $0.swap(focused, target)
-                }
-                finishRowReorder(in: space)
+                commitSwap(focused, target, in: space)
             }
         } else {
             // A scroll gesture passes false: a pointer moved
