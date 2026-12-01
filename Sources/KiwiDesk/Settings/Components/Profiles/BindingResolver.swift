@@ -74,17 +74,24 @@ struct BindingResolver: Equatable {
     }
 
     /// The screen counts `entry`'s profile knows, nil where it has
-    /// none — the binding algebra's `countOf`.
+    /// none.
     func counts(of entry: DesktopBinding.Entry) -> Set<Int>? {
         name(of: entry).flatMap { counts[$0] }
     }
 
-    /// The entry a pick of the saved profile `name` files.
+    /// The entry a pick of the saved profile `name` files for
+    /// `count` screens (#3644).
     func entry(
         named name: String,
-        setup: [String]? = nil
+        setup: [String]? = nil,
+        count: Int
     ) -> DesktopBinding.Entry {
-        DesktopBinding.Entry(id: pickable[name], name: name, setup: setup)
+        DesktopBinding.Entry(
+            id: pickable[name],
+            name: name,
+            setup: setup,
+            count: count
+        )
     }
 
     /// The live profile as a binding names it, its id from

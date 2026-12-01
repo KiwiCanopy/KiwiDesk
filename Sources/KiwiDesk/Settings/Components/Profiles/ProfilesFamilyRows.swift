@@ -229,8 +229,7 @@ struct ProfilesFamilyRows {
     ) -> [BindingSlot] {
         var setups: [[String]] = []
         for entry in row.binding?.entries ?? [] {
-            guard let setup = entry.setup,
-                resolver.counts(of: entry)?.contains(count) == true,
+            guard let setup = entry.setup, entry.count == count,
                 !setups.contains(setup)
             else { continue }
             setups.append(setup)

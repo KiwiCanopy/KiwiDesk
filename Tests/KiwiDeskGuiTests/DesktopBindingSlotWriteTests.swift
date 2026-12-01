@@ -50,6 +50,18 @@ struct DesktopBindingSlotWriteTests {
         #expect(model.config.profileBindings[live] == nil)
     }
 
+    /// A record of pending entries pinned to their counts, as a
+    /// stored file holds them once promoted (#3644).
+    static func pinned(
+        _ entries: [(String, Int)],
+        desktop: Int
+    ) -> DesktopBinding {
+        DesktopBinding(
+            entries: entries.map { .init(name: $0.0, count: $0.1) },
+            desktop: desktop
+        )
+    }
+
     /// Two entries of one count — a profile re-saved at a
     /// sibling's count — are BOTH replaced by a pick and both
     /// cleared by None, or the picker reads back the survivor
@@ -61,8 +73,8 @@ struct DesktopBindingSlotWriteTests {
             DesktopBindingFixture.summary("Solo", count: 1),
             to: model
         )
-        model.config.profileBindings[live] = DesktopBinding(
-            profiles: ["Laptop", "Solo", "Dual"],
+        model.config.profileBindings[live] = Self.pinned(
+            [("Laptop", 1), ("Solo", 1), ("Dual", 2)],
             desktop: 7
         )
         DesktopBindingFixture.add(
@@ -77,8 +89,8 @@ struct DesktopBindingSlotWriteTests {
         // …and the stale number projection took the row's.
         #expect(model.config.profileBindings[live]?.desktop == 1)
         let seeded = model.config.profileBindings[live]
-        model.config.profileBindings[live] = DesktopBinding(
-            profiles: ["Laptop", "Solo", "Dual"],
+        model.config.profileBindings[live] = Self.pinned(
+            [("Laptop", 1), ("Solo", 1), ("Dual", 2)],
             desktop: seeded?.desktop ?? 1
         )
         card.write(nil, key: live, slot: .count(1, setup: nil))
@@ -106,8 +118,8 @@ struct DesktopBindingSlotWriteTests {
     @Test("a write settles the twin onto the stamp")
     func writeSettlesTheTwin() {
         let (card, model) = DesktopBindingFixture.makeCard()
-        model.config.profileBindings[.number(1)] = DesktopBinding(
-            profiles: ["Dual"],
+        model.config.profileBindings[.number(1)] = Self.pinned(
+            [("Dual", 2)],
             desktop: 1
         )
         card.write("Laptop", key: live, slot: .count(1, setup: nil))
@@ -116,12 +128,12 @@ struct DesktopBindingSlotWriteTests {
             model.config.profileBindings[live]?.names
                 == ["Dual", "Laptop"]
         )
-        model.config.profileBindings[.number(1)] = DesktopBinding(
-            profiles: ["Dual"],
+        model.config.profileBindings[.number(1)] = Self.pinned(
+            [("Dual", 2)],
             desktop: 1
         )
-        model.config.profileBindings[gone] = DesktopBinding(
-            profiles: ["Laptop"],
+        model.config.profileBindings[gone] = Self.pinned(
+            [("Laptop", 1)],
             desktop: 1
         )
         card.write(nil, key: gone, slot: .count(1, setup: nil))
@@ -140,8 +152,8 @@ struct DesktopBindingSlotWriteTests {
             DesktopBindingFixture.summary("Solo", count: 1),
             to: model
         )
-        model.config.profileBindings[live] = DesktopBinding(
-            profiles: ["Laptop", "Solo"],
+        model.config.profileBindings[live] = Self.pinned(
+            [("Laptop", 1), ("Solo", 1)],
             desktop: 1
         )
         model.activeProfile = "Solo"
@@ -153,4 +165,20 @@ struct DesktopBindingSlotWriteTests {
         #expect(card.boundName(key: live, slot: all) == "Laptop")
     }
 
+    /// An unpinned entry is the orphan row's: a count slot never
+    /// names it, so the slot and the gate never disagree (#3644).
+    @Test("a count slot never names an unpinned orphan")
+    func slotSkipsTheUnpinned() {
+        let (card, model) = DesktopBindingFixture.makeCard()
+        model.config.profileBindings[live] = DesktopBinding(
+            profiles: ["Vanished"],
+            desktop: 1
+        )
+        let all = BindingSlot.count(1, setup: nil)
+        #expect(card.boundName(key: live, slot: all) == nil)
+        #expect(
+            card.boundName(key: live, slot: .orphan("Vanished"))
+                == "Vanished"
+        )
+    }
 }

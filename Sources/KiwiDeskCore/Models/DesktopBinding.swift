@@ -12,14 +12,13 @@ import Foundation
 /// either; they sit once on this per-Desktop record, beside its
 /// scoped entries (#1436, #1609).
 public struct DesktopBinding: Hashable, Sendable, Codable {
-    /// What this Desktop selects (#1436, #1609): per screen
-    /// count, one entry for all screen setups and one per
-    /// specific setup. The counts are each profile's own
-    /// `screenCounts`, read at the gate and never stored here;
-    /// which one loads is `KiwiCore.boundProfile(of:)`'s to
-    /// decide against the connected screens. Never empty: a
-    /// record with nothing bound is removed rather than kept.
-    /// Changes only through the algebra below.
+    /// What this Desktop selects (#1436, #1609, #3644): per screen
+    /// count, one entry for all screen setups and one per specific
+    /// setup, each carrying the count it binds for; which one loads
+    /// is `KiwiCore.boundProfile(of:)`'s to decide against the
+    /// connected screens. Never empty: a record with nothing bound
+    /// is removed rather than kept. Changes only through the
+    /// algebra below.
     public private(set) var entries: [Entry]
     /// The Mission Control number last seen for this Desktop.
     public var desktop: Int
@@ -65,23 +64,15 @@ public struct DesktopBinding: Hashable, Sendable, Codable {
         return entries.map(\.name).filter { seen.insert($0).inserted }
     }
 
-    /// Files `entry` on this Desktop: every OVERLAPPING entry goes
-    /// — saved for an overlapping screen count AND scoped alike —
-    /// and the others stay (#1436, #1609, #3644). `countOf` reads an
-    /// entry's profile counts — nil for one with no profile yet, a
-    /// class of its own: two such entries cannot be told apart, so
-    /// the newer replaces the older, and each is judged once its
-    /// file exists. An entry already filed keeps its place, its
-    /// label refreshed, and still evicts an overlapping sibling,
-    /// since a profile re-saved at another count can put two on one.
-    public mutating func bind(
-        _ entry: Entry,
-        countOf: (Entry) -> Set<Int>?
-    ) {
-        let counts = countOf(entry)
+    /// Files `entry` on this Desktop: every entry of the same count
+    /// AND scope goes, and the others stay (#1436, #1609, #3644).
+    /// Two unpinned entries of one scope replace each other, the
+    /// newer winning. An entry already filed keeps its place, its
+    /// label refreshed.
+    public mutating func bind(_ entry: Entry) {
         entries.removeAll {
             $0 != entry && $0.setup == entry.setup
-                && Self.overlap(countOf($0), counts)
+                && $0.count == entry.count
         }
         if let at = entries.firstIndex(of: entry) {
             entries[at] = entry
@@ -98,28 +89,16 @@ public struct DesktopBinding: Hashable, Sendable, Codable {
         return entries.isEmpty
     }
 
-    /// Whether two entries' counts meet: both pending, or both known
-    /// and sharing a count. The overlap form stands only until an
-    /// entry carries its own count (#3644 ▸ ruling 6).
-    static func overlap(_ a: Set<Int>?, _ b: Set<Int>?) -> Bool {
-        guard let a, let b else { return a == nil && b == nil }
-        return !a.isDisjoint(with: b)
-    }
-
-    /// Drops every entry saved for `count` and scoped to `setup`
-    /// (nil: all screen setups) — what one bind of that count
-    /// and scope would replace; true when the record is now
-    /// empty.
+    /// Drops every entry bound for `count` and scoped to `setup`
+    /// (nil: all screen setups) — what one bind of that count and
+    /// scope would replace; true when the record is now empty.
     @discardableResult
     public mutating func unbind(
         count: Int,
-        setup: [String]? = nil,
-        countOf: (Entry) -> Set<Int>?
+        setup: [String]? = nil
     ) -> Bool {
         let scope = Entry.canonical(setup)
-        entries.removeAll {
-            $0.setup == scope && countOf($0)?.contains(count) == true
-        }
+        entries.removeAll { $0.setup == scope && $0.count == count }
         return entries.isEmpty
     }
 
@@ -151,19 +130,55 @@ public struct DesktopBinding: Hashable, Sendable, Codable {
     }
 
     /// Each pending entry given the id `resolve` finds for its
-    /// name, its label kept; true when any changed.
+    /// name, its label kept, and each unpinned one pinned to every
+    /// count `counts` reads for its profile, one entry per count —
+    /// the ONE pin of an unpinned entry (#3644 ▸ roadmap ruling 2).
+    /// A pin made here stands down for any entry already pinned for
+    /// that count and scope, wherever it sits. True when any changed.
     @discardableResult
     public mutating func promote(
-        _ resolve: (String) -> ProfileID?
+        _ resolve: (String) -> ProfileID?,
+        counts: (Entry) -> Set<Int>?
     ) -> Bool {
         var changed = false
-        entries = entries.map { entry in
-            guard entry.id == nil, let id = resolve(entry.name) else {
-                return entry
+        var kept: [Entry] = []
+        // Pins already filed, wherever they sit: a pin made here
+        // stands down for any of them, so the bind that filed it wins.
+        let filedPins = Set(
+            entries.filter { $0.count != nil }.map { Slot($0) }
+        )
+        for entry in entries {
+            var named = entry
+            if entry.id == nil, let id = resolve(entry.name) {
+                named = Entry(
+                    id: id,
+                    name: entry.name,
+                    setup: entry.setup,
+                    count: entry.count
+                )
             }
-            changed = true
-            return Entry(id: id, name: entry.name, setup: entry.setup)
+            var filed = [named]
+            let known = counts(named)?.filter { $0 >= 1 } ?? []
+            if named.count == nil, !known.isEmpty {
+                filed = known.sorted().map(named.pinnedToCount)
+            }
+            if filed != [entry] { changed = true }
+            // Only a pin made here stands down for a twin; an entry
+            // already pinned stays as filed.
+            let pinnedHere = named.count == nil && filed[0].count != nil
+            for pin in filed {
+                let slot = Slot(pin)
+                if pinnedHere,
+                    filedPins.contains(slot)
+                        || kept.contains(where: { Slot($0) == slot })
+                {
+                    continue
+                }
+                kept.append(pin)
+            }
         }
+        if kept.count != entries.count { changed = true }
+        entries = kept
         return changed
     }
 
@@ -205,31 +220,52 @@ public struct DesktopBinding: Hashable, Sendable, Codable {
     }
 
     /// The entries that APPLY to the screens `fingerprints` name,
-    /// in the ONE rank every reader picks by (#1436, #1609): those
-    /// scoped to exactly this setup, then those for all setups,
-    /// each tier with `live` first where it is listed and then in
-    /// binding order — so the gate's pick, the door's stand-down
-    /// and a row's reading cannot name different entries. An
-    /// entry scoped to another setup is not among them.
+    /// in the ONE rank every reader picks by (#1436, #1609, #3644):
+    /// bound for their count, those scoped to exactly this setup,
+    /// then those for all setups, each tier with `live` first where
+    /// it is listed and then in binding order — so the gate's pick,
+    /// the door's stand-down and a row's reading cannot name
+    /// different entries. An entry for another count or scoped to
+    /// another setup is not among them; an unpinned one is, for
+    /// every count, until the promotion pins it.
     public func ranked(
         for fingerprints: [String],
         preferring live: (id: ProfileID, name: String)?
     ) -> [Entry] {
+        let count = fingerprints.count
         let here = Entry.canonical(fingerprints)
-        let scoped = here.map { ranked(scope: $0, preferring: live) }
-        return (scoped ?? []) + ranked(scope: nil, preferring: live)
+        let scoped = here.map {
+            ranked(count: count, scope: $0, preferring: live)
+        }
+        return (scoped ?? [])
+            + ranked(count: count, scope: nil, preferring: live)
     }
 
-    /// One tier of that rank: the entries scoped to `setup` (nil:
-    /// all screen setups), `live` first, then binding order — the
-    /// one copy a slot's picker reads too.
+    /// One tier of that rank: the entries bound for `count`, or not
+    /// pinned yet, and scoped to `setup` (nil: all screen setups),
+    /// `live` first, then binding order — the one copy a slot's
+    /// picker reads too.
     public func ranked(
+        count: Int,
         scope setup: [String]?,
         preferring live: (id: ProfileID, name: String)?
     ) -> [Entry] {
-        let listed = entries.filter { $0.setup == Entry.canonical(setup) }
+        let listed = entries.filter {
+            ($0.count ?? count) == count
+                && $0.setup == Entry.canonical(setup)
+        }
         return listed.filter { Self.names($0, live) }
             + listed.filter { !Self.names($0, live) }
+    }
+
+    /// An entry's count and scope: what one bind replaces.
+    private struct Slot: Hashable {
+        let setup: [String]?
+        let count: Int?
+        init(_ entry: Entry) {
+            setup = entry.setup
+            count = entry.count
+        }
     }
 
     private enum CodingKeys: String, CodingKey {

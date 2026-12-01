@@ -109,4 +109,29 @@ struct DesktopBindingWriterSeamTests {
             )
         )
     }
+
+    /// An unpinned entry is pinned in one place only (#3644): the
+    /// promotion, once, to its profile's counts then. A second
+    /// `.pinnedToCount(` would let an entry follow counts its
+    /// profile learns later (roadmap ruling 2); a writer filing a
+    /// NEW entry names its count in the construction instead.
+    @Test("an unpinned entry is pinned only by the promotion")
+    func pinHasOneHome() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+        var sites: [String: Int] = [:]
+        for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
+            let dir = root.appendingPathComponent(tree)
+            for file in try SourceScan.swiftSources(under: dir) {
+                let source = SourceScan.stripComments(
+                    try String(contentsOf: file, encoding: .utf8)
+                )
+                let hits = source.occurrences(of: ".pinnedToCount")
+                if hits > 0 { sites[file.lastPathComponent] = hits }
+            }
+        }
+        #expect(
+            sites == ["DesktopBinding.swift": 1],
+            "\(sites): pin a binding entry only through promote"
+        )
+    }
 }

@@ -31,7 +31,7 @@ struct DesktopBindingIDModelTests {
     @Test("A re-bind refreshes the label in place")
     func bindRefreshesTheLabel() {
         var binding = record(.init(id: work, name: "Work"))
-        binding.bind(.init(id: work, name: "Office")) { _ in [1] }
+        binding.bind(.init(id: work, name: "Office"))
         #expect(binding.entries.count == 1)
         #expect(binding.entries[0].name == "Office")
     }
@@ -60,12 +60,16 @@ struct DesktopBindingIDModelTests {
     @Test("A promotion gives a pending entry its id, label kept")
     func promote() {
         var binding = record(.init(name: "Work"), .init(name: "Nobody"))
-        let changed = binding.promote { $0 == "Work" ? work : nil }
+        let changed = binding.promote(
+            { $0 == "Work" ? work : nil },
+            counts: { _ in nil }
+        )
         #expect(changed)
         #expect(binding.entries[0].id == work)
         #expect(binding.entries[0].name == "Work")
         #expect(binding.entries[1].id == nil)
-        #expect(!binding.promote { _ in nil })
+        let again = binding.promote({ _ in nil }, counts: { _ in nil })
+        #expect(!again)
     }
 
     @Test("A label refresh follows the profile's current name")

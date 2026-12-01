@@ -104,8 +104,8 @@ struct ProfileRenameTests {
         core.desktopBindings = bound((2, "desk"), (3, "other"))
         try core.renameProfile(from: "desk", to: "studio")
         #expect(
-            core.desktopBindings
-                == bound((2, "studio"), (3, "other"))
+            core.desktopBindings.mapValues(\.names)
+                == bound((2, "studio"), (3, "other")).mapValues(\.names)
         )
     }
 

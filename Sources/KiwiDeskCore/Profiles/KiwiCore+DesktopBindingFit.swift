@@ -127,8 +127,16 @@ extension KiwiCore {
             preferring: liveProfileRef
         )
         if ranked.isEmpty, !binding.entries.isEmpty {
+            if connected == 0 { return .failure(.displaysUnknown) }
+            // Bound only for other counts (#3644): the entries'
+            // counts are the census, read off the record.
+            let here: Set<[String]?> = [
+                nil, DesktopBinding.Entry.canonical(liveFingerprints),
+            ]
+            let saved = otherCountCensus(binding, here: here)
+            guard !saved.isEmpty else { return .failure(.otherSetups) }
             return .failure(
-                connected == 0 ? .displaysUnknown : .otherSetups
+                .screenCount(saved: saved, connected: connected)
             )
         }
         var saved: [DesktopBindingRefusal.SavedCount] = []
@@ -189,20 +197,13 @@ extension KiwiCore {
     }
 
     /// The entry a bind of `name` files: by the id of the profile
-    /// saved under that name, else pending (#2324).
+    /// saved under that name, else pending (#2324), unpinned —
+    /// `promotePendingBindings` pins it (#3644).
     func bindingEntry(
         named name: String,
         setup: [String]? = nil
     ) -> DesktopBinding.Entry {
         DesktopBinding.Entry(id: pendingID(name), name: name, setup: setup)
-    }
-
-    /// The screen counts an entry's profile knows, nil where it has
-    /// no readable profile — the binding algebra's `countOf`.
-    func bindingCount(of entry: DesktopBinding.Entry) -> Set<Int>? {
-        guard case .profile(let file) = bindingResolution(of: entry)
-        else { return nil }
-        return (try? profiles.read(name: file))?.screenCounts
     }
 
     /// The live profile as a binding names it, from adoption state.

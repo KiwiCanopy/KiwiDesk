@@ -192,7 +192,10 @@ struct DesktopBindingPerCountTests {
         pinTopology()
         let core = try seeded(screens: 1)
         core.desktopBindings[.identity(stamp)] = DesktopBinding(
-            profiles: ["Laptop", "Solo"],
+            entries: [
+                .init(name: "Laptop", count: 1),
+                .init(name: "Solo", count: 1),
+            ],
             desktop: 1
         )
         core.execute("load_profile", args: [.string("Solo")])
@@ -287,34 +290,32 @@ struct DesktopBindingPerCountTests {
         )
     }
 
-    /// The record's own algebra, pure: an unsaved name is a
-    /// class of its own, a listed name keeps its place and still
-    /// evicts a same-count sibling, a count clears as one, a
-    /// rename lands in place, and unbinding the last entry
+    /// The record's own algebra, pure (#3644): an entry of one
+    /// count and scope replaces its twin, another count adds, two
+    /// unpinned entries replace each other, a count clears as one,
+    /// a rename lands in place, and unbinding the last entry
     /// empties it.
     @Test("bind, unbind and rename on the record")
     func recordAlgebra() {
-        var counts: [String: Set<Int>] = ["A1": [1], "B1": [1], "C2": [2]]
         var record = DesktopBinding(profiles: [], desktop: 1)
-        record.bind(.init(name: "A1")) { counts[$0.name] }
-        record.bind(.init(name: "C2")) { counts[$0.name] }
-        record.bind(.init(name: "B1")) { counts[$0.name] }
+        record.bind(.init(name: "A1", count: 1))
+        record.bind(.init(name: "C2", count: 2))
+        record.bind(.init(name: "B1", count: 1))
         #expect(record.names == ["C2", "B1"])
-        record.bind(.init(name: "Unsaved")) { counts[$0.name] }
-        record.bind(.init(name: "Unsaved too")) { counts[$0.name] }
+        record.bind(.init(name: "Unsaved"))
+        record.bind(.init(name: "Unsaved too"))
         #expect(record.names == ["C2", "B1", "Unsaved too"])
-        // "Unsaved too" is saved at 1 screen: two on one count
-        // until the next bind of either evicts the other.
-        counts["Unsaved too"] = [1]
-        record.bind(.init(name: "B1")) { counts[$0.name] }
-        #expect(record.names == ["C2", "B1"])
-        record.relabel(nil, from: "C2", to: "Docked")
-        #expect(record.names == ["Docked", "B1"])
-        counts["Docked"] = [2]
-        let stillBound = record.unbind(count: 2) { counts[$0.name] }
+        // One profile at two counts is two entries.
+        record.bind(.init(name: "B1", count: 2))
+        #expect(record.names == ["B1", "Unsaved too"])
+        #expect(record.entries.map(\.count) == [1, nil, 2])
+        record.relabel(nil, from: "B1", to: "Docked")
+        #expect(record.names == ["Docked", "Unsaved too"])
+        let stillBound = record.unbind(count: 2)
         #expect(!stillBound)
-        #expect(record.names == ["B1"])
-        let emptied = record.unbind(.pending("B1"))
+        #expect(record.entries.map(\.count) == [1, nil])
+        _ = record.unbind(.pending("Unsaved too"))
+        let emptied = record.unbind(.pending("Docked"))
         #expect(emptied)
         #expect(record.names.isEmpty)
     }
@@ -344,6 +345,6 @@ struct DesktopBindingPerCountTests {
         // the screens changed under it, the gate re-judges.
         connect(core, 2)
         core.applyDesktopBinding(in: live(), cause: .event)
-        #expect(log.contains { $0.contains("no longer exist") })
+        #expect(log.contains { $0.contains("stands aside") })
     }
 }

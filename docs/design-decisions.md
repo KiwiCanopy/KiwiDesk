@@ -24160,6 +24160,27 @@ says; the screen-count picker at the list's top is where one count
 of such a profile is bound apart from its others, and the record
 still stores no count until then.
 
+*Amended again (#3644, owner, 2026-11-30, roadmap ruling 2): each
+entry stores its count.* Reading the counts off the profile made a
+binding follow every count the profile later learns, which the
+ruling refuses: a binding saved before 6.0.0 stays on the count its
+profile had at the upgrade, and the user adds other counts in the
+list. So an entry names the count it binds for, the algebra's
+"same count" is that stored count again, and the gate fires an
+entry only at its own count, still only where its profile knows
+that count. The crossing needs no byte step, which cannot read
+profiles: an entry stored before counts decodes unpinned, and the
+one promotion pass that already gives a pending entry its id pins
+it, at the first load, to every count its profile knows then, one
+entry per count. Until then it answers for every count its profile
+knows, as before, so nothing stops firing for the pass that has not
+run yet. An entry whose profile cannot be read stays unpinned and
+reads as an orphan until it resolves. The bind verb files one entry
+per count its profile knows, so `init.lua` re-declares at each load
+what the profile knows then. The bindings file and the backup bundle
+bump their formats so an older build refuses a file whose entries it
+would fire at every count.
+
 **[Principle]**
 
 **A Desktop binding for all screen setups outranks the profile
