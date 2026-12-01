@@ -229,6 +229,12 @@ struct DesktopBindingCountPickerTests {
                 == "Laptop"
         )
         #expect(card.boundName(key: live, slot: .count(2, setup: nil)) == nil)
+        // An unpinned entry is the orphan row's, under no count.
+        model.config.profileBindings[live] = DesktopBinding(
+            entries: [.init(id: .legacy(name: "Gone"), name: "Gone")],
+            desktop: 1
+        )
+        #expect(card.boundName(key: live, slot: .count(1, setup: nil)) == nil)
     }
 
     /// The view's half: the menu sits outside the card's dim — it
@@ -268,7 +274,17 @@ struct DesktopBindingCountPickerTests {
         #expect(menu.contains("spokenValue:countTitle(shown)"))
         #expect(menu.contains("ifcount==counts.connected{"))
         #expect(card.contains("!$0.unreadable&&$0.strayCount==nil"))
-        #expect(card.contains("SettingsGroupHeader(countTitle(count))"))
+        // The stray header with the list it heads: the count
+        // groups' header spells the same call.
+        #expect(
+            card.contains(
+                "SettingsGroupHeader(countTitle(count))ForEach("
+                    + "stray.filter{$0.strayCount==count}"
+            )
+        )
+        // One dim, over the rows alone: an outer one would grey
+        // the menu with the needle above still matching.
+        #expect(card.components(separatedBy: "GreyOut(").count == 2)
         let write = try squashed("DesktopsGroup+Write.swift")
         #expect(write.contains("ProfilesFamilyRows.isOrphan("))
     }
