@@ -200,6 +200,28 @@ extension KiwiCore {
         return nil
     }
 
+    /// The screens a hop from `origin` that way reaches, in
+    /// `hopOrder`, each with the other Space it shows: the one walk
+    /// focus's hop and a row swap's move-over (#3756) share.
+    func hopAreas(
+        from origin: SpaceID,
+        in direction: Direction,
+        band: CGRect
+    ) -> [(area: PlacementID, space: SpaceID)] {
+        guard let here = state.workspaces.placement(of: origin)
+        else { return [] }
+        return ScreenHop.hopOrder(
+            from: here,
+            in: direction,
+            band: band,
+            among: placementFrames()
+        )
+        .compactMap { area in
+            state.workspaces.activeSpace(on: area)
+                .flatMap { $0 == origin ? nil : (area, $0) }
+        }
+    }
+
     /// Where a hop lands on `space`: an array layout's end of order
     /// on the entering side, else the window nearest the entering
     /// edge at the band's cross position — the whole screen's where
