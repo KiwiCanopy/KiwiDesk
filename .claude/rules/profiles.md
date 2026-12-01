@@ -371,6 +371,16 @@ change here:
   `StarterNewcomerAskTests`, `StarterSaveAsNewTests`). The argument
   is `docs/design-decisions.md`'s #485 entry and its #3644
   amendment.
+- **Only the Profiles page and KiwiHub's Profile line split the
+  Starter from the user's own (#3644 ▸ Profiles page split
+  ruling 4).** The page partitions through
+  `ProfilesFamilyRows.ownProfiles` and `starterRow`, and KiwiHub
+  through `ProfileManager.ownProfileNames` and `starterRow`, which
+  picks the one Starter file that stands for every one: a reader
+  of "the user's own" takes those, never a filter of its own,
+  and the New Screen Setup window, New screens, the per-count
+  default picker and the Desktop bindings keep listing every
+  profile (`StarterRowTests`, `ProfilesPageSplitTests`).
 - **Which entry point a call site takes is a rule, not a
   preference.** `StandardProfiles.workflows` is the
   hardware-agnostic list; `all(sizes:)` / `layouts(for:sizes:)`

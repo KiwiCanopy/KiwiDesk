@@ -1,0 +1,228 @@
+import Foundation
+import Testing
+
+@testable import KiwiDesk
+@testable import KiwiDeskCore
+
+/// The Profiles page for one profile across screen counts (#3644):
+/// the count reads as a range, "Your profiles" lists the user's own
+/// and a Built-in card one Starter row, and Which profile loads
+/// names the Starter and the suggested arrangement. Locale pinned
+/// per body (#740).
+@MainActor
+@Suite("Profiles page split and ranges (#3644)")
+struct ProfilesPageSplitTests {
+    private func pinEnglish() {
+        LocalizationManager.shared.select("en")
+    }
+
+    private func summary(
+        _ name: String,
+        counts: Set<Int> = [1],
+        builtIn: Bool = false,
+        starterRow: Bool = false
+    ) -> ProfileSummary {
+        ProfileSummary(
+            name: name,
+            profileID: .legacy(name: name),
+            counts: counts,
+            sets: [],
+            defaultCounts: [],
+            matchesLive: false,
+            matchesConnectedCount: true,
+            spaceCount: 0,
+            shortcutOverrideCount: 0,
+            isBuiltIn: builtIn,
+            isStarterRow: starterRow
+        )
+    }
+
+    private func section() -> ProfilesSection {
+        ProfilesSection(
+            model: makeTestModel(
+                core: makeTestCore(
+                    configDirectory:
+                        testTemporaryDirectory
+                        .appendingPathComponent(
+                            "kiwi-split-\(UUID().uuidString)"
+                        )
+                )
+            )
+        )
+    }
+
+    private func squashed(_ path: String) throws -> String {
+        SourceScan.stripComments(
+            try String(
+                contentsOf: SourceScan.repoRoot(from: #filePath)
+                    .appendingPathComponent(
+                        "Sources/KiwiDesk/Settings/" + path
+                    ),
+                encoding: .utf8
+            )
+        )
+        .split(whereSeparator: \.isWhitespace)
+        .joined()
+    }
+
+    @Test("a profile's screen counts read as a range")
+    func rangePhrase() {
+        pinEnglish()
+        #expect(screensRangePhrase([2]) == "2 screens")
+        #expect(screensRangePhrase([1]) == "1 screen")
+        #expect(screensRangePhrase([1, 2]) == "1–2 screens")
+        #expect(screensRangePhrase([1, 3]) == "1 or 3 screens")
+        #expect(screensRangePhrase([1, 2, 4]) == "1–2 or 4 screens")
+        #expect(screensRangePhrase([1, 3, 5]) == "1, 3 or 5 screens")
+        #expect(screensRangePhrase([]) == "0 screens")
+        #expect(screenCountDigits([1, 2]) == "1–2")
+        #expect(screenCountDigits([1, 3]) == "1, 3")
+        #expect(
+            ProfileCounters.sentence(screens: [1, 2], spaces: 6)
+                == "1–2 screens · 6 Spaces"
+        )
+    }
+
+    @Test("runs group consecutive counts")
+    func runs() {
+        #expect(ScreenCountRuns([3, 1, 2, 5]).runs == [1...3, 5...5])
+        #expect(ScreenCountRuns([]).runs == [0...0])
+    }
+
+    /// Only the page partitions; the Starter keeps Load alone.
+    @Test("own profiles and the one Starter row split the page")
+    func split() {
+        let all = [
+            summary("Desk"),
+            summary("Laptop", builtIn: true, starterRow: true),
+            summary("Widescreen + 1", builtIn: true),
+            summary("Travel"),
+        ]
+        #expect(
+            ProfilesFamilyRows.ownProfiles(all).map(\.name)
+                == ["Desk", "Travel"]
+        )
+        #expect(ProfilesFamilyRows.starterRow(all)?.name == "Laptop")
+        let rows = ProfilesFamilyRows(
+            profiles: all,
+            mainDesktops: [],
+            desktopKeys: [:],
+            presentKeys: [],
+            desktopScreens: [:],
+            bindings: [:],
+            connectedScreens: 1
+        )
+        #expect(
+            rows.rows(for: .profiles(.profilesLoad))
+                == ["Desk", "Travel", "Laptop"].map {
+                    ProfilesRowInstance.profile($0)
+                }
+        )
+        for family in [
+            ProfilesKey.profilesDelete, .profilesRename, .isDefault,
+            .profilesAddScreenSetup,
+        ] {
+            #expect(
+                rows.rows(for: .profiles(family))
+                    == ["Desk", "Travel"].map {
+                        ProfilesRowInstance.profile($0)
+                    },
+                "\(family)"
+            )
+        }
+    }
+
+    @Test("the page reads its own half and mounts the Built-in card")
+    func pageWiring() throws {
+        let page = try squashed("Sections/ProfilesSection.swift")
+        #expect(page.contains("profileSectionbuiltInSectionDesktopsGroup"))
+        #expect(
+            page.contains(
+                "iforderedSummaries.isEmpty&&model.brokenProfiles.isEmpty"
+            )
+        )
+        #expect(
+            page.contains(
+                "ProfilesFamilyRows.ownProfiles(model.profileSummaries)"
+            )
+        )
+        #expect(page.contains("in:orderedSummaries.map(\\.name)"))
+        #expect(!page.contains("\"profiles.saved.empty\""))
+        let card = try squashed("Sections/ProfilesSection+BuiltIn.swift")
+        #expect(card.contains("ProfilesFamilyRows.starterRow("))
+        #expect(card.contains("shownName:Self.starterName"))
+        #expect(!card.contains("deleteButton("))
+        #expect(!card.contains("renameButton("))
+        #expect(!card.contains("makeDefaultLink("))
+        #expect(!card.contains("screenSetupsLine("))
+    }
+
+    @Test("Which profile loads names the Starter and a suggestion")
+    func verdictNames() {
+        pinEnglish()
+        let page = section()
+        page.model.profileSummaries = [
+            summary("Desk"),
+            summary("Laptop", builtIn: true, starterRow: true),
+        ]
+        func says(_ verdict: ProfileVerdict) -> String {
+            page.model.profileResolution = ProfileResolution(
+                verdict: verdict,
+                screens: 2
+            )
+            return page.verdictSentence
+        }
+        #expect(
+            says(.suggested(name: "Desk"))
+                == "Right now: 2 screens → Desk (a suggested "
+                + "arrangement, until you choose one)."
+        )
+        #expect(
+            says(.exactMonitors(name: "Laptop"))
+                == "Right now: 2 screens → the Starter (it holds this "
+                + "screen setup)."
+        )
+        #expect(says(.lastUsed(name: "Laptop")).contains("the Starter"))
+        #expect(
+            says(.builtInStandard(name: StarterSetup.name, title: nil))
+                == "Right now: 2 screens → the Starter, which adapts "
+                + "when your screens change."
+        )
+        #expect(says(.exactMonitors(name: "Desk")).contains("→ Desk ("))
+    }
+
+    @Test("the forget confirm says what the count keeps")
+    func forgetLead() {
+        pinEnglish()
+        func set(last: Bool, takes: Bool) -> KnownMonitorSet {
+            KnownMonitorSet(
+                monitors: ["A:1x1", "B:1x1"],
+                profile: "Desk",
+                isConnected: false,
+                isProfilesLast: last,
+                takesArrangement: takes
+            )
+        }
+        #expect(
+            SettingsModel.forgetLead(set(last: false, takes: false))
+                == "This setup leaves “Desk”. Its other setups with 2 "
+                + "screens keep how its Spaces are arranged on them. "
+                + "Desktops bound to this setup lose that binding."
+        )
+        #expect(
+            SettingsModel.forgetLead(set(last: false, takes: true))
+                .hasPrefix(
+                    "This is the last setup with 2 screens in “Desk”"
+                )
+        )
+        #expect(
+            SettingsModel.forgetLead(set(last: true, takes: false))
+                == "This setup leaves “Desk”. Desktops bound to this "
+                + "setup lose that binding."
+        )
+        #expect(
+            SettingsModel.forgetLead(set(last: true, takes: true))
+                .hasPrefix("This is the last setup")
+        )
+    }
+}

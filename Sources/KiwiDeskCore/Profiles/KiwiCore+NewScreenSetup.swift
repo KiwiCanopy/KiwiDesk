@@ -41,17 +41,18 @@ extension KiwiCore {
 
     /// The New Screen Setup window's preselection short of the
     /// Standard: last used with `count` screens, else the profile
-    /// running now, unless it is the starter desk.
+    /// running now, unless it is the starter desk. `lastUsed` says
+    /// which rung answered, for the verdict's sentence.
     func preselectedProfile(
         count: Int
-    ) -> (profile: Profile, why: String)? {
+    ) -> (profile: Profile, why: String, lastUsed: Bool)? {
         if let last = profiles.lastProfile(count: count) {
-            return (last, "last used profile")
+            return (last, "last used profile", true)
         }
         guard let active = profiles.active, !active.isStarterSetup,
             let running = try? profiles.read(name: active.name)
         else { return nil }
-        return (running, "running profile")
+        return (running, "running profile", false)
     }
 
     /// The ask a binding's load owes (#3648 ▸ Sitting A rulings 2

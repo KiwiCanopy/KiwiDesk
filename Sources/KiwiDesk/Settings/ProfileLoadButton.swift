@@ -10,6 +10,9 @@ import SwiftUI
 struct ProfileLoadButton: View {
     @ObservedObject var model: SettingsModel
     let name: String
+    /// The name a reader sees, where it is not the file's: the
+    /// Starter's row (#3644).
+    var shownName: String?
     var controlSize: ControlSize = .regular
     @State private var confirmingCount = false
 
@@ -23,9 +26,9 @@ struct ProfileLoadButton: View {
         }
         .settingsActionButton()
         .controlSize(controlSize)
-        .accessibilityLabel(L("profiles.load.ax", "Load %1$@", name))
+        .accessibilityLabel(L("profiles.load.ax", "Load %1$@", spoken))
         .alert(
-            L("profiles.load_other_count.title", "Load %1$@?", name),
+            L("profiles.load_other_count.title", "Load %1$@?", spoken),
             isPresented: $confirmingCount
         ) {
             Button(
@@ -42,11 +45,13 @@ struct ProfileLoadButton: View {
                     "%1$@ is saved for a different number of screens, "
                         + "so it loads with unsaved changes. To keep "
                         + "them, save them as a new profile.",
-                    name
+                    spoken
                 )
             )
         }
     }
+
+    private var spoken: String { shownName ?? name }
 
     /// Unknown screens (paused, before the boot scan) are no
     /// mismatch — Core's gate says the same.

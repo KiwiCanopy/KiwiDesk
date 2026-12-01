@@ -11,17 +11,23 @@ public struct KnownMonitorSet: Hashable, Sendable {
     /// The profile holds no other setup, so forgetting this one
     /// leaves it dormant (#1530).
     public let isProfilesLast: Bool
+    /// Forgetting it also forgets its count's arrangement — the
+    /// count's last setup in a profile knowing another count
+    /// (`Profile.forgetArrangement(count:)`, #3644).
+    public let takesArrangement: Bool
 
     public init(
         monitors: [String],
         profile: String,
         isConnected: Bool,
-        isProfilesLast: Bool
+        isProfilesLast: Bool,
+        takesArrangement: Bool = false
     ) {
         self.monitors = monitors
         self.profile = profile
         self.isConnected = isConnected
         self.isProfilesLast = isProfilesLast
+        self.takesArrangement = takesArrangement
     }
 }
 
@@ -134,11 +140,29 @@ extension KiwiCore {
                         monitors: set.sortedKey,
                         profile: profile.name,
                         isConnected: isConnectedMonitorSet(set.monitors),
-                        isProfilesLast: profile.monitorSets.count == 1
+                        isProfilesLast: profile.monitorSets.count == 1,
+                        takesArrangement: Self.forgetTakesArrangement(
+                            set.sortedKey,
+                            from: profile
+                        )
                     )
                 }
             }
             .sorted(by: KnownMonitorSet.listOrder(in: Self.listLocale))
+    }
+
+    /// Whether forgetting `monitors` from `profile` drops its
+    /// count's arrangement: the forget's own strip and drop, run on
+    /// a copy, so the confirm and the write read one rule.
+    static func forgetTakesArrangement(
+        _ monitors: [String],
+        from profile: Profile
+    ) -> Bool {
+        var copy = profile
+        guard ProfileManager.strip(monitors, from: &copy) else {
+            return false
+        }
+        return copy.forgetArrangement(count: monitors.count)
     }
 
     /// Forgets the stored setup `monitors` through the one strip a

@@ -21,16 +21,7 @@ extension SettingsModel {
     /// The confirm's body: what leaves with the setup, the dormant
     /// sentence where it was its profile's last, and no undo.
     func forgetMessage(_ setup: KnownMonitorSet) -> String {
-        var parts = [
-            L(
-                "profiles.known.forget.confirm.message",
-                "This setup leaves “%1$@”, along with its Space pins "
-                    + "and its per-screen bar edges. Desktops bound "
-                    + "to this setup lose that binding. Your other "
-                    + "setups stay as they are.",
-                setup.profile
-            )
-        ]
+        var parts = [Self.forgetLead(setup)]
         if setup.isProfilesLast {
             parts.append(
                 L(
@@ -46,6 +37,42 @@ extension SettingsModel {
             L("profiles.known.forget.confirm.no_undo", "You can't undo this.")
         )
         return parts.joined(separator: "\n\n")
+    }
+
+    /// What the forget takes beyond the setup (#3644 ▸ data-model
+    /// ruling 7): the count's arrangement goes with its last setup,
+    /// stays while another setup of the count remains, and stays
+    /// dormant on a profile's only count.
+    static func forgetLead(_ setup: KnownMonitorSet) -> String {
+        let count = screensPhrase(setup.monitors.count)
+        if setup.takesArrangement {
+            return L(
+                "profiles.known.forget.confirm.message.last",
+                "This is the last setup with %2$@ in “%1$@”, so how "
+                    + "its Spaces are arranged on %2$@ goes too, with "
+                    + "the per-screen bar edges. Desktops bound to this "
+                    + "setup lose that binding. Its setups with other "
+                    + "screen counts stay as they are.",
+                setup.profile,
+                count
+            )
+        }
+        if setup.isProfilesLast {
+            return L(
+                "profiles.known.forget.confirm.message.only",
+                "This setup leaves “%1$@”. Desktops bound to this "
+                    + "setup lose that binding.",
+                setup.profile
+            )
+        }
+        return L(
+            "profiles.known.forget.confirm.message.shared",
+            "This setup leaves “%1$@”. Its other setups with %2$@ "
+                + "keep how its Spaces are arranged on them. Desktops "
+                + "bound to this setup lose that binding.",
+            setup.profile,
+            count
+        )
     }
 
     /// A setup's name as every other row on the page names it

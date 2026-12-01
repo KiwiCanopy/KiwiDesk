@@ -85,7 +85,7 @@ struct ShortcutsLensRowsTests {
         LocalizationManager.shared.select("en")
         let items = JumpPanelController.items(
             layout: nil,
-            profiles: (nil, [], []),
+            profiles: (nil, [], nil, []),
             vision: (
                 .off,
                 [

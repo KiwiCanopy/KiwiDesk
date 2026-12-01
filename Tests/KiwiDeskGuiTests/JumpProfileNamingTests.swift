@@ -36,7 +36,7 @@ struct JumpProfileNamingTests {
                 kiwiVisionOn: false,
                 items: JumpPanelController.items(
                     layout: nil,
-                    profiles: (profiles.first, profiles, []),
+                    profiles: (profiles.first, profiles, nil, []),
                     vision: (.off, []),
                     visionChord: nil,
                     lensChord: { _ in nil },

@@ -256,6 +256,9 @@ struct ProfileSummary: Identifiable {
     let shortcutOverrideCount: Int
     /// The built-in Starter, which no user save writes (#3644).
     let isBuiltIn: Bool
+    /// The one Starter file the Profiles page and KiwiHub show
+    /// for every Starter file (`ProfileManager.starterRow`).
+    var isStarterRow = false
     var id: String { name }
 
     /// Whether it is this Mac's default for some count.

@@ -34,19 +34,19 @@ struct ProfileCountersTests {
     func sentence() {
         pinEnglish()
         #expect(
-            ProfileCounters.sentence(screens: 1, spaces: 4)
+            ProfileCounters.sentence(screens: [1], spaces: 4)
                 == "1 screen · 4 Spaces"
         )
         #expect(
-            ProfileCounters.sentence(screens: 2, spaces: 1, overrides: 0)
+            ProfileCounters.sentence(screens: [2], spaces: 1, overrides: 0)
                 == "2 screens · 1 Space"
         )
         #expect(
-            ProfileCounters.sentence(screens: 1, spaces: 4, overrides: 2)
+            ProfileCounters.sentence(screens: [1], spaces: 4, overrides: 2)
                 == "1 screen · 4 Spaces · 2 shortcut overrides"
         )
         #expect(
-            ProfileCounters.sentence(screens: 1, spaces: 3, overrides: 1)
+            ProfileCounters.sentence(screens: [1], spaces: 3, overrides: 1)
                 == "1 screen · 3 Spaces · 1 shortcut override"
         )
     }
@@ -94,7 +94,7 @@ struct ProfileCountersTests {
         let row = try squashed("Sections/ProfilesSection.swift")
         #expect(
             row.contains(
-                "ProfileCounters(screens:shownCount(summary),"
+                "ProfileCounters(screens:summary.counts,"
                     + "spaces:summary.spaceCount,"
                     + "overrides:summary.shortcutOverrideCount)"
             )

@@ -72,7 +72,14 @@ extension JumpPanelController {
             kiwiVisionOn: core.kiwiVisionActive != .off,
             items: Self.items(
                 layout: layout,
-                profiles: (profiles.currentName, profiles.list(), broken),
+                profiles: (
+                    profiles.currentName,
+                    profiles.ownProfileNames,
+                    profiles.starterRow(
+                        connected: core.state.workspaces.allDisplays.count
+                    ),
+                    broken
+                ),
                 vision: (core.kiwiVisionActive, core.kiwiVisionLensChoices),
                 visionChord: visionChord,
                 lensChord: { [core] in
@@ -84,14 +91,20 @@ extension JumpPanelController {
         )
     }
 
-    /// Each line's items. The Profile line, ending in Save as New
-    /// Profile… (#2359 ruling 3), shows only where two or more
-    /// profiles are saved, so there is one to switch to (#3570 ▸
-    /// Ruling 6); a missing line is no stop for ↑ ↓. `inert` is why
-    /// every chip greys, nil where none does.
+    /// Each line's items. The Profile line — the user's own
+    /// profiles, then the one Starter, then Save as New Profile…
+    /// (#2359 ruling 3, #3644 ▸ Profiles page split ruling 5) —
+    /// shows only where there is one to switch to (#3570 ▸ Ruling
+    /// 6), so from the first save; a missing line is no stop for
+    /// ↑ ↓. `inert` is why every chip greys, nil where none does.
     static func items(
         layout: LayoutPickerState?,
-        profiles: (current: String?, all: [String], broken: Set<String>),
+        profiles: (
+            current: String?,
+            own: [String],
+            starter: String?,
+            broken: Set<String>
+        ),
         vision: (active: VisionActive, lenses: [VisionLensChoice]),
         visionChord: String?,
         lensChord: (String) -> String?,
@@ -109,17 +122,27 @@ extension JumpPanelController {
                     ?? (layout == nil ? ViewPickText.noSpace : nil)
             )
         }
+        let own = profiles.own.map { name in
+            ViewPickList.Item(
+                pick: .profile(name),
+                name: name,
+                isCurrent: name == profiles.current,
+                inertReason: grey,
+                refusal: profiles.broken.contains(name)
+                    ? ViewPickText.profileBroken : nil
+            )
+        }
+        let starter = profiles.starter.map { name in
+            ViewPickList.Item(
+                pick: .profile(name),
+                name: ProfilesSection.starterName,
+                spellings: [name],
+                isCurrent: name == profiles.current,
+                inertReason: grey
+            )
+        }
         let profileItems =
-            profiles.all.map { name in
-                ViewPickList.Item(
-                    pick: .profile(name),
-                    name: name,
-                    isCurrent: name == profiles.current,
-                    inertReason: grey,
-                    refusal: profiles.broken.contains(name)
-                        ? ViewPickText.profileBroken : nil
-                )
-            } + [
+            own + (starter.map { [$0] } ?? []) + [
                 // Saving the live arrangement is a machine act, so
                 // it greys while KiwiDesk boots.
                 ViewPickList.Item(
@@ -138,7 +161,9 @@ extension JumpPanelController {
                 inert: grey
             ),
         ]
-        if profiles.all.count >= 2 { lines[.profile] = profileItems }
+        if own.count + (starter == nil ? 0 : 1) >= 2 {
+            lines[.profile] = profileItems
+        }
         return lines
     }
 

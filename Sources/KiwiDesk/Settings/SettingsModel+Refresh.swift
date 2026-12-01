@@ -18,6 +18,7 @@ extension SettingsModel {
         profileDirty = core.profiles.isDirty
         let defaults = core.profiles.defaultIDs
         connectedScreenCount = displays.count
+        let starterRow = core.profiles.starterRow(connected: displays.count)
         profileSummaries = core.profiles.allProfiles().map {
             profile in
             ProfileSummary(
@@ -39,7 +40,8 @@ extension SettingsModel {
                 spaceCount: profile.declaredSpaces.count,
                 shortcutOverrideCount:
                     profile.layers?.overrideCount ?? 0,
-                isBuiltIn: profile.isStarterSetup
+                isBuiltIn: profile.isStarterSetup,
+                isStarterRow: profile.name == starterRow
             )
         }
         knownSetups = core.knownMonitorSets()

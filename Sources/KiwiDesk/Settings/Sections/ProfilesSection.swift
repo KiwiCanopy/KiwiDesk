@@ -24,6 +24,7 @@ struct ProfilesSection: View {
                 // above the cards that decide it (owner, #1609).
                 whichProfileLoads
                 profileSection
+                builtInSection
                 DesktopsGroup(model: model)
                 KnownSetupsGroup(model: model)
             }
@@ -49,9 +50,7 @@ struct ProfilesSection: View {
                     + "unless a Desktop is bound to another."
             )
         ) {
-            if model.profileSummaries.isEmpty
-                && model.brokenProfiles.isEmpty
-            {
+            if orderedSummaries.isEmpty && model.brokenProfiles.isEmpty {
                 Text(noProfilesCaption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -72,21 +71,21 @@ struct ProfilesSection: View {
         }
     }
 
-    /// "a built-in layout", not "the built-in Standard": no
-    /// layout is NAMED Standard, and two nouns for one thing on
-    /// one page sends a translator two ways.
+    /// Read while the user owns no profile, the Starter running
+    /// (#3644 ▸ Profiles page split ruling 1).
     private var noProfilesCaption: String {
         L(
-            "profiles.saved.empty",
-            "No profiles saved yet — a built-in layout "
-                + "resolves until you save one."
+            "profiles.saved.empty_own",
+            "You haven\u{2019}t saved a profile of your own yet, so the "
+                + "Starter runs and adapts when your screens change. "
+                + "Save as New Profile… keeps your setup as your own."
         )
     }
 
     /// The one rule the badge lines cannot show: moving a screen
     /// setup takes it from its holder (#1530, owner 2026-09-23).
     private var oneOwnerNote: String? {
-        guard !model.profileSummaries.isEmpty else { return nil }
+        guard !orderedSummaries.isEmpty else { return nil }
         return L(
             "profiles.sets.one_owner_note",
             "Each screen setup belongs to one profile at a time. Moving "
@@ -94,11 +93,10 @@ struct ProfilesSection: View {
         )
     }
 
-    /// Saved profile summaries in display order.
-    private var orderedSummaries: [ProfileSummary] {
-        ProfilesFamilyRows.orderedProfiles(
-            model.profileSummaries
-        )
+    /// The user's own profiles in display order; the Starter has
+    /// its own card (#3644 ▸ Profiles page split ruling 1).
+    var orderedSummaries: [ProfileSummary] {
+        ProfilesFamilyRows.ownProfiles(model.profileSummaries)
     }
 
     /// Next focus target when deleting `name` (`DeletionFocus`).
@@ -136,7 +134,7 @@ struct ProfilesSection: View {
 
     private func counters(_ summary: ProfileSummary) -> ProfileCounters {
         ProfileCounters(
-            screens: shownCount(summary),
+            screens: summary.counts,
             spaces: summary.spaceCount,
             overrides: summary.shortcutOverrideCount
         )
