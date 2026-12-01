@@ -1457,7 +1457,10 @@ editing here:
   through `screenShowsUserSpace(on:)`, never a
   `NativeSpaces.currentSpaceIsUser` read of its own (#3117,
   `ShownUserSpaceSeamTests` ▸ `liveReadIsPinned`,
-  `FullscreenStandDownTests` ▸ `screenMoveRefusesFullScreen`).
+  `FullscreenStandDownTests` ▸ `screenMoveRefusesFullScreen`), and
+  files through the one `moveToScreen(_:window:follow:at:)`, never
+  its checks one by one, as a row swap's move-over does (#3756;
+  review's, since nothing counts its callers).
   `FullscreenLayoutExemptionTests` pins the membership half and
   `FullscreenStandDownTests` the verdict and the gated surfaces;
   the argument lives in `docs/design-decisions.md`. **The

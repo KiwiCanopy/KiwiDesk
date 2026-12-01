@@ -9,6 +9,9 @@ struct FocusEdge {
     /// A swap trades with the window a focus would land on.
     let swapping: Bool
     let direction: Direction
+    /// The press runs along a row's axis (`rowStep`): under All
+    /// screens a row's swap moves over rather than trades (#3756).
+    let alongRow: Bool
     let mode: FocusWrap
     let space: Space
     let focused: WindowID
@@ -141,8 +144,10 @@ extension KiwiCore {
     /// The hop, switched to through the one `followSwitch`, which
     /// raises, focuses and hands the pointer over (#2548). A swap
     /// trades across the screens instead (#3755), focus following
-    /// the window unless the swap named it (#2509).
+    /// the window unless the swap named it (#2509); a row's swap
+    /// moves over, nothing coming back (#3756).
     private func hopScreens(_ edge: FocusEdge) -> CommandResponse? {
+        if let moved = moveOverScreens(edge) { return moved }
         guard
             let hop = hopTarget(
                 from: edge.space.id,
@@ -174,19 +179,10 @@ extension KiwiCore {
         leaving: WindowID?,
         swapping: Bool = false
     ) -> (space: SpaceID, window: WindowID)? {
-        guard let here = state.workspaces.placement(of: origin)
-        else { return nil }
         let screens = placementFrames()
-        let order = ScreenHop.hopOrder(
-            from: here,
-            in: direction,
-            band: band,
-            among: screens
-        )
-        for area in order {
+        let areas = hopAreas(from: origin, in: direction, band: band)
+        for (area, shown) in areas {
             guard
-                let shown = state.workspaces.activeSpace(on: area),
-                shown != origin,
                 let space = state.workspaces[shown],
                 let bounds = screens.first(where: { $0.id == area })?
                     .frame,
@@ -202,6 +198,28 @@ extension KiwiCore {
             return (shown, landing)
         }
         return nil
+    }
+
+    /// The screens a hop from `origin` that way reaches, in
+    /// `hopOrder`, each with the other Space it shows: the one walk
+    /// focus's hop and a row swap's move-over (#3756) share.
+    func hopAreas(
+        from origin: SpaceID,
+        in direction: Direction,
+        band: CGRect
+    ) -> [(area: PlacementID, space: SpaceID)] {
+        guard let here = state.workspaces.placement(of: origin)
+        else { return [] }
+        return ScreenHop.hopOrder(
+            from: here,
+            in: direction,
+            band: band,
+            among: placementFrames()
+        )
+        .compactMap { area in
+            state.workspaces.activeSpace(on: area)
+                .flatMap { $0 == origin ? nil : (area, $0) }
+        }
     }
 
     /// Where a hop lands on `space`: an array layout's end of order
@@ -268,33 +286,17 @@ extension KiwiCore {
     }
 
     /// Scrolling's and Monocle's end of order on the side a step
-    /// along their axis enters from; nil across it and for every
-    /// other layout.
+    /// along their axis enters from (`orderSide`); nil across it
+    /// and for every other layout.
     private func orderEnd(
         of space: Space,
         _ tiled: [WindowID],
         entering direction: Direction
     ) -> WindowID? {
-        let horizontal: Bool
-        switch space.mode {
-        case .scrolling:
-            horizontal =
-                tiler.settings.resolvedScrolling(for: space.id)
-                .orientation == .horizontal
-        case .monocle:
-            horizontal =
-                tiler.settings.resolvedMonocle(for: space.id)
-                .orientation == .horizontal
-        default:
-            return nil
-        }
-        switch direction {
-        case .right where horizontal, .down where !horizontal:
-            return tiled.first
-        case .left where horizontal, .up where !horizontal:
-            return tiled.last
-        default:
-            return nil
+        switch orderSide(of: space, entering: direction) {
+        case .first?: tiled.first
+        case .last?: tiled.last
+        default: nil
         }
     }
 

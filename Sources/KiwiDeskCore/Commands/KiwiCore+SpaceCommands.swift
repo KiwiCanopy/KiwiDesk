@@ -109,7 +109,8 @@ extension KiwiCore {
         _ window: WindowID,
         into target: SpaceID,
         from: SpaceID?,
-        restoring: Bool = false
+        restoring: Bool = false,
+        at placement: SpawnPlacement? = nil
     ) {
         // Read before the filing: only a window that was no
         // effective float where it left ENTERS floating (#1708).
@@ -120,7 +121,12 @@ extension KiwiCore {
         let takesFocus =
             state.workspaces.lastFocused == window
             || target == state.workspaces.activeSpace
-        addFocusedToSpace(window, to: target, restoring: restoring)
+        addFocusedToSpace(
+            window,
+            to: target,
+            at: placement,
+            restoring: restoring
+        )
         settleFiling(
             window,
             into: target,
@@ -187,7 +193,8 @@ extension KiwiCore {
     /// and a floating window always appends (it has no track
     /// slot). Without this a `move_to_space` into a track space
     /// silently dropped the window into the last track. `after`
-    /// places it behind a member outside a track target (a drop).
+    /// places it behind a member outside a track target (a drop),
+    /// `placement` at an end of the order (#3756), never both.
     /// A user filing seam: every filing not `restoring` stamps
     /// the cross-session match here (#1385), a trade in
     /// `fileTrade`.
@@ -195,6 +202,7 @@ extension KiwiCore {
         _ window: WindowID,
         to target: SpaceID,
         after anchor: WindowID? = nil,
+        at placement: SpawnPlacement? = nil,
         restoring: Bool = false
     ) {
         if !restoring { state.stampUserFiling(window) }
@@ -202,7 +210,15 @@ extension KiwiCore {
         guard !floating,
             state.workspaces[target]?.mode == .track
         else {
-            state.workspaces.add(window, to: target, after: anchor)
+            if let placement {
+                state.workspaces.add(
+                    window,
+                    to: target,
+                    placement: placement
+                )
+            } else {
+                state.workspaces.add(window, to: target, after: anchor)
+            }
             return
         }
         let params = tiler.settings.resolvedTrack(for: target)
