@@ -17539,12 +17539,22 @@ down and a row of tiles above that window is a second thing to read
 past on every press. Nothing about the strip's reach changes: → from
 an empty field brings it in on the next app, so no app is a step
 further away than before. Once shown it stays, All included, until
-the panel closes (owner, 2026-11-19): ⌥⇥, its ⇧ step and ← → all
+the panel closes (owner, 2026-11-19; a side switch too, amended
+below, #3769): ⌥⇥, its ⇧ step and ← → all
 pass through All, and a strip that left on reaching it made the panel
 jump while the user was still stepping. The strip appears under the
 field, which never moves (#2246), and the panel grows downward
 rather than keeping room for it, since a reserved band would be the
 very row the calm opening removes.
+
+*Amended (#3769, owner ruling 2026-12-01): a side switch puts the
+strip away.* Coming back to Windows from another side lands as a
+fresh open does: no query, All, the strip hidden. Every other
+side already starts afresh on a switch (#2229's cleared queries,
+#1229's dropped carry), and the strip kept from before read as a
+filter the user had left behind. The 2026-11-19 reason does not
+reach this case: the strip stays so the panel does not jump while
+the user steps, and a side switch re-lays the whole panel anyway.
 
 The opener is its own verb, `kiwihub.show_last_app`, rather than an
 option on `kiwihub.show`: a side and an opening are two questions,

@@ -19,8 +19,9 @@ struct JumpList {
     /// empty. A tile outside it dims and takes no pick.
     private(set) var matchedApps: Set<pid_t>
     /// Whether the strip shows (#3168): from a step off All until
-    /// the panel closes, All included, so ⌃⌥J opens on the list
-    /// alone and the panel never jumps once it showed. A query
+    /// the panel closes or the side changes (#3769), All included,
+    /// so ⌃⌥J opens on the list alone and the panel never jumps
+    /// once it showed. A query
     /// alone never shows it (#3704).
     private(set) var stripShown = false
     /// The apps the Applications section ranks (#3704): installed
@@ -219,6 +220,12 @@ extension JumpList {
             wrap: wrap
         )
         pickTile(walkable[next])
+    }
+
+    /// The list as a fresh open draws it: no query, All, the strip
+    /// hidden (#3769, amending #3168's "until the panel closes").
+    mutating func rest() {
+        self = JumpList(snapshot: snapshot, candidates: candidates)
     }
 
     /// Puts the strip on tile `index` where it holds a match; the

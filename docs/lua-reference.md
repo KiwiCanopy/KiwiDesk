@@ -8380,7 +8380,8 @@ Up** and **Page Down** stop at the ends.
 
 :::unreleased
 Under the field sits the **app strip**, shown from the first step
-off **All** until KiwiHub closes, **All** included; KiwiHub opens
+off **All** until KiwiHub closes or you switch to another side,
+**All** included; KiwiHub opens
 on the list alone, and typing alone never shows it: under a query,
 **←** or **→** brings it in on an app with a match.
 :::

@@ -6,7 +6,8 @@ import Testing
 @testable import KiwiDesk
 
 /// When KiwiHub's app strip and the current window show (#3168):
-/// the strip from its first step off All until the panel closes,
+/// the strip from its first step off All until the panel closes
+/// or the side changes (#3769),
 /// never from a query alone (#3704); the current window greyed
 /// atop All and its own app's tile with nothing typed; a strip
 /// that appears slides the panel.
@@ -91,7 +92,7 @@ struct JumpStripShownTests {
         #expect(list.yours == Self.yours)
     }
 
-    @Test("once shown, the strip stays on All until the panel closes")
+    @Test("once shown, the strip stays on All until a close or switch")
     func stripLatches() {
         var stepped = JumpList(snapshot: Self.snapshot())
         stepped.pickTile(2)
@@ -103,13 +104,17 @@ struct JumpStripShownTests {
         #expect(stepped.stripShown)
         stepped.setQuery("")
         #expect(stepped.stripShown)
-        // A side switch lands on All and keeps it too.
+        // A side switch lands as a fresh open: All, no query, the
+        // strip put away (#3769).
         let model = model()
         model.handle(.side(1), repeated: false)
+        model.query = "o"
+        #expect(model.list.stripShown)
         model.setScope(.shortcuts)
         model.setScope(.windows)
         #expect(model.list.tile == 0)
-        #expect(model.list.stripShown)
+        #expect(model.list.query.isEmpty)
+        #expect(!model.list.stripShown)
         // A fresh model starts strip-less, and every opening builds
         // one (`controllerWiring` holds the build).
         #expect(!self.model().list.stripShown)
