@@ -43,7 +43,11 @@ struct LuaOverrideIssueTests {
     /// Saves and loads a profile of the live setup whose dim factor
     /// is `dim`.
     private func liveProfile(_ core: KiwiCore, dim: CGFloat) throws {
-        var profile = core.buildProfile(name: "desk", modes: nil)
+        var profile = core.buildProfile(
+            name: "desk",
+            modes: nil,
+            isStarterSetup: false
+        )
         profile.settings.kiwishelf.dimFactor = dim
         _ = try core.saveProfile(profile)
         core.apply(profile: profile, cause: .explicit)
@@ -120,7 +124,11 @@ struct LuaOverrideIssueTests {
         let lua = #"KiwiDesk.set_mode("1", "stack")"#
         try load(core, lua)
         try #require(!core.isGuiManaged)
-        var profile = core.buildProfile(name: "desk", modes: nil)
+        var profile = core.buildProfile(
+            name: "desk",
+            modes: nil,
+            isStarterSetup: false
+        )
         try #require(profile.declaredSpaces.contains(SpaceID("1")))
         profile.spaceModes[SpaceID("1")] = .monocle
         _ = try core.saveProfile(profile)
@@ -139,7 +147,11 @@ struct LuaOverrideIssueTests {
         let core = try core()
         let lua = "KiwiDesk.set_gap_global(7)"
         try load(core, lua)
-        var profile = core.buildProfile(name: "desk", modes: nil)
+        var profile = core.buildProfile(
+            name: "desk",
+            modes: nil,
+            isStarterSetup: false
+        )
         profile.floatAutomatically = false
         _ = try core.saveProfile(profile)
         core.apply(profile: profile, cause: .explicit)
@@ -157,7 +169,11 @@ struct LuaOverrideIssueTests {
         try load(core, lua)
         try #require(!core.isGuiManaged)
         try #require(overridden(core).isEmpty)
-        var profile = core.buildProfile(name: "desk", modes: nil)
+        var profile = core.buildProfile(
+            name: "desk",
+            modes: nil,
+            isStarterSetup: false
+        )
         profile.appRules = AppRuleOverride(rules: [
             "com.example.mail": SpaceID("3")
         ])
@@ -206,7 +222,11 @@ struct LuaOverrideIssueTests {
         let core = try core()
         let two = Self.dimLua + "\nKiwiDesk.set_gap_global(7)"
         try load(core, two)
-        var profile = core.buildProfile(name: "desk", modes: nil)
+        var profile = core.buildProfile(
+            name: "desk",
+            modes: nil,
+            isStarterSetup: false
+        )
         profile.settings.kiwishelf.dimFactor = 0.6
         profile.settings.gapsGlobal = Gaps()
         _ = try core.saveProfile(profile)

@@ -294,15 +294,18 @@ extension KiwiCore {
         // pins/mains `buildProfile` captures below are already set
         // — and files the Standard, so if the save below fails,
         // state honestly reflects a transient Standard instead of
-        // a stale profile, and `buildProfile` tags the starter
-        // setup from `currentStandard` (#485).
+        // a stale profile.
         apply(composed: composed, forceRetile: true)
         let name = profiles.freeName(
             base: layout.starterTitle?.profileName ?? layout.name
         )
         // Capture-live: the standard was just adopted onto
         // live above, so live IS what this profile records.
-        let saved = buildProfile(name: name, modes: nil)
+        let saved = buildProfile(
+            name: name,
+            modes: nil,
+            isStarterSetup: layout.name == StarterSetup.name
+        )
         try saveProfile(saved)
         // Saving and adopting a stored profile is its first apply,
         // so owed #1741 and #1752 crossings end here too (#1952).

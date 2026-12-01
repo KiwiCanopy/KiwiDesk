@@ -9708,6 +9708,11 @@ end)
 **Expects:**
 
 - `save_profile(name)` — a name string; updates if it exists.
+
+  :::unreleased
+  The starter setup's profile is never updated: a save naming it is
+  refused, so save under a new name.
+  :::
 - `load_profile(name)` — a name string.
 - `delete_profile(name)` — a name string.
 - `set_default_profile(name)` — a name string (sets the profile to

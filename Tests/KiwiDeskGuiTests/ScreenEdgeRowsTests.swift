@@ -53,7 +53,8 @@ struct ScreenEdgeRowsTests {
                 matchesLive: false,
                 matchesConnectedCount: false,
                 spaceCount: 0,
-                shortcutOverrideCount: 0
+                shortcutOverrideCount: 0,
+                isBuiltIn: false
             )
         ]
         model.target = .storedProfile("Desk")
@@ -88,7 +89,8 @@ struct ScreenEdgeRowsTests {
                 matchesLive: false,
                 matchesConnectedCount: true,
                 spaceCount: 0,
-                shortcutOverrideCount: 0
+                shortcutOverrideCount: 0,
+                isBuiltIn: false
             )
         ]
         return model
@@ -137,7 +139,8 @@ struct ScreenEdgeRowsTests {
                 matchesLive: false,
                 matchesConnectedCount: true,
                 spaceCount: 0,
-                shortcutOverrideCount: 0
+                shortcutOverrideCount: 0,
+                isBuiltIn: false
             )
         ]
         #expect(!model.offersScreenEdges(\.spaceBarStyle))

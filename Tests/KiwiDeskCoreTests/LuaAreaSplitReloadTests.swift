@@ -120,7 +120,11 @@ struct LuaAreaSplitReloadTests {
     @Test func profileSplitStays() throws {
         let core = try core()
         try load(core, split)
-        let profile = core.buildProfile(name: "desk", modes: nil)
+        let profile = core.buildProfile(
+            name: "desk",
+            modes: nil,
+            isStarterSetup: false
+        )
         try #require(
             profile.settings.displayAreas
                 .split(

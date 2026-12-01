@@ -38,7 +38,8 @@ struct ViewPickListTests {
                 live: live,
                 drifted: false,
                 profile: nil,
-                keepArmed: false
+                keepArmed: false,
+                savesAsNew: false
             ),
             kiwiVisionOn: false,
             items: [

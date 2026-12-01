@@ -63,7 +63,8 @@ extension KiwiCore {
         fingerprints: [String]
     ) -> NewScreenSetup? {
         guard profile.set(matching: fingerprints) == nil,
-            !isOwnedElsewhere(fingerprints, than: profile.name)
+            !isOwnedElsewhere(fingerprints, than: profile.name),
+            profiles.hasOwnProfile  // #3644 ▸ newcomers ruling 1
         else { return nil }
         return NewScreenSetup(
             screenCount: fingerprints.count,

@@ -202,14 +202,19 @@ extension KiwiCore {
     /// where `gui.json` does not own the base (a hand-written
     /// `init.lua` authors it, so no shared write is possible).
     /// `reading` is a profile the caller already read, taken in place
-    /// of a second read of its file.
+    /// of a second read of its file; `leavingOut` names a profile no
+    /// write through it may reach — the Starter a Save as New left
+    /// (#3644).
     public func ruleReachSnapshot(
-        reading live: Profile? = nil
+        reading live: Profile? = nil,
+        leavingOut: String? = nil
     ) -> RuleReachSnapshot? {
         guard isGuiManaged, let sidecar = guiConfigStore.load() else {
             return nil
         }
-        let stored = profiles.allProfiles().map { profile in
+        let stored = profiles.allProfiles().filter {
+            $0.name != leavingOut
+        }.map { profile in
             live.flatMap { $0.name == profile.name ? $0 : nil } ?? profile
         }
         var floats: [String: RuleListOverride] = [:]

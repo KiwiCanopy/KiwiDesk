@@ -43,6 +43,14 @@ enum NewerFormatText {
     /// refusal's sentence, else the error as the log has it.
     @MainActor
     static func detail(_ error: Error) -> String {
+        if error is StarterSaveRefusal {
+            return L(
+                "settings.write_refused_starter",
+                "This is the built-in starter setup, so no save "
+                    + "changes it. %1$@ keeps your setup as your own.",
+                L("footer.save_as_new_profile", "Save as New Profile…")
+            )
+        }
         guard let refusal = error as? NewerFormatOnDisk else {
             return "\(error)"
         }

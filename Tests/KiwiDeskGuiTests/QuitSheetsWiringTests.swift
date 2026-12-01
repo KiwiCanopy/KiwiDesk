@@ -226,12 +226,20 @@ struct QuitSheetsWiringTests {
         expectOnce(
             [
                 "onChange(of: model.newProfileNamingRequested)",
-                "if was && !now { model.namingEnded() }",
-                "if namingNewProfile { model.namingEnded() }",
+                "onChange(of: namingNewProfile)",
+                // A stored Starter's Save asks through the copy
+                // prompt, which settles a leave the same way (#3644).
+                "onChange(of: namingProfileCopy)",
+                "if namingNewProfile || namingProfileCopy {",
             ],
             in: footer
         )
-        #expect(footer.occurrences(of: "model.namingEnded()") == 2)
+        #expect(
+            footer.occurrences(
+                of: "if was && !now { model.namingEnded() }"
+            ) == 2
+        )
+        #expect(footer.occurrences(of: "model.namingEnded()") == 3)
     }
 
     @Test("the footer, the question and Fit Gaps share one Save")

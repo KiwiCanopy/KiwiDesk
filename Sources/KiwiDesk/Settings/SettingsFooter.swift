@@ -67,6 +67,11 @@ struct SettingsFooter: View {
         .onChange(of: model.newProfileNamingRequested) { _, asked in
             guard asked else { return }
             model.newProfileNamingRequested = false
+            // A stored Starter's Save names a copy (#3644).
+            if model.editingStarter {
+                namingProfileCopy = true
+                return
+            }
             prefillNewProfileName()
             namingNewProfile = true
         }
@@ -76,14 +81,16 @@ struct SettingsFooter: View {
         .onChange(of: namingNewProfile) { was, now in
             if was && !now { model.namingEnded() }
         }
+        .onChange(of: namingProfileCopy) { was, now in
+            if was && !now { model.namingEnded() }
+        }
         .onDisappear {
-            if namingNewProfile { model.namingEnded() }
+            if namingNewProfile || namingProfileCopy {
+                model.namingEnded()
+            }
         }
         .alert(
-            L(
-                "footer.save_as_new.title",
-                "Save as new profile"
-            ),
+            saveAsNewTitle,
             isPresented: $namingNewProfile
         ) {
             TextField(
@@ -190,6 +197,14 @@ struct SettingsFooter: View {
             .padding(.vertical, 10)
             .background(SettingsTheme.savePill)
         }
+    }
+
+    /// On the Starter the prompt names the user's first profile
+    /// (#3644 ▸ newcomers ruling 5).
+    private var saveAsNewTitle: String {
+        model.starterLoaded
+            ? L("footer.name_your_profile", "Name your profile")
+            : L("footer.save_as_new.title", "Save as new profile")
     }
 
     private var saveAsNewMessage: String {

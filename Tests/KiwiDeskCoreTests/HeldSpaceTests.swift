@@ -116,7 +116,11 @@ struct HeldSpaceTests {
     func captureExcludesHeld() throws {
         let core = try docked()
         core.handle(.displaysChanged([builtIn]))
-        let kept = core.buildProfile(name: "kept", modes: nil)
+        let kept = core.buildProfile(
+            name: "kept",
+            modes: nil,
+            isStarterSetup: false
+        )
         #expect(!kept.spaces.contains(SpaceID(6)))
         #expect(!kept.spaces.contains(SpaceID(5)))
         core.recordLivePartitioning()
@@ -216,7 +220,8 @@ struct HeldSpaceTests {
         #expect(draft.spacePins[SpaceID(5)] == nil)
         let kept = core.buildProfile(
             name: "kept",
-            modes: [SpaceID(5): .grid, SpaceID(1): .bsp]
+            modes: [SpaceID(5): .grid, SpaceID(1): .bsp],
+            isStarterSetup: false
         )
         #expect(kept.spaceModes[SpaceID(5)] == nil)
     }
@@ -240,7 +245,11 @@ struct HeldSpaceTests {
         let core = try docked()
         core.handle(.displaysChanged([builtIn]))
         core.spacePins[SpaceID(5)] = dell.fingerprint
-        let kept = core.buildProfile(name: "kept", modes: nil)
+        let kept = core.buildProfile(
+            name: "kept",
+            modes: nil,
+            isStarterSetup: false
+        )
         #expect(
             kept.spaceMonitorMap.slots[SpaceID(5)] == nil
         )

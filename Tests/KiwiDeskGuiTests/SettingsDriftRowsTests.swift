@@ -32,7 +32,8 @@ struct SettingsDriftRowsTests {
             matchesLive: false,
             matchesConnectedCount: count == 0,
             spaceCount: 0,
-            shortcutOverrideCount: 0
+            shortcutOverrideCount: 0,
+            isBuiltIn: false
         )
     }
 

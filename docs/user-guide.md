@@ -809,7 +809,9 @@ The rungs, in order:
    the profile you last used here with that many screens runs,
    else the profile running now, else the Standard. Settings ▸
    Screens ▸ **New screens** sets this Mac's default instead of
-   asking.
+   asking. While the [starter setup](#your-first-run) is your
+   only profile nothing asks, and the window starts with the
+   first profile you save.
    :::
 
 A profile saved for two *different* screens sorts after your
@@ -1017,9 +1019,15 @@ While you are still on the starter setup, connecting or removing
 a screen re-derives it and the `⌃⌥N` space shortcuts extend to
 new spaces (up to ten).
 
-It is saved as an ordinary profile named after your main screen
-— **Ultrawide**, say, or **Widescreen + 1** across two screens —
+It is saved as a profile named after your main screen —
+**Ultrawide**, say, or **Widescreen + 1** across two screens —
 and the same setup is always available as a preset of that name.
+
+:::unreleased
+No save writes it: while it is loaded, Save reads **Save as New
+Profile…** and keeps your setup as a profile of your own, and the
+view picker's `⌘S` does the same in place of Keep in Profile.
+:::
 
 The tour offers the same setup as **Suggested** under **Start
 with** on the Spaces step, in place of a preset of that name.

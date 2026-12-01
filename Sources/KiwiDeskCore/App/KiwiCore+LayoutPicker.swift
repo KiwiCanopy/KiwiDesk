@@ -62,8 +62,11 @@ extension KiwiCore {
             space: id,
             live: drift.live,
             drifted: drift.drifted,
-            profile: profiles.currentName,
-            keepArmed: drift.keepArmed
+            // No Keep onto the Starter, which no save writes (#3644).
+            profile: profiles.activeIsStarterSetup
+                ? nil : profiles.currentName,
+            keepArmed: drift.keepArmed,
+            savesAsNew: profiles.activeIsStarterSetup
         )
     }
 
@@ -126,21 +129,27 @@ public struct LayoutPickerState: Equatable, Sendable {
     public let live: LayoutMode
     /// The live layout differs from the profile's.
     public let drifted: Bool
-    /// The adopted profile's name; nil offers no Keep.
+    /// The adopted profile's name; nil offers no Keep — none is
+    /// live, or the Starter is, which no keep writes (#3644).
     public let profile: String?
     public let keepArmed: Bool
+    /// The Starter is live: Keep's place offers Save as New
+    /// Profile… instead (#3644 ▸ newcomers ruling 5).
+    public let savesAsNew: Bool
 
     public init(
         space: SpaceID,
         live: LayoutMode,
         drifted: Bool,
         profile: String?,
-        keepArmed: Bool
+        keepArmed: Bool,
+        savesAsNew: Bool
     ) {
         self.space = space
         self.live = live
         self.drifted = drifted
         self.profile = profile
         self.keepArmed = keepArmed
+        self.savesAsNew = savesAsNew
     }
 }

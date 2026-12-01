@@ -40,7 +40,8 @@ struct ProfilesFamilyRowsTests {
             matchesLive: matchesLive,
             matchesConnectedCount: matchesCount,
             spaceCount: 0,
-            shortcutOverrideCount: 0
+            shortcutOverrideCount: 0,
+            isBuiltIn: false
         )
     }
 

@@ -241,7 +241,11 @@ struct BootDisplayAreaTests {
     @Test("a load whose settings a profile replaced holds nothing")
     func replacedLoadDropsItsHeldCalls() throws {
         let core = try makeCore()
-        let profile = core.buildProfile(name: "desk", modes: nil)
+        let profile = core.buildProfile(
+            name: "desk",
+            modes: nil,
+            isStarterSetup: false
+        )
         _ = try core.saveProfile(profile)
         core.apply(profile: profile, cause: .explicit)
         try load(core, Self.split)

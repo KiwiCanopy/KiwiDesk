@@ -16101,7 +16101,8 @@ under its title and flagged `Profile.isStarterSetup` — at
 first run (`seedFirstRunStarterProfile`, after the event loop
 reconciles displays) — the same durable store any saved profile
 uses, so a reload re-applies it and the user owns and edits it
-like any other. The identical setup is also offered as the
+like any other (no save writes it since #3644: see the #485
+entry's amendment). The identical setup is also offered as the
 starter preset (`StandardProfiles`), sharing one pure
 generator (`StarterSetup`) with the seed so the two never drift.
 It is deliberately **not** the silent `isStandard` fallback:
@@ -16150,6 +16151,32 @@ recompose site back to a bare `StandardProfiles.standard`, nor
 make `apply(composed:)` discard its assignment again — each
 reintroduces
 #485. (#485)
+
+*Amended (#3644, owner, 2026-11-30): a user save never writes the
+Starter.* The identity rule above holds unchanged: the Starter is
+the profile flagged `isStarterSetup`, it recomposes for new screens
+while it is the baseline, and it stays listed as a built-in. What
+changes is who may stamp and overwrite it, and the flag no longer
+rides re-saves, since none reaches it. `buildProfile` now takes
+the flag from its caller — true only at `applyStandard` of the
+Starter, which the seed and the tour take — so a first save while a
+recomposed Starter Standard runs is the user's own profile, not a
+second Starter (the `currentStandard` read described above is
+retired). And every user save refuses the Starter —
+`save_profile` from the CLI, Lua and MCP, KiwiHub's Save as New,
+the stored-profile Save, Keep and `keep_settings` — while the
+writes that are no save (the tour's paint, a bar row, a Space
+added to the profile, a rule checklist reaching it) still land,
+since ruling 2 counts unsaved edits as the Starter's own. A Save
+as New off the Starter starts from its file, so rules it kept
+go with the user's profile; the Settings Save reads "Save as New
+Profile…" while the Starter is loaded and names the user's first
+profile instead. Upgraders who already saved edits into the
+Starter keep them there; their next Save creates their own. A desk
+whose only profile is the Starter gets no New Screen Setup window:
+"a profile of their own" is any profile with `isStarterSetup`
+false, and until one exists the Starter recomposes silently, as
+macOS extends the desktop.
 
 **Nothing KiwiDesk writes may give an action a second chord in a
 layer; Lua may (#1797).** [Rationale] A Shortcuts row is one action

@@ -26,7 +26,11 @@ struct CrossSessionArrangementTests: CrossSessionFixture {
                 window(21, "com.ide", "IDE"),
             ])
         )
-        let live = core.buildProfile(name: "B", modes: nil)
+        let live = core.buildProfile(
+            name: "B",
+            modes: nil,
+            isStarterSetup: false
+        )
         core.profiles.becameLive(live, fits: true)
         var captured = previous([
             (F.shown, "com.ide", "IDE"),

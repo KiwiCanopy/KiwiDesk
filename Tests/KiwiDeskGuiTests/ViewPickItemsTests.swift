@@ -19,7 +19,8 @@ struct ViewPickItemsTests {
         live: .grid,
         drifted: false,
         profile: nil,
-        keepArmed: false
+        keepArmed: false,
+        savesAsNew: false
     )
 
     private func items(

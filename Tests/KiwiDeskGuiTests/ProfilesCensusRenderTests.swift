@@ -36,7 +36,8 @@ struct ProfilesCensusRenderTests {
             // rules are `ProfilesFamilyRowsTests`' to hold.
             matchesConnectedCount: true,
             spaceCount: 0,
-            shortcutOverrideCount: 0
+            shortcutOverrideCount: 0,
+            isBuiltIn: false
         )
     }
 

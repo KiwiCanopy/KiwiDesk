@@ -209,7 +209,11 @@ struct SpaceChipLifecycleRowsTests {
     @Test("Keep keeps layouts, never the Space set")
     func keepKeepsLayouts() throws {
         let core = seededCore()
-        let profile = core.buildProfile(name: "p", modes: nil)
+        let profile = core.buildProfile(
+            name: "p",
+            modes: nil,
+            isStarterSetup: false
+        )
         try core.profiles.save(profile)
         core.profiles.becameLive(profile, fits: true)
         #expect(keep(core)?.enabled == false)

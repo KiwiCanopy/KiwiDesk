@@ -99,7 +99,11 @@ struct TemporarySpaceTests {
         let core = try docked()
         movedIntoScratch(core)
         #expect(!core.capturedSpaces.map(\.id).contains(scratch))
-        let draft = core.buildProfile(name: "desk", modes: [:])
+        let draft = core.buildProfile(
+            name: "desk",
+            modes: [:],
+            isStarterSetup: false
+        )
         #expect(!draft.declaredSpaces.contains(scratch))
         core.recordLivePartitioning()
         let record = core.state.profilePartitioning.remembered(

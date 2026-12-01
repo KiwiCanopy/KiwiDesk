@@ -92,7 +92,17 @@ extension SettingsModel {
         // every gui.json write of the Save.
         // A failed checklist write stops the Save, as the stored
         // door's does: the ticks stay staged with its warning.
-        guard saveLookReach() else { return false }
+        // Saved as new off the Starter, the page's own rules and its
+        // staged look switch go with the user's profile, never back
+        // into the Starter (#3644).
+        let starter = starterLoaded ? core.profiles.currentName : nil
+        let starterLook = starter.flatMap {
+            lookReachEdits.removeValue(forKey: $0)
+        }
+        guard saveLookReach() else {
+            if let starter { lookReachEdits[starter] = starterLook }
+            return false
+        }
         // Only the draft's settings edits, over live as it is now
         // (#2262).
         var committing = config
@@ -139,6 +149,17 @@ extension SettingsModel {
                 core.setSessionScreenOrder(priorOrder)
             }
             saved = false
+        }
+        if saved, let starter {
+            ruleReachStored = core.ruleReachSnapshot(leavingOut: starter)
+            reachPage = name
+            suppressDirty = true
+            reachEdits = reachEdits.handing(starter, to: name)
+            suppressDirty = false
+            if let starterLook {
+                lookReachEdits[name] = starterLook
+                saved = saveLookReach()
+            }
         }
         // Profile files first: the gui.json write below reloads
         // the config, which re-reads the loaded profile's rules.
@@ -233,6 +254,8 @@ struct ProfileSummary: Identifiable {
     let matchesConnectedCount: Bool
     let spaceCount: Int
     let shortcutOverrideCount: Int
+    /// The built-in Starter, which no user save writes (#3644).
+    let isBuiltIn: Bool
     var id: String { name }
 
     /// Whether it is this Mac's default for some count.

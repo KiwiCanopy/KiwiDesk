@@ -47,15 +47,28 @@ struct NewScreenSetupAskTests {
         return core
     }
 
-    @Test("the first screen report with no profile asks, Standard running")
-    func firstReportAsks() throws {
+    /// A desk with no profile of the user's own asks nothing
+    /// (#3644 ▸ newcomers ruling 2); the Standard runs.
+    @Test("the first screen report with no profile asks nothing")
+    func firstReportIsQuiet() throws {
         let heard = Heard()
         let core = try makeCore(heard: heard)
         core.handle(.displaysChanged([builtIn]))
-        #expect(heard.asks.map(\.screenCount) == [1])
-        #expect(heard.asks.map(\.suggested) == [nil])
-        #expect(heard.asks.map(\.fingerprints) == [[builtIn.fingerprint]])
+        #expect(heard.asks.isEmpty)
         #expect(core.profiles.currentName == nil)
+        #expect(core.profiles.currentStandard != nil)
+    }
+
+    @Test("an unheld setup's first report asks, structure only")
+    func firstReportAsks() throws {
+        let heard = Heard()
+        let core = try makeCore(heard: heard)
+        core.handle(.displaysChanged([builtIn, external]))
+        core.execute("save_profile", args: [.string("pair")])
+        heard.asks = []
+        core.handle(.displaysChanged([builtIn]))
+        #expect(heard.asks.map(\.screenCount) == [1])
+        #expect(heard.asks.map(\.fingerprints) == [[builtIn.fingerprint]])
     }
 
     @Test("a settled count change asks for its count")
@@ -73,6 +86,10 @@ struct NewScreenSetupAskTests {
     func reReportIsQuiet() throws {
         let heard = Heard()
         let core = try makeCore(heard: heard)
+        core.handle(.displaysChanged([builtIn, external]))
+        core.execute("save_profile", args: [.string("pair")])
+        heard.asks = []
+        heard.reports = []
         core.handle(.displaysChanged([builtIn]))
         core.handle(.displaysChanged([builtIn]))
         #expect(heard.asks.count == 1)
@@ -95,8 +112,11 @@ struct NewScreenSetupAskTests {
         #expect(heard.reports.first.map { $0 == nil } == true)
     }
 
-    @Test("the Starter recomposed for a new count asks")
-    func starterRecomposeAsks() throws {
+    /// A desk that is only the Starter recomposes silently (#3644 ▸
+    /// newcomers ruling 1); `StarterNewcomerAskTests` holds both
+    /// sides.
+    @Test("the Starter recomposed for a new count asks nothing")
+    func starterRecomposeIsQuiet() throws {
         let heard = Heard()
         let core = try makeCore(heard: heard)
         core.handle(.displaysChanged([builtIn]))
@@ -104,7 +124,7 @@ struct NewScreenSetupAskTests {
         heard.asks = []
         core.handle(.displaysChanged([builtIn, external]))
         #expect(core.profiles.currentStandard == StarterSetup.name)
-        #expect(heard.asks.map(\.suggested) == [nil])
+        #expect(heard.asks.isEmpty)
     }
 
     @Test("a saved setup asks nothing")

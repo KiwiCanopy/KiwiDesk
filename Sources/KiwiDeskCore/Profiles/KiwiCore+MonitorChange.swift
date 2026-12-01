@@ -143,8 +143,11 @@ extension KiwiCore {
             // its preselection runs with its arrangement (#3644 ▸
             // per-count default ruling 1): the profile last used with
             // this many screens, else the one running now, else the
-            // Standard below. A starter desk keeps #485's recompose.
-            if let pick = preselectedProfile(count: displays.count) {
+            // Standard below. A starter desk keeps #485's recompose,
+            // and a desk with no profile of the user's own asks
+            // nothing (#3644 ▸ newcomers ruling 1).
+            let asks = profiles.hasOwnProfile
+            if asks, let pick = preselectedProfile(count: displays.count) {
                 runOnUnheldSetup(pick.profile, logging: pick.why)
                 return NewScreenSetup(
                     screenCount: displays.count,
@@ -175,6 +178,7 @@ extension KiwiCore {
                 "monitor change: no matching profile, "
                     + "composed standard '\(composed.sourceName)'"
             )
+            guard asks else { return nil }
             return NewScreenSetup(
                 screenCount: displays.count,
                 suggested: nil,

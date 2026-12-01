@@ -185,7 +185,7 @@ struct FitGapsAction: View {
                     + "applies when this profile is loaded.",
                 L("footer.save", "Save")
             )
-        case .saveAsNewProfile:
+        case .saveAsNewProfile, .copyStoredStarter:
             return L(
                 "border.fit_gaps.updated_new",
                 "Draft updated — %1$@ to apply and persist.",

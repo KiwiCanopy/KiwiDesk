@@ -72,6 +72,12 @@ enum ViewPickText {
         L("footer.save_as_new_profile", "Save as New Profile…")
     }
 
+    /// The name the field starts from off the Starter: Settings'
+    /// own first-profile name.
+    static var firstProfileBase: String {
+        L("footer.default_profile_name", "My Setup")
+    }
+
     /// The name the field starts from, made free by Core.
     static var newProfileBase: String {
         L("view_picker.profile.new_name", "New Profile")

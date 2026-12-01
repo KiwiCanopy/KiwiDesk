@@ -126,9 +126,12 @@ extension KiwiCore {
     /// the LIVE spaces either way, which is only correct because
     /// the caller has already reconciled them (a GUI save runs
     /// `applyProfileScopedState` first).
+    /// `isStarterSetup` is true only for the seed and a Standard's
+    /// apply of the Starter, never a user save (#485, #3644).
     func buildProfile(
         name: String,
-        modes overrides: [SpaceID: LayoutMode]?
+        modes overrides: [SpaceID: LayoutMode]?,
+        isStarterSetup: Bool
     ) -> Profile {
         // The whole-live snapshot takes every temporary Space; a
         // draft commit only the ones its draft lists — about to
@@ -161,15 +164,7 @@ extension KiwiCore {
                 over: ScreenPins()
             ),
             mainSpaces: mainSpaces.sorted { $0.raw < $1.raw },
-            // Carry the starter-setup identity when the live
-            // layout IS that setup (#485): the transient Starter
-            // Standard sets `currentStandard`, so a first save of
-            // it stays a baseline that re-scales on later display
-            // changes. `applyStandard` adopts the standard before
-            // this, so the preset path is covered here too; a
-            // save-as-new copy (which reads, not builds) is not.
-            isStarterSetup: profiles.currentStandard
-                == StarterSetup.name,
+            isStarterSetup: isStarterSetup,
             spaces: liveSpaces,
             fallbackSpace: fallbackSpace.flatMap {
                 liveSpaces.contains($0) ? $0 : nil
@@ -186,7 +181,9 @@ extension KiwiCore {
     /// a profile with only the live set. A Save at a screen count
     /// the profile does not know adds it (#3644). Either way the
     /// profile claims the live set; returns the profiles that lost
-    /// it (#1530).
+    /// it (#1530). A user save never writes the Starter: an existing
+    /// one refuses, and a new name while the Starter is loaded
+    /// starts from `starterTemplate` (#3644 ▸ newcomers ruling 5).
     ///
     /// `modes` is REQUIRED so every call site chooses (the
     /// `forceRetile` pattern, §5). Nil means capture live —
@@ -203,9 +200,15 @@ extension KiwiCore {
     ) throws -> [String] {
         // A renumber goes with the live arrangement it numbers.
         let carried = sessionScreenOrder
-        guard var existing = try? profiles.read(name: name)
-        else {
-            let built = buildProfile(name: name, modes: modes)
+        let stored = try? profiles.read(name: name)
+        if let stored { try refuseStarterSave(stored) }
+        let template = stored == nil ? starterTemplate(named: name) : nil
+        guard var existing = stored ?? template else {
+            let built = buildProfile(
+                name: name,
+                modes: modes,
+                isStarterSetup: false
+            )
             let released = try saveProfile(built)
             // Save as New is deliberate; a Save of an existing
             // profile never records (owner, 2026-11-27).
@@ -244,7 +247,11 @@ extension KiwiCore {
             // It stored Later's arrangement as the profile's own.
             endSessionArrangement(for: name)
         }
-        let fresh = buildProfile(name: name, modes: modes)
+        let fresh = buildProfile(
+            name: name,
+            modes: modes,
+            isStarterSetup: false
+        )
         existing.spaces = fresh.spaces
         existing.fallbackSpace = fresh.fallbackSpace
         existing.spaceModes = fresh.spaceModes
@@ -253,6 +260,9 @@ extension KiwiCore {
         existing.settings = fresh.settings
         existing.savedAt = .now
         let released = try saveProfile(existing)
+        if template != nil {
+            recordLastUsed(named: name, count: liveFingerprints.count)
+        }
         settleSessionScreenOrder(carried, savedAs: existing)
         recordLookWrite(of: existing)
         // Re-saving repairs an unreadable profile — clear its

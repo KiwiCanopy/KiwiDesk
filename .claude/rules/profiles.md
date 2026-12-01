@@ -340,6 +340,37 @@ change here:
   `liveStarterTitle()`, one asking about the resolving Standard
   alone `currentStandardTitle` — adoption state, never the file
   (`StarterShapeTests`, `StarterRescaleTests`).
+- **A user save never writes the Starter (#3644 ▸ newcomers
+  ruling 5).** Every user-save door refuses through the one
+  `refuseStarterSave` — `persistProfile` (`save_profile` from the
+  CLI, Lua and MCP, KiwiHub's Save as New, the Settings Save),
+  `overwriteProfile` (the stored-profile Save) and `keepLayouts` —
+  and a keep through `keep(paths:)` (`keep_settings`, Settings'
+  live Keep) judges the same fact as `NotKeepable.builtInStarter`;
+  the GUI turns each into Save as New Profile… and offers no Keep
+  on the Starter. A Save as New while the Starter is loaded starts
+  from `starterTemplate`, so the Starter's own rules go with it,
+  and Settings re-pins its rule reach — the page's picks and a
+  staged look switch with it — to the new profile before the rule
+  half, over a snapshot that leaves the Starter out
+  (`ruleReachSnapshot(leavingOut:)`), since a reach ties every
+  profile holding the same rule. Writers that are no user save keep reaching the
+  Starter: `applyStandard` (the seed and the tour), a claim, a
+  strip or a settle of its sets, the shared look's re-stamps, and
+  the live-edit doors — `writeThroughLiveProfile`'s tour paint, bar
+  rows and Space adds, a checklist or `shortcut.*` reach through
+  `saveRuleReach`, `saveLookReach`. A new door that writes a
+  profile states which of the two it is; nothing scans for one.
+  `buildProfile` takes `isStarterSetup` from its caller: true only
+  at `applyStandard` of the Starter. A profile of the user's own
+  is one with the flag false, read through
+  `ProfileManager.hasOwnProfile`, which the
+  newcomer gate in `handleMonitorChange` and `boundAsk` reads,
+  and Settings through `ProfileSummary.isBuiltIn`, set at its one
+  construction point (`StarterSaveRefusalTests`, `StarterKeepRefusalTests`,
+  `StarterNewcomerAskTests`, `StarterSaveAsNewTests`). The argument
+  is `docs/design-decisions.md`'s #485 entry and its #3644
+  amendment.
 - **Which entry point a call site takes is a rule, not a
   preference.** `StandardProfiles.workflows` is the
   hardware-agnostic list; `all(sizes:)` / `layouts(for:sizes:)`

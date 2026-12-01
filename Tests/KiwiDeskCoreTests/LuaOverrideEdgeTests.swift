@@ -57,7 +57,11 @@ struct LuaOverrideEdgeTests {
         let core = try core(gui: config)
         let lua = #"KiwiDesk.set_focus_wrap("this_screen")"#
         try load(core, lua)
-        let profile = core.buildProfile(name: "desk", modes: nil)
+        let profile = core.buildProfile(
+            name: "desk",
+            modes: nil,
+            isStarterSetup: false
+        )
         try #require(profile.focusWrap == nil)
         _ = try core.saveProfile(profile)
         core.apply(profile: profile, cause: .explicit)

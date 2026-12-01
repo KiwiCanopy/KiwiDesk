@@ -38,7 +38,8 @@ extension SettingsModel {
                 ),
                 spaceCount: profile.declaredSpaces.count,
                 shortcutOverrideCount:
-                    profile.layers?.overrideCount ?? 0
+                    profile.layers?.overrideCount ?? 0,
+                isBuiltIn: profile.isStarterSetup
             )
         }
         knownSetups = core.knownMonitorSets()
