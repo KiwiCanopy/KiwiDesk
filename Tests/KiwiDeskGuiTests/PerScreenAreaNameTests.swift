@@ -43,7 +43,8 @@ struct PerScreenAreaNameTests {
                 matchesLive: false,
                 matchesConnectedCount: false,
                 spaceCount: 0,
-                shortcutOverrideCount: 0
+                shortcutOverrideCount: 0,
+                isBuiltIn: false
             )
         ]
         model.target = .storedProfile("Desk")

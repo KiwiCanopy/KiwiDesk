@@ -140,4 +140,18 @@ struct StarterSaveAsNewTests {
         #expect(handed.layers["L"]?.members?.profiles == ["Mine"])
         #expect(handed.lenses?.reach["Writing"] == ["Mine"])
     }
+
+    /// A look switch staged for the Starter lands on the new
+    /// profile; the Starter keeps the switch it had.
+    @Test("a staged look switch follows the Save as New")
+    func lookSwitchFollowsTheSave() throws {
+        let model = try makeModel()
+        let core = model.core
+        let starter = try #require(core.profiles.currentName)
+        let follows = try #require(core.lookReach()[starter])
+        model.setLookFollows(starter, !follows)
+        model.saveAsNewProfile(named: "My Setup")
+        #expect(core.lookReach()[starter] == follows)
+        #expect(core.lookReach()["My Setup"] == !follows)
+    }
 }

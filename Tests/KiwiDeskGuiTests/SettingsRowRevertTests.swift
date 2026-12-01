@@ -163,7 +163,8 @@ struct SettingsRowRevertTests {
                 matchesLive: false,
                 matchesConnectedCount: true,
                 spaceCount: 0,
-                shortcutOverrideCount: 0
+                shortcutOverrideCount: 0,
+                isBuiltIn: false
             )
         ]
         model.profileDirty = true

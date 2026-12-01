@@ -70,15 +70,6 @@ struct StarterNewcomerAskTests {
         core.handle(.displaysChanged([builtIn, external, other]))
         #expect(heard.asks.map(\.screenCount) == [3])
     }
-
-    @Test("the own-profile split leaves the Starter out")
-    func ownProfilesLeaveTheStarterOut() throws {
-        let heard = Heard()
-        let core = try seeded(heard)
-        #expect(core.profiles.ownProfiles.isEmpty)
-        core.execute("save_profile", args: [.string("Mine")])
-        #expect(core.profiles.ownProfiles.map(\.name) == ["Mine"])
-    }
 }
 
 private final class Heard {

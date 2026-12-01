@@ -350,8 +350,9 @@ change here:
   the GUI turns each into Save as New Profile… and offers no Keep
   on the Starter. A Save as New while the Starter is loaded starts
   from `starterTemplate`, so the Starter's own rules go with it,
-  and Settings re-pins its rule reach to the new profile before
-  the rule half, over a snapshot that leaves the Starter out
+  and Settings re-pins its rule reach — the page's picks and a
+  staged look switch with it — to the new profile before the rule
+  half, over a snapshot that leaves the Starter out
   (`ruleReachSnapshot(leavingOut:)`), since a reach ties every
   profile holding the same rule. Writers that are no user save keep reaching the
   Starter: `applyStandard` (the seed and the tour), a claim, a
@@ -363,9 +364,10 @@ change here:
   `buildProfile` takes `isStarterSetup` from its caller: true only
   at `applyStandard` of the Starter. A profile of the user's own
   is one with the flag false, read through
-  `ProfileManager.ownProfiles` / `hasOwnProfile`, which the
-  newcomer gate in `handleMonitorChange` and `boundAsk` reads
-  (`StarterSaveRefusalTests`, `StarterKeepRefusalTests`,
+  `ProfileManager.hasOwnProfile`, which the
+  newcomer gate in `handleMonitorChange` and `boundAsk` reads,
+  and Settings through `ProfileSummary.isBuiltIn`, set at its one
+  construction point (`StarterSaveRefusalTests`, `StarterKeepRefusalTests`,
   `StarterNewcomerAskTests`, `StarterSaveAsNewTests`). The argument
   is `docs/design-decisions.md`'s #485 entry and its #3644
   amendment.
