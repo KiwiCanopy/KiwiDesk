@@ -229,6 +229,7 @@ extension KiwiCore {
                     args: args,
                     swapping: swapping,
                     direction: direction,
+                    alongRow: rowStep(direction, in: space) != nil,
                     mode: wrapMode,
                     space: space,
                     focused: focused,
