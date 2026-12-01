@@ -130,8 +130,10 @@ struct StarterSaveAsNewTests {
         let model = try makeModel()
         let core = model.core
         let starter = try #require(core.profiles.currentName)
-        let stored: Bool? = core.lookReach()[starter]
-        let follows = try #require(stored)
+        guard let follows = core.lookReach()[starter] else {
+            Issue.record("the Starter has no look switch")
+            return
+        }
         model.setLookFollows(starter, !follows)
         model.saveAsNewProfile(named: "My Setup")
         #expect(core.lookReach()[starter] == follows)
