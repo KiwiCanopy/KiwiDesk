@@ -61,6 +61,14 @@ public struct JumpEntry: Sendable, Equatable {
     /// the screen KiwiHub opened on (#2792); nil there, with one
     /// screen, and for every other status.
     public let screen: ScreenLabel?
+    /// The window's own float flag, which the on-window floating
+    /// mark reads (#1799): a Floating-layout member alone is false.
+    /// Only a tracked window carries it: an away, minimized or
+    /// hidden-app row reads false, the ledger keeping no flags.
+    public let isFloating: Bool
+    /// Its sticky scope; `.none` where it is not sticky, and on
+    /// every row but a tracked window's, as `isFloating`.
+    public let sticky: StickyScope
 
     public init(
         target: Target,
@@ -74,8 +82,12 @@ public struct JumpEntry: Sendable, Equatable {
         swapBlock: JumpSwapBlock? = nil,
         moveBlock: JumpMoveBlock? = nil,
         isOtherApp: Bool = false,
-        screen: ScreenLabel? = nil
+        screen: ScreenLabel? = nil,
+        isFloating: Bool = false,
+        sticky: StickyScope = .none
     ) {
+        self.isFloating = isFloating
+        self.sticky = sticky
         self.isOtherApp = isOtherApp
         self.screen = screen
         self.target = target

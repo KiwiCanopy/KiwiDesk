@@ -10,11 +10,12 @@ enum JumpAppText {
         L("jump.section.applications", "Applications")
     }
 
-    /// A row's right-hand label.
+    /// A row's right-hand label: what ↩ does, a launch or, for a
+    /// running app with no window, a Dock-style reopen (#3769).
     static func state(_ app: JumpAppCandidate) -> String {
         app.running
-            ? L("jump.app.open_no_windows", "Open, no windows")
-            : L("jump.app.not_open", "Not open")
+            ? L("jump.app.reopen", "Reopen")
+            : L("jump.app.launch", "Launch")
     }
 
     /// The row as VoiceOver reads it.
@@ -68,6 +69,18 @@ enum JumpAppText {
     /// ⌘↩'s hint (#3704).
     static var footerNewWindow: String {
         L("jump.footer.new_window", "%1$@ New window", "⌘↩")
+    }
+
+    /// A row's right-hand label while ⌘ alone is held: what ⌘↩
+    /// does there (#3769).
+    static var rowNewWindow: String {
+        L("jump.row.new_window", "%1$@ New window", "↩")
+    }
+
+    /// Whether ⌘↩ can open a window of `pid`'s app: never one of
+    /// KiwiDesk's own; nil, an Applications row, always can.
+    static func opensNewWindow(_ pid: pid_t?) -> Bool {
+        pid != ProcessInfo.processInfo.processIdentifier
     }
 
     /// The VoiceOver action on every row and tile (#3704).

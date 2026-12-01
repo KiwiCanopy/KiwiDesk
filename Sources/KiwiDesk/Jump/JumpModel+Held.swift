@@ -19,9 +19,17 @@ extension JumpModel {
     var opensNewWindow: Bool {
         guard scope == .windows else { return false }
         if let entry = list.selected?.entry {
-            return entry.pid != ProcessInfo.processInfo.processIdentifier
+            return JumpAppText.opensNewWindow(entry.pid)
         }
         return list.selection != nil || list.stripApp != nil
+    }
+
+    /// Whether a row's label names ⌘↩ now: the held keys press it,
+    /// read off the chord table, and the row's app can open one
+    /// (#3769).
+    func namesNewWindow(_ pid: pid_t?) -> Bool {
+        JumpPick.of(heldModifiers) == .newWindow
+            && JumpAppText.opensNewWindow(pid)
     }
 
     /// Whether the side shown has a selection a pick acts on.

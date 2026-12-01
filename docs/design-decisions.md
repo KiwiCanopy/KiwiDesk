@@ -17394,6 +17394,16 @@ behind. KiwiDesk's own keyboard tap sees ⌃↩ ahead of macOS
 setting. A layer that binds ⌃↩ keeps it, as a shortcut on any
 KiwiHub key does.
 
+*Amended (#3769, owner ruling 2026-12-01): the footer names ⌃↩ at
+rest.* Shown only while ⌃ was held, in ⇧↩'s slot, the follow was a
+chord the user had to know before the footer would tell it. It now
+stands beside Move window there at rest, as the Windows side names
+its chords, and where the line runs short it folds to its ⌃ keycap
+before any other hint sheds, as #3249 folds the Windows line,
+rather than dropping out. Holding ⌃ lights it; folded, it stays a
+keycap under ⌃ too, so the folded line is narrower in every held
+state, as a Windows keycap stays one.
+
 The keys the side adds are stored names, `open_space`,
 `leave_space`, `pick_up` and `follow`, so `kiwihub.set_key` can add
 an alternative to each; the built-in key keeps working (#2600).
@@ -17539,12 +17549,22 @@ down and a row of tiles above that window is a second thing to read
 past on every press. Nothing about the strip's reach changes: → from
 an empty field brings it in on the next app, so no app is a step
 further away than before. Once shown it stays, All included, until
-the panel closes (owner, 2026-11-19): ⌥⇥, its ⇧ step and ← → all
+the panel closes (owner, 2026-11-19; a side switch too, amended
+below, #3769): ⌥⇥, its ⇧ step and ← → all
 pass through All, and a strip that left on reaching it made the panel
 jump while the user was still stepping. The strip appears under the
 field, which never moves (#2246), and the panel grows downward
 rather than keeping room for it, since a reserved band would be the
 very row the calm opening removes.
+
+*Amended (#3769, owner ruling 2026-12-01): a side switch puts the
+strip away.* Coming back to Windows from another side lands as a
+fresh open does: no query, All, the strip hidden. Every other
+side already starts afresh on a switch (#2229's cleared queries,
+#1229's dropped carry), and the strip kept from before read as a
+filter the user had left behind. The 2026-11-19 reason does not
+reach this case: the strip stays so the panel does not jump while
+the user steps, and a side switch re-lays the whole panel anyway.
 
 The opener is its own verb, `kiwihub.show_last_app`, rather than an
 option on `kiwihub.show`: a side and an opening are two questions,
@@ -17663,7 +17683,7 @@ for the same intent. So under a query, below the window rows, an
 ranked by Core's own name matcher (`JumpSearch.nameMatch`, the
 tiers the window rows' app names rank by), a running app first on
 a tie, at most five rows, each labelled "Not open" or "Open, no
-windows". It shows under a query only, never at rest, because the
+windows" (now "Launch" or "Reopen", amended below, #3769). It shows under a query only, never at rest, because the
 calm opening is a list of windows to go back to, and an app the
 user did not name is not one. The ⌘ digits run on through these
 rows, since a digit numbers what is drawn. App rows never become
@@ -17695,6 +17715,20 @@ lists only the running apps rather than scanning on the hotkey path
 ↩ lands the app's window where a launch lands it, its App Rule's
 Space else the active one, and takes no "here": it opens the app as
 the Dock would, unlike ⌘↩ (the entry below).
+
+*Amended (#3769, owner ruling 2026-12-01): a row's label names
+what ↩ does.* "Not open" and "Open, no windows" described the
+app's state, which the section header and the missing window rows
+already say, and left the press unnamed. The label now reads
+**Launch** for an app that is not running and **Reopen** for a
+running one with no window. Reopen, never "Open new window": ↩ is
+the Dock-style reopen above, and the app decides whether it opens
+a window, while a new window is ⌘↩'s, which the row names only
+while ⌘ is held. The footer stays "↩ Open" on these rows, since a hint that
+changed with each selected row would jump under the arrow keys.
+VoiceOver keeps the state wording ("application, not open"),
+because a spoken row names what it is before what it does, and
+↩'s action is the row's default.
 
 **⌘↩ opens a new window of the picked app (#3704, owner ruling
 2026-11-27, amending #2885 Ruling 1 and #2931's "⌘ never changes
@@ -24127,7 +24161,10 @@ for more than one screen count, its row reads the counts it
 knows as a range, "1–2 screens · 6 Spaces", and counts with a gap
 as "1 or 3 screens". The counter still identifies rather than
 describes: which Spaces sit where at each count is the Screens
-page's, at the connected count.
+page's, at the connected count. Past two runs the counter shows
+only the span, "2–7", so the column stays one width; the tooltip
+and the VoiceOver sentence still name every count (#3769, owner
+2026-12-01).
 
 **[Principle]**
 

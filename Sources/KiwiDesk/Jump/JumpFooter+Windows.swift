@@ -40,10 +40,11 @@ struct JumpFooterSlot: Equatable {
 }
 
 extension JumpFooter {
-    /// The hints that collapse, in order (#3249 ▸ Ruling 3); ↩ Jump
-    /// never does.
-    static let collapseOrder: [WindowsHint] = [
-        .newWindow, .swapHere, .digits, .moveHere,
+    /// The hints that collapse, in order, a level at a time (#3249
+    /// ▸ Ruling 3); ↩ Jump never does. ⌘↩ collapses with the ⌘
+    /// digits into their one ⌘ keycap (#3704, fixed by #3769).
+    static let collapseOrder: [[WindowsHint]] = [
+        [.swapHere], [.digits, .newWindow], [.moveHere],
     ]
 
     /// Every chord of the three modifiers. A collapse level is chosen
@@ -157,7 +158,7 @@ extension JumpFooter {
             + [
                 JumpFooterSlot(
                     text: JumpAppText.footerNewWindow,
-                    keycap: "⌘↩",
+                    keycap: "⌘",
                     held: newWindowPressed(held),
                     role: .newWindow
                 )
@@ -239,21 +240,22 @@ extension JumpFooter {
         lit: Set<Int> = []
     ) -> some View {
         let all = windowsSlots(held: held)
-        let kept = Self.kept(all, shown: shown)
-        let drawn = windowsDrawn(held: held, level: level, shown: shown)
+        let drawn = windowsDrawnSlots(held: held, level: level, shown: shown)
         return HStack(spacing: 8) {
-            ForEach(Array(drawn.enumerated()), id: \.offset) { place, text in
-                let index = kept[place]
+            ForEach(Array(drawn.enumerated()), id: \.offset) { place, slot in
+                let ink =
+                    lit.contains(slot.index)
+                    ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)
                 if place > 0 { Text(verbatim: "·") }
-                if text == all[index].keycap {
-                    JumpKeycap(glyph: text).transition(.opacity)
+                // A keycap takes an unlit hint's ink, never brighter
+                // (#3769).
+                if slot.text == all[slot.index].keycap {
+                    JumpKeycap(glyph: slot.text)
+                        .foregroundStyle(ink)
+                        .transition(.opacity)
                 } else {
-                    Text(text)
-                        .foregroundStyle(
-                            lit.contains(index)
-                                ? AnyShapeStyle(.primary)
-                                : AnyShapeStyle(.secondary)
-                        )
+                    Text(slot.text)
+                        .foregroundStyle(ink)
                         .transition(.opacity)
                 }
             }
@@ -261,43 +263,9 @@ extension JumpFooter {
         }
         .animation(
             reduceMotion ? nil : .easeOut(duration: 0.15),
-            value: drawn
+            value: drawn.map(\.text)
         )
         .fixedSize(horizontal: true, vertical: false)
-    }
-}
-
-extension JumpFooter {
-    /// What each kept slot of a Windows line draws: its words, or
-    /// its keycap where `level` collapses it and `held` does not
-    /// word it.
-    func windowsDrawn(
-        held: NSEvent.ModifierFlags,
-        level: Int,
-        shown: Int? = nil
-    ) -> [String] {
-        let all = windowsSlots(held: held)
-        let collapsed = Set(Self.collapseOrder.prefix(level).map(\.rawValue))
-        return Self.kept(all, shown: shown).map { index in
-            let slot = all[index]
-            return collapsed.contains(index) && !slot.held
-                ? slot.keycap ?? slot.text : slot.text
-        }
-    }
-}
-
-/// A modifier hint collapsed to its key (#3249): the glyph in a
-/// hairline key outline, in the footer's ink.
-struct JumpKeycap: View {
-    let glyph: String
-
-    var body: some View {
-        Text(verbatim: glyph)
-            .padding(.horizontal, 4)
-            .background(
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .strokeBorder(.tertiary, lineWidth: 1)
-            )
     }
 }
 

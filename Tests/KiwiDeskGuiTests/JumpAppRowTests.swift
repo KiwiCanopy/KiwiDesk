@@ -166,7 +166,8 @@ struct JumpAppRowTests {
                 == "Maps, application, not open"
         )
         let slack = Self.app("a", "Slack", running: true)
-        #expect(JumpAppText.state(slack) == "Open, no windows")
+        #expect(JumpAppText.state(slack) == "Reopen")
+        #expect(JumpAppText.state(Self.app("a", "Maps")) == "Launch")
         let open = JumpFooter(scope: .windows, selectionOpens: true).hints
         #expect(open.first == "↩ Open")
         let model = model()
@@ -226,7 +227,9 @@ struct JumpAppRowTests {
         #expect(list.contains("ForEach(0..<list.rowCount,id:\\.self)"))
         #expect(list.contains("ids:Array(0..<model.list.rowCount)"))
         #expect(
-            list.contains("ifletapp=list.appRow(index){appRow(index,app)}")
+            list.contains(
+                "ifletapp=list.appRow(index){appRow(index,app,acted:acted)}"
+            )
         )
     }
 }

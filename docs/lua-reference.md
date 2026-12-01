@@ -8380,7 +8380,8 @@ Up** and **Page Down** stop at the ends.
 
 :::unreleased
 Under the field sits the **app strip**, shown from the first step
-off **All** until KiwiHub closes, **All** included; KiwiHub opens
+off **All** until KiwiHub closes or you switch to another side,
+**All** included; KiwiHub opens
 on the list alone, and typing alone never shows it: under a query,
 **←** or **→** brings it in on an app with a match.
 :::
@@ -8399,8 +8400,8 @@ the strip on the app of the window you used last.
 :::unreleased
 Under a query on **All**, below the windows, **Applications** lists
 up to five apps whose name matches, installed or running, with no
-window in the list, each marked **Not open** or **Open, no
-windows**. **Return** (or a
+window in the list, each marked with what **Return** does:
+**Launch**, or **Reopen** for a running app. **Return** (or a
 click) opens the app, or has a running one open a window; the ⌘
 digits count on through these rows, and **⇧Return** and
 **⌥Return** do nothing on them. Where nothing on **All** matches,
@@ -8507,8 +8508,9 @@ panel has the keyboard.
 macOS ships **⌃Return** as **Show contextual menu**, which takes
 the press before an app sees it. While the overview has the
 keyboard, KiwiDesk takes **⌃Return** first, so both of its
-follows work and System Settings stays as it is. Holding **⌃**
-shows the follow in the footer, in place of **⇧Return**'s move.
+follows work and System Settings stays as it is. The footer
+names the follow beside **⇧Return**'s move; where the footer runs
+short it shows as a **⌃** key, which holding **⌃** lights.
 :::
 
 The overview lays each screen out as a column instead, left to

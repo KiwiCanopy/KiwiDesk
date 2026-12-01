@@ -11,14 +11,19 @@ public struct LookCardDesk: Sendable, Equatable {
         public let floating: Bool
         /// The owning app's localized name, never the window title.
         public let appName: String
+        /// The owning app's bundle id, whose icon leads the title
+        /// strip (#3769); nil where none is known.
+        public let bundleID: String?
 
         public init(
             id: WindowID,
             frame: CGRect,
             focused: Bool,
             floating: Bool,
-            appName: String
+            appName: String,
+            bundleID: String? = nil
         ) {
+            self.bundleID = bundleID
             self.id = id
             self.frame = frame
             self.focused = focused
@@ -91,7 +96,8 @@ extension KiwiCore {
                     frame: frame,
                     focused: id == focus,
                     floating: float,
-                    appName: $0.appName
+                    appName: $0.appName,
+                    bundleID: $0.appBundleID
                 )
             }
         }

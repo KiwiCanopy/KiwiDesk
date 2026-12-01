@@ -162,7 +162,9 @@ extension KiwiCore {
             swapBlock: jumpSwapBlock(window.id, partner: partner),
             moveBlock: here.flatMap { jumpMoveBlock(window, into: $0) },
             isOtherApp: jumpIsOtherApp(window.appRef),
-            screen: status == .shown ? jumpScreen(shownOn, hub: hub) : nil
+            screen: status == .shown ? jumpScreen(shownOn, hub: hub) : nil,
+            isFloating: window.isFloating,
+            sticky: window.stickyScope
         )
     }
 

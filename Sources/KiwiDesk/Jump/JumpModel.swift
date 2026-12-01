@@ -271,9 +271,8 @@ final class JumpModel: ObservableObject {
         // ⇥ or a side switch discards a carry (#1229).
         desktops = nil
         if scope == .desktops { enterDesktops() }
-        if !list.query.isEmpty { list.setQuery("") }
-        // Every side switch lands Windows back on All (#3135).
-        list.pickTile(0)
+        // Every side switch lands Windows as a fresh open (#3769).
+        list.rest()
         view?.setQuery("")
         shortcuts?.setQuery("")
         self.scope = scope

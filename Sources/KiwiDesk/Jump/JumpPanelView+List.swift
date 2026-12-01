@@ -56,7 +56,7 @@ extension JumpPanelView {
                         sectionHeader(section)
                     }
                     if let app = list.appRow(index) {
-                        appRow(index, app)
+                        appRow(index, app, acted: acted)
                     } else {
                         row(
                             index,
@@ -99,6 +99,8 @@ extension JumpPanelView {
             ownsOption: index == acted,
             number: JumpList.number(ofRow: index),
             commandHeld: model.commandHeld,
+            namesNewWindow: index == acted
+                && model.namesNewWindow(entry.pid),
             shiftHeld: model.shiftHeld,
             optionHeld: model.optionHeld,
             wayHere: entry.movesHere && here != nil ? here : nil,
@@ -119,7 +121,11 @@ extension JumpPanelView {
 
     /// An Applications row (#3704): its ⌘ number runs on from the
     /// windows', and ↩ or a click opens the app.
-    func appRow(_ index: Int, _ app: JumpAppMatch) -> some View {
+    func appRow(
+        _ index: Int,
+        _ app: JumpAppMatch,
+        acted: Int?
+    ) -> some View {
         let list = model.list
         return JumpAppRowView(
             match: app,
@@ -133,6 +139,7 @@ extension JumpPanelView {
             ),
             number: JumpList.number(ofRow: index),
             commandHeld: model.commandHeld,
+            namesNewWindow: index == acted && model.namesNewWindow(nil),
             refusal: model.revealedRow == index
                 ? model.appRefusal.map(JumpAppText.refused) : nil,
             pulsing: model.refusedRow == index,

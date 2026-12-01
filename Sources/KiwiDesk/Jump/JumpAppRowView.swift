@@ -2,7 +2,7 @@ import KiwiDeskCore
 import SwiftUI
 
 /// One Applications row (#3704): the app's icon, its name with the
-/// match bold, "Not open" or "Open, no windows" on the right, and its
+/// match bold, "Launch" or "Reopen" on the right, and its
 /// ⌘ number while ⌘ is held. It draws the window row's metrics, fill
 /// and hover, so the two sections read as one list.
 struct JumpAppRowView: View {
@@ -13,6 +13,9 @@ struct JumpAppRowView: View {
     /// The ⌘ number this row takes, nil from row 10 on.
     let number: Int?
     let commandHeld: Bool
+    /// ⌘↩ acts on this row now: its label names it
+    /// (`JumpModel.namesNewWindow`, #3769).
+    var namesNewWindow = false
     /// The reason a refused open showed on this row, nil otherwise.
     var refusal: String?
     var pulsing = false
@@ -94,7 +97,7 @@ struct JumpAppRowView: View {
         }
         .animation(
             reduceMotion ? nil : .easeOut(duration: 0.15),
-            value: showsNumber
+            value: [showsNumber, namesNewWindow]
         )
         .padding(.horizontal, JumpRowView.padding)
         .frame(height: JumpRowView.height)
@@ -109,7 +112,11 @@ struct JumpAppRowView: View {
                 pulsing: pulsing && !reduceMotion
             )
         } else {
-            Text(JumpAppText.state(match.app)).fixedSize()
+            Text(
+                namesNewWindow
+                    ? JumpAppText.rowNewWindow : JumpAppText.state(match.app)
+            )
+            .fixedSize()
         }
     }
 

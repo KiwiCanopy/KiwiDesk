@@ -186,7 +186,16 @@ enum JumpRowText {
         L("jump.place.desktop", "Desktop %1$d", number)
     }
 
+    /// The place, led by a floating or sticky state (#3769).
     private static func spokenPlace(_ entry: JumpEntry) -> String? {
+        guard let state = JumpRowMark.of(entry)?.word else {
+            return basePlace(entry)
+        }
+        guard let place = basePlace(entry) else { return state }
+        return L("jump.row.ax.state_place", "%1$@, %2$@", state, place)
+    }
+
+    private static func basePlace(_ entry: JumpEntry) -> String? {
         if entry.isHiddenApp {
             return L("jump.status.hidden", "Hidden")
         }

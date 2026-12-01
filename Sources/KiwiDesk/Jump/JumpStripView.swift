@@ -185,10 +185,13 @@ struct JumpYoursLine: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: 12)
-            Text(JumpStripText.yoursTag(entry))
-                .font(.callout)
-                .lineLimit(1)
-                .layoutPriority(1)
+            HStack(spacing: 8) {
+                JumpRowMarkGlyph(entry: entry)
+                Text(JumpStripText.yoursTag(entry))
+            }
+            .font(.callout)
+            .lineLimit(1)
+            .layoutPriority(1)
         }
         .foregroundStyle(.secondary)
         .padding(.horizontal, JumpRowView.padding)

@@ -48,14 +48,14 @@ struct JumpFooterKeycapTests {
     @Test("each language's keycaps are pinned")
     func windowsKeycapsArePinned() throws {
         defer { LocalizationManager.shared.select("en") }
-        // How many `collapseOrder` slots each draws as keycaps; nil
-        // where even all four leave a held state too wide, so the
-        // line sheds from the end.
-        // ⌘↩ New window joined (#3704), collapsing first to its own
-        // keycap: English then draws it as ⌘↩ alone.
+        // How many `collapseOrder` levels each draws as keycaps;
+        // nil where even all three leave a held state too wide, so
+        // the line sheds from the end.
+        // ⌘↩ New window folds into the digits' ⌘ keycap (#3769),
+        // never a bare ⌘↩ of its own, so English draws ⌥ and ⌘.
         let pinned: [String: Int?] = [
-            "de": 4, "en": 1, "es": 3, "fr": 3, "it": 3, "ja": 3,
-            "ko": 0, "pt-BR": 3, "ru": nil, "zh-Hans": 0,
+            "de": 3, "en": 2, "es": 2, "fr": 2, "it": 2, "ja": 2,
+            "ko": 0, "pt-BR": 2, "ru": nil, "zh-Hans": 0,
             "zh-Hant": 0,
         ]
         let codes = try Self.locales()
@@ -135,7 +135,9 @@ struct JumpFooterKeycapTests {
             )
             .split(whereSeparator: \.isWhitespace).joined()
         }
-        let text = try read("JumpFooter+Windows.swift")
+        let text =
+            try read("JumpFooter+Windows.swift")
+            + read("JumpFooter+WindowsDrawn.swift")
         for needle in [
             // Every collapse level, then the shedding line, then
             // the truncating fallback, in one list of steps (#3271).
@@ -148,10 +150,11 @@ struct JumpFooterKeycapTests {
                 + ".windowsRow(held:NSEvent.ModifierFlags(rawValue:"
                 + "state.latched),level:level).hidden()}",
             "windowsRow(held:modifiers,level:level,lit:lit)",
-            "collapsed.contains(index)&&!slot.held",
+            "collapsed.contains(index)&&!all[index].held",
             // The row draws what `windowsDrawn` decided.
             "ForEach(Array(drawn.enumerated()),id:\\.offset)",
-            "iftext==all[index].keycap{JumpKeycap(glyph:text)",
+            "ifslot.text==all[slot.index].keycap{JumpKeycap(glyph:slot.text)"
+                + ".foregroundStyle(ink)",
             "reduceMotion?nil:.easeOut(", "value:drawn",
         ] {
             #expect(text.occurrences(of: needle) == 1, "\(needle)")
