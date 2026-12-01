@@ -2123,7 +2123,8 @@ loaded with it. The obligations:
 
 - **Claim only at the ruled doors.** A save or create of the live
   arrangement (through `saveProfile`'s tail), an explicit load
-  (`loadProfile`) and the Profiles page's pick (`claimMonitorSet`)
+  (`loadProfile`) and the Profiles page's pick (`claimMonitorSet`,
+  which may add a count the profile does not know, #3768)
   hand the set over and strip it from every other profile,
   whatever counts it knows (#3644), the
   load and the pick through the one `handOver`, which hands over
@@ -2260,9 +2261,12 @@ loaded with it. The obligations:
   both Save doors hand Core its log, which carries the other
   counts' pins before `unpinUnlisted` (`SpaceRenameCarryTests`,
   `RenameCarriesPinsTests`). A writer adds a setup or a count to a
-  profile only behind `knows(count:)` or at one of the two doors
-  that admit a count — the New Screen Setup window's Use and a Save
-  (#3644) — or where the Starter's restore re-admits the counts its
+  profile only behind `knows(count:)` or at one of the three doors
+  that admit a count — the New Screen Setup window's Use, a Save
+  (#3644) and the Profiles page's pick (#3768), Use and the pick
+  storing the count's arrangement through the one
+  `Profile.upsert(_:arrangement:shownIn:)`, the pick reading the
+  suggestion before the set lands (`MonitorSetClaimNewCountTests`) — or where the Starter's restore re-admits the counts its
   file knew (#3754), and registers in `MonitorSetClaimSeamTests` ▸
   `upsertCallersAreCensused`, which counts `.admit(count:`
   beside `.upsert(`.

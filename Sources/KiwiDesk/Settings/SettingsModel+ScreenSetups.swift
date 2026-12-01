@@ -10,13 +10,23 @@ extension SettingsModel {
         core.isConnectedMonitorSet(monitors)
     }
 
-    /// Setups `name` could take, in Core's order (connected first).
-    func claimableSetups(for name: String) -> [ClaimableMonitorSet] {
-        core.claimableMonitorSets(for: name)
+    /// Setups `name` could take, by screen count in Core's order
+    /// (#3768): the counts it knows first, the connected setup first
+    /// in each.
+    func claimableSetupGroups(for name: String) -> [ClaimableSetGroup] {
+        core.claimableMonitorSetGroups(for: name)
+    }
+
+    /// The name a setup's holder goes by on the Profiles page: the
+    /// Starter's one noun for any Starter file, else its name.
+    func holderName(_ owner: String) -> String {
+        let builtIn = profileSummaries.first { $0.name == owner }?.isBuiltIn
+        return builtIn == true ? L("profiles.starter.name", "Starter") : owner
     }
 
     /// Gives `monitors` to `name`, taking it from the profile that
-    /// held it without a warning (ruled, #1530).
+    /// held it without a warning (ruled, #1530); a setup of a count
+    /// `name` does not know adds that count (#3768).
     func claimScreenSetup(_ monitors: [String], for name: String) {
         do {
             try core.withUserMotion {

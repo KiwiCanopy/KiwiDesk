@@ -151,37 +151,24 @@ extension ProfilesSection {
         .padding(12)
     }
 
-    /// The `+`: a menu of the setups this profile could take.
+    /// The `+`: a menu of the setups this profile could take, one
+    /// section per screen count (#3768) — the counts it knows
+    /// first. A row of a count it does not know says so in its
+    /// subtitle, the one line VoiceOver reads of a menu item.
     private func addSetupMenu(_ summary: ProfileSummary) -> some View {
-        let choices = model.claimableSetups(for: summary.name)
-        let labels = model.setupLabels(choices.map(\.monitors))
+        let groups = model.claimableSetupGroups(for: summary.name)
+        let total = groups.reduce(0) { $0 + $1.sets.count }
         return Menu {
-            Section(
-                L(
-                    "profiles.sets.add.header",
-                    "Move a screen setup to “%1$@”",
-                    summary.name
-                )
-            ) {
-                if choices.isEmpty {
-                    Text(
-                        L(
-                            "profiles.sets.add.none",
-                            "No other screen setup fits this profile"
-                        )
+            if groups.isEmpty {
+                Text(
+                    L(
+                        "profiles.sets.add.empty",
+                        "No other screen setups yet"
                     )
-                }
-                ForEach(choices.indices, id: \.self) { index in
-                    Button {
-                        model.claimScreenSetup(
-                            choices[index].monitors,
-                            for: summary.name
-                        )
-                    } label: {
-                        Text(labels[index])
-                        Text(choiceDetail(choices[index]))
-                    }
-                }
+                )
+            }
+            ForEach(groups, id: \.count) { group in
+                setupSection(group, for: summary)
             }
         } label: {
             // The icon ink, which the neutral menu label's own ink
@@ -201,29 +188,80 @@ extension ProfilesSection {
             L(
                 "profiles.sets.add.ax_value",
                 "Screen setups to choose from: %1$d",
-                choices.count
+                total
             )
         )
     }
 
-    private func choiceDetail(_ choice: ClaimableMonitorSet) -> String {
-        switch (choice.isConnected, choice.owner) {
-        case (true, let owner?):
+    /// One screen count's setups under its count. A profile that
+    /// knows no screen count marks none new: every row would say it.
+    private func setupSection(
+        _ group: ClaimableSetGroup,
+        for summary: ProfileSummary
+    ) -> some View {
+        let labels = model.setupLabels(group.sets.map(\.monitors))
+        let isNew = !group.known && summary.counts.contains { $0 > 0 }
+        return Section(screensPhrase(group.count)) {
+            ForEach(group.sets.indices, id: \.self) { index in
+                Button {
+                    model.claimScreenSetup(
+                        group.sets[index].monitors,
+                        for: summary.name
+                    )
+                } label: {
+                    Text(labels[index])
+                    Text(choiceDetail(group.sets[index], isNew: isNew))
+                }
+            }
+        }
+    }
+
+    private func choiceDetail(
+        _ choice: ClaimableMonitorSet,
+        isNew: Bool
+    ) -> String {
+        let owner = choice.owner.map(model.holderName)
+        switch (isNew, choice.isConnected, owner) {
+        case (false, true, let owner?):
             return L(
                 "profiles.sets.add.connected_held_by",
                 "Connected · currently in “%1$@”",
                 owner
             )
-        case (true, nil):
+        case (false, true, nil):
             return L("profiles.sets.add.connected", "Connected now")
-        case (false, let owner?):
+        case (false, false, let owner?):
             return L(
                 "profiles.sets.add.held_by",
                 "Currently in “%1$@”",
                 owner
             )
-        case (false, nil):
+        case (false, false, nil):
             return ""
+        case (true, true, let owner?):
+            return L(
+                "profiles.sets.add.new_connected_held_by",
+                "New screen count for this profile · connected · "
+                    + "in “%1$@”",
+                owner
+            )
+        case (true, true, nil):
+            return L(
+                "profiles.sets.add.new_connected",
+                "New screen count for this profile · connected now"
+            )
+        case (true, false, let owner?):
+            return L(
+                "profiles.sets.add.new_held_by",
+                "New screen count for this profile · currently in "
+                    + "“%1$@”",
+                owner
+            )
+        case (true, false, nil):
+            return L(
+                "profiles.sets.add.new",
+                "New screen count for this profile"
+            )
         }
     }
 }

@@ -182,11 +182,17 @@ struct MonitorSetClaimTests {
         try core.persistProfile(named: "Home", modes: nil)
         // Home's own connected B is not offered; Work's A is.
         #expect(
-            core.claimableMonitorSets(for: "Home") == [
-                ClaimableMonitorSet(
-                    monitors: ["A:100x100"],
-                    owner: "Work",
-                    isConnected: false
+            core.claimableMonitorSetGroups(for: "Home") == [
+                ClaimableSetGroup(
+                    count: 1,
+                    known: true,
+                    sets: [
+                        ClaimableMonitorSet(
+                            monitors: ["A:100x100"],
+                            owner: "Work",
+                            isConnected: false
+                        )
+                    ]
                 )
             ]
         )
@@ -196,12 +202,6 @@ struct MonitorSetClaimTests {
         )
         #expect(released == ["Work"])
         #expect(try core.profiles.read(name: "Work").isDormant)
-        #expect(throws: (any Error).self) {
-            try core.claimMonitorSet(
-                ["A:100x100", "B:100x100"],
-                for: "Home"
-            )
-        }
     }
 
     @Test("save_profile names what it took, and why")

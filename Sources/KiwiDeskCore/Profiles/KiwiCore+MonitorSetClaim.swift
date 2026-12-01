@@ -105,7 +105,9 @@ extension KiwiCore {
 
     /// Gives `monitors` to `name` — the Profiles page's pick,
     /// taken from its previous owner without a warning (ruled).
-    /// Returns the profiles that lost it.
+    /// A set of a count `name` does not know gives it that count,
+    /// with the arrangement the New Screen Setup window would
+    /// suggest (#3768). Returns the profiles that lost it.
     ///
     /// No apply runs, so where the pick is the CONNECTED set the
     /// live profile's #36 fit is re-judged here: it fits exactly
@@ -119,19 +121,19 @@ extension KiwiCore {
         for name: String
     ) throws -> [String] {
         var profile = try profiles.read(name: name)
-        guard profile.knows(count: monitors.count) else {
-            throw ProfileSaveError.screenCountMismatch(
-                expected: profile.screenCounts,
-                live: monitors.count
-            )
+        let connected = isConnectedMonitorSet(monitors)
+        let admitting =
+            !monitors.isEmpty && !profile.knows(count: monitors.count)
+        if admitting {
+            try admitCount(of: monitors, connected: connected, to: &profile)
         }
-        if isConnectedMonitorSet(monitors) { clearSessionScreenOrder() }
+        if connected { clearSessionScreenOrder() }
         let released = try handOver(monitors, to: &profile)
         recordLastUsed(named: name, count: monitors.count)
-        if isConnectedMonitorSet(monitors),
-            let current = profiles.currentName
-        {
+        if connected, let current = profiles.currentName {
             if current == name {
+                // The stored order may not be the fit's (#3768).
+                if admitting { refitLiveScreenOrder() }
                 spacePins = keepingPins(
                     of: Set(liveTemporarySpaces),
                     over: runtimePins(of: profile)
@@ -147,27 +149,36 @@ extension KiwiCore {
         return released
     }
 
-    /// The sets `name` could take: every set a profile holds of a
-    /// screen count it knows, plus the connected one where it fits,
-    /// minus its own — the connected one first, then by owner.
-    public func claimableMonitorSets(
-        for name: String
-    ) -> [ClaimableMonitorSet] {
-        guard let profile = try? profiles.read(name: name)
-        else { return [] }
-        let own = Set(profile.monitorSets.map(\.sortedKey))
-        return profile.screenCounts.sorted()
-            .flatMap { monitorSets(count: $0) }
-            .filter {
-                !own.contains(MonitorSet(monitors: $0.monitors).sortedKey)
-            }
+    /// Gives `profile` the count of `monitors`, which it does not
+    /// know, with the suggestion `arrangement(of:in:)` answers in
+    /// the order the set is shown in — the holder's, else the
+    /// window's for the connected set (#3768). Read before the set
+    /// lands: after it the count is known and has no pins.
+    private func admitCount(
+        of monitors: [String],
+        connected: Bool,
+        to profile: inout Profile
+    ) throws {
+        let held = heldSet(matching: monitors)
+        let order =
+            connected
+            ? screenOrder(for: profile)
+            : ScreenOrder(held?.monitors ?? monitors)
+        let pins = arrangement(of: profile, in: order)
+        profile.upsert(
+            held ?? MonitorSet(monitors: order.fingerprints),
+            arrangement: pins,
+            shownIn: order
+        )
+        try profiles.write(profile)
+        if connected { endSessionArrangement(for: profile.name) }
     }
 
     /// Every set a profile saved for `count` screens holds, plus
     /// the connected one where it has that count, each with its
     /// holder — the connected one first, then by owner. What a
     /// Desktop binding can be scoped to (#1609), and the pool a
-    /// profile's claimable sets are drawn from (#1530).
+    /// profile's claimable sets are drawn from (#1530, #3768).
     public func monitorSets(count: Int) -> [ClaimableMonitorSet] {
         let peers = profiles.allProfiles().filter {
             $0.knows(count: count)

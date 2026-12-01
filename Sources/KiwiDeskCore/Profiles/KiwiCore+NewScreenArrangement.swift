@@ -43,9 +43,9 @@ extension KiwiCore {
         // The count's admission: Use is one of its two doors (#3644).
         profile.upsert(
             MonitorSet(monitors: order.fingerprints),
-            reordering: true
+            arrangement: pins,
+            shownIn: order
         )
-        profile.takePins(pins, through: order)
         try profiles.write(profile)
         endSessionArrangement(for: name)
         let released: [String]

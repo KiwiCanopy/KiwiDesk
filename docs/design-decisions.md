@@ -24473,6 +24473,8 @@ is one owner, not a better tie-break. A save of the live
 arrangement (when no other profile owns the set), a create, a
 load of a profile saved for as many screens, and the Profiles
 page's **+** each hand the set to that profile and take it from every other of the same screen count,
+the **+** giving the profile that count where it had none
+([#3768](https://github.com/KiwiCanopy/KiwiDesk/issues/3768)),
 without asking. The page shows each profile's screen setups, so you
 can see where one went. Resolving by a recency stamp was refused,
 because it hides the state that page exists to show. The
