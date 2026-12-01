@@ -77,7 +77,14 @@ struct ProfilesPageSplitTests {
         #expect(screensRangePhrase([]) == "0 screens")
         #expect(screenCountDigits([1, 2]) == "1–2")
         #expect(screenCountDigits([1, 3]) == "1 or 3")
-        #expect(screenCountDigits([1, 3, 5]) == "1, 3 or 5")
+        // Past two runs the counters show the span (#3769).
+        #expect(screenCountDigits([1, 3, 5]) == "1–5")
+        #expect(screenCountDigits([2, 4, 6, 7]) == "2–7")
+        #expect(screenCountDigits([1, 2, 4]) == "1–2 or 4")
+        #expect(
+            ProfileCounters.sentence(screens: [2, 4, 6, 7], spaces: 8)
+                == "2, 4 or 6–7 screens · 8 Spaces"
+        )
         #expect(
             ProfileCounters.sentence(screens: [1, 2], spaces: 6)
                 == "1–2 screens · 6 Spaces"

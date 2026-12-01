@@ -31,11 +31,17 @@ func screensRangePhrase(_ counts: Set<Int>) -> String {
     return L("profiles.screens.either", "%1$@ or %2$@ screens", head, last)
 }
 
-/// The counters' digits for the same counts: "2", "1–2", "1 or 3".
+/// The counters' digits for the same counts: "2", "1–2", "1 or 3";
+/// past two runs only the span, "2–7", the tooltip and VoiceOver
+/// naming every count (#3769), so the column stays one width.
 @MainActor
 func screenCountDigits(_ counts: Set<Int>) -> String {
     let runs = ScreenCountRuns(counts).runs
     guard runs.count > 1 else { return screenRunText(runs[0]) }
+    guard runs.count == 2 else {
+        let span = runs[0].lowerBound...runs[runs.count - 1].upperBound
+        return screenRunText(span)
+    }
     let (head, last) = screenRunPieces(runs)
     return L("profiles.screens.either_bare", "%1$@ or %2$@", head, last)
 }

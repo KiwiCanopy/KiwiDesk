@@ -24161,7 +24161,10 @@ for more than one screen count, its row reads the counts it
 knows as a range, "1–2 screens · 6 Spaces", and counts with a gap
 as "1 or 3 screens". The counter still identifies rather than
 describes: which Spaces sit where at each count is the Screens
-page's, at the connected count.
+page's, at the connected count. Past two runs the counter shows
+only the span, "2–7", so the column stays one width; the tooltip
+and the VoiceOver sentence still name every count (#3769, owner
+2026-12-01).
 
 **[Principle]**
 
