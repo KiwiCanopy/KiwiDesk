@@ -115,19 +115,17 @@ struct DesktopBindingCountPinTests {
 
     /// A profile that knows no screen reads count 0; pinning to it
     /// would write a count the decoder refuses, and the whole file
-    /// would then read empty.
+    /// would then read empty. Saved with no screen connected, the
+    /// profile reads `[0]`.
     @Test("a profile that knows no screen leaves its entry unpinned")
     func zeroCountStaysUnpinned() throws {
         let core = makeCore()
         try core.guiConfigStore.saveIncludingBindings(GuiConfig())
-        _ = try core.profiles.write(
-            Profile(
-                name: "Bare",
-                monitorSets: [],
-                spaceModes: [:],
-                settings: TilingSettings()
-            )
+        core.execute("save_profile", args: [.string("Bare")])
+        try #require(
+            try core.profiles.read(name: "Bare").screenCounts == [0]
         )
+        #expect(core.bindingCounts(of: .init(name: "Bare")) == nil)
         let legacy: [DesktopKey: DesktopBinding] = [
             .number(1): DesktopBinding(profiles: ["Bare"], desktop: 1)
         ]
@@ -140,6 +138,10 @@ struct DesktopBindingCountPinTests {
             stored.profileBindings[.number(1)]?.entries.map(\.count)
                 == [nil]
         )
+        // The record's own pin refuses count 0 as well.
+        var record = DesktopBinding(profiles: ["Bare"], desktop: 1)
+        record.promote({ _ in nil }, counts: { _ in [0] })
+        #expect(record.entries.map(\.count) == [nil])
     }
 
     @Test("the stored file names each entry's count")
@@ -151,7 +153,9 @@ struct DesktopBindingCountPinTests {
         )
         try core.guiConfigStore.saveBindings([.number(1): bound])
         let read = core.guiConfigStore.bindingsFile.load()
-        #expect(read.format == DesktopBindingsFile.currentFormat)
+        // Format 2 is the bump an older build refuses (#3644).
+        #expect(read.format == 2)
+        #expect(DesktopBindingsFile.currentFormat == 2)
         #expect(read.profileBindings[.number(1)] == bound)
     }
 
