@@ -129,7 +129,7 @@ extension SettingsModel {
         switch primarySaveAction {
         case .saveAsNewProfile, .copyStoredStarter: break
         case .saveLua, .updateStoredProfile, .updateActiveProfile,
-            .saveGlobalsOnly:
+            .saveGlobalsOnly, .saveGlobalsOnStarter:
             return nil
         }
         return L(

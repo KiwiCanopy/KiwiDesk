@@ -89,7 +89,7 @@ struct PausedGlobalsSaveTests {
         let (model, core) = try makeModel()
         model.coreHold = .permissionMissing
         editGlobal(model)
-        model.saveGlobalsWhilePaused()
+        model.saveGlobals(mergingLiveSpaces: true)
         #expect(
             core.loadGuiConfig().appRules["com.example.app"]
                 == SpaceID("2")
@@ -110,7 +110,7 @@ struct PausedGlobalsSaveTests {
         let staged = model.config.settings.gapsGlobal.inner
             .horizontal
 
-        model.saveGlobalsWhilePaused()
+        model.saveGlobals(mergingLiveSpaces: true)
 
         #expect(!model.globalsChanged)
         #expect(
@@ -127,7 +127,7 @@ struct PausedGlobalsSaveTests {
         let (model, _) = try makeModel()
         model.coreHold = .permissionMissing
         editGlobal(model)
-        model.saveGlobalsWhilePaused()
+        model.saveGlobals(mergingLiveSpaces: true)
         #expect(!model.isDirty)
     }
 
@@ -177,7 +177,7 @@ struct PausedGlobalsSaveTests {
 
         model.coreHold = .permissionMissing
         editGlobal(model)
-        model.saveGlobalsWhilePaused()
+        model.saveGlobals(mergingLiveSpaces: true)
 
         let onDisk = try #require(
             GuiConfigStore(
@@ -233,7 +233,7 @@ struct PausedGlobalsSaveTests {
         #expect(core.lua == nil, "fixture is not a cold core")
 
         editGlobal(model)
-        model.saveGlobalsWhilePaused()
+        model.saveGlobals(mergingLiveSpaces: true)
 
         #expect(
             core.lua == nil,
@@ -303,7 +303,7 @@ struct PausedGlobalsSaveTests {
         core.state.workspaces.ensureSpace(SpaceID("net"))
         core.initDeclaredSpaces.insert(SpaceID("net"))
         editGlobal(model)
-        model.saveGlobalsWhilePaused()
+        model.saveGlobals(mergingLiveSpaces: true)
         #expect(core.state.workspaces[SpaceID("scratch")] != nil)
         #expect(core.isTemporary(SpaceID("scratch")))
         // The stored list, not `loadGuiConfig()`, whose overlay

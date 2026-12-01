@@ -36,54 +36,16 @@ extension KiwiCore {
         let hides = snapshot.tilingOffHides
         var pending: [Profile] = []
         for name in app.profiles {
-            let original = snapshot.storedFloatOverrides[name]
-            let floatOverride = float.floatRuleOverride(
-                for: name,
-                original: original
-            )
-            let appTouched = !(app.touched[name] ?? []).isEmpty
-            let titledTouched = !(titled.touched[name] ?? []).isEmpty
-            let keyTouched =
-                name != page
-                && (!(snapshot.keyLayers.touched[name] ?? []).isEmpty
-                    || snapshot.storedKeyOverrides[name]
-                        != snapshot.fileKeyOverrides[name])
-            let scrollTouched = !(scroll.touched[name] ?? []).isEmpty
-            let gestureTouched =
-                !(gesture.touched[name] ?? []).isEmpty
-                || snapshot.movedGestureProfiles.contains(name)
-            let historyTouched = !(history.touched[name] ?? []).isEmpty
-            let cycleTouched = !(cycle.touched[name] ?? []).isEmpty
-            let wrapTouched = !(wrap.touched[name] ?? []).isEmpty
-            let tileOriginal = snapshot.storedTileOverrides[name]
-            let tileOverride = tile.floatRuleOverride(
-                for: name,
-                original: tileOriginal
-            )
-            let automaticTouched =
-                !(automatic.touched[name] ?? []).isEmpty
-            let tilingTouched =
-                !(start.touched[name] ?? []).isEmpty
-                || !(hides.touched[name] ?? []).isEmpty
-            let lensMarks = snapshot.lensReach[name] ?? [:]
-            let lensTouched =
-                lensMarks != (snapshot.fileLensReach[name] ?? [:])
-            guard
-                appTouched || titledTouched || keyTouched || scrollTouched
-                    || gestureTouched
-                    || historyTouched || cycleTouched || wrapTouched
-                    || floatOverride != original
-                    || tileOverride != tileOriginal || automaticTouched
-                    || lensTouched || tilingTouched
-            else { continue }
+            let touch = snapshot.touch(name, keysLeftTo: page)
+            guard touch.any else { continue }
             var profile = try profiles.read(name: name)
-            if appTouched {
+            if touch.app {
                 profile.appRules = app.appRuleOverride(for: name)
             }
-            if titledTouched {
+            if touch.titled {
                 profile.titledAppRules = titled.appRuleOverride(for: name)
             }
-            if keyTouched {
+            if touch.key {
                 profile.layers = snapshot.keyLayers.keyLayerOverride(
                     for: name,
                     original: snapshot.storedKeyOverrides[name],
@@ -91,31 +53,31 @@ extension KiwiCore {
                     templates: snapshot.keyTemplates
                 )
             }
-            if scrollTouched {
+            if touch.scroll {
                 profile.scrollGesture = scroll.scrollGestureOverride(
                     for: name,
                     original: snapshot.storedScrollBase
                 )
             }
-            if gestureTouched {
+            if touch.gesture {
                 profile.gesture = gesture.gestureOverride(for: name)
             }
-            if historyTouched {
+            if touch.history {
                 profile.spaceHistory = history.spaceHistoryOverride(
                     for: name
                 )
             }
-            if cycleTouched {
+            if touch.cycle {
                 profile.modeCycle = cycle.modeCycleOverride(for: name)
             }
-            if wrapTouched {
+            if touch.wrap {
                 profile.focusWrap = wrap.focusWrapOverride(for: name)
             }
-            if automaticTouched {
+            if touch.automatic {
                 profile.floatAutomatically =
                     automatic.floatAutomaticallyOverride(for: name)
             }
-            if tilingTouched {
+            if touch.tiling {
                 writeTilingToggle(
                     start: start,
                     hides: hides,
@@ -123,11 +85,12 @@ extension KiwiCore {
                     into: &profile.settings.tiling
                 )
             }
-            if lensTouched {
-                profile.lensReach = lensMarks.isEmpty ? nil : lensMarks
+            if touch.lens {
+                let marks = snapshot.lensReach[name] ?? [:]
+                profile.lensReach = marks.isEmpty ? nil : marks
             }
-            profile.floatRules = floatOverride
-            profile.tileRules = tileOverride
+            profile.floatRules = touch.floatOverride
+            profile.tileRules = touch.tileOverride
             pending.append(profile)
         }
         var sidecar: GuiConfig?

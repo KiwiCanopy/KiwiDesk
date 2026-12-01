@@ -16193,8 +16193,8 @@ to the profile, a rule checklist reaching it) still land, since
 ruling 2 counts unsaved edits as the Starter's own. A Save
 as New off the Starter starts from its file, so rules it kept
 go with the user's profile; the Settings Save reads "Save as New
-Profile…" while the Starter is loaded and names the user's first
-profile instead. Upgraders who already saved edits into the
+Profile…" for a profile-owned change while the Starter is loaded
+and names the user's first profile instead. Upgraders who already saved edits into the
 Starter keep them there; their next Save creates their own. A desk
 whose only profile is the Starter gets no New Screen Setup window:
 "a profile of their own" is any profile with `isStarterSetup`
@@ -16213,6 +16213,19 @@ a live write would open the New Screen Setup window from a menu
 click and leave bindings and per-Mac defaults on the Starter; and
 dropping the refusal would let a whole desk saved into the Starter
 be replaced by the generated layout at the next screen count.
+
+*Amended (#3759, owner, 2026-12-01): app-wide settings never fork
+the Starter.* A draft changing only `gui.json` values — the set
+`SettingsModel.copyGlobals` names — gets a plain Save that writes
+`gui.json` alone, since none of them belongs to the Starter. A
+draft that also changes a profile-owned value, stages a checklist
+tick, look switch or screen renumber, or edits a rule whose reach
+lands in the Starter's own file stays Save as New Profile… whole:
+splitting it would save half the edit as the user's profile and
+leave the rest pending. That Save skips the live-Spaces merge,
+because a live Space is Keep's to declare on the Starter and the
+merge would stage its mode as a profile change the Save leaves
+behind.
 
 **Nothing KiwiDesk writes may give an action a second chord in a
 layer; Lua may (#1797).** [Rationale] A Shortcuts row is one action

@@ -6,18 +6,22 @@ extension SettingsModel {
     /// Recomputes dirty status and draft modification count
     /// (`SettingsDraftDiff`).
     func recomputeDirty() {
-        // A checklist change may reach only OTHER profiles, which
-        // the config comparison cannot see (#1393).
-        let reachRows = reachDiffRows().count + lookReachDiffRows().count
-        let numbers = screenNumbersEdited ? 1 : 0
+        let staged = stagedOutsideConfig
         isDirty =
             config != cleanConfig
             || luaSource != cleanLuaSource
-            || reachRows + numbers > 0
-        draftChangeCount =
-            isDirty
-            ? draftDiff.total + reachRows + numbers
-            : 0
+            || staged > 0
+        draftChangeCount = isDirty ? draftDiff.total + staged : 0
+    }
+
+    /// The draft's staged profile-file writes the config
+    /// comparison cannot see — the one list `isDirty` and the
+    /// Starter's Save (`profileOwnedChanged`) both read: a
+    /// checklist change, which may reach only OTHER profiles
+    /// (#1393), a look switch, a screen renumber.
+    var stagedOutsideConfig: Int {
+        reachDiffRows().count + lookReachDiffRows().count
+            + (screenNumbersEdited ? 1 : 0)
     }
 
     /// The draft against its baseline, walked once per write to

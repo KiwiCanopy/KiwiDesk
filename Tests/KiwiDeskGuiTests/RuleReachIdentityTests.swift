@@ -121,7 +121,7 @@ struct RuleReachIdentityTests {
         model.refreshProfiles()
 
         #expect(model.pageMoved)
-        model.saveGlobalsWhilePaused()
+        model.saveGlobals(mergingLiveSpaces: true)
         #expect(model.profileWarning != nil)
         #expect(core.guiConfigStore.load()?.appRules["mail"] == nil)
     }
@@ -156,7 +156,7 @@ struct RuleReachIdentityTests {
         model.refreshProfiles()
 
         #expect(model.pageMoved)
-        model.saveGlobalsWhilePaused()
+        model.saveGlobals(mergingLiveSpaces: true)
         #expect(model.profileWarning?.contains("Work") == true)
         #expect(
             model.core.guiConfigStore.load()?.appRules["mail"]
