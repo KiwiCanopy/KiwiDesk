@@ -17348,6 +17348,18 @@ Settings button and no overlay listing every key, which would be a
 second surface with no macOS precedent and would have to come to
 all four sides; ⌘, still opens Settings.
 
+*Amended (#3761, owner ruling 2026-12-01): ⌃↩ stays the follow, and
+the keyboard tap takes it.* macOS ships ⌃↩ as Show contextual menu
+(symbolic hotkey 159), which answered the press before the panel
+saw it, so the follow never worked on a stock Mac. ⇧⌘↩ was weighed
+and refused: it makes ⇧ mean "you go" beside ⇧↩'s "you stay",
+breaking the rule above. Turning hotkey 159 off while the overview
+is open worked but writes session-wide state a crash leaves
+behind. The side tap swallows ⌃↩ ahead of macOS while
+`ModifierTapHold` reads the overview key and hands it to the panel
+(measured 2026-12-01, macOS 27); no macOS setting is written.
+Holding ⌃ shows the follow in Move's footer slot, as ⌥ shows Swap.
+
 The keys the side adds are stored names, `open_space`,
 `leave_space`, `pick_up` and `follow`, so `kiwihub.set_key` can add
 an alternative to each; the built-in key keeps working (#2600).

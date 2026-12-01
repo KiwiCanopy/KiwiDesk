@@ -43,7 +43,7 @@ struct DesktopsHint {
 /// The Desktops side's hints, most important first, shed from the
 /// end; ↩ and ⇧↩, or ↩ ⌃↩ Esc while carrying, never shed, and the
 /// side switch stands last (#3667). Holding ⇧, ⌥ or ⌘ rewrites
-/// them as on the other sides.
+/// them as on the other sides, and ⌃ shows follow (#3761).
 extension JumpFooter {
     var desktopsHints: [String] { desktopsEntries.map(\.text) }
 
@@ -111,10 +111,12 @@ extension JumpFooter {
             key: JumpKey.down,
             chord: .command
         )
+        // ⌃ shows follow in Move's slot, as ⌥ shows Swap (#3761).
+        let follows = modifiers.contains(.control)
         let there = DesktopsHint(
-            text: DesktopsText.moveThere,
+            text: follows ? DesktopsText.moveFollow : DesktopsText.moveThere,
             key: enter,
-            chord: .shift
+            chord: follows ? .control : .shift
         )
         return [jump, there, open]
             + (desktops.digits > 0 ? [desktop] : []) + [next]

@@ -10,6 +10,10 @@ enum ModifierTapHold: Equatable, Sendable {
     case none
     /// KiwiHub is key: only a row bound to a KiwiHub side fires.
     case kiwiHub
+    /// KiwiHub is key on its Desktop overview: as `kiwiHub`, and
+    /// the tap takes ⌃↩ ahead of macOS's "Show contextual menu"
+    /// (#3761).
+    case kiwiHubDesktops
     /// Another own floating panel is key, a bar's grown peek among
     /// them: nothing fires.
     case all
@@ -19,15 +23,22 @@ enum ModifierTapHold: Equatable, Sendable {
             self = .none
             return
         }
-        self = reading.isKiwiHub ? .kiwiHub : .all
+        guard reading.isKiwiHub else {
+            self = .all
+            return
+        }
+        self = reading.kiwiHubSide == .desktops ? .kiwiHubDesktops : .kiwiHub
     }
+
+    /// Whether the tap answers ⌃↩ as the overview's follow (#3761).
+    var takesFollowChord: Bool { self == .kiwiHubDesktops }
 
     /// Whether `row` fires under this hold. A tap leader is never
     /// bound to a side, so it is held under either.
     func lets(_ row: ModifierTapRow) -> Bool {
         switch self {
         case .none: true
-        case .kiwiHub: row.opensKiwiHubSide
+        case .kiwiHub, .kiwiHubDesktops: row.opensKiwiHubSide
         case .all: false
         }
     }

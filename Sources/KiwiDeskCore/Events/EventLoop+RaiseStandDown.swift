@@ -23,6 +23,8 @@ struct OwnKeyWindowReading: Equatable {
     /// Whether that window is KiwiHub, by its stamped identifier
     /// (`KiwiHubSide.panelIdentifier`).
     var isKiwiHub = false
+    /// The side KiwiHub shows, where the window reports one.
+    var kiwiHubSide: KiwiHubSide?
 }
 
 /// The close-return raise stand-down (#913/#929/#935) and the
@@ -130,7 +132,8 @@ extension EventLoop {
                 && app.modalWindow !== key
                 && floatsAboveWindows(key.level),
             isKiwiHub: classified.identifier?.rawValue
-                == KiwiHubSide.panelIdentifier
+                == KiwiHubSide.panelIdentifier,
+            kiwiHubSide: (classified as? KiwiHubSideReporting)?.kiwiHubSide
         )
     }
 

@@ -8495,6 +8495,14 @@ panel has the keyboard.
 - **Escape** steps back: the picked windows, the open Space, the
   typing, then KiwiHub.
 
+:::unreleased
+macOS ships **⌃Return** as **Show contextual menu**, which takes
+the press before an app sees it. While the overview has the
+keyboard, KiwiDesk takes **⌃Return** first, so both of its
+follows work and System Settings stays as it is. Holding **⌃**
+shows the follow in the footer, in place of **⇧Return**'s move.
+:::
+
 The overview lays each screen out as a column instead, left to
 right, its Desktops stacked downward; past the panel's width the
 columns scroll sideways, and past its height each column scrolls

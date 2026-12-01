@@ -276,7 +276,10 @@ editing here:
   - **`.sides` answers only the chords a sided row or a sided
     chord leader names**, the either-side row on such a chord
     included, and only while
-    `modifierSides` is on; every other chord stays a Carbon
+    `modifierSides` is on, save the Desktop overview's ⌃↩, armed
+    by `followRows` while `ModifierTapHold` reads the overview key
+    and fired to the panel, since macOS answers ⌃↩ first (#3761,
+    `KiwiHubFollowChordTests`); every other chord stays a Carbon
     hotkey (`ModifierSideRoutingTests` ▸ `onRoutes`,
     `KeyboardTapArmingTests` ▸ `sidedLeaderTaps`,
     `managerArmsTheSort`).
@@ -309,7 +312,9 @@ editing here:
     of its sides (#1229)**: derive the `ModifierTapHold` from the
     `ownKeyWindow` reading in `KiwiCore.ownKeyWindowDidChange`
     alone, reading KiwiHub off the key window's stamped identifier
-    (`KiwiHubSide.panelIdentifier`), never a flag a panel pushes;
+    (`KiwiHubSide.panelIdentifier`) and its side off the window's
+    `KiwiHubSideReporting`, a side switch re-reading both through
+    `kiwiHubSideDidChange`, never a flag a panel pushes;
     mark a side's row by its structured row's Lua
     (`KiwiHubSide(boundLua:)`), never its modifier, and release a
     binding's ref through `releaseBinding`, since Lua reuses it; and

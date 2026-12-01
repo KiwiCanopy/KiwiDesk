@@ -33,7 +33,7 @@ extension KeybindingManager {
         answeredChords = nil
         let sequences = arming.leaders.map(\.1)
         let rows = KeyboardTapRows(
-            sides: sideTapRows(arming.sides),
+            sides: sideTapRows(arming.sides) + followRows(),
             taps: arming.rows(for: .modifierTaps).map { combo, armed in
                 switch armed {
                 case .row(let ref):
@@ -146,6 +146,10 @@ extension KeybindingManager {
     func tapFire(_ id: UInt32) {
         if id == KeyboardTap.sequenceFireID {
             keyboardTap?.drainSequenceDecisions().forEach(sequenceDecided)
+            return
+        }
+        if id == KeyboardTap.kiwiHubFollowID {
+            if modifierTapHold.takesFollowChord { onKiwiHubFollow() }
             return
         }
         guard !isSuspended, let live = tapBindings[id] else { return }
