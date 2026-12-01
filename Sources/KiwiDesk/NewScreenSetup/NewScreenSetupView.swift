@@ -95,7 +95,7 @@ struct NewScreenSetupView: View {
         }
     }
 
-    /// Every profile and the Standard setup in one pop-up, greyed
+    /// Every profile and the Standard Spaces in one pop-up, greyed
     /// under New with a profile picked; a bound ask names its
     /// profile. The Standard line follows while the Standard is
     /// picked (#3644 ▸ previews ruling 7).
