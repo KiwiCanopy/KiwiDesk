@@ -268,8 +268,9 @@ struct ProfilesFamilyRows {
             .profilesAddScreenSetup:
             return Self.ownProfiles(profiles)
                 .map { ProfilesRowInstance.profile($0.name) }
-        case .starterLoad:
-            // The Starter's row offers Load alone (split ruling 2).
+        case .starterLoad, .starterRestore:
+            // The Starter's row offers Load and Restore alone (split
+            // ruling 2, #3754).
             return Self.starterRow(profiles)
                 .map { [ProfilesRowInstance.profile($0.name)] } ?? []
         case .profileBindings:

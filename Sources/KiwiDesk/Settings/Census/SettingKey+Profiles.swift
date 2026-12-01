@@ -11,6 +11,8 @@ enum ProfilesKey: String, CaseIterable, Hashable {
     case profilesForgetSetup = "(action) profiles.sets.forget"
     /// The Built-in card's Load, on the one Starter row (#3644).
     case starterLoad = "(action) profiles.starter.load"
+    /// The Built-in card's restore, on the same row (#3754).
+    case starterRestore = "(action) profiles.starter.restore"
 }
 
 extension ProfilesKey {
@@ -29,7 +31,7 @@ extension ProfilesKey {
         case .profilesLoad, .profilesDelete, .profilesRename, .isDefault,
             .profilesAddScreenSetup:
             return .row(.profiles, .savedProfiles, .atRest)
-        case .starterLoad:
+        case .starterLoad, .starterRestore:
             return .row(.profiles, .builtInProfiles, .atRest)
         case .profilesForgetSetup:
             // One row per stored setup, behind a drawer shut by
@@ -50,6 +52,8 @@ extension ProfilesKey {
             return .text("profiles.load")
         case .profilesDelete:
             return .text("profiles.delete.help")
+        case .starterRestore:
+            return .text("profiles.starter.restore.help")
         case .profilesRename:
             return .text("profiles.rename", help: "profiles.rename.help")
         case .isDefault:

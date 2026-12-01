@@ -62,7 +62,7 @@ struct ProfilePartitioningEnderTests {
             [Space(id: "1", windows: [WindowID(1)])],
             as: .profile("A")
         )
-        store.forget("A")
+        store.forget(.profile("A"))
         #expect(store.remembered(for: .profile("A")) == nil)
     }
 }
