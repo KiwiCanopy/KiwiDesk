@@ -9,8 +9,8 @@ extension SpacesSection {
     static var noProfileProse: String {
         L(
             "spaces.temporary.no_profile",
-            "Save this setup as a profile in %1$@ first to add a "
-                + "Space to it.",
+            "Save these Spaces as a profile in %1$@ first to add a Space to "
+                + "it.",
             CrossReferenceRow.linkSlot
         )
     }

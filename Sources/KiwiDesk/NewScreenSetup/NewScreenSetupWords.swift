@@ -50,12 +50,12 @@ enum NewScreenSetupWords {
                 ? L(
                     "new_screen_setup.status.standard.one",
                     "KiwiDesk hasn\u{2019}t used this screen on its own "
-                        + "before. For now, it uses the Standard setup."
+                        + "before. For now, it uses the Standard Spaces."
                 )
                 : L(
                     "new_screen_setup.status.standard.many",
                     "KiwiDesk hasn\u{2019}t used these screens together "
-                        + "before. For now, they use the Standard setup."
+                        + "before. For now, they use the Standard Spaces."
                 )
         }
         if let change {
@@ -82,7 +82,7 @@ enum NewScreenSetupWords {
 
     /// The Profile row's name for the Standard.
     static var standard: String {
-        L("new_screen_setup.standard", "Standard setup")
+        L("new_screen_setup.standard", "Standard Spaces")
     }
 
     /// A screen's number pop-up, named for its screen.
@@ -106,7 +106,7 @@ enum NewScreenSetupWords {
     static var standardCaption: String {
         L(
             "new_screen_setup.caption.standard",
-            "The Standard setup numbers new screens left to right."
+            "The Standard Spaces number new screens left to right."
         )
     }
 
@@ -199,8 +199,8 @@ enum NewScreenSetupWords {
         guard let name else {
             return L(
                 "new_screen_setup.later.help.standard",
-                "Keeps the Standard setup for now and asks again the "
-                    + "next time you connect these screens."
+                "Keeps the Standard Spaces for now and asks again the next "
+                    + "time you connect these screens."
             )
         }
         return L(
@@ -248,7 +248,7 @@ enum NewScreenSetupWords {
         if case NewScreenSetupRefusal.noStandard = error {
             return L(
                 "new_screen_setup.failed.no_standard",
-                "KiwiDesk has no Standard setup for this many screens."
+                "KiwiDesk has no Standard Spaces for this many screens."
             )
         }
         return L(

@@ -75,10 +75,9 @@ extension OnboardingView {
     private var spacesBody: String {
         L(
             "onboarding.starter_spaces.body",
-            "Use these the way you used your Mac's Desktops — "
-                + "one keystroke away, but each one arranges its "
-                + "windows for you. Each has its own layout, "
-                + "chosen for your setup."
+            "Use these the way you used your Mac's Desktops — one keystroke "
+                + "away, but each one arranges its windows for you. Each has "
+                + "its own layout, chosen for your screens."
         )
     }
 

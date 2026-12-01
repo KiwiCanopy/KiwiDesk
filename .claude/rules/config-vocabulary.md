@@ -425,6 +425,25 @@ synonym:
   the one copy of how that is decided). The argument, and the
   counts it was decided on, are `docs/design-decisions.md` ▸
   Vocabulary: a screen is a screen.
+- **setup** — a combination of screens, a **screen setup** (owner,
+  2026-12-01, #3757): what a profile holds and Known screen setups
+  lists. Copy spends the noun on that alone; the verb sense of
+  setting something up stays ("KiwiDesk Setup", the AI page's
+  setup prompt). Never call a profile, a Space arrangement, the
+  Standard fallback or what sync copies a *setup*: a profile is a
+  *profile*, what it lays out its *Spaces*, the fallback **the
+  Standard Spaces** (below), and what sync copies the
+  **configuration**, defined once in `general.sync.help`. A catalog
+  spends its screen-setup word there alone too, so those other
+  senses take another word in it; #3757's ruling lists the words
+  each catalog avoids.
+- **the Standard Spaces** — the Spaces KiwiDesk lays out for a
+  screen count no profile holds, until a profile is picked
+  (`new_screen_setup.standard`, #3757). Copy names it **the
+  Standard Spaces**, its verbs plural; never the *Standard setup*,
+  being no combination of screens, nor a *Standard profile*, being
+  no profile. "New profile from Standard…" keeps the short form,
+  naming where the new profile starts.
 - **Screen N** — the number a profile gives a screen (#3647):
   copy names it "Screen 2", through the `monitor_card.number_badge`
   frame, and never a bare numeral, which reads as a count — except in

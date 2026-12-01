@@ -89,14 +89,12 @@ struct MacOSDesktopsGroup: View {
     var helpText: String {
         L(
             "shortcuts.desktops.help",
-            "Desktops are macOS's own Spaces, not KiwiDesk's. "
-                + "KiwiDesk arranges windows inside its own "
-                + "Spaces, so most setups never need these: "
-                + "switching a Desktop moves your whole "
-                + "environment, not a window, and each Desktop "
-                + "keeps its own Spaces. If you do work across "
-                + "Desktops, bind a profile per Desktop in "
-                + "**%1$@**.",
+            "Desktops are macOS's own Spaces, not KiwiDesk's. KiwiDesk "
+                + "arranges windows inside its own Spaces, so most people "
+                + "never need these: switching a Desktop moves your whole "
+                + "environment, not a window, and each Desktop keeps its own "
+                + "Spaces. If you do work across Desktops, bind a profile per "
+                + "Desktop in **%1$@**.",
             L("desktops.title", "Profiles per macOS Desktop")
         )
     }

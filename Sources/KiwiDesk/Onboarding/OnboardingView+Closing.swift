@@ -120,8 +120,8 @@ extension OnboardingView {
     private var doneBody: String {
         L(
             "onboarding.ready.body",
-            "KiwiDesk is managing your windows now, with a setup "
-                + "chosen for your screens."
+            "KiwiDesk is managing your windows now, with Spaces chosen for "
+                + "your screens."
         )
     }
 }

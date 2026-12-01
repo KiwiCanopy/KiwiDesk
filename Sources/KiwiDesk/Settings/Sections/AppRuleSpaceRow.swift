@@ -191,7 +191,7 @@ struct AppRuleSpaceRow: View {
     private static var noProfile: String {
         L(
             "spaces.add_to_profile.no_profile",
-            "Save this setup as a profile first"
+            "Save these Spaces as a profile first"
         )
     }
 

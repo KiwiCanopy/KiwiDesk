@@ -52,8 +52,8 @@ extension SettingsDiffRowSource {
                 profileRow(
                     L(
                         "diff.drift.no_match",
-                        "No saved profile covers these screens. "
-                            + "%1$@ to keep this setup.",
+                        "No saved profile covers these screens. %1$@ to keep "
+                            + "these Spaces.",
                         saveAsNewLabel
                     )
                 )

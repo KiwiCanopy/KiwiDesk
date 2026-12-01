@@ -17,11 +17,11 @@ enum SyncText {
     static var help: String {
         L(
             "general.sync.help",
-            "Copies your settings, profiles, color palettes, looks "
-                + "and init.lua between this Mac and a folder your "
-                + "sync app shares with your other Macs. Nothing is "
-                + "merged; the setup that gets replaced goes to the "
-                + "Trash."
+            "Copies your configuration — settings, profiles, color "
+                + "palettes, looks and init.lua — between this Mac and a "
+                + "folder your sync app shares with your other Macs. "
+                + "Nothing is merged; the configuration that gets "
+                + "replaced goes to the Trash."
         )
     }
 
@@ -105,12 +105,12 @@ enum SyncText {
         case .folderUnreadable:
             return L(
                 "general.sync.refusal.unreadable_folder",
-                "KiwiDesk couldn't read the setup in the folder."
+                "KiwiDesk couldn't read the configuration in the folder."
             )
         case .folderEmpty:
             return L(
                 "general.sync.refusal.empty",
-                "There's no setup in the folder yet."
+                "There's no configuration in the folder yet."
             )
         case .thisMacNewer:
             return L(
@@ -148,13 +148,16 @@ enum SyncText {
     }
 
     static var failedTitle: String {
-        L("general.sync.failed_title", "Couldn't Copy the Setup")
+        L("general.sync.failed_title", "Couldn't Copy the Configuration")
     }
 
     // MARK: - The sheet
 
     static var title: String {
-        L("general.sync.sheet.title", "Which Setup Do You Want to Keep?")
+        L(
+            "general.sync.sheet.title",
+            "Which Configuration Do You Want to Keep?"
+        )
     }
 
     static var body: String {
@@ -178,14 +181,14 @@ enum SyncText {
     static var trashNote: String {
         L(
             "general.sync.sheet.trash",
-            "The setup that gets replaced goes to the Trash."
+            "The configuration that gets replaced goes to the Trash."
         )
     }
 
     static var replacesEdits: String {
         L(
             "general.sync.sheet.replaces_edits",
-            "Copying the folder's setup replaces the edits you "
+            "Copying the folder's configuration replaces the edits you "
                 + "haven't saved."
         )
     }
@@ -200,7 +203,7 @@ enum SyncText {
     static func firstCopyTitle(_ folder: String) -> String {
         L(
             "general.sync.first_copy.title",
-            "Copy This Mac's Setup to “%1$@”?",
+            "Copy This Mac's Configuration to “%1$@”?",
             folder
         )
     }
@@ -208,9 +211,8 @@ enum SyncText {
     static var firstCopyMessage: String {
         L(
             "general.sync.first_copy.message",
-            "The folder doesn't hold a KiwiDesk setup yet. Settings, "
-                + "profiles, color palettes, looks and init.lua are "
-                + "copied."
+            "The folder doesn't hold a KiwiDesk configuration yet. Settings, "
+                + "profiles, color palettes, looks and init.lua are copied."
         )
     }
 
@@ -264,15 +266,15 @@ enum SyncText {
     static var keepThisMacHint: String {
         L(
             "general.sync.keep_this_mac.hint",
-            "Copies this Mac's setup to the folder. The folder's "
-                + "goes to the Trash."
+            "Copies this Mac's configuration to the folder. The folder's goes "
+                + "to the Trash."
         )
     }
 
     static var keepFolderHint: String {
         L(
             "general.sync.keep_folder.hint",
-            "Copies the folder's setup to this Mac. This Mac's goes "
+            "Copies the folder's configuration to this Mac. This Mac's goes "
                 + "to the Trash."
         )
     }

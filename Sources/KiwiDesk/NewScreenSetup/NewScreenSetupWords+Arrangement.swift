@@ -11,13 +11,11 @@ extension NewScreenSetupWords {
         count == 1
             ? L(
                 "new_screen_setup.standard_line.one",
-                "The Standard setup lays out its Spaces automatically "
-                    + "for this screen."
+                "The Standard Spaces lay out automatically for this screen."
             )
             : L(
                 "new_screen_setup.standard_line.many",
-                "The Standard setup lays out its Spaces automatically "
-                    + "for these screens."
+                "The Standard Spaces lay out automatically for these screens."
             )
     }
 

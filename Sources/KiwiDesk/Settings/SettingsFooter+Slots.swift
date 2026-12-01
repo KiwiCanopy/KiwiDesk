@@ -84,7 +84,7 @@ extension SettingsFooter {
         guard newProfileName.trimmed.isEmpty else { return }
         let base = L(
             "footer.default_profile_name",
-            "My Setup"
+            "My Profile"
         )
         var name = base
         var suffix = 2
