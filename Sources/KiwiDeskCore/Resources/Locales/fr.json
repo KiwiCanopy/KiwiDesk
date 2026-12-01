@@ -640,7 +640,7 @@
   "footer.save_as_new_profile": "Enregistrer comme nouveau profil…",
   "footer.save_copy": "Enregistrer une copie",
   "footer.save_copy.reach_blocked": "Ce brouillon modifie aussi d'autres profils. Utilisez d'abord « %1$@ », puis enregistrez une copie.",
-  "footer.save_copy.starter_reach_blocked": "Ce brouillon modifie aussi d’autres profils, ce qu’un nouveau profil ne peut pas emporter. Annulez cette modification pour enregistrer cette configuration comme nouveau profil.",
+  "footer.save_copy.starter_reach_blocked": "Ce brouillon modifie aussi d’autres profils, ce qu’un nouveau profil ne peut pas emporter. Annulez cette modification, puis enregistrez comme nouveau profil.",
   "footer.save_copy_as.message": "Duplique « %1$@ » avec vos modifications en attente et vos surcharges de raccourcis ; la copie reçoit une configuration d'écrans la première fois que vous la chargez. La copie devient la cible des modifications ; la disposition en cours n'est pas changée.",
   "footer.save_copy_as.title": "Enregistrer comme nouveau profil",
   "footer.unsaved.count": "%1$d modifications non enregistrées",

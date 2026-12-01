@@ -640,7 +640,7 @@
   "footer.save_as_new_profile": "Guardar como perfil nuevo…",
   "footer.save_copy": "Guardar copia",
   "footer.save_copy.reach_blocked": "Este borrador también cambia otros perfiles. Pulsa «%1$@» primero y luego guarda una copia.",
-  "footer.save_copy.starter_reach_blocked": "Este borrador también cambia otros perfiles, algo que un perfil nuevo no puede llevar. Deshaz ese cambio para guardar esta configuración como perfil nuevo.",
+  "footer.save_copy.starter_reach_blocked": "Este borrador también cambia otros perfiles, algo que un perfil nuevo no puede llevar. Deshaz ese cambio y luego guarda como perfil nuevo.",
   "footer.save_copy_as.message": "Duplica «%1$@» con tus cambios pendientes y anulaciones de atajos; la copia recibe una configuración de pantallas la primera vez que la cargues. La copia pasa a ser el objetivo de edición; el diseño en uso no cambia.",
   "footer.save_copy_as.title": "Guardar como nuevo perfil",
   "footer.unsaved.count": "%1$d cambios sin guardar",

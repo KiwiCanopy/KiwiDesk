@@ -50,8 +50,8 @@ extension SettingsModel {
         L(
             "footer.save_copy.starter_reach_blocked",
             "This draft changes other profiles too, which a new "
-                + "profile can't carry. Undo that change to save "
-                + "this setup as a new profile."
+                + "profile can\u{2019}t carry. Undo that change, then "
+                + "save as a new profile."
         )
     }
 

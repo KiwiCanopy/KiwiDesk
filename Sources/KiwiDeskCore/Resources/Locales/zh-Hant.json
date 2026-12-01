@@ -640,7 +640,7 @@
   "footer.save_as_new_profile": "儲存為新描述檔…",
   "footer.save_copy": "儲存副本",
   "footer.save_copy.reach_blocked": "這個草稿也會變更其他描述檔。請先「%1$@」，再儲存副本。",
-  "footer.save_copy.starter_reach_blocked": "此草稿也會更改其他描述檔，而新描述檔無法帶上這些更改。還原該更改即可將此設定儲存為新描述檔。",
+  "footer.save_copy.starter_reach_blocked": "此草稿也會更改其他描述檔，而新描述檔無法帶上這些更改。請先還原該更改，再儲存為新描述檔。",
   "footer.save_copy_as.message": "會連同你待處理的編輯內容與快速鍵覆寫複製「%1$@」；副本會在你首次載入時取得一個螢幕組態。副本將成為編輯對象；執行中的佈局不會改變。",
   "footer.save_copy_as.title": "儲存為新描述檔",
   "footer.unsaved.count": "%1$d 項未儲存的變更",
