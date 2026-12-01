@@ -73,57 +73,38 @@ extension KiwiCore {
         let target: WindowID?
         var step = 0
         var along = true
-        switch direction {
-        case .up where vertical, .left where !vertical:
-            step = -1
+        if let alongStep = rowStep(direction, in: space) {
+            step = alongStep
             target = alongTarget(
-                step: -1,
+                step: alongStep,
                 index: index,
                 range: ranges[track],
                 tiled: tiled,
                 wrap: wraps,
                 skip: skip
             )
-        case .down where vertical, .right where !vertical:
-            step = 1
-            target = alongTarget(
-                step: 1,
-                index: index,
-                range: ranges[track],
-                tiled: tiled,
-                wrap: wraps,
-                skip: skip
-            )
-        case .left where vertical, .up where !vertical:
-            (step, along) = (-1, false)
-            target = acrossTarget(
-                step: -1,
-                track: track,
-                ranges: ranges,
-                tiled: tiled,
-                focused: focused,
-                space: space,
-                swapping: swapping,
-                vertical: vertical,
-                wrap: wraps,
-                skip: skip
-            )
-        case .right where vertical, .down where !vertical:
-            (step, along) = (1, false)
-            target = acrossTarget(
-                step: 1,
-                track: track,
-                ranges: ranges,
-                tiled: tiled,
-                focused: focused,
-                space: space,
-                swapping: swapping,
-                vertical: vertical,
-                wrap: wraps,
-                skip: skip
-            )
-        default:
-            target = nil
+        } else {
+            switch direction {
+            case .left where vertical, .up where !vertical: step = -1
+            case .right where vertical, .down where !vertical: step = 1
+            default: break
+            }
+            along = false
+            target =
+                step == 0
+                ? nil
+                : acrossTarget(
+                    step: step,
+                    track: track,
+                    ranges: ranges,
+                    tiled: tiled,
+                    focused: focused,
+                    space: space,
+                    swapping: swapping,
+                    vertical: vertical,
+                    wrap: wraps,
+                    skip: skip
+                )
         }
         guard let target else {
             // A piled swap that found no window outside the pile

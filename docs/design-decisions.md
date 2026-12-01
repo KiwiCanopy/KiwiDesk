@@ -2214,14 +2214,35 @@ A, a window nobody touched, to the far end. In BSP, Stack and
 Grid a step is a trade, so the wrap trades; a push there would
 reflow every slot between the two ends. A Track window alone in its track is a card — its track
 goes to the far end of the track order — and one sharing its
-track is a cell that trades. Under *All screens* the hop trades
-through the window-id trade (#2509), so a window comes back; one
-that goes over alone is `move_to_display`'s. The traveler refusal
+track is a cell that trades. Under *All screens* a geometric
+layout's hop trades through the window-id trade (#2509), so a
+window comes back. The traveler refusal
 (#435) holds on the wrap, a run holding a traveler or a handed
 break (#1387) trades rather than pushes, and a swap never trades
 a float, from either side. The row is
 called *Wrap around*; its key stays `focus_wrap`, since a rename
 would owe a crossing for a label.
+
+:::unreleased
+**Under *All screens* a row's swap moves its window over, and
+nothing comes back
+([#3756](https://github.com/KiwiCanopy/KiwiDesk/issues/3756),
+owner ruling 2026-12-01).** The deck of cards does not stop at
+the screen edge: past the last window of a Scrolling or Monocle
+row, or along a Track's own track, the window enters the Space
+the next screen shows at the end nearest the press, and that row
+shifts along; a trade would send a window nobody touched back the
+other way. A target in another layout takes the window where any
+Space move puts it. The screen is focus's `hopOrder`, so focus
+and swap pick the same screen, save that an empty Space is a
+valid target where focus skips its screen. The move is
+`move_to_space`'s, so its refusals hold, and a screen showing a
+full-screen Space refuses as `move_to_display` does. A press
+across a Scrolling or Monocle row, Track across tracks, and BSP,
+Stack and Grid keep the trade, and so does a sticky window the
+move would refuse, which then meets the trade's own gate; a
+floating window still stops.
+:::
 
 The three switches cross to the default, All screens, whatever
 they stored, and a one-shot step drops them from every file (owner

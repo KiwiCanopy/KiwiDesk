@@ -260,13 +260,18 @@ up, so `A B C D` swapped right from D gives `D A B C`. A Track
 window alone in its track takes the whole track to the far end of
 the track order. In BSP, Stack and Grid, and from a Track window
 sharing its track, the window trades places with the one focus
-lands on. Under `all_screens` it trades with the window that
-focus lands on in the next screen, and focus follows it; a
-screen whose Space holds only floating windows is passed over,
-and a floating window stops at the edge. A swap that names its
-window moves no focus. A window that should go over
-with nothing coming back is
-[`move_to_display`](#move_to_display_last--move_to_display)'s.
+lands on. Under `all_screens` a row's window moves over to the
+next screen and nothing comes back: from Scrolling, Monocle or
+along a Track's track it enters the Space that screen shows, an
+empty one too, at the end nearest the press in Scrolling and
+Monocle, and where [`move_to_space`](#move_to_space) would put it
+in any other layout. A screen showing a full-screen Space refuses
+it. Across a row, across a Track's tracks, and in BSP, Stack and
+Grid it trades with the window that focus lands on in the next
+screen instead, and so does a sticky window that cannot change
+Space; a screen whose Space holds only floating windows is passed
+over. Focus follows the window, and a floating window stops at
+the edge. A swap that names its window moves no focus.
 :::
 
 Where several windows tie, `swap` takes the first of them in
@@ -1524,7 +1529,9 @@ pressed direction, in every layout.
 
 :::unreleased
 [`swap`](#swap) follows it too, going round to where focus would
-land: a row pushes, a geometric layout trades.
+land: a row pushes, a geometric layout trades. Under
+`all_screens` a row's window moves over to the next screen and
+nothing comes back.
 :::
 
 - `off`: focus stops there; the ring bumps toward the edge and

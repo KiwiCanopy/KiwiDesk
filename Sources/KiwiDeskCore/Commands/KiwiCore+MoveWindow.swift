@@ -21,11 +21,13 @@ extension KiwiCore {
     }
 
     /// The verb's move once its window and Space are known, shared
-    /// with the screen moves (#3117).
+    /// with the screen moves (#3117). `placement` is the end of a
+    /// non-Track target's order the window enters at (#3756).
     func moveToSpace(
         _ window: WindowID,
         _ target: SpaceID,
-        follow: Bool
+        follow: Bool,
+        at placement: SpawnPlacement? = nil
     ) -> CommandResponse {
         if let refusal = spaceMoveRefusal(window) { return refusal }
         if state.workspaces.space(of: window) == target,
@@ -33,7 +35,7 @@ extension KiwiCore {
         {
             return moveIntoOwnSpace(window, target, follow: follow)
         }
-        moveWindow(window, to: target, follow: follow)
+        moveWindow(window, to: target, follow: follow, at: placement)
         return .ok()
     }
 
@@ -75,12 +77,14 @@ extension KiwiCore {
     /// choke point and has two callers. `trading` sends that
     /// window the other way, into `window`'s slot (#2509); its
     /// caller asks the sticky gate for it, `swapWindows` the one.
+    /// `placement` rides a plain move to `addFocusedToSpace`.
     func moveWindow(
         _ window: WindowID,
         to target: SpaceID,
         follow: Bool,
         trading partner: WindowID? = nil,
-        floatTrade: FloatTrade? = nil
+        floatTrade: FloatTrade? = nil,
+        at placement: SpawnPlacement? = nil
     ) {
         let from = state.workspaces.space(of: window)
         // A float trade rides only a trade (#2887), and names both
@@ -120,7 +124,7 @@ extension KiwiCore {
             fileTrade(window, partner, floatTrade: floatTrade)
             if !follow { moveLatch.stamp(partner) }
         } else {
-            fileMembership(window, into: target, from: from)
+            fileMembership(window, into: target, from: from, at: placement)
         }
         if !follow {
             // A no-follow move must not be turned into a follow
