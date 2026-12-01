@@ -91,10 +91,12 @@ struct StarterSaveAsNewTests {
         #expect(after.appRules?.rules["com.example.a"] == SpaceID("1"))
     }
 
-    /// A pick naming the Starter on its own page is handed to the
-    /// new profile: a shared rule the Starter joined is one the new
-    /// profile joins, dropping the own entry it copied.
-    @Test("a reach pick naming the Starter follows the Save as New")
+    /// A pick naming the Starter on its own page never reaches the
+    /// Starter on a Save as New: the edit lands in the new profile
+    /// and the shared base. The page's own edit lands on the page
+    /// whatever its pick names, so the pick's handover itself is
+    /// held by `handingReachesEveryFamily`.
+    @Test("a reach pick naming the Starter leaves the Starter as it was")
     func reachTickFollowsTheSave() throws {
         let model = try makeModel()
         let core = model.core
