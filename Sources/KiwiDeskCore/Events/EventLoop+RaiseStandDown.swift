@@ -119,6 +119,8 @@ extension EventLoop {
         while let parent = classified.sheetParent {
             classified = parent
         }
+        let isKiwiHub =
+            classified.identifier?.rawValue == KiwiHubSide.panelIdentifier
         return OwnKeyWindowReading(
             number: key.windowNumber,
             isDialog: classifiesAsOwnDialog(
@@ -131,9 +133,9 @@ extension EventLoop {
             floatsOverWindows: classified is NSPanel
                 && app.modalWindow !== key
                 && floatsAboveWindows(key.level),
-            isKiwiHub: classified.identifier?.rawValue
-                == KiwiHubSide.panelIdentifier,
-            kiwiHubSide: (classified as? KiwiHubSideReporting)?.kiwiHubSide
+            isKiwiHub: isKiwiHub,
+            kiwiHubSide: isKiwiHub
+                ? (classified as? KiwiHubSideReporting)?.kiwiHubSide : nil
         )
     }
 

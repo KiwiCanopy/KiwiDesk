@@ -1,0 +1,89 @@
+import Foundation
+import Testing
+
+/// The GUI half of the overview's ⌃↩ (#3761), which no behavior
+/// suite reaches: `KiwiHubFollowChordTests` injects the key-window
+/// reading and fires the hook by hand, so each wiring below could
+/// go with every suite green. Pinned by needle, each in the body
+/// that owns it, comments stripped.
+///
+/// Limits, failing OPEN: a needle matches its spelling, so a call
+/// moved behind a helper of another name reds here though it still
+/// runs; and the delivery clause reads that the event reaches the
+/// panel's door, never which flags it carries beyond `.control`.
+@Suite("KiwiHub's follow chord is wired (#3761)")
+struct KiwiHubFollowWiringTests {
+    private func source(_ path: String) throws -> String {
+        try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent(path)
+        )
+    }
+
+    /// The balanced `{…}` body after `opener`'s first match.
+    private func body(after opener: String, in text: String) throws
+        -> String
+    {
+        let range = try #require(text.range(of: opener))
+        let chars = Array(text)
+        var cursor = text.distance(
+            from: text.startIndex,
+            to: range.upperBound
+        )
+        return try #require(
+            SourceScan.balanced(
+                chars,
+                from: &cursor,
+                open: "{",
+                close: "}"
+            )
+        )
+    }
+
+    @Test("the key window reports its side, read only for KiwiHub")
+    func sideIsReported() throws {
+        let gui = try source(
+            "Sources/KiwiDesk/Jump/JumpPanelController+Desktops.swift"
+        )
+        let conformance = try body(
+            after: "extension JumpPanel: KiwiHubSideReporting",
+            in: gui
+        )
+        #expect(conformance.contains("scope()"))
+        let reading = try source(
+            "Sources/KiwiDeskCore/Events/EventLoop+RaiseStandDown.swift"
+        )
+        #expect(reading.contains("as? KiwiHubSideReporting"))
+    }
+
+    @Test("a side switch re-reads the hold")
+    func sideSwitchReReads() throws {
+        let controller = try source(
+            "Sources/KiwiDesk/Jump/JumpPanelController.swift"
+        )
+        let closure = try body(
+            after: "model.onScopeChange =",
+            in: controller
+        )
+        #expect(closure.contains("core.kiwiHubSideDidChange()"))
+    }
+
+    @Test("the tap's fire reaches the panel's own door")
+    func fireReachesThePanel() throws {
+        let app = try source("Sources/KiwiDesk/AppDelegate.swift")
+        let hook = try body(
+            after: "core.keys.onKiwiHubFollow =",
+            in: app
+        )
+        #expect(hook.contains("deliverFollowChord()"))
+        let gui = try source(
+            "Sources/KiwiDesk/Jump/JumpPanelController+Desktops.swift"
+        )
+        let deliver = try body(
+            after: "func deliverFollowChord()",
+            in: gui
+        )
+        #expect(deliver.contains("modifierFlags: .control"))
+        #expect(deliver.contains("panel.sendEvent(event)"))
+    }
+}

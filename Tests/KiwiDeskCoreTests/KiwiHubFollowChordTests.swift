@@ -107,7 +107,13 @@ struct KiwiHubFollowChordTests {
         let tap = made.last
         #expect(tap?.consumers == [.sides])
         #expect(
-            tap?.rows.map(\.id) == [KeyboardTap.kiwiHubFollowID]
+            tap?.rows == [
+                SideTapRow(
+                    keyCode: UInt32(kVK_Return),
+                    modifiers: .control,
+                    id: KeyboardTap.kiwiHubFollowID
+                )
+            ]
         )
         core.keys.tapFire(KeyboardTap.kiwiHubFollowID)
         #expect(heard == 1)
@@ -116,5 +122,53 @@ struct KiwiHubFollowChordTests {
         #expect(tap?.stopped == true)
         core.keys.tapFire(KeyboardTap.kiwiHubFollowID)
         #expect(heard == 1)
+    }
+
+    /// A shortcut on ⌃↩ runs instead, as on every KiwiHub key
+    /// (`kiwihub.set_key`), so the tap takes no follow row then.
+    @Test("a layer binding ⌃↩ keeps its chord")
+    @MainActor
+    func bindingWins() throws {
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent("kiwi-follow-\(UUID().uuidString)")
+        )
+        var made: [FakeKeyboardTap] = []
+        core.keys.makeKeyboardTap = { consumers, fire, _ in
+            let tap = FakeKeyboardTap(consumers, fire)
+            made.append(tap)
+            return tap
+        }
+        core.keys.bind(try #require(KeyCombo.parse("ctrl+return")), ref: 1)
+        core.eventLoop.ownKeyWindow = { Self.hub(.desktops) }
+        core.ownKeyWindowDidChange()
+        let ids = made.last?.rows.map(\.id) ?? []
+        #expect(!ids.contains(KeyboardTap.kiwiHubFollowID))
+    }
+
+    /// The recorder suspends the keys; a re-arm while suspended
+    /// takes no follow row, or ⌃↩ never reaches the recorder.
+    @Test("a suspended manager arms no follow row")
+    @MainActor
+    func suspendedArmsNothing() {
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent("kiwi-follow-\(UUID().uuidString)")
+        )
+        var made: [FakeKeyboardTap] = []
+        core.keys.makeKeyboardTap = { consumers, fire, _ in
+            let tap = FakeKeyboardTap(consumers, fire)
+            made.append(tap)
+            return tap
+        }
+        core.eventLoop.ownKeyWindow = { Self.hub(.desktops) }
+        core.ownKeyWindowDidChange()
+        #expect(made.last?.rows.isEmpty == false)
+        core.keys.suspend()
+        core.keys.activate(core.keys.currentLayer)
+        let tap = made.last
+        #expect(tap?.rows.isEmpty == true || tap?.stopped == true)
     }
 }

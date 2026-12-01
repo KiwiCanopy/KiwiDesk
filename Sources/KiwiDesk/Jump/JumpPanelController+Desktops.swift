@@ -21,15 +21,6 @@ extension JumpPanelController {
             else { return }
             self.perform(action, in: overview, model: model)
         }
-        // The tap reads the side with the key window (#3761).
-        let scopeChanged = model.onScopeChange
-        model.onScopeChange = { [weak self] in
-            scopeChanged()
-            self?.core.kiwiHubSideDidChange()
-        }
-        core.keys.onKiwiHubFollow = { [weak self] in
-            self?.deliverFollowChord()
-        }
         // ⌘, opens Profiles, whose Desktops card binds them.
         model.onDesktopsSettings = { [weak self] in
             guard let self, self.dismiss(distrusting: false) else { return }

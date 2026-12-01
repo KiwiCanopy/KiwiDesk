@@ -17355,10 +17355,10 @@ saw it, so the follow never worked on a stock Mac. ⇧⌘↩ was weighed
 and refused: it makes ⇧ mean "you go" beside ⇧↩'s "you stay",
 breaking the rule above. Turning hotkey 159 off while the overview
 is open worked but writes session-wide state a crash leaves
-behind. The side tap swallows ⌃↩ ahead of macOS while
-`ModifierTapHold` reads the overview key and hands it to the panel
-(measured 2026-12-01, macOS 27); no macOS setting is written.
-Holding ⌃ shows the follow in Move's footer slot, as ⌥ shows Swap.
+behind. KiwiDesk's own keyboard tap sees ⌃↩ ahead of macOS
+(measured 2026-12-01, macOS 27), so taking it there writes no macOS
+setting. A layer that binds ⌃↩ keeps it, as a shortcut on any
+KiwiHub key does.
 
 The keys the side adds are stored names, `open_space`,
 `leave_space`, `pick_up` and `follow`, so `kiwihub.set_key` can add

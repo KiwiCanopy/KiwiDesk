@@ -2,24 +2,22 @@ import Carbon.HIToolbox
 import Foundation
 
 extension KeyboardTap {
-    /// The id the tap fires for the Desktop overview's ⌃↩ (#3761),
-    /// beside `sequenceFireID`, far past the leaders' range.
+    /// The id the tap fires for the Desktop overview's ⌃↩ (#3761).
+    /// Inside the leaders' range by value: safe only because a side
+    /// row fires through `fire`, never `fireOrOpen`.
     static let kiwiHubFollowID: UInt32 = .max - 1
 }
 
-/// The Desktop overview's ⌃↩ (#3761). macOS ships "Show contextual
-/// menu" on ⌃↩ (symbolic hotkey 159) and answers it before the
-/// panel sees the press, so while the overview is key the side tap
-/// takes the chord and hands it to the panel. No macOS setting is
-/// written; the tap holds the chord only while `ModifierTapHold`
-/// says the overview is key.
+/// The Desktop overview's ⌃↩, which macOS answers as "Show
+/// contextual menu" before the panel sees it (#3761).
 extension KeybindingManager {
     /// The follow row the side tap answers under the overview's
-    /// hold; none otherwise, or while suspended.
+    /// hold; none otherwise, while suspended, or where the layer
+    /// binds ⌃↩ itself, since a shortcut on a KiwiHub key wins.
     func followRows() -> [SideTapRow] {
-        guard modifierTapHold.takesFollowChord, !isSuspended else {
-            return []
-        }
+        guard modifierTapHold.takesFollowChord, !isSuspended,
+            !layerBindsFollowChord()
+        else { return [] }
         return [
             SideTapRow(
                 keyCode: UInt32(kVK_Return),
@@ -34,13 +32,25 @@ extension KeybindingManager {
     func holdChanged(from old: ModifierTapHold) {
         keyboardTap?.holdTaps(modifierTapHold)
         guard old.takesFollowChord != modifierTapHold.takesFollowChord,
-            !isSuspended
+            !isSuspended, !keyboardTapRefused
         else { return }
-        // A refused tap re-arms through `activate`, whose Carbon
+        // A tap refused now re-arms through `activate`, whose Carbon
         // fallback the side rows need.
         let layer = currentLayer
         if !armKeyboardTap(arming(orderedRows(layer), layer: layer)) {
             activate(layer)
+        }
+    }
+
+    /// Whether the current layer binds ⌃↩, either side, as a row
+    /// or a leader.
+    private func layerBindsFollowChord() -> Bool {
+        let combos =
+            Array(bindings(for: currentLayer).keys)
+            + sequences(for: currentLayer).map(\.leader)
+        return combos.contains {
+            $0.keyCode == UInt32(kVK_Return)
+                && $0.modifiers.unsided == .control
         }
     }
 }
