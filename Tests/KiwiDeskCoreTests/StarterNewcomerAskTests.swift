@@ -76,9 +76,20 @@ struct StarterNewcomerAskTests {
     @Test("a preselected Starter asks a newcomer nothing")
     func preselectedStarterIsQuiet() throws {
         let heard = Heard()
-        let core = try seeded(heard)
-        let starter = try #require(core.profiles.currentName)
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent(
+                    "kiwi-3644-preselect-\(UUID().uuidString)"
+                )
+        )
+        try core.guiConfigStore.save(GuiConfig())
+        core.onNewScreenSetup = { ask, announcing in
+            if announcing, let ask { heard.asks.append(ask) }
+        }
         core.handle(.displaysChanged([builtIn, external]))
+        core.seedFirstRunStarterProfile()
+        let starter = try #require(core.profiles.currentName)
         let load = core.execute("load_profile", args: [.string(starter)])
         #expect(load.isSuccess)
         core.handle(.displaysChanged([builtIn]))
