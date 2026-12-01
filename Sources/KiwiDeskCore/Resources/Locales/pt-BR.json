@@ -424,6 +424,7 @@
   "desktop_overview.footer.jump": "%1$@ Ir",
   "desktop_overview.footer.jump_desktop": "%1$@ Ir para a Mesa",
   "desktop_overview.footer.move_desktop": "%1$@ Mover para a Mesa",
+  "desktop_overview.footer.move_follow": "%1$@ Mover a janela e seguir",
   "desktop_overview.footer.move_here": "%1$@ Mover para cá",
   "desktop_overview.footer.move_there": "%1$@ Mover a janela para lá",
   "desktop_overview.footer.open_space": "%1$@ Abrir espaço",

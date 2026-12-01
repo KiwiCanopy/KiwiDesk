@@ -38,6 +38,21 @@ extension KiwiHubSide {
     }
 }
 
+/// KiwiHub's window, telling Core the side it shows, which
+/// `ModifierTapHold` reads with the own key window (#3761).
+@MainActor
+public protocol KiwiHubSideReporting: AnyObject {
+    var kiwiHubSide: KiwiHubSide? { get }
+}
+
+extension KiwiCore {
+    /// KiwiHub switched sides while key: the own key window's
+    /// reading is taken again, as a key change takes it (#3761).
+    public func kiwiHubSideDidChange() {
+        ownKeyWindowDidChange()
+    }
+}
+
 extension KiwiCore {
     /// The `kiwihub.*` verbs (#2265). `show` opens KiwiHub on a
     /// side, switches it there, or closes it when that side is

@@ -424,6 +424,7 @@
   "desktop_overview.footer.jump": "%1$@ Jump",
   "desktop_overview.footer.jump_desktop": "%1$@ Jump to Desktop",
   "desktop_overview.footer.move_desktop": "%1$@ Move to Desktop",
+  "desktop_overview.footer.move_follow": "%1$@ Move window & follow",
   "desktop_overview.footer.move_here": "%1$@ Move here",
   "desktop_overview.footer.move_there": "%1$@ Move window there",
   "desktop_overview.footer.open_space": "%1$@ Open Space",

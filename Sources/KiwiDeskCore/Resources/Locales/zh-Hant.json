@@ -424,6 +424,7 @@
   "desktop_overview.footer.jump": "%1$@ 跳至",
   "desktop_overview.footer.jump_desktop": "%1$@ 跳至桌面",
   "desktop_overview.footer.move_desktop": "%1$@ 移至桌面",
+  "desktop_overview.footer.move_follow": "%1$@ 移動視窗並跟隨",
   "desktop_overview.footer.move_here": "%1$@ 移到這裡",
   "desktop_overview.footer.move_there": "%1$@ 將視窗移到那裡",
   "desktop_overview.footer.open_space": "%1$@ 打開空間",

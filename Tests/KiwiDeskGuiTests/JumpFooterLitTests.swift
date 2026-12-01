@@ -60,10 +60,16 @@ struct JumpFooterLitTests {
             ([], [0, 4]), (.shift, [1, 4]), (.option, []),
             (.command, [2, 3]), ([.shift, .command], [3]),
             ([.option, .command], []), ([.shift, .option], []),
+            (.control, [1]),
         ]
         for (held, lit) in cases {
             #expect(desktops(state, held).lit == lit, "\(held)")
         }
+        // ⌃ shows follow in Move's slot, as ⌥ shows Swap (#3761).
+        #expect(
+            desktops(state, .control).hints[1]
+                == "⌃↩ Move window & follow"
+        )
         let shifted = desktops(state, .shift).hints
         #expect(shifted.last == previous(.desktops))
         // ⇧ alone still rewrites the digits, unlit (owner).

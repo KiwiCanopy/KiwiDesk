@@ -23,6 +23,8 @@ struct OwnKeyWindowReading: Equatable {
     /// Whether that window is KiwiHub, by its stamped identifier
     /// (`KiwiHubSide.panelIdentifier`).
     var isKiwiHub = false
+    /// The side KiwiHub shows, where the window reports one.
+    var kiwiHubSide: KiwiHubSide?
 }
 
 /// The close-return raise stand-down (#913/#929/#935) and the
@@ -117,7 +119,7 @@ extension EventLoop {
         while let parent = classified.sheetParent {
             classified = parent
         }
-        return OwnKeyWindowReading(
+        var reading = OwnKeyWindowReading(
             number: key.windowNumber,
             isDialog: classifiesAsOwnDialog(
                 isModal: app.modalWindow === classified
@@ -132,6 +134,11 @@ extension EventLoop {
             isKiwiHub: classified.identifier?.rawValue
                 == KiwiHubSide.panelIdentifier
         )
+        if reading.isKiwiHub {
+            let side = (classified as? KiwiHubSideReporting)?.kiwiHubSide
+            reading.kiwiHubSide = side
+        }
+        return reading
     }
 
     /// Whether an own window at `level` floats over every app

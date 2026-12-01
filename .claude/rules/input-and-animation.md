@@ -223,7 +223,9 @@ editing here:
     `KeyboardTapConsumer`'s order, as the tap does, and the
     manager builds `.modifierTaps` from the same accessor; a
     new path that routes rows to a consumer goes through it, never
-    a row list of its own, and no scan holds that, so it is
+    a row list of its own, save the overview's ⌃↩ (`followRows`,
+    #3761), which the conflict readers therefore do not see; no
+    scan holds that, so it is
     review's (#3278; `KeyboardTapArmingTests` ▸ `sortsRows`,
     `ModifierSideRoutingTests` ▸ `onWithoutSidesHasNoTap`,
     `KeyboardTapRoutingTests` ▸ `noTapRowNoConsumer`,
@@ -276,7 +278,14 @@ editing here:
   - **`.sides` answers only the chords a sided row or a sided
     chord leader names**, the either-side row on such a chord
     included, and only while
-    `modifierSides` is on; every other chord stays a Carbon
+    `modifierSides` is on, save the Desktop overview's ⌃↩, armed
+    by `followRows` while `ModifierTapHold` reads the overview key
+    and no layer row or leader binds ⌃↩ either-side, or sided while
+    `modifierSides` is off, and fired to the panel, since macOS
+    answers ⌃↩ first (#3761, `KiwiHubFollowChordTests`,
+    `KiwiHubFollowWiringTests`); its id, `kiwiHubFollowID`, sits in
+    the leaders' range, so a side row fires through `fire`, never
+    `fireOrOpen`; every other chord stays a Carbon
     hotkey (`ModifierSideRoutingTests` ▸ `onRoutes`,
     `KeyboardTapArmingTests` ▸ `sidedLeaderTaps`,
     `managerArmsTheSort`).
@@ -296,7 +305,9 @@ editing here:
     tap parses everywhere a chord does (`KeyComboTapTests` ▸
     `kiwiHubRefusesTaps`).
   - **A refused tap hands its side chords back to Carbon**
-    either-side and is asked again only when the switch moves or
+    either-side, save the overview's ⌃↩, which has no Carbon form
+    and is left to macOS (#3761), and is asked again only when the
+    switch moves or
     at `KiwiCore.start()`, the grant's door
     (`ModifierSideRoutingTests` ▸ `refusedTapFallsBack`).
   - **A suspended manager answers nothing** — `deactivate` hands
@@ -309,7 +320,10 @@ editing here:
     of its sides (#1229)**: derive the `ModifierTapHold` from the
     `ownKeyWindow` reading in `KiwiCore.ownKeyWindowDidChange`
     alone, reading KiwiHub off the key window's stamped identifier
-    (`KiwiHubSide.panelIdentifier`), never a flag a panel pushes;
+    (`KiwiHubSide.panelIdentifier`) and, for KiwiHub alone, its
+    side off the window's `KiwiHubSideReporting`; a side switch
+    only triggers a re-read through `kiwiHubSideDidChange` and
+    carries no value, never a flag a panel pushes;
     mark a side's row by its structured row's Lua
     (`KiwiHubSide(boundLua:)`), never its modifier, and release a
     binding's ref through `releaseBinding`, since Lua reuses it; and

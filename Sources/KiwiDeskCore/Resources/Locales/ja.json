@@ -424,6 +424,7 @@
   "desktop_overview.footer.jump": "%1$@ ジャンプ",
   "desktop_overview.footer.jump_desktop": "%1$@ デスクトップへジャンプ",
   "desktop_overview.footer.move_desktop": "%1$@ デスクトップに移動",
+  "desktop_overview.footer.move_follow": "%1$@ ウインドウを移動して追従",
   "desktop_overview.footer.move_here": "%1$@ ここに移動",
   "desktop_overview.footer.move_there": "%1$@ ウインドウをそこへ移動",
   "desktop_overview.footer.open_space": "%1$@ スペースを開く",
