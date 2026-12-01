@@ -197,6 +197,30 @@ another numbering, that numbering is used until the screens or
 the profile change; a Save still stores the order shown on
 Settings ▸ Screens.
 
+## One profile, every screen count
+
+:::unreleased
+A profile's Space list is the same on one screen, two or five. What
+each screen count keeps for itself is its **arrangement**: which
+Spaces each Screen N holds, how each screen is split, and the bars'
+per-screen edges and Show. Screen 2 of the two-screen arrangement and
+Screen 2 of the three-screen one are separate, so a change at one
+count leaves every other count as it was.
+
+On a screen count the profile has no arrangement for, its Spaces
+take a suggested one: those of a screen that is missing show on
+Screen 1, in the profile's Space order, and an extra screen gets one
+new Space. So when a profile stays on after you unplug a screen, the
+missing screen's Spaces move onto Screen 1 with their windows, and
+plugging the screen back in puts them home.
+
+The suggestion runs until you keep an arrangement: the New Screen
+Setup window's **Use**, or a Save. The user guide's [One Profile on
+Every Screen
+Setup](user-guide.md#one-profile-on-every-screen-setup) covers the
+window and where to change an arrangement later.
+:::
+
 ## Every Desktop keeps its own Space, and its own windows
 
 Every Desktop remembers which Space it was on. Switch away and

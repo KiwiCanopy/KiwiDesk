@@ -153,7 +153,11 @@ count ([#3644](https://github.com/KiwiCanopy/KiwiDesk/issues/3644)).
 A twin used alone is read as the first twin, so the [suggested
 arrangement](lua-reference.md#the-suggested-arrangement) keeps the
 first twin's Spaces where they were and moves the second twin's to
-Screen 1, as it does for any missing screen.
+Screen 1, as it does for any missing screen. Which twin you keep
+connected makes no difference: either one alone is the same
+one-screen setup, so the arrangement **Use** keeps for it in the
+New Screen Setup window serves both, and a Screen pin of the pair's
+second number never reaches a twin used alone.
 :::
 The same holds for a split: both twins draw the lower number's, and
 the higher number's own split shows only on a setup where that
