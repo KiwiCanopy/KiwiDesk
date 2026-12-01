@@ -353,7 +353,8 @@ change here:
   wallpaper attach and the tour's Spaces step
   (`writeThroughLiveProfile`), keeping the `isStarterSetup` stamp
   (the Keep doors: `StarterKeepTests`). So do the writers that are
-  no save: `applyStandard` (the seed and the tour), a claim, a
+  no save: `applyStandard` (the seed and the tour), the restore
+  (`restoreStarter`, #3754), a claim, a
   strip or a settle of its sets, the shared look's re-stamps, a
   checklist or `shortcut.*` reach through `saveRuleReach`, and
   `saveLookReach`. A door that commits a whole draft or the whole
@@ -385,6 +386,17 @@ change here:
   `StarterNewcomerAskTests`, `StarterSaveAsNewTests`). The argument
   is `docs/design-decisions.md`'s #485 entry and its #3644
   amendments.
+- **The Starter's restore rewrites the one file it is handed in
+  place, and loads it (#3754).** `restoreStarter(named:)` refuses
+  any file not stamped `isStarterSetup`, and rebuilds through the
+  apply-and-save body a preset's apply takes
+  (`materializeStandard`), under the same name, so the write door
+  keeps its id and Desktop bindings, this Mac's default and last
+  used keep naming it; it is an explicit load, claiming the
+  connected setup and recording last used, and forgets what the old
+  file's arrangement left in the session as a delete does. Never
+  rewrite every Starter file: each is its own id
+  (`StarterRestoreTests`).
 - **Only the Profiles page and KiwiHub's Profile line split the
   Starter from the user's own (#3644 ▸ Profiles page split
   ruling 4).** The page partitions through
@@ -2241,7 +2253,8 @@ loaded with it. The obligations:
   `RenameCarriesPinsTests`). A writer adds a setup or a count to a
   profile only behind `knows(count:)` or at one of the two doors
   that admit a count — the New Screen Setup window's Use and a Save
-  (#3644) — and registers in `MonitorSetClaimSeamTests` ▸
+  (#3644), beside the Starter's restore, which keeps only the counts
+  its file knew (#3754) — and registers in `MonitorSetClaimSeamTests` ▸
   `upsertCallersAreCensused`, which counts `.admit(count:`
   beside `.upsert(`.
 - **A count's default and its last used are this Mac's, and only a

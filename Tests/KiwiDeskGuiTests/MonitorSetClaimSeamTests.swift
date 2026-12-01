@@ -106,10 +106,10 @@ struct MonitorSetClaimSeamTests {
         ],
         "saveProfile(": [
             // The one write door (#1249) and its callers: the two
-            // persist arms and the preset.
+            // persist arms and a built-in's materialization.
             "KiwiCore+ProfileSpaces.swift": 1,
             "KiwiCore+Profiles.swift": 2,
-            "KiwiCore+ProfileResolution.swift": 1,
+            "KiwiCore+ApplyStandard.swift": 1,
         ],
         "claimLiveSet(": [
             // Declaration, and `saveProfile`'s tail.
@@ -133,8 +133,20 @@ struct MonitorSetClaimSeamTests {
             "KiwiCore+DefaultSetup.swift": 1,
             "KiwiCore+MonitorChange.swift": 1,
         ],
+        "materializeStandard(": [
+            // Declaration and the preset's apply.
+            "KiwiCore+ApplyStandard.swift": 2,
+            // The Starter's restore (#3754): an explicit load the
+            // user confirmed on the Profiles page's Built-in row.
+            "KiwiCore+StarterRestore.swift": 1,
+        ],
+        "restoreStarter(": [
+            "KiwiCore+StarterRestore.swift": 1,
+            // The confirm, its declaration and Core's call.
+            "SettingsModel+StarterRestore.swift": 3,
+        ],
         "applyStandard(": [
-            "KiwiCore+ProfileResolution.swift": 1,
+            "KiwiCore+ApplyStandard.swift": 1,
             // The tour's Continue onto a preset (#3294).
             "KiwiCore+TourStart.swift": 1,
             // The one boot caller: the first-run Starter seed,
@@ -245,6 +257,9 @@ struct MonitorSetClaimSeamTests {
             // The New Screen Setup window's Use, the other door
             // that admits a count (#3644).
             profiles + "KiwiCore+NewScreenArrangement.swift": 1,
+            // The Starter's restore keeps the counts its file knew
+            // (#3754), a count with no setup of its own.
+            profiles + "KiwiCore+StarterRestore.swift": 1,
             // A tracked window's record, never a profile's setup.
             "KiwiDeskCore/State/StateCoordinator+WindowCreated.swift": 1,
         ]

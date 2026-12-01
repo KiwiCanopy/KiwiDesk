@@ -17,7 +17,8 @@ enum ProfilesRowOrder {
 
     /// The Built-in card's one Starter row (#3644).
     static let builtInProfiles: [SettingKey] = [
-        .profiles(.starterLoad)
+        .profiles(.starterLoad),
+        .profiles(.starterRestore),
     ]
 
     /// The Known screen setups card's row, one per setup (#3324).

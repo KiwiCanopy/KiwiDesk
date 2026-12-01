@@ -234,8 +234,9 @@ struct SettingsSearchIndexTests {
                 // `+` on every profile row — a new census row.
                 // 5 since #3294: the preset card's Apply and its
                 // preview opener left with the Presets section.
-                // 6 since #3644: the Built-in card's Starter Load.
-                .profiles: 6,
+                // 6 since #3644: the Built-in card's Starter Load;
+                // 7 since #3754: its Restore beside it.
+                .profiles: 7,
                 // 13: `keybinding.open_settings` joined
                 // anchor-less (#678 item 18 — the bindable
                 // "Open Settings" row has no #277 catalog

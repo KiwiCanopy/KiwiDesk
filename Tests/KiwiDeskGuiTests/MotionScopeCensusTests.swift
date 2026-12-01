@@ -106,6 +106,8 @@ struct MotionScopeCensusTests {
         "KiwiDesk/Settings/SettingsModel+Refresh.swift": 1,
         "KiwiDesk/Settings/SettingsModel+ScreenSetups.swift": 1,
         "KiwiDesk/Settings/SettingsModel+ForgetSetup.swift": 1,
+        // The Built-in card's Restore (#3754), which loads the Starter.
+        "KiwiDesk/Settings/SettingsModel+StarterRestore.swift": 1,
         "KiwiDesk/Settings/SettingsModel+Persistence.swift": 1,
         // A live row's ↺ and the pill's Revert, which apply stored
         // values live (#2411).
@@ -224,6 +226,7 @@ struct MotionScopeCensusTests {
         "restoreBarVisibility", "reapplyIfInEffect",
         "resetAllSettings", "claimMonitorSet", "commitSharedLook",
         "setAppWide", "rewriteSidecarBindings", "revertUnsavedLive",
+        "restoreStarter",
     ]
 
     /// GUI call sites of a motion door left outside the scope on

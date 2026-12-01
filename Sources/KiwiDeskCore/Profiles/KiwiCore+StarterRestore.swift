@@ -1,0 +1,52 @@
+import Foundation
+
+/// A restore asked of a file that is not the Starter (#3754).
+/// Structure for the GUI to narrate (#96); `description` is the
+/// log's English.
+public struct StarterRestoreRefusal: Error, CustomStringConvertible,
+    Equatable
+{
+    public let name: String
+
+    public init(name: String) { self.name = name }
+
+    public var description: String {
+        "only the Starter can be restored; \(name) is not it"
+    }
+}
+
+/// Restoring the Starter in place (#3754): the first-launch
+/// generator for the connected screens, written over the file the
+/// Profiles page's Built-in row shows.
+extension KiwiCore {
+    /// Rebuilds the Starter file `name` from `StarterSetup` for the
+    /// connected screens and loads it — an explicit load, so it
+    /// claims the connected setup and records last used. The file
+    /// keeps its name, its id (the write door keeps a same-name
+    /// file's) and its stamp, so Desktop bindings, per-Mac defaults
+    /// and last used keep naming it; every count it knew stays
+    /// known, dormant where the restore holds no setup of it.
+    /// Throws `StarterRestoreRefusal` unless `name` is a Starter.
+    public func restoreStarter(named name: String) throws {
+        guard let stored = try? profiles.read(name: name),
+            stored.isStarterSetup
+        else { throw StarterRestoreRefusal(name: name) }
+        let known = stored.screenCounts.filter { $0 > 0 }
+        let layout = StarterSetup.standardLayout(
+            displays: state.workspaces.allDisplays,
+            mainID: PositionalDisplays.liveMainID
+        )
+        try materializeStandard(layout, as: { name }) { profile in
+            for count in known { profile.admit(count: count) }
+        }
+        // What the old file's arrangement left in this session goes
+        // with it, as on a delete, or it comes back over the restore.
+        forgetSessionRatios(under: .profile(name))
+        state.profilePartitioning.forget(name)
+        forgetAppWideCapture(of: name)
+        recordLastUsed(named: name, count: liveFingerprints.count)
+        // An open draft's baseline follows the rewritten file.
+        profiles.onCapturedLive(name, .wholeLive)
+        onLog("restored the Starter: \(name)")
+    }
+}

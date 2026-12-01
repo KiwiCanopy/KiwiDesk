@@ -36,7 +36,22 @@ extension ProfilesSection {
                 )
                 .focused($returningRow, equals: starter.name)
             }
+            restoreButton(starter.name)
         }
+    }
+
+    /// Rebuilds the Starter in place, behind its confirm (#3754):
+    /// the trash's slot on the rows above, since it rewrites the file.
+    private func restoreButton(_ name: String) -> some View {
+        Button {
+            model.confirmingStarterRestore(name)
+        } label: {
+            Image(systemName: "arrow.counterclockwise")
+        }
+        .buttonStyle(.borderless)
+        .iconButtonAffordance(
+            L("profiles.starter.restore.help", "Restore the Starter")
+        )
     }
 
     /// The Starter's one name on the page and in KiwiHub.
