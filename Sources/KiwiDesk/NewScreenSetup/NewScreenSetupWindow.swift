@@ -113,23 +113,31 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
         let model = NewScreenSetupModel(ask: ask, core: core) {
             [weak self] in self?.window?.close()
         }
-        let window = Self.makeWindow(model: model)
+        let (window, growth) = Self.open(model: model)
+        self.growth = growth
         window.delegate = self
         window.center()
         self.window = window
-        growth = Self.watchGrowth(of: window, for: model)
         NSApp.forceFront(window)
     }
 
-    /// Grows `window` after each pick and redraw of `model`: a pick
-    /// changes the choices and a redraw the captions; a radio
-    /// choice alone stays inside `tallest`'s measure.
+    /// The window `show` opens, with the watch that grows it: the
+    /// one door, so a test reads the wiring `show` takes.
+    static func open(
+        model: NewScreenSetupModel
+    ) -> (window: NSWindow, growth: AnyCancellable) {
+        let window = makeWindow(model: model)
+        return (window, watchGrowth(of: window, for: model))
+    }
+
+    /// Grows `window` after each redraw of `model`, which every
+    /// pick, move and renumber ends in; a radio choice alone stays
+    /// inside `tallest`'s measure.
     static func watchGrowth(
         of window: NSWindow,
         for model: NewScreenSetupModel
     ) -> AnyCancellable {
-        model.$screens.map { _ in () }.dropFirst()
-            .merge(with: model.$picked.map { _ in () }.dropFirst())
+        model.$screens.dropFirst()
             .receive(on: RunLoop.main)
             .sink { [weak window, weak model] _ in
                 if let window, let model { grow(window, to: model) }

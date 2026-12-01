@@ -134,8 +134,7 @@ final class NewScreenSetupModel: ObservableObject {
     /// back is the undo. A Space following the main screen stays.
     func move(_ space: SpaceID, toScreen number: Int) {
         guard movesSpaces, !followingMain.contains(space),
-            let key = order.key(number: number),
-            arrangement[space] != key
+            let key = order.key(number: number)
         else { return }
         arrangement[space] = key
         redraw()

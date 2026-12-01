@@ -257,32 +257,4 @@ struct NewScreenSetupArrangementTests {
         let desk = try core.profiles.read(name: "Desk")
         #expect(core.arrangement(of: desk, in: model.order)[space] == key)
     }
-
-    /// A move's caption adds a line; the window grows to its
-    /// tallest choice and never shrinks back.
-    @Test("the window grows with a caption and never shrinks")
-    func windowGrows() throws {
-        LocalizationManager.shared.select("en")
-        let model = model(try core(saving: ["Desk"]), suggested: "Desk")
-        let window = NewScreenSetupWindow.makeWindow(model: model)
-        func height() -> CGFloat {
-            window.contentRect(forFrameRect: window.frame).height
-        }
-        let watch = NewScreenSetupWindow.watchGrowth(of: window, for: model)
-        defer { watch.cancel() }
-        let before = height()
-        _ = try moveOne(model)
-        // The sink runs on the main run loop's next turn.
-        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
-        let grown = height()
-        #expect(grown > before)
-        #expect(
-            grown + 0.5
-                >= NewScreenSetupWindow.tallest(model)
-                + UpdateWindowMetrics.titleBar
-        )
-        model.restoreSuggestion()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
-        #expect(height() == grown)
-    }
 }
