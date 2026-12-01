@@ -59,7 +59,7 @@ enum FocusWrapWords {
             "shortcuts.focus_wrap.help",
             "%1$@: past the last window, focus returns to the first "
                 + "on the same screen. A swapped window goes to the "
-                + "far end in %4$@ and %5$@ and along a %6$@ track, "
+                + "far end in %4$@ and %5$@ and along a track in %6$@, "
                 + "and trades places with the window there otherwise. "
                 + "%2$@: focus and a swapped window continue to the "
                 + "next screen, and past the last screen back to the "

@@ -194,4 +194,22 @@ struct TrackSwapWrapTests {
                 == [3, 2, 1].map { WindowID($0) }
         )
     }
+
+    /// A folded overflow track holds a break past its head; moving
+    /// it would merge or split tracks, so `push` refuses and the
+    /// caller trades (#3755).
+    @Test("push refuses a run holding a second break")
+    func pushRefusesFoldedRun() {
+        var space = Space(id: "1", mode: .track)
+        space.windows = [1, 2, 3].map { WindowID($0) }
+        space.trackBreaks = [WindowID(2), WindowID(3)]
+        let pushed = space.push(
+            WindowID(3),
+            to: WindowID(2),
+            in: [WindowID(2), WindowID(3)]
+        )
+        #expect(!pushed)
+        #expect(space.windows == [1, 2, 3].map { WindowID($0) })
+        #expect(space.trackBreaks == [WindowID(2), WindowID(3)])
+    }
 }
