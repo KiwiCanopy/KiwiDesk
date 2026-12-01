@@ -209,4 +209,16 @@ struct NewScreenSetupStatusTests {
         RunLoop.main.run(until: Date().addingTimeInterval(0.2))
         #expect(height() == grown)
     }
+
+    /// New Profile… as the only choice is one sentence naming the
+    /// button, never a title over a caption.
+    @Test("New alone names the button it takes")
+    func newAloneNamesItsButton() {
+        LocalizationManager.shared.select("en")
+        #expect(
+            NewScreenSetupWords.newOnly(2)
+                == "New Profile\u{2026} creates a new profile with the "
+                + "Standard Spaces, laid out for these screens."
+        )
+    }
 }

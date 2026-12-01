@@ -1997,6 +1997,8 @@
   "new_screen_setup.new": "從標準新增描述檔…",
   "new_screen_setup.new.caption.many": "一個包含標準空間、依這些螢幕排列的新描述檔。",
   "new_screen_setup.new.caption.one": "一個包含標準空間、依這部螢幕排列的新描述檔。",
+  "new_screen_setup.new.only.many": "「%1$@」會建立一個包含標準空間、依這些螢幕排列的新描述檔。",
+  "new_screen_setup.new.only.one": "「%1$@」會建立一個包含標準空間、依這部螢幕排列的新描述檔。",
   "new_screen_setup.number.ax": "%1$@ 的編號",
   "new_screen_setup.profile": "描述檔",
   "new_screen_setup.restore": "回復建議",

@@ -155,4 +155,22 @@ extension NewScreenSetupWords {
     private static func numbers(_ numbers: [Int]) -> String {
         LocalizedList.join(numbers.map(String.init))
     }
+
+    /// New Profile… as the only choice: what the button makes, the
+    /// button named by its own label (#818).
+    static func newOnly(_ count: Int) -> String {
+        count == 1
+            ? L(
+                "new_screen_setup.new.only.one",
+                "%1$@ creates a new profile with the Standard Spaces, "
+                    + "laid out for this screen.",
+                newButton
+            )
+            : L(
+                "new_screen_setup.new.only.many",
+                "%1$@ creates a new profile with the Standard Spaces, "
+                    + "laid out for these screens.",
+                newButton
+            )
+    }
 }

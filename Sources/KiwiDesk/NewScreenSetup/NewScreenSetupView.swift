@@ -148,8 +148,13 @@ struct NewScreenSetupChoices: View {
     @ObservedObject var model: NewScreenSetupModel
 
     @ViewBuilder var body: some View {
-        // One choice is no choice: its words, with no radio.
-        if model.choices.count == 1, let only = model.choices.first {
+        // One choice is no choice: its words, with no radio. New
+        // alone is one sentence naming the button it takes (#3644).
+        if model.choices == [.new] {
+            Text(NewScreenSetupWords.newOnly(model.screenCount))
+                .foregroundStyle(SettingsTheme.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if model.choices.count == 1, let only = model.choices.first {
             option(only)
         } else {
             group

@@ -1997,6 +1997,8 @@
   "new_screen_setup.new": "표준에서 새 프로필…",
   "new_screen_setup.new.caption.many": "표준 공간을 갖추고 이 화면들에 맞게 배치된 새 프로필입니다.",
   "new_screen_setup.new.caption.one": "표준 공간을 갖추고 이 화면에 맞게 배치된 새 프로필입니다.",
+  "new_screen_setup.new.only.many": "‘%1$@’은(는) 표준 공간을 갖추고 이 화면들에 맞게 배치된 새 프로필을 만듭니다.",
+  "new_screen_setup.new.only.one": "‘%1$@’은(는) 표준 공간을 갖추고 이 화면에 맞게 배치된 새 프로필을 만듭니다.",
   "new_screen_setup.number.ax": "%1$@의 번호",
   "new_screen_setup.profile": "프로필",
   "new_screen_setup.restore": "추천으로 복원",

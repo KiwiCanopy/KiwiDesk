@@ -13,13 +13,15 @@ struct UpdatePopUp<Value: Hashable>: View {
 
     var body: some View {
         Picker(label, selection: $selection) {
-            ForEach(Array(options.enumerated()), id: \.element.value) {
-                index,
-                option in
-                if setsLastApart, index > 0, index == options.count - 1 {
-                    Divider()
-                }
-                Text(option.title).tag(option.value)
+            // The separator stands outside the ForEach, whose id would
+            // otherwise tag it with the last option's value, so the
+            // closed menu drew the line for that choice.
+            ForEach(apart ? Array(options.dropLast()) : options, id: \.value) {
+                Text($0.title).tag($0.value)
+            }
+            if apart, let last = options.last {
+                Divider()
+                Text(last.title).tag(last.value)
             }
         }
         .labelsHidden()
@@ -29,6 +31,8 @@ struct UpdatePopUp<Value: Hashable>: View {
         .accessibilityLabel(label)
         .accessibilityValue(title)
     }
+
+    private var apart: Bool { setsLastApart && options.count > 1 }
 
     private var title: String {
         options.first { $0.value == selection }?.title ?? ""

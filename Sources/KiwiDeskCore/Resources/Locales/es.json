@@ -1997,6 +1997,8 @@
   "new_screen_setup.new": "Perfil nuevo desde Estándar…",
   "new_screen_setup.new.caption.many": "Un perfil nuevo con los espacios Estándar, organizados para estas pantallas.",
   "new_screen_setup.new.caption.one": "Un perfil nuevo con los espacios Estándar, organizados para esta pantalla.",
+  "new_screen_setup.new.only.many": "«%1$@» crea un perfil nuevo con los espacios Estándar, organizados para estas pantallas.",
+  "new_screen_setup.new.only.one": "«%1$@» crea un perfil nuevo con los espacios Estándar, organizados para esta pantalla.",
   "new_screen_setup.number.ax": "Número de %1$@",
   "new_screen_setup.profile": "Perfil",
   "new_screen_setup.restore": "Restaurar sugerencia",

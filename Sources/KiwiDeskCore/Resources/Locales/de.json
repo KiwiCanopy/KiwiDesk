@@ -1997,6 +1997,8 @@
   "new_screen_setup.new": "Neues Profil aus Standard…",
   "new_screen_setup.new.caption.many": "Ein neues Profil mit den Standard-Spaces, angeordnet für diese Bildschirme.",
   "new_screen_setup.new.caption.one": "Ein neues Profil mit den Standard-Spaces, angeordnet für diesen Bildschirm.",
+  "new_screen_setup.new.only.many": "„%1$@“ erstellt ein neues Profil mit den Standard-Spaces, angeordnet für diese Bildschirme.",
+  "new_screen_setup.new.only.one": "„%1$@“ erstellt ein neues Profil mit den Standard-Spaces, angeordnet für diesen Bildschirm.",
   "new_screen_setup.number.ax": "Nummer von %1$@",
   "new_screen_setup.profile": "Profil",
   "new_screen_setup.restore": "Vorschlag wiederherstellen",

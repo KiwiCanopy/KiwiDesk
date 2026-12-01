@@ -1997,6 +1997,8 @@
   "new_screen_setup.new": "標準から新規プロファイル…",
   "new_screen_setup.new.caption.many": "標準のスペースを持つ新しいプロファイルを、これらの画面向けに配置します。",
   "new_screen_setup.new.caption.one": "標準のスペースを持つ新しいプロファイルを、この画面向けに配置します。",
+  "new_screen_setup.new.only.many": "「%1$@」では、標準のスペースを持つ新しいプロファイルを作成し、これらの画面向けに配置します。",
+  "new_screen_setup.new.only.one": "「%1$@」では、標準のスペースを持つ新しいプロファイルを作成し、この画面向けに配置します。",
   "new_screen_setup.number.ax": "%1$@の番号",
   "new_screen_setup.profile": "プロファイル",
   "new_screen_setup.restore": "おすすめに戻す",

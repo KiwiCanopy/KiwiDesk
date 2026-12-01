@@ -10,9 +10,6 @@ import SwiftUI
 struct NewScreenSetupPicture: View {
     @ObservedObject var model: NewScreenSetupModel
     static let height: CGFloat = 200
-    /// One screen's picture: a confirmation, its card a list of
-    /// chips with nowhere to go (#3644 ▸ previews item 2).
-    static let oneScreenHeight: CGFloat = 110
 
     var body: some View {
         let screens = model.screens
@@ -41,10 +38,9 @@ struct NewScreenSetupPicture: View {
                     }
                 }
             }
-            .frame(
-                height: screens.count == 1
-                    ? Self.oneScreenHeight : Self.height
-            )
+            // One screen too: a shorter canvas narrows the card until
+            // the main chip leaves no room for the screen's name.
+            .frame(height: Self.height)
             ForEach(captions(screens), id: \.self) { line in
                 caption(line)
             }
