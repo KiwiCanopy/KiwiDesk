@@ -115,4 +115,19 @@ struct ScreenOrderHomesTests {
             ) == ScreenOrder.Change(gone: [2, 3], added: [2])
         )
     }
+
+    /// No screen reported yet: an empty order reads a suggestion's
+    /// source without trapping on an empty range.
+    @Test("an empty order suggests, homes and changes without a trap")
+    func emptyOrderIsSafe() {
+        let pins = ScreenPins([a: key("2/1")])
+        let sets = [MonitorSet(monitors: ["L", "M"])]
+        let order = ScreenOrder([])
+        #expect(order.suggesting(pins, sets: sets, counts: [2]).isEmpty)
+        #expect(order.homes(pins, sets: sets, counts: [2]) == [a: .gone(1)])
+        #expect(
+            order.change(sets: sets, counts: [2])
+                == ScreenOrder.Change(gone: [1, 2])
+        )
+    }
 }

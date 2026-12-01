@@ -80,8 +80,8 @@ extension ScreenOrder {
         let carried = carried(from: source)
         let held = Set(carried.values)
         let change = Change(
-            gone: (1...source.count).filter { carried[$0] == nil },
-            added: (1...count).filter { !held.contains($0) }
+            gone: (1..<source.count + 1).filter { carried[$0] == nil },
+            added: (1..<count + 1).filter { !held.contains($0) }
         )
         return change.gone.isEmpty && change.added.isEmpty ? nil : change
     }
@@ -95,7 +95,8 @@ extension ScreenOrder {
     ) -> [Int: Int] {
         let carried = carriedNumbers(from: source.monitors)
         guard carried.isEmpty else { return carried }
-        let both = 1...min(count, source.count)
+        // Half-open: an empty order (no screen reported) holds none.
+        let both = 1..<min(count, source.count) + 1
         return Dictionary(uniqueKeysWithValues: both.map { ($0, $0) })
     }
 
