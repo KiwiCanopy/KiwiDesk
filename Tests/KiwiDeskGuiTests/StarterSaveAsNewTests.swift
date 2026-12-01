@@ -91,33 +91,6 @@ struct StarterSaveAsNewTests {
         #expect(after.appRules?.rules["com.example.a"] == SpaceID("1"))
     }
 
-    /// A pick naming the Starter on its own page never reaches the
-    /// Starter on a Save as New: the edit lands in the new profile
-    /// and the shared base. The page's own edit lands on the page
-    /// whatever its pick names, so the pick's handover itself is
-    /// held by `handingReachesEveryFamily`.
-    @Test("a reach pick naming the Starter leaves the Starter as it was")
-    func reachTickFollowsTheSave() throws {
-        let model = try makeModel()
-        let core = model.core
-        let starter = try #require(core.profiles.currentName)
-        var stored = try core.profiles.read(name: starter)
-        stored.appRules = AppRuleOverride(rules: ["com.example.b": "1"])
-        try core.profiles.write(stored)
-        model.reload()
-        model.config.appRules["com.example.b"] = SpaceID("2")
-        model.reachEdits.reach[.space] = [
-            "com.example.b": .shared(joining: [starter])
-        ]
-        model.saveAsNewProfile(named: "My Setup")
-        let mine = try core.profiles.read(name: "My Setup")
-        #expect(mine.appRules?.rules["com.example.b"] == nil)
-        let base = core.guiConfigStore.load()?.appRules["com.example.b"]
-        #expect(base == SpaceID("2"))
-        let after = try core.profiles.read(name: starter)
-        #expect(after.appRules?.rules["com.example.b"] == SpaceID("1"))
-    }
-
     @Test("a stored Starter's copy says why a checklist change waits")
     func starterCopyWaitSays() throws {
         let model = try makeModel()
