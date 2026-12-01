@@ -91,22 +91,29 @@ struct StarterSaveAsNewTests {
         #expect(after.appRules?.rules["com.example.a"] == SpaceID("1"))
     }
 
-    /// A tick naming the Starter on its own page is handed to the
-    /// new profile, never left to reach the Starter or nothing.
-    @Test("a reach tick naming the Starter follows the Save as New")
+    /// A pick naming the Starter on its own page is handed to the
+    /// new profile: a shared rule the Starter joined is one the new
+    /// profile joins, dropping the own entry it copied.
+    @Test("a reach pick naming the Starter follows the Save as New")
     func reachTickFollowsTheSave() throws {
         let model = try makeModel()
         let core = model.core
         let starter = try #require(core.profiles.currentName)
+        var stored = try core.profiles.read(name: starter)
+        stored.appRules = AppRuleOverride(rules: ["com.example.b": "1"])
+        try core.profiles.write(stored)
+        model.reload()
         model.config.appRules["com.example.b"] = SpaceID("2")
         model.reachEdits.reach[.space] = [
-            "com.example.b": .listed([starter])
+            "com.example.b": .shared(joining: [starter])
         ]
         model.saveAsNewProfile(named: "My Setup")
         let mine = try core.profiles.read(name: "My Setup")
-        #expect(mine.appRules?.rules["com.example.b"] == SpaceID("2"))
+        #expect(mine.appRules?.rules["com.example.b"] == nil)
+        let base = core.guiConfigStore.load()?.appRules["com.example.b"]
+        #expect(base == SpaceID("2"))
         let after = try core.profiles.read(name: starter)
-        #expect(after.appRules?.rules["com.example.b"] == nil)
+        #expect(after.appRules?.rules["com.example.b"] == SpaceID("1"))
     }
 
     @Test("a stored Starter's copy says why a checklist change waits")

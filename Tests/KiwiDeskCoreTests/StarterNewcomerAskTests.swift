@@ -70,6 +70,23 @@ struct StarterNewcomerAskTests {
         core.handle(.displaysChanged([builtIn, external, other]))
         #expect(heard.asks.map(\.screenCount) == [3])
     }
+
+    /// A newcomer who loaded the Starter at a count has a
+    /// preselection there, and still gets no ask.
+    @Test("a preselected Starter asks a newcomer nothing")
+    func preselectedStarterIsQuiet() throws {
+        let heard = Heard()
+        let core = try seeded(heard)
+        let starter = try #require(core.profiles.currentName)
+        core.handle(.displaysChanged([builtIn, external]))
+        let load = core.execute("load_profile", args: [.string(starter)])
+        #expect(load.isSuccess)
+        core.handle(.displaysChanged([builtIn]))
+        heard.asks = []
+        core.handle(.displaysChanged([builtIn, other]))
+        #expect(core.preselectedProfile(count: 2) != nil)
+        #expect(heard.asks.isEmpty)
+    }
 }
 
 private final class Heard {
