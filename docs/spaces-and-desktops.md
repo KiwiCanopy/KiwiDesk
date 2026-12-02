@@ -153,7 +153,6 @@ per-screen edge and Show belong to the number, not to the
 physical screen, so they go to whichever screen holds that
 number.
 
-:::unreleased
 When the connected screens include every screen of a setup the
 profile has saved, those screens keep their numbers and each other
 screen takes the next number, left to right. With several such
@@ -169,7 +168,6 @@ With fewer screens than any setup the profile has saved, and none
 saved for this many, the screens of the saved setup sharing the
 most keep its order as Screen 1 onwards, and the others follow,
 left to right.
-:::
 
 A setup the profile has not saved is numbered **left to right**
 by each screen's left edge. Two screens whose left edges line up
@@ -186,11 +184,9 @@ screen's Screen N badge on Settings ▸ Screens, and Save stores the
 order with the setup. A saved order is kept whatever the
 arrangement.
 
-:::unreleased
 When screens no profile holds connect, the New Screen Setup window
 shows these numbers and which Spaces each screen gets, and lets you
 change both before **Use** stores them.
-:::
 
 When a profile's splits fit the connected screens only under
 another numbering, that numbering is used until the screens or
@@ -199,7 +195,6 @@ Settings ▸ Screens.
 
 ## One profile, every screen count
 
-:::unreleased
 A profile's Space list is the same on one screen, two or five. What
 each screen count keeps for itself is its **arrangement**: which
 Spaces each Screen N holds, how each screen is split, and the bars'
@@ -223,7 +218,6 @@ the **+** on a profile's row in Settings ▸ Profiles. Moving a setup
 of a new screen count to the profile there keeps the suggestion as
 that count's arrangement, to change once those screens are
 connected.
-:::
 
 ## Every Desktop keeps its own Space, and its own windows
 
@@ -299,11 +293,9 @@ only to a one-screen profile stands aside on two, and KiwiDesk
 picks by your screens ([Which Profile
 Loads](user-guide.md#which-profile-loads)).
 
-:::unreleased
 Each binding is for the screen counts its profile knew when you
 bound it. A count the profile learns later gets no binding until you
 add one.
-:::
 
 **A binding can also be for one screen setup.** Within a screen
 count, a Desktop can hold a profile for each particular set of

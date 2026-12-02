@@ -2,6 +2,89 @@
   "generated_by": "scripts/changelog-sync",
   "releases": [
     {
+      "version": "6.0.0",
+      "tag": "v6.0.0",
+      "date": "2026-12-02",
+      "prerelease": false,
+      "url": "https://github.com/KiwiCanopy/KiwiDesk/releases/tag/v6.0.0",
+      "download": "https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.0.0/KiwiDesk-6.0.0.dmg",
+      "image": "/releases/6.0.0.png",
+      "summary": "You asked for one profile that follows you from one screen to two and back, so I built it into KiwiDesk 6.0.0.",
+      "spotlight": [
+        {
+          "title": "Smarter profiles",
+          "line": "One profile now fits any number of screens, and KiwiDesk asks which profile to use when you plug in a new setup.",
+          "symbol": "display.2"
+        },
+        {
+          "title": "KiwiHub does more",
+          "line": "Open apps that aren't running or a new window of one that is, and in the Desktop overview move a window and follow it while you arrange.",
+          "symbol": "magnifyingglass"
+        },
+        {
+          "title": "Swaps go round",
+          "line": "Swap keys now carry on past the last window the way focus does, onto the next screen too.",
+          "setting": "config.focusWrap",
+          "symbol": "rectangle.2.swap"
+        },
+        {
+          "title": "A more realistic look picker",
+          "line": "Each card now shows your actual windows wearing the look, not three stand-ins.",
+          "setting": "keybinding.show_look_picker",
+          "symbol": "paintpalette"
+        }
+      ],
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "**New: one profile now works on any number of screens, with one list of Spaces and its own arrangement for each screen count.** Your profiles keep their Spaces and screens, and a Save on screens a profile hasn't seen adds them ([how it works](https://kiwidesk.kiwicanopy.com/docs/user-guide/#one-profile-on-every-screen-setup)).",
+            "**New: connecting screens no profile holds opens the New Screen Setup window, which suggests where each Space goes and lets you move Spaces and renumber screens before you answer.** Always use ‹profile› for N screens skips it from then on, and while the Starter is your only profile nothing asks.",
+            "**New: KiwiHub's search now lists matching apps that aren't open, or have no window, below your windows, each marked Launch or Reopen; Return opens one.**",
+            "**New: ⌘↩ in KiwiHub opens a new window of the selected app, in the Space its App Rule names or the one you opened KiwiHub over.**",
+            "**New: in KiwiHub, ⌥↩ Swap here now works on a floating window too: it takes your window's place and tiles, and yours floats where it was.** Scripts get the same through `swap` with a window id; the swap keys still never trade with a floating window. Floating and sticky windows now carry a small mark on their KiwiHub row.",
+            "**New: Restore on the Starter's row under Settings ▸ Profiles rebuilds the Starter for the screens connected now, after asking.**"
+          ],
+          "type": "new"
+        },
+        {
+          "title": "Improved",
+          "items": [
+            "**The swap keys now go round past the last window as focus does, following Wrap around (until now Wrap focus) under Settings ▸ Shortcuts ▸ Built-in ▸ Focus.** With All screens, the default, the window carries on to the next screen and you follow it; Off stops at the edge as before.",
+            "**A profile is now a screen count's default only on this Mac, and only when you make it so: Always use in the New Screen Setup window, make default under Settings ▸ Profiles, or Settings ▸ Screens ▸ New screens.** A default from before the update no longer loads on its own; the window asks instead, with the profile you last used running meanwhile.",
+            "**Plugging in a screen no longer renumbers the screens KiwiDesk already knows: they keep their numbers, and the new screen takes the next one.**",
+            "**Unplugging a screen now keeps you on the window you were using: its Space becomes the active one on the screen the window moves to.**",
+            "**Settings ▸ Profiles now lists your own profiles apart from the built-in Starter, and each shows the screen counts it knows, such as 1–2 screens.** The Starter says it adapts to the screens you connect, and a profile's + now offers screen setups of any screen count, laid out the way the New Screen Setup window would suggest.",
+            "**While the Starter is loaded, Save now reads Save as New Profile… and keeps your changes as a profile of your own.** Keep in Profile, Keep and Keep All still change the Starter, and shortcuts and other settings every profile shares save with a plain Save.",
+            "**Profiles per macOS Desktop now binds a profile for one screen count, and a Screen count menu shows one count's bindings at a time when you have several.** A binding made before the update stays on the screen counts its profile had then.",
+            "**The look picker's cards now show your own windows on the focused Space, placed the way each look would place them, each with its app's icon.**",
+            "**KiwiHub's app strip no longer appears while you type; it shows once you step off All with ← →, ⌥⇥ or a click, and coming back from another KiwiHub tab starts fresh.**",
+            "**The update window now stands on a solid background instead of glass, so its text and controls read over any wallpaper.**"
+          ],
+          "type": "improved"
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "**In KiwiHub's Desktop overview, ⌃↩ now moves your window and takes you with it, where macOS used to take it for its contextual menu; the footer now always shows it, folding to its key when space is short.**",
+            "**A bar with an outer margin now keeps that margin from the screen's sides as well, whatever its background style.**",
+            "**KiwiHub's footer no longer lights a hint the keys you hold would not press, such as ⇥ while the ⌥ of ⌥⇥ is still down.**"
+          ],
+          "type": "fixed"
+        },
+        {
+          "title": "Lua & CLI",
+          "items": [
+            "**If you write scripts: `list_profiles` now answers one row per profile with `name`, `screen_counts` and `default_counts` instead of a list of names,** and each `list_monitor_sets` row carries `screen_counts`.",
+            "**`set_default_profile` now sets this Mac's default and takes a screen count after the name; a blank name clears that count's default.**",
+            "**A value `init.lua` sets that your saved settings then override is now listed in Config Issues, naming the file whose value won, and in `get_config_status` as `lua_overridden`.**",
+            "**The CLI and `kiwidesk mcp` now add a note when a value you set has no effect or plays as another, such as an `auto` Space Bar sharing its edge with an `always` bar.**"
+          ],
+          "type": "scripting"
+        }
+      ]
+    },
+    {
       "version": "5.3.0",
       "tag": "v5.3.0",
       "date": "2026-11-27",

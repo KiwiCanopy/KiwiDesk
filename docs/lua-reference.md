@@ -98,7 +98,6 @@ says how a setting in `init.lua` behaves beside a `gui.json`.
 To keep the GUI in charge, put settings and rules in the Settings
 app, or **Adopt** an existing file.
 
-:::unreleased
 At a config load, when the live profile or `gui.json` replaces a
 value `init.lua` set, Config Issues lists it: one row per setting,
 with the file whose value won. A setting is named by its JSON key
@@ -106,7 +105,6 @@ with the file whose value won. A setting is named by its JSON key
 key (`app_rules[com.apple.mail]`). A profile applied later — a
 Desktop binding, a screen change — adds no row. What it cannot see
 is in [Accepted limitations](accepted-limitations.md).
-:::
 
 ## Navigation & Movement
 
@@ -250,7 +248,6 @@ stepping on a monocle or scrolling orientation axis and in
 track spaces, where a cross-axis swap trades the two windows
 between their tracks and the track boundaries stay put.
 
-:::unreleased
 At the last window that way, `swap` follows
 [`set_focus_wrap`](#set_focus_wrap), going round to where `focus`
 would land; under `off` it stops. Under `this_screen` a row goes
@@ -273,7 +270,6 @@ lands on in the next screen, passing over a screen whose Space
 holds only floating windows. Focus follows the window, and a
 floating window stops at the edge. A swap that names its
 window moves no focus.
-:::
 
 Where several windows tie, `swap` takes the first of them in
 window order and never the window focus came from.
@@ -296,7 +292,6 @@ two, trade places: each takes the other's slot. A window in
 native full screen and a sticky window that cannot change Space
 are refused.
 
-:::unreleased
 A floating window trades with a tiled one: it takes the tiled
 window's slot and tiles, and the tiled window floats at the
 floating window's frame, on its screen, whatever
@@ -305,7 +300,6 @@ floating when it reopens. A floating window
 [`make_tiled`](#make_tiled) would refuse to tile, and two floating
 windows, are refused. A direction swap never trades with a
 floating window.
-:::
 
 A window swapped with itself, a pocketed window and those
 refusals say why in a cue on the window.
@@ -882,12 +876,10 @@ under `display_areas` as shares of the screen, and draws on
 whichever screen holds Screen N, so a renumber moves it and another
 setup of the same count takes it.
 
-:::unreleased
 A stored split is keyed by `"C/N"`, Screen N at C screens (`"2/1"`
 is Screen 1 of two), so a profile keeps a split per screen count.
 A number given while `init.lua` loads before any screen is known
 waits for the first screen report, as a fingerprint does.
-:::
 
 Sizes are read against
 the screen they name and kept to 1/1000 of it. A fingerprint names
@@ -1528,12 +1520,10 @@ KiwiDesk.set_space_history("all_screens")
 **Does:** what [`focus`](#focus) does at the last window in the
 pressed direction, in every layout.
 
-:::unreleased
 [`swap`](#swap) follows it too, going round to where focus would
 land: a row pushes, a geometric layout trades. Under
 `all_screens` a row's window moves over to the next screen and
 nothing comes back.
-:::
 
 - `off`: focus stops there; the ring bumps toward the edge and
   the command fails with `no window <direction> of focus`.
@@ -3254,12 +3244,10 @@ it).
 is flush. From the border inwards: outer margin, the strip, inner
 margin, then the windows' own outer gap.
 
-:::unreleased
 Above `0`, the bar keeps at least the outer margin from the
 screen's sides at both ends of its edge too, whatever its
 background, so it never touches them. At `0` a `full` plate runs
 edge to edge.
-:::
 
 **Example:**
 
@@ -3749,10 +3737,8 @@ An `"auto"` bar's handle already runs the bar's length, so
 
 On a `"boxed"` shelf `"grow"` plays as `"unfold"`.
 
-:::unreleased
 From Lua this call reports nothing; from the CLI or an AI app,
 see [Raw IPC Protocol](cli.md#raw-ipc-protocol).
-:::
 
 **Example:**
 
@@ -4654,7 +4640,6 @@ profile's first setup holding it gives it. Two screens of one model
 read the lower number's values. `forget_monitor_set` drops only an
 area's values the profile's splits no longer hold.
 
-:::unreleased
 The maps are keyed by `"C/N"`, Screen N at C screens, and an
 area's by `"C/N#id"`. A number or `"N#id"` given to a verb is
 stored at the connected count, or, past the connected screens, at
@@ -4662,7 +4647,6 @@ the count of exactly that many; while `init.lua` loads before
 any screen is known, it waits for the first screen report.
 `forget_monitor_set` keeps every number up to each screen count the
 profile knows.
-:::
 
 ```lua
 space_bar.set_edge("top")
@@ -8348,11 +8332,9 @@ under **Pocket**.
   as [move_here](#move_here) does.
 - **⌘1** … **⌘9** pick one of the first nine results.
 
-:::unreleased
 - **⌘Return** (or a ⌘-click) opens a new window of the selected
   row's app, or of the strip's app on its tile, in that app's App
   Rule Space, else in the Space you are on.
-:::
 
 A window in native full screen is listed, and **Return** shows it
 on its own full-screen Space
@@ -8378,13 +8360,11 @@ selects the first. Holding the key down stops at the end instead,
 so the list never runs past it; press again to go round. **Page
 Up** and **Page Down** stop at the ends.
 
-:::unreleased
 Under the field sits the **app strip**, shown from the first step
 off **All** until KiwiHub closes or you switch to another side,
 **All** included; KiwiHub opens
 on the list alone, and typing alone never shows it: under a query,
 **←** or **→** brings it in on an app with a match.
-:::
 
 The strip holds **All** first, then one tile per app with a window
 in the list, the app you are in first, then most recently used,
@@ -8397,7 +8377,6 @@ never the text, and narrow the matches to that app.
 [kiwihub.show_last_app](#kiwihubshow_last_app) opens this side with
 the strip on the app of the window you used last.
 
-:::unreleased
 Under a query on **All**, below the windows, **Applications** lists
 up to five apps whose name matches, installed or running, with no
 window in the list, each marked with what **Return** does:
@@ -8406,7 +8385,6 @@ click) opens the app, or has a running one open a window; the ⌘
 digits count on through these rows, and **⇧Return** and
 **⌥Return** do nothing on them. Where nothing on **All** matches,
 the list says **No Results**.
-:::
 
 With nothing typed, the window you are in sits greyed at the top
 of **All** and of its app's tile, marked **Current window**. It is
@@ -8504,14 +8482,12 @@ panel has the keyboard.
 - **Escape** steps back: the picked windows, the open Space, the
   typing, then KiwiHub.
 
-:::unreleased
 macOS ships **⌃Return** as **Show contextual menu**, which takes
 the press before an app sees it. While the overview has the
 keyboard, KiwiDesk takes **⌃Return** first, so both of its
 follows work and System Settings stays as it is. The footer
 names the follow beside **⇧Return**'s move; where the footer runs
 short it shows as a **⌃** key, which holding **⌃** lights.
-:::
 
 The overview lays each screen out as a column instead, left to
 right, its Desktops stacked downward; past the panel's width the
@@ -9749,10 +9725,8 @@ end)
 
 - `save_profile(name)` — a name string; updates if it exists.
 
-  :::unreleased
   The Starter is never updated by a save: a save naming it is
   refused, so save under a new name.
-  :::
 - `load_profile(name)` — a name string.
 - `delete_profile(name)` — a name string.
 - `set_default_profile(name)` — a name string (sets the profile to
@@ -9772,18 +9746,15 @@ end)
   connected screen count.
 - `list_profiles` returns every profile by name.
 
-:::unreleased
 `list_profiles` returns one `{name, screen_counts, default_counts}`
 table per profile, sorted by name: `screen_counts` lists the screen
 counts the profile knows, empty for a profile file that does not
 read, and `default_counts` the counts it is this Mac's default for.
-:::
 
 `save_profile` and `load_profile` also hand the connected screen
 setup to that profile (see [Profile Screen
 Setups](#profile-screen-setups)).
 
-:::unreleased
 `set_default_profile` sets **this Mac's** default for the connected
 screen count, or for the count its optional second argument names (a
 whole number from 1), whatever counts the profile knows; a `nil` or
@@ -9792,14 +9763,11 @@ whole number from 1), whatever counts the profile knows; a `nil` or
 profile folder keep their own. It accepts a profile that holds no
 setup. Saving, deleting or claiming a setup never sets or moves a
 default; deleting the default leaves its count with none.
-:::
 
-:::unreleased
 `save_profile` works at
 any screen count and adds the connected setup to the profile; where
 another profile holds that setup, the profile keeps the screen count
 and its arrangement without taking the setup.
-:::
 
 **Example:**
 
@@ -9901,7 +9869,6 @@ first, and the one saved for as many screens as are connected
 loads; a call with a profile of the same count replaces it. A
 profile not saved yet replaces any other not saved yet.
 
-:::unreleased
 Each binding is for one screen count. A call binds the profile for
 every screen count it knows at that moment, one binding per count; a
 count the profile learns later is not added. A profile not saved yet
@@ -9909,7 +9876,6 @@ is bound for the counts it knows once it is saved. A binding saved
 before this release stays on the screen counts its profile knows
 when KiwiDesk first loads it; one whose profile cannot be read then
 takes the counts the profile knows once it can.
-:::
 
 ```lua
 -- Desktop 3 docked and undocked: one profile per screen count,
@@ -10076,26 +10042,21 @@ in this order:
 3. **Count default** — the default for that screen count → loaded
    with the dirty flag.
 
-   :::unreleased
    The default is this Mac's, set by `set_default_profile` or
    **make default**. Loading it once the screens settle saves the
    connected screens' numbering under it, so it loads clean from
    then on.
-   :::
 
-   :::unreleased
    Any profile can be a count's default, also one never used with
    that many screens: it loads without asking, its Spaces placed as
    [suggested](#the-suggested-arrangement), and saves nothing until
    you save it. A default stays after every setup of its count is
    forgotten from its profile. It loads ahead of a profile saved
    for this many screens but not these screens.
-   :::
 4. **No default** — no profile holds these screens and this Mac has
    no default for the count → the built-in Standard composes; screens
    beyond its plan each get one space, so no screen is ever blank.
 
-   :::unreleased
    With no default, a GUI-managed config asks in the **New Screen
    Setup** window which profile these screens use and, with more
    than one screen, which screen is which number and where each
@@ -10124,7 +10085,6 @@ in this order:
    the window waits for the next connection. Settings ▸ Screens ▸
    **New screens** sets or clears this Mac's default for the
    connected count.
-   :::
 
    The Standard only *owns tiling* when the config is GUI-managed: a
    `gui.json` sidecar exists *and* `init.lua` holds no code touching
@@ -10139,7 +10099,6 @@ a profile numbers
 the screens left to right, ties top to bottom, and its Screen pins
 apply in that order.
 
-:::unreleased
 A setup it does not hold keeps the numbers of the screens it
 shares with one it does. With more screens than its count — the
 live profile staying on after a screen joins — a setup that
@@ -10150,7 +10109,6 @@ sharing the most screens keeps theirs, the first stored on a tie,
 and each new screen takes a number none of them holds. New
 screens go left to right, ties top to bottom; a setup sharing no
 screen is numbered left to right.
-:::
 
 Within the binding rung, a profile bound for exactly the connected
 screen setup comes before one bound for all screen setups.
@@ -10171,7 +10129,6 @@ Explicitly loading a profile whose stored sets don't cover the
 connected screens works, but the state loads *dirty* until you
 update the profile on this hardware or return to a covered set.
 
-:::unreleased
 Its Screen pins are kept for the screen counts it was saved for. On
 a count it was not saved for, its Spaces take the suggested
 arrangement.
@@ -10202,7 +10159,6 @@ arrangement for that many screens ([One profile, every screen
 count](spaces-and-desktops.md#one-profile-every-screen-count)). Forgetting the last saved setup of a screen count
 forgets that count's arrangement — its Screen pins, splits and
 per-screen bar values — unless the profile knows no other count.
-:::
 
 A screen setup belongs to one profile. `save_profile` (unless
 another profile owns the set), `load_profile` of a profile saved
@@ -10227,10 +10183,8 @@ its file keeps `"monitor_sets": []` beside the count it knows, it is
 never picked by its screens (a Desktop binding still loads it), it
 still loads by name, and it takes a set back on its next load.
 
-:::unreleased
 A dormant profile that is its count's default stays the default,
 and loads for that count's screens when no profile holds them.
-:::
 
 #### list_monitor_sets, forget_monitor_set
 
@@ -10250,10 +10204,8 @@ and loads for that count's screens when no profile holds them.
   by the screens' names, as Settings ▸ Profiles ▸ **Known screen
   setups** lists them.
 
-  :::unreleased
   Each row also carries `screen_counts`, the screen counts its
   profile knows.
-  :::
 - `forget_monitor_set` removes that exact combination from the
   profile holding it; every other setup, including
   ones sharing a screen, stays. A binding kept in `bindings.json`
@@ -10368,7 +10320,6 @@ set lists its screens in the order that numbers them, so Screen 1
 is the first fingerprint in `monitors`, and the sets of one screen
 count share that count's pins.
 
-:::unreleased
 Each Space holds a list of numbers, at most one per screen count:
 `"2": ["2/2"]` pins Space 2 to Screen 2 of two screens, `"3":
 ["1/1", "2/1#2"]` pins Space 3 to the only screen at one screen and
@@ -10377,7 +10328,6 @@ for an area, C the screen count. A dormant profile keeps
 `"screen_counts"`, the counts it knows with no setup, where it kept
 `"monitor_count"`. A file an older release wrote crosses on its
 first read, each number taking the profile's screen count.
-:::
 
 Reorder `monitors` to renumber
 the screens. A file written by an older release crosses on its
@@ -11195,10 +11145,8 @@ sync folder's status. Each issue carries its `source` file, a
   that replaces it, or `nil` where nothing does.
 - `missing_font_family`, with its `name`.
 
-:::unreleased
 - `lua_overridden`, with the `setting` `init.lua` set that the
   `source` file replaced at the config load.
-:::
 
 A shortcut whose `symbol` is no SF Symbol is
 `unknown_shortcut_symbol`, with its `layer`, `chord` and `symbol`.
