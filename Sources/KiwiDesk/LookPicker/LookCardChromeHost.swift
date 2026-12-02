@@ -1,48 +1,22 @@
-import AppKit
 import KiwiDeskCore
 import SwiftUI
 
-/// Hosts a Core view a look card draws over its windows — the live
-/// shelf or the live rings (#3777, #1645) — scaled from the screen
-/// below the menu bar onto the card.
-struct LookCardChromeHost: NSViewRepresentable {
-    let view: NSView
-    /// The screen size the view's bounds stand for.
-    let screen: CGSize
+/// Hosts Core's `LookCardShelfView`, so a look card's bars are the
+/// shelf's own drawing, glass included (#3777, #1645); the view
+/// scales the screen onto whatever frame the card gives it.
+struct LookCardShelfHost: NSViewRepresentable {
+    let shelf: LookCardShelfView
 
-    func makeNSView(context: Context) -> LookCardChromeFrame {
-        LookCardChromeFrame()
-    }
+    func makeNSView(context: Context) -> LookCardShelfView { shelf }
 
-    func updateNSView(_ frame: LookCardChromeFrame, context: Context) {
-        frame.show(view, screen: screen)
-    }
+    func updateNSView(_ view: LookCardShelfView, context: Context) {}
 }
 
-/// Holds one Core view at the card's size, its bounds the
-/// screen's, so it draws at the windows' scale.
-final class LookCardChromeFrame: NSView {
-    private var shown: NSView?
-    private var screen: CGSize = .zero
+/// Hosts Core's `LookCardRingsView`, the ring's own drawing.
+struct LookCardRingsHost: NSViewRepresentable {
+    let rings: LookCardRingsView
 
-    override var isFlipped: Bool { true }
+    func makeNSView(context: Context) -> LookCardRingsView { rings }
 
-    override func hitTest(_ point: NSPoint) -> NSView? { nil }
-
-    func show(_ next: NSView, screen: CGSize) {
-        self.screen = screen
-        if next !== shown {
-            shown?.removeFromSuperview()
-            shown = next
-            addSubview(next)
-        }
-        needsLayout = true
-    }
-
-    override func layout() {
-        super.layout()
-        guard let shown else { return }
-        shown.frame = bounds
-        shown.bounds = CGRect(origin: .zero, size: screen)
-    }
+    func updateNSView(_ view: LookCardRingsView, context: Context) {}
 }

@@ -217,7 +217,8 @@ final class ShelfOverlay {
             strip: strip,
             horizontal: horizontal
         )
-        pocket.take(mount, strip: strip)
+        // A hosted shelf mounts no pocket: its piece makes a panel.
+        pocket.take(hosted ? nil : mount, strip: strip)
         defer {
             syncPocketPanel(
                 joined: !hadPocket && pocket.isMounted && glides,

@@ -592,12 +592,13 @@ ends — a drop, a bar relocate, a cancel — goes through
 
 ## The ring's drawing has one home (#3777)
 
-**A ring's stroke, glow and sheen are drawn by `BorderRingLayers`
-alone**: `AppKitBorderOverlay` hosts one in its panel and a look
-picker card's `LookCardRingsView` hosts one per ring, chosen by the
-same `borderSpecs`. A second drawing of the ring — a SwiftUI sketch
-included — drifts from it the day either changes
-(`LookCardRingsTests`; a new host is review's).
+**Draw a ring's stroke, glow and sheen only through
+`BorderRingLayers`, chosen by `KiwiCore.borderSpecs`** — the
+panel's `AppKitBorderOverlay` and a look card's
+`LookCardRingsView` alike; a second drawing, a SwiftUI sketch
+included, drifts from it the day either changes.
+`LookCardRingsTests` holds the card's rings to the look's glow and
+unfocused rule; that no other host draws a ring is review's.
 
 ## The ring draws on the `.transient` panel, never a raw window
 

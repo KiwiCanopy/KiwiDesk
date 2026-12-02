@@ -239,3 +239,11 @@ final class AppKitBorderOverlay: BorderOverlayBackend {
         return panel
     }
 }
+
+extension AppKitBorderOverlay {
+    var orderedPanelNumber: CGWindowID? {
+        guard isOrderedIn, let number = panelNumber, number > 0
+        else { return nil }
+        return CGWindowID(exactly: number)
+    }
+}

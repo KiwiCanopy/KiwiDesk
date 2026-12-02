@@ -183,7 +183,6 @@ final class ShelfManager {
     /// Re-lays one shelf from what its sections drew.
     func relayout(_ key: Key) {
         guard !holdsRelayout, let shelf = last[key] else { return }
-        // The look card's shelf builds its sections the same way.
         let sections = [shelf.space?.section, shelf.app?.section]
             .compactMap { $0 }
         let overlay = overlays[key] ?? ShelfOverlay()

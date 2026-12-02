@@ -43,6 +43,24 @@ private func showingAppBar(
     return out
 }
 
+/// The card's desk wearing `look`.
+@MainActor
+private func desk(
+    _ core: KiwiCore,
+    _ look: TilingSettings
+) throws -> LookCardDesk {
+    try #require(core.lookCardDesk(wearing: look))
+}
+
+/// The card's shelf wearing `look`, over its own desk.
+@MainActor
+private func shelf(
+    _ core: KiwiCore,
+    _ look: TilingSettings
+) throws -> LookCardShelfView? {
+    core.lookCardShelf(on: try desk(core, look), wearing: look)
+}
+
 /// A look picker card draws the shelf the focused Space's area
 /// would draw wearing that card's look, through the live bar views
 /// (#3777): the card's look and not the live one, app names and
@@ -57,9 +75,9 @@ struct LookCardShelfTests {
         let core = makeCore()
         // Control: the live look hides every bar, so its card has
         // no shelf.
-        #expect(core.lookCardShelf(wearing: core.tiler.settings) == nil)
+        #expect(try shelf(core, core.tiler.settings) == nil)
         let look = showingAppBar(.always, over: core.tiler.settings)
-        let view = try #require(core.lookCardShelf(wearing: look))
+        let view = try #require(try shelf(core, look))
         #expect(view.appBars.count == 1)
         #expect(view.shelves.count == 1)
     }
@@ -70,7 +88,7 @@ struct LookCardShelfTests {
         core.tiler.settings.scrolling.appBar.titleCap = 7
         var look = showingAppBar(.always, over: core.tiler.settings)
         look.scrolling.appBar.titleCap = 31
-        let view = try #require(core.lookCardShelf(wearing: look))
+        let view = try #require(try shelf(core, look))
         let bar = try #require(view.appBars.first)
         #expect(bar.drawnStyle?.resolvedTitleCap == 31)
     }
@@ -79,7 +97,7 @@ struct LookCardShelfTests {
     func namesTheApp() throws {
         let core = makeCore()
         let look = showingAppBar(.always, over: core.tiler.settings)
-        let view = try #require(core.lookCardShelf(wearing: look))
+        let view = try #require(try shelf(core, look))
         let items = try #require(view.appBars.first?.lastShown?.items)
         #expect(items.count == 3)
         for item in items {
@@ -88,13 +106,31 @@ struct LookCardShelfTests {
         }
     }
 
+    @Test("The Space Bar's front app names the app, never the window")
+    func frontAppNamesTheApp() throws {
+        let core = makeCore()
+        var look = core.tiler.settings
+        look.spaceBarStyle.visibility = .always
+        look.spaceBarStyle.showFrontApp = true
+        let view = try #require(try shelf(core, look))
+        let front = try #require(
+            view.spaceBars.first?.lastShown?.frontApp
+        )
+        // Control: the live segment names the window.
+        #expect(
+            core.frontApp(showing: space, style: look.spaceBarLook)?
+                .app.title?.contains("Private") == true
+        )
+        #expect(front.title == nil)
+    }
+
     @Test("An Auto bar draws as if revealed; a Hidden one draws none")
     func autoShowsRevealed() throws {
         let core = makeCore()
         let hidden = showingAppBar(.hidden, over: core.tiler.settings)
-        #expect(core.lookCardShelf(wearing: hidden) == nil)
+        #expect(try shelf(core, hidden) == nil)
         let auto = showingAppBar(.auto, over: core.tiler.settings)
-        let view = try #require(core.lookCardShelf(wearing: auto))
+        let view = try #require(try shelf(core, auto))
         #expect(view.appBars.count == 1)
     }
 
@@ -104,7 +140,7 @@ struct LookCardShelfTests {
         var look = showingAppBar(.always, over: core.tiler.settings)
         look.spaceBarStyle.visibility = .always
         let desk = try #require(core.lookCardDesk(wearing: look))
-        let view = try #require(core.lookCardShelf(wearing: look))
+        let view = try #require(try shelf(core, look))
         // Control: the reserving bars did shrink the region.
         #expect(desk.region.height < bounds.height)
         #expect(view.screen == desk.screen)
@@ -119,12 +155,45 @@ struct LookCardShelfTests {
     func makesNoPanel() throws {
         let core = makeCore()
         let look = showingAppBar(.always, over: core.tiler.settings)
-        let view = try #require(core.lookCardShelf(wearing: look))
+        let view = try #require(try shelf(core, look))
+        #expect(!view.shelves.isEmpty)
         for shelf in view.shelves {
             #expect(shelf.hosted)
             #expect(shelf.panel == nil)
-            #expect(shelf.content.superview === view)
+            // A panel made and dropped would still hold the root.
+            #expect(shelf.root.window == nil)
+            #expect(shelf.root.superview === view)
         }
         #expect(core.tiler.settings.scrolling.appBar.visibility == .hidden)
+    }
+
+    @Test("A hosted shelf mounts no pocket, whose piece makes a panel")
+    func hostedMountsNoPocket() {
+        let strip = CGRect(x: 0, y: 25, width: 1600, height: 30)
+        let slot = CGRect(x: 1500, y: 25, width: 60, height: 30)
+        let section = ShelfOverlay.Section(
+            view: NSView(),
+            slot: strip,
+            plate: .zero,
+            content: .zero
+        )
+        for hosted in [false, true] {
+            let overlay = ShelfOverlay()
+            overlay.hosted = hosted
+            #if DEBUG
+                overlay.ordersPanel = false
+            #endif
+            overlay.show(
+                strip: strip,
+                edge: .top,
+                shelf: KiwiShelf(),
+                sheen: 0,
+                sections: [section],
+                pocket: .init(view: NSView(), slot: slot)
+            )
+            // Control: a live shelf takes the mount.
+            #expect(overlay.pocket.isMounted == !hosted)
+            if hosted { #expect(overlay.pocket.panel == nil) }
+        }
     }
 }

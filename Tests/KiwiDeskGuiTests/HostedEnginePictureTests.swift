@@ -12,7 +12,10 @@ import Testing
 /// **Stated limit:** a hosted type is read off each `makeNSView`'s
 /// declared return type. A representable that returns a generic
 /// `NSView` built by a helper in another file hides the Core view
-/// it wraps, and this scan cannot follow that helper.
+/// it wraps, and this scan cannot follow that helper. Glass a
+/// hosted view reaches only through the overlays it nests is
+/// invisible to the glass needle too, so `nestedGlassHosts` lists
+/// those by hand and the scan holds only that each is hosted.
 @Suite("Hosted engine pictures (#1645)")
 struct HostedEnginePictureTests {
     /// Core views this tree may host that draw glass, each with its
@@ -20,6 +23,12 @@ struct HostedEnginePictureTests {
     /// untinted rule.
     private static let glassHosts: [String: String] = [
         "DragMarkerView": "the drag preview is the drag's marker (#1645)"
+    ]
+
+    /// Core views this tree hosts whose glass comes from the live
+    /// overlays they nest, each with its ruling.
+    private static let nestedGlassHosts: [String: String] = [
+        "LookCardShelfView": "a look card's shelf is the desk's (#3777)"
     ]
 
     private static var repo: URL {
@@ -73,12 +82,14 @@ struct HostedEnginePictureTests {
     @Test("every hosted Core view that draws glass is registered")
     func glassHostsAreRegistered() throws {
         var hosted: Set<String> = []
+        var anyHosted: Set<String> = []
         for file in try SourceScan.swiftSources(
             under: Self.repo.appendingPathComponent("Sources/KiwiDesk")
         ) {
             let source = try SourceScan.strippedSource(at: file)
             guard source.contains("NSViewRepresentable") else { continue }
             for type in Self.hostedTypes(in: source) {
+                anyHosted.insert(type)
                 let core = try Self.coreSources(declaring: type)
                 // A view drawing glass through the shared plate view
                 // counts as one minting it (#3583).
@@ -102,6 +113,10 @@ struct HostedEnginePictureTests {
         #expect(
             Set(Self.glassHosts.keys).isSubset(of: hosted),
             "a register entry hosts nothing: \(Self.glassHosts.keys)"
+        )
+        #expect(
+            Set(Self.nestedGlassHosts.keys).isSubset(of: anyHosted),
+            "a nested entry is hosted nowhere: \(Self.nestedGlassHosts)"
         )
     }
 

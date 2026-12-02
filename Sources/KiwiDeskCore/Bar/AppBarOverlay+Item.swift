@@ -7,7 +7,7 @@ extension AppBarOverlay {
         /// App name for VoiceOver accessibility labeling (#901).
         public let name: String
         /// Display text resolved by driver (`KiwiCore.barItemText`).
-        public let text: String
+        public private(set) var text: String
         public let icon: NSImage?
         /// App Font ligature to render instead of icon (#294).
         public let glyph: String?
@@ -20,7 +20,7 @@ extension AppBarOverlay {
         public let members: [WindowID]
         /// The title was cut at `title_cap` (Core's verdict, the
         /// hover title's half of "hides text", #1514).
-        public let titleCut: Bool
+        public private(set) var titleCut: Bool
         /// A float listed after the row's break (#1826): no slot in
         /// the row, so no drag.
         public let floating: Bool
@@ -50,6 +50,15 @@ extension AppBarOverlay {
             self.titleCut = titleCut
             self.floating = floating
             self.visibility = visibility
+        }
+
+        /// This item naming its app, never its window's title: a
+        /// look card's, which may be shared as a capture (#3719).
+        var namingApp: Item {
+            var item = self
+            item.text = name
+            item.titleCut = false
+            return item
         }
     }
 }

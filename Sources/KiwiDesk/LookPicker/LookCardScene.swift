@@ -16,7 +16,7 @@ struct LookCardScene: View {
     let activeSpace: Int
     let desk: LookCardDesk?
     /// The live bars wearing the look (#3777); nil where the look
-    /// draws no bar, or, with no desk either, the schematic.
+    /// draws no bar. With no desk, the schematic draws instead.
     var shelf: LookCardShelfView?
     /// The live rings wearing the look (#3777); nil draws none.
     var rings: LookCardRingsView?
@@ -28,7 +28,7 @@ struct LookCardScene: View {
         ZStack {
             LookGround(settings: settings, reach: size.height * 0.9)
             // No focused Space: no desk to measure a shelf on.
-            if desk == nil, shelf == nil {
+            if desk == nil {
                 schematicBars
             }
             if let desk {
@@ -39,13 +39,13 @@ struct LookCardScene: View {
                 )
             }
             if let rings {
-                LookCardChromeHost(view: rings, screen: rings.screen.size)
+                LookCardRingsHost(rings: rings)
                     .frame(width: size.width, height: size.height)
             }
             // Above the windows, as the shelf's panel sits above
             // every window on the desk (#3777).
             if let shelf {
-                LookCardChromeHost(view: shelf, screen: shelf.screen.size)
+                LookCardShelfHost(shelf: shelf)
                     .frame(width: size.width, height: size.height)
             }
         }

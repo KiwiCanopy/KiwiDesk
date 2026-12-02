@@ -71,26 +71,8 @@ extension KiwiCore {
         shelfSettings(
             key: screenSlot(of: display),
             tilingOff: tilingOffHidesShelf(on: display),
-            maximized: screenMaximizes(on: display)
-        )
-    }
-
-    /// The settings one area's shelf reads (#3517 ruling 30):
-    /// `shelfSettings(on:)` for an area, keyed by its
-    /// `ScreenAreaKey` and the Space it shows, which a split
-    /// screen's bars take. On an unsplit screen the two answer
-    /// alike.
-    func shelfSettings(on placement: PlacementID) -> TilingSettings {
-        shelfSettings(on: placement, wearing: tiler.settings)
-    }
-
-    /// Whether `placement` shows a maximized window, the area's
-    /// `screenMaximizes(on:)`.
-    func screenMaximizes(on placement: PlacementID) -> Bool {
-        maximizes(
-            key: areaKey(of: placement),
-            shown: state.workspaces.activeSpace(on: placement),
-            on: placement.display
+            maximized: screenMaximizes(on: display),
+            settings: tiler.settings
         )
     }
 
@@ -126,7 +108,8 @@ extension KiwiCore {
         maximizes(
             key: screenSlot(of: display),
             shown: state.workspaces.activeSpace(on: display),
-            on: display
+            on: display,
+            settings: tiler.settings
         )
     }
 
@@ -152,9 +135,9 @@ extension KiwiCore {
         key: String?,
         tilingOff: Bool,
         maximized: Bool,
-        settings: TilingSettings? = nil
+        settings: TilingSettings
     ) -> TilingSettings {
-        let shown = (settings ?? tiler.settings).onScreen(key)
+        let shown = settings.onScreen(key)
         if tilingOff { return shown.hidingEveryBar() }
         return maximized ? shown.hidingEveryBarForMaximize() : shown
     }
@@ -163,10 +146,10 @@ extension KiwiCore {
         key: String?,
         shown space: SpaceID?,
         on display: DisplayID,
-        settings: TilingSettings? = nil
+        settings: TilingSettings
     ) -> Bool {
         showsMaximized(space, on: display)
-            || (settings ?? tiler.settings).onScreen(key)
+            || settings.onScreen(key)
                 .maximizesWindows(in: shownMode(of: space))
     }
 

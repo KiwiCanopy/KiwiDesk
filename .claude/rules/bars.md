@@ -1099,21 +1099,25 @@ stays physical. Obligations:
 
 ## A look card hosts the live shelf, never a sketch (#3777)
 
-A look picker card shows the shelf through `KiwiCore.lookCardShelf`,
-which runs the live sections and `ShelfOverlay` at rest into one
-`LookCardShelfView`, measured by `shelfPlans` on the screen
-`lookCardDesk`'s region reads. Obligations:
+A look picker card shows the shelf only through
+`KiwiCore.lookCardShelf`, measured by `shelfPlans` on the screen
+`lookCardDesk` reads its region from, so its strips lie outside
+the region the windows fill (`LookCardShelfTests` ▸
+`stripsLeaveTheRegion`). Obligations:
 
-- **A hosted shelf (`ShelfOverlay.hosted`) makes no panel**, and a
-  change to `show` keeps every panel read behind the optional the
-  hosted branch leaves nil (`LookCardShelfTests` ▸
-  `makesNoPanel`).
+- **A hosted shelf (`ShelfOverlay.hosted`) makes no panel, its
+  pieces' included**: it mounts no pocket, and a change to `show`
+  keeps every panel read behind the optional the hosted branch
+  leaves nil (`LookCardShelfTests` ▸ `makesNoPanel`,
+  `LookCardShelfTests` ▸ `hostedMountsNoPocket`).
 - **A section is placed through its one `section`**, the live
   shelf's `relayout` and the card's alike, never a `Section` built
-  beside it.
-- **A card's bar names an app, never a window**: its items and the
-  front app's segment carry no title (#3719, `LookCardShelfTests`
-  ▸ `namesTheApp`); an Auto bar draws as if revealed (owner,
+  beside it; a second construction is review's, since nothing
+  scans for one.
+- **A card's bar names an app, never a window**: its App Bar items
+  carry no title (#3719, `LookCardShelfTests` ▸ `namesTheApp`),
+  and neither does the Space Bar's front-app segment, which is
+  review's; an Auto bar draws as if revealed (owner 2026-12-02,
   `LookCardShelfTests` ▸ `autoShowsRevealed`).
 
 ## The pocket is a shelf section (#2678)

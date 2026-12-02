@@ -306,7 +306,8 @@ editing here:
   host, the area's shelf settings and the marks' colours take the
   card's `settings` (`barHost(for:settings:)`,
   `shelfSettings(on:wearing:)`, `stateMarkColors(in:)`;
-  `LookCardShelfTests` ▸ `threadsTheLayoutStyle`).
+  `LookCardShelfTests` ▸ `threadsTheLayoutStyle` holds the bar
+  host, the other two are review's).
 - **A per-space override never carries `appBar`.** The shelf's
   reservation is answered per layout MODE and per screen
   (`shelfEdges(in:on:)`, #1948), and

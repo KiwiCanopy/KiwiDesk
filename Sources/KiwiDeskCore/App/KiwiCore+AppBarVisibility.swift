@@ -173,7 +173,7 @@ extension KiwiCore {
     func appBarListsShownFloat(_ id: WindowID) -> Bool {
         state.workspaces.visibleSpaces.contains { shownID in
             guard let space = state.workspaces[shownID],
-                barHost(for: space) != nil
+                barHost(for: space, settings: tiler.settings) != nil
             else { return false }
             return appBarFloats(in: space).contains(id)
         }

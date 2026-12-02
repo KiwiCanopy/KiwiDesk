@@ -86,10 +86,8 @@ extension KiwiCore {
     /// geometry.
     func barHost(
         for space: Space,
-        settings: TilingSettings? = nil
+        settings: TilingSettings
     ) -> AppBarHosting? {
-        // A what-if pass hands its look through (#3719, #3777).
-        let settings = settings ?? tiler.settings
         switch space.mode {
         case .monocle:
             return settings.resolvedMonocle(for: space.id)

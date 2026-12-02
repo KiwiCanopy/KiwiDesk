@@ -23021,8 +23021,8 @@ the user; only a setting changed under the open picker places it
 again, since its bars and rings repaint live (#2604). Only window
 state is taken — frames, focus, the app's localized name — never
 pixels, so the picker needs no Screen Recording permission. A
-window draws as light paper titled with its app's name, never its
-title or icon: the name says whose window it is, and a title or a
+window draws as light paper titled with its app's icon and name,
+never its title: the name says whose window it is, and a title or a
 screenshot would put private content on a card that may be shared
 as a capture. Site captures are staged on the test desk, so the
 app carries no demo switch. The trade: the card is only as true as
@@ -23031,8 +23031,8 @@ a window on another Desktop — is missing from it, exactly as it is
 missing from the layout ↩ will run.
 
 :::unreleased
-**The card's bars and rings are the desk's own drawing, above its
-windows (#3777, owner 2026-12-02, amending #3719).** A sketch of
+*Amended (#3777, owner ruling 2026-12-02): the card's bars and
+rings are the desk's own drawing, above its windows.* A sketch of
 the shelf showed a look's layout and names but not the look: no
 glow, no App Bar titles, and a strip thinner than the one the
 windows are placed around, so the windows overlapped it. A second
@@ -23049,7 +23049,7 @@ Two departures from "draws nothing the desk would not", both
 ruled: an **Auto** bar draws as if revealed, since the card
 answers what the look looks like and a handle hides it (owner,
 2026-12-02); and every bar item names its app, never its window's
-title, for the capture reason above. The pocket is not drawn yet.
+title, for the capture reason above. The card draws no Pocket.
 :::
 
 **[Principle] Profiles share one look unless one keeps its own
