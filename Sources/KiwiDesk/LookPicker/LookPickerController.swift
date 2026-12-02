@@ -122,6 +122,8 @@ final class LookPickerController: NSObject {
         guard let model, model.phase == .browsing else { return }
         model.settings = settings
         model.desks = desks(for: model.cards, over: settings)
+        model.shelves = shelves(for: model.cards, over: settings)
+        model.rings = rings(for: model.cards, over: settings)
     }
 
     /// Closes at once, the puddle included; nothing is undone. A
@@ -184,6 +186,8 @@ final class LookPickerController: NSObject {
                 screen: core.screenNumber(of: screen)
             )
         )
+        model.shelves = shelves(for: entries, over: settings)
+        model.rings = rings(for: entries, over: settings)
         wire(model)
         return model
     }
@@ -195,6 +199,29 @@ final class LookPickerController: NSObject {
         over settings: TilingSettings
     ) -> [LookCardDesk?] {
         cards.map { core.lookCardDesk(wearing: $0.painted(over: settings)) }
+    }
+
+    /// Each card's shelf wearing its look over `settings`, the live
+    /// bars' own views (#3777).
+    private func shelves(
+        for cards: [LookPickerEntry],
+        over settings: TilingSettings
+    ) -> [LookCardShelfView?] {
+        cards.map { core.lookCardShelf(wearing: $0.painted(over: settings)) }
+    }
+
+    /// Each card's rings over its desk, the live rings' own drawing
+    /// (#3777).
+    private func rings(
+        for cards: [LookPickerEntry],
+        over settings: TilingSettings
+    ) -> [LookCardRingsView?] {
+        cards.map { card in
+            let look = card.painted(over: settings)
+            return core.lookCardDesk(wearing: look).flatMap {
+                core.lookCardRings(on: $0, wearing: look)
+            }
+        }
     }
 
     /// `space`'s place among the Space Bar labels `config` draws,

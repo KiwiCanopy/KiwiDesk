@@ -42,6 +42,10 @@ final class ShelfOverlay {
         }
     #endif
 
+    /// Whether the shelf draws in a view another owner hosts — a
+    /// look card's (#3777) — so it never makes a panel.
+    var hosted = false
+
     /// AppKit keeps a visible panel alive after its owner is gone,
     /// so a dropped overlay would leave it on screen (#1868).
     isolated deinit {
@@ -178,12 +182,13 @@ final class ShelfOverlay {
             return
         }
         drawn = next
-        let panel = self.panel ?? makePanel()
-        self.panel = panel
+        // A hosted shelf draws in its host's view, panel-less.
+        let panel = hosted ? nil : self.panel ?? makePanel()
+        if hosted { makeViews() } else { self.panel = panel }
         // A shelf appearing fades in where it lands; one already on
         // screen glides to its new placement (#1517), and one fading
         // out fades back (#1838).
-        let glides = panel.isVisible
+        let glides = panel?.isVisible == true
         let fadesBack = glides && leaving != nil
         // Read before the room moves the content's model (#2497).
         let inFlight = BarMotion.revealShift(of: content)
@@ -267,7 +272,7 @@ final class ShelfOverlay {
             ),
             horizontal: horizontal
         )
-        if !panel.isVisible {
+        if let panel, !panel.isVisible {
             #if DEBUG
                 guard ordersPanel else { return }
             #endif

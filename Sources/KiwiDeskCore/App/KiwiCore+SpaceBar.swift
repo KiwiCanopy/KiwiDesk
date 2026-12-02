@@ -52,10 +52,16 @@ extension KiwiCore {
     /// The three marks' colours the Space Bar's badges take
     /// (#429, #2671).
     var stateMarkColors: StateMarkColors {
+        stateMarkColors(in: tiler.settings)
+    }
+
+    /// The marks' colours `settings` wears, which a look card hands
+    /// its own look (#3777).
+    func stateMarkColors(in settings: TilingSettings) -> StateMarkColors {
         StateMarkColors(
-            sticky: tiler.settings.stickyStyle.color,
-            floating: tiler.settings.floatingStyle.color,
-            pocket: tiler.settings.pocketStyle.color
+            sticky: settings.stickyStyle.color,
+            floating: settings.floatingStyle.color,
+            pocket: settings.pocketStyle.color
         )
     }
 

@@ -84,12 +84,17 @@ extension KiwiCore {
     /// per-space bar override lands here for free. The reorder
     /// path uses `barHost(for mode:)`, which needs no per-space
     /// geometry.
-    func barHost(for space: Space) -> AppBarHosting? {
+    func barHost(
+        for space: Space,
+        settings: TilingSettings? = nil
+    ) -> AppBarHosting? {
+        // A what-if pass hands its look through (#3719, #3777).
+        let settings = settings ?? tiler.settings
         switch space.mode {
         case .monocle:
-            return tiler.settings.resolvedMonocle(for: space.id)
+            return settings.resolvedMonocle(for: space.id)
         case .scrolling:
-            return tiler.settings.resolvedScrolling(for: space.id)
+            return settings.resolvedScrolling(for: space.id)
         default: return nil
         }
     }

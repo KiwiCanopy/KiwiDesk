@@ -23030,6 +23030,28 @@ Core's state, so a window Core does not track — an ignored panel,
 a window on another Desktop — is missing from it, exactly as it is
 missing from the layout ↩ will run.
 
+:::unreleased
+**The card's bars and rings are the desk's own drawing, above its
+windows (#3777, owner 2026-12-02, amending #3719).** A sketch of
+the shelf showed a look's layout and names but not the look: no
+glow, no App Bar titles, and a strip thinner than the one the
+windows are placed around, so the windows overlapped it. A second
+drawing of the bars drifts from the first the day either moves,
+the #702 argument. So the card hosts the live views: the shelf's
+own `ShelfOverlay`, `AppBarOverlay` and `SpaceBarOverlay`,
+measured by the live `shelfPlans` on the same screen the region
+is read from, and the ring's own layers (`BorderRingLayers`)
+chosen by the live `borderSpecs`. The shelf draws in the card's
+view and never makes a panel, so the desk's shelf is untouched.
+It sits above the windows, as the shelf's panel sits above every
+window; with `reserve` off the windows run under it there too.
+Two departures from "draws nothing the desk would not", both
+ruled: an **Auto** bar draws as if revealed, since the card
+answers what the look looks like and a handle hides it (owner,
+2026-12-02); and every bar item names its app, never its window's
+title, for the capture reason above. The pocket is not drawn yet.
+:::
+
 **[Principle] Profiles share one look unless one keeps its own
 (#1752).** Keeping several profiles on the same look meant
 applying it once per profile, and the copies drifted apart

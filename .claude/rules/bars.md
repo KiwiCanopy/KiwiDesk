@@ -1097,6 +1097,25 @@ stays physical. Obligations:
   both hold, or the cue drops rather than the floor.
   `EmptyItemInkTests` measures every bundled palette's answer.
 
+## A look card hosts the live shelf, never a sketch (#3777)
+
+A look picker card shows the shelf through `KiwiCore.lookCardShelf`,
+which runs the live sections and `ShelfOverlay` at rest into one
+`LookCardShelfView`, measured by `shelfPlans` on the screen
+`lookCardDesk`'s region reads. Obligations:
+
+- **A hosted shelf (`ShelfOverlay.hosted`) makes no panel**, and a
+  change to `show` keeps every panel read behind the optional the
+  hosted branch leaves nil (`LookCardShelfTests` ▸
+  `makesNoPanel`).
+- **A section is placed through its one `section`**, the live
+  shelf's `relayout` and the card's alike, never a `Section` built
+  beside it.
+- **A card's bar names an app, never a window**: its items and the
+  front app's segment carry no title (#3719, `LookCardShelfTests`
+  ▸ `namesTheApp`); an Auto bar draws as if revealed (owner,
+  `LookCardShelfTests` ▸ `autoShowsRevealed`).
+
 ## The pocket is a shelf section (#2678)
 
 Unless its Show is Hidden (`kiwishelf.pocket_visibility`, #2978)

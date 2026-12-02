@@ -81,11 +81,7 @@ extension KiwiCore {
     /// screen's bars take. On an unsplit screen the two answer
     /// alike.
     func shelfSettings(on placement: PlacementID) -> TilingSettings {
-        shelfSettings(
-            key: areaKey(of: placement),
-            tilingOff: tilingOffHidesShelf(on: placement),
-            maximized: screenMaximizes(on: placement)
-        )
+        shelfSettings(on: placement, wearing: tiler.settings)
     }
 
     /// Whether `placement` shows a maximized window, the area's
@@ -152,23 +148,25 @@ extension KiwiCore {
     // key the settings resolve under and the door's own readings
     // of the Space it shows (#3151, #3346, #3517).
 
-    private func shelfSettings(
+    func shelfSettings(
         key: String?,
         tilingOff: Bool,
-        maximized: Bool
+        maximized: Bool,
+        settings: TilingSettings? = nil
     ) -> TilingSettings {
-        let shown = tiler.settings.onScreen(key)
+        let shown = (settings ?? tiler.settings).onScreen(key)
         if tilingOff { return shown.hidingEveryBar() }
         return maximized ? shown.hidingEveryBarForMaximize() : shown
     }
 
-    private func maximizes(
+    func maximizes(
         key: String?,
         shown space: SpaceID?,
-        on display: DisplayID
+        on display: DisplayID,
+        settings: TilingSettings? = nil
     ) -> Bool {
         showsMaximized(space, on: display)
-            || tiler.settings.onScreen(key)
+            || (settings ?? tiler.settings).onScreen(key)
                 .maximizesWindows(in: shownMode(of: space))
     }
 

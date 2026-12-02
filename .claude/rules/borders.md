@@ -590,6 +590,15 @@ never pockets its window (#2793, `PocketDropTests` ▸
 ends — a drop, a bar relocate, a cancel — goes through
 `finishPocketGesture` (`PocketDropTests`).
 
+## The ring's drawing has one home (#3777)
+
+**A ring's stroke, glow and sheen are drawn by `BorderRingLayers`
+alone**: `AppKitBorderOverlay` hosts one in its panel and a look
+picker card's `LookCardRingsView` hosts one per ring, chosen by the
+same `borderSpecs`. A second drawing of the ring — a SwiftUI sketch
+included — drifts from it the day either changes
+(`LookCardRingsTests`; a new host is review's).
+
 ## The ring draws on the `.transient` panel, never a raw window
 
 **A ring renders through `AppKitBorderOverlay` in both draw

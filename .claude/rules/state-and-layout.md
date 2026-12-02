@@ -302,7 +302,11 @@ editing here:
   Swapping the live value fires its `didSet` hooks, which re-split
   the screens and set the wallpaper (`LookCardDeskTests`; a new
   live read under the pass is review's, since nothing scans for
-  one).
+  one). The card's shelf pass is the same kind (#3777): the bar
+  host, the area's shelf settings and the marks' colours take the
+  card's `settings` (`barHost(for:settings:)`,
+  `shelfSettings(on:wearing:)`, `stateMarkColors(in:)`;
+  `LookCardShelfTests` ▸ `threadsTheLayoutStyle`).
 - **A per-space override never carries `appBar`.** The shelf's
   reservation is answered per layout MODE and per screen
   (`shelfEdges(in:on:)`, #1948), and

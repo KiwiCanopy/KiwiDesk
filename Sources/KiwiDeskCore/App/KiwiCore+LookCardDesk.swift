@@ -116,8 +116,9 @@ extension KiwiCore {
         )
     }
 
-    /// `whole` with the band above `visible` taken off its top.
-    private static func belowMenuBar(
+    /// `whole` with the band above `visible` taken off its top:
+    /// the rect a look card maps, its desk and its shelf alike.
+    static func belowMenuBar(
         _ whole: CGRect,
         visible: CGRect
     ) -> CGRect {

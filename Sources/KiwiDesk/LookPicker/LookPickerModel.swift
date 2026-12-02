@@ -49,6 +49,11 @@ final class LookPickerModel: ObservableObject {
     /// again only when the settings change under it (#3719); a
     /// rename keeps its card's.
     @Published var desks: [LookCardDesk?]
+    /// Each card's shelf, the live bars wearing its look (#3777),
+    /// taken with its desk.
+    @Published var shelves: [LookCardShelfView?] = []
+    /// Each card's rings, the live focus rings wearing its look.
+    @Published var rings: [LookCardRingsView?] = []
     /// Each card's picture, decoded once (#3478).
     let pictures: LookPickerPictures
 
@@ -92,6 +97,14 @@ final class LookPickerModel: ObservableObject {
     /// Card `index`'s desk, nil where none was taken.
     func desk(_ index: Int) -> LookCardDesk? {
         desks.indices.contains(index) ? desks[index] : nil
+    }
+
+    func shelf(_ index: Int) -> LookCardShelfView? {
+        shelves.indices.contains(index) ? shelves[index] : nil
+    }
+
+    func rings(_ index: Int) -> LookCardRingsView? {
+        rings.indices.contains(index) ? rings[index] : nil
     }
 
     /// `repeated` is the key held down: a step wraps on a fresh

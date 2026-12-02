@@ -35,9 +35,17 @@ extension ShelfOverlay {
             )
         )
         panel.onPress = { [weak self] in self?.onPress($0, $1) }
+        makeViews()
+        panel.contentView = root
+        return panel
+    }
+
+    /// The root, the content and the strip's views, made once: a
+    /// panel's or a hosted shelf's (#3777).
+    func makeViews() {
+        guard content.superview == nil else { return }
         root.wantsLayer = true
         root.layer?.masksToBounds = true
-        panel.contentView = root
         content.wantsLayer = true
         content.layer?.masksToBounds = true
         root.addSubview(content)
@@ -54,6 +62,5 @@ extension ShelfOverlay {
         handle.isHidden = true
         handle.onHover = { [weak self] in self?.setDividerHovered($0) }
         stripView.addSubview(handle)
-        return panel
     }
 }

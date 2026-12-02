@@ -141,6 +141,11 @@ struct LayoutBoundsRoutingTests {
         // menu bar, a containment box read for its top edge alone;
         // its region is `layoutBounds(on:for:settings:)`.
         "App/KiwiCore+LookCardDesk.swift": 1,
+        // The card's shelf (#3777) measures its strips on the
+        // visible frame, as `updateBars` does — the shelves are
+        // what the layout region is carved from — and maps the
+        // same box the desk does.
+        "App/KiwiCore+LookCardShelf.swift": 2,
     ]
 
     @Test("Only the allowlisted files read raw display bounds")

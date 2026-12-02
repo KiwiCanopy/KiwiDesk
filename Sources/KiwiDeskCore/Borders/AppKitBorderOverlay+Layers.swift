@@ -1,7 +1,7 @@
 import AppKit
 
 /// The ring's glow and sheen layers, rebuilt on every render.
-extension AppKitBorderOverlay {
+extension BorderRingLayers {
     /// Renders outer glow halo from filled silhouette (#358, #533).
     func applyGlow(
         geometry: BorderGeometry,
