@@ -41,12 +41,15 @@ struct LookCardScene: View {
             if let rings {
                 LookCardRingsHost(rings: rings)
                     .frame(width: size.width, height: size.height)
+                    // A settings change hands a new view: remount.
+                    .id(ObjectIdentifier(rings))
             }
             // Above the windows, as the shelf's panel sits above
             // every window on the desk (#3777).
             if let shelf {
                 LookCardShelfHost(shelf: shelf)
                     .frame(width: size.width, height: size.height)
+                    .id(ObjectIdentifier(shelf))
             }
         }
         .frame(width: size.width, height: size.height)

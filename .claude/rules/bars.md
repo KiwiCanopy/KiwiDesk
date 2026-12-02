@@ -1116,8 +1116,8 @@ the region the windows fill (`LookCardShelfTests` ▸
   scans for one.
 - **A card's bar names an app, never a window**: its App Bar items
   carry no title (#3719, `LookCardShelfTests` ▸ `namesTheApp`),
-  and neither does the Space Bar's front-app segment, which is
-  review's; an Auto bar draws as if revealed (owner 2026-12-02,
+  and neither does the Space Bar's front-app segment
+  (`LookCardShelfTests` ▸ `frontAppNamesTheApp`); an Auto bar draws as if revealed (owner 2026-12-02,
   `LookCardShelfTests` ▸ `autoShowsRevealed`).
 
 ## The pocket is a shelf section (#2678)

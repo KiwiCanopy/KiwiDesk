@@ -11,14 +11,14 @@ public final class SpaceBarManager {
         public var display: DisplayID { placement.display }
         public let items: [SpaceBarOverlay.Item]
         /// Trailing front-app segment app data.
-        let frontApp: SpaceBarItemView.App?
+        var frontApp: SpaceBarItemView.App?
         /// Window ID associated with the front-app segment
         /// (`showsTitle(of:)`).
         let frontWindow: WindowID?
         public let strip: CGRect
         public let style: SpaceBarLook
         /// Mark indicator colors (#429, `StickyStyle`, `FloatingStyle`).
-        let stateMarkColors: StateMarkColors
+        var stateMarkColors: StateMarkColors
 
         init(
             placement: PlacementID,
@@ -150,13 +150,7 @@ public final class SpaceBarManager {
             overlay.hide()
         }
         for bar in valid {
-            overlay(for: bar.placement).show(
-                items: bar.items,
-                frontApp: bar.frontApp,
-                strip: bar.strip,
-                style: bar.style,
-                stateMarkColors: bar.stateMarkColors
-            )
+            overlay(for: bar.placement).show(bar)
         }
     }
 
@@ -289,5 +283,19 @@ public final class SpaceBarManager {
         }
         overlays[placement] = overlay
         return overlay
+    }
+}
+
+extension SpaceBarOverlay {
+    /// Shows `bar` as placed: the live manager's draw and a look
+    /// card's alike (#3777).
+    func show(_ bar: SpaceBarManager.Bar) {
+        show(
+            items: bar.items,
+            frontApp: bar.frontApp,
+            strip: bar.strip,
+            style: bar.style,
+            stateMarkColors: bar.stateMarkColors
+        )
     }
 }

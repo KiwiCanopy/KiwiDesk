@@ -137,15 +137,7 @@ public final class AppBarManager {
             overlay.hide()
         }
         for bar in valid {
-            let overlay = overlay(for: bar.placement)
-            overlay.show(
-                items: bar.items,
-                activeIndex: bar.activeIndex,
-                strip: bar.strip,
-                style: bar.style,
-                capAxis: bar.capAxis,
-                space: bar.space
-            )
+            overlay(for: bar.placement).show(bar)
         }
     }
 
@@ -199,5 +191,20 @@ public final class AppBarManager {
         }
         overlays[placement] = overlay
         return overlay
+    }
+}
+
+extension AppBarOverlay {
+    /// Shows `bar` as placed: the live manager's draw and a look
+    /// card's alike (#3777).
+    func show(_ bar: AppBarManager.Bar) {
+        show(
+            items: bar.items,
+            activeIndex: bar.activeIndex,
+            strip: bar.strip,
+            style: bar.style,
+            capAxis: bar.capAxis,
+            space: bar.space
+        )
     }
 }

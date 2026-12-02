@@ -48,7 +48,7 @@ extension KiwiCore {
         for plan in plans {
             var sections: [ShelfOverlay.Section] = []
             if let items,
-                let bar = placedSpaceBar(
+                var bar = placedSpaceBar(
                     items,
                     placement: placementID,
                     plan: plan,
@@ -59,16 +59,10 @@ extension KiwiCore {
                 )
             {
                 // The segment names the app, never its window.
-                var front = bar.frontApp
-                front?.title = nil
+                bar.frontApp?.title = nil
+                bar.stateMarkColors = stateMarkColors(in: shown)
                 let overlay = SpaceBarOverlay()
-                overlay.show(
-                    items: bar.items,
-                    frontApp: front,
-                    strip: bar.strip,
-                    style: bar.style,
-                    stateMarkColors: stateMarkColors(in: shown)
-                )
+                overlay.show(bar)
                 view.keep(overlay)
                 overlay.section.map { sections.append($0) }
             }
@@ -76,14 +70,7 @@ extension KiwiCore {
                 let bar = placedBar(app, placement: placementID, plan: plan)
             {
                 let overlay = AppBarOverlay()
-                overlay.show(
-                    items: bar.items,
-                    activeIndex: bar.activeIndex,
-                    strip: bar.strip,
-                    style: bar.style,
-                    capAxis: bar.capAxis,
-                    space: bar.space
-                )
+                overlay.show(bar)
                 view.keep(overlay)
                 overlay.section.map { sections.append($0) }
             }
