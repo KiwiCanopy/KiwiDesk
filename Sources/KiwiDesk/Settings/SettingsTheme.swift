@@ -55,8 +55,8 @@ enum SettingsTheme {
     static let lookGround = token(light: 0x0D_0D_12, dark: 0x0D_0D_12)
     static let lookWindow = token(light: 0xE8_E6_EE, dark: 0xE8_E6_EE)
     /// The look picker's glass drop (#3777): its body, edge, deepest.
-    static let dropBody = token(light: 0x7F_8A_84, dark: 0x7F_8A_84)
-    static let dropEdge = token(light: 0x3E_49_44, dark: 0x3E_49_44)
+    static let dropBody = token(light: 0xB4_BD_B8, dark: 0xB4_BD_B8)
+    static let dropEdge = token(light: 0x76_81_7B, dark: 0x76_81_7B)
     static let dropDeep = token(light: 0x16_20_1B, dark: 0x16_20_1B)
     static let lookWindowLine = token(
         light: 0xC9_C7_D0,

@@ -88,7 +88,7 @@ extension LookPickerDropView {
                 ink.withAlphaComponent(0.06),
                 NSColor(SettingsTheme.dropBody).withAlphaComponent(0.2),
                 NSColor(SettingsTheme.dropEdge).withAlphaComponent(0.19),
-                deep.withAlphaComponent(increaseContrast ? 0.5 : 0.32),
+                deep.withAlphaComponent(increaseContrast ? 0.4 : 0.2),
             ].map(\.cgColor)
         }
     }
