@@ -24,6 +24,8 @@ struct LookPickerRow: View {
                     spaceLabels: model.spaceLabels,
                     activeSpace: model.activeSpace,
                     desk: model.desk(index),
+                    shelf: model.shelf(index),
+                    rings: model.rings(index),
                     geometry: geometry,
                     distance: d
                 )
@@ -108,6 +110,8 @@ private struct LookPickerRowItem: View {
     let spaceLabels: [SpaceGlyph]
     let activeSpace: Int
     let desk: LookCardDesk?
+    let shelf: LookCardShelfView?
+    let rings: LookCardRingsView?
     let geometry: LookPickerGeometry
     let distance: Int
 
@@ -126,6 +130,8 @@ private struct LookPickerRowItem: View {
             spaceLabels: spaceLabels,
             activeSpace: activeSpace,
             desk: desk,
+            shelf: shelf,
+            rings: rings,
             scale: geometry.scale,
             size: card.size
         )

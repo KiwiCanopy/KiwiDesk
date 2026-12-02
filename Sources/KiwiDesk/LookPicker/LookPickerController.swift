@@ -27,6 +27,10 @@ final class LookPickerController: NSObject {
     /// Seam for KiwiDesk's Reduce Motion (#3252), read once per
     /// opening and handed to the view.
     var reduceMotion: () -> Bool = { ReduceMotion.isOn }
+    /// Whether the drop draws its stronger outline (#3777).
+    var increaseContrast: () -> Bool = {
+        NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+    }
     var reduceMotionNow = false
     /// Where this opening draws, which the wave starts from.
     var geometry = LookPickerGeometry(screen: .zero, menuBar: 0)
@@ -122,6 +126,8 @@ final class LookPickerController: NSObject {
         guard let model, model.phase == .browsing else { return }
         model.settings = settings
         model.desks = desks(for: model.cards, over: settings)
+        model.shelves = shelves(for: model.cards, on: model.desks, settings)
+        model.rings = rings(for: model.cards, on: model.desks, settings)
     }
 
     /// Closes at once, the puddle included; nothing is undone. A
@@ -184,6 +190,8 @@ final class LookPickerController: NSObject {
                 screen: core.screenNumber(of: screen)
             )
         )
+        model.shelves = shelves(for: entries, on: model.desks, settings)
+        model.rings = rings(for: entries, on: model.desks, settings)
         wire(model)
         return model
     }
@@ -195,6 +203,40 @@ final class LookPickerController: NSObject {
         over settings: TilingSettings
     ) -> [LookCardDesk?] {
         cards.map { core.lookCardDesk(wearing: $0.painted(over: settings)) }
+    }
+
+    /// Each card's shelf over its desk, the live bars' own views
+    /// (#3777), each mapping its desk's screen.
+    private func shelves(
+        for cards: [LookPickerEntry],
+        on desks: [LookCardDesk?],
+        _ settings: TilingSettings
+    ) -> [LookCardShelfView?] {
+        zip(cards, desks).map { card, desk in
+            desk.flatMap {
+                core.lookCardShelf(
+                    on: $0,
+                    wearing: card.painted(over: settings)
+                )
+            }
+        }
+    }
+
+    /// Each card's rings over its desk, the live rings' own drawing
+    /// (#3777).
+    private func rings(
+        for cards: [LookPickerEntry],
+        on desks: [LookCardDesk?],
+        _ settings: TilingSettings
+    ) -> [LookCardRingsView?] {
+        zip(cards, desks).map { card, desk in
+            desk.flatMap {
+                core.lookCardRings(
+                    on: $0,
+                    wearing: card.painted(over: settings)
+                )
+            }
+        }
     }
 
     /// `space`'s place among the Space Bar labels `config` draws,

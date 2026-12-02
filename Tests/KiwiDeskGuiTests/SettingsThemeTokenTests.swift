@@ -89,6 +89,11 @@ struct SettingsThemeTokenTests {
             0xEA_F3_EE,
             SettingsTheme.plateInk
         ),
+        // The look picker's glass drop (#3777): fixed, as it falls
+        // on a desk, never the window's appearance.
+        Pin("dropBody", 0xB4_BD_B8, 0xB4_BD_B8, SettingsTheme.dropBody),
+        Pin("dropEdge", 0x76_81_7B, 0x76_81_7B, SettingsTheme.dropEdge),
+        Pin("dropDeep", 0x16_20_1B, 0x16_20_1B, SettingsTheme.dropDeep),
         // A look's picture (#1740): fixed in both modes, since
         // the picture is a desk, as `previewPlate`'s.
         Pin(

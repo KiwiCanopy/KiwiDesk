@@ -126,6 +126,11 @@ struct SettingsAnchorIdentityTests {
         // out before the next one fades in. Not a Settings
         // destination, so nothing there is a reveal target.
         "LookPickerCaption.swift": 1,
+        // Mount identity (#3777): a look card's Core shelf and
+        // rings remount when a settings change hands new views
+        // (`LookCardChromeHostTests`). Not a Settings destination,
+        // so nothing there is a reveal target.
+        "LookCardScene.swift": 2,
         // Scroll identity: Jump to window scrolls its selected
         // row into view (#1875). Not a Settings destination, so
         // nothing there is a reveal target.

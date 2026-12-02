@@ -183,29 +183,8 @@ final class ShelfManager {
     /// Re-lays one shelf from what its sections drew.
     func relayout(_ key: Key) {
         guard !holdsRelayout, let shelf = last[key] else { return }
-        var sections: [ShelfOverlay.Section] = []
-        if let space = shelf.space, space.isVisible,
-            let slot = space.shownStrip
-        {
-            sections.append(
-                .init(
-                    view: space.root,
-                    slot: slot,
-                    plate: space.plateFrame,
-                    content: space.contentFrame
-                )
-            )
-        }
-        if let app = shelf.app, app.isVisible, let slot = app.shownStrip {
-            sections.append(
-                .init(
-                    view: app.root,
-                    slot: slot,
-                    plate: app.plateFrame,
-                    content: app.contentFrame
-                )
-            )
-        }
+        let sections = [shelf.space?.section, shelf.app?.section]
+            .compactMap { $0 }
         let overlay = overlays[key] ?? ShelfOverlay()
         overlays[key] = overlay
         #if DEBUG

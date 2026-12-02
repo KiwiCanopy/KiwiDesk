@@ -27,6 +27,9 @@ final class LookPickerReveal: ObservableObject {
     static let squashHold: TimeInterval = 0.08
     /// The sink and its ripple.
     static let sink: TimeInterval = 0.24
+    /// The ripple's fade, outlasting the sink into the wave's start
+    /// (#3777); past about 0.35 s two rings compete.
+    static let rippleFade: TimeInterval = 0.3
     /// From the sink's start to the wave's, so the drop is gone first.
     static let waveLead: TimeInterval = 0.2
     static let blurIn: TimeInterval = 0.18

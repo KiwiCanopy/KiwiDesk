@@ -15,6 +15,11 @@ struct LookCardScene: View {
     /// The focused Space's place among `spaceLabels`.
     let activeSpace: Int
     let desk: LookCardDesk?
+    /// The live bars wearing the look (#3777); nil where the look
+    /// draws no bar. With no desk, the schematic draws instead.
+    var shelf: LookCardShelfView?
+    /// The live rings wearing the look (#3777); nil draws none.
+    var rings: LookCardRingsView?
     let scale: CGFloat
     /// The card's size; its height is also the ground's haze reach.
     let size: CGSize
@@ -22,33 +27,53 @@ struct LookCardScene: View {
     var body: some View {
         ZStack {
             LookGround(settings: settings, reach: size.height * 0.9)
-            HomeCardBarsTile(
-                settings: settings,
-                pocketStands: false,
-                spaceCount: spaceLabels.count,
-                scale: scale * Self.barScale,
-                spaceLabels: spaceLabels,
-                activeSpace: activeSpace,
-                appArt: nil,
-                drawsChrome: false,
-                aspect: size.width / max(size.height, 1)
-            )
-            .environment(
-                \.schematicPalette,
-                HomeCardPlate.darkPalette(settings)
-            )
+            // No focused Space: no desk to measure a shelf on.
+            if desk == nil {
+                schematicBars
+            }
             if let desk {
                 LookCardWindows(
-                    settings: settings,
                     desk: desk,
                     scale: scale,
                     size: size
                 )
             }
+            if let rings {
+                LookCardRingsHost(rings: rings)
+                    .frame(width: size.width, height: size.height)
+                    // A settings change hands a new view: remount.
+                    .id(ObjectIdentifier(rings))
+            }
+            // Above the windows, as the shelf's panel sits above
+            // every window on the desk (#3777).
+            if let shelf {
+                LookCardShelfHost(shelf: shelf)
+                    .frame(width: size.width, height: size.height)
+                    .id(ObjectIdentifier(shelf))
+            }
         }
         .frame(width: size.width, height: size.height)
         .clipped()
         .accessibilityHidden(true)
+    }
+
+    /// The schematic bars, where Core has no desk for the card.
+    private var schematicBars: some View {
+        HomeCardBarsTile(
+            settings: settings,
+            pocketStands: false,
+            spaceCount: spaceLabels.count,
+            scale: scale * Self.barScale,
+            spaceLabels: spaceLabels,
+            activeSpace: activeSpace,
+            appArt: nil,
+            drawsChrome: false,
+            aspect: size.width / max(size.height, 1)
+        )
+        .environment(
+            \.schematicPalette,
+            HomeCardPlate.darkPalette(settings)
+        )
     }
 
     /// Schematic points per card point: the bars tile draws a live
@@ -57,10 +82,8 @@ struct LookCardScene: View {
 }
 
 /// The desk's windows, back to front, each at its frame mapped from
-/// the screen below the menu bar onto the card. The focused one
-/// wears the look's ring, the rest its unfocused ring where on.
+/// the screen below the menu bar onto the card.
 struct LookCardWindows: View {
-    let settings: TilingSettings
     let desk: LookCardDesk
     let scale: CGFloat
     let size: CGSize
@@ -70,12 +93,10 @@ struct LookCardWindows: View {
             ForEach(desk.windows, id: \.id) { window in
                 let rect = mapped(window.frame)
                 LookCardWindow(
-                    settings: settings,
                     name: window.appName,
                     icon: window.bundleID.map {
                         AppIconCache.shared.icon(forBundleID: $0)
                     },
-                    focused: window.focused,
                     scale: scale
                 )
                 .frame(width: rect.width, height: rect.height)
@@ -104,21 +125,16 @@ struct LookCardWindows: View {
 }
 
 /// One window: a title strip with its app's icon and name over light
-/// paper,
-/// and the ring outside its edge, reaching into the gap as the
-/// desk's ring does.
+/// paper. Its ring is the desk's own, drawn over the windows by
+/// `LookCardRingsView` (#3777).
 struct LookCardWindow: View {
-    let settings: TilingSettings
     let name: String
     /// The app's icon, nil where none is known: the strip then shows
     /// the name alone (#3769).
     var icon: NSImage?
-    let focused: Bool
     let scale: CGFloat
 
     var body: some View {
-        let border = settings.borderStyle
-        let ring = ringWidth
         GeometryReader { box in
             VStack(spacing: 0) {
                 titleStrip(width: box.size.width)
@@ -126,44 +142,12 @@ struct LookCardWindow: View {
             }
             .clipShape(windowShape)
         }
-        .overlay {
-            Group {
-                if focused, border.enabled {
-                    ringShape.strokeBorder(
-                        SheenPaint.style(
-                            border.focusedColor,
-                            sheen: border.sheen
-                        ),
-                        lineWidth: ring
-                    )
-                } else if !focused, border.unfocusedEnabled {
-                    ringShape.strokeBorder(
-                        Color(kiwiHex: border.unfocusedColor),
-                        lineWidth: ring
-                    )
-                }
-            }
-            .padding(-ring)
-        }
     }
 
     /// The window keeps macOS's rounded corners; a square look
     /// squares only its ring (#3038 ▸ Ruling, Corners).
     private var windowShape: RoundedRectangle {
         RoundedRectangle(cornerRadius: Self.windowRadius * scale)
-    }
-
-    /// The ring's outer edge, round with the window's corner grown
-    /// by the ring's width.
-    private var ringShape: RoundedRectangle {
-        RoundedRectangle(
-            cornerRadius: settings.borderStyle.cornerStyle == .square
-                ? 0 : Self.windowRadius * scale + ringWidth
-        )
-    }
-
-    private var ringWidth: CGFloat {
-        max(1, settings.borderStyle.clampedWidth * scale)
     }
 
     /// The app's name on one line, cut at its end, and no name

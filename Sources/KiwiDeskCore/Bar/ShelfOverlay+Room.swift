@@ -188,7 +188,11 @@ extension ShelfOverlay {
     /// Sizes the panel to `wanted` (strip coordinates) and offsets
     /// the content so the strip stays where it is on screen.
     private func placeRoom(_ wanted: CGRect, strip: CGRect) {
-        guard let panel else { return }
+        guard let panel else {
+            // A hosted shelf's root is its strip, its host's to place.
+            if hosted { placeHostedRoom(strip: strip) }
+            return
+        }
         // A window frame is whole points; widened to them, the
         // content stays put on screen.
         let frame = wanted.offsetBy(dx: strip.minX, dy: strip.minY).integral
@@ -203,5 +207,10 @@ extension ShelfOverlay {
             primaryHeight: GeometryUtils.primaryHeight
         )
         if panel.frame != target { panel.setFrame(target, display: true) }
+    }
+
+    private func placeHostedRoom(strip: CGRect) {
+        root.setFrameSize(strip.size)
+        content.frame = CGRect(origin: .zero, size: strip.size)
     }
 }

@@ -39,7 +39,8 @@ extension KiwiCore {
         space: Space,
         settings: TilingSettings
     ) -> AppBarContent? {
-        guard let host = barHost(for: space) else { return nil }
+        guard let host = barHost(for: space, settings: settings)
+        else { return nil }
         let style = host.resolvedBar(
             global: settings.appBarGlobalLook
         )

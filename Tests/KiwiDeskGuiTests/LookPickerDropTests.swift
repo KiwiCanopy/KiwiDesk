@@ -96,6 +96,24 @@ struct LookPickerDropTests {
         #expect(view.ripple.opacity == 0)
     }
 
+    @Test("the fall starts above the card, never from the corner")
+    func fallStartsAbove() throws {
+        let (controller, _) = shown(reduceMotion: false)
+        defer { controller.close() }
+        let view = try #require(controller.dropView)
+        // The drop's first place drawn, as the open picker has it.
+        view.display()
+        CATransaction.flush()
+        try wear(controller)
+        let fall = try #require(
+            view.drop.animation(forKey: "position") as? CABasicAnimation
+        )
+        let from = try #require((fall.fromValue as? NSValue)?.pointValue)
+        let to = view.drop.position
+        #expect(from.x == to.x)
+        #expect(from.y == to.y + LookPickerReveal.dropHeight)
+    }
+
     @Test("under Reduce Motion the drop never moves")
     func reduceMotionStill() throws {
         let (controller, later) = shown(reduceMotion: true)
@@ -113,7 +131,10 @@ struct LookPickerDropTests {
         let view = LookPickerDropView(
             frame: NSRect(x: 0, y: 0, width: 800, height: 600)
         )
-        view.prepare(landingAt: CGPoint(x: 400, y: 300))
+        view.prepare(
+            landingAt: CGPoint(x: 400, y: 300),
+            increaseContrast: false
+        )
         view.fall(reduceMotion: true)
         #expect(view.drop.opacity == 1)
         view.squash(reduceMotion: true)
@@ -122,5 +143,36 @@ struct LookPickerDropTests {
         #expect(view.drop.opacity == 0)
         #expect(view.drop.animationKeys() == nil)
         #expect(view.ripple.animationKeys() == nil)
+        #expect(view.ripple.opacity == 0)
+    }
+
+    @Test("the ripple holds, then fades past the sink")
+    func rippleFades() throws {
+        let view = LookPickerDropView(
+            frame: NSRect(x: 0, y: 0, width: 800, height: 600)
+        )
+        view.prepare(
+            landingAt: CGPoint(x: 400, y: 300),
+            increaseContrast: false
+        )
+        view.sink(reduceMotion: false)
+        let fade = try #require(
+            view.ripple.animation(forKey: "opacity") as? CAKeyframeAnimation
+        )
+        #expect(fade.duration == LookPickerReveal.rippleFade)
+        #expect(fade.duration > LookPickerReveal.sink)
+        #expect(view.ripple.opacity == 0)
+    }
+
+    @Test("Increase Contrast strengthens the drop's outline")
+    func contrastOutline() {
+        let view = LookPickerDropView(
+            frame: NSRect(x: 0, y: 0, width: 800, height: 600)
+        )
+        let point = CGPoint(x: 400, y: 300)
+        view.prepare(landingAt: point, increaseContrast: false)
+        let plain = view.rim.lineWidth
+        view.prepare(landingAt: point, increaseContrast: true)
+        #expect(view.rim.lineWidth > plain)
     }
 }

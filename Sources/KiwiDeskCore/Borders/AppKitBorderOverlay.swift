@@ -11,23 +11,14 @@ final class AppKitBorderOverlay: BorderOverlayBackend {
         panel?.orderOut(nil)
     }
 
-    /// Holds the ring's layers where the ring sits in its panel,
-    /// which may be larger than the ring while it moves (#1937).
-    private let container = CALayer()
+    /// The ring's drawing, shared with a look card's (#3777); its
+    /// container sits where the ring sits in its panel, which may
+    /// be larger than the ring while it moves (#1937).
+    let ring = BorderRingLayers()
+    private var container: CALayer { ring.container }
     /// The panel's placement, shared with both marks (#1956, #2531).
     private let placement: PanelPlacement
-    let shape = CAShapeLayer()
-    /// Secondary shadow layer stacked under ring for edge bloom density
-    /// (#533).
-    let glowBoost = CAShapeLayer()
-    /// The sheen ramp over the stroke (#1644), masked to it, so
-    /// the bloom below keeps the plain stroke's shadow.
-    let sheen = CAGradientLayer()
-    let sheenMask = CAShapeLayer()
-    /// Cut the bloom's interior out of the two shadow layers, so
-    /// an above-order glow never paints over its window.
-    let shapeGlowMask = CAShapeLayer()
-    let boostGlowMask = CAShapeLayer()
+    var shape: CAShapeLayer { ring.shape }
 
     /// Stacks relative to the target window: `below` preserves
     /// popover occlusion (#320), `above` is `draw_order` front.
@@ -94,11 +85,7 @@ final class AppKitBorderOverlay: BorderOverlayBackend {
 
     /// The cut-out each glow shadow layer is masked with, nil for
     /// a layer drawing unmasked.
-    var glowMaskPaths: [CGPath?] {
-        [shape, glowBoost].map {
-            ($0.mask as? CAShapeLayer)?.path
-        }
-    }
+    var glowMaskPaths: [CGPath?] { ring.glowMaskPaths }
 
     /// Public CGWindowList read of `window`'s layer.
     nonisolated static func windowLayer(
@@ -134,30 +121,11 @@ final class AppKitBorderOverlay: BorderOverlayBackend {
         )
         let frame = placement.place(panel, at: ring, room: room)
         container.frame = ring.offsetBy(dx: -frame.minX, dy: -frame.minY)
-        let bounds = CGRect(
-            origin: .zero,
-            size: geometry.overlayFrame.size
+        self.ring.draw(
+            geometry: geometry,
+            colorHex: colorHex,
+            scale: screen?.backingScaleFactor ?? 2
         )
-        shape.frame = bounds
-        let inset = geometry.glowMargin + geometry.lineWidth / 2
-        let rect = bounds.insetBy(dx: inset, dy: inset)
-        shape.path = CGPath(
-            roundedRect: rect,
-            cornerWidth: geometry.cornerRadius,
-            cornerHeight: geometry.cornerRadius,
-            transform: nil
-        )
-        shape.lineWidth = geometry.lineWidth
-        // Under the sheen the ramp is the stroke: a second one
-        // beneath would stack a translucent colour's alpha.
-        shape.strokeColor =
-            geometry.sheen != 0
-            ? NSColor.clear.cgColor
-            : NSColor(kiwiHex: colorHex).cgColor
-        shape.fillColor = NSColor.clear.cgColor
-        shape.contentsScale = screen?.backingScaleFactor ?? 2
-        applyGlow(geometry: geometry, rect: rect, colorHex: colorHex)
-        applySheen(geometry: geometry, rect: rect, colorHex: colorHex)
         CATransaction.commit()
     }
 
@@ -266,13 +234,16 @@ final class AppKitBorderOverlay: BorderOverlayBackend {
         ]
         let view = NSView()
         view.wantsLayer = true
-        // Boost below the ring so the stacked bloom never paints
-        // over the crisp stroke.
         view.layer?.addSublayer(container)
-        container.addSublayer(glowBoost)
-        container.addSublayer(shape)
-        container.addSublayer(sheen)
         panel.contentView = view
         return panel
+    }
+}
+
+extension AppKitBorderOverlay {
+    var orderedPanelNumber: CGWindowID? {
+        guard isOrderedIn, let number = panelNumber, number > 0
+        else { return nil }
+        return CGWindowID(exactly: number)
     }
 }

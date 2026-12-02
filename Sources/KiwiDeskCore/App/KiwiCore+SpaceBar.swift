@@ -26,18 +26,22 @@ extension KiwiCore {
         placement: PlacementID,
         plan: ShelfPlan,
         appBarShows: Bool,
-        style: SpaceBarLook
+        style: SpaceBarLook,
+        marks: StateMarkColors,
+        namesWindow: Bool
     ) -> SpaceBarManager.Bar? {
         guard let slot = plan.arrangement.space else { return nil }
         var placed = style
         placed.alignment = slot.alignment
-        let front =
+        var front =
             appBarShows
             ? nil
             : frontApp(
                 showing: state.workspaces.activeSpace(on: placement),
                 style: style
             )
+        // A look card's segment names the app alone (#3719).
+        if !namesWindow { front?.app.title = nil }
         return SpaceBarManager.Bar(
             placement: placement,
             items: items,
@@ -45,17 +49,23 @@ extension KiwiCore {
             frontWindow: front?.window,
             strip: plan.segment(slot),
             style: placed,
-            stateMarkColors: stateMarkColors
+            stateMarkColors: marks
         )
     }
 
     /// The three marks' colours the Space Bar's badges take
     /// (#429, #2671).
     var stateMarkColors: StateMarkColors {
+        stateMarkColors(in: tiler.settings)
+    }
+
+    /// The marks' colours `settings` wears, which a look card hands
+    /// its own look (#3777).
+    func stateMarkColors(in settings: TilingSettings) -> StateMarkColors {
         StateMarkColors(
-            sticky: tiler.settings.stickyStyle.color,
-            floating: tiler.settings.floatingStyle.color,
-            pocket: tiler.settings.pocketStyle.color
+            sticky: settings.stickyStyle.color,
+            floating: settings.floatingStyle.color,
+            pocket: settings.pocketStyle.color
         )
     }
 

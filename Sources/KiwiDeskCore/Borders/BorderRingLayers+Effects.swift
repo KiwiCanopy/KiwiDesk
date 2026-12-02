@@ -1,7 +1,7 @@
 import AppKit
 
-/// The ring's glow and sheen layers, rebuilt on every render.
-extension AppKitBorderOverlay {
+/// The ring's glow and sheen, redrawn on every render.
+extension BorderRingLayers {
     /// Renders outer glow halo from filled silhouette (#358, #533).
     func applyGlow(
         geometry: BorderGeometry,
@@ -92,13 +92,5 @@ extension AppKitBorderOverlay {
             hex: colorHex,
             strength: geometry.sheen
         )
-    }
-}
-
-extension AppKitBorderOverlay {
-    var orderedPanelNumber: CGWindowID? {
-        guard isOrderedIn, let number = panelNumber, number > 0
-        else { return nil }
-        return CGWindowID(exactly: number)
     }
 }
