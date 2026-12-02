@@ -146,7 +146,6 @@ lands on the first after a Save. On another setup of that count the
 pin follows that lower number
 ([#3647](https://github.com/KiwiCanopy/KiwiDesk/issues/3647)).
 
-:::unreleased
 A pair of twins and a twin used alone are setups of two different
 screen counts, and a profile keeps a separate arrangement for each
 count ([#3644](https://github.com/KiwiCanopy/KiwiDesk/issues/3644)).
@@ -157,7 +156,6 @@ Screen 1, as it does for any missing screen. Which twin you keep
 connected makes no difference: the arrangement **Use** or a Save
 keeps for a twin used alone serves both, and a Screen pin of the
 pair's second number never reaches it.
-:::
 The same holds for a split: both twins draw the lower number's, and
 the higher number's own split shows only on a setup where that
 number has a screen of its own. At the upgrade, a split is kept
@@ -719,7 +717,6 @@ first Desktop switch on that screen leaves them behind, and the
 Desktop shown uses the override, then the global value, until you
 resize again.
 
-:::unreleased
 Config Issues lists a value `init.lua` sets that the stored config
 replaces only where the `init.lua` run changed it
 ([#3615](https://github.com/KiwiCanopy/KiwiDesk/issues/3615)): the
@@ -731,4 +728,3 @@ nothing until the next load, and a value a built-in layout replaces,
 rather than a profile or `gui.json`, lists nothing either. A row names the file the load
 re-applied; a Desktop bound to another profile loads that profile
 after, so on that Desktop the screen shows the other profile's value.
-:::

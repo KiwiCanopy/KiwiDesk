@@ -1126,14 +1126,12 @@ reference](lua-reference.md#bind_profile_to_desktop)).
 Settings lists them: the connected one first, then by screen count,
 then by the screens' names.
 
-:::unreleased
 `set_default_profile` takes a screen count after the name
 (`kiwidesk set_default_profile Desk 1`), and a blank name clears
 that count's default (`kiwidesk set_default_profile "" 2`);
 `list_profiles` and
 `list_monitor_sets` report screen counts
 ([Lua reference](lua-reference.md#save_profile-load_profile-delete_profile-set_default_profile)).
-:::
 
 `forget_monitor_set` takes every screen fingerprint of one stored
 screen setup, as `list_monitor_sets` prints them
@@ -1559,7 +1557,6 @@ changed (`rule_profiles`):
 kiwidesk keep_settings /settings/border/width
 ```
 
-:::unreleased
 A touched leaf whose value has no effect, or plays as another, on
 some screen or in some layout carries an `effect`: a `reason` and,
 where it plays as another value, `plays_as`. The first set covers
@@ -1581,7 +1578,6 @@ kiwidesk kiwishelf.set_reveal_style grow
 # note: /settings/kiwishelf/reveal_style: grow plays as unfold: \
 #   a boxed background draws no plate to grow from.
 ```
-:::
 
 `revert_settings` is its twin: it puts those ids back to the value
 the live profile or its shared look stores, applied live, and

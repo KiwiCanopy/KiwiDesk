@@ -2223,7 +2223,6 @@ a float, from either side. The row is
 called *Wrap around*; its key stays `focus_wrap`, since a rename
 would owe a crossing for a label.
 
-:::unreleased
 **Under *All screens* a row's swap moves its window over, and
 nothing comes back
 ([#3756](https://github.com/KiwiCanopy/KiwiDesk/issues/3756),
@@ -2239,7 +2238,6 @@ is a screen move's, so a screen showing a full-screen Space
 refuses it as `move_to_display` does, where focus would still
 hop: a window filed there is hidden at once. A sticky window
 keeps the trade, as ruled.
-:::
 
 The three switches cross to the default, All screens, whatever
 they stored, and a one-shot step drops them from every file (owner

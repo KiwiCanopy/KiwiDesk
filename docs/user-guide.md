@@ -508,12 +508,10 @@ keeps its slot and tiles back when it leaves fullscreen.
 **The pills.** Focusing or swapping toward an edge with no window
 there bounces the ring; the window never moves.
 
-:::unreleased
 With Wrap around set to This screen or All screens, focus and
 swap go round instead; the ring bounces only where there is
 nowhere to go — with Wrap around Off, or across a Scrolling or
 Monocle row.
-:::
 
 A refused resize bounces and shows a frosted pill:
 
@@ -782,7 +780,6 @@ that overflows.
 
 ### One Profile on Every Screen Setup
 
-:::unreleased
 A profile works on any number of screens: one list of Spaces, and
 an [arrangement](spaces-and-desktops.md#one-profile-every-screen-count)
 for each screen count, so plugging a screen in or unplugging one
@@ -832,7 +829,6 @@ Change where each Space goes later on Settings ▸
 setups** forgets one combination of screens; forgetting a profile's
 last setup of a screen count forgets that count's arrangement too,
 unless it is the only count the profile knows.
-:::
 
 ### Which Profile Loads
 
@@ -841,13 +837,11 @@ machine now — *"Right now: 2 screens →
 Desk (it holds this screen setup)"* — naming which rung resolved
 it; its **?** lists the rungs.
 
-:::unreleased
 While no profile of yours holds the connected screens and the
 starter setup runs, the card names **the Starter**. A profile
 running on screens it has no arrangement for reads as a suggested
 arrangement until one is kept ([One profile, every screen
 count](spaces-and-desktops.md#one-profile-every-screen-count)).
-:::
 
 The rungs, in order:
 
@@ -861,23 +855,19 @@ The rungs, in order:
 3. The **default for this screen count**, whatever screens are
    plugged in.
 
-   :::unreleased
    The default is this Mac's own: **make default** sets it, and
    saving a profile never does. When it loads after you connect
    screens, it saves them under it if it has been saved for that
    many screens; otherwise it arranges its Spaces as suggested and
    saves nothing.
-   :::
 4. With no default, a **built-in Standard** for that screen
    count, or a line saying nothing matches.
 
-   :::unreleased
    With no default, the **New Screen Setup** window asks which
    profile these screens use ([One Profile on Every Screen
    Setup](#one-profile-on-every-screen-setup)). Until you answer,
    the profile you last used here with that many screens runs,
    else the profile running now, else the Standard Spaces.
-   :::
 
 A profile saved for two *different* screens sorts after your
 exact matches but before one-screen profiles.
@@ -890,9 +880,7 @@ the loaded profile, or the Standard or temporary layout in its
 place — then every other profile, under a **For N screens**
 heading per screen count when there is more than one.
 
-:::unreleased
 A profile that knows several screen counts is listed under each.
-:::
 
 - **The top row**: saving adopts your changes into the loaded
   profile.
@@ -918,10 +906,8 @@ keeps that look as its own.
 **Save** writes to the current target and adds or refreshes the
 connected screen setup.
 
-:::unreleased
 Save works at any screen count: on screens the profile has not
 been saved for, it adds them and the arrangement shown.
-:::
 
 A screen setup the profile has no set for is itself an unsaved
 change, listed as a **Screens** row. On a temporary layout or a
@@ -956,10 +942,8 @@ a preset does not name a layout for a space, the space takes the
 layout its screen suits. Applying a preset saves it as a real,
 editable profile; presets cannot be deleted.
 
-:::unreleased
 **Your profiles** lists the profiles you saved. The starter setup
 is the one **Starter** row in the **Built-in** card below it.
-:::
 
 Presets are picked on the setup tour's Spaces step, under **Start
 with**; Profiles does not list them. Developer is the Standard at
@@ -1097,7 +1081,6 @@ It is saved as a profile named after your main screen —
 **Ultrawide**, say, or **Widescreen + 1** across two screens —
 and the same setup is always available as a preset of that name.
 
-:::unreleased
 No save writes it: while it is loaded, Save reads **Save as New
 Profile…** and keeps your changes as a profile of your own. A
 one-click change still lands in it: **Keep in Profile**, Settings'
@@ -1106,7 +1089,6 @@ Space**, the shelf's paint, a wallpaper and the setup tour.
 A change only to what `gui.json` holds — the settings
 [Saving](#saving) lists as saved while management is paused —
 reads **Save** and writes `gui.json` alone.
-:::
 
 The tour offers the same setup as **Suggested** under **Start
 with** on the Spaces step, in place of a preset of that name.
@@ -1415,23 +1397,19 @@ number](spaces-and-desktops.md#a-binding-follows-its-desktop-not-its-number).
 Under a row, the screen its Desktop is on — for a *not present*
 row, the screen it was last seen on.
 
-:::unreleased
 Where your profiles and your connected screens make more than one
 screen count, a **Screen count** menu tops the card, set to your
 connected screens; the card shows that count's bindings, and a pick
 binds a profile for that count alone ([a binding fires only for
 its profile's screen
 count](spaces-and-desktops.md#the-main-screen-chooses-the-profile)).
-:::
 
 A bound name no saved profile carries sits in a last *Couldn't
 load* group; None clears it.
 
-:::unreleased
 A binding for a screen count none of your profiles knows is listed
 under that count below the others, whichever count is picked; None
 clears it.
-:::
 
 **A binding fires when its Desktop becomes current on your main
 screen** (the one with the menu bar) and it holds a profile saved
