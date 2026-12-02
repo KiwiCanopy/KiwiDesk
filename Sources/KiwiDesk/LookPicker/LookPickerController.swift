@@ -27,6 +27,10 @@ final class LookPickerController: NSObject {
     /// Seam for KiwiDesk's Reduce Motion (#3252), read once per
     /// opening and handed to the view.
     var reduceMotion: () -> Bool = { ReduceMotion.isOn }
+    /// Whether the drop draws its stronger outline (#3777).
+    var increaseContrast: () -> Bool = {
+        NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+    }
     var reduceMotionNow = false
     /// Where this opening draws, which the wave starts from.
     var geometry = LookPickerGeometry(screen: .zero, menuBar: 0)

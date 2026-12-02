@@ -13,16 +13,19 @@ final class LookPickerDropView: NSView {
     /// The drop and its ripple; internal for the suite's reads.
     let drop = CALayer()
     let ripple = CAShapeLayer()
-    private let body = CAGradientLayer()
-    private let rim = CAShapeLayer()
-    private let outline = CAShapeLayer()
+    let body = CAGradientLayer()
+    let rim = CAShapeLayer()
+    let innerRim = CAShapeLayer()
+    let outline = CAShapeLayer()
+    let highlight = CAShapeLayer()
+    let glint = CAShapeLayer()
     /// Where it lands, in the view's own unflipped points.
     private var target = CGPoint.zero
 
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        build()
+        paint()
     }
 
     @available(*, unavailable)
@@ -40,8 +43,9 @@ final class LookPickerDropView: NSView {
 
     /// Places the drop above `point`, the card's centre in the
     /// picker's top-left coordinates, hidden.
-    func prepare(landingAt point: CGPoint) {
+    func prepare(landingAt point: CGPoint, increaseContrast: Bool) {
         matchBacking()
+        paintRims(increaseContrast: increaseContrast)
         // Its bottom, the anchor, sits half its height below the
         // centre, so the drop's middle lands on the card's.
         target = CGPoint(
@@ -106,6 +110,8 @@ final class LookPickerDropView: NSView {
         )
         animate(drop, "opacity", to: 0, .easeOut, time)
         Self.still { ripple.opacity = 1 }
+        // The ring holds, then fades just after it has spread.
+        fadeRipple(reduceMotion ? nil : LookPickerReveal.rippleFade)
         animate(
             ripple,
             "path",
@@ -116,14 +122,15 @@ final class LookPickerDropView: NSView {
             .easeOut,
             time
         )
-        animate(ripple, "opacity", to: 0, .easeOut, time)
     }
 
     /// Hand-made layers take no backing scale of their own, so each
     /// follows the window's, or a 2x screen draws them soft.
     private func matchBacking() {
         let scale = window?.backingScaleFactor ?? 2
-        for layer in [drop, ripple, body, rim, outline] {
+        for layer in [
+            drop, ripple, body, rim, innerRim, outline, highlight, glint,
+        ] {
             layer.contentsScale = scale
         }
     }
@@ -133,41 +140,6 @@ final class LookPickerDropView: NSView {
             x: target.x,
             y: target.y + LookPickerReveal.dropHeight
         )
-    }
-
-    private func build() {
-        let size = CGSize(width: Self.size, height: Self.height)
-        let ink = NSColor(SettingsTheme.plateInk)
-        drop.bounds = CGRect(origin: .zero, size: size)
-        // Scaled about its bottom, as it lands on it.
-        drop.anchorPoint = CGPoint(x: 0.5, y: 0)
-        body.frame = drop.bounds
-        body.type = .radial
-        // Its highlight at (0.34, 0.28) from the top, fading out
-        // over the drop's width.
-        body.startPoint = CGPoint(x: 0.34, y: 0.72)
-        body.endPoint = CGPoint(x: 1.34, y: 0.72 + Self.size / Self.height)
-        body.colors = [0.95, 0.25, 0.4].map {
-            ink.withAlphaComponent($0).cgColor
-        }
-        outline.path = CGPath(ellipseIn: drop.bounds, transform: nil)
-        body.mask = outline
-        rim.path = CGPath(
-            ellipseIn: drop.bounds.insetBy(dx: 0.5, dy: 0.5),
-            transform: nil
-        )
-        rim.fillColor = nil
-        rim.strokeColor = ink.withAlphaComponent(0.55).cgColor
-        rim.lineWidth = 1
-        drop.addSublayer(body)
-        drop.addSublayer(rim)
-        ripple.fillColor = nil
-        ripple.strokeColor = ink.withAlphaComponent(0.8).cgColor
-        ripple.lineWidth = 1.5
-        layer?.addSublayer(ripple)
-        layer?.addSublayer(drop)
-        drop.opacity = 0
-        ripple.opacity = 0
     }
 
     /// Animates `key` of `layer` from where it is drawn now to `value`,
@@ -187,9 +159,9 @@ final class LookPickerDropView: NSView {
         // model value, which `prepare` set this same turn and the
         // render server has not drawn: the drawn one is its first
         // place, the corner (#3777).
+        let moving = layer.animationKeys()?.contains(key) == true
         let drawn =
-            layer.animation(forKey: key) == nil
-            ? nil : layer.presentation()?.value(forKeyPath: key)
+            moving ? layer.presentation()?.value(forKeyPath: key) : nil
         motion.fromValue = drawn ?? layer.value(forKeyPath: key)
         motion.toValue = value
         motion.duration = duration
@@ -198,15 +170,29 @@ final class LookPickerDropView: NSView {
         layer.add(motion, forKey: key)
     }
 
+    /// The ring's fade: it holds near whole to mid-spread, then
+    /// goes; a nil `duration` hides it at once.
+    private func fadeRipple(_ duration: TimeInterval?) {
+        guard let duration else {
+            return Self.still { ripple.opacity = 0 }
+        }
+        let fade = CAKeyframeAnimation(keyPath: "opacity")
+        fade.values = [1, 0.85, 0]
+        fade.keyTimes = [0, 0.5, 1]
+        fade.duration = duration
+        Self.still { ripple.opacity = 0 }
+        ripple.add(fade, forKey: "opacity")
+    }
+
     /// Runs `change` with no implicit animation.
-    private static func still(_ change: () -> Void) {
+    static func still(_ change: () -> Void) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         change()
         CATransaction.commit()
     }
 
-    private static func scale(_ s: (x: CGFloat, y: CGFloat)) -> CATransform3D {
+    static func scale(_ s: (x: CGFloat, y: CGFloat)) -> CATransform3D {
         CATransform3DMakeScale(s.x, s.y, 1)
     }
 
@@ -230,8 +216,8 @@ final class LookPickerDropView: NSView {
     /// mass: (2π / response)² and 4π · fraction / response.
     static let squashStiffness: CGFloat = pow(2 * .pi / 0.12, 2)
     static let squashDamping: CGFloat = 4 * .pi * 0.55 / 0.12
-    static let size: CGFloat = 34
+    static let size: CGFloat = 40
     static let height = size * 1.3
     /// How far the sink's ripple spreads.
-    static let ripple: CGFloat = 46
+    static let ripple: CGFloat = 54
 }

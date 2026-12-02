@@ -150,6 +150,9 @@ struct ReduceMotionCensusTests {
             "gated in its own argument",
         "LookPickerDropView.swift: CASpringAnimation":
             "gated in its own argument",
+        // #3777: the ripple's fade, gated the same way.
+        "LookPickerDropView.swift: CAKeyframeAnimation":
+            "gated in its own argument",
         "LookPickerDropView.swift: CATransaction":
             "a suppression: the model value set beside its animation",
     ]

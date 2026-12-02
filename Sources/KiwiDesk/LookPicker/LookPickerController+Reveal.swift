@@ -52,7 +52,10 @@ extension LookPickerController {
             return
         }
         let drop = dropView
-        drop?.prepare(landingAt: geometry.landing)
+        drop?.prepare(
+            landingAt: geometry.landing,
+            increaseContrast: increaseContrast()
+        )
         drop?.fall(reduceMotion: reduceMotion)
         after(LookPickerReveal.fall) { [weak self] in
             guard self?.opening == current else { return }
