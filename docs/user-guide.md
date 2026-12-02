@@ -845,7 +845,8 @@ it; its **?** lists the rungs.
 While no profile of yours holds the connected screens and the
 starter setup runs, the card names **the Starter**. A profile
 running on screens it has no arrangement for reads as a suggested
-arrangement until you choose one in the New Screen Setup window.
+arrangement until one is kept ([One profile, every screen
+count](spaces-and-desktops.md#one-profile-every-screen-count)).
 :::
 
 The rungs, in order:

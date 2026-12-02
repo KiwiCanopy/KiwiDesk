@@ -218,7 +218,11 @@ shown where the window lands.
 
 The suggestion runs until an arrangement is kept: **Use** or
 **Copy…** in the [New Screen Setup
-window](user-guide.md#one-profile-on-every-screen-setup), or a Save.
+window](user-guide.md#one-profile-on-every-screen-setup), a Save, or
+the **+** on a profile's row in Settings ▸ Profiles. Moving a setup
+of a new screen count to the profile there keeps the suggestion as
+that count's arrangement, to change once those screens are
+connected.
 :::
 
 ## Every Desktop keeps its own Space, and its own windows

@@ -24472,8 +24472,13 @@ same one always wins, whichever you saved or loaded last. The fix
 is one owner, not a better tie-break. A save of the live
 arrangement (when no other profile owns the set), a create, a
 load of a profile saved for as many screens, and the Profiles
-page's **+** each hand the set to that profile and take it from every other of the same screen count,
-without asking. The page shows each profile's screen setups, so you
+page's **+** each hand the set to that profile and take it from every other profile,
+without asking. The **+** may also hand over a setup of a screen count the
+profile does not know
+([#3768](https://github.com/KiwiCanopy/KiwiDesk/issues/3768)): it
+gives the profile that count with the arrangement it would be
+suggested on those screens, since refusing the pick would only send
+you to connect them first. The page shows each profile's screen setups, so you
 can see where one went. Resolving by a recency stamp was refused,
 because it hides the state that page exists to show. The
 consequences:

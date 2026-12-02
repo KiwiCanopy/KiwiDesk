@@ -89,7 +89,8 @@ struct ScreenSetupModelTests {
         connect(core, ["A"])
         let model = makeTestModel(core: core)
         model.refreshProfiles()
-        let choices = model.claimableSetups(for: "Home")
+        let choices = model.claimableSetupGroups(for: "Home")
+            .flatMap(\.sets)
         // Home's own C is not offered; the connected A leads, then
         // Alpha's B by owner name.
         #expect(
@@ -98,6 +99,22 @@ struct ScreenSetupModelTests {
         #expect(choices.first?.isConnected == true)
         #expect(choices.first?.owner == "Work")
         #expect(choices.last?.owner == "Alpha")
+    }
+
+    @Test("A Starter file holding a setup is the built-in one")
+    func starterHolderIsBuiltIn() throws {
+        let core = makeCore()
+        connect(core, ["A"])
+        try core.persistProfile(named: "Ultrawide", modes: nil)
+        var starter = try core.profiles.read(name: "Ultrawide")
+        starter.isStarterSetup = true
+        try core.profiles.write(starter)
+        connect(core, ["B"])
+        try core.persistProfile(named: "Home", modes: nil)
+        let model = makeTestModel(core: core)
+        model.refreshProfiles()
+        #expect(model.isBuiltIn("Ultrawide"))
+        #expect(!model.isBuiltIn("Home"))
     }
 
     @Test("Picking a setup moves it and refreshes the rows")

@@ -221,10 +221,10 @@ struct MonitorSetClaimSeamTests {
     /// Who may add a setup to a profile (#3644). A setup of a count
     /// the profile does not know makes that count known with no
     /// arrangement, so each caller asks `knows(count:)` first, or
-    /// is the one door a ruling lets admit a count. A new caller
-    /// registers here with which it is. The scan reads both source
-    /// trees by spelling, so another type's `upsert(` is listed too;
-    /// whether a caller's guard holds is review's.
+    /// is a door a ruling lets admit a count, with its arrangement.
+    /// A new caller registers here with which it is. The scan reads
+    /// both source trees by spelling, so another type's `upsert(` is
+    /// listed too; whether a caller's guard holds is review's.
     @Test("a profile's setups are added only at the counted doors")
     func upsertCallersAreCensused() throws {
         let root = coreRoot.deletingLastPathComponent()
@@ -245,17 +245,18 @@ struct MonitorSetClaimSeamTests {
         let expected = [
             // A renumber of a set the profile already holds.
             profiles + "KiwiCore+ProfileEdit.swift": 1,
-            // A Save, one of the two doors that admit a count
+            // A Save, one of the three doors that admit a count
             // (#3644): its setup, or the count alone on screens
             // another profile holds.
             profiles + "KiwiCore+Profiles.swift": 2,
             // A count's default, behind `knows(count:)`.
             profiles + "KiwiCore+DefaultSetup.swift": 1,
             // The load's and pick's hand-over, its callers behind
-            // `knows(count:)`.
-            profiles + "KiwiCore+MonitorSetClaim.swift": 1,
-            // The New Screen Setup window's Use, the other door
-            // that admits a count (#3644).
+            // `knows(count:)`; and the pick's admission of a count,
+            // one of the three doors that admit one (#3768).
+            profiles + "KiwiCore+MonitorSetClaim.swift": 2,
+            // The New Screen Setup window's Use, a door that admits
+            // a count (#3644).
             profiles + "KiwiCore+NewScreenArrangement.swift": 1,
             // The Starter's restore keeps the counts its file knew
             // (#3754), a count with no setup of its own.

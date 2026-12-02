@@ -40,12 +40,13 @@ extension KiwiCore {
         let live = liveFingerprints
         let pins = chosen ?? arrangement(of: profile, in: order)
         try checkArrangement(pins, of: profile, in: order)
-        // The count's admission: Use is one of its two doors (#3644).
+        // Use is one of the three doors that admit a count (#3644,
+        // #3768).
         profile.upsert(
             MonitorSet(monitors: order.fingerprints),
-            reordering: true
+            arrangement: pins,
+            shownIn: order
         )
-        profile.takePins(pins, through: order)
         try profiles.write(profile)
         endSessionArrangement(for: name)
         let released: [String]

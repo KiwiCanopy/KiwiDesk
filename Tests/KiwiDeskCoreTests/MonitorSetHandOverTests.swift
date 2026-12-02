@@ -142,7 +142,9 @@ struct MonitorSetHandOverTests {
         try core.persistProfile(named: "Home", modes: nil)
         connect(core, ["D"])
         try core.persistProfile(named: "Mid", modes: nil)
-        let choices = core.claimableMonitorSets(for: "Home")
+        let groups = core.claimableMonitorSetGroups(for: "Home")
+        #expect(groups.map(\.count) == [1])
+        let choices = groups.flatMap(\.sets)
         #expect(choices.map(\.owner) == ["Mid", "Alpha", "Zed"])
         #expect(choices.map(\.isConnected) == [true, false, false])
     }

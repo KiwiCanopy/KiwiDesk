@@ -69,8 +69,7 @@ extension SettingsModel {
     /// summaries `refreshProfiles` built.
     var editingStarter: Bool {
         guard let name = editingProfile else { return false }
-        return profileSummaries.first { $0.name == name }?.isBuiltIn
-            ?? false
+        return isBuiltIn(name)
     }
 
     /// The one primary Save (#2049): the footer's slot and the

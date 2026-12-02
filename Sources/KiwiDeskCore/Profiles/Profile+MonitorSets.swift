@@ -68,3 +68,32 @@ extension Profile {
         return dormant.isEmpty ? nil : dormant.sorted()
     }
 }
+
+extension Profile {
+    /// Adds `set` with `arrangement`, numbered in `order`, as its
+    /// count's pins — the count's admission at the New Screen Setup
+    /// window's Use and the Profiles page's pick (#3644, #3768). A
+    /// pin moves to the number its screen holds in `set`, the k-th
+    /// twin of a screen to its k-th copy there.
+    mutating func upsert(
+        _ set: MonitorSet,
+        arrangement: [SpaceID: ScreenSlotKey],
+        shownIn order: ScreenOrder
+    ) {
+        upsert(set, reordering: true)
+        let stored = ScreenOrder(set.monitors)
+        let shown = order.fingerprints
+        takePins(
+            arrangement.compactMapValues { slot in
+                guard order.holds(slot) else { return nil }
+                let screen = shown[slot.number - 1]
+                let copy = shown[..<(slot.number - 1)]
+                    .filter { $0 == screen }.count
+                let numbers = stored.numbers(of: screen)
+                guard numbers.indices.contains(copy) else { return nil }
+                return stored.key(number: numbers[copy], areaID: slot.areaID)
+            },
+            through: stored
+        )
+    }
+}

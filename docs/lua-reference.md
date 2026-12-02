@@ -10195,9 +10195,11 @@ When the screen of the focused window is unplugged, that window's
 Space becomes the active Space on the screen it lands on, unless you
 click or a command moves the focus before the change settles.
 
-Pins of the suggestion take a whole screen. `save_profile`, a Settings Save or
-the New Screen Setup window's Use stores the arrangement for that
-many screens. Forgetting the last saved setup of a screen count
+Pins of the suggestion take a whole screen. `save_profile`, a
+Settings Save, the New Screen Setup window's Use, or moving a setup
+of that count to the profile on the Profiles page stores the
+arrangement for that many screens ([One profile, every screen
+count](spaces-and-desktops.md#one-profile-every-screen-count)). Forgetting the last saved setup of a screen count
 forgets that count's arrangement — its Screen pins, splits and
 per-screen bar values — unless the profile knows no other count.
 :::
