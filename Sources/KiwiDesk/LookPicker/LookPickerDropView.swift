@@ -183,9 +183,14 @@ final class LookPickerDropView: NSView {
             return Self.still { layer.setValue(value, forKeyPath: key) }
         }
         let motion = CABasicAnimation(keyPath: key)
-        motion.fromValue =
-            layer.presentation()?.value(forKeyPath: key)
-            ?? layer.value(forKeyPath: key)
+        // Mid-motion it starts where it is drawn; at rest from its
+        // model value, which `prepare` set this same turn and the
+        // render server has not drawn: the drawn one is its first
+        // place, the corner (#3777).
+        let drawn =
+            layer.animation(forKey: key) == nil
+            ? nil : layer.presentation()?.value(forKeyPath: key)
+        motion.fromValue = drawn ?? layer.value(forKeyPath: key)
         motion.toValue = value
         motion.duration = duration
         motion.timingFunction = CAMediaTimingFunction(name: curve)

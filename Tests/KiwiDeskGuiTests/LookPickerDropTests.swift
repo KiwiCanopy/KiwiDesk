@@ -96,6 +96,24 @@ struct LookPickerDropTests {
         #expect(view.ripple.opacity == 0)
     }
 
+    @Test("the fall starts above the card, never from the corner")
+    func fallStartsAbove() throws {
+        let (controller, _) = shown(reduceMotion: false)
+        defer { controller.close() }
+        let view = try #require(controller.dropView)
+        // The drop's first place drawn, as the open picker has it.
+        view.display()
+        CATransaction.flush()
+        try wear(controller)
+        let fall = try #require(
+            view.drop.animation(forKey: "position") as? CABasicAnimation
+        )
+        let from = try #require((fall.fromValue as? NSValue)?.pointValue)
+        let to = view.drop.position
+        #expect(from.x == to.x)
+        #expect(from.y == to.y + LookPickerReveal.dropHeight)
+    }
+
     @Test("under Reduce Motion the drop never moves")
     func reduceMotionStill() throws {
         let (controller, later) = shown(reduceMotion: true)
