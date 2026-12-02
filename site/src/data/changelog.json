@@ -2,6 +2,32 @@
   "generated_by": "scripts/changelog-sync",
   "releases": [
     {
+      "version": "6.0.1",
+      "tag": "v6.0.1",
+      "date": "2026-12-02",
+      "prerelease": false,
+      "url": "https://github.com/KiwiCanopy/KiwiDesk/releases/tag/v6.0.1",
+      "download": "https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.0.1/KiwiDesk-6.0.1.dmg",
+      "summary": "You told me the look picker showed your windows but not what a look really looks like, so each card now draws the look itself.",
+      "sections": [
+        {
+          "title": "Improved",
+          "items": [
+            "**Each look picker card now draws the look's real bars and focus border, glow included, on top of your windows**, at the bars' real size, so you see the shelf and the border exactly as they will look after you pick it. Bars that only appear when you reach for them show as they do when they come in, and every bar names apps, never your window titles.",
+            "**App glyph improvements**: more apps show their own glyph in the bars and KiwiHub."
+          ],
+          "type": "improved"
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "**The look picker's drop falls from the top again**, instead of sliding in from a corner, and it is now light glass you can see on bright windows too."
+          ],
+          "type": "fixed"
+        }
+      ]
+    },
+    {
       "version": "6.0.0",
       "tag": "v6.0.0",
       "date": "2026-12-02",

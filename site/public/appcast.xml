@@ -14,6 +14,20 @@
     <description>Updates for KiwiDesk, a tiling window manager for macOS.</description>
     <language>en</language>
     <item>
+      <title>6.0.1</title>
+      <pubDate>Wed, 02 Dec 2026 16:56:33 +0000</pubDate>
+      <sparkle:version>6.0.1</sparkle:version>
+      <sparkle:shortVersionString>6.0.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<style>:root{color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;}body{margin:0;padding:2px 4px 16px 4px;}h3{font-size:13px;font-weight:600;margin:12px 0 6px 0;}p{margin:0 0 8px 0;}ul{margin:0 0 10px 0;padding-left:18px;}li{margin-bottom:5px;}code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,monospace;font-size:11.5px;padding:1px 4px;border-radius:4px;background:rgba(128,128,128,0.15);}::-webkit-scrollbar{width:6px;height:6px;}::-webkit-scrollbar-thumb{background:rgba(128,128,128,0.35);border-radius:3px;}::-webkit-scrollbar-thumb:hover{background:rgba(128,128,128,0.65);}</style><p>You told me the look picker showed your windows but not what a look really looks like, so each card now draws the look itself.</p><h3>Improved</h3><ul><li><strong>Each look picker card now draws the look's real bars and focus border, glow included, on top of your windows</strong>, at the bars' real size, so you see the shelf and the border exactly as they will look after you pick it. Bars that only appear when you reach for them show as they do when they come in, and every bar names apps, never your window titles.</li><li><strong>App glyph improvements</strong>: more apps show their own glyph in the bars and KiwiHub.</li></ul><h3>Fixed</h3><ul><li><strong>The look picker's drop falls from the top again</strong>, instead of sliding in from a corner, and it is now light glass you can see on bright windows too.</li></ul>]]></description>
+      <kiwidesk:notes><![CDATA[{"format":1,"summary":"You told me the look picker showed your windows but not what a look really looks like, so each card now draws the look itself.","sections":[{"type":"improved","title":"Improved","items":["**Each look picker card now draws the look's real bars and focus border, glow included, on top of your windows**, at the bars' real size, so you see the shelf and the border exactly as they will look after you pick it. Bars that only appear when you reach for them show as they do when they come in, and every bar names apps, never your window titles.","**App glyph improvements**: more apps show their own glyph in the bars and KiwiHub."]},{"type":"fixed","title":"Fixed","items":["**The look picker's drop falls from the top again**, instead of sliding in from a corner, and it is now light glass you can see on bright windows too."]}]}]]></kiwidesk:notes>
+      <enclosure
+        url="https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.0.1/KiwiDesk-6.0.1.zip"
+        length="20774967"
+        type="application/octet-stream"
+        sparkle:edSignature="QJIHZS+DQ5evshEE3NeQxySSwtyv8jlktMgQSxmEgkKy+3iJQbnmf+jV5610DpJU0ZUiQECAgZtbtHvhuhKzDg==" />
+    </item>
+    <item>
       <title>6.0.0</title>
       <pubDate>Wed, 02 Dec 2026 02:39:44 +0000</pubDate>
       <sparkle:version>6.0.0</sparkle:version>

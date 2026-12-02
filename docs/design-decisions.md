@@ -23030,7 +23030,6 @@ Core's state, so a window Core does not track — an ignored panel,
 a window on another Desktop — is missing from it, exactly as it is
 missing from the layout ↩ will run.
 
-:::unreleased
 *Amended (#3777, owner ruling 2026-12-02): the card's bars and
 rings are the desk's own drawing, above its windows.* A sketch of
 the shelf showed a look's layout and names but not the look: no
@@ -23052,7 +23051,6 @@ bar item names its app, never its window's title, for the capture
 reason above; and every ring draws over the card's windows, a
 behind-order ring included, its stroke lapping at most 1 pt onto
 its window, since the card has no window order to tuck it under. The card draws no Pocket.
-:::
 
 **[Principle] Profiles share one look unless one keeps its own
 (#1752).** Keeping several profiles on the same look meant
