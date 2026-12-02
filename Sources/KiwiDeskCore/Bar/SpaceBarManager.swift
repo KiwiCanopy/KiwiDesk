@@ -11,14 +11,14 @@ public final class SpaceBarManager {
         public var display: DisplayID { placement.display }
         public let items: [SpaceBarOverlay.Item]
         /// Trailing front-app segment app data.
-        var frontApp: SpaceBarItemView.App?
+        let frontApp: SpaceBarItemView.App?
         /// Window ID associated with the front-app segment
         /// (`showsTitle(of:)`).
         let frontWindow: WindowID?
         public let strip: CGRect
         public let style: SpaceBarLook
         /// Mark indicator colors (#429, `StickyStyle`, `FloatingStyle`).
-        var stateMarkColors: StateMarkColors
+        let stateMarkColors: StateMarkColors
 
         init(
             placement: PlacementID,

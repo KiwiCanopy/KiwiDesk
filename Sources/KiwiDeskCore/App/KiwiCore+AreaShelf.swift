@@ -77,46 +77,4 @@ extension KiwiCore {
         else { return nil }
         return appBarContent(space: space, settings: settings)
     }
-
-    /// The settings one area's shelf reads (#3517 ruling 30):
-    /// `shelfSettings(on:)` for an area, keyed by its
-    /// `ScreenAreaKey` and the Space it shows, which a split
-    /// screen's bars take. On an unsplit screen the two answer
-    /// alike.
-    func shelfSettings(on placement: PlacementID) -> TilingSettings {
-        shelfSettings(on: placement, wearing: tiler.settings)
-    }
-
-    /// `shelfSettings(on:)` over `settings`, which a look card hands
-    /// its look (#3777).
-    func shelfSettings(
-        on placement: PlacementID,
-        wearing settings: TilingSettings
-    ) -> TilingSettings {
-        shelfSettings(
-            key: areaKey(of: placement),
-            tilingOff: tilingOffHidesShelf(on: placement),
-            maximized: screenMaximizes(on: placement, wearing: settings),
-            settings: settings
-        )
-    }
-
-    /// Whether `placement` shows a maximized window, the area's
-    /// `screenMaximizes(on:)`.
-    func screenMaximizes(on placement: PlacementID) -> Bool {
-        screenMaximizes(on: placement, wearing: tiler.settings)
-    }
-
-    /// `screenMaximizes(on:)` over `settings` (#3777).
-    func screenMaximizes(
-        on placement: PlacementID,
-        wearing settings: TilingSettings
-    ) -> Bool {
-        maximizes(
-            key: areaKey(of: placement),
-            shown: state.workspaces.activeSpace(on: placement),
-            on: placement.display,
-            settings: settings
-        )
-    }
 }

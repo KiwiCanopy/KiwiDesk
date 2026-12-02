@@ -204,7 +204,9 @@ extension KiwiCore {
                         appBarShows: planned.contains {
                             $0.resting.arrangement.app != nil
                         },
-                        style: look
+                        style: look,
+                        marks: stateMarkColors,
+                        namesWindow: true
                     )
                 {
                     spaceBarsShown.append(bar)

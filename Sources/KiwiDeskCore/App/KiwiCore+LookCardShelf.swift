@@ -7,9 +7,10 @@ import AppKit
 extension KiwiCore {
     /// The shelves the focused Space's area would draw wearing
     /// `settings`, rendered by the live bar views over `desk` —
-    /// `lookCardDesk(wearing:)` of the same settings, whose screen
-    /// it maps. Nil without a focused Space or a screen, or where
-    /// the look draws no bar.
+    /// `lookCardDesk(wearing:)` of the same settings, read in the
+    /// same turn, whose screen it maps: both read the focused Space
+    /// afresh. Nil without a focused Space or a screen, or where the
+    /// look draws no bar.
     public func lookCardShelf(
         on desk: LookCardDesk,
         wearing settings: TilingSettings
@@ -48,19 +49,18 @@ extension KiwiCore {
         for plan in plans {
             var sections: [ShelfOverlay.Section] = []
             if let items,
-                var bar = placedSpaceBar(
+                let bar = placedSpaceBar(
                     items,
                     placement: placementID,
                     plan: plan,
                     appBarShows: planned.contains {
                         $0.resting.arrangement.app != nil
                     },
-                    style: look
+                    style: look,
+                    marks: stateMarkColors(in: shown),
+                    namesWindow: false
                 )
             {
-                // The segment names the app, never its window.
-                bar.frontApp?.title = nil
-                bar.stateMarkColors = stateMarkColors(in: shown)
                 let overlay = SpaceBarOverlay()
                 overlay.show(bar)
                 view.keep(overlay)

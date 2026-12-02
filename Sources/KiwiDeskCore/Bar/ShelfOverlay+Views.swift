@@ -24,7 +24,17 @@ extension ShelfOverlay {
         return box.glass
     }
 
+    #if DEBUG
+        /// Test-only: panels made, process-wide, so a hosted shelf
+        /// is held to making none (#3777). Production must not read
+        /// it.
+        static var panelsMade = 0
+    #endif
+
     func makePanel() -> NSPanel {
+        #if DEBUG
+            Self.panelsMade += 1
+        #endif
         GlassActiveAppearance.install()
         let panel = BarPanel.configure(
             ShelfPanel(

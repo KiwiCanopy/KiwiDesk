@@ -155,13 +155,14 @@ struct LookCardShelfTests {
     func makesNoPanel() throws {
         let core = makeCore()
         let look = showingAppBar(.always, over: core.tiler.settings)
+        let made = ShelfOverlay.panelsMade
         let view = try #require(try shelf(core, look))
+        // A panel made and dropped still counts.
+        #expect(ShelfOverlay.panelsMade == made)
         #expect(!view.shelves.isEmpty)
         for shelf in view.shelves {
             #expect(shelf.hosted)
             #expect(shelf.panel == nil)
-            // A panel made and dropped would still hold the root.
-            #expect(shelf.root.window == nil)
             #expect(shelf.root.superview === view)
         }
         #expect(core.tiler.settings.scrolling.appBar.visibility == .hidden)
@@ -178,6 +179,7 @@ struct LookCardShelfTests {
             content: .zero
         )
         for hosted in [false, true] {
+            let made = ShelfOverlay.panelsMade
             let overlay = ShelfOverlay()
             overlay.hosted = hosted
             #if DEBUG
@@ -191,8 +193,9 @@ struct LookCardShelfTests {
                 sections: [section],
                 pocket: .init(view: NSView(), slot: slot)
             )
-            // Control: a live shelf takes the mount.
+            // Control: a live shelf takes the mount and a panel.
             #expect(overlay.pocket.isMounted == !hosted)
+            #expect((ShelfOverlay.panelsMade > made) == !hosted)
             if hosted { #expect(overlay.pocket.panel == nil) }
         }
     }

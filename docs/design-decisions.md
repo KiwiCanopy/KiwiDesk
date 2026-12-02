@@ -23045,11 +23045,13 @@ chosen by the live `borderSpecs`. The shelf draws in the card's
 view and never makes a panel, so the desk's shelf is untouched.
 It sits above the windows, as the shelf's panel sits above every
 window; with `reserve` off the windows run under it there too.
-Two departures from "draws nothing the desk would not", both
-ruled: an **Auto** bar draws as if revealed, since the card
-answers what the look looks like and a handle hides it (owner,
-2026-12-02); and every bar item names its app, never its window's
-title, for the capture reason above. The card draws no Pocket.
+Three departures from "draws nothing the desk would not": an
+**Auto** bar draws as if revealed, since the card answers what the
+look looks like and a handle hides it (owner, 2026-12-02); every
+bar item names its app, never its window's title, for the capture
+reason above; and every ring draws over the card's windows, a
+behind-order ring included, its stroke lapping at most 1 pt onto
+its window, since the card has no window order to tuck it under. The card draws no Pocket.
 :::
 
 **[Principle] Profiles share one look unless one keeps its own
