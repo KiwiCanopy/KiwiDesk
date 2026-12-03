@@ -63,6 +63,29 @@ struct NewScreenSetupWindowTests {
         #expect(shown == [ask])
     }
 
+    /// The window's close, however it came, runs the closed hook
+    /// the app hands an open Settings through.
+    @Test("closing the window runs its closed hook")
+    func closeRunsTheHook() throws {
+        let core = try core()
+        var closes = 0
+        var window: NewScreenSetupWindow?
+        NewScreenSetupWindow.present(
+            NewScreenSetup(screenCount: 2, suggested: nil, fingerprints: []),
+            announcing: true,
+            core: core,
+            tourShowing: false,
+            show: { shown, _ in window = shown },
+            closed: { closes += 1 }
+        )
+        let shown = try #require(window)
+        #expect(closes == 0)
+        shown.windowWillClose(
+            Notification(name: NSWindow.willCloseNotification)
+        )
+        #expect(closes == 1)
+    }
+
     /// A report for other screens, or one owing no ask, closes an
     /// open window; a re-report of the same screens keeps it.
     @Test("a report for other screens closes the window")
@@ -270,7 +293,13 @@ struct NewScreenSetupWindowTests {
         #expect(wire.contains("NewScreenSetupWindow.present("))
         #expect(
             wire.contains(
-                "tourShowing:self.onboardingWindow?.isVisible==true)"
+                "closed:{[weakself]in"
+                    + "self?.dashboardIfCreated?.screensSettled()}"
+            )
+        )
+        #expect(
+            wire.contains(
+                "tourShowing:self.onboardingWindow?.isVisible==true,"
             )
         )
         #expect(

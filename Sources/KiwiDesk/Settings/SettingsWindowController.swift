@@ -198,6 +198,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         model.adoptRuleKeep()
     }
 
+    /// Re-reads the draft after a screen change or its answer.
+    func screensSettled() {
+        model.screensSettled()
+    }
+
     /// Re-reads a setup `restore_setup` replaced (#2517).
     func reloadAfterRestore() {
         model.reload()

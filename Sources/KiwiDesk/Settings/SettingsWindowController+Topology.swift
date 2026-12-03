@@ -27,7 +27,7 @@ extension SettingsWindowController {
             guard event == .monitorChange else { return }
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
-                    self?.model.screensSettled()
+                    self?.screensSettled()
                 }
             }
         }
