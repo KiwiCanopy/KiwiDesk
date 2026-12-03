@@ -2,6 +2,33 @@
   "generated_by": "scripts/changelog-sync",
   "releases": [
     {
+      "version": "6.0.2",
+      "tag": "v6.0.2",
+      "date": "2026-12-03",
+      "prerelease": false,
+      "url": "https://github.com/KiwiCanopy/KiwiDesk/releases/tag/v6.0.2",
+      "download": "https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.0.2/KiwiDesk-6.0.2.dmg",
+      "summary": "A small round for profiles you use on more than one screen setup: the window that asks about new screens leaves a layout you already made alone, and Settings keeps up when screens come and go.",
+      "sections": [
+        {
+          "title": "Improved",
+          "items": [
+            "**The New Screen Setup window now places a profile's Spaces only the first time it meets that many screens.** After that, the Spaces stay where you put them, and you only pick which screen is Screen 1, Screen 2 and so on; each screen shows the Spaces already pinned to its number. Move Spaces later in Settings ▸ Screens."
+          ],
+          "type": "improved"
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "**Settings no longer shows \"Unsaved screen changes\" after you answer the New Screen Setup window**, and an open Settings window now catches up when you connect or unplug a screen.",
+            "**On the Starter, adding a rule for all profiles now saves with a plain Save** instead of asking you to save a new profile.",
+            "**Save as New Profile… and Save a Copy no longer grey out when a rule change stays on the profile you're editing**, and when they do wait, they now say why in plain words."
+          ],
+          "type": "fixed"
+        }
+      ]
+    },
+    {
       "version": "6.0.1",
       "tag": "v6.0.1",
       "date": "2026-12-02",

@@ -14,6 +14,20 @@
     <description>Updates for KiwiDesk, a tiling window manager for macOS.</description>
     <language>en</language>
     <item>
+      <title>6.0.2</title>
+      <pubDate>Thu, 03 Dec 2026 17:24:57 +0000</pubDate>
+      <sparkle:version>6.0.2</sparkle:version>
+      <sparkle:shortVersionString>6.0.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<style>:root{color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;}body{margin:0;padding:2px 4px 16px 4px;}h3{font-size:13px;font-weight:600;margin:12px 0 6px 0;}p{margin:0 0 8px 0;}ul{margin:0 0 10px 0;padding-left:18px;}li{margin-bottom:5px;}code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,monospace;font-size:11.5px;padding:1px 4px;border-radius:4px;background:rgba(128,128,128,0.15);}::-webkit-scrollbar{width:6px;height:6px;}::-webkit-scrollbar-thumb{background:rgba(128,128,128,0.35);border-radius:3px;}::-webkit-scrollbar-thumb:hover{background:rgba(128,128,128,0.65);}</style><p>A small round for profiles you use on more than one screen setup: the window that asks about new screens leaves a layout you already made alone, and Settings keeps up when screens come and go.</p><h3>Improved</h3><ul><li><strong>The New Screen Setup window now places a profile's Spaces only the first time it meets that many screens.</strong> After that, the Spaces stay where you put them, and you only pick which screen is Screen 1, Screen 2 and so on; each screen shows the Spaces already pinned to its number. Move Spaces later in Settings ▸ Screens.</li></ul><h3>Fixed</h3><ul><li><strong>Settings no longer shows "Unsaved screen changes" after you answer the New Screen Setup window</strong>, and an open Settings window now catches up when you connect or unplug a screen.</li><li><strong>On the Starter, adding a rule for all profiles now saves with a plain Save</strong> instead of asking you to save a new profile.</li><li><strong>Save as New Profile… and Save a Copy no longer grey out when a rule change stays on the profile you're editing</strong>, and when they do wait, they now say why in plain words.</li></ul>]]></description>
+      <kiwidesk:notes><![CDATA[{"format":1,"summary":"A small round for profiles you use on more than one screen setup: the window that asks about new screens leaves a layout you already made alone, and Settings keeps up when screens come and go.","sections":[{"type":"improved","title":"Improved","items":["**The New Screen Setup window now places a profile's Spaces only the first time it meets that many screens.** After that, the Spaces stay where you put them, and you only pick which screen is Screen 1, Screen 2 and so on; each screen shows the Spaces already pinned to its number. Move Spaces later in Settings ▸ Screens."]},{"type":"fixed","title":"Fixed","items":["**Settings no longer shows \"Unsaved screen changes\" after you answer the New Screen Setup window**, and an open Settings window now catches up when you connect or unplug a screen.","**On the Starter, adding a rule for all profiles now saves with a plain Save** instead of asking you to save a new profile.","**Save as New Profile… and Save a Copy no longer grey out when a rule change stays on the profile you're editing**, and when they do wait, they now say why in plain words."]}]}]]></kiwidesk:notes>
+      <enclosure
+        url="https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.0.2/KiwiDesk-6.0.2.zip"
+        length="20779698"
+        type="application/octet-stream"
+        sparkle:edSignature="m6Zi7qWFERbnhLMtk9KJ+PHfB61yEAgUHCLvjjEegWcMkN2V34iUSI5+9qvBGOqu4WaYbJ0nmCZNE4s7YTNwDw==" />
+    </item>
+    <item>
       <title>6.0.1</title>
       <pubDate>Wed, 02 Dec 2026 16:56:33 +0000</pubDate>
       <sparkle:version>6.0.1</sparkle:version>
