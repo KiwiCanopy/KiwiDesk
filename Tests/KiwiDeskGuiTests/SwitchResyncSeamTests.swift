@@ -97,7 +97,8 @@ struct SwitchResyncSeamTests {
     @Test("Settings refreshes after the switch's turn")
     func settingsRefreshIsDeferred() throws {
         let source = try Self.squeezed(
-            "Sources/KiwiDesk/Settings/SettingsWindowController.swift"
+            "Sources/KiwiDesk/Settings/"
+                + "SettingsWindowController+Topology.swift"
         )
         #expect(
             source.contains(

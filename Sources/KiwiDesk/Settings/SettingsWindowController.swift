@@ -29,34 +29,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         observeWorkspaceTopology()
     }
 
-    /// Listens for display and space changes to refresh profile topology
-    /// snapshots (#678). The refresh runs on the NEXT main turn: the
-    /// page re-render it starts would otherwise hold the Desktop
-    /// switch's own turn — ring and bars included — for its length,
-    /// and it reads the profile a bound Desktop has loaded by then.
-    private func observeWorkspaceTopology() {
-        let refresh: @Sendable (Notification) -> Void = {
-            [weak self] _ in
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated { self?.refreshProfiles() }
-            }
-        }
-        _ = NotificationCenter.default.addObserver(
-            forName: NSApplication
-                .didChangeScreenParametersNotification,
-            object: nil,
-            queue: .main,
-            using: refresh
-        )
-        _ = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace
-                .activeSpaceDidChangeNotification,
-            object: nil,
-            queue: .main,
-            using: refresh
-        )
-    }
-
     /// Routes paused-permission banner's "Open System Settings" button.
     func setResolvePermission(_ handler: @escaping () -> Void) {
         model.onResolvePermission = handler
@@ -224,6 +196,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     /// Routes an AI app's rule keep to the draft (#1685).
     func adoptRuleKeep() {
         model.adoptRuleKeep()
+    }
+
+    /// Re-reads the draft after a screen change or its answer.
+    func screensSettled() {
+        model.screensSettled()
     }
 
     /// Re-reads a setup `restore_setup` replaced (#2517).

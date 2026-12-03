@@ -18,6 +18,9 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
     private var window: NSWindow?
     /// Grows the window as a move adds a caption (#3644).
     private var growth: AnyCancellable?
+    /// Runs as the window closes, answered or not: an answer wrote
+    /// the profile, and an open Settings re-reads it.
+    private var closed: () -> Void = {}
 
     /// What a screen report does to the window: show a newer ask,
     /// close one for screens no longer connected, or keep it. An
@@ -52,7 +55,8 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
         tourShowing: Bool,
         show: (NewScreenSetupWindow, KiwiCore) -> Void = {
             $0.show(core: $1)
-        }
+        },
+        closed: @escaping () -> Void = {}
     ) {
         let verdict = verdict(
             open: open?.ask,
@@ -64,7 +68,9 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
         open?.window?.close()
         open = nil
         guard verdict == .show, let ask else { return }
-        show(NewScreenSetupWindow(ask), core)
+        let window = NewScreenSetupWindow(ask)
+        window.closed = closed
+        show(window, core)
     }
 
     /// The window, built but not shown: the update window's chrome,
@@ -162,5 +168,6 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         growth = nil
         if Self.open === self { Self.open = nil }
+        closed()
     }
 }

@@ -29,7 +29,7 @@ struct WorkspaceTopologyObserverTests {
         let url = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
                 "Sources/KiwiDesk/Settings/"
-                    + "SettingsWindowController.swift"
+                    + "SettingsWindowController+Topology.swift"
             )
         return SourceScan.stripComments(
             try String(contentsOf: url, encoding: .utf8)
