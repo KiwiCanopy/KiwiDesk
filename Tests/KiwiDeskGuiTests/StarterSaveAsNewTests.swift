@@ -242,4 +242,27 @@ struct StarterSaveAsNewTests {
         model.recomputeDirty()
         #expect(model.primarySaveAction == .saveAsNewProfile)
     }
+
+    /// A new rule reaching every profile lands in `gui.json` alone,
+    /// so it saves plainly; its reach row writes no profile (#3785).
+    @Test("a new all-profiles rule on the Starter saves plainly")
+    func allProfilesRuleSavesPlainly() throws {
+        let model = try makeModel()
+        let core = model.core
+        let starter = try #require(core.profiles.currentName)
+        let starterFile = try core.profiles.fileURL(name: starter)
+        let starterBytes = try Data(contentsOf: starterFile)
+        model.config.floatRules.append("com.example.float")
+        model.config.appRules["com.example.app"] = SpaceID("2")
+        model.recomputeDirty()
+        #expect(model.stagedOutsideConfig > 0)
+        #expect(model.primarySaveAction == .saveGlobalsOnStarter)
+        model.performPrimarySave()
+        #expect(!model.newProfileNamingRequested)
+        let saved = core.guiConfigStore.load()
+        #expect(saved?.floatRules.contains("com.example.float") == true)
+        #expect(saved?.appRules["com.example.app"] == SpaceID("2"))
+        #expect(try Data(contentsOf: starterFile) == starterBytes)
+        #expect(!model.isDirty)
+    }
 }

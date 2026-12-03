@@ -39,24 +39,25 @@ extension SettingsModel {
 
     /// Whether the draft changed anything outside the `gui.json`
     /// globals: a config value the clean globals laid over the
-    /// draft leave apart, a staged write to another profile's file
-    /// (`stagedOutsideConfig`), or a rule-reach write landing in the
-    /// loaded Starter's own file, such as an edit to a rule it
-    /// overrides (#3759).
+    /// draft leave apart, a staged look switch or screen numbering,
+    /// or a rule-reach write landing in any profile's file, the
+    /// loaded Starter's included (#3759). A new rule whose reach
+    /// writes no profile's file lands in `gui.json` alone (#3785).
     var profileOwnedChanged: Bool {
         var probe = config
         Self.copyGlobals(from: cleanConfig, into: &probe)
         return probe != cleanConfig || luaSource != cleanLuaSource
-            || stagedOutsideConfig > 0 || reachWritesStarter
+            || !lookReachDiffRows().isEmpty || screenNumbersEdited
+            || reachWritesAProfile
     }
 
-    /// Whether the draft's rule-reach write rewrites the loaded
-    /// Starter's file, asked of Core's one per-profile verdict.
-    private var reachWritesStarter: Bool {
-        guard starterLoaded, let starter = core.profiles.currentName,
-            let reach = pendingReach
-        else { return false }
-        return reach.writesProfile(starter, keysLeftTo: editingProfile)
+    /// Whether the draft's rule-reach write rewrites some stored
+    /// profile's file, asked of Core's one per-profile verdict.
+    private var reachWritesAProfile: Bool {
+        guard let reach = pendingReach else { return false }
+        return core.profiles.list().contains {
+            reach.writesProfile($0, keysLeftTo: editingProfile)
+        }
     }
 
     /// Writes `gui.json`'s globals and lands the staged checklist
