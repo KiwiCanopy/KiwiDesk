@@ -68,6 +68,36 @@ extension NewScreenSetupWords {
         )
     }
 
+    /// Use's caption: on a count `name` stores, its Spaces stay
+    /// put; the first time, where they go here is stored (#3644 ▸
+    /// ruling 2026-12-03).
+    static func useCaption(_ name: String, stored: Bool) -> String {
+        stored
+            ? L(
+                "new_screen_setup.use.caption.known",
+                "Its Spaces go where %1$@ already puts them on this many "
+                    + "screens.",
+                name
+            )
+            : L(
+                "new_screen_setup.use.caption.first",
+                "Where you put its Spaces here is where %1$@ puts them "
+                    + "whenever you connect this many screens.",
+                name
+            )
+    }
+
+    /// Core's refusal of a moved Space on a count the pick stores;
+    /// the window sends none, so a caller that does reads this.
+    static var arrangementStored: String {
+        L(
+            "new_screen_setup.failed.arrangement_stored",
+            "This profile already places its Spaces on this many "
+                + "screens, so only the screen numbers can change "
+                + "here."
+        )
+    }
+
     static var restore: String {
         L("new_screen_setup.restore", "Restore Suggestion")
     }

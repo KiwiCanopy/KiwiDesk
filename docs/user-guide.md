@@ -788,17 +788,17 @@ needs no second profile.
 The **New Screen Setup** window opens when the connected screens
 are a setup no profile holds, plugging in or unplugging alike, and
 this Mac has no [default](#which-profile-loads) for that many
-screens. Its picture starts from the [suggested
+screens. Its picture shows the profile's own arrangement for that
+many screens, else the [suggested
 arrangement](spaces-and-desktops.md#one-profile-every-screen-count).
-With more than one screen, renumber screens there before you
-answer.
+With more than one screen, move Spaces and renumber screens there
+before you answer.
 
 :::unreleased
-Under **Use**, you move Spaces between screens only the first
-time the profile meets this many screens; after that, **Use**
-keeps where it already puts them and only the numbers change, so
-move Spaces on Settings ▸ [Screens](#screens) instead. **Copy…**
-always lets you move them.
+Under **Use** and **Later**, you move Spaces only while the
+profile has no arrangement for this many screens; once it has
+one, they keep it and only the screen numbers change. **Copy…**
+always lets you move them, and **Later** sets those moves aside.
 :::
 
 The **Profile** menu lists every profile. It preselects the one you

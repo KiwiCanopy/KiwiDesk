@@ -2033,7 +2033,7 @@
   "new_screen_setup.title": "新的屏幕组合",
   "new_screen_setup.use": "使用“%1$@”",
   "new_screen_setup.use.caption.first": "你在这里放置空间的位置，就是每次连接此数量的显示器时“%1$@”放置它们的位置。",
-  "new_screen_setup.use.caption.known": "空间会放到“%1$@”在此显示器数量下已使用的位置。",
+  "new_screen_setup.use.caption.known": "空间会放到“%1$@”在此显示器数量下已放置它们的位置。",
   "notification.permission_lost.body": "“辅助功能”权限已被撤销。请在“系统设置”>“隐私与安全性”>“辅助功能”中重新启用。",
   "notification.permission_lost.title": "KiwiDesk 已停止管理窗口",
   "onboarding.back": "返回",

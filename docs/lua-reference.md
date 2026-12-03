@@ -10092,6 +10092,14 @@ in this order:
    your Lua-declared tiling stays authoritative and spaces are only
    placed on screens: by their Screen pins, else by number.
 
+:::unreleased
+In the New Screen Setup window, Use and Later move Spaces only
+while the profile has no Screen pins for that many screens; once
+it has them, they keep them, only the screen numbers change, and
+an arrangement other than the stored one is refused. Copy… still
+starts from the moves made in the window.
+:::
+
 On a setup of its count it does not hold — a count default, the
 profile last used with the count until the New Screen Setup window
 is answered, or the live profile staying on after a screen change —

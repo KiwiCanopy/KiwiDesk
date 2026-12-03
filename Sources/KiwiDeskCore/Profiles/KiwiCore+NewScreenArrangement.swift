@@ -50,7 +50,8 @@ extension KiwiCore {
     }
 
     /// Use's store, past the stored-arrangement refusal: Copy… lands
-    /// here, since a copy's arrangement is its own to place.
+    /// here, since a copy's arrangement is its own to place. Checks
+    /// the order itself, as every door that claims a setup does.
     @discardableResult
     func storeForNewScreens(
         _ stored: Profile,
@@ -58,6 +59,7 @@ extension KiwiCore {
         arrangement pins: [SpaceID: ScreenSlotKey],
         alwaysUse: Bool
     ) throws -> [String] {
+        try checkNewScreensOrder(order)
         var profile = stored
         let name = profile.name
         let live = liveFingerprints
@@ -143,9 +145,10 @@ extension KiwiCore {
         else { throw NewScreenSetupRefusal.arrangementInvalid }
     }
 
-    /// Whether `profile` stores an arrangement for `order`'s count,
-    /// so the window moves no Space for it under Use or Later, only
-    /// numbers (#3644 ▸ ruling 2026-12-03).
+    /// Whether `profile` stores an arrangement for `order`'s count —
+    /// exactly `knows(count:)`, a count admitted with no setup
+    /// included — so the window moves no Space for it under Use or
+    /// Later, only numbers (#3644 ▸ ruling 2026-12-03).
     func storesArrangement(
         _ profile: Profile,
         in order: ScreenOrder
@@ -154,8 +157,10 @@ extension KiwiCore {
     }
 
     /// The arrangement Use and Later run: at a count `profile` knows,
-    /// its stored pins, refusing any other; else `chosen`, or the
-    /// arrangement the window showed.
+    /// the one the window showed (`arrangement(of:in:)`), refusing
+    /// any other; else `chosen`, or that one. The window sends nil
+    /// on a known count, so the refusal is a backstop for a caller
+    /// that does not.
     func admittedArrangement(
         _ chosen: [SpaceID: ScreenSlotKey]?,
         of profile: Profile,
@@ -164,7 +169,7 @@ extension KiwiCore {
         guard storesArrangement(profile, in: order) else {
             return chosen ?? arrangement(of: profile, in: order)
         }
-        let stored = order.view(of: profile.spaceMonitorMap)
+        let stored = arrangement(of: profile, in: order)
         if let chosen, chosen != stored {
             throw NewScreenSetupRefusal.arrangementStored
         }

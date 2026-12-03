@@ -2033,7 +2033,7 @@
   "new_screen_setup.title": "新的螢幕組態",
   "new_screen_setup.use": "使用「%1$@」",
   "new_screen_setup.use.caption.first": "你在這裡放置空間的位置，就是每次連接此數量的螢幕時「%1$@」放置它們的位置。",
-  "new_screen_setup.use.caption.known": "空間會放到「%1$@」在此螢幕數量下已使用的位置。",
+  "new_screen_setup.use.caption.known": "空間會放到「%1$@」在此螢幕數量下已放置它們的位置。",
   "notification.permission_lost.body": "「輔助使用」權限已被撤銷。請在「系統設定」>「隱私權與安全性」>「輔助使用」中重新啟用。",
   "notification.permission_lost.title": "KiwiDesk 已停止管理視窗",
   "onboarding.back": "返回",

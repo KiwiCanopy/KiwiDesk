@@ -24883,7 +24883,8 @@ The consequences:
   of a profile's pins on the connected screens goes through
   `KiwiCore.arrangement(of:in:)`, which answers the count's own
   pins, else the suggestion (`ScreenOrder.suggesting`), with the
-  window's Later over either for the session. One door, because
+  window's Later over either for the session (on a count the
+  profile knows, only renumbered). One door, because
   the suggestion reached through each caller would be lost by the
   first re-apply that forgot it: a wake, a reload or a same-count
   re-report would drop Later's edits. The suggestion reads the
@@ -24922,8 +24923,8 @@ The consequences:
   `unpinUnlisted`; a rename is otherwise indistinguishable from a
   delete and an add.
 - **Amended (#3644, owner, 2026-12-03): the New Screen Setup
-  window moves Spaces only the first time.** Under Use, a profile's
-  Spaces move between screens only while it does not yet know the
+  window moves a profile's own Spaces only at a screen count it
+  does not know.** Under Use, a profile's Spaces move between screens only while it does not yet know the
   connected screen count; once it does, Use and Later keep the
   stored arrangement and only the screen numbers change, and the
   window points to Settings ▸ Screens, where a count's arrangement

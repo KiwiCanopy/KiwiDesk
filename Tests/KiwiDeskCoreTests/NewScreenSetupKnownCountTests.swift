@@ -113,6 +113,33 @@ struct NewScreenSetupKnownCountTests {
         #expect(try view(core, "Desk")[spaces[1]] == Self.second)
     }
 
+    @Test("Use admits the arrangement the window shows, Later's")
+    func useAdmitsTheShownSession() throws {
+        let (core, spaces) = try deskOnNewPair()
+        let order = core.newScreenSetupOrder(for: "Desk")
+        let stored = try view(core, "Desk")
+        let session = [spaces[0]: Self.second, spaces[1]: Self.second]
+        core.setSessionArrangement(session, for: "Desk")
+        #expect(
+            core.newScreenSetupArrangement(for: "Desk", in: order)
+                == session
+        )
+        #expect(throws: NewScreenSetupRefusal.arrangementStored) {
+            try core.useForNewScreens(
+                named: "Desk",
+                order: order,
+                arrangement: stored,
+                alwaysUse: false
+            )
+        }
+        try core.useForNewScreens(
+            named: "Desk",
+            order: order,
+            alwaysUse: false
+        )
+        #expect(try view(core, "Desk")[spaces[0]] == Self.second)
+    }
+
     @Test("Later refuses a moved Space")
     func laterRefusesAMove() throws {
         let (core, spaces) = try deskOnNewPair()

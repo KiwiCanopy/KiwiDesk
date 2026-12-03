@@ -5,10 +5,11 @@ import KiwiDeskCore
 /// Copy… and New Profile…, each through its Core door with the
 /// arrangement the window shows.
 extension NewScreenSetupModel {
-    /// Later: runs what the window shows, edits included, for the
-    /// session alone (#3644 ▸ previews ruling 1); what the ask
-    /// opened with already runs. On a count the pick stores, its
-    /// stored arrangement, renumbered (ruling 2026-12-03).
+    /// Later: runs the pick for the session alone (#3644 ▸ previews
+    /// ruling 1); what the ask opened with already runs. On a count
+    /// the pick does not store, with the window's edits; on one it
+    /// stores, its own arrangement renumbered, any edits Copy… holds
+    /// set aside (ruling 2026-12-03).
     func later() {
         let edits = holdsEdits && !storesArrangement
         guard picked != ask.suggested || order != openedOrder || edits

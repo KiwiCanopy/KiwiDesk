@@ -342,9 +342,9 @@ extension InterpolatedLabelTests {
         "layout_defaults.maximize.caption.help": 1,
         // The lens page's other-layer caption names Shortcuts (#2103).
         "kiwivision.lens.chord_elsewhere": 1,
-        // #2258: Add to Claude Desktop's failure names Copy Setup Prompt.
-        "ai.setup.claude_desktop.failed": 1,
+        "ai.setup.claude_desktop.failed": 1,  // Copy Setup Prompt
         "looks.link_library": 1,  // names My looks (#1740)
-        "new_screen_setup.help": 2,  // Settings ▸ Screens (#3648)
+        "new_screen_setup.help.first_time": 2,  // Settings ▸ Screens
+        "new_screen_setup.caption.known": 2,  // (#3648, #3644)
     ]
 }

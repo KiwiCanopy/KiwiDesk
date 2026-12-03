@@ -2272,13 +2272,16 @@ loaded with it. The obligations:
   a count stores the set ahead of `handOver`, an unheld connected
   one in the order it is shown in, as Use does
   (`MonitorSetClaimNewCountTests`). On a count the profile already
-  knows, Use and Later take only the stored arrangement, renumbered,
-  through the one `admittedArrangement`, which refuses any other
-  with `arrangementStored`; Copy… stores its copy's arrangement
-  through `storeForNewScreens`, past that refusal, and the window
-  asks `newScreenSetupStoresArrangement` rather than
-  `knows(count:)` itself (#3644 ▸ ruling 2026-12-03,
-  `NewScreenSetupKnownCountTests`, `MonitorSetClaimSeamTests`).
+  knows, route Use and Later through the one `admittedArrangement`,
+  which takes the arrangement `arrangement(of:in:)` shows,
+  renumbered, and refuses any other with `arrangementStored`; route
+  Copy… through `storeForNewScreens`, past that refusal (#3644 ▸
+  ruling 2026-12-03, `NewScreenSetupKnownCountTests`,
+  `MonitorSetClaimSeamTests`). The window sends no arrangement on
+  such a count and holds Copy…'s edits apart from Use's
+  (`NewScreenSetupKnownCountModelTests`); that it asks
+  `newScreenSetupStoresArrangement` rather than `knows(count:)`
+  itself is review's.
 - **A count's default and its last used are this Mac's, and only a
   deliberate act writes either (#3648).** Both live in
   `machine.json` keyed by `ProfileID`, read and written through

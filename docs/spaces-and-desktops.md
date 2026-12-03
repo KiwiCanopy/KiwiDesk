@@ -189,9 +189,10 @@ shows these numbers and which Spaces each screen gets, and lets you
 change both before **Use** stores them.
 
 :::unreleased
-Once a profile has an arrangement for that many screens, the window
-changes only the numbers under **Use**; its Spaces stay where the
-arrangement puts them. **Copy…** still lets you move them.
+Once a profile has an arrangement for that many screens, the
+window's **Use** and **Later** change only the screen numbers; its
+Spaces stay where that arrangement puts them. **Copy…** still lets
+you move them, and Settings ▸ Screens moves them in the profile.
 :::
 
 When a profile's splits fit the connected screens only under

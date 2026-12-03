@@ -104,8 +104,10 @@ struct NewScreenSetupKnownCountModelTests {
         let (core, model) = try deskModel()
         model.choose(.copy)
         let space = try moveOne(model)
+        model.setNumber(2, forScreenNumbered: 1)
         model.later()
         #expect(model.failure == nil)
+        #expect(core.sessionScreenOrder(for: "Desk") == model.order)
         let desk = try core.profiles.read(name: "Desk")
         #expect(
             core.arrangement(of: desk, in: model.order)[space]
