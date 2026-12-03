@@ -74,7 +74,6 @@ extension SettingsModel {
             ruleReachStored == nil
             ? nil : (editingProfile ?? core.profiles.currentName)
         apply(stored ?? liveState())
-        screenNumbering.seeded = baseScreenOrder
         suppressDirty = true
         reachEdits = RuleReachEdits()
         resetLookReach()
