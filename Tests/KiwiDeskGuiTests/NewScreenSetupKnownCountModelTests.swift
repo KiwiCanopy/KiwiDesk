@@ -65,6 +65,7 @@ struct NewScreenSetupKnownCountModelTests {
         #expect(model.fixesArrangement)
         #expect(!model.movesSpaces)
         let space = try moveOne(model)
+        #expect(!model.holdsEdits)
         #expect(!model.isEdited)
         #expect(model.screenNumber(of: space) == 1)
     }
