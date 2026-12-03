@@ -13,6 +13,10 @@ struct ScreenNumbering: Equatable {
     /// carries their pins at the screen counts the draft does not
     /// show (#3644). Written by `SettingsModel.renameSpace` alone.
     var renamedSpaces: [SpaceID: SpaceID] = [:]
+    /// The base order the draft's pins were read in, taken at
+    /// `reload`: a screen change moves the base under the draft,
+    /// and its pins follow through `screensSettled`.
+    var seeded: ScreenOrder?
 }
 
 /// The Screens cards' number badge and menu (#3647 ▸ lane 2): every

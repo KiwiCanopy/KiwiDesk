@@ -48,6 +48,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             queue: .main,
             using: refresh
         )
+        // Core's settled choice, after the notification's refresh.
+        model.core.bus.addSink { [weak self] event, _ in
+            guard event == .monitorChange else { return }
+            self?.model.screensSettled()
+        }
         _ = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace
                 .activeSpaceDidChangeNotification,
