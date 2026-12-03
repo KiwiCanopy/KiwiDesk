@@ -103,20 +103,36 @@ struct RuleReachModelEdgeTests {
     }
 
     /// A pick or removal kept to the page is the copy's own, so it
-    /// does not wait, and the copy carries it; a removal reaching
-    /// past the page still waits (#3785).
+    /// does not wait, and the copy carries the removal while the
+    /// shared base and the other profiles keep the rule; a choice
+    /// reaching past the page still waits (#3785).
     @Test("A copy carries a choice kept to its page")
     func copyCarriesPageChoice() throws {
         let model = try makeModel()
+        let core = model.core
+        var base = try #require(core.guiConfigStore.load())
+        base.appRules["slack"] = SpaceID("2")
+        try core.guiConfigStore.save(base)
+        let workBytes = try Data(
+            contentsOf: try core.profiles.fileURL(name: "Work")
+        )
+        model.reload()
         model.selectEditTarget("Home")
+        #expect(model.config.appRules["slack"] == SpaceID("2"))
+        model.config.appRules["slack"] = nil
+        model.recordRemoval(.space, "slack", .here)
         model.config.appRules["notes"] = SpaceID("2")
         model.setReach(.space, "notes", .listed(["Home"]))
-        model.recordRemoval(.space, "mail", .here)
-        #expect(!model.reachEdits.isEmpty)
         #expect(!model.copyWaitsOnReach)
         model.saveEditedProfileCopy(named: "Home Copy")
-        let copy = try model.core.profiles.read(name: "Home Copy")
+        let copy = try core.profiles.read(name: "Home Copy")
+        #expect(copy.appRules?.rules["slack"] == .some(nil))
         #expect(copy.appRules?.rules["notes"] == SpaceID("2"))
+        #expect(core.guiConfigStore.load()?.appRules["slack"] == SpaceID("2"))
+        #expect(
+            try Data(contentsOf: try core.profiles.fileURL(name: "Work"))
+                == workBytes
+        )
 
         let other = try makeModel()
         other.selectEditTarget("Home")

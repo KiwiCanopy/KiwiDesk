@@ -102,6 +102,14 @@ struct StarterSaveAsNewTests {
             "com.example.c": .listed(["My Setup"])
         ]
         #expect(model.primarySaveBlockedReason != nil)
+        // A pick kept to the Starter's page is the copy's own (#3785).
+        model.config.appRules["com.example.c"] = SpaceID("2")
+        model.reachEdits.reach[.space] = [
+            "com.example.c": .listed([starter])
+        ]
+        model.recomputeDirty()
+        #expect(model.primarySaveBlockedReason == nil)
+        #expect(model.primarySaveEnabled)
     }
 
     /// Every pick naming the Starter moves: a rule's reach, a
