@@ -641,7 +641,7 @@
   "footer.save_as_new_profile": "Save as New Profile…",
   "footer.save_copy": "Save copy",
   "footer.save_copy.reach_blocked": "This draft changes other profiles too. %1$@ first, then save a copy.",
-  "footer.save_copy.starter_reach_blocked": "Save makes a new profile from the Starter, and a new profile can’t change your other profiles. Undo the change to them first.",
+  "footer.save_copy.starter_reach_blocked": "Saving makes a new profile from the Starter, and a new profile can’t change your other profiles. Undo the change to them first.",
   "footer.save_copy_as.message": "Duplicates “%1$@” with your pending edits and shortcut overrides; the copy takes a screen setup the first time you load it. The copy becomes the edit target; the running layout is not changed.",
   "footer.save_copy_as.title": "Save as new profile",
   "footer.unsaved.count": "%1$d unsaved changes",

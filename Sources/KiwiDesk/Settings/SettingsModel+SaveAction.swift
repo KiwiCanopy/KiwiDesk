@@ -59,7 +59,7 @@ extension SettingsModel {
     static var starterCopyWaits: String {
         L(
             "footer.save_copy.starter_reach_blocked",
-            "Save makes a new profile from the Starter, and a new "
+            "Saving makes a new profile from the Starter, and a new "
                 + "profile can\u{2019}t change your other profiles. "
                 + "Undo the change to them first."
         )
