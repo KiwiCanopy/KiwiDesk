@@ -39,6 +39,13 @@ extension RuleReachSnapshot {
         touch(name, keysLeftTo: page).any
     }
 
+    /// Whether `saveRuleReach(self, keysLeftTo: page)` rewrites any
+    /// profile's file, asked over the profiles its save loop walks
+    /// (#3785).
+    public func writesAnyProfile(keysLeftTo page: String? = nil) -> Bool {
+        appRules.profiles.contains { writesProfile($0, keysLeftTo: page) }
+    }
+
     func touch(
         _ name: String,
         keysLeftTo page: String?

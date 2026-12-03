@@ -242,4 +242,63 @@ struct StarterSaveAsNewTests {
         model.recomputeDirty()
         #expect(model.primarySaveAction == .saveAsNewProfile)
     }
+
+    /// Stores a second profile of the user's own, beside the
+    /// Starter, and returns its file's URL.
+    private func storeOther(_ core: KiwiCore) throws -> URL {
+        let starter = try #require(core.profiles.currentName)
+        var other = try core.profiles.read(name: starter)
+        other.name = "Other"
+        other.isStarterSetup = false
+        try core.profiles.write(other)
+        return try core.profiles.fileURL(name: "Other")
+    }
+
+    /// A new rule reaching every profile lands in `gui.json` alone,
+    /// so it saves plainly; its reach row writes no profile (#3785).
+    @Test("a new all-profiles rule on the Starter saves plainly")
+    func allProfilesRuleSavesPlainly() throws {
+        let model = try makeModel()
+        let core = model.core
+        let starter = try #require(core.profiles.currentName)
+        let starterFile = try core.profiles.fileURL(name: starter)
+        let starterBytes = try Data(contentsOf: starterFile)
+        let otherFile = try storeOther(core)
+        let otherBytes = try Data(contentsOf: otherFile)
+        model.reload()
+        model.config.floatRules.append("com.example.float")
+        model.config.appRules["com.example.app"] = SpaceID("2")
+        model.recomputeDirty()
+        #expect(model.stagedOutsideConfig > 0)
+        #expect(model.primarySaveAction == .saveGlobalsOnStarter)
+        model.performPrimarySave()
+        #expect(!model.newProfileNamingRequested)
+        let saved = core.guiConfigStore.load()
+        #expect(saved?.floatRules.contains("com.example.float") == true)
+        #expect(saved?.appRules["com.example.app"] == SpaceID("2"))
+        #expect(try Data(contentsOf: starterFile) == starterBytes)
+        #expect(try Data(contentsOf: otherFile) == otherBytes)
+        #expect(!model.isDirty)
+    }
+
+    /// A new all-profiles floating app that another profile lists
+    /// on its own re-encodes that profile's file and not the
+    /// Starter's, so the Starter's Save is Save as New (#3785).
+    @Test("a rule written into another profile is Save as New")
+    func ruleReachingOtherSavesAsNew() throws {
+        let model = try makeModel()
+        let core = model.core
+        let starter = try #require(core.profiles.currentName)
+        _ = try storeOther(core)
+        var other = try core.profiles.read(name: "Other")
+        other.floatRules = RuleListOverride(rules: ["com.example.x": true])
+        try core.profiles.write(other)
+        model.reload()
+        model.config.floatRules.append("com.example.x")
+        model.recomputeDirty()
+        let reach = try #require(model.pendingReach)
+        #expect(!reach.writesProfile(starter))
+        #expect(reach.writesProfile("Other"))
+        #expect(model.primarySaveAction == .saveAsNewProfile)
+    }
 }

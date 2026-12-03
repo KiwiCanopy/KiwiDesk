@@ -39,24 +39,18 @@ extension SettingsModel {
 
     /// Whether the draft changed anything outside the `gui.json`
     /// globals: a config value the clean globals laid over the
-    /// draft leave apart, a staged write to another profile's file
-    /// (`stagedOutsideConfig`), or a rule-reach write landing in the
-    /// loaded Starter's own file, such as an edit to a rule it
-    /// overrides (#3759).
+    /// draft leave apart, a staged write that always lands in a
+    /// profile (`stagedProfileWrites`), or a rule-reach write Core
+    /// says rewrites a profile's file, the loaded Starter's
+    /// included (#3759). A new rule whose reach writes no profile's
+    /// file lands in `gui.json` alone (#3785).
     var profileOwnedChanged: Bool {
         var probe = config
         Self.copyGlobals(from: cleanConfig, into: &probe)
         return probe != cleanConfig || luaSource != cleanLuaSource
-            || stagedOutsideConfig > 0 || reachWritesStarter
-    }
-
-    /// Whether the draft's rule-reach write rewrites the loaded
-    /// Starter's file, asked of Core's one per-profile verdict.
-    private var reachWritesStarter: Bool {
-        guard starterLoaded, let starter = core.profiles.currentName,
-            let reach = pendingReach
-        else { return false }
-        return reach.writesProfile(starter, keysLeftTo: editingProfile)
+            || stagedProfileWrites > 0
+            || pendingReach?.writesAnyProfile(keysLeftTo: editingProfile)
+                == true
     }
 
     /// Writes `gui.json`'s globals and lands the staged checklist
@@ -67,7 +61,8 @@ extension SettingsModel {
     /// warnings naming a profile this save never touched. The
     /// Starter's caller passes `mergingLiveSpaces: false` (a live
     /// Space is Keep's to declare there) and relies on
-    /// `profileOwnedChanged` to leave no staged write (#3759).
+    /// `profileOwnedChanged` to leave no staged profile-file write
+    /// (#3759, #3785).
     func saveGlobals(mergingLiveSpaces: Bool) {
         // Self-guarding on the CANONICAL predicate: a write that
         // can seize config ownership must not depend on its

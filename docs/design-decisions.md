@@ -16244,6 +16244,14 @@ because a live Space is Keep's to declare on the Starter and the
 merge would stage its mode as a profile change the Save leaves
 behind.
 
+*Amended (#3785, 2026-12-03): a checklist tick forks only where it
+writes a profile.* A new rule whose reach lands in `gui.json` alone
+— one for all profiles, with no profile holding its own list — is
+an app-wide change like the rest and gets the plain Save; a tick
+that writes any profile's file, the Starter's or another's, stays
+Save as New Profile… whole. Which ticks write a profile is Core's
+answer for the reach, the one its save loop acts on.
+
 *Amended (#3754, owner, 2026-12-01): the Starter is restored in
 place.* Re-applying the preset picks a free name and adds a
 `Starter_2` beside the edited file, so the restore instead rebuilds
