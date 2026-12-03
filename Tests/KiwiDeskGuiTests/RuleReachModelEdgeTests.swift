@@ -102,6 +102,28 @@ struct RuleReachModelEdgeTests {
         #expect(model.copyWaitsOnReach)
     }
 
+    /// A pick or removal kept to the page is the copy's own, so it
+    /// does not wait, and the copy carries it; a removal reaching
+    /// past the page still waits (#3785).
+    @Test("A copy carries a choice kept to its page")
+    func copyCarriesPageChoice() throws {
+        let model = try makeModel()
+        model.selectEditTarget("Home")
+        model.config.appRules["notes"] = SpaceID("2")
+        model.setReach(.space, "notes", .listed(["Home"]))
+        model.recordRemoval(.space, "mail", .here)
+        #expect(!model.reachEdits.isEmpty)
+        #expect(!model.copyWaitsOnReach)
+        model.saveEditedProfileCopy(named: "Home Copy")
+        let copy = try model.core.profiles.read(name: "Home Copy")
+        #expect(copy.appRules?.rules["notes"] == SpaceID("2"))
+
+        let other = try makeModel()
+        other.selectEditTarget("Home")
+        other.recordRemoval(.space, "mail", .everywhere)
+        #expect(other.copyWaitsOnReach)
+    }
+
     /// The predicate above greys the copy button — the wiring,
     /// since a reason nothing reads greys nothing.
     @Test("the copy button reads the reach predicate")

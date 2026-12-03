@@ -74,6 +74,19 @@ struct RuleReachEdits: Equatable {
             && layers.isEmpty && deletedLayers.isEmpty && lenses == nil
     }
 
+    /// Whether every edit stays on `page`: each pick lists `page`
+    /// alone, each removal is `.here`, and no layer or lens edit is
+    /// staged.
+    func keepsTo(_ page: String) -> Bool {
+        layers.isEmpty && deletedLayers.isEmpty && lenses == nil
+            && reach.values.allSatisfy { picks in
+                picks.values.allSatisfy { $0 == .listed([page]) }
+            }
+            && removal.values.allSatisfy { removals in
+                removals.values.allSatisfy { $0 == .here }
+            }
+    }
+
     /// These edits with every pick of profile `old` naming `new`
     /// instead: a Save as New off the Starter hands the page's
     /// picks to the profile it made (#3644).

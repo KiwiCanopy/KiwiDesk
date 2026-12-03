@@ -55,13 +55,13 @@ extension SettingsModel {
     var starterLoaded: Bool { core.profiles.activeIsStarterSetup }
 
     /// Why a stored Starter's copy waits: a checklist choice reaches
-    /// other profiles, which a copy cannot carry (#1393, #3644).
+    /// past the page, which a copy cannot carry (#1393, #3644, #3785).
     static var starterCopyWaits: String {
         L(
             "footer.save_copy.starter_reach_blocked",
-            "This draft changes other profiles too, which a new "
-                + "profile can\u{2019}t carry. Undo that change, then "
-                + "save as a new profile."
+            "Save makes a new profile from the Starter, and a new "
+                + "profile can\u{2019}t change your other profiles. "
+                + "Undo the change to them first."
         )
     }
 

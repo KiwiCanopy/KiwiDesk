@@ -641,7 +641,7 @@
   "footer.save_as_new_profile": "Salvar como novo perfil…",
   "footer.save_copy": "Salvar cópia",
   "footer.save_copy.reach_blocked": "Este rascunho também altera outros perfis. Use “%1$@” primeiro e depois salve uma cópia.",
-  "footer.save_copy.starter_reach_blocked": "Este rascunho também altera outros perfis, o que um novo perfil não consegue levar. Desfaça essa alteração e depois salve como novo perfil.",
+  "footer.save_copy.starter_reach_blocked": "Salvar cria um perfil novo a partir do perfil Inicial, e um perfil novo não pode alterar seus outros perfis. Desfaça primeiro a alteração neles.",
   "footer.save_copy_as.message": "Duplica “%1$@” com suas edições pendentes e substituições de atalho; a cópia recebe uma configuração de telas na primeira vez que você a carrega. A cópia passa a ser o alvo da edição; o layout em execução não muda.",
   "footer.save_copy_as.title": "Salvar como novo perfil",
   "footer.unsaved.count": "%1$d alterações não salvas",

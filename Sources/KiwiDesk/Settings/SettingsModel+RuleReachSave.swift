@@ -58,9 +58,15 @@ extension SettingsModel {
     }
 
     /// Whether Save as new profile… waits: a checklist choice
-    /// reaches other profiles, which a copy cannot carry. A plain
-    /// value edit is the copy's own.
-    var copyWaitsOnReach: Bool { !reachEdits.isEmpty }
+    /// reaches past the edited page — the shared base, another
+    /// profile, a layer or a lens — which a copy cannot carry, since
+    /// it writes the page's values into its own file alone. A plain
+    /// value edit, and a pick or removal kept to the page, is the
+    /// copy's own (#3785).
+    var copyWaitsOnReach: Bool {
+        guard let page = editingProfile else { return !reachEdits.isEmpty }
+        return !reachEdits.keepsTo(page)
+    }
 
     /// Profiles in the order the edit-target menu lists them: the
     /// loaded one first, then those knowing the connected screen

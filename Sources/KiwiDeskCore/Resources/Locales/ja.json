@@ -641,7 +641,7 @@
   "footer.save_as_new_profile": "新規プロファイルとして保存…",
   "footer.save_copy": "コピーを保存",
   "footer.save_copy.reach_blocked": "この下書きは他のプロファイルも変更します。先に「%1$@」を実行してから、コピーを保存してください。",
-  "footer.save_copy.starter_reach_blocked": "この下書きは他のプロファイルも変更しますが、新規プロファイルにはそれを含められません。その変更を取り消してから、新規プロファイルとして保存してください。",
+  "footer.save_copy.starter_reach_blocked": "保存するとスターターから新しいプロファイルが作られますが、新しいプロファイルでは他のプロファイルを変更できません。先にそれらへの変更を取り消してください。",
   "footer.save_copy_as.message": "「%1$@」を、保留中の編集内容とショートカットオーバーライドとともに複製します。複製には、初めて読み込んだときに画面構成が割り当てられます。複製が編集対象になり、実行中のレイアウトは変更されません。",
   "footer.save_copy_as.title": "新規プロファイルとして保存",
   "footer.unsaved.count": "%1$d件の未保存の変更",

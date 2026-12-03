@@ -16250,7 +16250,11 @@ writes a profile.* A new rule whose reach lands in `gui.json` alone
 an app-wide change like the rest and gets the plain Save; a tick
 that writes any profile's file, the Starter's or another's, stays
 Save as New Profile… whole. Which ticks write a profile is Core's
-answer for the reach, the one its save loop acts on.
+answer for the reach, the one its save loop acts on. A copy made
+off a page that is not loaded — the stored Starter's Save as New,
+a stored profile's Save a Copy — writes that page's values into its
+own file alone, so it waits only on a pick or removal reaching past
+the page, and carries one kept to it.
 
 *Amended (#3754, owner, 2026-12-01): the Starter is restored in
 place.* Re-applying the preset picks a free name and adds a

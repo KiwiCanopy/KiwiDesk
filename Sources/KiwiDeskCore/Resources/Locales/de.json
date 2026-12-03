@@ -641,7 +641,7 @@
   "footer.save_as_new_profile": "Als neues Profil speichern…",
   "footer.save_copy": "Kopie speichern",
   "footer.save_copy.reach_blocked": "Dieser Entwurf ändert auch andere Profile. Nutze zuerst „%1$@“ und speichere dann eine Kopie.",
-  "footer.save_copy.starter_reach_blocked": "Dieser Entwurf ändert auch andere Profile, was ein neues Profil nicht mitnehmen kann. Mach diese Änderung rückgängig und speichere dann als neues Profil.",
+  "footer.save_copy.starter_reach_blocked": "Beim Speichern entsteht aus dem Starter ein neues Profil, und ein neues Profil kann deine anderen Profile nicht ändern. Mach die Änderung an ihnen zuerst rückgängig.",
   "footer.save_copy_as.message": "Erstellt eine Kopie von „%1$@“ mit deinen aktuellen Änderungen und Tastenkürzel-Überschreibungen; die Kopie erhält ein Bildschirm-Setup, wenn du sie zum ersten Mal lädst. Du bearbeitest danach die Kopie weiter; das aktive Layout bleibt unverändert.",
   "footer.save_copy_as.title": "Als neues Profil speichern",
   "footer.unsaved.count": "%1$d ungesicherte Änderungen",
