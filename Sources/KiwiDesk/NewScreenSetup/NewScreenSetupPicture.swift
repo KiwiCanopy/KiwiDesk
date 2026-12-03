@@ -44,6 +44,11 @@ struct NewScreenSetupPicture: View {
             ForEach(captions(screens), id: \.self) { line in
                 caption(line)
             }
+            if model.fixesArrangement, screens.count > 1,
+                let name = model.picked
+            {
+                caption(NewScreenSetupWords.knownCaption(name))
+            }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 caption(lastCaption(screens))
                 Spacer(minLength: 0)

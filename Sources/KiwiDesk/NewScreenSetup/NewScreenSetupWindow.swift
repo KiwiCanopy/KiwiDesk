@@ -92,12 +92,14 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
     /// that adds lines never pushes the footer out of the window,
     /// whose height only ever grows (`grow`).
     static func tallest(_ model: NewScreenSetupModel) -> CGFloat {
-        let original = model.choice
-        defer { model.choose(original) }
-        return model.choices.map { choice in
-            model.choose(choice)
-            return fitting(model)
-        }.max() ?? 0
+        model.measuring {
+            let original = model.choice
+            defer { model.choose(original) }
+            return model.choices.map { choice in
+                model.choose(choice)
+                return fitting(model)
+            }.max() ?? 0
+        }
     }
 
     /// The content's natural height for the model as it stands.
@@ -138,12 +140,14 @@ final class NewScreenSetupWindow: NSObject, NSWindowDelegate {
 
     /// Grows `window` after each redraw of `model`, which every
     /// pick, move and renumber ends in; a radio choice alone stays
-    /// inside `tallest`'s measure.
+    /// inside `tallest`'s measure. A redraw `tallest` makes itself
+    /// is skipped, read as it is published.
     static func watchGrowth(
         of window: NSWindow,
         for model: NewScreenSetupModel
     ) -> AnyCancellable {
         model.$screens.dropFirst()
+            .filter { [weak model] _ in model?.isMeasuring == false }
             .receive(on: RunLoop.main)
             .sink { [weak window, weak model] _ in
                 if let window, let model { grow(window, to: model) }

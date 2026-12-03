@@ -35,6 +35,13 @@ final class NewScreenSetupModel: ObservableObject {
     private(set) var homes: [SpaceID: ScreenOrder.Home] = [:]
     /// The pick's Spaces that follow the main screen.
     private(set) var followingMain: Set<SpaceID> = []
+    /// The pick stores an arrangement for the connected count, so
+    /// Use only renumbers (#3644 ▸ ruling 2026-12-03).
+    private(set) var storesArrangement = false
+    /// Set while `NewScreenSetupWindow.tallest` tries each choice, so
+    /// the redraws it makes do not grow the window again, which
+    /// would measure again, without end.
+    private(set) var isMeasuring = false
     /// The picture's screens, recomputed where the pick, a number
     /// or a Space's screen changes — never per render, since each
     /// read reads the profile's file.
@@ -106,10 +113,19 @@ final class NewScreenSetupModel: ObservableObject {
         restoreSuggestion()
     }
 
-    /// A radio choice; the pick, its numbers and its edits stay.
+    /// A radio choice; the pick, its numbers and its edits stay,
+    /// shown where the choice moves Spaces.
     func choose(_ next: Choice) {
         guard next != choice, choices.contains(next) else { return }
         choice = next
+        redraw()
+    }
+
+    /// Runs `body` with `isMeasuring` set.
+    func measuring<T>(_ body: () -> T) -> T {
+        isMeasuring = true
+        defer { isMeasuring = false }
+        return body()
     }
 
     /// Gives the screen holding `current` the number `number`,
@@ -121,7 +137,7 @@ final class NewScreenSetupModel: ObservableObject {
         guard fingerprints.indices.contains(current - 1),
             fingerprints.indices.contains(number - 1)
         else { return }
-        let edited = isEdited
+        let edited = holdsEdits
         fingerprints.swapAt(current - 1, number - 1)
         order = ScreenOrder(fingerprints)
         suggestion = core.newScreenSetupArrangement(for: picked, in: order)
@@ -150,6 +166,10 @@ final class NewScreenSetupModel: ObservableObject {
     /// Recomputes the picture and its captions' inputs.
     private func reread() {
         homes = core.newScreenSetupHomes(for: picked, in: order)
+        storesArrangement = core.newScreenSetupStoresArrangement(
+            for: picked,
+            in: order
+        )
         followingMain = core.newScreenSetupFollowingMain(for: picked)
         redraw()
     }
@@ -158,7 +178,7 @@ final class NewScreenSetupModel: ObservableObject {
         screens = core.newScreenSetupScreens(
             for: picked,
             in: order,
-            arrangement: picked == nil ? nil : arrangement
+            arrangement: picked == nil ? nil : shownArrangement
         )
     }
 

@@ -70,7 +70,7 @@ extension KiwiCore {
     ) -> [SpaceID: ScreenOrder.Home] {
         guard let name, let profile = try? profiles.read(name: name)
         else { return [:] }
-        guard !profile.screenCounts.contains(order.count) else {
+        guard !storesArrangement(profile, in: order) else {
             return arrangement(of: profile, in: order).mapValues {
                 .screen($0.number)
             }
@@ -91,13 +91,26 @@ extension KiwiCore {
         in order: ScreenOrder
     ) -> ScreenOrder.Change? {
         guard let name, let profile = try? profiles.read(name: name),
-            !profile.screenCounts.contains(order.count),
+            !storesArrangement(profile, in: order),
             sessionArrangement(for: name, count: order.count) == nil
         else { return nil }
         return order.change(
             sets: profile.monitorSets,
             counts: profile.screenCounts
         )
+    }
+
+    /// Whether the window moves no Space of `name` under Use in
+    /// `order`, only numbers: the profile stores an arrangement for
+    /// the connected count (#3644 ▸ ruling 2026-12-03). False for the
+    /// Standard (nil).
+    public func newScreenSetupStoresArrangement(
+        for name: String?,
+        in order: ScreenOrder
+    ) -> Bool {
+        guard let name, let profile = try? profiles.read(name: name)
+        else { return false }
+        return storesArrangement(profile, in: order)
     }
 
     /// `name`'s Spaces that follow the main screen, which no screen

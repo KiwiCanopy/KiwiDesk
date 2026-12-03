@@ -6,19 +6,34 @@ import KiwiDeskCore
 /// the caption under a screen that shows another's Spaces, and
 /// Restore Suggestion.
 extension NewScreenSetupModel {
-    /// Whether the chips move: a profile picked, the radio not on
-    /// New, and a second screen to move to. Under New they show
-    /// greyed (#171).
+    /// Whether the chips move: a profile picked, a second screen to
+    /// move to, and Copy…, or Use on a count the profile does not
+    /// know yet (#3644 ▸ ruling 2026-12-03). Under New they show
+    /// greyed (#171); under Use on a known count, plain.
     var movesSpaces: Bool {
-        picked != nil && choice != .new && screens.count > 1
+        picked != nil && screens.count > 1 && !fixesArrangement
+            && choice != .new
     }
+
+    /// Use on a count the pick stores: its Spaces stay where it puts
+    /// them, and only the numbers move.
+    var fixesArrangement: Bool { choice == .use && storesArrangement }
+
+    /// The arrangement the picture shows: the suggestion where Use
+    /// fixes it, else the edits, which a choice that moves keeps.
+    var shownArrangement: [SpaceID: ScreenSlotKey] {
+        fixesArrangement ? suggestion : arrangement
+    }
+
+    /// Whether edits are held, shown or not.
+    var holdsEdits: Bool { picked != nil && arrangement != suggestion }
 
     /// Whether the picture greys: New with a profile picked, whose
     /// Spaces the other two choices would still place.
     var greysPicture: Bool { choice == .new && picked != nil }
 
-    /// Whether an edit stands, which Restore Suggestion undoes.
-    var isEdited: Bool { picked != nil && arrangement != suggestion }
+    /// Whether a shown edit stands, which Restore Suggestion undoes.
+    var isEdited: Bool { !fixesArrangement && holdsEdits }
 
     /// The number of the screen `space` shows on, nil off every
     /// connected screen.

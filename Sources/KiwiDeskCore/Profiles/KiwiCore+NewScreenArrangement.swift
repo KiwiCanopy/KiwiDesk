@@ -22,10 +22,13 @@ extension KiwiCore {
     /// that count (nil: what the window showed unedited), takes the
     /// setup from any other holder and records it last used. Use
     /// adds a count the profile does not know (#3644 ▸ data-model
-    /// ruling 1). A profile not live loads as `load_profile` does;
-    /// the live one takes the setup in place, as the Profiles page's
-    /// pick does, so its temporary Spaces and unsaved changes stay.
-    /// Only `alwaysUse` makes it this Mac's default for the count
+    /// ruling 1); at a count it knows, its Spaces stay where they
+    /// are and only the numbers move, so an arrangement other than
+    /// the stored one is refused (#3644 ▸ ruling 2026-12-03). A
+    /// profile not live loads as `load_profile` does; the live one
+    /// takes the setup in place, as the Profiles page's pick does,
+    /// so its temporary Spaces and unsaved changes stay. Only
+    /// `alwaysUse` makes it this Mac's default for the count
     /// (previews ruling 5). Returns the profiles that lost the
     /// setup.
     @discardableResult
@@ -36,9 +39,30 @@ extension KiwiCore {
         alwaysUse: Bool
     ) throws -> [String] {
         try checkNewScreensOrder(order)
-        var profile = try profiles.read(name: name)
+        let profile = try profiles.read(name: name)
+        let pins = try admittedArrangement(chosen, of: profile, in: order)
+        return try storeForNewScreens(
+            profile,
+            order: order,
+            arrangement: pins,
+            alwaysUse: alwaysUse
+        )
+    }
+
+    /// Use's store, past the stored-arrangement refusal: Copy… lands
+    /// here, since a copy's arrangement is its own to place. Checks
+    /// the order itself, as every door that claims a setup does.
+    @discardableResult
+    func storeForNewScreens(
+        _ stored: Profile,
+        order: ScreenOrder,
+        arrangement pins: [SpaceID: ScreenSlotKey],
+        alwaysUse: Bool
+    ) throws -> [String] {
+        try checkNewScreensOrder(order)
+        var profile = stored
+        let name = profile.name
         let live = liveFingerprints
-        let pins = chosen ?? arrangement(of: profile, in: order)
         try checkArrangement(pins, of: profile, in: order)
         // Use is one of the three doors that admit a count (#3644,
         // #3768).
@@ -64,7 +88,8 @@ extension KiwiCore {
 
     /// The window's Later (#3644 ▸ previews ruling 1): runs `name`
     /// on the connected screens in `order` with `arrangement` (nil:
-    /// what the window showed unedited) for this session alone —
+    /// what the window showed unedited; at a count the profile knows,
+    /// its stored one alone) for this session —
     /// nothing is stored, claimed or recorded. Nil `name` runs the
     /// Standard composed for these screens.
     public func laterForNewScreens(
@@ -84,7 +109,7 @@ extension KiwiCore {
             return
         }
         let profile = try profiles.read(name: name)
-        let pins = chosen ?? arrangement(of: profile, in: order)
+        let pins = try admittedArrangement(chosen, of: profile, in: order)
         try checkArrangement(pins, of: profile, in: order)
         profiles.setSessionScreenOrder(order, for: name)
         setSessionArrangement(pins, for: name)
@@ -118,5 +143,36 @@ extension KiwiCore {
                 order.holds($0.value) && declared.contains($0.key)
             })
         else { throw NewScreenSetupRefusal.arrangementInvalid }
+    }
+
+    /// Whether `profile` stores an arrangement for `order`'s count —
+    /// exactly `knows(count:)`, a count admitted with no setup
+    /// included — so the window moves no Space for it under Use or
+    /// Later, only numbers (#3644 ▸ ruling 2026-12-03).
+    func storesArrangement(
+        _ profile: Profile,
+        in order: ScreenOrder
+    ) -> Bool {
+        profile.knows(count: order.count)
+    }
+
+    /// The arrangement Use and Later run: at a count `profile` knows,
+    /// the one the window showed (`arrangement(of:in:)`), refusing
+    /// any other; else `chosen`, or that one. The window sends nil
+    /// on a known count, so the refusal is a backstop for a caller
+    /// that does not.
+    func admittedArrangement(
+        _ chosen: [SpaceID: ScreenSlotKey]?,
+        of profile: Profile,
+        in order: ScreenOrder
+    ) throws -> [SpaceID: ScreenSlotKey] {
+        guard storesArrangement(profile, in: order) else {
+            return chosen ?? arrangement(of: profile, in: order)
+        }
+        let stored = arrangement(of: profile, in: order)
+        if let chosen, chosen != stored {
+            throw NewScreenSetupRefusal.arrangementStored
+        }
+        return stored
     }
 }

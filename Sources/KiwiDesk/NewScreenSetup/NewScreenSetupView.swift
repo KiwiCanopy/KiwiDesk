@@ -200,7 +200,10 @@ struct NewScreenSetupChoices: View {
         case .use:
             return (
                 NewScreenSetupWords.useOption(name),
-                NewScreenSetupWords.useCaption(name)
+                NewScreenSetupWords.useCaption(
+                    name,
+                    stored: model.storesArrangement
+                )
             )
         case .copy:
             return (

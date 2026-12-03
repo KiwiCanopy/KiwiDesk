@@ -178,8 +178,14 @@ struct NewScreenSetupStatusTests {
     @Test("the opened window grows with a caption and never shrinks")
     func windowGrows() throws {
         LocalizationManager.shared.select("en")
-        let core = try core(screens: [left, right])
+        // Desk meets two screens for the first time, so its Spaces
+        // move (#3644 ▸ ruling 2026-12-03).
+        let core = try core(screens: [right])
         core.execute("save_profile", args: [.string("Desk")])
+        var desk = try core.profiles.read(name: "Desk")
+        desk.mainSpaces = []
+        try core.profiles.write(desk)
+        core.handle(.displaysChanged([left, right]))
         let model = model(core, suggested: "Desk")
         let (window, growth) = NewScreenSetupWindow.open(model: model)
         defer { growth.cancel() }
@@ -208,6 +214,27 @@ struct NewScreenSetupStatusTests {
         model.restoreSuggestion()
         RunLoop.main.run(until: Date().addingTimeInterval(0.2))
         #expect(height() == grown)
+    }
+
+    /// `tallest` redraws under each choice; a growth that heard
+    /// those redraws measured again on every turn, spinning the
+    /// main thread (device, 2026-12-03).
+    @Test("growth stops once the window has grown")
+    func growthSettles() throws {
+        let core = try core(screens: [right])
+        core.execute("save_profile", args: [.string("Desk")])
+        core.handle(.displaysChanged([left, right]))
+        let model = model(core, suggested: "Desk")
+        let (_, growth) = NewScreenSetupWindow.open(model: model)
+        defer { growth.cancel() }
+        var published = 0
+        let count = model.$screens.sink { _ in published += 1 }
+        defer { count.cancel() }
+        model.setNumber(2, forScreenNumbered: 1)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        let settled = published
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        #expect(published == settled)
     }
 
     /// New Profile… as the only choice is one sentence naming the

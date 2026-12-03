@@ -33,10 +33,21 @@ struct NewScreenSetupArrangementTests {
                 .appendingPathComponent("kiwi-3644-l6-\(UUID().uuidString)")
         )
         try core.guiConfigStore.save(GuiConfig())
-        core.handle(.displaysChanged([left, right]))
+        // Saved on one screen, so two is a count each profile meets
+        // for the first time and its Spaces move (#3644 ▸ ruling
+        // 2026-12-03). Each Space is pinned to that screen rather
+        // than following the main one, as a lone screen's do, so the
+        // suggestion keeps them all on Screen 1.
+        core.handle(.displaysChanged([right]))
+        let one = try #require(ScreenSlotKey(parsing: "1/1"))
         for name in names {
             core.execute("save_profile", args: [.string(name)])
+            var profile = try core.profiles.read(name: name)
+            profile.mainSpaces = []
+            for space in profile.spaces { profile.pin(space, to: one) }
+            try core.profiles.write(profile)
         }
+        core.handle(.displaysChanged([left, right]))
         return core
     }
 

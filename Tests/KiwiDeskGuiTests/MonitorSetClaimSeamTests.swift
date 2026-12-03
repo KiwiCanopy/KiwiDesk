@@ -73,10 +73,17 @@ struct MonitorSetClaimSeamTests {
             // Declaration: the window's Use, a deliberate act that
             // takes the connected setup from any holder (#3648).
             "KiwiCore+NewScreenArrangement.swift": 1,
-            // Copy… and New Profile…, each Using what it made.
-            "KiwiCore+NewScreenSetup.swift": 2,
+            // New Profile…, Using what it made.
+            "KiwiCore+NewScreenSetup.swift": 1,
             // The window's primary button.
             "NewScreenSetupModel+Answers.swift": 1,
+        ],
+        "storeForNewScreens(": [
+            // Declaration, and Use past its stored-arrangement
+            // refusal (#3644 ▸ ruling 2026-12-03).
+            "KiwiCore+NewScreenArrangement.swift": 2,
+            // Copy…, whose copy places its own Spaces.
+            "KiwiCore+NewScreenSetup.swift": 1,
         ],
         "copyForNewScreens(": [
             "KiwiCore+NewScreenSetup.swift": 1,
