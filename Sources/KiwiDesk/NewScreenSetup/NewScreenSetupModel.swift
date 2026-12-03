@@ -38,6 +38,10 @@ final class NewScreenSetupModel: ObservableObject {
     /// The pick stores an arrangement for the connected count, so
     /// Use only renumbers (#3644 ▸ ruling 2026-12-03).
     private(set) var storesArrangement = false
+    /// Set while `NewScreenSetupWindow.tallest` tries each choice, so
+    /// the redraws it makes do not grow the window again, which
+    /// would measure again, without end.
+    private(set) var isMeasuring = false
     /// The picture's screens, recomputed where the pick, a number
     /// or a Space's screen changes — never per render, since each
     /// read reads the profile's file.
@@ -115,6 +119,13 @@ final class NewScreenSetupModel: ObservableObject {
         guard next != choice, choices.contains(next) else { return }
         choice = next
         redraw()
+    }
+
+    /// Runs `body` with `isMeasuring` set.
+    func measuring<T>(_ body: () -> T) -> T {
+        isMeasuring = true
+        defer { isMeasuring = false }
+        return body()
     }
 
     /// Gives the screen holding `current` the number `number`,

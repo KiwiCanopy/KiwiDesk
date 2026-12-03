@@ -216,6 +216,27 @@ struct NewScreenSetupStatusTests {
         #expect(height() == grown)
     }
 
+    /// `tallest` redraws under each choice; a growth that heard
+    /// those redraws measured again on every turn, spinning the
+    /// main thread (device, 2026-12-03).
+    @Test("growth stops once the window has grown")
+    func growthSettles() throws {
+        let core = try core(screens: [right])
+        core.execute("save_profile", args: [.string("Desk")])
+        core.handle(.displaysChanged([left, right]))
+        let model = model(core, suggested: "Desk")
+        let (_, growth) = NewScreenSetupWindow.open(model: model)
+        defer { growth.cancel() }
+        var published = 0
+        let count = model.$screens.sink { _ in published += 1 }
+        defer { count.cancel() }
+        model.setNumber(2, forScreenNumbered: 1)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        let settled = published
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        #expect(published == settled)
+    }
+
     /// New Profile… as the only choice is one sentence naming the
     /// button, never a title over a caption.
     @Test("New alone names the button it takes")
