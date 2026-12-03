@@ -641,7 +641,7 @@
   "footer.save_as_new_profile": "存储为新描述文件…",
   "footer.save_copy": "保存副本",
   "footer.save_copy.reach_blocked": "此草稿还会更改其他描述文件。请先“%1$@”，然后再存储副本。",
-  "footer.save_copy.starter_reach_blocked": "此草稿也会更改其他描述文件，而新描述文件无法带上这些更改。请先撤销该更改，然后再存储为新描述文件。",
+  "footer.save_copy.starter_reach_blocked": "存储时会从入门描述文件创建新描述文件，而新描述文件无法更改你的其他描述文件。请先撤销对它们的更改。",
   "footer.save_copy_as.message": "复制“%1$@”并保留你待处理的修改和快捷键覆盖；副本会在你首次加载时获得一个屏幕组合。副本将成为编辑对象，正在运行的布局不会改变。",
   "footer.save_copy_as.title": "存储为新描述文件",
   "footer.unsaved.count": "%1$d 项未保存的更改",
