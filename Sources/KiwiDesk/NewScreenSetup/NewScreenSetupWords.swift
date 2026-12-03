@@ -123,13 +123,23 @@ enum NewScreenSetupWords {
         L("new_screen_setup.use", "Use %1$@", name)
     }
 
-    static func useCaption(_ name: String) -> String {
-        L(
-            "new_screen_setup.use.caption",
-            "A change you make here also changes %1$@ wherever else "
-                + "it\u{2019}s used.",
-            name
-        )
+    /// Use's caption: on a count `name` stores, its Spaces stay
+    /// put; the first time, where they go here is stored (#3644 ▸
+    /// ruling 2026-12-03).
+    static func useCaption(_ name: String, stored: Bool) -> String {
+        stored
+            ? L(
+                "new_screen_setup.use.caption.known",
+                "Its Spaces go where %1$@ already puts them on this many "
+                    + "screens.",
+                name
+            )
+            : L(
+                "new_screen_setup.use.caption.first",
+                "Where you put its Spaces here is where %1$@ puts them "
+                    + "whenever you connect this many screens.",
+                name
+            )
     }
 
     static func copyOption(_ name: String) -> String {
@@ -222,16 +232,18 @@ enum NewScreenSetupWords {
     /// The `?`; the controls it names are interpolated (#818).
     static var help: String {
         L(
-            "new_screen_setup.help",
+            "new_screen_setup.help.first_time",
             "A profile is a set of Spaces with their layouts and "
                 + "shortcuts. It places its Spaces by screen number, so "
                 + "the screen numbered 2 gets Screen 2\u{2019}s Spaces on "
                 + "every setup the profile is used on. A screen the "
                 + "profile already knows keeps its number; a new one "
                 + "takes a free number.\n\n%1$@: these screens join the "
-                + "profile, so a change here changes it everywhere "
-                + "it\u{2019}s used.\nCopy: a new profile starts as that "
-                + "one; after that, the two change apart.\nNew profile "
+                + "profile. The first time it\u{2019}s used on this many "
+                + "screens, you place its Spaces here; after that, only "
+                + "the numbers change here.\nCopy: a new profile "
+                + "starts as that one; after that, the two change "
+                + "apart.\nNew profile "
                 + "from Standard: a new profile starts from KiwiDesk\u{2019}s "
                 + "Standard Spaces.\n\n%2$@ keeps what\u{2019}s on the "
                 + "screens now and asks again next time. Always use makes "
@@ -245,6 +257,14 @@ enum NewScreenSetupWords {
     }
 
     static func failed(_ error: Error) -> String {
+        if case NewScreenSetupRefusal.arrangementStored = error {
+            return L(
+                "new_screen_setup.failed.arrangement_stored",
+                "This profile already places its Spaces on this many "
+                    + "screens, so only the screen numbers can change "
+                    + "here."
+            )
+        }
         if case NewScreenSetupRefusal.noStandard = error {
             return L(
                 "new_screen_setup.failed.no_standard",

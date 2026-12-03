@@ -47,6 +47,9 @@ public enum NewScreenSetupRefusal: Error, Equatable, Sendable {
     /// An arrangement names a screen past the connected ones, another
     /// count's number, or a Space the profile does not list.
     case arrangementInvalid
+    /// The profile stores an arrangement for this many screens, so
+    /// Use and Later renumber its screens and move no Space.
+    case arrangementStored
 }
 
 /// One connected screen as the window draws it for a profile: the

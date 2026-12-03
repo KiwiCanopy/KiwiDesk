@@ -790,8 +790,16 @@ are a setup no profile holds, plugging in or unplugging alike, and
 this Mac has no [default](#which-profile-loads) for that many
 screens. Its picture starts from the [suggested
 arrangement](spaces-and-desktops.md#one-profile-every-screen-count).
-With more than one screen, move Spaces and renumber screens there
-before you answer.
+With more than one screen, renumber screens there before you
+answer.
+
+:::unreleased
+Under **Use**, you move Spaces between screens only the first
+time the profile meets this many screens; after that, **Use**
+keeps where it already puts them and only the numbers change, so
+move Spaces on Settings ▸ [Screens](#screens) instead. **Copy…**
+always lets you move them.
+:::
 
 The **Profile** menu lists every profile. It preselects the one you
 last used here with that many screens, else the one running now,

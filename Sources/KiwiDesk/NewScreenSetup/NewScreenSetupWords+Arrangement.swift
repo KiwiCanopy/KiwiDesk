@@ -56,6 +56,18 @@ extension NewScreenSetupWords {
         )
     }
 
+    /// Under the picture where Use only renumbers (#3644 ▸ ruling
+    /// 2026-12-03): where the Spaces move instead.
+    static func knownCaption(_ profile: String) -> String {
+        L(
+            "new_screen_setup.caption.known",
+            "Once %1$@ is in use, you can move its Spaces in %2$@ ▸ %3$@.",
+            profile,
+            L("home.title", "Settings"),
+            L("destination.monitors", "Screens")
+        )
+    }
+
     static var restore: String {
         L("new_screen_setup.restore", "Restore Suggestion")
     }

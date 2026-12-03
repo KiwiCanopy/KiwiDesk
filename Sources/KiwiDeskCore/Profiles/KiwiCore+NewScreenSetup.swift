@@ -132,10 +132,12 @@ extension KiwiCore {
         try checkNewScreensOrder(order)
         var copy = try profiles.read(name: source)
         let name = try writeCopy(&copy, requested: requested)
-        try useForNewScreens(
-            named: name,
+        // A copy places its Spaces at any count (#3644 ▸ ruling
+        // 2026-12-03), so it stores past Use's refusal.
+        try storeForNewScreens(
+            copy,
             order: order,
-            arrangement: arrangement,
+            arrangement: arrangement ?? self.arrangement(of: copy, in: order),
             alwaysUse: alwaysUse
         )
         return name

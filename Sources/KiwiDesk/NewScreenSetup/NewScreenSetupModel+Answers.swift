@@ -7,13 +7,14 @@ import KiwiDeskCore
 extension NewScreenSetupModel {
     /// Later: runs what the window shows, edits included, for the
     /// session alone (#3644 ▸ previews ruling 1); what the ask
-    /// opened with already runs.
+    /// opened with already runs. On a count the pick stores, its
+    /// stored arrangement, renumbered (ruling 2026-12-03).
     func later() {
-        guard
-            picked != ask.suggested || order != openedOrder || isEdited
+        let edits = holdsEdits && !storesArrangement
+        guard picked != ask.suggested || order != openedOrder || edits
         else { return close() }
         let name = picked
-        let chosen = name == nil ? nil : arrangement
+        let chosen = edits ? arrangement : nil
         run {
             try core.laterForNewScreens(
                 named: name,
@@ -29,7 +30,7 @@ extension NewScreenSetupModel {
         switch choice {
         case .use:
             guard let picked else { return }
-            let chosen = arrangement
+            let chosen = fixesArrangement ? nil : arrangement
             run {
                 try core.useForNewScreens(
                     named: picked,

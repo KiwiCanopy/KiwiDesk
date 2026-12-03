@@ -188,6 +188,12 @@ When screens no profile holds connect, the New Screen Setup window
 shows these numbers and which Spaces each screen gets, and lets you
 change both before **Use** stores them.
 
+:::unreleased
+Once a profile has an arrangement for that many screens, the window
+changes only the numbers under **Use**; its Spaces stay where the
+arrangement puts them. **Copy…** still lets you move them.
+:::
+
 When a profile's splits fit the connected screens only under
 another numbering, that numbering is used until the screens or
 the profile change; a Save still stores the order shown on
