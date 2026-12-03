@@ -281,18 +281,24 @@ struct StarterSaveAsNewTests {
         #expect(!model.isDirty)
     }
 
-    /// A new rule reaching only another profile writes that file,
-    /// so the Starter's Save is Save as New (#3759, #3785).
-    @Test("a rule reaching only another profile is Save as New")
+    /// A new all-profiles floating app that another profile lists
+    /// on its own re-encodes that profile's file and not the
+    /// Starter's, so the Starter's Save is Save as New (#3785).
+    @Test("a rule written into another profile is Save as New")
     func ruleReachingOtherSavesAsNew() throws {
         let model = try makeModel()
-        _ = try storeOther(model.core)
+        let core = model.core
+        let starter = try #require(core.profiles.currentName)
+        _ = try storeOther(core)
+        var other = try core.profiles.read(name: "Other")
+        other.floatRules = RuleListOverride(rules: ["com.example.x": true])
+        try core.profiles.write(other)
         model.reload()
-        model.config.appRules["com.example.c"] = SpaceID("2")
-        model.reachEdits.reach[.space] = [
-            "com.example.c": .listed(["Other"])
-        ]
+        model.config.floatRules.append("com.example.x")
         model.recomputeDirty()
+        let reach = try #require(model.pendingReach)
+        #expect(!reach.writesProfile(starter))
+        #expect(reach.writesProfile("Other"))
         #expect(model.primarySaveAction == .saveAsNewProfile)
     }
 }
