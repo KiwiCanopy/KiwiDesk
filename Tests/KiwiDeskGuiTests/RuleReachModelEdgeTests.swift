@@ -122,6 +122,12 @@ struct RuleReachModelEdgeTests {
         other.selectEditTarget("Home")
         other.recordRemoval(.space, "mail", .everywhere)
         #expect(other.copyWaitsOnReach)
+
+        let listed = try makeModel()
+        listed.selectEditTarget("Home")
+        listed.config.appRules["notes"] = SpaceID("2")
+        listed.setReach(.space, "notes", .listed(["Home", "Work"]))
+        #expect(listed.copyWaitsOnReach)
     }
 
     /// The predicate above greys the copy button — the wiring,
