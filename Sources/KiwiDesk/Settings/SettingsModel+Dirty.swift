@@ -14,14 +14,19 @@ extension SettingsModel {
         draftChangeCount = isDirty ? draftDiff.total + staged : 0
     }
 
-    /// The draft's staged profile-file writes the config
-    /// comparison cannot see — the one list `isDirty` and the
-    /// Starter's Save (`profileOwnedChanged`) both read: a
-    /// checklist change, which may reach only OTHER profiles
-    /// (#1393), a look switch, a screen renumber.
+    /// The draft's staged writes the config comparison cannot see,
+    /// which `isDirty` reads: a checklist change, which may reach
+    /// only OTHER profiles (#1393), plus `stagedProfileWrites`.
     var stagedOutsideConfig: Int {
-        reachDiffRows().count + lookReachDiffRows().count
-            + (screenNumbersEdited ? 1 : 0)
+        reachDiffRows().count + stagedProfileWrites
+    }
+
+    /// The staged writes that always land in a profile's file — a
+    /// look switch, a screen renumber — which the Starter's Save
+    /// (`profileOwnedChanged`) reads beside Core's reach verdict;
+    /// a new staged write of that kind joins here (#3785).
+    var stagedProfileWrites: Int {
+        lookReachDiffRows().count + (screenNumbersEdited ? 1 : 0)
     }
 
     /// The draft against its baseline, walked once per write to

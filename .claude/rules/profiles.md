@@ -385,7 +385,13 @@ change here:
   (`StarterRowTests` ▸ `newcomerVerdict`, `suggestedVerdict`) —
   and Settings through `ProfileSummary.isBuiltIn`, set at its one
   construction point (`StarterSaveRefusalTests`, `StarterKeepTests`,
-  `StarterNewcomerAskTests`, `StarterSaveAsNewTests`). The argument
+  `StarterNewcomerAskTests`, `StarterSaveAsNewTests`). Whether a
+  Settings draft on the Starter is profile-owned asks Core's
+  `RuleReachSnapshot.writesAnyProfile` for its rule reach, never
+  the GUI's reach row count, since a new rule's row writes no
+  profile when its reach lands in `gui.json` alone (#3785,
+  `StarterSaveAsNewTests` ▸ `allProfilesRuleSavesPlainly`,
+  `ruleReachingOtherSavesAsNew`). The argument
   is `docs/design-decisions.md`'s #485 entry and its #3644
   amendments.
 - **The Starter's restore rewrites the one file it is handed in
