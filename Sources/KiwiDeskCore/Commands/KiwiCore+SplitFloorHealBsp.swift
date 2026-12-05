@@ -59,9 +59,15 @@ extension KiwiCore {
             local.contains(id) ? plannedMinSize(of: id, axis: axis) : global
         }
         let low = floor(split.owner)
-        // A rest of several windows takes a margin per window, so
-        // each split inside it can take its own two (#3790).
-        let margin = split.rest.count > 1 ? StackLayout.minSizeMargin : 0
+        // A rest of several windows, one of them learned, reserves
+        // two margins per window: each split inside heals with
+        // its own two and keeps one spare, however deep (#3790).
+        // Trade: a press at the plain floors reads as sinking once
+        // the padding passes `matchTolerance`, and is nudged.
+        let nested =
+            split.rest.count > 1
+            && split.rest.contains { floor($0) > global }
+        let margin = nested ? 2 * StackLayout.minSizeMargin : 0
         let rest = BspLayout.restMinimum(
             of: split,
             windows: input.tiled,

@@ -2586,7 +2586,12 @@ editing here:
   since the global floor is the render clamp's (#383) — written
   through the capped writers with NO focus, so the write clamps
   like a press and cues nothing, over the LOCAL members and the
-  render's own `layoutInput`. The heal stands down on an apply's
+  render's own `layoutInput`. A heal side holding splits that
+  heal after it reserves their margins in the floor it hands
+  `BspLayout.restMinimum`, two per window, so each nested heal
+  keeps room to spare; the press caps stay unmargined (#3790,
+  `SplitFloorHealWiringTests` ▸ `nestedPairFitsAfterOuterHeal`,
+  `sameAxisChainFits`). The heal stands down on an apply's
   probe, so an explicit apply owes one ordinary pass once every
   window has answered its asks: `retile` arms it for every probing
   pass that runs through the one `oweApplyHealPass`, the body
