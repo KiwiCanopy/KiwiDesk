@@ -847,7 +847,7 @@ holds the secondary-switch decision including its nil case.
   edit-without-activating path must be a separate, non-adopting
   write — never overload `save()`.
 - The GUI-vs-Lua ownership predicate is centralized in
-  `KiwiCore.isGuiManaged` (`KiwiCore+GuiConfig.swift`); refine
+  `KiwiCore.isGuiManaged` (`KiwiCore+GuiSpaces.swift`); refine
   that one predicate, never add a second.
 - **A Lua verb that writes a stored family is seen by the
   ownership scan (#3297).** A binding verb joins
@@ -1087,8 +1087,8 @@ holds the secondary-switch decision including its nil case.
   what it takes (`PocketVisibilityCrossingTests` ▸
   `adoptionStampsAndStrips`, `absentGroupCrossesAsOne`,
   `unrestampedGroupCrossesAsOne`, `insertIsSurgical`,
-  `statedProfileKeeps`, `crossingRunsFirst`, `luaAdoptionStamps`,
-  `crossingRunsFirstAtEachWrite`;
+  `statedProfileKeeps`, `crossingRunsFirst`, `luaAdoptionStamps`;
+  `PocketCrossingOrderTests` ▸ `crossesBeforeWrite`;
   `PocketVisibilityBundleTests` ▸ `bundleStep`,
   `bundleThroughMigration`; the newer-format skip and the
   failed-write path are review's).

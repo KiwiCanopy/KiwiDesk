@@ -232,44 +232,6 @@ struct PocketVisibilityCrossingTests {
         #expect(cross.lowerBound < save.lowerBound)
     }
 
-    /// The Settings Save and the Lua adoption re-encode `gui.json`
-    /// past the load's crossing, so each crosses before its write;
-    /// the adoption's load crossed nothing (#3792).
-    @Test("the crossing runs first at each gui.json write")
-    func crossingRunsFirstAtEachWrite() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let sites = [
-            ("KiwiCore+GuiConfig.swift", "func saveGuiConfig("),
-            ("KiwiCore+GuiAdopt.swift", "func adoptConfigIntoGui("),
-        ]
-        for (file, signature) in sites {
-            let source = try String(
-                contentsOf: root.appendingPathComponent(
-                    "Sources/KiwiDeskCore/App/\(file)"
-                ),
-                encoding: .utf8
-            )
-            let head = try #require(source.range(of: signature))
-            let rest = source[head.upperBound...]
-            let end = rest.range(of: "\n    }\n")?.lowerBound ?? rest.endIndex
-            let body = rest[..<end]
-            let cross = try #require(
-                body.range(of: "Self.crossPocketVisibility("),
-                "\(signature)"
-            )
-            let write = try #require(
-                body.range(
-                    of: #"guiConfigStore\.save(IncludingBindings)?\("#,
-                    options: .regularExpression
-                ),
-                "\(signature)"
-            )
-            #expect(cross.lowerBound < write.lowerBound, "\(signature)")
-        }
-    }
-
     @Test("an older gui.json with no group crosses as One window")
     func absentGroupCrossesAsOne() throws {
         let core = try makeGuiCore(capacity: "several")
