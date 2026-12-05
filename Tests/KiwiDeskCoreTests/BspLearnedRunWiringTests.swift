@@ -14,7 +14,9 @@ import Testing
 @Suite("BSP learned run wiring (#3794)", .serialized)
 @MainActor
 struct BspLearnedRunWiringTests {
-    /// Four windows in bsp on a pinned 1200×800 display.
+    /// Four windows in alternating bsp on a pinned 1800×1000
+    /// display, wide enough that the count overflow (#2542) never
+    /// runs: only a learned floor can cut.
     private func makeCore() -> (KiwiCore, SpaceID) {
         let directory =
             testTemporaryDirectory
@@ -23,7 +25,7 @@ struct BspLearnedRunWiringTests {
             )
         let core = makeTestCore(configDirectory: directory)
         core.tiler.visibleBounds = { _ in
-            CGRect(x: 0, y: 0, width: 1200, height: 800)
+            CGRect(x: 0, y: 0, width: 1800, height: 1000)
         }
         #expect(core.tiler.settings.minWindowSizes == MinWindowSizes(all: 300))
         for id in 1...4 {
@@ -42,6 +44,8 @@ struct BspLearnedRunWiringTests {
             "set_mode",
             args: [.string(space.raw), .string("bsp")]
         )
+        core.execute("bsp.set_strategy", args: [.string("alternating")])
+        #expect(zone(core, space) == nil)
         core.state.workspaces.focus(WindowID(1), in: space)
         return (core, space)
     }
@@ -75,11 +79,11 @@ struct BspLearnedRunWiringTests {
         return BspLayout.zones(for: input.tiled, in: input.context)?.first
     }
 
-    /// w1 600 wide beside w2 over (w3 | w4 450): the row
-    /// 600 + 300 + 450 cannot fit, the run of w2…w4 can.
+    /// w1 1000 wide beside w2 over (w3 | w4 574): the row
+    /// 1000 + 300 + 574 cannot fit, the run of w2…w4 can.
     private func seedDeviceShape(_ core: KiwiCore) {
-        seed(core, 1, width: 600)
-        seed(core, 4, width: 450)
+        seed(core, 1, width: 1000)
+        seed(core, 4, width: 574)
     }
 
     @Test("An unfittable row scrolls instead of cueing unfit")
@@ -101,7 +105,7 @@ struct BspLearnedRunWiringTests {
         let frame = try #require(
             core.tiler.calculatedFrames(state: core.state)[WindowID(1)]
         )
-        #expect(frame.width >= 600)
+        #expect(frame.width >= 1000)
     }
 
     @Test("A forced pass draws the same run")
@@ -166,8 +170,10 @@ struct BspLearnedRunWiringTests {
             core.state.effectiveTiledMembers(of: s1)
                 .contains(WindowID(9))
         )
-        seed(core, 9, width: 1000)
         core.retile()
-        #expect(zone(core, space) == nil)
+        let unseeded = zone(core, space)
+        seed(core, 9, width: 1200)
+        core.retile()
+        #expect(zone(core, space) == unseeded)
     }
 }
