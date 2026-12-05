@@ -29,7 +29,8 @@ struct SyncWriterCensusTests {
 
     /// File → (writes, rule).
     private static let ruled: [String: (Int, Rule)] = [
-        "KiwiCore+GuiConfig.swift": (2, .userAct),
+        "KiwiCore+GuiConfig.swift": (1, .userAct),
+        "KiwiCore+GuiAdopt.swift": (1, .userAct),
         "KiwiCore+BackupRestore.swift": (3, .userAct),
         "KiwiCore+LiveProfileWrite.swift": (1, .userAct),
         "KiwiCore+LookReach.swift": (1, .userAct),
