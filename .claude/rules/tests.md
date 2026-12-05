@@ -17,6 +17,10 @@ bite large test PRs:
   pins bounds only: screen *existence* and topology are still the
   host's, and a fixture driving a whole `retile` is only half
   pinned (parking and bar geometry run against the real display).
+  `makeTestModel()` seeds its draft's Spaces from those host
+  screens, and a display upserted after it re-seeds nothing, so a
+  fixture that reasons about the Space list pins `config.spaces`
+  first (#3773, `ScreenAreaEditTests`).
   Reproduce a CI-only geometry failure by raising
   `min_window_size` until the same threshold trips — below
   `2 * min_window_size` BSP scrolls the whole Space (#2542), and
