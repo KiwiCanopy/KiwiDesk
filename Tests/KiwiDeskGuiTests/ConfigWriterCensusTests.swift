@@ -67,7 +67,7 @@ struct ConfigWriterCensusTests {
             "a corrupt file's copy into the machine folder's backups "
                 + "(CorruptFilePolicyTests)"
         ),
-        "KiwiCore+GuiConfig.swift": (
+        "KiwiCore+GuiAdopt.swift": (
             1,
             "init.lua carries no format; the adoption refuses a "
                 + "newer gui.json before it"
