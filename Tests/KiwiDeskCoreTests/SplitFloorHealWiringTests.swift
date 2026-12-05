@@ -237,4 +237,43 @@ struct SplitFloorHealWiringTests {
         #expect(refusals.isEmpty)
         #expect(!log.contains { $0.contains("split floor unfit") })
     }
+    @Test("A nested pair's floors fit once the outer split heals (#3790)")
+    func nestedPairFitsAfterOuterHeal() throws {
+        guard NSScreen.main != nil else { return }
+        // w1 left; w2 over the pair w3 | w4 on the right half,
+        // 885 pt wide. w4 refuses 440 with 600 at one ask, so the
+        // pair needs 300 + 10 + 600 = 910 pt: w1's split moves
+        // first, w3's after it, in the room w1's left.
+        let (core, _) = makeCore(windows: 4, mode: "bsp")
+        core.tiler.visibleBounds = { _ in
+            CGRect(x: 0, y: 0, width: 1800, height: 1000)
+        }
+        let w3 = WindowID(3)
+        let w4 = WindowID(4)
+        for _ in 0..<2 {
+            core.tiler.boundLearner.recordAsk(
+                w4,
+                size: CGSize(width: 440, height: 300)
+            )
+            core.tiler.boundLearner.observe(
+                w4,
+                currentSize: CGSize(width: 600, height: 300),
+                settledRead: true
+            )
+        }
+        let floor = core.tiler.sizeBound(for: w4)?
+            .refusedFloor(horizontal: true)
+        #expect(floor == 600)
+        var log: [String] = []
+        core.onLog = { log.append($0) }
+        core.retile()
+        core.retile()
+        #expect(!log.contains { $0.contains("split floor unfit") })
+        let frames = core.tiler.calculatedFrames(state: core.state)
+        let left = try #require(frames[w3])
+        let right = try #require(frames[w4])
+        #expect(right.width >= 600)
+        #expect(left.width >= 300)
+        #expect(left.maxX <= right.minX, "\(frames)")
+    }
 }

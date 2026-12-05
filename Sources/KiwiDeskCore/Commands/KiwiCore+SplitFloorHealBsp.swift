@@ -59,11 +59,14 @@ extension KiwiCore {
             local.contains(id) ? plannedMinSize(of: id, axis: axis) : global
         }
         let low = floor(split.owner)
+        // A rest of several windows takes a margin per window, so
+        // each split inside it can take its own two (#3790).
+        let margin = split.rest.count > 1 ? StackLayout.minSizeMargin : 0
         let rest = BspLayout.restMinimum(
             of: split,
             windows: input.tiled,
             in: input.context,
-            floor: floor
+            floor: { floor($0) + margin }
         )
         let restCarrier = rest.carrier.flatMap {
             floor($0) > global ? $0 : nil
