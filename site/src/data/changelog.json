@@ -2,6 +2,32 @@
   "generated_by": "scripts/changelog-sync",
   "releases": [
     {
+      "version": "6.0.3",
+      "tag": "v6.0.3",
+      "date": "2026-12-05",
+      "prerelease": false,
+      "url": "https://github.com/KiwiCanopy/KiwiDesk/releases/tag/v6.0.3",
+      "download": "https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.0.3/KiwiDesk-6.0.3.dmg",
+      "summary": "In BSP, an app that needs a lot of room, like System Settings or Safari, no longer leaves windows overlapping.",
+      "sections": [
+        {
+          "title": "Improved",
+          "items": [
+            "**Better handling when windows would overlap in BSP.** When an app needs more room than its half, KiwiDesk shifts the split so everything fits; when nothing can fit, the windows after it scroll as a row, one window a page."
+          ],
+          "type": "improved"
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "**Adopt into Visual Editor… no longer sets the Pocket back to Always on every profile** when your init.lua dates from before the Pocket had its own Show setting.",
+            "**Restoring the Starter now tells you that gaps, colors and the rest of the look are kept**, as they always were; the confirmation used to say everything in it would go."
+          ],
+          "type": "fixed"
+        }
+      ]
+    },
+    {
       "version": "6.0.2",
       "tag": "v6.0.2",
       "date": "2026-12-03",

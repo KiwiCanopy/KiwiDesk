@@ -117,7 +117,6 @@ Each BSP split keeps its own ratio
 inner window of a nested pair grows and shrinks like any other,
 and the split-layout row's heal reaches every split.
 
-:::unreleased
 In BSP, a learned minimum no ratio can reach no longer overlaps
 its neighbour: from the first window whose following windows
 cannot fit at their learned minimums, those windows scroll as one
@@ -128,7 +127,6 @@ one refusal, which the run does not count until it is confirmed:
 a window in the run refused once above its confirmed minimum
 draws past the run's page onto its fixed neighbour until that
 minimum is confirmed.
-:::
 
 On a [split screen](lua-reference.md#set_display_areas), two
 dividers dragged or split into line become one: once the segments

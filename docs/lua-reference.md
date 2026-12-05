@@ -6490,7 +6490,6 @@ across the gap between them and covers a few points of that
 window. BSP cascades whole only when not even one window fits at
 `min_window_size`.
 
-:::unreleased
 A window's own minimum — one its app holds to and KiwiDesk has
 confirmed — can also leave the windows after it no room. Walking
 the windows in order, at the first window whose following windows
@@ -6504,7 +6503,6 @@ other three scroll sideways, each a full-height page. A `resize`
 along such a line divides nothing. A sticky window visiting from
 another Space counts at `min_window_size` there, so it never
 starts a line on its own.
-:::
 
 For a cascade to read correctly, upper windows must sit *behind*
 lower ones. KiwiDesk restores this z-order whenever a window
