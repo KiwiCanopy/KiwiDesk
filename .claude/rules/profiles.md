@@ -847,7 +847,7 @@ holds the secondary-switch decision including its nil case.
   edit-without-activating path must be a separate, non-adopting
   write — never overload `save()`.
 - The GUI-vs-Lua ownership predicate is centralized in
-  `KiwiCore.isGuiManaged` (`KiwiCore+GuiConfig.swift`); refine
+  `KiwiCore.isGuiManaged` (`KiwiCore+GuiSpaces.swift`); refine
   that one predicate, never add a second.
 - **A Lua verb that writes a stored family is seen by the
   ownership scan (#3297).** A binding verb joins
@@ -1068,9 +1068,12 @@ holds the secondary-switch decision including its nil case.
   retired group raw and stamps every profile file that does not
   state the key. Run it ahead of every write that re-encodes
   `gui.json`, which drops the group: first in `loadConfig`, at the
-  head of `saveGuiConfig` (a Settings Save, the Lua-to-GUI
-  adoption), and on a sync take's staged copy, whatever owns it,
-  before its bundle is built; decide the
+  head of `saveGuiConfig` (a Settings Save), in
+  `adoptConfigIntoGui` (the Lua-to-GUI adoption, #3792), and on a
+  sync take's staged copy, whatever owns it,
+  before its bundle is built. A writer reachable while
+  `isGuiManaged` is false calls the static form, since the load
+  crossed nothing for it. Decide the
   debt by the file's format as well as the group, an older file
   with no group crossing as its old default, which a `gui.json`
   step states so every reader's restamp keeps it
@@ -1084,7 +1087,8 @@ holds the secondary-switch decision including its nil case.
   what it takes (`PocketVisibilityCrossingTests` ▸
   `adoptionStampsAndStrips`, `absentGroupCrossesAsOne`,
   `unrestampedGroupCrossesAsOne`, `insertIsSurgical`,
-  `statedProfileKeeps`, `crossingRunsFirst`;
+  `statedProfileKeeps`, `crossingRunsFirst`, `luaAdoptionStamps`;
+  `PocketCrossingOrderTests` ▸ `crossesBeforeWrite`;
   `PocketVisibilityBundleTests` ▸ `bundleStep`,
   `bundleThroughMigration`; the newer-format skip and the
   failed-write path are review's).

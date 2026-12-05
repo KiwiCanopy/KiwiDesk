@@ -164,6 +164,32 @@ struct PocketVisibilityCrossingTests {
         #expect(retired(core) == nil)
     }
 
+    /// A hybrid setup skips the load's crossing, so the adoption,
+    /// whose write drops the group, owes it first (#3792).
+    @Test("adopting a Lua config stamps every profile first")
+    func luaAdoptionStamps() throws {
+        let core = try makeGuiCore(capacity: "one")
+        try """
+        KiwiDesk.bind("cmd+h", function() KiwiDesk.focus("left") end)
+        """.write(to: core.configURL, atomically: true, encoding: .utf8)
+        core.loadConfig()
+        #expect(!core.isGuiManaged)
+        // Always, the default, so only the crossing reads Hidden.
+        try saveLegacy(
+            "Desk",
+            settings(space: .always, app: .always),
+            in: core
+        )
+        #expect(retired(core) == "one")
+        try core.adoptConfigIntoGui { _ in }
+        #expect(
+            try core.profiles.read(name: "Desk").settings.kiwishelf
+                .pocketVisibility == .hidden
+        )
+        // A postcondition only: the write drops the group either way.
+        #expect(retired(core) == nil)
+    }
+
     @Test("a profile that states its Show keeps it")
     func statedProfileKeeps() throws {
         let core = try makeGuiCore(capacity: "one")

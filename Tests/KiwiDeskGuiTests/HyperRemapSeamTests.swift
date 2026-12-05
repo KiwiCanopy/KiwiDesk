@@ -160,7 +160,7 @@ struct HyperRemapSeamTests {
             try Self.body(
                 of: gui,
                 from: "func saveGuiConfig(",
-                to: "func recoverKeybindings()"
+                to: "\n    }\n"
             ).contains("recheckHyperKey()")
         )
         let bootstrap = try Self.source(
