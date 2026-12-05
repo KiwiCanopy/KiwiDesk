@@ -19,6 +19,10 @@ struct ScreenAreaEditTests {
             frame: CGRect(x: 0, y: 0, width: 3440, height: 1440)
         )
         model.core.state.workspaces.upsertDisplay(screen)
+        // The draft's Spaces were seeded from the host's screens
+        // before 77 existed (two screens seed Space 4), so the list
+        // the tests append to is pinned (#3773).
+        model.config.spaces = [SpaceID("1")]
         model.config.settings.minWindowSizes =
             MinWindowSizes(all: .square(300))
         return (model, screen)
