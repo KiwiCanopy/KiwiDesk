@@ -14,10 +14,10 @@ import Testing
 @Suite("BSP learned run wiring (#3794)", .serialized)
 @MainActor
 struct BspLearnedRunWiringTests {
-    /// Four windows in alternating bsp on a pinned 1800×1000
+    /// `count` windows in alternating bsp on a pinned 1800×1000
     /// display, wide enough that the count overflow (#2542) never
-    /// runs: only a learned floor can cut.
-    private func makeCore() -> (KiwiCore, SpaceID) {
+    /// runs for four: only a learned floor can cut.
+    private func makeCore(count: Int = 4) -> (KiwiCore, SpaceID) {
         let directory =
             testTemporaryDirectory
             .appendingPathComponent(
@@ -28,7 +28,7 @@ struct BspLearnedRunWiringTests {
             CGRect(x: 0, y: 0, width: 1800, height: 1000)
         }
         #expect(core.tiler.settings.minWindowSizes == MinWindowSizes(all: 300))
-        for id in 1...4 {
+        for id in 1...count {
             core.state.apply(
                 .windowCreated(
                     ManagedWindow(
@@ -151,11 +151,22 @@ struct BspLearnedRunWiringTests {
         #expect(after.stackWeights.isEmpty)
     }
 
+    @Test("A local window's floor past the row cuts a run")
+    func localFloorCuts() {
+        guard NSScreen.main != nil else { return }
+        let (core, space) = makeCore()
+        // w1 at 1500 leaves the rest no room for w2…w4.
+        seed(core, 1, width: 1500)
+        core.retile()
+        #expect(zone(core, space) != nil)
+    }
+
     @Test("A visiting traveler's floor cuts no run")
     func travelerCutsNothing() {
         guard NSScreen.main != nil else { return }
-        let (core, space) = makeCore()
-        // A tiled-sticky window homed on ANOTHER space, drawn here.
+        let (core, space) = makeCore(count: 3)
+        // A tiled-sticky window homed on ANOTHER space, drawn
+        // first, where `localFloorCuts`' w1 sits.
         core.state.windows.upsert(
             ManagedWindow(
                 id: WindowID(9),
@@ -168,12 +179,10 @@ struct BspLearnedRunWiringTests {
         let s1 = core.state.workspaces[space]!
         #expect(
             core.state.effectiveTiledMembers(of: s1)
-                .contains(WindowID(9))
+                == [9, 1, 2, 3].map { WindowID($0) }
         )
+        seed(core, 9, width: 1500)
         core.retile()
-        let unseeded = zone(core, space)
-        seed(core, 9, width: 1200)
-        core.retile()
-        #expect(zone(core, space) == unseeded)
+        #expect(zone(core, space) == nil)
     }
 }

@@ -49,11 +49,19 @@ struct BspLearnedRunTests {
     private let four = Array(ids.prefix(4))
 
     @Test("Floors that fit leave the dwindle alone")
-    func fittingFloorsKeepTheSplits() {
+    func fittingFloorsKeepTheSplits() throws {
         var ctx = deviceContext()
         ctx.sizeBounds[ids[0]] = EffectiveSizeBound(width: floor(600))
         #expect(BspLayout.zones(for: four, in: ctx)?.isEmpty == true)
-        #expect(BspLayout.splits(of: four, in: ctx).count == 3)
+        let splits = BspLayout.splits(of: four, in: ctx)
+        #expect(splits.count == 3)
+        // The rest of the first split folds its row: 300 + 10 + 574.
+        let rest = BspLayout.restMinimum(
+            of: try #require(splits.first),
+            windows: four,
+            in: ctx
+        ) { Double(ctx.learnedFloor(of: $0, horizontal: true)) }
+        #expect(rest.size == 884)
     }
 
     @Test("Settings stays; the rest scroll sideways as full pages")
@@ -91,12 +99,16 @@ struct BspLearnedRunTests {
 
     @Test("A wide owner ratio still leaves the run its floor")
     func runKeepsItsFloorAgainstTheRatio() throws {
-        // At 0.7 Settings would take 1180 pt and leave 506: below
-        // Safari's 574, which the run is held to.
+        // At 0.61 Settings would take 1028 pt and leave 658: room
+        // for the count overflow's 610, below Safari's 700, which
+        // the learned run is held to.
         var ctx = deviceContext()
-        ctx.bsp.splitRatioH = 0.7
+        ctx.sizeBounds[ids[3]] = EffectiveSizeBound(width: floor(700))
+        ctx.bsp.splitRatioH = 0.61
         let zone = try #require(BspLayout.zones(for: four, in: ctx)?.first)
-        #expect(abs(zone.region.width - 574) < 0.01)
+        #expect(zone.slots != nil)
+        #expect(!zone.vertical)
+        #expect(abs(zone.region.width - 700) < 0.01)
     }
 
     @Test("Longest side cuts the device case the same way")
