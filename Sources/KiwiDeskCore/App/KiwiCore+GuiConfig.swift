@@ -258,7 +258,7 @@ extension KiwiCore {
     /// is not touched.
     public func saveGuiConfig(_ config: GuiConfig) throws {
         // The save drops gui.json's retired pocket group, so an owed
-        // crossing runs first, a Lua-owned adoption's too (#2978).
+        // crossing runs first (#2978); `adoptConfigIntoGui` has its own.
         Self.crossPocketVisibility(
             gui: guiConfigStore,
             profiles: profiles,
@@ -311,6 +311,13 @@ extension KiwiCore {
         let dropped = NavigationChords.deduplicate(&config)
         // Before the ledger records a store that cannot land (#2325).
         if let refusal = guiConfigStore.newerFormat() { throw refusal }
+        // The write drops gui.json's retired pocket group, and a
+        // hybrid setup's load never crossed it (#2978, #3792).
+        Self.crossPocketVisibility(
+            gui: guiConfigStore,
+            profiles: profiles,
+            log: onLog
+        )
         // The executed values travel with the rest (#1741).
         storeLiveAppWide()
         try guiConfigStore.saveIncludingBindings(config)
