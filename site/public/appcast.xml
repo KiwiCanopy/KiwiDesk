@@ -14,6 +14,20 @@
     <description>Updates for KiwiDesk, a tiling window manager for macOS.</description>
     <language>en</language>
     <item>
+      <title>6.0.3</title>
+      <pubDate>Sat, 05 Dec 2026 18:58:11 +0000</pubDate>
+      <sparkle:version>6.0.3</sparkle:version>
+      <sparkle:shortVersionString>6.0.3</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<style>:root{color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;}body{margin:0;padding:2px 4px 16px 4px;}h3{font-size:13px;font-weight:600;margin:12px 0 6px 0;}p{margin:0 0 8px 0;}ul{margin:0 0 10px 0;padding-left:18px;}li{margin-bottom:5px;}code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,monospace;font-size:11.5px;padding:1px 4px;border-radius:4px;background:rgba(128,128,128,0.15);}::-webkit-scrollbar{width:6px;height:6px;}::-webkit-scrollbar-thumb{background:rgba(128,128,128,0.35);border-radius:3px;}::-webkit-scrollbar-thumb:hover{background:rgba(128,128,128,0.65);}</style><p>In BSP, an app that needs a lot of room, like System Settings or Safari, no longer leaves windows overlapping.</p><h3>Improved</h3><ul><li><strong>Better handling when windows would overlap in BSP.</strong> When an app needs more room than its half, KiwiDesk shifts the split so everything fits; when nothing can fit, the windows after it scroll as a row, one window a page.</li></ul><h3>Fixed</h3><ul><li><strong>Adopt into Visual Editor… no longer sets the Pocket back to Always on every profile</strong> when your init.lua dates from before the Pocket had its own Show setting.</li><li><strong>Restoring the Starter now tells you that gaps, colors and the rest of the look are kept</strong>, as they always were; the confirmation used to say everything in it would go.</li></ul>]]></description>
+      <kiwidesk:notes><![CDATA[{"format":1,"summary":"In BSP, an app that needs a lot of room, like System Settings or Safari, no longer leaves windows overlapping.","sections":[{"type":"improved","title":"Improved","items":["**Better handling when windows would overlap in BSP.** When an app needs more room than its half, KiwiDesk shifts the split so everything fits; when nothing can fit, the windows after it scroll as a row, one window a page."]},{"type":"fixed","title":"Fixed","items":["**Adopt into Visual Editor… no longer sets the Pocket back to Always on every profile** when your init.lua dates from before the Pocket had its own Show setting.","**Restoring the Starter now tells you that gaps, colors and the rest of the look are kept**, as they always were; the confirmation used to say everything in it would go."]}]}]]></kiwidesk:notes>
+      <enclosure
+        url="https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.0.3/KiwiDesk-6.0.3.zip"
+        length="20785145"
+        type="application/octet-stream"
+        sparkle:edSignature="qYw+VE3YrfHrMkYshnWHFUmEuIVN+8WDHWGo2gLZpvIHm40OoLH4DLXKp0yIXxTgXf1zIRcsjDYcjuHkxYcSDQ==" />
+    </item>
+    <item>
       <title>6.0.2</title>
       <pubDate>Thu, 03 Dec 2026 17:24:57 +0000</pubDate>
       <sparkle:version>6.0.2</sparkle:version>
