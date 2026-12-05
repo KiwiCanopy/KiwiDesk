@@ -75,6 +75,9 @@ struct ResizeRefusalCensusTests {
         "the track is at its app's maximum":
             "ownMaximum — every member of the track stops at a "
             + "learned ceiling and the track draws it (#1488)",
+        "the run shows one window a page":
+            "nothingToDivide — a BSP learned run shows one window "
+            + "a page, so nothing along it divides (#3794)",
         "the focused window is alone in its run":
             "nothingToDivide — a scrolled run shows one window, so "
             + "no share moves; the caller says whether the other "
