@@ -120,6 +120,33 @@ struct BspLearnedRunWiringTests {
         #expect(forced == normal)
     }
 
+    @Test("A press along a one-window page divides nothing")
+    func pressAlongThePageRefuses() throws {
+        guard NSScreen.main != nil else { return }
+        let (core, space) = makeCore()
+        seedDeviceShape(core)
+        core.retile()
+        core.state.workspaces.focus(WindowID(2), in: space)
+        var refusals: [ResizeRefusal] = []
+        core.borders.onResizeRefusal = { refusals.append($0) }
+        let reply = core.execute(
+            "resize",
+            args: [.string("x"), .number(40)]
+        )
+        #expect(!reply.isSuccess)
+        #expect(
+            refusals.contains {
+                if case .nothingToDivide(WindowID(2), _) = $0 {
+                    return true
+                }
+                return false
+            }
+        )
+        let after = try #require(core.state.workspaces[space])
+        #expect(after.runSizes.isEmpty)
+        #expect(after.stackWeights.isEmpty)
+    }
+
     @Test("A visiting traveler's floor cuts no run")
     func travelerCutsNothing() {
         guard NSScreen.main != nil else { return }

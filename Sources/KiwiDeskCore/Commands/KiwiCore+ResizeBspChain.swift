@@ -63,6 +63,15 @@ extension KiwiCore {
         )
         let otherAxisDivides =
             !across.first.isEmpty || !across.second.isEmpty
+        // A learned run shows one window a page (#3794): nothing
+        // along it divides.
+        if chain.drawsSlots(in: context) {
+            refuseNothingToDivide(
+                window,
+                otherAxisDivides: otherAxisDivides
+            )
+            return .fail("the run shows one window a page")
+        }
         // A line laid by floor and weight, whether it hides a
         // window or not, takes the run's own step.
         if chain.run(in: context) != nil {

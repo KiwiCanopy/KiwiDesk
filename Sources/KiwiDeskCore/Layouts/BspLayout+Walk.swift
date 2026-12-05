@@ -48,8 +48,8 @@ extension BspLayout {
         let across = counted.splits[depth]
         var fixed = counted.fixed
         for member in members { fixed[member] = nil }
-        // Each page holds one window, so the run is as long along
-        // the split as its widest member's floor there.
+        // The run is as long along the split as its widest
+        // member's floor there.
         let thickness =
             members.map {
                 context.bspFloor(of: $0, horizontal: across)
@@ -65,12 +65,14 @@ extension BspLayout {
             fixed[windows[depth]] = parts.first
             region = parts.rest
         }
+        // One cell the size of the region: one window per page.
         return Plan(
             fixed: fixed,
             zone: RunZone(
                 members: members,
                 region: region,
-                vertical: !cut.horizontal
+                vertical: !cut.horizontal,
+                slots: [region]
             ),
             splits: Array(counted.splits[...depth]),
             regions: Array(counted.regions[...depth])
@@ -81,9 +83,11 @@ extension BspLayout {
     /// their learned floors on both axes, in the region every
     /// window up to it leaves at its own floor, and the axis the
     /// run scrolls along: the split's where that is short, else
-    /// the other. Ratio-free, so a heal never flips the answer; a
-    /// tail of one window, or one the count overflow already runs,
-    /// is never cut.
+    /// the other, which only the first split can be, since each
+    /// deeper tail is no longer across than the one before. Its
+    /// lengths are ratio-free, so a heal never moves them; a tail
+    /// of one window, or one the count overflow already runs, is
+    /// never cut.
     private static func learnedCut(
         _ windows: [WindowID],
         plan: Plan,

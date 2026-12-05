@@ -2096,12 +2096,21 @@ editing here:
   over a neighbour (#2774, `RunAskedFloorTests`,
   `RunPressFloorTests`, `SplitFloorRefusalHealTests`). A SHAPE
   decision — how many tracks or cells exist (Grid's cap, Track's
-  `geometricCap`), how thick a BSP chain is — keeps
+  `geometricCap`), how thick a BSP count chain is (#2542) — keeps
   `shapeFloor`'s corroborated reading, since one refusal there
   would remove a track for good; so do the readers bound to a
   shape's own floor, Track's across-track heal and its press
   clamp (the cap's reading, #1355) and Grid's track floors,
-  which a refusal leaves overlapping until it corroborates. The reading never emits: keep
+  which a refusal leaves overlapping until it corroborates. BSP's
+  learned overflow — the run cut where learned floors cannot fit,
+  its thickness included (#3794) — reads `LayoutContext.bspFloor`,
+  `learnedFloor` in the forced pass and the normal one alike,
+  never `shapeFloor`, or the layout flips between split and run
+  on every apply; and the layout and the split heal take the
+  least length of a tail of windows from the one
+  `BspLayout.tailMinimum`, never a fold of their own
+  (`BspLearnedRunTests`, `BspLearnedRunWiringTests`). The
+  corroborated reading never emits: keep
   it out of `consumedWidth/Height`, `explains` and `centered`.
   The trade: a window is never asked below its refusal again,
   so only what drops the entry lowers it — a forced pass, an
@@ -2110,15 +2119,7 @@ editing here:
   refusal learned under another layout counts here too; a shown
   member asked above its floor and refused again still lands
   inward, by at most the spread of its answers, and a
-  member outside any run keeps #934's inward residue. BSP's
-  learned overflow — the run cut where learned floors cannot fit
-  (#3794) — reads `LayoutContext.bspFloor`, `learnedFloor` in
-  the forced pass and the normal one alike, never `shapeFloor`,
-  or the layout flips between split and run on every apply; and
-  the layout and the split heal take the least length of a tail
-  of windows from the one `BspLayout.tailMinimum`, never a fold
-  of their own (`BspLearnedRunTests`,
-  `BspLearnedRunWiringTests`). And only
+  member outside any run keeps #934's inward residue. And only
   a SETTLED read — the retile-time gate, the
   settle probe — may clear learning on a compliance (#1049): a
   raw echo's compliance can be the transient half of an app's
@@ -2130,7 +2131,8 @@ editing here:
   `SizeBoundTransientComplianceTests`). Three obligations
   follow. A frame-producing context
   build **threads `sizeBounds`** the way it threads
-  `screenNeighbors` — `layoutInput` is the site, probes and
+  `screenNeighbors`, and `travelers` beside them (#3794) —
+  `layoutInput` is the site, probes and
   previews rightly omit it (`SizeBoundPlumbingTests`). A path
   that changes a window's size outside the engine's asks **owes
   the ledger an invalidation** — a genuine resize that is no

@@ -6475,8 +6475,8 @@ overflow marks and their list work as in a Stack zone. A Grid
 cascades whole only when not even one cell fits at
 `min_window_size`.
 
-In BSP, where a split cannot hold two windows at their minimum
-size, the windows from the last run of splits in one direction
+In BSP, where a split cannot hold two windows at
+`min_window_size`, the windows from the last run of splits in one direction
 scroll along that direction as one line: a line of side-by-side
 windows scrolls left and right, a stacked one up and down.
 Windows split off in the other direction stay where they are.
@@ -6492,14 +6492,16 @@ window. BSP cascades whole only when not even one window fits at
 
 :::unreleased
 A window's own minimum — one its app holds to and KiwiDesk has
-learned — can also leave the windows after it no room. Walking
+confirmed — can also leave the windows after it no room. Walking
 the windows in order, at the first window whose following windows
-no longer fit beside it at their minimums, those windows scroll
-as one line, one window per page, along the direction that is
-short; the window itself and every one before it stay where they
-are. A screen too narrow for System Settings beside two more
-windows in a row keeps System Settings fixed and scrolls the rest
-sideways, each a full-height page. A sticky window visiting from
+no longer fit, at their minimums, in what it leaves — along its
+split or across it — those windows scroll as one line, one window
+a page, along the direction that is short; the window itself and
+every one before it stay where they are. With System Settings
+first in a Space of four windows on a screen too narrow for it
+beside two more windows in a row, System Settings stays fixed and the
+other three scroll sideways, each a full-height page. A `resize`
+along such a line divides nothing. A sticky window visiting from
 another Space counts at `min_window_size` there, so it never
 starts a line on its own.
 :::

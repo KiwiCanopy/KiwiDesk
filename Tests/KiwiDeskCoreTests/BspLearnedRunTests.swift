@@ -70,6 +70,11 @@ struct BspLearnedRunTests {
         let settings = try #require(frames[ids[0]])
         #expect(settings.minX == 10)
         #expect(settings.height == 980)
+        // One window a page, the whole region, though Chrome and
+        // Ghostty at 300 pt would fit side by side.
+        let run = try #require(zone.run(in: ctx))
+        #expect(run.visible.count == 1)
+        #expect(frames[ids[1]] == zone.region)
         // Only the split ahead of the run remains for the heal.
         #expect(BspLayout.splits(of: four, in: ctx).count == 1)
     }
@@ -82,6 +87,25 @@ struct BspLearnedRunTests {
         #expect(abs(zone.region.width - 841) < 0.01)
         let frames = BspLayout().calculateGeometry(for: four, in: ctx)
         #expect(abs((frames[ids[0]]?.width ?? 0) - 845) < 0.01)
+    }
+
+    @Test("A wide owner ratio still leaves the run its floor")
+    func runKeepsItsFloorAgainstTheRatio() throws {
+        // At 0.7 Settings would take 1180 pt and leave 506: below
+        // Safari's 574, which the run is held to.
+        var ctx = deviceContext()
+        ctx.bsp.splitRatioH = 0.7
+        let zone = try #require(BspLayout.zones(for: four, in: ctx)?.first)
+        #expect(abs(zone.region.width - 574) < 0.01)
+    }
+
+    @Test("Longest side cuts the device case the same way")
+    func longestSideScrollsTheTail() throws {
+        var ctx = deviceContext()
+        ctx.bsp.strategy = .longestSide
+        let zone = try #require(BspLayout.zones(for: four, in: ctx)?.first)
+        #expect(zone.members == Array(ids[1..<4]))
+        #expect(!zone.vertical)
     }
 
     @Test("A forced pass draws the same run")

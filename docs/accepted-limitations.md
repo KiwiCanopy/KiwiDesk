@@ -117,6 +117,16 @@ Each BSP split keeps its own ratio
 inner window of a nested pair grows and shrinks like any other,
 and the split-layout row's heal reaches every split.
 
+:::unreleased
+In BSP, a learned minimum no ratio can reach no longer overlaps
+its neighbour: from the first window whose following windows
+cannot fit at their learned minimums, those windows scroll as one
+run, one window a page
+([#3794](https://github.com/KiwiCanopy/KiwiDesk/issues/3794)). The
+split-layout row's overlap still applies to a minimum learned from
+one refusal, which the run does not count until it is confirmed.
+:::
+
 On a [split screen](lua-reference.md#set_display_areas), two
 dividers dragged or split into line become one: once the segments
 meet edge to edge, a drag moves the whole line. A split is stored as its
