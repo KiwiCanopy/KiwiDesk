@@ -4885,6 +4885,43 @@ whole-zone pile of the other runs. With no layout piling part of
 a Space, the "Sticky windows can't be moved to the pile" refusal
 (#438) has nothing left to refuse and is retired.
 
+*A learned minimum walks to its own cut (#3794).* The trigger
+above counts windows at `min_window_size`, so it cannot see a row
+whose LEARNED minimums fit at no ratio — System Settings at 845 pt
+beside Ghostty at 300 pt and Safari at 574 pt, 1739 pt in 1696 pt
+of usable width. Without a cut of its own that row overlaps a
+neighbour and the split heal cues it unfit on every pass. So the
+layout walks the windows in order and, at the first window k
+whose following windows do not fit at their learned minimums on
+both axes in their BSP arrangement, in what window k leaves at
+its own minimum, makes windows k+1 onward one run, one window a
+page, along the axis that is short; windows up to k stay fixed
+(owner, 2026-12-05, architect and designer consulted). Its run
+may scroll across the last split, which *Along the last split,
+never across it* forbids the count trigger: that rule guards a
+minimum the count trigger has not measured, and the walk has
+measured every minimum it reads, so it knows the run fits across.
+The count trigger stays as it is. One window a page, because a
+run cut by a minimum that would not fit has no room to promise a
+second window; a press along such a run divides nothing. Only a
+corroborated floor counts, read as `learnedFloor` in the forced
+pass as in the normal one, never through `shapeFloor`, which
+drops to `min_window_size` on a forced pass and would flip the
+layout between split and run on every apply. A visitor's floor
+reads as the setting (#944), so a visitor alone never cuts a home
+split. The lengths the check reads are ratio-free — every window
+up to k is taken at its minimum — so the heal, which moves
+ratios, does not move them; under `longest_side` the split
+directions still follow the drawn regions, as the arrangement
+itself does. The layout and the heal share one fold for the least
+length a tail of windows takes (`BspLayout.tailMinimum`), but not
+the floors fed into it: the heal also counts a window's least
+refusal (#2774), so a refusal above the confirmed floor can still
+cue unfit on a split the walk judged fittable. The heal walks
+only the splits ahead of the run, so the unfit pill stands down
+wherever the run takes over and the `+n` overflow mark is the one
+cue.
+
 **A grow along a run pushes into it (#2709).** Where windows
 already scroll — a Stack zone, a Track track, an auto-sized Grid's
 full last track, a BSP chain — a resize along the scroll direction

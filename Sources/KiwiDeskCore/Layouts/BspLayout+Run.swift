@@ -4,7 +4,9 @@ import CoreGraphics
 /// at `min_window_size`, the trailing chain of same-direction
 /// splits becomes one `RunZone` scrolling along the last split's
 /// direction, the line known to hold two windows at the floor.
-/// Windows split off in the other direction stay put.
+/// Windows split off in the other direction stay put. Learned
+/// floors that cannot fit cut a run of their own (#3794,
+/// `BspLayout+Walk`).
 extension BspLayout {
     /// The zones BSP scrolls: the trailing chain while a split
     /// overflows, none while every window has its slot.
@@ -30,6 +32,14 @@ extension BspLayout {
     static func plan(
         _ windows: [WindowID],
         in context: LayoutContext
+    ) -> Plan {
+        walked(windows, counted: counted(windows, context), in: context)
+    }
+
+    /// The plan with the count overflow alone (#2542).
+    private static func counted(
+        _ windows: [WindowID],
+        _ context: LayoutContext
     ) -> Plan {
         var fixed: [WindowID: CGRect] = [:]
         // Each depth's region, and the direction of each split made.

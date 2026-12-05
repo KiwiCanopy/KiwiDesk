@@ -10,7 +10,8 @@ extension KiwiCore {
     /// re-reading the layout after each so a deeper split heals in
     /// the geometry the shallower one's heal left. Only the LOCAL
     /// members' floors count (#944's traveler ruling): a visitor's
-    /// floor reads as the setting.
+    /// floor reads as the setting, by the context's `travelers`,
+    /// the set the layout's learned walk reads (#3794).
     func healBspSplits(
         of space: Space,
         shown: Bool,
@@ -26,7 +27,6 @@ extension KiwiCore {
             )
             let splits = BspLayout.splits(of: input.tiled, in: input.context)
             guard depth < splits.count else { return }
-            let local = Set(state.localTiledMembers(of: live))
             defer { depth += 1 }
             healBspSplit(
                 splits[depth],
@@ -38,7 +38,6 @@ extension KiwiCore {
                     windows: input.tiled,
                     context: input.context
                 ),
-                local: local,
                 cues: &cues
             )
         }
@@ -50,13 +49,13 @@ extension KiwiCore {
         shown: Bool,
         input: (space: Space, tiled: [WindowID], context: LayoutContext),
         slots: [WindowID: CGRect],
-        local: Set<WindowID>,
         cues: inout Set<SplitFloorCue>
     ) {
         let axis = split.sideBySide ? "x" : "y"
         let global = Double(minWindowSize(in: space).on(axis: axis))
         func floor(_ id: WindowID) -> Double {
-            local.contains(id) ? plannedMinSize(of: id, axis: axis) : global
+            input.context.travelers.contains(id)
+                ? global : plannedMinSize(of: id, axis: axis)
         }
         let low = floor(split.owner)
         // A rest of several windows, one of them learned, reserves
