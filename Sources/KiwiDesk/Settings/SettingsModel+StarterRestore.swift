@@ -24,9 +24,11 @@ extension SettingsModel {
             ? L(
                 "profiles.starter.restore.confirm.message_dirty",
                 "The Starter is rebuilt for the screens connected now "
-                    + "and loads on them. Its Spaces, layouts, "
-                    + "everything kept in it and edits to its file "
-                    + "go, with how it arranged other screen counts. "
+                    + "and loads on them. Its Spaces, layouts, other "
+                    + "settings kept in it and edits to its file go, "
+                    + "with how it arranged other screen counts. Gaps, "
+                    + "colors and the rest of the look are shared with "
+                    + "every profile and are kept. "
                     + "Your own profiles keep their settings, and the "
                     + "edits you haven't saved are discarded. You "
                     + "can't undo this. Other screen counts are set up "
@@ -35,9 +37,11 @@ extension SettingsModel {
             : L(
                 "profiles.starter.restore.confirm.message",
                 "The Starter is rebuilt for the screens connected now "
-                    + "and loads on them. Its Spaces, layouts, "
-                    + "everything kept in it and edits to its file "
-                    + "go, with how it arranged other screen counts. "
+                    + "and loads on them. Its Spaces, layouts, other "
+                    + "settings kept in it and edits to its file go, "
+                    + "with how it arranged other screen counts. Gaps, "
+                    + "colors and the rest of the look are shared with "
+                    + "every profile and are kept. "
                     + "Your own profiles keep their settings. You "
                     + "can't undo this. Other screen counts are set up "
                     + "again when you connect them."
