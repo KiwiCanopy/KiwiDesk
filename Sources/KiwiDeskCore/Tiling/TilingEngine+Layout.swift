@@ -87,6 +87,9 @@ extension TilingEngine {
         // computation, so every other `calculatedFrames`
         // caller keeps the generalized consume.
         context.probesBeyondBounds = probeBeyondBoundsPass
+        context.travelers = Set(tiled).subtracting(
+            state.localTiledMembers(of: space)
+        )
         if follows { context.gaps = .none }
         return (space, tiled, context)
     }

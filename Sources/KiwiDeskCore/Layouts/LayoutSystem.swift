@@ -113,6 +113,10 @@ public struct LayoutContext: Sendable {
     public var parkBounds: CGRect?
     /// App-enforced size bounds confirmed by engine (#677).
     public var sizeBounds: [WindowID: EffectiveSizeBound]
+    /// Tiled-sticky travelers drawn here from another Space
+    /// (#431): BSP's learned overflow reads their floors as the
+    /// setting (#944, #3794).
+    public var travelers: Set<WindowID> = []
 
     /// Bypasses the GENERALIZED size-bound arm on a forced,
     /// explicit-apply pass (#1055, owner ruling 2026-08-28) — an

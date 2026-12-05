@@ -2110,7 +2110,15 @@ editing here:
   refusal learned under another layout counts here too; a shown
   member asked above its floor and refused again still lands
   inward, by at most the spread of its answers, and a
-  member outside any run keeps #934's inward residue. And only
+  member outside any run keeps #934's inward residue. BSP's
+  learned overflow — the run cut where learned floors cannot fit
+  (#3794) — reads `LayoutContext.bspFloor`, `learnedFloor` in
+  the forced pass and the normal one alike, never `shapeFloor`,
+  or the layout flips between split and run on every apply; and
+  the layout and the split heal take the least length of a tail
+  of windows from the one `BspLayout.tailMinimum`, never a fold
+  of their own (`BspLearnedRunTests`,
+  `BspLearnedRunWiringTests`). And only
   a SETTLED read — the retile-time gate, the
   settle probe — may clear learning on a compliance (#1049): a
   raw echo's compliance can be the transient half of an app's

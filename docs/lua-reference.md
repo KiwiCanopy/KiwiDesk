@@ -6490,6 +6490,20 @@ across the gap between them and covers a few points of that
 window. BSP cascades whole only when not even one window fits at
 `min_window_size`.
 
+:::unreleased
+A window's own minimum — one its app holds to and KiwiDesk has
+learned — can also leave the windows after it no room. Walking
+the windows in order, at the first window whose following windows
+no longer fit beside it at their minimums, those windows scroll
+as one line, one window per page, along the direction that is
+short; the window itself and every one before it stay where they
+are. A screen too narrow for System Settings beside two more
+windows in a row keeps System Settings fixed and scrolls the rest
+sideways, each a full-height page. A sticky window visiting from
+another Space counts at `min_window_size` there, so it never
+starts a line on its own.
+:::
+
 For a cascade to read correctly, upper windows must sit *behind*
 lower ones. KiwiDesk restores this z-order whenever a window
 crosses the master/stack boundary (drag swap, directional `swap`,
