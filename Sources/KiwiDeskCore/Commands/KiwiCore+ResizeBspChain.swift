@@ -64,8 +64,8 @@ extension KiwiCore {
         let otherAxisDivides =
             !across.first.isEmpty || !across.second.isEmpty
         // A learned run shows one window a page (#3794): nothing
-        // along it divides.
-        if chain.drawsSlots(in: context) {
+        // along it divides, whether or not its page draws whole.
+        if chain.slots != nil {
             refuseNothingToDivide(
                 window,
                 otherAxisDivides: otherAxisDivides

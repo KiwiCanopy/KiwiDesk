@@ -124,7 +124,10 @@ cannot fit at their learned minimums, those windows scroll as one
 run, one window a page
 ([#3794](https://github.com/KiwiCanopy/KiwiDesk/issues/3794)). The
 split-layout row's overlap still applies to a minimum learned from
-one refusal, which the run does not count until it is confirmed.
+one refusal, which the run does not count until it is confirmed:
+a window in the run refused once above its confirmed minimum
+draws past the run's page onto its fixed neighbour until that
+minimum is confirmed.
 :::
 
 On a [split screen](lua-reference.md#set_display_areas), two

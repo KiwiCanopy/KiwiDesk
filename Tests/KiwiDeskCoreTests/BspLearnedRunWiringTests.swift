@@ -133,7 +133,7 @@ struct BspLearnedRunWiringTests {
             "resize",
             args: [.string("x"), .number(40)]
         )
-        #expect(!reply.isSuccess)
+        #expect(reply.error == "the run shows one window a page")
         #expect(
             refusals.contains {
                 if case .nothingToDivide(WindowID(2), _) = $0 {
