@@ -171,11 +171,23 @@ struct HealSeedSaveTests {
         // `focus_space` and its kin re-create the number unpinned.
         core.state.workspaces.ensureSpace(seed)
         core.state.workspaces.assign(seed, to: builtIn.id)
+        core.spacePins[seed] = nil
         #expect(core.isTemporary(seed))
         #expect(
             core.execute("save_profile", args: [.string("Solo")])
                 .isSuccess
         )
         #expect(try core.profiles.read(name: "Solo").spaces.contains(seed))
+    }
+
+    @Test("a declared Space is no standing seed, ledger or not")
+    func declaredSeedIsNotStanding() throws {
+        let (core, seed) = try soloWithGlasses()
+        #expect((try? core.addToProfile(seed).get()) != nil)
+        #expect(!core.isTemporary(seed))
+        // A door that declares it but forgets to retire the entry.
+        core.healedSpaces[glasses.fingerprint] = seed
+        #expect(!core.standingHealSeeds.contains(seed))
+        #expect(core.liveSeed(on: glasses, declared: []) == nil)
     }
 }
