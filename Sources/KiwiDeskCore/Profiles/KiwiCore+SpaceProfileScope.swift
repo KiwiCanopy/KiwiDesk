@@ -67,7 +67,8 @@ extension KiwiCore {
     }
 
     /// Live Space `id` as a profile lists it: its live mode and
-    /// icon, after `after`, pinned to `pin`.
+    /// icon, after `after`, pinned to `pin`. The New Screen Setup
+    /// window's add into a profile not live takes it too (#3802).
     func addedSpace(
         _ id: SpaceID,
         after: SpaceID?,

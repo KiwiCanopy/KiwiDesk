@@ -11,7 +11,7 @@ extension KiwiCore {
     /// the profile stores it at that number, and the Spaces the
     /// number brings through `SpacePlacement.resolve`, the resolve's
     /// own precedence, else the heal's live seed there (#3802). The
-    /// Standard fills every screen, so it draws no seed.
+    /// Standard draws no seed, since its door does not add one.
     /// `arrangement` is the window's edit, nil for
     /// what `newScreenSetupArrangement(for:in:)` answers. Twins take
     /// their numbers in screen order.
