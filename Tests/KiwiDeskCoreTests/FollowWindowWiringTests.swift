@@ -131,4 +131,17 @@ struct FollowWindowWiringTests {
         #expect(!core.tiler.followsWindow(w))
         core.tiler.animation.cancelAll(snapToTargets: false)
     }
+
+    @Test("An explicit apply after a resize is KiwiDesk's own ask")
+    func applyAfterResizeFollows() throws {
+        let core = scrollingCore()
+        core.execute("resize", args: [.string("x"), .number(200)])
+        #expect(core.tiler.boundLearner.lastAsks[w]?.byUser == true)
+        core.tiler.boundLearner.lastAsks[w]?.echoCompliedWidth = true
+        core.retile(pass: .apply)
+        let ask = try #require(core.tiler.boundLearner.lastAsks[w])
+        #expect(!ask.echoCompliedWidth)
+        #expect(!ask.byUser)
+        core.tiler.animation.cancelAll(snapToTargets: false)
+    }
 }

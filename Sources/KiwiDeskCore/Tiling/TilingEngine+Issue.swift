@@ -103,13 +103,15 @@ extension TilingEngine {
         // The window changing state (#2676) follows its own switch
         // and springs its size.
         let changing = stateChangeWindows.contains(id)
-        // A re-send of a user's ask stays theirs (#3809); read
-        // before `applyFrame` retires it.
+        // A re-send of a user's ask stays theirs (#3809), save on
+        // an explicit apply, an own ask; read before `applyFrame`
+        // retires it.
         let byUser =
             userResizedWindows.contains(id)
-            || boundLearner.lastAsks[id].map {
-                $0.byUser && Self.sameSize($0.size, issued.size)
-            } == true
+            || !pass.probes
+                && boundLearner.lastAsks[id].map {
+                    $0.byUser && Self.sameSize($0.size, issued.size)
+                } == true
         let instant = applyFrame(
             id,
             from: from,

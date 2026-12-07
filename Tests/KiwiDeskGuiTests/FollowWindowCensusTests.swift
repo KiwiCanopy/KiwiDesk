@@ -71,7 +71,10 @@ struct FollowWindowCensusTests {
             let args = try calls(of: "retile", in: file)
             total += args.count
             for arg in args {
-                #expect(arg.contains("userResized:"), "\(file): \(arg)")
+                #expect(
+                    arg.contains("userResized: Set(space.windows)"),
+                    "\(file): \(arg)"
+                )
             }
         }
         #expect(total >= 3)

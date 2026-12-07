@@ -2779,8 +2779,13 @@ editing here:
   size keeps the ask the user's (`FollowWindowTests` ▸
   `askProvenance`, `heldPassesUnionUserResized`;
   `FollowWindowWiringTests` ▸ `userResizeLeads`,
-  `heldResizeStaysUser`). A field `Owed` gains is replayed by the
-  gate's release (`OwedReleaseParityTests`). The `resize`
+  `heldResizeStaysUser`), and an explicit apply's re-send is an
+  own ask (`applyAfterResizeFollows`). A held user resize merged
+  with an own pass tags both passes' windows, so the ring leads:
+  a union, deliberately, never an intersection. A cell plate's
+  release pass is KiwiDesk's own motion and names no set. A field
+  `Owed` gains reaches its ask, `merged`, the run and the gate's
+  release (`OwedReleaseParityTests`). The `resize`
   verb and a drag's settle are the doors
   (`FollowWindowCensusTests` ▸ `doorsNameTheirWindows`); a door
   in another file is review's.
