@@ -456,15 +456,33 @@ change here:
   the apply and the tour's picture both ask (`PresetFamilyTests`
   ▸ `widestTakesTheBigSlot`, `TourStartReplaceTests` ▸
   `fiveScreensStart`).
-- **A Space no pin or role places takes the FROZEN numbered plan
-  (#3294).** `SpacePlacement.numberedPlan` is the positional rung,
-  read by the display resolve and the Settings pictures alone; never
-  derive it from `StandardProfiles`, `StarterAllocation` or a preset's
-  slots. A change to it moves every unpinned Space on upgrade — a
-  profile's, an `init.lua` config's, one made on the fly — so it is a
-  ruling, never a re-pin of `ProfileCompositionTests` ▸
-  `fallbackKeepsTheOldPlan`; a preset's apply pins what it places
-  and needs it for nothing (`SpaceStepVerbTests` ▸ `neverCreates`).
+- **A Space with no pin follows the main screen (#3805, re-ruling
+  #3294).** `SpacePlacement.resolve` is a pin, else main; give it no
+  third rung, and no Main list beside the pins — "no pin" IS the
+  Main role. A Space an act makes is pinned where it was made, a
+  Space a load declares is not: create one through the one
+  `placeNewSpace(_:origin:)`, which every act door — the bar's New
+  Space, `create_space`, a focus or move to an undeclared id — calls
+  with `.act`, and which reads `configLoading` to make a call from
+  `init.lua`'s run a `.declaration` (`SpaceCreationOriginTests`). The
+  #1994 net below keeps placing what no door pinned, on main.
+- **The frozen plan survives one release, as the upgrade's input
+  alone (#3805 ruling 4).** A profile below the crossing's format is
+  stamped `plan_owed` — the counts it knows — by a `ConfigMigration`
+  step that strips nothing. Every read of its pins at an owed count
+  sees the crossed view through `arrangement(of:in:)`
+  (`PlanCrossing.crossed`: a Main-list Space unpinned, a pinned one
+  kept, any other pinned to the screen the plan gave it unless that
+  is main), and the debt ends only in the profile's pin-store doors,
+  so any writer of that count's pins ends it, the apply's own write
+  included. Drop `main_spaces` only as `plan_owed` empties, in that
+  same door, never by a byte step ahead of the adoption; carry both
+  from the file at every profile write, since no runtime or draft
+  mirror holds them (`PlanCrossingTests`, `PlanCrossingSeamTests`).
+  The debt is the FILE's: a profile live under `init.lua` crosses
+  too, and a desk with no profile owes nothing. The next minor ends
+  it with a byte step over `SpacePlacement.positionalScreenIndex`
+  and deletes the plan, the crossing and this bullet.
 - **An unlisted mode in a sparse preset follows the screen.**
   `StandardLayout.mode(of:on:)` answers a space the map does not
   declare with that screen's best layout, `ScreenClass.layouts`'
