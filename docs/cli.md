@@ -1417,9 +1417,9 @@ window `vanished` whatever the WindowServer hosts it on, where it
 answers. `desktop` names the Desktop you sent it to, which may
 already be on screen when the event fires.
 
-`window_moved_to_space` fires whenever a single window moves
-to another space: `move_to_space` with or without follow, a
-drop on the Space Bar, a KiwiHub Move here, or a drag onto
+`window_moved_to_space` fires when a window moves to another
+space through `move_to_space` with or without follow, a drop
+on the Space Bar, gather, a KiwiHub Move here, or a drag onto
 another screen — the live crossing emits as the membership
 moves, so a drag pulled back before release emits once per
 crossing. A

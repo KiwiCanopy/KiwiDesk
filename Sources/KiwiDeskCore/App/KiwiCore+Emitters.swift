@@ -120,10 +120,9 @@ extension KiwiCore {
         )
     }
 
-    /// Fires whenever one window changes Space — a command, a
-    /// bar drop, a drag across screens (#3816); bulk
-    /// reassignments (snapshot restore, profile load) stay
-    /// silent.
+    /// Emits `window_moved_to_space` for one window. Callers
+    /// decide when: a restore's filing never calls it (see
+    /// `settleFiling`, #3816).
     func emitWindowMovedToSpace(
         _ id: WindowID,
         app: String,

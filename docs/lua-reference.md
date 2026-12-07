@@ -9492,11 +9492,12 @@ seconds after the first change), with the count they settled on. macOS briefly r
 some changes, such as disconnecting an Apple Vision Pro, and the
 profile is chosen only for the settled one.
 
-`window_moved_to_space` fires whenever a single window changes
-Space: `move_to_space` (with or without follow), a drop on the
-Space Bar, a drag onto another screen, a Desktop move or a
-KiwiHub Move here. Bulk reassignments — profile loads, session
-restore — stay silent. JSON keys: `from_space_id` (null
+`window_moved_to_space` fires when a window moves to another
+Space through `move_to_space` (with or without follow), a drop
+on the Space Bar, a drag onto another screen, gather, a KiwiHub
+Move here, or a Desktop move onto a Desktop already on screen.
+Profile loads, session restores and a late app rule's filing
+stay silent. JSON keys: `from_space_id` (null
 if unknown) and `to_space_id`.
 
 The lifecycle events track the *visible window set*, not app
