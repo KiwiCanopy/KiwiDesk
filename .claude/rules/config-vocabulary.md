@@ -104,7 +104,7 @@ synonym:
   uses the verb, never a
   setting or label. Never a *tooltip*, which the peek replaced, nor
   a *popover* or *preview*.
-- **cell plate** — the tile that stands in a split layout's cell
+- **cell plate** — the panel that stands in a split layout's cell
   for a window whose app's minimum the cell cannot hold, wearing
   the app's icon and the window's title while the window parks
   (#3808, `CellPlateOverlay` in code). Name it a *cell plate* at

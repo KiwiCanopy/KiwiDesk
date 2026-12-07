@@ -31,10 +31,18 @@ struct TrackCapPlumbingNeedleTests {
             in: "KiwiCore+FloorHeal.swift",
             under: "Commands"
         )
-        #expect(source.contains("context.minWindowSize.along("))
+        // The floors binding IS the setting, whatever route a
+        // learned floor could come by.
+        let flat = source.filter { !$0.isWhitespace }
+        #expect(
+            flat.contains(
+                "letfloors=ranges.map{_in"
+                    + "Double(context.minWindowSize.along("
+                    + "horizontal:vertical))}"
+            )
+        )
         #expect(!source.contains("learnedFloor("))
-        #expect(!source.contains("refusedFloor("))
-        #expect(!source.contains("minWidth"))
+        #expect(!source.contains("plateFloor("))
     }
 
     @Test("The pass flag has one writer and the heal runs inside it")

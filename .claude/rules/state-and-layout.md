@@ -2093,8 +2093,8 @@ editing here:
   thickness, a run's plan (`RunZone`), Grid's cap and track
   floors, Track's `geometricCap` and track-floor heal, and the
   press clamp (`effectiveMinSize` and `plannedMinSize`, through
-  `isPlated`) — reads `min_window_size` alone. Whether a cell
-  shows its window is the one `CellPlates.cells` verdict
+  `tilesInPlatingLayout`) — reads `min_window_size` alone.
+  Whether a cell shows its window is the one `CellPlates.cells` verdict
   against `LayoutContext.plateFloor` — the corroborated learned
   floor raised to the least refusal (#2774), and the setting
   on a forced pass, which asks every window at its cell so an
@@ -2107,17 +2107,24 @@ editing here:
   `CellPlates.applies` rather than a mode list beside it
   (`CellPlatesTests`, `PlateOpeningTests`,
   `ResizeRefusalAppBoundTests` ▸ `platedFloorIsTheSettings`).
-  A plated window parks under its plate, or, while it has
-  focus, opens at its own size through the pure
-  `PlateOpening.frame`. A change between live, parked and open
+  A plated window parks under its plate, or, while it holds the
+  global focus, opens at its own size through the pure
+  `PlateOpening.frame`; which window opens is the one
+  `LayoutContext.plateOpener`, and the overlay draws a plate for
+  every plated window the pass did not open, never a focus read
+  of its own. A change between live, parked and open
   is held on the window's last frame until its plate covers it
   (`TilingEngine+PlateMotion`, the timing `BriefPocketPlan`'s),
   and a window under a hold takes no corroboration probe, since
-  a resize would show past its plate. The plate panel stays on
-  its window's Desktop (`StickyOverlaySpanTests` ▸
-  `cellPlateStaysOnItsDesktop`). A new per-window plate record
-  joins `forgetPlate` and `rekeyPlate`, which the engine's
-  gone, rekey and stash paths call.
+  a resize would show past its plate. A forced pass holds and
+  plays nothing, and the pass a play's cover releases runs past
+  the motion gate, since the user is watching it. The plate
+  panel stays on its window's Desktop (`StickyOverlaySpanTests`
+  ▸ `cellPlateStaysOnItsDesktop`). A new per-window plate record
+  is a `PlateLedger` dictionary, which `forgetPlate`,
+  `rekeyPlate` and the recording pass's `sweepPlates` reach
+  (`PlateLedgerTests`); the engine's gone, rekey and stash
+  paths call the first two.
   Outside those layouts — Floating and Scrolling — a SIZING
   reader (`plannedMinSize`) reads a window no smaller than its
   least refusal: the least answer among its entries that
@@ -2539,8 +2546,8 @@ editing here:
   new writer calling the bare compare is review's, since nothing
   scans for it. A whole-zone
   writer clamps its step at floors no lower than the ones `fitsWhole` plans —
-  `KiwiCore.plannedMinSize`, the clamp twin of
-  `LayoutContext.plannedFloor` — so a floor input joins both, or a
+  `KiwiCore.plannedMinSize`, the clamp twin of the floor
+  `RunZone` plans at — so a floor input joins both, or a
   step crosses the split; a Grid's fixed cells are exempt, since a
   zone that fits whole draws them (`RunZone.drawsSlots`). The
   Stack writer is guarded (`ZoneWeightDoorTests`); the Track and
@@ -2600,11 +2607,11 @@ editing here:
   heal stands down on an apply's
   probe, so an explicit apply owes one ordinary pass once every
   window has answered its asks: `retile` arms it for every probing
-  pass that runs through the one `oweApplyHealPass`, the body
+  pass that runs through the one `oweApplySettlePass`, the body
   re-arms only through it until two looks a delay apart find no
   tracked window moving, and an apply door arms nothing of its
   own, or a Save keeps the reseeded weights until an unrelated
-  event (#2785, `ApplyHealPassTests`). A
+  event (#2785, `ApplySettlePassTests`). A
   per-Space session-store heal asks the one `healStandsDown`
   before it writes, so it never writes from a membership a
   Desktop switch mixed: inside the switch grace it stands down
@@ -2612,8 +2619,8 @@ editing here:
   shown Desktop hosts — read through the one batch seam
   `DesktopMemory.readOffShown` — it stands down until the member
   goes; the gate never decides membership (#2907,
-  `HealStandDownTests`). The scan holds the heal file that
-  exists, so a new heal file asking the gate is review's
+  `HealStandDownTests`). The scan holds only the heal files it
+  names, so a new heal file asking the gate is review's
   (`HealStandDownSeamTests`). A refusal cue is a press's alone:
   a retile plates what does not fit and draws no pill. The
   residue and the plates land on the frames the retile ISSUES

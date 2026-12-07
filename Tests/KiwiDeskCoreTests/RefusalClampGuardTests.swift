@@ -100,7 +100,9 @@ struct RefusalClampGuardTests {
         let cell = try #require(
             core.tiler.cellPlates[space]?[WindowID(2)]
         )
-        #expect(cell.width >= 299 && cell.width < 699)
+        // The press landed near the setting: a clamp at the
+        // refusal leaves the base cut's ~590 pt cell.
+        #expect(cell.width >= 299 && cell.width < 400)
     }
 
     @Test("A scrolling slot shrink stops at the refusal")

@@ -12,20 +12,26 @@ extension KiwiCore {
         plateOverlay.onCovered = { [weak self] id in
             guard let self else { return }
             self.tiler.releasePlateHold(id)
-            self.retile()
+            // The play is motion the user watches: its landing
+            // never waits for the hand to rest (#804).
+            self.tiler.motionGate.exemptingSwitch { self.retile() }
         }
     }
 
+    /// Whether the coming pass holds its plate changes for a play;
+    /// set at the retile's head, so the pass and its play agree.
+    func armPlateMotion() {
+        tiler.plateLedger.plays = plateOverlay.playsMotion
+    }
+
     /// Syncs the plates to the pass just run and plays its plate
-    /// motions; runs in the retile tail.
+    /// motions; runs in the retile tail. A plate stands for every
+    /// plated window the pass did not open.
     func updateCellPlates() {
-        // Read at the site that starts motion (borders.md).
-        tiler.plateLedger.plays =
-            !ReduceMotion.isOn && plateOverlay.ordersPanels
-        let focused = state.workspaces.lastFocused
         var specs: [WindowID: CellPlateOverlay.Spec] = [:]
         for plates in tiler.cellPlates.values {
-            for (id, frame) in plates where id != focused {
+            for (id, frame) in plates
+            where tiler.plateLedger.states[id] != .opened {
                 if let spec = plateSpec(id, frame: frame) {
                     specs[id] = spec
                 }

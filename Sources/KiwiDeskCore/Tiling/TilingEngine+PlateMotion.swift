@@ -59,11 +59,14 @@ extension TilingEngine {
                 plates[id] == nil ? .live : id == focused ? .opened : .parked
             let was = plateLedger.states[id] ?? .live
             defer { plateLedger.states[id] = now == .live ? nil : now }
+            // A forced pass asks every window at its cell in one
+            // write: it holds nothing and plays nothing (#3808).
+            if probeBeyondBoundsPass { plateLedger.holds[id] = nil }
             if let held = plateLedger.holds[id] {
                 frames[id] = held
                 continue
             }
-            guard plateLedger.plays, now != was,
+            guard plateLedger.plays, !probeBeyondBoundsPass, now != was,
                 let last = plateLedger.issued[id], let target = frames[id]
             else { continue }
             let motion: PlateMotion
@@ -110,6 +113,16 @@ extension TilingEngine {
         plateLedger.states[id] = nil
         plateLedger.holds[id] = nil
         plateLedger.issued[id] = nil
+    }
+
+    /// Forgets every plate record but `kept`'s: a window that left
+    /// a plating layout — floated, moved, its Space's mode changed
+    /// — comes back live, never from a stale park.
+    func sweepPlates(keeping kept: Set<WindowID>) {
+        let keeps: (WindowID) -> Bool = { kept.contains($0) }
+        plateLedger.states = plateLedger.states.filter { keeps($0.key) }
+        plateLedger.holds = plateLedger.holds.filter { keeps($0.key) }
+        plateLedger.issued = plateLedger.issued.filter { keeps($0.key) }
     }
 
     /// Moves `old`'s plate record to `new`.

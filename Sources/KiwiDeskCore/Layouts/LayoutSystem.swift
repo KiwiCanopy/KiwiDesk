@@ -114,9 +114,11 @@ public struct LayoutContext: Sendable {
     /// App-enforced size bounds confirmed by engine (#677).
     public var sizeBounds: [WindowID: EffectiveSizeBound]
     /// Tiled-sticky travelers drawn here from another Space
-    /// (#431): BSP's learned overflow reads their floors as the
-    /// setting (#944, #3794).
+    /// (#431): the plate floor reads theirs as the setting (#944).
     public var travelers: Set<WindowID> = []
+    /// The plated window that opens over its cell (#3808): the
+    /// Space's focus while it holds the global focus, else none.
+    public var plateOpener: WindowID?
 
     /// Bypasses the GENERALIZED size-bound arm on a forced,
     /// explicit-apply pass (#1055, owner ruling 2026-08-28) — an

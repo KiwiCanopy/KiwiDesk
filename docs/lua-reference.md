@@ -6483,7 +6483,7 @@ An app's own minimum never changes a layout's shape: in BSP,
 Stack, Track and Grid no split, ratio, track or count moves for
 it, so swapping two windows only exchanges them. A window whose
 app's minimum its cell cannot hold — in a cell or shown in a
-line — shows a **cell plate** there instead: a tile in KiwiShelf's
+line — shows a **cell plate** there instead: a panel in KiwiShelf's
 [fill colour](#kiwishelf-colours), drawn opaque, with the app's
 icon and the window's title, the icon alone on a narrow cell,
 while the window waits at the screen's bottom corner. When the

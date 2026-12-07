@@ -113,9 +113,9 @@ struct HealStandDownTests {
         core.lastDesktopSwitch = Date()
         core.retile()
         #expect(weight(core, space) == 10)
-        #expect(core.deferred.isScheduled(.applyHealPass))
+        #expect(core.deferred.isScheduled(.applySettlePass))
         core.lastDesktopSwitch = .distantPast
-        core.payApplyHealPass(until: .now, restedAtLastLook: true)
+        core.payApplySettlePass(until: .now, restedAtLastLook: true)
         #expect(weight(core, space) == healed(offShown: []))
     }
 

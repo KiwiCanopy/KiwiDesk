@@ -35,6 +35,7 @@ struct CellPlatesTests {
             sizeBounds: bounds
         )
         context.focused = focused
+        context.plateOpener = focused
         return context
     }
 
@@ -105,6 +106,15 @@ struct CellPlatesTests {
         #expect(opened.width == 900)
         #expect(opened.contains(cell))
         #expect(context.usable.contains(opened))
+    }
+
+    @Test("One refusal alone plates its cell (#2774)")
+    func refusalAlonePlates() {
+        let refused = EffectiveSizeBound(
+            width: [.init(asked: 400, answered: 900)]
+        )
+        let resolved = resolve(.bsp, context(bounds: [w2: refused]))
+        #expect(Set(resolved.plates.keys) == [w2])
     }
 
     @Test("A floor the cell holds plates nothing")

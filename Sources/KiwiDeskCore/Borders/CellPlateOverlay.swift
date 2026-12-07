@@ -23,13 +23,20 @@ final class CellPlateOverlay {
     }
 
     private var plates: [WindowID: Plate] = [:]
-    /// Windows whose plate is mid-motion; `sync` leaves their frame.
-    private var playing: Set<WindowID> = []
+    /// Windows whose plate is mid-motion, by play; `sync` leaves
+    /// their frame, and a superseded play's handlers stand down.
+    private var playing: [WindowID: Int] = [:]
+    private var plays = 0
+    /// What the last `sync` wanted, which a landing settles to.
+    private var wanted: [WindowID: Spec] = [:]
 
     /// Off in `makeTestCore`: no panel orders in during a suite.
     var ordersPanels = true
     /// The Reduce Motion read, named where the motion starts.
     var reduceMotion: @MainActor () -> Bool = { ReduceMotion.isOn }
+    /// Whether a plate change plays: panels order in and motion is
+    /// not reduced.
+    var playsMotion: Bool { ordersPanels && !reduceMotion() }
     /// A press on a plate: focus its window.
     var onPick: @MainActor (WindowID) -> Void = { _ in }
     /// A plate now covers its window: the hold may end.
@@ -44,31 +51,32 @@ final class CellPlateOverlay {
         for plate in plates.values { plate.panel.orderOut(nil) }
     }
 
-    /// The windows a plate stands for now.
-    var shown: Set<WindowID> { Set(plates.keys) }
-
     /// Shows a plate for each spec and drops every other, save one
     /// mid-motion, which its landing settles.
     func sync(_ specs: [Spec]) {
-        let wanted = Dictionary(
+        wanted = Dictionary(
             specs.map { ($0.window, $0) },
             uniquingKeysWith: { a, _ in a }
         )
         for (id, plate) in plates
-        where wanted[id] == nil && !playing.contains(id) {
+        where wanted[id] == nil && playing[id] == nil {
             plate.panel.orderOut(nil)
             plates[id] = nil
         }
         for spec in wanted.values {
             var plate = plates[spec.window] ?? make(spec)
-            if plate.spec != spec || plates[spec.window] == nil {
+            // An order is a WindowServer round trip (#1962): only a
+            // plate new or changed takes one.
+            let needsOrder =
+                plate.spec != spec || plates[spec.window] == nil
+            if needsOrder {
                 dress(plate.view, spec)
                 plate.spec = spec
             }
             plates[spec.window] = plate
-            guard !playing.contains(spec.window) else { continue }
+            guard playing[spec.window] == nil else { continue }
             place(plate.panel, at: spec.frame)
-            show(plate.panel, over: spec.window)
+            if needsOrder { show(plate.panel, over: spec.window) }
         }
     }
 
@@ -81,7 +89,7 @@ final class CellPlateOverlay {
         flight: TimeInterval
     ) {
         let id = motion.window
-        guard !reduceMotion(), ordersPanels else {
+        guard playsMotion else {
             onCovered(id)
             return
         }
@@ -89,7 +97,12 @@ final class CellPlateOverlay {
         dress(plate.view, spec)
         plate.spec = spec
         plates[id] = plate
-        playing.insert(id)
+        plays += 1
+        let play = plays
+        playing[id] = play
+        let current: @MainActor () -> Bool = { [weak self] in
+            self?.playing[id] == play
+        }
         let panel = plate.panel
         let fly: @MainActor () -> Void = {
             panel.animator().setFrame(Self.cocoa(motion.to), display: true)
@@ -106,8 +119,13 @@ final class CellPlateOverlay {
                 BriefPocketPlan.fadeIn,
                 shown,
                 then: { [weak self] in
+                    guard current() else { return }
                     self?.onCovered(id)
-                    self?.animate(flight, fly, then: { self?.landed(id) })
+                    self?.animate(
+                        flight,
+                        fly,
+                        then: { if current() { self?.landed(id) } }
+                    )
                 }
             )
         case .open:
@@ -121,30 +139,38 @@ final class CellPlateOverlay {
                 flight,
                 fly,
                 then: { [weak self] in
+                    guard current() else { return }
                     self?.onCovered(id)
                     self?.animate(
                         BriefPocketPlan.plateFade,
                         faded,
-                        then: { self?.landed(id) }
+                        then: { if current() { self?.landed(id) } }
                     )
                 }
             )
         }
     }
 
-    /// Drops every plate at once.
+    /// Drops every plate at once: management stops.
     func clear() {
         for plate in plates.values { plate.panel.orderOut(nil) }
         plates = [:]
-        playing = []
+        playing = [:]
+        wanted = [:]
     }
 
+    /// Settles a landed plate to what the last `sync` wanted: at
+    /// its cell, or gone where its window opened or left.
     private func landed(_ id: WindowID) {
-        playing.remove(id)
+        playing[id] = nil
         guard let plate = plates[id] else { return }
+        guard let spec = wanted[id] else {
+            plate.panel.orderOut(nil)
+            plates[id] = nil
+            return
+        }
         plate.panel.alphaValue = 1
-        // The next sync places it again, or drops an opened one.
-        if plate.spec.window == id { place(plate.panel, at: plate.spec.frame) }
+        place(plate.panel, at: spec.frame)
     }
 
     private func animate(

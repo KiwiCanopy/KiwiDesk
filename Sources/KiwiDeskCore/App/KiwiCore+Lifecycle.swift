@@ -210,6 +210,8 @@ extension KiwiCore {
         borders.stop()
         stickyMarks.clear()
         overflowMarks.clear()
+        plateOverlay.clear()
+        tiler.plateLedger = .init()
         endVisionHold(restack: false)  // its pill has no timer
         vision.clear()
         retargetVisionAppearance(nil)  // a quit puts it back

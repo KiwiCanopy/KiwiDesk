@@ -55,7 +55,7 @@ public enum CellPlates {
                 origin: cell.origin,
                 size: size(of: id, cell: cell, context: context)
             )
-            guard id == context.focused else {
+            guard id == context.plateOpener else {
                 frames[id] = TilingEngine.stashFrame(
                     own,
                     in: bounds,

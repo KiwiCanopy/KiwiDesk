@@ -70,4 +70,16 @@ struct PlateOpeningTests {
         )
         #expect(frame.minX == usable.minX)
     }
+
+    @Test("An opening beside the right edge stays on the screen")
+    func rightEdgeHolds() {
+        let frame = PlateOpening.frame(
+            cell: CGRect(x: 800, y: 0, width: 400, height: 800),
+            size: CGSize(width: 600, height: 800),
+            usable: usable,
+            live: [CGRect(x: 0, y: 0, width: 800, height: 800)],
+            plates: []
+        )
+        #expect(usable.contains(frame))
+    }
 }

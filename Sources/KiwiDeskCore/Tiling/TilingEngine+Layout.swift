@@ -90,6 +90,11 @@ extension TilingEngine {
         context.travelers = Set(tiled).subtracting(
             state.localTiledMembers(of: space)
         )
+        // A plate opens for the focus the user is in, never a
+        // Space's focus on a screen they left (#3808).
+        if context.focused == state.workspaces.lastFocused {
+            context.plateOpener = context.focused
+        }
         if follows { context.gaps = .none }
         return (space, tiled, context)
     }

@@ -44,6 +44,7 @@ extension TilingEngine {
         recordingCovers: Bool = false
     ) -> [WindowID: CGRect] {
         var frames: [WindowID: CGRect] = [:]
+        var platingSeen: Set<WindowID> = []
         for placement in visiblePlacements(state: state) {
             let input = layoutInput(
                 state: state,
@@ -66,12 +67,13 @@ extension TilingEngine {
                 plates: recordingCovers
                     ? { self.cellPlates[input.space.id] = $0 } : nil
             )
-            if recordingCovers, CellPlates.applies(to: input.space.mode) {
+            if recordingCovers, plated {
+                platingSeen.formUnion(input.tiled)
                 computed = holdingPlateMotion(
                     computed,
                     plates: cellPlates[input.space.id] ?? [:],
                     windows: input.tiled,
-                    focused: input.context.focused
+                    focused: input.context.plateOpener
                 )
             }
             if placed {
@@ -90,6 +92,7 @@ extension TilingEngine {
             // `activeSpace(on:)` already self-heals against.
             frames.merge(computed) { _, new in new }
         }
+        if recordingCovers { sweepPlates(keeping: platingSeen) }
         return frames
     }
 

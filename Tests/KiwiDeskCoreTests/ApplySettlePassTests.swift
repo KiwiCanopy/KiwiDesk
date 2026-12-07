@@ -12,12 +12,12 @@ import Testing
 /// apply is `stack.set_master_ratio`, which reseeds the session
 /// ratio the same way. Display and `min_window_size` pinned (#531).
 @Suite(
-    "An apply owes its heal pass (#2785)",
+    "An apply owes its settle pass (#2785)",
     .serialized,
     .enabled(if: NSScreen.main != nil)
 )
 @MainActor
-struct ApplyHealPassTests {
+struct ApplySettlePassTests {
     /// Master w1 and stack w2 in a Stack Space on a pinned
     /// 1200×800 display, w2's refusal of a 400 pt width learned
     /// and its cell plated.
@@ -66,10 +66,10 @@ struct ApplyHealPassTests {
     /// Awaits the slot until it stops re-arming: the body takes
     /// two quiet looks before it runs.
     private func payOwedPass(_ core: KiwiCore) async throws {
-        var owed = try #require(core.deferred.task(for: .applyHealPass))
+        var owed = try #require(core.deferred.task(for: .applySettlePass))
         for _ in 0..<10 {
             await owed.value
-            guard let next = core.deferred.task(for: .applyHealPass),
+            guard let next = core.deferred.task(for: .applySettlePass),
                 next != owed
             else { return }
             owed = next
@@ -110,7 +110,7 @@ struct ApplyHealPassTests {
     func waitsOutTheAnimation() throws {
         let (core, space) = makeHealedCore()
         core.execute("stack.set_master_ratio", args: [.number(0.6)])
-        core.deferred.cancel(.applyHealPass)
+        core.deferred.cancel(.applySettlePass)
         core.deferred.sleep = { _ in
             try? await Task.sleep(for: .seconds(3600))
         }
@@ -124,13 +124,13 @@ struct ApplyHealPassTests {
         #expect(core.tiler.animation.activeCount > 0)
         let later = ContinuousClock.now + .seconds(60)
         // Moving, then the first quiet look: neither runs it.
-        core.payApplyHealPass(until: later, restedAtLastLook: true)
-        #expect(core.deferred.isScheduled(.applyHealPass))
+        core.payApplySettlePass(until: later, restedAtLastLook: true)
+        #expect(core.deferred.isScheduled(.applySettlePass))
         #expect(!plated(core, space))
         core.tiler.animation.cancel(window: WindowID(1))
-        core.payApplyHealPass(until: later, restedAtLastLook: false)
+        core.payApplySettlePass(until: later, restedAtLastLook: false)
         #expect(!plated(core, space))
-        core.payApplyHealPass(until: later, restedAtLastLook: true)
+        core.payApplySettlePass(until: later, restedAtLastLook: true)
         #expect(plated(core, space))
         // The hour-long sleeps the pass's tail scheduled.
         core.deferred.cancelAll()
@@ -142,7 +142,7 @@ struct ApplyHealPassTests {
     func deadlineRunsThePass() throws {
         let (core, space) = makeHealedCore()
         core.execute("stack.set_master_ratio", args: [.number(0.6)])
-        core.deferred.cancel(.applyHealPass)
+        core.deferred.cancel(.applySettlePass)
         let screen = try #require(NSScreen.main)
         core.tiler.animation.animate(
             window: WindowID(1),
@@ -151,11 +151,11 @@ struct ApplyHealPassTests {
             to: CGRect(x: 800, y: 0, width: 100, height: 100)
         )
         #expect(core.applyFramesLanding())
-        core.payApplyHealPass(
+        core.payApplySettlePass(
             until: .now - .seconds(1),
             restedAtLastLook: false
         )
-        #expect(!core.deferred.isScheduled(.applyHealPass))
+        #expect(!core.deferred.isScheduled(.applySettlePass))
         #expect(plated(core, space))
         core.tiler.animation.cancel(window: WindowID(1))
         core.deferred.cancelAll()
@@ -165,8 +165,8 @@ struct ApplyHealPassTests {
     func eventPassOwesNothing() {
         let (core, _) = makeHealedCore()
         // The fixture's `set_mode` is an apply of its own.
-        core.deferred.cancel(.applyHealPass)
+        core.deferred.cancel(.applySettlePass)
         core.retile()
-        #expect(!core.deferred.isScheduled(.applyHealPass))
+        #expect(!core.deferred.isScheduled(.applySettlePass))
     }
 }

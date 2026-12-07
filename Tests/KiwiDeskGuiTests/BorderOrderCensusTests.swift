@@ -152,6 +152,31 @@ struct BorderOrderCensusTests {
         #expect(!vision.contains("shelfStandsDown("))
     }
 
+    /// A cell plate's stack is the same round trip (#3808): one
+    /// ordering door, reached by a new or changed plate's sync and
+    /// by a play's start, never by every retile.
+    @Test("only the ruled sites stack a cell plate")
+    func cellPlateOrderSitesAreCensused() throws {
+        let overlay = try SourceScan.strippedSource(
+            at: Self.root.appendingPathComponent(
+                "Sources/KiwiDeskCore/Borders/CellPlateOverlay.swift"
+            )
+        )
+        func count(_ needle: String) -> Int {
+            overlay.components(separatedBy: needle).count - 1
+        }
+        #expect(count(".order(") == 1)
+        #expect(count("private func show(") == 1)
+        // The play's two starts, and the sync behind its gate.
+        #expect(count("show(panel, over: id)") == 2)
+        #expect(count("show(plate.panel,") == 1)
+        #expect(
+            overlay.contains(
+                "if needsOrder { show(plate.panel, over: spec.window) }"
+            )
+        )
+    }
+
     /// The #1959 hold is armed in one door, the switch's own
     /// retile, which knows whether the switch un-parks its anchor;
     /// a second switch path arming its own would hold a ring with

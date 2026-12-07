@@ -62,6 +62,7 @@ extension KiwiCore {
         // A retire here names what it changed, a follow's two (#3063).
         refillVision(retiling: false)  // #3064
         let retired = retireEndedFills()  // #2448
+        armPlateMotion()  // #3808
         // Ambient motion waits for the hand to rest (#804): the pass
         // is owed and re-run then; state, bars and rings move now.
         let asked = MotionGate.Owed(
@@ -106,8 +107,6 @@ extension KiwiCore {
         // The heal and the render read one forced-pass verdict
         // (#1055/#1355): a pre-render consumer of `layoutInput`
         // that probes past bounds joins this scope.
-        // An app's minimum moves no split store: it plates its
-        // cell instead (#3808).
         tiler.withForcedPass(pass.probes) {
             healTrackSessionWeights()
         }
@@ -158,7 +157,7 @@ extension KiwiCore {
         }
         _ = tiler.takePendingBoundPlacement()
         // The heal stood down on an apply's probe (#2785).
-        if pass.probes { oweApplyHealPass() }
+        if pass.probes { oweApplySettlePass() }
         // An ended float Maximize gets its frame back here (#3036).
         payMaximizedFloatReturns()
         // The window changing state hides its ring until it lands,

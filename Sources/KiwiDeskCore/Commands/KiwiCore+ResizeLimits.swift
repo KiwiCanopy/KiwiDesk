@@ -24,7 +24,7 @@ extension KiwiCore {
         of id: WindowID,
         axis: String
     ) -> Double {
-        guard !isPlated(id) else {
+        guard !tilesInPlatingLayout(id) else {
             return Double(minWindowSize(of: id).on(axis: axis))
         }
         return max(
@@ -39,7 +39,7 @@ extension KiwiCore {
     /// draws at (#3808), or a weight step crosses the whole split
     /// (#2967).
     func plannedMinSize(of id: WindowID, axis: String) -> Double {
-        guard !isPlated(id) else {
+        guard !tilesInPlatingLayout(id) else {
             return effectiveMinSize(of: id, axis: axis)
         }
         return max(
