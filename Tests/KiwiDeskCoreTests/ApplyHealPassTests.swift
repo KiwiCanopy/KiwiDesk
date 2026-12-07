@@ -6,7 +6,7 @@ import Testing
 @testable import KiwiDeskCore
 
 /// An explicit apply owes one ordinary pass (#2785): its own pass
-/// probes, so the split floor heal stands down on it, and where
+/// probes, asking every window at its cell (#3808), and where
 /// every bound is already learned no answer retiles. The device
 /// case was a Settings Save with every minimum learned; here the
 /// apply is `stack.set_master_ratio`, which reseeds the session
@@ -20,7 +20,7 @@ import Testing
 struct ApplyHealPassTests {
     /// Master w1 and stack w2 in a Stack Space on a pinned
     /// 1200×800 display, w2's refusal of a 400 pt width learned
-    /// and healed.
+    /// and its cell plated.
     private func makeHealedCore() -> (KiwiCore, SpaceID) {
         let core = makeTestCore(
             configDirectory:
@@ -85,20 +85,22 @@ struct ApplyHealPassTests {
         ).masterRatio
     }
 
-    @Test("The pass after an apply heals the reseeded split")
-    func applyHealsOnItsOwnPass() async throws {
+    /// Whether w2's cell is plated.
+    private func plated(_ core: KiwiCore, _ space: SpaceID) -> Bool {
+        core.tiler.cellPlates[space]?[WindowID(2)] != nil
+    }
+
+    @Test("The pass after an apply plates a refusing window again")
+    func applyPlatesOnItsOwnPass() async throws {
         let (core, space) = makeHealedCore()
-        #expect(ratio(core, space) < 0.6)
+        #expect(plated(core, space))
         core.execute("stack.set_master_ratio", args: [.number(0.6)])
-        // The apply's own pass drew the reseeded ratio: the heal
-        // stood down on its probe.
-        #expect(ratio(core, space) == 0.6)
+        // The apply's own pass asks every window at its cell
+        // (#3808), and the stored ratio holds.
+        #expect(!plated(core, space))
         try await payOwedPass(core)
-        #expect(ratio(core, space) < 0.6)
-        let frame = try #require(
-            core.tiler.calculatedFrames(state: core.state)[WindowID(2)]
-        )
-        #expect(frame.width >= 700)
+        #expect(plated(core, space))
+        #expect(ratio(core, space) == 0.6)
     }
 
     /// The body waits out an animation still landing the apply's
@@ -124,12 +126,12 @@ struct ApplyHealPassTests {
         // Moving, then the first quiet look: neither runs it.
         core.payApplyHealPass(until: later, restedAtLastLook: true)
         #expect(core.deferred.isScheduled(.applyHealPass))
-        #expect(ratio(core, space) == 0.6)
+        #expect(!plated(core, space))
         core.tiler.animation.cancel(window: WindowID(1))
         core.payApplyHealPass(until: later, restedAtLastLook: false)
-        #expect(ratio(core, space) == 0.6)
+        #expect(!plated(core, space))
         core.payApplyHealPass(until: later, restedAtLastLook: true)
-        #expect(ratio(core, space) < 0.6)
+        #expect(plated(core, space))
         // The hour-long sleeps the pass's tail scheduled.
         core.deferred.cancelAll()
     }
@@ -154,7 +156,7 @@ struct ApplyHealPassTests {
             restedAtLastLook: false
         )
         #expect(!core.deferred.isScheduled(.applyHealPass))
-        #expect(ratio(core, space) < 0.6)
+        #expect(plated(core, space))
         core.tiler.animation.cancel(window: WindowID(1))
         core.deferred.cancelAll()
     }

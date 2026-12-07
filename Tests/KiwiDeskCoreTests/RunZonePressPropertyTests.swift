@@ -5,7 +5,7 @@ import Testing
 @testable import KiwiDeskCore
 
 /// What every press along a run keeps, whatever came before it
-/// (#2709): seeded press sequences over zones of mixed floors, each
+/// (#2709): seeded press sequences over zones of seeded floors, each
 /// answer stored and persisted as the writers do, the invariants read
 /// off the frames the render draws. Pure; a failure names its seed and
 /// step, so it replays.
@@ -32,19 +32,14 @@ struct RunZonePressPropertyTests {
             region: CGRect(x: 0, y: 0, width: span, height: 600),
             vertical: false
         )
+        // A run plans every member at `min_window_size` (#3808).
+        let floor = CGFloat(200 + random.next(4) * 50)
         var context = LayoutContext(
             bounds: zone.region,
             focused: ids[0],
-            minWindowSize: 200
+            minWindowSize: MinSize(width: floor, height: floor)
         )
-        var floors: [CGFloat] = []
-        for id in ids {
-            let floor = CGFloat(200 + random.next(4) * 50)
-            floors.append(floor)
-            context.sizeBounds[id] = EffectiveSizeBound(width: [
-                .init(asked: 50, answered: floor)
-            ])
-        }
+        let floors = ids.map { _ in floor }
         // Some start from a resized desk, so a press can meet a
         // weight at either limit.
         let range = StackLayout.weightRange

@@ -91,48 +91,6 @@ struct RunZoneFullPullTests {
         #expect(abs(next.width - 300) < 1)
     }
 
-    @Test("A full pull over unequal floors lands where it was asked")
-    func fullPullOverUnequalFloors() throws {
-        let three = RunZone(
-            members: Array(ids[0..<3]),
-            region: CGRect(x: 0, y: 0, width: 1000, height: 600),
-            vertical: false
-        )
-        var sized = context(sizes: [1: 500], tails: [2])
-        sized.minWindowSize = 100
-        sized.sizeBounds[ids[2]] = EffectiveSizeBound(width: [
-            .init(asked: 50, answered: 500)
-        ])
-        let press = try #require(
-            three.press(ids[0], by: -250, toward: .end, in: sized)
-        )
-        #expect(press.visible == 0..<3)
-        let after = written(press, of: ids[0], over: sized, in: three)
-        let frame = try #require(three.frames(in: after)[ids[0]])
-        #expect(abs(frame.width - 250) < 1)
-    }
-
-    @Test("A full pull down to a window's floor comes near it")
-    func fullPullToTheFloor() throws {
-        let three = RunZone(
-            members: Array(ids[0..<3]),
-            region: CGRect(x: 0, y: 0, width: 1000, height: 600),
-            vertical: false
-        )
-        var sized = context(sizes: [1: 500], tails: [2])
-        sized.minWindowSize = 100
-        sized.sizeBounds[ids[2]] = EffectiveSizeBound(width: [
-            .init(asked: 50, answered: 500)
-        ])
-        let press = try #require(
-            three.press(ids[0], by: -400, toward: .end, in: sized)
-        )
-        #expect(press.visible == 0..<3)
-        let after = written(press, of: ids[0], over: sized, in: three)
-        let frame = try #require(three.frames(in: after)[ids[0]])
-        #expect(abs(frame.width - 100) < 15)
-    }
-
     @Test("A shrink that lets every member fit keeps its length as a weight")
     func shrinkToFitEveryone() throws {
         let three = RunZone(

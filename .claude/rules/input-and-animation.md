@@ -565,8 +565,7 @@ editing here:
     funnel is what ends a held run, so a cue beside it pills
     once per FRAME. A refusal reaching the funnel during a glide
     ends the run uncued, unless a fire or a pressed write's report
-    made it; the retile door still draws (#3017,
-    `HoldGlideRefusalWiringTests`). The suite holds
+    made it (#3017, `HoldGlideRefusalWiringTests`). The suite holds
     every `refuse*` function to the funnel and the funnel as
     the one `borders.onResizeRefusal` caller.
     **A hold can also end with no refusal, through

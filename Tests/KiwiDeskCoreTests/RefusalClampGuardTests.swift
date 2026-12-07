@@ -5,13 +5,13 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// One refusal binds every sizing clamp (#2774): the BSP split
-/// press, the scrolling slot press, the floating resize and the
-/// master side of the split heal each stop at a window's least
-/// refusal — one entry, never corroborated — rather than at
-/// `min_window_size`. Display and the setting pinned (#531,
-/// #660); `.enabled(if:)` because the presses resolve the
-/// Space's screen.
+/// One refusal binds every sizing clamp outside the plating
+/// layouts (#2774): the scrolling slot press and the floating
+/// resize stop at a window's least refusal — one entry, never
+/// corroborated — rather than at `min_window_size`, while a BSP
+/// press stops at the setting and plates the cell (#3808).
+/// Display and the setting pinned (#531, #660); `.enabled(if:)`
+/// because the presses resolve the Space's screen.
 @Suite(
     "A refusal binds every sizing clamp (#2774)",
     .serialized,
@@ -73,8 +73,8 @@ struct RefusalClampGuardTests {
         core.tiler.calculatedFrames(state: core.state)[id]?.width
     }
 
-    @Test("A BSP split press stops at the refusal")
-    func bspPressStopsAtTheRefusal() throws {
+    @Test("A BSP split press passes the refusal and plates (#3808)")
+    func bspPressPlatesPastTheRefusal() throws {
         let (core, space) = makeCore(mode: "bsp")
         refuse(core, WindowID(2), asked: 400, answered: 700)
         core.retile()
@@ -95,29 +95,12 @@ struct RefusalClampGuardTests {
             focused: WindowID(1)
         )
         core.retile()
-        // At the refusal's 700, never at the 300 setting.
-        #expect(try #require(width(core, WindowID(2))) >= 699)
-    }
-
-    @Test("The master side of the split heal counts a refusal")
-    func masterSideHeals() throws {
-        let (core, space) = makeCore(mode: "stack")
-        core.retile()
-        let ratio = {
-            core.tiler.settings.resolvedStack(
-                for: core.state.workspaces[space]!,
-                session: core.sessionRatios(of: space),
-                flip: nil
-            ).masterRatio
-        }
-        let before = ratio()
-        let drawn = try #require(width(core, WindowID(1)))
-        // 800 + 300 + gap fits the 1170 pt split.
-        try #require(drawn < 800)
-        refuse(core, WindowID(1), asked: 400, answered: 800)
-        core.retile()
-        #expect(ratio() > before)
-        #expect(try #require(width(core, WindowID(1))) >= 799.5)
+        // The cut stops at the 300 setting, never at the 700
+        // refusal, and the cell too small for w2 plates.
+        let cell = try #require(
+            core.tiler.cellPlates[space]?[WindowID(2)]
+        )
+        #expect(cell.width >= 299 && cell.width < 699)
     }
 
     @Test("A scrolling slot shrink stops at the refusal")

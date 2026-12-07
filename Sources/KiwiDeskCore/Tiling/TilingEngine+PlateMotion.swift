@@ -1,0 +1,128 @@
+import CoreGraphics
+
+/// The plate's cover-then-move (#3808): a window parks or unparks
+/// only while its plate covers it, so a slow app's jump never
+/// shows. A pass that changes a window between live, parked under
+/// a plate and opened holds its last frame and files a motion; the
+/// plate overlay plays it and releases the hold through
+/// `releasePlateHold`, whose retile issues the decided frame.
+/// Engine-owned and transient, beside `runCovers`.
+extension TilingEngine {
+    /// What the layout decided for one plated or once-plated window.
+    enum PlateState: Equatable, Sendable {
+        case live
+        case parked
+        case opened
+    }
+
+    /// The motion's records: each window's decided plate state,
+    /// the frame a play holds, the frame last issued, the plays the
+    /// last pass filed, and whether a change plays its cover first,
+    /// which KiwiCore sets where the overlay draws and motion is not
+    /// reduced.
+    struct PlateLedger {
+        var states: [WindowID: PlateState] = [:]
+        var holds: [WindowID: CGRect] = [:]
+        var issued: [WindowID: CGRect] = [:]
+        var motions: [PlateMotion] = []
+        var plays = false
+    }
+
+    /// One play the overlay owes: the plate covers `from` and moves
+    /// to `to` (a cover), or grows from `from` to `to` and fades (an
+    /// opening). AX frames.
+    public struct PlateMotion: Equatable, Sendable {
+        public enum Kind: Equatable, Sendable {
+            case cover
+            case open
+        }
+
+        public let window: WindowID
+        public let kind: Kind
+        public let from: CGRect
+        public let to: CGRect
+    }
+
+    /// `frames` with each plate change on `space` held and filed.
+    /// Runs on the retile's own call alone (`recording`), and only
+    /// while `PlateLedger.plays` — off in tests and under Reduce
+    /// Motion, where a change lands in one write.
+    func holdingPlateMotion(
+        _ frames: [WindowID: CGRect],
+        plates: [WindowID: CGRect],
+        windows: [WindowID],
+        focused: WindowID?
+    ) -> [WindowID: CGRect] {
+        var frames = frames
+        for id in windows {
+            let now: PlateState =
+                plates[id] == nil ? .live : id == focused ? .opened : .parked
+            let was = plateLedger.states[id] ?? .live
+            defer { plateLedger.states[id] = now == .live ? nil : now }
+            if let held = plateLedger.holds[id] {
+                frames[id] = held
+                continue
+            }
+            guard plateLedger.plays, now != was,
+                let last = plateLedger.issued[id], let target = frames[id]
+            else { continue }
+            let motion: PlateMotion
+            switch now {
+            case .parked:
+                motion = PlateMotion(
+                    window: id,
+                    kind: .cover,
+                    from: last,
+                    to: plates[id] ?? target
+                )
+            case .opened, .live:
+                guard was == .parked else { continue }
+                motion = PlateMotion(
+                    window: id,
+                    kind: .open,
+                    from: plates[id] ?? last,
+                    to: target
+                )
+            }
+            plateLedger.holds[id] = last
+            plateLedger.motions.append(motion)
+            frames[id] = last
+        }
+        for id in windows { plateLedger.issued[id] = frames[id] }
+        return frames
+    }
+
+    /// Ends `id`'s hold; the caller retiles so the decided frame
+    /// lands under the plate.
+    func releasePlateHold(_ id: WindowID) {
+        plateLedger.holds[id] = nil
+    }
+
+    /// Takes the motions the last pass filed.
+    func takePlateMotions() -> [PlateMotion] {
+        defer { plateLedger.motions = [] }
+        return plateLedger.motions
+    }
+
+    /// Forgets `id`'s plate record: a window gone, stashed with its
+    /// Space or rekeyed (`rekeyPlate`).
+    func forgetPlate(_ id: WindowID) {
+        plateLedger.states[id] = nil
+        plateLedger.holds[id] = nil
+        plateLedger.issued[id] = nil
+    }
+
+    /// Moves `old`'s plate record to `new`.
+    func rekeyPlate(_ old: WindowID, to new: WindowID) {
+        plateLedger.states[new] = plateLedger.states.removeValue(forKey: old)
+        plateLedger.holds[new] = plateLedger.holds.removeValue(forKey: old)
+        plateLedger.issued[new] = plateLedger.issued.removeValue(forKey: old)
+    }
+
+    /// Whether a hold stands on `id`, which the #2758 take door
+    /// leaves alone: a probe must not resize a window under its
+    /// plate.
+    func isPlateHeld(_ id: WindowID) -> Bool {
+        plateLedger.holds[id] != nil
+    }
+}

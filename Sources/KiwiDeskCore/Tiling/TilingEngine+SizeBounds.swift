@@ -273,6 +273,7 @@ extension TilingEngine {
         pid: pid_t
     ) {
         boundLearner.stashOnGone(id, pid: pid, now: Date())
+        forgetPlate(id)
     }
 
     /// Restores a parked ledger for a re-added window — same
@@ -294,6 +295,7 @@ extension TilingEngine {
         newID: WindowID
     ) {
         boundLearner.rekey(old: oldID, new: newID)
+        rekeyPlate(oldID, to: newID)
     }
 }
 

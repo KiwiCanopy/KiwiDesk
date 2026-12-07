@@ -101,9 +101,9 @@ extension BspLayout {
         return (splits.contains(horizontal), !splits.isEmpty)
     }
 
-    /// The least length `split`'s rest takes along its axis — the
-    /// shared fold, `tailMinimum` — with the window that carries
-    /// the largest floor in it.
+    /// The least length `split`'s rest takes along its axis at
+    /// `floor` per window (`tailMinimum`), with the window that
+    /// carries the largest floor in it.
     public static func restMinimum(
         of split: SplitOwner,
         windows: [WindowID],
@@ -124,5 +124,33 @@ extension BspLayout {
         )
         let carrier = split.rest.max { floor($0) < floor($1) }
         return (total, carrier)
+    }
+
+    /// The least length along `horizontal`'s axis that
+    /// `windows[start...]` take in their BSP arrangement: a split
+    /// in `splits` along the axis adds its window's floor and the
+    /// gap, one across it takes the larger, and the windows past
+    /// the splits — a scrolled run, or the last window — their
+    /// largest floor.
+    static func tailMinimum(
+        of windows: [WindowID],
+        from start: Int,
+        splits: [Bool],
+        horizontal: Bool,
+        gap: Double,
+        floor: (WindowID) -> Double
+    ) -> Double {
+        guard start < windows.count else { return 0 }
+        let past = windows[max(splits.count, start)...]
+        var total = past.map(floor).max() ?? 0
+        var depth = splits.count - 1
+        while depth >= start {
+            let own = floor(windows[depth])
+            total =
+                splits[depth] == horizontal
+                ? own + gap + total : max(own, total)
+            depth -= 1
+        }
+        return total
     }
 }

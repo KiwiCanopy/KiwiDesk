@@ -133,7 +133,7 @@ public struct RunZone: Sendable, Equatable {
         guard let slots, let first = slots.first, let last = slots.last,
             run.visible.count == slots.count,
             zip(run.visible, slots).allSatisfy({ index, slot in
-                context.plannedFloor(of: members[index], horizontal: !vertical)
+                context.minWindowSize.along(horizontal: !vertical)
                     <= (vertical ? slot.height : slot.width)
             })
         else { return nil }
@@ -201,12 +201,13 @@ public struct RunZone: Sendable, Equatable {
             vertical
             ? context.gaps.inner.vertical : context.gaps.inner.horizontal
         let cell = cellFloor(gap: gap)
-        let bare = members.map {
-            max(
-                context.plannedFloor(of: $0, horizontal: !vertical),
-                cell
-            )
-        }
+        // An app's own minimum plates its cell rather than
+        // reshaping the zone (#3808).
+        let floor = max(
+            context.minWindowSize.along(horizontal: !vertical),
+            cell
+        )
+        let bare = members.map { _ in floor }
         // A window a push sized (#2709) is planned at its length
         // and takes none of what is left; its zero share never fits
         // whole, so the zone lays out as a run.

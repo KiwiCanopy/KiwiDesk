@@ -2,17 +2,16 @@ import AppKit
 import CoreGraphics
 import Foundation
 
-/// The retile-time heal's second pass (#1355): `geometricCap`
-/// made the tracks' learned floors fit, this makes the tracks
-/// draw them — and no wider than their learned ceilings (#1488),
-/// so a fixed-size window's surplus goes to its neighbours
-/// instead of standing empty beside it. Called from
+/// The retile-time heal's second pass (#1488): the tracks draw
+/// no wider than their learned ceilings, so a fixed-size
+/// window's surplus goes to its neighbours instead of standing
+/// empty beside it. An app's minimum plates its cell rather than
+/// widening a track (#3808). Called from
 /// `healSessionWeights` in `KiwiCore+WeightHeal.swift` after its
 /// shave, on the same partition and span.
 extension KiwiCore {
-    /// The across-axis store against each track's LEARNED floor
-    /// and ceiling; the floor reading is the cap's own
-    /// (`learnedFloor`), the ceiling the one `trackCeiling` the
+    /// The across-axis store against each track's configured
+    /// floor and LEARNED ceiling, the one `trackCeiling` the
     /// resize clamp reads too.
     func healTrackFloors(
         of space: Space,
@@ -34,12 +33,8 @@ extension KiwiCore {
                 weights: current.trackWeights
             )
         }
-        let floors = ranges.map { range in
-            Double(
-                tiled[range].map {
-                    TrackLayout.learnedFloor(of: $0, in: context)
-                }.max() ?? 0
-            )
+        let floors = ranges.map { _ in
+            Double(context.minWindowSize.along(horizontal: vertical))
         }
         let ceilings = ranges.map { range -> Double in
             TrackLayout.trackCeiling(of: tiled[range], in: context)

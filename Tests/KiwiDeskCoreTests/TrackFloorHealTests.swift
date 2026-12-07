@@ -5,11 +5,10 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// The per-track floor heal (#1355): the cap makes the floors
-/// fit, the heal makes the tracks draw them. The pure math first,
-/// then the retile-time wiring over a real core — the
-/// `TrackWeightHealTests` shape, one floor over. Display and
-/// `min_window_size` pinned (#531, #660).
+/// The per-track floor heal (#1355): the pure math first, then the
+/// retile-time wiring over a real core, where an app's learned
+/// minimum plates its cell and re-shares no track (#3808).
+/// Display and `min_window_size` pinned (#531, #660).
 @Suite("Track floor heal (#1355)", .serialized)
 @MainActor
 struct TrackFloorHealTests {
@@ -179,12 +178,11 @@ struct TrackFloorHealTests {
         return (core, space)
     }
 
-    @Test("A retile re-shares the tracks to a learned floor")
-    func retileHealsToLearnedFloor() throws {
+    @Test("A retile plates a learned floor, re-sharing no track")
+    func retilePlatesTheLearnedFloor() throws {
         guard NSScreen.main != nil else { return }
         let (core, space) = makeCore()
         let w1 = WindowID(1)
-        let w2 = WindowID(2)
         // Teach a corroborated 700 pt floor on w1: two distinct
         // asks, each refused twice with the same answer (the
         // ladder itself is `SizeBoundLearnerTests`; this is the
@@ -209,27 +207,8 @@ struct TrackFloorHealTests {
         var log: [String] = []
         core.onLog = { log.append($0) }
         core.retile()
-        #expect(log.contains { $0.contains("re-shared") })
-        let healed = try #require(core.state.workspaces[space])
-        let head = healed.trackWeights[w1] ?? 1
-        let other = healed.trackWeights[w2] ?? 1
-        #expect(head > other)
-        let frame = try #require(
-            core.tiler.calculatedFrames(state: core.state)[w1]
-        )
-        #expect(frame.width >= 700 - 0.5)
-        #expect(
-            core.tiler.calculatedFrames(state: core.state)[w2]!
-                .width >= 300 - 0.5
-        )
-        // Idempotent: the next retile finds every share at its
-        // floor and rewrites nothing.
-        let before = healed.trackWeights
-        log.removeAll()
-        core.retile()
-        #expect(
-            core.state.workspaces[space]?.trackWeights == before
-        )
         #expect(!log.contains { $0.contains("re-shared") })
+        #expect(core.state.workspaces[space]?.trackWeights.isEmpty == true)
+        #expect(core.tiler.cellPlates[space]?[w1] != nil)
     }
 }

@@ -263,6 +263,7 @@ func makeTestCore(
     // Real panels outlive a test core (#1894): placed, never shown.
     core.shelves.ordersPanels = false
     core.overflowMarks.ordersPanels = false
+    core.plateOverlay.ordersPanels = false
     core.pocketPlate.ordersPanel = false
     core.shelves.handles.ordersHandlePanels = false
     // The drawn-menu-bar read (#1386) lists the host's real

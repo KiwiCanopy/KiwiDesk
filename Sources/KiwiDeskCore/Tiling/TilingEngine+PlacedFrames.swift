@@ -54,12 +54,26 @@ extension TilingEngine {
             // windows' slots read the same value. A placed pass
             // the inward post-pass moves owes it, whatever layout
             // scrolls (#2541).
-            let inward = SplitOverflow.movesInward(input.space.mode)
+            let plated = CellPlates.applies(to: input.space.mode)
             let cover =
-                recordingCovers || placed && inward
+                recordingCovers || placed && plated
                 ? Self.cover(of: input) : nil
             if recordingCovers { runCovers[input.space.id] = cover }
-            var computed = laidOut(input, placed: placed, cover: cover)
+            var computed = laidOut(
+                input,
+                placed: placed,
+                cover: cover,
+                plates: recordingCovers
+                    ? { self.cellPlates[input.space.id] = $0 } : nil
+            )
+            if recordingCovers, CellPlates.applies(to: input.space.mode) {
+                computed = holdingPlateMotion(
+                    computed,
+                    plates: cellPlates[input.space.id] ?? [:],
+                    windows: input.tiled,
+                    focused: input.context.focused
+                )
+            }
             if placed {
                 computed = issued(
                     computed,
@@ -91,13 +105,15 @@ extension TilingEngine {
     }
 
     /// One space's frames from its layout input: the slots, or the
-    /// issued frames with the split layouts' residue placed.
-    /// `cover` is that input's `RunCover.of`, read on a placed
-    /// pass the inward post-pass moves.
+    /// issued frames with the split layouts' residue placed and
+    /// their too-small cells plated (#3808). `cover` is that
+    /// input's `RunCover.of`, read on a placed split-layout pass;
+    /// `plates` receives the plated cells.
     private func laidOut(
         _ input: (space: Space, tiled: [WindowID], context: LayoutContext),
         placed: Bool,
-        cover: RunCover?
+        cover: RunCover?,
+        plates: (([WindowID: CGRect]) -> Void)? = nil
     ) -> [WindowID: CGRect] {
         let slots = LayoutEngine.calculate(
             mode: input.space.mode,
@@ -121,7 +137,19 @@ extension TilingEngine {
         if let cover {
             for id in cover.behind.keys { issued[id] = slots[id] }
         }
-        return issued
+        guard CellPlates.applies(to: input.space.mode) else {
+            return issued
+        }
+        // Plates read the cells, never the inward-moved frames.
+        let resolved = CellPlates.resolve(
+            slots: slots,
+            issued: issued,
+            windows: input.tiled,
+            parked: cover.map { Set($0.behind.keys) } ?? [],
+            context: input.context
+        )
+        plates?(resolved.plates)
+        return resolved.frames
     }
 
     /// The issued set's post-passes over a placed layout, the one
@@ -195,6 +223,7 @@ extension TilingEngine {
         cover: RunCover?
     ) -> Set<WindowID> {
         var parked: Set<WindowID> = cover.map { Set($0.behind.keys) } ?? []
+        parked.formUnion(Self.platedParked(input, behind: parked))
         if input.space.mode == .monocle {
             let shown = MonocleLayout.shownMember(
                 anchor: input.context.focused,
@@ -203,5 +232,30 @@ extension TilingEngine {
             parked.formUnion(input.tiled.filter { $0 != shown })
         }
         return parked
+    }
+
+    /// The windows `input`'s split layout parks under a plate
+    /// (#3808): every plated cell's window but the focused one,
+    /// which opens. `behind` names what a run already parks.
+    static func platedParked(
+        _ input: (space: Space, tiled: [WindowID], context: LayoutContext),
+        behind: Set<WindowID>
+    ) -> Set<WindowID> {
+        guard CellPlates.applies(to: input.space.mode) else { return [] }
+        let slots = LayoutEngine.calculate(
+            mode: input.space.mode,
+            windows: input.tiled,
+            context: input.context
+        )
+        var plated = Set(
+            CellPlates.cells(
+                slots: slots,
+                windows: input.tiled,
+                parked: behind,
+                context: input.context
+            ).keys
+        )
+        if let focused = input.context.focused { plated.remove(focused) }
+        return plated
     }
 }

@@ -1233,9 +1233,7 @@ override lands on the global — and everything that is
 structure: the layout mode, the BSP strategy, the master count,
 orientation and stack position, the
 scrolling anchor and orientation, the track axis and limit, a
-grid's columns and rows, new-window placement. Where a window's
-own minimum binds, the next retile's floor heal moves the ratio
-back off that value by as much. Retiles at once. Bind it from
+grid's columns and rows, new-window placement. Retiles at once. Bind it from
 `init.lua` or the Shortcuts ▸ Personal ▸ Lua bindings drawer.
 
 A grid's column and row sizes from `resize` are sizing too, and
@@ -2565,8 +2563,8 @@ grid.set_split_direction("horizontal")
 these, and a dynamic grid balances up to them.
 
 The columns and rows are a limit: where a cell would fall under
-the grid's [minimum window size](#set_min_window_size), or under
-an app's own minimum, the grid lays as many as fit, as
+the grid's [minimum window size](#set_min_window_size), the grid
+lays as many as fit, as
 [auto-size](#gridset_auto_size) does, and the windows past its
 cells scroll through its last track
 ([When windows no longer fit](#when-windows-no-longer-fit)).
@@ -2594,11 +2592,6 @@ width and as many rows as fit at its minimum height
 `floor(usable width / (min width + horizontal inner gap))`
 columns and `floor(usable height / (min height + vertical inner
 gap))` rows, at least 1 each.
-
-Each of the min width and height is the larger of Grid's minimum
-and the largest minimum an app in the Space enforces (learned
-when it refuses a smaller size), so one such window lowers the
-count, and the grid grows back once that window leaves.
 
 **Example:**
 
@@ -2949,9 +2942,7 @@ track.set_limit(3)
 
 **Does:** whether the track limit is managed automatically. On,
 tracks open and collapse as windows come and go, with no cap;
-off pins the cap to `track.set_limit`'s value. The automatic
-count honours the minimum sizes the windows' apps enforce once
-KiwiDesk has learned them; a limit you set stays your number.
+off pins the cap to `track.set_limit`'s value.
 
 The track twin of `grid.set_auto_size`. `track.set_limit(0)`
 turns this on; `track.set_limit(n)` turns it off with a cap of
@@ -6425,15 +6416,12 @@ stacking.
 
 A Stack zone — master or stack — and each Track track scroll
 instead of cascading. A zone shows as many windows as fit at
-their minimum size, which is `min_window_size`, or an app's own
-minimum once KiwiDesk has learned it where that is larger. Each
-shown window gets its minimum plus a share of what is left, and
-the rest wait off screen, parked at the screen's bottom corner
+`min_window_size`. Each shown window gets its minimum plus a
+share of what is left, and the rest wait off screen, parked at the screen's bottom corner
 like the windows of a Space you are not on. Scrolling moves the
 shown windows one slot along the zone; the window scrolling in
 appears in its slot at once, and the one scrolling out returns
-to the corner. A window whose
-minimum is larger than the zone is shown alone. Focusing a
+to the corner. Focusing a
 hidden window scrolls the zone by the smallest step that shows
 it: the window joins as the last in line (the first, going
 back), and the zone hides windows at its other end only until
@@ -6468,9 +6456,7 @@ along the fill order: the last row when columns fill first, the
 last column when rows fill first. A grid with fixed columns and
 rows shows exactly that track's cells, lined up with the tracks
 above; an [auto-sized](#gridset_auto_size) grid shows as many
-windows there as fit at their minimum size. The track is as deep
-as the largest minimum of every window in it, hidden ones
-included, so it keeps its size as it scrolls. Focus, `swap`, the
+windows there as fit at `min_window_size`. Focus, `swap`, the
 overflow marks and their list work as in a Stack zone. A Grid
 cascades whole only when not even one cell fits at
 `min_window_size`.
@@ -6480,9 +6466,7 @@ In BSP, where a split cannot hold two windows at
 scroll along that direction as one line: a line of side-by-side
 windows scrolls left and right, a stacked one up and down.
 Windows split off in the other direction stay where they are.
-The line is at least as thick as the largest minimum of every
-window in it, hidden ones included, as far as the window split
-off beside it keeps `min_window_size`. Focus, `swap`, `resize`
+Focus, `swap`, `resize`
 along the line, the overflow marks and their list work as in a
 Stack zone. Where the line starts beside a fixed window, under
 either [strategy](#bspset_strategy), the mark at that end sits
@@ -6490,19 +6474,30 @@ across the gap between them and covers a few points of that
 window. BSP cascades whole only when not even one window fits at
 `min_window_size`.
 
-A window's own minimum — one its app holds to and KiwiDesk has
-confirmed — can also leave the windows after it no room. Walking
-the windows in order, at the first window whose following windows
-no longer fit, at their minimums, in what it leaves — along its
-split or across it — those windows scroll as one line, one window
-a page, along the direction that is short; the window itself and
-every one before it stay where they are. With System Settings
-first in a Space of four windows on a screen too narrow for it
-beside two more windows in a row, System Settings stays fixed and the
-other three scroll sideways, each a full-height page. A `resize`
-along such a line divides nothing. A sticky window visiting from
-another Space counts at `min_window_size` there, so it never
-starts a line on its own.
+:::unreleased
+In BSP, the line is `min_window_size` thick across, taken from the
+split before it, and that split keeps the ratio you gave it above
+that.
+
+An app's own minimum never changes a layout's shape: in BSP,
+Stack, Track and Grid no split, ratio, track or count moves for
+it, so swapping two windows only exchanges them. A window whose
+app's minimum its cell cannot hold — in a cell or shown in a
+line — shows a **cell plate** there instead: a tile in KiwiShelf's
+[fill colour](#kiwishelf-colours), drawn opaque, with the app's
+icon and the window's title, the icon alone on a narrow cell,
+while the window waits at the screen's bottom corner. When the
+window takes focus — a focus step, a click on its plate, ⌘Tab — it opens at its own
+minimum over its cell, toward the screen edges and other plates
+before any shown window, and it closes back into its plate when
+focus moves to any other window. KiwiDesk learns an app's minimum
+from the sizes the app refuses, so a window arriving can overlap
+its neighbour until that refusal is learned. A sticky window
+visiting from another Space counts at `min_window_size` there, so
+it is never plated as a visitor. Under Reduce Motion a plate
+appears and opens at once
+([#3808](https://github.com/KiwiCanopy/KiwiDesk/issues/3808)).
+:::
 
 For a cascade to read correctly, upper windows must sit *behind*
 lower ones. KiwiDesk restores this z-order whenever a window
@@ -8900,6 +8895,13 @@ the `min_window_size` bound, and lowering it helps; "This app
 won't go smaller" and "Neighboring app won't go smaller" mean
 the app's own learned floor, which no setting moves.
 
+:::unreleased
+In BSP, Stack, Track and Grid a press stops at `min_window_size`
+alone, so only the first pair is said there: an app's own minimum
+shows a [cell plate](#when-windows-no-longer-fit) rather than
+stopping a press.
+:::
+
 The neighbour pair names the neighbour's app: "Neighboring
 Safari window is at the minimum window size" is the
 `min_window_size` bound, "Neighboring Safari window won't go
@@ -9012,13 +9014,6 @@ What the `delta` adjusts depends on the layout:
   space or KiwiDesk quits. If the focused window is alone in
   its column, `"y"` reports an error.
 
-  A bsp ratio or the master ratio that presses moved past an
-  app's minimum before that minimum was learned heals back at
-  the next layout pass, and a window arriving into a region
-  narrower than its minimum gets the same move — the
-  split-layout row of
-  [accepted limitations](accepted-limitations.md) has what
-  remains.
 - **scrolling** — adjusts the slot size in real points along
   the layout's own scroll axis (columns for horizontal, rows for
   vertical), whichever `axis` you pass — the `x`/`y` argument

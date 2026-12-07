@@ -23,6 +23,14 @@ extension SnapshotStoreCensusTests {
             (.inPlace, "where a scrolled zone ends (#2235)"),
         "tiler.runCovers":
             (.behind, "what the last pass's runs drew, redrawn (#2235)"),
+        "tiler.cellPlates":
+            (.behind, "what the last pass plated, redrawn (#3808)"),
+        "tiler.plateLedger.states":
+            (.behind, "a plate's last state; the next pass re-derives"),
+        "tiler.plateLedger.holds":
+            (.behind, "a plate motion's hold, ended with its play"),
+        "tiler.plateLedger.issued":
+            (.behind, "the frame a pass last issued, re-read each pass"),
         "state.userFloated":
             (.stop, "a float set by hand, which the scan cannot see"),
         "state.stickyReachOverrides":

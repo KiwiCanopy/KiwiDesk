@@ -1,11 +1,11 @@
 import Foundation
 import Testing
 
-/// The weight heal folds on the render's cap (#944), which since
-/// #1355 reads the learned bounds — so the heal takes the
-/// render's own input through `layoutInput` rather than a
-/// context built beside it, reads the floors through the one
-/// `learnedFloor`, and the pass-scoped probe flag has ONE writer,
+/// The weight heal folds on the render's cap (#944), so the heal
+/// takes the render's own input through `layoutInput` rather than
+/// a context built beside it, floors each track at the setting
+/// alone, never a learned floor, which plates a cell instead
+/// (#3808), and the pass-scoped probe flag has ONE writer,
 /// `withForcedPass`, which `KiwiCore.retile` wraps the heal in
 /// so a forced render and its heal fold alike. Routing scans
 /// (`SizeBoundGateNeedleTests`' polarity); the behavioral half
@@ -24,14 +24,16 @@ struct TrackCapPlumbingNeedleTests {
         #expect(!source.contains("probesBeyondBounds ="))
     }
 
-    @Test("The floor heal reads the one floor reading")
-    func floorHealReadsLearnedFloor() throws {
+    @Test("The track heal floors at the setting, never a learned one")
+    func trackHealFloorsAtTheSetting() throws {
         let source = try SourceScan.functionBody(
             of: "healTrackFloors",
             in: "KiwiCore+FloorHeal.swift",
             under: "Commands"
         )
-        #expect(source.contains("learnedFloor("))
+        #expect(source.contains("context.minWindowSize.along("))
+        #expect(!source.contains("learnedFloor("))
+        #expect(!source.contains("refusedFloor("))
         #expect(!source.contains("minWidth"))
     }
 

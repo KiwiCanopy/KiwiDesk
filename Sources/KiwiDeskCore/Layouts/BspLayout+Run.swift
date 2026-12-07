@@ -4,9 +4,9 @@ import CoreGraphics
 /// at `min_window_size`, the trailing chain of same-direction
 /// splits becomes one `RunZone` scrolling along the last split's
 /// direction, the line known to hold two windows at the floor.
-/// Windows split off in the other direction stay put. Learned
-/// floors that cannot fit cut a run of their own (#3794,
-/// `BspLayout+Walk`).
+/// Windows split off in the other direction stay put. An app's
+/// own minimum never moves a cut: a cell too small for it shows a
+/// plate (#3808).
 extension BspLayout {
     /// The zones BSP scrolls: the trailing chain while a split
     /// overflows, none while every window has its slot.
@@ -33,10 +33,10 @@ extension BspLayout {
         _ windows: [WindowID],
         in context: LayoutContext
     ) -> Plan {
-        walked(windows, counted: counted(windows, context), in: context)
+        counted(windows, context)
     }
 
-    /// The plan with the count overflow alone (#2542).
+    /// The plan with the count overflow (#2542).
     private static func counted(
         _ windows: [WindowID],
         _ context: LayoutContext
@@ -84,9 +84,9 @@ extension BspLayout {
 
     /// The run over the trailing chain once the split at
     /// `splits.count` failed: along the last split made — the
-    /// failing one's direction where none was — and as thick
-    /// across as its widest member's floor, hidden ones included,
-    /// taken from the split before the chain (owner, 2026-10-25).
+    /// failing one's direction where none was — and at least
+    /// `min_window_size` thick across, taken from the split before
+    /// the chain, whose stored ratio holds above that (#3808).
     private static func chain(
         _ windows: [WindowID],
         fixed: [WindowID: CGRect],
@@ -104,10 +104,9 @@ extension BspLayout {
         for member in members { fixed[member] = nil }
         var region = regions[start]
         if start > 0 {
-            let thickness =
-                members.map {
-                    context.shapeFloor(of: $0, horizontal: vertical)
-                }.max() ?? 0
+            let thickness = context.minWindowSize.along(
+                horizontal: vertical
+            )
             if let parts = divide(
                 regions[start - 1],
                 sideBySide: splits[start - 1],

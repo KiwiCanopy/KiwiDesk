@@ -76,7 +76,7 @@ struct SessionRatioSeamTests {
         let sized = try overlayCalls().filter {
             $0.args.contains("session:")
         }
-        #expect(sized.count >= 15)
+        #expect(sized.count >= 12)
         for call in sized {
             let subject =
                 call.args

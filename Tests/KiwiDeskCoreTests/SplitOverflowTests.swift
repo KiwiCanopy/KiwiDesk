@@ -7,8 +7,8 @@ import Testing
 /// The inward overflow post-pass (#934, owner ruling 2026-08-31):
 /// a bsp or stack slot under a learned floor is emitted at the
 /// floor, inside the layout region, never past the screen edge.
-/// The heal's math is `SplitFloorHealTests`; the placement over a
-/// real core is `SplitFloorCueTests`. Every context pins its
+/// A split layout's plate over a residue is `CellPlatesTests`.
+/// Every context pins its
 /// display and `min_window_size` (#531, #660).
 @Suite("Split inward overflow (#934)")
 struct SplitOverflowTests {
@@ -152,42 +152,36 @@ struct SplitOverflowTests {
         #expect(try #require(frames[w2]).width < 600)
     }
 
-    /// Grid lifts the column itself (#763), so nothing is left
-    /// for the overflow post-pass to place.
-    @Test("Grid widens the column to a learned floor")
-    func gridWidensTheColumn() throws {
+    /// An app's own minimum plates a Grid cell rather than
+    /// widening its column (#3808): the shape follows
+    /// `min_window_size` alone.
+    @Test("Grid keeps its column under a learned floor")
+    func gridKeepsTheColumn() throws {
         let w1 = WindowID(1)
         let w2 = WindowID(2)
+        let bare = placed(.grid, [w1, w2], context(bounds: [:]))
         let frames = placed(
             .grid,
             [w1, w2],
             context(bounds: [w2: floor(700)])
         )
-        #expect(try #require(frames[w2]).width >= 700)
-        let forced = placed(
-            .grid,
-            [w1, w2],
-            context(bounds: [w2: floor(700)], probing: true)
-        )
-        #expect(try #require(forced[w2]).width < 700)
+        #expect(frames[w1] == bare[w1])
+        #expect(try #require(frames[w1]).width < 700)
     }
 
-    /// Seven windows in the default 3 × 2 cap run the last two through
-    /// the last track: a 500-pt floor on a run member heals the cap to
-    /// two columns (#2687), the same as on window 3 in a cell, so no
-    /// cell is drawn under it.
-    @Test("A run member's floor heals the cap like any window's")
-    func runFloorHealsTheCap() throws {
+    /// A run member's floor no longer heals the cap (#2687 retired
+    /// by #3808): seven windows keep the default 3 × 2 shape.
+    @Test("A learned floor never removes a Grid column")
+    func floorKeepsTheCap() throws {
         let ids = (1...7).map { WindowID(UInt32($0)) }
         let unfloored = placed(.grid, ids, context(bounds: [:]))
-        #expect(try #require(unfloored[ids[0]]).width < 500)
         for carrier in [ids[5], ids[2]] {
             let frames = placed(
                 .grid,
                 ids,
                 context(bounds: [carrier: floor(500)])
             )
-            #expect(try #require(frames[ids[0]]).width >= 500)
+            #expect(frames[ids[0]] == unfloored[ids[0]])
         }
     }
 

@@ -4414,12 +4414,15 @@ looks like a size and is a count of which windows are masters;
 the strategy, orientations, positions,
 placement, anchor, axis, limit, grid dimensions and the track
 breaks are choices the user made, not drift, and a verb that
-cleared them would be a second `load_profile`. What the verb
-lands on is the authored value where the members' learned
-floors allow it: the retile it triggers runs the split-floor
-heal, which is the standing exception. The noun is **sizing** — the collective
-of a layout's size adjustments (`.claude/rules/config-vocabulary.md`
-▸ noun glossary).
+cleared them would be a second `load_profile`. The noun is
+**sizing** — the collective of a layout's size adjustments
+(`.claude/rules/config-vocabulary.md` ▸ noun glossary).
+
+:::unreleased
+*Amended (#3808):* the verb lands on the authored value with no
+exception: no retile moves a ratio for an app's minimum any more,
+since a cell too small for one shows a cell plate.
+:::
 
 **Layout undo validates instead of hooking, and keeps a history
 per Space (#3515).** A step stores every Space it touched before
@@ -4686,18 +4689,12 @@ shown windows' floors, which is the span the layout divides
 A press that moves a window into or out of the run writes a length
 instead (*A grow along a run pushes into it*, below).
 
-*Learned floors, judged once per pass.* A floor is the configured
-minimum, or an app's corroborated learned minimum where larger
-(#677/#1055) — the bound Track's automatic count already reads
-(#1355). Reading it keeps a shown window from being asked for a
-size it will refuse. Judging it from the bounds the pass starts
-with, never by comparing two passes, means a floor learned
-during a pass moves the next pass's run and cannot make the run
-oscillate. A forced pass reads the configured minimum alone, as
-`TrackLayout.geometricCap` does, so it still probes past a
-learned bound. The cost is the first placement: a floor is
-learned only after an app refuses an ask, so a window may
-overhang for one pass ([Accepted limitations](accepted-limitations.md)).
+:::unreleased
+*Amended (#3808):* a run plans every member at `min_window_size`,
+and a shown member whose slot its app's minimum cannot hold shows
+a cell plate (*An app's minimum plates a cell, never moves a
+cut*).
+:::
 
 *The retired setting crosses by migration.* `overflow_style` is
 stored in profiles, `gui.json` and backups. A decoder that
@@ -4811,8 +4808,7 @@ exactly its last track's cells, lined up with the tracks above,
 so the run never reflows the grid's columns (`RunZone.slots`); an
 auto-sized grid's cells already are the minimum size, so its
 track shows as many windows as fit at their floors (owner,
-2026-10-25). An app's own minimum still wins inside the track: a
-window too wide for its cell shows with fewer beside it.
+2026-10-25).
 
 *The typed columns and rows are a limit.* Where a cell would fall
 under `min_window_size`, the grid lays only as many columns and
@@ -4822,26 +4818,13 @@ too small for even one cell. The names stay: `set_dimensions`
 already meant "up to" for a dynamic grid, nothing stored changes
 value, and the Settings rows read "Column limit" and "Row limit".
 
-*The cap is the largest floor among the windows (#2687).* An
-app that will not shrink below its own minimum — learned from its
-refusals, as every layout learns it — lowers the grid's columns or
-rows, fixed or auto-sized, until it fits a cell; the grid grows
-back when that window leaves. A cap read from `min_window_size`
-alone laid cells no such window could take, so it overflowed its
-cell and covered its neighbours (owner, 2026-10-27). The floor is
-learned from refused asks, with the latency the split-layout row
-of [accepted limitations](accepted-limitations.md) states. Track
-differs on purpose: its fixed limit stays the user's number
-(#1355). The ruling covers Grid alone, whose columns and rows
-were already limits (#2541), and Grid takes one Space-wide floor
-per axis where Track's automatic count fits each track to its
-own members.
-
-*The scrolling track is as deep as its widest member needs.*
-Across the scroll axis the last track takes the largest learned
-minimum of all its members, hidden ones included, as a Track
-track does (#1355), so it keeps its size as it scrolls; along the
-axis no member lifts a column or row, since the members move.
+:::unreleased
+*Amended (#3808):* the cap and the scrolling track follow
+`min_window_size` alone, so an app whose minimum a cell cannot
+hold never takes a column or row away; its cell, in the grid or
+in the run, shows a cell plate (*An app's minimum plates a cell,
+never moves a cut*).
+:::
 
 *Rejected.* Scrolling the whole grid, or any track but the last:
 every other cell would move on a focus step, where the last
@@ -4864,12 +4847,11 @@ line, the way a Grid's last track does. Windows split off in the
 other direction stay put, and before anything overflows the
 dwindle is unchanged.
 
-*The line is as thick as its widest member needs.* Across the
-scroll axis the split before the chain gives the line the
-largest learned minimum of all its members, hidden ones included,
-so it keeps its size as it scrolls; the window split off there
-keeps `min_window_size`, which caps the line where the two
-cannot both be met.
+:::unreleased
+*Amended (#3808):* the line is `min_window_size` thick across,
+taken from the split before the chain, whose stored ratio holds
+above that; a member its page cannot hold shows a cell plate.
+:::
 
 *A mark facing a fixed window straddles the gap.* The line can
 start beside a fixed window — under `alternating` once two
@@ -4884,43 +4866,6 @@ one window at `min_window_size` still cascades, matching the
 whole-zone pile of the other runs. With no layout piling part of
 a Space, the "Sticky windows can't be moved to the pile" refusal
 (#438) has nothing left to refuse and is retired.
-
-*A learned minimum walks to its own cut (#3794).* The trigger
-above counts windows at `min_window_size`, so it cannot see a row
-whose LEARNED minimums fit at no ratio — System Settings at 845 pt
-beside Ghostty at 300 pt and Safari at 574 pt, 1739 pt in 1696 pt
-of usable width. Without a cut of its own that row overlaps a
-neighbour and the split heal cues it unfit on every pass. So the
-layout walks the windows in order and, at the first window k
-whose following windows do not fit at their learned minimums on
-both axes in their BSP arrangement, in what window k leaves at
-its own minimum, makes windows k+1 onward one run, one window a
-page, along the axis that is short; windows up to k stay fixed
-(owner, 2026-12-05, architect and designer consulted). Its run
-may scroll across the last split, which *Along the last split,
-never across it* forbids the count trigger: that rule guards a
-minimum the count trigger has not measured, and the walk has
-measured every minimum it reads, so it knows the run fits across.
-The count trigger stays as it is. One window a page, because a
-run cut by a minimum that would not fit has no room to promise a
-second window; a press along such a run divides nothing. Only a
-corroborated floor counts, read as `learnedFloor` in the forced
-pass as in the normal one, never through `shapeFloor`, which
-drops to `min_window_size` on a forced pass and would flip the
-layout between split and run on every apply. A visitor's floor
-reads as the setting (#944), so a visitor alone never cuts a home
-split. The lengths the check reads are ratio-free — every window
-up to k is taken at its minimum — so the heal, which moves
-ratios, does not move them; under `longest_side` the split
-directions still follow the drawn regions, as the arrangement
-itself does. The layout and the heal share one fold for the least
-length a tail of windows takes (`BspLayout.tailMinimum`), but not
-the floors fed into it: the heal also counts a window's least
-refusal (#2774), so a refusal above the confirmed floor can still
-cue unfit on a split the walk judged fittable. The heal walks
-only the splits ahead of the run, so the unfit pill stands down
-wherever the run takes over and the `+n` overflow mark is the one
-cue.
 
 **A grow along a run pushes into it (#2709).** Where windows
 already scroll — a Stack zone, a Track track, an auto-sized Grid's
@@ -5685,55 +5630,6 @@ candidate's. (`SizeBoundCorroborationProbeTests`,
 
 **[Principle]**
 
-**Track's automatic count reads learned minimums; a fixed limit
-does not.** With `auto_tracks` on there is no stored count: the
-number of tracks is derived on every retile as the geometric
-fit. A fit dividing the span by `min_window_size` alone
-opens as many tracks for a row of Xcode, System Settings and an
-Electron app with a `minWidth` as 300 pt windows would, and they
-overlap (#1355). The derivation takes the largest prefix whose
-tracks — each at the larger of Track's own
-minimum and its members' corroborated floor on the cross axis
-(#677, the same ledger Scrolling and Monocle consume, read as
-the raw corroborated floor the #933 clamp reads rather than the
-chained span the consume emits) — fit the
-span with their gaps, in the one `TrackLayout.geometricCap`,
-which the render, the swap guard and the weight heal all read.
-Two consequences, designed for: the learned minimum arrives
-lazily, so a fresh space may settle one retile later, the
-latency Scrolling already accepts; and a window with no learned
-bound still counts at `min_window_size`, so the cap can never be
-lower than the unlearned answer and only tightens as bounds
-arrive. A
-hand-set limit is deliberately untouched: it is the user's
-number, and a limit that quietly shrank under a learned floor
-would contradict the setting the user can see. The count is only
-the feasibility condition, though: equal weights split a 980 pt
-span 490/490, and a 600 pt floor overlaps its neighbour with the
-count already right. So the retile-time heal (below) has a
-second pass that re-shares the track weights until every track
-draws at least its own floor — pinning a sinking track there and
-handing the rest to the others by weight — rather than the count
-being tightened to whatever equal shares could hold, which would
-have piled a wide app's neighbours into one track for want of a
-share the span could afford. A forced apply probes past the
-learned floors like every corroborated-bound consumer (#1055),
-and its heal folds on that same plain cap, so a floor that
-lifted is re-asked once and never pins a count it no longer
-earns; the residue pass a mid-pass confirmation triggers takes
-no heal, inside the one-retile latency above. At the boundary
-the render's exact cascade check wins: a re-share never leaves
-a track under `min_window_size`, tolerates only the bound
-quantum under a LEARNED floor, and never writes the exact fit
-when the shave's margin does not fit beside it. And the heal
-gauges the count over the local members while the render folds
-the effective list, so a home sticky rendering elsewhere can
-carry its floor into the heal's count and not the render's —
-one track fewer in the heal than on screen, the away twin of
-the visitor horn below, transient in the same way.
-
-**[Principle]**
-
 **A track draws no wider than its learned ceiling, a refusal
 names a share the screen draws, and a switch re-issues without
 probing (#1488).** A share a track's members cannot draw is empty
@@ -5766,7 +5662,8 @@ and the list the fold reads assembled once. Third, re-issue and
 probe are two intents and a switch asks only one: a single
 `force` carrying both hands a switch — which needs the re-issue,
 since its echoes lag and strand windows — the probe as well,
-under which the count and every heal stand down. `RetilePass`
+under which every window is asked at its cell and nothing plates
+(#3808). `RetilePass`
 spells the choice at each site — `.apply` for an explicit `set_*`
 apply, where re-asking is what the user asked for; `.reissue` for
 a Space or Desktop activation, its settle, and a drag that
@@ -5798,89 +5695,95 @@ the gap stays — a smaller cost than growing a window past what
 its app accepts. (`SplitCeilingTests`, `SplitCeilingLayoutTests`,
 `SplitCeilingShareTests`)
 
+:::unreleased
+*Amended (#3808):* a floor writes no store either; a cell too
+small for its window's minimum shows a cell plate (*An app's
+minimum plates a cell, never moves a cut*), so neither bound
+moves the user's split.
+:::
+
+:::unreleased
 **[Principle]**
 
-**A split store heals to a learned floor at retile, and the
-shared ratio may move for it (#934/#1430).** The split-layout
-row of the accepted limitations refused this on one argument:
-bsp's ratios are two per-Space scalars, so moving one for a
-stubborn window moves every same-orientation split. The owner's
-ruling accepts that distortion, because a resize press by hand
-moves the same number the same way — the
-#933 capped writers already clamp a press at a learned floor and
-the user sees the shared split move; a heal moving it to the
-same place is not a
-new kind of change, only an earlier one. Two sightings: a window
-ARRIVING into a slot narrower than
-its app's minimum overhangs its neighbour until someone resizes
-by hand (#934), and a resize that walked the split past the
-floor in the presses before corroboration stays past it — the
-pill says *minimum size reached* and nothing snaps back (#1430).
-One mechanism answers both, and the choice of that mechanism is
-the second ruling: a retile-time heal of the split stores at the
-`KiwiCore.retile` choke point, the `healTrackFloors` shape one
-store over — idempotent, reading corroborated floors only, over
-the LOCAL members, standing down on a forced pass like every
-corroborated-bound consumer. A one-shot write at the
-confirmation edge (the issue's first proposal) is rejected as a
-second mechanism on one store: the heal already runs on the
-retile that edge triggers, and an edge write and a heal cannot
-disagree about where the store should sit if only one of them
-exists. The write goes through the capped writers with no focus,
-so a neighbour yields only down to its own floor and nothing
-cues — a stored-parameter change, visible, undoable by a press,
-travelling with the Space like any interactive resize, which is
-also what keeps the bsp and stack algorithms bound-blind: the
-post-pass reads the bounds from the context, as Scrolling and
-Monocle do, and the algorithms read none. The stack zone's
-per-window shares stay out, per the #944 ruling; Track needs
-nothing, re-sharing its weights at retile already (#1355). Where
-the yield cannot fit — a
-same-axis neighbour already at its own floor — the engine says
-so ONCE per episode, at the first retile that finds it and shows
-the space, with the neighbour-minimum pill on the window that
-overhangs and the neighbour marked, drawn by the retile without a
-press's glide note or bump — and without its sound unless a press
-is in flight, the speaker's own gate — re-armed when the window fits again or
-its bound is forgotten; and the overhang lands INWARD (owner
-ruling): the frames the retile ISSUES take one
-post-pass that emits a floor-bound slot at the floor and pulls it
-back inside the layout region, so a window that cannot fit
-overflows toward the screen's centre rather than past its edge,
-where part of it was unreachable — a floor wider than the region
-itself keeps its leading edge, the one carrying the window's
-controls — while the slots every reader classifies against stay
-the layout's own regions, because an inward frame overlaps its
-neighbour and a slot reader would call that a pile. Which of the
-two overlapping windows is on top is the focus order, as for any
-overlap; no z-order restore is armed for a residue the layout
-constructs on purpose. The write lands where a press lands — in a
-declared per-Space ratio where one exists — so an arrival can mark
-the profile dirty and a save persists the healed number; accepted
-with the ruling, since the number is the one a press would have
-written. What the heal reaches is what a resize reaches:
-the first split of each orientation in bsp, the master/stack
-split in stack. A floor inside a deeper bsp split is the
-flat-array trade's residue and stays in the limitations row.
-(`SplitFloorHealTests`, `SplitOverflowTests`,
-`SplitFloorHealWiringTests`, `SplitFloorCueTests`,
-`SplitFloorHealNeedleTests`)
+**An app's minimum plates a cell, never moves a cut (#3808).**
+In BSP, Stack, Track and Grid the shape — every cut, ratio, count
+and track — follows the stored sizing and `min_window_size` alone.
+A cell smaller than its window's own minimum on either axis shows
+a **cell plate** instead: a solid tile in KiwiShelf's Fill with the
+app's icon and the window's title, the icon alone on a narrow
+cell, while the window waits parked at the hide corner. When the
+window takes focus — a focus step, a click on its plate, ⌘Tab, the
+Dock — it opens at its own minimum over its cell, placed to cover
+the least of the live windows, then the fewest plates, so it grows
+toward the screen edges and other plates first; when focus moves
+to any other window it closes back into its plate (owner,
+2026-12-07, after previews; architect and UI designer consulted).
 
-*Amended (#3672):* with a ratio per split, the heal reaches every
-BSP split, each healing its own owner against the least length its
-rest takes, and the shared ratio no longer moves for one window.
+*Why a cut must not follow a minimum.* Every learned-floor answer
+reshaped the layout around one window. #3794's walk cut BSP at the
+first window whose minimum did not fit, so swapping two windows
+changed the number and size of the columns — four windows in one
+BSP Space on a small screen, a user report the day of the ruling.
+The split heal (#934/#1430) rewrote the ratio the user had set;
+Track's automatic count (#1355) and Grid's cap (#2687) dropped a
+track for a window that might leave a moment later. Each needed a
+corroborated minimum before it acted, so a new window drove several
+visible retiles — place, refusal, settle probe, corroboration
+probe, re-cut — with the borders following each. With the shape
+fixed, a swap exchanges two cells' contents and nothing else, and
+a learned minimum only decides whether a cell shows its window or
+its plate, for which one refusal is enough. Minimums stay learned
+per window (`SizeBoundLearner` keys by `WindowID`), so two windows
+of one app never share a floor.
 
-The heal moves the ratio only for a membership a Desktop shows
-(#2907). Through a Desktop switch a Space briefly holds both
-Desktops' windows, and a heal over that mix wrote the one ratio
-both Desktops share for a layout neither shows, ratcheting it a
-step each way on every swipe. So it stands down inside the
-switch's grace, owing the pass after it, and while a member sits
-on a Desktop nobody shows; a real floor waits for the first pass
-over its own Desktop alone. (`HealStandDownTests`) The ratio is
-now each Desktop's own (#2921); the stand-down stays, since a heal
-over the mixed membership still writes the Desktop shown for a
-layout it does not draw.
+*Why a plate, not an overlap.* The overlap the heal left where no
+ratio could make room — landed inward, cued once with the unfit
+pill — covered a neighbour the user was not working in, for as
+long as the arrangement stood. An unfocused plate covers nothing,
+names the window behind it, and is one focus away; the overlap an
+opening makes lasts exactly as long as the user works in that
+window. An opening that folded back only when a window it covered
+took focus was an earlier draft, amended by the owner the same
+day: the opening lasts as long as the focus does, no longer.
+
+*Motion.* A window becomes a plate by being covered, then
+shrinking: the plate fades in over the window's current frame, the
+window parks under it, and the plate moves to its cell. An opening
+runs in reverse: the plate grows to the window's size, the window
+comes back under it, and the plate fades out. A window parks or
+comes back only while its plate covers it, so a slow app's jump
+never shows. The timing is the brief pocket's (`BriefPocketPlan`)
+rather than a second plan, and Reduce Motion lands both in one
+write. A plate draws no picture of its window: reading another
+app's pixels needs Screen Recording.
+
+*What stays.* #2542's count trigger, its run and its `+n` marks
+are unchanged. A press in these layouts is clamped at
+`min_window_size` alone and names no app's minimum, and a ratio the
+user resized holds. Floating and Scrolling keep their learned
+floors and refusals, which there decide where the window can go at
+all; Monocle draws one window. Track keeps its ceiling heal (#1488)
+and the split layouts their ceiling slack (#3217): a maximum
+leaves a gap beside a window, never a hidden one. A plate is
+derived each pass from the cells and never stored. A forced pass
+asks every window at its cell, so an explicit apply never leaves
+one plated: a window that takes the size shows, and one that
+refuses is plated again by the next pass, a possible flash the
+ruling accepts over staying plated. A
+tiled sticky window visiting another Space counts at
+`min_window_size` there (#944) and is never plated. The trade
+accepted: Grid and Track no longer widen a track for a big app;
+the app plates and opens instead.
+
+*Retired with it:* the split floor heal and its once-per-episode
+unfit pill (#934/#1430, amended by #3672 and #3790), #3794's
+learned walk, the learned floors in a run's plan (#2235), Track's
+learned automatic count (#1355), and Grid's learned cap (#2687) and
+learned track floors (#763). (`CellPlatesTests`,
+`PlateOpeningTests`, `StickyOverlaySpanTests` ▸
+`cellPlateStaysOnItsDesktop`, `ResizeRefusalAppBoundTests` ▸
+`platedFloorIsTheSettings`)
+:::
 
 **Session weights are healed at retile, not validated forever
 at write time (#944).** [Principle] The write-time clamps above
@@ -5938,6 +5841,15 @@ collapse, and the heal joins it only if live QA
 ever measures that class. An explicit `balance` verb stays a
 possible future escape hatch, not shipped — the heal removes
 the defect, and 1.0 adds no new configuration axes (#663).
+
+The heal writes only for a membership a Desktop shows (#2907).
+Through a Desktop switch a Space briefly holds both Desktops'
+windows, and a heal over that mix writes stored sizing for a
+layout neither Desktop draws: the split heal (#934) ratcheted a
+shared ratio a step each way on every swipe that way. So it
+stands down inside the switch's grace, owing the pass after it,
+and while a member sits on a Desktop nobody shows.
+(`HealStandDownTests`)
 
 **The focused ring stands down while an own key window that is
 not the focus anchor is active (#933).** Sparkle's update alert
@@ -6776,9 +6688,8 @@ split by drawn lengths would move a third track. Since weights
 are shares, the store is
 bounded by construction and needs no ceiling (the scrolling slot,
 an absolute length, is the one store that does). The floor is the
-render's: a track is lifted to Grid's `min_window_size` and the
-learned minimum of every window alone in it, taking the room from
-the others by weight, rather than rewriting the stored weights at
+render's: a track is lifted to Grid's `min_window_size`, taking
+the room from the others by weight, rather than rewriting the stored weights at
 retile — a heal that wrote them would trade the user's proportions
 for one screen's arithmetic and keep the smaller screen's answer
 after a re-dock. Under `fill_empty_cells` the short last row keeps
@@ -9078,8 +8989,8 @@ rather than a setting (owner, 2026-11-01):
 - **Session state, keyed by the Desktop, then the Space.** One
   store in `DesktopMemory`, keyed by the macOS Desktop's own id,
   read through one door that the stack resolver takes as a required
-  argument, so the render, the resize writers, the floor heal and
-  the mouse resize read one answer. The Desktop comes from the map
+  argument, so the render, the resize writers and the mouse
+  resize read one answer. The Desktop comes from the map
   the head of each switch files, never a new WindowServer read on
   the retile path.
 - **No setting.** No "Live, not saved" row, no `revert_settings`

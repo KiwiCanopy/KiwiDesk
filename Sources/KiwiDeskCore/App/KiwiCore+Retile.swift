@@ -106,12 +106,10 @@ extension KiwiCore {
         // The heal and the render read one forced-pass verdict
         // (#1055/#1355): a pre-render consumer of `layoutInput`
         // that probes past bounds joins this scope.
-        // The split stores ride the same heal (#934/#1430): a
-        // bsp ratio or the master ratio is moved so a side
-        // draws its members' learned floor.
+        // An app's minimum moves no split store: it plates its
+        // cell instead (#3808).
         tiler.withForcedPass(pass.probes) {
             healTrackSessionWeights()
-            healSplitFloors()
         }
         // A space entering floating mode inherits the previous
         // layout's frames (#1177): seed the out-of-bounds members
@@ -167,6 +165,8 @@ extension KiwiCore {
         // a held pass's included (#2676).
         holdRingForStateChange(stateChange)
         narrateCorroborationProbes()
+        // The plates follow the pass (#3808).
+        updateCellPlates()
         // Scrolling reads back its own last rest (#66); other
         // modes never write `scrollRest`, so this is a no-op
         // for them.

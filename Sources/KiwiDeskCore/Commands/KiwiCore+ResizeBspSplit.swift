@@ -58,18 +58,19 @@ extension KiwiCore {
     ) {
         let split = press.split
         let base = press.drawnRatio
+        // The split's range is `min_window_size` alone: an app's
+        // own minimum plates a cell, never clamps a press (#3808).
         let global = Double(minWindowSize(in: space).on(axis: axis))
-        let lowMin = plannedMinSize(of: split.owner, axis: axis)
         let rest = BspLayout.restMinimum(
             of: split,
             windows: press.tiled,
             in: press.context
-        ) { plannedMinSize(of: $0, axis: axis) }
+        ) { _ in global }
         let outcome = SplitDomain.cappedRatioWrite(
             proposed,
             base: base,
             available: split.available,
-            minLow: lowMin,
+            minLow: global,
             minHigh: rest.size
         )
         writeBspSplit(
@@ -82,13 +83,9 @@ extension KiwiCore {
         // A ratio moved down ran into the owner's floor, one moved up
         // into the rest's.
         let bindingFirst = proposed < base
-        let restCarrier = rest.carrier.flatMap {
-            plannedMinSize(of: $0, axis: axis) > global ? $0 : nil
-        }
         reportResizeRefusal(
             focused: focused,
-            bindingCarrier: bindingFirst
-                ? (lowMin > global ? split.owner : nil) : restCarrier,
+            bindingCarrier: nil,
             fallbackAnchor: bindingFirst ? split.owner : split.rest.first,
             focusedIsBinding: bindingFirst
                 ? split.owner == focused : split.rest.contains(focused),
@@ -189,6 +186,26 @@ extension KiwiCore {
         } else {
             refuseAxisAbsent(window, axis: axis)
         }
+    }
+
+    /// The ratio `owner`'s split stores on `space`: its own, else
+    /// the shared one.
+    func storedBspRatio(
+        of owner: WindowID,
+        sideBySide: Bool,
+        in space: Space
+    ) -> Double {
+        sessionRatios(of: space.id).bspSplits?.ratio(
+            of: owner,
+            sideBySide: sideBySide
+        )
+            ?? {
+                let bsp = tiler.settings.resolvedBsp(
+                    for: space,
+                    session: sessionRatios(of: space.id)
+                )
+                return sideBySide ? bsp.splitRatioH : bsp.splitRatioV
+            }()
     }
 }
 

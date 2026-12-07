@@ -27,4 +27,19 @@ extension KiwiCore {
             in: space
         )
     }
+
+    /// Whether `id` is tiled in a layout that plates (#3808): its
+    /// app's own minimum plates its cell, so no sizing clamp reads
+    /// a learned floor for it.
+    func isPlated(_ id: WindowID) -> Bool {
+        let space =
+            state.windows[id].flatMap(state.renderSpace(of:))
+            ?? state.workspaces.space(of: id)
+        guard let mode = space.flatMap({ state.placementMode(of: $0) })
+        else { return false }
+        return !EffectiveFloat.applies(
+            isFloating: state.windows[id]?.isFloating == true,
+            mode: mode
+        ) && CellPlates.applies(to: mode)
+    }
 }

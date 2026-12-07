@@ -214,6 +214,8 @@ extension TilingEngine {
         // below, where the window is already parked and no frame
         // is set.
         boundLearner.supersedeAsk(window.id)
+        // A Space leaving the screen ends its plate plays (#3808).
+        forgetPlate(window.id)
         // Parked only if the last frame we sent agrees: a state
         // frame at the corner may be the echo of an earlier park
         // that a later ask, still unanswered, has moved on from.

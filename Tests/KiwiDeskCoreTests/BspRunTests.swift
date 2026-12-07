@@ -45,8 +45,9 @@ private func isParked(_ frame: CGRect?, in context: LayoutContext) -> Bool {
 
 /// BSP's overflow scrolls the trailing chain of same-direction
 /// splits along the last split (#2542): the windows split off the
-/// other way stay put, the chain is as thick as its widest floor,
-/// and only a region too small for one window still piles.
+/// other way stay put, the chain's thickness follows
+/// `min_window_size` alone (#3808), and only a region too small
+/// for one window still piles.
 @Suite("BSP run")
 @MainActor
 struct BspRunTests {
@@ -93,19 +94,19 @@ struct BspRunTests {
         #expect(frames[ids[0]]?.width == 485)
     }
 
-    @Test("The chain is as thick as its widest floor, hidden or not")
-    func chainTakesItsWidestFloor() throws {
+    @Test("A member's learned floor never thickens the chain")
+    func learnedFloorKeepsTheChain() throws {
+        // An app's minimum plates its cell, never moves a cut
+        // (#3808).
         var ctx = context()
         ctx.sizeBounds = [ids[3]: EffectiveSizeBound(width: floor(600))]
-        let frames = BspLayout().calculateGeometry(
-            for: Array(ids.prefix(4)),
-            in: ctx
-        )
+        let four = Array(ids.prefix(4))
+        let frames = BspLayout().calculateGeometry(for: four, in: ctx)
         #expect(isParked(frames[ids[3]], in: ctx))
-        let shown = try #require(frames[ids[1]])
-        #expect(abs(shown.width - 600) < 0.01)
-        let fixed = try #require(frames[ids[0]])
-        #expect(abs(fixed.width - 370) < 0.01)
+        #expect(frames[ids[1]]?.width == 485)
+        #expect(frames[ids[0]] == rect(10, 10, 485, 700))
+        let bare = BspLayout().calculateGeometry(for: four, in: context())
+        for id in ids.prefix(3) { #expect(frames[id] == bare[id]) }
     }
 
     @Test("A mark facing a fixed window straddles the inner gap")

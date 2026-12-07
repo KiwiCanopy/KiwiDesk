@@ -31,6 +31,7 @@ public final class KiwiCore {
     let spaceSlide = SpaceSlideOverlay()  // #1956, #2524
     let briefPocket = BriefPocketOverlay()  // #2680
     let pocketPlate = PocketPlateOverlay()  // #2678
+    let plateOverlay = CellPlateOverlay()  // #3808
     let strandDetector = StrandDetector()
     public let mouse = MouseTracker()
     public let profiles: ProfileManager
@@ -166,7 +167,6 @@ public final class KiwiCore {
     /// own docs, and the one state machine mutating it, live in
     /// `KiwiCore+IgnoredPanel.swift`.
     var ignoredPanel = IgnoredPanelDistrust()
-    var splitFloorCues: [SpaceID: Set<SplitFloorCue>] = [:]
 
     /// When each sticky window was last put IN FLIGHT — a carry
     /// or our own switch (#1145/#1213); `KiwiCore+StickyReach` owns it.

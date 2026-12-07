@@ -38,7 +38,7 @@ struct ResizeSizeLimitFeedbackTests {
         #expect(ceilingBound.minWidth == nil)
     }
 
-    @Test("Stack resize clamps against learned size bound")
+    @Test("Stack resize clamps at min_window_size, past a learned bound")
     func stackResizeClampsAtLearnedMin() {
         let directory =
             testTemporaryDirectory
@@ -84,7 +84,8 @@ struct ResizeSizeLimitFeedbackTests {
             }
         }
 
-        // Attempting to shrink past 500pt should clamp
+        // A plating layout clamps at the 300 pt setting: the
+        // app's 500 plates the cell instead (#3808).
         let res = core.execute(
             "resize",
             args: [.string("x"), .number(-800)]
@@ -97,11 +98,11 @@ struct ResizeSizeLimitFeedbackTests {
             flip: nil
         )
         let ratio = stack.masterRatio
-        // At 1200 width, 500 min size means masterRatio is at least ~0.416
-        #expect(ratio >= 0.40)
+        #expect(ratio < 0.40)
+        #expect(ratio >= 0.25)
     }
 
-    @Test("Track resize clamps against learned size bound")
+    @Test("Track resize clamps at min_window_size, past a learned bound")
     func trackResizeClampsAtLearnedMin() {
         let directory =
             testTemporaryDirectory
@@ -157,11 +158,13 @@ struct ResizeSizeLimitFeedbackTests {
         #expect(res.isSuccess)
         let weight =
             core.state.workspaces[space]?.trackWeights[WindowID(1)] ?? 1.0
-        // Weight is clamped at the 500pt floor rather than dropping to 0.1
-        #expect(weight >= 0.5)
+        // Clamped at the 300 pt setting, not the learned 500
+        // (#3808), rather than dropping to 0.1.
+        #expect(weight < 0.5)
+        #expect(weight > 0.1)
     }
 
-    @Test("BSP resize clamps against learned size bound")
+    @Test("BSP resize clamps at min_window_size, past a learned bound")
     func bspResizeClampsAtLearnedMin() {
         let directory =
             testTemporaryDirectory
@@ -217,8 +220,9 @@ struct ResizeSizeLimitFeedbackTests {
             sideBySide: true,
             in: core.state.workspaces[space]!
         )
-        #expect(ratio < 0.5)
-        #expect(ratio >= 0.40)
+        // The 300 pt setting, not the learned 500 (#3808).
+        #expect(ratio < 0.40)
+        #expect(ratio >= 0.25)
     }
 
     @Test("Floating resize clamps against learned size bound")

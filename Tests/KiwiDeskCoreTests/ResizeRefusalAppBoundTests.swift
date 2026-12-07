@@ -11,9 +11,8 @@ import Testing
 /// `KiwiCore.minimumIsAppBound` and read at the seam through
 /// the case's `appBound`, so these tests build the fixture
 /// where the two terms DISAGREE and assert the flag — the
-/// config-floor twins live in `ResizeNeighborLimitTests`,
-/// `ResizeRefusalTargetingTests` and `SplitFloorCueTests`,
-/// which stamp the flag their fixtures earn.
+/// config-floor twins live in `ResizeNeighborLimitTests` and
+/// `ResizeRefusalTargetingTests`, which stamp the flag their fixtures earn.
 ///
 /// Display and `min_window_size` pinned (#531, #660).
 @Suite("Resize refusal names the app's floor (#1261)", .serialized)
@@ -72,25 +71,37 @@ struct ResizeRefusalAppBoundTests {
         }
     }
 
-    @Test("A shrink stopped by the window's OWN app floor says so")
+    @Test("A float's OWN app floor is the app's")
     func ownAppFloorIsNamed() {
-        // The master carries a 500 pt learned floor above the
-        // 300 pt setting; a shrink past it stops at the APP's
-        // limit, and lowering `min_window_size` would not help.
-        let (core, _) = makeCore(mode: "stack")
+        // A floating window with a 500 pt learned floor above the
+        // 300 pt setting stops at the APP's limit, and lowering
+        // `min_window_size` would not help.
+        let (core, _) = makeCore(mode: "floating")
         seed(core, window: WindowID(1), minWidth: 500)
         #expect(
             core.minimumIsAppBound(of: WindowID(1), axis: "x")
+        )
+    }
+
+    @Test("A plated window's floor is the setting's (#3808)")
+    func platedFloorIsTheSettings() {
+        // A stack master with a 500 pt learned floor: its app's
+        // minimum plates the cell, so a shrink stops at the
+        // 300 pt setting and names no app.
+        let (core, _) = makeCore(mode: "stack")
+        seed(core, window: WindowID(1), minWidth: 500)
+        #expect(
+            !core.minimumIsAppBound(of: WindowID(1), axis: "x")
         )
         var refusals: [ResizeRefusal] = []
         core.borders.onResizeRefusal = { refusals.append($0) }
         core.execute(
             "resize",
-            args: [.string("x"), .number(-400)]
+            args: [.string("x"), .number(-500)]
         )
         #expect(
             refusals == [
-                .ownMinimum(WindowID(1), axis: "x", appBound: true)
+                .ownMinimum(WindowID(1), axis: "x", appBound: false)
             ]
         )
     }
@@ -176,32 +187,6 @@ struct ResizeRefusalAppBoundTests {
         #expect(
             refusals == [
                 .ownMinimum(WindowID(1), axis: "x", appBound: false)
-            ]
-        )
-    }
-
-    @Test("The retile pair reads the ANCHOR's floor, not the trier's")
-    func retilePairReadsTheAnchor() {
-        // Only w1 carries a learned floor — 900 pt, which the
-        // 1170 pt split cannot hold beside w2's 300 pt setting.
-        // w1 overhangs and w2 binds at the CONFIGURED floor, so
-        // the pair must not name an app: the trier's learned
-        // bound is real and is not what bound.
-        guard NSScreen.main != nil else { return }
-        let (core, _) = makeCore(mode: "bsp")
-        seed(core, window: WindowID(1), minWidth: 900)
-        var refusals: [ResizeRefusal] = []
-        core.borders.onResizeRefusal = { refusals.append($0) }
-        core.retile()
-        #expect(
-            refusals == [
-                .neighborMinimum(
-                    anchor: WindowID(2),
-                    focused: WindowID(1),
-                    axis: "x",
-                    appBound: false,
-                    anchorApp: "App2"
-                )
             ]
         )
     }

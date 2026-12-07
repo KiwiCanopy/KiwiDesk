@@ -72,20 +72,26 @@ extension KiwiCore {
             || activeSpace.map(state.maximizeFollowsFocus(on:)) == true
     }
 
-    /// The windows the active Space's runs would park as the
-    /// layout draws NOW — what a z-order restore and its gate,
+    /// The windows the active Space's runs and plates would park
+    /// as the layout draws NOW — what a z-order restore and its gate,
     /// which judge frames computed now, leave out: parked at one
     /// corner, they read as a pile (#2235). A classifier of the
     /// last pass's slots takes `shownSlots()` instead.
     func parkedByRun(
         _ input: (space: Space, tiled: [WindowID], context: LayoutContext)
     ) -> Set<WindowID> {
-        RunCover.of(
-            space: input.space.id,
-            mode: input.space.mode,
-            tiled: input.tiled,
-            in: input.context
-        ).map { Set($0.behind.keys) } ?? []
+        let behind =
+            RunCover.of(
+                space: input.space.id,
+                mode: input.space.mode,
+                tiled: input.tiled,
+                in: input.context
+            ).map { Set($0.behind.keys) } ?? []
+        // A plated window parks too (#3808), and a restore must not
+        // raise it.
+        return behind.union(
+            TilingEngine.platedParked(input, behind: behind)
+        )
     }
 
     /// The Track frames `input` draws, less what its runs park —
