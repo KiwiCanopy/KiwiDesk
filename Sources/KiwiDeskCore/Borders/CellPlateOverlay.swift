@@ -39,6 +39,9 @@ final class CellPlateOverlay {
     var playsMotion: Bool { ordersPanels && !reduceMotion() }
     /// A press on a plate: focus its window.
     var onPick: @MainActor (WindowID) -> Void = { _ in }
+    /// A plate was stacked over its window: what rides the plate
+    /// owes a stack above it (#3814).
+    var onOrdered: @MainActor (WindowID) -> Void = { _ in }
     /// A plate now covers its window: the hold may end.
     var onCovered: @MainActor (WindowID) -> Void = { _ in }
     var icon: @MainActor (pid_t) -> NSImage? = {
@@ -215,6 +218,7 @@ final class CellPlateOverlay {
     private func show(_ panel: NSPanel, over id: WindowID) {
         guard ordersPanels else { return }
         panel.order(.above, relativeTo: Int(id.raw))
+        onOrdered(id)
     }
 
     private func make(_ spec: Spec) -> Plate {

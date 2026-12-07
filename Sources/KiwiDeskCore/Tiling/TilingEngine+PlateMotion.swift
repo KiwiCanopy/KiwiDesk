@@ -23,6 +23,9 @@ extension TilingEngine {
     struct PlateLedger {
         var states: [WindowID: PlateState] = [:]
         var holds: [WindowID: CGRect] = [:]
+        /// Where an opening's plate starts while its hold keeps the
+        /// window parked: the plate still stands in for it (#3814).
+        var covering: [WindowID: CGRect] = [:]
         var issued: [WindowID: CGRect] = [:]
         var motions: [PlateMotion] = []
         var plays = false
@@ -61,7 +64,10 @@ extension TilingEngine {
             defer { plateLedger.states[id] = now == .live ? nil : now }
             // A forced pass asks every window at its cell in one
             // write: it holds nothing and plays nothing (#3808).
-            if probeBeyondBoundsPass { plateLedger.holds[id] = nil }
+            if probeBeyondBoundsPass {
+                plateLedger.holds[id] = nil
+                plateLedger.covering[id] = nil
+            }
             if let held = plateLedger.holds[id] {
                 frames[id] = held
                 continue
@@ -88,6 +94,9 @@ extension TilingEngine {
                 )
             }
             plateLedger.holds[id] = last
+            if motion.kind == .open {
+                plateLedger.covering[id] = motion.from
+            }
             plateLedger.motions.append(motion)
             frames[id] = last
         }
@@ -99,6 +108,21 @@ extension TilingEngine {
     /// lands under the plate.
     func releasePlateHold(_ id: WindowID) {
         plateLedger.holds[id] = nil
+        plateLedger.covering[id] = nil
+    }
+
+    /// The frame `id`'s plate stands in at on `space`, nil where
+    /// the window shows itself (#3814): its cell while it parks
+    /// under a closed plate, and an opening's plate while the hold
+    /// keeps it parked. A cover's hold leaves the window showing
+    /// until the plate covers it. Every overlay that follows a
+    /// window draws at this frame, never at the parked window's.
+    func plateStandIn(of id: WindowID, in space: SpaceID) -> CGRect? {
+        if plateLedger.holds[id] != nil {
+            return plateLedger.covering[id]
+        }
+        guard plateLedger.states[id] != .opened else { return nil }
+        return cellPlates[space]?[id]
     }
 
     /// Takes the motions the last pass filed.
@@ -112,6 +136,7 @@ extension TilingEngine {
     func forgetPlate(_ id: WindowID) {
         plateLedger.states[id] = nil
         plateLedger.holds[id] = nil
+        plateLedger.covering[id] = nil
         plateLedger.issued[id] = nil
     }
 
@@ -122,6 +147,9 @@ extension TilingEngine {
         let keeps: (WindowID) -> Bool = { kept.contains($0) }
         plateLedger.states = plateLedger.states.filter { keeps($0.key) }
         plateLedger.holds = plateLedger.holds.filter { keeps($0.key) }
+        plateLedger.covering = plateLedger.covering.filter {
+            keeps($0.key)
+        }
         plateLedger.issued = plateLedger.issued.filter { keeps($0.key) }
     }
 
@@ -129,6 +157,9 @@ extension TilingEngine {
     func rekeyPlate(_ old: WindowID, to new: WindowID) {
         plateLedger.states[new] = plateLedger.states.removeValue(forKey: old)
         plateLedger.holds[new] = plateLedger.holds.removeValue(forKey: old)
+        plateLedger.covering[new] = plateLedger.covering.removeValue(
+            forKey: old
+        )
         plateLedger.issued[new] = plateLedger.issued.removeValue(forKey: old)
     }
 

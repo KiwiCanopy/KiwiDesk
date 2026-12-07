@@ -42,7 +42,7 @@ extension KiwiCore {
                 }
                 // A plated end parks its window: the mark rides the
                 // plate in its cell, stacked above it (#3814).
-                let plate = closedPlateFrame(
+                let plate = tiler.plateStandIn(
                     of: mark.anchor,
                     in: mark.space
                 )
@@ -53,7 +53,8 @@ extension KiwiCore {
                     shelf: shelf,
                     spans: carried.contains(mark.anchor),
                     plated: plate != nil,
-                    plateNumber: plateOverlay.panelNumber(for: mark.anchor)
+                    plateNumber: plate == nil
+                        ? nil : plateOverlay.panelNumber(for: mark.anchor)
                 )
             }
     }

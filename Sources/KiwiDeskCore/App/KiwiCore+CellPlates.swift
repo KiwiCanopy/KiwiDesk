@@ -9,6 +9,9 @@ extension KiwiCore {
         plateOverlay.onPick = { [weak self] id in
             _ = self?.focusWindow(id, warp: false)
         }
+        plateOverlay.onOrdered = { [weak self] id in
+            self?.oweMarkOrder(id)
+        }
         plateOverlay.onCovered = { [weak self] id in
             guard let self else { return }
             self.tiler.releasePlateHold(id)
@@ -32,11 +35,10 @@ extension KiwiCore {
     /// plated window the pass did not open.
     func updateCellPlates() {
         var specs: [WindowID: CellPlateOverlay.Spec] = [:]
-        for (space, plates) in tiler.cellPlates {
-            for id in plates.keys {
-                if let frame = closedPlateFrame(of: id, in: space),
-                    let spec = plateSpec(id, frame: frame)
-                {
+        for plates in tiler.cellPlates.values {
+            for (id, frame) in plates
+            where tiler.plateLedger.states[id] != .opened {
+                if let spec = plateSpec(id, frame: frame) {
                     specs[id] = spec
                 }
             }
@@ -53,13 +55,6 @@ extension KiwiCore {
             plateOverlay.play(motion, spec: spec, flight: flight)
         }
         plateOverlay.sync(Array(specs.values))
-    }
-
-    /// The cell `id`'s plate stands in on `space`, nil where the
-    /// window is unplated or opened: a plate stands there.
-    func closedPlateFrame(of id: WindowID, in space: SpaceID) -> CGRect? {
-        guard tiler.plateLedger.states[id] != .opened else { return nil }
-        return tiler.cellPlates[space]?[id]
     }
 
     private func plateSpec(
