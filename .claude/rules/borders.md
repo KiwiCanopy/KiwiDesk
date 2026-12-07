@@ -23,6 +23,7 @@ paths:
   - "Sources/KiwiDeskCore/App/DeferredTasks.swift"
   # The marks' panel move is wired once here (#2531).
   - "Sources/KiwiDeskCore/App/KiwiCore+Bootstrap.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+OverlayLeads.swift"
   # The window stroke below is derived and stored beside the drag
   # markers, where a per-stroke store would be re-added.
   - "Sources/KiwiDeskCore/Tiling/WindowStroke.swift"
@@ -89,7 +90,7 @@ frame is the leading truth — every other channel trails it, by
 
 | Writer | Mid-animation |
 |---|---|
-| `follow(.animationTick)` | always applies — it *is* the truth. One correction (#677): when the animation's target re-asks a size the app has twice refused, the tick renders the commanded origin at the learned answer (`SizePin`, computed by `TilingEngine.animationSizePin` — from the confirmed bound, or provisionally from the first refusal's candidate, because a render self-corrects at settle while geometry must stay confirmed-only), because the window performs our position sets and refuses the size — `FollowSizePinTests`. A second (#3809): on an ask KiwiDesk made itself, the overlay draws each axis at `min(commanded, observed)` at the commanded origin, the pin outranking it, through the one `FollowSource.followed` the instant lead shares, `observed` being the echo-fed state frame's size, handed to all three managers by the one `followedSize` closure. Record an own ask only in the layout loop (`OwnAskLedger`), and run a user's resize pass, a key press or a drag's settle, inside `TilingEngine.asUserResize`, so its ring keeps leading with its bounce and pill (`FollowWindowTests`, `FollowWindowWiringTests`) |
+| `follow(.animationTick)` | always applies — it *is* the truth. One correction (#677): when the animation's target re-asks a size the app has twice refused, the tick renders the commanded origin at the learned answer (`SizePin`, computed by `TilingEngine.animationSizePin` — from the confirmed bound, or provisionally from the first refusal's candidate, because a render self-corrects at settle while geometry must stay confirmed-only), because the window performs our position sets and refuses the size — `FollowSizePinTests`. A second (#3809): on an ask KiwiDesk made itself, draw each axis at `min(commanded, observed)` at the commanded origin, the pin outranking it, only through `FollowSource.followed`, which the instant lead shares; a new window overlay takes `followedSize` beside `commandedFrame` in `wireOverlayLeads`, never a size read of its own (`FollowWindowTests`, `FollowWindowWiringTests` ▸ `ownAskFollowsWindow`, `FollowWindowCensusTests` ▸ `overlaysTakeTheSize`). Which asks are a user's is [state-and-layout.md](state-and-layout.md)'s (*A door running a user's resize retile*) |
 | `follow(.axEcho)` | stands down (#594), and also while WindowServer-tracked (#285) |
 | `reconcile` (WS bounds re-read) | stands down (#594) |
 | `sync` (`updateBorders()` / `updateStickyMarks()`) | geometry stands down (#596); create, recolor and retire still run, and so does re-order where the section below says it does (#1925) |

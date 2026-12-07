@@ -7,8 +7,8 @@ import Testing
 
 /// #3809's production wires, which the pure `FollowSource` suite
 /// cannot see: the layout loop records an own ask, a resize door
-/// records none, and the bootstrap hands the window's size to the
-/// ring and both marks through one closure. A layout pass driven
+/// records the user's, and the bootstrap hands the window's size
+/// to the ring and both marks through one closure. A layout pass driven
 /// on a test core; no window is real.
 @Suite(
     "Overlay follows the window: wiring (#3809)",
@@ -106,6 +106,11 @@ struct FollowWindowWiringTests {
         )
         core.tiler.onFrameApplied(w, tick)
         #expect(core.borders.lastFrame(w) == tick)
+        // A later pass re-sending the same target keeps it the
+        // user's (code review, #3809).
+        core.retile(pass: .reissue)
+        #expect(core.tiler.boundLearner.lastAsks[w]?.byUser == true)
+        #expect(!core.tiler.followsWindow(w))
         core.tiler.animation.cancelAll(snapToTargets: false)
     }
 }

@@ -25,10 +25,13 @@ final class MotionGate {
         var sizing: BatchSizing
         /// The windows changing state this pass (#2676, #3063).
         var stateChange: Set<WindowID> = []
+        /// The windows a user's resize sized (#3809).
+        var userResized: Set<WindowID> = []
 
         /// Two held passes as one: the stronger pass, a spring
         /// promise only when both made it (#593), the newest
-        /// window and animation choice, and every state change.
+        /// window and animation choice, and every state change
+        /// and user resize.
         func merged(with newer: Owed) -> Owed {
             Owed(
                 animated: newer.animated ?? animated,
@@ -37,7 +40,8 @@ final class MotionGate {
                 newlyCreatedWindow: newer.newlyCreatedWindow
                     ?? newlyCreatedWindow,
                 sizing: sizing == newer.sizing ? sizing : .mayInstantSize,
-                stateChange: stateChange.union(newer.stateChange)
+                stateChange: stateChange.union(newer.stateChange),
+                userResized: userResized.union(newer.userResized)
             )
         }
 

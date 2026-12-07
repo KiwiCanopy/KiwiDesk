@@ -63,11 +63,10 @@ extension KiwiCore {
             // No sizing promise, for the reason spelled out at the
             // settle below: the pointer, not the spring, decided
             // this window's size.
-            tiler.asUserResize {
-                retile(
-                    animated: tiler.settings.animations.onWindowResize
-                )
-            }
+            retile(
+                animated: tiler.settings.animations.onWindowResize,
+                userResized: Set(space.windows)
+            )
             focusWindow(id, warp: false)
             return
         }
@@ -171,11 +170,10 @@ extension KiwiCore {
         // artifact (neighbour on top, overhanging mid-flight). The
         // grow direction is smooth regardless — that is #47, and
         // it is untouched here.
-        tiler.asUserResize {
-            retile(
-                animated: tiler.settings.animations.onWindowResize
-            )
-        }
+        retile(
+            animated: tiler.settings.animations.onWindowResize,
+            userResized: Set(space.windows)
+        )
         // A track resize can flip a track into/out of an overflow
         // cascade — restack the pile once it settles (#193).
         scheduleTrackZOrderRestoreIfOverflowing()

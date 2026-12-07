@@ -102,25 +102,47 @@ struct FollowWindowTests {
         )
     }
 
-    @Test("The ledger follows only its own ask, and never a resize")
-    func ledgerFollowsOwnAsk() {
-        var ledger = OwnAskLedger()
+    @Test("An ask carries whether a user made it")
+    func askProvenance() {
+        var learner = SizeBoundLearner()
         let w = WindowID(1)
-        ledger.record(w, size: tick.size)
-        #expect(ledger.follows(w, commanded: tick.size))
-        // Another door's write re-targets the window: it leads.
+        learner.recordAsk(w, size: tick.size, byUser: true)
+        #expect(learner.lastAsks[w]?.byUser == true)
+        learner.recordAsk(w, size: tick.size)
+        #expect(learner.lastAsks[w]?.byUser == false)
         #expect(
-            !ledger.follows(
-                w,
-                commanded: CGSize(width: 1500, height: 985)
+            TilingEngine.sameSize(
+                tick.size,
+                CGSize(width: tick.width + 1, height: tick.height)
             )
         )
-        ledger.userResizing = true
-        ledger.record(w, size: tick.size)
-        #expect(!ledger.follows(w, commanded: tick.size))
-        ledger.userResizing = false
-        ledger.record(w, size: tick.size)
-        ledger.forget(w)
-        #expect(!ledger.follows(w, commanded: tick.size))
+        #expect(
+            !TilingEngine.sameSize(
+                tick.size,
+                CGSize(width: tick.width + 2, height: tick.height)
+            )
+        )
+    }
+
+    @Test("A held pass keeps the windows a user resized")
+    func heldPassesUnionUserResized() {
+        let a = MotionGate.Owed(
+            pass: .event,
+            sizing: .allSpringSized,
+            userResized: [WindowID(1)]
+        )
+        let b = MotionGate.Owed(
+            pass: .event,
+            sizing: .mayInstantSize,
+            userResized: [WindowID(2)]
+        )
+        #expect(
+            a.merged(with: b).userResized
+                == [WindowID(1), WindowID(2)]
+        )
+        #expect(
+            b.merged(with: a).userResized
+                == [WindowID(1), WindowID(2)]
+        )
     }
 }

@@ -22,8 +22,6 @@ final class FrameApplier {
     let latestInstants = PendingFrames()
     let recent = RecentApplies()
     let instantTargets = InstantTargets()
-    /// Which asks the overlays follow rather than lead (#3809).
-    var ownAsks = OwnAskLedger()
     let enhancedUI = EnhancedUIHolds()
     /// Writes the plate slide holds until it lands (#1956).
     let held = HeldWrites()
