@@ -2778,7 +2778,9 @@ editing here:
   held CLI resize keeps it, and a later pass re-sending the same
   size keeps the ask the user's (`FollowWindowTests` ▸
   `askProvenance`, `heldPassesUnionUserResized`;
-  `FollowWindowWiringTests` ▸ `userResizeLeads`). The `resize`
+  `FollowWindowWiringTests` ▸ `userResizeLeads`,
+  `heldResizeStaysUser`). A field `Owed` gains is replayed by the
+  gate's release (`OwedReleaseParityTests`). The `resize`
   verb and a drag's settle are the doors
   (`FollowWindowCensusTests` ▸ `doorsNameTheirWindows`); a door
   in another file is review's.

@@ -108,7 +108,25 @@ struct FollowWindowWiringTests {
         #expect(core.borders.lastFrame(w) == tick)
         // A later pass re-sending the same target keeps it the
         // user's (code review, #3809).
+        // A recorded ask resets the flag: the pass did re-send.
+        core.tiler.boundLearner.lastAsks[w]?.echoCompliedWidth = true
         core.retile(pass: .reissue)
+        let ask = try #require(core.tiler.boundLearner.lastAsks[w])
+        #expect(!ask.echoCompliedWidth)
+        #expect(ask.byUser)
+        #expect(!core.tiler.followsWindow(w))
+        core.tiler.animation.cancelAll(snapToTargets: false)
+    }
+
+    @Test("A resize the gate holds stays the user's at release")
+    func heldResizeStaysUser() throws {
+        let core = scrollingCore()
+        core.tiler.motionGate.quiescence.buttonsDown = { true }
+        core.execute("resize", args: [.string("x"), .number(200)])
+        let owed = try #require(core.tiler.motionGate.owed)
+        #expect(owed.userResized.contains(w))
+        core.tiler.motionGate.quiescence.buttonsDown = { false }
+        core.tiler.motionGate.release(owed)
         #expect(core.tiler.boundLearner.lastAsks[w]?.byUser == true)
         #expect(!core.tiler.followsWindow(w))
         core.tiler.animation.cancelAll(snapToTargets: false)

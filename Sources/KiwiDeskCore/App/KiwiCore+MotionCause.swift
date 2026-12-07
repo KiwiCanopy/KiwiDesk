@@ -96,7 +96,8 @@ extension KiwiCore {
                 pass: owed.pass,
                 newlyCreatedWindow: owed.newlyCreatedWindow,
                 sizing: owed.sizing,
-                stateChange: owed.stateChange
+                stateChange: owed.stateChange,
+                userResized: owed.userResized
             )
             // A restore that waited for this pass rides its settle,
             // or runs now when nothing animates.

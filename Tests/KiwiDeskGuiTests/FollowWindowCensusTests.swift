@@ -76,4 +76,16 @@ struct FollowWindowCensusTests {
         }
         #expect(total >= 3)
     }
+
+    @Test("Every engine pass the core runs forwards what was resized")
+    func retileForwardsTheSet() throws {
+        let args = try calls(
+            of: ".retile",
+            in: "App/KiwiCore+Retile.swift"
+        ).filter { $0.contains("state: state") }
+        #expect(args.count >= 2)
+        for arg in args {
+            #expect(arg.contains("userResized: userResized"), "\(arg)")
+        }
+    }
 }
