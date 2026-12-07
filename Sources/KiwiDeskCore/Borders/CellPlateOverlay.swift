@@ -151,6 +151,14 @@ final class CellPlateOverlay {
         }
     }
 
+    /// The window number of `id`'s plate panel, nil while it has
+    /// none: a stack above the plate orders against it (#3814).
+    func panelNumber(for id: WindowID) -> Int? {
+        guard let number = plates[id]?.panel.windowNumber, number > 0
+        else { return nil }
+        return number
+    }
+
     /// Drops every plate at once: management stops.
     func clear() {
         for plate in plates.values { plate.panel.orderOut(nil) }

@@ -17,6 +17,11 @@ public final class OverflowMarkManager {
         let shelf: KiwiShelf
         /// Joins every Desktop: the anchor is carried (#2149).
         let spans: Bool
+        /// The anchor is plated (#3814): the frame is its plate's
+        /// cell.
+        var plated = false
+        /// The plate panel's window number, nil while it has none.
+        var plateNumber: Int? = nil
     }
 
     private(set) var overlays: [OverflowMark.Key: OverflowMarkOverlay] =
@@ -76,15 +81,20 @@ public final class OverflowMarkManager {
             let stale = overlay.mark != spec.mark
             overlay.set(spec.mark, name: spec.name, shelf: spec.shelf)
             overlay.setSpans(spec.spans)
+            overlay.setPlate(spec.plated, number: spec.plateNumber)
+            // A plate stands still in its cell; its parked window's
+            // frames never reach the mark (#3814).
             place(
                 overlay,
-                frame: FollowSource.syncFrame(
-                    spec: spec.frame,
-                    held: overlay.lastFrame,
-                    animating: isAnimating(spec.mark.anchor),
-                    commanded: commandedFrame(spec.mark.anchor),
-                    observed: followedSize(spec.mark.anchor)
-                )
+                frame: overlay.plated
+                    ? spec.frame
+                    : FollowSource.syncFrame(
+                        spec: spec.frame,
+                        held: overlay.lastFrame,
+                        animating: isAnimating(spec.mark.anchor),
+                        commanded: commandedFrame(spec.mark.anchor),
+                        observed: followedSize(spec.mark.anchor)
+                    )
             )
             if stale, peek?.shown?.view === overlay.view {
                 peek?.dismiss()
@@ -116,13 +126,13 @@ public final class OverflowMarkManager {
                 animating: isAnimating(id)
             )
         else { return }
-        each(id) { place($0, frame: frame) }
+        each(id, plated: false) { place($0, frame: frame) }
     }
 
     /// Repositions from WindowServer bounds (the watch's frame
     /// phase).
     func reposition(_ id: WindowID, windowFrame: CGRect) {
-        each(id) { place($0, frame: windowFrame) }
+        each(id, plated: false) { place($0, frame: windowFrame) }
     }
 
     /// Places `overlay` on its anchor framed `frame`; a mark that
@@ -165,11 +175,17 @@ public final class OverflowMarkManager {
         overlays = [:]
     }
 
+    /// `plated: false` skips a mark on a plate, which no frame of
+    /// its parked window moves.
     private func each(
         _ id: WindowID,
+        plated: Bool? = nil,
         _ body: (OverflowMarkOverlay) -> Void
     ) {
-        for overlay in overlays.values where overlay.mark.anchor == id {
+        for overlay in overlays.values
+        where overlay.mark.anchor == id
+            && (plated == nil || overlay.plated == plated)
+        {
             body(overlay)
         }
     }
