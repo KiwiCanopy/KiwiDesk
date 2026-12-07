@@ -75,6 +75,11 @@ struct ScreenCardBandTests {
                     + ".size"
             )
         )
+        #expect(
+            source.contains(
+                "Self.paneRects(of:split,in:size,strip:stripRoom).map"
+            )
+        )
         #expect(source.contains("ScreenCardBand(model:model,display:display)"))
     }
 

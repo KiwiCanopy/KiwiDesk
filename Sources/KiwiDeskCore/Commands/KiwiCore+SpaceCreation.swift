@@ -23,16 +23,29 @@ extension KiwiCore {
     /// declaration whatever its origin. Pins before any profile
     /// write, which reads `spacePins`.
     func placeNewSpace(_ space: SpaceID, origin: SpaceCreationOrigin) {
-        if case .act(let made) = origin, !configLoading,
-            state.workspaces[space] != nil,
-            state.workspaces.display(of: space) == nil,
-            spacePins[space] == nil,
-            let area = made ?? actArea,
+        if state.workspaces[space] != nil,
+            let area = actPlacement(of: space, origin: origin),
             let key = state.workspaces[placement: area]?.key
         {
             spacePins[space] = key.description
         }
         placeUnplacedSpaces()
+    }
+
+    /// The area `origin` pins `space` to, the one home of the rule
+    /// `placeNewSpace` writes and `landingDisplay` answers: an act's
+    /// area for a Space with no screen and no pin, outside a config
+    /// load; nil otherwise. An act door reads `actArea` before it
+    /// files, since the filing moves the focus it is read from.
+    func actPlacement(
+        of space: SpaceID,
+        origin: SpaceCreationOrigin
+    ) -> PlacementID? {
+        guard case .act(let made) = origin, !configLoading,
+            state.workspaces.display(of: space) == nil,
+            spacePins[space] == nil
+        else { return nil }
+        return made ?? actArea
     }
 
     /// The area a command makes a Space in: the focused window's

@@ -62,8 +62,9 @@ public struct PlanDebt: Equatable, Sendable {
     static let none = PlanDebt(owed: [], mains: [], spaces: [])
 
     /// `view`, the pins at `order`'s count, as the crossing leaves
-    /// them where that count is owed: a Main-list Space unpinned, a
-    /// pinned one kept, any other Space pinned to the screen the frozen
+    /// them where that count is owed: a pinned Space kept (a pin
+    /// outranked the Main role), an unpinned Main-list one left to
+    /// follow main, any other Space pinned to the screen the frozen
     /// plan gives it on `displays`, unless that is the main screen,
     /// which it then follows. `view` as it is where nothing is owed.
     public func crossing(
@@ -83,11 +84,7 @@ public struct PlanDebt: Equatable, Sendable {
             displays.first { $0.id == mainID }?.id
             ?? PositionalDisplays.ordered(displays, mainID: mainID)[0].id
         var crossed = view
-        for space in spaces {
-            if mains.contains(space) {
-                crossed[space] = nil
-                continue
-            }
+        for space in spaces where !mains.contains(space) {
             guard crossed[space] == nil,
                 let planned = plan[space], planned != main,
                 let screen = displays.first(where: { $0.id == planned }),

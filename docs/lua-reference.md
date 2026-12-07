@@ -792,8 +792,8 @@ setup that profile does not hold, as
 **Does:** moves the whole space to that screen **now** and
 shows it there (each screen shows one space at a time). A
 later screen change (dock/undock), profile load, config reload
-or Settings Save puts it back where its pin says, or on the main
-screen; `pin_space_to_display` makes it stick. Creates the
+or Settings Save puts it back where its pin or automatic
+placement says; `pin_space_to_display` makes it stick. Creates the
 space if it does not exist. Floating members are re-anchored
 onto the new screen, keeping their relative position.
 
@@ -10109,8 +10109,11 @@ in this order:
    `gui.json` sidecar exists *and* `init.lua` holds no code touching
    the managed vocabulary. With a hand-written — or hybrid — config,
    your Lua-declared tiling stays authoritative and spaces are only
-   placed on screens by their Screen pins; a space with none
-   follows the main screen.
+   placed on screens by their Screen pins.
+
+   :::unreleased
+   A space with no Screen pin follows the main screen.
+   :::
 
 In the New Screen Setup window, Use and Later move Spaces only
 while the profile has no Screen pins for that many screens; once
@@ -10139,15 +10142,17 @@ screen is numbered left to right.
 Within the binding rung, a profile bound for exactly the connected
 screen setup comes before one bound for all screen setups.
 
-Every space always resolves to a screen: an explicit Screen pin
-wins, then the **Main** role (the space follows whatever screen is
-currently main — dock and undock without stale fingerprints), then
-the built-in positional default.
-
 :::unreleased
-A space resolves to its Screen pin, else to the main screen; the
-**Main** role and the positional default are gone. Where a new
-Space is pinned is [`create_space`](#create_space)'s.
+Every space always resolves to a screen: its Screen pin, else the
+main screen. A space made by an act — `create_space`,
+`focus_space` or `move_to_space` naming a new id — is pinned where
+it was made ([`create_space`](#create_space)). An `init.lua` that
+relied on numbered placement keeps a space on another screen with
+a pin, numbered as Screen N:
+
+```lua
+KiwiDesk.pin_space_to_display(5, 2)   -- space 5 on Screen 2
+```
 :::
 
 And every screen keeps at least one space: whatever leaves a

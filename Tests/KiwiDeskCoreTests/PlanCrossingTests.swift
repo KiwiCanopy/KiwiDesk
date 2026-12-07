@@ -65,10 +65,30 @@ struct PlanCrossingTests {
         #expect(out == ["5": key(1), "6": key(2)])
     }
 
-    @Test("a Main-list Space is unpinned, wherever the plan put it")
-    func mainListUnpins() {
-        let out = crossed(["6": key(2)], debt(mains: ["6", "5"]))
+    @Test("a Main-list Space follows main, wherever the plan put it")
+    func mainListFollowsMain() {
+        let out = crossed([:], debt(mains: ["6", "5"]))
         #expect(out.isEmpty)
+    }
+
+    /// The old resolve ranked a pin above the Main role, so a Space
+    /// carrying both kept its screen and keeps it across.
+    @Test("a pinned Main-list Space keeps its pin")
+    func mainListPinIsKept() {
+        let out = crossed(["6": key(1)], debt(mains: ["6", "5"]))
+        #expect(out == ["6": key(1)])
+    }
+
+    /// The resolve no longer reads the plan, which put 5 on `side`.
+    @Test("an unpinned Space resolves to main, past the plan")
+    func resolveFollowsMain() {
+        let out = SpacePlacement.resolve(
+            space: "5",
+            pins: [:],
+            displays: [main, side],
+            mainID: main.id
+        )
+        #expect(out == .main(main))
     }
 
     @Test("a count not owed is read as stored")

@@ -40,25 +40,36 @@ struct PendingSpaceSeamTests {
         // stamp, emit) — a third hand copy of that list shipped
         // with its re-anchor missing, and no fixture can see a
         // float cross fake screens, so the WIRING is the guard.
-        // The needle is the call shape, which the definition
-        // line does not match — it binds the callers' `window`
-        // spelling, so it counts these seven and an eighth spelled
-        // otherwise is not seen; `filingReanchors` below holds
-        // the step the copies lost. Jump to window's Move here
-        // files an un-minimized window at its arrival (#1875).
+        // The needle is the bare call, so a call wrapped one
+        // argument per line counts too (#3805's act origin
+        // wrapped `moveWindow`'s): it counts the definition and
+        // every caller, and trades the old needle's narrower
+        // register for one a new caller of any spelling joins.
+        // `filingReanchors` below holds the step the copies lost.
         (
-            "fileMembership(window, into:",
+            "fileMembership(",
             [
+                // The definition.
+                "KiwiCore+SpaceCommands.swift",
                 "KiwiCore+MoveWindow.swift",
                 "KiwiCore+DesktopMove.swift",
                 "KiwiCore+DesktopMoveSpace.swift",
                 "KiwiCore+SpaceBarDrop.swift",
+                // Jump to window's Move here files an
+                // un-minimized window at its arrival (#1875).
                 "JumpState.swift",
                 // And a hidden app's returning window, at its
                 // focus report (#1513).
                 "KiwiCore+JumpHiddenApp.swift",
                 // And a launch's popups, at its follow (#3189).
                 "KiwiCore+LaunchRiders.swift",
+                // A gather, the Pocket's put-back and unmark, a
+                // late titled rule and a cross-session match.
+                "KiwiCore+Gather.swift",
+                "KiwiCore+Pocket.swift",
+                "KiwiCore+PocketWindow.swift",
+                "KiwiCore+LateTitledRule.swift",
+                "KiwiCore+CrossSession.swift",
             ]
         ),
         // The two filing doors share one settle (#2509): its

@@ -111,20 +111,18 @@ extension KiwiCore {
 
     /// The screen `space` lays out on: its assignment, else where
     /// the precedence would place it — asked before a Space named
-    /// by an undeclared id exists (#1994), which the act naming it
-    /// makes where it starts (`placeNewSpace`, #3805). Nil with no
-    /// screen.
+    /// by an undeclared id exists (#1994), which an act's `origin`
+    /// pins where `actPlacement` says (#3805). Nil with no screen.
     func landingDisplay(
         of space: SpaceID,
+        origin: SpaceCreationOrigin = .declaration,
         mainID: DisplayID = PositionalDisplays.liveMainID
     ) -> DisplayID? {
         if let display = state.workspaces.display(of: space) {
             return display
         }
-        if state.workspaces[space] == nil, spacePins[space] == nil,
-            !configLoading, let made = actArea
-        {
-            return made.display
+        if let area = actPlacement(of: space, origin: origin) {
+            return area.display
         }
         let displays = state.workspaces.allDisplays
         return resolvedDisplay(

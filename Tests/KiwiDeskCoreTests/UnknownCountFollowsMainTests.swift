@@ -6,8 +6,8 @@ import Testing
 
 /// At a screen count a profile does not know, its unpinned Spaces
 /// stay unpinned and follow the main screen, and a pinned one keeps
-/// its screen through the suggestion (#3803). A Space still on an
-/// owed Main list follows main too (#3805).
+/// its screen through the suggestion (#3803), a Space on an owed
+/// Main list included, since a pin outranked the Main role (#3805).
 @Suite("Unknown count keeps unpinned Spaces on main (#3803)", .serialized)
 @MainActor
 struct UnknownCountFollowsMainTests {
@@ -64,10 +64,13 @@ struct UnknownCountFollowsMainTests {
         }
     }
 
-    @Test("a Space on an owed Main list follows main")
-    func owedMainListFollowsMain() throws {
-        let (core, pinned, _) = try solo(owing: true)
+    @Test("a pinned Space on an owed Main list keeps its screen")
+    func owedMainListPinIsKept() throws {
+        let (core, pinned, rest) = try solo(owing: true)
         core.handle(.displaysChanged([lg, laptop]))
-        #expect(core.spacePins[pinned] == nil)
+        #expect(core.spacePins[pinned] == lg.fingerprint)
+        for space in rest {
+            #expect(core.spacePins[space] == nil, "\(space.raw)")
+        }
     }
 }

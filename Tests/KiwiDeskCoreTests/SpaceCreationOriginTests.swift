@@ -52,6 +52,45 @@ struct SpaceCreationOriginTests {
         #expect(core.spacePins[made] == desk.dell.fingerprint)
     }
 
+    /// The sticky gate is told the screen before the move, read off
+    /// the focused window; the filing moves that window into the new
+    /// Space, so a screen read after it would name the main screen.
+    @Test("a move pins the Space where its gate said it lands")
+    func moveLandsWhereTheGateSaid() throws {
+        let core = try desk.docked()
+        core.execute("focus_space", args: [.string("3")])
+        let moved = try #require(core.focusedWindowID)
+        #expect(core.state.workspaces.space(of: moved) == SpaceID(3))
+        let gate = core.landingDisplay(
+            of: made,
+            origin: .act(in: core.actArea)
+        )
+        #expect(gate == desk.dell.id)
+        core.execute("move_to_space", args: [.string(made.raw)])
+        #expect(core.state.workspaces.space(of: moved) == made)
+        #expect(core.state.workspaces.display(of: made) == gate)
+        #expect(core.spacePins[made] == desk.dell.fingerprint)
+    }
+
+    /// Gather, the Space Bar drop, a rider or a restore files into a
+    /// Space it did not make by an act: the net places it, unpinned.
+    @Test("a filing that is no act leaves the Space unpinned")
+    func plainFilingDeclares() throws {
+        let core = try desk.docked()
+        core.execute("focus_space", args: [.string("3")])
+        core.fileMembership(WindowID(13), into: made, from: SpaceID(1))
+        #expect(core.state.workspaces[made] != nil)
+        #expect(core.spacePins[made] == nil)
+        let other = SpaceID(8)
+        core.fileMembership(
+            WindowID(12),
+            into: other,
+            from: SpaceID(4),
+            restoring: true
+        )
+        #expect(core.spacePins[other] == nil)
+    }
+
     /// A call during a config load is a declaration: `init.lua`'s
     /// Space follows the main screen.
     @Test("a call during a config load stays unpinned")

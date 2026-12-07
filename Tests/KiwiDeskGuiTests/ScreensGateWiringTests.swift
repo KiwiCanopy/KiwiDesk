@@ -86,14 +86,20 @@ struct ScreensGateWiringTests {
                 // chips themselves were hand-rolled from
                 // `model.config.spacePins` — green on the whole
                 // suite (guard-prover, 2026-08-04).
-                "letassignments=rows.chips(on:key)"
+                "letassignments=rows.chips(on:key)",
+                // The pane draws the strip only where the card
+                // handed it lines (#3805).
+                "ifstripLines>0{FollowsMainStrip(",
             ],
             "Components/Screens/FollowsMainStrip.swift": [
                 // The strip holds chips in a fixed band, so it
                 // bounds them with a "+n" rather than clipping a
                 // Space and its menu (architect review, 2026-08-04;
                 // #3805).
-                "letspaces=rows.followingMain",
+                // Runs into the next declaration so a filter or
+                // map chained onto the read reds; the neighbour
+                // is glue, not a pin (#3805).
+                "letspaces=rows.followingMainletcapacity",
                 "OverflowSplit.shown(of:spaces.count",
                 "case.more(letcount):overflowChip(count)",
             ],
@@ -102,6 +108,8 @@ struct ScreensGateWiringTests {
                 // two or more screens.
                 "guardisMain,rows.showsStripelse{return0}",
                 "ifstripLines>0{strip",
+                // A split card hands its panes no strip lines.
+                "stripLines:split==nil?stripLines:0",
             ],
             "Sections/ScreensSection+Details.swift": [
                 "rows.orphans",

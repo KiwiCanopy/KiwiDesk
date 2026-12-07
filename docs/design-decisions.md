@@ -12236,8 +12236,9 @@ profile was placed under two numberings.
   reproduce it. Each profile crosses at its first apply on each
   screen count it knows: a Space the plan put on main stays
   unpinned and follows main, every other Space gets a pin to the
-  screen the plan gave it, and a Space with the Main role loses any
-  pin at that count. The Main list is dropped from the file only
+  screen the plan gave it, and a Space with the Main role follows
+  main unless it is pinned at that count, a pin having outranked
+  the role. The Main list is dropped from the file only
   once every count has crossed, since the crossing of a count not
   yet connected still reads it. A profile this release writes owes
   nothing: its unpinned Spaces were meant to follow main.
@@ -25834,8 +25835,9 @@ becomes a **Follows main screen** strip at the top of the main
 screen's card, across the whole card above any areas: unpinned
 chips sit in it, a drop there unpins, and a drop on the card's body
 pins to the main screen, so that Space stays when the menu bar
-moves. The strip's label is the hint's own words, since the pinned
-chip's hint sends the user onto it. The outline is not redundant
+moves. The strip's label is the menu item's own words, which the
+pinned chip's hint names: the hint sends the user to the menu, not
+the strip, since a one-screen desk has no strip. The outline is not redundant
 with where a chip sits: the main card shows both kinds side by side,
 and the overflow popover shows neither place. On a one-screen desk
 the strip is hidden and every chip draws in the card's body, still

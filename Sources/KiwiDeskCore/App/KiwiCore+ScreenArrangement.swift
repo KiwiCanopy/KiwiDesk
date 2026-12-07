@@ -52,10 +52,7 @@ extension KiwiCore {
         guard !counts.contains(order.count) else {
             return crossing(order.view(of: pins), debt: debt, in: order)
         }
-        // A Space still on the Main list follows main at a count the
-        // profile does not know, as the role did (#3805, #3803).
         return order.suggesting(pins, sets: sets, counts: counts)
-            .filter { !debt.mains.contains($0.key) }
     }
 
     /// `view` as the #3805 crossing leaves it on the connected screens.
@@ -81,7 +78,10 @@ extension KiwiCore {
     /// a read never writes.
     func crossOwedPlan(_ profile: Profile) -> Profile {
         let order = screenOrder(for: profile)
-        guard profile.owesPlan(count: order.count),
+        // A synced change in flight is the other Mac's file: the
+        // next apply after it crosses (#2324 slice 3).
+        guard sync.adopting == 0,
+            profile.owesPlan(count: order.count),
             profile.knows(count: order.count)
         else { return profile }
         var crossed = profile
