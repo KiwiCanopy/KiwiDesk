@@ -52,6 +52,9 @@ extension KiwiCore {
     /// Use's store, past the stored-arrangement refusal: Copy… lands
     /// here, since a copy's arrangement is its own to place. Checks
     /// the order itself, as every door that claims a setup does.
+    /// Adds the seeds the window drew to the profile (#3802): into
+    /// the file ahead of a load, so the switch keeps them, and
+    /// through the live-write door where the profile is live.
     @discardableResult
     func storeForNewScreens(
         _ stored: Profile,
@@ -64,6 +67,12 @@ extension KiwiCore {
         let name = profile.name
         let live = liveFingerprints
         try checkArrangement(pins, of: profile, in: order)
+        let seeds = newScreenSetupScreens(
+            for: name,
+            in: order,
+            arrangement: pins
+        ).compactMap { screen in screen.seed.map { ($0, screen.display) } }
+        let inPlace = profiles.currentName == name
         // Use is one of the three doors that admit a count (#3644,
         // #3768).
         profile.upsert(
@@ -71,12 +80,27 @@ extension KiwiCore {
             arrangement: pins,
             shownIn: order
         )
+        if !inPlace {
+            for (seed, display) in seeds {
+                let added = addedSeed(
+                    seed,
+                    on: display,
+                    in: order,
+                    after: profile.orderedSpaces.last
+                )
+                profile.apply(
+                    .addSpace(seed, added),
+                    monitors: order.fingerprints
+                )
+            }
+        }
         try profiles.write(profile)
         endSessionArrangement(for: name)
         let released: [String]
-        if profiles.currentName == name {
+        if inPlace {
             refitLiveScreenOrder()
             released = try claimMonitorSet(live, for: name)
+            for (seed, _) in seeds { _ = addToProfile(seed) }
         } else {
             released = try loadProfile(named: name)
         }
@@ -84,6 +108,22 @@ extension KiwiCore {
             try profiles.setDefault(name: name, count: live.count)
         }
         return released
+    }
+
+    /// Seed `id` as the profile lists it: after `after`, in its live
+    /// layout, pinned to `display`'s number in `order`.
+    private func addedSeed(
+        _ id: SpaceID,
+        on display: Display,
+        in order: ScreenOrder,
+        after: SpaceID?
+    ) -> AddedSpace {
+        AddedSpace(
+            after: after,
+            mode: state.workspaces[id]?.mode ?? .bsp,
+            pin: order.slot(of: ScreenAreaKey(parsing: display.fingerprint)),
+            icon: tiler.settings.spaceIcons[id]
+        )
     }
 
     /// The window's Later (#3644 ▸ previews ruling 1): runs `name`

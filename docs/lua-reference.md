@@ -10168,6 +10168,13 @@ nearer count on a tie):
 - With no saved screen connected, a Space keeps its number where
   that many screens exist, else goes to Screen 1.
 
+:::unreleased
+That new Space is temporary (#3802): it is held when its screen is
+unplugged while it holds windows, and an empty one goes with its
+screen. The New Screen Setup window's **Use**, **Copy…** and **New
+profile from Standard…** add it to the profile.
+:::
+
 When the screen of the focused window is unplugged, that window's
 Space becomes the active Space on the screen it lands on, unless you
 click or a command moves the focus before the change settles.

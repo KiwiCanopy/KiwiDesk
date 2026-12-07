@@ -162,13 +162,15 @@ struct NewScreenSetupStatusTests {
         )
         #expect(
             status(ScreenOrder.Change(added: [3]))
-                .hasSuffix("the new screen takes Screen 3 with one new Space.")
+                .hasSuffix(
+                    "the new screen takes Screen 3 with one temporary Space."
+                )
         )
         #expect(
             status(ScreenOrder.Change(added: [2, 3]))
                 .hasSuffix(
-                    "the new screens take Screens 2 and 3, with one new "
-                        + "Space each."
+                    "the new screens take Screens 2 and 3, with one "
+                        + "temporary Space each."
                 )
         )
     }
@@ -186,6 +188,9 @@ struct NewScreenSetupStatusTests {
         desk.mainSpaces = []
         try core.profiles.write(desk)
         core.handle(.displaysChanged([left, right]))
+        // Unledgered, the heal's seed draws no chip and its caption
+        // stays away, so the move's caption is the one growth.
+        core.healedSpaces = [:]
         let model = model(core, suggested: "Desk")
         let (window, growth) = NewScreenSetupWindow.open(model: model)
         defer { growth.cancel() }

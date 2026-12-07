@@ -104,6 +104,16 @@ it and then left it with nothing in it, so a Space shortcut that
 made one by mistake leaves nothing behind. Temporary Spaces sit
 in the Space Bar in number order.
 
+:::unreleased
+The Space KiwiDesk makes for a screen left with none of the
+profile's Spaces is temporary too. Unplug that screen while the
+Space holds windows and it is held, then comes back with the
+screen; an empty one goes away with it. **Use**, **Copy…** and
+**New profile from Standard…** in the [New Screen Setup
+window](user-guide.md#one-profile-on-every-screen-setup) add it to
+the profile.
+:::
+
 Plug the screen back in and a held Space goes back to it with
 everything in it, windows opened while it was held included, when
 what comes back is the profile (or built-in Standard) it left and

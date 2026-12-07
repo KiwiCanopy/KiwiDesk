@@ -130,7 +130,7 @@ extension NewScreenSetupWords {
                 "new_screen_setup.status.more.several",
                 "%1$@ hasn\u{2019}t been used with these screens "
                     + "before. For now, the new screens take Screens "
-                    + "%2$@, with one new Space each.",
+                    + "%2$@, with one temporary Space each.",
                 name,
                 numbers(added)
             )
@@ -139,7 +139,7 @@ extension NewScreenSetupWords {
             "new_screen_setup.status.more",
             "%1$@ hasn\u{2019}t been used with these screens "
                 + "before. For now, the new screen takes Screen %2$d "
-                + "with one new Space.",
+                + "with one temporary Space.",
             name,
             number
         )
@@ -188,6 +188,50 @@ extension NewScreenSetupWords {
                 numbers(gone)
             )
         }
+    }
+
+    /// A seed chip's help (#3802): what a temporary Space is and
+    /// which buttons keep it; where the chips move, how to show a
+    /// profile Space there instead.
+    static func seedHelp(moves: Bool) -> String {
+        moves
+            ? L(
+                "new_screen_setup.seed.help.moves",
+                "A temporary Space for this screen. It goes away once "
+                    + "its last window leaves, unless you add it to a "
+                    + "profile with %1$@, %2$@ or %3$@. To show one of "
+                    + "the profile\u{2019}s own Spaces here instead, "
+                    + "move that Space to this screen.",
+                useButton,
+                copyButton,
+                newButton
+            )
+            : L(
+                "new_screen_setup.seed.help",
+                "A temporary Space for this screen. It goes away once "
+                    + "its last window leaves, unless you add it to a "
+                    + "profile with %1$@, %2$@ or %3$@.",
+                useButton,
+                copyButton,
+                newButton
+            )
+    }
+
+    /// What VoiceOver hears for a seed chip.
+    static func seedLabel(_ space: String) -> String {
+        L("new_screen_setup.seed.ax", "Space %1$@, temporary", space)
+    }
+
+    /// Under the picture where the chips move and a screen shows a
+    /// seed (#3802).
+    static func temporaryCaption(_ profile: String) -> String {
+        L(
+            "new_screen_setup.caption.temporary",
+            "An hourglass marks a temporary Space, made for a screen "
+                + "with none of %1$@\u{2019}s Spaces. To use one of its "
+                + "Spaces there instead, move it to that screen.",
+            profile
+        )
     }
 
     /// Screen numbers as a list ("2 and 3"): bare numbers, so no

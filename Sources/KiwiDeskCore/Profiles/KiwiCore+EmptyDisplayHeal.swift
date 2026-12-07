@@ -12,13 +12,11 @@ extension KiwiCore {
     /// keeps it. Heal, never refuse — the argument is
     /// `docs/design-decisions.md` ▸ Profiles.
     ///
-    /// Idempotent per monitor through `healedSpaces`: a pin reset
-    /// that did not prune (a re-dock onto the live profile's own
-    /// set, a config reload) re-pins the earlier seed, lead mode
-    /// re-asserted since the apply reset it, rather than minting
-    /// another. The re-dock is the one door where a `set_mode`
-    /// on the seed is lost while a peer space keeps its own —
-    /// accepted (#1175). Twins — two screens with one
+    /// The seed is a temporary Space from birth (#3802), so a pin
+    /// reset keeps its pin. Idempotent per monitor through
+    /// `healedSpaces`: a seed that lost its pin, a held one's
+    /// included, is re-pinned, its lead re-asserted, rather than
+    /// another minted. Twins — two screens with one
     /// fingerprint, a pair macOS left unnumbered (#3496), which a
     /// pin cannot tell apart — stand down once the
     /// seed is pinned to that fingerprint, or every resolve would
@@ -106,6 +104,8 @@ extension KiwiCore {
     /// Drops an EMPTY heal seed whose screen is gone: an
     /// in-between report seeds one for a screen that never
     /// settles, and an apply that keeps the profile prunes nothing.
+    /// One holding windows is temporary, so the settle's choice
+    /// holds it (#3802).
     func retireOrphanedHealSeeds() {
         let live = Set(liveFingerprints).union(
             state.workspaces.allPlacements.map(\.key.description)
@@ -123,6 +123,17 @@ extension KiwiCore {
             // Nothing to forward: the one Space drop (#1177).
             forwardWindows(of: seed, to: other)
         }
+    }
+
+    /// The heal's seed on `display` while it is live there and still
+    /// temporary (#3802): the Space the New Screen Setup window draws
+    /// for a screen the picked profile leaves empty.
+    func liveSeed(on display: Display) -> SpaceID? {
+        guard let seed = healedSpaces[display.fingerprint],
+            state.workspaces.display(of: seed) == display.id,
+            isTemporary(seed)
+        else { return nil }
+        return seed
     }
 
     private enum EarlierSeed {

@@ -25000,14 +25000,32 @@ resolve heals instead: whatever left a screen empty, it seeds
 one numbered space there, in the layout the starter setup would
 open that screen in, and pins it to that screen so the next
 resolve keeps it. It is one mechanism where every relocation
-ends, because a heal on one door leaves the other empty. The
-seed is a live space like any other: no file learns it until you
-save — a Settings Save or `save_profile` captures it — and an explicit
-reload prunes it with every space the profile does not declare.
-One residue, accepted: a re-dock onto the live profile's own
-screen set re-seats the seed in its opening layout, so a layout
-you set on it by hand does not survive that re-dock, where a
-declared space's would.
+ends, because a heal on one door leaves the other empty.
+
+:::unreleased
+**The seed is a temporary Space from birth
+([#3802](https://github.com/KiwiCanopy/KiwiDesk/issues/3802)).**
+It answers a screen, not a choice: a user who plugs in a screen
+and dismisses the New Screen Setup window has decided nothing, and
+a seed that was an ordinary live Space stayed behind after the
+screen left, became part of the profile at the next Settings Save,
+and lost its pin at every pin reset, since a reset keeps only the
+temporary Spaces' pins. So the seed is what #1790's made-on-the-fly
+Space is: no arrangement write takes it, a pin reset keeps its pin,
+an unplug holds it while it has windows and the replug brings it
+back, and an empty one goes with its screen. The ledger still
+names it, so the heal reuses rather than mints, and a declaration
+still retires it. The New Screen Setup window draws it on its
+screen as a chip that cannot be moved; **Use**, **Copy…** and **New
+profile from Standard…** add it to the profile they keep, because
+choosing an arrangement for these screens is the deliberate act,
+and **Later** and dismissing do not. A profile Space moved onto its
+screen replaces it, so a screen never shows both a seed the user
+did not ask for and a Space they placed. Making the seed a third
+kind of Space was refused: the temporary state already says
+everything the seed needs, and a third state is what #1790 ruled
+out.
+:::
 
 **[Principle]**
 
@@ -25378,6 +25396,18 @@ was down, and it does not re-create the Space: unlike a live
 switch, a boot holds only what was already held. A number the
 booting arrangement now declares is that arrangement's Space: the
 arrangement is the same one, so no two arrangements merge by name.
+
+:::unreleased
+**It holds on an unplug even where nothing switches
+([#3802](https://github.com/KiwiCanopy/KiwiDesk/issues/3802)).**
+An unplug that keeps the live profile runs no apply, so no switch
+holds anything there, and a temporary Space with windows would
+slide onto the remaining screen as if it lived there. The
+monitor-change arms that keep the live profile therefore hold each
+temporary Space with windows whose screen is gone, as a switch
+would, and it comes back when its screen does. The #1175 heal's
+seed is a temporary Space too, which is the case that showed it.
+:::
 
 **It deletes itself when its last window leaves.** This is on,
 with no setting: a scratch Space nobody cleans up is the clutter

@@ -119,8 +119,9 @@ extension KiwiCore {
 
     /// Whether a switch holds `id` though its screen stayed
     /// (#1790): the incoming arrangement does not name it, and it
-    /// is temporary or the outgoing one declared it — never a heal
-    /// seed or an `init.lua` Space, which no return could take.
+    /// is temporary — a heal seed included (#3802) — or the
+    /// outgoing one declared it; never an `init.lua` Space, which
+    /// no return could take.
     func holdsUnnamed(
         _ id: SpaceID,
         declared: Set<SpaceID>,

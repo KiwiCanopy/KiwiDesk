@@ -81,6 +81,32 @@ struct NewScreenSetupSpaceChip: View {
     }
 }
 
+/// The heal's temporary Space on a screen the profile leaves empty
+/// (#3802): the profile chip's plate with the Space Bar's hourglass,
+/// a plain label, since nothing moves it — a profile Space moved to
+/// its screen replaces it.
+struct NewScreenSetupSeedChip: View {
+    @ObservedObject var model: NewScreenSetupModel
+    let space: SpaceID
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Text(space.raw)
+            Image(systemName: "hourglass")
+                .font(.caption2)
+                .accessibilityHidden(true)
+        }
+        .font(.system(size: NSFont.smallSystemFontSize))
+        .foregroundStyle(SettingsTheme.ink)
+        .lineLimit(1)
+        .chipPlate()
+        .opacity(model.greysPicture ? 0.4 : 1)
+        .help(NewScreenSetupWords.seedHelp(moves: model.movesSpaces))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(NewScreenSetupWords.seedLabel(space.raw))
+    }
+}
+
 extension View {
     /// A New Screen Setup Space chip's plate, movable or not.
     fileprivate func chipPlate() -> some View {

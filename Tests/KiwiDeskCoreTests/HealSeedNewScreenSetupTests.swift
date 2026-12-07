@@ -1,0 +1,108 @@
+import CoreGraphics
+import Foundation
+import Testing
+
+@testable import KiwiDeskCore
+
+/// The New Screen Setup window and the heal's temporary seed
+/// (#3802): the picture draws the seed on a screen the picked
+/// profile leaves empty, a profile Space moved there replaces it,
+/// and Use and Copy… add the drawn seed to the profile they store
+/// while Later leaves it temporary.
+@Suite("Heal seed in New Screen Setup (#3802)", .serialized)
+@MainActor
+struct HealSeedNewScreenSetupTests {
+    private let desk = HealSeedTemporaryTests()
+
+    private var builtIn: Display { desk.builtIn }
+    private var glasses: Display { desk.glasses }
+
+    @Test("the picture draws the seed on the screen left empty")
+    func pictureDrawsTheSeed() throws {
+        let (core, seed) = try desk.soloWithGlasses()
+        let order = core.newScreenSetupOrder(for: "Solo")
+        let screens = core.newScreenSetupScreens(for: "Solo", in: order)
+        let shown = try #require(screens.first { $0.id == glasses.id })
+        #expect(shown.spaces.isEmpty)
+        #expect(shown.seed == seed)
+        #expect(screens.first { $0.id == builtIn.id }?.seed == nil)
+    }
+
+    @Test("a profile Space moved onto the seed's screen replaces it")
+    func movedSpaceReplacesTheSeed() throws {
+        let (core, seed) = try desk.soloWithGlasses()
+        let order = core.newScreenSetupOrder(for: "Solo")
+        var pins = core.newScreenSetupArrangement(for: "Solo", in: order)
+        let number = try #require(order.number(of: glasses.fingerprint))
+        let there = try #require(
+            ScreenSlotKey(count: order.count, number: number)
+        )
+        let moved = try #require(pins.keys.min { $0.raw < $1.raw })
+        pins[moved] = there
+        let screens = core.newScreenSetupScreens(
+            for: "Solo",
+            in: order,
+            arrangement: pins
+        )
+        #expect(screens.allSatisfy { $0.seed == nil })
+        try core.useForNewScreens(
+            named: "Solo",
+            order: order,
+            arrangement: pins,
+            alwaysUse: false
+        )
+        let solo = try core.profiles.read(name: "Solo")
+        #expect(!solo.declaredSpaces.contains(seed))
+    }
+
+    @Test("Use adds the drawn seed to the live profile, pinned there")
+    func useDeclaresTheSeed() throws {
+        let (core, seed) = try desk.soloWithGlasses()
+        desk.give(core, window: 71, to: seed)
+        let order = core.newScreenSetupOrder(for: "Solo")
+        try core.useForNewScreens(
+            named: "Solo",
+            order: order,
+            alwaysUse: false
+        )
+        let solo = try core.profiles.read(name: "Solo")
+        #expect(solo.declaredSpaces.contains(seed))
+        #expect(!core.isTemporary(seed))
+        #expect(core.healedSpaces.isEmpty)
+        #expect(core.spacePins[seed] == glasses.fingerprint)
+        #expect(core.state.workspaces.space(of: WindowID(71)) == seed)
+    }
+
+    @Test("Copy… adds the drawn seed to the copy it loads")
+    func copyDeclaresTheSeed() throws {
+        let (core, seed) = try desk.soloWithGlasses()
+        desk.give(core, window: 72, to: seed)
+        let order = core.newScreenSetupOrder(for: "Solo")
+        let name = try core.copyForNewScreens(
+            of: "Solo",
+            named: "Glasses",
+            order: order,
+            alwaysUse: false
+        )
+        #expect(core.profiles.currentName == name)
+        let copy = try core.profiles.read(name: name)
+        #expect(copy.declaredSpaces.contains(seed))
+        #expect(!core.isTemporary(seed))
+        #expect(core.state.heldSpaces.isEmpty)
+        #expect(core.state.workspaces.space(of: WindowID(72)) == seed)
+        #expect(core.state.workspaces.display(of: seed) == glasses.id)
+        let solo = try core.profiles.read(name: "Solo")
+        #expect(!solo.declaredSpaces.contains(seed))
+    }
+
+    @Test("Later leaves the seed temporary and stores nothing")
+    func laterKeepsItTemporary() throws {
+        let (core, seed) = try desk.soloWithGlasses()
+        let order = core.newScreenSetupOrder(for: "Solo")
+        try core.laterForNewScreens(named: "Solo", order: order)
+        #expect(core.isTemporary(seed))
+        let solo = try core.profiles.read(name: "Solo")
+        #expect(!solo.declaredSpaces.contains(seed))
+        #expect(core.spacePins[seed] == glasses.fingerprint)
+    }
+}

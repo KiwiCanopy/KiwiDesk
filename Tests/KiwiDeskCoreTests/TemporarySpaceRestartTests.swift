@@ -129,7 +129,12 @@ struct TemporarySpaceRestartTests {
         let session = try crossed(a.sessionSnapshot())
         let b = boot(from: a, profile: "other", session: session)
         #expect(b.state.workspaces[scratch] == nil)
-        #expect(b.liveTemporarySpaces.isEmpty)
+        // Only a heal seed for the DELL, which `other` leaves empty.
+        #expect(
+            b.liveTemporarySpaces.allSatisfy {
+                b.healedSpaces.values.contains($0)
+            }
+        )
     }
 
     @Test("an unplug holds it, and the replug brings it back temporary")

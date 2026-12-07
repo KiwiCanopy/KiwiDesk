@@ -144,9 +144,9 @@ struct EmptyDisplayHealTests {
         #expect(spaces(core, on: Self.displayA) == ["1", "work"])
         #expect(spaces(core, on: Self.displayB) == ["2"])
         #expect(core.spacePins["2"] == Self.displayB.fingerprint)
-        // An explicit reload prunes what the profile does not
-        // declare — its own contract — and the heal seeds B
-        // again rather than leaving it empty.
+        // An explicit reload of the live profile keeps its
+        // temporary Spaces, the seed included (#3802), so B keeps
+        // the one it has.
         core.execute("load_profile", args: [.string("Solo")])
         #expect(
             core.state.workspaces.allSpaces.map(\.id)
@@ -155,18 +155,18 @@ struct EmptyDisplayHealTests {
         #expect(spaces(core, on: Self.displayB) == ["2"])
     }
 
-    @Test("An un-pruned re-apply re-pins the same seed, windows kept")
+    @Test("An un-pruned re-apply keeps the seed, its pin and layout")
     func reapplyReusesTheSeed() throws {
         // A config reload re-applies the live profile un-pruned
-        // and resets the pins (a profile CHANGE prunes instead):
-        // the ledger hands the heal its earlier seed back instead
-        // of a second one, in the lead layout the apply's dense
-        // mode pass had just reset to bsp.
+        // and resets the pins: the seed is temporary (#3802), so
+        // the reset keeps its pin, the mode pass its layout, and
+        // the heal mints no second one.
         let core = soloCore()
         core.execute("load_profile", args: [.string("Solo")])
+        let picked: LayoutMode = leadOfB() == .bsp ? .stack : .bsp
         core.execute(
             "set_mode",
-            args: [.string("2"), .string("bsp")]
+            args: [.string("2"), .string(picked.rawValue)]
         )
         core.state.apply(
             .windowCreated(
@@ -182,7 +182,8 @@ struct EmptyDisplayHealTests {
         )
         #expect(spaces(core, on: Self.displayB) == ["2"])
         #expect(core.spacePins["2"] == Self.displayB.fingerprint)
-        #expect(core.state.workspaces["2"]?.mode == leadOfB())
+        #expect(core.state.workspaces["2"]?.mode == picked)
+        #expect(core.isTemporary("2"))
         #expect(core.state.workspaces.space(of: WindowID(7)) == "2")
     }
 

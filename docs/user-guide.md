@@ -815,6 +815,14 @@ and shows that profile's own suggestion.
   load a profile or Save. The window asks again the next time these
   screens connect.
 
+:::unreleased
+A screen that gets none of the profile's Spaces shows a temporary
+Space, marked with an hourglass. **Use**, **Copy…** and **New
+profile from Standard…** add it to the profile; **Later** and
+closing the window leave it temporary. Move one of the profile's
+Spaces to that screen and it takes the temporary Space's place.
+:::
+
 When a Desktop binding loads a profile on screens no profile holds,
 the window opens even with a default set, and offers only **Use**
 and **Later**.

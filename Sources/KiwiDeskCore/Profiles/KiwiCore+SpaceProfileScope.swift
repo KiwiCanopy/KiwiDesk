@@ -60,6 +60,8 @@ extension KiwiCore {
         guard writeThroughLiveProfile(.addSpace(id, added)) else {
             return .failure(.notWritten)
         }
+        // A heal seed added is the user's now (#3802).
+        retireHealedSpaces(declared: [id])
         syncGuiSpacesToLive()
         updateBars()
         return .success(())
