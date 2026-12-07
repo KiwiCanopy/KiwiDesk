@@ -1540,29 +1540,50 @@ space is healed*. The obligations:
 - **The ledger names the heal's seed, and a declaration retires
   it.** `healedSpaces` is keyed by monitor fingerprint, written
   by the heal file and cleared by the #634 reset
-  (`EmptyDisplayHealSeamTests` ▸ `ledgerHasTwoWriterFiles`). A pin
-  reset that did not prune — a re-dock onto the live profile's
-  own set, which rewrites `spacePins` with no apply; a config
-  reload, which re-applies the live profile un-pruned — re-pins
-  the earlier seed rather than minting another
-  (`EmptyDisplayHealTests` ▸ `reapplyReusesTheSeed`). A path
-  that DOES prune — an explicit `load_profile`, or any profile
-  CHANGE, a Desktop binding included — drops the seed with every
-  other undeclared space and the heal seeds afresh
-  (`EmptyDisplayHealTests` ▸ `profileDoorSeeds`). And every
-  apply door — the profile, the composed Standard, the GUI draft
-  — calls `retireHealedSpaces(declared:)` with the set it makes
-  authoritative (`EmptyDisplayHealSeamTests` ▸
-  `retireHasThreeCallers` is the census), because a
-  `save_profile` or a Settings Save captures the seed like any
-  live space: once
-  declared it is the user's, and the heal seeds BESIDE it rather
-  than pulling it back over their placement
-  (`EmptyDisplayHealTests` ▸ `declaredSeedRetires`). The one
-  door where the seed fares worse than a peer is the re-dock
-  onto the live profile's own set, which resets pins with no
-  apply: the reuse re-asserts the lead, so a `set_mode` on the
-  seed is lost there — accepted.
+  (`EmptyDisplayHealSeamTests` ▸ `ledgerHasTwoWriterFiles`); the
+  one Space drop, `forwardWindows(of:to:)`, forgets an ended
+  seed's entry through `forgetHealSeed` (`HealSeedSaveTests` ▸
+  `endedSeedLeavesTheLedger`), and a reader asking whether a live Space is still the heal's takes
+  the one `isStandingHealSeed` — unpinned, or pinned to its key
+  and laid out there — never the ledger's values bare, which name
+  a seed long gone or one the user has made theirs
+  (`HealSeedSaveTests` ▸ `repinnedSeedIsSaved`,
+  `movedSeedIsSaved`). A pin
+  reset — a re-dock onto the live profile's own set, a config
+  reload — keeps the seed's pin, since it is temporary (below),
+  so the seed stays on its screen in its own layout
+  (`EmptyDisplayHealTests` ▸ `reapplyReusesTheSeed`); the ledger's
+  reuse re-pins a seed that lost its pin, a held one's included,
+  rather than minting another. A Load of the live profile keeps
+  it (`EmptyDisplayHealTests` ▸ `profileDoorSeeds`); a profile
+  CHANGE holds it with windows and drops an empty one, and the
+  heal seeds afresh (`TemporarySpaceTests` ▸ `switchHoldsIt`). And every door
+  that declares it — the three apply doors (the profile, the
+  composed Standard, the GUI draft) with the set they make
+  authoritative, and `addToProfile`, the live-write door's add —
+  calls `retireHealedSpaces(declared:)`
+  (`EmptyDisplayHealSeamTests` ▸ `retireHasItsDoors` is the
+  census): once declared it is the user's, and the heal seeds
+  BESIDE it rather than pulling it back over their placement
+  (`EmptyDisplayHealTests` ▸ `declaredSeedRetires`).
+- **The seed is a temporary Space from birth (#3802).**
+  `isTemporary` does not exempt it, so every #1790 obligation
+  below reaches it: no arrangement write takes it, a pin reset
+  keeps its pin, a switch or an unplug holds it while it has
+  windows, and an empty one deletes itself
+  (`HealSeedTemporaryTests`). It joins a profile only by a
+  deliberate act: a `save_profile` that creates the profile
+  (#3807, below), Settings ▸ Spaces' add, or the New Screen
+  Setup window's Use and Copy…, which add the seed the
+  window drew (`NewScreenSetupScreen.seed`, read through the one
+  `newScreenSetupScreens`) — into the file ahead of a load,
+  through `addToProfile` where the profile is live. The window
+  draws a seed only where the picked profile neither puts a Space
+  nor declares the seed's number, so the Standard draws none.
+  Later and Dismiss leave it temporary, and a profile Space the
+  window's arrangement puts on its screen replaces it
+  (`HealSeedNewScreenSetupTests`). Never give the seed a state of
+  its own beside temporary.
 - **Twins stand down.** Two screens with one fingerprint — a pair
   macOS left unnumbered (#3496) — are ones a pin cannot tell apart; the
   heal mints once for the pair and refuses to mint again for the
@@ -1644,7 +1665,8 @@ reported screens at once and OWES the profile choice to
   (`MonitorChangeSettleTests`). A Space the in-between report
   seeded for a screen that never settled is retired there when
   empty (`retireOrphanedHealSeeds`, in the heal file per the
-  ledger rule above).
+  ledger rule above); one with windows is temporary, so the
+  settle's choice holds it.
 - **Every profile apply supersedes a pending settle.**
   `apply(profile:)`, `apply(composed:)` and `handleMonitorChange`
   call `supersedeMonitorSettle()` first, which drops the owed
@@ -1686,7 +1708,9 @@ incoming arrangement does not name*. The obligations:
   and the batch's placement, `KiwiCore+HeldSpaceReads.swift` the
   read-only predicates and captured views, and
   `KiwiCore+HeldSpaceBoot.swift` the restart's plan (#1646),
-  `KiwiCore+HeldSpaceFocus.swift` the focus trackers a move keeps, and
+  `KiwiCore+HeldSpaceFocus.swift` the focus trackers a move keeps,
+  `KiwiCore+HeldSpaceDoors.swift` the apply doors' and the
+  no-apply arms' calls into the hold, and
   none of them writes a hold; write
   `StateCoordinator.heldSpaces` in `KiwiCore+HeldSpaces.swift`
   alone, and add a new way into or out of a hold there — a caller
@@ -1709,9 +1733,9 @@ incoming arrangement does not name*. The obligations:
   the one `holdAndPrune`, and never on a re-apply. A Space on a
   connected screen is held only through the one `holdsUnnamed`:
   the incoming arrangement does not name it, and it is temporary
-  or the outgoing arrangement declared it — a heal seed no return
-  could take is forwarded instead, and so is an `init.lua` Space,
-  which the next load re-creates empty from `init.lua`
+  or the outgoing arrangement declared it — a heal seed is
+  temporary and held (#3802); an `init.lua` Space is forwarded
+  instead, since the next load re-creates it empty from `init.lua`
   (`SwitchHoldTests` ▸ `loadHoldsAndReturns`, `SwitchHoldTests` ▸
   `emptyUnnamedDrops`, `SwitchHoldTests` ▸ `standardHoldsLeftovers`,
   `SwitchHoldTests` ▸ `undeclaredSpaceIsForwarded`). The screen is its
@@ -1765,10 +1789,12 @@ incoming arrangement does not name*. The obligations:
   number — the empty-display heal's seed, a Space chip's New
   Space — comes from the one `KiwiCore.mintedSpaceNumber`, whose
   taken set is every live id, every Space a remembered window
-  will come back to, and every declaration a later apply
-  re-creates; a minting path beside it would file a returning
-  window into its new Space or be re-declared over
-  (`SpaceChipLifecycleRowsTests` ▸ `newSpace`). And "this Space
+  will come back to, every declaration a later apply re-creates
+  and every number the heal's ledger names; a minting path beside
+  it would file a returning window into its new Space, be
+  re-declared over or read as a seed
+  (`SpaceChipLifecycleRowsTests` ▸ `newSpace`,
+  `HealSeedSaveTests` ▸ `mintSkipsTheLedger`). And "this Space
   holds nothing" is the one `spaceHoldsNothing`, which the held
   retire and the chip's Delete both ask (`SpaceChipLifecycleRowsTests`
   ▸ `hiddenWindowHolds`).
@@ -1940,8 +1966,8 @@ in the profile*. The obligations:
 
 - **Derive it; never store it.** `isTemporary` is the one answer:
   an arrangement is live, and the Space is live, declared by no
-  profile, Standard or `init.lua`, not held, not a heal seed or the
-  placeholder. A stored mark let a Space be
+  profile, Standard or `init.lua`, not held, and not the
+  placeholder — a heal seed is one (#3802). A stored mark let a Space be
   declared AND temporary, and missed every way of making a Space
   it was not hooked into; a derived answer has no third state to
   fall into. What a temporary Space owns beside it is the
@@ -1951,8 +1977,12 @@ in the profile*. The obligations:
 - **No arrangement write takes it.** `capturedSpaces` and
   `capturedPins(alsoOf:)` leave it out beside held Spaces; the
   whole-live snapshot takes every one and a draft commit the ones
-  its draft lists, which it is about to declare; a pin reset an
-  apply or a Save makes keeps its pin through
+  its draft lists, which it is about to declare, both through the
+  one `declaredTemporaries(modes:name:)`, which alone decides that
+  a whole-live save over a file `ProfileManager.hasFile(named:)`
+  finds, readable or not, leaves the standing heal seeds out
+  (#3807, `HealSeedSaveTests`); a pin reset an apply or a Save
+  makes keeps its pin through
   `keepingPins` (`TemporarySpaceTests` ▸
   `invisibleToArrangementWrites`, `draftCommitWritesItsSpace`).
 - **A switch holds it; a config load never touches it.** Each
@@ -1965,6 +1995,13 @@ in the profile*. The obligations:
   `switchHoldsIt`, `TemporarySpaceTests` ▸
   `standardSwitchHolds`, `TemporarySpaceTests` ▸
   `incomingDeclarationSurvives`).
+- **An unplug holds it even where nothing switches (#3802).**
+  The monitor-change arms that keep the live profile run no
+  apply, so `returnHeldSpacesWithoutApply` first holds each
+  temporary Space with windows whose screen is gone, through
+  `holdDepartingSpaces`' `goneOnly`, never one on a connected
+  screen (`HealSeedTemporaryTests` ▸
+  `unplugHoldsAndReplugReturns`).
 - **A hold carries it home temporary.** `HeldOrigin.temporary`
   rides the hold and `returnsHome` sends it home without a
   declaration (`TemporarySpaceRestartTests` ▸
@@ -2326,7 +2363,8 @@ to are not the same verb. Keep them apart, in both directions:
   Space — and claims no monitor set. `save_profile` is the
   whole-live snapshot: `persistProfile(named:modes:)` with a nil
   `modes`, which takes `snapshotSpaces` (temporary Spaces in,
-  held out) and ends their temporariness. **The debt either
+  held out) and ends their temporariness, a heal seed's only
+  where it creates the profile (#3807). **The debt either
   owes an open draft hangs off the WRITE, not the caller** —
   `ProfileManager.onCapturedLive`, told which `CapturedWrite` it
   was so the baseline moves for exactly what was written

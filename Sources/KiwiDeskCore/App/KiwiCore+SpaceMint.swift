@@ -15,6 +15,9 @@ extension KiwiCore {
         taken.formUnion(initDeclaredSpaces)
         // A number whose old shortcuts are still to go (#1827).
         taken.formUnion(state.owedShortcutDrops)
+        // A heal seed's number, gone or not, so a New Space never
+        // reads as the seed it replaced (#3807).
+        taken.formUnion(healedSpaces.values)
         return SpaceID.smallestFreeNumber(among: taken)
     }
 }

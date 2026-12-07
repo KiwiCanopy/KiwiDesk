@@ -8,17 +8,16 @@ import Foundation
 extension KiwiCore {
     /// Whether `id` is a live temporary Space: a profile or a
     /// Standard is live, and `id` is live but not its, nor
-    /// `init.lua`'s, not held, and not the system's own (a heal
-    /// seed, the placeholder). DERIVED, so a declaration ends it
-    /// and any way of making a Space begins it — there is no third
-    /// state to fall into. With no arrangement live there is none
-    /// to stand outside of, so nothing is temporary.
+    /// `init.lua`'s, not held, and not the placeholder — a heal
+    /// seed is one from birth (#3802). DERIVED, so a declaration
+    /// ends it and any way of making a Space begins it — there is
+    /// no third state to fall into. With no arrangement live there
+    /// is none to stand outside of, so nothing is temporary.
     public func isTemporary(_ id: SpaceID) -> Bool {
         liveHome != nil
             && state.workspaces[id] != nil
             && state.heldSpaces[id] == nil
             && state.placeholderSpace != id
-            && !healedSpaces.values.contains(id)
             && !isDeclared(id)
     }
 
