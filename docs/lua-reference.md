@@ -10145,6 +10145,14 @@ space there, in the layout the starter setup would open that
 screen in. No file learns the seed until you save; `init.lua`
 never does.
 
+:::unreleased
+While a profile or a Standard is live, that seed is a temporary
+Space (#3802): a Settings Save leaves it out, and `save_profile`
+adds it only when it creates a profile, never when it saves over
+an existing one (#3807). It is held when its screen is unplugged
+while it holds windows, and an empty one goes with its screen.
+:::
+
 Explicitly loading a profile whose stored sets don't cover the
 connected screens works, but the state loads *dirty* until you
 update the profile on this hardware or return to a covered set.

@@ -16,25 +16,29 @@ extension KiwiCore {
     /// incoming profile declares that name or the held order
     /// needs it (#1664). Runs before the prune and any pin
     /// adoption, while `spacePins`, `icons` and `liveArrangement`
-    /// are still the departing arrangement's.
+    /// are still the departing arrangement's. `goneOnly` limits it
+    /// to `temporaries` whose screen is no longer connected.
     func holdDepartingSpaces(
         declared: Set<SpaceID>,
         icons: [SpaceID: String],
-        temporaries: Set<SpaceID>
+        temporaries: Set<SpaceID>,
+        goneOnly: Bool = false
     ) {
         let live = Set(liveFingerprints)
         let candidates: [(Space, String)] = state.workspaces.allSpaces
             .compactMap { space in
                 guard state.heldSpaces[space.id] == nil,
+                    !goneOnly || temporaries.contains(space.id),
                     let screen = spacePins[space.id]
                         ?? state.settlingScreens[space.id]
                         ?? shownScreen(of: space.id),
                     !live.contains(screen)
-                        || holdsUnnamed(
-                            space.id,
-                            declared: declared,
-                            temporaries: temporaries
-                        ),
+                        || !goneOnly
+                            && holdsUnnamed(
+                                space.id,
+                                declared: declared,
+                                temporaries: temporaries
+                            ),
                     !withAwayMembers(space.windows, of: space.id).isEmpty
                 else { return nil }
                 return (space, screen)
@@ -83,29 +87,6 @@ extension KiwiCore {
         }
         focus.restore(into: &state.workspaces)
         placeHeldBatchLast(names)
-    }
-
-    /// A switch into an arrangement declaring `declared` (#1507,
-    /// #1790): what it does not name and that still holds windows is
-    /// held for the arrangement it leaves, and every other Space it
-    /// does not name drops. Both apply doors take this one pair.
-    func holdAndPrune(
-        declared: Set<SpaceID>,
-        orderedBy order: [SpaceID],
-        icons: [SpaceID: String],
-        temporaries: Set<SpaceID>,
-        preferring fallback: SpaceID? = nil
-    ) {
-        holdDepartingSpaces(
-            declared: declared,
-            icons: icons,
-            temporaries: temporaries
-        )
-        pruneSpaces(
-            keeping: declared.union(state.heldSpaces.keys),
-            orderedBy: order,
-            preferring: fallback
-        )
     }
 
     /// A held id is never a declared one: every apply door calls
@@ -223,25 +204,6 @@ extension KiwiCore {
             )
         }
         return inPlace
-    }
-
-    /// The monitor-change arms that keep the live profile run no
-    /// apply, so they send its held Spaces home here — reclaim,
-    /// re-file and the returning mode, as an apply would.
-    func returnHeldSpacesWithoutApply(to profile: Profile) {
-        guard !state.heldSpaces.isEmpty else { return }
-        let arrangement = HeldOrigin.Arrangement.profile(profile.name)
-        reclaimHeldNames(
-            declared: profile.declaredSpaces,
-            into: arrangement
-        )
-        for id in refileHeldSpaces(
-            declared: profile.declaredSpaces,
-            into: arrangement
-        ) {
-            let mode = profile.spaceModes[id] ?? .bsp
-            setSpaceMode(id, mode, keepingSizes: true)
-        }
     }
 
     /// Boot's way into a hold (#1646): holds each Space a session

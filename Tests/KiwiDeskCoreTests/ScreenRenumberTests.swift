@@ -303,8 +303,10 @@ struct SessionScreenOrderTests {
             core.state.workspaces.spaces(on: extra.id).first
         )
         #expect(core.spacePins[seed] == extra.fingerprint)
+        // The seed is temporary (#3802), so a capture names it.
         #expect(
-            core.storedPins()[seed] == ScreenSlotKey(count: 3, number: 3)
+            core.storedPins(alsoOf: [seed])[seed]
+                == ScreenSlotKey(count: 3, number: 3)
         )
         try core.persistProfile(named: "Three", modes: nil)
         let three = try core.profiles.read(name: "Three")

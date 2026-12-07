@@ -44,6 +44,12 @@ struct NewScreenSetupPicture: View {
             ForEach(captions(screens), id: \.self) { line in
                 caption(line)
             }
+            if model.movesSpaces,
+                screens.contains(where: { $0.seed != nil }),
+                let name = model.picked
+            {
+                caption(NewScreenSetupWords.temporaryCaption(name))
+            }
             if model.fixesArrangement, screens.count > 1,
                 let name = model.picked
             {
@@ -130,6 +136,9 @@ struct NewScreenSetupPicture: View {
                 FlowLayout(spacing: 4) {
                     ForEach(screen.spaces, id: \.self) { space in
                         NewScreenSetupSpaceChip(model: model, space: space)
+                    }
+                    if let seed = screen.seed {
+                        NewScreenSetupSeedChip(model: model, space: seed)
                     }
                 }
                 Spacer(minLength: 0)

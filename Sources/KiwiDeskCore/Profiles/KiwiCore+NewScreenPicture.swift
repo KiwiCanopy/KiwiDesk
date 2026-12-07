@@ -10,7 +10,9 @@ extension KiwiCore {
     /// (nil: the Standard) in `order`: each one's number, whether
     /// the profile stores it at that number, and the Spaces the
     /// number brings through `SpacePlacement.resolve`, the resolve's
-    /// own precedence. `arrangement` is the window's edit, nil for
+    /// own precedence, else the heal's live seed there (#3802). The
+    /// Standard draws no seed, since its door does not add one.
+    /// `arrangement` is the window's edit, nil for
     /// what `newScreenSetupArrangement(for:in:)` answers. Twins take
     /// their numbers in screen order.
     public func newScreenSetupScreens(
@@ -44,7 +46,10 @@ extension KiwiCore {
             }
         )
         return numbered.map { entry in
-            NewScreenSetupScreen(
+            let spaces = profile.spaces.filter {
+                landing[$0] == entry.display.id
+            }
+            return NewScreenSetupScreen(
                 display: entry.display,
                 number: entry.number,
                 keeps: profile.monitorSets.contains {
@@ -52,9 +57,12 @@ extension KiwiCore {
                         && $0.monitors[entry.number - 1]
                             == entry.display.fingerprint
                 },
-                spaces: profile.spaces.filter {
-                    landing[$0] == entry.display.id
-                }
+                spaces: spaces,
+                seed: spaces.isEmpty
+                    ? liveSeed(
+                        on: entry.display,
+                        declared: profile.declaredSpaces
+                    ) : nil
             )
         }
     }
@@ -133,13 +141,14 @@ extension KiwiCore {
         let places = Self.numbered(displays, in: .leftToRight(displays))
         return numbered.map { entry in
             let place = places.first { $0.number == entry.number }
+            let spaces = (composed?.spaces ?? []).filter {
+                composed?.assignment[$0] == place?.display.id
+            }
             return NewScreenSetupScreen(
                 display: entry.display,
                 number: entry.number,
                 keeps: false,
-                spaces: (composed?.spaces ?? []).filter {
-                    composed?.assignment[$0] == place?.display.id
-                }
+                spaces: spaces
             )
         }
     }

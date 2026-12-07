@@ -54,14 +54,17 @@ struct HeldSpaceDesk {
                 )
         )
         let dellPin = dell.fingerprint
-        try core.profiles.save(
+        // Written, not saved: a save adopts a profile whose Spaces
+        // are not live, so the screen report below would find the
+        // DELL empty and the heal would seed it (#1175, #3802).
+        try core.profiles.write(
             profile(
                 "solo",
                 screens: [builtIn.fingerprint],
                 spaces: [SpaceID(1), SpaceID(2), SpaceID(3)]
             )
         )
-        try core.profiles.save(
+        try core.profiles.write(
             profile(
                 "desk",
                 screens: [builtIn.fingerprint, dellPin],
