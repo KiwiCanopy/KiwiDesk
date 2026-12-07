@@ -61,8 +61,7 @@ struct LuaOverrideGuiManagedTests {
         var profile = core.buildProfile(
             name: "desk",
             modes: nil,
-            isStarterSetup: false,
-            creating: true
+            isStarterSetup: false
         )
         profile.settings.bsp.splitRatioH = 0.4
         _ = try core.saveProfile(profile)
@@ -124,8 +123,7 @@ struct LuaOverrideGuiManagedTests {
         var profile = core.buildProfile(
             name: "desk",
             modes: nil,
-            isStarterSetup: false,
-            creating: true
+            isStarterSetup: false
         )
         // The follower's copy beside `gui.json`'s, as a look write
         // stamps both.
@@ -149,8 +147,7 @@ struct LuaOverrideGuiManagedTests {
         let profile = core.buildProfile(
             name: "desk",
             modes: nil,
-            isStarterSetup: false,
-            creating: true
+            isStarterSetup: false
         )
         try #require(profile.settings.bsp.splitRatioH == 0.7)
         _ = try core.saveProfile(profile)

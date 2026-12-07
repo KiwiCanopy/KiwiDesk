@@ -10149,8 +10149,8 @@ never does.
 While a profile or a Standard is live, that seed is a temporary
 Space (#3802): a Settings Save leaves it out, and `save_profile`
 adds it only when it creates a profile, never when it saves over
-an existing one (#3807). It is held when its screen is unplugged while it holds
-windows, and an empty one goes with its screen.
+an existing one (#3807). It is held when its screen is unplugged
+while it holds windows, and an empty one goes with its screen.
 :::
 
 Explicitly loading a profile whose stored sets don't cover the

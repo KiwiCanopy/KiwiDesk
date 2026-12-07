@@ -48,9 +48,7 @@ extension KiwiCore {
         var saved = buildProfile(
             name: name,
             modes: nil,
-            isStarterSetup: layout.name == StarterSetup.name,
-            // A restore rewrites its Starter's file (#3807).
-            creating: !profiles.hasFile(named: name)
+            isStarterSetup: layout.name == StarterSetup.name
         )
         shaping(&saved)
         try saveProfile(saved)

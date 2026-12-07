@@ -119,8 +119,7 @@ struct HeldSpaceTests {
         let kept = core.buildProfile(
             name: "kept",
             modes: nil,
-            isStarterSetup: false,
-            creating: true
+            isStarterSetup: false
         )
         #expect(!kept.spaces.contains(SpaceID(6)))
         #expect(!kept.spaces.contains(SpaceID(5)))
@@ -222,8 +221,7 @@ struct HeldSpaceTests {
         let kept = core.buildProfile(
             name: "kept",
             modes: [SpaceID(5): .grid, SpaceID(1): .bsp],
-            isStarterSetup: false,
-            creating: true
+            isStarterSetup: false
         )
         #expect(kept.spaceModes[SpaceID(5)] == nil)
     }
@@ -250,8 +248,7 @@ struct HeldSpaceTests {
         let kept = core.buildProfile(
             name: "kept",
             modes: nil,
-            isStarterSetup: false,
-            creating: true
+            isStarterSetup: false
         )
         #expect(
             kept.spaceMonitorMap.slots[SpaceID(5)] == nil

@@ -102,8 +102,7 @@ struct TemporarySpaceTests {
         let draft = core.buildProfile(
             name: "desk",
             modes: [:],
-            isStarterSetup: false,
-            creating: true
+            isStarterSetup: false
         )
         #expect(!draft.declaredSpaces.contains(scratch))
         core.recordLivePartitioning()

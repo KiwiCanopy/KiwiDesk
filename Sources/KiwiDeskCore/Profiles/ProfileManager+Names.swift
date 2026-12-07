@@ -5,7 +5,7 @@ extension ProfileManager {
     /// Next available case-insensitive name suffix (`base`, `base_1`, ...)
     /// (#53, APFS case safety).
     public func freeName(base: String) -> String {
-        let taken = Set(list().map { $0.lowercased() })
+        let taken = takenNames
         guard taken.contains(base.lowercased()) else {
             return base
         }
@@ -21,7 +21,12 @@ extension ProfileManager {
     /// Whether a profile file answers to `name`, readable or not,
     /// matched case-insensitively as APFS opens it (#3807).
     func hasFile(named name: String) -> Bool {
-        list().contains { $0.lowercased() == name.lowercased() }
+        takenNames.contains(name.lowercased())
+    }
+
+    /// Every profile file's name, lower-cased as APFS matches it.
+    private var takenNames: Set<String> {
+        Set(list().map { $0.lowercased() })
     }
 
     /// The name a "Save as New Profile…" writes for `typed`:

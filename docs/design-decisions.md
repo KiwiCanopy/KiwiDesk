@@ -25142,8 +25142,8 @@ and not the one the held Space came from. A Settings Save
 therefore neither persists a held Space nor prunes it for being
 unlisted; Settings ▸ Spaces draws it as a view-only row after the
 others, which is showing, not saving. This is the opposite of the
-#1175 heal's seed, which every save captures: a seed is the
-screen's own Space for the user to adopt, while a held Space
+#1175 heal's seed: a seed is the screen's own Space for the user
+to adopt, while a held Space
 belongs to an arrangement that is coming back. A temporary Space
 (#1790) is kept out of the same writes for the opposite reason —
 it belongs to no arrangement yet — and `save_profile` is the one

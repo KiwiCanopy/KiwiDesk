@@ -125,18 +125,13 @@ extension KiwiCore {
     /// `applyProfileScopedState` first).
     /// `isStarterSetup` is true only for the seed and a Standard's
     /// apply of the Starter, never a user save (#485, #3644).
-    /// `creating` says whether the write makes a new profile, the
-    /// one whole-live write a heal seed joins (#3807).
     func buildProfile(
         name: String,
         modes overrides: [SpaceID: LayoutMode]?,
-        isStarterSetup: Bool,
-        creating: Bool
+        isStarterSetup: Bool
     ) -> Profile {
-        let extra = declaredTemporaries(
-            modes: overrides,
-            creating: creating
-        )
+        // A save over an existing file takes no heal seed (#3807).
+        let extra = declaredTemporaries(modes: overrides, name: name)
         let captured = capturedSpaces(alsoOf: extra)
         let liveSpaces = captured.map(\.id)
         // A caller's modes are filtered to the captured Spaces
@@ -202,15 +197,12 @@ extension KiwiCore {
         let carried = sessionScreenOrder
         let stored = try? profiles.read(name: name)
         if let stored { try refuseStarterSave(stored) }
-        // Saving over a file, even an unreadable one, takes no seed.
-        let creating = !profiles.hasFile(named: name)
         let template = stored == nil ? starterTemplate(named: name) : nil
         guard var existing = stored ?? template else {
             let built = buildProfile(
                 name: name,
                 modes: modes,
-                isStarterSetup: false,
-                creating: creating
+                isStarterSetup: false
             )
             let released = try saveProfile(built)
             // Save as New is deliberate; a Save of an existing
@@ -222,7 +214,7 @@ extension KiwiCore {
             if modes == nil { adoptedWholeLive(name) }
             return released
         }
-        let extra = declaredTemporaries(modes: modes, creating: creating)
+        let extra = declaredTemporaries(modes: modes, name: name)
         existing.carryPins(renamed: renamedSpaces)
         let live = liveMonitorSet
         let count = live.monitors.count
@@ -253,8 +245,7 @@ extension KiwiCore {
         let fresh = buildProfile(
             name: name,
             modes: modes,
-            isStarterSetup: false,
-            creating: creating
+            isStarterSetup: false
         )
         existing.spaces = fresh.spaces
         existing.fallbackSpace = fresh.fallbackSpace

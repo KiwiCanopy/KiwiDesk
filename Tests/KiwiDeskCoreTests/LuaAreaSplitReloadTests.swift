@@ -123,8 +123,7 @@ struct LuaAreaSplitReloadTests {
         let profile = core.buildProfile(
             name: "desk",
             modes: nil,
-            isStarterSetup: false,
-            creating: true
+            isStarterSetup: false
         )
         try #require(
             profile.settings.displayAreas

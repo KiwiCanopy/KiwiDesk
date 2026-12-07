@@ -138,8 +138,7 @@ struct ProfileSaveAsymmetryTests {
         let built = core.buildProfile(
             name: "Work",
             modes: nil,
-            isStarterSetup: false,
-            creating: true
+            isStarterSetup: false
         )
         #expect(built.layers == nil)
         #expect(built.appRules == nil)

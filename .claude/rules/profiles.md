@@ -1540,7 +1540,13 @@ space is healed*. The obligations:
 - **The ledger names the heal's seed, and a declaration retires
   it.** `healedSpaces` is keyed by monitor fingerprint, written
   by the heal file and cleared by the #634 reset
-  (`EmptyDisplayHealSeamTests` ▸ `ledgerHasTwoWriterFiles`). A pin
+  (`EmptyDisplayHealSeamTests` ▸ `ledgerHasTwoWriterFiles`), and
+  a reader asking whether a live Space is still the heal's takes
+  the one `isStandingHealSeed` — unpinned, or pinned to its key
+  and laid out there — never the ledger's values bare, which name
+  a seed long gone or one the user has made theirs
+  (`HealSeedSaveTests` ▸ `repinnedSeedIsSaved`,
+  `movedSeedIsSaved`). A pin
   reset — a re-dock onto the live profile's own set, a config
   reload — keeps the seed's pin, since it is temporary (below),
   so the seed stays on its screen in its own layout
@@ -1564,9 +1570,9 @@ space is healed*. The obligations:
   keeps its pin, a switch or an unplug holds it while it has
   windows, and an empty one deletes itself
   (`HealSeedTemporaryTests`). It joins a profile only by a
-  deliberate act: a `save_profile` that creates the profile (#3807,
-  below), Settings ▸ Spaces' add, or the
-  New Screen Setup window's Use and Copy…, which add the seed the
+  deliberate act: a `save_profile` that creates the profile
+  (#3807, below), Settings ▸ Spaces' add, or the New Screen
+  Setup window's Use and Copy…, which add the seed the
   window drew (`NewScreenSetupScreen.seed`, read through the one
   `newScreenSetupScreens`) — into the file ahead of a load,
   through `addToProfile` where the profile is live. The window
@@ -1781,10 +1787,12 @@ incoming arrangement does not name*. The obligations:
   number — the empty-display heal's seed, a Space chip's New
   Space — comes from the one `KiwiCore.mintedSpaceNumber`, whose
   taken set is every live id, every Space a remembered window
-  will come back to, and every declaration a later apply
-  re-creates; a minting path beside it would file a returning
-  window into its new Space or be re-declared over
-  (`SpaceChipLifecycleRowsTests` ▸ `newSpace`). And "this Space
+  will come back to, every declaration a later apply re-creates
+  and every number the heal's ledger names; a minting path beside
+  it would file a returning window into its new Space, be
+  re-declared over or read as a seed
+  (`SpaceChipLifecycleRowsTests` ▸ `newSpace`,
+  `HealSeedSaveTests` ▸ `mintSkipsTheLedger`). And "this Space
   holds nothing" is the one `spaceHoldsNothing`, which the held
   retire and the chip's Delete both ask (`SpaceChipLifecycleRowsTests`
   ▸ `hiddenWindowHolds`).
@@ -1968,12 +1976,11 @@ in the profile*. The obligations:
   `capturedPins(alsoOf:)` leave it out beside held Spaces; the
   whole-live snapshot takes every one and a draft commit the ones
   its draft lists, which it is about to declare, both through the
-  one `declaredTemporaries(modes:creating:)` — which keeps a heal
-  seed out of a whole-live save over an existing profile, a
-  `creating` the caller decides by `ProfileManager.hasFile(named:)`,
-  never by whether the file read (#3807, `HealSeedSaveTests`); a
-  pin reset an
-  apply or a Save makes keeps its pin through
+  one `declaredTemporaries(modes:name:)`, which alone decides that
+  a whole-live save over a file `ProfileManager.hasFile(named:)`
+  finds, readable or not, leaves the standing heal seeds out
+  (#3807, `HealSeedSaveTests`); a pin reset an apply or a Save
+  makes keeps its pin through
   `keepingPins` (`TemporarySpaceTests` ▸
   `invisibleToArrangementWrites`, `draftCommitWritesItsSpace`).
 - **A switch holds it; a config load never touches it.** Each
@@ -2354,9 +2361,8 @@ to are not the same verb. Keep them apart, in both directions:
   Space — and claims no monitor set. `save_profile` is the
   whole-live snapshot: `persistProfile(named:modes:)` with a nil
   `modes`, which takes `snapshotSpaces` (temporary Spaces in,
-  held out) and ends their temporariness — a heal seed in only
-  where the save creates the profile, never over an existing one
-  (#3807). **The debt either
+  held out) and ends their temporariness, a heal seed's only
+  where it creates the profile (#3807). **The debt either
   owes an open draft hangs off the WRITE, not the caller** —
   `ProfileManager.onCapturedLive`, told which `CapturedWrite` it
   was so the baseline moves for exactly what was written

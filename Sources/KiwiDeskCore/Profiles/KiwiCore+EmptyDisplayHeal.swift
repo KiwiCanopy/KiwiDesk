@@ -136,9 +136,46 @@ extension KiwiCore {
         guard let seed = healedSpaces[display.fingerprint],
             !declared.contains(seed),
             state.workspaces.display(of: seed) == display.id,
-            isTemporary(seed)
+            isStandingHealSeed(seed, key: display.fingerprint)
         else { return nil }
         return seed
+    }
+
+    /// The heal's seeds still standing, every key's (#3807).
+    var standingHealSeeds: Set<SpaceID> {
+        Set(
+            healedSpaces.compactMap { key, seed in
+                isStandingHealSeed(seed, key: key) ? seed : nil
+            }
+        )
+    }
+
+    /// Whether `seed` is still the heal's for `key`: live and
+    /// temporary, and unpinned, or pinned to `key` and laid out
+    /// where `key` answers. One pinned elsewhere or moved off by
+    /// hand is the user's (#3802, #3807).
+    func isStandingHealSeed(_ seed: SpaceID, key: String) -> Bool {
+        guard state.workspaces[seed] != nil, isTemporary(seed) else {
+            return false
+        }
+        switch spacePins[seed] {
+        case nil: return true
+        case key?: return sitsOn(key: key, seed)
+        default: return false
+        }
+    }
+
+    /// Whether `seed`'s screen, or its area, answers to `key`
+    /// (#3517) — on a twin of one fingerprint as well.
+    private func sitsOn(key: String, _ seed: SpaceID) -> Bool {
+        let ws = state.workspaces
+        let host = ws.display(of: seed)
+        return ws.allDisplays.contains {
+            $0.id == host && $0.fingerprint == key
+        }
+            || ws.placement(of: seed).flatMap {
+                ws[placement: $0]?.key.description
+            } == key
     }
 
     private enum EarlierSeed {
@@ -167,16 +204,8 @@ extension KiwiCore {
             // `fingerprint` is a screen's or an area's key (#3517):
             // the seed is on a twin when its own placement answers
             // to the same key on another screen.
-            let ws = state.workspaces
-            let host = ws.display(of: earlier)
-            let onTwin =
-                ws.allDisplays.contains {
-                    $0.id == host && $0.fingerprint == fingerprint
-                }
-                || ws.placement(of: earlier).flatMap {
-                    ws[placement: $0]?.key.description
-                } == fingerprint
-            return onTwin ? .heldByTwin : .absent
+            return sitsOn(key: fingerprint, earlier)
+                ? .heldByTwin : .absent
         default:
             return .absent
         }

@@ -29,8 +29,7 @@ struct CrossSessionArrangementTests: CrossSessionFixture {
         let live = core.buildProfile(
             name: "B",
             modes: nil,
-            isStarterSetup: false,
-            creating: true
+            isStarterSetup: false
         )
         core.profiles.becameLive(live, fits: true)
         var captured = previous([

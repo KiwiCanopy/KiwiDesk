@@ -112,6 +112,7 @@ screen; an empty one goes away with it. **Use** and **Copy…** in
 the [New Screen Setup
 window](user-guide.md#one-profile-on-every-screen-setup) add it to
 the profile; **Later** and closing the window leave it temporary.
+`save_profile` adds it only under a name no profile has.
 :::
 
 Plug the screen back in and a held Space goes back to it with

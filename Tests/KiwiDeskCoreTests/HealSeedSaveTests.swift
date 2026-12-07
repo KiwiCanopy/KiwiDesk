@@ -127,4 +127,39 @@ struct HealSeedSaveTests {
         #expect(!core.isTemporary(seed))
         #expect(fresh.spaces.contains(scratch))
     }
+
+    @Test("a seed the user pinned elsewhere is theirs, and saved")
+    func repinnedSeedIsSaved() throws {
+        let (core, seed) = try soloWithGlasses()
+        core.spacePins[seed] = builtIn.fingerprint
+        #expect(core.isTemporary(seed))
+        #expect(
+            core.execute("save_profile", args: [.string("Solo")])
+                .isSuccess
+        )
+        #expect(try core.profiles.read(name: "Solo").spaces.contains(seed))
+    }
+
+    @Test("a seed moved off its screen by hand is theirs, and saved")
+    func movedSeedIsSaved() throws {
+        let (core, seed) = try soloWithGlasses()
+        #expect(core.spacePins[seed] == glasses.fingerprint)
+        core.state.workspaces.assign(seed, to: builtIn.id)
+        #expect(core.isTemporary(seed))
+        #expect(
+            core.execute("save_profile", args: [.string("Solo")])
+                .isSuccess
+        )
+        #expect(try core.profiles.read(name: "Solo").spaces.contains(seed))
+    }
+
+    @Test("a New Space never takes a gone seed's number")
+    func mintSkipsTheLedger() throws {
+        let (core, _) = try soloWithGlasses()
+        let next = core.mintedSpaceNumber()
+        #expect(core.state.workspaces[next] == nil)
+        // The seed that held `next` is gone; the ledger still names it.
+        core.healedSpaces["gone-screen"] = next
+        #expect(core.mintedSpaceNumber() != next)
+    }
 }
