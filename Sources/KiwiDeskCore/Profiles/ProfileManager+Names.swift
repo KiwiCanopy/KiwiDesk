@@ -18,6 +18,12 @@ extension ProfileManager {
         return "\(base)_\(suffix)"
     }
 
+    /// Whether a profile file answers to `name`, readable or not,
+    /// matched case-insensitively as APFS opens it (#3807).
+    func hasFile(named name: String) -> Bool {
+        list().contains { $0.lowercased() == name.lowercased() }
+    }
+
     /// The name a "Save as New Profile…" writes for `typed`:
     /// trimmed, then made free, so a taken name saves beside it
     /// and never over it; nil where it names no profile. The one

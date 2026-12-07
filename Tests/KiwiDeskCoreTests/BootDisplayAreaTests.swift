@@ -244,7 +244,8 @@ struct BootDisplayAreaTests {
         let profile = core.buildProfile(
             name: "desk",
             modes: nil,
-            isStarterSetup: false
+            isStarterSetup: false,
+            creating: true
         )
         _ = try core.saveProfile(profile)
         core.apply(profile: profile, cause: .explicit)

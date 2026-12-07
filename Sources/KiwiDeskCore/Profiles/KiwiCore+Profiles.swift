@@ -125,16 +125,18 @@ extension KiwiCore {
     /// `applyProfileScopedState` first).
     /// `isStarterSetup` is true only for the seed and a Standard's
     /// apply of the Starter, never a user save (#485, #3644).
+    /// `creating` says whether the write makes a new profile, the
+    /// one whole-live write a heal seed joins (#3807).
     func buildProfile(
         name: String,
         modes overrides: [SpaceID: LayoutMode]?,
-        isStarterSetup: Bool
+        isStarterSetup: Bool,
+        creating: Bool
     ) -> Profile {
-        // The whole-live snapshot takes every temporary Space; a
-        // draft commit only the ones its draft lists — about to
-        // be declared — and a held one neither (#1790).
-        let extra =
-            overrides.map { Set($0.keys) } ?? Set(liveTemporarySpaces)
+        let extra = declaredTemporaries(
+            modes: overrides,
+            creating: creating
+        )
         let captured = capturedSpaces(alsoOf: extra)
         let liveSpaces = captured.map(\.id)
         // A caller's modes are filtered to the captured Spaces
@@ -185,7 +187,8 @@ extension KiwiCore {
     /// `modes` is REQUIRED so every call site chooses (the
     /// `forceRetile` pattern, §5). Nil means capture live —
     /// `save_profile`'s "write down what is on screen", temporary
-    /// Spaces included (#1790); Keep is `keepLayouts`. A Settings
+    /// Spaces included (#1790) — a heal seed only into a profile
+    /// the save creates (#3807); Keep is `keepLayouts`. A Settings
     /// Save passes its draft's modes, dense over the live
     /// spaces, because that write commits what was edited and a
     /// standing temporary layout is not in it (#1179).
@@ -199,12 +202,15 @@ extension KiwiCore {
         let carried = sessionScreenOrder
         let stored = try? profiles.read(name: name)
         if let stored { try refuseStarterSave(stored) }
+        // Saving over a file, even an unreadable one, takes no seed.
+        let creating = !profiles.hasFile(named: name)
         let template = stored == nil ? starterTemplate(named: name) : nil
         guard var existing = stored ?? template else {
             let built = buildProfile(
                 name: name,
                 modes: modes,
-                isStarterSetup: false
+                isStarterSetup: false,
+                creating: creating
             )
             let released = try saveProfile(built)
             // Save as New is deliberate; a Save of an existing
@@ -216,7 +222,7 @@ extension KiwiCore {
             if modes == nil { adoptedWholeLive(name) }
             return released
         }
-        let extra = modes.map { Set($0.keys) } ?? Set(liveTemporarySpaces)
+        let extra = declaredTemporaries(modes: modes, creating: creating)
         existing.carryPins(renamed: renamedSpaces)
         let live = liveMonitorSet
         let count = live.monitors.count
@@ -247,7 +253,8 @@ extension KiwiCore {
         let fresh = buildProfile(
             name: name,
             modes: modes,
-            isStarterSetup: false
+            isStarterSetup: false,
+            creating: creating
         )
         existing.spaces = fresh.spaces
         existing.fallbackSpace = fresh.fallbackSpace
@@ -273,7 +280,7 @@ extension KiwiCore {
     // `copyProfile`) and their shared transform live in
     // `KiwiCore+ProfileEdit.swift` (#18/#82).
 
-    /// The whole-live snapshot wrote every temporary Space into
+    /// The whole-live snapshot wrote the temporary Spaces into
     /// the profile now live, which declares them (#1790); an open
     /// draft's baseline follows the file.
     private func adoptedWholeLive(_ name: String) {

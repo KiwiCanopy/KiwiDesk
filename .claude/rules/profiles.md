@@ -1564,7 +1564,8 @@ space is healed*. The obligations:
   keeps its pin, a switch or an unplug holds it while it has
   windows, and an empty one deletes itself
   (`HealSeedTemporaryTests`). It joins a profile only by a
-  deliberate act: `save_profile`, Settings ▸ Spaces' add, or the
+  deliberate act: a `save_profile` that creates the profile (#3807,
+  below), Settings ▸ Spaces' add, or the
   New Screen Setup window's Use and Copy…, which add the seed the
   window drew (`NewScreenSetupScreen.seed`, read through the one
   `newScreenSetupScreens`) — into the file ahead of a load,
@@ -1966,7 +1967,12 @@ in the profile*. The obligations:
 - **No arrangement write takes it.** `capturedSpaces` and
   `capturedPins(alsoOf:)` leave it out beside held Spaces; the
   whole-live snapshot takes every one and a draft commit the ones
-  its draft lists, which it is about to declare; a pin reset an
+  its draft lists, which it is about to declare, both through the
+  one `declaredTemporaries(modes:creating:)` — which keeps a heal
+  seed out of a whole-live save over an existing profile, a
+  `creating` the caller decides by `ProfileManager.hasFile(named:)`,
+  never by whether the file read (#3807, `HealSeedSaveTests`); a
+  pin reset an
   apply or a Save makes keeps its pin through
   `keepingPins` (`TemporarySpaceTests` ▸
   `invisibleToArrangementWrites`, `draftCommitWritesItsSpace`).
@@ -2348,7 +2354,9 @@ to are not the same verb. Keep them apart, in both directions:
   Space — and claims no monitor set. `save_profile` is the
   whole-live snapshot: `persistProfile(named:modes:)` with a nil
   `modes`, which takes `snapshotSpaces` (temporary Spaces in,
-  held out) and ends their temporariness. **The debt either
+  held out) and ends their temporariness — a heal seed in only
+  where the save creates the profile, never over an existing one
+  (#3807). **The debt either
   owes an open draft hangs off the WRITE, not the caller** —
   `ProfileManager.onCapturedLive`, told which `CapturedWrite` it
   was so the baseline moves for exactly what was written

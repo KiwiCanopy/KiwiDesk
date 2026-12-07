@@ -262,7 +262,8 @@ struct CrossSessionRestoreTests: CrossSessionFixture {
         let other = core.buildProfile(
             name: "Other",
             modes: nil,
-            isStarterSetup: false
+            isStarterSetup: false,
+            creating: true
         )
         core.profiles.becameLive(other, fits: true)
         core.handle(.windowCreated(window(30, "app.zen", "Zen Browser")))

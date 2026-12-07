@@ -127,7 +127,8 @@ struct ScreenFitApplyTests {
         let built = core.buildProfile(
             name: "Copy",
             modes: nil,
-            isStarterSetup: false
+            isStarterSetup: false,
+            creating: true
         )
         #expect(
             built.spaceMonitorMap.view(count: 2)["2"]

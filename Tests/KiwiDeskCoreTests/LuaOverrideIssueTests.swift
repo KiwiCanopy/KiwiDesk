@@ -46,7 +46,8 @@ struct LuaOverrideIssueTests {
         var profile = core.buildProfile(
             name: "desk",
             modes: nil,
-            isStarterSetup: false
+            isStarterSetup: false,
+            creating: true
         )
         profile.settings.kiwishelf.dimFactor = dim
         _ = try core.saveProfile(profile)
@@ -127,7 +128,8 @@ struct LuaOverrideIssueTests {
         var profile = core.buildProfile(
             name: "desk",
             modes: nil,
-            isStarterSetup: false
+            isStarterSetup: false,
+            creating: true
         )
         try #require(profile.declaredSpaces.contains(SpaceID("1")))
         profile.spaceModes[SpaceID("1")] = .monocle
@@ -150,7 +152,8 @@ struct LuaOverrideIssueTests {
         var profile = core.buildProfile(
             name: "desk",
             modes: nil,
-            isStarterSetup: false
+            isStarterSetup: false,
+            creating: true
         )
         profile.floatAutomatically = false
         _ = try core.saveProfile(profile)
@@ -172,7 +175,8 @@ struct LuaOverrideIssueTests {
         var profile = core.buildProfile(
             name: "desk",
             modes: nil,
-            isStarterSetup: false
+            isStarterSetup: false,
+            creating: true
         )
         profile.appRules = AppRuleOverride(rules: [
             "com.example.mail": SpaceID("3")
@@ -225,7 +229,8 @@ struct LuaOverrideIssueTests {
         var profile = core.buildProfile(
             name: "desk",
             modes: nil,
-            isStarterSetup: false
+            isStarterSetup: false,
+            creating: true
         )
         profile.settings.kiwishelf.dimFactor = 0.6
         profile.settings.gapsGlobal = Gaps()

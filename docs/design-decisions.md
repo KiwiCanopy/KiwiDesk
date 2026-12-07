@@ -25028,6 +25028,18 @@ did not ask for and a Space they placed. Making the seed a third
 kind of Space was refused: the temporary state already says
 everything the seed needs, and a third state is what #1790 ruled
 out.
+
+**A whole-live save takes the seed only into a profile it creates
+([#3807](https://github.com/KiwiCanopy/KiwiDesk/issues/3807),
+owner 2026-12-07).** `save_profile` under a name no profile has
+makes a new arrangement out of what is on screen, so the seed's
+screen is part of it. Saving over the live profile, or over any other
+existing one, writes down a profile the user already chose for
+fewer screens: taking the seed there is the leak #3802 closed,
+through the one door it left open — a user who plugged in a screen
+for an hour and saved their usual profile would find its Space
+there for good. Other temporary Spaces keep #1790's capture, since
+the user made each of them; only the heal's seed is KiwiDesk's.
 :::
 
 **[Principle]**
@@ -25363,6 +25375,14 @@ saying "write down what is on screen" is the deliberate act, so
 the Spaces it writes stop being temporary in the same step. Keep
 never takes one; that is the other half of the #1179 re-ruling
 above.
+
+:::unreleased
+A save over an existing profile leaves out the #1175 heal's seed,
+which a new profile alone takes
+([#3807](https://github.com/KiwiCanopy/KiwiDesk/issues/3807)):
+the seed answers a screen nobody chose an arrangement for, and the
+seed's entry argues it.
+:::
 
 **A switch holds it like any Space; a config load never touches
 it.** A switch to another profile or to a composed Standard — Load

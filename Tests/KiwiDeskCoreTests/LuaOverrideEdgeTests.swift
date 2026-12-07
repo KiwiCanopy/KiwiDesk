@@ -60,7 +60,8 @@ struct LuaOverrideEdgeTests {
         let profile = core.buildProfile(
             name: "desk",
             modes: nil,
-            isStarterSetup: false
+            isStarterSetup: false,
+            creating: true
         )
         try #require(profile.focusWrap == nil)
         _ = try core.saveProfile(profile)

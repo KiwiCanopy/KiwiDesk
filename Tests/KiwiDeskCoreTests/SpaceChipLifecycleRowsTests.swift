@@ -212,7 +212,8 @@ struct SpaceChipLifecycleRowsTests {
         let profile = core.buildProfile(
             name: "p",
             modes: nil,
-            isStarterSetup: false
+            isStarterSetup: false,
+            creating: true
         )
         try core.profiles.save(profile)
         core.profiles.becameLive(profile, fits: true)

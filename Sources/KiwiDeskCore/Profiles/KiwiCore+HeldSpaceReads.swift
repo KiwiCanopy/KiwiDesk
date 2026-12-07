@@ -90,6 +90,19 @@ extension KiwiCore {
         }
     }
 
+    /// The temporary Spaces a write declares: a draft commit's
+    /// own, `modes`' keys; the whole-live snapshot's every one,
+    /// but a heal seed only into a profile it creates (#1790,
+    /// #3807).
+    func declaredTemporaries(
+        modes: [SpaceID: LayoutMode]?,
+        creating: Bool
+    ) -> Set<SpaceID> {
+        if let modes { return Set(modes.keys) }
+        let live = Set(liveTemporarySpaces)
+        return creating ? live : live.subtracting(healedSpaces.values)
+    }
+
     /// The live Spaces the whole-live snapshot writes: every one
     /// but a held Space, temporary ones included (#1790).
     var snapshotSpaces: [Space] {
