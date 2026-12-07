@@ -9,7 +9,9 @@ import CoreGraphics
 /// edge. Scrolling re-packs and monocle centre on their own
 /// (#677), and grid keeps the slot's floor. A ceiling's slack
 /// in stack, bsp and grid is `SplitCeiling`'s, shared out first
-/// (#3217).
+/// (#3217). Under plates (#3808) the inward pass places only what
+/// no plate takes: a refusal on a forced pass, which plates
+/// nothing, until the next ordinary pass plates it.
 /// It runs on the frames the retile ISSUES
 /// (`TilingEngine.placedFrames`), never on the slots — the two
 /// sets and who reads which are state-and-layout.md's (#934).

@@ -121,7 +121,7 @@ final class DeferredTasks {
         /// The ordinary pass an explicit apply owes, once its
         /// asks are answered (#2785). Ambient: it coalesces every
         /// apply, whoever made it.
-        case applyHealPass
+        case applySettlePass
 
         /// Whether a body in this slot runs as its scheduler's
         /// motion, late (#804 ▸ Ruling 2), or always as ambient
@@ -144,7 +144,7 @@ final class DeferredTasks {
                 .monitorSettle, .crossSessionSettle, .crossSessionClose,
                 .menuBarRevealReturn, .hyperRemap, .visionMask,
                 .visionHold, .pocketHold, .pocketLight,
-                .applyHealPass:
+                .applySettlePass:
                 return false
             }
         }

@@ -5,9 +5,9 @@ import Testing
 /// the pass it runs, and the body's own re-arm, nowhere else. The
 /// arm must read the pass that RUNS, since a held apply is paid by
 /// a later plain `retile()` the motion gate merged it into (#804).
-/// The behavioural half is `ApplyHealPassTests`.
-@Suite("Apply heal pass needle (#2785)")
-struct ApplyHealPassNeedleTests {
+/// The behavioural half is `ApplySettlePassTests`.
+@Suite("Apply settle pass needle (#2785)")
+struct ApplySettlePassNeedleTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
 
@@ -22,7 +22,7 @@ struct ApplyHealPassNeedleTests {
             )
             let calls = SourceScan.callSites(
                 in: source,
-                for: "oweApplyHealPass"
+                for: "oweApplySettlePass"
             ).count
             if calls > 0 { sites[file.lastPathComponent] = calls }
         }
@@ -31,7 +31,7 @@ struct ApplyHealPassNeedleTests {
         #expect(
             sites == [
                 "KiwiCore+Retile.swift": 1,
-                "KiwiCore+ApplyHealPass.swift": 2,
+                "KiwiCore+ApplySettlePass.swift": 2,
                 "KiwiCore+HealStandDown.swift": 1,
             ]
         )
@@ -48,7 +48,7 @@ struct ApplyHealPassNeedleTests {
         // pass: a held apply arms early and a merged one never.
         let running = try #require(retile.range(of: "let pass = run.pass"))
         let arm = try #require(
-            retile.range(of: "if pass.probes { oweApplyHealPass() }")
+            retile.range(of: "if pass.probes { oweApplySettlePass() }")
         )
         #expect(running.lowerBound < arm.lowerBound)
     }

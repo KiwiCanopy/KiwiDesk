@@ -112,4 +112,27 @@ struct MotionGateOwedWriteTests {
         #expect(!heldInside)
         #expect(gate.holdsNow)
     }
+
+    /// A cell plate's landing (#3808) runs while the hand moves,
+    /// as a switch does, yet reads as no switch, so its instant
+    /// asks still owe the #677 settle probe.
+    @Test("a watched play admits but is no switch")
+    func watchedPlayIsNoSwitch() {
+        let gate = gate(moving: true)
+        let pass = MotionGate.Owed(
+            animated: nil,
+            pass: .event,
+            newlyCreatedWindow: nil,
+            sizing: .mayInstantSize
+        )
+        var admitted: MotionGate.Owed?
+        var switching = true
+        gate.exemptingWatchedPlay {
+            admitted = gate.admit(pass)
+            switching = gate.isSwitching
+        }
+        #expect(admitted == pass)
+        #expect(!switching)
+        #expect(gate.admit(pass) == nil)
+    }
 }

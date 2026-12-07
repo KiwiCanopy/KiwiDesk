@@ -18,23 +18,31 @@ extension KiwiCore {
 
     /// One window's effective minimum on `axis`: its layout's
     /// `min_window_size` (`minWindowSize(of:)`) raised by the
-    /// window's learned app-enforced bound (#677).
+    /// window's learned app-enforced bound (#677), save a plated
+    /// window's, which is the configured value alone (#3808).
     func effectiveMinSize(
         of id: WindowID,
         axis: String
     ) -> Double {
-        max(
+        guard !tilesInPlatingLayout(id) else {
+            return Double(minWindowSize(of: id).on(axis: axis))
+        }
+        return max(
             Double(minWindowSize(of: id).on(axis: axis)),
             learnedMinSize(of: id, axis: axis)
         )
     }
 
     /// The floor a clamp stops at on `axis`: the effective minimum
-    /// raised to the window's least refusal there (#2774), the
-    /// clamp twin of `LayoutContext.plannedFloor`: a floor input
-    /// joins both, or a weight step crosses the whole split (#2967).
+    /// raised to the window's least refusal there (#2774). A
+    /// plated window's is `min_window_size`, the floor its layout
+    /// draws at (#3808), or a weight step crosses the whole split
+    /// (#2967).
     func plannedMinSize(of id: WindowID, axis: String) -> Double {
-        max(
+        guard !tilesInPlatingLayout(id) else {
+            return effectiveMinSize(of: id, axis: axis)
+        }
+        return max(
             effectiveMinSize(of: id, axis: axis),
             refusedMinSize(of: id, axis: axis)
         )
@@ -148,6 +156,11 @@ extension KiwiCore {
     ) -> (size: Double, carrier: WindowID?) {
         var size = Double(minWindowSize(in: space).on(axis: axis))
         var carrier: WindowID? = nil
+        // A plating layout draws every member at the configured
+        // floor (#3808).
+        if CellPlates.applies(to: state.placementMode(of: space)) {
+            return (size, carrier)
+        }
         for member in members {
             let min = learned(member)
             if min > size {

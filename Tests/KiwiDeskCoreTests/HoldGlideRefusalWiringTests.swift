@@ -109,26 +109,6 @@ struct HoldGlideRefusalWiringTests {
         #expect(refusals.count == 1)
     }
 
-    @Test("A retile's cue during a glide still draws (#3017)")
-    func retileDuringGlideCues() throws {
-        let f = try HoldGlideFixture(
-            body: #"KiwiDesk.resize("x", -50)"#
-        )
-        f.seedBspPair()
-        var refusals: [ResizeRefusal] = []
-        f.core.borders.onResizeRefusal = { refusals.append($0) }
-        f.registrar.press(keyCode: f.combo.keyCode)
-        try f.beginGlide()
-        #expect(f.core.keys.isGliding)
-        f.core.refuseFloorUnfitAtRetile(
-            WindowID(1),
-            anchor: WindowID(2),
-            axis: "x"
-        )
-        #expect(refusals.count == 1)
-        #expect(f.core.keys.isGliding)
-    }
-
     @Test("A press refused at the wall arms nothing")
     func refusedPressNeverArms() throws {
         // A floating window already at the minimum: the shrink

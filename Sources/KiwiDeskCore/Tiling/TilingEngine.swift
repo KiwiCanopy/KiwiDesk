@@ -126,6 +126,9 @@ public final class TilingEngine {
     /// (#2235): recorded inside the pass, so a reader sees the run
     /// the screen shows, the pass's forced floors included.
     var runCovers: [SpaceID: RunCover] = [:]
+    /// Plated cells per Space, and the plate motion (#3808).
+    var cellPlates: [SpaceID: [WindowID: CGRect]] = [:]
+    var plateLedger = PlateLedger()
 
     /// Original frames of floating windows parked off-screen by
     /// `stashInactive`, keyed by window. Engine-owned, transient,

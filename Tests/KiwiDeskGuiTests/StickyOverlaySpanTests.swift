@@ -48,6 +48,18 @@ struct StickyOverlaySpanTests {
         #expect(literal?.contains(".transient") == true)
     }
 
+    /// A cell plate stands over its window's cell (#3808), so it
+    /// stays on that window's Desktop and slides away with it.
+    @Test("a cell plate stays on its window's Desktop")
+    func cellPlateStaysOnItsDesktop() throws {
+        let literal = try behaviorLiteral(
+            "Sources/KiwiDeskCore/Borders/CellPlateOverlay.swift"
+        )
+        #expect(literal != nil)
+        #expect(literal?.contains(".canJoinAllSpaces") == false)
+        #expect(literal?.contains(".transient") == true)
+    }
+
     /// An overflow mark rides a run's edge window (#2235), so it
     /// takes the ring's rule: on its window's Desktop, every
     /// Desktop only while that window is carried.

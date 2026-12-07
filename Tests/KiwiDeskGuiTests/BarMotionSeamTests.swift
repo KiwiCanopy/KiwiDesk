@@ -19,7 +19,7 @@ import Testing
 /// #1229's overview panel the next one — was never scanned at
 /// all. Measured 2026-09-06, every needle below occurs in
 /// exactly four files Core-wide, so scanning all of it costs one
-/// walk and closes both holes; `allowed` carries the three that
+/// walk and closes both holes; `allowed` carries the files that
 /// are not `BarMotion`.
 @Suite("Core motion routing (#1078)")
 struct BarMotionSeamTests {
@@ -81,6 +81,8 @@ struct BarMotionSeamTests {
             "animates only under StickyMarkOverlay's gate",
         "SizeLimitOverlay.swift":
             "gates at its own site; borders.md owns it",
+        "CellPlateOverlay.swift":
+            "gates at its own site (#3808); borders.md owns it",
     ]
 
     private static func stripped(_ home: String) throws -> String {

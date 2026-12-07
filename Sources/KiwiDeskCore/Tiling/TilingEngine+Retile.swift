@@ -43,6 +43,7 @@ extension TilingEngine {
             // The issued set, not the slots (#934), recording what
             // each scrolled run draws (#2235).
             runCovers = [:]
+            cellPlates = [:]
             let frames = placedFrames(state: state, recordingCovers: true)
             // The #45 invariant, enforced here because the routing
             // guard counts occurrences, not combinations: a newcomer

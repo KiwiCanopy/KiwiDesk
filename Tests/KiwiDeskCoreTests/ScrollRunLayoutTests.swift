@@ -69,9 +69,12 @@ struct ScrollRunLayoutTests {
         #expect(held[ids[0]] == fresh[ids[0]])
     }
 
-    @Test("A learned floor larger than the zone is shown alone")
-    func learnedFloorAlone() throws {
+    @Test("A learned floor larger than the zone leaves the run")
+    func learnedFloorKeepsTheRun() throws {
+        // An app's minimum plates its cell, never reshapes the
+        // run (#3808).
         var ctx = context(focused: ids[2])
+        let bare = StackLayout().calculateGeometry(for: tiled, in: ctx)
         ctx.sizeBounds = [
             ids[2]: EffectiveSizeBound(height: [
                 .init(asked: 250, answered: 900),
@@ -79,10 +82,8 @@ struct ScrollRunLayoutTests {
             ])
         ]
         let frames = StackLayout().calculateGeometry(for: tiled, in: ctx)
-        let alone = try #require(frames[ids[2]])
-        #expect(abs(alone.height - 780) < 0.01)
-        #expect(isParked(frames[ids[1]]))
-        #expect(isParked(frames[ids[3]]))
+        #expect(frames == bare)
+        #expect((frames[ids[2]]?.height ?? 0) < 780)
     }
 
     /// The device case: an app whose minimum exceeds the slot

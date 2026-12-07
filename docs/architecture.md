@@ -96,12 +96,17 @@ learned as that window's **effective bound** (#677): the refused
 target is no longer re-issued, and Scrolling/Monocle place the
 residue (re-pack / center) from the learned answer. A second ask,
 sent the moment the first entry confirms, corroborates the bound
-(#1439). BSP and Stack move their stored split ratio at retile to
-draw a corroborated floor; where the floors cannot share the span,
-the frame the retile issues lands inward of the slot (#934). A
-side whose every window is at its learned maximum gives its slack
-to a neighbour on the issued frames too (#3217); the slots readers
-classify against stay the layout's own.
+(#1439). A side whose every window is at its learned maximum
+gives its slack to a neighbour on the frames the retile issues
+(#3217); the slots readers classify against stay the layout's own.
+
+:::unreleased
+In BSP, Stack, Track and Grid a learned minimum moves no stored
+ratio, count or track: a cell smaller than its window's minimum
+is plated on the issued frames — the window parks, or opens over
+its cell while focused — and the plate overlay draws in the
+retile's tail (`CellPlates`, `KiwiCore+CellPlates`, #3808).
+:::
 
 **Tab reconciliation** (step 2):
 

@@ -102,29 +102,16 @@ extension KiwiCore {
     /// production caller of `borders.onResizeRefusal`, which is
     /// what makes "a refusal stops the run" structural rather than a
     /// line to remember.
-    ///
-    /// `fromPress` is false for the one refusal a RETILE draws
-    /// (#934, the split heal's unfit floor): the pills and the
-    /// border report, without the glide note (no hold to end)
-    /// or the bump (no trier); the sound keeps its own gate,
-    /// which already requires a press in flight.
-    func cueResizeRefusal(
-        _ refusal: ResizeRefusal,
-        fromPress: Bool = true
-    ) {
+    func cueResizeRefusal(_ refusal: ResizeRefusal) {
         // A hold stops silently at any limit; a press cues (#3017).
         let pressed =
             keys.isFiring || tiler.applier.fixedSizeDoor.reportingPress
-        let silent = fromPress && keys.holdGlide.isGliding && !pressed
-        if fromPress {
-            keys.noteResizeRefusal()
-        }
+        let silent = keys.holdGlide.isGliding && !pressed
+        keys.noteResizeRefusal()
         if silent { return }
         borders.onResizeRefusal(refusal)
         if let direction = refusal.bumpDirection {
-            if fromPress {
-                flashDeadEnd(refusal.window, direction: direction)
-            }
+            flashDeadEnd(refusal.window, direction: direction)
         }
         soundIfDrawn(
             flashSizeLimitPill(

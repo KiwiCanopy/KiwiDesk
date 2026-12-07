@@ -62,6 +62,7 @@ extension KiwiCore {
         // A retire here names what it changed, a follow's two (#3063).
         refillVision(retiling: false)  // #3064
         let retired = retireEndedFills()  // #2448
+        armPlateMotion()  // #3808
         // Ambient motion waits for the hand to rest (#804): the pass
         // is owed and re-run then; state, bars and rings move now.
         let asked = MotionGate.Owed(
@@ -106,12 +107,8 @@ extension KiwiCore {
         // The heal and the render read one forced-pass verdict
         // (#1055/#1355): a pre-render consumer of `layoutInput`
         // that probes past bounds joins this scope.
-        // The split stores ride the same heal (#934/#1430): a
-        // bsp ratio or the master ratio is moved so a side
-        // draws its members' learned floor.
         tiler.withForcedPass(pass.probes) {
             healTrackSessionWeights()
-            healSplitFloors()
         }
         // A space entering floating mode inherits the previous
         // layout's frames (#1177): seed the out-of-bounds members
@@ -160,13 +157,15 @@ extension KiwiCore {
         }
         _ = tiler.takePendingBoundPlacement()
         // The heal stood down on an apply's probe (#2785).
-        if pass.probes { oweApplyHealPass() }
+        if pass.probes { oweApplySettlePass() }
         // An ended float Maximize gets its frame back here (#3036).
         payMaximizedFloatReturns()
         // The window changing state hides its ring until it lands,
         // a held pass's included (#2676).
         holdRingForStateChange(stateChange)
         narrateCorroborationProbes()
+        // The plates follow the pass (#3808).
+        updateCellPlates()
         // Scrolling reads back its own last rest (#66); other
         // modes never write `scrollRest`, so this is a no-op
         // for them.

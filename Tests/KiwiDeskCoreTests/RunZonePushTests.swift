@@ -174,22 +174,6 @@ struct RunZonePushTests {
         #expect(last.visible == 2..<4)
     }
 
-    @Test("A lone pull stops at a window that does not fit, never skipping")
-    func pullStopsAtTheFirstMisfit() throws {
-        // Window 1 waits with a learned 800-pt floor: it cannot fit
-        // beside window 2, and window 3 is not taken in its place.
-        var held = lone()
-        held.sizeBounds[ids[0]] = EffectiveSizeBound(width: [
-            .init(asked: 50, answered: 800)
-        ])
-        let press = try #require(
-            zone.press(ids[1], by: -1, toward: .start, in: held)
-        )
-        #expect(!press.movesRun)
-        #expect(press.visible == nil)
-        #expect(press.sizes.isEmpty)
-    }
-
     @Test("A pull judges a waiting window at its floor, not its length")
     func pullJudgesTheFloor() throws {
         // Window 1 waits holding 800: at its 300 floor it fits, and

@@ -1944,8 +1944,8 @@ editing here:
   list of the modes it leaves or
   enters (#2541, the #458 reseed). A layout whose stored ratios
   sit beside a run — BSP's chain (#2542) — routes every ratio door
-  (the keyboard press, the mouse drag, the capped writer, the
-  floor heal) through the run first: a press or drag along the
+  (the keyboard press, the mouse drag, the capped writer)
+  through the run first: a press or drag along the
   chain takes the run's step through the one `resizeBspChain`, and a
   side classifier counts the chain as one block at its region
   through `BspSplit.sides(…, chain:)`, never its members' slots,
@@ -2083,43 +2083,62 @@ editing here:
   un-forced skip treats the refused target as "already there"
   (ends the endless re-issue) and the layouts place the residue
   (scrolling re-packs, monocle and a lone scrolling window
-  center, bsp and stack land a floor's residue inward through
-  `SplitOverflow.placed` on the issued frames, #934). Every
-  SIZING reader — a run planning its members along its axis
-  (`LayoutContext.plannedFloor`), a resize clamp, the split and
-  track floor heals, the float resize (`plannedMinSize`) — reads a
-  window no smaller than its least refusal: the least answer
-  among its entries that answered more than `refusalMargin` above
-  their ask (`EffectiveSizeBound.refusedFloor`), stood down on a
-  forced pass, so an app that answers each span differently
-  scrolls the run or moves the split rather than landing inward
-  over a neighbour (#2774, `RunAskedFloorTests`,
-  `RunPressFloorTests`, `SplitFloorRefusalHealTests`). A SHAPE
-  decision — how many tracks or cells exist (Grid's cap, Track's
-  `geometricCap`), how thick a BSP count chain is (#2542) — keeps
-  `shapeFloor`'s corroborated reading, since one refusal there
-  would remove a track for good; so do the readers bound to a
-  shape's own floor, Track's across-track heal and its press
-  clamp (the cap's reading, #1355) and Grid's track floors,
-  which a refusal leaves overlapping until it corroborates. BSP's
-  learned overflow — the run cut where learned floors cannot fit,
-  its thickness included (#3794) — reads `LayoutContext.bspFloor`,
-  `learnedFloor` in the forced pass and the normal one alike,
-  never `shapeFloor`, or the layout flips between split and run
-  on every apply; and the layout and the split heal take the
-  least length of a tail of windows from the one
-  `BspLayout.tailMinimum`, never a fold of their own
-  (`BspLearnedRunTests`, `BspLearnedRunWiringTests`). The
+  center, and the split layouts plate a cell too small for its
+  window, below; `SplitOverflow.placed` places what residue is
+  left on the issued frames, #934).
+  **In a layout that plates — the one
+  `CellPlates.applies(to:)` — an app's minimum never moves a
+  cut, a count, a ratio or a track (#3808)**: every reader of
+  the shape or the sizing there — BSP's count trigger and chain
+  thickness, a run's plan (`RunZone`), Grid's cap and track
+  floors, Track's `geometricCap` and track-floor heal, and the
+  press clamp (`effectiveMinSize` and `plannedMinSize`, through
+  `tilesInPlatingLayout`) — reads `min_window_size` alone.
+  Whether a cell shows its window is the one `CellPlates.cells` verdict
+  against `LayoutContext.plateFloor` — the corroborated learned
+  floor raised to the least refusal (#2774), and the setting
+  on a forced pass, which asks every window at its cell so an
+  apply never leaves one plated, and for a traveler (#944). The issued frames
+  (`CellPlates.resolve`), every reader of what a pass parks
+  (`TilingEngine.platedParked`, beside `RunCover`) and the
+  plate overlay take that verdict; a new reader asking whether a
+  window shows in its cell takes it too, never a floor compare
+  of its own, and a new layout that plates joins
+  `CellPlates.applies` rather than a mode list beside it
+  (`CellPlatesTests`, `PlateOpeningTests`,
+  `ResizeRefusalAppBoundTests` ▸ `platedFloorIsTheSettings`).
+  A plated window parks under its plate, or, while it holds the
+  global focus, opens at its own size through the pure
+  `PlateOpening.frame`; which window opens is the one
+  `LayoutContext.plateOpener`, and the overlay draws a plate for
+  every plated window the pass did not open, never a focus read
+  of its own. A change between live, parked and open
+  is held on the window's last frame until its plate covers it
+  (`TilingEngine+PlateMotion`, the timing `BriefPocketPlan`'s),
+  and a window under a hold takes no corroboration probe, since
+  a resize would show past its plate. A forced pass holds and
+  plays nothing, and the pass a play's cover releases runs past
+  the motion gate through `MotionGate.exemptingWatchedPlay`,
+  since the user is watching it, never `exemptingSwitch`, which
+  would forgo the settle probe its instant asks owe
+  (`MotionGateOwedWriteTests` ▸ `watchedPlayIsNoSwitch`). The plate
+  panel stays on its window's Desktop (`StickyOverlaySpanTests`
+  ▸ `cellPlateStaysOnItsDesktop`). A new per-window plate record
+  is a `PlateLedger` dictionary, which `forgetPlate`,
+  `rekeyPlate` and the recording pass's `sweepPlates` reach
+  (`PlateLedgerTests`); the engine's gone, rekey and stash
+  paths call the first two.
+  Outside those layouts — Floating and Scrolling — a SIZING
+  reader (`plannedMinSize`) reads a window no smaller than its
+  least refusal: the least answer among its entries that
+  answered more than `refusalMargin` above their ask
+  (`EffectiveSizeBound.refusedFloor`). The
   corroborated reading never emits: keep
   it out of `consumedWidth/Height`, `explains` and `centered`.
   The trade: a window is never asked below its refusal again,
   so only what drops the entry lowers it — a forced pass, an
-  eviction, the gesture sweep, a forget — and a healed ratio
-  keeps its value until a press or a sizing reset moves it; a
-  refusal learned under another layout counts here too; a shown
-  member asked above its floor and refused again still lands
-  inward, by at most the spread of its answers, and a
-  member outside any run keeps #934's inward residue. And only
+  eviction, the gesture sweep, a forget — and a refusal learned
+  under another layout counts here too. And only
   a SETTLED read — the retile-time gate, the
   settle probe — may clear learning on a compliance (#1049): a
   raw echo's compliance can be the transient half of an app's
@@ -2493,7 +2512,8 @@ editing here:
   the keyboard path refused. The writers clamp each side at its
   members'
   effective minimums (`min_window_size`, raised by a #677
-  learned bound) and cue a truncated attempt — a pill on each end
+  learned bound outside a layout that plates, #3808) and cue a
+  truncated attempt — a pill on each end
   (the trier names the reason, the blocker marks itself), the
   bounce on the trier
   (`ResizeSizeLimitFeedbackTests`,
@@ -2515,12 +2535,13 @@ editing here:
   A run's weight step goes through `RunZone.checkedWeight`, which
   judges it against the render's split, since a step that flips
   between the whole split and floor-and-share redraws every share
-  (#2967, `RunZoneCrossingTests`), and against the drawn move: a
+  (#2967, `RunZonePressPropertyTests`), and against the drawn
+  move: a
   run press takes a false `StackLayout.weightSpent` as room to
   move only where the step's drawn change clears
   `RunZone.unchangedTolerance`, and answers a smaller one as the
-  weight's limit (#3634, `RunZoneCrossingTests` ▸
-  `clampedStepIsTheLimit`). A Track or whole-zone weight writer takes
+  weight's limit (#3634, `RunZonePressPropertyTests`). A Track
+  or whole-zone weight writer takes
   that verdict from `WeightStepOutcome.spent` and never the bare
   `StackLayout.weightSpent(_:by:)`: the outcome judges by the span's
   share, a run press by the render's redraw, and each caller takes
@@ -2528,8 +2549,8 @@ editing here:
   new writer calling the bare compare is review's, since nothing
   scans for it. A whole-zone
   writer clamps its step at floors no lower than the ones `fitsWhole` plans —
-  `KiwiCore.plannedMinSize`, the clamp twin of
-  `LayoutContext.plannedFloor` — so a floor input joins both, or a
+  `KiwiCore.plannedMinSize`, the clamp twin of the floor
+  `RunZone` plans at — so a floor input joins both, or a
   step crosses the split; a Grid's fixed cells are exempt, since a
   zone that fits whole draws them (`RunZone.drawsSlots`). The
   Stack writer is guarded (`ZoneWeightDoorTests`); the Track and
@@ -2571,44 +2592,29 @@ editing here:
   writes the store: Grid's track weights (#763), whose cascade
   is judged on EQUAL cells (`GridLayout.shape`) and whose floors
   are `GridLayout.trackFloors` drawn by `GridTracks.lengths`,
-  standing down on a forced pass (`GridTracksTests`,
-  `SplitOverflowTests` ▸ `gridWidensTheColumn`). Every reader of
-  Grid's shape — the render, the overflow run, the resize — asks
-  `GridLayout.shape(for:in:)` with the Space's tiled windows,
-  whose cap is their largest learned floor (#2687), while the pile
-  check stays on `min_window_size` alone; the count door takes its
-  floor as a required argument, so no reader re-derives the cap
-  from a count (`GridHealTests`); the cap's floor survives the
-  gesture that resizes the window setting it (#2706, the #677
-  bullet's gesture sweep). A store taking
+  (`GridTracksTests`, `SplitOverflowTests` ▸
+  `gridKeepsTheColumn`). Every reader of Grid's shape — the
+  render, the overflow run, the resize — asks
+  `GridLayout.shape(for:in:)`, whose cap fits `min_window_size`
+  and no learned floor (#3808, above). A store taking
   that answer states both halves, and a press on it solves
   against the same render.
   `TrackWeightHealTests` pins the wiring, `WeightHealTests`
   the math; the ruling and the stack-zone residue are in
-  `docs/design-decisions.md`. **The split stores joined that
-  heal with #934/#1430**: `healSplitFloors`, beside the track
-  heal inside the same forced-pass scope, moves a bsp split
-  ratio or the stack master ratio so a side draws its members'
-  LEARNED floor — `SplitDomain.healedRatio` is the math, the
-  `flooredWeights` shape, judging the stored ratio where the
-  render pins it and sinking a side only for a learned floor or a
-  refusal (#2774),
-  since the global floor is the render clamp's (#383) — written
-  through the capped writers with NO focus, so the write clamps
-  like a press and cues nothing, over the LOCAL members and the
-  render's own `layoutInput`. A heal side holding splits that
-  heal after it reserves their margins in the floor it hands
-  `BspLayout.restMinimum`, two per window, so each nested heal
-  keeps room to spare; the press caps stay unmargined (#3790,
-  `SplitFloorHealWiringTests` ▸ `nestedPairFitsAfterOuterHeal`,
-  `sameAxisChainFits`). The heal stands down on an apply's
+  `docs/design-decisions.md`. **No split store heals to an
+  app's minimum (#3808)**: a BSP ratio and the Stack master ratio
+  move only for a press, a drag or a sizing reset, and a window
+  whose minimum its cell cannot hold is plated (above). A heal
+  that writes a ratio, a count or a track size for a learned
+  floor in a layout that plates is a new ruling, not a fix. The
+  heal stands down on an apply's
   probe, so an explicit apply owes one ordinary pass once every
   window has answered its asks: `retile` arms it for every probing
-  pass that runs through the one `oweApplyHealPass`, the body
+  pass that runs through the one `oweApplySettlePass`, the body
   re-arms only through it until two looks a delay apart find no
   tracked window moving, and an apply door arms nothing of its
-  own, or a Save with every bound learned keeps the reseeded ratio
-  until an unrelated event (#2785, `ApplyHealPassTests`). A
+  own, or a Save keeps the reseeded weights until an unrelated
+  event (#2785, `ApplySettlePassTests`). A
   per-Space session-store heal asks the one `healStandsDown`
   before it writes, so it never writes from a membership a
   Desktop switch mixed: inside the switch grace it stands down
@@ -2616,41 +2622,32 @@ editing here:
   shown Desktop hosts — read through the one batch seam
   `DesktopMemory.readOffShown` — it stands down until the member
   goes; the gate never decides membership (#2907,
-  `HealStandDownTests`). The scan holds the two heal files that
-  exist, so a new heal file asking the gate is review's
-  (`HealStandDownSeamTests`). A floor the yield cannot fit is
-  the `unfit` verdict: cued ONCE per (space, axis, window)
-  episode with the neighbour-minimum pill on the overhanging
-  window, the memo in `KiwiCore.splitFloorCues` re-armed when
-  the window fits again or its bound is forgotten, and the
-  frame lands INWARD through the one `SplitOverflow.placed`
-  post-pass on the frames the retile ISSUES
-  (`TilingEngine.placedFrames`), never inside the layout
-  algorithms, which stay pure — and that cue takes the pill
-  funnel's retile door (`refuseFloorUnfitAtRetile`, `fromPress:
-  false`): the pills and the border report without a press's
-  glide note or bump (the sound keeps the speaker's own
-  press-in-flight gate), and only for a space shown this pass,
-  since a pill draws on a window. **A pass now produces
+  `HealStandDownTests`). The scan holds only the heal files it
+  names, so a new heal file asking the gate is review's
+  (`HealStandDownSeamTests`). A refusal cue is a press's alone:
+  a retile plates what does not fit and draws no pill. The
+  residue and the plates land on the frames the retile ISSUES
+  (`TilingEngine.placedFrames`, through `SplitOverflow.placed`
+  and `CellPlates.resolve`), never inside the layout
+  algorithms, which stay pure. **A pass produces
   TWO frame sets, and a new reader says which it takes**: a
   reader that CLASSIFIES slots — a side, a drop target, a
   neighbour, a cascade order — keeps `calculatedFrames`, and one
   that acts on where a window IS — a cue drawn on it, the
   unsolicited-resize check — takes `placedFrames`, because an
-  inward frame overlaps its neighbour by construction and a
-  classifier handed it reads a pile (`BspSplit.sides` dropped
-  both windows of the first unfit pair that way), while a cue
-  handed the slot draws beside the window.
+  inward or opened frame overlaps its neighbour by construction
+  and a parked one sits at the hide corner, so a classifier
+  handed either reads a pile (`BspSplit.sides` dropped both
+  windows of an overlapping pair that way), while a cue handed
+  the slot draws beside the window.
   `FrameSetReaderCensusTests`' `allowed` map is the one copy of
   who reads which and why. The issued set carries one float, a
   maximized one's fill (#3036), so a new issued-set reader rules on
   that entry rather than reading every key as a tile. The stack
-  zone's own shares stay out (#944). `SplitFloorHealTests` holds the math,
-  `SplitOverflowTests` the post-pass, `SplitFloorHealWiringTests`
-  the retile wiring and the traveler stand-down,
-  `SplitFloorCueTests` the cue and the inward landing over a
-  real core, `SplitFloorHealNeedleTests` the routing; the
-  ruling is in `docs/design-decisions.md`.
+  zone's own shares stay out (#944). `SplitOverflowTests` holds
+  the post-pass and `CellPlatesTests` the plates; the ruling is
+  `docs/design-decisions.md` ▸ *An app's minimum plates a cell,
+  never moves a cut*.
   **A learned CEILING's slack is shared on the same issued
   frames, never in a store (#3217)**: `SplitCeiling`, called from
   inside `SplitOverflow.placed` ahead of the inward pass, lets a
@@ -2674,32 +2671,25 @@ editing here:
   yielder — the accepted residue (`SplitCeilingTests`,
   `SplitCeilingLayoutTests`, `SplitCeilingShareTests` ▸
   `wiredIntoIssuedFrames`, `FrameSetReaderCensusTests`).
-  And the AUTOMATIC track count is
-  derived from the members' corroborated floors on the cross
-  axis, never from `min_window_size` alone (#1355): the one
-  `TrackLayout.geometricCap(for:of:)` reads the tiled list and
-  the context's `sizeBounds` through the reading the cap and the
-  heal share, `learnedFloor(of:in:)` — the pure twin of the
-  clamps' `KiwiCore.effectiveMinSize`, two homes until a pure
-  static both can route through — stands down on a forced pass like
-  every corroborated-bound consumer, and a FIXED limit stays the
-  user's number (`TrackLearnedCapTests`) — while the count is
-  only feasibility, so the heal's second pass re-shares the
-  track weights until each track draws its floor and no wider
+  And the track count — automatic or a FIXED limit — fits
+  `min_window_size` on the cross axis alone, through the one
+  `TrackLayout.geometricCap(for:of:)` (#3808, above) — while
+  the count is only feasibility, so the heal's second pass
+  re-shares the track weights until each track draws
+  `min_window_size` and no wider
   than its members' corroborated ceiling, read through the one
   `trackCeiling(of:in:)` over `LayoutContext.learnedCeiling` —
-  the floor reading's mirror, and the pure twin of the clamps'
-  `KiwiCore.effectiveMaxSize` the same way, two homes until a
-  pure static both can route through
+  the pure twin of the clamps' `KiwiCore.effectiveMaxSize`, two
+  homes until a pure static both can route through
   (`TrackLayout.flooredWeights`, `TrackFloorHealTests`,
   `TrackCeilingHealTests`, #1488) — and the resize clamp reads
   that ceiling too, refusing a grow AT it with the own-maximum
   pill rather than landing a write the heal un-writes
   (`TrackCeilingHealTests` ▸ `growAtCeilingIsRefused`). A
-  consumer of the LEARNED cap takes the render's own input
+  consumer of the cap takes the render's own input
   through `layoutInput`, never a context built beside it, over
   the LOCAL list where it WRITES stored weights, since a
-  traveler's floor must not rewrite them (#944) — and a
+  traveler must not rewrite them (#944) — and a
   retile-time writer runs inside `KiwiCore.retile`'s
   `withForcedPass` scope, the one writer of the pass flag, so
   an apply's render and its heal fold alike, while a press-time
@@ -3447,9 +3437,9 @@ editing here:
   themselves: see [profiles.md](profiles.md). **A Space or
   Desktop activation takes `retile(pass: .reissue)`, never
   `.apply`** (#1488): an apply is also the probe past
-  corroborated bounds (#1055), under which the automatic track
-  count and every heal stand down, so a switch that forced
-  redrew the count's overlap on every return. `.reissue`
+  corroborated bounds (#1055), under which every window is asked
+  at its cell and nothing plates (#3808), so a switch that forced
+  would flash every plated window open on every return. `.reissue`
   re-issues every LAYOUT frame and probes nothing; a new caller that
   activates a Space and is not an explicit apply takes it, and
   every site that spells either case is pinned with its reason

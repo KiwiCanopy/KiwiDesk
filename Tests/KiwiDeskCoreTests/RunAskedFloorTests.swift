@@ -32,11 +32,11 @@ private func refusal(
     EffectiveSizeBound(height: [.init(asked: asked, answered: answered)])
 }
 
-/// A run plans each member no smaller than its least refusal on the
-/// run axis (#2774): an app that answers each span differently —
-/// one entry, never corroborated, the way Telegram answered 550,
-/// 623 and 584 — scrolls the run rather than landing inward over
-/// its neighbour, whichever span the zone asks it next.
+/// A refusal plates a cell, never plans a run (#2774, #3808): a
+/// window that answered a span well above its ask — one entry,
+/// never corroborated, the way Telegram answered 550, 623 and
+/// 584 — shows a plate where its cell is under the least such
+/// answer, and the zone keeps its shares.
 @Suite("Run floors from a refusal")
 @MainActor
 struct RunAskedFloorTests {
@@ -52,80 +52,78 @@ struct RunAskedFloorTests {
         return try #require(frames[ids[2]]).height
     }
 
-    private func frames(
+    private func bounded(
         _ bound: EffectiveSizeBound,
         minimum: CGFloat = 300,
         _ edit: (inout LayoutContext) -> Void = { _ in }
-    ) -> [WindowID: CGRect] {
+    ) -> LayoutContext {
         var ctx = context(minimum: minimum)
         ctx.sizeBounds = [ids[2]: bound]
         edit(&ctx)
-        return StackLayout().calculateGeometry(for: tiled, in: ctx)
+        return ctx
     }
 
-    @Test("A refused share makes the zone scroll")
-    func refusedShareScrolls() throws {
+    /// Whether w3's cell is plated under `ctx`.
+    private func plated(_ ctx: LayoutContext) -> Bool {
+        let slots = StackLayout().calculateGeometry(for: tiled, in: ctx)
+        return CellPlates.cells(
+            slots: slots,
+            windows: tiled,
+            parked: [],
+            context: ctx
+        )[ids[2]] != nil
+    }
+
+    @Test("A refused share plates its cell; the zone keeps its shares")
+    func refusedSharePlates() throws {
         let share = try askedShare()
         #expect(share >= 300)
-        let frames = frames(refusal(share, 600))
-        // 600 + 300 + gap overflows 780: w3 waits parked, the
-        // focused w2 stays shown.
-        #expect(!isParked(frames[ids[1]]))
-        #expect(isParked(frames[ids[2]]))
+        let ctx = bounded(refusal(share, 600))
+        let frames = StackLayout().calculateGeometry(for: tiled, in: ctx)
+        #expect(!isParked(frames[ids[2]]))
+        #expect(abs((frames[ids[2]]?.height ?? 0) - share) < 0.5)
+        #expect(plated(ctx))
     }
 
-    @Test("A weight press keeps the run")
-    func weightPressKeepsTheRun() throws {
-        let share = try askedShare()
-        let frames = frames(refusal(share, 600)) {
-            $0.stackWeights = [ids[2]: 1.4]
-        }
-        #expect(isParked(frames[ids[2]]))
-    }
-
-    /// At the margin the zone still fits whole, every member at
-    /// its share; one point past it the refusal plans the run.
-    @Test("A snap's few points leave the zone fitting")
-    func snapNoiseFits() throws {
+    /// At the margin the answer is a snap's noise; one point past
+    /// it, a refusal.
+    @Test("A snap's few points plate nothing")
+    func snapNoisePlatesNothing() throws {
         let share = try askedShare()
         let margin = EffectiveSizeBound.refusalMargin
-        let atMargin = frames(refusal(share, share + margin))
-        #expect(abs((atMargin[ids[2]]?.height ?? 0) - share) < 0.5)
-        let past = frames(refusal(share, share + margin + 1))
-        #expect((past[ids[2]]?.height ?? 0) >= share + margin + 0.5)
+        #expect(!plated(bounded(refusal(share, share + margin))))
+        #expect(plated(bounded(refusal(share, share + margin + 1))))
     }
 
-    /// Two refusals that disagree, the way Telegram's did: the run
-    /// plans the smaller, the one the app showed it can stand at.
-    @Test("The least refusal plans the run")
-    func leastRefusalPlans() {
+    /// Two refusals that disagree, the way Telegram's did: the
+    /// plate floor is the smaller, the one the app showed it can
+    /// stand at.
+    @Test("The least refusal is the plate floor")
+    func leastRefusalIsTheFloor() {
         let bound = EffectiveSizeBound(height: [
             .init(asked: 300, answered: 550),
             .init(asked: 400, answered: 700),
         ])
-        // 200 + 550 + gap fits 780; 700 would not.
-        let frames = frames(bound, minimum: 200)
-        #expect(!isParked(frames[ids[2]]))
-        #expect((frames[ids[2]]?.height ?? 0) >= 549.5)
+        let ctx = bounded(bound, minimum: 200)
+        #expect(ctx.plateFloor(of: ids[2]).height == 550)
     }
 
-    @Test("An answer below its ask plans nothing")
-    func ceilingPlansNothing() throws {
+    @Test("An answer below its ask plates nothing")
+    func ceilingPlatesNothing() throws {
         let share = try askedShare()
-        let frames = frames(refusal(share + 200, share + 100))
-        #expect(!isParked(frames[ids[2]]))
+        #expect(!plated(bounded(refusal(share + 200, share + 100))))
     }
 
     @Test("A forced pass asks past the refusal")
     func forcedPassProbes() throws {
         let share = try askedShare()
-        let frames = frames(refusal(share, 600)) {
+        let ctx = bounded(refusal(share, 600)) {
             $0.probesBeyondBounds = true
         }
-        #expect(!isParked(frames[ids[2]]))
+        #expect(!plated(ctx))
     }
 
-    /// The planning floor never reaches what the layout emits: a
+    /// The refused floor never reaches what the layout emits: a
     /// fresh ask stays the app's to answer.
     @Test("The refusal never consumes a fresh ask")
     func refusalNeverEmits() {
@@ -135,36 +133,8 @@ struct RunAskedFloorTests {
         #expect(bound.minHeight == nil)
     }
 
-    @Test("A fixed Grid's last track lays a refused cell at its answer")
-    func fixedGridCell() throws {
-        let grid = CGRect(x: 0, y: 0, width: 1920, height: 1080)
-        var ctx = LayoutContext(bounds: grid, gaps: .uniform(10))
-        ctx.minWindowSize = .square(300)
-        ctx.grid.type = .rigid
-        ctx.grid.columns = 3
-        ctx.grid.rows = 2
-        ctx.focused = ids[3]
-        // Nine windows: the last row is a run showing three cells.
-        let members = Array(ids)
-        let plain = GridLayout().calculateGeometry(for: members, in: ctx)
-        let cell = try #require(plain[ids[3]]).width
-        ctx.sizeBounds = [
-            ids[3]: EffectiveSizeBound(width: [
-                .init(asked: cell, answered: cell + 300)
-            ])
-        ]
-        let frames = GridLayout().calculateGeometry(for: members, in: ctx)
-        let shown = try #require(frames[ids[3]])
-        #expect(!isParked(shown, in: grid))
-        #expect(shown.width >= cell + 300 - 0.5)
-        // The width refusal plans the row's run, never its height.
-        let height = try #require(plain[ids[3]]).height
-        #expect(abs(shown.height - height) < 0.5)
-    }
-
-    /// A refusal plans a run and never the shape (#2687's cap
-    /// stays corroborated): an auto-sized Grid keeps its columns
-    /// and rows beside one.
+    /// A refusal never moves the shape (#3808): an auto-sized
+    /// Grid keeps its columns and rows beside one.
     @Test("A refusal leaves an auto Grid's shape alone")
     func refusalKeepsTheGridShape() throws {
         let grid = CGRect(x: 0, y: 0, width: 1920, height: 1080)

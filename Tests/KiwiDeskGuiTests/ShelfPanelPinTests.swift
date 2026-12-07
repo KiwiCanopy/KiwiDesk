@@ -17,13 +17,17 @@ struct ShelfPanelPinTests {
             )
             // One write per manager, and it is the pin: a later
             // `= true` in the same twin would undo it. The overflow
-            // marks' panels are the second (#2235).
+            // marks' panels are the second (#2235), the cell
+            // plates' the third (#3808).
             #expect(
                 source.components(separatedBy: "ordersPanels =").count
-                    == 3
+                    == 4
                     && source.contains("core.shelves.ordersPanels = false")
                     && source.contains(
                         "core.overflowMarks.ordersPanels = false"
+                    )
+                    && source.contains(
+                        "core.plateOverlay.ordersPanels = false"
                     )
                     // A hidden shelf's handle is a panel too
                     // (#761).

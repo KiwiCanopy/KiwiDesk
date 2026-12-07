@@ -6,8 +6,8 @@ import Testing
 @testable import KiwiDeskCore
 
 /// A user's resize gesture unlearns only what its size contradicts
-/// (#2706): the floor that caps a Grid survives the drag that grows
-/// its window, so the press and the render keep one shape. An app
+/// (#2706): a learned floor survives the drag that grows its
+/// window, so the plate verdict and the press keep one floor. An app
 /// re-bounding itself still forgets outright
 /// (`SizeBoundAnswerChannelTests` ▸ `genuineResizeForgets`).
 @Suite("Size bounds survive a resize gesture (#2706)", .serialized)
@@ -118,7 +118,7 @@ struct SizeBoundGestureResizeTests {
                 )
         )
         // 1220 × 820 less 10-pt outer gaps leaves a 1200 × 800 grid
-        // with 20-pt inner gaps: three 300-pt columns fit.
+        // with 20-pt inner gaps.
         core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 0, width: 1220, height: 820)
         }
@@ -131,13 +131,13 @@ struct SizeBoundGestureResizeTests {
         return core
     }
 
-    /// Two windows in a rigid 3 × 1 grid; the second's corroborated
-    /// 500-pt floor heals the cap to two columns.
-    private func healedGrid(_ core: KiwiCore) {
+    /// Two windows in a rigid 2 × 1 grid; the second carries a
+    /// corroborated 500-pt floor its 590-pt cell holds.
+    private func flooredGrid(_ core: KiwiCore) {
         core.execute("grid.set_type", args: [.string("rigid")])
         core.execute(
             "grid.set_dimensions",
-            args: [.number(3), .number(1)]
+            args: [.number(2), .number(1)]
         )
         for id in UInt32(1)...2 {
             core.state.apply(
@@ -176,10 +176,10 @@ struct SizeBoundGestureResizeTests {
             .width ?? 0
     }
 
-    @Test("A drag growing the capping window keeps Grid's cap")
-    func dragKeepsTheCap() throws {
+    @Test("A drag growing a floored window keeps its floor")
+    func dragKeepsTheFloor() throws {
         let core = makeCore()
-        healedGrid(core)
+        flooredGrid(core)
         let half: CGFloat = (1200 - 20) / 2
         #expect(abs(width(core, 2) - half) < 0.5)
         let slot = try #require(
@@ -196,7 +196,8 @@ struct SizeBoundGestureResizeTests {
             )
         )
         #expect(core.tiler.sizeBound(for: w)?.minWidth == 500)
-        // Three 386-pt columns would be the forgotten floor's shape.
+        // The cut follows `min_window_size` (#3808): the two
+        // columns stand.
         #expect(abs(width(core, 1) - half) < 0.5)
     }
 }

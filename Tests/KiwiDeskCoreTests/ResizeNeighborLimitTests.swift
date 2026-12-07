@@ -37,34 +37,6 @@ struct ResizeNeighborLimitTests {
         return core
     }
 
-    /// Confirms a learned app-enforced floor (#677): the same
-    /// ask refused with the same larger answer twice.
-    private func seedMinWidth(
-        _ core: KiwiCore,
-        window: WindowID,
-        min: CGFloat
-    ) {
-        // Two DISTINCT asks converging on one answer: a floor
-        // is only believed corroborated (#933) — a single
-        // refused ask reads as grid noise.
-        for asked in [CGFloat(200), CGFloat(240)] {
-            for _ in 0..<2 {
-                core.tiler.boundLearner.recordAsk(
-                    window,
-                    size: CGSize(width: asked, height: 780)
-                )
-                core.tiler.boundLearner.observe(
-                    window,
-                    currentSize: CGSize(
-                        width: min,
-                        height: 780
-                    ),
-                    settledRead: true
-                )
-            }
-        }
-    }
-
     private func makeTrackCore() -> (KiwiCore, SpaceID) {
         let core = makeCore()
         core.execute(
@@ -132,10 +104,9 @@ struct ResizeNeighborLimitTests {
         #expect(second.width > first.width)
     }
 
-    @Test("A grow is blocked by the NEIGHBOR's learned minimum")
+    @Test("A grow is blocked by the NEIGHBOR's minimum")
     func growBlockedByNeighborMin() throws {
         let (core, _) = makeTrackCore()
-        seedMinWidth(core, window: WindowID(2), min: 500)
         var refusals: [ResizeRefusal] = []
         core.borders.onResizeRefusal = { refusals.append($0) }
         core.execute(
@@ -148,7 +119,7 @@ struct ResizeNeighborLimitTests {
                     anchor: WindowID(2),
                     focused: WindowID(1),
                     axis: "x",
-                    appBound: true,
+                    appBound: false,
                     anchorApp: "App2"
                 )
             ]
@@ -158,53 +129,7 @@ struct ResizeNeighborLimitTests {
             state: core.state
         )
         let neighbor = try #require(frames[WindowID(2)])
-        #expect(neighbor.width >= 499)
-    }
-
-    @Test("A shrink bound by a zone-mate's floor cues on the mate")
-    func shrinkBoundByZoneMateCuesOnMate() {
-        // Three stack windows in array order [1, 2, 3]: w1 the
-        // master, w2/w3 the stack zone. Focus w2; its zone-mate
-        // w3 carries a learned 500 pt floor, and the zone spans
-        // both on the split axis — so the mate is the window
-        // that cannot shrink, and the pill goes on IT (#435),
-        // not on the trier.
-        let core = makeCore()
-        for id: UInt32 in 1...3 {
-            core.state.apply(
-                .windowCreated(
-                    ManagedWindow(
-                        id: WindowID(id),
-                        pid: pid_t(id),
-                        appName: "App\(id)"
-                    )
-                )
-            )
-        }
-        let space = core.state.workspaces.space(of: WindowID(1))!
-        core.execute(
-            "set_mode",
-            args: [.string(space.raw), .string("stack")]
-        )
-        core.state.workspaces.focus(WindowID(2), in: space)
-        seedMinWidth(core, window: WindowID(3), min: 500)
-        var refusals: [ResizeRefusal] = []
-        core.borders.onResizeRefusal = { refusals.append($0) }
-        core.execute(
-            "resize",
-            args: [.string("x"), .number(-400)]
-        )
-        #expect(
-            refusals == [
-                .neighborMinimum(
-                    anchor: WindowID(3),
-                    focused: WindowID(2),
-                    axis: "x",
-                    appBound: true,
-                    anchorApp: "App3"
-                )
-            ]
-        )
+        #expect(neighbor.width >= 299)
     }
 
     @Test("A traveler's share write is refused, not orphaned")
@@ -328,7 +253,6 @@ struct ResizeNeighborLimitTests {
             args: [.string(space.raw), .string("stack")]
         )
         core.state.workspaces.focus(WindowID(1), in: space)
-        seedMinWidth(core, window: WindowID(2), min: 500)
         var refusals: [ResizeRefusal] = []
         core.borders.onResizeRefusal = { refusals.append($0) }
         core.execute(
@@ -341,7 +265,7 @@ struct ResizeNeighborLimitTests {
                     anchor: WindowID(2),
                     focused: WindowID(1),
                     axis: "x",
-                    appBound: true,
+                    appBound: false,
                     anchorApp: "App2"
                 )
             ]

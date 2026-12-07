@@ -18,11 +18,10 @@ struct TrackResizeFoldTests {
     private let w2 = WindowID(2)
     private let w3 = WindowID(3)
 
-    /// Three own-track windows on a pinned 1200×800 display,
-    /// w1 carrying a corroborated 650 pt floor — 650 + 300 + 300
-    /// and two gaps do not fit, so the automatic count folds w2
-    /// and w3 into one column — and stored weights 2 : 1 : 2
-    /// from an earlier three-track arrangement.
+    /// Three own-track windows on a pinned 900×800 display at
+    /// 10 pt gaps: three 300 pt tracks and two gaps do not fit
+    /// the 880 pt span, so the automatic count folds w2 and w3
+    /// into one column.
     private func makeCore() -> (KiwiCore, SpaceID) {
         let directory =
             testTemporaryDirectory
@@ -31,8 +30,9 @@ struct TrackResizeFoldTests {
             )
         let core = makeTestCore(configDirectory: directory)
         core.tiler.visibleBounds = { _ in
-            CGRect(x: 0, y: 0, width: 1200, height: 800)
+            CGRect(x: 0, y: 0, width: 900, height: 800)
         }
+        core.tiler.settings.gapsGlobal = Gaps.uniform(10)
         #expect(core.tiler.settings.minWindowSizes == MinWindowSizes(all: 300))
         for id in 1...3 {
             core.state.apply(
@@ -54,25 +54,6 @@ struct TrackResizeFoldTests {
             "set_mode",
             args: [.string(space.raw), .string("track")]
         )
-        for asked in [CGFloat(500), CGFloat(450)] {
-            for _ in 0..<2 {
-                core.tiler.boundLearner.recordAsk(
-                    w1,
-                    size: CGSize(width: asked, height: 700)
-                )
-                core.tiler.boundLearner.observe(
-                    w1,
-                    currentSize: CGSize(width: 650, height: 700),
-                    settledRead: true
-                )
-            }
-        }
-        #expect(core.tiler.sizeBound(for: w1)?.minWidth == 650)
-        core.state.workspaces.withSpace(space) {
-            $0.trackWeights[w1] = 2
-            $0.trackWeights[w2] = 1
-            $0.trackWeights[w3] = 2
-        }
         core.state.workspaces.focus(w2, in: space)
         core.retile()
         // The render's fold: w2 and w3 share one column.
@@ -87,9 +68,9 @@ struct TrackResizeFoldTests {
         let (core, space) = makeCore()
         var refusals: [ResizeRefusal] = []
         core.borders.onResizeRefusal = { refusals.append($0) }
-        // Drawn: w1 at 2/3 of the span (~790), the column at 1/3.
-        // A 100 pt grow leaves w1 ~690, above its 650 floor. The
-        // per-marker model put w1 at 2/5 (~470), under it.
+        // Drawn: w1 and the column at half the span (~435). A
+        // 100 pt grow leaves w1 ~335, above its 300 floor. The
+        // per-marker model put w1 at a third (~287), under it.
         #expect(
             core.execute(
                 "resize",

@@ -178,25 +178,4 @@ extension KiwiCore {
             )
         )
     }
-
-    /// The split heal's unfit floor (#934): `overhanging` cannot
-    /// be made room for because `anchor` already sits at its own
-    /// floor — the neighbour-minimum pair, drawn by a retile
-    /// rather than a press.
-    func refuseFloorUnfitAtRetile(
-        _ overhanging: WindowID,
-        anchor: WindowID,
-        axis: String
-    ) {
-        cueResizeRefusal(
-            .neighborMinimum(
-                anchor: anchor,
-                focused: overhanging,
-                axis: axis,
-                appBound: minimumIsAppBound(of: anchor, axis: axis),
-                anchorApp: anchorAppName(of: anchor)
-            ),
-            fromPress: false
-        )
-    }
 }

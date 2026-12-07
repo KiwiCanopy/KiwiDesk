@@ -458,6 +458,27 @@ while that window is carried — the off-transition's re-home is
 and its panels order in nowhere in a `makeTestCore` twin
 (`ordersPanels`).
 
+## A cell plate stands in its window's cell (#3808)
+
+`CellPlateOverlay` draws one panel per plated window. **Which
+windows plate, and where, is the engine's verdict, never the
+overlay's**: the overlay draws what `updateCellPlates` hands it
+from the pass, in the retile's tail, and decides no floor of its
+own. [state-and-layout.md](state-and-layout.md) ▸ the #677 bullet
+(*In a layout that plates*) owns that verdict, the parking, the
+opening and the plate-motion hold; it does not load under
+`Borders/`. What binds here:
+
+- **The panel stays on its window's Desktop**, never every
+  Desktop (`StickyOverlaySpanTests` ▸
+  `cellPlateStaysOnItsDesktop`).
+- **Its motion names its Reduce Motion read at its own site**,
+  as every cue's does (below); the file is a ruled entry in
+  `BarMotionSeamTests`' `allowed` map.
+- **Its panels order in nowhere in a `makeTestCore` twin**
+  (`ordersPanels`), and it orders its panels out in its own
+  `isolated deinit` (`OverlayPanelDeinitCensusTests`).
+
 ## The pocket rides the bar pass (#2678)
 
 **Sync the pocket only through `updatePocketPlate()`, inside

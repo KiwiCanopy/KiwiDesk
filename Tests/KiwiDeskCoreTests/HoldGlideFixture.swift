@@ -186,3 +186,25 @@ final class HoldGlideFixture {
         tick(dt)
     }
 }
+
+extension KiwiCore {
+    /// The ratio `owner`'s split stores on `space`: its own, else
+    /// the shared one.
+    func storedBspRatio(
+        of owner: WindowID,
+        sideBySide: Bool,
+        in space: Space
+    ) -> Double {
+        sessionRatios(of: space.id).bspSplits?.ratio(
+            of: owner,
+            sideBySide: sideBySide
+        )
+            ?? {
+                let bsp = tiler.settings.resolvedBsp(
+                    for: space,
+                    session: sessionRatios(of: space.id)
+                )
+                return sideBySide ? bsp.splitRatioH : bsp.splitRatioV
+            }()
+    }
+}

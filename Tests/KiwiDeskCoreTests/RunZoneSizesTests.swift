@@ -147,10 +147,9 @@ struct RunZoneSizesTests {
 
     @Test("A lone window with no room for the next moves nothing")
     func loneShrinkWithoutRoom() throws {
+        // At a 600 pt floor, 950 leaves no room for the next.
         var lone = context(focus: 1, sizes: [1: 1000], tails: [1])
-        lone.sizeBounds[ids[0]] = EffectiveSizeBound(width: [
-            .init(asked: 50, answered: 900)
-        ])
+        lone.minWindowSize = 600
         let press = try #require(
             zone.press(ids[0], by: -50, toward: .end, in: lone)
         )
@@ -181,12 +180,12 @@ struct RunZoneSizesTests {
 
     @Test("A lone window short of its floor and of room says nothing divides")
     func loneRefusalIsNotAtItsFloor() throws {
+        // 550 is under the 600 pt floor and leaves no room for
+        // the next.
         var lone = context(focus: 1, sizes: [1: 1000], tails: [1])
-        lone.sizeBounds[ids[0]] = EffectiveSizeBound(width: [
-            .init(asked: 50, answered: 900)
-        ])
+        lone.minWindowSize = 600
         let press = try #require(
-            zone.press(ids[0], by: -150, toward: .end, in: lone)
+            zone.press(ids[0], by: -450, toward: .end, in: lone)
         )
         #expect(press.refusal == .alone)
         #expect(press.cue == .nothingToDivide)

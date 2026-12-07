@@ -7,9 +7,9 @@ import Testing
 
 /// A Space switch re-issues every frame without probing past
 /// the learned bounds (#1488): `force` is an explicit apply,
-/// under whose probe verdict the automatic track count and the
-/// heals stand down, and the switch used to ride it — so every
-/// return redrew the count's overlap the heal had just removed.
+/// under whose probe verdict every cell asks its window and no
+/// plate stands (#3808), and a switch riding it would unplate
+/// every return.
 /// Display and `min_window_size` pinned (#531, #660).
 @Suite("Space switch re-issues without probing (#1488)", .serialized)
 @MainActor
@@ -19,9 +19,9 @@ struct SpaceSwitchReissueTests {
     private let w3 = WindowID(3)
 
     /// Three own-track windows on a pinned 1200×800 display, w1
-    /// carrying a corroborated 700 pt floor so the automatic
-    /// count folds w2 and w3 into one column, healed by one
-    /// unforced retile. What a pass ISSUES is read off the
+    /// carrying a corroborated 700 pt floor its track cannot
+    /// hold, so an unforced retile plates it and, focused, opens
+    /// it at its size. What a pass ISSUES is read off the
     /// placement ledger, which every frame-set stamps (#1161) —
     /// the state frames stay put with no AX echo to move them.
     private func makeCore() -> KiwiCore {
@@ -75,8 +75,15 @@ struct SpaceSwitchReissueTests {
         return core
     }
 
-    @Test("Coming back to a Space draws the healed count")
-    func returnKeepsTheFold() throws {
+    /// Whether w1's cell is plated in its Space.
+    private func isPlated(_ core: KiwiCore) -> Bool {
+        guard let space = core.state.workspaces.space(of: w1)
+        else { return false }
+        return core.tiler.cellPlates[space]?[w1] != nil
+    }
+
+    @Test("Coming back to a Space keeps the plate")
+    func returnKeepsThePlate() throws {
         guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.execute("focus_space", args: [.string("2")])
@@ -89,8 +96,7 @@ struct SpaceSwitchReissueTests {
         }
         let floored = try #require(issued(w1))
         #expect(floored.width >= 700 - 0.5)
-        // The fold: w2 and w3 came back in one column.
-        #expect(issued(w2)?.minX == issued(w3)?.minX)
+        #expect(isPlated(core))
     }
 
     @Test("Coming back re-issues frames the echoes already report")
@@ -122,16 +128,11 @@ struct SpaceSwitchReissueTests {
     @Test("An explicit apply still probes past the bounds")
     func explicitApplyProbes() throws {
         // The half the switch gave up, kept for the apply that
-        // asked for it (#1055): the plain count, three tracks.
+        // asked for it (#1055): every cell asks its window.
         guard NSScreen.main != nil else { return }
         let core = makeCore()
+        #expect(isPlated(core))
         core.retile(pass: .apply)
-        let x2 = try #require(
-            core.tiler.placements.recent(w2)?.minX
-        )
-        let x3 = try #require(
-            core.tiler.placements.recent(w3)?.minX
-        )
-        #expect(x2 != x3)
+        #expect(!isPlated(core))
     }
 }

@@ -150,21 +150,21 @@ struct GridRunTests {
         }
     }
 
-    @Test("A floor wider than its cell lays the run by floor")
+    @Test("A floor wider than its cell leaves the cells")
     func floorWiderThanItsCell() throws {
+        // An app's minimum plates its cell, never lays the run
+        // (#3808).
         var ctx = context()
         ctx.grid.columnWeights = [2, 1, 1]
-        // Column 2 draws about 470 pt; 550 is under the equal share.
+        let bare = GridLayout().calculateGeometry(for: ids, in: ctx)
         ctx.sizeBounds = [ids[4]: EffectiveSizeBound(width: floor(550))]
         let frames = GridLayout().calculateGeometry(for: ids, in: ctx)
-        let wide = try #require(frames[ids[4]])
-        #expect(wide.width >= 550)
-        let above = try #require(frames[ids[1]])
-        #expect(above.width < 550)
+        #expect(frames == bare)
+        #expect((frames[ids[4]]?.width ?? 0) < 550)
     }
 
-    @Test("A hidden member's floor lifts the last row's height")
-    func hiddenFloorLiftsTheRow() throws {
+    @Test("A learned floor lifts no track, shown or hidden")
+    func learnedFloorLiftsNoTrack() throws {
         var ctx = context()
         ctx.sizeBounds = [
             ids[8]: EffectiveSizeBound(
@@ -172,40 +172,20 @@ struct GridRunTests {
                 height: floor(700)
             ),
             ids[4]: EffectiveSizeBound(width: floor(700)),
+            ids[1]: EffectiveSizeBound(width: floor(700)),
         ]
-        // The 3 × 2 shape these floors would heal away (#2687).
-        let shape = try #require(
-            GridLayout.shape(
-                count: 9,
-                in: ctx,
-                capFloor: ctx.minWindowSize
+        let shape = try #require(GridLayout.shape(for: ids, in: ctx))
+        #expect(shape.columns == 3 && shape.rows == 2)
+        for horizontal in [true, false] {
+            let floors = GridLayout.trackFloors(
+                windows: ids,
+                shape: shape,
+                horizontal: horizontal,
+                context: ctx
             )
-        )
-        let floors = GridLayout.trackFloors(
-            windows: ids,
-            shape: shape,
-            horizontal: false,
-            context: ctx
-        )
-        #expect(floors.last?.size == 700)
-        #expect(floors.last?.carrier == ids[8])
-        // Along the run, no member lifts a column.
-        let columns = GridLayout.trackFloors(
-            windows: ids,
-            shape: shape,
-            horizontal: true,
-            context: ctx
-        )
-        #expect(columns.allSatisfy { $0.carrier == nil })
-        // Control: a window in the rows above lifts its own.
-        ctx.sizeBounds[ids[1]] = EffectiveSizeBound(width: floor(700))
-        let lifted = GridLayout.trackFloors(
-            windows: ids,
-            shape: shape,
-            horizontal: true,
-            context: ctx
-        )
-        #expect(lifted[1].carrier == ids[1])
+            #expect(floors.allSatisfy { $0.size == 300 })
+            #expect(floors.allSatisfy { $0.carrier == nil })
+        }
     }
 
     @Test("A resize finds a shown run member's cell, not a hidden one")

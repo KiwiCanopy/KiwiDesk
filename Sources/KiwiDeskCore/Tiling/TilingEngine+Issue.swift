@@ -31,8 +31,9 @@ extension TilingEngine {
         // to be issued, so neither skip below applies. A
         // forced pass keeps its own ask (#1055), and only an
         // ordinary pass carries an issue already out (#2758).
+        // A window held under its plate is never resized (#3808).
         var probe =
-            pass.probes
+            pass.probes || isPlateHeld(id)
             ? nil
             : takeCorroborationProbe(
                 id,

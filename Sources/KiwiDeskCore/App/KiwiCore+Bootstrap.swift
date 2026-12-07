@@ -221,6 +221,7 @@ extension KiwiCore {
         }
         stickyMarks.movePanel = movePanel
         overflowMarks.movePanel = movePanel
+        wireCellPlates()
 
         socket.handler = { [weak self] request in
             self?.answer(request) ?? .fail("core unavailable")

@@ -18,17 +18,12 @@ struct HealStandDownSeamTests {
         return text
     }
 
-    @Test("each per-Space session heal asks the gate once")
+    @Test("the per-Space session heal asks the gate once")
     func healsAskTheGate() throws {
-        for file in [
-            "Commands/KiwiCore+SplitFloorHeal.swift",
-            "Commands/KiwiCore+WeightHeal.swift",
-        ] {
-            #expect(
-                try source(file).occurrences(of: "healStandsDown(for:") == 1,
-                .init(rawValue: file)
-            )
-        }
+        let file = "Commands/KiwiCore+WeightHeal.swift"
+        #expect(
+            try source(file).occurrences(of: "healStandsDown(for:") == 1
+        )
     }
 
     @Test("the gate reads the shown-Desktop seam, never the raw read")

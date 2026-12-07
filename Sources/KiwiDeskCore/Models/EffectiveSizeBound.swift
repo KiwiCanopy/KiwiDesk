@@ -116,10 +116,10 @@ public struct EffectiveSizeBound: Sendable, Equatable {
     /// The learned minimum height floor; see `minWidth`.
     public var minHeight: CGFloat? { floor(of: height) }
 
-    /// A run's planning floor on one axis (#2774): the least
+    /// A window's refused floor on one axis (#2774): the least
     /// answer among the entries that answered more than
     /// `refusalMargin` above their ask, nil where none did.
-    /// Planning only (`LayoutContext.plannedFloor`), never emitted.
+    /// Read by the plate floor and the float clamp, never emitted.
     public func refusedFloor(horizontal: Bool) -> CGFloat? {
         (horizontal ? width : height)
             .filter { $0.answered - $0.asked > Self.refusalMargin }

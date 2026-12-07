@@ -131,18 +131,16 @@ struct SizeBoundCorroborationProbeEngineTests {
         // answer and the same origin — the "already there" skip,
         // which the probe must ride through. The owner's #1355
         // Track sitting is this shape; bsp draws it at this
-        // fixture's bounds (two windows, two slots).
+        // fixture's bounds (two windows, two slots), the answer
+        // inside `refusalMargin` so nothing plates (#3808).
         guard NSScreen.main != nil else { return }
         let captured = Captured()
         let core = makeCore(captured: captured, mode: .bsp, count: 2)
-        let slot = try #require(
-            core.tiler.calculatedFrames(state: core.state)[w]
-        )
-        #expect(slot.width < 720)
-        let refused = CGRect(
-            origin: slot.origin,
-            size: CGSize(width: 720, height: slot.height)
-        )
+        let frames = core.tiler.calculatedFrames(state: core.state)
+        let slot = try #require(frames[w])
+        let answer = slot.width + EffectiveSizeBound.refusalMargin - 4
+        let size = CGSize(width: answer, height: slot.height)
+        let refused = CGRect(origin: slot.origin, size: size)
         core.state.apply(.windowResized(w, refused))
         core.retile()
         wireSettledRead(core, returning: refused)
@@ -155,6 +153,8 @@ struct SizeBoundCorroborationProbeEngineTests {
         let placed = try #require(captured.frames[w])
         #expect(abs(placed.width - (slot.width - probeDistance)) < 0.01)
         #expect(placed.origin == slot.origin)
+        let plates = core.tiler.cellPlates.values.map(\.count)
+        #expect(plates.reduce(0, +) == 0)
     }
 
     @Test("A placement pass is bounded and leaves no flag standing")

@@ -18,7 +18,7 @@ extension KiwiCore {
         if sinceSwitch >= 0,
             sinceSwitch < EventLoop.spaceSwitchCoalesceGrace
         {
-            oweApplyHealPass()
+            oweApplySettlePass()
             return true
         }
         return desktopMemory.readOffShown(members)

@@ -70,10 +70,9 @@ func makeTestCore(
         machineDirectory: directory.appendingPathComponent(".machine"),
         hotkeyRegistrar: hotkeyRegistrar
     )
-    // Bootstrap wires the real NSWorkspace Reduce-Motion read;
-    // neutralize it so a dev machine with Reduce Motion on can't
-    // silently turn a KiwiCore test's animations into instant
-    // snaps (same host-state-leak class as the hotkey registrar).
+    // Bootstrap wires the real Reduce-Motion read; neutralize it
+    // so a host with Reduce Motion on can't turn animations into
+    // instant snaps (the hotkey registrar's host-state class).
     core.tiler.animation.reduceMotion = { false }
     // The host's symbolic hotkeys never shape a sequence's pass-
     // through (#3173): shipped defaults; a suite of it states them.
@@ -279,6 +278,7 @@ func makeTestCore(
     // Real panels outlive a test core (#1894): placed, never shown.
     core.shelves.ordersPanels = false
     core.overflowMarks.ordersPanels = false
+    core.plateOverlay.ordersPanels = false
     core.pocketPlate.ordersPanel = false
     core.shelves.handles.ordersHandlePanels = false
     // The drawn-menu-bar read (#1386) lists the host's real

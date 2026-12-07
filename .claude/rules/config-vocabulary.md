@@ -104,6 +104,19 @@ synonym:
   uses the verb, never a
   setting or label. Never a *tooltip*, which the peek replaced, nor
   a *popover* or *preview*.
+- **cell plate** — the panel that stands in a split layout's cell
+  for a window whose app's minimum the cell cannot hold, wearing
+  the app's icon and the window's title while the window parks
+  (#3808, `CellPlateOverlay` in code). Name it a *cell plate* at
+  first mention in copy and `docs/` prose, and a bare *plate*
+  only where no other plate can be read: the shelf's plate, the
+  pocket plate, the Desktop plate and KiwiVision's plate are all
+  spoken for. The plated window **opens** while it has focus and
+  closes back when focus leaves; never say it *peeks*, the bar
+  surface's noun (**peek**, above), nor that it *expands*, the
+  shelf's (**expand**, below). Rejected for it: *placeholder*,
+  *stand-in*, *ghost* (the drag ghost) and *tile*, which names
+  a tiled window.
 - **shortcut group** — the band a KiwiHub row is listed in: a
   built-in group named by its Lua token, or one a binding's
   `group` makes (#2544, `ShortcutGroup`). Say *shortcut group* in

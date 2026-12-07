@@ -28,10 +28,10 @@ public struct GridLayout: LayoutSystem {
         public let scrolls: Bool
     }
 
-    /// The shape `windows` draw: the ceiling fits the largest
-    /// floor among them (#2687), so a window that cannot shrink
-    /// to a cell takes a track away until it leaves. Geometry and
-    /// the resize both ask here.
+    /// The shape `windows` draw, its ceiling fitting
+    /// `min_window_size`: an app's own minimum plates its cell
+    /// and never takes a track away (#3808). Geometry and the
+    /// resize both ask here.
     public static func shape(
         for windows: [WindowID],
         in context: LayoutContext
@@ -39,33 +39,12 @@ public struct GridLayout: LayoutSystem {
         shape(
             count: windows.count,
             in: context,
-            capFloor: capFloor(of: windows, in: context)
+            capFloor: context.minWindowSize
         )
     }
 
-    /// The largest floor per axis among `windows`, never below
-    /// `min_window_size`; a probe beyond the bounds learns none.
-    static func capFloor(
-        of windows: [WindowID],
-        in context: LayoutContext
-    ) -> MinSize {
-        windows.reduce(context.minWindowSize) { floor, id in
-            MinSize(
-                width: max(
-                    floor.width,
-                    context.shapeFloor(of: id, horizontal: true)
-                ),
-                height: max(
-                    floor.height,
-                    context.shapeFloor(of: id, horizontal: false)
-                )
-            )
-        }
-    }
-
     /// The shape for `count` windows whose ceiling fits
-    /// `capFloor`. Production reads `shape(for:in:)`; the floor is
-    /// required so no caller falls back to `min_window_size`.
+    /// `capFloor`. Production reads `shape(for:in:)`.
     static func shape(
         count: Int,
         in context: LayoutContext,
