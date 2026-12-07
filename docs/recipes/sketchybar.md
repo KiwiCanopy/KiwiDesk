@@ -86,9 +86,13 @@ any of them to keep sketchybar in sync:
   instead of nil, so the argument list doesn't truncate). In
   the CLI JSON event stream, the key is `space_id` and the
   value is `null` for unknown spaces.
-- `window_moved_to_space` fires only on explicit
-  `move_to_space` commands with a different target;
-  bulk operations like profile loads stay silent.
+- `window_moved_to_space` fires when a window moves to
+  another Space through a `move_to_space` command, a drop on
+  the Space Bar, a drag onto another screen, gather, a
+  KiwiHub Move here, or a Desktop move onto a Desktop already
+  on screen. Profile loads, session restores and a late app
+  rule's filing stay silent. Don't read the event as proof
+  that a `move_to_space` binding ran.
 
 ## Minimal recipe
 
