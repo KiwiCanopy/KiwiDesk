@@ -72,6 +72,25 @@ struct SpaceCreationOriginTests {
         #expect(core.spacePins[made] == desk.dell.fingerprint)
     }
 
+    /// The sticky gate itself, through the verb: a screen-sticky
+    /// window is already on every Space of its screen, so a move
+    /// to a new Space made on that screen is refused and makes
+    /// nothing. A gate told a declaration names the main built-in
+    /// and lets the move through.
+    @Test("the sticky gate refuses a move that lands on its screen")
+    func stickyGateNamesTheLanding() throws {
+        let saved = PositionalDisplays.mainIDOverride
+        defer { PositionalDisplays.mainIDOverride = saved }
+        PositionalDisplays.mainIDOverride = { desk.builtIn.id }
+        let core = try desk.docked()
+        core.execute("focus_space", args: [.string("3")])
+        let moved = try #require(core.focusedWindowID)
+        #expect(core.execute("make_display_sticky").isSuccess)
+        core.execute("move_to_space", args: [.string(made.raw)])
+        #expect(core.state.workspaces.space(of: moved) == SpaceID(3))
+        #expect(core.state.workspaces[made] == nil)
+    }
+
     /// Gather, the Space Bar drop, a rider or a restore files into a
     /// Space it did not make by an act: the net places it, unpinned.
     @Test("a filing that is no act leaves the Space unpinned")

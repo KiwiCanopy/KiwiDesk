@@ -58,6 +58,9 @@ struct PlanCrossingApplyTests {
 
     @Test("the apply pins the plan live and in the file")
     func applyWritesTheCrossing() throws {
+        let saved = PositionalDisplays.mainIDOverride
+        defer { PositionalDisplays.mainIDOverride = saved }
+        PositionalDisplays.mainIDOverride = { desk.builtIn.id }
         let core = try loaded()
         let dell = desk.dell.fingerprint
         #expect(core.spacePins[SpaceID(5)] == dell)
@@ -79,6 +82,9 @@ struct PlanCrossingApplyTests {
 
     @Test("only the connected count's debt ends; the Main list stays")
     func otherCountStaysOwed() throws {
+        let saved = PositionalDisplays.mainIDOverride
+        defer { PositionalDisplays.mainIDOverride = saved }
+        PositionalDisplays.mainIDOverride = { desk.builtIn.id }
         let core = try loaded(owed: [2, 3])
         let file = try stored(core)
         #expect(file.planOwed == [3])
@@ -87,6 +93,9 @@ struct PlanCrossingApplyTests {
 
     @Test("a second apply writes nothing")
     func secondApplyIsANoOp() throws {
+        let saved = PositionalDisplays.mainIDOverride
+        defer { PositionalDisplays.mainIDOverride = saved }
+        PositionalDisplays.mainIDOverride = { desk.builtIn.id }
         let core = try loaded()
         let url = try core.profiles.fileURL(name: "plan")
         let before = try Data(contentsOf: url)
@@ -99,6 +108,9 @@ struct PlanCrossingApplyTests {
     /// still crosses, so nothing moves.
     @Test("a sync adoption stands the write down")
     func syncAdoptionStandsDown() throws {
+        let saved = PositionalDisplays.mainIDOverride
+        defer { PositionalDisplays.mainIDOverride = saved }
+        PositionalDisplays.mainIDOverride = { desk.builtIn.id }
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
