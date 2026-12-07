@@ -149,7 +149,7 @@ extension KiwiCore {
             syncAreaSplits()
             spacePins = keepingPins(
                 of: Set(liveTemporarySpaces),
-                over: runtimePins(of: profile)
+                over: runtimePins(of: crossOwedPlan(profile))
             )
             resolveSpaceDisplays()
             retile()

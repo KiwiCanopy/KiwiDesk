@@ -355,7 +355,8 @@ change here:
   (the Keep doors: `StarterKeepTests`). So do the writers that are
   no save: `applyStandard` (the seed and the tour), the restore
   (`restoreStarter`, #3754), a claim, a
-  strip or a settle of its sets, the shared look's re-stamps, a
+  strip or a settle of its sets, the #3805 plan crossing
+  (`crossOwedPlan`), the shared look's re-stamps, a
   checklist or `shortcut.*` reach through `saveRuleReach`, and
   `saveLookReach`. A door that commits a whole draft or the whole
   live desk under a profile's name is a save and calls
@@ -456,15 +457,45 @@ change here:
   the apply and the tour's picture both ask (`PresetFamilyTests`
   ▸ `widestTakesTheBigSlot`, `TourStartReplaceTests` ▸
   `fiveScreensStart`).
-- **A Space no pin or role places takes the FROZEN numbered plan
-  (#3294).** `SpacePlacement.numberedPlan` is the positional rung,
-  read by the display resolve and the Settings pictures alone; never
-  derive it from `StandardProfiles`, `StarterAllocation` or a preset's
-  slots. A change to it moves every unpinned Space on upgrade — a
-  profile's, an `init.lua` config's, one made on the fly — so it is a
-  ruling, never a re-pin of `ProfileCompositionTests` ▸
-  `fallbackKeepsTheOldPlan`; a preset's apply pins what it places
-  and needs it for nothing (`SpaceStepVerbTests` ▸ `neverCreates`).
+- **A Space with no pin follows the main screen (#3805, re-ruling
+  #3294).** `SpacePlacement.resolve` is a pin, else main; give it no
+  third rung, and no Main list beside the pins — "no pin" IS the
+  Main role. A Space an act makes is pinned where it was made, a
+  Space a load declares is not: create one through the one
+  `placeNewSpace(_:origin:)`, which every act door — the bar's New
+  Space, `create_space`, a focus or move to an undeclared id — calls
+  with `.act`, and which reads `configLoading` to make a call from
+  `init.lua`'s run a `.declaration` (`SpaceCreationOriginTests`). An
+  act door reads its area before it files, and every other filing —
+  gather, a drop, a rider, a restore, `set_mode` or a Desktop move
+  naming a new id — declares. `actPlacement` is the rule's one home,
+  which `landingDisplay` reads too, so a gate names the screen the
+  Space lands on. The #1994 net below keeps placing what no door
+  pinned, on main.
+- **The frozen plan survives one release, as the upgrade's input
+  alone (#3805 ruling 4).** A profile below the crossing's format is
+  stamped `plan_owed` — each count of two or more screens where the
+  plan could place a Space — by a `ConfigMigration` step that drops
+  `main_spaces` only where it stamps no count
+  (`PlanOwedMigrationTests`). Every read of its pins at an owed count
+  sees the crossed view through `arrangement(of:in:)`
+  (`PlanDebt.crossing`: a pinned Space kept, since a pin outranked
+  the Main role; an unpinned Main-list one left to follow main; any
+  other pinned to the screen the plan gave it unless that is main),
+  and the debt ends only in the profile's pin-store doors, so any
+  writer of that count's pins ends it, the apply's own write
+  included through `crossOwedPlan`, which stands down while a synced
+  change is adopted. Drop `main_spaces` only as `plan_owed` empties,
+  in that same door, never by a byte step ahead of the adoption;
+  carry both from the file at every profile write, since no runtime
+  or draft mirror holds them (`PlanCrossingTests`,
+  `PlanCrossingApplyTests`, `PlanCrossingSeamTests`). The debt is
+  the FILE's: a profile live under `init.lua` crosses too, and a
+  desk with no profile owes nothing. When it ends is
+  `docs/design-decisions.md`'s (*The crossing ends after one
+  release*): a byte step over `SpacePlacement.positionalScreenIndex`
+  then crosses what is still owed, and the plan, the crossing and
+  this bullet are deleted.
 - **An unlisted mode in a sparse preset follows the screen.**
   `StandardLayout.mode(of:on:)` answers a space the map does not
   declare with that screen's best layout, `ScreenClass.layouts`'
@@ -1743,7 +1774,7 @@ incoming arrangement does not name*. The obligations:
   event arm at the first report of a screen-count change, before
   that report's resolve moves an unpinned Space, and cleared by
   the settle and by `supersedeMonitorSettle` — else the screen it
-  lays out on now, so a Main-role or auto-placed Space is held too
+  lays out on now, so an unpinned Space is held too
   (`HeldSpaceTests` ▸ `unpinnedSpaceIsHeld`). The hold runs ahead
   of the prune and of any pin adoption, while `spacePins`, the
   icons and `liveArrangement` are still the departing
@@ -2649,7 +2680,7 @@ that same temporary layout into the file. Both shipped at once.
 **The GUI draft seeds its per-space modes from the SAVED
 profile, never from live.** `overlayLiveProfileState` still
 mirrors live for everything else — which spaces exist, their
-order, pins, the Main role — because those are live's to state
+order, pins — because those are live's to state
 (#75/#55); the modes are the one field that is not, and that
 split IS the fix. `savedModes` answers `[:]` where no profile is
 readable, and live is then the only truth there is, so an

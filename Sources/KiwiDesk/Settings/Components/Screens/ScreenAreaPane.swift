@@ -13,6 +13,9 @@ struct ScreenAreaPane: View {
     let area: Int?
     /// The key a pin to this pane stores.
     let key: String
+    /// The Follows main strip's lines a whole main card's pane draws
+    /// under its header (#3805); 0 for none.
+    var stripLines = 0
     let size: CGSize
     let corners: RectangleCornerRadii
     /// The area giving way in an open Adjust… popover.
@@ -35,6 +38,19 @@ struct ScreenAreaPane: View {
             spacing: ScreenCardChips.stackSpacing
         ) {
             header
+            if stripLines > 0 {
+                FollowsMainStrip(
+                    model: model,
+                    rows: rows,
+                    width: max(
+                        0,
+                        size.width - ScreenCardChips.cardPadding * 2
+                    ),
+                    lines: stripLines
+                )
+                .padding(.top, stripPad(FollowsMainStrip.gapAbove))
+                .padding(.bottom, stripPad(FollowsMainStrip.gapBelow))
+            }
             chips
         }
         .padding(ScreenCardChips.cardPadding)
@@ -126,9 +142,18 @@ struct ScreenAreaPane: View {
     /// names it once in its band (`ScreenCardBand`, #3697).
     private var leads: Bool { !isSplit }
 
+    /// A strip gap less the chip stack's own spacing.
+    private func stripPad(_ gap: CGFloat) -> CGFloat {
+        gap - ScreenCardChips.stackSpacing
+    }
+
     /// The room above the chips: the header, the name, or none.
     private var chipHeader: CGFloat {
-        if leads { return ScreenCardChips.headerHeight }
+        if leads {
+            let strip =
+                stripLines > 0 ? FollowsMainStrip.room(lines: stripLines) : 0
+            return ScreenCardChips.headerHeight + strip
+        }
         return nameLine == nil ? 0 : ScreenCardChips.areaNameLine
     }
 

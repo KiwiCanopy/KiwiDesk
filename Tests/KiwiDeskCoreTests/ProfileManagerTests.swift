@@ -23,7 +23,6 @@ private func makeProfile(
     name: String,
     monitors: [String],
     pins: [SpaceID: String] = [:],
-    mains: [SpaceID] = [],
     modes: [SpaceID: LayoutMode] = ["1": .bsp]
 ) -> Profile {
     Profile(
@@ -33,7 +32,6 @@ private func makeProfile(
             runtime: pins,
             over: ScreenPins()
         ),
-        mainSpaces: mains,
         spaceModes: modes,
         settings: TilingSettings(),
         // Whole seconds: profile files store ISO-8601 dates,
@@ -52,7 +50,6 @@ struct ProfileManagerTests {
             name: "Developer Rig",
             monitors: ["LG 27:2560x1440"],
             pins: [SpaceID("code"): "LG 27:2560x1440"],
-            mains: [SpaceID("music")],
             modes: ["code": .bsp, "music": .floating]
         )
         try manager.save(profile)

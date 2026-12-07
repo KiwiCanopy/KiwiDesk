@@ -47,7 +47,7 @@ struct GuiConfigParityTests {
         #expect(
             fields == [
                 "format", "settings", "spaces", "spaceModes",
-                "appRules", "titledAppRules", "spacePins", "mainSpaces",
+                "appRules", "titledAppRules", "spacePins",
                 "fallbackSpace", "floatRules", "ignoreRules",
                 "profileBindings", "desktopSpaces",
                 "desktopAreaSpaces", "layers",
@@ -160,7 +160,6 @@ struct GuiConfigParityTests {
         #expect(back.settings == TilingSettings())
         #expect(back.spaceModes.isEmpty)
         #expect(back.spacePins.isEmpty)
-        #expect(back.mainSpaces.isEmpty)
         #expect(back.fallbackSpace == nil)
     }
 }

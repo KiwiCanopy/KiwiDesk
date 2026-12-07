@@ -122,7 +122,12 @@ extension KiwiCore {
             finishPocketGesture(id)
             // The verb's refusal, cued: a full-screen window (#3119).
             if spaceMoveRefusal(id) == nil {
-                moveWindow(id, to: target, follow: false)
+                moveWindow(
+                    id,
+                    to: target,
+                    follow: false,
+                    origin: .declaration
+                )
             }
             return
         case .placeInSprung, .none:

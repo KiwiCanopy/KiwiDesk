@@ -99,20 +99,18 @@ extension KiwiCore {
     // MARK: - Building / persisting
 
     /// Writes a composed layout's positional `assignment` into the
-    /// live `spacePins` + `mainSpaces` — the composed-placement
-    /// primitive behind `apply(composed:)`. A space assigned to the
-    /// main display (or unassigned) takes the Main role; the rest
-    /// pin to their display's fingerprint. Every composed apply
-    /// relies on it: the resolve's fallback is the frozen plan by
-    /// Space number (`SpacePlacement.numberedPlan`, #3294), which no composed
-    /// plan — the starter's, a preset's — needs to match (#485).
+    /// live `spacePins` — the composed-placement primitive behind
+    /// `apply(composed:)`. A space assigned to the main display (or
+    /// unassigned) stays unpinned and follows main (#3805); the rest
+    /// pin to their display's fingerprint.
     func adoptComposedPlacement(
         _ composed: ProfileComposition.Composed,
         keepingPinsOf temporaries: Set<SpaceID>
     ) {
-        let placement = composedPlacement(composed)
-        spacePins = keepingPins(of: temporaries, over: placement.pins)
-        mainSpaces = Set(placement.mains)
+        spacePins = keepingPins(
+            of: temporaries,
+            over: composedPlacement(composed)
+        )
     }
 
     /// Snapshot of the current configuration as a new profile
@@ -157,7 +155,6 @@ extension KiwiCore {
                 runtime: capturedPins(alsoOf: extra),
                 over: ScreenPins()
             ),
-            mainSpaces: mainSpaces.sorted { $0.raw < $1.raw },
             isStarterSetup: isStarterSetup,
             spaces: liveSpaces,
             fallbackSpace: fallbackSpace.flatMap {
@@ -250,7 +247,6 @@ extension KiwiCore {
         existing.spaces = fresh.spaces
         existing.fallbackSpace = fresh.fallbackSpace
         existing.spaceModes = fresh.spaceModes
-        existing.mainSpaces = fresh.mainSpaces
         existing.unpinUnlisted()
         existing.settings = fresh.settings
         existing.savedAt = .now

@@ -57,27 +57,26 @@ extension KiwiCore {
     }
 
     /// Where a composition puts its Spaces on the live screens:
-    /// the main screen's take the Main role, every other is pinned
-    /// to its screen's fingerprint.
+    /// the main screen's stay unpinned and follow it (#3805), every
+    /// other is pinned to its screen's fingerprint.
     func composedPlacement(
         _ composed: ProfileComposition.Composed
-    ) -> (pins: [SpaceID: String], mains: [SpaceID]) {
+    ) -> [SpaceID: String] {
         let ordered = PositionalDisplays.ordered(
             state.workspaces.allDisplays,
             mainID: PositionalDisplays.liveMainID
         )
         var pins: [SpaceID: String] = [:]
-        var mains: [SpaceID] = []
         for space in composed.spaces {
             let assigned = composed.assignment[space]
             if assigned == ordered.first?.id || assigned == nil {
-                mains.append(space)
+                continue
             } else if let display = ordered.first(where: {
                 $0.id == assigned
             }) {
                 pins[space] = display.fingerprint
             }
         }
-        return (pins, mains)
+        return pins
     }
 }

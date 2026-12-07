@@ -53,8 +53,8 @@ extension ScreensSection {
                     ) : Self.orphanSentence(orphan)
             )
             Spacer()
-            Button(backToAutomatic) {
-                model.place(orphan.space, .auto)
+            Button(followMain) {
+                model.place(orphan.space, .followsMain)
             }
             .settingsActionButton()
         }
@@ -85,12 +85,9 @@ extension ScreensSection {
         )
     }
 
-    /// Label key for resetting space pin to automatic placement.
-    private var backToAutomatic: String {
-        L(
-            "monitors.clear_pin.label",
-            "Back to automatic placement"
-        )
+    /// The orphan's clear: it unpins, so the Space follows main.
+    private var followMain: String {
+        L("monitors.follow_main.label", "Follow the main screen")
     }
 
     /// Read-only screen hardware identification drawer.

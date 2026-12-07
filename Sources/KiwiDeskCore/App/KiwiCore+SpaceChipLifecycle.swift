@@ -22,12 +22,11 @@ extension KiwiCore {
             subtitle: liveHome == nil
                 ? nil : L("bar.menu.new_space.temporary", "temporary")
         ) { [weak self] in
-            guard let self, let screen = chipScreen(of: id) else { return }
-            let space = mintedSpaceNumber()
-            execute("create_space", args: [.string(space.raw)])
-            execute(
-                "pin_space_to_display",
-                args: [.string(space.raw), .string(screen.fingerprint)]
+            guard let self, chipScreen(of: id) != nil else { return }
+            // Made in the clicked chip's area, pinned there (#3805).
+            _ = createSpace(
+                [.string(mintedSpaceNumber().raw)],
+                in: state.workspaces.placement(of: id)
             )
             topUpDigitShortcuts()
         }
@@ -98,13 +97,13 @@ extension KiwiCore {
         }
     }
 
-    /// Whether deleting `id` also drops a pin, a role or per-Space
+    /// Whether deleting `id` also drops a pin or per-Space
     /// settings — `GuiConfig.carriesOverrides`' question, of live.
     private func carriesOverrides(_ id: SpaceID) -> Bool {
         var probe = tiler.settings
         probe.removeSpace(id)
-        return spacePins[id] != nil || mainSpaces.contains(id)
-            || fallbackSpace == id || probe != tiler.settings
+        return spacePins[id] != nil || fallbackSpace == id
+            || probe != tiler.settings
     }
 
     /// Why the bar's Delete is greyed, or nil where it may go: a

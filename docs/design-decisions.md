@@ -12199,6 +12199,72 @@ the Settings pictures read that one plan, `SpacePlacement.numberedPlan`
 `SpaceStepVerbTests` ▸ `neverCreates`); a preset's apply pins what
 it places, so the family's own plan never needs it.
 
+:::unreleased
+**Amended ([#3805](https://github.com/KiwiCanopy/KiwiDesk/issues/3805),
+owner 2026-12-07, re-ruling #3294's frozen plan): a Space stays
+where it is unless you put it somewhere.** The numbered plan is
+retired everywhere — a profile, an `init.lua` config, a desk no
+profile manages, a Space made by an undeclared id — and the
+placement precedence becomes a pin, else the main screen. Nobody
+could see the plan or predict it: a one-screen user who plugged in
+AR glasses that add three virtual screens watched Spaces 5 and up,
+with their apps, move onto the new screens, because Space 5's
+NUMBER said screen 2. It also numbered screens main-first while
+every pin numbers them through the profile's screen order, so one
+profile was placed under two numberings.
+
+- **A Space with no pin follows the main screen**, so "no pin" and
+  the Main role are one state. The other reading, no pin meaning
+  Screen 1, was refused: Screen 1 is a number the profile chose,
+  main is the screen the menu bar is on, and a second way to follow
+  main beside the role would be two names for one thing. The Screen
+  menu drops **Automatic**, which was the hidden plan under a vaguer
+  name, and offers **Follows main screen** and the screens.
+- **A Space made by an act appears where it was made, and a Space
+  declared without a pin follows main.** The bar's New Space pins to
+  the screen of the bar that was clicked; `create_space`, or a focus
+  or move to a new id, from a shortcut or the command line, pins to
+  the focused window's screen, else the active Space's. A profile or
+  `init.lua` naming a Space at load declares it, and pins nothing:
+  a declaration that wanted a screen would say so. The net that
+  places an unplaced Space — an app rule's, a restart's, a
+  temporary Space's restore — keeps its #1994 shape and lands on
+  main.
+- **Nothing moves on upgrade, by adoption.** The plan depends on
+  which screen is main and on the screens' geometry, which a stored
+  screen setup does not record, so no byte-level rewrite could
+  reproduce it. Each profile crosses at its first apply on each
+  screen count it knows: a Space the plan put on main stays
+  unpinned and follows main, every other Space gets a pin to the
+  screen the plan gave it, and a Space with the Main role follows
+  main unless it is pinned at that count, a pin having outranked
+  the role. The Main list is dropped from the file only
+  once every count has crossed, since the crossing of a count not
+  yet connected still reads it. A profile this release writes owes
+  nothing: its unpinned Spaces were meant to follow main.
+- **The crossing ends after one release.** A count still owed then
+  takes a byte-level step that pins by the plan's positional index,
+  main first, as the Screen number, and the plan is deleted. The
+  cost, accepted: on a desk whose main screen is not the leftmost,
+  the unpinned Spaces of a count not connected during that release
+  swap screens once.
+- **The debt is the profile file's, whoever owns the config.** A
+  saved profile live under an `init.lua` config crosses like any
+  other, since its file is what carries the old meaning. A desk no
+  profile manages has no file to cross and is not warned: a
+  warning would keep the plan alive to word it. Its unpinned
+  Spaces past the first screen's follow main from this release,
+  the release notes say so, and the Lua reference shows the pin
+  to add (`pin_space_to_display`).
+- **A screen setup the profile does not know keeps unpinned Spaces
+  on main** (#3803 falls out of this): the suggestion for an
+  unknown count moves only pinned Spaces, as before.
+- If macOS makes an added screen main — a headset, a dock's
+  monitor — unpinned Spaces follow it there. That is macOS's choice
+  of main, and the Displays arrangement is where the user changes
+  it.
+:::
+
 **A retired preset name needs no migration.** A profile saved
 from a retired preset is an ordinary profile under its own name.
 A crash snapshot holding a retired built-in still decodes and
@@ -24956,6 +25022,12 @@ The consequences:
   profile.
 - **The Main role stays as it is and outranks a Screen pin**, a
   number's pin included.
+  :::unreleased
+  *Amended (#3805, owner 2026-12-07):* the Main role and "no pin"
+  are one state, so nothing outranks a pin any more; a Space
+  follows main by having none (▸ *The tour's Spaces step is where
+  a preset is picked*, the #3805 amendment).
+  :::
 - **The user renumbers on the Screens page.** Each card's badge
   always reads "Screen N", never a bare numeral, since Spaces
   default to numeric names and a "1" over a "1" chip reads as one
@@ -25751,6 +25823,28 @@ because `minChipWidth` is the narrowest chip and capacity is an
 upper bound (#1240). Decoration may ride the accent (the main
 card's bloom); the answer never rides hue alone (the "main"
 badge).
+
+:::unreleased
+*Amended (#3805, owner 2026-12-07; ui-designer):* with the plan
+retired there is no automatic chip, so the outline moves to the
+**unpinned** chip, the one that follows main: still the default,
+still the one most worth dragging, and it carries the arrow and no
+ⓧ. A pinned chip stays filled with the pin and the ⓧ, whose label
+becomes "Follow the main screen". The dashed tray under the cards
+becomes a **Follows main screen** strip at the top of the main
+screen's card, across the whole card above any areas: unpinned
+chips sit in it, a drop there unpins, and a drop on the card's body
+pins to the main screen, so that Space stays when the menu bar
+moves. The strip's label is the menu item's own words, which the
+pinned chip's hint names: the hint sends the user to the menu, not
+the strip, since a one-screen desk has no strip. The outline is not redundant
+with where a chip sits: the main card shows both kinds side by side,
+and the overflow popover shows neither place. On a one-screen desk
+the strip is hidden and every chip draws in the card's body, still
+outlined or filled: pins are kept per screen count, so on one screen
+following main and being pinned land in the same place, and a strip
+there would offer a choice that changes nothing.
+:::
 
 ### App rules
 

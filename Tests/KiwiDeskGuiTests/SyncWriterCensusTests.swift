@@ -56,6 +56,9 @@ struct SyncWriterCensusTests {
         "KiwiCore+DefaultSetup.swift": (1, .standsDown),
         "KiwiCore+ShortcutTopUp.swift": (3, .standsDown),
         "KiwiCore+SpaceShortcutDrop.swift": (2, .standsDown),
+        // The #3805 plan crossing, reached from a screen change;
+        // `PlanCrossingApplyTests` drives its stand-down.
+        "KiwiCore+ScreenArrangement.swift": (1, .standsDown),
     ]
 
     private static let writer = try! NSRegularExpression(

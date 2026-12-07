@@ -69,7 +69,6 @@ struct NewScreenSetupStatusTests {
         let core = try core(screens: [left, right, third])
         core.execute("save_profile", args: [.string("Desk")])
         var desk = try core.profiles.read(name: "Desk")
-        desk.mainSpaces = []
         let spaces = desk.spaces
         for (index, space) in spaces.enumerated() {
             let number =
@@ -184,8 +183,11 @@ struct NewScreenSetupStatusTests {
         // move (#3644 ▸ ruling 2026-12-03).
         let core = try core(screens: [right])
         core.execute("save_profile", args: [.string("Desk")])
+        // Pinned to that screen, so a move off it is narrated
+        // (#3805: an unpinned Space follows the main screen).
+        let one = try #require(ScreenSlotKey(parsing: "1/1"))
         var desk = try core.profiles.read(name: "Desk")
-        desk.mainSpaces = []
+        for space in desk.spaces { desk.pin(space, to: one) }
         try core.profiles.write(desk)
         core.handle(.displaysChanged([left, right]))
         // Unledgered, the heal's seed draws no chip and no
@@ -199,9 +201,7 @@ struct NewScreenSetupStatusTests {
         }
         let before = height()
         let first = try #require(model.screens.first { $0.number == 1 })
-        let space = try #require(
-            first.spaces.first { !model.followingMain.contains($0) }
-        )
+        let space = try #require(first.spaces.first)
         model.move(space, toScreen: 2)
         // The sink runs on a later turn of the main run loop; a hang
         // guard, never a deadline (tests.md).

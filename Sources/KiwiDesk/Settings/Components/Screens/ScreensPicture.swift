@@ -2,8 +2,8 @@ import Foundation
 import KiwiDeskCore
 import SwiftUI
 
-/// Screens spatial arrangement diagram with screen cards and follows-main
-/// tray (#678 Phase 3).
+/// Screens spatial arrangement diagram with screen cards, the main
+/// one carrying the Follows main strip (#678 Phase 3, #3805).
 struct ScreensPicture: View {
     @ObservedObject var model: SettingsModel
     let rows: ScreensFamilyRows
@@ -97,7 +97,7 @@ struct ScreensPicture: View {
             displays: rows.displays,
             mainID: model.mainDisplay?.id,
             canvas: canvas,
-            trayChips: rows.mainSpaces.count,
+            strip: rows.showsStrip,
             splits: model.effectiveSplits
         )
     }
@@ -135,15 +135,6 @@ struct ScreensPicture: View {
                     }
                 }
                 .offset(x: drawn.rect.minX, y: drawn.rect.minY)
-            }
-            if let tray = layout.tray {
-                FollowsMainTray(
-                    model: model,
-                    rows: rows,
-                    size: tray.size
-                )
-                .frame(width: tray.width, height: tray.height)
-                .offset(x: tray.minX, y: tray.minY)
             }
         }
         .frame(

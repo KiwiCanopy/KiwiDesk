@@ -35,7 +35,15 @@ extension KiwiCore {
         {
             return moveIntoOwnSpace(window, target, follow: follow)
         }
-        moveWindow(window, to: target, follow: follow, at: placement)
+        // A move to an undeclared id makes it where the move
+        // started, read before the filing moves the focus (#3805).
+        moveWindow(
+            window,
+            to: target,
+            follow: follow,
+            at: placement,
+            origin: .act(in: actArea)
+        )
         return .ok()
     }
 
@@ -78,13 +86,16 @@ extension KiwiCore {
     /// window the other way, into `window`'s slot (#2509); its
     /// caller asks the sticky gate for it, `swapWindows` the one.
     /// `placement` rides a plain move to `addFocusedToSpace`.
+    /// `origin` has no default: every move door states whether it
+    /// acts or declares, and one value feeds gate and landing (#3805).
     func moveWindow(
         _ window: WindowID,
         to target: SpaceID,
         follow: Bool,
         trading partner: WindowID? = nil,
         floatTrade: FloatTrade? = nil,
-        at placement: SpawnPlacement? = nil
+        at placement: SpawnPlacement? = nil,
+        origin: SpaceCreationOrigin
     ) {
         let from = state.workspaces.space(of: window)
         // A float trade rides only a trade (#2887), and names both
@@ -108,7 +119,7 @@ extension KiwiCore {
         if stickyMoveRefused(
             window,
             to: target,
-            landingOn: landingDisplay(of: target)
+            landingOn: landingDisplay(of: target, origin: origin)
         ) {
             return
         }
@@ -124,7 +135,13 @@ extension KiwiCore {
             fileTrade(window, partner, floatTrade: floatTrade)
             if !follow { moveLatch.stamp(partner) }
         } else {
-            fileMembership(window, into: target, from: from, at: placement)
+            fileMembership(
+                window,
+                into: target,
+                from: from,
+                at: placement,
+                origin: origin
+            )
         }
         if !follow {
             // A no-follow move must not be turned into a follow

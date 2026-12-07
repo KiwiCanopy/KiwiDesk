@@ -3,11 +3,11 @@ import KiwiDeskCore
 import SwiftUI
 
 /// A Space in the New Screen Setup picture (#3644 ▸ previews item
-/// 1): a chip whose "Screen N" pull-down moves it, a checkmark on
-/// its screen. No drag: a pick is its own undo and keeps one
-/// keyboard path. A Space that follows the main screen offers one
-/// greyed item saying so; where nothing moves — one screen, the
-/// Standard, New — the chip is a plain label, greyed under New.
+/// 1): a chip whose pull-down follows the main screen or moves it to
+/// a "Screen N", a checkmark on its place (#3805). No drag: a pick
+/// is its own undo and keeps one keyboard path. Where nothing moves
+/// — one screen, the Standard, New — the chip is a plain label,
+/// greyed under New.
 struct NewScreenSetupSpaceChip: View {
     @ObservedObject var model: NewScreenSetupModel
     let space: SpaceID
@@ -39,23 +39,27 @@ struct NewScreenSetupSpaceChip: View {
 
     private var menu: some View {
         let current = model.screenNumber(of: space)
+        let follows = model.followingMain.contains(space)
         return Menu {
-            if model.followingMain.contains(space) {
-                Button(NewScreenSetupWords.followsMain) {}
-                    .disabled(true)
-            } else {
-                ForEach(1...max(model.screens.count, 1), id: \.self) {
-                    number in
-                    Toggle(
-                        ScreenNumberBadge.face(number),
-                        isOn: Binding(
-                            get: { current == number },
-                            set: { _ in
-                                model.move(space, toScreen: number)
-                            }
-                        )
+            Toggle(
+                NewScreenSetupWords.followsMain,
+                isOn: Binding(
+                    get: { follows },
+                    set: { _ in model.followMain(space) }
+                )
+            )
+            Divider()
+            ForEach(1...max(model.screens.count, 1), id: \.self) {
+                number in
+                Toggle(
+                    ScreenNumberBadge.face(number),
+                    isOn: Binding(
+                        get: { !follows && current == number },
+                        set: { _ in
+                            model.move(space, toScreen: number)
+                        }
                     )
-                }
+                )
             }
         } label: {
             // The Screens page's Main-role glyph (#3644 ▸ previews

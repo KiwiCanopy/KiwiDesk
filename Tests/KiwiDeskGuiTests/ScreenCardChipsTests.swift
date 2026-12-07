@@ -40,12 +40,10 @@ struct ScreenCardChipsTests {
             .appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/Screens"
             )
-        for name in ["ScreenAreaPane.swift", "FollowsMainTray.swift"] {
-            // The tray's header is the one whose height the
-            // arithmetic cannot infer — the card frames its own,
-            // the tray's is an unsized `.caption2`. Deleting that
-            // frame left the suite green while the constant went
-            // back to being an estimate (guard-prover round 3).
+        // The follows-main strip (#3805) has no header-over-chips
+        // stack; it shares only the `+n` column with the card.
+        for name in ["ScreenAreaPane.swift", "FollowsMainStrip.swift"] {
+            let card = name == "ScreenAreaPane.swift"
             let source = SourceScan.stripComments(
                 try String(
                     contentsOf: dir.appendingPathComponent(name),
@@ -55,26 +53,13 @@ struct ScreenCardChipsTests {
             let squashed = source.split(
                 whereSeparator: \.isWhitespace
             ).joined()
-            if name == "FollowsMainTray.swift" {
-                #expect(
-                    squashed.contains(
-                        ".frame(height:ScreenCardChips"
-                            + ".trayHeaderHeight)"
-                    ),
-                    Comment(
-                        rawValue:
-                            "the tray's header no longer frames "
-                            + "to the height its chip arithmetic "
-                            + "subtracts"
-                    )
-                )
-            }
             // The stack is laid out with the very constant the
             // capacity subtracts, never a literal beside it.
             #expect(
-                squashed.contains(
-                    "spacing:ScreenCardChips.stackSpacing"
-                ),
+                !card
+                    || squashed.contains(
+                        "spacing:ScreenCardChips.stackSpacing"
+                    ),
                 Comment(
                     rawValue:
                         "\(name)'s chip stack no longer uses the "
@@ -99,13 +84,19 @@ struct ScreenCardChipsTests {
                         + "width the reservation subtracts"
                 )
             )
-            // …and it holds `header` then `chips` and nothing
-            // else: a third child is a second gap the arithmetic
-            // does not know about.
+            // …and it holds `header` then `chips`, with only the
+            // follows-main strip between, whose `stripPad` takes
+            // the stack's gap back out (#3805): any other child is
+            // a second gap the arithmetic does not know about.
             #expect(
-                squashed.contains(
-                    "ScreenCardChips.stackSpacing){headerchips}"
-                ),
+                !card
+                    || squashed.contains(
+                        "ScreenCardChips.stackSpacing){header"
+                            + "ifstripLines>0{FollowsMainStrip("
+                    )
+                        && squashed.contains(
+                            "stripPad(FollowsMainStrip.gapBelow))}chips}"
+                        ),
                 Comment(
                     rawValue:
                         "\(name)'s chip stack grew a third child "

@@ -89,6 +89,8 @@ struct PinKeepsMovedSpaceTests {
     func retireKeepsTheMove() throws {
         let core = try movedToDell()
         let fresh = SpaceID(12)
+        // Made from the built-in, so the act pins it there (#3805).
+        core.execute("focus_space", args: [.string("1")])
         core.execute("focus_space", args: [.string(fresh.raw)])
         try #require(core.isTemporary(fresh))
         core.execute("focus_space", args: [.string("1")])

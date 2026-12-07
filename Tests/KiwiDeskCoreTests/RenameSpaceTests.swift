@@ -17,7 +17,6 @@ struct RenameSpaceTests {
         config.spacePins = [
             SpaceID("2"): ScreenSlotKey(count: 2, number: 2)!
         ]
-        config.mainSpaces = [SpaceID("mail")]
         config.settings.gapsOverride[SpaceID("2")] = .uniform(12)
         config.settings.placementOverride[SpaceID("2")] = .last
         config.layers = [
@@ -196,17 +195,6 @@ struct RenameSpaceTests {
         )
         #expect(decoded.spaces == [SpaceID("1")])
         #expect(decoded.appRules.isEmpty)
-    }
-
-    @Test("rename moves the Main role with the space")
-    func migratesMainRole() {
-        var config = richConfig()
-        _ = config.renameSpace(
-            from: SpaceID("mail"),
-            to: SpaceID("inbox")
-        )
-        #expect(!config.mainSpaces.contains(SpaceID("mail")))
-        #expect(config.mainSpaces.contains(SpaceID("inbox")))
     }
 
     @Test("renaming to the same id succeeds trivially")

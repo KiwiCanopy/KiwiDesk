@@ -293,18 +293,17 @@ struct ResetEscapeHatchTests {
         }
         // Poison every live-overlay family the seed captures
         // and only the reset clears on this path: a space, an
-        // undeclared settings field, a pin, a Main role.
+        // undeclared settings field and a pin.
         core.state.workspaces.ensureSpace(SpaceID("poison"))
         core.tiler.settings.animations.onStateChange = false
         core.spacePins[SpaceID(1)] = "A:1x1"
-        core.mainSpaces.insert(SpaceID(1))
 
         core.resetAllSettings(trash: {
             try FileManager.default.removeItem(at: $0)
         })
         // The forget-proof net (review round 2): the seed is
         // the whole live overlay as a value — settings, pins,
-        // Main roles, modes, fallback, every future stored
+        // modes, fallback, every future stored
         // field — so a hand-clear the reset forgets shows up
         // as an inequality against the virgin twin, not as a
         // silently narrower hand-pin list.

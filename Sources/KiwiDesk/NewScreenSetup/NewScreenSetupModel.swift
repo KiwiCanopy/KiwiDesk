@@ -147,12 +147,19 @@ final class NewScreenSetupModel: ObservableObject {
 
     /// Moves `space` to the screen numbered `number`, slotted in
     /// declared order (#3644 ▸ data-model ruling 2); its own screen
-    /// back is the undo. A Space following the main screen stays.
+    /// back is the undo. A Space following the main screen is
+    /// pinned there (#3805).
     func move(_ space: SpaceID, toScreen number: Int) {
-        guard movesSpaces, !followingMain.contains(space),
-            let key = order.key(number: number)
+        guard movesSpaces, let key = order.key(number: number)
         else { return }
         arrangement[space] = key
+        redraw()
+    }
+
+    /// Unpins `space`, which then follows the main screen (#3805).
+    func followMain(_ space: SpaceID) {
+        guard movesSpaces else { return }
+        arrangement[space] = nil
         redraw()
     }
 
@@ -170,12 +177,16 @@ final class NewScreenSetupModel: ObservableObject {
             for: picked,
             in: order
         )
-        followingMain = core.newScreenSetupFollowingMain(for: picked)
         redraw()
     }
 
     private func redraw() {
         screens = core.newScreenSetupScreens(
+            for: picked,
+            in: order,
+            arrangement: picked == nil ? nil : shownArrangement
+        )
+        followingMain = core.newScreenSetupFollowingMain(
             for: picked,
             in: order,
             arrangement: picked == nil ? nil : shownArrangement

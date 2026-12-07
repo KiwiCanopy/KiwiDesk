@@ -153,7 +153,7 @@ struct SpaceChipAffordanceTests {
     /// adaptive chip instead — the seam, never which alpha.
     @Test("the +n marker draws no tint of its own")
     func overflowMarkerIsNotAChip() throws {
-        for file in ["ScreenAreaPane.swift", "FollowsMainTray.swift"] {
+        for file in ["ScreenAreaPane.swift", "FollowsMainStrip.swift"] {
             let body = try declarationBody(
                 "privatefuncoverflowChip",
                 in: try squashed(file)

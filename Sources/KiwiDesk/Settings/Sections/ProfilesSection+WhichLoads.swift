@@ -165,25 +165,24 @@ extension ProfilesSection {
                     title: title
                 )
             )
-        case .placementByNumber(let active):
+        case .placementByPin(let active):
             // A Lua-owned config keeps owning the tiling, and no
-            // built-in is adopted (#3294); "by number" names the
-            // rule for an unpinned Space, a Screen pin still winning.
-            // Naming a built-in would claim it replaced the config
-            // (#36).
+            // built-in is adopted; a Space goes where its Screen pin
+            // puts it, else follows main (#3805). Naming a built-in
+            // would claim it replaced the config (#36).
             guard let active else {
                 return L(
-                    "profiles.which_loads.placement_by_number",
+                    "profiles.which_loads.placement_by_pin",
                     "Right now: %1$@ → your Lua config keeps the "
-                        + "layout; KiwiDesk places Spaces on screens "
-                        + "by number.",
+                        + "layout; a Space with no Screen pin follows "
+                        + "the main screen.",
                     screens
                 )
             }
             return L(
-                "profiles.which_loads.placement_by_number_profile",
-                "Right now: %1$@ → %2$@ keeps the layout; KiwiDesk "
-                    + "places Spaces on screens by number.",
+                "profiles.which_loads.placement_by_pin_profile",
+                "Right now: %1$@ → %2$@ keeps the layout; a Space "
+                    + "with no Screen pin follows the main screen.",
                 screens,
                 named(active)
             )

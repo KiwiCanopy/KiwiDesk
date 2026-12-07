@@ -28,7 +28,7 @@ struct KiwiVisionAutoOpenWiringTests {
         ("openLensApps(lens)", "App/KiwiCore+VisionLens.swift", 2),
         ("openLensApps(", "App/KiwiCore+Vision.swift", 0),
         // A config load opens nothing.
-        ("vision.configLoading=true", "App/KiwiCore+Config.swift", 1),
+        ("configLoading=true", "App/KiwiCore+Config.swift", 1),
         // The fold's quiet arrival, mirrored ahead of the apply.
         (
             "state.arrivalFocus=arrivalFocus(of:window)",

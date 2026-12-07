@@ -35,7 +35,6 @@ extension KiwiCore {
         // The one unresolvable state; resolve() below can then
         // never return nil.
         guard !displays.isEmpty else { return }
-        let assignment = composedAssignment(displays, mainID: mainID)
         let previous = Dictionary(
             uniqueKeysWithValues: state.workspaces.allSpaces.compactMap {
                 space in
@@ -49,8 +48,7 @@ extension KiwiCore {
                 let display = resolvedDisplay(
                     of: space,
                     displays: displays,
-                    mainID: mainID,
-                    assignment: assignment
+                    mainID: mainID
                 )
             else { continue }
             state.workspaces.assign(
@@ -95,14 +93,12 @@ extension KiwiCore {
             state.workspaces.display(of: $0) == nil
         }
         guard !displays.isEmpty, !unplaced.isEmpty else { return false }
-        let assignment = composedAssignment(displays, mainID: mainID)
         for space in unplaced {
             guard
                 let display = resolvedDisplay(
                     of: space,
                     displays: displays,
-                    mainID: mainID,
-                    assignment: assignment
+                    mainID: mainID
                 )
             else { continue }
             state.workspaces.assign(
@@ -115,28 +111,22 @@ extension KiwiCore {
 
     /// The screen `space` lays out on: its assignment, else where
     /// the precedence would place it — asked before a Space named
-    /// by an undeclared id exists (#1994). Nil with no screen.
+    /// by an undeclared id exists (#1994), which an act's `origin`
+    /// pins where `actPlacement` says (#3805). Nil with no screen.
     func landingDisplay(
         of space: SpaceID,
+        origin: SpaceCreationOrigin = .declaration,
         mainID: DisplayID = PositionalDisplays.liveMainID
     ) -> DisplayID? {
         if let display = state.workspaces.display(of: space) {
             return display
         }
+        if let area = actPlacement(of: space, origin: origin) {
+            return area.display
+        }
         let displays = state.workspaces.allDisplays
         return resolvedDisplay(
             of: space,
-            displays: displays,
-            mainID: mainID,
-            assignment: composedAssignment(displays, mainID: mainID)
-        )
-    }
-
-    private func composedAssignment(
-        _ displays: [Display],
-        mainID: DisplayID
-    ) -> [SpaceID: DisplayID] {
-        SpacePlacement.numberedPlan(
             displays: displays,
             mainID: mainID
         )
@@ -173,16 +163,13 @@ extension KiwiCore {
     private func resolvedDisplay(
         of space: SpaceID,
         displays: [Display],
-        mainID: DisplayID,
-        assignment: [SpaceID: DisplayID]
+        mainID: DisplayID
     ) -> DisplayID? {
         SpacePlacement.resolve(
             space: space,
             pins: spacePins,
-            mainSpaces: mainSpaces,
             displays: displays,
-            mainID: mainID,
-            assignment: assignment
+            mainID: mainID
         )?.display.id
     }
 }

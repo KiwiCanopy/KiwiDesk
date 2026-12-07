@@ -110,12 +110,12 @@ struct ProfileVerdictTests {
     /// a verdict without this arm states the wrong thing on
     /// every hand-written config.
     @Test("a Lua-owned config gets a placed-by-number verdict")
-    func placementByNumberOnLuaConfig() {
+    func placementByPinOnLuaConfig() {
         let core = core()
         #expect(!core.isGuiManaged)
         #expect(
             core.profileVerdict(activeBinding: nil).verdict
-                == .placementByNumber(activeProfile: nil)
+                == .placementByPin(activeProfile: nil)
         )
     }
 

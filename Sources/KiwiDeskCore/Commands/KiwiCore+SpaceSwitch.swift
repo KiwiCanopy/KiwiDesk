@@ -30,9 +30,10 @@ extension KiwiCore {
         let priorScreen = focusedScreen
         tiler.meter.noteSpaceSwitch()  // #1508
         // A first visit to an undeclared id gets its screen ahead
-        // of the slide's read, so it slides too (#1994).
+        // of the slide's read, so it slides too (#1994), pinned where
+        // it was made (#3805).
         state.workspaces.ensureSpace(space)
-        placeUnplacedSpaces()
+        placeNewSpace(space, origin: .act(in: nil))
         let slide = spaceSlideIntent(
             to: space,
             step: step,

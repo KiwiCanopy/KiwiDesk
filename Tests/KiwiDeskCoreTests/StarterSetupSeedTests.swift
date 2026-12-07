@@ -249,7 +249,7 @@ struct StarterSetupSeedTests {
         #expect(modes[SpaceID("5")] == .stack)
 
         // The second screen's block is pinned to it; the first
-        // block holds the Main role.
+        // block follows the main screen (#3805).
         let secondFingerprint = display(
             11,
             name: "D1",
@@ -257,7 +257,10 @@ struct StarterSetupSeedTests {
         ).fingerprint
         #expect(core.spacePins[SpaceID("4")] == secondFingerprint)
         #expect(core.spacePins[SpaceID("1")] == nil)
-        #expect(core.mainSpaces.contains(SpaceID("1")))
+        #expect(
+            core.state.workspaces.display(of: SpaceID("1"))
+                == DisplayID(10)
+        )
 
         // Tuning applied, from the main screen's class.
         #expect(core.tiler.settings.stack.masterRatio == 0.8)

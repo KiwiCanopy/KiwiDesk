@@ -257,7 +257,6 @@ struct SetupRestoreTests {
         config.spaceModes = [
             SpaceID("work"): .monocle, SpaceID("play"): .grid,
         ]
-        config.mainSpaces = [SpaceID("work")]
         try core.restoreSetup(
             from: SetupBundle(
                 writtenBy: "0.9.6",
@@ -270,15 +269,14 @@ struct SetupRestoreTests {
 
         // The hand-rolled prune this replaced set none of these:
         // it ensured the spaces and stopped, so a restored setup
-        // came back with every space on the default layout and no
-        // Main role — right list, wrong everything else.
+        // came back with every space on the default layout —
+        // right list, wrong everything else.
         #expect(
             core.state.workspaces[SpaceID("work")]?.mode == .monocle
         )
         #expect(
             core.state.workspaces[SpaceID("play")]?.mode == .grid
         )
-        #expect(core.mainSpaces == [SpaceID("work")])
     }
 
     @Test("A space named only by its mode is kept, not pruned")

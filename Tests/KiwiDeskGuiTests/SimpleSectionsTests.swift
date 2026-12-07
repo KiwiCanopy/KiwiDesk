@@ -39,22 +39,15 @@ struct SimpleSectionsTests {
         #expect(
             model.screenChoice(of: space) == .screen(screen.fingerprint)
         )
+        // No pin is the Main role (#3805).
         model.place(space, .followsMain)
         #expect(model.config.spacePins[space] == nil)
-        #expect(model.config.mainSpaces.contains(space))
         #expect(model.screenChoice(of: space) == .followsMain)
-        model.place(space, .screen("fp-b"))
-        #expect(!model.config.mainSpaces.contains(space))
-        model.place(space, .followsMain)
-        model.place(space, .auto)
-        #expect(model.config.spacePins[space] == nil)
-        #expect(!model.config.mainSpaces.contains(space))
-        #expect(model.screenChoice(of: space) == .auto)
     }
 
     /// Screens' chips, drops and orphan clear and Simple's menu
     /// share one meaning of a placement, so no Settings file but the
-    /// door writes a pin or the main-screen set.
+    /// door writes a pin.
     @Test("a Space's placement has one writer")
     func placementHasOneDoor() throws {
         let root = SourceScan.repoRoot(from: #filePath)
@@ -75,12 +68,12 @@ struct SimpleSectionsTests {
         // An assignment, not a comparison: `]=` not followed by `=`;
         // a key path to either store is a writer's handle.
         let write = try NSRegularExpression(
-            pattern: #"(spacePins|mainSpaces)(\[[^\]]*\])?=(?!=)|"#
-                + #"(spacePins|mainSpaces)\.(insert|remove|removeValue|"#
+            pattern: #"spacePins(\[[^\]]*\])?=(?!=)|"#
+                + #"spacePins\.(insert|remove|removeValue|"#
                 + #"updateValue|update|merge|formUnion|subtract|"#
                 + #"formIntersection|formSymmetricDifference|"#
                 + #"removeFirst|popFirst|removeAll)\(|"#
-                + #"\\(GuiConfig)?\.(spacePins|mainSpaces)\b"#
+                + #"\\(GuiConfig)?\.spacePins\b"#
         )
         var writers: [String] = []
         for file in files
@@ -331,7 +324,7 @@ struct SimpleSectionsTests {
         let parts = [
             "PaletteTile(", "LookPlate(", "KeyRecorderField(",
             "LayoutMode.allCases", "OverrideCountBadge(",
-            "SpacePinBadge.resolve(", "monitor_chip.automatic",
+            "SpacePinBadge.resolve(",
             "monitor_card.follows_main", "model.displays",
             "KiwiHubKeyRows(", "\"trash",
             "\"line.3.horizontal\"", "DragGesture(",

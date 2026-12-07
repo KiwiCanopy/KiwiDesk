@@ -58,11 +58,26 @@ struct ScreenCardBandTests {
                 encoding: .utf8
             )
         ).filter { !$0.isWhitespace }
-        #expect(source.contains("dividers(stored).offset(y:Self.band(split))"))
-        #expect(source.contains("ifletrect=Self.paneRects(of:split,in:size)"))
         #expect(
             source.contains(
-                "letarea=Self.areaRect(of:size,split:split).size"
+                "dividers(stored).offset(y:Self.areaRect("
+                    + "of:size,split:split,strip:stripRoom).minY)"
+            )
+        )
+        #expect(
+            source.contains(
+                "ifletrect=Self.paneRects(of:split,in:size,strip:stripRoom)"
+            )
+        )
+        #expect(
+            source.contains(
+                "letarea=Self.areaRect(of:size,split:split,strip:stripRoom)"
+                    + ".size"
+            )
+        )
+        #expect(
+            source.contains(
+                "Self.paneRects(of:split,in:size,strip:stripRoom).map"
             )
         )
         #expect(source.contains("ScreenCardBand(model:model,display:display)"))

@@ -117,7 +117,8 @@ extension KiwiCore {
                 to: away,
                 follow: focus == .follows,
                 trading: partner,
-                floatTrade: trade
+                floatTrade: trade,
+                origin: .declaration
             )
             // The window a trade brings into the active Space sits
             // in an overflow pile at the slot it took, unstacked

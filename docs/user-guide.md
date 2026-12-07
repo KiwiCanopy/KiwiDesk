@@ -348,8 +348,8 @@ keybindings runs on every reload.
   Desktop → profile bindings.
 - **Each profile's JSON**, applied only while that profile is
   active: which spaces exist and their order, layout mode, gaps
-  and per-layout / per-space tuning, space-to-screen pins, the
-  Main role and the fallback space.
+  and per-layout / per-space tuning, space-to-screen pins and the
+  fallback space.
 
 The alert sound when an action is blocked and the windows per
 pile on quit are global too: they sit in `gui.json`, and loading
@@ -454,19 +454,24 @@ every layout's, after a confirmation.
 
 ## Screens
 
-Drag a space chip onto a screen to pin it there; drag it onto
-the dashed **Follows main screen** tray to give it the **Main
-role**, which moves with whichever screen is main when you dock
-and undock. Outlined chips are placed automatically; a filled
-chip is yours. Every chip is also a menu, which is the keyboard
-route ([Using Settings from the
-Keyboard](#using-settings-from-the-keyboard)).
+Drag a space chip onto a screen to pin it there. Every chip is
+also a menu, which is the keyboard route ([Using Settings from
+the Keyboard](#using-settings-from-the-keyboard)).
+
+:::unreleased
+A space with no pin follows the main screen, moving with
+whichever screen is main when you dock and undock. Its chip is
+outlined and sits in the **Follows main screen** strip at the top
+of the main screen's card; a pinned chip is filled. Drag a chip
+onto the strip, or pick **Follows main screen** in its menu, to
+unpin it. With one screen there is no strip.
+:::
 
 KiwiDesk recognises a screen by name and resolution; two of the
 same model are told apart as [Accepted
 limitations](accepted-limitations.md) describes. A space pinned to an
-absent screen gets its own card below the picture with **Back
-to automatic placement**.
+absent screen gets its own card below the picture with **Follow
+the main screen**.
 
 With more than one screen, keep clear the bottom corner KiwiDesk
 parks each one's hidden windows in, or they show on its neighbour

@@ -199,6 +199,13 @@ struct StickyReachCarryVerdictTests {
     func profileApplyCarriesNow() {
         let core = makeCore()
         defer { teardown() }
+        // An unpinned Space follows main through the load (#3805).
+        #expect(
+            core.execute(
+                "pin_space_to_display",
+                args: [.string("5"), .string("B")]
+            ).isSuccess
+        )
         #expect(
             core.execute("save_profile", args: [.string("Reach")])
                 .isSuccess

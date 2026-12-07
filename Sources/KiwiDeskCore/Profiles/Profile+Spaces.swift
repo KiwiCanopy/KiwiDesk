@@ -6,7 +6,7 @@ extension Profile {
     public var declaredSpaces: Set<SpaceID> {
         var all = Set(spaces)
         all.formUnion(spaceModes.keys)
-        all.formUnion(mainSpaces)
+        all.formUnion(planMainSpaces ?? [])
         all.formUnion(spaceMonitorMap.spaces)
         return all
     }
@@ -32,7 +32,8 @@ extension Profile {
     /// alone, or the next Save at another count drops it.
     mutating func unpinUnlisted() {
         guard !spaces.isEmpty else { return }
-        let listed = Set(spaces).union(spaceModes.keys).union(mainSpaces)
+        let listed = Set(spaces).union(spaceModes.keys)
+            .union(planMainSpaces ?? [])
         for space in Array(spaceMonitorMap.spaces)
         where !listed.contains(space) {
             unpinAll(space)

@@ -121,34 +121,34 @@ struct ScreenReadoutTests {
     /// suite green, and deleting it returns the exact defect this
     /// turn fixed: a desk where every space follows main reads
     /// "No Spaces here" on the display they are all sitting on.
-    @Test("the main display counts the tray's Spaces")
-    func mainCountsTheTray() {
+    @Test("the main display counts the strip's Spaces")
+    func mainCountsTheStrip() {
         pinEnglish()
         let desk = display(1)
+        let other = display(2, "Other")
         let rows = ScreensFamilyRows(
             spaces: [
                 SpaceID("code"), SpaceID("web"), SpaceID("chat"),
             ],
-            mainSpaces: [SpaceID("code"), SpaceID("web")],
             resolutions: [
-                SpaceID("chat"): .auto(desk.fingerprint),
+                SpaceID("chat"): .pinned(desk.fingerprint),
                 SpaceID("code"): .main,
                 SpaceID("web"): .main,
             ],
-            pins: [:],
-            displays: [desk]
+            pins: [SpaceID("chat"): desk.fingerprint],
+            displays: [desk, other]
         )
-        // One carded chip, two in the tray.
+        // One carded chip, two in the strip.
         #expect(rows.chips(on: desk.fingerprint).count == 1)
-        #expect(rows.trayChips.count == 2)
+        #expect(rows.followingMain.count == 2)
         #expect(rows.held(on: desk.fingerprint, isMain: true) == 3)
         // A display that is NOT main holds only its own.
         #expect(rows.held(on: desk.fingerprint, isMain: false) == 1)
     }
 
-    /// The everything-follows-main desk, end to end: without the
-    /// tray term this renders "No Spaces here" while three spaces
-    /// sit on that screen.
+    /// The everything-follows-main desk on one screen, end to end:
+    /// with no strip its card draws the unpinned chips, or it renders
+    /// "No Spaces here" while three spaces sit on that screen.
     @Test("a follows-main desk does not read as empty")
     func followsMainDeskIsNotEmpty() {
         pinEnglish()
@@ -158,7 +158,6 @@ struct ScreenReadoutTests {
         ]
         let rows = ScreensFamilyRows(
             spaces: spaces,
-            mainSpaces: Set(spaces),
             resolutions: Dictionary(
                 uniqueKeysWithValues: spaces.map { ($0, .main) }
             ),

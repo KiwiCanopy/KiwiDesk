@@ -95,7 +95,12 @@ struct MoveToSpaceDesktopYieldTests {
         // Move it again off the NON-active space 2. Still orphaned
         // offscreen with no active-space neighbor → yields anyway.
         yields = 0
-        core.moveWindow(WindowID(1), to: SpaceID(3), follow: false)
+        core.moveWindow(
+            WindowID(1),
+            to: SpaceID(3),
+            follow: false,
+            origin: .declaration
+        )
         #expect(yields == 1)
     }
 
