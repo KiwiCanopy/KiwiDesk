@@ -52,6 +52,9 @@ extension KiwiCore {
     /// Use's store, past the stored-arrangement refusal: Copy… lands
     /// here, since a copy's arrangement is its own to place. Checks
     /// the order itself, as every door that claims a setup does.
+    /// Adds the seeds the window drew to the profile (#3802): into
+    /// the file ahead of a load, so the switch keeps them, and
+    /// through the live-write door where the profile is live.
     @discardableResult
     func storeForNewScreens(
         _ stored: Profile,
@@ -64,6 +67,12 @@ extension KiwiCore {
         let name = profile.name
         let live = liveFingerprints
         try checkArrangement(pins, of: profile, in: order)
+        let seeds = newScreenSetupScreens(
+            for: name,
+            in: order,
+            arrangement: pins
+        ).compactMap { screen in screen.seed.map { ($0, screen.display) } }
+        let inPlace = profiles.currentName == name
         // Use is one of the three doors that admit a count (#3644,
         // #3768).
         profile.upsert(
@@ -71,12 +80,35 @@ extension KiwiCore {
             arrangement: pins,
             shownIn: order
         )
+        if !inPlace {
+            for (seed, display) in seeds {
+                let added = addedSpace(
+                    seed,
+                    after: profile.orderedSpaces.last,
+                    pin: order.slot(
+                        of: ScreenAreaKey(parsing: display.fingerprint)
+                    )
+                )
+                profile.apply(
+                    .addSpace(seed, added),
+                    monitors: order.fingerprints
+                )
+            }
+        }
         try profiles.write(profile)
         endSessionArrangement(for: name)
         let released: [String]
-        if profiles.currentName == name {
+        if inPlace {
             refitLiveScreenOrder()
             released = try claimMonitorSet(live, for: name)
+            for (seed, _) in seeds {
+                if case .failure(let refusal) = addToProfile(seed) {
+                    onLog(
+                        "new screen setup: seed \(seed.raw) not added to "
+                            + "\(name): \(refusal)"
+                    )
+                }
+            }
         } else {
             released = try loadProfile(named: name)
         }

@@ -54,13 +54,18 @@ public enum NewScreenSetupRefusal: Error, Equatable, Sendable {
 
 /// One connected screen as the window draws it for a profile: the
 /// number that profile's order gives it, whether the profile already
-/// knew the screen at that number, and the Spaces the number brings.
+/// knew the screen at that number, the Spaces the number brings,
+/// and the temporary Space the heal minted for a screen it leaves
+/// empty (#3802).
 public struct NewScreenSetupScreen: Sendable, Equatable, Identifiable {
     public let display: Display
     public let number: Int
     /// The profile stores this screen at this number.
     public let keeps: Bool
     public let spaces: [SpaceID]
+    /// The heal's seed on this screen where `spaces` is empty: Use,
+    /// Copy… and New Profile… add it to the profile they store.
+    public let seed: SpaceID?
 
     public var id: DisplayID { display.id }
 
@@ -68,11 +73,13 @@ public struct NewScreenSetupScreen: Sendable, Equatable, Identifiable {
         display: Display,
         number: Int,
         keeps: Bool,
-        spaces: [SpaceID]
+        spaces: [SpaceID],
+        seed: SpaceID? = nil
     ) {
         self.display = display
         self.number = number
         self.keeps = keeps
         self.spaces = spaces
+        self.seed = seed
     }
 }

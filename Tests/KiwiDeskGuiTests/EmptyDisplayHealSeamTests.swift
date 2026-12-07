@@ -26,22 +26,24 @@ struct EmptyDisplayHealSeamTests {
     ]
 
     /// Every file that may spell `retireHealedSpaces(` — the
-    /// declaration, and the three apply doors: the profile, the
-    /// composed Standard and the GUI draft. A fourth apply door
+    /// declaration, the three apply doors (the profile, the
+    /// composed Standard and the GUI draft) and the live-write
+    /// door's add of a temporary Space (#3802). A further door
     /// that makes a space set authoritative owes a call and an
     /// entry here, or the seed it declares stays the ledger's.
     private let retirers: [String: Int] = [
         "Profiles/KiwiCore+EmptyDisplayHeal.swift": 1,
+        "Profiles/KiwiCore+SpaceProfileScope.swift": 1,
         "Profiles/KiwiCore+ProfileResolution.swift": 2,
         "App/KiwiCore+GuiConfig.swift": 1,
     ]
 
     /// Every file that may WRITE `healedSpaces`: the mint, the
     /// gone-seed drop, the retire filter, the orphan retire
-    /// (#1612) and an area's mint (#3517) in the heal file; the
-    /// first-launch reset.
+    /// (#1612), an area's mint (#3517) and the ended Space's drop
+    /// (#3807) in the heal file; the first-launch reset.
     private let writers: [String: Int] = [
-        "Profiles/KiwiCore+EmptyDisplayHeal.swift": 5,
+        "Profiles/KiwiCore+EmptyDisplayHeal.swift": 6,
         "App/KiwiCore+Reset.swift": 1,
     ]
 
@@ -97,8 +99,8 @@ struct EmptyDisplayHealSeamTests {
         pin(found, against: callers, subject: "spells the heal")
     }
 
-    @Test("Every apply door retires the seeds it declares")
-    func retireHasThreeCallers() throws {
+    @Test("Every declaring door retires the seeds it declares")
+    func retireHasItsDoors() throws {
         let found = try counts {
             $0.occurrences(of: "retireHealedSpaces(")
         }

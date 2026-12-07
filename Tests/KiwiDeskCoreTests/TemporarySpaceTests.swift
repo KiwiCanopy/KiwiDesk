@@ -213,7 +213,10 @@ struct TemporarySpaceTests {
     @Test("they line up by number")
     func sortByNumber() throws {
         let core = try docked()
-        let declared = core.state.workspaces.allSpaces.map(\.id)
+        let live = core.state.workspaces.allSpaces.map(\.id)
+        // The DELL's heal seed is temporary too (#3802).
+        let declared = live.filter { !core.isTemporary($0) }
+        let seeds = live.filter(core.isTemporary)
         for (id, window) in [("8", 13), ("6", 12), ("7", 11)] {
             core.execute(
                 "move_to_space",
@@ -222,7 +225,9 @@ struct TemporarySpaceTests {
         }
         let order = core.state.workspaces.allSpaces.map(\.id)
         #expect(Array(order.prefix(declared.count)) == declared)
-        let temporaries = order.filter(core.isTemporary)
+        let temporaries = order.filter {
+            core.isTemporary($0) && !seeds.contains($0)
+        }
         #expect(temporaries == [SpaceID(6), SpaceID(7), SpaceID(8)])
     }
 

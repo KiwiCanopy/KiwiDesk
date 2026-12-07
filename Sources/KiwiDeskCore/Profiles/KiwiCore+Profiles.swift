@@ -130,11 +130,8 @@ extension KiwiCore {
         modes overrides: [SpaceID: LayoutMode]?,
         isStarterSetup: Bool
     ) -> Profile {
-        // The whole-live snapshot takes every temporary Space; a
-        // draft commit only the ones its draft lists — about to
-        // be declared — and a held one neither (#1790).
-        let extra =
-            overrides.map { Set($0.keys) } ?? Set(liveTemporarySpaces)
+        // A save over an existing file takes no heal seed (#3807).
+        let extra = declaredTemporaries(modes: overrides, name: name)
         let captured = capturedSpaces(alsoOf: extra)
         let liveSpaces = captured.map(\.id)
         // A caller's modes are filtered to the captured Spaces
@@ -185,7 +182,8 @@ extension KiwiCore {
     /// `modes` is REQUIRED so every call site chooses (the
     /// `forceRetile` pattern, §5). Nil means capture live —
     /// `save_profile`'s "write down what is on screen", temporary
-    /// Spaces included (#1790); Keep is `keepLayouts`. A Settings
+    /// Spaces included (#1790) — a heal seed only into a profile
+    /// the save creates (#3807); Keep is `keepLayouts`. A Settings
     /// Save passes its draft's modes, dense over the live
     /// spaces, because that write commits what was edited and a
     /// standing temporary layout is not in it (#1179).
@@ -216,7 +214,7 @@ extension KiwiCore {
             if modes == nil { adoptedWholeLive(name) }
             return released
         }
-        let extra = modes.map { Set($0.keys) } ?? Set(liveTemporarySpaces)
+        let extra = declaredTemporaries(modes: modes, name: name)
         existing.carryPins(renamed: renamedSpaces)
         let live = liveMonitorSet
         let count = live.monitors.count
@@ -273,7 +271,7 @@ extension KiwiCore {
     // `copyProfile`) and their shared transform live in
     // `KiwiCore+ProfileEdit.swift` (#18/#82).
 
-    /// The whole-live snapshot wrote every temporary Space into
+    /// The whole-live snapshot wrote the temporary Spaces into
     /// the profile now live, which declares them (#1790); an open
     /// draft's baseline follows the file.
     private func adoptedWholeLive(_ name: String) {

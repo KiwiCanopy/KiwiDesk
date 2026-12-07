@@ -12,13 +12,11 @@ extension KiwiCore {
     /// keeps it. Heal, never refuse — the argument is
     /// `docs/design-decisions.md` ▸ Profiles.
     ///
-    /// Idempotent per monitor through `healedSpaces`: a pin reset
-    /// that did not prune (a re-dock onto the live profile's own
-    /// set, a config reload) re-pins the earlier seed, lead mode
-    /// re-asserted since the apply reset it, rather than minting
-    /// another. The re-dock is the one door where a `set_mode`
-    /// on the seed is lost while a peer space keeps its own —
-    /// accepted (#1175). Twins — two screens with one
+    /// The seed is a temporary Space from birth (#3802), so a pin
+    /// reset keeps its pin. Idempotent per monitor through
+    /// `healedSpaces`: a seed that lost its pin, a held one's
+    /// included, is re-pinned, its lead re-asserted, rather than
+    /// another minted. Twins — two screens with one
     /// fingerprint, a pair macOS left unnumbered (#3496), which a
     /// pin cannot tell apart — stand down once the
     /// seed is pinned to that fingerprint, or every resolve would
@@ -106,6 +104,8 @@ extension KiwiCore {
     /// Drops an EMPTY heal seed whose screen is gone: an
     /// in-between report seeds one for a screen that never
     /// settles, and an apply that keeps the profile prunes nothing.
+    /// One holding windows is temporary, so the settle's choice
+    /// holds it (#3802).
     func retireOrphanedHealSeeds() {
         let live = Set(liveFingerprints).union(
             state.workspaces.allPlacements.map(\.key.description)
@@ -123,6 +123,64 @@ extension KiwiCore {
             // Nothing to forward: the one Space drop (#1177).
             forwardWindows(of: seed, to: other)
         }
+    }
+
+    /// The heal's seed on `display` while it is live there and still
+    /// temporary (#3802): the Space the New Screen Setup window draws
+    /// for a screen the picked profile leaves empty. Nil where that
+    /// profile declares its number, which is the profile's.
+    func liveSeed(
+        on display: Display,
+        declared: Set<SpaceID>
+    ) -> SpaceID? {
+        guard let seed = healedSpaces[display.fingerprint],
+            !declared.contains(seed),
+            state.workspaces.display(of: seed) == display.id,
+            isStandingHealSeed(seed, key: display.fingerprint)
+        else { return nil }
+        return seed
+    }
+
+    /// Drops the ledger's entry for `space`, which is ending, so a
+    /// later Space of that number is never read as the seed
+    /// (#3807).
+    func forgetHealSeed(_ space: SpaceID) {
+        healedSpaces = healedSpaces.filter { $0.value != space }
+    }
+
+    /// The heal's seeds still standing, every key's (#3807).
+    var standingHealSeeds: Set<SpaceID> {
+        Set(
+            healedSpaces.compactMap { key, seed in
+                isStandingHealSeed(seed, key: key) ? seed : nil
+            }
+        )
+    }
+
+    /// Whether `seed` is still the heal's for `key`: live and
+    /// temporary, and unpinned, or pinned to `key` and laid out
+    /// where `key` answers. One pinned elsewhere or moved off by
+    /// hand is the user's (#3802, #3807).
+    func isStandingHealSeed(_ seed: SpaceID, key: String) -> Bool {
+        guard isTemporary(seed) else { return false }
+        switch spacePins[seed] {
+        case nil: return true
+        case key?: return sitsOn(key: key, seed)
+        default: return false
+        }
+    }
+
+    /// Whether `seed`'s screen, or its area, answers to `key`
+    /// (#3517) — on a twin of one fingerprint as well.
+    private func sitsOn(key: String, _ seed: SpaceID) -> Bool {
+        let ws = state.workspaces
+        let host = ws.display(of: seed)
+        return ws.allDisplays.contains {
+            $0.id == host && $0.fingerprint == key
+        }
+            || ws.placement(of: seed).flatMap {
+                ws[placement: $0]?.key.description
+            } == key
     }
 
     private enum EarlierSeed {
@@ -151,16 +209,8 @@ extension KiwiCore {
             // `fingerprint` is a screen's or an area's key (#3517):
             // the seed is on a twin when its own placement answers
             // to the same key on another screen.
-            let ws = state.workspaces
-            let host = ws.display(of: earlier)
-            let onTwin =
-                ws.allDisplays.contains {
-                    $0.id == host && $0.fingerprint == fingerprint
-                }
-                || ws.placement(of: earlier).flatMap {
-                    ws[placement: $0]?.key.description
-                } == fingerprint
-            return onTwin ? .heldByTwin : .absent
+            return sitsOn(key: fingerprint, earlier)
+                ? .heldByTwin : .absent
         default:
             return .absent
         }
