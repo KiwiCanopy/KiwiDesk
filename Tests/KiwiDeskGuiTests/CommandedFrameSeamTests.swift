@@ -18,7 +18,7 @@ struct CommandedFrameSeamTests {
     /// File → why it may read the instant ledger directly.
     static let allowed: [String: String] = [
         "TilingEngine+Layout.swift": "the accessor itself",
-        "KiwiCore+Bootstrap.swift":
+        "KiwiCore+OverlayLeads.swift":
             "the overlay syncs read the instant set alone; the "
             + "animation reaches them on its own tick (#881)",
     ]
