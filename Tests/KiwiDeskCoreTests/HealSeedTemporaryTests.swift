@@ -67,10 +67,15 @@ struct HealSeedTemporaryTests {
     func pinResetKeepsThePin() throws {
         let (core, seed) = try soloWithGlasses()
         let solo = try core.profiles.read(name: "Solo")
+        // A mode the heal never seeds: its reuse would reset it.
+        let lead = try #require(core.state.workspaces[seed]?.mode)
+        let chosen: LayoutMode = lead == .floating ? .monocle : .floating
+        core.setSpaceMode(seed, chosen, keepingSizes: false)
         // A re-apply of the live profile resets the pins.
         core.apply(profile: solo, cause: .event)
         #expect(core.spacePins[seed] == glasses.fingerprint)
         #expect(core.state.workspaces.spaces(on: glasses.id) == [seed])
+        #expect(core.state.workspaces[seed]?.mode == chosen)
     }
 
     @Test("an unplug holds a seed with windows; the replug returns it")
