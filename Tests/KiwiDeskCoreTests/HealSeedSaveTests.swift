@@ -162,4 +162,20 @@ struct HealSeedSaveTests {
         core.healedSpaces["gone-screen"] = next
         #expect(core.mintedSpaceNumber() != next)
     }
+
+    @Test("a Space that takes an ended seed's number is no seed")
+    func endedSeedLeavesTheLedger() throws {
+        let (core, seed) = try soloWithGlasses()
+        core.forwardWindows(of: seed, to: scratch)
+        #expect(!core.healedSpaces.values.contains(seed))
+        // `focus_space` and its kin re-create the number unpinned.
+        core.state.workspaces.ensureSpace(seed)
+        core.state.workspaces.assign(seed, to: builtIn.id)
+        #expect(core.isTemporary(seed))
+        #expect(
+            core.execute("save_profile", args: [.string("Solo")])
+                .isSuccess
+        )
+        #expect(try core.profiles.read(name: "Solo").spaces.contains(seed))
+    }
 }

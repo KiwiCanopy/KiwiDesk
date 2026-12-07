@@ -141,6 +141,13 @@ extension KiwiCore {
         return seed
     }
 
+    /// Drops the ledger's entry for `space`, which is ending, so a
+    /// later Space of that number is never read as the seed
+    /// (#3807).
+    func forgetHealSeed(_ space: SpaceID) {
+        healedSpaces = healedSpaces.filter { $0.value != space }
+    }
+
     /// The heal's seeds still standing, every key's (#3807).
     var standingHealSeeds: Set<SpaceID> {
         Set(
@@ -155,9 +162,7 @@ extension KiwiCore {
     /// where `key` answers. One pinned elsewhere or moved off by
     /// hand is the user's (#3802, #3807).
     func isStandingHealSeed(_ seed: SpaceID, key: String) -> Bool {
-        guard state.workspaces[seed] != nil, isTemporary(seed) else {
-            return false
-        }
+        guard isTemporary(seed) else { return false }
         switch spacePins[seed] {
         case nil: return true
         case key?: return sitsOn(key: key, seed)

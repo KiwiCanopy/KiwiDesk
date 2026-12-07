@@ -1540,8 +1540,10 @@ space is healed*. The obligations:
 - **The ledger names the heal's seed, and a declaration retires
   it.** `healedSpaces` is keyed by monitor fingerprint, written
   by the heal file and cleared by the #634 reset
-  (`EmptyDisplayHealSeamTests` ▸ `ledgerHasTwoWriterFiles`), and
-  a reader asking whether a live Space is still the heal's takes
+  (`EmptyDisplayHealSeamTests` ▸ `ledgerHasTwoWriterFiles`); the
+  one Space drop, `forwardWindows(of:to:)`, forgets an ended
+  seed's entry through `forgetHealSeed` (`HealSeedSaveTests` ▸
+  `endedSeedLeavesTheLedger`), and a reader asking whether a live Space is still the heal's takes
   the one `isStandingHealSeed` — unpinned, or pinned to its key
   and laid out there — never the ledger's values bare, which name
   a seed long gone or one the user has made theirs

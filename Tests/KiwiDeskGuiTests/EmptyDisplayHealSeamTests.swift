@@ -40,10 +40,10 @@ struct EmptyDisplayHealSeamTests {
 
     /// Every file that may WRITE `healedSpaces`: the mint, the
     /// gone-seed drop, the retire filter, the orphan retire
-    /// (#1612) and an area's mint (#3517) in the heal file; the
-    /// first-launch reset.
+    /// (#1612), an area's mint (#3517) and the ended Space's drop
+    /// (#3807) in the heal file; the first-launch reset.
     private let writers: [String: Int] = [
-        "Profiles/KiwiCore+EmptyDisplayHeal.swift": 5,
+        "Profiles/KiwiCore+EmptyDisplayHeal.swift": 6,
         "App/KiwiCore+Reset.swift": 1,
     ]
 
