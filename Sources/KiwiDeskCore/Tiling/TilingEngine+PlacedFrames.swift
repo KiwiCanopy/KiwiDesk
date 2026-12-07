@@ -238,7 +238,7 @@ extension TilingEngine {
     }
 
     /// The windows `input`'s split layout parks under a plate
-    /// (#3808): every plated cell's window but the focused one,
+    /// (#3808): every plated cell's window but `plateOpener`,
     /// which opens. `behind` names what a run already parks.
     static func platedParked(
         _ input: (space: Space, tiled: [WindowID], context: LayoutContext),
@@ -258,7 +258,7 @@ extension TilingEngine {
                 context: input.context
             ).keys
         )
-        if let focused = input.context.focused { plated.remove(focused) }
+        if let opener = input.context.plateOpener { plated.remove(opener) }
         return plated
     }
 }

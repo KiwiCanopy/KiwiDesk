@@ -108,6 +108,21 @@ struct CellPlatesTests {
         #expect(context.usable.contains(opened))
     }
 
+    @Test("A Space's focus the user left parks, and reads as parked")
+    @MainActor
+    func leftFocusParks() throws {
+        var context = context(bounds: [w2: floor(900)], focused: w2)
+        context.plateOpener = nil
+        let cell = try #require(slots(.bsp, context)[w2])
+        let frame = try #require(resolve(.bsp, context).frames[w2])
+        #expect(frame.origin != cell.origin)
+        let parked = TilingEngine.platedParked(
+            (Space(id: "1", mode: .bsp), [w1, w2], context),
+            behind: []
+        )
+        #expect(parked == [w2])
+    }
+
     @Test("One refusal alone plates its cell (#2774)")
     func refusalAlonePlates() {
         let refused = EffectiveSizeBound(
