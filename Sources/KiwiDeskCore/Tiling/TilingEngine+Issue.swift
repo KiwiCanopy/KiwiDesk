@@ -116,6 +116,7 @@ extension TilingEngine {
             sizing: changing && stateChangeSprings
                 ? .allSpringSized : promised
         )
+        applier.ownAsks.record(id, size: issued.size)
         boundLearner.recordAsk(
             id,
             size: issued.size,
@@ -129,6 +130,26 @@ extension TilingEngine {
         ) {
             onInstantLayoutAsk(id)
         }
+    }
+
+    /// Whether the overlays follow `id`'s window rather than lead
+    /// its commanded frame (#3809): its live ask is one KiwiDesk
+    /// made itself (`OwnAskLedger`).
+    func followsWindow(_ id: WindowID) -> Bool {
+        guard let commanded = commandedFrame(of: id) else {
+            return false
+        }
+        return applier.ownAsks.follows(id, commanded: commanded.size)
+    }
+
+    /// Runs `body` as a user's resize — a keyboard press or a
+    /// drag's settle — whose asks the overlays keep leading
+    /// (#3809). Nested scopes restore their parent.
+    func asUserResize(_ body: () -> Void) {
+        let outer = applier.ownAsks.userResizing
+        applier.ownAsks.userResizing = true
+        defer { applier.ownAsks.userResizing = outer }
+        body()
     }
 
     /// Whether a layout frame parks or unparks a window — a corner

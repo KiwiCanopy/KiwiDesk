@@ -40,6 +40,8 @@ public final class OverflowMarkManager {
     var isAnimating: @MainActor (WindowID) -> Bool = { _ in false }
     /// The engine's pending target frame (#881).
     var commandedFrame: @MainActor (WindowID) -> CGRect? = { _ in nil }
+    /// The anchor's own size while its ask is KiwiDesk's (#3809).
+    var followedSize: @MainActor (WindowID) -> CGSize? = { _ in nil }
 
     /// A mark panel's move, wired to `BorderManager.movePanel` in
     /// `KiwiCore+Bootstrap` (#2531); unwired it takes AppKit.
@@ -80,7 +82,8 @@ public final class OverflowMarkManager {
                     spec: spec.frame,
                     held: overlay.lastFrame,
                     animating: isAnimating(spec.mark.anchor),
-                    commanded: commandedFrame(spec.mark.anchor)
+                    commanded: commandedFrame(spec.mark.anchor),
+                    observed: followedSize(spec.mark.anchor)
                 )
             )
             if stale, peek?.shown?.view === overlay.view {
@@ -108,6 +111,7 @@ public final class OverflowMarkManager {
             let frame = source.renderFrame(
                 reported: windowFrame,
                 pin: pin,
+                observed: followedSize(id),
                 wsTracked: isWindowServerTracked(id),
                 animating: isAnimating(id)
             )

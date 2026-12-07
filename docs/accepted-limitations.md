@@ -138,6 +138,20 @@ neighbour where its app's minimum is larger than its cell. Float
 the sticky window to keep it whole wherever it goes.
 :::
 
+:::unreleased
+Learning a size an app refuses to grow to no longer moves the
+focus ring: on a size KiwiDesk asks for on its own — a window
+arriving, a slot changing as a neighbour opens or closes, a layout
+switch, an explicit apply — the ring and the window's marks take
+the window's own size wherever it is smaller than the ask, so the
+ring makes no probe move
+([#3809](https://github.com/KiwiCanopy/KiwiDesk/issues/3809)).
+The neighbours still move twice on a first encounter: once as the
+window arrives, once as the row closes up around it. A resize you
+make yourself, with a key or a drag, keeps a ring that leads the
+window, with its bounce and pill on a refused grow.
+:::
+
 On a [split screen](lua-reference.md#set_display_areas), two
 dividers dragged or split into line become one: once the segments
 meet edge to edge, a drag moves the whole line. A split is stored as its

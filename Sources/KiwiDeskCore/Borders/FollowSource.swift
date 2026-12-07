@@ -40,20 +40,26 @@ public enum FollowSource {
     /// for it). Each manager passes its own predicates
     /// (each asks `WindowServerWatch.hears` under its own
     /// consumer); only the decision is shared.
+    ///
+    /// `observed` is the window's own reported size while the
+    /// tick's ask is one KiwiDesk made itself, nil while it leads
+    /// (#3809, `followed`); the pin outranks it per axis.
     public func renderFrame(
         reported: CGRect,
         pin: SizePin?,
+        observed: CGSize?,
         wsTracked: Bool,
         animating: Bool
     ) -> CGRect? {
         switch self {
         case .animationTick:
-            guard let pin, !pin.isEmpty else { return reported }
+            let drawn = Self.followed(reported, observed: observed)
+            guard let pin, !pin.isEmpty else { return drawn }
             return CGRect(
                 origin: reported.origin,
                 size: CGSize(
-                    width: pin.width ?? reported.width,
-                    height: pin.height ?? reported.height
+                    width: pin.width ?? drawn.width,
+                    height: pin.height ?? drawn.height
                 )
             )
         case .axEcho:
@@ -109,13 +115,37 @@ public enum FollowSource {
     /// self-echo, so a clamping app's real frame wins the
     /// moment reality reports, and the echo channel itself is
     /// untouched — this leads only while nothing has reported.
+    ///
+    /// `observed` clamps that lead as it clamps the tick
+    /// (`followed`, #3809).
     public static func syncFrame(
         spec: CGRect,
         held: CGRect?,
         animating: Bool,
-        commanded: CGRect?
+        commanded: CGRect?,
+        observed: CGSize?
     ) -> CGRect {
         guard !animating else { return held ?? spec }
-        return commanded ?? spec
+        return commanded.map { followed($0, observed: observed) }
+            ?? spec
+    }
+
+    /// The one clamp both arms share (#3809): on an ask KiwiDesk
+    /// made itself, each axis draws `min(commanded, observed)` at
+    /// the commanded origin, so a growing axis follows the window
+    /// and a refused grow never moves the overlay, while a
+    /// shrinking axis still leads. `observed` nil leads as asked.
+    public static func followed(
+        _ commanded: CGRect,
+        observed: CGSize?
+    ) -> CGRect {
+        guard let observed else { return commanded }
+        return CGRect(
+            origin: commanded.origin,
+            size: CGSize(
+                width: min(commanded.width, observed.width),
+                height: min(commanded.height, observed.height)
+            )
+        )
     }
 }

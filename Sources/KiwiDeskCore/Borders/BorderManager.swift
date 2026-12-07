@@ -115,6 +115,9 @@ public final class BorderManager {
     var commandedFrame: @MainActor (WindowID) -> CGRect? = {
         _ in nil
     }
+    /// The window's own size while its ask is KiwiDesk's own,
+    /// nil while the overlay leads (#3809).
+    var followedSize: @MainActor (WindowID) -> CGSize? = { _ in nil }
     /// The ring a Space switch keeps dormant until its window
     /// arrives (#1959, `BorderManager+Arrival`).
     var arrival: ArrivalHold?

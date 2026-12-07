@@ -241,10 +241,12 @@ extension KiwiCore {
         // rewrites a ratio or weight, and both panes spring from
         // the old value to the new on one clock — so a yielding
         // pane may slide its shared edge instead of snapping.
-        retile(
-            animated: resizeWritesAnimated,
-            sizing: .allSpringSized
-        )
+        tiler.asUserResize {
+            retile(
+                animated: resizeWritesAnimated,
+                sizing: .allSpringSized
+            )
+        }
         // Resizing a track past min_window_size flips it into an
         // overflow cascade (or unflips one back); fix the pile's
         // z-order once it settles (#193, self-gated).
