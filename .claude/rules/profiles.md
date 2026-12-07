@@ -1549,12 +1549,12 @@ space is healed*. The obligations:
   rather than minting another. A Load of the live profile keeps
   it (`EmptyDisplayHealTests` ▸ `profileDoorSeeds`); a profile
   CHANGE holds it with windows and drops an empty one, and the
-  heal seeds afresh. And every door
+  heal seeds afresh (`TemporarySpaceTests` ▸ `switchHoldsIt`). And every door
   that declares it — the three apply doors (the profile, the
   composed Standard, the GUI draft) with the set they make
   authoritative, and `addToProfile`, the live-write door's add —
   calls `retireHealedSpaces(declared:)`
-  (`EmptyDisplayHealSeamTests` ▸ `retireHasThreeCallers` is the
+  (`EmptyDisplayHealSeamTests` ▸ `retireHasItsDoors` is the
   census): once declared it is the user's, and the heal seeds
   BESIDE it rather than pulling it back over their placement
   (`EmptyDisplayHealTests` ▸ `declaredSeedRetires`).
@@ -1565,10 +1565,12 @@ space is healed*. The obligations:
   windows, and an empty one deletes itself
   (`HealSeedTemporaryTests`). It joins a profile only by a
   deliberate act: `save_profile`, Settings ▸ Spaces' add, or the
-  New Screen Setup window's Use, Copy… and New Profile…, which
-  add the seed the window drew (`NewScreenSetupScreen.seed`, read
-  through the one `newScreenSetupScreens`) — into the file ahead
-  of a load, through `addToProfile` where the profile is live.
+  New Screen Setup window's Use and Copy…, which add the seed the
+  window drew (`NewScreenSetupScreen.seed`, read through the one
+  `newScreenSetupScreens`) — into the file ahead of a load,
+  through `addToProfile` where the profile is live. The window
+  draws a seed only where the picked profile neither puts a Space
+  nor declares the seed's number, so the Standard draws none.
   Later and Dismiss leave it temporary, and a profile Space the
   window's arrangement puts on its screen replaces it
   (`HealSeedNewScreenSetupTests`). Never give the seed a state of

@@ -10145,6 +10145,13 @@ space there, in the layout the starter setup would open that
 screen in. No file learns the seed until you save; `init.lua`
 never does.
 
+:::unreleased
+While a profile or a Standard is live, that seed is a temporary
+Space (#3802): a Settings Save leaves it out, and `save_profile`
+adds it. It is held when its screen is unplugged while it holds
+windows, and an empty one goes with its screen.
+:::
+
 Explicitly loading a profile whose stored sets don't cover the
 connected screens works, but the state loads *dirty* until you
 update the profile on this hardware or return to a covered set.
@@ -10167,13 +10174,6 @@ nearer count on a tie):
 - An extra screen gets one new Space, as any empty screen does.
 - With no saved screen connected, a Space keeps its number where
   that many screens exist, else goes to Screen 1.
-
-:::unreleased
-That new Space is temporary (#3802): it is held when its screen is
-unplugged while it holds windows, and an empty one goes with its
-screen. The New Screen Setup window's **Use**, **Copy…** and **New
-profile from Standard…** add it to the profile.
-:::
 
 When the screen of the focused window is unplugged, that window's
 Space becomes the active Space on the screen it lands on, unless you

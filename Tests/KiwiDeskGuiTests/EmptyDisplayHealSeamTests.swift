@@ -99,8 +99,8 @@ struct EmptyDisplayHealSeamTests {
         pin(found, against: callers, subject: "spells the heal")
     }
 
-    @Test("Every apply door retires the seeds it declares")
-    func retireHasThreeCallers() throws {
+    @Test("Every declaring door retires the seeds it declares")
+    func retireHasItsDoors() throws {
         let found = try counts {
             $0.occurrences(of: "retireHealedSpaces(")
         }

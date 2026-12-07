@@ -199,21 +199,19 @@ extension NewScreenSetupWords {
                 "new_screen_setup.seed.help.moves",
                 "A temporary Space for this screen. It goes away once "
                     + "its last window leaves, unless you add it to a "
-                    + "profile with %1$@, %2$@ or %3$@. To show one of "
+                    + "profile with %1$@ or %2$@. To show one of "
                     + "the profile\u{2019}s own Spaces here instead, "
                     + "move that Space to this screen.",
                 useButton,
-                copyButton,
-                newButton
+                copyButton
             )
             : L(
                 "new_screen_setup.seed.help",
                 "A temporary Space for this screen. It goes away once "
                     + "its last window leaves, unless you add it to a "
-                    + "profile with %1$@, %2$@ or %3$@.",
+                    + "profile with %1$@ or %2$@.",
                 useButton,
-                copyButton,
-                newButton
+                copyButton
             )
     }
 

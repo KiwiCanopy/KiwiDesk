@@ -38,7 +38,7 @@ extension KiwiCore {
             declared: profile.declaredSpaces,
             icons: tiler.settings.spaceIcons,
             temporaries: temporaries,
-            goneOnly: temporaries
+            goneOnly: true
         )
         guard !state.heldSpaces.isEmpty else { return }
         let arrangement = HeldOrigin.Arrangement.profile(profile.name)

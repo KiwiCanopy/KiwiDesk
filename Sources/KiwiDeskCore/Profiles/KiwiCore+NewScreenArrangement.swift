@@ -82,11 +82,12 @@ extension KiwiCore {
         )
         if !inPlace {
             for (seed, display) in seeds {
-                let added = addedSeed(
+                let added = addedSpace(
                     seed,
-                    on: display,
-                    in: order,
-                    after: profile.orderedSpaces.last
+                    after: profile.orderedSpaces.last,
+                    pin: order.slot(
+                        of: ScreenAreaKey(parsing: display.fingerprint)
+                    )
                 )
                 profile.apply(
                     .addSpace(seed, added),
@@ -100,7 +101,14 @@ extension KiwiCore {
         if inPlace {
             refitLiveScreenOrder()
             released = try claimMonitorSet(live, for: name)
-            for (seed, _) in seeds { _ = addToProfile(seed) }
+            for (seed, _) in seeds {
+                if case .failure(let refusal) = addToProfile(seed) {
+                    onLog(
+                        "new screen setup: seed \(seed.raw) not added to "
+                            + "\(name): \(refusal)"
+                    )
+                }
+            }
         } else {
             released = try loadProfile(named: name)
         }
@@ -108,22 +116,6 @@ extension KiwiCore {
             try profiles.setDefault(name: name, count: live.count)
         }
         return released
-    }
-
-    /// Seed `id` as the profile lists it: after `after`, in its live
-    /// layout, pinned to `display`'s number in `order`.
-    private func addedSeed(
-        _ id: SpaceID,
-        on display: Display,
-        in order: ScreenOrder,
-        after: SpaceID?
-    ) -> AddedSpace {
-        AddedSpace(
-            after: after,
-            mode: state.workspaces[id]?.mode ?? .bsp,
-            pin: order.slot(of: ScreenAreaKey(parsing: display.fingerprint)),
-            icon: tiler.settings.spaceIcons[id]
-        )
     }
 
     /// The window's Later (#3644 ▸ previews ruling 1): runs `name`

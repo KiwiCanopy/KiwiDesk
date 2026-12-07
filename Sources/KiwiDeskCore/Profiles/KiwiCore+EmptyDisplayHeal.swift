@@ -127,9 +127,14 @@ extension KiwiCore {
 
     /// The heal's seed on `display` while it is live there and still
     /// temporary (#3802): the Space the New Screen Setup window draws
-    /// for a screen the picked profile leaves empty.
-    func liveSeed(on display: Display) -> SpaceID? {
+    /// for a screen the picked profile leaves empty. Nil where that
+    /// profile declares its number, which is the profile's.
+    func liveSeed(
+        on display: Display,
+        declared: Set<SpaceID>
+    ) -> SpaceID? {
         guard let seed = healedSpaces[display.fingerprint],
+            !declared.contains(seed),
             state.workspaces.display(of: seed) == display.id,
             isTemporary(seed)
         else { return nil }

@@ -8,7 +8,8 @@ import Testing
 /// (#3802): the picture draws the seed on a screen the picked
 /// profile leaves empty, a profile Space moved there replaces it,
 /// and Use and Copy… add the drawn seed to the profile they store
-/// while Later leaves it temporary.
+/// while Later leaves it temporary. A number the picked profile
+/// declares is that profile's, and the Standard draws no seed.
 @Suite("Heal seed in New Screen Setup (#3802)", .serialized)
 @MainActor
 struct HealSeedNewScreenSetupTests {
@@ -104,5 +105,42 @@ struct HealSeedNewScreenSetupTests {
         let solo = try core.profiles.read(name: "Solo")
         #expect(!solo.declaredSpaces.contains(seed))
         #expect(core.spacePins[seed] == glasses.fingerprint)
+    }
+
+    @Test("a seed whose number the picked profile declares is not drawn")
+    func declaredNumberIsTheProfiles() throws {
+        let (core, seed) = try desk.soloWithGlasses()
+        var other = try core.profiles.read(name: "Solo")
+        other.name = "Desk"
+        let one = try #require(ScreenSlotKey(count: 1, number: 1))
+        other.apply(
+            .addSpace(
+                seed,
+                AddedSpace(after: nil, mode: .monocle, pin: one, icon: nil)
+            ),
+            monitors: [builtIn.fingerprint]
+        )
+        try core.profiles.write(other)
+        let order = core.newScreenSetupOrder(for: "Desk")
+        let screens = core.newScreenSetupScreens(for: "Desk", in: order)
+        #expect(screens.allSatisfy { $0.seed == nil })
+        let name = try core.copyForNewScreens(
+            of: "Desk",
+            named: "Desk Copy",
+            order: order,
+            alwaysUse: false
+        )
+        let copy = try core.profiles.read(name: name)
+        #expect(copy.orderedSpaces.first == seed)
+        #expect(copy.orderedSpaces == other.orderedSpaces)
+    }
+
+    @Test("the Standard fills every screen, so it draws no seed")
+    func standardDrawsNoSeed() throws {
+        let (core, _) = try desk.soloWithGlasses()
+        let order = core.newScreenSetupOrder(for: nil)
+        let screens = core.newScreenSetupScreens(for: nil, in: order)
+        #expect(!screens.isEmpty)
+        #expect(screens.allSatisfy { $0.seed == nil })
     }
 }

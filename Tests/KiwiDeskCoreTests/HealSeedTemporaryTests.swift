@@ -67,18 +67,25 @@ struct HealSeedTemporaryTests {
     func pinResetKeepsThePin() throws {
         let (core, seed) = try soloWithGlasses()
         let solo = try core.profiles.read(name: "Solo")
-        core.spacePins = core.keepingPins(
-            of: Set(core.liveTemporarySpaces),
-            over: core.runtimePins(of: solo)
-        )
+        // A re-apply of the live profile resets the pins.
+        core.apply(profile: solo, cause: .event)
         #expect(core.spacePins[seed] == glasses.fingerprint)
+        #expect(core.state.workspaces.spaces(on: glasses.id) == [seed])
     }
 
     @Test("an unplug holds a seed with windows; the replug returns it")
     func unplugHoldsAndReplugReturns() throws {
         let (core, seed) = try soloWithGlasses()
         give(core, window: 70, to: seed)
+        // A temporary Space on the screen that stays is not held.
+        let stays = SpaceID("97")
+        core.state.workspaces.ensureSpace(stays)
+        core.state.workspaces.assign(stays, to: builtIn.id)
+        give(core, window: 69, to: stays)
+        #expect(core.isTemporary(stays))
         core.handle(.displaysChanged([builtIn]))
+        #expect(core.state.heldSpaces[stays] == nil)
+        #expect(core.state.workspaces.display(of: stays) == builtIn.id)
         let held = try #require(
             core.state.heldSpaces.first { $0.value.name == seed }
         )

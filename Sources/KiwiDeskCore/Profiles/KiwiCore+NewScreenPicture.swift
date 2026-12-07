@@ -10,7 +10,8 @@ extension KiwiCore {
     /// (nil: the Standard) in `order`: each one's number, whether
     /// the profile stores it at that number, and the Spaces the
     /// number brings through `SpacePlacement.resolve`, the resolve's
-    /// own precedence, else the heal's live seed there (#3802).
+    /// own precedence, else the heal's live seed there (#3802). The
+    /// Standard fills every screen, so it draws no seed.
     /// `arrangement` is the window's edit, nil for
     /// what `newScreenSetupArrangement(for:in:)` answers. Twins take
     /// their numbers in screen order.
@@ -57,7 +58,11 @@ extension KiwiCore {
                             == entry.display.fingerprint
                 },
                 spaces: spaces,
-                seed: spaces.isEmpty ? liveSeed(on: entry.display) : nil
+                seed: spaces.isEmpty
+                    ? liveSeed(
+                        on: entry.display,
+                        declared: profile.declaredSpaces
+                    ) : nil
             )
         }
     }
@@ -143,8 +148,7 @@ extension KiwiCore {
                 display: entry.display,
                 number: entry.number,
                 keeps: false,
-                spaces: spaces,
-                seed: spaces.isEmpty ? liveSeed(on: entry.display) : nil
+                spaces: spaces
             )
         }
     }

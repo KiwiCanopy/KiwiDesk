@@ -17,23 +17,23 @@ extension KiwiCore {
     /// needs it (#1664). Runs before the prune and any pin
     /// adoption, while `spacePins`, `icons` and `liveArrangement`
     /// are still the departing arrangement's. `goneOnly` limits it
-    /// to those Spaces, and to a screen no longer connected.
+    /// to `temporaries` whose screen is no longer connected.
     func holdDepartingSpaces(
         declared: Set<SpaceID>,
         icons: [SpaceID: String],
         temporaries: Set<SpaceID>,
-        goneOnly: Set<SpaceID>? = nil
+        goneOnly: Bool = false
     ) {
         let live = Set(liveFingerprints)
         let candidates: [(Space, String)] = state.workspaces.allSpaces
             .compactMap { space in
                 guard state.heldSpaces[space.id] == nil,
-                    goneOnly?.contains(space.id) ?? true,
+                    !goneOnly || temporaries.contains(space.id),
                     let screen = spacePins[space.id]
                         ?? state.settlingScreens[space.id]
                         ?? shownScreen(of: space.id),
                     !live.contains(screen)
-                        || goneOnly == nil
+                        || !goneOnly
                             && holdsUnnamed(
                                 space.id,
                                 declared: declared,

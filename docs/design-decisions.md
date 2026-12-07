@@ -25016,10 +25016,13 @@ an unplug holds it while it has windows and the replug brings it
 back, and an empty one goes with its screen. The ledger still
 names it, so the heal reuses rather than mints, and a declaration
 still retires it. The New Screen Setup window draws it on its
-screen as a chip that cannot be moved; **Use**, **Copy…** and **New
-profile from Standard…** add it to the profile they keep, because
-choosing an arrangement for these screens is the deliberate act,
-and **Later** and dismissing do not. A profile Space moved onto its
+screen as a chip that cannot be moved; **Use** and **Copy…** add it
+to the profile they keep, because choosing an arrangement for these
+screens is the deliberate act, and **Later** and dismissing do not.
+**New profile from Standard…** draws no seed: the Standard lays out
+a Space of its own on every screen. A seed whose number the picked
+profile declares is not drawn either, since that number is the
+profile's. A profile Space moved onto its
 screen replaces it, so a screen never shows both a seed the user
 did not ask for and a Space they placed. Making the seed a third
 kind of Space was refused: the temporary state already says
@@ -25406,7 +25409,7 @@ slide onto the remaining screen as if it lived there. The
 monitor-change arms that keep the live profile therefore hold each
 temporary Space with windows whose screen is gone, as a switch
 would, and it comes back when its screen does. The #1175 heal's
-seed is a temporary Space too, which is the case that showed it.
+seed is a temporary Space too.
 :::
 
 **It deletes itself when its last window leaves.** This is on,
