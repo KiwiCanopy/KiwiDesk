@@ -108,14 +108,6 @@ struct SilentDimTests {
             + "since re-recording is a way off Hyper, and the reason "
             + "is a caption drawn under it, its hint and its help "
             + "(`shortcuts.gestures.hyper_dormant`)",
-        "FollowsMainTray.swift":
-            "a COLOUR's alpha, not a view dim: the drop-target "
-            + "highlight's own fill fades in and out with the "
-            + "drag. Listed rather than excluded by its "
-            + "receiver — a receiver test let a real dim hide "
-            + "behind `.tint(SettingsTheme.accent.opacity(…))`, "
-            + "which is a control's fill saying \"inert\" with "
-            + "no reason anywhere (guard-prover, 2026-08-12)",
     ]
 
     @Test("a conditional dim is GreyOut's or is listed")
@@ -182,8 +174,8 @@ struct SilentDimTests {
     /// inside a `View` extension — the first cut required the
     /// dot and silently missed one of the three dimmers this
     /// suite was written for. The receiver is not read: a
-    /// COLOUR's alpha matches the shape too and is listed in
-    /// `allowed` (`FollowsMainTray`'s entry).
+    /// COLOUR's alpha matches the shape too and takes an
+    /// `allowed` entry.
     private func dimmingOpacity(in source: String) -> Bool {
         var scanned = Substring(source)
         while let call = scanned.range(of: "opacity(") {

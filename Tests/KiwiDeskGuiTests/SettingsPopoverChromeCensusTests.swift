@@ -16,7 +16,7 @@ struct SettingsPopoverChromeCensusTests {
             "the change list's Keep and ↺ fills and value swatches",
         "ScreenAreaPane.swift WrapChips":
             "its overflow Space chips carry fills",
-        "FollowsMainTray.swift WrapChips":
+        "FollowsMainStrip.swift WrapChips":
             "its overflow Space chips carry fills",
     ]
 

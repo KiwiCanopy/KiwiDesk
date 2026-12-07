@@ -792,8 +792,8 @@ setup that profile does not hold, as
 **Does:** moves the whole space to that screen **now** and
 shows it there (each screen shows one space at a time). A
 later screen change (dock/undock), profile load, config reload
-or Settings Save puts it back where its pin or automatic
-placement says; `pin_space_to_display` makes it stick. Creates the
+or Settings Save puts it back where its pin says, or on the main
+screen; `pin_space_to_display` makes it stick. Creates the
 space if it does not exist. Floating members are re-anchored
 onto the new screen, keeping their relative position.
 
@@ -814,9 +814,12 @@ KiwiDesk.move_space_to_display(3, "DELL U2723QE:3840x2160")
 forms as `move_space_to_display`).
 
 **Does:** pins the space to that screen by the screen's
-fingerprint, so the assignment survives dock/undock. Overrides
-any Main-role assignment for the space. Creates the space if
-new.
+fingerprint, so the assignment survives dock/undock. Creates
+the space if new.
+
+:::unreleased
+A space with no pin follows the main screen.
+:::
 
 Under a GUI-managed config the Settings **Canvas** owns pins,
 and a pin set from Lua is a session override; under a
@@ -957,6 +960,13 @@ does. It is
 refused while no profile is live, and for a space `init.lua` or
 a built-in layout declares.
 
+:::unreleased
+Run any way but from `init.lua`, a new space is pinned to the
+screen it was made on — the focused window's screen, else the
+active one. Run from `init.lua`, it is not pinned, and follows
+the main screen.
+:::
+
 **Example:**
 
 ```lua
@@ -973,8 +983,8 @@ built-in layout declares.
 
 **Does:** removes the space after moving its windows to the
 fallback space (or the first surviving space), and clears the
-space from the placement pins, Main role, and per-space
-settings. Refuses to delete the only space. Runtime only: a
+space from the placement pins and per-space settings. Refuses to
+delete the only space. Runtime only: a
 space still declared in `init.lua` or the active profile
 reappears on the next config load.
 
@@ -9959,8 +9969,8 @@ The record is per session and is not written to disk.
 
 **A screen change holds a gone screen's spaces.** When a screen
 change resolves a different profile, a space that lived on a
-screen no longer connected — pinned there, or placed there by
-the Main role or by KiwiDesk — and still holds windows on any
+screen no longer connected — pinned there or placed there — and
+still holds windows on any
 Desktop is *held* instead of pruned: it stays live on a remaining
 screen, and where the incoming profile declares its name it takes
 the next number past the highest live one. A
@@ -10099,7 +10109,8 @@ in this order:
    `gui.json` sidecar exists *and* `init.lua` holds no code touching
    the managed vocabulary. With a hand-written — or hybrid — config,
    your Lua-declared tiling stays authoritative and spaces are only
-   placed on screens: by their Screen pins, else by number.
+   placed on screens by their Screen pins; a space with none
+   follows the main screen.
 
 In the New Screen Setup window, Use and Later move Spaces only
 while the profile has no Screen pins for that many screens; once
@@ -10132,6 +10143,12 @@ Every space always resolves to a screen: an explicit Screen pin
 wins, then the **Main** role (the space follows whatever screen is
 currently main — dock and undock without stale fingerprints), then
 the built-in positional default.
+
+:::unreleased
+A space resolves to its Screen pin, else to the main screen; the
+**Main** role and the positional default are gone. Where a new
+Space is pinned is [`create_space`](#create_space)'s.
+:::
 
 And every screen keeps at least one space: whatever leaves a
 screen empty — a pin, a moved or deleted space, a profile loaded
@@ -10170,6 +10187,10 @@ nearer count on a tie):
 - An extra screen gets one new Space, as any empty screen does.
 - With no saved screen connected, a Space keeps its number where
   that many screens exist, else goes to Screen 1.
+
+:::unreleased
+A Space with no pin shows on the main screen at every count.
+:::
 
 When the screen of the focused window is unplugged, that window's
 Space becomes the active Space on the screen it lands on, unless you
@@ -10273,8 +10294,7 @@ stripped, grouped by namespace — `set_gap_override` becomes
   "monitor_sets": [
     { "monitors": ["Built-in Retina Display:1728x1117"] }
   ],
-  "space_monitor_map": { "2": ["1/1"] },  // Space → number per count
-  "main_spaces": ["1"],       // follow the main screen
+  "space_monitor_map": { "2": ["1/1"] },  // unlisted: main screen
   "fallback_space": "1",      // rehome target
   "saved_at": "2026-07-04T12:00:00Z",
   "settings": {

@@ -15,11 +15,9 @@ enum ScreenArrangement {
         var id: DisplayID { display.id }
     }
 
-    /// Full arrangement layout: drawn screens, tray, content size.
+    /// Full arrangement layout: drawn screens and content size.
     struct Layout: Equatable {
         var displays: [Drawn] = []
-        /// Dashed tray rectangle, or nil when no screen is main.
-        var tray: CGRect?
         var contentSize: CGSize = .zero
     }
 
@@ -41,27 +39,20 @@ enum ScreenArrangement {
             + ScreenCardChips.chipHeight
     )
 
-    /// Gap between tray and screen it hangs off.
-    static let trayGap: CGFloat = 10
-    /// Dashed tray height for one chip row, derived from the
-    /// metrics `ScreenCardChips.rows` counts with, so the band
-    /// holds the row it reserves at any padding (#2065).
-    static let trayHeight: CGFloat =
-        ScreenCardChips.cardPadding * 2
-        + ScreenCardChips.trayHeaderHeight
-        + ScreenCardChips.stackSpacing
-        + ScreenCardChips.chipHeight
+    /// The height the main card adds for its Follows main strip,
+    /// one line of it, which the scale's floor keeps (#3805).
+    static let stripRoom: CGFloat = FollowsMainStrip.room(lines: 1)
 
-    /// Lays out arrangement inside `canvas` (`ScreenTray.fold`).
+    /// Lays out arrangement inside `canvas`. `strip` says the main
+    /// card draws the Follows main strip, so its floor grows by it.
     static func layout(
         displays: [Display],
         mainID: DisplayID?,
         canvas: CGSize,
         hostsChips: Bool = true,
-        trayChips: Int = 0,
+        strip: Bool = false,
         splits: [String: ScreenSplit] = [:]
     ) -> Layout {
-        let band = trayHeight(chips: trayChips, width: canvas.width)
         let drawable = displays.filter {
             $0.frame.width > 0 && $0.frame.height > 0
         }
@@ -74,17 +65,13 @@ enum ScreenArrangement {
                 (
                     $0.rect.size,
                     unitAreas(of: splits[$0.display.fingerprint])
-                        .map(\.rect)
+                        .map(\.rect),
+                    strip && $0.display.id == mainID ? stripRoom : 0
                 )
             },
             bounds: bounds.size,
             floored: hostsChips,
-            canvas: CGSize(
-                width: canvas.width,
-                height: hostsChips
-                    ? max(1, canvas.height - band - trayGap)
-                    : canvas.height
-            )
+            canvas: canvas
         )
         let cards = capped.map { entry in
             Drawn(
@@ -96,18 +83,9 @@ enum ScreenArrangement {
                 )
             )
         }
-        guard hostsChips else {
-            var bare = Layout()
-            bare.displays = cards
-            return bare
-        }
-        let mainSplit = drawable.first { $0.id == mainID }
-            .flatMap { splits[$0.fingerprint] }
-        return ScreenTray.fold(
-            cards: cards,
-            main: mainID,
-            trayHeight: band,
-            mainArea: unitAreas(of: mainSplit)[0].rect
+        return Layout(
+            displays: cards,
+            contentSize: union(cards.map(\.rect)).size
         )
     }
 
@@ -158,9 +136,10 @@ enum ScreenArrangement {
     /// Step 2 & 3: uniform scale fitted to canvas and floored so
     /// every AREA of every card holds a chip (#3517): a whole card
     /// `minimumCard`, a split card's panes, under its band, their
-    /// name and a chip row (#3697).
+    /// name and a chip row (#3697), the main card's under its
+    /// Follows main strip as well (#3805).
     private static func scale(
-        for sizes: [(size: CGSize, units: [CGRect])],
+        for sizes: [(size: CGSize, units: [CGRect], strip: CGFloat)],
         bounds: CGSize,
         floored: Bool,
         canvas: CGSize
@@ -173,7 +152,8 @@ enum ScreenArrangement {
         let floor =
             sizes.flatMap { entry -> [CGFloat] in
                 let split = entry.units.count > 1
-                let band = split ? ScreenCardChips.bandHeight : 0
+                let band =
+                    (split ? ScreenCardChips.bandHeight : 0) + entry.strip
                 let tall =
                     split
                     ? ScreenCardChips.splitPaneHeight : minimumCard.height

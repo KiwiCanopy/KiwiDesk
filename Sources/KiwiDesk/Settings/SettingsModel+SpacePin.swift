@@ -10,10 +10,8 @@ extension SettingsModel {
         SpacePlacement.resolve(
             space: space,
             pins: resolvedPins,
-            mainSpaces: config.mainSpaces,
             displays: displays,
-            mainID: PositionalDisplays.liveMainID,
-            assignment: placementAssignment()
+            mainID: PositionalDisplays.liveMainID
         )
     }
 

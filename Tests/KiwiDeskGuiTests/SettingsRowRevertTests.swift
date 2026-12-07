@@ -33,7 +33,6 @@ struct SettingsRowRevertTests {
         second.splitRatioH = 0.3
         config.settings.bsp.override[SpaceID("2")] = second
         config.spaceModes[SpaceID("2")] = .grid
-        config.mainSpaces = [SpaceID("1"), SpaceID("2")]
         config.appRules["com.apple.Notes"] = SpaceID("2")
         config.floatRules = [
             "Notes", "Calculator", "com.apple.finder:Info",

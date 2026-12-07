@@ -65,7 +65,6 @@ enum SettingsRevertRegister {
     static let config: [SettingKey: RevertWriter] = [
         .appRules(.ignoreRules): .list(\.ignoreRules),
         .screens(.spacePins): .entry(\.spacePins, key: { SpaceID($0) }),
-        .screens(.mainSpaces): .setMember(\.mainSpaces) { SpaceID($0) },
         .screens(.displayAreas): .entry(
             \.settings.displayAreas,
             key: { $0 }

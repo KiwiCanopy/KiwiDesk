@@ -55,7 +55,6 @@ struct StarterRestoreTests {
             "\(profile.isStarterSetup)",
             "\(profile.spaces)",
             "\(profile.spaceModes.sorted { $0.key.raw < $1.key.raw })",
-            "\(profile.mainSpaces)",
             "\(profile.spaceMonitorMap)",
             "\(profile.fallbackSpace as Any)",
             "\(profile.monitorSets)",

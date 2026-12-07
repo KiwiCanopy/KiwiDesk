@@ -14,7 +14,12 @@ extension KiwiCore {
     /// profile's file too — an existing temporary Space included.
     /// `scope` may stand in the mode's place: no mode is spelled
     /// like a scope (`TemporarySpaceScopeTests`).
-    func createSpace(_ args: [JSONValue]) -> CommandResponse {
+    /// `area` is where the bar's New Space was chosen; nil for a
+    /// command's call (`SpaceCreationOrigin.act`).
+    func createSpace(
+        _ args: [JSONValue],
+        in area: PlacementID? = nil
+    ) -> CommandResponse {
         guard let raw = args.first?.stringValue else {
             return .fail("expected space id")
         }
@@ -39,15 +44,16 @@ extension KiwiCore {
         }
         state.workspaces.ensureSpace(space)
         if let mode { setSpaceMode(space, mode, keepingSizes: false) }
+        // A new Space is pinned where it was made, ahead of the
+        // profile write that reads the pin (#3805), and placed
+        // touching no other Space (#3578).
+        placeNewSpace(space, origin: .act(in: area))
         var refusal: ProfileScopeRefusal?
         if scope == .profile, case .failure(let failed) = addToProfile(space) {
             refusal = failed
         }
-        // Give the new space a display (auto / main) so it can be
-        // shown, touching no other Space (#3578), then apply — a
-        // failed file write included, since the Space is live
-        // either way.
-        placeUnplacedSpaces()
+        // Apply — a failed file write included, since the Space is
+        // live either way.
         retile(pass: .apply)
         emitSpaceChange()
         return refusal.map { .fail($0.description) } ?? .ok()
@@ -56,7 +62,7 @@ extension KiwiCore {
     /// `delete_space(space [, scope])` — removes a space after rehoming its
     /// windows to the fallback space (or the first surviving space),
     /// so no window is orphaned. Clears the space from every runtime
-    /// map (placement pins, Main role, per-space settings). Runtime
+    /// map (placement pins, per-space settings). Runtime
     /// only: a space still declared in `init.lua` or the profile
     /// reappears on the next config load, and `data.declared_in`
     /// names every such source (#1509, `declaredSources(of:)`).
@@ -114,7 +120,6 @@ extension KiwiCore {
         // the space (#1509).
         syncGuiSpacesToLive()
         spacePins[space] = nil
-        mainSpaces.remove(space)
         if fallbackSpace == space { fallbackSpace = nil }
         var refusal: ProfileScopeRefusal?
         if scope == .profile,

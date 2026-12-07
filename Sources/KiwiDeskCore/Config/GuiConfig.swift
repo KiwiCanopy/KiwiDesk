@@ -22,8 +22,6 @@ public struct GuiConfig: Codable, Equatable, Sendable {
     /// (profile-scoped, #3647); `KiwiCore.liveScreenOrder` reads it
     /// onto the screens.
     public var spacePins: [SpaceID: ScreenSlotKey] = [:]
-    /// Spaces following the main display (profile-scoped).
-    public var mainSpaces: Set<SpaceID> = []
     /// Explicit fallback space when a profile switch drops spaces (#68).
     public var fallbackSpace: SpaceID?
     /// Windows that never tile (`float_rules`).

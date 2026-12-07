@@ -58,13 +58,58 @@ struct ScreenCard: View {
                     .frame(width: size.width, height: Self.band(split))
                     // Read first, as the badge led the first pane.
                     .accessibilitySortPriority(1)
+                if stripLines > 0 {
+                    strip
+                        .offset(
+                            x: ScreenCardChips.cardPadding,
+                            y: Self.band(split) + FollowsMainStrip.gapAbove
+                        )
+                        .accessibilitySortPriority(1)
+                }
                 // Laid out in the area under the band, then lowered
                 // onto it.
                 dividers(stored)
-                    .offset(y: Self.band(split))
+                    .offset(
+                        y: Self.areaRect(
+                            of: size,
+                            split: split,
+                            strip: stripRoom
+                        ).minY
+                    )
                 capsules(split)
             }
         }
+    }
+
+    /// The Follows main strip's lines on this card: on the main card
+    /// of a desk that draws one, else none (#3805).
+    private var stripLines: Int {
+        guard isMain, rows.showsStrip else { return 0 }
+        return FollowsMainStrip.lines(
+            count: rows.followingMain.count,
+            width: stripWidth
+        )
+    }
+
+    private var stripWidth: CGFloat {
+        max(0, size.width - ScreenCardChips.cardPadding * 2)
+    }
+
+    /// The room a split card's strip takes under its band; a whole
+    /// card's pane draws the strip under its own header.
+    private var stripRoom: CGFloat {
+        guard stripLines > 0, model.areaSplit(of: display) != nil
+        else { return 0 }
+        return FollowsMainStrip.room(lines: stripLines)
+    }
+
+    private var strip: some View {
+        FollowsMainStrip(
+            model: model,
+            rows: rows,
+            width: stripWidth,
+            lines: stripLines
+        )
     }
 
     /// Checked by ID rather than fingerprint for duplicate screens
@@ -89,42 +134,8 @@ struct ScreenCard: View {
         let key: String
     }
 
-    /// The height of the band a split card names its screen in
-    /// (#3697 ▸ owner, ui-designer 2026-11-27); none on a whole card,
-    /// whose one pane carries the header.
-    static func band(_ split: ScreenSplit?) -> CGFloat {
-        split == nil ? 0 : ScreenCardChips.bandHeight
-    }
-
-    /// Where the panes, dividers and capsules lay out on a card of
-    /// `size`: all of it under the band.
-    static func areaRect(of size: CGSize, split: ScreenSplit?) -> CGRect {
-        let band = band(split)
-        return CGRect(
-            x: 0,
-            y: band,
-            width: size.width,
-            height: max(0, size.height - band)
-        )
-    }
-
-    /// Each pane's rect on a card of `size`, below its band.
-    static func paneRects(
-        of split: ScreenSplit?,
-        in size: CGSize
-    ) -> [(id: Int, rect: CGRect)] {
-        let area = areaRect(of: size, split: split)
-        return ScreenArrangement.unitAreas(of: split).map { unit in
-            (
-                unit.id,
-                ScreenArrangement.paneRect(unit.rect, in: area.size)
-                    .offsetBy(dx: 0, dy: area.minY)
-            )
-        }
-    }
-
     private func panes(_ split: ScreenSplit?) -> [Pane] {
-        Self.paneRects(of: split, in: size).map { unit in
+        Self.paneRects(of: split, in: size, strip: stripRoom).map { unit in
             Pane(
                 id: unit.id,
                 rect: unit.rect,
@@ -143,6 +154,7 @@ struct ScreenCard: View {
             rows: rows,
             area: split == nil ? nil : pane.id,
             key: pane.key,
+            stripLines: split == nil ? stripLines : 0,
             size: pane.rect.size,
             corners: corners(pane.rect),
             givesWay: givingWay.contains(
@@ -180,7 +192,7 @@ struct ScreenCard: View {
     /// Card points per screen point along each axis, in the area
     /// under the band.
     private func scale(_ split: ScreenSplit) -> CGSize {
-        let area = Self.areaRect(of: size, split: split).size
+        let area = Self.areaRect(of: size, split: split, strip: stripRoom).size
         let width = CGFloat(max(split.extent.width, 1))
         let height = CGFloat(max(split.extent.height, 1))
         return CGSize(width: area.width / width, height: area.height / height)
@@ -258,8 +270,12 @@ struct ScreenCard: View {
                 (moved.leading.prefix(1) + moved.trailing.prefix(1)),
                 id: \.self
             ) { id in
-                if let rect = Self.paneRects(of: split, in: size)
-                    .first(where: { $0.id == id })?.rect,
+                if let rect = Self.paneRects(
+                    of: split,
+                    in: size,
+                    strip: stripRoom
+                )
+                .first(where: { $0.id == id })?.rect,
                     let area = split.areas.first(where: { $0.id == id })
                 {
                     AreaSizeCapsule(

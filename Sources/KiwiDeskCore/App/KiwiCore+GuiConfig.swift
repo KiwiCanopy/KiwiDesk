@@ -142,7 +142,7 @@ extension KiwiCore {
     }
 
     /// Applies the model's profile-scoped state to the running
-    /// core (settings, modes, pins, Main role) and re-resolves
+    /// core (settings, modes, pins) and re-resolves
     /// placement — the in-memory half of a profile save; the
     /// caller persists via `persistProfile(named:)`.
     ///
@@ -174,12 +174,11 @@ extension KiwiCore {
         // Ensure spaces in display order first (config.spaces
         // is the authoritative list, so insertion order matches
         // the user's chosen Spaces ordering). Any extras that
-        // appear only in modes/pins/main get appended after.
+        // appear only in modes or pins get appended after.
         let inList = Set(config.spaces)
         var extra: Set<SpaceID> = []
         extra.formUnion(config.spaceModes.keys)
         extra.formUnion(config.spacePins.keys)
-        extra.formUnion(config.mainSpaces)
         // A seed the draft declares is the user's now (#1175).
         retireHealedSpaces(declared: inList.union(extra))
         for space in config.spaces {
@@ -195,7 +194,7 @@ extension KiwiCore {
         // representation across both save paths (#75/#55).
         state.workspaces.reorder(matching: config.spaces)
         // A space the model no longer references anywhere (list,
-        // modes, pins, Main) was deleted in the Spaces tab — drop
+        // modes, pins) was deleted in the Spaces tab — drop
         // it from live too, forwarding any windows, or the next
         // `buildProfile` would recapture it and it would reappear
         // on reload (#77). Same reconcile as an explicit
@@ -230,7 +229,6 @@ extension KiwiCore {
             of: temporaries.subtracting(inList.union(extra)),
             over: runtimePins(config.spacePins)
         )
-        mainSpaces = config.mainSpaces
         // A fallback pointing outside the edited space list is
         // meaningless — drop it rather than persist a dangling
         // reference (#68).

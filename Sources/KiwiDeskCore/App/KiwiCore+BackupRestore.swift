@@ -193,7 +193,7 @@ extension KiwiCore {
         // `loadConfig` alone is NOT enough. It registers rules and
         // keybindings from the sidecar and runs `init.lua`, but
         // nothing in it pushes the sidecar's `settings`, space
-        // modes, pins or Main role into the running core —
+        // modes or pins into the running core —
         // `applyProfileScopedState` is the function whose job that
         // is, and the GUI's own save path calls it separately for
         // exactly this reason. An earlier cut hand-rolled a prune

@@ -4,7 +4,9 @@ enum ScreensKey: String, CaseIterable, Hashable {
     case spacePins = "config.spacePins[space]"
     /// A screen's split into areas (#3517), stored per profile.
     case displayAreas = "settings.displayAreas[screen]"
-    case mainSpaces = "config.mainSpaces"
+    /// The Spaces no pin places, which follow the main screen
+    /// (#3805): the Follows main strip's chips.
+    case followsMain = "(state) monitors.follows_main"
     case orphanPinClear = "(action) monitors.orphan_pin.clear"
     case fingerprints = "(readonly) monitors.fingerprints"
     case placementUnavailable = "(state) monitors.placementUnavailable"
@@ -18,7 +20,7 @@ enum ScreensKey: String, CaseIterable, Hashable {
 extension ScreensKey {
     var placement: SettingPlacement {
         switch self {
-        case .spacePins, .mainSpaces, .displayAreas, .screenNumbers:
+        case .spacePins, .followsMain, .displayAreas, .screenNumbers:
             // Ungated: picture availability is governed by the banner gate
             // (#678).
             return .row(.screens, .spacePlacement, .atRest)
@@ -53,12 +55,12 @@ extension ScreensKey {
         // screen is selected (#3616).
         case .displayAreas:
             return .text("monitors.areas.label")
-        case .mainSpaces:
+        case .followsMain:
             return .text("monitor_card.follows_main")
         case .screenNumbers:
             return .text("monitor_card.number.ax")
         case .orphanPinClear:
-            return .text("monitors.clear_pin.label")
+            return .text("monitors.follow_main.label")
         // Its label names the connected count (#3648).
         case .defaultProfile:
             return .dynamic

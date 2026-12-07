@@ -27,7 +27,6 @@ struct OrphanPin: Identifiable, Hashable {
 /// an expansion.
 struct ScreensFamilyRows {
     let spaces: [SpaceID]
-    let mainSpaces: Set<SpaceID>
     /// From the model's one `resolutions()` pass — the runtime's
     /// own precedence, never re-implemented here.
     let resolutions: [SpaceID: SpaceResolution]
@@ -51,36 +50,45 @@ struct ScreensFamilyRows {
         Set(displays.map(\.fingerprint)).count < displays.count
     }
 
-    /// Space chips assigned to screen card via pin or positional default
-    /// (#53).
-    func chips(on fingerprint: String) -> [SpaceAssignment] {
-        spaces.compactMap { space in
+    /// The Space chips an area's body draws: those pinned to it,
+    /// and on a one-screen desk, which draws no strip, the unpinned
+    /// Spaces in its screen's first area (#3805).
+    func chips(on key: String) -> [SpaceAssignment] {
+        let area = ScreenAreaKey(parsing: key)
+        let unpinnedHere = !showsStrip && area.areaID == 0
+        return spaces.compactMap { space in
             // A waiting pin has its own row, never a chip (#3647).
-            guard !mainSpaces.contains(space), waiting[space] == nil
-            else { return nil }
+            guard waiting[space] == nil else { return nil }
             switch resolutions[space] {
-            case .pinned(let pinned) where pinned == fingerprint:
+            case .pinned(let pinned) where pinned == key:
                 return SpaceAssignment(space: space, kind: .pinned)
-            case .auto(let auto) where auto == fingerprint:
-                return SpaceAssignment(space: space, kind: .auto)
+            case .main where unpinnedHere:
+                return SpaceAssignment(space: space, kind: .unpinned)
             default:
                 return nil
             }
         }
     }
 
-    /// Spaces assigned to follows-main tray.
-    var trayChips: [SpaceID] {
-        spaces.filter { mainSpaces.contains($0) }
+    /// Whether the main card draws the Follows main strip: on a desk
+    /// of two or more screens, where following main is a choice.
+    var showsStrip: Bool { displays.count > 1 }
+
+    /// The Spaces no pin places, which follow the main screen
+    /// (#3805), drawn in the strip while it shows.
+    var followingMain: [SpaceID] {
+        spaces.filter {
+            waiting[$0] == nil && resolutions[$0] == .main
+        }
     }
 
     /// Spaces an area holds — `key` names it as a pin stores it —
-    /// with the follows-main Spaces where it is the first area of
+    /// with the Spaces following main where it is the first area of
     /// the main screen (#3517 ruling 29).
     func held(on key: String, isMain: Bool) -> Int {
         let first = ScreenAreaKey(parsing: key).areaID == 0
         return chips(on: key).count
-            + (isMain && first ? trayChips.count : 0)
+            + (isMain && first && showsStrip ? followingMain.count : 0)
     }
 
     /// `display`'s areas in reading order, each with the key a pin
@@ -116,9 +124,7 @@ struct ScreensFamilyRows {
 
     /// Stored pins for currently disconnected screens — read from
     /// the SAVED pins (a resolution can only name a connected
-    /// screen), keeping the user's intent visible and clearable;
-    /// follows-main spaces are excluded, the tray already draws
-    /// them.
+    /// screen), keeping the user's intent visible and clearable.
     var orphans: [OrphanPin] {
         let connected = Set(displays.map(\.fingerprint))
         let gone =
@@ -128,16 +134,10 @@ struct ScreensFamilyRows {
                     ScreenAreaKey(parsing: $0.value).fingerprint
                 )
             }
-            .filter { !mainSpaces.contains($0.key) }
             .map { OrphanPin(space: $0.key, fingerprint: $0.value) }
-        let numbered = waiting.filter { !mainSpaces.contains($0.key) }
-            .map {
-                OrphanPin(
-                    space: $0.key,
-                    fingerprint: "",
-                    number: $0.value
-                )
-            }
+        let numbered = waiting.map {
+            OrphanPin(space: $0.key, fingerprint: "", number: $0.value)
+        }
         return (gone + numbered).sorted { $0.space.raw < $1.space.raw }
     }
 
@@ -166,8 +166,8 @@ struct ScreensFamilyRows {
             return cardedSpaces.map {
                 ScreensRowInstance.space($0.space.raw)
             }
-        case .mainSpaces:
-            return trayChips.map {
+        case .followsMain:
+            return (showsStrip ? followingMain : []).map {
                 ScreensRowInstance.space($0.raw)
             }
         case .orphanPinClear:

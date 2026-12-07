@@ -43,6 +43,9 @@ struct ActiveProfile {
     /// re-numbers on the new screens without a read (#3647). Like
     /// the monitor sets it follows every write of the file.
     let screenPins: ScreenPins
+    /// Its #3805 crossing debt, which a monitor change reads beside the
+    /// pins without a read. Like the pins it follows every write.
+    let planDebt: PlanDebt
 
     init(_ profile: Profile) {
         name = profile.name
@@ -53,6 +56,7 @@ struct ActiveProfile {
         monitorSets = profile.monitorSets
         lensesLeftOut = Self.leftOut(profile)
         screenPins = profile.spaceMonitorMap
+        planDebt = profile.planDebt
     }
 
     private init(
@@ -63,7 +67,8 @@ struct ActiveProfile {
         isStarterSetup: Bool,
         monitorSets: [MonitorSet],
         lensesLeftOut: Set<String>,
-        screenPins: ScreenPins
+        screenPins: ScreenPins,
+        planDebt: PlanDebt
     ) {
         self.name = name
         self.id = id
@@ -73,6 +78,7 @@ struct ActiveProfile {
         self.monitorSets = monitorSets
         self.lensesLeftOut = lensesLeftOut
         self.screenPins = screenPins
+        self.planDebt = planDebt
     }
 
     private static func leftOut(_ profile: Profile) -> Set<String> {
@@ -92,7 +98,8 @@ struct ActiveProfile {
             isStarterSetup: isStarterSetup,
             monitorSets: monitorSets,
             lensesLeftOut: lensesLeftOut,
-            screenPins: screenPins
+            screenPins: screenPins,
+            planDebt: planDebt
         )
     }
 
@@ -109,7 +116,8 @@ struct ActiveProfile {
             isStarterSetup: isStarterSetup,
             monitorSets: profile.monitorSets,
             lensesLeftOut: Self.leftOut(profile),
-            screenPins: profile.spaceMonitorMap
+            screenPins: profile.spaceMonitorMap,
+            planDebt: profile.planDebt
         )
     }
 }

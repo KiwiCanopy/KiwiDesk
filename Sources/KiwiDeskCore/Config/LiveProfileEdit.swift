@@ -15,7 +15,7 @@ public enum LiveProfileEdit {
     /// layouts of Spaces the profile already declares.
     case kept(KeptLeaves)
     /// The tour's replay of a preset over a changed desk (#3294):
-    /// the Spaces, their layouts, the Main role, the fallback and
+    /// the Spaces, their layouts, the fallback and
     /// the live screens' pins, and nothing else.
     case replaceSpaces(SpaceSet)
 
@@ -122,7 +122,6 @@ extension Profile {
         case .removeSpace(let id):
             spaces.removeAll { $0 == id }
             spaceModes[id] = nil
-            mainSpaces.removeAll { $0 == id }
             if fallbackSpace == id { fallbackSpace = nil }
             unpinAll(id)
             settings.removeSpace(id)
@@ -162,7 +161,6 @@ extension GuiConfig {
             spaces = set.spaces
             spaceModes = set.spaceModes.filter { $0.value != .bsp }
             spacePins = set.pins.view(count: set.count)
-            mainSpaces = Set(set.mainSpaces)
             fallbackSpace = set.fallbackSpace
         }
     }

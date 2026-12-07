@@ -4,41 +4,26 @@ import KiwiDeskCore
 
 /// Screen layout model extension for `SettingsModel` (#678 turn 13b).
 extension SettingsModel {
-    /// Computes resolved placement for ALL spaces in one
-    /// composition pass (#53, `SpacePlacement`): per-space calls
-    /// re-composed the whole profile per card — quadratic exactly
-    /// where this surface is most alive. One divergence from the
+    /// Resolved placement for every Space by the runtime's one
+    /// precedence (#53, `SpacePlacement`). One divergence from the
     /// runtime: a pin to a disconnected screen renders as pinned
     /// (the user's intent), while the runtime places the space on
     /// the fallback screen.
     func resolutions() -> [SpaceID: SpaceResolution] {
         let mainID = PositionalDisplays.liveMainID
-        let assignment = placementAssignment()
         var resolved: [SpaceID: SpaceResolution] = [:]
         for space in config.spaces {
             resolved[space] = reading(
                 SpacePlacement.resolve(
                     space: space,
                     pins: resolvedPins,
-                    mainSpaces: config.mainSpaces,
                     displays: displays,
-                    mainID: mainID,
-                    assignment: assignment
+                    mainID: mainID
                 ),
                 pin: pin(of: space)
             )
         }
         return resolved
-    }
-
-    /// The positional plan both placement readers hand
-    /// `SpacePlacement.resolve`: the Screens picture's and Simple's
-    /// preview (#2737), so the two read one plan.
-    func placementAssignment() -> [SpaceID: DisplayID] {
-        SpacePlacement.numberedPlan(
-            displays: displays,
-            mainID: PositionalDisplays.liveMainID
-        )
     }
 
     /// Screens area row expansion model (`ScreensFamilyRows`,
@@ -49,7 +34,6 @@ extension SettingsModel {
     var screenRows: ScreensFamilyRows {
         ScreensFamilyRows(
             spaces: config.spaces,
-            mainSpaces: config.mainSpaces,
             resolutions: resolutions(),
             pins: resolvedPins,
             displays: displays,
@@ -73,12 +57,8 @@ extension SettingsModel {
             return .pinned(resolvedPin(pin ?? display.fingerprint))
         case .pinnedAbsent(intent: let pin, fallback: _):
             return .pinned(pin)
-        case .main:
+        case .main, nil:
             return .main
-        case .auto(let display):
-            return .auto(display.fingerprint)
-        case nil:
-            return .auto(nil)
         }
     }
 
@@ -124,7 +104,7 @@ extension SettingsModel {
 
     /// Active main screen (`PositionalDisplays.liveMainID`).
     /// ONE derivation, because the picture reads it twice — the
-    /// tray and the "main" badge; a second derivation by
+    /// Follows main strip and the "main" badge; a second derivation by
     /// fingerprint produced two answers on a twin-screen desk.
     var mainDisplay: Display? { Self.mainDisplay(among: displays) }
 
@@ -143,6 +123,6 @@ extension SettingsModel {
 /// Space screen resolution state (#36, #53).
 enum SpaceResolution: Equatable {
     case pinned(String)
+    /// No pin: follows the main screen (#3805).
     case main
-    case auto(String?)
 }

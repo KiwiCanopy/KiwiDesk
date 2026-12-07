@@ -40,13 +40,6 @@ struct SpaceDeleteGateTests {
         #expect(c.carriesOverrides(space))
     }
 
-    @Test("The Main role trips the gate")
-    func mainRole() {
-        var c = config()
-        c.mainSpaces.insert(space)
-        #expect(c.carriesOverrides(space))
-    }
-
     @Test("The Fallback role trips the gate")
     func fallback() {
         var c = config()

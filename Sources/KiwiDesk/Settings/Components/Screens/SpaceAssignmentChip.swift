@@ -3,12 +3,12 @@ import KiwiDeskCore
 import SwiftUI
 
 /// One space's resolved placement: which screen it lands on and
-/// whether a person or a default put it there.
+/// whether a pin put it there.
 struct SpaceAssignment: Identifiable, Hashable {
     enum Kind: Hashable {
         case pinned
-        case auto
-        case main
+        /// No pin: it follows the main screen (#3805).
+        case unpinned
     }
 
     let space: SpaceID
@@ -20,7 +20,8 @@ struct SpaceAssignment: Identifiable, Hashable {
 ///
 /// Supports drag, context menu, VoiceOver actions, and keyboard menu chord
 /// via `.rowActions` (#678, #845).
-/// Explicit chips clear to auto via corner badge.
+/// A pinned chip clears to follow the main screen via its corner
+/// badge.
 struct SpaceAssignmentChip: View {
     @ObservedObject var model: SettingsModel
     let space: SpaceID
@@ -95,13 +96,13 @@ struct SpaceAssignmentChip: View {
                 .frame(maxWidth: 120, alignment: .leading)
         }
         .padding(.leading, 8)
-        .padding(.trailing, kind == .auto ? 8 : 14)
+        .padding(.trailing, isUnpinned ? 8 : 14)
         .padding(.vertical, 3)
         .background(
             Capsule().fill(
                 .tint.opacity(
                     SpaceChipTint.fill(
-                        auto: isAuto,
+                        unpinned: isUnpinned,
                         hovering: hovering
                     )
                 )
@@ -117,7 +118,7 @@ struct SpaceAssignmentChip: View {
             Capsule().strokeBorder(
                 .tint.opacity(
                     SpaceChipTint.stroke(
-                        auto: isAuto,
+                        unpinned: isUnpinned,
                         hovering: hovering
                     )
                 ),
@@ -130,17 +131,17 @@ struct SpaceAssignmentChip: View {
         // card, so the faintest kind dimmed further wherever an
         // ancestor set one (gui.md ▸ prefer a concrete ink).
         .foregroundStyle(
-            kind == .auto
+            isUnpinned
                 ? AnyShapeStyle(SettingsTheme.ink2)
                 : AnyShapeStyle(.primary)
         )
     }
 
-    private var isAuto: Bool { kind == .auto }
+    private var isUnpinned: Bool { kind == .unpinned }
 
     /// Clear-pin button overlay on trailing-top corner (#758).
     @ViewBuilder private var clearBadge: some View {
-        if kind != .auto {
+        if !isUnpinned {
             Button {
                 clear()
             } label: {
@@ -156,10 +157,7 @@ struct SpaceAssignmentChip: View {
             }
             .buttonStyle(.borderless)
             .iconButtonAffordance(
-                L(
-                    "monitors.clear_pin.label",
-                    "Back to automatic placement"
-                )
+                L("monitors.follow_main.label", "Follow the main screen")
             )
             .offset(x: 4, y: -2)
         }
@@ -169,8 +167,7 @@ struct SpaceAssignmentChip: View {
     private var icon: String? {
         switch kind {
         case .pinned: return "pin.fill"
-        case .main: return "arrow.right"
-        case .auto: return nil
+        case .unpinned: return "arrow.right"
         }
     }
 
@@ -179,45 +176,30 @@ struct SpaceAssignmentChip: View {
         case .pinned:
             return L(
                 "monitor_chip.hint.pinned",
-                "Pinned to this screen — drag to move, or "
-                    + "clear it for automatic"
+                "Pinned to this screen — drag to move, or pick "
+                    + "\u{201C}Follows main screen\u{201D} in its menu "
+                    + "to unpin"
             )
-        case .main:
+        case .unpinned:
             return L(
                 "monitor_chip.hint.main",
-                "Follows the main screen — drag to pin, or "
-                    + "clear it for automatic"
-            )
-        case .auto:
-            return L(
-                "monitor_chip.hint.auto",
-                "Placed automatically — drag to pin"
+                "Follows main screen — drag to a screen to pin it"
             )
         }
     }
 
     @ViewBuilder private var menu: some View {
-        Button(SpaceScreenChoice.auto.title(in: model)) {
+        Button(SpaceScreenChoice.followsMain.title(in: model)) {
             clear()
         }
-        .disabled(kind == .auto)
-        Button(SpaceScreenChoice.followsMain.title(in: model)) {
-            model.place(space, .followsMain)
-        }
-        .disabled(kind == .main)
+        .disabled(isUnpinned)
         // Every screen, and every area of a split one (#3517), but
         // the one the Space is pinned to.
         let elsewhere = model.areaKeys.filter { $0 != currentKey }
         if !elsewhere.isEmpty {
             Divider()
             ForEach(elsewhere, id: \.self) { key in
-                Button(
-                    L(
-                        "monitor_chip.move_to",
-                        "Move to %1$@",
-                        SpaceScreenChoice.screen(key).title(in: model)
-                    )
-                ) {
+                Button(moveTitle(key)) {
                     model.place(space, .screen(key))
                 }
             }
@@ -225,11 +207,23 @@ struct SpaceAssignmentChip: View {
     }
 
     private var currentKey: String? {
-        kind == .main
-            ? nil : model.pin(of: space).map(model.resolvedPin)
+        isUnpinned ? nil : model.pin(of: space).map(model.resolvedPin)
+    }
+
+    /// "Move to" a screen, save where an unpinned Space already
+    /// shows: the main screen's first area, which it pins to.
+    private func moveTitle(_ key: String) -> String {
+        let name = SpaceScreenChoice.screen(key).title(in: model)
+        let area = ScreenAreaKey(parsing: key)
+        guard isUnpinned, area.areaID == 0,
+            area.fingerprint == model.mainDisplay?.fingerprint
+        else {
+            return L("monitor_chip.move_to", "Move to %1$@", name)
+        }
+        return L("monitor_chip.pin_to", "Pin to %1$@", name)
     }
 
     private func clear() {
-        model.place(space, .auto)
+        model.place(space, .followsMain)
     }
 }

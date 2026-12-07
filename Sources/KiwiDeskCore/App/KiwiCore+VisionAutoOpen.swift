@@ -10,7 +10,7 @@ extension KiwiCore {
     /// `toggleCommand` and `setKiwiVision`, never `setVision`, and
     /// never inside a config load.
     func openLensApps(_ lens: VisionLens) {
-        guard !vision.configLoading else { return }
+        guard !configLoading else { return }
         let open = Set(lens.apps.filter(hasTrackedWindow(app:)))
         var queued: Set<String> = []
         var missing: [String] = []

@@ -133,16 +133,15 @@ extension KiwiCore {
             )
         }
         // Adopt the pins of the set covering the live monitors
-        // (none when the profile loads dirty on other hardware)
-        // and the profile-wide Main role.
+        // (none when the profile loads dirty on other hardware),
+        // crossing the #3805 plan debt at this count first.
         let live = liveFingerprints
         let fitting = profile.set(matching: live)
         let fits = fitting != nil
         spacePins = keepingPins(
             of: temporaries.subtracting(declared),
-            over: runtimePins(of: profile)
+            over: runtimePins(of: crossOwedPlan(profile))
         )
-        mainSpaces = Set(profile.mainSpaces)
         // Adopt the profile's explicit rehome target (#68);
         // a dangling reference reads as unset.
         fallbackSpace = profile.fallbackSpace.flatMap {

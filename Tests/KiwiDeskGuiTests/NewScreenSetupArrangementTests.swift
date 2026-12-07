@@ -43,7 +43,6 @@ struct NewScreenSetupArrangementTests {
         for name in names {
             core.execute("save_profile", args: [.string(name)])
             var profile = try core.profiles.read(name: name)
-            profile.mainSpaces = []
             for space in profile.spaces { profile.pin(space, to: one) }
             try core.profiles.write(profile)
         }
@@ -94,21 +93,24 @@ struct NewScreenSetupArrangementTests {
         #expect(model.screenNumber(of: space) == 1)
     }
 
-    @Test("a Space following the main screen does not move")
-    func followingMainStays() throws {
+    @Test("a move pins a Space following the main screen")
+    func followingMainPinsOnMove() throws {
         let core = try core(saving: ["Desk"])
         var desk = try core.profiles.read(name: "Desk")
         let space = try #require(desk.spaces.first)
-        desk.mainSpaces = [space]
+        desk.unpinAll(space)
         try core.profiles.write(desk)
         let model = model(core, suggested: "Desk")
         #expect(model.followingMain == [space])
-        // Off its stored number, so the move would write a key if
-        // nothing refused it, whichever screen the host calls main.
-        let stored = model.arrangement[space]?.number
-        model.move(space, toScreen: stored == 1 ? 2 : 1)
-        #expect(!model.isEdited)
-        #expect(model.arrangement[space]?.number == stored)
+        // A move pins it to the screen it lands on (#3805), and
+        // Follows main screen unpins it again.
+        model.move(space, toScreen: 2)
+        #expect(model.isEdited)
+        #expect(model.arrangement[space]?.number == 2)
+        #expect(!model.followingMain.contains(space))
+        model.followMain(space)
+        #expect(model.arrangement[space] == nil)
+        #expect(model.followingMain == [space])
     }
 
     @Test("picking another profile drops the edits silently")
@@ -231,7 +233,6 @@ struct NewScreenSetupArrangementTests {
         core.execute("save_profile", args: [.string("Desk")])
         var desk = try core.profiles.read(name: "Desk")
         let moved = try #require(desk.spaces.last)
-        desk.mainSpaces = []
         desk.pin(moved, to: try #require(ScreenSlotKey(parsing: "3/3")))
         try core.profiles.write(desk)
         core.handle(.displaysChanged([left, right]))

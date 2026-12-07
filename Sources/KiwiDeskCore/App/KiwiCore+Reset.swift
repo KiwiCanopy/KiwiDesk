@@ -106,7 +106,6 @@ extension KiwiCore {
         discardSavedArrangement()
         profiles.resetAdoption()
         spacePins = [:]
-        mainSpaces = []
         healedSpaces = [:]
         forgetHeldSpaces()
         clearSessionScreenOrder()

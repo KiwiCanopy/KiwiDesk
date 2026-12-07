@@ -471,7 +471,7 @@ change here:
   stamped `plan_owed` — the counts it knows — by a `ConfigMigration`
   step that strips nothing. Every read of its pins at an owed count
   sees the crossed view through `arrangement(of:in:)`
-  (`PlanCrossing.crossed`: a Main-list Space unpinned, a pinned one
+  (`PlanDebt.crossing`: a Main-list Space unpinned, a pinned one
   kept, any other pinned to the screen the plan gave it unless that
   is main), and the debt ends only in the profile's pin-store doors,
   so any writer of that count's pins ends it, the apply's own write

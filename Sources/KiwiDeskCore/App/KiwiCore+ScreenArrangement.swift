@@ -17,6 +17,7 @@ extension KiwiCore {
             pins: profile.spaceMonitorMap,
             sets: profile.monitorSets,
             counts: profile.screenCounts,
+            debt: profile.planDebt,
             in: order
         )
     }
@@ -32,6 +33,7 @@ extension KiwiCore {
             pins: active.screenPins,
             sets: active.monitorSets,
             counts: active.screenCounts,
+            debt: active.planDebt,
             in: order
         )
     }
@@ -41,15 +43,61 @@ extension KiwiCore {
         pins: ScreenPins,
         sets: [MonitorSet],
         counts: Set<Int>,
+        debt: PlanDebt,
         in order: ScreenOrder
     ) -> [SpaceID: ScreenSlotKey] {
         if let later = sessionArrangement(for: name, count: order.count) {
             return later
         }
         guard !counts.contains(order.count) else {
-            return order.view(of: pins)
+            return crossing(order.view(of: pins), debt: debt, in: order)
         }
+        // A Space still on the Main list follows main at a count the
+        // profile does not know, as the role did (#3805, #3803).
         return order.suggesting(pins, sets: sets, counts: counts)
+            .filter { !debt.mains.contains($0.key) }
+    }
+
+    /// `view` as the #3805 crossing leaves it on the connected screens.
+    func crossing(
+        _ view: [SpaceID: ScreenSlotKey],
+        debt: PlanDebt,
+        in order: ScreenOrder
+    ) -> [SpaceID: ScreenSlotKey] {
+        debt.crossing(
+            view,
+            in: order,
+            displays: state.workspaces.allDisplays,
+            mainID: PositionalDisplays.liveMainID
+        )
+    }
+
+    /// Ends `profile`'s #3805 debt at the connected count: stores the
+    /// crossed pins through the pin-store door, which ends it, and
+    /// writes the file. The profile as written; as handed where
+    /// nothing is owed or the write fails, whose next apply crosses
+    /// again. Every applier of a profile's pins calls it beside
+    /// `runtimePins(of:)` (`PlanCrossingSeamTests`), never inside it:
+    /// a read never writes.
+    func crossOwedPlan(_ profile: Profile) -> Profile {
+        let order = screenOrder(for: profile)
+        guard profile.owesPlan(count: order.count),
+            profile.knows(count: order.count)
+        else { return profile }
+        var crossed = profile
+        crossed.takePins(
+            crossing(
+                order.view(of: profile.spaceMonitorMap),
+                debt: profile.planDebt,
+                in: order
+            ),
+            through: order
+        )
+        guard let written = try? profiles.write(crossed) else {
+            onLog("plan crossing: could not write '\(profile.name)'")
+            return profile
+        }
+        return written
     }
 
     /// Later's arrangement for `name` on the connected screens; nil

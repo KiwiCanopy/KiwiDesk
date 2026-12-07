@@ -50,7 +50,6 @@ struct SettingsValueReadoutTests {
         "config.floatRules",
         "config.ignoreRules",
         "config.tileRules",
-        "config.mainSpaces",
         "config.layers",
         "config.gesture",
     ]
@@ -181,10 +180,6 @@ struct SettingsValueReadoutTests {
         edited = clean
         edited.ignoreRules = ["com.apple.finder"]
         expectRows(.appRules(.ignoreRules), clean, edited)
-
-        edited = clean
-        edited.mainSpaces = [SpaceID("a")]
-        expectRows(.screens(.mainSpaces), clean, edited)
 
         edited = clean
         edited.layers[0].bindings = [

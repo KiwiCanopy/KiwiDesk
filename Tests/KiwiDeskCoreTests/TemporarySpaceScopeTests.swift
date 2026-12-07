@@ -166,7 +166,6 @@ struct TemporarySpaceScopeTests {
             monitors: ["DELL:1920x1080"]
         )
         draft.apply(.addSpace(SpaceID(2), added))
-        profile.mainSpaces = [SpaceID(2)]
         profile.fallbackSpace = SpaceID(2)
         for edit: LiveProfileEdit in [
             .addSpace(SpaceID(7), added), .removeSpace(SpaceID(2)),
@@ -188,7 +187,6 @@ struct TemporarySpaceScopeTests {
         #expect(!profile.declaredSpaces.contains(SpaceID(2)))
         #expect(profile.spaceModes[SpaceID(2)] == nil)
         #expect(draft.spaceModes[SpaceID(2)] == nil)
-        #expect(profile.mainSpaces.isEmpty)
         #expect(profile.fallbackSpace == nil)
         #expect(
             profile.spaceMonitorMap.slots[SpaceID(2)] == nil

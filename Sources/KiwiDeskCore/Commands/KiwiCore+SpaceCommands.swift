@@ -153,8 +153,13 @@ extension KiwiCore {
         placedAt frame: CGRect? = nil
     ) {
         // A target named by an undeclared id takes its screen now:
-        // the re-anchor and a follow's Space cue read it (#1994).
-        placeUnplacedSpaces()
+        // the re-anchor and a follow's Space cue read it (#1994). A
+        // move made it, so it stays where the move started (#3805);
+        // a restore declares it.
+        placeNewSpace(
+            target,
+            origin: takesFocus == nil ? .declaration : .act(in: nil)
+        )
         // Its BSP splits stay with the Space it left (#3672); a
         // window from no Space (out of the Pocket) keeps its own.
         if let from, from != target { forgetBspSplits(of: window) }

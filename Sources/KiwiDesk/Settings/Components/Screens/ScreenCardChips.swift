@@ -34,7 +34,6 @@ enum ScreenCardChips {
         size.width - cardPadding * 2 >= areaNameMinWidth
             && size.height >= splitPaneHeight
     }
-    static let trayHeaderHeight: CGFloat = 14
     /// Child spacing for chip stacks pinned in `ScreensGateWiringTests`.
     static let stackSpacing: CGFloat = 2
     /// A COLUMN, not a slot: it narrows every row beside the wrap.
