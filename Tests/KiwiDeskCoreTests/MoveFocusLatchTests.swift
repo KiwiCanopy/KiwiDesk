@@ -78,7 +78,8 @@ struct MoveFocusLatchTests {
         core.moveWindow(
             WindowID(20),
             to: SpaceID(2),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         #expect(stamped(core, 20))
         #expect(
@@ -95,7 +96,8 @@ struct MoveFocusLatchTests {
         core.moveWindow(
             WindowID(20),
             to: SpaceID(2),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         #expect(stamped(core, 20))
         // The follow verb is the user CHOOSING to go — its own
@@ -104,7 +106,8 @@ struct MoveFocusLatchTests {
         core.moveWindow(
             WindowID(10),
             to: SpaceID(3),
-            follow: true
+            follow: true,
+            origin: .declaration
         )
         #expect(!stamped(core, 10))
     }
@@ -118,7 +121,8 @@ struct MoveFocusLatchTests {
         core.moveWindow(
             WindowID(10),
             to: SpaceID(2),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         #expect(stamped(core, 10))
     }
@@ -133,7 +137,8 @@ struct MoveFocusLatchTests {
         core.moveWindow(
             WindowID(20),
             to: SpaceID(2),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         #expect(core.deferred.task(for: .focusFollow) == nil)
         // The latch ages out after a second of wall clock, and a
@@ -162,7 +167,8 @@ struct MoveFocusLatchTests {
         core.moveWindow(
             WindowID(20),
             to: SpaceID(2),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         // Backdate the stamp past the window — the deliberate
         // click arriving later.
@@ -187,7 +193,8 @@ struct MoveFocusLatchTests {
         core.moveWindow(
             WindowID(10),
             to: SpaceID(2),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         #expect(core.deferred.task(for: .moveSettle) == nil)
         // Window 30 held focus and window 20 remains to refocus:
@@ -195,7 +202,8 @@ struct MoveFocusLatchTests {
         core.moveWindow(
             WindowID(30),
             to: SpaceID(3),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         #expect(core.deferred.task(for: .moveSettle) != nil)
     }
@@ -215,7 +223,8 @@ struct MoveFocusLatchTests {
         core.moveWindow(
             WindowID(20),
             to: SpaceID(2),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         // Await the settle's own `DeferredTasks` slot instead of
         // polling a 30 s clock for the line it logs (#994;
@@ -248,7 +257,8 @@ struct MoveFocusLatchTests {
         core.moveWindow(
             WindowID(20),
             to: SpaceID(2),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         core.handle(
             .windowRekeyed(WindowID(20), WindowID(21))

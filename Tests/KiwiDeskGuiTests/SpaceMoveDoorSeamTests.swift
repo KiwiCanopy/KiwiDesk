@@ -16,7 +16,7 @@ struct SpaceMoveDoorSeamTests {
             under: "Tiling"
         )
         let ask = body.range(of: "if spaceMoveRefusal(id) == nil {")
-        let move = body.range(of: "moveWindow(id, to: target")
+        let move = body.range(of: "moveWindow(")
         #expect(ask != nil)
         #expect(move != nil)
         if let ask, let move, ask.lowerBound < move.lowerBound {

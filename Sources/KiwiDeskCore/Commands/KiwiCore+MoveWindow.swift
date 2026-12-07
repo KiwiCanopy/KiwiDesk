@@ -86,6 +86,8 @@ extension KiwiCore {
     /// window the other way, into `window`'s slot (#2509); its
     /// caller asks the sticky gate for it, `swapWindows` the one.
     /// `placement` rides a plain move to `addFocusedToSpace`.
+    /// `origin` has no default: every move door states whether it
+    /// acts or declares, and one value feeds gate and landing (#3805).
     func moveWindow(
         _ window: WindowID,
         to target: SpaceID,
@@ -93,7 +95,7 @@ extension KiwiCore {
         trading partner: WindowID? = nil,
         floatTrade: FloatTrade? = nil,
         at placement: SpawnPlacement? = nil,
-        origin: SpaceCreationOrigin = .declaration
+        origin: SpaceCreationOrigin
     ) {
         let from = state.workspaces.space(of: window)
         // A float trade rides only a trade (#2887), and names both

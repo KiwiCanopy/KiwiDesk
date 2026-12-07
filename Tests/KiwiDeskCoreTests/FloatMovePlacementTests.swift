@@ -158,7 +158,12 @@ struct FloatMovePlacementTests {
     func draggedWindowStandsDown() {
         let core = setup()
         core.tiler.dragExemptWindow = WindowID(2)
-        core.moveWindow(WindowID(2), to: SpaceID("2"), follow: false)
+        core.moveWindow(
+            WindowID(2),
+            to: SpaceID("2"),
+            follow: false,
+            origin: .declaration
+        )
         #expect(core.state.workspaces.space(of: WindowID(2)) == SpaceID("2"))
         #expect(core.tiler.stashOriginal(WindowID(2)) != (try? centred(core)))
     }
@@ -187,7 +192,12 @@ struct FloatMovePlacementTests {
         core.state.apply(
             .windowFullscreenChanged(WindowID(2), isFullscreen: true)
         )
-        core.moveWindow(WindowID(2), to: SpaceID("2"), follow: false)
+        core.moveWindow(
+            WindowID(2),
+            to: SpaceID("2"),
+            follow: false,
+            origin: .declaration
+        )
         #expect(core.state.workspaces.space(of: WindowID(2)) != SpaceID("2"))
         #expect(core.tiler.stashOriginal(WindowID(2)) != (try centred(core)))
     }

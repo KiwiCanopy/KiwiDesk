@@ -22,13 +22,17 @@ struct PlanCrossingApplyTests {
     }
 
     /// A core on both screens with "plan" written through the
-    /// encoder, owing `owed`, and loaded.
+    /// encoder, owing `owed`, and loaded. Main is the built-in,
+    /// pinned after `makeTestCore`, which sets its own; the caller
+    /// saves and restores the override.
     private func loaded(owed: Set<Int> = [2]) throws -> KiwiCore {
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
                 .appendingPathComponent("kiwi-3805-\(UUID().uuidString)")
         )
+        let builtIn = desk.builtIn.id
+        PositionalDisplays.mainIDOverride = { builtIn }
         var modes: [SpaceID: LayoutMode] = [:]
         for space in spaces { modes[space] = .bsp }
         try core.profiles.write(
@@ -60,7 +64,6 @@ struct PlanCrossingApplyTests {
     func applyWritesTheCrossing() throws {
         let saved = PositionalDisplays.mainIDOverride
         defer { PositionalDisplays.mainIDOverride = saved }
-        PositionalDisplays.mainIDOverride = { desk.builtIn.id }
         let core = try loaded()
         let dell = desk.dell.fingerprint
         #expect(core.spacePins[SpaceID(5)] == dell)
@@ -84,7 +87,6 @@ struct PlanCrossingApplyTests {
     func otherCountStaysOwed() throws {
         let saved = PositionalDisplays.mainIDOverride
         defer { PositionalDisplays.mainIDOverride = saved }
-        PositionalDisplays.mainIDOverride = { desk.builtIn.id }
         let core = try loaded(owed: [2, 3])
         let file = try stored(core)
         #expect(file.planOwed == [3])
@@ -95,7 +97,6 @@ struct PlanCrossingApplyTests {
     func secondApplyIsANoOp() throws {
         let saved = PositionalDisplays.mainIDOverride
         defer { PositionalDisplays.mainIDOverride = saved }
-        PositionalDisplays.mainIDOverride = { desk.builtIn.id }
         let core = try loaded()
         let url = try core.profiles.fileURL(name: "plan")
         let before = try Data(contentsOf: url)
@@ -110,12 +111,13 @@ struct PlanCrossingApplyTests {
     func syncAdoptionStandsDown() throws {
         let saved = PositionalDisplays.mainIDOverride
         defer { PositionalDisplays.mainIDOverride = saved }
-        PositionalDisplays.mainIDOverride = { desk.builtIn.id }
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
                 .appendingPathComponent("kiwi-3805-\(UUID().uuidString)")
         )
+        let builtIn = desk.builtIn.id
+        PositionalDisplays.mainIDOverride = { builtIn }
         core.sync.adopting += 1
         defer { core.sync.adopting -= 1 }
         var modes: [SpaceID: LayoutMode] = [:]

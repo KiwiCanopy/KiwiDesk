@@ -81,8 +81,10 @@ struct SpaceCreationOriginTests {
     func stickyGateNamesTheLanding() throws {
         let saved = PositionalDisplays.mainIDOverride
         defer { PositionalDisplays.mainIDOverride = saved }
-        PositionalDisplays.mainIDOverride = { desk.builtIn.id }
         let core = try desk.docked()
+        // After the build: `makeTestCore` sets its own main.
+        let builtIn = desk.builtIn.id
+        PositionalDisplays.mainIDOverride = { builtIn }
         core.execute("focus_space", args: [.string("3")])
         let moved = try #require(core.focusedWindowID)
         #expect(core.execute("make_display_sticky").isSuccess)

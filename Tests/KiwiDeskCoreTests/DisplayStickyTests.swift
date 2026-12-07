@@ -214,10 +214,20 @@ struct StickyMoveGuardTests {
     func globalRefusesAll() {
         let core = makeCore()
         seed(core, scope: .global)
-        core.moveWindow(WindowID(1), to: SpaceID("2"), follow: false)
+        core.moveWindow(
+            WindowID(1),
+            to: SpaceID("2"),
+            follow: false,
+            origin: .declaration
+        )
         // Same display, other display — refused either way.
         #expect(core.state.workspaces.space(of: WindowID(1)) == "1")
-        core.moveWindow(WindowID(1), to: SpaceID("5"), follow: false)
+        core.moveWindow(
+            WindowID(1),
+            to: SpaceID("5"),
+            follow: false,
+            origin: .declaration
+        )
         #expect(core.state.workspaces.space(of: WindowID(1)) == "1")
     }
 
@@ -226,7 +236,12 @@ struct StickyMoveGuardTests {
         let core = makeCore()
         seed(core, scope: .display)
         // Space 2 is on the same monitor (A) as home space 1.
-        core.moveWindow(WindowID(1), to: SpaceID("2"), follow: false)
+        core.moveWindow(
+            WindowID(1),
+            to: SpaceID("2"),
+            follow: false,
+            origin: .declaration
+        )
         #expect(core.state.workspaces.space(of: WindowID(1)) == "1")
     }
 
@@ -235,7 +250,12 @@ struct StickyMoveGuardTests {
         let core = makeCore()
         seed(core, scope: .display)
         // Space 5 is on the other monitor (B) — allowed, re-homes.
-        core.moveWindow(WindowID(1), to: SpaceID("5"), follow: false)
+        core.moveWindow(
+            WindowID(1),
+            to: SpaceID("5"),
+            follow: false,
+            origin: .declaration
+        )
         #expect(core.state.workspaces.space(of: WindowID(1)) == "5")
         // Still a display sticky, now homed on display B.
         #expect(
@@ -291,7 +311,12 @@ struct StickyMoveGuardTests {
             )
         )
         core.state.workspaces.add(WindowID(1), to: SpaceID("1"))
-        core.moveWindow(WindowID(1), to: SpaceID("2"), follow: false)
+        core.moveWindow(
+            WindowID(1),
+            to: SpaceID("2"),
+            follow: false,
+            origin: .declaration
+        )
         #expect(core.state.workspaces.space(of: WindowID(1)) == "1")
     }
 }

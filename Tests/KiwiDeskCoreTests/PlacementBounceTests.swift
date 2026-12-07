@@ -237,7 +237,12 @@ struct PlacementBounceTests {
     func refusedStashStandsTheFollowDown() {
         let core = makeCore()
         let (target, other) = makeFixture(core)
-        core.moveWindow(target, to: SpaceID(2), follow: false)
+        core.moveWindow(
+            target,
+            to: SpaceID(2),
+            follow: false,
+            origin: .declaration
+        )
         // LOAD-BEARING: a fresh move latch (#482) suppresses the
         // follow by itself, and this test would then pass while
         // watching nothing (guard-prover, 2026-09-05). Age it out
@@ -265,7 +270,12 @@ struct PlacementBounceTests {
         // active-Space gate alone, not on the mode gate (guard-prover,
         // 2026-09-05 — a bsp destination left that clause inert).
         core.state.workspaces.ensureSpace(SpaceID(2), mode: .scrolling)
-        core.moveWindow(target, to: SpaceID(2), follow: false)
+        core.moveWindow(
+            target,
+            to: SpaceID(2),
+            follow: false,
+            origin: .declaration
+        )
         core.moveLatch.stamp(
             target,
             at: Date(

@@ -120,12 +120,22 @@ struct MoveToSpaceFullScreenTests {
     func moveWindowNet() {
         let (core, logs) = makeCore()
         fullScreen(core, 2)
-        core.moveWindow(WindowID(2), to: "2", follow: false)
+        core.moveWindow(
+            WindowID(2),
+            to: "2",
+            follow: false,
+            origin: .declaration
+        )
         #expect(core.state.workspaces.space(of: WindowID(2)) == "1")
         #expect(logs().contains("move: w2 refused — full screen"))
 
         // The control: the same move of a tiled window files it.
-        core.moveWindow(WindowID(3), to: "2", follow: false)
+        core.moveWindow(
+            WindowID(3),
+            to: "2",
+            follow: false,
+            origin: .declaration
+        )
         #expect(core.state.workspaces.space(of: WindowID(3)) == "2")
     }
 }

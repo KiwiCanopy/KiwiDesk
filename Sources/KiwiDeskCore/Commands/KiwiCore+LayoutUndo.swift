@@ -49,7 +49,12 @@ extension KiwiCore {
             let moved = moveBack(to)
             guard membersMatch(to) else {
                 for (window, origin) in moved {
-                    moveWindow(window, to: origin, follow: false)
+                    moveWindow(
+                        window,
+                        to: origin,
+                        follow: false,
+                        origin: .declaration
+                    )
                 }
                 step.spaces.forEach { layoutHistory.history.clear($0) }
                 retile(animated: true)
@@ -82,7 +87,12 @@ extension KiwiCore {
                 guard let origin = state.workspaces.space(of: window),
                     origin != space
                 else { continue }
-                moveWindow(window, to: space, follow: false)
+                moveWindow(
+                    window,
+                    to: space,
+                    follow: false,
+                    origin: .declaration
+                )
                 if state.workspaces.space(of: window) == space {
                     moved.append((window, origin))
                 }

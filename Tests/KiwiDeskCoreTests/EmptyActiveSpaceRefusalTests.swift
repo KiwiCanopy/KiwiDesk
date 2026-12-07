@@ -223,7 +223,12 @@ struct EmptyActiveSpaceRefusalTests {
         let core = makeCore()
         addWindow(core, 1, pid: 1, app: "Finder")
         addWindow(core, 2, pid: 2, app: "Mail")
-        core.moveWindow(WindowID(2), to: SpaceID("3"), follow: false)
+        core.moveWindow(
+            WindowID(2),
+            to: SpaceID("3"),
+            follow: false,
+            origin: .declaration
+        )
         core.execute("focus_space", args: [.string("2")])
         pinDisplay(core, Self.displayA, spaces: ["1", "2", "3"])
         // Space 1 marks 1, Space 3 marks 2; the last honored
@@ -254,9 +259,19 @@ struct EmptyActiveSpaceRefusalTests {
         let core = makeCore()
         addWindow(core, 1, pid: 1, app: "Finder")
         addWindow(core, 2, pid: 2, app: "Mail")
-        core.moveWindow(WindowID(2), to: SpaceID("3"), follow: false)
+        core.moveWindow(
+            WindowID(2),
+            to: SpaceID("3"),
+            follow: false,
+            origin: .declaration
+        )
         addWindow(core, 5, pid: 5, app: "Notes")
-        core.moveWindow(WindowID(5), to: SpaceID("5"), follow: false)
+        core.moveWindow(
+            WindowID(5),
+            to: SpaceID("5"),
+            follow: false,
+            origin: .declaration
+        )
         core.execute("focus_space", args: [.string("2")])
         pinDisplay(core, Self.displayA, spaces: ["1", "2", "3"])
         pinDisplay(core, Self.displayB, spaces: ["5"])

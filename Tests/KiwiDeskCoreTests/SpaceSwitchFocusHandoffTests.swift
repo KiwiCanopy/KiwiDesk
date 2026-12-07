@@ -77,7 +77,8 @@ struct SpaceSwitchFocusHandoffTests {
         core.moveWindow(
             WindowID(2),
             to: SpaceID(2),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         yields = 0
         core.execute("focus_space", args: [.string("2")])
@@ -213,7 +214,8 @@ struct SpaceSwitchFocusHandoffTests {
         core.moveWindow(
             WindowID(20),
             to: SpaceID(2),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         core.execute("focus_space", args: [.string("2")])
         // Await the settle's own `DeferredTasks` slot instead of
@@ -246,7 +248,8 @@ struct SpaceSwitchFocusHandoffTests {
         core.moveWindow(
             WindowID(20),
             to: SpaceID(2),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         core.execute("focus_space", args: [.string("2")])
         logs = []

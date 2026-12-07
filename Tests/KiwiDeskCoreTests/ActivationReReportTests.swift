@@ -50,7 +50,8 @@ struct ActivationReReportTests {
         core.moveWindow(
             WindowID(1),
             to: SpaceID(2),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         // The staging move latches window 1 against the follow
         // (#482); these tests simulate a LATER user focus, so
@@ -254,7 +255,8 @@ struct ActivationReReportTests {
         core.moveWindow(
             WindowID(3),
             to: SpaceID(2),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         core.state.apply(.windowFocused(WindowID(2)))
         core.selfRaiseStamps[WindowID(2)] = core.wallClock()
