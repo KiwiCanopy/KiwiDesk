@@ -91,6 +91,7 @@ final class MotionGate {
     private var releasing = false
     private var payingWrites = false
     private var switching = false
+    private var watching = false
     /// Whether a watched switch's pass is running now.
     var isSwitching: Bool { switching }
 
@@ -104,6 +105,17 @@ final class MotionGate {
         let outer = switching
         switching = true
         defer { switching = outer }
+        body()
+    }
+
+    /// Runs `body` as motion the user is watching that is no
+    /// switch — a cell plate's landing (#3808) — which never waits
+    /// either, but owes its instant asks the #677 settle probe: it
+    /// moves one window, not every window a switch shows.
+    func exemptingWatchedPlay(_ body: () -> Void) {
+        let outer = watching
+        watching = true
+        defer { watching = outer }
         body()
     }
 
@@ -217,7 +229,7 @@ final class MotionGate {
     private func verdict(
         _ cause: MotionCause
     ) -> (runs: Bool, user: Bool) {
-        var user = switching
+        var user = switching || watching
         if case .user(_, late: false) = cause { user = true }
         let rests = quiescence.admits(
             heldFor: owedSince.map { clock() - $0 }

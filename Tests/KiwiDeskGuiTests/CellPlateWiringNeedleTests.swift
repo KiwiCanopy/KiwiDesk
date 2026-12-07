@@ -44,7 +44,8 @@ struct CellPlateWiringNeedleTests {
         )
         #expect(
             wiring.contains(
-                "self.tiler.motionGate.exemptingSwitch{self.retile()}"
+                "self.tiler.motionGate.exemptingWatchedPlay{"
+                    + "self.retile()}"
             )
         )
     }

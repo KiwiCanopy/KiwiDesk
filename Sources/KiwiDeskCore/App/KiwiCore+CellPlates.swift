@@ -13,9 +13,11 @@ extension KiwiCore {
             guard let self else { return }
             self.tiler.releasePlateHold(id)
             // The play is motion the user watches: its landing
-            // never waits for the hand to rest (#804). Like a
-            // switch it pays the owed pass and skips the probe.
-            self.tiler.motionGate.exemptingSwitch { self.retile() }
+            // never waits for the hand to rest (#804), and pays
+            // the owed pass; unlike a switch it owes the probe.
+            self.tiler.motionGate.exemptingWatchedPlay {
+                self.retile()
+            }
         }
     }
 

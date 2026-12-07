@@ -2118,7 +2118,10 @@ editing here:
   and a window under a hold takes no corroboration probe, since
   a resize would show past its plate. A forced pass holds and
   plays nothing, and the pass a play's cover releases runs past
-  the motion gate, since the user is watching it. The plate
+  the motion gate through `MotionGate.exemptingWatchedPlay`,
+  since the user is watching it, never `exemptingSwitch`, which
+  would forgo the settle probe its instant asks owe
+  (`MotionGateOwedWriteTests` ▸ `watchedPlayIsNoSwitch`). The plate
   panel stays on its window's Desktop (`StickyOverlaySpanTests`
   ▸ `cellPlateStaysOnItsDesktop`). A new per-window plate record
   is a `PlateLedger` dictionary, which `forgetPlate`,
