@@ -32,7 +32,7 @@ extension KiwiCore {
         } else {
             spacePins = keepingPins(
                 of: Set(liveTemporarySpaces),
-                over: runtimePins(of: profile)
+                over: runtimePins(of: crossOwedPlan(profile))
             )
             returnHeldSpacesWithoutApply(to: profile)
         }

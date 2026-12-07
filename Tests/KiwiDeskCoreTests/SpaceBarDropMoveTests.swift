@@ -42,7 +42,12 @@ struct SpaceBarDropMoveTests {
         // Window 2 is the active-space focus; drag window 1.
         #expect(core.activeSpace?.focused == WindowID(2))
 
-        core.moveWindow(WindowID(1), to: SpaceID("2"), follow: false)
+        core.moveWindow(
+            WindowID(1),
+            to: SpaceID("2"),
+            follow: false,
+            origin: .declaration
+        )
 
         // Stay on space 1; window 1 relocated; focus untouched.
         #expect(core.state.workspaces.activeSpace == SpaceID(1))

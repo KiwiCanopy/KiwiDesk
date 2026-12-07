@@ -134,7 +134,9 @@ struct NewScreenSetupPicture: View {
                         .truncationMode(.tail)
                 }
                 FlowLayout(spacing: 4) {
-                    ForEach(screen.spaces, id: \.self) { space in
+                    // Following main first, then pinned (#3805).
+                    ForEach(followingFirst(screen.spaces), id: \.self) {
+                        space in
                         NewScreenSetupSpaceChip(model: model, space: space)
                     }
                     if let seed = screen.seed {
@@ -149,6 +151,12 @@ struct NewScreenSetupPicture: View {
         .accessibilityLabel(
             ScreenCardHeader.spokenName(screenName(screen), isMain: isMain)
         )
+    }
+
+    /// `spaces` with those following the main screen ahead.
+    private func followingFirst(_ spaces: [SpaceID]) -> [SpaceID] {
+        let follows = spaces.filter { model.followingMain.contains($0) }
+        return follows + spaces.filter { !follows.contains($0) }
     }
 
     /// The screen's name, a twin by its position (#3502).

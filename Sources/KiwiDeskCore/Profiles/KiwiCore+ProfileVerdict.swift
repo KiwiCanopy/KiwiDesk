@@ -34,13 +34,12 @@ public enum ProfileVerdict: Equatable, Sendable {
     /// starter (#1662).
     case builtInStandard(name: String, title: StarterTitle?)
     /// No saved profile matches, and the config is Lua-owned, so
-    /// nothing is adopted: a Space no Screen pin or Main role
-    /// places takes the frozen numbered plan
-    /// (`SpacePlacement.numberedPlan`, #3294), while
+    /// nothing is adopted: a Space goes where its Screen pin puts
+    /// it, else follows the main screen (#3805), while
     /// `activeProfile` (when any) keeps owning the tiling. No
     /// built-in is named, since none places them; the GUI must not
     /// say "the built-in X loads" about it either.
-    case placementByNumber(activeProfile: String?)
+    case placementByPin(activeProfile: String?)
     /// Nothing matches and no built-in plans for this many
     /// screens.
     case none
@@ -181,7 +180,7 @@ extension KiwiCore {
         displays: [Display]
     ) -> ProfileVerdict {
         guard isGuiManaged else {
-            return .placementByNumber(activeProfile: profiles.currentName)
+            return .placementByPin(activeProfile: profiles.currentName)
         }
         if let pick = askedPreselection(count: displays.count).pick {
             return pick.lastUsed

@@ -6,23 +6,16 @@ import Testing
 
 /// **A laid-out arrangement fits the canvas it was given.**
 ///
-/// The defect had two halves, both concessions to being
-/// droppable on, and both applied to a canvas that hosts no
-/// chips at all. The tray's band (`trayHeight` + `trayGap`, 62)
-/// was reserved from a 56 pt canvas, so the subtraction clamped
-/// to 1 pt; and the minimum-card floor then beat the fit
-/// outright, so the displays were drawn at chip-holding size
-/// regardless of the canvas. The floor is the dominant half —
-/// removing only the band still overflowed by 135 pt into 56.
-/// It shipped as a display rectangle drawn outside its own Home
-/// card and across the subtitle beneath it.
+/// The defect: on a canvas that hosts no chips at all, the
+/// minimum-card floor beat the fit outright, so the displays
+/// were drawn at chip-holding size regardless of the canvas. It
+/// shipped as a display rectangle drawn outside its own Home card
+/// and across the subtitle beneath it.
 ///
 /// Guarded by **arithmetic over the returned rects**, never by a
 /// scan for the parameter: a scan would pass the moment someone
 /// passed the flag and still mis-sized the canvas, and it is the
-/// geometry that was wrong. The tall canvases are here so the fix
-/// cannot be "always subtract nothing" — the band still has to be
-/// reserved where a tray is actually drawn.
+/// geometry that was wrong.
 @Suite("Monitor arrangement fits its canvas")
 struct ScreenArrangementFitTests {
     private func display(
@@ -42,8 +35,7 @@ struct ScreenArrangementFitTests {
         [display(1, CGRect(x: 0, y: 0, width: 2560, height: 1600))]
     }
 
-    /// A laptop under a desk display — the height-bound shape the
-    /// tray reservation exists for.
+    /// A laptop under a desk display — a height-bound shape.
     private var stacked: [Display] {
         [
             display(1, CGRect(x: 0, y: 0, width: 2560, height: 1440)),
@@ -55,8 +47,7 @@ struct ScreenArrangementFitTests {
     /// interior at the grid's minimum card width (#786 —
     /// `SettingsTheme.plateHeight` minus the Screens tile's
     /// 8 pt padding on each side and the plate's 4 pt
-    /// `topAir`, inside a 240 pt card). Still SHORTER than
-    /// `trayHeight + trayGap`, which is the case that broke.
+    /// `topAir`, inside a 240 pt card).
     private let cardCanvas = CGSize(
         width: 240 - 16,
         height: SettingsTheme.plateHeight - 16 - 4
@@ -87,90 +78,42 @@ struct ScreenArrangementFitTests {
         }
     }
 
-    /// The band is still reserved where a tray IS drawn, so the
-    /// fix cannot be "stop subtracting". Asserted on a canvas
-    /// tall enough for one, since the short-canvas case has no
-    /// room for a tray at all.
-    @Test("a tray canvas leaves room for the tray")
-    func trayCanvasReservesTheBand() throws {
-        let canvas = CGSize(width: 420, height: 300)
-        let layout = ScreenArrangement.layout(
-            displays: single,
-            mainID: DisplayID(1),
-            canvas: canvas
-        )
-        let tray = try #require(layout.tray)
-        for drawn in layout.displays {
-            #expect(drawn.rect.maxY <= canvas.height + 0.5)
-        }
-        #expect(
-            tray.maxY <= canvas.height + 0.5,
-            "the tray itself must fit the canvas"
-        )
-    }
-
-    /// The two arms differ, which is what says `hostsChips` is
-    /// read at all: on one canvas the tray-less fit must be
-    /// strictly the taller of the two, because it has the band
-    /// back. Without this a defaulted-true parameter that nothing
-    /// consulted would pass both tests above.
-    @Test("reserving the band changes the fit")
-    func theFlagIsLoadBearing() {
-        let canvas = CGSize(width: 420, height: 300)
-        let reserved = ScreenArrangement.layout(
-            displays: single,
-            mainID: DisplayID(1),
-            canvas: canvas
-        )
+    /// The main card's floor makes room for its Follows main strip
+    /// (#3805), which is what says `strip` is read at all: on a
+    /// canvas where the floor binds, the main card grows.
+    @Test("the strip raises the main card's floor")
+    func stripRaisesTheFloor() throws {
         let bare = ScreenArrangement.layout(
-            displays: single,
+            displays: stacked,
             mainID: DisplayID(1),
-            canvas: canvas,
-            hostsChips: false
+            canvas: cardCanvas
         )
-        let reservedHeight = reserved.displays.first?.rect.height
-        let bareHeight = bare.displays.first?.rect.height
-        #expect(reservedHeight != nil && bareHeight != nil)
-        if let reservedHeight, let bareHeight {
-            #expect(
-                bareHeight > reservedHeight,
-                "the tray-less fit should use the band back"
-            )
-        }
-        #expect(bare.tray == nil)
+        let strip = ScreenArrangement.layout(
+            displays: stacked,
+            mainID: DisplayID(1),
+            canvas: cardCanvas,
+            strip: true
+        )
+        let bareMain = try #require(
+            bare.displays.first { $0.id == DisplayID(1) }
+        )
+        let stripMain = try #require(
+            strip.displays.first { $0.id == DisplayID(1) }
+        )
+        #expect(stripMain.rect.height > bareMain.rect.height)
     }
 
-    /// The tray grows with what it holds.
-    ///
-    /// It was a constant 52 pt — one chip row — so a fourth space
-    /// following main wrapped onto a second row that the box did
-    /// not have, and the tray's own heading was pushed out of the
-    /// top of it. Asserted as a STRICT increase against the
-    /// one-row height rather than against a copied number, so the
-    /// row arithmetic can be retuned without editing this.
-    @Test("the tray box grows with a second row of chips")
-    func trayGrowsWithItsChips() {
-        // Narrow enough that three chips cannot share a row.
-        let width: CGFloat = 120
-        let one = ScreenArrangement.trayHeight(
-            chips: 1,
-            width: width
-        )
-        #expect(one == ScreenArrangement.trayHeight)
-        let many = ScreenArrangement.trayHeight(
-            chips: 6,
-            width: width
-        )
+    /// The strip wraps: more Spaces than one line holds take a
+    /// second line, and a wider strip holds them on fewer.
+    @Test("the strip wraps with what it holds")
+    func stripWraps() {
+        let narrow = FollowsMainStrip.lines(count: 8, width: 120)
+        #expect(FollowsMainStrip.lines(count: 1, width: 120) == 1)
+        #expect(narrow > 1)
+        #expect(FollowsMainStrip.lines(count: 8, width: 1200) < narrow)
         #expect(
-            many > one,
-            "six chips at 120 pt need more than one row"
-        )
-        // And a wide tray does NOT grow for the same count —
-        // otherwise the derivation is counting chips and
-        // ignoring the width it has to fit them in.
-        #expect(
-            ScreenArrangement.trayHeight(chips: 6, width: 1200)
-                < many
+            FollowsMainStrip.room(lines: 2)
+                > FollowsMainStrip.room(lines: 1)
         )
     }
 }

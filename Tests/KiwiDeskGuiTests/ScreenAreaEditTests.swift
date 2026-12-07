@@ -128,8 +128,8 @@ struct ScreenAreaEditTests {
         let rows = model.screenRows
         let carded = rows.cardedSpaces.filter { $0.space == space }
         #expect(carded.count == 1)
-        // The follows-main tray counts on the main screen's first
-        // area alone (ruling 29).
+        // A Space following main counts in no area here: one
+        // screen shows no follows-main strip (#3805).
         let tray = SpaceID("9")
         model.config.spaces.append(tray)
         model.place(tray, .followsMain)
@@ -140,7 +140,7 @@ struct ScreenAreaEditTests {
         )
         #expect(
             withTray.held(on: screen.fingerprint, isMain: true)
-                == withTray.chips(on: screen.fingerprint).count + 1
+                == withTray.chips(on: screen.fingerprint).count
         )
         model.place(space, .screen(screen.fingerprint + "#9"))
         #expect(
@@ -152,7 +152,8 @@ struct ScreenAreaEditTests {
         )
         let offered = SpaceScreenChoice.offered(for: space, in: model)
         #expect(offered.count == Set(offered).count)
-        #expect(offered.count == 4)
+        // Follows main plus the two areas; Automatic is retired.
+        #expect(offered.count == 3)
     }
 
     /// Split then merged back where the saved setup had no split:

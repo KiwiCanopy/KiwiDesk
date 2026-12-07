@@ -141,7 +141,9 @@ public struct SetupBundle: Codable, Sendable, Equatable {
     /// count and keeps a pin per count (#3644).
     /// 60 = a bundle's `profile_bindings` entries name their screen
     /// count (#3644); no step, as `DesktopBindingsFile` 2.
-    public static let currentFormat = 60
+    /// 61 = a bundle's `[Profile]` lists the counts the numbered
+    /// plan's crossing owes (#3805).
+    public static let currentFormat = 61
 
     public let format: Int
 

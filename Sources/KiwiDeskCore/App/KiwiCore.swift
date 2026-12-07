@@ -33,6 +33,8 @@ public final class KiwiCore {
     let pocketPlate = PocketPlateOverlay()  // #2678
     let plateOverlay = CellPlateOverlay()  // #3808
     let strandDetector = StrandDetector()
+    /// Whether `init.lua` runs: opens no app (#3122), declares (#3805).
+    var configLoading = false
     public let mouse = MouseTracker()
     public let profiles: ProfileManager
     public let crash: CrashRecovery
@@ -259,8 +261,6 @@ public final class KiwiCore {
     var spacePins: [SpaceID: String] = [:]
     /// Screen-naming calls held until a screen is known (#3640).
     var heldScreenCalls: [HeldScreenCall] = []
-    /// Spaces in the *Main* role, following the main screen (#36).
-    var mainSpaces: Set<SpaceID> = []
     /// The empty-display heal's seed per monitor fingerprint (#1175),
     /// re-pinned rather than re-minted; session state, retired by a
     /// declaration (`retireHealedSpaces`) and by the #634 reset.

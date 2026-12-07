@@ -71,6 +71,7 @@ public enum ConfigMigration {
         migratingBarMapsOntoNumbers,
         migratingDefaultFlagOut,
         migratingSlotsOntoCounts,
+        migratingPlanOwed,
     ]
 
     /// Runs after `steps`, and is skipped by

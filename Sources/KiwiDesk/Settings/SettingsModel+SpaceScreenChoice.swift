@@ -8,7 +8,7 @@ import KiwiDeskCore
 /// of the whole map (a kept layout, a screen setup's adopt, the
 /// revert register) are outside that guard.
 enum SpaceScreenChoice: Hashable, Sendable {
-    case auto
+    /// No pin: the Space follows the main screen (#3805).
     case followsMain
     /// Pinned to a screen by its fingerprint, connected or not.
     case screen(String)
@@ -23,23 +23,18 @@ extension SettingsModel {
         if let pin = pin(of: space), !pin.isEmpty {
             return .screen(resolvedPin(pin))
         }
-        if config.mainSpaces.contains(space) { return .followsMain }
         // A number no connected screen holds waits (#3689), read by
         // the predicate the chip reads (`waitingPins`).
         if let slot = config.spacePins[space], !screenOrder.holds(slot) {
             return .waiting(slot)
         }
-        return .auto
+        return .followsMain
     }
 
-    /// Places `space`, clearing the other placement it held.
+    /// Places `space`: a pin, or none to follow the main screen.
     func place(_ space: SpaceID, _ choice: SpaceScreenChoice) {
         switch choice {
-        case .auto:
-            config.spacePins[space] = nil
-            config.mainSpaces.remove(space)
         case .followsMain:
-            config.mainSpaces.insert(space)
             config.spacePins[space] = nil
         case .screen(let fingerprint):
             // Stored by the number its screen holds (#3647); a
@@ -47,7 +42,6 @@ extension SettingsModel {
             config.spacePins[space] = screenOrder.slot(
                 of: ScreenAreaKey(parsing: fingerprint)
             )
-            config.mainSpaces.remove(space)
         case .waiting:
             // Offered only as the Space's own pin: re-picking it
             // keeps the stored number (#3689).
@@ -61,8 +55,6 @@ extension SettingsModel {
 extension SpaceScreenChoice {
     @MainActor func title(in model: SettingsModel) -> String {
         switch self {
-        case .auto:
-            L("monitor_chip.automatic", "Automatic")
         case .followsMain:
             L("monitor_card.follows_main", "Follows main screen")
         case .screen(let key):
@@ -75,7 +67,7 @@ extension SpaceScreenChoice {
         }
     }
 
-    /// Automatic, Follows main screen, each connected screen — each
+    /// Follows main screen, each connected screen — each
     /// area of a split one (#3517 ruling 11) — and the Space's own
     /// pin where its screen, area or number is not there (#3689).
     @MainActor static func offered(
@@ -83,7 +75,7 @@ extension SpaceScreenChoice {
         in model: SettingsModel
     ) -> [SpaceScreenChoice] {
         var choices: [SpaceScreenChoice] =
-            [.auto, .followsMain]
+            [.followsMain]
             + model.areaKeys.map { SpaceScreenChoice.screen($0) }
         let current = model.screenChoice(of: space)
         if !choices.contains(current) { choices.append(current) }

@@ -267,15 +267,8 @@ struct ScreenClampTests {
         let result = layout(displays)
         let card = try rect(result, 1)
         // 2560×1440 into 700×240 is height-bound, so a fitted
-        // picture fills the canvas — MINUS the band reserved for
-        // the tray, which is part of the content and so part of
-        // what has to fit.
-        let band =
-            ScreenArrangement.trayHeight
-            + ScreenArrangement.trayGap
-        #expect(
-            abs(card.height - (canvas.height - band)) < 0.001
-        )
+        // picture fills the canvas.
+        #expect(abs(card.height - canvas.height) < 0.001)
         #expect(
             abs(result.contentSize.height - canvas.height) < 0.001
         )
@@ -288,18 +281,13 @@ struct ScreenClampTests {
     // MARK: - Degenerate input
 
     /// A smoke test, and stated as one rather than mistaken for
-    /// coverage: the empty picture is defended twice — the
-    /// `drawable.isEmpty` guard in `layout` and `fold`'s own
-    /// `cards.isEmpty` — and with either removed `union([])` is
-    /// `.zero` and no anchor is found, so the empty `Layout`
-    /// comes back anyway. No single mutation reds it
-    /// (guard-prover, 2026-08-04). It is here to catch a crash or
-    /// a NaN, not to hold an invariant.
+    /// coverage: with no card `union([])` is `.zero`, so the empty
+    /// `Layout` comes back whatever guards it. It is here to catch
+    /// a crash or a NaN, not to hold an invariant.
     @Test("no displays draws nothing")
     func emptyDrawsNothing() {
         let result = layout([])
         #expect(result.displays.isEmpty)
-        #expect(result.tray == nil)
         #expect(result.contentSize == .zero)
     }
 

@@ -86,18 +86,30 @@ struct ScreensGateWiringTests {
                 // chips themselves were hand-rolled from
                 // `model.config.spacePins` — green on the whole
                 // suite (guard-prover, 2026-08-04).
-                "letassignments=rows.chips(on:key)"
+                "letassignments=rows.chips(on:key)",
+                // The pane draws the strip only where the card
+                // handed it lines (#3805).
+                "ifstripLines>0{FollowsMainStrip(",
             ],
-            "Components/Screens/FollowsMainTray.swift": [
-                "rows.trayChips",
-                // The tray holds chips in a fixed band exactly as
-                // a card does, so it takes the same overflow
-                // arithmetic. It was the one unbounded chip
-                // container left, clipping every space past its
-                // first row along with that space's clear button
-                // and menu (architect review, 2026-08-04).
-                "ScreenCardChips.split(spaces,in:size,header:",
-                "overflowChip(spaces,split.overflow)",
+            "Components/Screens/FollowsMainStrip.swift": [
+                // The strip holds chips in a fixed band, so it
+                // bounds them with a "+n" rather than clipping a
+                // Space and its menu (architect review, 2026-08-04;
+                // #3805).
+                // Runs into the next declaration so a filter or
+                // map chained onto the read reds; the neighbour
+                // is glue, not a pin (#3805).
+                "letspaces=rows.followingMainletcapacity",
+                "OverflowSplit.shown(of:spaces.count",
+                "case.more(letcount):overflowChip(count)",
+            ],
+            "Components/Screens/ScreenCard.swift": [
+                // The strip's own gate: the main card of a desk of
+                // two or more screens.
+                "guardisMain,rows.showsStripelse{return0}",
+                "ifstripLines>0{strip",
+                // A split card hands its panes no strip lines.
+                "stripLines:split==nil?stripLines:0",
             ],
             "Sections/ScreensSection+Details.swift": [
                 "rows.orphans",
@@ -136,7 +148,7 @@ struct ScreensGateWiringTests {
     /// no greyed control to assert on, so nothing observed
     /// whether the view acted on the answer it was given: the
     /// orphan card's condition, the two notes, the `+n` and the
-    /// tray's own gate all rendered by nothing but hope.
+    /// strip's own gate all rendered by nothing but hope.
     ///
     /// Stated limit: a needle proves the branch is WRITTEN, not
     /// that it draws what it should — that half needs the eye.

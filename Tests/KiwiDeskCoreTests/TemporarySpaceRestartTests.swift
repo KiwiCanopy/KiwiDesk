@@ -103,8 +103,10 @@ struct TemporarySpaceRestartTests {
     func restartPlacesUnpinned() throws {
         let a = try desk.docked()
         a.execute("move_to_space", args: [.string(scratch.raw), .number(12)])
+        // The move pins the Space it makes (#3805); drop the pin
+        // so the replay is all the boot has to place it by.
+        a.spacePins[scratch] = nil
         #expect(a.isTemporary(scratch))
-        #expect(a.spacePins[scratch] == nil)
         let b = boot(
             from: a,
             profile: "desk",

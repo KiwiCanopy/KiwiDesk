@@ -208,7 +208,12 @@ struct CrossSessionRestoreTests: CrossSessionFixture {
             in: core
         )
         arrange(core)
-        core.moveWindow(WindowID(21), to: F.hidden, follow: false)
+        core.moveWindow(
+            WindowID(21),
+            to: F.hidden,
+            follow: false,
+            origin: .declaration
+        )
         // A drag's drop files through its own seam, not the verb's.
         core.insertDropped(WindowID(23), onto: WindowID(22), into: F.shown)
         core.state.workspaces.focus(WindowID(22), in: F.shown)

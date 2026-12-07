@@ -19,7 +19,6 @@ extension KiwiCore {
             !sidecar.contains(placeholder),
             fallbackSpace != placeholder,
             spacePins[placeholder] == nil,
-            !mainSpaces.contains(placeholder),
             state.workspaces[placeholder]?.windows.isEmpty ?? false,
             let survivor = state.workspaces.order.first(where: {
                 $0 != placeholder

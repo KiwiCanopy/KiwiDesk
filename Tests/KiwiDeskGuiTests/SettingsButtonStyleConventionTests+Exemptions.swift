@@ -56,7 +56,7 @@ extension SettingsButtonStyleConventionTests {
                     + "seam feeds (#845)"
             ),
             "SpaceAssignmentChip.swift": (
-                3, "rowActions",
+                2, "rowActions",
                 "Returned to the row-menu builder the rowActions "
                     + "seam feeds (#845)"
             ),

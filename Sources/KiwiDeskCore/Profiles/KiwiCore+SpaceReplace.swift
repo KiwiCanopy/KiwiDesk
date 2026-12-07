@@ -20,9 +20,8 @@ extension KiwiCore {
         return SpaceSet(
             spaces: composed.spaces,
             spaceModes: composed.spaceModes,
-            mainSpaces: placement.mains,
             pins: ScreenPins(
-                liveScreenOrder.storing(runtime: placement.pins, over: [:])
+                liveScreenOrder.storing(runtime: placement, over: [:])
             ),
             count: liveScreenOrder.count
         )

@@ -37,9 +37,6 @@ extension GuiConfig {
         if let pin = spacePins.removeValue(forKey: from) {
             spacePins[to] = pin
         }
-        if mainSpaces.remove(from) != nil {
-            mainSpaces.insert(to)
-        }
         if fallbackSpace == from { fallbackSpace = to }
         settings.renameSpace(from: from, to: to)
         for (app, space) in appRules where space == from {
@@ -76,13 +73,12 @@ extension GuiConfig {
         spaces.removeAll { $0 == space }
         spaceModes[space] = nil
         spacePins[space] = nil
-        mainSpaces.remove(space)
         if fallbackSpace == space { fallbackSpace = nil }
         settings.removeSpace(space)
     }
 
     /// Puts `space` back as `other` holds it — its place in the
-    /// list, its mode, pin, Main role, fallback and per-space
+    /// list, its mode, pin, fallback and per-space
     /// settings — the inverse of `removeSpace` (#792).
     public mutating func restoreSpace(
         _ space: SpaceID,
@@ -95,7 +91,6 @@ extension GuiConfig {
         }
         spaceModes[space] = other.spaceModes[space]
         spacePins[space] = other.spacePins[space]
-        if other.mainSpaces.contains(space) { mainSpaces.insert(space) }
         if other.fallbackSpace == space { fallbackSpace = space }
         settings.restoreSpace(space, from: other.settings)
     }
@@ -106,7 +101,6 @@ extension GuiConfig {
     /// reflection-guarded map list.
     public func carriesOverrides(_ space: SpaceID) -> Bool {
         if spacePins[space] != nil { return true }
-        if mainSpaces.contains(space) { return true }
         if fallbackSpace == space { return true }
         var probe = settings
         probe.removeSpace(space)

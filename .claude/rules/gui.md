@@ -753,7 +753,8 @@ part the expansion draws (`DesktopBindingCountPickerTests` ▸
 Screens has the pair too (`ScreensFamilyRows`), and adds the
 case where several families must be read TOGETHER: its three
 placement families partition the declared spaces — carded (a
-chip), following main (a chip in the tray), or waiting on an
+chip), following main (a chip in the Follows main screen strip,
+or on the one card where there is no strip), or waiting on an
 absent screen (a row of its own) — so each one's own count can
 be right while a space falls through all three. Only a guard
 over the UNION sees that, so a family joining or leaving that

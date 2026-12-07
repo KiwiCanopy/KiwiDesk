@@ -105,16 +105,18 @@ struct SpaceDisplayCommandTests {
         #expect(core.state.workspaces.display(of: SpaceID("5")) == d2)
     }
 
-    @Test("pin overrides a prior Main-role assignment")
-    func pinDropsMain() {
+    /// Unpinning puts a Space back on the main screen (#3805).
+    @Test("an unpinned Space follows the main screen")
+    func unpinnedFollowsMain() {
         let core = makeCore()
         withTwoDisplays(core)
-        core.mainSpaces.insert(SpaceID("5"))
         _ = core.execute(
             "pin_space_to_display",
-            args: [.string("5"), .number(1)]
+            args: [.string("5"), .number(2)]
         )
-        #expect(!core.mainSpaces.contains(SpaceID("5")))
+        #expect(core.state.workspaces.display(of: SpaceID("5")) == d2)
+        core.spacePins[SpaceID("5")] = nil
+        core.resolveSpaceDisplays()
         #expect(core.state.workspaces.display(of: SpaceID("5")) == d1)
     }
 

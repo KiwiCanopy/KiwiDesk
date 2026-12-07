@@ -237,7 +237,9 @@ struct MonitorChangeTests {
 @Suite("Space placement resolution", .serialized)
 @MainActor
 struct SpacePlacementTests {
-    @Test("Pin beats Main beats positional default")
+    /// No pin follows the main screen (#3805): the numbered
+    /// plan no longer places an unpinned Space.
+    @Test("A pin places a Space, no pin follows main")
     func precedence() throws {
         let core = makeCore()
         let left = display(1, "L")
@@ -246,12 +248,7 @@ struct SpacePlacementTests {
         for number in 1...8 {
             core.state.workspaces.ensureSpace(SpaceID(number))
         }
-        // Pin space 1 to the right screen even though the
-        // 2-screen Standard puts it on main; space 5 follows
-        // Main explicitly; space 6 falls to the default (its
-        // positional plan: second screen).
         core.spacePins = [SpaceID(1): "R:100x100"]
-        core.mainSpaces = [SpaceID(5)]
 
         core.resolveSpaceDisplays(mainID: DisplayID(1))
         let workspaces = core.state.workspaces
@@ -262,9 +259,8 @@ struct SpacePlacementTests {
             workspaces.display(of: SpaceID(5)) == DisplayID(1)
         )
         #expect(
-            workspaces.display(of: SpaceID(6)) == DisplayID(2)
+            workspaces.display(of: SpaceID(6)) == DisplayID(1)
         )
-        // Space 2: unpinned, per plan on main.
         #expect(
             workspaces.display(of: SpaceID(2)) == DisplayID(1)
         )
@@ -327,7 +323,6 @@ struct SpacePlacementTests {
                 spaceMonitorMap: ScreenPins([
                     SpaceID(1): ScreenSlotKey(count: 2, number: 2)!
                 ]),
-                mainSpaces: [SpaceID(2)],
                 spaceModes: ["1": .stack, "2": .bsp],
                 settings: TilingSettings()
             )
@@ -337,7 +332,10 @@ struct SpacePlacementTests {
             args: [.string("pinned")]
         )
         #expect(core.spacePins == [SpaceID(1): "B:100x100"])
-        #expect(core.mainSpaces == [SpaceID(2)])
+        #expect(
+            core.state.workspaces.display(of: SpaceID(2))
+                == DisplayID(1)
+        )
         #expect(
             core.state.workspaces.display(of: SpaceID(1))
                 == DisplayID(2)

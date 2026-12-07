@@ -5,7 +5,7 @@ import Testing
 @testable import KiwiDesk
 
 /// A split screen in the Screens picture (#3517 rulings 25–29): the
-/// per-area scale floor, the stands, the tray under the first area,
+/// per-area scale floor, the stands, the panes under the strip,
 /// the drag capsule's words and who gives way in Adjust….
 @Suite("Screen area picture")
 struct ScreenAreaPictureTests {
@@ -106,44 +106,19 @@ struct ScreenAreaPictureTests {
         )
     }
 
-    /// Ruling 29: the follows-main tray hangs under the first area.
-    @Test func trayHangsUnderTheFirstArea() throws {
-        let screen = display(1)
+    /// The split main card's panes sit under its Follows main
+    /// strip, which spans the card (#3805).
+    @Test func panesSitUnderTheStrip() throws {
         let split = try three()
-        let layout = ScreenArrangement.layout(
-            displays: [screen],
-            mainID: screen.id,
-            canvas: CGSize(width: 700, height: 240),
-            trayChips: 1,
-            splits: [screen.fingerprint: split]
-        )
-        let card = try #require(layout.displays.first).rect
-        let tray = try #require(layout.tray)
-        #expect(tray.midX < card.midX)
-        #expect(abs(tray.midX - (card.minX + card.width / 4)) < 1)
-    }
-
-    /// Stacked main with a screen above: the tray takes the first
-    /// area's span but the card's edges, so it never lands in Bottom.
-    @Test func stackedTrayClearsTheCard() throws {
-        let main = display(1)
-        let above = display(2, y: 1440)
-        let split = try #require(
-            ScreenSplit.whole(width: 3440, height: 1440)
-                .splitting(0, .stacked)
-        )
-        let layout = ScreenArrangement.layout(
-            displays: [main, above],
-            mainID: main.id,
-            canvas: CGSize(width: 700, height: 300),
-            trayChips: 1,
-            splits: [main.fingerprint: split]
-        )
-        let card = try #require(
-            layout.displays.first { $0.id == main.id }
-        ).rect
-        let tray = try #require(layout.tray)
-        #expect(!tray.intersects(card))
+        let size = CGSize(width: 300, height: 160)
+        let room = FollowsMainStrip.room(lines: 1)
+        let bare = ScreenCard.paneRects(of: split, in: size)
+        let strip = ScreenCard.paneRects(of: split, in: size, strip: room)
+        #expect(bare.count == strip.count)
+        for (plain, under) in zip(bare, strip) {
+            #expect(under.rect.minY >= plain.rect.minY + room - 0.5)
+            #expect(under.rect.maxY <= size.height + 0.5)
+        }
     }
 
     @MainActor @Test func capsuleNamesTheSnappedFraction() {

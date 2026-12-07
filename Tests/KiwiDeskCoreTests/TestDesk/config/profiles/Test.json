@@ -1,9 +1,6 @@
 {
-  "format" : 47,
+  "format" : 48,
   "id" : "test-desk-1",
-  "main_spaces" : [
-
-  ],
   "monitor_sets" : [
     {
       "monitors" : [

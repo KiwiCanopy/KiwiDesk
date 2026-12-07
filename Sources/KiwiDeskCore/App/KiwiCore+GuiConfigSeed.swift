@@ -17,7 +17,6 @@ extension KiwiCore {
     ) {
         config.settings = resolvedSettings(of: profile)
         config.spaceModes = profile.spaceModes
-        config.mainSpaces = Set(profile.mainSpaces)
         config.spacePins =
             profile.set(matching: liveFingerprints) == nil
             ? [:]
@@ -75,8 +74,8 @@ extension KiwiCore {
     }
 
     /// Copies the live profile-scoped state into the model:
-    /// tiling settings, monitor pins and the Main role from
-    /// live, and the per-space MODES from the saved profile.
+    /// tiling settings and monitor pins from live, and the per-space
+    /// MODES from the saved profile.
     ///
     /// The modes are the one field that does NOT come from live
     /// (#1179): the draft narrates the PROFILE, the quick menu
@@ -113,7 +112,6 @@ extension KiwiCore {
         // (`seedGuiSpaces`, #77), so it is present here too.
         config.spaces = SpaceID.deduplicated(live)
         config.spacePins = storedPins(over: config.spacePins)
-        config.mainSpaces = mainSpaces
         config.fallbackSpace = fallbackSpace
     }
 
@@ -200,7 +198,6 @@ extension KiwiCore {
         config.appRules = globalRuleBase.appRules
         config.titledAppRules = globalRuleBase.titledAppRules
         config.spacePins = storedPins(over: config.spacePins)
-        config.mainSpaces = mainSpaces
         config.fallbackSpace = fallbackSpace
         config.layers = recoverKeybindings()
         config.floatRules = globalRuleBase.floatRules

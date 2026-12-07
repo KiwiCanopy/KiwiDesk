@@ -234,7 +234,12 @@ struct DesktopRaiseGateArmTests {
     private func siblingFixture(_ core: KiwiCore) {
         addWindow(core, 1, pid: 5)
         addWindow(core, 2, pid: 5)
-        core.moveWindow(WindowID(1), to: SpaceID(2), follow: false)
+        core.moveWindow(
+            WindowID(1),
+            to: SpaceID(2),
+            follow: false,
+            origin: .declaration
+        )
         core.moveLatch.stamp(
             WindowID(1),
             at: Date(

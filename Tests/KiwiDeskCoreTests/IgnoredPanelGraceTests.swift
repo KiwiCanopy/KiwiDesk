@@ -184,7 +184,12 @@ struct IgnoredPanelGraceTests {
         addWindow(core, 1, pid: 1)
         addWindow(core, 3, pid: 3)
         addWindow(core, 4, pid: 3)
-        core.moveWindow(WindowID(4), to: SpaceID(2), follow: false)
+        core.moveWindow(
+            WindowID(4),
+            to: SpaceID(2),
+            follow: false,
+            origin: .declaration
+        )
         core.moveLatch.stamp(
             WindowID(4),
             at: Date(

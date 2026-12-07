@@ -6,7 +6,7 @@ extension KiwiCore {
     /// Applies a built-in Preset and materializes it as a real,
     /// editable profile named after the preset (`_N`-suffixed
     /// when taken; repeated Applies accumulate copies — #53).
-    /// Spaces planned for the main display take the Main role;
+    /// Spaces planned for the main display follow it, unpinned;
     /// secondary-screen spaces pin to the live fingerprints.
     /// Returns the saved profile's name.
     @discardableResult
@@ -37,7 +37,7 @@ extension KiwiCore {
             )
         }
         // `apply(composed:)` adopts the composed placement, so the
-        // pins/mains `buildProfile` captures below are already set
+        // pins `buildProfile` captures below are already set
         // — and files the Standard, so if the save below fails,
         // state honestly reflects a transient Standard instead of
         // a stale profile.

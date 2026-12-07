@@ -83,10 +83,11 @@ struct WaitingScreenPinMenuTests {
         #expect(model.config.spacePins["mail"] == slot)
     }
 
-    @Test("Follows main outranks a waiting pin, as the runtime does")
-    func followsMainOutranks() {
+    /// No pin follows the main screen (#3805).
+    @Test("an unpinned Space follows main")
+    func unpinnedFollowsMain() {
         let model = makeModel()
-        model.config.mainSpaces = ["mail"]
+        model.config.spacePins["mail"] = nil
         #expect(model.screenChoice(of: "mail") == .followsMain)
     }
 }

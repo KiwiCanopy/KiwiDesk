@@ -28,10 +28,9 @@ struct ScreensCensusRenderTests {
         )
     }
 
-    /// A picture with every kind of chip in it: one pinned, one
-    /// automatic, one following main, one pinned to hardware that
-    /// is away, and one pinned to a screen number no screen holds,
-    /// which the runtime places automatically (#3647).
+    /// A picture with every kind of chip in it: one pinned, two
+    /// following main (#3805), one pinned to hardware that is away,
+    /// and one pinned to a screen number no screen holds (#3647).
     private var expander: ScreensFamilyRows {
         let left = display(1, "Left")
         let right = display(2, "Right", x: 1500)
@@ -41,13 +40,12 @@ struct ScreensCensusRenderTests {
                 SpaceID("chat"), SpaceID("media"),
                 SpaceID("mail"),
             ],
-            mainSpaces: [SpaceID("chat")],
             resolutions: [
                 SpaceID("code"): .pinned(left.fingerprint),
-                SpaceID("web"): .auto(right.fingerprint),
+                SpaceID("web"): .main,
                 SpaceID("chat"): .main,
                 SpaceID("media"): .pinned("Away:1000x1000"),
-                SpaceID("mail"): .auto(left.fingerprint),
+                SpaceID("mail"): .main,
             ],
             pins: [
                 SpaceID("code"): left.fingerprint,
@@ -194,11 +192,11 @@ struct ScreensCensusRenderTests {
     func instanceCounts() {
         #expect(
             expander.rows(for: .screens(.spacePins))
-                == [.space("code"), .space("web")]
+                == [.space("code")]
         )
         #expect(
-            expander.rows(for: .screens(.mainSpaces))
-                == [.space("chat")]
+            expander.rows(for: .screens(.followsMain))
+                == [.space("web"), .space("chat")]
         )
         #expect(
             expander.rows(for: .screens(.orphanPinClear))
@@ -226,13 +224,13 @@ struct ScreensCensusRenderTests {
     @Test("the chip families partition the spaces")
     func everySpaceLandsExactlyOnce() {
         let carded = expander.rows(for: .screens(.spacePins))
-        let tray = expander.rows(for: .screens(.mainSpaces))
+        let strip = expander.rows(for: .screens(.followsMain))
         let orphans = expander.rows(
             for: .screens(.orphanPinClear)
         )
         let places =
             (carded ?? []).map(\.spaceName)
-            + (tray ?? []).map(\.spaceName)
+            + (strip ?? []).map(\.spaceName)
             + (orphans ?? []).map(\.spaceName)
         let named = places.compactMap { $0 }
         #expect(named.count == places.count)
@@ -243,50 +241,34 @@ struct ScreensCensusRenderTests {
         )
     }
 
-    /// The partition holds in the two cases that break it, and
-    /// the plain fixture above cannot see either.
-    ///
-    /// Its two displays have distinct names, so dropping
-    /// `cardedSpaces`' dedupe changes nothing there; and its
-    /// orphaned pin is not a follows-main space, so dropping
-    /// `orphans`' exclusion changes nothing either. Both fixes
-    /// were invisible to the whole suite until this fixture
-    /// (code review round 2, 2026-08-04).
-    @Test("twins and double-assignment keep the partition")
-    func partitionSurvivesAmbiguityAndOverlap() {
-        // Two displays that are ONE identity to KiwiDesk, and a
-        // space carrying both a stale pin and follows-main —
-        // reachable from Lua, which does not keep them exclusive.
+    /// The partition holds where it breaks: the plain fixture's two
+    /// displays have distinct names, so dropping `cardedSpaces`'
+    /// dedupe changes nothing there (code review round 2,
+    /// 2026-08-04).
+    @Test("twins keep the partition")
+    func partitionSurvivesAmbiguity() {
+        // Two displays that are ONE identity to KiwiDesk.
         let left = display(1, "Twin")
         let right = display(2, "Twin", x: 1500)
         let expander = ScreensFamilyRows(
-            spaces: [
-                SpaceID("code"), SpaceID("web"), SpaceID("both"),
-            ],
-            mainSpaces: [SpaceID("both")],
+            spaces: [SpaceID("code"), SpaceID("web")],
             resolutions: [
                 SpaceID("code"): .pinned(left.fingerprint),
-                SpaceID("web"): .auto(right.fingerprint),
-                SpaceID("both"): .main,
+                SpaceID("web"): .main,
             ],
-            pins: [
-                SpaceID("code"): left.fingerprint,
-                SpaceID("both"): "Away:1000x1000",
-            ],
+            pins: [SpaceID("code"): left.fingerprint],
             displays: [left, right]
         )
         #expect(expander.hasAmbiguousDisplays)
         let places =
             (expander.rows(for: .screens(.spacePins)) ?? [])
-            + (expander.rows(for: .screens(.mainSpaces)) ?? [])
+            + (expander.rows(for: .screens(.followsMain)) ?? [])
             + (expander.rows(for: .screens(.orphanPinClear))
                 ?? [])
         let named = places.compactMap(\.spaceName)
         #expect(named.count == places.count)
-        // Twins would otherwise claim `code` and `web` twice…
+        // Twins would otherwise claim `code` twice.
         #expect(Set(named).count == named.count, "a space twice")
-        // …and the double-assigned space belongs to the tray, not
-        // to the tray AND the orphan card.
         #expect(
             Set(named) == Set(expander.spaces.map(\.raw)),
             "a space is drawn nowhere"

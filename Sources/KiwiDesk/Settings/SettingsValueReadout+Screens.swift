@@ -22,12 +22,6 @@ extension SettingsValueReadout {
                     screenWords($0, orders.new, new.settings.displayAreas)
                 }
             )
-        case .mainSpaces:
-            return screensMainRows(
-                census,
-                old: old.mainSpaces,
-                new: new.mainSpaces
-            )
         case .displayAreas:
             return screensAreaRows(
                 census,
@@ -35,7 +29,7 @@ extension SettingsValueReadout {
                 new: new.settings.displayAreas,
                 orders: orders
             )
-        case .orphanPinClear, .fingerprints,
+        case .orphanPinClear, .fingerprints, .followsMain,
             .placementUnavailable, .screenNumbers, .defaultProfile:
             // no model path — never booked by the diff
             return []
@@ -190,25 +184,5 @@ extension SettingsValueReadout {
                 )
             }
             .joined(separator: " · ")
-    }
-
-    /// Diff rows for spaces joining or leaving the follows-main set.
-    private static func screensMainRows(
-        _ census: SettingKey,
-        old: Set<SpaceID>,
-        new: Set<SpaceID>
-    ) -> [SettingsDiffRow] {
-        let base = label(for: census)
-        let touched = old.symmetricDifference(new)
-            .sorted { $0.raw < $1.raw }
-        return touched.map { space in
-            .note(
-                census,
-                instance: space.raw,
-                label: instanceLabel(base, space.raw),
-                note: new.contains(space)
-                    ? addedNote : removedNote
-            )
-        }
     }
 }

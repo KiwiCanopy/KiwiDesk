@@ -22,7 +22,6 @@ struct GuiConfigSpaceParityTests {
         config.spaces = [probe]
         config.spaceModes[probe] = .grid
         config.spacePins[probe] = ScreenSlotKey(count: 1, number: 1)
-        config.mainSpaces = [probe]
         config.fallbackSpace = probe
         return config
     }
@@ -45,7 +44,7 @@ struct GuiConfigSpaceParityTests {
     @Test("the population holds the probe in every Space field")
     func populationIsExhaustive() {
         let fields = spaceFields(populated())
-        #expect(fields.count >= 5)
+        #expect(fields.count >= 4)
         for (label, value) in fields {
             #expect(
                 value.contains(probe.raw),

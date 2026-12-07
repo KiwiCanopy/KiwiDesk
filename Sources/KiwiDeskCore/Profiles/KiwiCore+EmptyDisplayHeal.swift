@@ -49,7 +49,6 @@ extension KiwiCore {
                 healedSpaces[display.fingerprint] = seed
             }
             spacePins[seed] = display.fingerprint
-            mainSpaces.remove(seed)
             state.workspaces.assign(seed, to: display.id)
             onLog(
                 "heal: display '\(display.name)' had no space — "
@@ -84,7 +83,6 @@ extension KiwiCore {
                 healedSpaces[key] = seed
             }
             spacePins[seed] = key
-            mainSpaces.remove(seed)
             state.workspaces.assign(seed, to: area.id)
             onLog("heal: area \(key) had no space — seeded \(seed.raw)")
         }

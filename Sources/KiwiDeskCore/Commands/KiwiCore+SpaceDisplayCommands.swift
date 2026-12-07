@@ -121,10 +121,6 @@ extension KiwiCore {
         }
         state.workspaces.ensureSpace(space)
         spacePins[space] = key.description
-        // A pin and the Main role are mutually exclusive
-        // placements (`SpacePlacement` precedence); a fresh pin
-        // wins, so drop any stale Main designation.
-        mainSpaces.remove(space)
         return .stored(space)
     }
 }

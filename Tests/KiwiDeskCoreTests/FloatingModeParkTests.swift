@@ -48,7 +48,8 @@ struct FloatingModeParkTests {
         core.moveWindow(
             WindowID(1),
             to: SpaceID(2),
-            follow: false
+            follow: false,
+            origin: .declaration
         )
         #expect(
             core.tiler.stashOriginal(WindowID(1)) == frame

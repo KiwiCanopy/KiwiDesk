@@ -155,9 +155,6 @@ extension KiwiCore {
                 Set(config.spaces).union(config.spaceModes.keys)
             )
         )
-        profile.mainSpaces = config.mainSpaces.sorted {
-            $0.raw < $1.raw
-        }
         // Per-profile keybinding and window-rule overrides: the
         // edited modes/rules are the
         // RESOLVED sets (seeded by `overlayProfileState`);

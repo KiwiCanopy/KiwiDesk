@@ -110,7 +110,8 @@ extension KiwiCore {
         into target: SpaceID,
         from: SpaceID?,
         restoring: Bool = false,
-        at placement: SpawnPlacement? = nil
+        at placement: SpawnPlacement? = nil,
+        origin: SpaceCreationOrigin = .declaration
     ) {
         // Read before the filing: only a window that was no
         // effective float where it left ENTERS floating (#1708).
@@ -132,7 +133,8 @@ extension KiwiCore {
             into: target,
             from: from,
             wasFloat: wasFloat,
-            takesFocus: restoring ? nil : takesFocus
+            takesFocus: restoring ? nil : takesFocus,
+            origin: origin
         )
     }
 
@@ -143,18 +145,20 @@ extension KiwiCore {
     /// `placedAt` is a float trade's frame (#2887), already on the
     /// target's screen: placed as it stands, never centred or
     /// re-anchored — the third ruled no-re-anchor filing, beside
-    /// the #492 drop-commit and Move here's hop.
+    /// the #492 drop-commit and Move here's hop. `origin` is an act
+    /// door's (`move_to_space`, #3805); every other filing declares.
     func settleFiling(
         _ window: WindowID,
         into target: SpaceID,
         from: SpaceID?,
         wasFloat: Bool,
         takesFocus: Bool?,
-        placedAt frame: CGRect? = nil
+        placedAt frame: CGRect? = nil,
+        origin: SpaceCreationOrigin = .declaration
     ) {
         // A target named by an undeclared id takes its screen now:
         // the re-anchor and a follow's Space cue read it (#1994).
-        placeUnplacedSpaces()
+        placeNewSpace(target, origin: origin)
         // Its BSP splits stay with the Space it left (#3672); a
         // window from no Space (out of the Pocket) keeps its own.
         if let from, from != target { forgetBspSplits(of: window) }

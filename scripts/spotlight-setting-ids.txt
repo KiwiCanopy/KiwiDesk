@@ -62,6 +62,7 @@
 (readonly) mac_checklist.stage_manager
 (readonly) mac_checklist.switch_on_activate
 (readonly) monitors.fingerprints
+(state) monitors.follows_main
 (state) monitors.placementUnavailable
 (state) monitors.screen_numbers
 AutoStartManager (no stored pref)
@@ -95,7 +96,6 @@ config.focusWrap
 config.gesture
 config.layers[].icon
 config.layers[].reach
-config.mainSpaces
 config.modeCycle
 config.scrollGesture.longSwipes
 config.scrollGesture.naturalMouse

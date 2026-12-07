@@ -8,7 +8,6 @@ private func makeProfile(
     name: String,
     monitors: [String],
     pins: [SpaceID: String] = [:],
-    mains: [SpaceID] = [],
     modes: [SpaceID: LayoutMode] = ["1": .bsp]
 ) -> Profile {
     Profile(
@@ -18,7 +17,6 @@ private func makeProfile(
             runtime: pins,
             over: ScreenPins()
         ),
-        mainSpaces: mains,
         spaceModes: modes,
         settings: TilingSettings(),
         // Whole seconds: profile files store ISO-8601 dates,
@@ -97,7 +95,7 @@ struct ProfileModelTests {
         )
     }
 
-    @Test("SpacePlacement: pin → Main → plan → main")
+    @Test("SpacePlacement: pin, else main")
     func placementPrecedence() {
         let a = Display(
             id: DisplayID(1),
@@ -118,17 +116,14 @@ struct ProfileModelTests {
                     SpaceID(2): "B:2x2",
                     SpaceID(4): "GONE:9x9",
                 ],
-                mainSpaces: [SpaceID(1)],
                 displays: [a, b],
-                mainID: DisplayID(1),
-                assignment: [SpaceID(3): DisplayID(2)]
+                mainID: DisplayID(1)
             )
         }
         #expect(resolve(SpaceID(2)) == .pinned(b))
+        // No pin follows the main screen (#3805).
         #expect(resolve(SpaceID(1)) == .main(a))
-        #expect(resolve(SpaceID(3)) == .auto(b))
-        // Off-plan spaces land on main.
-        #expect(resolve(SpaceID(9)) == .auto(a))
+        #expect(resolve(SpaceID(9)) == .main(a))
         // A pin to a disconnected monitor keeps the intent
         // and falls back like an unpinned space would.
         #expect(
@@ -140,10 +135,8 @@ struct ProfileModelTests {
             SpacePlacement.resolve(
                 space: SpaceID(1),
                 pins: [:],
-                mainSpaces: [],
                 displays: [],
-                mainID: nil,
-                assignment: [:]
+                mainID: nil
             ) == nil
         )
     }

@@ -69,20 +69,6 @@ struct ProfileEditTests {
         #expect(read.spaceModes[SpaceID(1)] == .grid)
     }
 
-    @Test("overwriteProfile round-trips the Main role")
-    func overwriteRoundTripsMain() throws {
-        let core = makeCore()
-        connect(core, [display(1, "A")])
-        core.execute("save_profile", args: [.string("p")])
-
-        var cfg = try core.loadGuiConfig(editing: "p")
-        cfg.mainSpaces = [SpaceID(2)]
-        try core.overwriteProfile(named: "p", with: cfg, writingRules: true)
-
-        let read = try core.profiles.read(name: "p")
-        #expect(read.mainSpaces == [SpaceID(2)])
-    }
-
     @Test("overwriteProfile refreshes the matching set's pins")
     func overwriteUpdatesMatchingSetPins() throws {
         let core = makeCore()

@@ -6,7 +6,7 @@ enum ScreensRowOrder {
         .screens(.placementUnavailable),
         .screens(.spacePins),
         .screens(.screenNumbers),
-        .screens(.mainSpaces),
+        .screens(.followsMain),
         .screens(.displayAreas),
     ]
 

@@ -1,16 +1,13 @@
 import Foundation
 
-/// The positional plan, `SpacePlacement`'s third rung (#53): where a
-/// Space no pin and no Main role places lands, by its number.
+/// The frozen positional plan (#53, #3294), kept for one release as
+/// the #3805 upgrade crossing's input alone: no placement reads it.
+/// The next minor deletes it with the crossing (profiles.md).
 extension SpacePlacement {
-    /// The FROZEN plan the pre-#3294 Standards drew — Spaces 1–4 on
-    /// the main screen; 5–8 on a second; with three, 5–7 and 8–10;
-    /// each further screen the next number — kept apart from the
-    /// preset family, so a family change moves no such Space on
-    /// upgrade (#3294; profiles.md). It deliberately does not share
-    /// `ProfileComposition.compose`'s extra-screen loop, which
-    /// follows the family. The display resolve and the Settings
-    /// pictures read this one plan.
+    /// Where the plan put each numbered Space on `displays`: Spaces
+    /// 1–4 on the main screen; 5–8 on a second; with three, 5–7 and
+    /// 8–10; each further screen the next number. Main first, then
+    /// left to right (`PositionalDisplays`).
     public static func numberedPlan(
         displays: [Display],
         mainID: DisplayID?
@@ -30,6 +27,24 @@ extension SpacePlacement {
             next += 1
         }
         return assignment
+    }
+
+    /// The plan's screen for `space` at `count` screens, 1-based and
+    /// main first, with no geometry: what the byte step that ends the
+    /// crossing writes as a Screen number (#3805 ruling 5). Nil for a
+    /// Space the plan does not name.
+    public static func positionalScreenIndex(
+        space: SpaceID,
+        count: Int
+    ) -> Int? {
+        guard count > 0, let number = Int(space.raw) else { return nil }
+        let plan = frozenPlan[min(count, frozenPlan.count) - 1]
+        if let index = plan.firstIndex(where: { $0.contains(number) }) {
+            return index + 1
+        }
+        let past = (plan.last?.upperBound ?? 0) + 1
+        let extra = plan.count + (number - past)
+        return number >= past && extra < count ? extra + 1 : nil
     }
 
     /// Each screen's Space numbers, per connected-screen count up to

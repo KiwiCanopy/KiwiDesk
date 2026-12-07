@@ -25,23 +25,16 @@ extension KiwiCore {
         guard let name, let profile = try? profiles.read(name: name)
         else { return standardScreens(numbered, displays: displays) }
         let mainID = PositionalDisplays.liveMainID
-        let plan = SpacePlacement.numberedPlan(
-            displays: displays,
-            mainID: mainID
-        )
         let pins = order.runtime(
             edited ?? arrangement(of: profile, in: order)
         )
-        let mains = Set(profile.mainSpaces)
         let landing = Dictionary(
             uniqueKeysWithValues: profile.spaces.compactMap { space in
                 SpacePlacement.resolve(
                     space: space,
                     pins: pins,
-                    mainSpaces: mains,
                     displays: displays,
-                    mainID: mainID,
-                    assignment: plan
+                    mainID: mainID
                 ).map { (space, $0.display.id) }
             }
         )
@@ -121,14 +114,18 @@ extension KiwiCore {
         return storesArrangement(profile, in: order)
     }
 
-    /// `name`'s Spaces that follow the main screen, which no screen
-    /// number moves; empty for the Standard.
+    /// `name`'s Spaces that follow the main screen in `order` —
+    /// those `arrangement(of:in:)` pins nowhere (#3805), or the
+    /// window's edit where it has one; empty for the Standard.
     public func newScreenSetupFollowingMain(
-        for name: String?
+        for name: String?,
+        in order: ScreenOrder,
+        arrangement edited: [SpaceID: ScreenSlotKey]? = nil
     ) -> Set<SpaceID> {
         guard let name, let profile = try? profiles.read(name: name)
         else { return [] }
-        return Set(profile.mainSpaces)
+        let pinned = edited ?? arrangement(of: profile, in: order)
+        return Set(profile.spaces.filter { pinned[$0] == nil })
     }
 
     /// The Standard numbers left to right, so a number brings the

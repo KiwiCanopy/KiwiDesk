@@ -91,7 +91,7 @@ extension KiwiCore {
                 profiles.markClean()
                 spacePins = keepingPins(
                     of: Set(liveTemporarySpaces),
-                    over: runtimePins(of: profile)
+                    over: runtimePins(of: crossOwedPlan(profile))
                 )
                 returnHeldSpacesWithoutApply(to: profile)
             }
@@ -102,8 +102,8 @@ extension KiwiCore {
             // A hand-written or hybrid Lua config keeps owning
             // tiling: nothing is adopted, so with no active
             // profile the Lua base survives reloads untouched (#36
-            // promise), and Spaces resolve by pin, Main role, then
-            // the numbered plan (#3294). A still-active profile
+            // promise), and a Space resolves by its pin, else follows
+            // main (#3805). A still-active profile
             // keeps its tiling and its pins, numbered on these
             // screens, but goes dirty — the same rule as
             // load_profile onto other hardware.

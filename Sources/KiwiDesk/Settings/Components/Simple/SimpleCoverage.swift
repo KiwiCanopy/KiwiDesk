@@ -28,7 +28,7 @@ import KiwiDeskCore
         case .spaces(.spacesName), .spaces(.spaceModes),
             .spaces(.spaceIcon), .spaces(.spaceList):
             return true
-        case .screens(.spacePins), .screens(.mainSpaces):
+        case .screens(.spacePins):
             return screenMenu
         // The speed preset (#3238); app-wide, so no pill row today.
         case .colours(.animationSpeed):

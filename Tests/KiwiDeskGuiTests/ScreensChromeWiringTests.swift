@@ -151,16 +151,4 @@ struct ScreensChromeWiringTests {
             #expect(picture.contains(needle), "lost `\(needle)`")
         }
     }
-
-    /// The tray's wrap arithmetic measures the row with
-    /// `chipArea`, the width the cards' capacity counts, rather
-    /// than a second spelling of it (#2065 review).
-    @Test("the tray height measures rows with chipArea")
-    func trayHeightTakesTheChipArea() throws {
-        let tray = try squashed(
-            "Components/Screens/ScreenArrangement+Tray.swift"
-        )
-        #expect(tray.contains("ScreenCardChips.chipArea("))
-        #expect(!tray.contains("cardPadding"))
-    }
 }
