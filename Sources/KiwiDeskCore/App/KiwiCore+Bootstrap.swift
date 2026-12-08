@@ -272,6 +272,7 @@ extension KiwiCore {
         eventLoop.onTransientDrop = { [weak self] in
             self?.scheduleTransientRetrack()
         }
+        eventLoop.drawWait.cap = timings.transientRetrackDelay
         eventLoop.drawWait.onArm = { [weak self] in
             self?.scheduleDrawWait()
         }

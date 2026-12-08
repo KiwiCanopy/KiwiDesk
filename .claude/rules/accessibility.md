@@ -908,17 +908,16 @@ editing AX code:
 - **#309's invisible-helper refusal stays a raised-layer rule.**
   A layer-0 window announced at no drawable size waits until it
   draws, at most `DrawWait.cap`, then is adopted, and is left out of
-  the float raise (state-and-layout.md, #2840): AX announces
-  Telegram's menu at SkyLight's 0x0 on layer 0 before it rises to
-  the screen-saver level, and about a third of ordinary windows
-  announce at 0x0 too, drawing tens of ms later (device,
-  2026-12-08, #3828). Ask that wait through `EventLoop.awaitsDraw`,
-  which reads the one `FloatDetection.drawsVisibly`, never a size
-  test of its own; keep the poll to SkyLight's level and bounds,
-  with no AX message, and hand a settled window to its app's
-  reconcile, whose `track` judges it; mark a window whose wait ran
-  out in `transientRetried`, never a marker of its own
+  the float raise (state-and-layout.md, #2840, #3828). Ask that
+  wait through `EventLoop.awaitsDraw`, and judge "drawn" in it and
+  in the poll through the one `EventLoop.drawnBounds` and the one
+  `FloatDetection.drawsVisibly`, never a size test or a second
+  reading of their own. Set a window's deadline once: a handover
+  never restarts it, and the entry past it is the window's spent
+  mark, never `transientRetried`, which is #675's. Keep the poll to
+  WindowServer reads, with no AX message, and hand a settled
+  window to its app's reconcile, whose `track` judges it
   (`DrawnSizeSeamTests`, `ArrivalAdoptionTests` ▸
-  `undrawnAtTheCapIsAdopted`). Refusing such a window at adoption
-  outright is a ruling, since KiwiDesk parks windows off-screen
-  there.
+  `undrawnAtTheCapIsAdopted`, `handoverKeepsTheDeadline`).
+  Refusing such a window at adoption outright is a ruling, since
+  KiwiDesk parks windows off-screen there.

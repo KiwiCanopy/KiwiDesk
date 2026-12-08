@@ -170,8 +170,7 @@ public final class EventLoop {
     var eagerDepartureInFlight: (window: WindowID, host: SkyLight.SpaceID)?
     /// Windows the transient filters dropped that spent their one
     /// re-track, per pid (cleared on detach), so a permanent
-    /// invisible helper (#309) cannot schedule forever (#675); and
-    /// windows whose draw wait ran out (#3828).
+    /// invisible helper (#309) cannot schedule forever (#675).
     var transientRetried: [pid_t: Set<WindowID>] = [:]
     var drawWait = DrawWait()
     /// Pids owed a one-shot re-track for a transient drop

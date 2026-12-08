@@ -168,8 +168,9 @@ extension EventLoop {
         detectedFullscreen[window.id] = window.isFullscreen
         detectedSubroles[window.id] = subrole
         elements[pid, default: [:]][window.id] = element
-        // A reused id's next order-in is owed its own retry (#3443).
+        // A reused id is owed its own retry and wait (#3443, #3828).
         transientRetried[pid]?.remove(window.id)
+        drawWait.pending[window.id] = nil
         observers[pid]?.observe(window: element)
         // Remember every window's frame, and which windows carry a
         // native tab group, so a later switch (this window vanishing

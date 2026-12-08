@@ -52,25 +52,27 @@ struct DrawnSizeSeamTests {
         #expect(awaits.contains("drawWait.onArm()"))
     }
 
-    /// The poll costs the main actor no AX message: SkyLight's
-    /// level and bounds only, and `track` runs in the app's
-    /// reconcile, never on an element the poll kept.
-    @Test("the poll reads SkyLight alone and hands over to reconcile")
+    /// The poll costs the main actor no AX message, and judges
+    /// "drawn" as `track` does: through `drawnBounds` and
+    /// `drawsVisibly`, never a bounds read or size test of its own.
+    @Test("the poll judges as track does and reads no AX")
     func pollReadsNoAX() throws {
-        let poll = try Self.body(
-            of: "func pollDrawWaits(",
-            in: "Events/EventLoop+DrawWait.swift"
-        )
-        for needle in ["AXHelper", "AXUIElement", "track("] {
+        let file = "Events/EventLoop+DrawWait.swift"
+        let poll = try Self.body(of: "func pollDrawWaits(", in: file)
+        for needle in ["AXHelper", "AXUIElement", "track(", "readBounds("] {
             #expect(!poll.contains(needle), "poll names \(needle)")
         }
-        #expect(poll.contains("drawWait.readBounds("))
         #expect(poll.contains("reconcileOffMain("))
-        let settled = try Self.body(
-            of: "var settled:",
-            in: "Events/DrawWait.swift"
+        let awaits = try Self.body(of: "func awaitsDraw(", in: file)
+        for body in [poll, awaits] {
+            #expect(body.contains("drawnBounds("))
+            #expect(body.contains("FloatDetection.drawsVisibly("))
+        }
+        let bounds = try Self.body(of: "func drawnBounds(", in: file)
+        #expect(
+            bounds.filter { !$0.isWhitespace }
+                .contains("server.bounds??drawWait.readBounds(")
         )
-        #expect(settled.contains("FloatDetection.drawsVisibly("))
     }
 
     /// The table's arm reaches the core's poll, once.
@@ -93,12 +95,16 @@ struct DrawnSizeSeamTests {
     }
 
     /// Under `AX/` and `Events/`, a side compared with 1 is spelled
-    /// in `drawsVisibly` alone. Trade: whitespace is stripped and
-    /// the needle reads only a literal `1`, so a named constant or
-    /// an `isEmpty` test of the rect passes unseen.
+    /// in `drawsVisibly` alone, either way round. Trade: whitespace
+    /// is stripped and the needle reads only a literal `1` or
+    /// `1.0`, so a named constant or an `isEmpty` test of the rect
+    /// passes unseen.
     @Test("the size test is spelled once in the adoption trees")
     func sizeTestIsSpelledOnce() throws {
-        let needle = try Regex(#"(width|height)(<=|<|>=|>)1(?![0-9.])"#)
+        let needle = try Regex(
+            #"(width|height)(<=|<|>=|>)1(\.0+)?(?![0-9.])"#
+                + #"|(^|[^0-9.])1(\.0+)?(<=|<|>=|>)[\w.]*(width|height)"#
+        )
         var hits: [String: Int] = [:]
         var scanned = 0
         for dir in ["AX", "Events"] {

@@ -1,41 +1,31 @@
 import CoreGraphics
 
 /// Windows `track` met on the normal layer at no drawable size,
-/// waiting until they draw (#3828). AX announces a window before
-/// the WindowServer has sized it: Telegram's menu reads level 0,
-/// 0x0, then rises to the screen-saver level; about a third of
-/// ordinary windows announce the same way and draw in tens of ms.
+/// waiting until they draw (#3828).
 struct DrawWait {
+    /// One window's wait. Its deadline is set once and no pass
+    /// restarts it; an entry past it is the window's spent mark
+    /// until adoption, the app's detach or the loop's stop.
     struct Entry {
         let pid: pid_t
         let app: AppRef
         let deadline: ContinuousClock.Instant
-    }
-
-    /// One poll's SkyLight answer for a waiting window. Telegram's
-    /// menu moved level and size in one 8 ms sample, three of three
-    /// (device, 2026-12-08), so one settled read hands it over.
-    struct Reading {
-        let level: Int?
-        let bounds: CGRect?
-
-        /// Gone, risen off the normal layer, or drawn: `track`
-        /// may judge it now.
-        var settled: Bool {
-            bounds == nil || level != 0
-                || FloatDetection.drawsVisibly(bounds: bounds)
-        }
+        /// Whether the poll still reads it; off once handed over.
+        var polling = true
     }
 
     var pending: [WindowID: Entry] = [:]
     /// The longest a window waits before it is adopted undrawn,
-    /// as BetterDisplay's 1x1 helper is (#2840).
+    /// as BetterDisplay's 1x1 helper is (#2840). Set from the
+    /// core's timings at bootstrap.
     var cap = CoreTimings().transientRetrackDelay
     /// SkyLight's bounds for a window the public list may not hold
-    /// yet; read per poll, never on AX.
+    /// yet; never an AX read.
     var readBounds: (WindowID) -> CGRect? = {
         SkyLight.windowBounds(CGWindowID($0.raw))
     }
-    /// Fired when the table leaves empty; the core arms its poll.
+    /// Fired when no entry is polled; the core arms its poll.
     var onArm: @MainActor () -> Void = {}
+
+    var isPolling: Bool { pending.values.contains { $0.polling } }
 }

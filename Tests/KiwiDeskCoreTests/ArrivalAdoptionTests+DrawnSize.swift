@@ -5,33 +5,27 @@ import Testing
 
 /// **A layer-0 window announced at no drawable size waits until it
 /// draws** (#3828). AX announced Telegram's right-click menu before
-/// the public list held it, SkyLight reading level 0, 0x0; 750 ms
-/// later it sat at the screen-saver level (device, 2026-12-08).
-/// Adopted in that moment it tiled, and its open and close moved a
-/// split. Ordinary windows announce that way about a third of the
-/// time and draw in tens of ms, so the wait ends on the draw; one
-/// still undrawn at the cap is adopted as before (BetterDisplay's
-/// 1x1 helper, #2840).
+/// the public list held it, SkyLight reading level 0, 0x0, and it
+/// rose to the screen-saver level tens of ms later (device,
+/// 2026-12-08); adopted in that moment it tiled. One still undrawn
+/// at the cap is adopted as before (BetterDisplay's 1x1 helper,
+/// #2840).
 extension ArrivalAdoptionTests {
     private typealias Snapshot = FloatDetection.WindowServerSnapshot
 
     /// What the waiting arrival reads, moved between polls.
     private final class Server: @unchecked Sendable {
+        /// SkyLight's bounds.
         var bounds: CGRect? = .zero
+        /// The public list's entry.
+        var listed = Snapshot(layer: nil, alpha: nil, bounds: nil)
         var now = ContinuousClock.now
         var arms = 0
     }
 
-    private static let normal = Snapshot(
-        layer: 0,
-        alpha: 1,
-        bounds: CGRect(x: 100, y: 100, width: 800, height: 600)
-    )
-    private static let unlisted = Snapshot(
-        layer: nil,
-        alpha: nil,
-        bounds: nil
-    )
+    private static let drawn = CGRect(x: 100, y: 100, width: 800, height: 600)
+    private static let helper = CGRect(x: 9, y: 41, width: 1, height: 1)
+    private static let normal = Snapshot(layer: 0, alpha: 1, bounds: drawn)
 
     /// The first arrival is announced unlisted at SkyLight's 0x0,
     /// the second listed at its real size; every arrival on layer 0.
@@ -40,13 +34,17 @@ extension ArrivalAdoptionTests {
         for id in arrivals { listing.layers[id] = 0 }
         let waiting = arrivals[0]
         let server = Server()
-        loop.readServer = { $0 == waiting ? Self.unlisted : Self.normal }
+        loop.readServer = { $0 == waiting ? server.listed : Self.normal }
         loop.drawWait.readBounds = {
-            $0 == waiting ? server.bounds : Self.normal.bounds
+            $0 == waiting ? server.bounds : Self.drawn
         }
         loop.monotonicNow = { server.now }
         loop.drawWait.onArm = { server.arms += 1 }
         return (loop, box, listing, server)
+    }
+
+    private func adopted(_ box: Box) -> Bool {
+        box.created.map(\.id).contains(arrivals[0])
     }
 
     @Test("an arrival announced at 0x0 waits; a drawn one does not")
@@ -59,13 +57,36 @@ extension ArrivalAdoptionTests {
         #expect(server.arms == 1)
     }
 
-    @Test("a pass during the wait keeps it waiting")
-    func passDuringTheWaitKeepsWaiting() {
+    @Test("a pass during the wait keeps its deadline")
+    func passDuringTheWaitKeepsWaiting() throws {
         let (loop, box, _, server) = drawLoop()
         loop.reconcileOffMain(pid: pid, app: ref)
+        let first = try #require(loop.drawWait.pending[arrivals[0]])
+        server.now += .milliseconds(100)
         loop.reconcileOffMain(pid: pid, app: ref)
-        #expect(!box.created.map(\.id).contains(arrivals[0]))
+        #expect(!adopted(box))
         #expect(server.arms == 1)
+        let deadline = loop.drawWait.pending[arrivals[0]]?.deadline
+        #expect(deadline == first.deadline)
+    }
+
+    /// A window handed over and still undrawn waits on its first
+    /// deadline, so no pass restarts the cap.
+    @Test("a handover never restarts the cap")
+    func handoverKeepsTheDeadline() throws {
+        let (loop, box, _, server) = drawLoop()
+        loop.reconcileOffMain(pid: pid, app: ref)
+        let first = try #require(loop.drawWait.pending[arrivals[0]])
+        loop.drawWait.pending[arrivals[0]]?.polling = false
+        server.now += .milliseconds(100)
+        loop.reconcileOffMain(pid: pid, app: ref)
+        let again = try #require(loop.drawWait.pending[arrivals[0]])
+        #expect(again.polling)
+        #expect(again.deadline == first.deadline)
+        #expect(server.arms == 2)
+        server.now = first.deadline
+        #expect(!loop.pollDrawWaits())
+        #expect(adopted(box))
     }
 
     @Test("drawn by the next poll, it is adopted then")
@@ -73,23 +94,59 @@ extension ArrivalAdoptionTests {
         let (loop, box, _, server) = drawLoop()
         loop.reconcileOffMain(pid: pid, app: ref)
         #expect(loop.pollDrawWaits())
-        #expect(!box.created.map(\.id).contains(arrivals[0]))
+        #expect(!adopted(box))
         server.bounds = CGRect(x: 0, y: 0, width: 400, height: 300)
         #expect(!loop.pollDrawWaits())
-        #expect(box.created.map(\.id).contains(arrivals[0]))
+        #expect(adopted(box))
+        #expect(loop.drawWait.pending.isEmpty)
     }
 
-    /// The menu has risen by its settle: refused at adoption
-    /// (#2069), never tracked.
+    /// The level alone hands it over, bounds still 0x0; listed at
+    /// the screen-saver level it is refused at adoption (#2069).
     @Test("risen to the screen-saver level, it is never adopted")
     func risenArrivalIsRefused() {
         let (loop, box, listing, server) = drawLoop()
         loop.reconcileOffMain(pid: pid, app: ref)
-        listing.layers[arrivals[0]] = FloatDetection.screenSaverLayer
-        server.bounds = CGRect(x: 0, y: 0, width: 1728, height: 1117)
+        let saver = FloatDetection.screenSaverLayer
+        listing.layers[arrivals[0]] = saver
+        server.listed = Snapshot(layer: saver, alpha: 1, bounds: .zero)
         #expect(!loop.pollDrawWaits())
-        #expect(!box.created.map(\.id).contains(arrivals[0]))
+        #expect(!adopted(box))
         #expect(loop.elements[pid]?[arrivals[0]] == nil)
+        #expect(loop.drawWait.pending.isEmpty)
+    }
+
+    /// The public list still reads 0x0 while SkyLight has drawn it:
+    /// both halves judge the list first, so it waits, unreconciled.
+    @Test("a stale list keeps it waiting without a handover")
+    func staleListKeepsWaiting() {
+        let (loop, box, _, server) = drawLoop()
+        server.listed = Snapshot(layer: 0, alpha: 1, bounds: .zero)
+        server.bounds = Self.drawn
+        loop.reconcileOffMain(pid: pid, app: ref)
+        #expect(loop.pollDrawWaits())
+        #expect(loop.drawWait.pending[arrivals[0]]?.polling == true)
+        #expect(!adopted(box))
+        server.listed = Self.normal
+        #expect(!loop.pollDrawWaits())
+        #expect(adopted(box))
+    }
+
+    /// SkyLight unread and the list showing a 1x1 helper: every
+    /// poll reads it undrawn until the cap, never a handover loop.
+    @Test("a listed helper with no level waits out its cap")
+    func listedHelperWaitsItsCap() {
+        let (loop, box, listing, server) = drawLoop()
+        listing.layers[arrivals[0]] = nil
+        server.bounds = nil
+        server.listed = Snapshot(layer: 0, alpha: 0, bounds: Self.helper)
+        loop.reconcileOffMain(pid: pid, app: ref)
+        #expect(loop.pollDrawWaits())
+        #expect(loop.pollDrawWaits())
+        #expect(!adopted(box))
+        server.now += loop.drawWait.cap
+        #expect(!loop.pollDrawWaits())
+        #expect(adopted(box))
     }
 
     /// BetterDisplay keeps a 1x1, alpha-0 window: past the cap it
@@ -97,13 +154,34 @@ extension ArrivalAdoptionTests {
     @Test("still undrawn at the cap, it is adopted")
     func undrawnAtTheCapIsAdopted() {
         let (loop, box, _, server) = drawLoop()
-        server.bounds = CGRect(x: 9, y: 41, width: 1, height: 1)
+        server.bounds = Self.helper
         loop.reconcileOffMain(pid: pid, app: ref)
         #expect(loop.pollDrawWaits())
-        #expect(!box.created.map(\.id).contains(arrivals[0]))
+        #expect(!adopted(box))
         server.now += loop.drawWait.cap
         #expect(!loop.pollDrawWaits())
-        #expect(box.created.map(\.id).contains(arrivals[0]))
+        #expect(adopted(box))
+        #expect(loop.drawWait.pending.isEmpty)
+    }
+
+    /// Without its poll the next pass past the cap adopts it.
+    @Test("a pass past the cap adopts it with no poll")
+    func passPastTheCapAdopts() {
+        let (loop, box, _, server) = drawLoop()
+        loop.reconcileOffMain(pid: pid, app: ref)
+        server.now += loop.drawWait.cap
+        loop.reconcileOffMain(pid: pid, app: ref)
+        #expect(adopted(box))
+    }
+
+    @Test("a window neither list holds is forgotten")
+    func goneWindowIsForgotten() {
+        let (loop, box, _, server) = drawLoop()
+        loop.reconcileOffMain(pid: pid, app: ref)
+        server.bounds = nil
+        #expect(!loop.pollDrawWaits())
+        #expect(loop.drawWait.pending.isEmpty)
+        #expect(!adopted(box))
     }
 
     @Test("the app's detach forgets its waiting windows")
