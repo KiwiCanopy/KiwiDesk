@@ -255,6 +255,11 @@ editing here:
   new switch arm takes both doors (`AreaDesktopMemoryTests`,
   `AreaDesktopSwitchSeamTests`). A merge reaches the live memory
   through `remapAreaSpaces` at the one split feed.
+  A Space switch that shows several areas at once hands the others
+  to `switchSpace`'s `alsoShowing`, never a `show(_:on:)` loop
+  beside the switch: a loop retiles and emits per Space, and a show
+  on the active area takes the focus (#3821, `FocusSpacesTests` ▸
+  `onePass`, `FocusSpacesTests` ▸ `seamSkipsTargetArea`).
 - Layout algorithms are **pure functions** over that flat array —
   keep them actor-free and unit-testable; no AX or AppKit calls.
 - Display **bounds** reach layout only through

@@ -18,8 +18,9 @@ extension KiwiCore {
     /// a Space step's direction, which the slide plays (#2592), and
     /// `scrolled` says the gesture made it (#2971). `alsoShowing`
     /// are Spaces of other areas `focus_spaces` shows in the same
-    /// pass (#3821); one whose area the pass already shows, the
-    /// target's included, is skipped, so none can take the focus.
+    /// pass (#3821); one on no connected area, or whose area the
+    /// pass already shows, the target's included, is skipped, so
+    /// none can take the focus.
     func switchSpace(
         to space: SpaceID,
         warp: Bool,
@@ -51,6 +52,7 @@ extension KiwiCore {
         )
         for other in alsoShowing {
             guard let area = state.workspaces.placement(of: other),
+                state.workspaces[placement: area] != nil,
                 shown.insert(area).inserted
             else { continue }
             state.workspaces.show(other, on: area)

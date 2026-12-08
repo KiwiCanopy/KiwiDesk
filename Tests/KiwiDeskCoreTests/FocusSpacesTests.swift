@@ -182,21 +182,28 @@ struct FocusSpacesTests {
         }
     }
 
-    /// The seam skips a Space for an area the pass already shows,
-    /// the target's included, so it cannot take the focus; the
-    /// command's own refusal never reaches this.
-    @Test("the switch seam skips the target's own area")
+    /// The seam skips a Space on no connected area or for an area
+    /// the pass already shows, the target's included, so the first
+    /// Space per area wins and none takes the focus; the command's
+    /// own refusals never reach this.
+    @Test("the switch seam shows one Space per area")
     func seamSkipsTargetArea() throws {
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
+        core.state.workspaces.ensureSpace(SpaceID(5))
+        core.state.workspaces.assign(SpaceID(5), to: DisplayID(99))
+        let gone = try #require(
+            core.state.workspaces.placement(of: SpaceID(5))
+        )
         core.switchSpace(
             to: SpaceID(4),
             warp: false,
-            alsoShowing: [SpaceID(1), SpaceID(3)]
+            alsoShowing: [SpaceID(1), SpaceID(3), SpaceID(2), SpaceID(5)]
         )
         let ws = core.state.workspaces
         #expect(ws.activeSpace == SpaceID(4))
         #expect(ws.activeSpace(on: areas[0]) == SpaceID(4))
         #expect(ws.activeSpace(on: areas[1]) == SpaceID(3))
+        #expect(ws.secondaryShown[gone] == nil)
     }
 }
