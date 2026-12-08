@@ -23,47 +23,14 @@ extension EventLoop {
     /// wire fires only when the queue was empty: later drops ride
     /// the already armed one-shot instead of pushing its deadline
     /// back with every reschedule.
-    /// Returns whether it queued the re-track.
-    @discardableResult
-    func markTransientDrop(pid: pid_t, id: WindowID) -> Bool {
+    func markTransientDrop(pid: pid_t, id: WindowID) {
         guard
             transientRetried[pid, default: []].count
                 < Self.transientRetryCap,
             transientRetried[pid, default: []]
                 .insert(id).inserted
-        else { return false }
+        else { return }
         queueRetrack(pid: pid)
-        return true
-    }
-
-    /// Whether `track` holds back a window listed on the normal
-    /// layer at no drawable size (#3828): Telegram's menu lists at
-    /// 0x0 on layer 0 before it rises to the screen-saver level. It
-    /// waits for its one re-track, and every pass before that drops
-    /// it again; the re-track's own pass adopts what still draws at
-    /// no size, as BetterDisplay's helper does (#2840). A full
-    /// ledger queues nothing, so the window is adopted at once.
-    func awaitsDraw(
-        _ id: WindowID,
-        pid: pid_t,
-        layer: Int?,
-        _ server: FloatDetection.WindowServerSnapshot
-    ) -> Bool {
-        guard layer == 0,
-            !FloatDetection.drawsVisibly(bounds: server.bounds)
-        else { return false }
-        if transientRetried[pid]?.contains(id) == true {
-            return pendingRetrack.contains(pid)
-        }
-        return markTransientDrop(pid: pid, id: id)
-    }
-
-    /// Forgets a spent re-track once the app no longer lists its
-    /// window, so an app minting an id per menu never fills the
-    /// cap (#3828). `listed` is a whole list read, minimized
-    /// windows included.
-    func pruneTransientRetried(pid: pid_t, listed: Set<WindowID>) {
-        transientRetried[pid]?.formIntersection(listed)
     }
 
     /// Queues `pid` for the scheduled re-track — the transient

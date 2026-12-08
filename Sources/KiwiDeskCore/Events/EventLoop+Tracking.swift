@@ -55,8 +55,8 @@ extension EventLoop {
             return
         }
         let layer = level ?? server.layer
-        // At no drawable size it waits once for the re-track (#3828).
-        guard !awaitsDraw(window.id, pid: pid, layer: layer, server)
+        // At no drawable size it waits until drawn (#3828).
+        guard !awaitsDraw(window.id, pid: pid, app: app, layer: layer, server)
         else { return }
         let detection: FloatDetectionSource
         let subrole: String

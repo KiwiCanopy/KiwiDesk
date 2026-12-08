@@ -54,6 +54,7 @@ extension EventLoop {
         lockedRemovals.refused = []
         healQuiet = [:]
         transientRetried = [:]
+        drawWait.pending = [:]
         pendingRetrack = []
         // A pass in flight dies with the loop: its queue names
         // apps this run attached, and its deferred ledger names

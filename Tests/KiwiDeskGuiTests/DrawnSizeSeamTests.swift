@@ -1,11 +1,12 @@
 import Foundation
 import Testing
 
-/// **Adoption's order-in wait asks the one drawn-size test** (#3828).
-/// `track` holds back a layer-0 window listed at no drawable size
-/// through `awaitsDraw`, which reads `FloatDetection.drawsVisibly`
-/// (#2840), so the float raise, the empty-switch yield and adoption
-/// cannot disagree on what "no size" is. The create arm reaches
+/// **Adoption's draw wait asks the one drawn-size test and no AX**
+/// (#3828). `track` holds back a layer-0 window announced at no
+/// drawable size through `awaitsDraw`, which reads
+/// `FloatDetection.drawsVisibly` (#2840), so the float raise, the
+/// empty-switch yield and adoption cannot disagree on what "no
+/// size" is; the poll reads SkyLight alone. The create arm reaches
 /// `track` with live AX no fixture can drive, so the call site is
 /// pinned here; `ArrivalAdoptionTests` holds the behaviour.
 @Suite("Drawn size seam (#3828)")
@@ -45,10 +46,50 @@ struct DrawnSizeSeamTests {
         #expect(wait.lowerBound < facts.lowerBound)
         let awaits = try Self.body(
             of: "func awaitsDraw(",
-            in: "Events/EventLoop+TransientRetrack.swift"
+            in: "Events/EventLoop+DrawWait.swift"
         )
         #expect(awaits.contains("FloatDetection.drawsVisibly("))
-        #expect(awaits.contains("markTransientDrop("))
+        #expect(awaits.contains("drawWait.onArm()"))
+    }
+
+    /// The poll costs the main actor no AX message: SkyLight's
+    /// level and bounds only, and `track` runs in the app's
+    /// reconcile, never on an element the poll kept.
+    @Test("the poll reads SkyLight alone and hands over to reconcile")
+    func pollReadsNoAX() throws {
+        let poll = try Self.body(
+            of: "func pollDrawWaits(",
+            in: "Events/EventLoop+DrawWait.swift"
+        )
+        for needle in ["AXHelper", "AXUIElement", "track("] {
+            #expect(!poll.contains(needle), "poll names \(needle)")
+        }
+        #expect(poll.contains("drawWait.readBounds("))
+        #expect(poll.contains("reconcileOffMain("))
+        let settled = try Self.body(
+            of: "var settled:",
+            in: "Events/DrawWait.swift"
+        )
+        #expect(settled.contains("FloatDetection.drawsVisibly("))
+    }
+
+    /// The table's arm reaches the core's poll, once.
+    @Test("bootstrap wires the draw wait's arm once")
+    func armIsWiredOnce() throws {
+        let boot = try SourceScan.strippedSource(
+            at: Self.core.appendingPathComponent(
+                "App/KiwiCore+Bootstrap.swift"
+            )
+        )
+        let wires = boot.filter { !$0.isWhitespace }
+            .components(separatedBy: "drawWait.onArm=")
+        #expect(wires.count == 2, "\(wires.count - 1) wirings")
+        #expect(
+            boot.filter { !$0.isWhitespace }
+                .contains(
+                    "drawWait.onArm={[weakself]inself?.scheduleDrawWait()}"
+                )
+        )
     }
 
     /// Under `AX/` and `Events/`, a side compared with 1 is spelled
