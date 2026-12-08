@@ -3,9 +3,9 @@ import CoreGraphics
 /// Windows `track` met on the normal layer at no drawable size,
 /// waiting until they draw (#3828).
 struct DrawWait {
-    /// One window's wait. Its deadline is set once and no pass
+    /// One window's wait. Its deadline is set once and no handover
     /// restarts it; an entry past it is the window's spent mark
-    /// until adoption, the app's detach or the loop's stop.
+    /// until adoption, detach, stop or `isStale`.
     struct Entry {
         let pid: pid_t
         let app: AppRef
@@ -28,4 +28,11 @@ struct DrawWait {
     var onArm: @MainActor () -> Void = {}
 
     var isPolling: Bool { pending.values.contains { $0.polling } }
+
+    /// Handed over a cap past its deadline with no `track` to clear
+    /// it: its window closed or was refused. A reused id then waits
+    /// afresh.
+    func isStale(_ entry: Entry, at now: ContinuousClock.Instant) -> Bool {
+        !entry.polling && now >= entry.deadline + cap
+    }
 }

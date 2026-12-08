@@ -17,7 +17,8 @@ extension EventLoop {
     /// Whether `track` holds back `id`: on the normal layer at
     /// bounds that draw at no size (`FloatDetection.drawsVisibly`)
     /// and inside its cap. A risen or drawn window leaves the
-    /// wait; one past its cap is judged now and keeps its entry.
+    /// wait; one past its cap is judged now and keeps its entry,
+    /// which goes stale a further cap later (`DrawWait.isStale`).
     func awaitsDraw(
         _ id: WindowID,
         pid: pid_t,
@@ -32,43 +33,44 @@ extension EventLoop {
             drawWait.pending[id] = nil
             return false
         }
+        let now = monotonicNow()
+        drawWait.pending = drawWait.pending.filter {
+            !drawWait.isStale($0.value, at: now)
+        }
         if let entry = drawWait.pending[id] {
-            guard monotonicNow() < entry.deadline else { return false }
+            guard now < entry.deadline else { return false }
             if entry.polling { return true }
         }
         let wasIdle = !drawWait.isPolling
         drawWait.pending[id] = DrawWait.Entry(
             pid: pid,
             app: app,
-            deadline: drawWait.pending[id]?.deadline
-                ?? monotonicNow() + drawWait.cap
+            deadline: drawWait.pending[id]?.deadline ?? now + drawWait.cap
         )
         if wasIdle { drawWait.onArm() }
         return true
     }
 
     /// One poll of the waiting windows: WindowServer reads only, no
-    /// AX message. A window risen or drawn leaves the wait, one past
-    /// its cap keeps its spent entry, and either is handed to its
-    /// app's reconcile, whose `track` judges it; one neither list
-    /// holds any more is forgotten.
+    /// AX message. A window risen, drawn or past its cap is handed
+    /// to its app's reconcile, whose `track` judges it, keeping its
+    /// deadline; one neither list holds is forgotten and its app
+    /// reconciled once.
     /// Returns whether any window is still polled.
     func pollDrawWaits() -> Bool {
         let now = monotonicNow()
         var owed: [pid_t: AppRef] = [:]
         for (id, entry) in drawWait.pending where entry.polling {
             let server = readServer(id)
-            guard let bounds = drawnBounds(id, server) else {
-                drawWait.pending[id] = nil
-                continue
-            }
-            let layer = readLevel(id) ?? server.layer ?? 0
-            if layer != 0 || FloatDetection.drawsVisibly(bounds: bounds) {
-                drawWait.pending[id] = nil
-            } else if now >= entry.deadline {
+            if let bounds = drawnBounds(id, server) {
+                let layer = readLevel(id) ?? server.layer ?? 0
+                guard
+                    now >= entry.deadline || layer != 0
+                        || FloatDetection.drawsVisibly(bounds: bounds)
+                else { continue }
                 drawWait.pending[id]?.polling = false
             } else {
-                continue
+                drawWait.pending[id] = nil
             }
             owed[entry.pid] = entry.app
         }

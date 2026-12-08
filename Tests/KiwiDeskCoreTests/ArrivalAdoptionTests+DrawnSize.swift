@@ -19,6 +19,12 @@ extension ArrivalAdoptionTests {
         var bounds: CGRect? = .zero
         /// The public list's entry.
         var listed = Snapshot(layer: nil, alpha: nil, bounds: nil)
+        /// Entries the next reads return first, one per read.
+        var nextListed: [Snapshot] = []
+
+        func readListed() -> Snapshot {
+            nextListed.isEmpty ? listed : nextListed.removeFirst()
+        }
         var now = ContinuousClock.now
         var arms = 0
     }
@@ -34,7 +40,9 @@ extension ArrivalAdoptionTests {
         for id in arrivals { listing.layers[id] = 0 }
         let waiting = arrivals[0]
         let server = Server()
-        loop.readServer = { $0 == waiting ? server.listed : Self.normal }
+        loop.readServer = {
+            $0 == waiting ? server.readListed() : Self.normal
+        }
         loop.drawWait.readBounds = {
             $0 == waiting ? server.bounds : Self.drawn
         }
@@ -70,16 +78,22 @@ extension ArrivalAdoptionTests {
         #expect(deadline == first.deadline)
     }
 
-    /// A window handed over and still undrawn waits on its first
-    /// deadline, so no pass restarts the cap.
+    /// The poll reads it drawn on SkyLight while the list lacks
+    /// it; by `track` the list holds it at a stale 0x0. It waits
+    /// on, on its first deadline.
     @Test("a handover never restarts the cap")
     func handoverKeepsTheDeadline() throws {
         let (loop, box, _, server) = drawLoop()
         loop.reconcileOffMain(pid: pid, app: ref)
         let first = try #require(loop.drawWait.pending[arrivals[0]])
-        loop.drawWait.pending[arrivals[0]]?.polling = false
         server.now += .milliseconds(100)
-        loop.reconcileOffMain(pid: pid, app: ref)
+        server.bounds = Self.drawn
+        server.listed = Snapshot(layer: 0, alpha: 1, bounds: .zero)
+        server.nextListed = [
+            Snapshot(layer: nil, alpha: nil, bounds: nil)
+        ]
+        #expect(loop.pollDrawWaits())
+        #expect(!adopted(box))
         let again = try #require(loop.drawWait.pending[arrivals[0]])
         #expect(again.polling)
         #expect(again.deadline == first.deadline)
@@ -87,6 +101,21 @@ extension ArrivalAdoptionTests {
         server.now = first.deadline
         #expect(!loop.pollDrawWaits())
         #expect(adopted(box))
+    }
+
+    /// Spent and never cleared by a `track`, the entry goes stale a
+    /// cap later, so a reused id waits afresh.
+    @Test("a stale spent entry lets a reused id wait again")
+    func staleEntryWaitsAgain() throws {
+        let (loop, box, _, server) = drawLoop()
+        loop.reconcileOffMain(pid: pid, app: ref)
+        let first = try #require(loop.drawWait.pending[arrivals[0]])
+        loop.drawWait.pending[arrivals[0]]?.polling = false
+        server.now = first.deadline + loop.drawWait.cap
+        loop.reconcileOffMain(pid: pid, app: ref)
+        #expect(!adopted(box))
+        let again = try #require(loop.drawWait.pending[arrivals[0]])
+        #expect(again.deadline == server.now + loop.drawWait.cap)
     }
 
     @Test("drawn by the next poll, it is adopted then")
@@ -113,7 +142,7 @@ extension ArrivalAdoptionTests {
         #expect(!loop.pollDrawWaits())
         #expect(!adopted(box))
         #expect(loop.elements[pid]?[arrivals[0]] == nil)
-        #expect(loop.drawWait.pending.isEmpty)
+        #expect(loop.drawWait.pending[arrivals[0]]?.polling == false)
     }
 
     /// The public list still reads 0x0 while SkyLight has drawn it:
@@ -174,14 +203,16 @@ extension ArrivalAdoptionTests {
         #expect(adopted(box))
     }
 
-    @Test("a window neither list holds is forgotten")
+    /// Its app is reconciled once to judge it; here AX still lists
+    /// it, so a transient nil read costs no adoption.
+    @Test("a window neither list holds is forgotten and re-judged")
     func goneWindowIsForgotten() {
         let (loop, box, _, server) = drawLoop()
         loop.reconcileOffMain(pid: pid, app: ref)
         server.bounds = nil
         #expect(!loop.pollDrawWaits())
         #expect(loop.drawWait.pending.isEmpty)
-        #expect(!adopted(box))
+        #expect(adopted(box))
     }
 
     @Test("the app's detach forgets its waiting windows")
