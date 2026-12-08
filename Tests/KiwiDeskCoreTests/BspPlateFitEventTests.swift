@@ -191,6 +191,15 @@ struct BspPlateFitEventTests {
         #expect(core.state.hiddenDepartures.contains(WindowID(9)))
     }
 
+    @Test("the arrangement reset forgets the hide mark")
+    func resetForgetsTheHideMark() {
+        let core = makeCore([1, 2])
+        core.state.apply(.windowHidden(w2))
+        #expect(core.state.hiddenDepartures.contains(w2))
+        core.state.forgetRememberedSpaces()
+        #expect(core.state.hiddenDepartures.isEmpty)
+    }
+
     @Test("leaving full screen fits")
     func fullscreenExitFits() {
         guard NSScreen.main != nil else { return }

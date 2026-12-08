@@ -235,4 +235,19 @@ struct LayoutUndoStacksTests {
         #expect(removed.trackBreaks == [WindowID(1), WindowID(3)])
         #expect(side.removing(WindowID(7)) == side)
     }
+
+    @Test("a sizing carry leaves a top that differs in order too")
+    func carryNeedsSizingAlone() {
+        var stacks = LayoutUndoStacks()
+        record(&stacks, [one: ([1, 2], [2, 1])])
+        var live = arrangement([1, 2])
+        live.sessionSizes.ratios.splitRatioH = 0.6
+        stacks.carrySizing(one, to: live)
+        guard case .ready(let top) = stacks.candidate(.undo, of: one)
+        else {
+            Issue.record("the step is gone")
+            return
+        }
+        #expect(top.after[one] == arrangement([2, 1]))
+    }
 }
