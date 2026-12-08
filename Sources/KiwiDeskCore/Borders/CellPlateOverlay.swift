@@ -182,6 +182,7 @@ final class CellPlateOverlay {
         }
         plate.panel.alphaValue = 1
         place(plate.panel, at: spec.frame)
+        if plate.panel.level != .normal { show(plate.panel, over: id) }
     }
 
     private func animate(
@@ -214,14 +215,15 @@ final class CellPlateOverlay {
     }
 
     /// Orders the plate just above its window, so it sits in the
-    /// window's place in the stack, or, for an opening, in front
-    /// of every window: the focus raises the window there.
+    /// window's place in the stack, or, for an opening, one level
+    /// above every window, so no raise during the play covers it.
     private func show(
         _ panel: NSPanel,
         over id: WindowID,
         front: Bool = false
     ) {
         guard ordersPanels else { return }
+        panel.level = front ? .floating : .normal
         panel.order(.above, relativeTo: front ? 0 : Int(id.raw))
         onOrdered(id)
     }
