@@ -172,4 +172,24 @@ struct BspPlateFitTests {
     func nothingPlated() {
         #expect(fits([w1, w2, w3], context([:])).isEmpty)
     }
+
+    @Test("A named borrower takes its own write alone")
+    func borrowerLimitsTheWrites() {
+        let start = context([w3: tall(450)])
+        let windows = [w1, w2, w3]
+        let mine = BspPlateFit.fits(
+            windows: windows,
+            in: start,
+            borrower: w3,
+            store: KiwiCore.storedBspRatio
+        )
+        #expect(mine == fits(windows, start))
+        let other = BspPlateFit.fits(
+            windows: windows,
+            in: start,
+            borrower: w1,
+            store: KiwiCore.storedBspRatio
+        )
+        #expect(other.isEmpty)
+    }
 }

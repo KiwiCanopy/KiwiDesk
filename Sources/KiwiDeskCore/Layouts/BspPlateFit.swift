@@ -27,9 +27,12 @@ public enum BspPlateFit {
     /// a run member, and the lender keeps its own `plateFloor`:
     /// the whole shortfall, or no write. `store` is the ratio
     /// store's clamp, which a write passes through first.
+    /// `borrower` limits the fit to that window's write, checked
+    /// against the context the caller writes into.
     public static func fits(
         windows: [WindowID],
         in context: LayoutContext,
+        borrower: WindowID? = nil,
         store: (Double) -> Double
     ) -> [Write] {
         var context = context
@@ -46,7 +49,8 @@ public enum BspPlateFit {
         )
         var spent: Set<WindowID> = []
         var writes: [Write] = []
-        for id in windows where plated[id] != nil {
+        for id in windows
+        where plated[id] != nil && borrower.map({ $0 == id }) ?? true {
             guard
                 let write = fit(
                     id,

@@ -36,10 +36,10 @@ extension KiwiCore {
             let writes = BspPlateFit.fits(
                 windows: input.tiled,
                 in: input.context,
+                borrower: borrower,
                 store: Self.storedBspRatio
             )
-            for write in writes
-            where borrower.map({ $0 == write.borrower }) ?? true {
+            for write in writes {
                 writeBspSplit(
                     write.ratio,
                     owner: write.owner,
@@ -51,11 +51,7 @@ extension KiwiCore {
                         + "w\(write.lender.raw) on space \(id)"
                 )
             }
-            if writes.contains(where: { write in
-                borrower.map { $0 == write.borrower } ?? true
-            }) {
-                fitted.insert(id)
-            }
+            if !writes.isEmpty { fitted.insert(id) }
         }
         plateFit.eventFits.formUnion(fitted)
         return fitted

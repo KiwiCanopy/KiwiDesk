@@ -134,8 +134,8 @@ a window opens, closes, hides, minimizes or comes back, leaves full
 screen, or moves, floats, tiles or goes into the pocket, and only
 once its app's minimum is learned. A window that has just opened
 borrows once its minimum is learned within a few seconds of the
-open, while nothing else on the Space changed and no split was
-resized; otherwise it stays plated until the next such change. A
+open, while no window on the Space was added, removed or swapped
+and no split was resized; otherwise it stays plated until the next such change. A
 window with more than one window across its split stays plated
 ([#3822](https://github.com/KiwiCanopy/KiwiDesk/issues/3822)).
 

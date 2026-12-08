@@ -2162,7 +2162,7 @@ editing here:
   fold); an act wraps its write in `fittingPlates`, which fits
   only Spaces whose tiled members changed, so a reorder fits
   nothing. Every fit files its Spaces in
-  `LayoutHistoryLedger.plateFits`, which the event's rebase
+  `PlateFitLedger.eventFits`, which the event's rebase
   carries, so a fit by an act inside a handler joins the step
   too. The fit reads the provenance `handle` resolved and waits
   on no hold: it is no `settleArrival` consumer, and an arrival
@@ -2170,8 +2170,9 @@ editing here:
   accepted residue, never a precedent for skipping that arm. A
   new window's open owes one late fit, filed by `oweOpenFit` in
   `PlateFitLedger.opens` and paid by `fitOpenedPlates` at the
-  head of every retile while the open's settle lasts and its
-  Space's tiled set and session sizing stand; a door that should
+  head of every retile outside a user act's undo step, while the
+  open's settle lasts and its Space's tiled order and session
+  sizing stand; a door that should
   void it changes one of those, never the ledger beside it
   (`BspPlateFitOpenTests`). A subrole or overlay change fits
   nothing (`PlateFitWiringNeedleTests` ▸

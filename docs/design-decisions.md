@@ -6077,8 +6077,9 @@ step the open or close rebased (#3601); a hide's or minimize's
 leaves the history to its lazy clear. A new window's minimum is
 learned only by the asks after its open, so its open owes one late
 fit, paid when that floor corroborates inside the open's settle
-(the follow's drain window) and only while no other change to the
-Space's tiled set and no resize of its sizing came since: a cut
+(the follow's drain window), outside any key's own undo step, and
+only while no other change to the Space's tiled order (a swap
+included) and no resize of its sizing came since: a cut
 moving seconds later, under a settled layout, is the move this
 entry rules out. Residues accepted: a floor learned past that
 settle, or after such a change, plates until the next membership

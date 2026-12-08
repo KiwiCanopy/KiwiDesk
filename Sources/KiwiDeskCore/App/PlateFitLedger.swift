@@ -6,12 +6,12 @@ import Foundation
 /// their window's floor corroborates inside the open's settle.
 final class PlateFitLedger {
     /// An open whose window may still borrow once its minimum is
-    /// learned: owed only while its Space's tiled set and session
-    /// sizing stay as the open left them.
+    /// learned: owed only while its Space's tiled order and session
+    /// sizing stay as the open left them, so a swap voids it.
     struct Open: Equatable {
         let space: SpaceID
         let at: Date
-        let members: Set<WindowID>
+        let members: [WindowID]
         let ratios: SessionRatios
     }
 
