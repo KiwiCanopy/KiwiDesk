@@ -58,7 +58,8 @@ extension BorderManager {
                 held: overlay.lastRenderedFrame,
                 animating: isAnimating(spec.window),
                 commanded: commandedFrame(spec.window),
-                observed: followedSize(spec.window)
+                observed: followedSize(spec.window),
+                standIn: standIn(spec.window)?.frame
             )
             let screen = screen(for: frame)
             overlay.update(
@@ -116,6 +117,7 @@ extension BorderManager {
                 reported: windowFrame,
                 pin: pin,
                 observed: followedSize(id),
+                standIn: standIn(id)?.frame,
                 wsTracked: usesWindowServerTracking(id),
                 animating: isAnimating(id)
             )

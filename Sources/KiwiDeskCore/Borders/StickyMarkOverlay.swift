@@ -39,6 +39,9 @@ final class StickyMarkOverlay {
     private var hasOrdered = false
     /// Whether a sync owes this mark a stack (#2026).
     var needsOrder: Bool { !hasOrdered }
+    /// The cell plate panel the mark stacks above while one stands
+    /// in for its window (#3814), nil to stack above the window.
+    private(set) var stackAbove: Int?
     #if DEBUG
         /// Stacks performed, for the steady-sync guard (#2026).
         private(set) var orderCount = 0
@@ -50,6 +53,14 @@ final class StickyMarkOverlay {
     init(window: CGWindowID, movePanel: @escaping PanelPlacement.Move) {
         target = window
         placement = PanelPlacement(movePanel: movePanel)
+    }
+
+    /// Stacks above `panel`, a cell plate standing in for the
+    /// window, or above the window when nil; a change owes a stack.
+    func setStackAbove(_ panel: Int?) {
+        guard panel != stackAbove else { return }
+        stackAbove = panel
+        hasOrdered = false
     }
 
     /// Positions mark at top-right corner of `frame` (owner QA 2026-07-21).
@@ -74,7 +85,7 @@ final class StickyMarkOverlay {
     func order() {
         guard let panel else { return }
         placement.order(panel) {
-            panel.order(.above, relativeTo: Int(target))
+            panel.order(.above, relativeTo: stackAbove ?? Int(target))
         }
         hasOrdered = true
         #if DEBUG

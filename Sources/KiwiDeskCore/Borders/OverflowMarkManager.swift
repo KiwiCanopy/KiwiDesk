@@ -42,6 +42,8 @@ public final class OverflowMarkManager {
     var commandedFrame: @MainActor (WindowID) -> CGRect? = { _ in nil }
     /// The anchor's own size while its ask is KiwiDesk's (#3809).
     var followedSize: @MainActor (WindowID) -> CGSize? = { _ in nil }
+    /// The cell plate standing in for the anchor (#3814).
+    var standIn: @MainActor (WindowID) -> OverlayStandIn? = { _ in nil }
 
     /// A mark panel's move, wired to `BorderManager.movePanel` in
     /// `KiwiCore+Bootstrap` (#2531); unwired it takes AppKit.
@@ -76,6 +78,8 @@ public final class OverflowMarkManager {
             let stale = overlay.mark != spec.mark
             overlay.set(spec.mark, name: spec.name, shelf: spec.shelf)
             overlay.setSpans(spec.spans)
+            let plate = standIn(spec.mark.anchor)
+            overlay.setStackAbove(plate?.panel)
             place(
                 overlay,
                 frame: FollowSource.syncFrame(
@@ -83,7 +87,8 @@ public final class OverflowMarkManager {
                     held: overlay.lastFrame,
                     animating: isAnimating(spec.mark.anchor),
                     commanded: commandedFrame(spec.mark.anchor),
-                    observed: followedSize(spec.mark.anchor)
+                    observed: followedSize(spec.mark.anchor),
+                    standIn: plate?.frame
                 )
             )
             if stale, peek?.shown?.view === overlay.view {
@@ -112,6 +117,7 @@ public final class OverflowMarkManager {
                 reported: windowFrame,
                 pin: pin,
                 observed: followedSize(id),
+                standIn: standIn(id)?.frame,
                 wsTracked: isWindowServerTracked(id),
                 animating: isAnimating(id)
             )
@@ -122,7 +128,11 @@ public final class OverflowMarkManager {
     /// Repositions from WindowServer bounds (the watch's frame
     /// phase).
     func reposition(_ id: WindowID, windowFrame: CGRect) {
-        each(id) { place($0, frame: windowFrame) }
+        let frame = FollowSource.boundsFrame(
+            windowFrame,
+            standIn: standIn(id)?.frame
+        )
+        each(id) { place($0, frame: frame) }
     }
 
     /// Places `overlay` on its anchor framed `frame`; a mark that

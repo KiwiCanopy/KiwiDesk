@@ -43,9 +43,14 @@ extension BorderManager {
         frame: CGRect,
         restoreVisibility: Bool = true
     ) {
+        // A cell plate stands in: the ring rides it (#3814).
+        let drawn = FollowSource.boundsFrame(
+            frame,
+            standIn: standIn(id)?.frame
+        )
         apply(
             id,
-            windowFrame: frame,
+            windowFrame: drawn,
             restoreVisibility: restoreVisibility
         )
         noteArrivalReport(id, frame: frame)

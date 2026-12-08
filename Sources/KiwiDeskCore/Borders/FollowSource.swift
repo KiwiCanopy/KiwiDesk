@@ -44,13 +44,19 @@ public enum FollowSource {
     /// `observed` is the window's own reported size while the
     /// tick's ask is one KiwiDesk made itself, nil while it leads
     /// (#3809, `followed`); the pin outranks it per axis.
+    ///
+    /// `standIn` is the cell plate's frame while one stands in for
+    /// the window (#3814): a parked window's frames never move an
+    /// overlay that rides its plate, so every source stands down.
     public func renderFrame(
         reported: CGRect,
         pin: SizePin?,
         observed: CGSize?,
+        standIn: CGRect?,
         wsTracked: Bool,
         animating: Bool
     ) -> CGRect? {
+        guard standIn == nil else { return nil }
         switch self {
         case .animationTick:
             let drawn = Self.followed(reported, observed: observed)
@@ -117,17 +123,31 @@ public enum FollowSource {
     /// untouched — this leads only while nothing has reported.
     ///
     /// `observed` clamps that lead as it clamps the tick
-    /// (`followed`, #3809).
+    /// (`followed`, #3809). `standIn` outranks every input: an
+    /// overlay rides a cell plate standing in for its window
+    /// (#3814), whatever the parked window does.
     public static func syncFrame(
         spec: CGRect,
         held: CGRect?,
         animating: Bool,
         commanded: CGRect?,
-        observed: CGSize?
+        observed: CGSize?,
+        standIn: CGRect?
     ) -> CGRect {
+        if let standIn { return standIn }
         guard !animating else { return held ?? spec }
         return commanded.map { followed($0, observed: observed) }
             ?? spec
+    }
+
+    /// The frame a WindowServer bounds read renders: the cell
+    /// plate's while one stands in for the window (#3814), else
+    /// the bounds. Every overlay's bounds read takes it unchanged.
+    public static func boundsFrame(
+        _ bounds: CGRect,
+        standIn: CGRect?
+    ) -> CGRect {
+        standIn ?? bounds
     }
 
     /// The one clamp both arms share (#3809): on an ask KiwiDesk

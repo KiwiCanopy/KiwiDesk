@@ -122,6 +122,8 @@ struct PlateLedgerTests {
     private func filledEngine() -> TilingEngine {
         let engine = parkedEngine()
         engine.plateLedger.holds[w1] = park
+        engine.plateLedger.covering[w1] = park
+        engine.plateLedger.cells[w1] = cell
         let filled = records(engine.plateLedger)
         let onlyW1 = filled.values.allSatisfy { $0 == [w1] }
         #expect(filled.count >= 3)

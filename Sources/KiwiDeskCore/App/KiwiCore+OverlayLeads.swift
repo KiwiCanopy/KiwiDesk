@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// The two steady-state inputs every window overlay takes from the
+/// The steady-state inputs every window overlay takes from the
 /// engine — the ring, the sticky mark and the overflow mark — wired
 /// once at bootstrap, ONE closure each for all three managers so
 /// they cannot drift (#596).
@@ -32,5 +32,25 @@ extension KiwiCore {
         borders.followedSize = followedSize
         stickyMarks.followedSize = followedSize
         overflowMarks.followedSize = followedSize
+        // A cell plate standing in for the window: every overlay
+        // rides it while it stands, the marks stacked above its
+        // panel (#3814).
+        let standIn: @MainActor (WindowID) -> OverlayStandIn? = {
+            [weak self] id in
+            self?.overlayStandIn(of: id)
+        }
+        borders.standIn = standIn
+        stickyMarks.standIn = standIn
+        overflowMarks.standIn = standIn
+    }
+
+    /// The cell plate standing in for `id`, read through the
+    /// engine's one verdict (`plateStandIn`).
+    func overlayStandIn(of id: WindowID) -> OverlayStandIn? {
+        guard let frame = tiler.plateStandIn(of: id) else { return nil }
+        return OverlayStandIn(
+            frame: frame,
+            panel: plateOverlay.panelNumber(for: id)
+        )
     }
 }

@@ -78,6 +78,9 @@ final class OverflowMarkOverlay {
             return true
         #endif
     }
+    /// The cell plate panel the mark stacks above while one stands
+    /// in for its anchor (#3814), nil to stack above the anchor.
+    private(set) var stackAbove: Int?
     /// Whether a sync owes this mark a stack.
     var needsOrder: Bool { !hasOrdered }
 
@@ -113,6 +116,14 @@ final class OverflowMarkOverlay {
             textWidth: OverflowMarkView.textWidth(text, shelf: shelf)
         )
         view.render(text: text, name: name, shelf: shelf)
+    }
+
+    /// Stacks above `panel`, a cell plate standing in for the
+    /// anchor, or above the anchor when nil; a change owes a stack.
+    func setStackAbove(_ panel: Int?) {
+        guard panel != stackAbove else { return }
+        stackAbove = panel
+        hasOrdered = false
     }
 
     /// Joins every Desktop only while its anchor is carried (#2149's
@@ -160,11 +171,14 @@ final class OverflowMarkOverlay {
     /// Owes the mark a stack at the next sync.
     func oweOrder() { hasOrdered = false }
 
-    /// Stacks the mark above its anchor window.
+    /// Stacks the mark above its anchor window, or its plate.
     func order() {
         guard let panel, mayOrder else { return }
         placement.order(panel) {
-            panel.order(.above, relativeTo: Int(mark.anchor.raw))
+            panel.order(
+                .above,
+                relativeTo: stackAbove ?? Int(mark.anchor.raw)
+            )
         }
         hasOrdered = true
     }

@@ -9,6 +9,9 @@ extension KiwiCore {
         plateOverlay.onPick = { [weak self] id in
             _ = self?.focusWindow(id, warp: false)
         }
+        plateOverlay.onOrdered = { [weak self] id in
+            self?.oweMarkOrder(id)
+        }
         plateOverlay.onCovered = { [weak self] id in
             guard let self else { return }
             self.tiler.releasePlateHold(id)
@@ -32,12 +35,9 @@ extension KiwiCore {
     /// plated window the pass did not open.
     func updateCellPlates() {
         var specs: [WindowID: CellPlateOverlay.Spec] = [:]
-        for plates in tiler.cellPlates.values {
-            for (id, frame) in plates
-            where tiler.plateLedger.states[id] != .opened {
-                if let spec = plateSpec(id, frame: frame) {
-                    specs[id] = spec
-                }
+        for (id, frame) in tiler.standingPlates() {
+            if let spec = plateSpec(id, frame: frame) {
+                specs[id] = spec
             }
         }
         let flight = BriefPocketPlan.flight(

@@ -101,6 +101,10 @@ public final class StickyMarkManager {
     /// `KiwiCore+Bootstrap` (#2531); unwired it takes AppKit.
     var movePanel: PanelPlacement.Move = { _, _ in false }
 
+    /// The cell plate standing in for the window (#3814): the mark
+    /// rides it, stacked above its panel.
+    var standIn: @MainActor (WindowID) -> OverlayStandIn? = { _ in nil }
+
     public init() {}
 
     /// Windows currently displaying a mark.
@@ -135,13 +139,16 @@ public final class StickyMarkManager {
             overlays[spec.window] = overlay
             overlay.setGlass(spec.glass)
             overlay.setGlyphs(spec.glyphs)
+            let plate = standIn(spec.window)
+            overlay.setStackAbove(plate?.panel)
             overlay.update(
                 frame: FollowSource.syncFrame(
                     spec: spec.frame,
                     held: overlay.lastFrame,
                     animating: isAnimating(spec.window),
                     commanded: commandedFrame(spec.window),
-                    observed: followedSize(spec.window)
+                    observed: followedSize(spec.window),
+                    standIn: plate?.frame
                 )
             )
             if BorderManager.ordersOverlay(
@@ -167,6 +174,7 @@ public final class StickyMarkManager {
                 reported: windowFrame,
                 pin: pin,
                 observed: followedSize(id),
+                standIn: standIn(id)?.frame,
                 wsTracked: isWindowServerTracked(id),
                 animating: isAnimating(id)
             )
@@ -177,7 +185,11 @@ public final class StickyMarkManager {
     /// Direct un-guarded reposition from WindowServer bounds (the
     /// watch's frame phase).
     public func reposition(_ id: WindowID, windowFrame: CGRect) {
-        overlays[id]?.update(frame: windowFrame)
+        let frame = FollowSource.boundsFrame(
+            windowFrame,
+            standIn: standIn(id)?.frame
+        )
+        overlays[id]?.update(frame: frame)
     }
 
     /// Owes `id`'s mark a stack at the next sync (#2026).
