@@ -92,6 +92,11 @@ struct DrawnSizeSeamTests {
                     "drawWait.onArm={[weakself]inself?.scheduleDrawWait()}"
                 )
         )
+        // The cap follows the core's injected timings.
+        #expect(
+            boot.filter { !$0.isWhitespace }
+                .contains("drawWait.cap=timings.transientRetrackDelay")
+        )
     }
 
     /// Under `AX/` and `Events/`, a side compared with 1 is spelled

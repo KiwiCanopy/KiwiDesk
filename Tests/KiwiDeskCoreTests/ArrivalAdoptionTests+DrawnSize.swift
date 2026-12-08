@@ -145,6 +145,34 @@ extension ArrivalAdoptionTests {
         #expect(loop.drawWait.pending[arrivals[0]]?.polling == false)
     }
 
+    /// `track` meets a waiting window drawn or risen but turns it
+    /// away later: its entry leaves the wait all the same.
+    @Test("a drawn or risen window leaves the wait at track")
+    func trackClearsASettledWait() {
+        let (loop, _, _, _) = drawLoop()
+        let id = arrivals[0]
+        let risen = Snapshot(
+            layer: FloatDetection.screenSaverLayer,
+            alpha: 1,
+            bounds: .zero
+        )
+        for (layer, read) in [
+            (0, Self.normal), (FloatDetection.screenSaverLayer, risen),
+        ] {
+            loop.reconcileOffMain(pid: pid, app: ref)
+            #expect(loop.drawWait.pending[id] != nil)
+            let waits = loop.awaitsDraw(
+                id,
+                pid: pid,
+                app: ref,
+                layer: layer,
+                read
+            )
+            #expect(!waits)
+            #expect(loop.drawWait.pending[id] == nil)
+        }
+    }
+
     /// The public list still reads 0x0 while SkyLight has drawn it:
     /// both halves judge the list first, so it waits, unreconciled.
     @Test("a stale list keeps it waiting without a handover")

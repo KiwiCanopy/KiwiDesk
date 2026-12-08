@@ -37,9 +37,8 @@ extension EventLoop {
         drawWait.pending = drawWait.pending.filter {
             !drawWait.isStale($0.value, at: now)
         }
-        if let entry = drawWait.pending[id] {
-            guard now < entry.deadline else { return false }
-            if entry.polling { return true }
+        if let entry = drawWait.pending[id], now >= entry.deadline {
+            return false
         }
         let wasIdle = !drawWait.isPolling
         drawWait.pending[id] = DrawWait.Entry(
