@@ -159,4 +159,19 @@ struct BspPlateFitUndoTests {
         #expect(core.execute("undo_layout").isSuccess)
         #expect(order(core) == [1, 2])
     }
+
+    @Test("swap, a full-screen exit that fits, undo: the swap comes back")
+    func fullscreenExitFitKeepsHistory() {
+        guard NSScreen.main != nil else { return }
+        let core = makeCore([1, 2, 3])
+        // Window 3 needs 420 pt of a 740 pt column, leaving 1 its 300.
+        teach(core, w3, axis: "y", floor: 420, asks: [380, 330])
+        core.state.apply(.windowFullscreenChanged(w3, isFullscreen: true))
+        #expect(core.execute("swap", args: [.string("right")]).isSuccess)
+        #expect(order(core) == [2, 1, 3])
+        core.handle(.windowFullscreenChanged(w3, isFullscreen: false))
+        #expect(plated(core).isEmpty)
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(order(core) == [1, 2, 3])
+    }
 }

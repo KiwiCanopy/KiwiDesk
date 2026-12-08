@@ -6073,17 +6073,21 @@ trade included), a profile apply, a resize, or a subrole or
 overlay change, so a cut moves only where the tiled set changes
 anyway. A borrow that would
 need two splits is left plated. A borrow joins the layout undo
-step the open or close rebased (#3601); a hide's or minimize's
-leaves the history to its lazy clear. A new window's minimum is
+step the open or close rebased (#3601), and a full-screen exit's
+or float flip's the step on top, where that step still sat at the
+arrangement the fit found; a hide's or minimize's leaves the
+history to its lazy clear. A new window's minimum is
 learned only by the asks after its open, so its open owes one late
 fit, paid when that floor corroborates inside the open's settle
 (the follow's drain window), outside any key's own undo step, and
 only while no other change to the Space's tiled order (a swap
-included) and no resize of its sizing came since: a cut
+included), no resize of its sizing and no other act on the Space
+came since: a cut
 moving seconds later, under a settled layout, is the move this
 entry rules out. Residues accepted: a floor learned past that
 settle, or after such a change, plates until the next membership
-change; so does an arrival whose create trails it; a host with no create
+change; so does an arrival whose create trails it, or a window
+re-keyed inside its settle (a native tab adopted); a host with no create
 route fits no new window's open, since the fit takes only a
 reported create as an open; and after an in-place restart a hide's
 return reads as a reveal and fits nothing. A take-out from the

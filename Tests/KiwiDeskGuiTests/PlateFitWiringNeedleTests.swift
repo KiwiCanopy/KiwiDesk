@@ -115,13 +115,38 @@ struct PlateFitWiringNeedleTests {
             in: "KiwiCore+LayoutUndoRebase.swift",
             under: "App"
         )
-        #expect(rebase.contains("forspaceinplateFit.eventFits{"))
+        // The fold's carry, then the sizing-only event's.
+        #expect(
+            rebase.contains("carryPlateFits(plateFit.eventFits,into:&history)")
+        )
+        #expect(
+            rebase.contains(
+                "carryPlateFits(plateFit.eventFits,"
+                    + "into:&layoutHistory.history,"
+                    + "where:plateFit.satAtFit.contains)"
+            )
+        )
+        // `carryPlateFits` is the one carrier of a fit into undo.
+        var carries: [String] = []
+        let files = FileManager.default.enumerator(
+            at: core,
+            includingPropertiesForKeys: nil
+        )
+        while let url = files?.nextObject() as? URL {
+            guard url.pathExtension == "swift" else { continue }
+            let text = try SourceScan.strippedSource(at: url)
+            if text.contains(".carrySizing(") {
+                carries.append(url.lastPathComponent)
+            }
+        }
+        #expect(carries == ["KiwiCore+LayoutUndoRebase.swift"])
         let fold = try body(
             "layoutUndoFold",
             in: "KiwiCore+LayoutUndoRebase.swift",
             under: "App"
         )
         #expect(fold.contains("plateFit.eventFits=[]"))
+        #expect(fold.contains("plateFit.satAtFit=[]"))
     }
 
     @Test("A move fits around its filing; a restore and a trade do not")

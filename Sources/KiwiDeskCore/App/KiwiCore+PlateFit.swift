@@ -39,6 +39,7 @@ extension KiwiCore {
                 borrower: borrower,
                 store: Self.storedBspRatio
             )
+            if !writes.isEmpty { noteHistoryAtFit(id) }
             for write in writes {
                 writeBspSplit(
                     write.ratio,

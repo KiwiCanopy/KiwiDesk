@@ -18,8 +18,17 @@ extension KiwiCore {
             space: space,
             at: wallClock(),
             members: state.effectiveTiledMembers(of: model),
-            ratios: sessionRatios(of: space)
+            ratios: sessionRatios(of: space),
+            step: topUndoStep(of: space)
         )
+    }
+
+    private func topUndoStep(of space: SpaceID) -> UInt64? {
+        guard
+            case .ready(let step) =
+                layoutHistory.history.candidate(.undo, of: space)
+        else { return nil }
+        return step.id
     }
 
     /// Pays each owed open whose window's floor has corroborated,
@@ -36,7 +45,8 @@ extension KiwiCore {
             guard elapsed <= FollowFocusIntent.drainWindow,
                 let model = state.workspaces[open.space],
                 state.effectiveTiledMembers(of: model) == open.members,
-                sessionRatios(of: open.space) == open.ratios
+                sessionRatios(of: open.space) == open.ratios,
+                topUndoStep(of: open.space) == open.step
             else {
                 plateFit.opens[id] = nil
                 continue
@@ -48,9 +58,11 @@ extension KiwiCore {
             guard !fitPlates(in: [open.space], borrower: id).isEmpty
             else { continue }
             // Part of the open its step already rebased (#3601).
-            if let live = layoutArrangements()[open.space] {
-                layoutHistory.history.carrySizing(open.space, to: live)
-            }
+            carryPlateFits(
+                [open.space],
+                into: &layoutHistory.history,
+                where: plateFit.satAtFit.contains
+            )
             onLog(
                 "plate fit: w\(id.raw) borrows at its open's settle, "
                     + "\(Int(elapsed * 1000)) ms after the open"

@@ -104,6 +104,15 @@ struct SnapshotStoreCensusTests {
         core.state.departedSlots[WindowID(9)] = .init(rank: 0)
         core.state.closedDepartures.insert(WindowID(9))
         core.state.hiddenDepartures.insert(WindowID(9))
+        core.plateFit.eventFits.insert(shown)
+        core.plateFit.satAtFit.insert(shown)
+        core.plateFit.opens[WindowID(1)] = .init(
+            space: shown,
+            at: core.wallClock(),
+            members: [WindowID(1)],
+            ratios: SessionRatios(),
+            step: nil
+        )
         core.state.titledRulePending[WindowID(1)] = core.wallClock()
         core.state.focusRecency[WindowID(1)] = .init(pid: 7, tick: 1)
         core.tiler.monocleShownMembers[shown] = WindowID(1)

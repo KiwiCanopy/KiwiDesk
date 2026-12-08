@@ -2171,8 +2171,8 @@ editing here:
   new window's open owes one late fit, filed by `oweOpenFit` in
   `PlateFitLedger.opens` and paid by `fitOpenedPlates` at the
   head of every retile outside a user act's undo step, while the
-  open's settle lasts and its Space's tiled order and session
-  sizing stand; a door that should
+  open's settle lasts and its Space's tiled order, session
+  sizing and top undo step stand; a door that should
   void it changes one of those, never the ledger beside it
   (`BspPlateFitOpenTests`). A subrole or overlay change fits
   nothing (`PlateFitWiringNeedleTests` ▸
