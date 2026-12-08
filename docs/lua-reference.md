@@ -6527,9 +6527,10 @@ it, and swapping two windows only exchanges them. In BSP, when a
 window opens, closes, hides, minimizes or comes back, leaves full
 screen, moves between Spaces, floats or tiles, or goes into the
 pocket, a plated
-window may take the room it needs from the one window across its
-own split, where that window keeps its own minimum; the split keeps
-that ratio until you resize it or `reset_layout_sizing` clears it
+window may take the room it needs across its own cuts, the one
+after it first and then the one before it, where every window
+beyond them keeps its own minimum, so windows beyond a cut grow or
+shrink with it; a split keeps that ratio until you resize it or `reset_layout_sizing` clears it
 ([#3822](https://github.com/KiwiCanopy/KiwiDesk/issues/3822)). A window whose
 app's minimum its cell cannot hold — in a cell or shown in a
 line — shows a **cell plate** there instead: a panel in KiwiShelf's

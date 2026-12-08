@@ -116,6 +116,18 @@ struct BspPlateFitEventTests {
         #expect(plated(core) == [w2])
     }
 
+    @Test("a window shown again after a close fits as an open")
+    func closeReturnFits() {
+        guard NSScreen.main != nil else { return }
+        let core = makeCore([1, 2])
+        // Window 2 closed: the gone handler's mark, then its return.
+        core.state.apply(.windowDestroyed(w2, wasMinimized: false))
+        core.state.closedDepartures.insert(w2)
+        core.windowCreates.isLive = true
+        core.handle(.windowCreated(window(2)))
+        #expect(plated(core).isEmpty)
+    }
+
     @Test("a re-track with no create route fits nothing")
     func unreportedDoesNotFit() {
         guard NSScreen.main != nil else { return }

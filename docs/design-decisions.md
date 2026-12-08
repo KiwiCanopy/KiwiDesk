@@ -5978,7 +5978,8 @@ moves a cut*). The #2907 stand-down stays for the weight heal
 **An app's minimum plates a cell, never moves a cut (#3808).**
 In BSP, Stack, Track and Grid the shape — every cut, ratio, count
 and track — follows the stored sizing and `min_window_size` alone,
-save BSP's borrow across one split at a membership change (below).
+save BSP's borrow across a window's own cuts at a membership
+change (below).
 A cell smaller than its window's own minimum on either axis shows
 a **cell plate** instead: a solid panel in KiwiShelf's Fill with the
 app's icon and the window's title, the icon alone on a narrow
@@ -6056,13 +6057,16 @@ tiled sticky window visiting another Space counts at
 accepted: Grid and Track no longer widen a track for a big app;
 the app plates and opens instead.
 
-*Borrowing across one split (#3822).* In BSP a plated cell may
-borrow a sibling's spare room across the one split that divides
-them: the split moves until the cell holds its window's
-corroborated minimum, and only where that split divides two
-single windows, neither in a run, and the lender keeps its own
-floor — the whole shortfall, or no move. The borrow is written as
-the split's session ratio, so the user's own resize moves it and
+*Borrowing across its own cuts (#3822).* In BSP a plated cell may
+borrow spare room across the nearest cut on each side of its
+short axis: the trailing cut first, as far as the windows beyond
+it keep their own floors, then the leading one for what is left,
+until the cell holds its window's corroborated minimum. A cut's
+far side may be a group, which resizes whole as any BSP cut does,
+so a neighbour beyond it grows or shrinks with it; no window there
+may plate, and no run member lends or borrows — the whole
+shortfall, or no move. A cut further up never moves. The borrow
+is written as each moved split's session ratio, so the user's own resize moves it and
 `reset_layout_sizing` drops it. It runs only where the tiled
 arrangement changes — an open, a close or an app's quit, a hide
 or minimize and their returns, a return from full screen, a move
@@ -6071,8 +6075,8 @@ put-in to the pocket — and only ahead of the retile that draws it;
 never at a Desktop reveal or re-track, a swap (the cross-Space
 trade included), a profile apply, a resize, or a subrole or
 overlay change, so a cut moves only where the tiled set changes
-anyway. A borrow that would
-need two splits is left plated. A borrow joins the layout undo
+anyway. A window shown again after a close is an open. A borrow
+joins the layout undo
 step the open or close rebased (#3601), and a full-screen exit's
 or float flip's the step on top, where that step still sat at the
 arrangement the fit found; a hide's or minimize's leaves the

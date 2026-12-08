@@ -1,11 +1,13 @@
 import CoreGraphics
 
-/// A plated BSP window borrowing its neighbour's spare room across
-/// one split, asked only where the layout reshapes anyway: a window
-/// opened, closed or moved in or out (#3822). The plate stays the
-/// last resort; the fit never runs at a swap, a reveal or a resize.
-/// The ruling is `docs/design-decisions.md` ▸ *An app's minimum
-/// plates a cell, never moves a cut*, amended by #3822.
+/// A plated BSP window borrowing spare room across the nearest cut
+/// on each side of its short axis, asked only where the layout
+/// reshapes anyway: a window opened, closed or moved in or out
+/// (#3822). A cut's far side may be a group, which resizes whole, as
+/// any BSP cut does. The plate stays the last resort; the fit never
+/// runs at a swap, a reveal or a resize. The ruling is
+/// `docs/design-decisions.md` ▸ *An app's minimum plates a cell,
+/// never moves a cut*, amended by #3822.
 public enum BspPlateFit {
     /// One split's new ratio, under the window that owns it.
     public struct Write: Equatable, Sendable {
@@ -15,34 +17,33 @@ public enum BspPlateFit {
         public let ratio: Double
         /// The plated window the write fits.
         public let borrower: WindowID
-        /// The window across the split that gives the room.
+        /// The first window on the cut's far side, which gives room.
         public let lender: WindowID
     }
 
     /// The writes that fit `windows`' plated cells, in array order,
     /// each split at most once. A plated window fits only where its
     /// floor on the one short axis is its corroborated learned
-    /// minimum (`learnedFloor`, not a single refusal), the split
-    /// `BspLayout.splitOwner` names has two single windows, neither
-    /// a run member, and the lender keeps its own `plateFloor`:
-    /// the whole shortfall, or no write. `store` is the ratio
-    /// store's clamp, which a write passes through first.
-    /// `borrower` limits the fit to that window's write, checked
-    /// against the context the caller writes into.
+    /// minimum (`learnedFloor`, not a single refusal). It takes from
+    /// its trailing cut first, then its leading one, never a run
+    /// member's room: the whole shortfall with no window newly
+    /// plated, or no write. `store` is the ratio store's clamp, which
+    /// a write passes through first. `borrower` limits the fit to
+    /// that window's writes, checked against the context the caller
+    /// writes into.
     public static func fits(
         windows: [WindowID],
         in context: LayoutContext,
         borrower: WindowID? = nil,
-        store: (Double) -> Double
+        store: @escaping (Double) -> Double
     ) -> [Write] {
         var context = context
         let run = Set(
             BspLayout.zones(for: windows, in: context)?
                 .flatMap(\.members) ?? []
         )
-        var slots = cells(windows, context)
         let plated = CellPlates.cells(
-            slots: slots,
+            slots: cells(windows, context),
             windows: windows,
             parked: run,
             context: context
@@ -51,99 +52,22 @@ public enum BspPlateFit {
         var writes: [Write] = []
         for id in windows
         where plated[id] != nil && borrower.map({ $0 == id }) ?? true {
-            guard
-                let write = fit(
-                    id,
-                    windows: windows,
-                    run: run,
-                    slots: slots,
-                    context: context,
-                    store: store
-                ), !spent.contains(write.owner)
-            else { continue }
-            var next = context
-            next.bspSplits.set(
-                write.ratio,
-                of: write.owner,
-                sideBySide: write.sideBySide
+            let search = Search(
+                id: id,
+                windows: windows,
+                run: run,
+                spent: spent,
+                store: store
             )
-            let after = cells(windows, next)
-            // Whole or nothing, on the one plate verdict.
-            let still = CellPlates.cells(
-                slots: after,
-                windows: [id, write.lender],
-                parked: run,
-                context: next
-            )
-            guard still.isEmpty, after[id] != nil, after[write.lender] != nil
-            else { continue }
-            spent.insert(write.owner)
-            writes.append(write)
-            context = next
-            slots = after
+            guard let found = search.fit(in: context) else { continue }
+            spent.formUnion(found.writes.map(\.owner))
+            writes += found.writes
+            context = found.context
         }
         return writes
     }
 
-    /// The write that would fit `id`, before the whole-or-nothing
-    /// check on the laid-out result.
-    private static func fit(
-        _ id: WindowID,
-        windows: [WindowID],
-        run: Set<WindowID>,
-        slots: [WindowID: CGRect],
-        context: LayoutContext,
-        store: (Double) -> Double
-    ) -> Write? {
-        guard !run.contains(id), let cell = slots[id] else { return nil }
-        let tolerance = EffectiveSizeBound.matchTolerance
-        let floor = context.plateFloor(of: id)
-        let shortX = cell.width + tolerance < floor.width
-        let shortY = cell.height + tolerance < floor.height
-        // One split moves along one axis: short on both, it plates.
-        guard shortX != shortY else { return nil }
-        let horizontal = shortX
-        let need = horizontal ? floor.width : floor.height
-        // A floor a single refusal set is no corroborated minimum:
-        // `learnedFloor` reads the corroborated one alone.
-        guard
-            context.learnedFloor(of: id, horizontal: horizontal)
-                + tolerance >= need,
-            let split = BspLayout.splitOwner(
-                of: id,
-                horizontal: horizontal,
-                edge: .either,
-                windows: windows,
-                in: context
-            ), split.rest.count == 1, split.available > 0
-        else { return nil }
-        let lender = split.owner == id ? split.rest[0] : split.owner
-        guard !run.contains(lender) else { return nil }
-        let ownerLength = split.owner == id ? need : split.available - need
-        let global = Double(
-            context.minWindowSize.along(horizontal: horizontal)
-        )
-        let base = slots[split.owner].map {
-            Double(horizontal ? $0.width : $0.height) / split.available
-        }
-        let proposed = Double(ownerLength) / split.available
-        let capped = SplitDomain.cappedRatioWrite(
-            proposed,
-            base: base ?? proposed,
-            available: split.available,
-            minLow: global,
-            minHigh: global
-        )
-        return Write(
-            owner: split.owner,
-            sideBySide: horizontal,
-            ratio: store(capped.value),
-            borrower: id,
-            lender: lender
-        )
-    }
-
-    private static func cells(
+    static func cells(
         _ windows: [WindowID],
         _ context: LayoutContext
     ) -> [WindowID: CGRect] {

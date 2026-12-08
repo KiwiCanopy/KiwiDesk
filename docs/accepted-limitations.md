@@ -129,14 +129,14 @@ keep an app whole in its cell, give its layout a
 `min_window_size` the app accepts, or float it with a
 `float_rules` entry.
 
-In BSP a plated window borrows room across its own split only when
+In BSP a plated window borrows room across its own cuts only when
 a window opens, closes, hides, minimizes or comes back, leaves full
 screen, or moves, floats, tiles or goes into the pocket, and only
 once its app's minimum is learned. A window that has just opened
 borrows once its minimum is learned within a few seconds of the
 open, while no window on the Space was added, removed or swapped
 and no split was resized; otherwise it stays plated until the next such change. A
-window with more than one window across its split stays plated
+window whose own cuts cannot give the whole shortfall stays plated
 ([#3822](https://github.com/KiwiCanopy/KiwiDesk/issues/3822)).
 
 A **tiled sticky** window's cell plate does not follow the window

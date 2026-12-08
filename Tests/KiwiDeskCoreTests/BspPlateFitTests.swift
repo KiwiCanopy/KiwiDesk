@@ -28,11 +28,12 @@ struct BspPlateFitTests {
 
     private func context(
         _ bounds: [WindowID: EffectiveSizeBound],
-        width: CGFloat = 1200
+        width: CGFloat = 1200,
+        floor: MinSize = 300
     ) -> LayoutContext {
         LayoutContext(
             bounds: CGRect(x: 0, y: 0, width: width, height: 800),
-            minWindowSize: 300,
+            minWindowSize: floor,
             sizeBounds: bounds
         )
     }
@@ -125,9 +126,9 @@ struct BspPlateFitTests {
         #expect(fits(windows, start).isEmpty)
     }
 
-    @Test("A split whose second side holds more than one window stays")
-    func multiWindowSplitStays() {
-        // w1 owns split 0, whose rest is the column of two.
+    @Test("A group across the cut lends, resizing whole")
+    func groupLends() throws {
+        // w1 owns split 0, whose far side is the column of two.
         let wide = EffectiveSizeBound(
             width: [
                 .init(asked: 500, answered: 700),
@@ -137,7 +138,58 @@ struct BspPlateFitTests {
         let start = context([w1: wide])
         let windows = [w1, w2, w3]
         #expect(plated(windows, start) == [w1])
-        #expect(fits(windows, start).isEmpty)
+        let writes = fits(windows, start)
+        let write = try #require(writes.first)
+        #expect(writes.count == 1)
+        #expect(write.owner == w1)
+        #expect(write.lender == w2)
+        #expect(plated(windows, applying(writes, to: start)).isEmpty)
+    }
+
+    @Test("A leading cut lends, and the borrower's group grows")
+    func leadingCutLends() throws {
+        // w3 sits under w2 beside w4: its height is split 1's, w2's.
+        // A floor of 200 keeps four windows out of a run.
+        let w4 = WindowID(4)
+        let windows = [w1, w2, w3, w4]
+        let start = context([w3: tall(450)], floor: 200)
+        #expect(plated(windows, start) == [w3])
+        let writes = fits(windows, start)
+        let write = try #require(writes.first)
+        #expect(writes.count == 1)
+        #expect(write.owner == w2)
+        #expect(write.borrower == w3)
+        let after = applying(writes, to: start)
+        #expect(plated(windows, after).isEmpty)
+        let grew = LayoutEngine.calculate(
+            mode: .bsp,
+            windows: windows,
+            context: after
+        )
+        let was = LayoutEngine.calculate(
+            mode: .bsp,
+            windows: windows,
+            context: start
+        )
+        #expect((grew[w4]?.height ?? 0) > (was[w4]?.height ?? 0))
+    }
+
+    @Test("Both cuts lend where the trailing one runs short")
+    func bothCutsLend() {
+        // w3 beside w4 on the right of w1: width from w4, then w1.
+        let w4 = WindowID(4)
+        let windows = [w1, w2, w3, w4]
+        let wide = EffectiveSizeBound(
+            width: [
+                .init(asked: 250, answered: 450),
+                .init(asked: 200, answered: 450),
+            ]
+        )
+        let start = context([w3: wide], floor: 200)
+        #expect(plated(windows, start) == [w3])
+        let writes = fits(windows, start)
+        #expect(Set(writes.map(\.owner)) == [w3, w1])
+        #expect(plated(windows, applying(writes, to: start)).isEmpty)
     }
 
     @Test("No run member lends or borrows")

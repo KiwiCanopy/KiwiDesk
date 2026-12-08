@@ -2154,8 +2154,10 @@ editing here:
   (`PlateLedgerTests`); the engine's gone, rekey and stash
   paths call the first two.
   **BSP's one exception is the borrow (#3822)**: a plated cell
-  takes a sibling's spare room across one split through
-  `BspPlateFit`, written as that split's session ratio, and only
+  takes spare room across the nearest cut on each side of its
+  short axis, trailing first, through `BspPlateFit`, written as
+  each moved split's session ratio; a cut beyond those two never
+  moves, and a new borrow shape owes a ruling on #3822. It runs only
   at a tiled-arrangement change. An event fits in
   `KiwiCore.handle` only where its retile runs, ahead of it
   (`fitPlates(after:…)`, the Spaces it leaves read before the

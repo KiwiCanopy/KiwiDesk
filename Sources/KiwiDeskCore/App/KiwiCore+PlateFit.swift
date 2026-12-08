@@ -1,6 +1,6 @@
 import Foundation
 
-/// A plated BSP cell fitted across one split where the tiled
+/// A plated BSP cell fitted across its own cuts where the tiled
 /// arrangement changes anyway (#3822): a window opened, closed,
 /// hidden, minimized or back from either, out of full screen, moved
 /// between Spaces, or floated, tiled or pocketed. Never at a reveal,
@@ -103,7 +103,8 @@ extension KiwiCore {
     }
 
     /// Fits the Spaces an event's membership change reached: a new
-    /// window's arrival or a return from a hide or minimize, a
+    /// window's arrival (a close's return among them), a return from
+    /// a hide or minimize, a
     /// close, a minimize or a hide, an app's exit. A reveal and a
     /// re-track fit nothing, so an arrival whose create trails it
     /// waits for the next change. The caller asks only ahead of an
@@ -120,7 +121,10 @@ extension KiwiCore {
         var opened: (WindowID, SpaceID)?
         switch event {
         case .windowCreated(let window):
-            let isNew = provenance == .created || provenance == .own
+            // A window shown again after a close is placed as new.
+            let isNew =
+                provenance == .created || provenance == .own
+                || effects.closedReturnPlacedAsNew
             if isNew || effects.appearedWasMinimized
                 || effects.returnedFromHide,
                 let space = tiledSpace(of: window.id)
