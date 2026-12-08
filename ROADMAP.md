@@ -33,3 +33,8 @@ that section is free.
 -->
 
 ## Next on my list
+
+_As of 2026-12-08_
+
+- Swap places in KiwiHub with a window on another macOS Desktop, or with a minimized one
+- The layout plate turns like a wheel as you rotate from one layout to the next
