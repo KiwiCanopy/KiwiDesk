@@ -32,6 +32,11 @@ extension APIReference {
                 + "windows.",
             .space("space")
         ),
+        "focus_spaces": APIRecord(
+            "Shows one Space per area at once: a table and the Space "
+                + "to focus, or one Space per argument.",
+            .space("spaces")
+        ),
         "focus_space_back": APIRecord(
             "Goes back to the Space shown before, along the "
                 + "history space_history names."
