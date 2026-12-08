@@ -243,7 +243,8 @@ extension KiwiCore {
         // pane may slide its shared edge instead of snapping.
         retile(
             animated: resizeWritesAnimated,
-            sizing: .allSpringSized
+            sizing: .allSpringSized,
+            userResized: Set(space.windows)
         )
         // Resizing a track past min_window_size flips it into an
         // overflow cascade (or unflips one back); fix the pile's

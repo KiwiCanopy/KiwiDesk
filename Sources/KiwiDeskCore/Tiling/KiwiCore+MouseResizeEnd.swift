@@ -64,7 +64,8 @@ extension KiwiCore {
             // settle below: the pointer, not the spring, decided
             // this window's size.
             retile(
-                animated: tiler.settings.animations.onWindowResize
+                animated: tiler.settings.animations.onWindowResize,
+                userResized: Set(space.windows)
             )
             focusWindow(id, warp: false)
             return
@@ -170,7 +171,8 @@ extension KiwiCore {
         // grow direction is smooth regardless — that is #47, and
         // it is untouched here.
         retile(
-            animated: tiler.settings.animations.onWindowResize
+            animated: tiler.settings.animations.onWindowResize,
+            userResized: Set(space.windows)
         )
         // A track resize can flip a track into/out of an overflow
         // cascade — restack the pile once it settles (#193).

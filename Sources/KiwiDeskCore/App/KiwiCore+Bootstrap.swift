@@ -192,19 +192,7 @@ extension KiwiCore {
         stickyMarks.isAnimating = animationDriven
         overflowMarks.isAnimating = animationDriven
         windowServer.isAnimating = animationDriven
-        // The instant twin of the tick's leading truth (#881):
-        // a just-commanded `applyInstant` target leads the
-        // echo-fed state frame in the steady-state syncs, so
-        // the ring moves at monocle park's instant focus
-        // switch instead of a whole echo behind it. ONE
-        // closure for both managers, like the predicate above.
-        let commandedInstant: @MainActor (WindowID) -> CGRect? =
-            { [weak self] id in
-                self?.tiler.recentInstantTarget(id)
-            }
-        borders.commandedFrame = commandedInstant
-        stickyMarks.commandedFrame = commandedInstant
-        overflowMarks.commandedFrame = commandedInstant
+        wireOverlayLeads()
         // That lead lapsing unanswered owes one steady sync, no
         // re-order (#2882, #1925).
         tiler.applier.instantLeadLapsed = { [weak self] in

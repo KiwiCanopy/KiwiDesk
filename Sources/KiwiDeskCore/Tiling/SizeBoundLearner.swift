@@ -99,6 +99,10 @@ struct SizeBoundLearner {
         var settledFrom: CGSize?
         var echoCompliedWidth = false
         var echoCompliedHeight = false
+        /// Whether a user's resize made this ask (#3809): its
+        /// overlays lead it. A re-send of the same size from any
+        /// other pass keeps it (`issueLayoutFrame`).
+        var byUser = false
     }
 
     /// The parked ledgers of gone windows (#1049): a slow AX
@@ -154,9 +158,14 @@ struct SizeBoundLearner {
     mutating func recordAsk(
         _ id: WindowID,
         size: CGSize,
-        settledFrom: CGSize? = nil
+        settledFrom: CGSize? = nil,
+        byUser: Bool = false
     ) {
-        lastAsks[id] = Ask(size: size, settledFrom: settledFrom)
+        lastAsks[id] = Ask(
+            size: size,
+            settledFrom: settledFrom,
+            byUser: byUser
+        )
         distrustProbeBaselines(id)
     }
 

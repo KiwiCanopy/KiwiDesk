@@ -103,6 +103,15 @@ extension TilingEngine {
         // The window changing state (#2676) follows its own switch
         // and springs its size.
         let changing = stateChangeWindows.contains(id)
+        // A re-send of a user's ask stays theirs (#3809), save on
+        // an explicit apply, an own ask; read before `applyFrame`
+        // retires it.
+        let byUser =
+            userResizedWindows.contains(id)
+            || !pass.probes
+                && boundLearner.lastAsks[id].map {
+                    $0.byUser && Self.sameSize($0.size, issued.size)
+                } == true
         let instant = applyFrame(
             id,
             from: from,
@@ -120,7 +129,8 @@ extension TilingEngine {
             id,
             size: issued.size,
             settledFrom: settledNow
-                ? current.size : probe?.baseline
+                ? current.size : probe?.baseline,
+            byUser: byUser
         )
         if Self.instantAskOwesProbe(
             pass: pass,
@@ -129,6 +139,22 @@ extension TilingEngine {
         ) {
             onInstantLayoutAsk(id)
         }
+    }
+
+    /// Whether the overlays follow `id`'s window rather than lead
+    /// its commanded frame (#3809): its live ask is the layout's
+    /// last, and no user's resize made it.
+    func followsWindow(_ id: WindowID) -> Bool {
+        guard let commanded = commandedFrame(of: id)?.size,
+            let ask = boundLearner.lastAsks[id], !ask.byUser
+        else { return false }
+        return Self.sameSize(ask.size, commanded)
+    }
+
+    /// Two sizes as one ask: within a point per axis, which only
+    /// absorbs float noise on an issued size.
+    static func sameSize(_ a: CGSize, _ b: CGSize) -> Bool {
+        abs(a.width - b.width) <= 1 && abs(a.height - b.height) <= 1
     }
 
     /// Whether a layout frame parks or unparks a window — a corner

@@ -2768,6 +2768,27 @@ editing here:
   A new writer of this shape states which kind of partition it
   has; `ResizeRefusalTargetingTests` holds the verdicts, one
   per arm, bsp and stack alike.
+- **A door running a user's resize retile names the windows it
+  sized in `retile(userResized:)`, and the ask's provenance lives
+  on `SizeBoundLearner.Ask` (#3809).** On an ask KiwiDesk makes
+  itself the ring and the marks follow the window
+  ([borders.md](borders.md) ▸ the tick row owns the render), while
+  a resize the user drives keeps its leading ring, bounce and
+  pill. The set rides `MotionGate.Owed` like `stateChange`, so a
+  held CLI resize keeps it, and a later pass re-sending the same
+  size keeps the ask the user's (`FollowWindowTests` ▸
+  `askProvenance`, `heldPassesUnionUserResized`;
+  `FollowWindowWiringTests` ▸ `userResizeLeads`,
+  `heldResizeStaysUser`), and an explicit apply's re-send is an
+  own ask (`applyAfterResizeFollows`). A held user resize merged
+  with an own pass tags both passes' windows, so the ring leads:
+  a union, deliberately, never an intersection. A cell plate's
+  release pass is KiwiDesk's own motion and names no set. A field
+  `Owed` gains reaches its ask, `merged`, the run and the gate's
+  release (`OwedReleaseParityTests`). The `resize`
+  verb and a drag's settle are the doors
+  (`FollowWindowCensusTests` ▸ `doorsNameTheirWindows`); a door
+  in another file is review's.
 - **A minimum pill says WHOSE floor bound — the configured
   one or the app's — and derives that ONCE** (#1261). The
   remedy differs (a setting can be lowered, an app's own

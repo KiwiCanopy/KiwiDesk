@@ -35,7 +35,8 @@ extension KiwiCore {
         pass: RetilePass = .event,
         newlyCreatedWindow: WindowID? = nil,
         sizing: BatchSizing = .mayInstantSize,
-        stateChange: Set<WindowID> = []
+        stateChange: Set<WindowID> = [],
+        userResized: Set<WindowID> = []
     ) {
         // A held Space retires the moment it empties (#1507) —
         // every membership change retiles, so this is its one
@@ -70,7 +71,8 @@ extension KiwiCore {
             pass: pass,
             newlyCreatedWindow: newlyCreatedWindow,
             sizing: sizing,
-            stateChange: stateChange.union(retired)
+            stateChange: stateChange.union(retired),
+            userResized: userResized
         )
         let paying = tiler.motionGate.owed != nil
         guard let run = tiler.motionGate.admit(asked) else {
@@ -86,6 +88,7 @@ extension KiwiCore {
         let newlyCreatedWindow = run.newlyCreatedWindow
         let sizing = run.sizing
         let stateChange = run.stateChange
+        let userResized = run.userResized
         // The whole main-actor cost of a pass that runs, bars and
         // rings included, filed under the caller's own pass (#1508).
         let finish = tiler.meter.beginRetile(asked.pass)
@@ -130,7 +133,8 @@ extension KiwiCore {
             pass: pass,
             newlyCreatedWindow: newlyCreatedWindow,
             sizing: sizing,
-            stateChange: stateChange
+            stateChange: stateChange,
+            userResized: userResized
         )
         // A retile-channel observation confirmed a bound
         // mid-pass (#677): the pass computed its frames BEFORE
@@ -152,7 +156,8 @@ extension KiwiCore {
                     ?? tiler.settings.animations.onRelayout,
                 pass: .event,
                 sizing: sizing,
-                stateChange: stateChange
+                stateChange: stateChange,
+                userResized: userResized
             )
         }
         _ = tiler.takePendingBoundPlacement()

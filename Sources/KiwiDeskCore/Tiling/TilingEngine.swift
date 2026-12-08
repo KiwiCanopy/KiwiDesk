@@ -149,12 +149,12 @@ public final class TilingEngine {
 
     /// Which Spaces' parks a re-issuing pass forces (#1508).
     var stashDepartures = StashDepartures()
-    /// The windows changing state in the pass running now (#2676,
-    /// #3063), empty between passes; never a newcomer.
+    /// Windows changing state this pass (#2676, #3063); no newcomer.
     var stateChangeWindows: Set<WindowID> = []
-    /// Whether it springs its size: no promise survives a
-    /// newcomer (#45), whose pass places it at its final size.
+    /// Whether they spring: no promise survives a newcomer (#45).
     var stateChangeSprings = false
+    /// Windows a user resized this pass, whose asks lead (#3809).
+    var userResizedWindows: Set<WindowID> = []
     /// The input-quiescence gate `KiwiCore.retile` asks (#804).
     let motionGate = MotionGate()
 

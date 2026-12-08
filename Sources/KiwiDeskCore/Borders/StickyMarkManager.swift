@@ -94,6 +94,8 @@ public final class StickyMarkManager {
     public var commandedFrame: @MainActor (WindowID) -> CGRect? = {
         _ in nil
     }
+    /// The window's own size while its ask is KiwiDesk's (#3809).
+    var followedSize: @MainActor (WindowID) -> CGSize? = { _ in nil }
 
     /// A mark panel's move, wired to `BorderManager.movePanel` in
     /// `KiwiCore+Bootstrap` (#2531); unwired it takes AppKit.
@@ -138,7 +140,8 @@ public final class StickyMarkManager {
                     spec: spec.frame,
                     held: overlay.lastFrame,
                     animating: isAnimating(spec.window),
-                    commanded: commandedFrame(spec.window)
+                    commanded: commandedFrame(spec.window),
+                    observed: followedSize(spec.window)
                 )
             )
             if BorderManager.ordersOverlay(
@@ -163,6 +166,7 @@ public final class StickyMarkManager {
             let frame = source.renderFrame(
                 reported: windowFrame,
                 pin: pin,
+                observed: followedSize(id),
                 wsTracked: isWindowServerTracked(id),
                 animating: isAnimating(id)
             )

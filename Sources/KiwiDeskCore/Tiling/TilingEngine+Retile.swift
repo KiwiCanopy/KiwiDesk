@@ -33,7 +33,8 @@ extension TilingEngine {
         pass: RetilePass = .event,
         newlyCreatedWindow: WindowID? = nil,
         sizing: BatchSizing = .mayInstantSize,
-        stateChange: Set<WindowID> = []
+        stateChange: Set<WindowID> = [],
+        userResized: Set<WindowID> = []
     ) {
         guard
             let screen = ScreenList.mainOrFirst
@@ -55,6 +56,8 @@ extension TilingEngine {
             )
             stateChangeSprings = newlyCreatedWindow == nil
             defer { stateChangeWindows = [] }
+            userResizedWindows = userResized
+            defer { userResizedWindows = [] }
 
             for (id, target) in frames {
                 // A window in an active drag keeps its user-driven

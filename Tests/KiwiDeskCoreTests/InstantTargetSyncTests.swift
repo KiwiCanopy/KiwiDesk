@@ -31,7 +31,8 @@ struct InstantTargetSyncTests {
                 spec: spec,
                 held: held,
                 animating: false,
-                commanded: target
+                commanded: target,
+                observed: nil
             ) == target
         )
         // No pending command: the echo-fed spec stays the
@@ -41,7 +42,8 @@ struct InstantTargetSyncTests {
                 spec: spec,
                 held: held,
                 animating: false,
-                commanded: nil
+                commanded: nil,
+                observed: nil
             ) == spec
         )
     }
@@ -55,7 +57,8 @@ struct InstantTargetSyncTests {
                 spec: spec,
                 held: held,
                 animating: true,
-                commanded: target
+                commanded: target,
+                observed: nil
             ) == held
         )
     }
