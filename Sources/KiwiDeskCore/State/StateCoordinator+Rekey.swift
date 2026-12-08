@@ -18,6 +18,9 @@ extension StateCoordinator {
         if closedDepartures.remove(old) != nil {
             closedDepartures.insert(new)
         }
+        if hiddenDepartures.remove(old) != nil {
+            hiddenDepartures.insert(new)
+        }
         if unjudgedFilings.remove(old) != nil {
             unjudgedFilings.insert(new)
         }

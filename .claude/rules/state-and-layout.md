@@ -2152,6 +2152,20 @@ editing here:
   `rekeyPlate` and the recording pass's `sweepPlates` reach
   (`PlateLedgerTests`); the engine's gone, rekey and stash
   paths call the first two.
+  **BSP's one exception is the borrow (#3822)**: a plated cell
+  takes a sibling's spare room across one split through
+  `BspPlateFit`, written as that split's session ratio, and only
+  at a tiled-arrangement change. An event fits in
+  `KiwiCore.handle` ahead of its retile (`fitPlates(after:…)`,
+  the Spaces it leaves read before the fold), and its Spaces
+  reach `rebaseLayoutUndo`'s `fitted`; an act wraps its write in
+  `fittingPlates`, which fits only Spaces whose tiled members
+  changed, so a reorder fits nothing. A new door that changes a
+  Space's tiled set joins one of those, and a door that must not
+  fit — a reveal, a re-track, a swap or `fileTrade`, a profile
+  apply, a resize — calls neither (`PlateFitWiringNeedleTests`
+  counts the callers; `BspPlateFitEventTests`,
+  `BspPlateFitActTests`, `BspPlateFitUndoTests`).
   Outside those layouts — Floating and Scrolling — a SIZING
   reader (`plannedMinSize`) reads a window no smaller than its
   least refusal: the least answer among its entries that

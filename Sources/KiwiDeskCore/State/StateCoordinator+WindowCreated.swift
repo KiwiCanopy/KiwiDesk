@@ -15,6 +15,8 @@ extension StateCoordinator {
         // A close return is placed as NEW (#1414/#1561): memory,
         // slot and any restore filed over it dropped FIRST, so
         // every reader below sees one fact; consumed on every arrival.
+        effects.returnedFromHide =
+            hiddenDepartures.remove(window.id) != nil
         if closedDepartures.remove(window.id) != nil {
             rememberedSpaces[window.id] = nil
             restoredFrames[window.id] = nil

@@ -6045,6 +6045,32 @@ tiled sticky window visiting another Space counts at
 accepted: Grid and Track no longer widen a track for a big app;
 the app plates and opens instead.
 
+*Borrowing across one split (#3822).* In BSP a plated cell may
+borrow a sibling's spare room across the one split that divides
+them: the split moves until the cell holds its window's
+corroborated minimum, and only where that split divides two
+single windows, neither in a run, and the lender keeps its own
+floor — the whole shortfall, or no move. The
+borrow is written as the split's session ratio, so the user's own
+resize moves it and `reset_layout_sizing` drops it. It runs only
+where the tiled arrangement changes — an open, a close, a hide or
+minimize and their returns, a move between Spaces, a float toggle,
+a put-in to the pocket — and never at a Desktop reveal or re-track,
+a swap (the cross-Space trade included), a profile apply or a
+resize, so a cut moves once per change the user made and never
+under one they did not. A swap keeps the cuts as they are, which
+is the #3808 promise; a borrow that would need two splits is left
+plated. An event's borrow joins the layout undo step that event
+rebased (#3601), so undo after an open or close still works; a
+hide's or minimize's leaves the history to its lazy clear. Two
+residues are accepted: an arrival whose create trails it fits at
+the next membership change, and on a host whose create route is
+dead no arrival fits at all, as no arrival reads as created there
+(the late-create residue of #2630). A take-out from the pocket
+adds a float and fits nothing. (`BspPlateFitTests`,
+`BspPlateFitEventTests`, `BspPlateFitActTests`,
+`BspPlateFitUndoTests`, `PlateFitWiringNeedleTests`)
+
 *Retired with it:* the split floor heal and its once-per-episode
 unfit pill (#934/#1430, amended by #3672 and #3790), #3794's
 learned walk, the learned floors in a run's plan (#2235), Track's

@@ -52,6 +52,7 @@ extension KiwiCore {
         }
         // Read BEFORE the fold below overwrites or removes them.
         let undoFold = layoutUndoFold(for: event)  // #3601
+        let leaving = plateFitLeaving(of: event)  // #3822
         let preEventFrame = preEventFrame(of: event)
         let goneWindowPID = goneWindowPID(of: event)
         let priorDisplayCount = state.workspaces.allDisplays.count
@@ -241,21 +242,7 @@ extension KiwiCore {
                 effects: effects
             )
         case .windowHidden(let id):
-            // Same forgetting as a destroy — the id can be
-            // reused whether the window closed or its app hid.
-            forgetGoneWindow(id, pid: goneWindowPID)
-            crash.noteDeparture(closed: false)  // #1385
-            // `.hidden` rather than the timing classifier: a
-            // hide is explicit, like a minimize, so there is
-            // nothing to infer from how long ago the desktop
-            // switched (#913).
-            emitWindowDestroyed(
-                id,
-                app: effects.removedWindow?.app,
-                bundleID: effects.removedWindow?.bundleID,
-                space: effects.removedWindow?.space,
-                reason: .hidden
-            )
+            handleWindowHidden(id, pid: goneWindowPID, effects: effects)
         case .windowTitleChanged(let id, _):
             noteVisionTitleChanged(id)
             // A late titled filing retiles, which rebuilds the bars.
@@ -303,6 +290,14 @@ extension KiwiCore {
         default:
             break
         }
+        // Ahead of the event retile, which draws it (#3822).
+        let fitted = fitPlates(
+            after: event,
+            effects: effects,
+            provenance: provenance,
+            gone: goneReason,
+            leaving: leaving
+        )
         let willRetile =
             TilingEngine.shouldRetile(after: event)
             && !defersEventRetiles && !settleRetiles
@@ -345,6 +340,11 @@ extension KiwiCore {
             anchorBeforeFold: anchorBeforeFold,
             willRetile: willRetile
         )
-        rebaseLayoutUndo(undoFold, effects: effects, gone: goneReason)
+        rebaseLayoutUndo(
+            undoFold,
+            effects: effects,
+            gone: goneReason,
+            fitted: fitted
+        )
     }
 }

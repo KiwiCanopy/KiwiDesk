@@ -157,6 +157,25 @@ public struct LayoutUndoStacks: Sendable {
         }
     }
 
+    /// Re-tops `space`'s undo step on the sizing `live` carries
+    /// (#3822): a plate fit the open or close rebase did not replay
+    /// moved a split, and the step's after otherwise names the
+    /// sizing the fit left. Only where the step differs from `live`
+    /// in its sizing alone.
+    public mutating func carrySizing(
+        _ space: SpaceID,
+        to live: SpaceArrangement
+    ) {
+        guard case .ready(var top) = candidate(.undo, of: space),
+            var side = top.after[space]
+        else { return }
+        side.sessionSizes = live.sessionSizes
+        guard side == live, top.after[space] != live else { return }
+        pop(.undo, top)
+        top.after[space] = side
+        push(.undo, top)
+    }
+
     private func steps(_ stack: Stack) -> [SpaceID: [LayoutStep]] {
         stack == .undo ? undo : redo
     }

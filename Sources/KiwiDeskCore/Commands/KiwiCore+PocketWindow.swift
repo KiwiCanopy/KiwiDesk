@@ -41,7 +41,12 @@ extension KiwiCore {
         retiling: Bool = true
     ) {
         let wasFloating = isEffectiveFloatForPlacement(id)
-        guard state.markPocketWindow(id, owner: owner) else { return }
+        // The mark floats it, which reshapes its Space (#3822).
+        let home = state.workspaces.space(of: id)
+        let marked = fittingPlates(in: home.map { [$0] } ?? []) {
+            state.markPocketWindow(id, owner: owner)
+        }
+        guard marked else { return }
         onLog("pocket: w\(id.raw) marked")
         refreshStickyReach()
         if retiling { retile() }

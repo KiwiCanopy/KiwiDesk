@@ -241,6 +241,7 @@ extension StateCoordinator {
             return
         }
         closedDepartures.insert(id)
+        hiddenDepartures.remove(id)
         // A close is no Desktop departure: its maximize ends (#2448).
         if workspaces[space]?.maximized?.window == id {
             workspaces.withSpace(space) { $0.maximized = nil }
@@ -253,6 +254,7 @@ extension StateCoordinator {
         awayWindows[id] = nil
         rememberedSpaces[id] = nil
         closedDepartures.remove(id)
+        hiddenDepartures.remove(id)
         unjudgedFilings.remove(id)
         restoredFrames[id] = nil
         forgetFloatMemory(of: id)
@@ -274,6 +276,7 @@ extension StateCoordinator {
     public mutating func forgetRememberedSpaces() {
         rememberedSpaces = [:]
         closedDepartures = []
+        hiddenDepartures = []
         unjudgedFilings = []
         titledRulePending = [:]
         restoredFrames = [:]

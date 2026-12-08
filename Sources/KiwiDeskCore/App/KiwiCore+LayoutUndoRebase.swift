@@ -35,7 +35,8 @@ extension KiwiCore {
     func rebaseLayoutUndo(
         _ fold: LayoutUndoFold?,
         effects: AppliedEffects,
-        gone: WindowGoneReason?
+        gone: WindowGoneReason?,
+        fitted: Set<SpaceID> = []
     ) {
         guard let fold, layoutHistory.pending == nil else { return }
         let after = layoutArrangements()
@@ -89,6 +90,12 @@ extension KiwiCore {
             })
         else { return }
         history.rebase(rebase)
+        // A plate fit's split is part of the open or close (#3822).
+        for space in fitted {
+            if let live = after[space] {
+                history.carrySizing(space, to: live)
+            }
+        }
         layoutHistory.history = history
     }
 

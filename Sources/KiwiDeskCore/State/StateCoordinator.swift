@@ -62,6 +62,13 @@ public struct StateCoordinator: Sendable {
     /// A set, not a clock: its lifetime is `rememberedSpaces`'s.
     var closedDepartures: Set<WindowID> = []
 
+    /// The departed windows whose departure was a HIDE (#3822),
+    /// written by the `.windowHidden` fold and consumed by the
+    /// create fold as `AppliedEffects.returnedFromHide`, since an
+    /// unhide's arrival otherwise reads as a Desktop reveal. Its
+    /// lifetime is `closedDepartures`'.
+    var hiddenDepartures: Set<WindowID> = []
+
     /// What a restored window not yet tracked is owed at its
     /// arrival (#1362) — its snapshot frame and a carried hand
     /// float (#1864) — beside its `.restored` Space above; the
@@ -249,6 +256,9 @@ public struct StateCoordinator: Sendable {
                 wasMinimized: false,
                 effects: &effects
             )
+            if case .departed? = rememberedSpaces[id] {
+                hiddenDepartures.insert(id)
+            }
 
         case .windowMoved(let id, let frame):
             windows.updateFrame(id, frame: frame)
