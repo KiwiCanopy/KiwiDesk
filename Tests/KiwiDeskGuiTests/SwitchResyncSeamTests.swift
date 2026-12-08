@@ -14,45 +14,50 @@ struct SwitchResyncSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
     /// needle → (tree, the file that carries it, how often).
-    private static let wirings: [(String, String, String, Int)] = [
+    private static let wirings: [(String, String, [String: Int])] = [
         // The switch's batch applies its reads through the seam
         // (#2347).
         (
             "foldsSwitchResync {",
-            "Sources/KiwiDeskCore", "EventLoop+SwitchReconcile.swift", 1
+            "Sources/KiwiDeskCore", ["EventLoop+SwitchReconcile.swift": 1]
         ),
         // Bootstrap wires the seam to the fold.
         (
             "self.foldingSwitchResync(body)",
-            "Sources/KiwiDeskCore", "KiwiCore+Bootstrap.swift", 1
+            "Sources/KiwiDeskCore", ["KiwiCore+Bootstrap.swift": 1]
         ),
         // The event retile asks the fold before it retiles.
         (
             "!foldIntoSwitchResync()",
-            "Sources/KiwiDeskCore", "KiwiCore+Events.swift", 1
+            "Sources/KiwiDeskCore", ["KiwiCore+Events.swift": 1]
         ),
-        // The close-return raise and its track arm wait for the
-        // fold's one pass.
+        // The close-return raise, its track arm and a new window's
+        // scrolling arm (#3024) wait for the fold's one pass.
         (
             "afterSwitchResync { [self] in",
-            "Sources/KiwiDeskCore", "KiwiCore+CloseReturn.swift", 2
+            "Sources/KiwiDeskCore",
+            [
+                "KiwiCore+CloseReturn.swift": 2,
+                "KiwiCore+ScrollingRestore.swift": 1,
+            ]
         ),
     ]
 
     @Test("each wiring exists exactly once, in its own file")
     func wiringsAreSingular() throws {
-        for (needle, tree, file, count) in Self.wirings {
+        for (needle, tree, files) in Self.wirings {
             let sites = try SourceScan.identifierSites(
                 of: needle,
                 under: Self.root.appendingPathComponent(tree)
             )
+            let found = Dictionary(
+                grouping: sites,
+                by: { $0.file.lastPathComponent }
+            ).mapValues(\.count)
             #expect(
-                sites.count == count
-                    && sites.allSatisfy {
-                        $0.file.lastPathComponent == file
-                    },
+                found == files,
                 """
-                expected \(count) `\(needle)` in \(file), found: \
+                expected `\(needle)` in \(files), found: \
                 \(sites.map(\.site).joined(separator: ", "))
                 """
             )
@@ -88,6 +93,21 @@ struct SwitchResyncSeamTests {
             source.contains(
                 "afterSwitchResync{[self]in"
                     + "scheduleTrackZOrderRestoreIfOverflowing()}"
+            )
+        )
+    }
+
+    /// The arrival's arm plans off the fold's one pass (#3024).
+    @Test("a new window's scrolling arm sits inside the wait")
+    func arrivalArmIsInsideTheWait() throws {
+        let source = try Self.squeezed(
+            "Sources/KiwiDeskCore/Commands/"
+                + "KiwiCore+ScrollingRestore.swift"
+        )
+        #expect(
+            source.contains(
+                "return{[self]inafterSwitchResync{[self]in"
+                    + "armArrivalScrollMove("
             )
         )
     }

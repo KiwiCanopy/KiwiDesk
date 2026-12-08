@@ -7,7 +7,9 @@ public struct AppliedEffects: Sendable {
     /// Window removal metadata if event destroyed a tracked window.
     var removedWindow: RemovedWindow?
 
-    /// Active space focus preceding a focus change (#152, #158).
+    /// Active space focus preceding a focus change (#152, #158), and
+    /// the focus a new window's grant took in the active Space (#3024).
+    /// Set by those two folds and read only on their own event's arm.
     var focusBefore: WindowID?
 
     /// Whether float state flipped from remembered title override (#160).

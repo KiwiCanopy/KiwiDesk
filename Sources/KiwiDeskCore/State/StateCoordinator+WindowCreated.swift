@@ -204,6 +204,10 @@ extension StateCoordinator {
             // its own report then arrives intended, and the
             // placement distrust never reads it. Only where its app
             // holds the keys, or the ring would leave them (#3152).
+            // The focus it took is its restore's ask (#3024).
+            if target == workspaces.activeSpace {
+                effects.focusBefore = workspaces[target]?.focused
+            }
             workspaces.focus(window.id, in: target)
         }
     }
