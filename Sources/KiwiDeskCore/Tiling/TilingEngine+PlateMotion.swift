@@ -128,11 +128,17 @@ extension TilingEngine {
     func standingPlates() -> [WindowID: CGRect] {
         var standing: [WindowID: CGRect] = [:]
         for plates in cellPlates.values {
-            for (id, cell) in plates where plateLedger.states[id] != .opened {
+            for (id, cell) in plates where plateStands(id) {
                 standing[id] = cell
             }
         }
         return standing
+    }
+
+    /// Whether a plated window's plate stands: every one the pass
+    /// did not open. The one predicate both readers share.
+    private func plateStands(_ id: WindowID) -> Bool {
+        plateLedger.states[id] != .opened
     }
 
     /// The frame `id`'s plate stands in at, nil where the window
@@ -146,7 +152,8 @@ extension TilingEngine {
         if plateLedger.holds[id] != nil {
             return plateLedger.covering[id]
         }
-        return standingPlates()[id]
+        guard plateStands(id) else { return nil }
+        return cellPlates.values.lazy.compactMap { $0[id] }.first
     }
 
     /// Takes the motions the last pass filed.

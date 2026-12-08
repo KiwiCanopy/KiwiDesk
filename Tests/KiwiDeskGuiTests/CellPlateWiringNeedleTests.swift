@@ -86,4 +86,25 @@ struct CellPlateWiringNeedleTests {
             )
         )
     }
+
+    /// A mark's stack above the plate orders in nowhere in a test
+    /// core, so both marks are held here: the order targets the
+    /// plate's panel when one is set, and a new target owes an
+    /// order (#3814).
+    @Test("Both marks order above the plate they record")
+    func marksOrderAboveTheirTarget() throws {
+        let marks = [
+            ("OverflowMarkOverlay.swift", "stackAbove??Int(mark.anchor.raw)"),
+            ("StickyMarkOverlay.swift", "stackAbove??Int(target)"),
+        ]
+        for (file, target) in marks {
+            let order = try flat("order", in: file, under: "Borders")
+            #expect(order.contains("relativeTo:" + target), "\(file)")
+            let set = try flat("setStackAbove", in: file, under: "Borders")
+            #expect(
+                set.contains("stackAbove=panelhasOrdered=false"),
+                "\(file)"
+            )
+        }
+    }
 }

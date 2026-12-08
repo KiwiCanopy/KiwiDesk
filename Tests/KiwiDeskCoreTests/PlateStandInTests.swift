@@ -96,4 +96,37 @@ struct PlateStandInTests {
         #expect(!engine.isPlateHeld(w1))
         #expect(engine.plateStandIn(of: w1) == nil)
     }
+
+    @Test("The pass records the cell an unplating opening grows from")
+    func passRecordsTheCell() {
+        let engine = TilingEngine()
+        engine.plateLedger.plays = true
+        engine.plateLedger.issued[w1] = cell
+        // A cover parks the window under its plate, then lands.
+        _ = engine.holdingPlateMotion(
+            [w1: park],
+            plates: [w1: cell],
+            windows: [w1],
+            focused: nil
+        )
+        engine.releasePlateHold(w1)
+        _ = engine.takePlateMotions()
+        _ = engine.holdingPlateMotion(
+            [w1: park],
+            plates: [w1: cell],
+            windows: [w1],
+            focused: nil
+        )
+        // The cell grows to fit: the next pass plates nothing.
+        _ = engine.holdingPlateMotion(
+            [w1: open],
+            plates: [:],
+            windows: [w1],
+            focused: nil
+        )
+        let motion = engine.takePlateMotions().first
+        #expect(motion?.kind == .open)
+        #expect(motion?.from == cell)
+        #expect(engine.plateStandIn(of: w1) == cell)
+    }
 }
