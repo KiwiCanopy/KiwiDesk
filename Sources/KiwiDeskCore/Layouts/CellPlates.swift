@@ -69,7 +69,9 @@ public enum CellPlates {
                 else { return nil }
                 return issued[other]
             }
-            if let kept = context.plateOpened, kept.holds(cell, own.size) {
+            if let kept = context.plateOpened, kept.window == id,
+                kept.holds(cell, own.size)
+            {
                 frames[id] = kept.frame
                 continue
             }

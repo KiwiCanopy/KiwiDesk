@@ -22,7 +22,8 @@ struct CellPlateWiringNeedleTests {
     @Test("A plate opens only for the global focus")
     func openerIsTheGlobalFocus() throws {
         // Both `layoutInput` overloads open on `state:`; the file
-        // holds the one opener write.
+        // holds the one opener write, and the kept open frame is
+        // read for that opener alone, inside the same guard.
         let input = try SourceScan.strippedSource(
             at: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(
@@ -32,7 +33,42 @@ struct CellPlateWiringNeedleTests {
         #expect(
             input.contains(
                 "ifcontext.focused==state.workspaces.lastFocused{"
-                    + "context.plateOpener=context.focused}"
+                    + "context.plateOpener=context.focused"
+                    + "context.plateOpened=context.focused"
+                    + ".flatMap(openedPlate)}"
+            )
+        )
+    }
+
+    /// A focus that crosses a plate owes a pass in a static
+    /// layout, after the arms that already run one, so a Maximize
+    /// that ends keeps its own pass (#3808). Both focus doors.
+    @Test("A focus crossing a plate owes a pass at both doors")
+    func focusCrossingPlateRetiles() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+        func source(_ path: String) throws -> String {
+            try SourceScan.strippedSource(
+                at: root.appendingPathComponent(path)
+            ).filter { !$0.isWhitespace }
+        }
+        let report = try source(
+            "Sources/KiwiDeskCore/App/KiwiCore+FocusEvents.swift"
+        )
+        #expect(
+            report.contains(
+                "}elseifendedMaximize{retileEndingMaximize(ended)"
+                    + "}elseiffocusCrossesPlate(to:id){"
+                    + "retile(animated:true)}"
+            )
+        )
+        let command = try source(
+            "Sources/KiwiDeskCore/Commands/KiwiCore+FocusRaise.swift"
+        )
+        #expect(
+            command.contains(
+                "ifendedMaximize{retileEndingMaximize(ended)"
+                    + "}elseifrefocusRetile,focusCrossesPlate(to:id){"
+                    + "retile(animated:true)}"
             )
         )
     }

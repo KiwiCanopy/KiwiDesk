@@ -153,8 +153,9 @@ struct BorderOrderCensusTests {
     }
 
     /// A cell plate's stack is the same round trip (#3808): one
-    /// ordering door, reached by a new or changed plate's sync and
-    /// by a play's start, never by every retile.
+    /// ordering door, reached by a new or changed plate's sync, by
+    /// a play's start, and by an opening's landing, which drops the
+    /// plate back from under the shelf; never by every retile.
     @Test("only the ruled sites stack a cell plate")
     func cellPlateOrderSitesAreCensused() throws {
         let overlay = try SourceScan.strippedSource(
@@ -167,12 +168,29 @@ struct BorderOrderCensusTests {
         }
         #expect(count(".order(") == 1)
         #expect(count("private func show(") == 1)
-        // The play's two starts, and the sync behind its gate.
-        #expect(count("show(panel, over: id)") == 2)
-        #expect(count("show(plate.panel,") == 1)
+        // The play's two starts — a cover with its window, an
+        // opening under the shelf — the sync behind its gate, and
+        // the landing of an opening that keeps its plate.
+        #expect(count("show(panel, over: id)") == 1)
+        #expect(count("show(panel, over: id, front: true)") == 1)
+        #expect(count("show(plate.panel,") == 2)
         #expect(
             overlay.contains(
                 "if needsOrder { show(plate.panel, over: spec.window) }"
+            )
+        )
+        #expect(
+            overlay.contains(
+                "if plate.panel.level != .normal {"
+                    + " show(plate.panel, over: id) }"
+            )
+        )
+        // The level is written in the door alone, and an opening
+        // stands under the shelf, never on it.
+        #expect(count(".level = ") == 2)
+        #expect(
+            overlay.contains(
+                "panel.level = front ? BarPanel.belowShelf : .normal"
             )
         )
     }

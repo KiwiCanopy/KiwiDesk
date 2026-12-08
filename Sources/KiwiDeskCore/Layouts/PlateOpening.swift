@@ -9,12 +9,17 @@ import CoreGraphics
 /// then nearest its cell. It grows toward screen edges and other
 /// plates first. Pure; frames are AX coordinates.
 public enum PlateOpening {
+    /// Points within which two plate edges are one edge.
+    static let tolerance: CGFloat = 1
+
     /// Where a window stood open, and the cell it opened from.
     public struct Kept: Equatable, Sendable {
+        public var window: WindowID
         public var cell: CGRect
         public var frame: CGRect
 
-        public init(cell: CGRect, frame: CGRect) {
+        public init(window: WindowID, cell: CGRect, frame: CGRect) {
+            self.window = window
             self.cell = cell
             self.frame = frame
         }
@@ -22,7 +27,7 @@ public enum PlateOpening {
         /// Whether the open frame still answers: the same cell,
         /// and the window still opens at the same size.
         public func holds(_ cell: CGRect, _ size: CGSize) -> Bool {
-            let t = EffectiveSizeBound.matchTolerance
+            let t = PlateOpening.tolerance
             func near(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) <= t }
             return near(self.cell.minX, cell.minX)
                 && near(self.cell.minY, cell.minY)
@@ -108,7 +113,7 @@ public enum PlateOpening {
 
     /// How many of `rect`'s four sides miss the usable frame's.
     private static func looseEdges(_ rect: CGRect, _ usable: CGRect) -> Int {
-        let t = EffectiveSizeBound.matchTolerance
+        let t = tolerance
         let flush = [
             abs(rect.minX - usable.minX) <= t,
             abs(rect.maxX - usable.maxX) <= t,

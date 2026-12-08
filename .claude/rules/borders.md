@@ -473,6 +473,14 @@ opening and the plate-motion hold; it does not load under
 - **The panel stays on its window's Desktop**, never every
   Desktop (`StickyOverlaySpanTests` ▸
   `cellPlateStaysOnItsDesktop`).
+- **An opening plays above every window and under the shelf**,
+  at `BarPanel.belowShelf`, since a raise landing mid-flight
+  out-orders any order; its landing drops it back to `.normal`
+  with its window. The level is written in the ordering door
+  alone (`BorderOrderCensusTests` ▸
+  `cellPlateOrderSitesAreCensused`). Its ring holds through
+  `holdRingThroughLanding` until the window shows, never on the
+  cell the plate grows out of.
 - **Its motion names its Reduce Motion read at its own site**,
   as every cue's does (below); the file is a ruled entry in
   `BarMotionSeamTests`' `allowed` map.

@@ -171,7 +171,7 @@ extension TilingEngine {
             let cell = plateLedger.cells[id],
             let frame = plateLedger.openAt[id]
         else { return nil }
-        return PlateOpening.Kept(cell: cell, frame: frame)
+        return PlateOpening.Kept(window: id, cell: cell, frame: frame)
     }
 
     /// Takes the motions the last pass filed.

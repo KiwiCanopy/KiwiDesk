@@ -2119,7 +2119,18 @@ editing here:
   `PlateOpening.frame`; which window opens is the one
   `LayoutContext.plateOpener`, and the overlay draws a plate for
   every plated window the pass did not open, never a focus read
-  of its own. A change between live, parked and open
+  of its own. A focus that opens or folds a plate owes a pass:
+  both focus doors ask the one `focusCrossesPlate` after their
+  other arms, so a pass they already run decides it
+  (`PlateOpenKeepTests` ▸ `focusCrossesThePlate`,
+  `CellPlateWiringNeedleTests` ▸ `focusCrossingPlateRetiles`).
+  An opened window stays where it opened while its cell and
+  size hold: the ledger's `openAt` records an unheld open or a
+  play's target, never a hold's park, and reaches the next pass
+  as `LayoutContext.plateOpened` for its opener alone, never a
+  re-pick (`PlateOpenKeepTests`). An opening covers the least
+  live area, a neighbour's inner gap counted as that neighbour's,
+  then flushes with the usable edges (`PlateOpeningTests`). A change between live, parked and open
   is held on the window's last frame until its plate covers it
   (`TilingEngine+PlateMotion`, the timing `BriefPocketPlan`'s),
   and a window under a hold takes no corroboration probe, since
