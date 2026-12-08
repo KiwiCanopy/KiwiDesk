@@ -185,9 +185,12 @@ struct BorderOrderCensusTests {
                     + " show(plate.panel, over: id) }"
             )
         )
-        // The level is written in the door alone, and an opening
-        // stands under the shelf, never on it.
-        #expect(count(".level = ") == 2)
+        // The level is written in the door and at `make` alone,
+        // read without whitespace so no spacing hides a third, and
+        // an opening stands under the shelf, never on it. Trade: a
+        // compound assignment (`+=`) still passes unseen.
+        let squashed = overlay.filter { !$0.isWhitespace }
+        #expect(squashed.components(separatedBy: ".level=").count == 3)
         #expect(
             overlay.contains(
                 "panel.level = front ? BarPanel.belowShelf : .normal"

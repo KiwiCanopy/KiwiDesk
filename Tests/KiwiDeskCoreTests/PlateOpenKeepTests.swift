@@ -102,8 +102,32 @@ struct PlateOpenKeepTests {
                 size: CGSize(width: 50, height: 50)
             )
         )
+        let sideways = PlateOpening.Kept(
+            window: w1,
+            cell: cell.offsetBy(dx: 40, dy: 0),
+            frame: moved
+        )
+        let wider = PlateOpening.Kept(
+            window: w1,
+            cell: CGRect(
+                origin: cell.origin,
+                size: CGSize(width: cell.width + 40, height: cell.height)
+            ),
+            frame: moved
+        )
+        let taller = PlateOpening.Kept(
+            window: w1,
+            cell: CGRect(
+                origin: cell.origin,
+                size: CGSize(width: cell.width, height: cell.height + 40)
+            ),
+            frame: moved
+        )
         #expect(opened(otherWindow) == fresh)
         #expect(opened(otherCell) == fresh)
+        #expect(opened(sideways) == fresh)
+        #expect(opened(wider) == fresh)
+        #expect(opened(taller) == fresh)
         #expect(opened(otherSize) == fresh)
     }
 

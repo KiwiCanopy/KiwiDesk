@@ -124,6 +124,24 @@ struct CellPlateWiringNeedleTests {
         )
     }
 
+    /// The opening counts a neighbour's gap as its own only if the
+    /// resolve hands the layout's inner gaps on (#3808).
+    @Test("The resolve hands the inner gaps to the opening")
+    func resolveHandsTheGap() throws {
+        let cells = try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent(
+                    "Sources/KiwiDeskCore/Layouts/CellPlates.swift"
+                )
+        ).filter { !$0.isWhitespace }
+        #expect(
+            cells.contains(
+                "gap:CGSize(width:context.gaps.inner.horizontal,"
+                    + "height:context.gaps.inner.vertical)"
+            )
+        )
+    }
+
     @Test("Stop drops every plate and the ledger")
     func stopClears() throws {
         let stop = try flat(
