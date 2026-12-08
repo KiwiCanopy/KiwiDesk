@@ -10,7 +10,6 @@ extension BspPlateFit {
         let id: WindowID
         let windows: [WindowID]
         let run: Set<WindowID>
-        let spent: Set<WindowID>
         let store: (Double) -> Double
 
         private var tolerance: CGFloat { EffectiveSizeBound.matchTolerance }
@@ -67,21 +66,17 @@ extension BspPlateFit {
             }
             let after = plated(BspPlateFit.cells(windows, context), context)
             guard !writes.isEmpty, after[id] == nil,
-                Set(after.keys).isSubset(of: Set(before.keys)),
-                Shape(windows, context) == shape
+                Set(after.keys).isSubset(of: Set(before.keys))
             else { return nil }
             return (writes, context)
         }
 
-        /// Whether `cut`'s far side may give: no run member there and
-        /// the split not yet written for an earlier window.
+        /// Whether `cut`'s far side may give: no run member there.
         private func lends(
             _ cut: BspLayout.SplitOwner,
             edge: BspLayout.SplitEdge
         ) -> Bool {
-            guard !spent.contains(cut.owner), cut.available > 0 else {
-                return false
-            }
+            guard cut.available > 0 else { return false }
             let far = edge == .trailing ? cut.rest : [cut.owner]
             return run.isDisjoint(with: far)
         }
@@ -122,10 +117,10 @@ extension BspPlateFit {
                 return Set(now.keys).subtracting([id])
                     .isSubset(of: Set(before.keys))
             }
-            func fits(_ t: Double) -> Bool {
-                length(in: at(t), horizontal) + tolerance >= need
+            func reaches(_ t: Double, _ target: CGFloat) -> Bool {
+                length(in: at(t), horizontal) + tolerance >= target
             }
-            // Bisection assumes keeping and fitting each flip once
+            // Bisection assumes keeping and reaching each flip once
             // along the move; `finish` re-checks the point it lands on.
             var most = 1.0
             if !keeps(at(1)) {
@@ -138,15 +133,17 @@ extension BspPlateFit {
                 most = low
             }
             guard most > 0 else { return nil }
-            guard fits(most) else {
-                return finish(cut, most, at, keeps)
-            }
-            // The least move that fits, inside what keeps.
+            // The least move that fits, else the least that gives
+            // all `most` gives, so no ratio is stored past the range
+            // the layout draws.
+            let target =
+                reaches(most, need)
+                ? need : length(in: at(most), horizontal)
             var low = 0.0
             var high = most
             while (high - low) * room > Double(tolerance) {
                 let mid = (low + high) / 2
-                if fits(mid) { high = mid } else { low = mid }
+                if reaches(mid, target) { high = mid } else { low = mid }
             }
             return finish(cut, high, at, keeps)
         }

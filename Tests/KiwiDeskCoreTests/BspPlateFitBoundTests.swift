@@ -82,6 +82,20 @@ struct BspPlateFitBoundTests {
         )
     }
 
+    private func plated(
+        _ windows: [WindowID],
+        _ context: LayoutContext
+    ) -> Set<WindowID> {
+        Set(
+            CellPlates.cells(
+                slots: cells(windows, context),
+                windows: windows,
+                parked: [],
+                context: context
+            ).keys
+        )
+    }
+
     @Test("A lender with a floor of its own gives only what fits")
     func leastMoveUnderALendersFloor() throws {
         // The whole move would plate w2, so the search keeps
@@ -117,10 +131,7 @@ struct BspPlateFitBoundTests {
         let windows = [w1, w2, w3, w4]
         let start = context([w1: wide(900)], width: 1400)
         #expect(BspLayout.zones(for: windows, in: start)?.isEmpty ?? true)
-        let writes = fits(windows, start)
-        let after = applying(writes, to: start)
-        #expect(BspLayout.zones(for: windows, in: after)?.isEmpty ?? true)
-        #expect(writes.isEmpty)
+        #expect(fits(windows, start).isEmpty)
     }
 
     @Test("A cut that already fits takes no second write")
@@ -134,26 +145,55 @@ struct BspPlateFitBoundTests {
         #expect(write.owner == w3)
     }
 
-    @Test("A split moves at most once in a pass")
-    func eachSplitOnce() {
-        // w2 and w3 share split 1; w2 borrows first, so w3 cannot
-        // take the same split back.
+    @Test("A later window moves a split again, one write")
+    func laterWindowMovesTheSplitAgain() throws {
+        // w2 and w3 share w1's cut; w3 needs more, so its move
+        // replaces w2's, and both end unplated.
         let windows = [w1, w2, w3]
-        let start = context([w2: tall(420), w3: tall(420)])
-        let owners = fits(windows, start).map(\.owner)
-        #expect(owners == [w2])
+        let start = context([w2: wide(600), w3: wide(650)])
+        #expect(plated(windows, start) == [w2, w3])
+        let writes = fits(windows, start)
+        #expect(writes.map(\.owner) == [w1])
+        #expect(writes.first?.borrower == w3)
+        #expect(plated(windows, applying(writes, to: start)).isEmpty)
     }
 
     @Test("A run lends nothing to a window outside it")
     func runNeverLends() throws {
-        // w2…w5 chain into a run; w1's only cut has it beyond.
+        // w2…w5 chain into a run; w1's only cut has it beyond,
+        // with room the run could give.
         let windows = [w1, w2, w3, w4, WindowID(5)]
-        let start = context([w1: wide(900)])
+        let start = context([w1: wide(700)])
         let zone = try #require(
             BspLayout.zones(for: windows, in: start)?.first
         )
         #expect(!zone.members.contains(w1))
         #expect(zone.members.contains(w2))
         #expect(fits(windows, start).isEmpty)
+    }
+
+    @Test("A partial move stores the ratio the layout draws")
+    func partialMoveStoresTheDrawnRatio() throws {
+        // w4 has no floor, so the whole trailing move keeps; the
+        // layout clamps it at w4's `min_window_size`, and the
+        // stored ratio must stop there too.
+        let windows = [w1, w2, w3, w4]
+        let wide450 = wide(450)
+        let start = context([w3: wide450], floor: 200)
+        let writes = fits(windows, start)
+        let write = try #require(writes.first { $0.owner == w3 })
+        let after = applying(writes, to: start)
+        let cut = try #require(
+            BspLayout.splitOwner(
+                of: w3,
+                horizontal: true,
+                edge: .trailing,
+                windows: windows,
+                in: after
+            )
+        )
+        let drawn = try #require(cells(windows, after)[w3]?.width)
+        let stored = CGFloat(write.ratio) * CGFloat(cut.available)
+        #expect(abs(stored - drawn) <= 2 * EffectiveSizeBound.matchTolerance)
     }
 }

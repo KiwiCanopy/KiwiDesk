@@ -22,15 +22,16 @@ public enum BspPlateFit {
     }
 
     /// The writes that fit `windows`' plated cells, in array order,
-    /// each split at most once. A plated window fits only where its
-    /// floor on the one short axis is its corroborated learned
-    /// minimum (`learnedFloor`, not a single refusal). It takes from
-    /// its trailing cut first, then its leading one, never a run
-    /// member's room: the whole shortfall with no window newly
-    /// plated, or no write. `store` is the ratio store's clamp, which
-    /// a write passes through first. `borrower` limits the fit to
-    /// that window's writes, checked against the context the caller
-    /// writes into.
+    /// one per split: a later window moving a split again replaces
+    /// the earlier write, never re-plating its borrower. A plated
+    /// window fits only where its floor on the one short axis is
+    /// its corroborated learned minimum (`learnedFloor`, not a
+    /// single refusal). It takes from its trailing cut first, then
+    /// its leading one, never a run member's room: the whole
+    /// shortfall with no window newly plated, or no write. `store`
+    /// is the ratio store's clamp, which a write passes through
+    /// first. `borrower` limits the fit to that window's writes,
+    /// checked against the context the caller writes into.
     public static func fits(
         windows: [WindowID],
         in context: LayoutContext,
@@ -48,7 +49,6 @@ public enum BspPlateFit {
             parked: run,
             context: context
         )
-        var spent: Set<WindowID> = []
         var writes: [Write] = []
         for id in windows
         where plated[id] != nil && borrower.map({ $0 == id }) ?? true {
@@ -56,11 +56,11 @@ public enum BspPlateFit {
                 id: id,
                 windows: windows,
                 run: run,
-                spent: spent,
                 store: store
             )
             guard let found = search.fit(in: context) else { continue }
-            spent.formUnion(found.writes.map(\.owner))
+            let owners = Set(found.writes.map(\.owner))
+            writes.removeAll { owners.contains($0.owner) }
             writes += found.writes
             context = found.context
         }
