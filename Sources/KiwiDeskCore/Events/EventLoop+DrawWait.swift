@@ -34,9 +34,9 @@ extension EventLoop {
     }
 
     /// One poll of the waiting windows: SkyLight's level and bounds
-    /// only, no AX message. A window settled on two identical reads
-    /// — or past its cap, marked spent in `transientRetried` — is
-    /// handed to its app's reconcile, whose `track` judges it.
+    /// only, no AX message. A settled window — or one past its cap,
+    /// marked spent in `transientRetried` — is handed to its app's
+    /// reconcile, whose `track` judges it.
     /// Returns whether any window still waits.
     func pollDrawWaits() -> Bool {
         let now = monotonicNow()
@@ -47,11 +47,7 @@ extension EventLoop {
                 bounds: drawWait.readBounds(id)
             )
             let expired = now >= entry.deadline
-            guard expired || reading.settled && reading == entry.last
-            else {
-                drawWait.pending[id]?.last = reading
-                continue
-            }
+            guard expired || reading.settled else { continue }
             if expired {
                 transientRetried[entry.pid, default: []].insert(id)
             }

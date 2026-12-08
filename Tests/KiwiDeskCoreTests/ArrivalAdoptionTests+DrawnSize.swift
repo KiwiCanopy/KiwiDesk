@@ -68,15 +68,13 @@ extension ArrivalAdoptionTests {
         #expect(server.arms == 1)
     }
 
-    /// Two identical reads: one poll never hands over a window
-    /// mid-change.
-    @Test("drawn on two identical reads, it is adopted at once")
+    @Test("drawn by the next poll, it is adopted then")
     func drawnArrivalIsAdopted() {
         let (loop, box, _, server) = drawLoop()
         loop.reconcileOffMain(pid: pid, app: ref)
-        server.bounds = CGRect(x: 0, y: 0, width: 400, height: 300)
         #expect(loop.pollDrawWaits())
         #expect(!box.created.map(\.id).contains(arrivals[0]))
+        server.bounds = CGRect(x: 0, y: 0, width: 400, height: 300)
         #expect(!loop.pollDrawWaits())
         #expect(box.created.map(\.id).contains(arrivals[0]))
     }
@@ -89,7 +87,6 @@ extension ArrivalAdoptionTests {
         loop.reconcileOffMain(pid: pid, app: ref)
         listing.layers[arrivals[0]] = FloatDetection.screenSaverLayer
         server.bounds = CGRect(x: 0, y: 0, width: 1728, height: 1117)
-        _ = loop.pollDrawWaits()
         #expect(!loop.pollDrawWaits())
         #expect(!box.created.map(\.id).contains(arrivals[0]))
         #expect(loop.elements[pid]?[arrivals[0]] == nil)
@@ -102,7 +99,6 @@ extension ArrivalAdoptionTests {
         let (loop, box, _, server) = drawLoop()
         server.bounds = CGRect(x: 9, y: 41, width: 1, height: 1)
         loop.reconcileOffMain(pid: pid, app: ref)
-        _ = loop.pollDrawWaits()
         #expect(loop.pollDrawWaits())
         #expect(!box.created.map(\.id).contains(arrivals[0]))
         server.now += loop.drawWait.cap

@@ -10,11 +10,12 @@ struct DrawWait {
         let pid: pid_t
         let app: AppRef
         let deadline: ContinuousClock.Instant
-        var last: Reading?
     }
 
-    /// One poll's SkyLight answer for a waiting window.
-    struct Reading: Equatable {
+    /// One poll's SkyLight answer for a waiting window. Telegram's
+    /// menu moved level and size in one 8 ms sample, three of three
+    /// (device, 2026-12-08), so one settled read hands it over.
+    struct Reading {
         let level: Int?
         let bounds: CGRect?
 
