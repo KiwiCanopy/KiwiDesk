@@ -17,6 +17,7 @@ public enum APIReference {
             // event namespace, which uses bare `space` for a
             // Space and `desktop` for macOS desktops.
             ("focus_space", "focus_space"),
+            ("focus_spaces", "focus_spaces"),
             ("focus_space_back", "focus_space_back"),
             ("focus_space_forward", "focus_space_forward"),
             ("focus_space_last", "focus_space_last"),

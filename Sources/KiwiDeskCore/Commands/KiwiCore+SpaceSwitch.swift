@@ -16,12 +16,15 @@ extension KiwiCore {
     /// `focus_space`'s switch. `warp: false` is a pointer gesture's
     /// (#1519): the pointer stays where the hand holds it. `step` is
     /// a Space step's direction, which the slide plays (#2592), and
-    /// `scrolled` says the gesture made it (#2971).
+    /// `scrolled` says the gesture made it (#2971). `alsoShowing`
+    /// are Spaces of other areas `focus_spaces` shows in the same
+    /// pass (#3821); the caller checks each has an area of its own.
     func switchSpace(
         to space: SpaceID,
         warp: Bool,
         step: Int? = nil,
-        scrolled: Bool = false
+        scrolled: Bool = false,
+        alsoShowing: [SpaceID] = []
     ) {
         // Who is frontmost BEFORE the switch: the settle uses it
         // to tell "the handoff's activate never landed" (#463)
@@ -40,6 +43,13 @@ extension KiwiCore {
             scrolled: scrolled
         )
         state.workspaces.activate(space)
+        // After the activate, so each lands in its area's shown slot
+        // and only the focus area slides (#3821).
+        for other in alsoShowing {
+            guard let area = state.workspaces.placement(of: other)
+            else { continue }
+            state.workspaces.show(other, on: area)
+        }
         logSpaceContents(space)
         spaceSwitchRetile(asSwitch: true, slide: slide)
         // Floats and sticky windows come back above the

@@ -357,6 +357,31 @@ KiwiDesk.focus_space(2)
 KiwiDesk.focus_space("mail")
 ```
 
+### focus_spaces
+
+:::unreleased
+**Expects:** a table of space identifiers, each laying out in an
+area of its own, and optionally the one of them to focus. From
+the CLI, one space per argument.
+
+**Does:** shows every listed space in its area in one switch: one
+layout pass, one `space_change` event and one step of each
+area's history. The focus goes to the named space, else to the
+listed space in the focused area, else to the first listed. Only
+the focused space's area plays the
+[Space transition](#set_space_transition).
+
+It refuses a list naming an unknown space, two spaces in one
+area, or a space on no connected screen, and switches nothing.
+:::
+
+**Example:**
+
+```lua
+KiwiDesk.focus_spaces({ 1, 5 })
+KiwiDesk.focus_spaces({ "mail", "chat" }, "chat")
+```
+
 ### focus_space_previous / focus_space_next
 
 **Expects:** nothing.

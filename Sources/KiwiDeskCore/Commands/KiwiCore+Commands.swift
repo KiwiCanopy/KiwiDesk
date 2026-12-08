@@ -32,6 +32,8 @@ extension KiwiCore {
             return focusWindowRecordingFlight(args)
         case "focus_space":
             return focusSpace(args)
+        case "focus_spaces":
+            return focusSpaces(args)
         case "focus_space_back":
             return focusSpaceInHistory(by: -1)
         case "focus_space_forward":
