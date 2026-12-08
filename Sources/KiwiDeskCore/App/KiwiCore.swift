@@ -207,8 +207,7 @@ public final class KiwiCore {
     /// The key code typing a letter here (#3599); tests pin US.
     var keyCodeTyping: (String) -> UInt32? = LayoutKeyGlyph.keyCode
 
-    /// The intent ledgers; each type's doc carries its argument
-    /// (#482/#483, #1007, #1150, #1599, #1875, #2478).
+    /// The intent ledgers; each type's doc argues it (#482…#2478).
     let moveLatch = MoveIntentLatch()
     let followFocus = FollowFocusIntent()
     let pendingSpace = PendingSpaceAssignment()
@@ -218,6 +217,7 @@ public final class KiwiCore {
     let arrivals = ArrivalProvenanceDoor()
     let jump = JumpState()
     let layoutHistory = LayoutHistoryLedger()  // #3515
+    let plateFit = PlateFitLedger()  // #3822
     /// The MAIN display's current native Desktop (#888): the binding
     /// authority and the Space memory's key (#1147), never a number.
     var lastDesktop: DesktopKey?

@@ -8,6 +8,26 @@ import Foundation
 /// app's departure (#1207's trace) and stays only where SkyLight
 /// cannot answer.
 extension KiwiCore {
+    /// The hide arm: the same forgetting as a destroy, since the id
+    /// can be reused whether the window closed or its app hid, and
+    /// `.hidden` rather than the timing classifier, a hide being
+    /// explicit like a minimize (#913).
+    func handleWindowHidden(
+        _ id: WindowID,
+        pid: pid_t?,
+        effects: AppliedEffects
+    ) {
+        forgetGoneWindow(id, pid: pid)
+        crash.noteDeparture(closed: false)  // #1385
+        emitWindowDestroyed(
+            id,
+            app: effects.removedWindow?.app,
+            bundleID: effects.removedWindow?.bundleID,
+            space: effects.removedWindow?.space,
+            reason: .hidden
+        )
+    }
+
     /// The destroy arm's tail: classify, file an away entry for
     /// a `vanished` window, and emit. Returns the reason, which
     /// the close-return stand-down reads (#1345).

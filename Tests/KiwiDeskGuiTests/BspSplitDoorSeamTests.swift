@@ -4,7 +4,9 @@ import Testing
 /// BSP's per-split ratios (#3672) have one resolver, one writer and
 /// one lifecycle: every ratio door takes its split from
 /// `BspLayout.splitOwner` through `bspSplit(of:)`, writes it through
-/// `writeCappedBspSplit` alone, and a window's re-key and end reach
+/// `writeCappedBspSplit` alone — save the plate fit's borrow, which
+/// stores the drawn ratio through `writeBspSplit` (#3822) — and a
+/// window's re-key and end reach
 /// the store at each door that ends or re-keys a window. A door
 /// resolving a split of its own, or writing the shared ratio beside
 /// `writeSharedBspRatio`, moves a split the resize did not name; a
@@ -28,18 +30,21 @@ struct BspSplitDoorSeamTests {
 
     @Test("one resolver, one split writer, one shared writer")
     func doorsHaveOneHome() throws {
-        // The resolver's declaration and `splits(of:)`, then the one
-        // KiwiCore reader.
+        // The resolver's declaration and `splits(of:)`, the one
+        // KiwiCore reader, and the plate fit's search (#3822).
         #expect(
             try census("splitOwner(") == [
                 "BspLayout+Owner.swift": 2,
                 "KiwiCore+ResizeBspSplit.swift": 1,
+                "BspPlateFit+Search.swift": 1,
             ]
         )
+        // The capped writer's leaf and the borrow's uncapped write.
         #expect(
             try census("writeBspSplit(") == [
                 "KiwiCore+SessionRatioWrite.swift": 1,
                 "KiwiCore+ResizeBspSplit.swift": 1,
+                "KiwiCore+PlateFit.swift": 1,
             ]
         )
         for needle in ["writeSplitRatioH(", "writeSplitRatioV("] {

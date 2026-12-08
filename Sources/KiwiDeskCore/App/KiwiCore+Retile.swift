@@ -63,6 +63,7 @@ extension KiwiCore {
         // A retire here names what it changed, a follow's two (#3063).
         refillVision(retiling: false)  // #3064
         let retired = retireEndedFills()  // #2448
+        fitOpenedPlates()  // #3822, ahead of the motion it arms
         armPlateMotion()  // #3808
         // Ambient motion waits for the hand to rest (#804): the pass
         // is owed and re-run then; state, bars and rings move now.

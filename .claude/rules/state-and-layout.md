@@ -2100,7 +2100,8 @@ editing here:
   left on the issued frames, #934).
   **In a layout that plates — the one
   `CellPlates.applies(to:)` — an app's minimum never moves a
-  cut, a count, a ratio or a track (#3808)**: every reader of
+  cut, a count, a ratio or a track (#3808), save BSP's borrow
+  below (#3822)**: every reader of
   the shape or the sizing there — BSP's count trigger and chain
   thickness, a run's plan (`RunZone`), Grid's cap and track
   floors, Track's `geometricCap` and track-floor heal, and the
@@ -2152,6 +2153,43 @@ editing here:
   `rekeyPlate` and the recording pass's `sweepPlates` reach
   (`PlateLedgerTests`); the engine's gone, rekey and stash
   paths call the first two.
+  **BSP's one exception is the borrow (#3822)**: a plated cell
+  takes spare room across the nearest cut on each side of its
+  short axis, trailing first, through `BspPlateFit`, written as
+  each moved split's session ratio; a cut beyond those two never
+  moves, and no move changes the layout's splits or run
+  (`BspPlateFit.Shape`, `BspPlateFitBoundTests`). That is the
+  borrow's cap, read off the laid-out result, so it is the one
+  ratio door that writes through `writeBspSplit` and never
+  `writeCappedBspSplit`, whose clamp would store a ratio past
+  what the layout draws. A new
+  borrow shape owes a ruling on #3822. It runs only
+  at a tiled-arrangement change. An event fits in
+  `KiwiCore.handle` only where its retile runs, ahead of it
+  (`fitPlates(after:…)`, the Spaces it leaves read before the
+  fold); an act wraps its write in `fittingPlates`, which fits
+  only Spaces whose tiled members changed, so a reorder fits
+  nothing. Every fit files its Spaces in
+  `PlateFitLedger.eventFits`, which the event's rebase
+  carries, so a fit by an act inside a handler joins the step
+  too. The fit reads the provenance `handle` resolved and waits
+  on no hold: it is no `settleArrival` consumer, and an arrival
+  whose create trails it fits at the next change, which is the
+  accepted residue, never a precedent for skipping that arm. A
+  new window's open owes one late fit, filed by `oweOpenFit` in
+  `PlateFitLedger.opens` and paid by `fitOpenedPlates` at the
+  head of every retile outside a user act's undo step, while the
+  open's settle lasts and its Space's tiled order, session
+  sizing and top undo step stand; a door that should
+  void it changes one of those, never the ledger beside it
+  (`BspPlateFitOpenTests`). A subrole or overlay change fits
+  nothing (`PlateFitWiringNeedleTests` ▸
+  `subroleAndOverlayNeverFit`). A new door that changes a
+  Space's tiled set joins one of those, and a door that must not
+  fit — a reveal, a re-track, a swap or `fileTrade`, a profile
+  apply, a resize — calls neither (`PlateFitWiringNeedleTests`
+  counts the callers; `BspPlateFitEventTests`,
+  `BspPlateFitActTests`, `BspPlateFitUndoTests`).
   Outside those layouts — Floating and Scrolling — a SIZING
   reader (`plannedMinSize`) reads a window no smaller than its
   least refusal: the least answer among its entries that

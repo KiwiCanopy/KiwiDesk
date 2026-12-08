@@ -31,6 +31,12 @@ extension SnapshotStoreCensusTests {
             (.behind, "a plate motion's hold, ended with its play"),
         "tiler.plateLedger.issued":
             (.behind, "the frame a pass last issued, re-read each pass"),
+        "plateFit.eventFits":
+            (.behind, "the Spaces one event fitted, reset per event"),
+        "plateFit.satAtFit":
+            (.behind, "whether a fit found its history sitting"),
+        "plateFit.opens":
+            (.behind, "an open's owed fit, lapsing in seconds (#3822)"),
         "state.userFloated":
             (.stop, "a float set by hand, which the scan cannot see"),
         "state.stickyReachOverrides":
@@ -133,6 +139,8 @@ extension SnapshotStoreCensusTests {
             (.behind, "which window was focused last (#1840); a residue"),
         "state.closedDepartures":
             (.behind, "a close's mark, consumed at the next arrival"),
+        "state.hiddenDepartures":
+            (.behind, "a hide's mark, consumed at the next arrival"),
         "state.titledRulePending":
             (
                 .behind,

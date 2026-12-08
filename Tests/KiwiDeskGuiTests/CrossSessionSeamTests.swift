@@ -100,8 +100,8 @@ struct CrossSessionSeamTests {
         let found = try counts(of: "crash.noteDeparture(")
         #expect(
             found == [
-                "KiwiCore+GoneReason.swift": 1,
-                "KiwiCore+Events.swift": 1,
+                // The gone handler and the hide arm's handler.
+                "KiwiCore+GoneReason.swift": 2,
                 "KiwiCore+PreFold.swift": 1,
             ]
         )
@@ -132,8 +132,14 @@ struct CrossSessionSeamTests {
         )
         #expect(
             events[hide.upperBound..<next.lowerBound]
-                .contains("crash.noteDeparture(closed: false)")
+                .contains("handleWindowHidden(")
         )
+        let hidden = try SourceScan.functionBody(
+            of: "handleWindowHidden",
+            in: "KiwiCore+GoneReason.swift",
+            under: "App"
+        )
+        #expect(hidden.contains("crash.noteDeparture(closed: false)"))
         #expect(events.contains("prepareAppExit(pid)"))
         #expect(events.contains("goneReason = handleWindowGone("))
     }
