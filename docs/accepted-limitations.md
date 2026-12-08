@@ -388,18 +388,18 @@ show the wrong window of an edge pile for the length of its slide,
 until the restack at the end of it
 ([#2985](https://github.com/KiwiCanopy/KiwiDesk/issues/2985)).
 Moving a window out of the Space, closing a window that does not hold
-the focus, hiding an app, moving the focus from a float onto the row
-or changing the slot size or anchor can leave it there until the row
-next moves, and a pile showing only a strip can show a window other
+the focus, hiding an app, a window returning from another Desktop
+with the focus, moving the focus from a float onto the row or changing
+the slot size or anchor can leave it there until the row next moves, and a pile showing only a strip can show a window other
 than the next one. KiwiDesk keeps only the windows that show in order,
 since raising every buried window took longer than the time a restack
 is given. A float you focus while the row settles has the other floats
 raised once it comes to rest.
 
 :::unreleased
-A new window that opens with the focus and moves the row restacks it
-once the row comes to rest, as a focus step does, so it no longer
-leaves the wrong pile window showing
+When a new window opens with the focus and moves the row, KiwiDesk
+restacks the row once it comes to rest, as after a focus step, so the
+right pile window shows
 ([#3024](https://github.com/KiwiCanopy/KiwiDesk/issues/3024)).
 :::
 

@@ -1676,7 +1676,10 @@ editing here:
   grant records the focus it took in `AppliedEffects.focusBefore`,
   which the arm hands `scrollFocusMoveOwesRestore`, owing the float
   raise a focused close owes (`ZOrderScrollingArrivalArmTests`). A
-  grant elsewhere in the fold records nothing, so it arms nothing.
+  fold arm that grants an arrival the focus records `focusBefore`
+  only where its arrival owes this arm, and one that owes none, as
+  the #1207 return does, states its residue in
+  `docs/accepted-limitations.md`.
   **The deferred focus raise pays ahead of the restore in
   `tiledPlaneCameToRest`, and the drain waits on it through
   `ZOrderDrain.front`**, since a quiet raise cannot beat the old

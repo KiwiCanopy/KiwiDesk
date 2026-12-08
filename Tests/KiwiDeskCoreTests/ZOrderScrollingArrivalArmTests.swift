@@ -146,8 +146,10 @@ struct ZOrderScrollingArrivalArmTests {
         core.pendingZOrderRestore = false
         core.deferred.cancel(.floatRaise)
         try startDummyPan(core)
+        let before = offset(core)
         core.handle(.windowCreated(window(8)))
         #expect(core.focusedWindowID == WindowID(8))
+        #expect(offset(core) != before)
         #expect(!core.pendingZOrderRestore)
         core.deferred.cancel(.floatRaise)
         core.tiler.animation.cancelAll(snapToTargets: false)

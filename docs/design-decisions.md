@@ -3942,6 +3942,13 @@ cannot fully fit still underlaps its neighbour, so the restore would
 stay. The traded cost is in
 [Accepted limitations](accepted-limitations.md).
 
+:::unreleased
+*Amended (#3024).* A new window that opens with the focus and moves
+the row is a door of its own: the create fold moves the focus before
+the window's report, so the report reads no move, and the arrival
+arms the restore after its own retile.
+:::
+
 **Monocle hides by z-order, and `park` is the opt-in for
 bodies the stack shows through (#881).** The default `stack`
 hides the unfocused members entirely behind the focused window
