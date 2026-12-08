@@ -6,6 +6,30 @@ import CoreGraphics
 /// staying nearest its cell — so it grows toward screen edges and
 /// other plates first. Pure; frames are AX coordinates.
 public enum PlateOpening {
+    /// Where a window stood open, and the cell it opened from.
+    public struct Kept: Equatable, Sendable {
+        public var cell: CGRect
+        public var frame: CGRect
+
+        public init(cell: CGRect, frame: CGRect) {
+            self.cell = cell
+            self.frame = frame
+        }
+
+        /// Whether the open frame still answers: the same cell,
+        /// and the window still opens at the same size.
+        public func holds(_ cell: CGRect, _ size: CGSize) -> Bool {
+            let t = EffectiveSizeBound.matchTolerance
+            func near(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) <= t }
+            return near(self.cell.minX, cell.minX)
+                && near(self.cell.minY, cell.minY)
+                && near(self.cell.width, cell.width)
+                && near(self.cell.height, cell.height)
+                && near(frame.width, size.width)
+                && near(frame.height, size.height)
+        }
+    }
+
     public static func frame(
         cell: CGRect,
         size: CGSize,

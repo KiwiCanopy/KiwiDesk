@@ -94,6 +94,7 @@ extension TilingEngine {
         // Space's focus on a screen they left (#3808).
         if context.focused == state.workspaces.lastFocused {
             context.plateOpener = context.focused
+            context.plateOpened = context.focused.flatMap(openedPlate)
         }
         if follows { context.gaps = .none }
         return (space, tiled, context)

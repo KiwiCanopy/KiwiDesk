@@ -156,6 +156,18 @@ extension TilingEngine {
         return cellPlates.values.lazy.compactMap { $0[id] }.first
     }
 
+    /// Where `id` stood open last pass, with the cell it opened
+    /// from, while no hold stands on it; nil otherwise. The next
+    /// pass keeps that frame while the cell holds (#3808).
+    func openedPlate(_ id: WindowID) -> PlateOpening.Kept? {
+        guard plateLedger.states[id] == .opened,
+            plateLedger.holds[id] == nil,
+            let cell = plateLedger.cells[id],
+            let frame = plateLedger.issued[id]
+        else { return nil }
+        return PlateOpening.Kept(cell: cell, frame: frame)
+    }
+
     /// Takes the motions the last pass filed.
     func takePlateMotions() -> [PlateMotion] {
         defer { plateLedger.motions = [] }
