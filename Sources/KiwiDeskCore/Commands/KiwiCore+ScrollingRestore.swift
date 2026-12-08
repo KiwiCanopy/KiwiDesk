@@ -129,6 +129,55 @@ extension KiwiCore {
         scheduleScrollingZOrderRestoreIfOverflowing()
     }
 
+    /// The arrival's arm (#3024), read after the fold and ahead of the
+    /// arrival retile; the returned arm runs after that retile. Only a
+    /// new window's grant records the focus it took, so its report asks
+    /// of no move and this is the one ask; a return, a grant into a
+    /// focusless Space and a background arrival take none.
+    func arrivalScrollArm(
+        _ id: WindowID,
+        effects: AppliedEffects
+    ) -> (() -> Void)? {
+        guard let previous = effects.focusBefore,
+            focusedWindowID == id
+        else { return nil }
+        let offsetBefore = activeSpace?.scrollRest?.offset
+        let previousUnraised = leftWindowOwesRaise(previous)
+        return { [self] in
+            afterSwitchResync { [self] in
+                armArrivalScrollMove(
+                    id,
+                    from: previous,
+                    offsetBefore: offsetBefore,
+                    previousUnraised: previousUnraised
+                )
+            }
+        }
+    }
+
+    /// The fold moved the focus, so no focus raise lifts the floats
+    /// back over the restore: the arm owes them that raise, as a
+    /// focused close does (`armCloseReturnRestack`).
+    private func armArrivalScrollMove(
+        _ id: WindowID,
+        from previous: WindowID,
+        offsetBefore: CGFloat?,
+        previousUnraised: Bool
+    ) {
+        guard focusedWindowID == id,
+            !eventLoop.isWithinSpaceSwitchGrace(now: wallClock()),
+            scrollFocusMoveOwesRestore(
+                to: id,
+                from: previous,
+                offsetBefore: offsetBefore,
+                previousUnraised: previousUnraised
+            ),
+            scheduleScrollingZOrderRestoreIfOverflowing()
+        else { return }
+        onLog("arrival: w\(id.raw) moved the row — z-order restore")
+        raiseFloatsAbove(afterFocusing: id)
+    }
+
     /// Whether the row now shows a window nothing raised, past the
     /// one the focus just left, whose order a whole-row restore no
     /// longer keeps. Nil `previous` asks of every shown window, as

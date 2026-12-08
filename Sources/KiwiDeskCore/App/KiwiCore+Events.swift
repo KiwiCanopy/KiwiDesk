@@ -76,6 +76,7 @@ extension KiwiCore {
         var newlyCreatedWindow: WindowID? = nil
         var launchFollow: (WindowID, LaunchFollowIntent.Claim)? = nil
         var sentAway = false
+        var arrivalArm: (() -> Void)? = nil  // #3024
         var goneReason: WindowGoneReason? = nil
         // A settled monitor change takes its own one retile (#1612).
         var settleRetiles = false
@@ -129,9 +130,8 @@ extension KiwiCore {
                 provenance: provenance,
                 effects: effects
             )
-            // #1010: narrate the cross-screen arrival, the
-            // one resolution a device trace cannot read off
-            // the membership alone.
+            // #1010: narrate the cross-screen arrival, which a
+            // device trace cannot read off the membership.
             if let rehomed = effects.rehomedToScreenSpace {
                 onLog(
                     "arrival: w\(window.id.raw) came back on "
@@ -160,6 +160,7 @@ extension KiwiCore {
                 effects: effects
             ).map { (window.id, $0) }
             sentAway = moveQuietArrival(window, provenance: provenance)
+            arrivalArm = arrivalScrollArm(window.id, effects: effects)
             // #1362: the snapshot frame the restore could not set
             // on an untracked window, seeded before the arrival
             // retile below delivers it.
@@ -322,6 +323,7 @@ extension KiwiCore {
                     retile(newlyCreatedWindow: newlyCreatedWindow)
                 }
             }
+            arrivalArm?()
         } else if crossedScreenCover(event, before: preEventFrame) {
             // Every reader of the verdict, since no retile runs
             // (#1787, #1788) — and the subrole re-read, since a

@@ -1670,9 +1670,13 @@ editing here:
   owes. **A door that keeps the focus arms nothing**: a restore ends
   in a focus re-assert, and under a tiled focus owes no float raise
   (#936, #418), so it states its residue in
-  `docs/accepted-limitations.md`. A window arriving with the focus
-  states it too: its fold moved the focus, so the report asks of no
-  move.
+  `docs/accepted-limitations.md`. **A new window arriving with the
+  focus arms through `arrivalScrollArm`** (#3024): its fold moved the
+  focus, so the report asks of no move, and the fold's new-window
+  grant records the focus it took in `AppliedEffects.focusBefore`,
+  which the arm hands `scrollFocusMoveOwesRestore`, owing the float
+  raise a focused close owes (`ZOrderScrollingArrivalArmTests`). A
+  grant elsewhere in the fold records nothing, so it arms nothing.
   **The deferred focus raise pays ahead of the restore in
   `tiledPlaneCameToRest`, and the drain waits on it through
   `ZOrderDrain.front`**, since a quiet raise cannot beat the old
