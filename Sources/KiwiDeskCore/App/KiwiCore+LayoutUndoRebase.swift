@@ -17,6 +17,7 @@ extension KiwiCore {
     }
 
     func layoutUndoFold(for event: KiwiEvent) -> LayoutUndoFold? {
+        plateFit.eventFits = []  // every event starts clean
         switch event {
         case .windowCreated, .windowDestroyed, .appTerminated: break
         default: return nil
@@ -35,8 +36,7 @@ extension KiwiCore {
     func rebaseLayoutUndo(
         _ fold: LayoutUndoFold?,
         effects: AppliedEffects,
-        gone: WindowGoneReason?,
-        fitted: Set<SpaceID> = []
+        gone: WindowGoneReason?
     ) {
         guard let fold, layoutHistory.pending == nil else { return }
         let after = layoutArrangements()
@@ -90,8 +90,9 @@ extension KiwiCore {
             })
         else { return }
         history.rebase(rebase)
-        // A plate fit's split is part of the open or close (#3822).
-        for space in fitted {
+        // A plate fit's split is part of the open or close (#3822),
+        // the event's own and any act's inside its handler.
+        for space in plateFit.eventFits {
             if let live = after[space] {
                 history.carrySizing(space, to: live)
             }

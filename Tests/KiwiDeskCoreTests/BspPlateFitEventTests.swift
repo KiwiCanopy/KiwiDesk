@@ -181,4 +181,64 @@ struct BspPlateFitEventTests {
         core.handle(.windowDestroyed(w3, wasMinimized: false))
         #expect(plated(core) == [w2])
     }
+
+    @Test("a hide's mark follows a re-key")
+    func hideMarkFollowsRekey() {
+        let core = makeCore([1, 2])
+        core.state.apply(.windowHidden(w2))
+        core.state.rekey(w2, to: WindowID(9))
+        #expect(!core.state.hiddenDepartures.contains(w2))
+        #expect(core.state.hiddenDepartures.contains(WindowID(9)))
+    }
+
+    @Test("leaving full screen fits")
+    func fullscreenExitFits() {
+        guard NSScreen.main != nil else { return }
+        let core = makeCore([1, 2])
+        #expect(plated(core) == [w2])
+        core.state.apply(.windowFullscreenChanged(w2, isFullscreen: true))
+        core.handle(.windowFullscreenChanged(w2, isFullscreen: false))
+        #expect(plated(core).isEmpty)
+    }
+
+    @Test("a reconcile's float flip fits, either way")
+    func floatFlipFits() {
+        guard NSScreen.main != nil else { return }
+        let core = trio()
+        core.handle(.windowFloatChanged(w3, isFloating: true))
+        #expect(plated(core).isEmpty)
+        let back = makeCore([1, 2])
+        back.state.apply(.windowFloatChanged(w2, isFloating: true))
+        back.handle(.windowFloatChanged(w2, isFloating: false))
+        #expect(plated(back).isEmpty)
+    }
+
+    @Test("an app's exit fits")
+    func appExitFits() {
+        guard NSScreen.main != nil else { return }
+        let core = makeCore([1, 2])
+        let other = ManagedWindow(id: w3, pid: 2, appName: "B")
+        core.state.apply(.windowCreated(other))
+        #expect(plated(core) == [w2])
+        core.handle(.appTerminated(pid: 2))
+        #expect(plated(core).isEmpty)
+    }
+
+    @Test("a Space not placed as BSP fits nothing")
+    func otherLayoutFitsNothing() {
+        guard NSScreen.main != nil else { return }
+        let core = trio()
+        core.state.workspaces.withSpace(one) { $0.mode = .stack }
+        core.handle(.windowDestroyed(w3, wasMinimized: false))
+        #expect(core.sessionRatios(of: one).bspSplits == nil)
+    }
+
+    @Test("a hidden window's destroy spends its mark")
+    func destroySpendsTheHideMark() {
+        let core = makeCore([1, 2])
+        core.state.apply(.windowHidden(w2))
+        #expect(core.state.hiddenDepartures.contains(w2))
+        core.state.apply(.windowDestroyed(w2, wasMinimized: false))
+        #expect(!core.state.hiddenDepartures.contains(w2))
+    }
 }

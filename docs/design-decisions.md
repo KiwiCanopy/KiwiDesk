@@ -4474,6 +4474,13 @@ crossing moves the window mid-gesture. Focus, the viewport and a
 Maximize stay out, each owned by doors of its own. It never takes
 `⌘Z`, which belongs to the focused app.
 
+:::unreleased
+*Amended (#3822):* a BSP plate fit the event or its handler made
+is no write beyond the window list: the rebased step carries its
+split, on the undo and the redo side alike, so the history still
+sits where the fold left it.
+:::
+
 The pair is seeded on the key that types Z on the active layout
 (#3599, owner 2026-11-24), the one default placed by letter: every
 other default keeps the key-code position *The keypad's ten digits
@@ -5865,10 +5872,11 @@ its app accepts. (`SplitCeilingTests`, `SplitCeilingLayoutTests`,
 `SplitCeilingShareTests`)
 
 :::unreleased
-*Amended (#3808):* a floor writes no store either; a cell too
-small for its window's minimum shows a cell plate (*An app's
+*Amended (#3808):* a floor writes no store at draw time; a cell
+too small for its window's minimum shows a cell plate (*An app's
 minimum plates a cell, never moves a cut*), so neither bound
-moves the user's split.
+moves the user's split as it draws. BSP's borrow at a membership
+change is the one write (#3822, in that entry).
 :::
 
 **[Principle]**
@@ -5969,7 +5977,8 @@ moves a cut*). The #2907 stand-down stays for the weight heal
 
 **An app's minimum plates a cell, never moves a cut (#3808).**
 In BSP, Stack, Track and Grid the shape — every cut, ratio, count
-and track — follows the stored sizing and `min_window_size` alone.
+and track — follows the stored sizing and `min_window_size` alone,
+save BSP's borrow across one split at a membership change (below).
 A cell smaller than its window's own minimum on either axis shows
 a **cell plate** instead: a solid panel in KiwiShelf's Fill with the
 app's icon and the window's title, the icon alone on a narrow
@@ -6001,7 +6010,8 @@ visible retiles — place, refusal, settle probe, corroboration
 probe, re-cut — with the borders following each. With the shape
 fixed, a swap exchanges two cells' contents and nothing else, and
 a learned minimum only decides whether a cell shows its window or
-its plate, for which one refusal is enough. Minimums stay learned
+its plate, for which one refusal is enough; in BSP a corroborated
+one also decides a borrow (below). Minimums stay learned
 per window (`SizeBoundLearner` keys by `WindowID`), so two windows
 of one app never share a floor.
 
@@ -6030,7 +6040,8 @@ app's pixels needs Screen Recording.
 *What stays.* #2542's count trigger, its run and its `+n` marks
 are unchanged. A press in these layouts is clamped at
 `min_window_size` alone and names no app's minimum, and a ratio the
-user resized holds. Floating and Scrolling keep their learned
+user resized holds until a membership change borrows across it
+(below). Floating and Scrolling keep their learned
 floors and refusals, which there decide where the window can go at
 all; Monocle draws one window. Track keeps its ceiling heal (#1488)
 and the split layouts their ceiling slack (#3217): a maximum
@@ -6050,26 +6061,35 @@ borrow a sibling's spare room across the one split that divides
 them: the split moves until the cell holds its window's
 corroborated minimum, and only where that split divides two
 single windows, neither in a run, and the lender keeps its own
-floor — the whole shortfall, or no move. The
-borrow is written as the split's session ratio, so the user's own
-resize moves it and `reset_layout_sizing` drops it. It runs only
-where the tiled arrangement changes — an open, a close, a hide or
-minimize and their returns, a move between Spaces, a float toggle,
-a put-in to the pocket — and never at a Desktop reveal or re-track,
-a swap (the cross-Space trade included), a profile apply or a
-resize, so a cut moves once per change the user made and never
-under one they did not. A swap keeps the cuts as they are, which
-is the #3808 promise; a borrow that would need two splits is left
-plated. An event's borrow joins the layout undo step that event
-rebased (#3601), so undo after an open or close still works; a
-hide's or minimize's leaves the history to its lazy clear. Two
-residues are accepted: an arrival whose create trails it fits at
-the next membership change, and on a host whose create route is
-dead no arrival fits at all, as no arrival reads as created there
-(the late-create residue of #2630). A take-out from the pocket
-adds a float and fits nothing. (`BspPlateFitTests`,
+floor — the whole shortfall, or no move. The borrow is written as
+the split's session ratio, so the user's own resize moves it and
+`reset_layout_sizing` drops it. It runs only where the tiled
+arrangement changes — an open, a close or an app's quit, a hide
+or minimize and their returns, a return from full screen, a move
+between Spaces, a float toggle (the user's or a re-check's), a
+put-in to the pocket — and only ahead of the retile that draws it;
+never at a Desktop reveal or re-track, a swap (the cross-Space
+trade included), a profile apply, a resize, or a subrole or
+overlay change, so a cut moves only where the tiled set changes
+anyway. A borrow that would
+need two splits is left plated. A borrow joins the layout undo
+step the open or close rebased (#3601); a hide's or minimize's
+leaves the history to its lazy clear. A new window's minimum is
+learned only by the asks after its open, so its open owes one late
+fit, paid when that floor corroborates inside the open's settle
+(the follow's drain window) and only while no other change to the
+Space's tiled set and no resize of its sizing came since: a cut
+moving seconds later, under a settled layout, is the move this
+entry rules out. Residues accepted: a floor learned past that
+settle, or after such a change, plates until the next membership
+change; so does an arrival whose create trails it; a host with no create
+route fits no new window's open, since the fit takes only a
+reported create as an open; and after an in-place restart a hide's
+return reads as a reveal and fits nothing. A take-out from the
+pocket adds a float and fits nothing. (`BspPlateFitTests`,
 `BspPlateFitEventTests`, `BspPlateFitActTests`,
-`BspPlateFitUndoTests`, `PlateFitWiringNeedleTests`)
+`BspPlateFitUndoTests`, `BspPlateFitOpenTests`,
+`PlateFitWiringNeedleTests`)
 
 *Retired with it:* the split floor heal and its once-per-episode
 unfit pill (#934/#1430, amended by #3672 and #3790), #3794's

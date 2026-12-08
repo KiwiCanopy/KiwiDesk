@@ -76,11 +76,12 @@ struct PlateFitWiringNeedleTests {
                 "KiwiCore+PocketWindow.swift": 1,
                 "KiwiCore+PocketNamed.swift": 1,
                 "KiwiCore+PlateFit.swift": 2,
+                "KiwiCore+PlateFitOpen.swift": 1,
             ]
         )
     }
 
-    @Test("The handler fits ahead of its retile and tells the rebase")
+    @Test("The handler fits only ahead of its retile")
     func handlerFitsBeforeRetile() throws {
         let handle = try body(
             "handle",
@@ -91,8 +92,11 @@ struct PlateFitWiringNeedleTests {
             of: "letleaving=plateFitLeaving(of:event)"
         )
         let fold = handle.range(of: "leteffects=state.apply(event)")
-        let fit = handle.range(of: "letfitted=fitPlates(after:event,")
-        let retile = handle.range(of: "letwillRetile=")
+        // Gated on the verdict, so a deferred retile fits nothing.
+        let fit = handle.range(of: "ifwillRetile{fitPlates(after:event,")
+        let retile = handle.range(
+            of: "retile(newlyCreatedWindow:newlyCreatedWindow)"
+        )
         #expect(leaving != nil && fold != nil && fit != nil)
         #expect(retile != nil)
         if let leaving, let fold, let fit, let retile {
@@ -100,7 +104,24 @@ struct PlateFitWiringNeedleTests {
             #expect(fold.lowerBound < fit.lowerBound)
             #expect(fit.lowerBound < retile.lowerBound)
         }
-        #expect(handle.contains("fitted:fitted)"))
+    }
+
+    @Test("Every fit reaches the event's rebase through the ledger")
+    func fitsReachTheRebase() throws {
+        let fit = try flat("App/KiwiCore+PlateFit.swift")
+        #expect(fit.contains("plateFit.eventFits.formUnion(fitted)"))
+        let rebase = try body(
+            "rebaseLayoutUndo",
+            in: "KiwiCore+LayoutUndoRebase.swift",
+            under: "App"
+        )
+        #expect(rebase.contains("forspaceinplateFit.eventFits{"))
+        let fold = try body(
+            "layoutUndoFold",
+            in: "KiwiCore+LayoutUndoRebase.swift",
+            under: "App"
+        )
+        #expect(fold.contains("plateFit.eventFits=[]"))
     }
 
     @Test("A move fits around its filing; a restore and a trade do not")
@@ -145,5 +166,31 @@ struct PlateFitWiringNeedleTests {
         if let fit, let retile {
             #expect(fit.lowerBound < retile.lowerBound)
         }
+    }
+
+    @Test("Every pass pays an open's late fit before its motion")
+    func retilePaysTheOpenFirst() throws {
+        let retile = try body(
+            "retile",
+            in: "KiwiCore+Retile.swift",
+            under: "App"
+        )
+        let pay = retile.range(of: "fitOpenedPlates()")
+        let motion = retile.range(of: "armPlateMotion()")
+        #expect(pay != nil && motion != nil)
+        if let pay, let motion {
+            #expect(pay.lowerBound < motion.lowerBound)
+        }
+    }
+
+    @Test("A subrole or overlay change fits nothing")
+    func subroleAndOverlayNeverFit() throws {
+        // The whole file: no arm anywhere in the fit names either.
+        let fit = try flat("App/KiwiCore+PlateFit.swift")
+        #expect(fit.contains("case.windowFullscreenChanged(letid,false)"))
+        #expect(fit.contains("case.windowFloatChanged(letid,_)"))
+        #expect(!fit.contains("windowSubroleChanged"))
+        #expect(!fit.contains("windowOverlayChanged"))
+        #expect(fit.contains("default:break"))
     }
 }

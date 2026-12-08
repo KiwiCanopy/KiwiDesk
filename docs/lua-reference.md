@@ -6521,9 +6521,16 @@ In BSP, the line is `min_window_size` thick across, taken from the
 split before it, and that split keeps the ratio you gave it above
 that.
 
-An app's own minimum never changes a layout's shape: in BSP,
+An app's own minimum never changes a layout's shape at a swap: in
 Stack, Track and Grid no split, ratio, track or count moves for
-it, so swapping two windows only exchanges them. A window whose
+it, and swapping two windows only exchanges them. In BSP, when a
+window opens, closes, hides, minimizes or comes back, leaves full
+screen, moves between Spaces, floats or tiles, or goes into the
+pocket, a plated
+window may take the room it needs from the one window across its
+own split, where that window keeps its own minimum; the split keeps
+that ratio until you resize it or `reset_layout_sizing` clears it
+([#3822](https://github.com/KiwiCanopy/KiwiDesk/issues/3822)). A window whose
 app's minimum its cell cannot hold — in a cell or shown in a
 line — shows a **cell plate** there instead: a panel in KiwiShelf's
 [fill colour](#kiwishelf-colours), drawn opaque, with the app's

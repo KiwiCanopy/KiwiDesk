@@ -2100,7 +2100,8 @@ editing here:
   left on the issued frames, #934).
   **In a layout that plates — the one
   `CellPlates.applies(to:)` — an app's minimum never moves a
-  cut, a count, a ratio or a track (#3808)**: every reader of
+  cut, a count, a ratio or a track (#3808), save BSP's borrow
+  below (#3822)**: every reader of
   the shape or the sizing there — BSP's count trigger and chain
   thickness, a run's plan (`RunZone`), Grid's cap and track
   floors, Track's `geometricCap` and track-floor heal, and the
@@ -2156,11 +2157,25 @@ editing here:
   takes a sibling's spare room across one split through
   `BspPlateFit`, written as that split's session ratio, and only
   at a tiled-arrangement change. An event fits in
-  `KiwiCore.handle` ahead of its retile (`fitPlates(after:…)`,
-  the Spaces it leaves read before the fold), and its Spaces
-  reach `rebaseLayoutUndo`'s `fitted`; an act wraps its write in
-  `fittingPlates`, which fits only Spaces whose tiled members
-  changed, so a reorder fits nothing. A new door that changes a
+  `KiwiCore.handle` only where its retile runs, ahead of it
+  (`fitPlates(after:…)`, the Spaces it leaves read before the
+  fold); an act wraps its write in `fittingPlates`, which fits
+  only Spaces whose tiled members changed, so a reorder fits
+  nothing. Every fit files its Spaces in
+  `LayoutHistoryLedger.plateFits`, which the event's rebase
+  carries, so a fit by an act inside a handler joins the step
+  too. The fit reads the provenance `handle` resolved and waits
+  on no hold: it is no `settleArrival` consumer, and an arrival
+  whose create trails it fits at the next change, which is the
+  accepted residue, never a precedent for skipping that arm. A
+  new window's open owes one late fit, filed by `oweOpenFit` in
+  `PlateFitLedger.opens` and paid by `fitOpenedPlates` at the
+  head of every retile while the open's settle lasts and its
+  Space's tiled set and session sizing stand; a door that should
+  void it changes one of those, never the ledger beside it
+  (`BspPlateFitOpenTests`). A subrole or overlay change fits
+  nothing (`PlateFitWiringNeedleTests` ▸
+  `subroleAndOverlayNeverFit`). A new door that changes a
   Space's tiled set joins one of those, and a door that must not
   fit — a reveal, a re-track, a swap or `fileTrade`, a profile
   apply, a resize — calls neither (`PlateFitWiringNeedleTests`

@@ -116,8 +116,9 @@ Each BSP split keeps its own ratio
 inner window of a nested pair grows and shrinks like any other.
 
 :::unreleased
-In BSP, Stack, Track and Grid an app's minimum no longer shapes
-the layout: a window whose cell is too small for it shows a
+In Stack, Track and Grid an app's minimum no longer shapes the
+layout, and in BSP it shapes it only through the one-split borrow
+below: a window whose cell is too small for it shows a
 [cell plate](lua-reference.md#when-windows-no-longer-fit) and
 is whole on screen only while it has focus, over part of its
 neighbours ([#3808](https://github.com/KiwiCanopy/KiwiDesk/issues/3808)).
@@ -127,6 +128,16 @@ one track fewer, and KiwiDesk's own Settings window, at least
 keep an app whole in its cell, give its layout a
 `min_window_size` the app accepts, or float it with a
 `float_rules` entry.
+
+In BSP a plated window borrows room across its own split only when
+a window opens, closes, hides, minimizes or comes back, leaves full
+screen, or moves, floats, tiles or goes into the pocket, and only
+once its app's minimum is learned. A window that has just opened
+borrows once its minimum is learned within a few seconds of the
+open, while nothing else on the Space changed and no split was
+resized; otherwise it stays plated until the next such change. A
+window with more than one window across its split stays plated
+([#3822](https://github.com/KiwiCanopy/KiwiDesk/issues/3822)).
 
 A **tiled sticky** window's cell plate does not follow the window
 when a Desktop switch carries it along

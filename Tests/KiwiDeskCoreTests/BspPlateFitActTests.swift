@@ -190,4 +190,22 @@ struct BspPlateFitActTests {
         #expect(plated(core) == [w2])
         #expect(!hasSplits(core))
     }
+
+    @Test("marking a pocket window fits")
+    func pocketMarkFits() {
+        guard NSScreen.main != nil else { return }
+        let core = makeCore()
+        core.markAsPocketWindow(w3)
+        #expect(plated(core).isEmpty)
+    }
+
+    @Test("a restore's filing fits nothing")
+    func restoreFilingDoesNotFit() {
+        guard NSScreen.main != nil else { return }
+        let core = makeCore()
+        core.state.workspaces.ensureSpace(two)
+        core.fileMembership(w3, into: two, from: one, restoring: true)
+        #expect(plated(core) == [w2])
+        #expect(!hasSplits(core))
+    }
 }

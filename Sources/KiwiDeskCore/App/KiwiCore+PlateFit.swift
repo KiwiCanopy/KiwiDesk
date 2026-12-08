@@ -2,21 +2,30 @@ import Foundation
 
 /// A plated BSP cell fitted across one split where the tiled
 /// arrangement changes anyway (#3822): a window opened, closed,
-/// hidden, minimized or back from either, moved between Spaces, or
-/// floated, tiled or pocketed. Never at a reveal, a re-track, a
-/// swap, a profile apply or a resize. The ruling is
+/// hidden, minimized or back from either, out of full screen, moved
+/// between Spaces, or floated, tiled or pocketed. Never at a reveal,
+/// a re-track, a swap, a profile apply, a resize, a subrole or an
+/// overlay change. The ruling is
 /// `docs/design-decisions.md` ▸ *An app's minimum plates a cell,
 /// never moves a cut*.
 extension KiwiCore {
     /// Fits each of `spaces` whose windows are placed as BSP and
-    /// answers the Spaces a split moved in. Ahead of the caller's
-    /// own retile, which draws the fit.
+    /// answers the Spaces a split moved in, filed for the event's
+    /// rebase. Ahead of the caller's own retile, which draws the
+    /// fit. `borrower` limits the writes to that window's.
     @discardableResult
-    func fitPlates(in spaces: Set<SpaceID>) -> Set<SpaceID> {
+    func fitPlates(
+        in spaces: Set<SpaceID>,
+        borrower: WindowID? = nil
+    ) -> Set<SpaceID> {
         var fitted: Set<SpaceID> = []
         for id in spaces {
+            // A Space pinned to a gone screen would fit another's.
+            let pinned = state.workspaces.display(of: id)
             guard let space = state.workspaces[id],
                 state.placementMode(of: space) == .bsp,
+                pinned.map({ TilingEngine.screen(for: $0) != nil })
+                    ?? true,
                 let screen = TilingEngine.screen(for: id, in: state)
             else { continue }
             let input = tiler.layoutInput(
@@ -29,7 +38,8 @@ extension KiwiCore {
                 in: input.context,
                 store: Self.storedBspRatio
             )
-            for write in writes {
+            for write in writes
+            where borrower.map({ $0 == write.borrower }) ?? true {
                 writeBspSplit(
                     write.ratio,
                     owner: write.owner,
@@ -41,8 +51,13 @@ extension KiwiCore {
                         + "w\(write.lender.raw) on space \(id)"
                 )
             }
-            if !writes.isEmpty { fitted.insert(id) }
+            if writes.contains(where: { write in
+                borrower.map { $0 == write.borrower } ?? true
+            }) {
+                fitted.insert(id)
+            }
         }
+        plateFit.eventFits.formUnion(fitted)
         return fitted
     }
 
@@ -78,7 +93,8 @@ extension KiwiCore {
     func plateFitLeaving(of event: KiwiEvent) -> Set<SpaceID> {
         let leaving: [WindowID]
         switch event {
-        case .windowDestroyed(let id, _), .windowHidden(let id):
+        case .windowDestroyed(let id, _), .windowHidden(let id),
+            .windowFloatChanged(let id, _):
             leaving = [id]
         case .appTerminated(let pid):
             leaving = state.windows.all.filter { $0.pid == pid }
@@ -93,7 +109,9 @@ extension KiwiCore {
     /// window's arrival or a return from a hide or minimize, a
     /// close, a minimize or a hide, an app's exit. A reveal and a
     /// re-track fit nothing, so an arrival whose create trails it
-    /// waits for the next change.
+    /// waits for the next change. The caller asks only ahead of an
+    /// event retile, which draws the fit.
+    @discardableResult
     func fitPlates(
         after event: KiwiEvent,
         effects: AppliedEffects,
@@ -102,6 +120,7 @@ extension KiwiCore {
         leaving: Set<SpaceID>
     ) -> Set<SpaceID> {
         var spaces: Set<SpaceID> = []
+        var opened: (WindowID, SpaceID)?
         switch event {
         case .windowCreated(let window):
             let isNew = provenance == .created || provenance == .own
@@ -110,7 +129,13 @@ extension KiwiCore {
                 let space = tiledSpace(of: window.id)
             {
                 spaces.insert(space)
+                if isNew { opened = (window.id, space) }
             }
+        case .windowFullscreenChanged(let id, false):
+            spaces = tiledSpace(of: id).map { [$0] } ?? []
+        case .windowFloatChanged(let id, _):
+            // Either way: a float flip leaves or joins the tiled set.
+            spaces = leaving.union(tiledSpace(of: id).map { [$0] } ?? [])
         case .windowDestroyed(_, let wasMinimized):
             if wasMinimized || gone == .closed { spaces = leaving }
         case .windowHidden, .appTerminated:
@@ -118,11 +143,14 @@ extension KiwiCore {
         default:
             break
         }
-        return spaces.isEmpty ? [] : fitPlates(in: spaces)
+        let fitted = spaces.isEmpty ? [] : fitPlates(in: spaces)
+        // Taken after the open's own fit, which it must not void.
+        if let (id, space) = opened { oweOpenFit(id, in: space) }
+        return fitted
     }
 
     /// The Space `id` is a tiled member of, nil for a float.
-    private func tiledSpace(of id: WindowID) -> SpaceID? {
+    func tiledSpace(of id: WindowID) -> SpaceID? {
         guard let home = state.workspaces.space(of: id),
             let space = state.workspaces[home],
             state.effectiveTiledMembers(of: space).contains(id)

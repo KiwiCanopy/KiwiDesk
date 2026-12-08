@@ -290,17 +290,19 @@ extension KiwiCore {
         default:
             break
         }
-        // Ahead of the event retile, which draws it (#3822).
-        let fitted = fitPlates(
-            after: event,
-            effects: effects,
-            provenance: provenance,
-            gone: goneReason,
-            leaving: leaving
-        )
         let willRetile =
             TilingEngine.shouldRetile(after: event)
             && !defersEventRetiles && !settleRetiles
+        // Only ahead of the event retile, which draws it (#3822).
+        if willRetile {
+            fitPlates(
+                after: event,
+                effects: effects,
+                provenance: provenance,
+                gone: goneReason,
+                leaving: leaving
+            )
+        }
         // A paid launch follow's switch retile places the arrival
         // in its Space, so the event retile would only park it.
         let followed = launchFollow.map {
@@ -340,11 +342,6 @@ extension KiwiCore {
             anchorBeforeFold: anchorBeforeFold,
             willRetile: willRetile
         )
-        rebaseLayoutUndo(
-            undoFold,
-            effects: effects,
-            gone: goneReason,
-            fitted: fitted
-        )
+        rebaseLayoutUndo(undoFold, effects: effects, gone: goneReason)
     }
 }

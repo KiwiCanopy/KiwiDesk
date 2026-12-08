@@ -157,23 +157,37 @@ public struct LayoutUndoStacks: Sendable {
         }
     }
 
-    /// Re-tops `space`'s undo step on the sizing `live` carries
+    /// Re-tops `space`'s history on the sizing `live` carries
     /// (#3822): a plate fit the open or close rebase did not replay
-    /// moved a split, and the step's after otherwise names the
-    /// sizing the fit left. Only where the step differs from `live`
-    /// in its sizing alone.
+    /// moved a split, so the undo top's after and the redo top's
+    /// before, which `sits` reads, otherwise name the sizing the fit
+    /// left. Each only where it differs from `live` in sizing alone.
     public mutating func carrySizing(
         _ space: SpaceID,
         to live: SpaceArrangement
     ) {
-        guard case .ready(var top) = candidate(.undo, of: space),
-            var side = top.after[space]
+        carry(.undo, space, to: live, side: \.after)
+        carry(.redo, space, to: live, side: \.before)
+    }
+
+    private typealias StepSide =
+        WritableKeyPath<LayoutStep, [SpaceID: SpaceArrangement]>
+
+    private mutating func carry(
+        _ stack: Stack,
+        _ space: SpaceID,
+        to live: SpaceArrangement,
+        side keyPath: StepSide
+    ) {
+        guard case .ready(var top) = candidate(stack, of: space),
+            var side = top[keyPath: keyPath][space]
         else { return }
         side.sessionSizes = live.sessionSizes
-        guard side == live, top.after[space] != live else { return }
-        pop(.undo, top)
-        top.after[space] = side
-        push(.undo, top)
+        guard side == live, top[keyPath: keyPath][space] != live
+        else { return }
+        pop(stack, top)
+        top[keyPath: keyPath][space] = side
+        push(stack, top)
     }
 
     private func steps(_ stack: Stack) -> [SpaceID: [LayoutStep]] {

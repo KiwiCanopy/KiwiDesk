@@ -141,4 +141,22 @@ struct BspPlateFitUndoTests {
         #expect(plated(core).isEmpty)
         #expect(!core.execute("undo_layout").isSuccess)
     }
+
+    @Test("undo, a close that fits, redo: the swap goes again")
+    func closeFitKeepsRedo() {
+        guard NSScreen.main != nil else { return }
+        let core = makeCore([1, 2, 3])
+        teach(core, w2, axis: "x", floor: 700, asks: [600, 550])
+        #expect(core.execute("swap", args: [.string("right")]).isSuccess)
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(order(core) == [1, 2, 3])
+        // Window 2 beside 1 and 3 on the right: plated, then fitted.
+        #expect(plated(core) == [w2])
+        core.handle(.windowDestroyed(w3, wasMinimized: false))
+        #expect(plated(core).isEmpty)
+        #expect(core.execute("redo_layout").isSuccess)
+        #expect(order(core) == [2, 1])
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(order(core) == [1, 2])
+    }
 }

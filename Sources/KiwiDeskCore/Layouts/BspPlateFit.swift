@@ -3,7 +3,7 @@ import CoreGraphics
 /// A plated BSP window borrowing its neighbour's spare room across
 /// one split, asked only where the layout reshapes anyway: a window
 /// opened, closed or moved in or out (#3822). The plate stays the
-/// last resort; the fit never moves a cut the user is looking at.
+/// last resort; the fit never runs at a swap, a reveal or a resize.
 /// The ruling is `docs/design-decisions.md` ▸ *An app's minimum
 /// plates a cell, never moves a cut*, amended by #3822.
 public enum BspPlateFit {
@@ -64,7 +64,14 @@ public enum BspPlateFit {
                 sideBySide: write.sideBySide
             )
             let after = cells(windows, next)
-            guard holds(id, after, next), holds(write.lender, after, next)
+            // Whole or nothing, on the one plate verdict.
+            let still = CellPlates.cells(
+                slots: after,
+                windows: [id, write.lender],
+                parked: run,
+                context: next
+            )
+            guard still.isEmpty, after[id] != nil, after[write.lender] != nil
             else { continue }
             spent.insert(write.owner)
             writes.append(write)
@@ -93,10 +100,9 @@ public enum BspPlateFit {
         guard shortX != shortY else { return nil }
         let horizontal = shortX
         let need = horizontal ? floor.width : floor.height
-        // A floor a single refusal set is no corroborated minimum.
-        let bound = context.sizeBounds[id]
-        let learned = horizontal ? bound?.minWidth : bound?.minHeight
-        guard learned != nil,
+        // A floor a single refusal set is no corroborated minimum:
+        // `learnedFloor` reads the corroborated one alone.
+        guard
             context.learnedFloor(of: id, horizontal: horizontal)
                 + tolerance >= need,
             let split = BspLayout.splitOwner(
@@ -131,19 +137,6 @@ public enum BspPlateFit {
             borrower: id,
             lender: lender
         )
-    }
-
-    /// Whether `id`'s cell in `slots` holds its `plateFloor`.
-    private static func holds(
-        _ id: WindowID,
-        _ slots: [WindowID: CGRect],
-        _ context: LayoutContext
-    ) -> Bool {
-        guard let cell = slots[id] else { return false }
-        let tolerance = EffectiveSizeBound.matchTolerance
-        let floor = context.plateFloor(of: id)
-        return cell.width + tolerance >= floor.width
-            && cell.height + tolerance >= floor.height
     }
 
     private static func cells(
