@@ -215,15 +215,16 @@ final class CellPlateOverlay {
     }
 
     /// Orders the plate just above its window, so it sits in the
-    /// window's place in the stack, or, for an opening, one level
-    /// above every window, so no raise during the play covers it.
+    /// window's place in the stack, or, for an opening, above every
+    /// window and under the shelf, so no raise during the play
+    /// covers it.
     private func show(
         _ panel: NSPanel,
         over id: WindowID,
         front: Bool = false
     ) {
         guard ordersPanels else { return }
-        panel.level = front ? .floating : .normal
+        panel.level = front ? BarPanel.belowShelf : .normal
         panel.order(.above, relativeTo: front ? 0 : Int(id.raw))
         onOrdered(id)
     }

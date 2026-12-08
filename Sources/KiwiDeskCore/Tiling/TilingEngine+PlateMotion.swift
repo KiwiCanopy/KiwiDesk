@@ -112,7 +112,8 @@ extension TilingEngine {
                 plateLedger.covering[id] = motion.from
             }
             plateLedger.motions.append(motion)
-            plateLedger.openAt[id] = nil
+            // The release pass lands where the plate flew.
+            plateLedger.openAt[id] = motion.kind == .open ? target : nil
             frames[id] = last
         }
         for id in windows { plateLedger.issued[id] = frames[id] }

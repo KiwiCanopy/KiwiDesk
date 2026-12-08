@@ -83,8 +83,8 @@ struct PlateOpeningTests {
         #expect(usable.contains(frame))
     }
 
-    @Test("It keeps a neighbour's gap and grows flush to the edge")
-    func keepsTheGap() {
+    @Test("Between two neighbours it grows flush to the edge")
+    func growsFlushBetweenNeighbours() {
         // Device, 2026-12-08: a 845 pt System Settings in a 409 pt
         // cell between Zen and a Terminal. Eating Zen's gap spared
         // 11 pt of the Terminal; the gap is Zen's, so it grows

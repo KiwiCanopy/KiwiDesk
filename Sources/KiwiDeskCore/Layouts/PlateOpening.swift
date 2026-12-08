@@ -2,8 +2,9 @@ import CoreGraphics
 
 /// Where a plated window opens while it has focus (#3808): at its
 /// own size, holding its cell, inside the usable frame, covering
-/// the least live-window area — a neighbour's gap counted as its
-/// own, so an opening never eats a gap to spare a neighbour —
+/// the least live-window area — a neighbour's gap costing as
+/// much as the neighbour, so sparing one by eating a gap buys
+/// nothing —
 /// then the fewest plates, then flush with the most usable edges,
 /// then nearest its cell. It grows toward screen edges and other
 /// plates first. Pure; frames are AX coordinates.
@@ -128,12 +129,11 @@ public enum PlateOpening {
         var loose: Int
         var distance: CGFloat
 
-        /// Coverage within one square point is a tie: two shifts
+        /// Coverage rounds to whole square points: two shifts
         /// across one span trade equal area, up to rounding.
         static func < (a: Score, b: Score) -> Bool {
-            if abs(a.covered - b.covered) > 1 { return a.covered < b.covered }
-            return (a.plates, a.loose, a.distance)
-                < (b.plates, b.loose, b.distance)
+            (a.covered.rounded(), a.plates, a.loose, a.distance)
+                < (b.covered.rounded(), b.plates, b.loose, b.distance)
         }
     }
 }
