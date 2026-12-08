@@ -55,8 +55,10 @@ final class CellPlateOverlay {
     }
 
     /// Shows a plate for each spec and drops every other, save one
-    /// mid-motion, which its landing settles.
-    func sync(_ specs: [Spec]) {
+    /// mid-motion, which its landing settles. A shown plate moving
+    /// cells slides there over `slide` seconds where motion plays;
+    /// a new one appears in place.
+    func sync(_ specs: [Spec], slide: TimeInterval = 0) {
         wanted = Dictionary(
             specs.map { ($0.window, $0) },
             uniquingKeysWith: { a, _ in a }
@@ -67,6 +69,7 @@ final class CellPlateOverlay {
             plates[id] = nil
         }
         for spec in wanted.values {
+            let shown = plates[spec.window] != nil
             var plate = plates[spec.window] ?? make(spec)
             // An order is a WindowServer round trip (#1962): only a
             // plate new or changed takes one.
@@ -78,7 +81,11 @@ final class CellPlateOverlay {
             }
             plates[spec.window] = plate
             guard playing[spec.window] == nil else { continue }
-            place(plate.panel, at: spec.frame)
+            if shown, slide > 0, playsMotion {
+                slideTo(plate.panel, spec.frame, slide)
+            } else {
+                place(plate.panel, at: spec.frame)
+            }
             if needsOrder { show(plate.panel, over: spec.window) }
         }
     }
@@ -206,6 +213,21 @@ final class CellPlateOverlay {
             title: spec.title,
             image: icon(spec.pid),
             fill: NSColor(kiwiFill: spec.fill).withAlphaComponent(1)
+        )
+    }
+
+    /// Moves a shown plate to `frame` with the windows' relayout.
+    private func slideTo(
+        _ panel: NSPanel,
+        _ frame: CGRect,
+        _ seconds: TimeInterval
+    ) {
+        let cocoa = Self.cocoa(frame)
+        guard panel.frame != cocoa else { return }
+        animate(
+            seconds,
+            { panel.animator().setFrame(cocoa, display: true) },
+            then: {}
         )
     }
 

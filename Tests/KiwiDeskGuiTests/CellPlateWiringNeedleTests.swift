@@ -88,6 +88,42 @@ struct CellPlateWiringNeedleTests {
         )
     }
 
+    /// No test core orders a plate panel, so the slide reaches no
+    /// unit test: a plate moving cells slides with the pass's own
+    /// animation verdict, and a shown plate slides rather than
+    /// snaps (#3808).
+    @Test("A plate moving cells slides with the windows")
+    func movedPlateSlides() throws {
+        let retile = try flat(
+            "retile",
+            in: "KiwiCore+Retile.swift",
+            under: "App"
+        )
+        #expect(
+            retile.contains(
+                "updateCellPlates(animated:animated"
+                    + "??tiler.settings.animations.onRelayout)"
+            )
+        )
+        let update = try flat(
+            "updateCellPlates",
+            in: "KiwiCore+CellPlates.swift",
+            under: "App"
+        )
+        #expect(update.contains("slide:animated?flight:0"))
+        let sync = try flat(
+            "sync",
+            in: "CellPlateOverlay.swift",
+            under: "Borders"
+        )
+        #expect(
+            sync.contains(
+                "ifshown,slide>0,playsMotion{"
+                    + "slideTo(plate.panel,spec.frame,slide)"
+            )
+        )
+    }
+
     @Test("Stop drops every plate and the ledger")
     func stopClears() throws {
         let stop = try flat(
