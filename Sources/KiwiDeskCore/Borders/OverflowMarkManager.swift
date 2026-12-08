@@ -17,11 +17,6 @@ public final class OverflowMarkManager {
         let shelf: KiwiShelf
         /// Joins every Desktop: the anchor is carried (#2149).
         let spans: Bool
-        /// The anchor is plated (#3814): the frame is its plate's
-        /// cell.
-        var plated = false
-        /// The plate panel's window number, nil while it has none.
-        var plateNumber: Int? = nil
     }
 
     private(set) var overlays: [OverflowMark.Key: OverflowMarkOverlay] =
@@ -47,6 +42,8 @@ public final class OverflowMarkManager {
     var commandedFrame: @MainActor (WindowID) -> CGRect? = { _ in nil }
     /// The anchor's own size while its ask is KiwiDesk's (#3809).
     var followedSize: @MainActor (WindowID) -> CGSize? = { _ in nil }
+    /// The cell plate standing in for the anchor (#3814).
+    var standIn: @MainActor (WindowID) -> OverlayStandIn? = { _ in nil }
 
     /// A mark panel's move, wired to `BorderManager.movePanel` in
     /// `KiwiCore+Bootstrap` (#2531); unwired it takes AppKit.
@@ -81,20 +78,18 @@ public final class OverflowMarkManager {
             let stale = overlay.mark != spec.mark
             overlay.set(spec.mark, name: spec.name, shelf: spec.shelf)
             overlay.setSpans(spec.spans)
-            overlay.setPlate(spec.plated, number: spec.plateNumber)
-            // A plate stands still in its cell; its parked window's
-            // frames never reach the mark (#3814).
+            let plate = standIn(spec.mark.anchor)
+            overlay.setStackAbove(plate?.panel)
             place(
                 overlay,
-                frame: overlay.plated
-                    ? spec.frame
-                    : FollowSource.syncFrame(
-                        spec: spec.frame,
-                        held: overlay.lastFrame,
-                        animating: isAnimating(spec.mark.anchor),
-                        commanded: commandedFrame(spec.mark.anchor),
-                        observed: followedSize(spec.mark.anchor)
-                    )
+                frame: FollowSource.syncFrame(
+                    spec: spec.frame,
+                    held: overlay.lastFrame,
+                    animating: isAnimating(spec.mark.anchor),
+                    commanded: commandedFrame(spec.mark.anchor),
+                    observed: followedSize(spec.mark.anchor),
+                    standIn: plate?.frame
+                )
             )
             if stale, peek?.shown?.view === overlay.view {
                 peek?.dismiss()
@@ -122,17 +117,24 @@ public final class OverflowMarkManager {
                 reported: windowFrame,
                 pin: pin,
                 observed: followedSize(id),
+                standIn: standIn(id)?.frame,
                 wsTracked: isWindowServerTracked(id),
                 animating: isAnimating(id)
             )
         else { return }
-        each(id, plated: false) { place($0, frame: frame) }
+        each(id) { place($0, frame: frame) }
     }
 
     /// Repositions from WindowServer bounds (the watch's frame
     /// phase).
     func reposition(_ id: WindowID, windowFrame: CGRect) {
-        each(id, plated: false) { place($0, frame: windowFrame) }
+        guard
+            let frame = FollowSource.boundsFrame(
+                windowFrame,
+                standIn: standIn(id)?.frame
+            )
+        else { return }
+        each(id) { place($0, frame: frame) }
     }
 
     /// Places `overlay` on its anchor framed `frame`; a mark that
@@ -175,17 +177,11 @@ public final class OverflowMarkManager {
         overlays = [:]
     }
 
-    /// `plated: false` skips a mark on a plate, which no frame of
-    /// its parked window moves.
     private func each(
         _ id: WindowID,
-        plated: Bool? = nil,
         _ body: (OverflowMarkOverlay) -> Void
     ) {
-        for overlay in overlays.values
-        where overlay.mark.anchor == id
-            && (plated == nil || overlay.plated == plated)
-        {
+        for overlay in overlays.values where overlay.mark.anchor == id {
             body(overlay)
         }
     }

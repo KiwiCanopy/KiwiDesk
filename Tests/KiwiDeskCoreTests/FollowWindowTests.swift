@@ -21,6 +21,7 @@ struct FollowWindowTests {
                 reported: tick,
                 pin: nil,
                 observed: window,
+                standIn: nil,
                 wsTracked: false,
                 animating: true
             ) == CGRect(x: 40, y: 20, width: 845, height: 985)
@@ -35,6 +36,7 @@ struct FollowWindowTests {
                 reported: shrink,
                 pin: nil,
                 observed: window,
+                standIn: nil,
                 wsTracked: false,
                 animating: true
             ) == shrink
@@ -48,6 +50,7 @@ struct FollowWindowTests {
                 reported: tick,
                 pin: nil,
                 observed: nil,
+                standIn: nil,
                 wsTracked: false,
                 animating: true
             ) == tick
@@ -60,6 +63,7 @@ struct FollowWindowTests {
             reported: tick,
             pin: SizePin(width: 900),
             observed: CGSize(width: 845, height: 700),
+            standIn: nil,
             wsTracked: false,
             animating: true
         )
@@ -73,6 +77,7 @@ struct FollowWindowTests {
                 reported: tick,
                 pin: nil,
                 observed: window,
+                standIn: nil,
                 wsTracked: false,
                 animating: false
             ) == tick
@@ -88,7 +93,8 @@ struct FollowWindowTests {
                 held: nil,
                 animating: false,
                 commanded: tick,
-                observed: spec.size
+                observed: spec.size,
+                standIn: nil
             ) == CGRect(x: 40, y: 20, width: 845, height: 985)
         )
         #expect(
@@ -97,7 +103,8 @@ struct FollowWindowTests {
                 held: nil,
                 animating: false,
                 commanded: tick,
-                observed: nil
+                observed: nil,
+                standIn: nil
             ) == tick
         )
     }

@@ -479,6 +479,18 @@ opening and the plate-motion hold; it does not load under
 - **Its panels order in nowhere in a `makeTestCore` twin**
   (`ordersPanels`), and it orders its panels out in its own
   `isolated deinit` (`OverlayPanelDeinitCensusTests`).
+- **An overlay following a plated window rides the plate, decided
+  in `FollowSource` by its `standIn` input** (#3814): a sync takes
+  the plate's frame over every other input, and a tick, an echo
+  and a WindowServer bounds read (`boundsFrame`) stand down. Every
+  overlay reads the plate through the one closure
+  `wireOverlayLeads` hands it, over `KiwiCore.overlayStandIn(of:)`
+  and the engine's `plateStandIn`, never a plate read of its own;
+  a mark stacks above the plate's panel (`OverlayStandIn.panel`),
+  and a plate ordering owes the marks a stack (`onOrdered`). The
+  ring takes the frame alone, since it draws outside the plate
+  (`PlateOverlayFollowTests`, `OverflowMarkPlateTests`). A new
+  window overlay takes the same input.
 
 ## The pocket rides the bar pass (#2678)
 

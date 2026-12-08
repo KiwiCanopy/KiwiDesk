@@ -78,11 +78,9 @@ final class OverflowMarkOverlay {
             return true
         #endif
     }
-    /// Whether the anchor is plated (#3814): the mark sits on the
-    /// plate and stacks above its panel.
-    private(set) var plated = false
-    /// The plate panel's window number, nil while it has none.
-    private var plateNumber: Int?
+    /// The cell plate panel the mark stacks above while one stands
+    /// in for its anchor (#3814), nil to stack above the anchor.
+    private(set) var stackAbove: Int?
     /// Whether a sync owes this mark a stack.
     var needsOrder: Bool { !hasOrdered }
 
@@ -120,13 +118,11 @@ final class OverflowMarkOverlay {
         view.render(text: text, name: name, shelf: shelf)
     }
 
-    /// Takes the anchor's plate (`Spec.plate`); a change of what
-    /// the mark stacks above owes it a stack.
-    func setPlate(_ on: Bool, number: Int?) {
-        guard on != plated || number != plateNumber else { return }
-        plated = on
-        plateNumber = number
-        lastFrame = nil
+    /// Stacks above `panel`, a cell plate standing in for the
+    /// anchor, or above the anchor when nil; a change owes a stack.
+    func setStackAbove(_ panel: Int?) {
+        guard panel != stackAbove else { return }
+        stackAbove = panel
         hasOrdered = false
     }
 
@@ -181,7 +177,7 @@ final class OverflowMarkOverlay {
         placement.order(panel) {
             panel.order(
                 .above,
-                relativeTo: plateNumber ?? Int(mark.anchor.raw)
+                relativeTo: stackAbove ?? Int(mark.anchor.raw)
             )
         }
         hasOrdered = true

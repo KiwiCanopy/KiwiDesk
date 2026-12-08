@@ -79,14 +79,6 @@ struct OverflowMarkPlateTests {
     func platedEndTakesTheCell() throws {
         let (core, space) = makeCore()
         plate(core, space)
-        let spec = try #require(
-            core.overflowMarkSpecs().first {
-                $0.mark.anchor == WindowID(3)
-            }
-        )
-        #expect(spec.plated)
-        #expect(spec.frame == cell)
-        #expect(try overlay(core).plated)
         #expect(try overlay(core).lastFrame == cell)
     }
 
@@ -94,15 +86,27 @@ struct OverflowMarkPlateTests {
     func openedPlateRidesTheWindow() throws {
         let (core, space) = makeCore()
         plate(core, space, state: .opened)
-        let window = try #require(core.state.windows[WindowID(3)])
-        let spec = try #require(
-            core.overflowMarkSpecs().first {
-                $0.mark.anchor == WindowID(3)
-            }
-        )
-        #expect(!spec.plated)
-        #expect(spec.frame == window.frame)
-        #expect(try !overlay(core).plated)
+        // The window's own channels draw it again; which of them
+        // leads is `FollowSource`'s, held by its own suites.
+        #expect(core.overlayStandIn(of: WindowID(3)) == nil)
+        #expect(try overlay(core).lastFrame != cell)
+    }
+
+    @Test("The mark stacks above the plate's panel")
+    func stacksAboveThePlate() throws {
+        let (core, space) = makeCore()
+        plate(core, space)
+        let standIn = try #require(core.overlayStandIn(of: WindowID(3)))
+        #expect(standIn.frame == cell)
+        core.overflowMarks.standIn = { _ in
+            OverlayStandIn(frame: standIn.frame, panel: 77)
+        }
+        core.updateOverflowMarks()
+        #expect(try overlay(core).stackAbove == 77)
+        // The control: no plate, the mark stacks above its window.
+        core.overflowMarks.standIn = { _ in nil }
+        core.updateOverflowMarks()
+        #expect(try overlay(core).stackAbove == nil)
     }
 
     @Test("The parked window's frames never move a plated mark")

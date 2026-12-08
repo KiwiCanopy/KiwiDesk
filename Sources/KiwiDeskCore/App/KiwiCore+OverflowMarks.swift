@@ -40,21 +40,12 @@ extension KiwiCore {
                 guard let window = state.windows[mark.anchor] else {
                     return nil
                 }
-                // A plated end parks its window: the mark rides the
-                // plate in its cell, stacked above it (#3814).
-                let plate = tiler.plateStandIn(
-                    of: mark.anchor,
-                    in: mark.space
-                )
                 return OverflowMarkManager.Spec(
                     mark: mark,
-                    frame: plate ?? window.frame,
+                    frame: window.frame,
                     name: Self.overflowMarkName(mark),
                     shelf: shelf,
-                    spans: carried.contains(mark.anchor),
-                    plated: plate != nil,
-                    plateNumber: plate == nil
-                        ? nil : plateOverlay.panelNumber(for: mark.anchor)
+                    spans: carried.contains(mark.anchor)
                 )
             }
     }
