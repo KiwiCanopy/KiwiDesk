@@ -86,10 +86,15 @@ struct OverflowMarkPlateTests {
     func openedPlateRidesTheWindow() throws {
         let (core, space) = makeCore()
         plate(core, space, state: .opened)
-        // The window's own channels draw it again; which of them
-        // leads is `FollowSource`'s, held by its own suites.
+        // The window's own channels draw it again, exactly as
+        // with no plate at all; which of them leads is
+        // `FollowSource`'s, held by its own suites.
         #expect(core.overlayStandIn(of: WindowID(3)) == nil)
-        #expect(try overlay(core).lastFrame != cell)
+        let opened = try overlay(core).lastFrame
+        core.tiler.cellPlates[space] = nil
+        core.updateOverflowMarks()
+        #expect(opened == (try overlay(core).lastFrame))
+        #expect(opened != cell)
     }
 
     @Test("The mark stacks above the plate's panel")

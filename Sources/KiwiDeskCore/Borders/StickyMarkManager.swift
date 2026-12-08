@@ -185,12 +185,10 @@ public final class StickyMarkManager {
     /// Direct un-guarded reposition from WindowServer bounds (the
     /// watch's frame phase).
     public func reposition(_ id: WindowID, windowFrame: CGRect) {
-        guard
-            let frame = FollowSource.boundsFrame(
-                windowFrame,
-                standIn: standIn(id)?.frame
-            )
-        else { return }
+        let frame = FollowSource.boundsFrame(
+            windowFrame,
+            standIn: standIn(id)?.frame
+        )
         overlays[id]?.update(frame: frame)
     }
 

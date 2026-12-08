@@ -26,6 +26,10 @@ extension TilingEngine {
         /// Where an opening's plate starts while its hold keeps the
         /// window parked: the plate still stands in for it (#3814).
         var covering: [WindowID: CGRect] = [:]
+        /// The cell each window's plate last stood at, kept past
+        /// the pass that unplates it, since `cellPlates` is
+        /// rebuilt every pass and an opening starts from it.
+        var cells: [WindowID: CGRect] = [:]
         var issued: [WindowID: CGRect] = [:]
         var motions: [PlateMotion] = []
         var plays = false
@@ -61,7 +65,11 @@ extension TilingEngine {
             let now: PlateState =
                 plates[id] == nil ? .live : id == focused ? .opened : .parked
             let was = plateLedger.states[id] ?? .live
-            defer { plateLedger.states[id] = now == .live ? nil : now }
+            let lastCell = plates[id] ?? plateLedger.cells[id]
+            defer {
+                plateLedger.states[id] = now == .live ? nil : now
+                plateLedger.cells[id] = plates[id]
+            }
             // A forced pass asks every window at its cell in one
             // write: it holds nothing and plays nothing (#3808).
             if probeBeyondBoundsPass {
@@ -85,11 +93,13 @@ extension TilingEngine {
                     to: plates[id] ?? target
                 )
             case .opened, .live:
-                guard was == .parked else { continue }
+                // An opening grows from the cell its plate stood
+                // at; with none known there is no plate to play.
+                guard was == .parked, let lastCell else { continue }
                 motion = PlateMotion(
                     window: id,
                     kind: .open,
-                    from: plates[id] ?? last,
+                    from: lastCell,
                     to: target
                 )
             }
@@ -111,18 +121,32 @@ extension TilingEngine {
         plateLedger.covering[id] = nil
     }
 
-    /// The frame `id`'s plate stands in at on `space`, nil where
-    /// the window shows itself (#3814): its cell while it parks
-    /// under a closed plate, and an opening's plate while the hold
-    /// keeps it parked. A cover's hold leaves the window showing
-    /// until the plate covers it. Every overlay that follows a
-    /// window draws at this frame, never at the parked window's.
-    func plateStandIn(of id: WindowID, in space: SpaceID) -> CGRect? {
+    /// The cells a plate stands in this pass, by window: every
+    /// plated window the pass did not open (#3808). The plate
+    /// overlay draws these and `plateStandIn` reads them, so the
+    /// two never disagree.
+    func standingPlates() -> [WindowID: CGRect] {
+        var standing: [WindowID: CGRect] = [:]
+        for plates in cellPlates.values {
+            for (id, cell) in plates where plateLedger.states[id] != .opened {
+                standing[id] = cell
+            }
+        }
+        return standing
+    }
+
+    /// The frame `id`'s plate stands in at, nil where the window
+    /// shows itself (#3814): its cell while it parks under a shut
+    /// plate, and an opening's start cell while the hold keeps it
+    /// parked. A cover's hold leaves the window showing until the
+    /// plate covers it. The frame is the settled plate's; a play's
+    /// flight is not followed. Every overlay that follows a window
+    /// draws here, never at the parked window's frame.
+    func plateStandIn(of id: WindowID) -> CGRect? {
         if plateLedger.holds[id] != nil {
             return plateLedger.covering[id]
         }
-        guard plateLedger.states[id] != .opened else { return nil }
-        return cellPlates[space]?[id]
+        return standingPlates()[id]
     }
 
     /// Takes the motions the last pass filed.
@@ -138,6 +162,7 @@ extension TilingEngine {
         plateLedger.holds[id] = nil
         plateLedger.covering[id] = nil
         plateLedger.issued[id] = nil
+        plateLedger.cells[id] = nil
     }
 
     /// Forgets every plate record but `kept`'s: a window that left
@@ -151,6 +176,7 @@ extension TilingEngine {
             keeps($0.key)
         }
         plateLedger.issued = plateLedger.issued.filter { keeps($0.key) }
+        plateLedger.cells = plateLedger.cells.filter { keeps($0.key) }
     }
 
     /// Moves `old`'s plate record to `new`.
@@ -161,6 +187,7 @@ extension TilingEngine {
             forKey: old
         )
         plateLedger.issued[new] = plateLedger.issued.removeValue(forKey: old)
+        plateLedger.cells[new] = plateLedger.cells.removeValue(forKey: old)
     }
 
     /// Whether a hold stands on `id`, which the #2758 take door

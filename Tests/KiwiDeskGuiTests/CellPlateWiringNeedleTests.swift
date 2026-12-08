@@ -4,8 +4,10 @@ import Testing
 /// The cell plate's production wirings no unit test reaches
 /// (#3808): the opener is the Space's focus only while it holds
 /// the global focus, the pass a play releases runs past the motion
-/// gate, and management's stop drops every plate. The behavioural
-/// halves are `CellPlatesTests` and `PlateLedgerTests`.
+/// gate, management's stop drops every plate, and the marks
+/// stack above a plate (#3814). The behavioural halves are
+/// `CellPlatesTests`, `PlateLedgerTests` and
+/// `PlateOverlayFollowTests`.
 @Suite("Cell plate wiring needle (#3808)")
 struct CellPlateWiringNeedleTests {
     private func flat(
@@ -59,5 +61,29 @@ struct CellPlateWiringNeedleTests {
         )
         #expect(stop.contains("plateOverlay.clear()"))
         #expect(stop.contains("tiler.plateLedger=.init()"))
+    }
+
+    /// No test core orders a plate panel, so neither half below
+    /// reaches a unit test: the marks stack above the plate's own
+    /// panel, and a plate ordering owes them that stack (#3814).
+    @Test("The marks stack above the plate and follow its order")
+    func marksStackAboveThePlate() throws {
+        let standIn = try flat(
+            "overlayStandIn",
+            in: "KiwiCore+OverlayLeads.swift",
+            under: "App"
+        )
+        #expect(standIn.contains("panel:plateOverlay.panelNumber(for:id)"))
+        let wiring = try flat(
+            "wireCellPlates",
+            in: "KiwiCore+CellPlates.swift",
+            under: "App"
+        )
+        #expect(
+            wiring.contains(
+                "plateOverlay.onOrdered={[weakself]idin"
+                    + "self?.oweMarkOrder(id)}"
+            )
+        )
     }
 }

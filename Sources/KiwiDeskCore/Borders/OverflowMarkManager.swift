@@ -128,12 +128,10 @@ public final class OverflowMarkManager {
     /// Repositions from WindowServer bounds (the watch's frame
     /// phase).
     func reposition(_ id: WindowID, windowFrame: CGRect) {
-        guard
-            let frame = FollowSource.boundsFrame(
-                windowFrame,
-                standIn: standIn(id)?.frame
-            )
-        else { return }
+        let frame = FollowSource.boundsFrame(
+            windowFrame,
+            standIn: standIn(id)?.frame
+        )
         each(id) { place($0, frame: frame) }
     }
 

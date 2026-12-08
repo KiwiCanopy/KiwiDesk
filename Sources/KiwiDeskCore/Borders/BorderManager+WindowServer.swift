@@ -44,9 +44,10 @@ extension BorderManager {
         restoreVisibility: Bool = true
     ) {
         // A cell plate stands in: the ring rides it (#3814).
-        let drawn =
-            FollowSource.boundsFrame(frame, standIn: standIn(id)?.frame)
-            ?? lastFrame(id) ?? frame
+        let drawn = FollowSource.boundsFrame(
+            frame,
+            standIn: standIn(id)?.frame
+        )
         apply(
             id,
             windowFrame: drawn,

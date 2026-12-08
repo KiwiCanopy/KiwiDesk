@@ -140,13 +140,14 @@ public enum FollowSource {
             ?? spec
     }
 
-    /// The frame a WindowServer bounds read renders, nil while a
-    /// cell plate stands in for the window (#3814).
+    /// The frame a WindowServer bounds read renders: the cell
+    /// plate's while one stands in for the window (#3814), else
+    /// the bounds. Every overlay's bounds read takes it unchanged.
     public static func boundsFrame(
         _ bounds: CGRect,
         standIn: CGRect?
-    ) -> CGRect? {
-        standIn == nil ? bounds : nil
+    ) -> CGRect {
+        standIn ?? bounds
     }
 
     /// The one clamp both arms share (#3809): on an ask KiwiDesk

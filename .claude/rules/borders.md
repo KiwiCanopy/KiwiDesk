@@ -481,16 +481,24 @@ opening and the plate-motion hold; it does not load under
   `isolated deinit` (`OverlayPanelDeinitCensusTests`).
 - **An overlay following a plated window rides the plate, decided
   in `FollowSource` by its `standIn` input** (#3814): a sync takes
-  the plate's frame over every other input, and a tick, an echo
-  and a WindowServer bounds read (`boundsFrame`) stand down. Every
-  overlay reads the plate through the one closure
-  `wireOverlayLeads` hands it, over `KiwiCore.overlayStandIn(of:)`
-  and the engine's `plateStandIn`, never a plate read of its own;
-  a mark stacks above the plate's panel (`OverlayStandIn.panel`),
-  and a plate ordering owes the marks a stack (`onOrdered`). The
-  ring takes the frame alone, since it draws outside the plate
-  (`PlateOverlayFollowTests`, `OverflowMarkPlateTests`). A new
-  window overlay takes the same input.
+  the plate's frame over every other input, a tick and an echo
+  stand down, and a WindowServer bounds read takes
+  `boundsFrame`'s answer unchanged. Every overlay reads the plate
+  through the one closure `wireOverlayLeads` hands it, over
+  `KiwiCore.overlayStandIn(of:)` and the engine's `plateStandIn`,
+  which reads the plates the overlay draws (`standingPlates`) —
+  never a plate read of its own; a mark stacks above the plate's
+  panel (`OverlayStandIn.panel`), and a plate ordering owes the
+  marks a stack (`onOrdered`). The ring takes the frame alone and
+  stacks with its window, so its outer stroke stays visible
+  beside the plate (`PlateOverlayFollowTests`,
+  `OverflowMarkPlateTests`, `CellPlateWiringNeedleTests`). A new
+  window overlay takes the same input. The stand-in is the
+  settled plate's frame, never a play's flight — the residue
+  #3814 records: an opening's overlays wait at the old cell until
+  the hold releases, and a cover's move onto the cell as its hold
+  releases, ahead of the plate's flight. Following the flight is
+  a change of that record first.
 
 ## The pocket rides the bar pass (#2678)
 

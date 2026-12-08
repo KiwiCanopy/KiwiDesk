@@ -44,19 +44,13 @@ extension KiwiCore {
         overflowMarks.standIn = standIn
     }
 
-    /// The cell plate standing in for `id` on a shown Space, read
-    /// through the engine's one verdict (`plateStandIn`). A sticky
-    /// window renders on the Space a screen shows, so every shown
-    /// Space is asked.
+    /// The cell plate standing in for `id`, read through the
+    /// engine's one verdict (`plateStandIn`).
     func overlayStandIn(of id: WindowID) -> OverlayStandIn? {
-        for space in state.workspaces.visibleSpaces {
-            guard let frame = tiler.plateStandIn(of: id, in: space)
-            else { continue }
-            return OverlayStandIn(
-                frame: frame,
-                panel: plateOverlay.panelNumber(for: id)
-            )
-        }
-        return nil
+        guard let frame = tiler.plateStandIn(of: id) else { return nil }
+        return OverlayStandIn(
+            frame: frame,
+            panel: plateOverlay.panelNumber(for: id)
+        )
     }
 }

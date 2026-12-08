@@ -97,17 +97,16 @@ struct PlateOverlayFollowTests {
                 ) == nil
             )
         }
-        #expect(FollowSource.boundsFrame(parked, standIn: cell) == nil)
+        #expect(FollowSource.boundsFrame(parked, standIn: cell) == cell)
         #expect(FollowSource.boundsFrame(parked, standIn: nil) == parked)
     }
 
+    /// The panel half is `CellPlateWiringNeedleTests`', since no
+    /// test core orders a plate panel.
     @Test("One closure hands the ring and both marks the plate")
     func wiringReachesAllThree() throws {
         let core = platedCore()
-        let want = OverlayStandIn(
-            frame: cell,
-            panel: core.plateOverlay.panelNumber(for: w)
-        )
+        let want = OverlayStandIn(frame: cell, panel: nil)
         #expect(core.borders.standIn(w) == want)
         #expect(core.stickyMarks.standIn(w) == want)
         #expect(core.overflowMarks.standIn(w) == want)

@@ -22,15 +22,16 @@ struct PlateStandInTests {
         engine.plateLedger.plays = true
         engine.plateLedger.states[w1] = state
         engine.plateLedger.issued[w1] = state == .parked ? park : cell
+        if state != .live { engine.plateLedger.cells[w1] = cell }
         engine.cellPlates[space] = [w1: cell]
         return engine
     }
 
     @Test("A shut plate stands in at its cell, an open one not")
     func settledStates() {
-        #expect(engine(.parked).plateStandIn(of: w1, in: space) == cell)
-        #expect(engine(.opened).plateStandIn(of: w1, in: space) == nil)
-        #expect(TilingEngine().plateStandIn(of: w1, in: space) == nil)
+        #expect(engine(.parked).plateStandIn(of: w1) == cell)
+        #expect(engine(.opened).plateStandIn(of: w1) == nil)
+        #expect(TilingEngine().plateStandIn(of: w1) == nil)
     }
 
     @Test("An opening's hold stands in at the plate's start")
@@ -44,9 +45,9 @@ struct PlateStandInTests {
         )
         #expect(engine.plateLedger.states[w1] == .opened)
         #expect(engine.isPlateHeld(w1))
-        #expect(engine.plateStandIn(of: w1, in: space) == cell)
+        #expect(engine.plateStandIn(of: w1) == cell)
         engine.releasePlateHold(w1)
-        #expect(engine.plateStandIn(of: w1, in: space) == nil)
+        #expect(engine.plateStandIn(of: w1) == nil)
     }
 
     @Test("A cover's hold leaves the overlays on the window")
@@ -59,8 +60,40 @@ struct PlateStandInTests {
             focused: nil
         )
         #expect(engine.isPlateHeld(w1))
-        #expect(engine.plateStandIn(of: w1, in: space) == nil)
+        #expect(engine.plateStandIn(of: w1) == nil)
         engine.releasePlateHold(w1)
-        #expect(engine.plateStandIn(of: w1, in: space) == cell)
+        #expect(engine.plateStandIn(of: w1) == cell)
+    }
+
+    @Test("An unplating opening stands in at its old cell")
+    func unplatingHold() {
+        let engine = engine(.parked)
+        engine.cellPlates = [:]
+        _ = engine.holdingPlateMotion(
+            [w1: open],
+            plates: [:],
+            windows: [w1],
+            focused: nil
+        )
+        #expect(engine.isPlateHeld(w1))
+        #expect(engine.plateStandIn(of: w1) == cell)
+        #expect(engine.takePlateMotions().first?.from == cell)
+        engine.releasePlateHold(w1)
+        #expect(engine.plateStandIn(of: w1) == nil)
+    }
+
+    @Test("An opening with no known cell plays nothing")
+    func noCellNoPlay() {
+        let engine = engine(.parked)
+        engine.cellPlates = [:]
+        engine.plateLedger.cells = [:]
+        _ = engine.holdingPlateMotion(
+            [w1: open],
+            plates: [:],
+            windows: [w1],
+            focused: nil
+        )
+        #expect(!engine.isPlateHeld(w1))
+        #expect(engine.plateStandIn(of: w1) == nil)
     }
 }
