@@ -23,12 +23,12 @@ struct ArrivalProvenanceSeamTests {
         ("arrivals.provenance(", wiring, 1),
         ("return arrivalProvenance(window)", wiring, 1),
         // Read ONCE per arrival, ahead of the fold, and handed to
-        // each consumer.
+        // each consumer, the plate fit's open (#3822) included.
         (
             "let provenance = arrivalProvenance(of: event)",
             "KiwiCore+Events.swift", 1
         ),
-        ("provenance: provenance,", "KiwiCore+Events.swift", 2),
+        ("provenance: provenance,", "KiwiCore+Events.swift", 3),
         // The value's consumers: the #2478 follow and the #2612
         // pocket claim.
         (

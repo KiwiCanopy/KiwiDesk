@@ -79,7 +79,11 @@ extension KiwiCore {
         // the flip really tiles it — a floating-mode member made
         // tiled still floats (#1675).
         let floatFrame = !floating ? floatFrameToRemember(id) : nil
-        writeFloatFlag(id, floating, reason: reason)
+        // A Float or a Tile reshapes its Space (#3822).
+        let home = state.workspaces.space(of: id)
+        fittingPlates(in: home.map { [$0] } ?? []) {
+            writeFloatFlag(id, floating, reason: reason)
+        }
         if let floatFrame, wasFloating,
             !isEffectiveFloatForPlacement(id)
         {

@@ -18,6 +18,9 @@ public struct AppliedEffects: Sendable {
     /// Whether newly created window was deminiaturized (#40).
     var appearedWasMinimized = false
 
+    /// The arrival returns from its app's hide (#3822).
+    var returnedFromHide = false
+
     /// Whether window returned to a remembered space assignment.
     var hadRememberedSpace = false
 

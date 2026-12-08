@@ -122,20 +122,26 @@ extension KiwiCore {
         let takesFocus =
             state.workspaces.lastFocused == window
             || target == state.workspaces.activeSpace
-        addFocusedToSpace(
-            window,
-            to: target,
-            at: placement,
-            restoring: restoring
-        )
-        settleFiling(
-            window,
-            into: target,
-            from: from,
-            wasFloat: wasFloat,
-            takesFocus: restoring ? nil : takesFocus,
-            origin: origin
-        )
+        // A move reshapes both Spaces (#3822); a restore files
+        // what a memory names and fits nothing.
+        let reshaped: Set<SpaceID> =
+            restoring ? [] : Set([target, from].compactMap { $0 })
+        fittingPlates(in: reshaped) {
+            addFocusedToSpace(
+                window,
+                to: target,
+                at: placement,
+                restoring: restoring
+            )
+            settleFiling(
+                window,
+                into: target,
+                from: from,
+                wasFloat: wasFloat,
+                takesFocus: restoring ? nil : takesFocus,
+                origin: origin
+            )
+        }
     }
 
     /// What a filing owes once the window is in its Space: the

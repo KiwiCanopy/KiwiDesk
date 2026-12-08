@@ -102,7 +102,9 @@ gives its slack to a neighbour on the frames the retile issues
 
 :::unreleased
 In BSP, Stack, Track and Grid a learned minimum moves no stored
-ratio, count or track: a cell smaller than its window's minimum
+ratio, count or track, save BSP's borrow, fitted in
+`KiwiCore.handle` ahead of the event retile and around the
+membership acts (`BspPlateFit`, `KiwiCore+PlateFit`, #3822): a cell smaller than its window's minimum
 is plated on the issued frames — the window parks, or opens over
 its cell while focused — and the plate overlay draws in the
 retile's tail (`CellPlates`, `KiwiCore+CellPlates`, #3808).
