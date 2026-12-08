@@ -109,7 +109,7 @@ extension SpaceSlideOverlay {
                 defer: true
             )
         )
-        panel.level = NSWindow.Level(rawValue: BarPanel.level.rawValue - 1)
+        panel.level = BarPanel.belowShelf
         panel.ignoresMouseEvents = true
         // On every Desktop, since it is ordered in once and stays.
         panel.collectionBehavior = [

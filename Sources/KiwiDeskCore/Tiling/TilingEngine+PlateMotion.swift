@@ -31,6 +31,9 @@ extension TilingEngine {
         /// rebuilt every pass and an opening starts from it.
         var cells: [WindowID: CGRect] = [:]
         var issued: [WindowID: CGRect] = [:]
+        /// Where each window last stood open, never a held frame:
+        /// the next pass keeps it there while its cell holds.
+        var openAt: [WindowID: CGRect] = [:]
         var motions: [PlateMotion] = []
         var plays = false
     }
@@ -80,6 +83,7 @@ extension TilingEngine {
                 frames[id] = held
                 continue
             }
+            plateLedger.openAt[id] = now == .opened ? frames[id] : nil
             guard plateLedger.plays, !probeBeyondBoundsPass, now != was,
                 let last = plateLedger.issued[id], let target = frames[id]
             else { continue }
@@ -108,6 +112,8 @@ extension TilingEngine {
                 plateLedger.covering[id] = motion.from
             }
             plateLedger.motions.append(motion)
+            // The release pass lands where the plate flew.
+            plateLedger.openAt[id] = motion.kind == .open ? target : nil
             frames[id] = last
         }
         for id in windows { plateLedger.issued[id] = frames[id] }
@@ -156,6 +162,18 @@ extension TilingEngine {
         return cellPlates.values.lazy.compactMap { $0[id] }.first
     }
 
+    /// Where `id` stood open last pass, with the cell it opened
+    /// from, while no hold stands on it; nil otherwise. The next
+    /// pass keeps that frame while the cell holds (#3808).
+    func openedPlate(_ id: WindowID) -> PlateOpening.Kept? {
+        guard plateLedger.states[id] == .opened,
+            plateLedger.holds[id] == nil,
+            let cell = plateLedger.cells[id],
+            let frame = plateLedger.openAt[id]
+        else { return nil }
+        return PlateOpening.Kept(window: id, cell: cell, frame: frame)
+    }
+
     /// Takes the motions the last pass filed.
     func takePlateMotions() -> [PlateMotion] {
         defer { plateLedger.motions = [] }
@@ -170,6 +188,7 @@ extension TilingEngine {
         plateLedger.covering[id] = nil
         plateLedger.issued[id] = nil
         plateLedger.cells[id] = nil
+        plateLedger.openAt[id] = nil
     }
 
     /// Forgets every plate record but `kept`'s: a window that left
@@ -184,6 +203,7 @@ extension TilingEngine {
         }
         plateLedger.issued = plateLedger.issued.filter { keeps($0.key) }
         plateLedger.cells = plateLedger.cells.filter { keeps($0.key) }
+        plateLedger.openAt = plateLedger.openAt.filter { keeps($0.key) }
     }
 
     /// Moves `old`'s plate record to `new`.
@@ -195,6 +215,7 @@ extension TilingEngine {
         )
         plateLedger.issued[new] = plateLedger.issued.removeValue(forKey: old)
         plateLedger.cells[new] = plateLedger.cells.removeValue(forKey: old)
+        plateLedger.openAt[new] = plateLedger.openAt.removeValue(forKey: old)
     }
 
     /// Whether a hold stands on `id`, which the #2758 take door

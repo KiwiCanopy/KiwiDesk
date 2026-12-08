@@ -82,4 +82,68 @@ struct PlateOpeningTests {
         )
         #expect(usable.contains(frame))
     }
+
+    @Test("Between two neighbours it grows flush to the edge")
+    func growsFlushBetweenNeighbours() {
+        // Device, 2026-12-08: a 845 pt System Settings in a 409 pt
+        // cell between Zen and a Terminal. Eating Zen's gap spared
+        // 11 pt of the Terminal; the gap is Zen's, so it grows
+        // flush right instead.
+        let usable = CGRect(x: 16, y: 96, width: 1696, height: 1005)
+        let frame = PlateOpening.frame(
+            cell: CGRect(x: 872, y: 606.5, width: 409, height: 494.5),
+            size: CGSize(width: 845, height: 494.5),
+            usable: usable,
+            live: [
+                CGRect(x: 16, y: 96, width: 840, height: 1005),
+                CGRect(x: 872, y: 96, width: 840, height: 494.5),
+                CGRect(x: 1297, y: 606.5, width: 415, height: 494.5),
+            ],
+            plates: [],
+            gap: CGSize(width: 16, height: 16)
+        )
+        #expect(frame.minX == 867)
+        #expect(frame.maxX == usable.maxX)
+    }
+
+    @Test("The gap rule holds on the vertical axis")
+    func growsFlushBetweenNeighboursVertically() {
+        // `growsFlushBetweenNeighbours` transposed.
+        let usable = CGRect(x: 96, y: 16, width: 1005, height: 1696)
+        let frame = PlateOpening.frame(
+            cell: CGRect(x: 606.5, y: 872, width: 494.5, height: 409),
+            size: CGSize(width: 494.5, height: 845),
+            usable: usable,
+            live: [
+                CGRect(x: 96, y: 16, width: 1005, height: 840),
+                CGRect(x: 96, y: 872, width: 494.5, height: 840),
+                CGRect(x: 606.5, y: 1297, width: 494.5, height: 415),
+            ],
+            plates: [],
+            gap: CGSize(width: 16, height: 16)
+        )
+        #expect(frame.minY == 867)
+        #expect(frame.maxY == usable.maxY)
+    }
+
+    @Test("A sub-point coverage difference is no reason to leave flush")
+    func subPointCoverageTies() {
+        // `growsFlushBetweenNeighbours` with Zen a thousandth of a
+        // point shorter: flush covers 0.011 pt² more, which the
+        // rounding ties, so the flush edge still decides.
+        let usable = CGRect(x: 16, y: 96, width: 1696, height: 1005)
+        let frame = PlateOpening.frame(
+            cell: CGRect(x: 872, y: 606.5, width: 409, height: 494.5),
+            size: CGSize(width: 845, height: 494.5),
+            usable: usable,
+            live: [
+                CGRect(x: 16, y: 96, width: 840, height: 988.999),
+                CGRect(x: 872, y: 96, width: 840, height: 494.5),
+                CGRect(x: 1297, y: 606.5, width: 415, height: 494.5),
+            ],
+            plates: [],
+            gap: CGSize(width: 16, height: 16)
+        )
+        #expect(frame.maxX == usable.maxX)
+    }
 }

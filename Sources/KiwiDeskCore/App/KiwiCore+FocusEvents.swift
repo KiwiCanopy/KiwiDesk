@@ -316,6 +316,8 @@ extension KiwiCore {
             retile(animated: true)
         } else if endedMaximize {
             retileEndingMaximize(ended)
+        } else if focusCrossesPlate(to: id) {
+            retile(animated: true)
         }
         // Keep floats above the just-focused tiled window (#418). Not
         // on a self-echo, whose handoff would re-trigger it, save a

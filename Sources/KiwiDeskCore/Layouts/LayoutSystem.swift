@@ -119,6 +119,10 @@ public struct LayoutContext: Sendable {
     /// The plated window that opens over its cell (#3808): the
     /// Space's focus while it holds the global focus, else none.
     public var plateOpener: WindowID?
+    /// Where the opener stood open last pass, with the cell it
+    /// opened from: an open window stays put while its cell does
+    /// (#3808).
+    public var plateOpened: PlateOpening.Kept?
 
     /// Bypasses the GENERALIZED size-bound arm on a forced,
     /// explicit-apply pass (#1055, owner ruling 2026-08-28) — an
