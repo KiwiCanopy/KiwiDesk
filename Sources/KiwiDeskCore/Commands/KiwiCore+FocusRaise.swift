@@ -182,7 +182,11 @@ extension KiwiCore {
             // subset of `isFocusDriven` — but if that drifts,
             // never lose the raise.
             if defersRaise { raiseWindow(id) }
-            if endedMaximize { retileEndingMaximize(ended) }
+            if endedMaximize {
+                retileEndingMaximize(ended)
+            } else if refocusRetile, focusCrossesPlate(to: id) {
+                retile(animated: true)
+            }
             return true
         }
         let offsetBefore = activeSpace?.scrollRest?.offset

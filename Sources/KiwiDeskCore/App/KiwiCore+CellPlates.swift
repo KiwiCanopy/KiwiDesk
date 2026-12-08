@@ -32,8 +32,9 @@ extension KiwiCore {
 
     /// Syncs the plates to the pass just run and plays its plate
     /// motions; runs in the retile tail. A plate stands for every
-    /// plated window the pass did not open.
-    func updateCellPlates() {
+    /// plated window the pass did not open; one moving cells slides
+    /// with the windows where the pass `animated`.
+    func updateCellPlates(animated: Bool) {
         var specs: [WindowID: CellPlateOverlay.Spec] = [:]
         for (id, frame) in tiler.standingPlates() {
             if let spec = plateSpec(id, frame: frame) {
@@ -49,9 +50,21 @@ extension KiwiCore {
                 tiler.releasePlateHold(motion.window)
                 continue
             }
+            // An opening's ring waits for its window, never the
+            // cell the plate grows out of (#3808).
+            if motion.kind == .open, plateOverlay.playsMotion {
+                holdRingThroughLanding(
+                    motion.window,
+                    target: motion.to,
+                    lands: flight
+                )
+            }
             plateOverlay.play(motion, spec: spec, flight: flight)
         }
-        plateOverlay.sync(Array(specs.values))
+        plateOverlay.sync(
+            Array(specs.values),
+            slide: animated ? flight : 0
+        )
     }
 
     private func plateSpec(

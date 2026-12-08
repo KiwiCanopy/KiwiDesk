@@ -170,7 +170,9 @@ extension KiwiCore {
         holdRingForStateChange(stateChange)
         narrateCorroborationProbes()
         // The plates follow the pass (#3808).
-        updateCellPlates()
+        updateCellPlates(
+            animated: animated ?? tiler.settings.animations.onRelayout
+        )
         // Scrolling reads back its own last rest (#66); other
         // modes never write `scrollRest`, so this is a no-op
         // for them.

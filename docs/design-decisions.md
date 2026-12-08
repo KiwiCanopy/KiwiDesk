@@ -5980,6 +5980,14 @@ the least of the live windows, then the fewest plates, so it grows
 toward the screen edges and other plates first; when focus moves
 to any other window it closes back into its plate (owner,
 2026-12-07, after previews; architect and UI designer consulted).
+A neighbour's inner gap counts as that neighbour's, and a tie
+goes to the position flush with the screen's edges, then the one
+nearest the cell: spanning two neighbours, every shift trades the
+same covered area, so a gap left free let the opening eat one to
+spare a few points of the other and end short of the edge (owner,
+device, 2026-12-08). It then stays where it opened while its cell
+and size hold — a re-pick each pass moved an open window under the
+user.
 
 *Why a cut must not follow a minimum.* Every learned-floor answer
 reshaped the layout around one window. #3794's walk cut BSP at the

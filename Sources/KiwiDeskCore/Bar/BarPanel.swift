@@ -6,6 +6,9 @@ public enum BarPanel {
     /// (`JumpPanelController`); the drag markers sit at window level
     /// beneath the dragged window instead (#2797).
     public static let level: NSWindow.Level = .floating
+    /// Just below the shelf: above every window, under the bars
+    /// and KiwiDesk's floating panels.
+    public static let belowShelf = NSWindow.Level(rawValue: level.rawValue - 1)
 
     /// Window level one step above bars: modal onboarding overlays
     /// (#828), the hover peek, and the pocket's panels.
