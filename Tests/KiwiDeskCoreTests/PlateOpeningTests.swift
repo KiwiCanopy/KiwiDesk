@@ -82,4 +82,27 @@ struct PlateOpeningTests {
         )
         #expect(usable.contains(frame))
     }
+
+    @Test("It keeps a neighbour's gap and grows flush to the edge")
+    func keepsTheGap() {
+        // Device, 2026-12-08: a 845 pt System Settings in a 409 pt
+        // cell between Zen and a Terminal. Eating Zen's gap spared
+        // 11 pt of the Terminal; the gap is Zen's, so it grows
+        // flush right instead.
+        let usable = CGRect(x: 16, y: 96, width: 1696, height: 1005)
+        let frame = PlateOpening.frame(
+            cell: CGRect(x: 872, y: 606.5, width: 409, height: 494.5),
+            size: CGSize(width: 845, height: 494.5),
+            usable: usable,
+            live: [
+                CGRect(x: 16, y: 96, width: 840, height: 1005),
+                CGRect(x: 872, y: 96, width: 840, height: 494.5),
+                CGRect(x: 1297, y: 606.5, width: 415, height: 494.5),
+            ],
+            plates: [],
+            gap: CGSize(width: 16, height: 16)
+        )
+        #expect(frame.minX == 867)
+        #expect(frame.maxX == usable.maxX)
+    }
 }

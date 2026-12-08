@@ -78,7 +78,11 @@ public enum CellPlates {
                 size: own.size,
                 usable: context.usable,
                 live: live,
-                plates: plates.filter { $0.key != id }.map(\.value)
+                plates: plates.filter { $0.key != id }.map(\.value),
+                gap: CGSize(
+                    width: context.gaps.inner.horizontal,
+                    height: context.gaps.inner.vertical
+                )
             )
         }
         return Resolved(frames: frames, plates: plates)

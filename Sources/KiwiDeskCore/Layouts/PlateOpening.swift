@@ -2,9 +2,11 @@ import CoreGraphics
 
 /// Where a plated window opens while it has focus (#3808): at its
 /// own size, holding its cell, inside the usable frame, covering
-/// the least live-window area, then the fewest plates, then
-/// staying nearest its cell — so it grows toward screen edges and
-/// other plates first. Pure; frames are AX coordinates.
+/// the least live-window area — a neighbour's gap counted as its
+/// own, so an opening never eats a gap to spare a neighbour —
+/// then the fewest plates, then flush with the most usable edges,
+/// then nearest its cell. It grows toward screen edges and other
+/// plates first. Pure; frames are AX coordinates.
 public enum PlateOpening {
     /// Where a window stood open, and the cell it opened from.
     public struct Kept: Equatable, Sendable {
@@ -35,8 +37,10 @@ public enum PlateOpening {
         size: CGSize,
         usable: CGRect,
         live: [CGRect],
-        plates: [CGRect]
+        plates: [CGRect],
+        gap: CGSize = .zero
     ) -> CGRect {
+        let live = live.map { $0.insetBy(dx: -gap.width, dy: -gap.height) }
         let xs = positions(
             cellMin: cell.minX,
             cellMax: cell.maxX,
@@ -60,6 +64,7 @@ public enum PlateOpening {
                 let score = Score(
                     covered: live.reduce(0) { $0 + overlap(rect, $1) },
                     plates: plates.filter { overlap(rect, $0) > 0 }.count,
+                    loose: looseEdges(rect, usable),
                     distance: hypot(
                         rect.midX - cell.midX,
                         rect.midY - cell.midY
@@ -100,19 +105,35 @@ public enum PlateOpening {
         return found.sorted()
     }
 
+    /// How many of `rect`'s four sides miss the usable frame's.
+    private static func looseEdges(_ rect: CGRect, _ usable: CGRect) -> Int {
+        let t = EffectiveSizeBound.matchTolerance
+        let flush = [
+            abs(rect.minX - usable.minX) <= t,
+            abs(rect.maxX - usable.maxX) <= t,
+            abs(rect.minY - usable.minY) <= t,
+            abs(rect.maxY - usable.maxY) <= t,
+        ]
+        return flush.filter { !$0 }.count
+    }
+
     private static func overlap(_ a: CGRect, _ b: CGRect) -> CGFloat {
         let shared = a.intersection(b)
         return shared.isNull ? 0 : shared.width * shared.height
     }
 
-    struct Score: Comparable {
+    struct Score {
         var covered: CGFloat
         var plates: Int
+        var loose: Int
         var distance: CGFloat
 
+        /// Coverage within one square point is a tie: two shifts
+        /// across one span trade equal area, up to rounding.
         static func < (a: Score, b: Score) -> Bool {
-            (a.covered, a.plates, a.distance)
-                < (b.covered, b.plates, b.distance)
+            if abs(a.covered - b.covered) > 1 { return a.covered < b.covered }
+            return (a.plates, a.loose, a.distance)
+                < (b.plates, b.loose, b.distance)
         }
     }
 }
