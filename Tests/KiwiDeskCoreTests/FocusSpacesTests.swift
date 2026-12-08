@@ -147,8 +147,15 @@ struct FocusSpacesTests {
     func refusals() throws {
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
+        // Space 5 is filed on a screen that is not connected.
+        core.state.workspaces.ensureSpace(SpaceID(5))
+        core.state.workspaces.assign(SpaceID(5), to: DisplayID(99))
         let cases: [([JSONValue], String)] = [
             ([list(["4", "9"])], "unknown space: 9"),
+            (
+                [list(["4", "5"])],
+                "A Space must lay out on a connected screen: 5"
+            ),
             (
                 [list(["1", "4"])],
                 "Each Space must lay out in an area of its own: "
@@ -173,5 +180,23 @@ struct FocusSpacesTests {
             #expect(ws.activeSpace == SpaceID(1), "\(error)")
             #expect(ws.activeSpace(on: areas[1]) == SpaceID(2), "\(error)")
         }
+    }
+
+    /// The seam skips a Space for an area the pass already shows,
+    /// the target's included, so it cannot take the focus; the
+    /// command's own refusal never reaches this.
+    @Test("the switch seam skips the target's own area")
+    func seamSkipsTargetArea() throws {
+        let (core, areas) = makeCore()
+        try #require(areas.count == 2)
+        core.switchSpace(
+            to: SpaceID(4),
+            warp: false,
+            alsoShowing: [SpaceID(1), SpaceID(3)]
+        )
+        let ws = core.state.workspaces
+        #expect(ws.activeSpace == SpaceID(4))
+        #expect(ws.activeSpace(on: areas[0]) == SpaceID(4))
+        #expect(ws.activeSpace(on: areas[1]) == SpaceID(3))
     }
 }
