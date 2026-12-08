@@ -16,6 +16,7 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 | [`swap_here`](lua-reference.md#swap_here) | Brings the window an id names into your slot and focuses it; yours takes its place. |
 | [`focus_window`](lua-reference.md#focus_window) | Focuses a window by id, switching to its Space where another Space holds it. |
 | [`focus_space`](lua-reference.md#focus_space) | Switches to a Space, hiding the current Space's windows. |
+| [`focus_spaces`](lua-reference.md#focus_spaces) | Shows one Space per area at once: a table and the Space to focus, or one Space per argument. |
 | [`focus_space_back`](lua-reference.md#focus_space_back--focus_space_forward) | Goes back to the Space shown before, along the history space_history names. |
 | [`focus_space_forward`](lua-reference.md#focus_space_back--focus_space_forward) | Goes forward again along the Space history, after focus_space_back. |
 | [`focus_space_last`](lua-reference.md#focus_space_last) | Goes to the Space you were on before, like Cmd-Tab for Spaces; repeated, it toggles between two. |

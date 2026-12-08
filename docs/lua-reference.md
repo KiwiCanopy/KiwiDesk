@@ -361,26 +361,33 @@ KiwiDesk.focus_space("mail")
 
 :::unreleased
 **Expects:** a table of space identifiers, each laying out in an
-area of its own, and optionally the one of them to focus. From
-the CLI, one space per argument.
+area of its own, and optionally the one of them to focus. An
+unsplit screen is one area; a screen
+[split into areas](#set_display_areas) has one per part. The CLI
+form is [cli.md](cli.md)'s.
 
 **Does:** shows every listed space in its area in one switch: one
-layout pass, one `space_change` event and one step of each
-area's history. The focus goes to the named space, else to the
-listed space in the focused area, else to the first listed. Only
-the focused space's area plays the
-[Space transition](#set_space_transition).
+layout pass, one `space_change` event naming the focused space,
+and one visit on each trail of the
+[Space history](#set_space_history), so across all screens only
+the focused space counts. The focus goes to the named space, else
+stays in its area: the listed space there takes it, and with none
+listed there the focus stays where it is. Only the focused
+space's area plays the [Space transition](#set_space_transition).
 
 It refuses a list naming an unknown space, two spaces in one
-area, or a space on no connected screen, and switches nothing.
-:::
+area, a space on no connected screen, or a focus it does not
+list, and switches nothing.
 
 **Example:**
 
 ```lua
 KiwiDesk.focus_spaces({ 1, 5 })
 KiwiDesk.focus_spaces({ "mail", "chat" }, "chat")
+-- Space 5 in its area; the focus stays where it is
+KiwiDesk.focus_spaces({ 5 })
 ```
+:::
 
 ### focus_space_previous / focus_space_next
 

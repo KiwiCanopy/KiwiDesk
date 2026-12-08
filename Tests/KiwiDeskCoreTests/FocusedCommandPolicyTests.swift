@@ -17,6 +17,7 @@ struct FocusedCommandPolicyTests {
     /// below, so this list stays small.
     private let allowedNonSetters: Set<String> = [
         "focus_space",
+        "focus_spaces",
         "focus_desktop",
         // Switch a Space on the focused window's screen (#1655),
         // moving no window — focus_space's class.

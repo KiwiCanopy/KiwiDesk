@@ -84,15 +84,24 @@ struct FocusSpacesTests {
         )
     }
 
-    @Test("with none in the focused area, the first takes the focus")
-    func firstTakesTheFocus() throws {
+    @Test("with none in the focused area, the focus stays put")
+    func focusStaysPut() throws {
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        _ = run(core, [list(["3"])])
-        #expect(core.state.workspaces.activeSpace == SpaceID(3))
+        #expect(run(core, [list(["3"])]).isSuccess)
+        #expect(core.state.workspaces.activeSpace == SpaceID(1))
         #expect(
-            core.state.workspaces.activeSpace(on: areas[0]) == SpaceID(1)
+            core.state.workspaces.activeSpace(on: areas[1]) == SpaceID(3)
         )
+    }
+
+    @Test("Lua numbers name Spaces")
+    func numbersNameSpaces() throws {
+        let (core, areas) = makeCore()
+        try #require(areas.count == 2)
+        let reply = run(core, [.array([.number(4), .number(3)]), .number(3)])
+        #expect(reply.isSuccess)
+        #expect(core.state.workspaces.activeSpace == SpaceID(3))
     }
 
     @Test("the CLI form takes one Space per argument")
@@ -107,19 +116,31 @@ struct FocusSpacesTests {
         #expect(core.state.workspaces.activeSpace == SpaceID(4))
     }
 
-    @Test("the history steps once per area, in one visit")
-    func oneHistoryStep() throws {
+    @Test("one retile, one space_change, one visit per trail")
+    func onePass() throws {
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        _ = run(core, [list(["4", "3"])])
-        let trails = core.spaceHistory.trails
-        let left = trails.entries(under: .area(areas[0])).list
-        let right = trails.entries(under: .area(areas[1])).list
-        let all = trails.entries(under: .allScreens).list
-        #expect(left.last == SpaceID(4))
-        #expect(right.last == SpaceID(3))
-        #expect(!all.contains(SpaceID(3)))
-        #expect(all.last == SpaceID(4))
+        let trails = { core.spaceHistory.trails }
+        let lengths = {
+            [
+                trails().entries(under: .area(areas[0])).list.count,
+                trails().entries(under: .area(areas[1])).list.count,
+                trails().entries(under: .allScreens).list.count,
+            ]
+        }
+        let before = lengths()
+        var changes = 0
+        core.bus.addSink { event, _ in
+            if event == .spaceChange { changes += 1 }
+        }
+        let meter = WorkMeter(now: { 0 })
+        core.tiler.meter = meter
+        #expect(run(core, [list(["4", "3"])]).isSuccess)
+        #expect(changes == 1)
+        #expect(meter.snapshot(reset: false).counts.retiles == 1)
+        #expect(lengths() == before.map { $0 + 1 })
+        #expect(trails().entries(under: .area(areas[1])).list.last == "3")
+        #expect(trails().entries(under: .allScreens).list.last == "4")
     }
 
     @Test("refusals change nothing")
@@ -130,8 +151,14 @@ struct FocusSpacesTests {
             ([list(["4", "9"])], "unknown space: 9"),
             (
                 [list(["1", "4"])],
-                "Each Space must lay out in an area of its own"
+                "Each Space must lay out in an area of its own: "
+                    + "1 and 4 share one"
             ),
+            (
+                [list(["4", "3"]), .string("3"), .string("2")],
+                "expected a list of space ids and an optional focus"
+            ),
+            ([list(["4", "3"]), .bool(true)], "expected space id"),
             (
                 [list(["4", "3"]), .string("2")],
                 "The focus must be one of the listed Spaces"
@@ -142,9 +169,9 @@ struct FocusSpacesTests {
             let reply = run(core, args)
             #expect(!reply.isSuccess)
             #expect(reply.error == error)
+            let ws = core.state.workspaces
+            #expect(ws.activeSpace == SpaceID(1), "\(error)")
+            #expect(ws.activeSpace(on: areas[1]) == SpaceID(2), "\(error)")
         }
-        let ws = core.state.workspaces
-        #expect(ws.activeSpace == SpaceID(1))
-        #expect(ws.activeSpace(on: areas[1]) == SpaceID(2))
     }
 }

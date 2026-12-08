@@ -5,14 +5,17 @@ import Foundation
 extension KiwiCore {
     /// From Lua, `args[0]` lists the Spaces as one table and
     /// `args[1]` optionally names the one that takes the focus; from
-    /// the CLI, every argument is a Space. Without a focus, the
-    /// listed Space in the focused area takes it, else the first.
+    /// the CLI, every argument is a Space. Without a named focus the
+    /// focus stays in its area (#3821 ruling 6): the listed Space
+    /// there takes it, and with none listed there it stays put.
     func focusSpaces(_ args: [JSONValue]) -> CommandResponse {
         let list: [JSONValue]
         var named: JSONValue?
         if case .array(let table)? = args.first {
             guard args.count <= 2 else {
-                return .fail("expected a list of space ids")
+                return .fail(
+                    "expected a list of space ids and an optional focus"
+                )
             }
             list = table
             named = args.count == 2 ? args[1] : nil
@@ -33,19 +36,7 @@ extension KiwiCore {
             }
             if !members.contains(id) { members.append(id) }
         }
-        var areas: Set<PlacementID> = []
-        for id in members {
-            guard let area = state.workspaces.placement(of: id),
-                state.workspaces[placement: area] != nil
-            else {
-                return .fail(
-                    "A Space must lay out on a connected screen: \(id.raw)"
-                )
-            }
-            guard areas.insert(area).inserted else {
-                return .fail("Each Space must lay out in an area of its own")
-            }
-        }
+        if let refusal = oneAreaEach(members) { return refusal }
         let focus: SpaceID
         if let named {
             guard let raw = named.stringValue else {
@@ -56,18 +47,48 @@ extension KiwiCore {
             }
             focus = SpaceID(raw)
         } else {
-            let here = state.workspaces.activeSpace.flatMap {
-                state.workspaces.placement(of: $0)
-            }
-            focus =
-                members.first { state.workspaces.placement(of: $0) == here }
-                ?? members[0]
+            focus = focusStaying(among: members)
         }
         switchSpace(
             to: focus,
-            warp: true,
+            warp: focus != state.workspaces.activeSpace,
             alsoShowing: members.filter { $0 != focus }
         )
         return .ok()
+    }
+
+    /// Refuses a Space off every connected screen, or two sharing an
+    /// area; nil where each has an area of its own.
+    private func oneAreaEach(_ members: [SpaceID]) -> CommandResponse? {
+        var holder: [PlacementID: SpaceID] = [:]
+        for id in members {
+            guard let area = state.workspaces.placement(of: id),
+                state.workspaces[placement: area] != nil
+            else {
+                return .fail(
+                    "A Space must lay out on a connected screen: \(id.raw)"
+                )
+            }
+            if let first = holder[area] {
+                return .fail(
+                    "Each Space must lay out in an area of its own: "
+                        + "\(first.raw) and \(id.raw) share one"
+                )
+            }
+            holder[area] = id
+        }
+        return nil
+    }
+
+    /// The focus when none is named: the listed Space in the focused
+    /// area, else the active Space, which stays; the first listed
+    /// only where no Space is active.
+    private func focusStaying(among members: [SpaceID]) -> SpaceID {
+        guard let active = state.workspaces.activeSpace else {
+            return members[0]
+        }
+        let here = state.workspaces.placement(of: active)
+        return members.first { state.workspaces.placement(of: $0) == here }
+            ?? active
     }
 }
