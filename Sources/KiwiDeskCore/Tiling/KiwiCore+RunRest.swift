@@ -65,8 +65,8 @@ extension KiwiCore {
     /// Whether a focus on `id` owes a pass: a focus-driven layout
     /// always, Stack or Track where the focus scrolls a run, and any
     /// layout while a Maximize follows focus (#3063) or KiwiVision's
-    /// fill stands (#3064). The one predicate the commanded focus
-    /// and the focus report share.
+    /// fill stands (#3064). The commanded focus and the focus report
+    /// both ask it, then `focusCrossesPlate`.
     func focusRetiles(to id: WindowID) -> Bool {
         activeSpace?.mode.isFocusDriven == true || focusScrollsRun(to: id)
             || activeSpace.map(state.maximizeFollowsFocus(on:)) == true

@@ -1,13 +1,10 @@
 import CoreGraphics
 
 /// Where a plated window opens while it has focus (#3808): at its
-/// own size, holding its cell, inside the usable frame, covering
-/// the least live-window area — a neighbour's gap costing as
-/// much as the neighbour, so sparing one by eating a gap buys
-/// nothing —
-/// then the fewest plates, then flush with the most usable edges,
-/// then nearest its cell. It grows toward screen edges and other
-/// plates first. Pure; frames are AX coordinates.
+/// own size, holding its cell, inside the usable frame. Ties in
+/// order: least live-window area covered, each neighbour grown by
+/// the inner gap on every side; fewest plates; most usable edges
+/// flush; nearest its cell. Pure; frames are AX coordinates.
 public enum PlateOpening {
     /// Points within which two plate edges are one edge.
     static let tolerance: CGFloat = 1

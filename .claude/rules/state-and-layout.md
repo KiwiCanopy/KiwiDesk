@@ -2128,9 +2128,10 @@ editing here:
   size hold: the ledger's `openAt` records an unheld open or a
   play's target, never a hold's park, and reaches the next pass
   as `LayoutContext.plateOpened` for its opener alone, never a
-  re-pick (`PlateOpenKeepTests`). An opening covers the least
-  live area, a neighbour's inner gap counted as that neighbour's,
-  then flushes with the usable edges (`PlateOpeningTests`). A change between live, parked and open
+  re-pick (`PlateOpenKeepTests`). A change to where an opening
+  lands goes through `PlateOpening.frame`, whose docstring owns
+  the tie order, and `PlateOpeningTests`. A change between live,
+  parked and open
   is held on the window's last frame until its plate covers it
   (`TilingEngine+PlateMotion`, the timing `BriefPocketPlan`'s),
   and a window under a hold takes no corroboration probe, since
