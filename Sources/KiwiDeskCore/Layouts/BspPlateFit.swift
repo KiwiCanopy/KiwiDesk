@@ -39,10 +39,8 @@ public enum BspPlateFit {
         store: @escaping (Double) -> Double
     ) -> [Write] {
         var context = context
-        let run = Set(
-            BspLayout.zones(for: windows, in: context)?
-                .flatMap(\.members) ?? []
-        )
+        // One reading of the run for who lends and what a move keeps.
+        let run = Set(Shape(windows, context).run)
         let plated = CellPlates.cells(
             slots: cells(windows, context),
             windows: windows,

@@ -2158,7 +2158,11 @@ editing here:
   short axis, trailing first, through `BspPlateFit`, written as
   each moved split's session ratio; a cut beyond those two never
   moves, and no move changes the layout's splits or run
-  (`BspPlateFit.Shape`, `BspPlateFitBoundTests`). A new
+  (`BspPlateFit.Shape`, `BspPlateFitBoundTests`). That is the
+  borrow's cap, read off the laid-out result, so it is the one
+  ratio door that writes through `writeBspSplit` and never
+  `writeCappedBspSplit`, whose clamp would store a ratio past
+  what the layout draws. A new
   borrow shape owes a ruling on #3822. It runs only
   at a tiled-arrangement change. An event fits in
   `KiwiCore.handle` only where its retile runs, ahead of it
