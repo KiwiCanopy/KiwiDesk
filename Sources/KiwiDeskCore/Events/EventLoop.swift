@@ -169,8 +169,9 @@ public final class EventLoop {
     /// the gone handler (#3052).
     var eagerDepartureInFlight: (window: WindowID, host: SkyLight.SpaceID)?
     /// Windows the transient filters dropped that spent their one
-    /// re-track, per pid (cleared on detach), so a permanent
-    /// invisible helper (#309) cannot schedule forever (#675).
+    /// re-track, per pid (cleared on detach, pruned to what the app
+    /// lists), so a permanent invisible helper (#309) cannot
+    /// schedule forever (#675, #3828).
     var transientRetried: [pid_t: Set<WindowID>] = [:]
     /// Pids owed a one-shot re-track for a transient drop
     /// (#675); drained by the scheduled task.
@@ -199,14 +200,8 @@ public final class EventLoop {
     var arrivingFromAXCreate = false
 
     /// The monotonic clock every boot budget and chunk deadline
-    /// reads. A seam because a budget is otherwise unobservable
-    /// from a test — the injected AX fakes answer instantly, so
-    /// nothing can spend wall-clock, and a `Task.sleep` in a guard
-    /// is what tests.md forbids. It sits HERE, beside the other
-    /// injected seams, rather than inside `bootScan`: `stop()`
-    /// replaces that struct wholesale, so a seam living in it has
-    /// to be carried across the reset by hand (architect review,
-    /// 2026-08-12).
+    /// reads; a seam, since injected AX fakes spend no time. It
+    /// sits here, not in `bootScan`, which `stop()` replaces whole.
     var monotonicNow: () -> ContinuousClock.Instant = { .now }
 
     /// Log line consumer — boot diagnostics only (the startup
@@ -330,6 +325,9 @@ public final class EventLoop {
     var readLevel: (WindowID) -> Int? = {
         SkyLight.windowLevel(CGWindowID($0.raw))
     }
+    /// The public list's layer, alpha and bounds `track` judges.
+    var readServer: (WindowID) -> FloatDetection.WindowServerSnapshot =
+        FloatDetection.serverSnapshot
 
     /// The AX messaging timeout `start` applies (#672) — see
     /// `AXHelper.setGlobalMessagingTimeout`.

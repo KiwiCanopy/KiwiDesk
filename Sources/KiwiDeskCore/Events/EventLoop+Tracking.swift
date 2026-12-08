@@ -43,9 +43,7 @@ extension EventLoop {
         guard elements[pid]?[window.id] == nil else { return }
         // One WindowServer round trip feeds every
         // classification below (layer, alpha, bounds).
-        let server = FloatDetection.serverSnapshot(
-            of: window.id
-        )
+        let server = readServer(window.id)
         let level = readLevel(window.id)
         // AX lists a window being ordered in before the public list
         // does: a raised one is judged at the retrack, with its
@@ -57,6 +55,9 @@ extension EventLoop {
             return
         }
         let layer = level ?? server.layer
+        // At no drawable size it waits once for the re-track (#3828).
+        guard !awaitsDraw(window.id, pid: pid, layer: layer, server)
+        else { return }
         let detection: FloatDetectionSource
         let subrole: String
         // Detection judged a layer: where the server now reports

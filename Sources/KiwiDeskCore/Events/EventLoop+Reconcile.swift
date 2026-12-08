@@ -294,7 +294,9 @@ extension EventLoop {
         // A shadow's record dies with its host, ahead of the sweep
         // that would answer from it (#1785); the population is
         // what the app LISTS, a minimized host included.
-        shadows.prune(pid: pid, listed: live.union(minimized))
+        let lists = live.union(minimized)
+        shadows.prune(pid: pid, listed: lists)
+        pruneTransientRetried(pid: pid, listed: lists)
         reconcileTabsAndSweep(
             pid: pid,
             app: app,

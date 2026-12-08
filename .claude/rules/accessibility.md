@@ -906,7 +906,15 @@ editing AX code:
   hand to rest (#804)**: their state lands at once, the pass is
   owed — state-and-layout.md ▸ Window motion says whose it is.
 - **#309's invisible-helper refusal stays a raised-layer rule.**
-  A layer-0 window drawn at no visible size is adopted and left out
-  of the float raise instead (state-and-layout.md, #2840); widening
-  the adoption gate to layer 0 is a ruling, since KiwiDesk parks
-  windows off-screen there.
+  A layer-0 window listed at no drawable size waits ONCE for its
+  re-track and is then adopted, and left out of the float raise
+  (state-and-layout.md, #2840): Telegram's menu lists at 0x0 on
+  layer 0 before it rises to the screen-saver level (#3828). Ask
+  that wait through `EventLoop.awaitsDraw`, which reads the one
+  `FloatDetection.drawsVisibly` and the `transientRetried`
+  ledger, never a size test or a marker of its own, and keep a
+  reconcile pruning that ledger to what its app lists, so an app
+  minting an id per menu keeps its retries (`DrawnSizeSeamTests`,
+  `ArrivalAdoptionTests` ▸ `prunedLedgerStillRetries`). Refusing
+  such a window at adoption outright is a ruling, since KiwiDesk
+  parks windows off-screen there.
