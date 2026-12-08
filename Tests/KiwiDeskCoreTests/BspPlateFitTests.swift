@@ -117,8 +117,10 @@ struct BspPlateFitTests {
 
     @Test("A single refusal is no corroborated minimum")
     func refusalDoesNotFit() {
+        // A reachable 450, which `fits` lends as a corroborated
+        // floor, asked once.
         let refused = EffectiveSizeBound(
-            height: [.init(asked: 400, answered: 500)]
+            height: [.init(asked: 400, answered: 450)]
         )
         let start = context([w3: refused])
         let windows = [w1, w2, w3]

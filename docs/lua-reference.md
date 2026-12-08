@@ -6530,7 +6530,8 @@ pocket, a plated
 window may take the room it needs across its own cuts, the one
 after it first and then the one before it, where every window
 beyond them keeps its own minimum, so windows beyond a cut grow or
-shrink with it; a split keeps that ratio until you resize it or `reset_layout_sizing` clears it
+shrink with it; a split keeps that ratio until you resize it or
+`reset_layout_sizing` clears it
 ([#3822](https://github.com/KiwiCanopy/KiwiDesk/issues/3822)). A window whose
 app's minimum its cell cannot hold — in a cell or shown in a
 line — shows a **cell plate** there instead: a panel in KiwiShelf's

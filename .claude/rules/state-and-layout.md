@@ -2157,7 +2157,9 @@ editing here:
   takes spare room across the nearest cut on each side of its
   short axis, trailing first, through `BspPlateFit`, written as
   each moved split's session ratio; a cut beyond those two never
-  moves, and a new borrow shape owes a ruling on #3822. It runs only
+  moves, and no move changes the layout's splits or run
+  (`BspPlateFit.Shape`, `BspPlateFitBoundTests`). A new
+  borrow shape owes a ruling on #3822. It runs only
   at a tiled-arrangement change. An event fits in
   `KiwiCore.handle` only where its retile runs, ahead of it
   (`fitPlates(after:…)`, the Spaces it leaves read before the

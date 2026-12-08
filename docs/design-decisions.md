@@ -6063,10 +6063,12 @@ short axis: the trailing cut first, as far as the windows beyond
 it keep their own floors, then the leading one for what is left,
 until the cell holds its window's corroborated minimum. A cut's
 far side may be a group, which resizes whole as any BSP cut does,
-so a neighbour beyond it grows or shrinks with it; no window there
-may plate, and no run member lends or borrows — the whole
-shortfall, or no move. A cut further up never moves. The borrow
-is written as each moved split's session ratio, so the user's own resize moves it and
+so a neighbour beyond it grows or shrinks with it. No window on
+the Space newly plates, no run is made or dissolved and no split
+turns, and no run member lends or borrows — the whole shortfall,
+or no move; a cut moves no further than the cell needs. A cut
+further up never moves. The borrow is written as each moved
+split's session ratio, so the user's own resize moves it and
 `reset_layout_sizing` drops it. It runs only where the tiled
 arrangement changes — an open, a close or an app's quit, a hide
 or minimize and their returns, a return from full screen, a move
