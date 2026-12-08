@@ -49,6 +49,15 @@ extension KiwiCore {
                 tiler.releasePlateHold(motion.window)
                 continue
             }
+            // An opening's ring waits for its window, never the
+            // cell the plate grows out of (#3808).
+            if motion.kind == .open, plateOverlay.playsMotion {
+                holdRingThroughLanding(
+                    motion.window,
+                    target: motion.to,
+                    lands: flight
+                )
+            }
             plateOverlay.play(motion, spec: spec, flight: flight)
         }
         plateOverlay.sync(Array(specs.values))

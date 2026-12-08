@@ -134,7 +134,7 @@ final class CellPlateOverlay {
         case .open:
             place(panel, at: motion.from)
             panel.alphaValue = 1
-            show(panel, over: id)
+            show(panel, over: id, front: true)
             let faded: @MainActor () -> Void = {
                 panel.animator().alphaValue = 0
             }
@@ -214,10 +214,15 @@ final class CellPlateOverlay {
     }
 
     /// Orders the plate just above its window, so it sits in the
-    /// window's place in the stack.
-    private func show(_ panel: NSPanel, over id: WindowID) {
+    /// window's place in the stack, or, for an opening, in front
+    /// of every window: the focus raises the window there.
+    private func show(
+        _ panel: NSPanel,
+        over id: WindowID,
+        front: Bool = false
+    ) {
         guard ordersPanels else { return }
-        panel.order(.above, relativeTo: Int(id.raw))
+        panel.order(.above, relativeTo: front ? 0 : Int(id.raw))
         onOrdered(id)
     }
 
