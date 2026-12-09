@@ -109,6 +109,79 @@ struct ShownAreaFloatRaiseTests {
         #expect(core.drawnFloatTargets().isEmpty)
     }
 
+    /// Adds `id` to `space` with an element, so a lane can raise it.
+    private func add(
+        _ id: UInt32,
+        floating: Bool,
+        to space: Int,
+        in core: KiwiCore
+    ) {
+        core.state.windows.upsert(window(id, floating: floating))
+        core.state.workspaces.add(WindowID(id), to: SpaceID(space))
+        core.eventLoop.elements[Self.pid]?[WindowID(id)] =
+            AXUIElementCreateApplication(Self.pid)
+    }
+
+    @Test("The active Space's floats ride no lane")
+    func activeSpaceRidesNoLane() throws {
+        let core = try makeCore()
+        let areas = core.state.workspaces.placements(of: DisplayID(7))
+            .map(\.id)
+        core.state.workspaces.show(SpaceID(3), on: areas[1])
+        add(10, floating: true, to: 1, in: core)
+        let lanes = core.shownFloatLanes(excluding: WindowID(1))
+        #expect(lanes.map { $0.pairs.map(\.0) } == [[WindowID(30)]])
+    }
+
+    @Test("A lane's floor leaves out the key window")
+    func laneFloorSparesTheKeyWindow() throws {
+        let core = try makeCore()
+        let areas = core.state.workspaces.placements(of: DisplayID(7))
+            .map(\.id)
+        core.state.workspaces.show(SpaceID(3), on: areas[1])
+        add(32, floating: false, to: 3, in: core)
+        core.state.workspaces.focus(WindowID(32), in: SpaceID(3))
+        let lanes = core.shownFloatLanes(excluding: WindowID(1))
+        #expect(lanes.map(\.floor) == [[WindowID(3)]])
+    }
+
+    @Test("A lane raises its maximized float first, lowest")
+    func laneRaisesMaximizedFirst() throws {
+        let core = try makeCore()
+        let areas = core.state.workspaces.placements(of: DisplayID(7))
+            .map(\.id)
+        core.state.workspaces.show(SpaceID(3), on: areas[1])
+        add(31, floating: true, to: 3, in: core)
+        core.state.workspaces.withSpace(SpaceID(3)) {
+            $0.maximized = Maximize(window: WindowID(31))
+        }
+        core.state.maximizedFloatReturn[WindowID(31)] = .init(
+            pid: Self.pid,
+            frame: CGRect(x: 100, y: 100, width: 400, height: 300)
+        )
+        try #require(
+            core.state.workspaces[SpaceID(3)].flatMap {
+                core.state.maximizedFloat(of: $0)
+            } == WindowID(31)
+        )
+        let lanes = core.shownFloatLanes(excluding: WindowID(1))
+        #expect(
+            lanes.map { $0.pairs.map(\.0) }
+                == [[WindowID(31), WindowID(30)]]
+        )
+    }
+
+    @Test("The landing raise lifts another area's float")
+    func landingRaisesOtherArea() throws {
+        let core = try makeCore()
+        let areas = core.state.workspaces.placements(of: DisplayID(7))
+            .map(\.id)
+        core.state.workspaces.show(SpaceID(3), on: areas[1])
+        core.raiseLandingFloats(thenFocus: WindowID(1))
+        #expect(core.zOrderRaiseEchoes[WindowID(30)] != nil)
+        #expect(core.zOrderRaiseEchoes[WindowID(40)] == nil)
+    }
+
     @Test("A screen on a full-screen Space gets no lane")
     func fullScreenScreenIsSkipped() throws {
         let core = try makeCore()
