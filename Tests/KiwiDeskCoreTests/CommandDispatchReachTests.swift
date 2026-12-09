@@ -81,6 +81,8 @@ struct CommandDispatchReachTests {
         "unknown screen: ": "a screen no number, fingerprint or name "
             + "names (#3517)",
         "unknown area: ": "an area key no split carries (#3517)",
+        "unknown layer: ": "a layer name no define_layer or sequence "
+            + "declares (#3830)",
     ]
 
     /// The one catalogued name `execute` never sees:
