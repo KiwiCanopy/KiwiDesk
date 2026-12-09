@@ -10,15 +10,16 @@ public enum LuaError: Error, Equatable {
 
 /// Boxed Swift closure callable from Lua.
 private final class FunctionBox {
-    let fn: @MainActor ([LuaValue]) -> LuaValue
+    let fn: @MainActor ([LuaValue]) -> LuaReturn
 
-    init(_ fn: @escaping @MainActor ([LuaValue]) -> LuaValue) {
+    init(_ fn: @escaping @MainActor ([LuaValue]) -> LuaReturn) {
         self.fn = fn
     }
 }
 
 /// C trampoline: recovers the box from the closure's upvalue,
-/// bridges arguments, and pushes the result. Runs while the VM
+/// bridges arguments, and pushes the result: none, one value, or
+/// `nil` plus the message of a refusal (#3830). Runs while the VM
 /// executes on the main thread.
 private func trampoline(_ state: OpaquePointer?) -> Int32 {
     guard let state,
@@ -39,12 +40,17 @@ private func trampoline(_ state: OpaquePointer?) -> Int32 {
             args.append(LuaBridge.read(state, at: index))
         }
     }
-    let result = MainActor.assumeIsolated { box.fn(args) }
-    if case .none = result {
+    switch MainActor.assumeIsolated({ box.fn(args) }) {
+    case .value(.none):
         return 0
+    case .value(let value):
+        LuaBridge.push(value, on: state)
+        return 1
+    case .refused(let message):
+        lua_pushnil(state)
+        lua_pushstring(state, message)
+        return 2
     }
-    LuaBridge.push(result, on: state)
-    return 1
 }
 
 /// Embedded Lua 5.5 VM hosting user configuration and scripts.
@@ -255,7 +261,7 @@ public final class LuaInterpreter {
     public func register(
         _ name: String,
         in tableName: String = "KiwiDesk",
-        _ fn: @escaping @MainActor ([LuaValue]) -> LuaValue
+        _ fn: @escaping @MainActor ([LuaValue]) -> LuaReturn
     ) {
         guard let state else { return }
         ensureGlobalTable(tableName)

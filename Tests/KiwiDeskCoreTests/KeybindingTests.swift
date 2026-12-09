@@ -52,7 +52,7 @@ struct KeybindingManagerTests {
             if case .functionRef(let ref) = args.first {
                 captured.append(ref)
             }
-            return .none
+            return .value(.none)
         }
         lua.run(
             """
@@ -106,7 +106,7 @@ struct KeybindingManagerTests {
             if case .functionRef(let r) = args.first {
                 ref = r
             }
-            return .none
+            return .value(.none)
         }
         lua.run("KiwiDesk.grab(function() error('kaput') end)")
         let combo = try #require(KeyCombo.parse("cmd+k"))
@@ -128,7 +128,7 @@ struct KeybindingManagerTests {
         var ref: Int32?
         lua.register("grab") { args in
             if case .functionRef(let r) = args.first { ref = r }
-            return .none
+            return .value(.none)
         }
         lua.run(
             "KiwiDesk.grab(function() fired = (fired or 0) + 1 end)"
@@ -168,7 +168,7 @@ struct KeybindingManagerTests {
             if case .functionRef(let r) = args.first {
                 captured.append(r)
             }
-            return .none
+            return .value(.none)
         }
         lua.run(
             """
@@ -202,10 +202,8 @@ struct KeybindingManagerTests {
         let manager = KeybindingManager(
             registrar: FakeRegistrar()
         )
-        var logs: [String] = []
-        manager.onLog = { logs.append($0) }
-        manager.switchLayer("nope")
+        #expect(manager.switchLayer("nope") == "unknown layer: nope")
         #expect(manager.currentLayer == "default")
-        #expect(logs.contains { $0.contains("nope") })
+        #expect(manager.switchLayer("default") == nil)
     }
 }

@@ -63,10 +63,11 @@ extension KiwiCore {
                 for case .functionRef(let ref) in args {
                     lua?.release(ref: ref)
                 }
-                self?.onLog(
-                    "exec(): expected a command string"
+                return Self.refusal(
+                    "exec",
+                    "expected a command string",
+                    by: self
                 )
-                return .none
             }
             var onExit: ExecLauncher.ExitHandler?
             if let ref = callbackRef {
@@ -106,9 +107,9 @@ extension KiwiCore {
                 if let ref = callbackRef {
                     lua?.release(ref: ref)
                 }
-                return .none
+                return .value(.none)
             }
-            return .number(Double(pid))
+            return .value(.number(Double(pid)))
         }
         neutralizeBlockingOSCalls(on: lua)
     }

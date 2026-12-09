@@ -30,6 +30,23 @@ Three safety rails apply to all Lua code:
   During a config load the typo is also reported in the menu
   bar's **Config Issues** window.
 
+:::unreleased
+A refused call returns `nil` plus the refusal's message, Lua's own
+`fail` idiom, and still logs it. A success returns what its entry
+below says. This holds for every function KiwiDesk adds to Lua,
+`bind`, `on` and `exec` included:
+
+```lua
+local ok, err = KiwiDesk.set_gap_global("wide")
+if ok == nil and err then print(err) end
+```
+
+A check like `if r` or `r == nil` works as before. A call with no
+reply returns nothing on success, so test the message to tell a
+refusal from it. A misspelled or retired name returns nothing; its
+hint goes to the log and Config Issues, as above.
+:::
+
 ## Settings app vs init.lua
 
 The Settings app stores its settings in
@@ -1022,6 +1039,10 @@ profile — save it to make the removal last), `standard:<name>`
 (the built-in layout resolving while no saved profile fits —
 save a profile), `init.lua` (a verb there references it — remove
 the call). Test the return, not the status (#1509).
+
+:::unreleased
+A refused delete returns `nil` plus the message.
+:::
 
 A screen this leaves with no space is seeded one — see
 [Profile Screen Setups](#profile-screen-setups).
@@ -8825,6 +8846,10 @@ end)
 fire until the next switch. An unknown name changes nothing and
 is logged.
 
+:::unreleased
+An unknown name returns `nil` plus the message.
+:::
+
 #### resize
 
 **Expects:**
@@ -9234,7 +9259,7 @@ KiwiDesk.define_layer("resize", {
   `{ name = "…", keys = { … } }`, a key that opens a further step,
   which may take a `symbol` for the panel (`folder` when absent).
   A step key is a combo; a modifier tap, a Hyper chord and a plain
-  `escape` or `delete` are refused and logged.
+  `escape` or `delete` are skipped and logged.
 - Optionally, a table with `name`, the leader's name, `layer`, the
   layer it belongs to (`"default"` when absent), and `desc`,
   `group` and `symbol`.
@@ -9642,6 +9667,12 @@ immediately. Returns the child's pid (a number), or `nil` when
 the command could not be started **or was skipped as a
 duplicate** (see `dedup`). If the config reloads before the
 command finishes, the callback is dropped silently.
+
+:::unreleased
+A command that is not a non-empty string is refused: `nil` plus
+the message. A command skipped or not started returns `nil` with
+no message.
+:::
 
 **Output cap:** stdout and stderr are each capped at ~1 MB.
 Output beyond the cap is still read (so the child never blocks
