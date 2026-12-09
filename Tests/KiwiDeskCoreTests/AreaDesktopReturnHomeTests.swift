@@ -29,10 +29,9 @@ struct AreaDesktopReturnHomeTests {
 
     /// The host's first screen split side by side: Space 1 shown in
     /// the left area, Space 2 in the right one.
-    private func desk() throws -> Desk? {
-        guard let screen = ScreenList.all.first,
-            let id = screen.kiwiDisplayID
-        else { return nil }
+    private func desk() throws -> Desk {
+        let screen = try #require(ScreenList.all.first)
+        let id = try #require(screen.kiwiDisplayID)
         let size = screen.frame.size
         let split = try #require(
             ScreenSplit.whole(
@@ -88,40 +87,47 @@ struct AreaDesktopReturnHomeTests {
     private func parked(
         _ desk: Desk,
         _ corner: TilingEngine.HideCorner
-    ) -> CGRect {
+    ) throws -> CGRect {
         let frame = CGRect(
             x: desk.visible.minX + 40,
             y: desk.visible.minY + 40,
             width: 500,
             height: 400
         )
-        return TilingEngine.stashFrame(
+        let park = TilingEngine.stashFrame(
             frame,
             in: desk.visible,
             corner: corner
         )
+        // A neighbour screen on the parked side would take the frame
+        // and leave the park tests inert on that host.
+        try #require(
+            TilingEngine.screen(containing: park)?.kiwiDisplayID
+                == desk.areas[0].display
+        )
+        return park
     }
 
     /// The right corner lies in the right area, which shows Space 2.
     @Test func leftAreaWindowParkedRightStays() throws {
-        guard let desk = try desk() else { return }
+        let desk = try desk()
         let home = roundTrip(
             desk,
             1,
             in: SpaceID("1"),
-            returningAt: parked(desk, .bottomRight)
+            returningAt: try parked(desk, .bottomRight)
         )
         #expect(home == SpaceID("1"))
     }
 
     /// The left corner lies in the left area, which shows Space 1.
     @Test func rightAreaWindowParkedLeftStays() throws {
-        guard let desk = try desk() else { return }
+        let desk = try desk()
         let home = roundTrip(
             desk,
             2,
             in: SpaceID("2"),
-            returningAt: parked(desk, .bottomLeft)
+            returningAt: try parked(desk, .bottomLeft)
         )
         #expect(home == SpaceID("2"))
     }
@@ -129,12 +135,10 @@ struct AreaDesktopReturnHomeTests {
     /// The door both re-homes read — the arrival and the Desktop
     /// move's `rehomeAcrossScreens` — names no area for a park.
     @Test func parkedFrameNamesNoArea() throws {
-        guard let desk = try desk() else { return }
+        let desk = try desk()
         for corner in [TilingEngine.HideCorner.bottomRight, .bottomLeft] {
-            #expect(
-                desk.core.areaPlacement(holding: parked(desk, corner))
-                    == nil
-            )
+            let park = try parked(desk, corner)
+            #expect(desk.core.areaPlacement(holding: park) == nil)
         }
         let inLeft = CGRect(
             x: desk.visible.minX + 40,
@@ -148,7 +152,7 @@ struct AreaDesktopReturnHomeTests {
     /// Control: a window that truly lands in the other area still
     /// takes that area's Space (#3517 ruling 5).
     @Test func landingInTheOtherAreaRehomes() throws {
-        guard let desk = try desk() else { return }
+        let desk = try desk()
         let inRight = CGRect(
             x: desk.visible.midX + 100,
             y: desk.visible.minY + 40,
