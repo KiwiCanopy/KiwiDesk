@@ -2,6 +2,68 @@
   "generated_by": "scripts/changelog-sync",
   "releases": [
     {
+      "version": "6.1.0",
+      "tag": "v6.1.0",
+      "date": "2026-12-09",
+      "prerelease": false,
+      "url": "https://github.com/KiwiCanopy/KiwiDesk/releases/tag/v6.1.0",
+      "download": "https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.1.0/KiwiDesk-6.1.0.dmg",
+      "image": "/releases/6.1.0.png",
+      "summary": "I reworked how big apps share a layout and how Spaces find their screen, so both now stay where you put them.",
+      "spotlight": [
+        {
+          "title": "Big apps wait their turn",
+          "line": "A window too big for its spot waits on a cell plate until focused.",
+          "symbol": "rectangle.center.inset.filled"
+        },
+        {
+          "title": "Spaces stay where you put them",
+          "line": "Pin a Space to a screen, or let it follow your main screen.",
+          "setting": "(state) monitors.follows_main",
+          "symbol": "display"
+        }
+      ],
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "**New: in BSP, Stack, Track and Grid, a window whose app can't shrink to fit its cell, such as System Settings in a narrow column, now waits behind a cell plate showing the app's icon and the window's title.** Focus it and it opens over its neighbours at the smallest size its app allows, then folds back when you focus another window; to keep an app whole in its cell, raise Minimum window size under Settings ▸ Layout Defaults or float the app under Settings ▸ App Rules."
+          ],
+          "type": "new"
+        },
+        {
+          "title": "Improved",
+          "items": [
+            "**An app that needs more room no longer reshapes your layout: swapping two windows now only swaps them, and a Grid's columns or a Track's tracks no longer move for it.** In BSP, when a window opens, closes, floats or moves to another Space, a window too big for its spot now takes room from the windows across its split if they can spare it, and otherwise waits on a cell plate.",
+            "**A Space you haven't pinned to a screen now follows your main screen, instead of going by its number, such as Spaces 5 to 7 on the second screen.** Your Spaces stay where they are after the update; drag a Space onto a screen under Settings ▸ Screens to pin it there.",
+            "**Settings ▸ Screens now gathers unpinned Spaces in a Follows main screen strip at the top of the main screen's card, and a Space's menu offers Follows main screen where it said Automatic.** Drop a Space on the strip to unpin it; the New Screen Setup window can now move a Space that follows the main screen, too.",
+            "**A Space you make with a shortcut or command now appears on the screen you made it on**, as one made from the Space Bar already did.",
+            "**App glyph improvements**: more apps show their own glyph in the bars and KiwiHub."
+          ],
+          "type": "improved"
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "**Plugging in screens your profile hasn't seen, such as AR glasses that add virtual screens, no longer moves your Spaces and their windows onto them, or leaves one of them with no Space.**",
+            "**The Space KiwiDesk adds for a newly connected screen no longer stays behind after you unplug it, or slips into your profile when you save.** It joins only when you pick Use or Copy… in the New Screen Setup window, or save a new profile.",
+            "**The focus ring no longer stretches out and snaps back when an app such as System Settings refuses to grow to its spot; it now stays on the window.**",
+            "**In Scrolling, opening a window no longer leaves a window that scrolled off to the side drawn over one you can see.**",
+            "**Telegram's right-click menu no longer takes a spot in your layout or moves your windows as it opens and closes.**"
+          ],
+          "type": "fixed"
+        },
+        {
+          "title": "Lua & CLI",
+          "items": [
+            "**If you write your own Lua config: a Space your `init.lua` declares without a pin now follows the main screen instead of going by its number; `KiwiDesk.pin_space_to_display(5, 2)` keeps Space 5 on Screen 2.**",
+            "**New: `KiwiDesk.focus_spaces({ 1, 5 })` shows Spaces 1 and 5 together, each on its own screen or area, in one switch, and `KiwiDesk.focus_spaces({ 5 })` brings up Space 5 without taking the focus.** Name the Space to focus as a second argument; from the command line, `kiwidesk focus_spaces 1 5`."
+          ],
+          "type": "scripting"
+        }
+      ]
+    },
+    {
       "version": "6.0.3",
       "tag": "v6.0.3",
       "date": "2026-12-05",

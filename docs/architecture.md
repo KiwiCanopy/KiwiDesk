@@ -100,7 +100,6 @@ sent the moment the first entry confirms, corroborates the bound
 gives its slack to a neighbour on the frames the retile issues
 (#3217); the slots readers classify against stay the layout's own.
 
-:::unreleased
 In BSP, Stack, Track and Grid a learned minimum moves no stored
 ratio, count or track, save BSP's borrow, fitted in
 `KiwiCore.handle` ahead of the event retile and around the
@@ -108,7 +107,6 @@ membership acts (`BspPlateFit`, `KiwiCore+PlateFit`, #3822): a cell smaller than
 is plated on the issued frames — the window parks, or opens over
 its cell while focused — and the plate overlay draws in the
 retile's tail (`CellPlates`, `KiwiCore+CellPlates`, #3808).
-:::
 
 **Tab reconciliation** (step 2):
 

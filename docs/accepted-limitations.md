@@ -115,7 +115,6 @@ Each BSP split keeps its own ratio
 ([#3672](https://github.com/KiwiCanopy/KiwiDesk/issues/3672)): the
 inner window of a nested pair grows and shrinks like any other.
 
-:::unreleased
 In Stack, Track and Grid an app's minimum no longer shapes the
 layout, and in BSP it shapes it only through the one-split borrow
 below: a window whose cell is too small for it shows a
@@ -147,9 +146,7 @@ sticky window visiting another Space counts at `min_window_size`
 there, so it is never plated as a visitor and can overlap its
 neighbour where its app's minimum is larger than its cell. Float
 the sticky window to keep it whole wherever it goes.
-:::
 
-:::unreleased
 Learning a size an app refuses to grow to no longer moves the
 focus ring: on a size KiwiDesk asks for on its own — a window
 arriving, a slot changing as a neighbour opens or closes, a layout
@@ -163,7 +160,6 @@ once as the window arrives, once as they take up the room it
 refused. A resize you make yourself — `resize` from a key, the CLI
 or Lua, or a drag — keeps a ring that leads the window, with its
 bounce and pill on a refused grow.
-:::
 
 On a [split screen](lua-reference.md#set_display_areas), two
 dividers dragged or split into line become one: once the segments
@@ -407,12 +403,10 @@ since raising every buried window took longer than the time a restack
 is given. A float you focus while the row settles has the other floats
 raised once it comes to rest.
 
-:::unreleased
 When a new window opens with the focus and moves the row, KiwiDesk
 restacks the row once it comes to rest, as after a focus step, so the
 right pile window shows
 ([#3024](https://github.com/KiwiCanopy/KiwiDesk/issues/3024)).
-:::
 
 After KiwiDesk restarts, the windows waiting on another macOS
 Desktop come back to their Space in the order they left, but a
@@ -628,12 +622,10 @@ across the gap, covering a few points of that window: the mark
 rides the line's edge window, and the gap is narrower than the
 mark.
 
-:::unreleased
 A run fits its windows at `min_window_size`; a shown window whose
 app's minimum its slot cannot hold shows a cell plate there, as
 in any cell
 ([#3808](https://github.com/KiwiCanopy/KiwiDesk/issues/3808)).
-:::
 
 The focus ring disappears with the desktop when Mission Control
 opens and comes back when it closes, in either draw order and

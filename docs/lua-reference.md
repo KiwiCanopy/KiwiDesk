@@ -359,7 +359,6 @@ KiwiDesk.focus_space("mail")
 
 ### focus_spaces
 
-:::unreleased
 **Expects:** a table of space identifiers, each laying out in an
 area of its own, and optionally the one of them to focus. An
 unsplit screen is one area; a screen
@@ -387,7 +386,6 @@ KiwiDesk.focus_spaces({ "mail", "chat" }, "chat")
 -- Space 5 in its area; the focus stays where it is
 KiwiDesk.focus_spaces({ 5 })
 ```
-:::
 
 ### focus_space_previous / focus_space_next
 
@@ -849,9 +847,7 @@ forms as `move_space_to_display`).
 fingerprint, so the assignment survives dock/undock. Creates
 the space if new.
 
-:::unreleased
 A space with no pin follows the main screen.
-:::
 
 Under a GUI-managed config the Settings **Canvas** owns pins,
 and a pin set from Lua is a session override; under a
@@ -992,12 +988,10 @@ does. It is
 refused while no profile is live, and for a space `init.lua` or
 a built-in layout declares.
 
-:::unreleased
 Run any way but from `init.lua`, a new space is pinned to the
 screen it was made on — the focused window's screen, else the
 active one. Run from `init.lua`, it is not pinned, and follows
 the main screen.
-:::
 
 **Example:**
 
@@ -6516,7 +6510,6 @@ across the gap between them and covers a few points of that
 window. BSP cascades whole only when not even one window fits at
 `min_window_size`.
 
-:::unreleased
 In BSP, the line is `min_window_size` thick across, taken from the
 split before it, and that split keeps the ratio you gave it above
 that.
@@ -6548,7 +6541,6 @@ visiting from another Space counts at `min_window_size` there, so
 it is never plated as a visitor. Under Reduce Motion a plate
 appears and opens at once
 ([#3808](https://github.com/KiwiCanopy/KiwiDesk/issues/3808)).
-:::
 
 For a cascade to read correctly, upper windows must sit *behind*
 lower ones. KiwiDesk restores this z-order whenever a window
@@ -8946,12 +8938,10 @@ the `min_window_size` bound, and lowering it helps; "This app
 won't go smaller" and "Neighboring app won't go smaller" mean
 the app's own learned floor, which no setting moves.
 
-:::unreleased
 In BSP, Stack, Track and Grid a press stops at `min_window_size`
 alone, so only the first pair is said there: an app's own minimum
 shows a [cell plate](#when-windows-no-longer-fit) rather than
 stopping a press.
-:::
 
 The neighbour pair names the neighbour's app: "Neighboring
 Safari window is at the minimum window size" is the
@@ -10154,9 +10144,7 @@ in this order:
    your Lua-declared tiling stays authoritative and spaces are only
    placed on screens by their Screen pins.
 
-   :::unreleased
    A space with no Screen pin follows the main screen.
-   :::
 
 In the New Screen Setup window, Use and Later move Spaces only
 while the profile has no Screen pins for that many screens; once
@@ -10185,7 +10173,6 @@ screen is numbered left to right.
 Within the binding rung, a profile bound for exactly the connected
 screen setup comes before one bound for all screen setups.
 
-:::unreleased
 Every space always resolves to a screen: its Screen pin, else the
 main screen. A space made by an act — `create_space`,
 `focus_space` or `move_to_space` naming a new id — is pinned where
@@ -10196,7 +10183,6 @@ a pin, numbered as Screen N:
 ```lua
 KiwiDesk.pin_space_to_display(5, 2)   -- space 5 on Screen 2
 ```
-:::
 
 And every screen keeps at least one space: whatever leaves a
 screen empty — a pin, a moved or deleted space, a profile loaded
@@ -10205,13 +10191,11 @@ space there, in the layout the starter setup would open that
 screen in. No file learns the seed until you save; `init.lua`
 never does.
 
-:::unreleased
 While a profile or a Standard is live, that seed is a temporary
 Space (#3802): a Settings Save leaves it out, and `save_profile`
 adds it only when it creates a profile, never when it saves over
 an existing one (#3807). It is held when its screen is unplugged
 while it holds windows, and an empty one goes with its screen.
-:::
 
 Explicitly loading a profile whose stored sets don't cover the
 connected screens works, but the state loads *dirty* until you
@@ -10236,9 +10220,7 @@ nearer count on a tie):
 - With no saved screen connected, a Space keeps its number where
   that many screens exist, else goes to Screen 1.
 
-:::unreleased
 A Space with no pin shows on the main screen at every count.
-:::
 
 When the screen of the focused window is unplugged, that window's
 Space becomes the active Space on the screen it lands on, unless you
