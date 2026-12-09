@@ -261,14 +261,19 @@ editing here:
   on the active area takes the focus (#3821, `FocusSpacesTests` ▸
   `onePass`, `FocusSpacesTests` ▸ `seamSkipsTargetArea`).
   A switch that leaves the active Space and every area's shown
-  Space as they were emits no `space_change`. That gate stays in
-  `switchSpace`, never in `emitSpaceChange`, whose other callers
-  announce a change to something else, and it skips the event
-  alone: the retile, the history visit and the lineup settle still
-  run (#3845, `UnchangedSwitchEventTests`).
+  Space as they were emits no `space_change` (#3845). Keep that
+  gate in `switchSpace`, never in `emitSpaceChange`: a config
+  apply, a restore, a wake or a window drop owes its event with the
+  shown Spaces unchanged (`UnchangedSwitchEventTests` ▸
+  `emitterIsUngated`). It skips the event alone: the retile and the
+  lineup settle still run (`UnchangedSwitchEventTests` ▸
+  `focusSpacesShown`, `UnchangedSwitchEventTests` ▸
+  `lineupOverTheSameSpaces`), and so does the history visit, which
+  is review's.
   A door that activates a Space and wants `lineup_change` after
   its `space_change` runs its retile inside
-  `holdingLineupSettle`, never a flag of its own; a config load
+  `holdingLineupSettle`, never a flag of its own, and settles at
+  its tail even where it emits nothing; a config load
   settles the lineup once at its tail, and the lineup trail is
   pruned to `lineups.effective` at settle, so a trail reader
   settles first (#3821, `LineupTrailEdgeTests` ▸ `eventOrder`,

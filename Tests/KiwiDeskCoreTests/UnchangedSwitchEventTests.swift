@@ -5,8 +5,8 @@ import Testing
 @testable import KiwiDeskCore
 
 /// A switch that changes neither the active Space nor any area's
-/// shown Space emits no `space_change`, and still retiles, notes its
-/// visits and settles the lineup (#3845).
+/// shown Space emits no `space_change`, and still retiles, adds no
+/// visit and settles the lineup (#3845).
 @Suite("Unchanged switch events (#3845)")
 @MainActor
 struct UnchangedSwitchEventTests {
@@ -120,6 +120,18 @@ struct UnchangedSwitchEventTests {
                 == [.spaceChange]
         )
         #expect(core.state.workspaces.activeSpace == SpaceID(2))
+    }
+
+    /// A config apply, a restore or a wake announces more than the
+    /// shown Spaces, so the gate is the switch's alone.
+    @Test("the emitter fires with nothing changed")
+    func emitterIsUngated() throws {
+        let (core, _) = try makeCore()
+        let seen = events(core) {
+            core.emitSpaceChange()
+            core.emitSpaceChange()
+        }
+        #expect(seen == [.spaceChange, .spaceChange])
     }
 
     @Test("a lineup of the shown Spaces fires lineup_change alone")

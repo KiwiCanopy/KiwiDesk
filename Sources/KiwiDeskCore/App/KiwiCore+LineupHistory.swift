@@ -2,7 +2,7 @@ import Foundation
 
 /// The current lineup and the `lineup_change` event (#3821 rulings
 /// 12, 13, 18). Every arrival that shows a Space reaches a retile
-/// or `emitSpaceChange`, which both settle here, so a lineup shown
+/// or a switch's tail, which both settle here, so a lineup shown
 /// or broken by any door — a lineup verb, a key, a swipe, a click —
 /// moves the trail and fires the event once.
 extension KiwiCore {
@@ -40,9 +40,10 @@ extension KiwiCore {
         if changed { emitLineupChange(current) }
     }
 
-    /// Runs `body` with the lineup settle held, so the
-    /// `space_change` after it settles and `lineup_change` follows
-    /// that event (#3821). Nests: an inner hold keeps the outer.
+    /// Runs `body` with the lineup settle held, so `lineup_change`
+    /// follows `space_change` (#3821). Whoever holds settles at its
+    /// tail: through `emitSpaceChange`, or itself where it emits
+    /// none (#3845). Nests: an inner hold keeps the outer.
     func holdingLineupSettle(_ body: () -> Void) {
         let wasHeld = spaceHistory.lineupSettleHeld
         spaceHistory.lineupSettleHeld = true

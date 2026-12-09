@@ -1307,7 +1307,8 @@ Events: `space_change`, `layout_change`, `focus_change`,
 `window_destroyed`, `window_moved_to_space`, `layer_change`.
 
 :::unreleased
-`lineup_change` joins them.
+`lineup_change` joins them. Switching to what is already shown
+fires no `space_change` ([Events](lua-reference.md#events)).
 :::
 
 Give no arguments and you get every event; give arguments and
@@ -1531,7 +1532,7 @@ names, `default` included:
 `lineup_change` fires when the
 [lineup shown now](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)
 changes, to none included; a Space or lineup verb's switch fires it
-after its own `space_change`, or alone where nothing changes on screen.
+after its own `space_change`, or alone where that switch fires none.
 It carries the lineup's `name` (`null` for none), its
 `cells`, each slot key to its Space (`{}` for none), and the
 focused Space's `space_id`:
