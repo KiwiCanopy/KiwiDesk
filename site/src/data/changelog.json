@@ -9,16 +9,16 @@
       "url": "https://github.com/KiwiCanopy/KiwiDesk/releases/tag/v6.1.0",
       "download": "https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.1.0/KiwiDesk-6.1.0.dmg",
       "image": "/releases/6.1.0.png",
-      "summary": "I reworked how big apps share a layout and how Spaces find their screen, so both now stay where you put them.",
+      "summary": "I made window sizes steadier, so apps no longer reshape your layout, and cut Space pinning down to two choices.",
       "spotlight": [
         {
-          "title": "Big apps wait their turn",
-          "line": "A window too big for its spot waits on a cell plate until focused.",
+          "title": "Steady window sizes",
+          "line": "Apps no longer reshape your layout; big windows wait on a cell plate.",
           "symbol": "rectangle.center.inset.filled"
         },
         {
-          "title": "Spaces stay where you put them",
-          "line": "Pin a Space to a screen, or let it follow your main screen.",
+          "title": "Simpler Space pinning",
+          "line": "Pin a Space to a screen, or let it follow your main one.",
           "setting": "(state) monitors.follows_main",
           "symbol": "display"
         }
