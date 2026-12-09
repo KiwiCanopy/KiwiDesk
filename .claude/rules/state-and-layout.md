@@ -813,13 +813,18 @@ editing here:
   the `window_created` reason, and any pocket claim (#2629, #2612)
   take the provenance `handle` reads once ahead of the fold
   (`KiwiCore.arrivalProvenance` over `ArrivalProvenanceDoor`, the
-  one reader of `WindowCreateLedger.createdAt`), and a consumer
+  one reader of `WindowCreateLedger`), and a consumer
   that must wait for a create waits through the door's hold,
   settled once in `settleArrival` by the create (off the
   WindowServer drain), by `lateCreateBound`, or by its window's
   destroy, re-key or app exit — never by a consumer's own timer
   or ledger read. A boot step's adoption answers existing on every
-  host (`EventLoop.adoptsAsBootStep`). Only what a consumer owes
+  host (`EventLoop.adoptsAsBootStep`). An id WindowServer already
+  created is never held, since a re-show gets no second create
+  (#2867): a close return reads new — the door takes the fold's
+  `closedDepartures` mark as an input, never a set of its own — and
+  any other id the ledger saw before its bound reads existing.
+  Only what a consumer owes
   waits; placement, focus and the retile never do. A new consumer
   adds its arm to `settleArrival` — an arm that changes state
   ahead of the owed event, so the event reports where the window

@@ -1394,15 +1394,17 @@ restarted, is `returned`. Where KiwiDesk has to wait for macOS to
 report the window opening, the event can follow the window's
 `focus_change` by up to half a second; it always comes before that
 window's `window_destroyed`. Where macOS reports windows opening,
-a window re-shown after a `closed` destroy with no new window
-behind it is `existing`, and so is a window a Desktop switch
-reveals that KiwiDesk never placed. More reasons may be added, so
-match the ones your consumer handles.
+a window a Desktop switch reveals that KiwiDesk never placed is
+`existing`. More reasons may be added, so match the ones your
+consumer handles.
 
+:::unreleased
 A window re-shown after a `closed` destroy — an app whose close
 hides the window and shows the same one again — comes back as
-`new` and is placed like one; `returned` is a Desktop return, an
-unhide or a session restore.
+`new` at once and is placed like one; `returned` is a Desktop
+return, an unhide or a session restore. Any other window macOS
+already reported opening is `existing` at once, without the wait.
+:::
 
 A macOS Desktop switch thus fires a burst of `vanished`
 destroys and a burst of `returned` creates — filter on

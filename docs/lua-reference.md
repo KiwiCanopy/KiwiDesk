@@ -9564,6 +9564,14 @@ window's `focus_change` by up to half a second; it always comes
 before that window's `window_destroyed`. More reasons may be added,
 so match the ones your callback handles.
 
+:::unreleased
+A window re-shown after a `closed` destroy — an app whose close
+hides the window and shows the same one again — comes back as
+`"new"` at once and is placed like one; `"returned"` is a Desktop
+return, an unhide or a session restore. Any other window macOS
+already reported opening is `"existing"` at once, without the wait.
+:::
+
 A bar callback that only cares about real lifecycle filters in
 one line:
 

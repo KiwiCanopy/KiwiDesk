@@ -18,6 +18,13 @@ struct ArrivalProvenanceSeamTests {
     private static let wirings: [(String, String, Int)] = [
         // The ledger's one reader, inside the door.
         ("ledger.createdAt(", door, 1),
+        ("ledger.createdBeforeBound(", door, 1),
+        // The close-return mark, read before the fold and handed
+        // in, never a closed set of the door's own (#2867).
+        (
+            "closeReturn: state.closedDepartures.contains(",
+            wiring, 1
+        ),
         // The door's one asker, then its consumers: the event
         // reason and the #2478 follow.
         ("arrivals.provenance(", wiring, 1),
@@ -84,15 +91,17 @@ struct ArrivalProvenanceSeamTests {
     /// late-create resolution: the class, not one spelling.
     @Test("nothing outside the door reads the create ledger")
     func ledgerHasOneReader() throws {
-        let sites = try SourceScan.identifierSites(
-            of: "createdAt(",
-            under: Self.core
-        )
-        #expect(
-            Set(sites.map(\.file.lastPathComponent))
-                == [Self.door, "WindowCreateLedger.swift"],
-            "found: \(sites.map(\.site))"
-        )
+        for read in ["createdAt(", "createdBeforeBound("] {
+            let sites = try SourceScan.identifierSites(
+                of: read,
+                under: Self.core
+            )
+            #expect(
+                Set(sites.map(\.file.lastPathComponent))
+                    == [Self.door, "WindowCreateLedger.swift"],
+                "\(read) found: \(sites.map(\.site))"
+            )
+        }
     }
 
     /// The door is asked from the one site ahead of the fold: the

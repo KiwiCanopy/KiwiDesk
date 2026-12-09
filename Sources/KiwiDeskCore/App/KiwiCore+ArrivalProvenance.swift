@@ -16,6 +16,7 @@ extension KiwiCore {
             of: window.id,
             bootStep: eventLoop.adoptsAsBootStep(pid: window.pid),
             own: EventLoop.isOwnProcess(window.pid),
+            closeReturn: state.closedDepartures.contains(window.id),
             now: wallClock()
         )
     }
