@@ -254,7 +254,7 @@ extension KiwiCore {
                 by: step,
                 swipe: family == .focus ? horizontal : nil
             )
-        case .space, .swap, .display, .track, .layout:
+        case .space, .lineup, .swap, .display, .track, .layout:
             runGestureLua(family.lua(direction), key.spelling)
         }
     }
@@ -280,7 +280,7 @@ extension GestureFamily {
                 ? nil : direction == .forward
         // The list scrolls against the hand: fingers up or left
         // show the next window, as macOS's Desktop swipe does.
-        case .walk, .space: direction.isBackward
+        case .walk, .space, .lineup: direction.isBackward
         case .track, .layout: !direction.isBackward
         case .focus, .swap, .display: nil
         }
@@ -305,6 +305,10 @@ extension GestureFamily {
             return next
                 ? "KiwiDesk.focus_space_next()"
                 : "KiwiDesk.focus_space_previous()"
+        case .lineup:
+            return next
+                ? "KiwiDesk.focus_lineup_next()"
+                : "KiwiDesk.focus_lineup_previous()"
         case .walk:
             let step = next ? "next" : "prev"
             return "KiwiDesk.focus_space_window(\"\(step)\")"

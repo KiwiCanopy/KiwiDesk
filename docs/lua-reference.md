@@ -440,6 +440,54 @@ KiwiDesk.delete_lineup("Work")
 ```
 :::
 
+:::unreleased
+### focus_lineup / focus_lineup_next / focus_lineup_previous / focus_lineup_last
+
+**Expects:** `focus_lineup` takes a lineup's name; the other three
+take nothing.
+
+**Does:** `focus_lineup` shows the lineup: each cell's Space in
+its area, in one switch, as [focus_spaces](#focus_spaces) does —
+one layout pass, one `space_change` event and one visit on each
+trail of the [Space history](#set_space_history). An area the
+lineup names no cell for keeps what it shows, and a cell whose
+Space no longer lays out in its area does nothing. The focus stays
+in its area: the lineup's Space there takes it, and where the
+lineup names none there the focus stays where it is. Afterwards
+each area still switches on its own.
+
+`focus_lineup_next` and `focus_lineup_previous` show the next or
+previous lineup in definition order, from the one shown now, or
+else from the lineup last left. They skip a lineup for another
+screen count and one with no cell that can show, and wrap round
+the list unless [`set_focus_wrap`](#set_focus_wrap) is `off`.
+
+`focus_lineup_last` shows the lineup you left last: from a lineup
+shown whole, the one shown before it; after you changed one of
+its areas by hand, the lineup that change broke. Repeated, it
+toggles between two. [focus_space_last](#focus_space_last)
+reads only the Space history and this only the lineup one.
+
+The lineup shown now is the one whose every live cell shows;
+where several are, the one a lineup verb showed last, else the
+first in definition order. [get_state](#get_state) names it
+`current_lineup`, and the [`lineup_change`](#events) event fires
+when it changes.
+
+Each refuses, switching nothing, where there is no such lineup,
+the lineup is for another screen count, or none of its cells can
+show; the three without a name refuse where no other lineup can
+show.
+
+**Example:**
+
+```lua
+KiwiDesk.focus_lineup("Work")
+KiwiDesk.focus_lineup_next()
+KiwiDesk.focus_lineup_last()
+```
+:::
+
 ### focus_space_previous / focus_space_next
 
 **Expects:** nothing.
@@ -6025,6 +6073,14 @@ The families:
 | `layout` | [`cycle_mode`](#cycle_mode): clockwise the next layout, counter-clockwise the previous; `rotate`'s only family |
 | `space` | The next or previous Space: on a multi-finger swipe, fingers moving left or up show the next one, as a macOS Desktop swipe does; on a scroll, the [Space step](#scroll-focus-and-space-step) |
 
+:::unreleased
+The `lineup` family steps the lineups as `space` steps the Spaces,
+one [`focus_lineup_next`](#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)
+or `focus_lineup_previous` per swipe: fingers moving left or up
+show the next one. It is offered on the multi-finger swipes and
+the side buttons, where Forward shows the next.
+:::
+
 On `swipe2`, `wheel` and `wheel_x`, `focus`, `walk` and `space`
 act on the screen under the pointer; on a multi-finger swipe they
 act on the active Space, and `swap`, `display` and `track` act on
@@ -9557,6 +9613,17 @@ end)
 | `window_destroyed` | `window_id`, `app`, `space`, `reason`, `bundle_id`, `desktop` (the Desktop number holding a `vanished` window, counted across every screen, else `nil`) |
 | `window_moved_to_space` | `window_id`, `app`, `from`, `to`, `bundle_id` |
 | `layer_change` | `from`, `to` (layer names, `default` included; fires only when the layer actually changed) |
+
+:::unreleased
+`lineup_change` fires when the
+[lineup shown now](#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)
+changes, to none included. Its Lua arguments are `name` (`nil`
+where none is shown), `cells` (each cell's slot key to its Space,
+empty where none is) and `space_id`, the focused Space. A
+`focus_spaces` call that shows no lineup fires none, so a
+`space_change` callback that wants every Space on screen reads
+[get_state](#get_state)'s per-Space `shown`.
+:::
 
 `desktop_change`'s `screen` is the switched screen's
 [Screen N](#move_space_to_display), and `main` says whether it is the

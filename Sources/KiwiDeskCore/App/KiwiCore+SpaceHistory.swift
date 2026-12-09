@@ -12,6 +12,8 @@ struct SpaceHistoryState {
     /// is not split — newest first, for `focus_display_last`
     /// (#2512, #3517); session-only, and no setting governs it.
     var areas: [PlacementID] = []
+    /// The lineup trail (#3821), session-only like the rest.
+    var lineups = LineupHistory()
 
     var kind: SpaceHistoryKind { profileOverride ?? base }
 }

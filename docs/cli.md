@@ -842,6 +842,9 @@ optionally, its options as one:
 `delete_lineup` takes the name. Both last the session; see
 [define_lineup](lua-reference.md#define_lineup--delete_lineup).
 `get_state` also returns `lineups` and `current_lineup`.
+`focus_lineup` takes the name; `focus_lineup_next`,
+`focus_lineup_previous` and `focus_lineup_last` take nothing
+([focus_lineup](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)).
 :::
 
 `scroll_gesture.set_long_swipes` defaults to `true`.
@@ -1515,6 +1518,23 @@ names, `default` included:
 {"event": "layer_change",
  "data": {"from_layer": "default", "to_layer": "resize"}}
 ```
+
+:::unreleased
+`lineup_change` fires when the lineup shown now changes, to none
+included. It carries the lineup's `name` (`null` for none), its
+`cells`, each slot key to its Space (`{}` for none), and the
+focused Space's `space_id`:
+
+```json
+{"event": "lineup_change",
+ "data": {"name": "Work", "cells": {"2/1": "mail", "2/2#1": "4"},
+          "space_id": "mail"}}
+```
+
+A `focus_spaces` call that shows no lineup fires none; a
+`space_change` subscriber that wants every Space on screen reads
+`get_state`'s per-Space `shown`.
+:::
 
 ### Running a Command per Event
 

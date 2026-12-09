@@ -61,6 +61,9 @@ public enum GestureFamily: String, CaseIterable, Codable, Sendable {
     case track
     /// Step between the screen's Spaces.
     case space
+    /// Step between the lineups, as `focus_lineup_previous` /
+    /// `focus_lineup_next` (#3821 ruling 14).
+    case lineup
     /// The window list in order (#3200: a wheel's walk).
     case walk
     /// The layout cycle: clockwise the next layout, counter-clockwise

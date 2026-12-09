@@ -9,12 +9,18 @@ extension APIReference {
     public static let coreRecords: [String: APIRecord] =
         coreWindowRecords.merging(coreSettingRecords) { keep, _ in
             keep
-        }
+        }.merging(lineupRecords) { keep, _ in keep }
 
     /// Duplicate core record keys detected by `APIRecordCensusTests`.
     static var duplicateCoreRecordKeys: Set<String> {
         Set(coreWindowRecords.keys)
             .intersection(coreSettingRecords.keys)
+            .union(
+                Set(lineupRecords.keys).intersection(
+                    Set(coreWindowRecords.keys)
+                        .union(coreSettingRecords.keys)
+                )
+            )
     }
 
     /// Records grouped by namespace table.

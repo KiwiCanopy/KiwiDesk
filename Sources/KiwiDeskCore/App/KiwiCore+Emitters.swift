@@ -22,6 +22,7 @@ extension KiwiCore {
                 .string(space.mode.rawValue),
             ]
         )
+        settleLineup()  // #3821: after the switch's own event
     }
 
     func emitLayoutChange(space: Space) {

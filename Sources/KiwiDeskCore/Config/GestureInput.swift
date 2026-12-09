@@ -114,9 +114,9 @@ public enum GestureInput: String, CaseIterable, Codable, Sendable {
     public var families: [GestureFamily] {
         switch self {
         case .swipe2, .swipe3, .swipe4, .swipe5:
-            [.focus, .swap, .display, .track, .space, .walk]
+            [.focus, .swap, .display, .track, .space, .lineup, .walk]
         case .wheel, .wheelX: [.walk, .space]
-        case .sideButtons: [.focus, .space]
+        case .sideButtons: [.focus, .space, .lineup]
         case .rotate: [.layout]
         default: []
         }

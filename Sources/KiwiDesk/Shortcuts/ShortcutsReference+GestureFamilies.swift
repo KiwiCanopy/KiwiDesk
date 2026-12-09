@@ -11,6 +11,7 @@ extension ShortcutsReferenceBuilder {
             foldIcon(for: .focusDirections) ?? "arrow.left.arrow.right"
         case .swap: foldIcon(for: .swapDirections) ?? "arrow.triangle.swap"
         case .space: spaceGroupIcon
+        case .lineup: "rectangle.split.3x1"
         case .display: "display.2"
         case .track: "arrow.forward.to.line"
         case .walk: CustomGlyph.walk.name

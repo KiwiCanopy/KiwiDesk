@@ -2620,6 +2620,7 @@
   "shortcuts.gestures.family.display": "Focus the next screen",
   "shortcuts.gestures.family.focus": "Focus by direction",
   "shortcuts.gestures.family.layout": "Cycle the layout",
+  "shortcuts.gestures.family.lineup": "Switch lineups",
   "shortcuts.gestures.family.space": "Switch Spaces",
   "shortcuts.gestures.family.swap": "Swap by direction",
   "shortcuts.gestures.family.track": "Move to the next track",

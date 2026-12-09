@@ -26,6 +26,7 @@ extension KiwiCore {
             guard lineups.delete(name) else {
                 return .fail("no lineup named \(name)")
             }
+            settleLineup()
             return .ok()
         }
         switch Self.parseLineup(name: name, Array(args.dropFirst())) {
@@ -33,6 +34,7 @@ extension KiwiCore {
             return .fail(problem.message)
         case .success(let lineup):
             lineups.define(lineup)
+            settleLineup()
             return .ok()
         }
     }
@@ -142,11 +144,10 @@ extension KiwiCore {
         .array(lineupReadings.map(\.json))
     }
 
-    /// `get_state`'s `current_lineup`: among the lineups fully shown,
-    /// the first in definition order; null where none is. The one
-    /// shown last outranks it once the showing verbs land.
+    /// `get_state`'s `current_lineup`, as `currentLineup(in:)`
+    /// picks it; null where none is fully shown.
     var currentLineupJSON: JSONValue {
-        lineupReadings.first(where: \.fullyShown)
+        currentLineup(in: lineupReadings)
             .map { .string($0.lineup.name) } ?? .null
     }
 }

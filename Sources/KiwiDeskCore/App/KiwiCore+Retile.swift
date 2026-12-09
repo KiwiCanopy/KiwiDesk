@@ -45,6 +45,7 @@ extension KiwiCore {
         // A plate slide another activation took past (#1956).
         endSpaceSlideIfOvertaken()
         noteSpaceVisits()  // #1655: a Space shown without an event
+        settleLineup()  // #3821: likewise a lineup
         let heldRetired = retireEmptiedHeldSpaces()
         var spacesChanged = false
         let spaceRetired = retireEmptiedTemporarySpaces() || heldRetired

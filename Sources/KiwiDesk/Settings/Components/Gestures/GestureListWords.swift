@@ -69,6 +69,8 @@ enum GestureListWords {
             L("shortcuts.gestures.family.track", "Move to the next track")
         case .space:
             L("shortcuts.gestures.family.space", "Switch Spaces")
+        case .lineup:
+            L("shortcuts.gestures.family.lineup", "Switch lineups")
         case .walk:
             L("shortcuts.gestures.family.walk", "Walk the window list")
         case .layout:
