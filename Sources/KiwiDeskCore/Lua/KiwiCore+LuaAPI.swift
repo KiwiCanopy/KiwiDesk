@@ -157,7 +157,9 @@ extension KiwiCore {
                     by: self
                 )
             }
-            self?.keys.switchLayer(name)
+            if let refused = self?.keys.switchLayer(name) {
+                return Self.refusal("switch_layer", refused, by: self)
+            }
             return .value(.none)
         }
     }

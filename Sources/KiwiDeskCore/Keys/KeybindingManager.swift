@@ -231,18 +231,18 @@ public final class KeybindingManager {
         layerMeta[layer]?[combo] ?? .none
     }
 
-    public func switchLayer(_ name: String) {
+    /// The refusal's message, nil on a switch; the caller logs (#3830).
+    @discardableResult
+    public func switchLayer(_ name: String) -> String? {
         guard
             name == Self.defaultLayer || layers[name] != nil
                 || sequences[name] != nil
-        else {
-            onLog("switch_layer: unknown layer '\(name)'")
-            return
-        }
+        else { return "unknown layer: \(name)" }
         let previous = currentLayer
         currentLayer = name
         activate(name)
         announce(from: previous, to: name)
+        return nil
     }
 
     /// The one gate on "did the layer change" — the switch sites

@@ -3,14 +3,18 @@ import Testing
 
 /// Every verb registered into Lua refuses through the shared path
 /// that returns `nil, message` (#3830): `KiwiCore.refusal` for a
-/// hand-registered verb, `.refused` for the dispatched ones. A
-/// refusal that only logs compiles and returns a bare `nil`, which
+/// hand-registered verb, `.refused` only in the dispatcher's loop.
+/// A refusal that only logs compiles and returns a bare `nil`, which
 /// `LuaRefusalReturnTests` sees only for the verbs it lists; this
-/// scan reads every `lua.register` site, so a new verb is held too.
+/// scan reads every `lua.register` site in Core, so a new verb is
+/// held too.
 ///
-/// Stated limit: it proves a body REACHES the path, not that every
-/// refusal in it does. The second clause catches the usual shape
-/// of a missed one, a `verb(): …` line logged by hand.
+/// Stated limits: it finds a site by the receiver spelled `lua`, and
+/// it proves a body REACHES the path, not that every refusal in it
+/// does. A refusal decided in a callee and only logged there (the
+/// unknown layer `switch_layer` once dropped) is invisible to it;
+/// lua.md carries that obligation. The second clause catches one
+/// shape of a missed refusal, a `verb(): …` line logged by hand.
 @Suite("Lua refusals take the shared path")
 struct LuaRefusalPathTests {
     /// Registered verbs that refuse nothing, with the reason.
@@ -19,6 +23,18 @@ struct LuaRefusalPathTests {
         "__report_unknown": "internal to the typo guard (#3830)",
     ]
 
+    /// The hand-registered verbs #3830 names, so a renamed or
+    /// dropped site reds rather than shrinking the scan.
+    private static let named = [
+        "bind", "define_layer", "define_sequence", "switch_layer",
+        "on", "exec",
+    ]
+
+    /// The dispatcher loop's site, the one that refuses with a bare
+    /// `.refused`: it logs its own line, with the call's arguments
+    /// (#3033).
+    private static let dispatcherSite = "luaName"
+
     private struct Site {
         let verb: String
         let body: String
@@ -26,7 +42,7 @@ struct LuaRefusalPathTests {
 
     private func sources() throws -> [String] {
         let root = SourceScan.repoRoot(from: #filePath)
-            .appendingPathComponent("Sources/KiwiDeskCore/Lua")
+            .appendingPathComponent("Sources/KiwiDeskCore")
         return try SourceScan.swiftSources(under: root)
             .map { try SourceScan.strippedSource(at: $0) }
     }
@@ -82,14 +98,25 @@ struct LuaRefusalPathTests {
     @Test("each registered verb's body reaches the refusal path")
     func bodiesReachThePath() throws {
         let sites = try sites()
-        // bind, define_layer, define_sequence, switch_layer, on,
-        // exec, open_settings, __report_unknown and the loop.
-        #expect(sites.count >= 9)
         for site in sites where Self.refusesNothing[site.verb] == nil {
+            let needle =
+                site.verb == Self.dispatcherSite
+                ? "return .refused(" : "Self.refusal("
             #expect(
-                site.body.contains("Self.refusal(")
-                    || site.body.contains("return .refused("),
+                site.body.contains(needle),
                 Comment(rawValue: site.verb)
+            )
+            if site.verb != Self.dispatcherSite {
+                #expect(
+                    !site.body.contains(".refused("),
+                    Comment(rawValue: "unlogged refusal: \(site.verb)")
+                )
+            }
+        }
+        for verb in Self.named + [Self.dispatcherSite] {
+            #expect(
+                sites.contains { $0.verb == verb },
+                Comment(rawValue: "no site: \(verb)")
             )
         }
         for verb in Self.refusesNothing.keys {

@@ -43,7 +43,8 @@ if ok == nil and err then print(err) end
 
 A check like `if r` or `r == nil` works as before. A call with no
 reply returns nothing on success, so test the message to tell a
-refusal from it.
+refusal from it. A misspelled or retired name returns nothing; its
+hint goes to the log and Config Issues, as above.
 :::
 
 ## Settings app vs init.lua
@@ -1038,6 +1039,10 @@ profile — save it to make the removal last), `standard:<name>`
 (the built-in layout resolving while no saved profile fits —
 save a profile), `init.lua` (a verb there references it — remove
 the call). Test the return, not the status (#1509).
+
+:::unreleased
+A refused delete returns `nil` plus the message.
+:::
 
 A screen this leaves with no space is seeded one — see
 [Profile Screen Setups](#profile-screen-setups).
@@ -8841,6 +8846,10 @@ end)
 fire until the next switch. An unknown name changes nothing and
 is logged.
 
+:::unreleased
+An unknown name returns `nil` plus the message.
+:::
+
 #### resize
 
 **Expects:**
@@ -9250,7 +9259,7 @@ KiwiDesk.define_layer("resize", {
   `{ name = "…", keys = { … } }`, a key that opens a further step,
   which may take a `symbol` for the panel (`folder` when absent).
   A step key is a combo; a modifier tap, a Hyper chord and a plain
-  `escape` or `delete` are refused and logged.
+  `escape` or `delete` are skipped and logged.
 - Optionally, a table with `name`, the leader's name, `layer`, the
   layer it belongs to (`"default"` when absent), and `desc`,
   `group` and `symbol`.
@@ -9647,8 +9656,9 @@ duplicate** (see `dedup`). If the config reloads before the
 command finishes, the callback is dropped silently.
 
 :::unreleased
-A missing or empty command string is refused: `nil` plus the
-message.
+A command that is not a non-empty string is refused: `nil` plus
+the message. A command skipped or not started returns `nil` with
+no message.
 :::
 
 **Output cap:** stdout and stderr are each capped at ~1 MB.

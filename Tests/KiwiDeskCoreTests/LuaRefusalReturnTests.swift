@@ -97,6 +97,10 @@ struct LuaRefusalReturnTests {
             "expected layer name"
         ),
         (
+            "KiwiDesk.switch_layer('no_such_layer')", "switch_layer",
+            "unknown layer: no_such_layer"
+        ),
+        (
             "KiwiDesk.on('no_such_event', function() end)", "on",
             "expected event name and function"
         ),

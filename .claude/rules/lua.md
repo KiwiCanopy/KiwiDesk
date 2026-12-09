@@ -19,3 +19,11 @@ editing the Lua bridge:
   `KiwiCore+ExecAPI` does, so a pending callback never keeps a
   reloaded-away VM alive (`ExecTests` ▸
   `reloadDropsPendingCallbacks`).
+- A function registered into Lua refuses through the shared path,
+  which returns `nil, message` (#3830): `KiwiCore.refusal` in a
+  hand-registered closure, `.refused` only in the dispatcher's
+  loop. Never log a refusal and return nothing. A refusal decided
+  in a callee returns its message up to the closure rather than
+  logging there, as `KeybindingManager.switchLayer` does
+  (`LuaRefusalPathTests` ▸ `bodiesReachThePath`, which cannot see
+  a callee).

@@ -202,10 +202,8 @@ struct KeybindingManagerTests {
         let manager = KeybindingManager(
             registrar: FakeRegistrar()
         )
-        var logs: [String] = []
-        manager.onLog = { logs.append($0) }
-        manager.switchLayer("nope")
+        #expect(manager.switchLayer("nope") == "unknown layer: nope")
         #expect(manager.currentLayer == "default")
-        #expect(logs.contains { $0.contains("nope") })
+        #expect(manager.switchLayer("default") == nil)
     }
 }
