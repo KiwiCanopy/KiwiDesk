@@ -86,6 +86,8 @@ struct PlanCrossedMigrationTests {
         let bytes = try migratedBytes(root)
         #expect(bytes["plan_owed"] == nil)
         #expect(bytes["main_spaces"] == nil)
+        let pinBytes = bytes["space_monitor_map"] as? [String: [String]]
+        #expect(pinBytes?["7"] == ["2/1"], "a pin gains no second key")
         let view = try migrated(root).spaceMonitorMap.view(count: 2)
         #expect(view["1"] == nil, "the plan's main screen follows main")
         #expect(view["5"] == key(2, 2))
@@ -132,6 +134,18 @@ struct PlanCrossedMigrationTests {
         #expect(pinsOut.view(count: 2)["5"] == key(2, 2))
         #expect(pinsOut.view(count: 3)["5"] == key(3, 1))
         #expect(pinsOut.view(count: 3)["8"] == nil)
+    }
+
+    /// A Space id stored as an integer is the same Space (AGENTS.md
+    /// §5), on the Main list and in the Space list alike.
+    @Test("integer-spelled Space ids cross as their strings")
+    func integerIDs() throws {
+        var root = try stored(profile(), owed: [2])
+        root["spaces"] = [1, 5, 6, 7, 8]
+        root["main_spaces"] = [6]
+        let pins = try migrated(root).spaceMonitorMap.view(count: 2)
+        #expect(pins["5"] == key(2, 2))
+        #expect(pins["6"] == nil, "a Main-list Space follows main")
     }
 
     @Test("a file the #3805 step never saw is stamped, then crossed")

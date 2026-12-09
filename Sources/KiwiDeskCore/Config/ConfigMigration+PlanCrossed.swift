@@ -64,10 +64,10 @@ extension ConfigMigration {
     /// true where it changed.
     static func crossPlan(_ profile: inout [String: Any]) -> Bool {
         let owed = profile[planOwedKey] as? [Int] ?? []
-        let mains = Set(profile[planOwedMainKey] as? [String] ?? [])
+        let mains = Set(spaceIDs(profile[planOwedMainKey]))
         var pins =
             profile[slotCountsPinsKey] as? [String: [String]] ?? [:]
-        var spaces = Set(profile[planOwedSpacesKey] as? [String] ?? [])
+        var spaces = Set(spaceIDs(profile[planOwedSpacesKey]))
         if let modes = profile[planOwedModesKey] as? [String: Any] {
             spaces.formUnion(modes.keys)
         }
@@ -116,6 +116,15 @@ extension ConfigMigration {
         [1...4, 5...8],
         [1...4, 5...7, 8...10],
     ]
+
+    /// A stored Space id list, a number spelled as an integer read as
+    /// its string (AGENTS.md §5).
+    static func spaceIDs(_ value: Any?) -> [String] {
+        (value as? [Any] ?? []).compactMap { element in
+            if let string = element as? String { return string }
+            return (element as? Int).map(String.init)
+        }
+    }
 
     /// A stored `C/N` or `C/N#id` key's count C.
     private static func crossedPinCount(of key: String) -> Int? {

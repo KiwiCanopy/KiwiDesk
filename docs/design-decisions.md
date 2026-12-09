@@ -12275,7 +12275,8 @@ profile was placed under two numberings.
   places an unplaced Space — an app rule's, a restart's, a
   temporary Space's restore — keeps its #1994 shape and lands on
   main.
-- **Nothing moves on upgrade, by adoption.** The plan depends on
+- **Nothing moves on upgrade, by adoption** (6.1.0; the next bullet
+  retires it). The plan depends on
   which screen is main and on the screens' geometry, which a stored
   screen setup does not record, so no byte-level rewrite could
   reproduce it. Each profile crosses at its first apply on each
@@ -12290,9 +12291,9 @@ profile was placed under two numberings.
 - **The crossing ended after one release (#3810).** A count still
   owed after 6.1.0 takes a byte-level step that pins by the plan's
   positional index, main first, as the Screen number, and the plan
-  and the apply-time crossing are deleted, so nothing writes a
-  profile at apply time any more and an open Settings draft can no
-  longer miss a crossing's write. The cost, accepted: on a desk
+  and the apply-time crossing are deleted, so the apply no longer
+  writes the crossing and an open Settings draft can no longer miss
+  it. The cost, accepted: on a desk
   whose main screen is not the leftmost, the unpinned Spaces of a
   count not connected during that release swap screens once.
 - **The debt is the profile file's, whoever owns the config.** A

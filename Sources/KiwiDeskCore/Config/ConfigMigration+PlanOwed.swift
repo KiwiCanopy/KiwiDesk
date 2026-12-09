@@ -67,10 +67,10 @@ extension ConfigMigration {
 
     /// One profile's owed counts; true where it changed.
     static func stampPlanOwed(_ profile: inout [String: Any]) -> Bool {
-        let mains = profile[planOwedMainKey] as? [String] ?? []
+        let mains = spaceIDs(profile[planOwedMainKey])
         let pins =
             profile[slotCountsPinsKey] as? [String: [String]] ?? [:]
-        var spaces = Set(profile[planOwedSpacesKey] as? [String] ?? [])
+        var spaces = Set(spaceIDs(profile[planOwedSpacesKey]))
         if let modes = profile[planOwedModesKey] as? [String: Any] {
             spaces.formUnion(modes.keys)
         }

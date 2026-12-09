@@ -239,8 +239,8 @@ extension KiwiCore {
             )
         }
         // Honor the composed layout's own plan (#485): the resolve
-        // below falls back to the frozen plan by number (#3294), so
-        // a composed plan's Spaces would otherwise scatter into it.
+        // below puts an unpinned Space on main (#3805), so a composed
+        // plan's Spaces would otherwise pile onto it.
         adoptComposedPlacement(
             composed,
             keepingPinsOf: temporaries.subtracting(composed.spaces)
