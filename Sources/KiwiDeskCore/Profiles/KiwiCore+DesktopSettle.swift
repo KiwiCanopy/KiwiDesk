@@ -118,9 +118,16 @@ extension KiwiCore {
         // The switch re-listed every area's windows in arbitrary
         // stacking, and a re-asserted focus raises nothing: lift
         // the shown Spaces' floats here, coalesced (#3826).
-        if let anchor = focusedWindowID {
-            raiseFloatsAbove(afterFocusing: anchor)
+        guard let anchor = focusedWindowID else {
+            onLog("desktop settle: float raise skipped, no focus")
+            return
         }
+        raiseFloatsAbove(afterFocusing: anchor)
+        let owed = deferred.task(for: .floatRaise) != nil
+        onLog(
+            "desktop settle: float raise for w\(anchor.raw) "
+                + (owed ? "scheduled" : "not owed")
+        )
     }
 
     /// The settle's delay, which the switch batch's bound sits
