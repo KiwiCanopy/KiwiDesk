@@ -407,6 +407,23 @@ synonym:
   copy, and the Swift type for a split part is `ScreenArea` so the
   two never meet. The wire spells it in the frozen display family
   (`display_areas`, `set_display_areas`).
+- **lineup** — a named choice of one Space for each **area** it
+  names (an unsplit screen counting as one) under one screen
+  count, shown together, while each area still switches on its
+  own afterwards (#3821 ruling 1). Its entry for one area is a
+  **cell**, keyed by screen and area — `2#1` stored under the
+  lineup's `count`, the full slot key `"2/2#1"` in Lua (rulings
+  16, 19); a sentence that could read as a layout's cell
+  (**cell plate**) names which. Lua and JSON take the noun as it
+  stands (`define_lineup`, the profile key `lineups`), and a new
+  lineup verb, key or reply field does the same, never coining a
+  synonym. Rejected for it: *layer*, the keybinding set's; *set*,
+  which the `set_*` verbs spend and #2103 retired for lenses;
+  *scene*, likewise retired for lenses; *setup*, a screen
+  setup's; *view*, KiwiHub's View side's; *group*, *preset* and
+  *deck*. The stack layout's direction a zone lines its windows
+  up in is its *orientation* (`StackPosition.stackOrientation`,
+  `master_orientation`), never a *lineup*.
 - **screen** vs **display** vs **monitor** — a physical screen is
   a **screen**, in a label, a caption or a doc comment. *Display*
   is reserved for **quoting Apple**: System Settings ▸ Displays,
