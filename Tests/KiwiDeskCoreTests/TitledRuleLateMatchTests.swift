@@ -271,4 +271,18 @@ struct TitledRuleLateMatchTests {
         core.handle(.windowDestroyed(late, wasMinimized: false))
         #expect(core.state.titledRulePending[late] == nil)
     }
+
+    /// A close return reads new on every host (#2867), so a dead
+    /// create route, where every other arrival records nothing,
+    /// still records it.
+    @Test("a close return records a late match without the route")
+    func closeReturnRecords() {
+        let core = makeCore()
+        core.windowCreates.isLive = false
+        core.state.closedDepartures.insert(late)
+        open(core, title: "")
+        #expect(core.state.titledRulePending[late] != nil)
+        core.handle(.windowTitleChanged(late, "Inbox – Work"))
+        #expect(space(core) == ruled)
+    }
 }

@@ -20,16 +20,18 @@ final class WindowCreateLedger {
     /// (`LaunchFollowIntent.drainWindow`).
     static let bound: TimeInterval = LaunchFollowIntent.drainWindow
 
-    /// Whether the WindowServer route delivers creates.
-    var isLive = false
+    /// Whether the WindowServer route delivers creates. A stop
+    /// forgets every create, since destroys are no longer heard.
+    var isLive = false {
+        didSet { if !isLive { created = [:] } }
+    }
 
     private var created: [WindowID: Date] = [:]
 
-    /// Records a create; drops entries past the bound.
+    /// Records a create, kept until the window's destroy or the
+    /// route's stop: a hidden window shown again gets no second
+    /// create (#2867).
     func noteCreated(_ id: WindowID, at now: Date) {
-        created = created.filter {
-            now.timeIntervalSince($0.value) < Self.bound
-        }
         created[id] = now
     }
 
@@ -46,5 +48,12 @@ final class WindowCreateLedger {
             now.timeIntervalSince(at) < Self.bound
         else { return nil }
         return at
+    }
+
+    /// Whether `id`'s create landed while live and is at least
+    /// the bound older than `now`: a known window, not new.
+    func createdBeforeBound(_ id: WindowID, now: Date) -> Bool {
+        guard isLive, let at = created[id] else { return false }
+        return now.timeIntervalSince(at) >= Self.bound
     }
 }

@@ -59,7 +59,9 @@ public struct StateCoordinator: Sendable {
     /// which drops the departed memory, the slot record and any
     /// restore filed over them and places the window as NEW — its
     /// app rule, else the active Space, with a new window's focus.
-    /// A set, not a clock: its lifetime is `rememberedSpaces`'s.
+    /// A pocket window's close marks it too (#2867). A set, not a
+    /// clock: ended by the arrival, a minimize, the re-key's move
+    /// and the #634 reset, and with a departed window's memory.
     var closedDepartures: Set<WindowID> = []
 
     /// The departed windows whose departure was a HIDE (#3822),

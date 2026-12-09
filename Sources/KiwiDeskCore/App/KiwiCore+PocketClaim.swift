@@ -30,7 +30,7 @@ extension KiwiCore {
             state.pocketPhase(of: window.id) == nil
         else { return nil }
         switch provenance {
-        case .created, .unreported:
+        case .created, .unreported, .closeReturn:
             // A created window outranks a candidate still waiting,
             // which stays where the fold filed it.
             return .claimed(window.id)
