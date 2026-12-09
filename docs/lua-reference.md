@@ -9553,23 +9553,28 @@ return. The `reason` argument says which kind of change fired:
 `window_created` also reports `"existing"`: a window that was
 already open when KiwiDesk began managing it — every window found
 when KiwiDesk starts, and, where macOS reports windows opening, a
-window it adopts later that macOS never reported opening, such as
-one it lost track of and finds again.
+window it adopts later that macOS did not report opening just
+then, such as one it lost track of and finds again.
 `"restored"` wins over `"returned"`, which wins over `"existing"`;
 `"new"` is everything else, KiwiDesk's own windows included. A
 pocketed window that comes back after its app was hidden, or after
 KiwiDesk restarted, is `"returned"`. Where KiwiDesk has to wait for
 macOS to report the window opening, the event can follow the
 window's `focus_change` by up to half a second; it always comes
-before that window's `window_destroyed`. More reasons may be added,
-so match the ones your callback handles.
+before that window's `window_destroyed`. Where macOS reports
+windows opening, a window a Desktop switch reveals that KiwiDesk
+never placed is `"existing"`. More reasons may be added, so match
+the ones your callback handles.
+
+A window re-shown after a `"closed"` destroy — an app whose close
+hides the window and shows the same one again — is placed like a
+new window; `"returned"` is a Desktop return, an unhide or a
+session restore.
 
 :::unreleased
-A window re-shown after a `closed` destroy — an app whose close
-hides the window and shows the same one again — comes back as
-`"new"` at once and is placed like one; `"returned"` is a Desktop
-return, an unhide or a session restore. Any other window macOS
-already reported opening is `"existing"` at once, without the wait.
+Its `window_created` reason is `"new"`, sent at once. Any other
+window macOS reported opening while KiwiDesk was running is
+`"existing"`, also at once.
 :::
 
 A bar callback that only cares about real lifecycle filters in

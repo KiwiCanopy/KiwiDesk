@@ -819,12 +819,14 @@ editing here:
   WindowServer drain), by `lateCreateBound`, or by its window's
   destroy, re-key or app exit — never by a consumer's own timer
   or ledger read. A boot step's adoption answers existing on every
-  host (`EventLoop.adoptsAsBootStep`). An id WindowServer already
-  created is never held, since a re-show gets no second create
-  (#2867): a close return reads new — the door takes the fold's
-  `closedDepartures` mark as an input, never a set of its own — and
-  any other id the ledger saw before its bound reads existing.
-  Only what a consumer owes
+  host (`EventLoop.adoptsAsBootStep`). Never hold an id
+  WindowServer already created, since a re-show gets no second
+  create (#2867): a close return reads new on every host and pays
+  every `settleArrival` arm but the spawn follow, the door taking
+  the fold's `closedDepartures` mark — a pocket window's close
+  included — as an input and never keeping a set of its own; any
+  other id whose ledger create is at least the bound old reads
+  existing (`ArrivalKnownWindowTests`). Only what a consumer owes
   waits; placement, focus and the retile never do. A new consumer
   adds its arm to `settleArrival` — an arm that changes state
   ahead of the owed event, so the event reports where the window
@@ -839,15 +841,17 @@ editing here:
   recorded in `titledRulePending`, and only where the fold's rule
   gate was open, no follow was owed, neither a Pocket key's claim
   nor a quiet open held the window, and the arrival's provenance
-  read `.created` or `.awaitingCreate` (the stamp `handle` mirrors
-  in), so a boot
+  read `.created`, `.awaitingCreate` or `.closeReturn` (the stamp
+  `handle` mirrors in, `watchedOpen`), so a boot
   sweep, a re-track or a heal records nothing. A match found while
   the arrival's create is still due waits for `settleArrival`,
   whose arm runs after the pocket claim's, pays it on a created
   settle and ends the record past the bound; a departing settle
   leaves the record to the departure's own fold. A host whose
-  create route is not live records nothing, every arrival reading
-  `.unreported`. Its first matching title
+  create route is not live records only a close return, every
+  other arrival reading `.unreported`
+  (`TitledRuleLateMatchTests` ▸ `closeReturnRecords`). Its first
+  matching title
   report files it through `payLateTitledRule`, which reads the press
   and the `CrossSessionMatch.titleSettle` bound against the arrival
   stamp mirrored in like `arrivalDisplay`, and stands down for the

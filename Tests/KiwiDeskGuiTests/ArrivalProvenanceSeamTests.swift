@@ -104,6 +104,19 @@ struct ArrivalProvenanceSeamTests {
         }
     }
 
+    /// The close mark is the fold's, handed in (#2867): the door
+    /// keeps no closed-id store of its own beside it.
+    @Test("the door keeps no closed set of its own")
+    func noClosedSetInTheDoor() throws {
+        for needle in ["closedDepartures", "Set<WindowID>"] {
+            let sites = try SourceScan.identifierSites(
+                of: needle,
+                under: Self.core
+            ).filter { $0.file.lastPathComponent == Self.door }
+            #expect(sites.isEmpty, "found: \(sites.map(\.site))")
+        }
+    }
+
     /// The door is asked from the one site ahead of the fold: the
     /// two definitions and the forward between them, and `handle`.
     @Test("an arrival's provenance is read at one site")

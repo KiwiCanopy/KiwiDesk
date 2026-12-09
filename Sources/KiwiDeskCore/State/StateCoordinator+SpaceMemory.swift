@@ -234,9 +234,16 @@ extension StateCoordinator {
     }
 
     /// Marks a departure as a CLOSE (#1414), on the gone handler's
-    /// classification; only a departed window can carry it, so a
-    /// minimize or an unfiled removal marks nothing.
+    /// classification; only a departed or pocket window can carry
+    /// it, so a minimize or an unfiled removal marks nothing.
     mutating func rememberClosedDeparture(_ id: WindowID) {
+        // A pocket window is in no Space; its re-show is a close
+        // return too, which a Pocket key claims (#2867).
+        if pocketPhase(of: id) != nil {
+            closedDepartures.insert(id)
+            hiddenDepartures.remove(id)
+            return
+        }
         guard case .departed(let space)? = rememberedSpaces[id] else {
             return
         }

@@ -161,11 +161,12 @@ struct ArrivalKnownWindowTests {
         #expect(!lines().contains { $0.contains("no WindowServer") })
     }
 
-    /// A close empties the slot, so the return never carries
-    /// `returnedToPocket` into the reason, where `returned` would
-    /// beat `new`.
-    @Test("a pocket window closed and shown again is not returned")
-    func pocketCloseReturnIsNotReturned() {
+    /// A close empties the slot and marks the window closed, so the
+    /// return never carries `returnedToPocket` into the reason,
+    /// where `returned` would beat `new`, and reads new past the
+    /// ledger's bound.
+    @Test("a pocket window closed and shown again is new")
+    func pocketCloseReturnIsNew() {
         let (core, events, _) = makeCore()
         core.windowServerChanged(.created, id: mine)
         core.eventLoop.onEvent(.windowCreated(window(mine)))
@@ -176,9 +177,13 @@ struct ArrivalKnownWindowTests {
             .windowDestroyed(mine, wasMinimized: false)
         )
         #expect(core.state.pocketPhase(of: mine) == nil)
+        #expect(core.state.closedDepartures.contains(mine))
+        let later = core.wallClock().addingTimeInterval(
+            WindowCreateLedger.bound
+        )
+        core.wallClock = { later }
         core.eventLoop.onEvent(.windowCreated(window(mine)))
-        #expect(reasons(events()).count == 2)
-        #expect(reasons(events()).last != .string("returned"))
+        #expect(reasons(events()) == [.string("new"), .string("new")])
         #expect(core.arrivals.waiting.isEmpty)
     }
 

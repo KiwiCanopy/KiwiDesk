@@ -1377,8 +1377,8 @@ lifecycle; the `reason` field says why the set changed:
 `window_created` also reports `existing`: a window that was
 already open when KiwiDesk began managing it — every window found
 when KiwiDesk starts, and, where macOS reports windows opening, a
-window it adopts later that macOS never reported opening, such as
-one it lost track of and finds again:
+window it adopts later that macOS did not report opening just
+then, such as one it lost track of and finds again:
 
 ```json
 {"event": "window_created",
@@ -1398,12 +1398,15 @@ a window a Desktop switch reveals that KiwiDesk never placed is
 `existing`. More reasons may be added, so match the ones your
 consumer handles.
 
-:::unreleased
 A window re-shown after a `closed` destroy — an app whose close
-hides the window and shows the same one again — comes back as
-`new` at once and is placed like one; `returned` is a Desktop
-return, an unhide or a session restore. Any other window macOS
-already reported opening is `existing` at once, without the wait.
+hides the window and shows the same one again — is placed like a
+new window; `returned` is a Desktop return, an unhide or a
+session restore.
+
+:::unreleased
+Its `window_created` reason is `new`, sent at once. Any other
+window macOS reported opening while KiwiDesk was running is
+`existing`, also at once.
 :::
 
 A macOS Desktop switch thus fires a burst of `vanished`
