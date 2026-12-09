@@ -120,7 +120,7 @@ struct ShownAreaFloatRaiseTests {
         #expect(core.shownFloatLanes(excluding: WindowID(1)).isEmpty)
     }
 
-    @Test("A tile's focus raises another area's buried float")
+    @Test("A tile's focus lifts another area's float lane")
     func focusRaisesOtherArea() async throws {
         let core = try makeCore()
         let areas = core.state.workspaces.placements(of: DisplayID(7))
