@@ -108,9 +108,6 @@ extension GuiConfig {
     /// reflection-guarded map list.
     public func carriesOverrides(_ space: SpaceID) -> Bool {
         if spacePins[space] != nil { return true }
-        if lineups.contains(where: { $0.cell(of: space) != nil }) {
-            return true
-        }
         if fallbackSpace == space { return true }
         var probe = settings
         probe.removeSpace(space)

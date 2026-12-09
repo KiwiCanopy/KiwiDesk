@@ -110,6 +110,9 @@ extension SettingsModel {
             from: cleanConfig.settings,
             onto: core.tiler.settings
         )
+        // Undrafted until its card lands: live's, which a delete or
+        // a merge since the draft opened has rewritten (#3821).
+        committing.lineups = core.lineups.stored
         committing.settings.tiling = keepingLiveTilingToggle(
             committing.settings.tiling
         )

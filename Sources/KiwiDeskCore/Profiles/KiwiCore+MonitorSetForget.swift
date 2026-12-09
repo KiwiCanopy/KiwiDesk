@@ -235,7 +235,7 @@ extension KiwiCore {
                 profiles.active?.screenCounts.contains(count) == false
             {
                 tiler.settings.dropAreas(count: count)
-                lineups.stored.forget(count: count)
+                lineups.rewrite { $0.forget(count: count) }
             }
             tiler.settings.keepScreenEdges(in: liveScreenEdgeScope)
         }

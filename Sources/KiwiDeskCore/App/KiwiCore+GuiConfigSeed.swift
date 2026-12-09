@@ -202,6 +202,7 @@ extension KiwiCore {
         config.titledAppRules = globalRuleBase.titledAppRules
         config.spacePins = storedPins(over: config.spacePins)
         config.fallbackSpace = fallbackSpace
+        config.lineups = lineups.stored
         config.layers = recoverKeybindings()
         config.floatRules = globalRuleBase.floatRules
         config.ignoreRules = globalRuleBase.ignoreRules

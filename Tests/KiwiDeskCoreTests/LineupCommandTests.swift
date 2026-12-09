@@ -143,6 +143,10 @@ struct LineupCommandTests {
         #expect(back["fully_shown"] == .bool(false))
         #expect(back["partly_shown"] == .bool(false))
         #expect(back["offered"] == .bool(true))
+        #expect(
+            back["cells"]
+                == .object([keys[0]: .string("4"), keys[1]: .string("3")])
+        )
     }
 
     @Test("a half-shown lineup is partly shown, never current")

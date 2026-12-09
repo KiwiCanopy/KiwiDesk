@@ -44,11 +44,16 @@ struct GuiConfigParityTests {
         // `prepareSharedLook`. `shortcutOffer` (#2324) is the
         // top-ups' bookkeeping: undrafted, written only by them,
         // and merged upward at the write (`GuiConfigStore.save`).
+        // `lineups` (#3821) is profile-scoped like `spacePins`:
+        // `guiConfigSeed`, `overlayLiveProfileState` and
+        // `applyProfileScopedState` carry it, and it stays
+        // undrafted until its Settings card, the live Save taking
+        // live's copy.
         #expect(
             fields == [
                 "format", "settings", "spaces", "spaceModes",
                 "appRules", "titledAppRules", "spacePins",
-                "fallbackSpace", "floatRules", "ignoreRules",
+                "lineups", "fallbackSpace", "floatRules", "ignoreRules",
                 "profileBindings", "desktopSpaces",
                 "desktopAreaSpaces", "layers",
                 "scrollGesture", "gesture",

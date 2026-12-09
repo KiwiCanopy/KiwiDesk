@@ -35,6 +35,9 @@ struct FocusedCommandPolicyTests {
         "pin_space_to_display",
         "create_space",
         "delete_space",
+        // Session declarations, moving no window (#3821).
+        "define_lineup",
+        "delete_lineup",
         "focus_or_spawn",
         // Steps focus_or_spawn's own cycle, which asks the OS
         // for the frontmost app itself (#1785), moving no

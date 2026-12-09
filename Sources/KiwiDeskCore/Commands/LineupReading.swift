@@ -59,7 +59,16 @@ public struct LineupReading: Equatable, Sendable {
             "offered": .bool(offered),
             "fully_shown": .bool(fullyShown),
             "partly_shown": .bool(partlyShown),
-            "cells": .array(
+            // The slot-to-Space map `lineup_change` carries too
+            // (#3821 ruling 18); each cell's reading beside it.
+            "cells": .object(
+                Dictionary(
+                    uniqueKeysWithValues: cells.map {
+                        ($0.slot.description, .string($0.space.raw))
+                    }
+                )
+            ),
+            "cell_states": .array(
                 cells.map { cell in
                     .object([
                         "slot": .string(cell.slot.description),

@@ -861,13 +861,33 @@ holds the secondary-switch decision including its nil case.
   `gesture.bind` do; a setting verb is spelled `set_*`, which
   `lineHasSettingVerb` reads, or joins that one definition by
   name, as `border.fit_gaps` and the lens verbs
-  `kiwivision.define_lens` / `delete_lens` do (#3317, a lens being
+  `kiwivision.define_lens` / `delete_lens` and `define_lineup` /
+  `delete_lineup` do (#3317, #3821, a lens or a lineup being
   a setting, never an owner token; `ManagedConfigSettingsTests` ▸
-  `lensVerbsDeclareSettings`, `FirstRunLensSeedTests`). A verb
+  `lensVerbsDeclareSettings`, `FirstRunLensSeedTests`,
+  `LineupLuaTests`). A verb
   neither sees is overwritten by
   `gui.json`'s base at the load's tail and seeded over on a fresh
   desk, with nothing to red (`GestureLuaLoadTests`,
   `ManagedConfigTests` ▸ `gestureBindIsForeign`).
+- **A writer that renames, deletes or merges a Space or an area,
+  or forgets a screen count, rewrites the lineups' cells in the same
+  write (#3821 rulings 16, 17)**, so a Space keeps at most one cell
+  and no cell names a gone Space or area: the live store through
+  `LineupStore.rewrite`, which reaches the stored and the declared
+  lineups alike, and the files through `GuiConfig`'s rename, remove,
+  restore and `apply(_ remap:)`, `Profile.unpinUnlisted`,
+  `LiveProfileEdit` and `Profile.forgetArrangement`. A new writer of
+  a Space or area key joins one of those doors and earns a case in
+  `LineupWriterTests` or `ScreenAreaRemapParityTests` ▸
+  `lineupsTakeTheMerge`; nothing scans for one left out. Where both
+  merged areas hold a cell, the first area's stays, which a remap
+  says through `vanishedLeads` (`LineupWiringTests` ▸
+  `runtimeMergeKeepsTheLead`). A Save writes the stored layer alone
+  (`capturedLineups`, inside `buildProfile`), never a
+  `define_lineup`, and a GuiConfig built from live carries
+  `lineups.stored`, since any apply of one installs it
+  (`LineupWiringTests` ▸ `seedCarriesStored`).
 - **Code renames freely; only a stored value needs a crossing
   (#42).** Command names, Lua/CLI verbs and event names take no
   compatibility aliases or deprecation layers — a retired verb

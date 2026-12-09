@@ -276,7 +276,7 @@ public final class KiwiCore {
     /// Rehome target (#68): adopted from the active profile, GUI-edited,
     /// saved back; nil falls back to the space order's first survivor.
     var fallbackSpace: SpaceID?
-    var lineups = LineupStore()  // #3821, `KiwiCore+Lineups`
+    public internal(set) var lineups = LineupStore()  // #3821
     /// The layouts `cycle_mode` walks (#453, `KiwiCore+ModeCycle`).
     var modeCycle = ModeCycleState()
     /// What a focus key does at an edge (#2493, `KiwiCore+FocusWrap`).

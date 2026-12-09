@@ -148,7 +148,7 @@ extension KiwiCore {
         // The pins are numbered as they were live, the fit included.
         let pinOrder =
             sessionScreenOrder ?? liveFittedScreenOrder ?? set.order
-        return Profile(
+        var profile = Profile(
             name: name,
             monitorSets: [set],
             spaceMonitorMap: pinOrder.storing(
@@ -164,6 +164,9 @@ extension KiwiCore {
             settings: tiler.settings,
             look: lookReference(forNew: liveLookReference)
         )
+        // The stored layer alone, never a session declaration.
+        profile.lineups = capturedLineups
+        return profile
     }
 
     /// Persists the live configuration under `name`: an
@@ -196,12 +199,11 @@ extension KiwiCore {
         if let stored { try refuseStarterSave(stored) }
         let template = stored == nil ? starterTemplate(named: name) : nil
         guard var existing = stored ?? template else {
-            var built = buildProfile(
+            let built = buildProfile(
                 name: name,
                 modes: modes,
                 isStarterSetup: false
             )
-            built.lineups = capturedLineups
             let released = try saveProfile(built)
             // Save as New is deliberate; a Save of an existing
             // profile never records (owner, 2026-11-27).
@@ -248,7 +250,7 @@ extension KiwiCore {
         existing.spaces = fresh.spaces
         existing.fallbackSpace = fresh.fallbackSpace
         existing.spaceModes = fresh.spaceModes
-        existing.lineups = capturedLineups
+        existing.lineups = fresh.lineups
         existing.unpinUnlisted()
         existing.settings = fresh.settings
         existing.savedAt = .now

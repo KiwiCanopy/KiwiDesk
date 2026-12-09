@@ -8,6 +8,19 @@ import Foundation
 public struct ScreenAreaRemap: Equatable, Sendable {
     public let vanished: ScreenSlotKey
     public let survivor: ScreenSlotKey
+    /// Whether the vanished area came first (left or top), so its
+    /// lineup cell outranks the survivor's (#3821 ruling 17).
+    public let vanishedLeads: Bool
+
+    public init(
+        vanished: ScreenSlotKey,
+        survivor: ScreenSlotKey,
+        vanishedLeads: Bool = false
+    ) {
+        self.vanished = vanished
+        self.survivor = survivor
+        self.vanishedLeads = vanishedLeads
+    }
 
     /// Moves `map`'s vanished entry onto the survivor, which keeps
     /// its own entry where it has one.

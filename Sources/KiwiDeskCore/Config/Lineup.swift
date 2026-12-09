@@ -87,13 +87,14 @@ public struct Lineup: Equatable, Sendable {
     }
 
     /// An area merge (ruling 17): the vanished area's cell moves to
-    /// the survivor, whose own cell outranks it — the first area's,
-    /// as a merge keeps the top or left one — and the other Space
-    /// leaves.
+    /// the survivor; where both hold one, the first (left or top)
+    /// area's stays and the other Space leaves.
     public mutating func apply(_ remap: ScreenAreaRemap) {
         guard let moved = cells.removeValue(forKey: remap.vanished)
         else { return }
-        if cells[remap.survivor] == nil { cells[remap.survivor] = moved }
+        if cells[remap.survivor] == nil || remap.vanishedLeads {
+            cells[remap.survivor] = moved
+        }
     }
 }
 

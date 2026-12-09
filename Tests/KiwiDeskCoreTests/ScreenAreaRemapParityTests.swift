@@ -241,6 +241,16 @@ struct ScreenAreaRemapParityTests {
         )
         #expect(config.lineups[0].cells == [survivor: SpaceID("1")])
         #expect(config.lineups[1].cells == [survivor: SpaceID("3")])
+        // A leading vanished area's cell outranks the survivor's.
+        config.lineups = [both]
+        config.apply(
+            ScreenAreaRemap(
+                vanished: vanished,
+                survivor: survivor,
+                vanishedLeads: true
+            )
+        )
+        #expect(config.lineups[0].cells == [survivor: SpaceID("2")])
     }
 }
 
