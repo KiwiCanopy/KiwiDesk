@@ -120,9 +120,9 @@ extension KiwiCore {
     /// they are raised over that Space's own tiles alone, so a
     /// Space's stash restore, which cannot re-order, never leaves
     /// one buried (#3826). Sticky floats ride the main targets. The
-    /// floor leaves out `focused` and the last-focused window, the
-    /// key window a quiet raise cannot clear (`raiseFloor`).
-    func shownFloatLanes(excluding focused: WindowID?) -> [FloatLane] {
+    /// floor leaves out `focused` and the key window through
+    /// `raiseFloor`, the one exemption rule.
+    func shownFloatLanes(excluding focused: WindowID?) -> [RaiseLane] {
         let key = state.workspaces.lastFocused
         return shownFloatSpaces().compactMap { space in
             let floats = space.windows.filter {
@@ -134,10 +134,28 @@ extension KiwiCore {
                 .compactMap { id in
                     eventLoop.element(for: id).map { (id, $0) }
                 }
-            let floor = floatRaiseFloor(of: space, excluding: focused)
-                .filter { $0 != key }
+            let floor = Self.raiseFloor(
+                tiled: floatRaiseFloor(of: space, excluding: focused),
+                excluding: key
+            )
             guard !pairs.isEmpty, !floor.isEmpty else { return nil }
-            return FloatLane(pairs: pairs, floor: floor)
+            return RaiseLane(pairs: pairs, floor: floor)
+        }
+    }
+
+    /// Whether a shown Space beside the active one holds a
+    /// non-sticky float: a pure state read, so a focus report's gate
+    /// pays no WindowServer read before the raise is coalesced.
+    func shownSpacesHoldFloat() -> Bool {
+        let active = state.workspaces.activeSpace
+        return state.workspaces.visibleSpaces.contains { id in
+            id != active
+                && (state.workspaces[id]?.windows ?? []).contains {
+                    guard let window = state.windows[$0] else {
+                        return false
+                    }
+                    return window.isFloating && !window.isSticky
+                }
         }
     }
 
@@ -149,8 +167,9 @@ extension KiwiCore {
     }
 }
 
-/// A shown Space's raise targets and the plane they clear (#3826).
-struct FloatLane {
+/// One lane of raise targets and the plane they clear, the
+/// main-actor twin of `ZOrderDrain.Lane` carrying elements (#3826).
+struct RaiseLane {
     let pairs: [(WindowID, AXUIElement)]
     let floor: [WindowID]
 }

@@ -33,7 +33,7 @@ extension KiwiCore {
     func performZOrderSequence(
         targets: [(WindowID, AXUIElement)],
         above floor: [WindowID],
-        lanes: [FloatLane] = [],
+        lanes: [RaiseLane] = [],
         front: WindowID? = nil,
         generation: Int,
         completion: @MainActor @escaping () -> Void
@@ -46,7 +46,7 @@ extension KiwiCore {
             !AXHelper.mustRaiseOnMainThread($0.1)
         }
         let foreignLanes = lanes.map { lane in
-            FloatLane(
+            RaiseLane(
                 pairs: lane.pairs.filter {
                     !AXHelper.mustRaiseOnMainThread($0.1)
                 },
@@ -108,7 +108,7 @@ extension KiwiCore {
     private func zOrderDrain(
         over targets: [(WindowID, AXUIElement)],
         above floor: [WindowID],
-        lanes: [FloatLane],
+        lanes: [RaiseLane],
         front: WindowID?,
         generation: Int
     ) -> ZOrderDrain {

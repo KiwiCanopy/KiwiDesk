@@ -102,7 +102,7 @@ extension KiwiCore {
     func raiseLandingFloats(thenFocus id: WindowID) {
         guard
             !floatRaisePairs().isEmpty
-                || !shownFloatLanes(excluding: id).isEmpty
+                || shownSpacesHoldFloat()
         else { return }
         raiseFloatsAndSticky(thenFocus: id)
     }
@@ -143,7 +143,7 @@ extension KiwiCore {
         guard
             !isEffectiveFloatOnActiveSpace(id),
             floatLayerTargets().contains(where: floatIsDrawn)
-                || !shownFloatLanes(excluding: id).isEmpty
+                || shownSpacesHoldFloat()
         else { return }
         // This focus supersedes a raise owed to an earlier one.
         floatRaiseDebt.owed = nil

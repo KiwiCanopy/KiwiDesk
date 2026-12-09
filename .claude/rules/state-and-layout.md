@@ -1520,9 +1520,9 @@ editing here:
   through the one `shownFloatLanes`, never a union floor, which
   lets one screen's stacking plan raises on another; a screen
   not showing a user Desktop gets no lane (#1345). Readers that
-  mean the focused Space alone — the per-focus gate's own
-  targets, the #2850 yield, KiwiVision's request — keep
-  `floatLayerTargets` (#3826, `ShownAreaFloatRaiseTests`,
+  mean the focused Space alone — the per-focus gate's
+  `floatLayerTargets` clause, the #2850 yield, KiwiVision's
+  request — keep `floatLayerTargets` (#3826, `ShownAreaFloatRaiseTests`,
   `ZOrderDrainLaneTests`). The raise is paid on every landing of
   such a path, an already-shown Space included, where it is
   harmless; a path that can ONLY land on a shown Space (the #446
@@ -1564,7 +1564,10 @@ editing here:
   nothing. `focusWindow` schedules it for a focus that changed,
   never for a re-assert of the same window, which is the raise's
   own hand-back; scrolling's deferred raise schedules it after the
-  tile's. A door that raises the layer itself supersedes it:
+  tile's. The per-focus raise carries the shown Spaces' lanes as
+  the landing raise does, gated on the state read
+  `shownSpacesHoldFloat`, never a WindowServer read before the
+  coalescing (#3826). A door that raises the layer itself supersedes it:
   `raiseFloatsAndSticky` cancels a scheduled or owed raise. The
   raise is OWED, never issued, while the tiled plane still moves
   — a pan, an owed #804 pass, a restore armed or draining — asked
@@ -1913,7 +1916,10 @@ editing here:
   they are sized from; read them there rather than quoting them
   here. What earns the sequence is a landing worth verifying — an
   order to keep, or a floor the raise must clear; a raise with
-  neither needs none of it. Nothing scans for a bare loop, so a
+  neither needs none of it. A further order with its own floor
+  rides the same sequence as a `ZOrderDrain.Lane`, judged against
+  that floor alone, its floor exempting the key window through
+  `raiseFloor` as the main floor does (#3826). Nothing scans for a bare loop, so a
   new ordered raise owes this deliberately. Weigh a teardown
   raise harder than a live one, and buy it a bigger budget: the
   quit-grid restack's raises run after management stops, so no

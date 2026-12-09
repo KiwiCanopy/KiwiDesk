@@ -25,7 +25,9 @@ struct ZOrderDrain: Sendable {
     /// Further orders, each judged against a floor of its own and
     /// raised after `run`'s order: a shown Space's floats over that
     /// Space's tiles alone (#3826), so one screen's stacking never
-    /// plans a raise on another's.
+    /// plans a raise on another's. Raised last, a lane float
+    /// straddling an area edge lands above an overlapping float of
+    /// the active Space — accepted residue.
     var lanes: [Lane] = []
 
     /// One order and the plane it must clear.
