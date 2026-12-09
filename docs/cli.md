@@ -831,11 +831,9 @@ every lens with why it cannot turn on.
 | | `track.set_new_window_position` | placement¹ (default `first`) — where within the new_window choice |
 | Spawn | `set_new_window_placement_override` | space id, placement¹ (not track spaces — they follow `track.set_new_window`) |
 
-:::unreleased
 `focus_spaces` takes one Space per argument and names no focus;
 the Lua form, with the focus it may name, is
 [focus_spaces](lua-reference.md#focus_spaces).
-:::
 
 `scroll_gesture.set_long_swipes` defaults to `true`.
 

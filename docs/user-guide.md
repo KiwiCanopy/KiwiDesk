@@ -458,14 +458,12 @@ Drag a space chip onto a screen to pin it there. Every chip is
 also a menu, which is the keyboard route ([Using Settings from
 the Keyboard](#using-settings-from-the-keyboard)).
 
-:::unreleased
 A space with no pin follows the main screen, moving with
 whichever screen is main when you dock and undock. Its chip is
 outlined and sits in the **Follows main screen** strip at the top
 of the main screen's card; a pinned chip is filled. Drag a chip
 onto the strip, or pick **Follows main screen** in its menu, to
 unpin it. With one screen there is no strip.
-:::
 
 KiwiDesk recognises a screen by name and resolution; two of the
 same model are told apart as [Accepted

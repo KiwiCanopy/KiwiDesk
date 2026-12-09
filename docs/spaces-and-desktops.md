@@ -104,7 +104,6 @@ it and then left it with nothing in it, so a Space shortcut that
 made one by mistake leaves nothing behind. Temporary Spaces sit
 in the Space Bar in number order.
 
-:::unreleased
 The Space KiwiDesk makes for a screen left with none of the
 profile's Spaces is temporary too. Unplug that screen while the
 Space holds windows and it is held, then comes back with the
@@ -113,7 +112,6 @@ the [New Screen Setup
 window](user-guide.md#one-profile-on-every-screen-setup) add it to
 the profile; **Later** and closing the window leave it temporary.
 `save_profile` adds it only under a name no profile has.
-:::
 
 Plug the screen back in and a held Space goes back to it with
 everything in it, windows opened while it was held included, when

@@ -3942,12 +3942,10 @@ cannot fully fit still underlaps its neighbour, so the restore would
 stay. The traded cost is in
 [Accepted limitations](accepted-limitations.md).
 
-:::unreleased
 *Amended (#3024).* A new window that opens with the focus and moves
 the row is a door of its own: the create fold moves the focus before
 the window's report, so the report reads no move, and the arrival
 arms the restore after its own retile.
-:::
 
 **Monocle hides by z-order, and `park` is the opt-in for
 bodies the stack shows through (#881).** The default `stack`
@@ -4428,11 +4426,9 @@ heal, which is the standing exception. The noun is **sizing** — the collective
 of a layout's size adjustments (`.claude/rules/config-vocabulary.md`
 ▸ noun glossary).
 
-:::unreleased
 *Amended (#3808):* the verb lands on the authored value with no
 exception: no retile moves a ratio for an app's minimum any more,
 since a cell too small for one shows a cell plate.
-:::
 
 **Layout undo validates instead of hooking, and keeps a history
 per Space (#3515).** A step stores every Space it touched before
@@ -4474,12 +4470,10 @@ crossing moves the window mid-gesture. Focus, the viewport and a
 Maximize stay out, each owned by doors of its own. It never takes
 `⌘Z`, which belongs to the focused app.
 
-:::unreleased
 *Amended (#3822):* a BSP plate fit the event or its handler made
 is no write beyond the window list: the rebased step carries its
 split, on the undo and the redo side alike, so the history still
 sits where the fold left it.
-:::
 
 The pair is seeded on the key that types Z on the active layout
 (#3599, owner 2026-11-24), the one default placed by letter: every
@@ -4719,12 +4713,10 @@ learned bound. The cost is the first placement: a floor is
 learned only after an app refuses an ask, so a window may
 overhang for one pass ([Accepted limitations](accepted-limitations.md)).
 
-:::unreleased
 *Amended (#3808):* a run plans every member at `min_window_size`,
 and a shown member whose slot its app's minimum cannot hold shows
 a cell plate (*An app's minimum plates a cell, never moves a
 cut*).
-:::
 
 *The retired setting crosses by migration.* `overflow_style` is
 stored in profiles, `gui.json` and backups. A decoder that
@@ -4870,13 +4862,11 @@ minimum of all its members, hidden ones included, as a Track
 track does (#1355), so it keeps its size as it scrolls; along the
 axis no member lifts a column or row, since the members move.
 
-:::unreleased
 *Amended (#3808):* the cap and the scrolling track follow
 `min_window_size` alone, so an app whose minimum a cell cannot
 hold never takes a column or row away; its cell, in the grid or
 in the run, shows a cell plate (*An app's minimum plates a cell,
 never moves a cut*).
-:::
 
 *Rejected.* Scrolling the whole grid, or any track but the last:
 every other cell would move on a focus step, where the last
@@ -4899,13 +4889,11 @@ line, the way a Grid's last track does. Windows split off in the
 other direction stay put, and before anything overflows the
 dwindle is unchanged.
 
-:::unreleased
 *Amended (#3808):* the rule stands, its reason narrowed: a window
 whose learned minimum the line's page cannot hold, along it or
 across it, shows a cell plate rather than reshaping the line, so
 only `min_window_size` decides that the line runs along the last
 split.
-:::
 
 *The line is as thick as its widest member needs.* Across the
 scroll axis the split before the chain gives the line the
@@ -4914,11 +4902,9 @@ so it keeps its size as it scrolls; the window split off there
 keeps `min_window_size`, which caps the line where the two
 cannot both be met.
 
-:::unreleased
 *Amended (#3808):* the line is `min_window_size` thick across,
 taken from the split before the chain, whose stored ratio holds
 above that; a member its page cannot hold shows a cell plate.
-:::
 
 *A mark facing a fixed window straddles the gap.* The line can
 start beside a fixed window — under `alternating` once two
@@ -4971,12 +4957,10 @@ only the splits ahead of the run, so the unfit pill stands down
 wherever the run takes over and the `+n` overflow mark is the one
 cue.
 
-:::unreleased
 *Retired (#3808):* no learned minimum cuts BSP any more; the
 count trigger above is the only run, and a window its cell cannot
 hold shows a cell plate (*An app's minimum plates a cell, never
 moves a cut*).
-:::
 
 **A grow along a run pushes into it (#2709).** Where windows
 already scroll — a Stack zone, a Track track, an auto-sized Grid's
@@ -5436,13 +5420,11 @@ silently. And every sentence is written to hold with no press
 behind it, because the neighbour pair is also drawn by a retile
 (#934).
 
-:::unreleased
 *Amended (#3808):* no retile draws the neighbour pair any more,
 since a cell too small for its window plates instead, and in BSP,
 Stack, Track and Grid a window's effective minimum is
 `min_window_size` alone (*An app's minimum plates a cell, never
 moves a cut*).
-:::
 
 **A press writes forward, never across the store (#1083).** The
 layout draws a bound-pinned window at its learned limit, and a
@@ -5797,12 +5779,10 @@ one track fewer in the heal than on screen, the away twin of
 the visitor horn below, transient in the same way.
 
 
-:::unreleased
 *Retired (#3808):* the automatic count fits `min_window_size`
 alone, like a fixed limit, and the track heal re-shares weights to
 that floor; an app whose minimum its track cannot hold shows a cell
 plate (*An app's minimum plates a cell, never moves a cut*).
-:::
 
 **[Principle]**
 
@@ -5871,13 +5851,11 @@ the gap stays — a smaller cost than growing a window past what
 its app accepts. (`SplitCeilingTests`, `SplitCeilingLayoutTests`,
 `SplitCeilingShareTests`)
 
-:::unreleased
 *Amended (#3808):* a floor writes no store at draw time; a cell
 too small for its window's minimum shows a cell plate (*An app's
 minimum plates a cell, never moves a cut*), so neither bound
 moves the user's split as it draws. BSP's borrow at a membership
 change is the one write (#3822, in that entry).
-:::
 
 **[Principle]**
 
@@ -5963,16 +5941,13 @@ now each Desktop's own (#2921); the stand-down stays, since a heal
 over the mixed membership still writes the Desktop shown for a
 layout it does not draw.
 
-:::unreleased
 *Retired (#3808):* no split store heals to an app's minimum,
 the unfit pill and its inward landing are gone with the heal, and
 the suites named above retired with it; a cell too small for its
 window shows a cell plate (*An app's minimum plates a cell, never
 moves a cut*). The #2907 stand-down stays for the weight heal
 (*Session weights are healed at retile*, below).
-:::
 
-:::unreleased
 **[Principle]**
 
 **An app's minimum plates a cell, never moves a cut (#3808).**
@@ -6110,7 +6085,6 @@ learned track floors (#763). (`CellPlatesTests`,
 `PlateOpeningTests`, `StickyOverlaySpanTests` ▸
 `cellPlateStaysOnItsDesktop`, `ResizeRefusalAppBoundTests` ▸
 `platedFloorIsTheSettings`)
-:::
 
 **Session weights are healed at retile, not validated forever
 at write time (#944).** [Principle] The write-time clamps above
@@ -12271,7 +12245,6 @@ the Settings pictures read that one plan, `SpacePlacement.numberedPlan`
 `SpaceStepVerbTests` ▸ `neverCreates`); a preset's apply pins what
 it places, so the family's own plan never needs it.
 
-:::unreleased
 **Amended ([#3805](https://github.com/KiwiCanopy/KiwiDesk/issues/3805),
 owner 2026-12-07, re-ruling #3294's frozen plan): a Space stays
 where it is unless you put it somewhere.** The numbered plan is
@@ -12335,7 +12308,6 @@ profile was placed under two numberings.
   monitor — unpinned Spaces follow it there. That is macOS's choice
   of main, and the Displays arrangement is where the user changes
   it.
-:::
 
 **A retired preset name needs no migration.** A profile saved
 from a retired preset is an ordinary profile under its own name.
@@ -25094,12 +25066,10 @@ The consequences:
   profile.
 - **The Main role stays as it is and outranks a Screen pin**, a
   number's pin included.
-  :::unreleased
   *Amended (#3805, owner 2026-12-07):* the Main role and "no pin"
   are one state, so nothing outranks a pin any more; a Space
   follows main by having none (▸ *The tour's Spaces step is where
   a preset is picked*, the #3805 amendment).
-  :::
 - **The user renumbers on the Screens page.** Each card's badge
   always reads "Screen N", never a bare numeral, since Spaces
   default to numeric names and a "1" over a "1" chip reads as one
@@ -25312,7 +25282,6 @@ open that screen in, and pins it to that screen so the next
 resolve keeps it. It is one mechanism where every relocation
 ends, because a heal on one door leaves the other empty.
 
-:::unreleased
 **The seed is a temporary Space from birth
 ([#3802](https://github.com/KiwiCanopy/KiwiDesk/issues/3802)).**
 It answers a screen, not a choice: a user who plugs in a screen
@@ -25350,7 +25319,6 @@ through the one door it left open — a user who plugged in a screen
 for an hour and saved their usual profile would find its Space
 there for good. Other temporary Spaces keep #1790's capture, since
 the user made each of them; only the heal's seed is KiwiDesk's.
-:::
 
 **[Principle]**
 
@@ -25686,13 +25654,11 @@ the Spaces it writes stop being temporary in the same step. Keep
 never takes one; that is the other half of the #1179 re-ruling
 above.
 
-:::unreleased
 A save over an existing profile leaves out the #1175 heal's seed,
 which a new profile alone takes
 ([#3807](https://github.com/KiwiCanopy/KiwiDesk/issues/3807)):
 the seed answers a screen nobody chose an arrangement for, and the
 seed's entry argues it.
-:::
 
 **A switch holds it like any Space; a config load never touches
 it.** A switch to another profile or to a composed Standard — Load
@@ -25730,7 +25696,6 @@ switch, a boot holds only what was already held. A number the
 booting arrangement now declares is that arrangement's Space: the
 arrangement is the same one, so no two arrangements merge by name.
 
-:::unreleased
 **It holds on an unplug even where nothing switches
 ([#3802](https://github.com/KiwiCanopy/KiwiDesk/issues/3802)).**
 An unplug that keeps the live profile runs no apply, so no switch
@@ -25740,7 +25705,6 @@ monitor-change arms that keep the live profile therefore hold each
 temporary Space with windows whose screen is gone, as a switch
 would, and it comes back when its screen does. The #1175 heal's
 seed is a temporary Space too.
-:::
 
 **It deletes itself when its last window leaves.** This is on,
 with no setting: a scratch Space nobody cleans up is the clutter
@@ -25896,7 +25860,6 @@ upper bound (#1240). Decoration may ride the accent (the main
 card's bloom); the answer never rides hue alone (the "main"
 badge).
 
-:::unreleased
 *Amended (#3805, owner 2026-12-07; ui-designer):* with the plan
 retired there is no automatic chip, so the outline moves to the
 **unpinned** chip, the one that follows main: still the default,
@@ -25916,7 +25879,6 @@ the strip is hidden and every chip draws in the card's body, still
 outlined or filled: pins are kept per screen count, so on one screen
 following main and being pinned land in the same place, and a strip
 there would offer a choice that changes nothing.
-:::
 
 ### App rules
 
