@@ -12,6 +12,8 @@ import Testing
 /// the Space; only the rename moves it, `TitledAppRuleStoreTests`),
 /// and `desktopSpaces` with its areas' twin `desktopAreaSpaces`,
 /// which the draft never holds (`GuiConfig.undraftedFields`).
+/// `lineups` holds Spaces inside a struct, which this scan cannot
+/// type: `LineupWriterTests` holds its three doors (#3821).
 @Suite("GuiConfig Space field parity (#792)")
 struct GuiConfigSpaceParityTests {
     private let probe = SpaceID("parityProbe")

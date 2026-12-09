@@ -120,6 +120,7 @@ extension KiwiCore {
         // the space (#1509).
         syncGuiSpacesToLive()
         spacePins[space] = nil
+        lineups.rewrite { $0.removeSpace(space) }
         if fallbackSpace == space { fallbackSpace = nil }
         var refusal: ProfileScopeRefusal?
         if scope == .profile,

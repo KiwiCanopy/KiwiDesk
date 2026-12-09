@@ -404,6 +404,42 @@ KiwiDesk.focus_spaces({ "mail", "chat" }, "chat")
 KiwiDesk.focus_spaces({ 5 })
 ```
 
+:::unreleased
+### define_lineup / delete_lineup
+
+**Expects:** `define_lineup` takes a name, a table of cells and
+optionally an options table; `delete_lineup` takes a name.
+
+**Does:** a **lineup** is a named choice of one Space for each
+area it names, under one screen count. `define_lineup` adds one
+for this session, or replaces the one of its name; a name is
+case-sensitive and names one lineup. Each cell's key is the area's
+full slot, `"C/N"` for Screen N of C screens, or `"C/N#id"` for
+one of its areas, as [list_monitors](#list_windows)' `areas[].slot`
+prints it; its value is a Space. The only option is `icon`, an SF
+Symbol name.
+
+It refuses an empty name, cells at two screen counts, a Space in
+two cells, a key that is no slot, a value that is no Space, an
+empty table, an options value that is no table, an unknown option
+and an `icon` that is no name. `delete_lineup` refuses a name no
+lineup has.
+
+Like the other declarations, a lineup lasts the session: each
+load of `init.lua` declares it again, and a lineup a profile
+stores comes back at the next load after a `delete_lineup`.
+[get_state](#get_state) lists every lineup, which of its cells
+still match where their Spaces lay out, and the one shown.
+
+**Example:**
+
+```lua
+KiwiDesk.define_lineup("Work", { ["2/1"] = "mail", ["2/2#1"] = 4 },
+    { icon = "briefcase" })
+KiwiDesk.delete_lineup("Work")
+```
+:::
+
 ### focus_space_previous / focus_space_next
 
 **Expects:** nothing.
@@ -10457,6 +10493,21 @@ the profile. It maps a lens name, in lower case, to `false`:
 `"lens_reach": { "writing": false }`. A lens the key does not name
 reaches the profile, and without the key every lens does.
 
+:::unreleased
+`lineups` lists the profile's stored
+[lineups](#define_lineup--delete_lineup), each
+`{ "name": …, "icon": …, "count": 2, "spaces": { "1": "1",
+"2#1": "4" } }`: `count` is the screen count, and each key in
+`spaces` is a screen number, or `N#id` for one of its areas, under
+that count; `icon` is optional. Two lineups of one name, a key that
+is no number, or a Space in two cells make the whole profile
+unreadable. Deleting a Space drops its cell, renaming it renames
+the cell, merging two areas that both hold a cell keeps the left
+or top one's, and forgetting a screen count's last
+setup drops that count's lineups. A Save keeps the stored lineups
+and adds none of `define_lineup`'s.
+:::
+
 ### macOS Desktops (Mission Control)
 
 KiwiDesk's spaces are its own, independent of Mission Control's
@@ -11104,6 +11155,20 @@ number, `nil` for a window on a full-screen Space), `monitor_count`,
 bindings fire on), `exec_running` (count of `KiwiDesk.exec`
 children still running).
 
+:::unreleased
+`lineups` lists every lineup in definition order, each with
+`name`, `icon` (`nil` for none), `screen_count`, `offered`
+(whether it is for the connected screen count), `fully_shown`,
+`partly_shown`, `cells` (each slot mapped to its Space) and
+`cell_states`, one per cell with its `slot`, its `space_id`,
+`space_slot` (where that Space lays out now, `nil` for no
+screen), `live` (whether the two agree) and `shown`. A
+lineup is fully shown when it is offered, has a live cell, and
+every live cell's Space is shown; `current_lineup` names the
+first such lineup, `nil` for none. It is partly shown when it is
+offered and some, but not every, live cell's Space is shown.
+:::
+
 Each space object has: `id`, `mode`, `windows` (array of window ids),
 `focused` (focused window id or `nil`), `away_windows` (ids of the
 space's windows that are on a Desktop no screen shows, in the order
@@ -11363,6 +11428,11 @@ is not split, `areas` is empty.
 
 Each area also carries `numbered_key`, `"N#id"`, the key a script
 names it by.
+
+:::unreleased
+And `slot`, `"C/N#id"`, the full key a
+[lineup](#define_lineup--delete_lineup) cell names it by.
+:::
 
 Each `list_windows` entry also carries `app`, `pid`, `index` (the
 window's place in its Space's row, from 1; `null` for a window no

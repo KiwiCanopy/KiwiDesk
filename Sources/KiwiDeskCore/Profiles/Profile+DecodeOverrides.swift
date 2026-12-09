@@ -62,5 +62,17 @@ extension Profile {
             [String: Bool].self,
             forKey: .lensReach
         )
+        // Strict: a name is a lineup's id (#3821 ruling 4).
+        lineups = try container.decodeIfPresent(
+            [Lineup].self,
+            forKey: .lineups
+        )
+        if let name = lineups?.duplicateName {
+            throw DecodingError.dataCorruptedError(
+                forKey: .lineups,
+                in: container,
+                debugDescription: "two lineups are named \(name)"
+            )
+        }
     }
 }

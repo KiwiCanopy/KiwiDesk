@@ -124,6 +124,7 @@ extension Profile {
             spaceModes[id] = nil
             if fallbackSpace == id { fallbackSpace = nil }
             unpinAll(id)
+            lineups?.removeSpace(id)
             settings.removeSpace(id)
         case .kept(let leaves):
             settings = leaves.applied(to: settings)
@@ -162,6 +163,10 @@ extension GuiConfig {
             spaceModes = set.spaceModes.filter { $0.value != .bsp }
             spacePins = set.pins.view(count: set.count)
             fallbackSpace = set.fallbackSpace
+            for space in Set(lineups.flatMap(\.cells.values))
+            where !set.spaces.contains(space) {
+                lineups.removeSpace(space)
+            }
         }
     }
 }

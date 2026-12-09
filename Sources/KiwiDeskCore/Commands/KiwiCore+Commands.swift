@@ -78,6 +78,8 @@ extension KiwiCore {
             return createSpace(args)
         case "delete_space":
             return deleteSpace(args)
+        case Self.defineLineupCommand, Self.deleteLineupCommand:
+            return lineupCommand(command, args)
         case "make_floating":
             return setFloating(command, args, true)
         case "make_tiled":

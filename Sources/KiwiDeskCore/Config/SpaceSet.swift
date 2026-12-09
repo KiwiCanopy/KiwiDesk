@@ -61,5 +61,9 @@ extension Profile {
         spaceModes = set.spaceModes
         fallbackSpace = set.fallbackSpace
         replacePins(with: pins)
+        for space in Set(lineups?.flatMap(\.cells.values) ?? [])
+        where !set.spaces.contains(space) {
+            lineups?.removeSpace(space)
+        }
     }
 }

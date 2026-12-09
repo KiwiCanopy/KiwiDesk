@@ -23,9 +23,10 @@ extension Profile {
             + SpaceID.numericLexicalSorted(Array(extra))
     }
 
-    /// Drops the pins of every Space the profile no longer lists,
-    /// whatever their count: a Save's draft holds one count's pins,
-    /// so a Space it removed would come back by another count's
+    /// Drops the pins and the lineup cells (#3821 ruling 4) of
+    /// every Space the profile no longer lists, whatever their
+    /// count: a Save's draft holds one count's pins, so a Space it
+    /// removed would come back by another count's
     /// (#3644, #68). A profile listing no Space keeps them all. A
     /// writer adding a Space lists it in `spaces`, never by its pin
     /// alone, or the next Save at another count drops it.
@@ -35,6 +36,10 @@ extension Profile {
         for space in Array(spaceMonitorMap.spaces)
         where !listed.contains(space) {
             unpinAll(space)
+        }
+        for space in Set(lineups?.flatMap(\.cells.values) ?? [])
+        where !listed.contains(space) {
+            lineups?.removeSpace(space)
         }
     }
 }

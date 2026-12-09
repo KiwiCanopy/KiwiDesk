@@ -41,6 +41,8 @@ struct APIDestructiveCensusTests {
             + "back, and only a keep writes (#1685 ▸ Ruling 6c)",
         "kiwivision.delete_lens": "a session value: a reload or a "
             + "define_lens puts the lens back (#2103 ruling 40)",
+        "delete_lineup": "a session value: a reload puts a stored "
+            + "lineup back, and a Save keeps it (#3821 ruling 15)",
     ]
 
     @Test("every registered name is a command a caller can run")

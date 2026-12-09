@@ -17,6 +17,7 @@ extension KiwiCore {
     ) {
         config.settings = resolvedSettings(of: profile)
         config.spaceModes = profile.spaceModes
+        config.lineups = profile.lineups ?? []
         config.spacePins =
             profile.set(matching: liveFingerprints) == nil
             ? [:]
@@ -113,6 +114,8 @@ extension KiwiCore {
         config.spaces = SpaceID.deduplicated(live)
         config.spacePins = storedPins(over: config.spacePins)
         config.fallbackSpace = fallbackSpace
+        // The profile's, never a session declaration (#3821 r. 15).
+        config.lineups = lineups.stored
     }
 
     /// Save-time freshness net for the dashboard: appends
@@ -199,6 +202,7 @@ extension KiwiCore {
         config.titledAppRules = globalRuleBase.titledAppRules
         config.spacePins = storedPins(over: config.spacePins)
         config.fallbackSpace = fallbackSpace
+        config.lineups = lineups.stored
         config.layers = recoverKeybindings()
         config.floatRules = globalRuleBase.floatRules
         config.ignoreRules = globalRuleBase.ignoreRules

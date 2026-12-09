@@ -266,6 +266,7 @@ extension KiwiCore {
         tiler.settings.tiling.startOverride = [:]
         tiler.settings.spaceIcons = [:]
         fallbackSpace = nil
+        lineups.resetSession()  // re-declared by this load (#3821)
         // Read while `init.lua`'s last Spaces still count (#1790).
         let temporaries = Set(liveTemporarySpaces)
         initDeclaredSpaces = []

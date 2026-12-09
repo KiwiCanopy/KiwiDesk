@@ -153,6 +153,17 @@ extension APIReference {
             .space("space"),
             .choice("scope", SpaceScope.self, optional: true)
         ),
+        "define_lineup": APIRecord(
+            "Adds a session lineup: cells map C/N or C/N#id to a "
+                + "Space, as a table or JSON object.",
+            .text("name"),
+            .text("cells"),
+            .text("options", optional: true)
+        ),
+        "delete_lineup": APIRecord(
+            "Removes a lineup for this session.",
+            .text("name")
+        ),
         "make_floating": APIRecord(
             "Marks the focused window, or the one a window id "
                 + "names, as floating above the tiles.",

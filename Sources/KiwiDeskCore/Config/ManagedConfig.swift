@@ -71,13 +71,21 @@ public enum ManagedConfig {
         "kiwivision.delete_lens",
     ]
 
+    /// The lineup verbs, which write the live lineups as the lens
+    /// verbs write the lenses (#3821 ruling 15), matched the same way.
+    static let lineupVerbs = [
+        "KiwiDesk.define_lineup",
+        "KiwiDesk.delete_lineup",
+    ]
+
     /// Single definition of setting-verb vocabulary across namespaces.
     static func lineHasSettingVerb(_ line: String) -> Bool {
         if line.contains("KiwiDesk.set_") { return true }
         // `border.fit_gaps` rewrites global gap from border width.
         if line.contains("border.fit_gaps") { return true }
-        // A lens is a setting, never a binding (#3317 ruling).
-        for verb in lensVerbs {
+        // A lens is a setting, never a binding (#3317 ruling), and
+        // so is a lineup.
+        for verb in lensVerbs + lineupVerbs {
             let name =
                 #"(?<![\w.])"#
                 + NSRegularExpression.escapedPattern(for: verb)

@@ -208,6 +208,7 @@ extension KiwiCore {
         let order = liveScreenOrder
         for remap in remaps {
             settings.apply(remap)
+            lineups.rewrite { $0.apply(remap) }
             guard let runtime = remap.runtime(in: order) else { continue }
             for (space, pin) in spacePins {
                 spacePins[space] = runtime.rewrite(pin)

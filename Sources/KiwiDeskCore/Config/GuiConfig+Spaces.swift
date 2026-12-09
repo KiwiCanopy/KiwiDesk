@@ -37,6 +37,7 @@ extension GuiConfig {
         if let pin = spacePins.removeValue(forKey: from) {
             spacePins[to] = pin
         }
+        lineups.renameSpace(from: from, to: to)
         if fallbackSpace == from { fallbackSpace = to }
         settings.renameSpace(from: from, to: to)
         for (app, space) in appRules where space == from {
@@ -73,6 +74,7 @@ extension GuiConfig {
         spaces.removeAll { $0 == space }
         spaceModes[space] = nil
         spacePins[space] = nil
+        lineups.removeSpace(space)
         if fallbackSpace == space { fallbackSpace = nil }
         settings.removeSpace(space)
     }
@@ -91,6 +93,11 @@ extension GuiConfig {
         }
         spaceModes[space] = other.spaceModes[space]
         spacePins[space] = other.spacePins[space]
+        for index in lineups.indices {
+            guard let from = other.lineups.named(lineups[index].name)
+            else { continue }
+            lineups[index].restoreSpace(space, from: from)
+        }
         if other.fallbackSpace == space { fallbackSpace = space }
         settings.restoreSpace(space, from: other.settings)
     }

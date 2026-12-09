@@ -1,0 +1,201 @@
+import Foundation
+
+/// A named choice of one Space for each area it names, under one
+/// screen count (#3821 rulings 1, 16): stored as
+/// `{name, icon, count, spaces: {"1": …, "2#1": …}}`, the count once.
+/// Every cell is at `count` and a Space takes at most one, so no
+/// value of this type mixes counts or holds a Space twice; a writer
+/// keeps both through the mutators below.
+public struct Lineup: Equatable, Sendable {
+    /// The id, as a Space's name is (ruling 4): required, unique in
+    /// its list, case-sensitive.
+    public var name: String
+    /// An SF Symbol name, optional.
+    public var icon: String?
+    /// The screen count every cell belongs to.
+    public let count: Int
+    /// Each cell's Space, keyed by the full slot at `count`.
+    public private(set) var cells: [ScreenSlotKey: SpaceID]
+
+    /// Nil where `problem(…)` names one.
+    public init?(
+        name: String,
+        icon: String? = nil,
+        count: Int,
+        cells: [ScreenSlotKey: SpaceID]
+    ) {
+        guard
+            Self.problem(name: name, count: count, cells: cells) == nil
+        else { return nil }
+        self.name = name
+        self.icon = icon
+        self.count = count
+        self.cells = cells
+    }
+
+    /// Why these parts make no lineup, in English for Lua and the
+    /// CLI; nil where they do.
+    public static func problem(
+        name: String,
+        count: Int,
+        cells: [ScreenSlotKey: SpaceID]
+    ) -> String? {
+        if name.isEmpty { return "expected a lineup name" }
+        if count < 1 { return "expected a screen count of at least 1" }
+        let sorted = cells.sorted { $0.key < $1.key }
+        if let other = sorted.first(where: { $0.key.count != count }) {
+            return "a lineup takes one screen count: \(other.key) "
+                + "is not at \(count)"
+        }
+        var seen: [SpaceID: ScreenSlotKey] = [:]
+        for (slot, space) in sorted {
+            if let first = seen[space] {
+                return "a Space takes one cell: \(space.raw) is in "
+                    + "\(first) and \(slot)"
+            }
+            seen[space] = slot
+        }
+        return nil
+    }
+
+    /// The cell `space` takes, if any.
+    public func cell(of space: SpaceID) -> ScreenSlotKey? {
+        cells.first { $0.value == space }?.key
+    }
+
+    /// A Space rename (ruling 4): `from`'s cell names `to`. Where
+    /// `to` already takes a cell, `from`'s leaves, so a Space keeps
+    /// one cell.
+    public mutating func renameSpace(from: SpaceID, to: SpaceID) {
+        guard from != to, let slot = cell(of: from) else { return }
+        cells[slot] = cell(of: to) == nil ? to : nil
+    }
+
+    /// A Space deletion (ruling 4): its cell leaves.
+    public mutating func removeSpace(_ space: SpaceID) {
+        if let slot = cell(of: space) { cells[slot] = nil }
+    }
+
+    /// Puts back the cell `other`, this lineup's earlier copy, held
+    /// for `space`, where neither it nor the cell is taken: the
+    /// inverse of `removeSpace` (#792).
+    public mutating func restoreSpace(_ space: SpaceID, from other: Lineup) {
+        guard other.count == count, cell(of: space) == nil,
+            let slot = other.cell(of: space), cells[slot] == nil
+        else { return }
+        cells[slot] = space
+    }
+
+    /// An area merge (ruling 17): the vanished area's cell moves to
+    /// the survivor; where both hold one, the first (left or top)
+    /// area's stays and the other Space leaves.
+    public mutating func apply(_ remap: ScreenAreaRemap) {
+        guard let moved = cells.removeValue(forKey: remap.vanished)
+        else { return }
+        if cells[remap.survivor] == nil || remap.vanishedLeads {
+            cells[remap.survivor] = moved
+        }
+    }
+}
+
+extension Lineup: Codable {
+    enum CodingKeys: String, CodingKey {
+        case name
+        case icon
+        case count
+        case spaces
+    }
+
+    /// Strict, as every stored decoder (AGENTS.md §5): a cell not
+    /// `N` or `N#id` at `count`, or a Space in two cells, refuses.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let name = try container.decode(String.self, forKey: .name)
+        let icon = try container.decodeIfPresent(String.self, forKey: .icon)
+        let count = try container.decode(Int.self, forKey: .count)
+        let raw = try container.decode(
+            [String: SpaceID].self,
+            forKey: .spaces
+        )
+        var cells: [ScreenSlotKey: SpaceID] = [:]
+        for (key, space) in raw {
+            guard let typed = ScreenSlotKey.typed(key),
+                let slot = ScreenSlotKey(
+                    count: max(count, 1),
+                    number: typed.number,
+                    areaID: typed.areaID
+                )
+            else {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .spaces,
+                    in: container,
+                    debugDescription: "not a cell at \(count): \(key)"
+                )
+            }
+            cells[slot] = space
+        }
+        if let problem = Self.problem(name: name, count: count, cells: cells) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .spaces,
+                in: container,
+                debugDescription: problem
+            )
+        }
+        self.name = name
+        self.icon = icon
+        self.count = count
+        self.cells = cells
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(name, forKey: .name)
+        try container.encodeIfPresent(icon, forKey: .icon)
+        try container.encode(count, forKey: .count)
+        var raw: [String: SpaceID] = [:]
+        for (slot, space) in cells {
+            raw[
+                ScreenSlotKey.typedSpelling(slot.number, areaID: slot.areaID)
+            ] =
+                space
+        }
+        try container.encode(raw, forKey: .spaces)
+    }
+}
+
+extension Array where Element == Lineup {
+    /// The lineup named `name`, exactly (ruling 4).
+    public func named(_ name: String) -> Lineup? {
+        first { $0.name == name }
+    }
+
+    /// The first name two lineups share, nil where none does.
+    public var duplicateName: String? {
+        var seen: Set<String> = []
+        for lineup in self where !seen.insert(lineup.name).inserted {
+            return lineup.name
+        }
+        return nil
+    }
+
+    /// Every lineup's cell of `from` names `to` (ruling 4).
+    public mutating func renameSpace(from: SpaceID, to: SpaceID) {
+        for index in indices { self[index].renameSpace(from: from, to: to) }
+    }
+
+    /// Every lineup's cell of `space` leaves (ruling 4).
+    public mutating func removeSpace(_ space: SpaceID) {
+        for index in indices { self[index].removeSpace(space) }
+    }
+
+    /// Every lineup at the remap's count takes the merge (ruling 17).
+    public mutating func apply(_ remap: ScreenAreaRemap) {
+        for index in indices { self[index].apply(remap) }
+    }
+
+    /// Drops the lineups filed under a forgotten screen count
+    /// (ruling 4).
+    public mutating func forget(count: Int) {
+        removeAll { $0.count == count }
+    }
+}
