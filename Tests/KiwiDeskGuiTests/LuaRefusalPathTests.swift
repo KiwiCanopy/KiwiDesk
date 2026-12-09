@@ -11,10 +11,10 @@ import Testing
 ///
 /// Stated limits: it finds a site by the receiver spelled `lua`, and
 /// it proves a body REACHES the path, not that every refusal in it
-/// does. A refusal decided in a callee and only logged there (the
-/// unknown layer `switch_layer` once dropped) is invisible to it;
-/// lua.md carries that obligation. The second clause catches one
-/// shape of a missed refusal, a `verb(): …` line logged by hand.
+/// does. A refusal decided in a callee and only logged there is
+/// invisible to it; lua.md carries that obligation. The second
+/// clause catches one shape of a missed refusal, a `verb(): …` line
+/// logged by hand.
 @Suite("Lua refusals take the shared path")
 struct LuaRefusalPathTests {
     /// Registered verbs that refuse nothing, with the reason.
