@@ -12293,6 +12293,12 @@ profile was placed under two numberings.
   cost, accepted: on a desk whose main screen is not the leftmost,
   the unpinned Spaces of a count not connected during that release
   swap screens once.
+  :::unreleased
+  *Amended (#3810):* that release was 6.1.0, and the step and the
+  deletion have landed. The adoption above is gone with the plan:
+  the apply no longer writes the crossing, so an open Settings
+  draft can no longer miss it.
+  :::
 - **The debt is the profile file's, whoever owns the config.** A
   saved profile live under an `init.lua` config crosses like any
   other, since its file is what carries the old meaning. A desk no

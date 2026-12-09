@@ -7,11 +7,6 @@ import Foundation
 public struct SpaceSet: Sendable, Equatable {
     public let spaces: [SpaceID]
     public let spaceModes: [SpaceID: LayoutMode]
-    /// The #3805 crossing's debt and the Main list it reads, as the
-    /// profile stored them (`Profile+PlanDebt`): a Revert puts back
-    /// the pins they belong to, so it puts them back too.
-    public let planOwed: [Int]?
-    public let planMainSpaces: [SpaceID]?
     /// Each pinned Space's screen numbers, as stored (#3647): one
     /// per screen count (#3644).
     public let pins: ScreenPins
@@ -23,16 +18,12 @@ public struct SpaceSet: Sendable, Equatable {
     public init(
         spaces: [SpaceID],
         spaceModes: [SpaceID: LayoutMode],
-        planOwed: [Int]? = nil,
-        planMainSpaces: [SpaceID]? = nil,
         pins: ScreenPins,
         count: Int,
         fallbackSpace: SpaceID? = nil
     ) {
         self.spaces = spaces
         self.spaceModes = spaceModes
-        self.planOwed = planOwed
-        self.planMainSpaces = planMainSpaces
         self.pins = pins
         self.count = count
         self.fallbackSpace = fallbackSpace
@@ -46,8 +37,6 @@ extension Profile {
         SpaceSet(
             spaces: orderedSpaces,
             spaceModes: spaceModes,
-            planOwed: planOwed,
-            planMainSpaces: planMainSpaces,
             pins: spaceMonitorMap,
             count: count,
             fallbackSpace: fallbackSpace
@@ -70,10 +59,6 @@ extension Profile {
         }
         spaces = set.spaces
         spaceModes = set.spaceModes
-        (planOwed, planMainSpaces) = Self.planDebt(
-            owed: Set(set.planOwed ?? []),
-            main: set.planMainSpaces ?? []
-        )
         fallbackSpace = set.fallbackSpace
         replacePins(with: pins)
     }

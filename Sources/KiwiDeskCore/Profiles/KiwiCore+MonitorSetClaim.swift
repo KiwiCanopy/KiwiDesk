@@ -142,7 +142,7 @@ extension KiwiCore {
                 if admitting { refitLiveScreenOrder() }
                 spacePins = keepingPins(
                     of: Set(liveTemporarySpaces),
-                    over: runtimePins(of: crossOwedPlan(profile))
+                    over: runtimePins(of: profile)
                 )
                 resolveSpaceDisplays()
                 retile()

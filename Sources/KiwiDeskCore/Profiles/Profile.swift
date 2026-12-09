@@ -21,12 +21,6 @@ public struct Profile: Codable, Sendable, Equatable {
     /// through the doors below, which each name the order the
     /// numbers are in.
     public private(set) var spaceMonitorMap: ScreenPins
-    /// The pre-#3805 Main list, kept only while a crossing is owed:
-    /// the crossing alone reads it (`Profile+PlanDebt`).
-    public internal(set) var planMainSpaces: [SpaceID]?
-    /// Screen counts whose #3805 crossing is owed, ascending; nil
-    /// where none is. Ended only by the pin-store doors below.
-    public internal(set) var planOwed: [Int]?
     /// Marks the starter-setup baseline (#466, #485). Survives
     /// edits (a tweaked mode keeps the identity) but not a "save
     /// as new" — an explicitly named copy is the user's own.
@@ -86,8 +80,6 @@ public struct Profile: Codable, Sendable, Equatable {
         monitorSets: [MonitorSet],
         screenCounts: Set<Int> = [],
         spaceMonitorMap: ScreenPins = ScreenPins(),
-        planOwed: Set<Int> = [],
-        planMainSpaces: [SpaceID] = [],
         isStarterSetup: Bool = false,
         spaces: [SpaceID] = [],
         fallbackSpace: SpaceID? = nil,
@@ -118,10 +110,6 @@ public struct Profile: Codable, Sendable, Equatable {
             beside: monitorSets
         )
         self.spaceMonitorMap = spaceMonitorMap
-        (self.planOwed, self.planMainSpaces) = Self.planDebt(
-            owed: planOwed,
-            main: planMainSpaces
-        )
         self.isStarterSetup = isStarterSetup
         self.spaces = SpaceID.deduplicated(spaces)
         self.fallbackSpace = fallbackSpace
@@ -182,16 +170,6 @@ public struct Profile: Codable, Sendable, Equatable {
                 ScreenPins.self,
                 forKey: .spaceMonitorMap
             ) ?? ScreenPins()
-        (planOwed, planMainSpaces) = Self.planDebt(
-            owed: Set(
-                try container.decodeIfPresent([Int].self, forKey: .planOwed)
-                    ?? []
-            ),
-            main: try container.decodeIfPresent(
-                [SpaceID].self,
-                forKey: .planMainSpaces
-            ) ?? []
-        )
         // Lenient: absent on every profile authored before #485
         // (and on user-authored copies), decoding to `false`.
         isStarterSetup =
@@ -256,7 +234,6 @@ public struct Profile: Codable, Sendable, Equatable {
         through order: ScreenOrder
     ) {
         spaceMonitorMap = order.storing(runtime: pins, over: spaceMonitorMap)
-        endPlanDebt(count: order.count)
     }
 
     /// Takes `view`, pins already numbered in `order` — a draft
@@ -267,7 +244,6 @@ public struct Profile: Codable, Sendable, Equatable {
         through order: ScreenOrder
     ) {
         spaceMonitorMap = order.storing(view: view, over: spaceMonitorMap)
-        endPlanDebt(count: order.count)
     }
 
     /// Pins `space` to `slot`, a number in this profile's own order,
@@ -287,14 +263,12 @@ public struct Profile: Codable, Sendable, Equatable {
     /// `unpinUnlisted` (#3644).
     mutating func carryPins(renamed: [SpaceID: SpaceID]) {
         spaceMonitorMap = spaceMonitorMap.renaming(renamed)
-        renamePlanMain(renamed)
     }
 
     /// Drops every pin of `space`, whatever its count: a Space the
     /// profile no longer holds.
     mutating func unpinAll(_ space: SpaceID) {
         spaceMonitorMap.removeAll(of: space)
-        dropPlanMain(space)
     }
 
     /// Removes the set covering `monitors`, keeping its count, so a
@@ -333,7 +307,6 @@ public struct Profile: Codable, Sendable, Equatable {
         guard sets(count: count).isEmpty, screenCounts != [count]
         else { return false }
         spaceMonitorMap.drop(count: count)
-        endPlanDebt(count: count)
         settings.dropAreas(count: count)
         dormantScreenCounts = Self.dormant(
             Set(dormantScreenCounts ?? []).subtracting([count]),
