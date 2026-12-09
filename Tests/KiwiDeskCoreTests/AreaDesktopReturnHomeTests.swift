@@ -12,12 +12,15 @@ import Testing
 /// 5) must not read the park as a landing there. Driven through
 /// `KiwiCore.handle`, whose `.windowCreated` arm resolves the area
 /// the fold reads, so the wiring is under test and not only the
-/// predicate. Needs a host screen to resolve frames against, so a
-/// screenless runner skips.
+/// predicate. Frames resolve against the host's real screens, so a
+/// host whose first screen has a neighbour taking a park corner, or
+/// no screen at all, skips.
 @Suite(
     "Desktop return on a split screen",
     .serialized,
-    .enabled(if: NSScreen.main != nil)
+    .enabled("the host's first screen holds both park corners") {
+        await MainActor.run { hostHoldsParks() }
+    }
 )
 @MainActor
 struct AreaDesktopReturnHomeTests {
@@ -87,25 +90,8 @@ struct AreaDesktopReturnHomeTests {
     private func parked(
         _ desk: Desk,
         _ corner: TilingEngine.HideCorner
-    ) throws -> CGRect {
-        let frame = CGRect(
-            x: desk.visible.minX + 40,
-            y: desk.visible.minY + 40,
-            width: 500,
-            height: 400
-        )
-        let park = TilingEngine.stashFrame(
-            frame,
-            in: desk.visible,
-            corner: corner
-        )
-        // A neighbour screen on the parked side would take the frame
-        // and leave the park tests inert on that host.
-        try #require(
-            TilingEngine.screen(containing: park)?.kiwiDisplayID
-                == desk.areas[0].display
-        )
-        return park
+    ) -> CGRect {
+        park(in: desk.visible, corner)
     }
 
     /// The right corner lies in the right area, which shows Space 2.
@@ -115,7 +101,7 @@ struct AreaDesktopReturnHomeTests {
             desk,
             1,
             in: SpaceID("1"),
-            returningAt: try parked(desk, .bottomRight)
+            returningAt: parked(desk, .bottomRight)
         )
         #expect(home == SpaceID("1"))
     }
@@ -127,7 +113,7 @@ struct AreaDesktopReturnHomeTests {
             desk,
             2,
             in: SpaceID("2"),
-            returningAt: try parked(desk, .bottomLeft)
+            returningAt: parked(desk, .bottomLeft)
         )
         #expect(home == SpaceID("2"))
     }
@@ -137,7 +123,7 @@ struct AreaDesktopReturnHomeTests {
     @Test func parkedFrameNamesNoArea() throws {
         let desk = try desk()
         for corner in [TilingEngine.HideCorner.bottomRight, .bottomLeft] {
-            let park = try parked(desk, corner)
+            let park = parked(desk, corner)
             #expect(desk.core.areaPlacement(holding: park) == nil)
         }
         let inLeft = CGRect(
@@ -167,4 +153,35 @@ struct AreaDesktopReturnHomeTests {
         )
         #expect(home == SpaceID("2"))
     }
+}
+
+/// A 500 × 400 window parked at `corner` of `visible`.
+@MainActor
+private func park(
+    in visible: CGRect,
+    _ corner: TilingEngine.HideCorner
+) -> CGRect {
+    let frame = CGRect(
+        x: visible.minX + 40,
+        y: visible.minY + 40,
+        width: 500,
+        height: 400
+    )
+    return TilingEngine.stashFrame(frame, in: visible, corner: corner)
+}
+
+/// Whether both park corners of the host's first screen resolve to
+/// that screen; a neighbour taking one would leave the park tests
+/// inert there.
+@MainActor
+private func hostHoldsParks() -> Bool {
+    guard let screen = ScreenList.all.first,
+        let id = screen.kiwiDisplayID
+    else { return false }
+    let visible = GeometryUtils.axVisibleFrame(of: screen)
+    return [TilingEngine.HideCorner.bottomLeft, .bottomRight]
+        .allSatisfy {
+            TilingEngine.screen(containing: park(in: visible, $0))?
+                .kiwiDisplayID == id
+        }
 }

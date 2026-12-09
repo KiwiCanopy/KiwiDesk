@@ -261,7 +261,7 @@ extension KiwiCore {
                 leaving: from,
                 landingOn: display,
                 // The area its frame sits in, as the fold reads it
-                // (#3517 ruling 5), else the screen's lead area.
+                // (#3517 ruling 5), else its own, else the lead.
                 in: areaPlacement(holding: arrivalFrame(of: managed))
                     ?? ownArea
                     ?? state.workspaces.leadPlacement(of: display)
