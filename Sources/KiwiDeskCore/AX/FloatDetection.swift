@@ -195,8 +195,8 @@ public enum FloatDetection {
     /// inactive-space windows off-screen, and those must stay
     /// managed. An overlay caught mid fade-in self-heals on the
     /// next reconcile. A layer-0 window drawn at no visible size
-    /// is adopted and left out of the float raise instead
-    /// (`drawsVisibly`, #2840).
+    /// waits until drawn, at most `DrawWait.cap`, and is left out
+    /// of the float raise (`drawsVisibly`, #2840, #3828).
     public static func isInvisibleHelper(
         layer: Int?,
         alpha: Double?,
@@ -212,9 +212,10 @@ public enum FloatDetection {
     }
 
     /// Whether `bounds` is a size a window can show: a side of
-    /// 1 pt or less is not (#2840). The float raise's and the
-    /// empty-switch yield's verdict (#2850), not adoption's
-    /// (`isInvisibleHelper`); no answer keeps the window.
+    /// 1 pt or less is not (#2840). The one such test: the float
+    /// raise, the empty-switch yield (#2850) and adoption's draw
+    /// wait (`EventLoop.awaitsDraw`, `DrawWait`, #3828) ask it; no
+    /// answer keeps the window.
     static func drawsVisibly(bounds: CGRect?) -> Bool {
         guard let bounds else { return true }
         return bounds.width > 1 && bounds.height > 1

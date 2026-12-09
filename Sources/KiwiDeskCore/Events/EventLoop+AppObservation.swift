@@ -275,6 +275,7 @@ extension EventLoop {
         processIdentity.forget(pid: pid)
         shadows.forget(pid: pid)
         transientRetried[pid] = nil
+        forgetDrawWaits(pid: pid)
         pendingRetrack.remove(pid)
         pendingRemovalRecheck.remove(pid)
         lockedRemovals.refused.remove(pid)

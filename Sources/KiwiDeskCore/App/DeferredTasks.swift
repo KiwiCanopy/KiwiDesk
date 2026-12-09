@@ -54,6 +54,8 @@ final class DeferredTasks {
         case arrivalBound
         /// Re-tracks windows dropped mid-launch (#675).
         case transientRetrack
+        /// Polls windows waiting until they draw (#3828).
+        case drawWait
         /// Re-reads an app whose sweep removal was distrusted
         /// (#1157). A separate slot from `transientRetrack`
         /// deliberately: a refusal riding a drop's part-spent
@@ -137,7 +139,8 @@ final class DeferredTasks {
             case .startupSweep, .bootScan, .deferredBootApps,
                 .borderResync, .adoptionHeal, .adoptionHealRead,
                 .adoptionHealWake, .arrivalCreated, .arrivalBound,
-                .transientRetrack, .removalRecheck, .barTitleRefresh,
+                .transientRetrack, .drawWait, .removalRecheck,
+                .barTitleRefresh,
                 .barVisibilityRefresh,
                 .awayCensus, .awayDestroyCheck, .menuBarRemeasure,
                 .stripRecentre,

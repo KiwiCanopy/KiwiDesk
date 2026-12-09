@@ -43,9 +43,7 @@ extension EventLoop {
         guard elements[pid]?[window.id] == nil else { return }
         // One WindowServer round trip feeds every
         // classification below (layer, alpha, bounds).
-        let server = FloatDetection.serverSnapshot(
-            of: window.id
-        )
+        let server = readServer(window.id)
         let level = readLevel(window.id)
         // AX lists a window being ordered in before the public list
         // does: a raised one is judged at the retrack, with its
@@ -57,6 +55,9 @@ extension EventLoop {
             return
         }
         let layer = level ?? server.layer
+        // At no drawable size it waits until drawn (#3828).
+        guard !awaitsDraw(window.id, pid: pid, app: app, layer: layer, server)
+        else { return }
         let detection: FloatDetectionSource
         let subrole: String
         // Detection judged a layer: where the server now reports
@@ -167,8 +168,9 @@ extension EventLoop {
         detectedFullscreen[window.id] = window.isFullscreen
         detectedSubroles[window.id] = subrole
         elements[pid, default: [:]][window.id] = element
-        // A reused id's next order-in is owed its own retry (#3443).
+        // A reused id is owed its own retry and wait (#3443, #3828).
         transientRetried[pid]?.remove(window.id)
+        drawWait.pending[window.id] = nil
         observers[pid]?.observe(window: element)
         // Remember every window's frame, and which windows carry a
         // native tab group, so a later switch (this window vanishing

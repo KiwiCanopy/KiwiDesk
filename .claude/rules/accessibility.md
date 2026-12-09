@@ -906,7 +906,18 @@ editing AX code:
   hand to rest (#804)**: their state lands at once, the pass is
   owed — state-and-layout.md ▸ Window motion says whose it is.
 - **#309's invisible-helper refusal stays a raised-layer rule.**
-  A layer-0 window drawn at no visible size is adopted and left out
-  of the float raise instead (state-and-layout.md, #2840); widening
-  the adoption gate to layer 0 is a ruling, since KiwiDesk parks
-  windows off-screen there.
+  A layer-0 window announced at no drawable size waits until it
+  draws, at most `DrawWait.cap`, then is adopted, and is left out of
+  the float raise (state-and-layout.md, #2840, #3828). Ask that
+  wait through `EventLoop.awaitsDraw`, and judge "drawn" in it and
+  in the poll through the one `EventLoop.drawnBounds` and the one
+  `FloatDetection.drawsVisibly`, never a size test or a second
+  reading of their own. Set a window's deadline once: a handover
+  never restarts it, and the entry past it is the window's spent
+  mark, never `transientRetried`, which is #675's. Keep the poll to
+  WindowServer reads, with no AX message, and hand a settled
+  window to its app's reconcile, whose `track` judges it
+  (`DrawnSizeSeamTests`, `ArrivalAdoptionTests` ▸
+  `undrawnAtTheCapIsAdopted`, `handoverKeepsTheDeadline`).
+  Refusing such a window at adoption outright is a ruling, since
+  KiwiDesk parks windows off-screen there.

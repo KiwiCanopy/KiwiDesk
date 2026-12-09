@@ -167,6 +167,20 @@ extension KiwiCore {
         }
     }
 
+    /// The draw wait's poll (#3828): re-arms while a window waits.
+    func scheduleDrawWait() {
+        deferred.schedule(
+            .drawWait,
+            after: timings.drawWaitPoll
+        ) { [weak self] in
+            guard let self, self.eventLoop.isRunning
+            else { return }
+            if self.eventLoop.pollDrawWaits() {
+                self.scheduleDrawWait()
+            }
+        }
+    }
+
     /// One-shot follow-up reconcile for apps whose sweep
     /// removal was distrusted (#1157) — its own slot, so a
     /// refusal never rides a transient drop's part-spent
