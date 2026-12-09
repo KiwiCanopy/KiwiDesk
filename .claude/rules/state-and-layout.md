@@ -1514,11 +1514,16 @@ editing here:
   its direct hand-off (#412, #1727). A stash
   restore repositions but cannot re-order, so a landing without
   the raise leaves its floats buried under the tiled plane until
-  the next genuine focus. The raise lifts every Space a screen or
-  an area shows, each over its own tiles, through the one
-  `floatLayerSpaces`: a Space a pass shows beside the active one
-  is un-stashed too (#3826, `ShownAreaFloatRaiseTests`). The
-  raise is paid on every landing of
+  the next genuine focus. A Space shown beside the active one, in
+  another area or on another screen, is lifted in the same
+  sequence as a drain lane judged against its own tiles alone,
+  through the one `shownFloatLanes`, never a union floor, which
+  lets one screen's stacking plan raises on another; a screen
+  not showing a user Desktop gets no lane (#1345). Readers that
+  mean the focused Space alone — the per-focus gate's own
+  targets, the #2850 yield, KiwiVision's request — keep
+  `floatLayerTargets` (#3826, `ShownAreaFloatRaiseTests`,
+  `ZOrderDrainLaneTests`). The raise is paid on every landing of
   such a path, an already-shown Space included, where it is
   harmless; a path that can ONLY land on a shown Space (the #446
   display follow, `handFollowFocus`) un-stashes nothing and

@@ -94,19 +94,50 @@ struct ShownAreaFloatRaiseTests {
         #expect(core.zOrderRaiseEchoes[WindowID(40)] == nil)
     }
 
-    @Test("A shown Space's float is a target and its tile a floor")
-    func targetsAndFloorReachShownSpaces() throws {
+    @Test("A shown Space's float gets a lane over its own tiles")
+    func laneReachesShownSpaces() throws {
         let core = try makeCore()
         let areas = core.state.workspaces.placements(of: DisplayID(7))
             .map(\.id)
         core.state.workspaces.show(SpaceID(3), on: areas[1])
-        #expect(core.floatLayerTargets() == [WindowID(30)])
-        #expect(
-            core.floatLayerFloor(excluding: WindowID(1)) == [WindowID(3)]
-        )
-        #expect(
-            Set(core.floatLayerFloor(excluding: nil))
-                == [WindowID(1), WindowID(3)]
-        )
+        let lanes = core.shownFloatLanes(excluding: WindowID(1))
+        #expect(lanes.map { $0.pairs.map(\.0) } == [[WindowID(30)]])
+        #expect(lanes.map(\.floor) == [[WindowID(3)]])
+        // The focused Space's own targets, which the per-focus gate
+        // and the empty-switch yield read, stay its own.
+        #expect(core.floatLayerTargets().isEmpty)
+        #expect(core.drawnFloatTargets().isEmpty)
+    }
+
+    @Test("A screen on a full-screen Space gets no lane")
+    func fullScreenScreenIsSkipped() throws {
+        let core = try makeCore()
+        let areas = core.state.workspaces.placements(of: DisplayID(7))
+            .map(\.id)
+        core.state.workspaces.show(SpaceID(3), on: areas[1])
+        core.desktopMemory.readDisplayUUID = { _ in "UUID-WIDE" }
+        core.desktopMemory.liveSpaceIsUser = { _ in false }
+        #expect(core.shownFloatLanes(excluding: WindowID(1)).isEmpty)
+    }
+
+    @Test("A tile's focus raises another area's buried float")
+    func focusRaisesOtherArea() async throws {
+        let core = try makeCore()
+        let areas = core.state.workspaces.placements(of: DisplayID(7))
+            .map(\.id)
+        core.state.workspaces.show(SpaceID(3), on: areas[1])
+        core.raiseFloatsAbove(afterFocusing: WindowID(1))
+        let task = core.deferred.task(for: .floatRaise)
+        #expect(task != nil)
+        await task?.value
+        #expect(core.zOrderRaiseEchoes[WindowID(30)] != nil)
+    }
+
+    @Test("With no float shown, a tile's focus schedules no raise")
+    func focusWithNoShownFloatIsFree() throws {
+        let core = try makeCore()
+        // The right area shows Space 2, which holds no float.
+        core.raiseFloatsAbove(afterFocusing: WindowID(1))
+        #expect(core.deferred.task(for: .floatRaise) == nil)
     }
 }

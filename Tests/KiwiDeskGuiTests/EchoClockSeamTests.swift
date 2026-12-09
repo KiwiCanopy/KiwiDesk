@@ -42,7 +42,7 @@ struct EchoClockSeamTests {
     private static let allowed: [String: Int] = [
         "FrameApplier.swift": 1,
         "PlacementLedger.swift": 1,
-        "KiwiCore+ZOrderFloats.swift": 1,
+        "KiwiCore+ZOrderSequence.swift": 1,
         "KiwiCore+TeardownRaise.swift": 2,
         "KiwiCore+InPlaceRestart.swift": 1,
         "BootNoticeController.swift": 1,

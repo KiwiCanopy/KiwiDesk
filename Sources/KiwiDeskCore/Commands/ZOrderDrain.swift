@@ -22,6 +22,17 @@ struct ZOrderDrain: Sendable {
     var front: WindowID?
     /// Budget and exhaustion policy.
     let policy: Policy
+    /// Further orders, each judged against a floor of its own and
+    /// raised after `run`'s order: a shown Space's floats over that
+    /// Space's tiles alone (#3826), so one screen's stacking never
+    /// plans a raise on another's.
+    var lanes: [Lane] = []
+
+    /// One order and the plane it must clear.
+    struct Lane: Sendable {
+        let order: [WindowID]
+        let floor: [WindowID]
+    }
 
     /// Max per-window landing wait — 6x the 20 ms worst case
     /// measured; per-window so one wedged app cannot stall the
@@ -44,8 +55,37 @@ struct ZOrderDrain: Sendable {
         // (review 2026-08-02).
         var seenIDs = Set<WindowID>()
         let order = rawOrder.filter { seenIDs.insert($0).inserted }
-        let targets = seenIDs
-        let observed = frontSettled(deadline: deadline)
+        let later = lanes.map { lane in
+            Lane(
+                order: lane.order.filter { seenIDs.insert($0).inserted },
+                floor: lane.floor
+            )
+        }
+        var raised = run(
+            order,
+            above: floor,
+            observed: frontSettled(deadline: deadline),
+            deadline: deadline
+        )
+        for lane in later where !lane.order.isEmpty {
+            guard isCurrent() else { break }
+            raised += run(
+                lane.order,
+                above: lane.floor,
+                observed: stacking(),
+                deadline: deadline
+            )
+        }
+        return raised
+    }
+
+    /// One order's plan and raises against `floor`, from `observed`.
+    private func run(
+        _ order: [WindowID],
+        above floor: [WindowID],
+        observed: [WindowID],
+        deadline: TimeInterval
+    ) -> [WindowID] {
         // An empty read is `CGWindowListCopyWindowInfo` answering
         // nothing at all (the list otherwise always carries the
         // menu bar) — never a screen with no windows. Diffing
@@ -55,6 +95,7 @@ struct ZOrderDrain: Sendable {
             order.forEach(raise)
             return order
         }
+        let targets = Set(order)
         let seen = observed.filter { targets.contains($0) }
         let plan = Self.plan(
             raiseOrder: order,
@@ -64,7 +105,12 @@ struct ZOrderDrain: Sendable {
         guard !plan.isEmpty else { return [] }
         let planned = Set(plan)
         let untouched = seen.filter { !planned.contains($0) }
-        return issue(plan, over: untouched, deadline: deadline)
+        return issue(
+            plan,
+            over: untouched,
+            above: floor,
+            deadline: deadline
+        )
     }
 
     /// The stacking once `front` clears the floor, or as it stands
@@ -92,6 +138,7 @@ struct ZOrderDrain: Sendable {
     private func issue(
         _ plan: [WindowID],
         over untouched: [WindowID],
+        above floor: [WindowID],
         deadline: TimeInterval
     ) -> [WindowID] {
         var raised: [WindowID] = []
@@ -111,6 +158,7 @@ struct ZOrderDrain: Sendable {
             _ = awaitLanding(
                 raised: raised,
                 over: untouched,
+                above: floor,
                 deadline: deadline
             )
         }
@@ -124,6 +172,7 @@ struct ZOrderDrain: Sendable {
     private func awaitLanding(
         raised: [WindowID],
         over untouched: [WindowID],
+        above floor: [WindowID],
         deadline: TimeInterval
     ) -> Bool {
         let want = Array(raised.reversed()) + untouched

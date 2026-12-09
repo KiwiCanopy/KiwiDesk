@@ -102,7 +102,7 @@ struct ZOrderSequenceWiringTests {
     func sequenceReleasesStamps() throws {
         let source = try body(
             of: "performZOrderSequence",
-            in: "KiwiCore+ZOrderFloats.swift"
+            in: "KiwiCore+ZOrderSequence.swift"
         )
         // Match the EDGE, not the two nodes. Both calls present
         // with nothing flowing between them is not a contrived
@@ -146,32 +146,33 @@ struct ZOrderSequenceWiringTests {
     func floatRaiseUsesTheRestorePolicy() throws {
         let source = try body(
             of: "zOrderDrain",
-            in: "KiwiCore+ZOrderFloats.swift"
+            in: "KiwiCore+ZOrderSequence.swift"
         )
         #expect(source.contains("policy: .restore"))
     }
 
-    /// Three hops: the raise takes `floatLayerFloor`, which joins
-    /// every shown Space's `floatRaiseFloor` (#3826), which asks
-    /// the effective float before handing the plane to
-    /// `raiseFloor` (#1286). A raise that re-derived either beside
-    /// the call would put a floating-mode member back on the plane
+    /// Two hops since #1286: the raise takes `floatRaiseFloor`,
+    /// which asks the effective float before handing the plane
+    /// to `raiseFloor`. A raise that re-derived either beside the
+    /// call would put a floating-mode member back on the plane
     /// with `FloatingModeRaiseTests` green — that suite reads the
-    /// derivation, not the call site.
+    /// derivation, not the call site. A shown Space's lane takes
+    /// the same rule for its own plane (#3826).
     @Test("The float raise derives its floor through the rule")
     func floatRaiseUsesTheFloorRule() throws {
         let raise = try body(
             of: "raiseFloatsAndSticky",
             in: "KiwiCore+ZOrderFloats.swift"
         )
-        #expect(raise.contains("floatLayerFloor("))
+        #expect(raise.contains("floatRaiseFloor("))
+        #expect(raise.contains("shownFloatLanes("))
         #expect(!raise.contains("effectiveTiledMembers("))
-        let layer = try body(
-            of: "floatLayerFloor",
+        let lanes = try body(
+            of: "shownFloatLanes",
             in: "KiwiCore+ZOrderFloatLayer.swift"
         )
-        #expect(layer.contains("floatLayerSpaces()"))
-        #expect(layer.contains("floatRaiseFloor("))
+        #expect(lanes.contains("floatRaiseFloor("))
+        #expect(lanes.contains("shownFloatSpaces()"))
         let floor = try body(
             of: "floatRaiseFloor",
             in: "KiwiCore+ZOrderFloatLayer.swift"
@@ -194,7 +195,7 @@ struct ZOrderSequenceWiringTests {
     func sequenceRefiresHeldWarp() throws {
         let source = try body(
             of: "performZOrderSequence",
-            in: "KiwiCore+ZOrderFloats.swift"
+            in: "KiwiCore+ZOrderSequence.swift"
         )
         let decrement = source.range(
             of: "zOrderRestoresInFlight -= 1"

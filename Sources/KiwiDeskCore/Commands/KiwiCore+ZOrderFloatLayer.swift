@@ -1,3 +1,4 @@
+import ApplicationServices
 import CoreGraphics
 import Foundation
 
@@ -27,33 +28,9 @@ extension KiwiCore {
         )
     }
 
-    /// The Spaces whose float layer the raise lifts: the active one,
-    /// then every other Space a screen or an area shows, by id. A
-    /// shown Space's stash restore cannot re-order either, so its
-    /// floats stay under its last-raised tile until raised (#3826).
-    func floatLayerSpaces() -> [Space] {
-        let active = activeSpace
-        let others = state.workspaces.visibleSpaces
-            .filter { $0 != active?.id }
-            .sorted { $0.raw < $1.raw }
-            .compactMap { state.workspaces[$0] }
-        return (active.map { [$0] } ?? []) + others
-    }
-
-    /// The plane every shown Space's floats are lifted over: each
-    /// one's `floatRaiseFloor`, joined. Areas and screens never
-    /// overlap, so clearing another Space's tiles costs no raise a
-    /// float's own plane would not (#3826).
-    func floatLayerFloor(excluding focused: WindowID?) -> [WindowID] {
-        floatLayerSpaces().flatMap {
-            floatRaiseFloor(of: $0, excluding: focused)
-        }
-    }
-
     /// The ids of the windows that belong ABOVE the tiled plane:
-    /// the floating windows of every shown Space, the active one's
-    /// first (`floatLayerSpaces`), plus every floating sticky window
-    /// (visible on all spaces, never stashed). The
+    /// the active space's floating windows plus every floating
+    /// sticky window (visible on all spaces, never stashed). The
     /// gate is `isFloating`, never `isSticky` alone — a tiled-sticky
     /// window is a real layout participant (#414 v2) and stays on
     /// the tiled plane. Sorted by id so overlapping floats keep a
@@ -80,8 +57,8 @@ extension KiwiCore {
     /// threaded into the drain. Deferred rather than guessed.
     func floatLayerTargets() -> [WindowID] {
         var targets: [WindowID] = []
-        for space in floatLayerSpaces() {
-            targets += space.windows.filter {
+        if let space = activeSpace {
+            targets = space.windows.filter {
                 state.windows[$0]?.isFloating == true
             }
         }
@@ -95,14 +72,16 @@ extension KiwiCore {
         return maximizedFloatLowest(targets)
     }
 
-    /// `targets` with the active Space's maximized float raised
-    /// first, so it sits under every other float while focus is on
-    /// one of them and cannot bury a dialog (#3036); the hand-back
-    /// raises it again while it holds focus.
+    /// `targets` with `space`'s maximized float (the active
+    /// Space's by default) raised first, so it sits under every
+    /// other float while focus is on one of them and cannot bury a
+    /// dialog (#3036); the hand-back raises it again while it holds
+    /// focus.
     private func maximizedFloatLowest(
-        _ targets: [WindowID]
+        _ targets: [WindowID],
+        of space: Space? = nil
     ) -> [WindowID] {
-        guard let space = activeSpace,
+        guard let space = space ?? activeSpace,
             let maximized = state.maximizedFloat(of: space),
             let index = targets.firstIndex(of: maximized)
         else { return targets }
@@ -121,10 +100,57 @@ extension KiwiCore {
         floatLayerTargets().filter(floatIsDrawn)
     }
 
+    /// The Spaces shown beside the active one — in another area or
+    /// on another screen — by id, each on a screen showing a user
+    /// Desktop: a raise on a full-screen Space's screen would switch
+    /// its Desktop (#1345).
+    func shownFloatSpaces() -> [Space] {
+        let active = state.workspaces.activeSpace
+        return state.workspaces.visibleSpaces
+            .filter { $0 != active }
+            .filter { id in
+                state.workspaces.display(of: id)
+                    .map(screenShowsUserSpace(on:)) ?? false
+            }
+            .sorted { $0.raw < $1.raw }
+            .compactMap { state.workspaces[$0] }
+    }
+
+    /// One lane per shown Space whose drawn floats have a plane:
+    /// they are raised over that Space's own tiles alone, so a
+    /// Space's stash restore, which cannot re-order, never leaves
+    /// one buried (#3826). Sticky floats ride the main targets. The
+    /// floor leaves out `focused` and the last-focused window, the
+    /// key window a quiet raise cannot clear (`raiseFloor`).
+    func shownFloatLanes(excluding focused: WindowID?) -> [FloatLane] {
+        let key = state.workspaces.lastFocused
+        return shownFloatSpaces().compactMap { space in
+            let floats = space.windows.filter {
+                guard let window = state.windows[$0] else { return false }
+                return window.isFloating && !window.isSticky
+            }
+            let pairs = maximizedFloatLowest(floats, of: space)
+                .filter(floatIsDrawn)
+                .compactMap { id in
+                    eventLoop.element(for: id).map { (id, $0) }
+                }
+            let floor = floatRaiseFloor(of: space, excluding: focused)
+                .filter { $0 != key }
+            guard !pairs.isEmpty, !floor.isEmpty else { return nil }
+            return FloatLane(pairs: pairs, floor: floor)
+        }
+    }
+
     /// Whether the WindowServer draws `id` at a visible size.
     func floatIsDrawn(_ id: WindowID) -> Bool {
         FloatDetection.drawsVisibly(
             bounds: windowServer.readWindowBounds(id)
         )
     }
+}
+
+/// A shown Space's raise targets and the plane they clear (#3826).
+struct FloatLane {
+    let pairs: [(WindowID, AXUIElement)]
+    let floor: [WindowID]
 }

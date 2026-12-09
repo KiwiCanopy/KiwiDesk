@@ -51,8 +51,8 @@ struct ZOrderScrollingRestoreWiringTests {
     func frontReachesTheDrain() throws {
         for (name, file) in [
             ("raiseSequentially", "KiwiCore+ZOrder.swift"),
-            ("performZOrderSequence", "KiwiCore+ZOrderFloats.swift"),
-            ("zOrderDrain", "KiwiCore+ZOrderFloats.swift"),
+            ("performZOrderSequence", "KiwiCore+ZOrderSequence.swift"),
+            ("zOrderDrain", "KiwiCore+ZOrderSequence.swift"),
         ] {
             #expect(
                 try body(of: name, in: file).contains("front:front"),
