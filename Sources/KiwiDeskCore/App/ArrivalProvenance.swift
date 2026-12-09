@@ -11,7 +11,12 @@ enum ArrivalProvenance: Equatable {
     case own
     /// No create route on this host: nothing tells the two apart.
     case unreported
-    /// Adopted by a boot step, or no create within the bound.
+    /// Shown again after a `closed` departure (#2867): WindowServer
+    /// reports one create per window id, so none comes; it opens
+    /// as new on every host.
+    case closeReturn
+    /// Adopted by a boot step, created before the ledger's bound,
+    /// or no create within `lateCreateBound`.
     case existing
     /// The route is live and no create has landed yet.
     case awaitingCreate
@@ -21,17 +26,18 @@ enum ArrivalProvenance: Equatable {
     /// switches over the cases itself.
     var isNew: Bool? {
         switch self {
-        case .created, .own, .unreported: true
+        case .created, .own, .unreported, .closeReturn: true
         case .existing: false
         case .awaitingCreate: nil
         }
     }
 
-    /// Whether WindowServer reported the window's create, or may
-    /// still report it within the bound.
-    var watchedCreate: Bool {
+    /// Whether KiwiDesk watched the window open: WindowServer
+    /// reported its create or may within the bound, or it is a
+    /// close return.
+    var watchedOpen: Bool {
         switch self {
-        case .created, .awaitingCreate: true
+        case .created, .awaitingCreate, .closeReturn: true
         case .own, .unreported, .existing: false
         }
     }
@@ -42,7 +48,7 @@ enum ArrivalProvenance: Equatable {
 /// `window_created` reason (#2630) — and its one late-create
 /// resolution: an arrival `.awaitingCreate` waits here until its
 /// create lands or `LaunchFollowIntent.lateCreateBound` passes.
-/// The only reader of `WindowCreateLedger.createdAt`
+/// The only reader of `WindowCreateLedger`'s creates
 /// (`ArrivalProvenanceSeamTests`).
 @MainActor
 final class ArrivalProvenanceDoor {
@@ -68,17 +74,25 @@ final class ArrivalProvenanceDoor {
 
     /// `window`'s provenance at `now`. `bootStep` is an adoption
     /// by the boot scan or its deferred steps, `existing` on every
-    /// host; `own` a window of KiwiDesk's process.
+    /// host; `own` a window of KiwiDesk's process; `closeReturn`
+    /// the create fold's close mark, read before the fold (#2867).
+    /// An id WindowServer created before the bound is never held:
+    /// a re-show gets no second create.
     func provenance(
         of window: WindowID,
         bootStep: Bool,
         own: Bool,
+        closeReturn: Bool,
         now: Date
     ) -> ArrivalProvenance {
         if bootStep { return .existing }
         if own { return .own }
+        if closeReturn { return .closeReturn }
         guard ledger.isLive else { return .unreported }
         if ledger.createdAt(window, now: now) != nil { return .created }
+        if ledger.createdBeforeBound(window, now: now) {
+            return .existing
+        }
         return .awaitingCreate
     }
 

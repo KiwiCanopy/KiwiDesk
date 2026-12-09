@@ -207,7 +207,8 @@ extension KiwiCore {
         switch provenance {
         case .created: return .follows
         case .awaitingCreate: return .awaitsCreate
-        case .own, .unreported, .existing: return .stays
+        // A close return opens no new window to follow (#2867).
+        case .own, .unreported, .existing, .closeReturn: return .stays
         }
     }
 

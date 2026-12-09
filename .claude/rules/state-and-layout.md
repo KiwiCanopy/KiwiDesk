@@ -813,13 +813,21 @@ editing here:
   the `window_created` reason, and any pocket claim (#2629, #2612)
   take the provenance `handle` reads once ahead of the fold
   (`KiwiCore.arrivalProvenance` over `ArrivalProvenanceDoor`, the
-  one reader of `WindowCreateLedger.createdAt`), and a consumer
+  one reader of `WindowCreateLedger`), and a consumer
   that must wait for a create waits through the door's hold,
   settled once in `settleArrival` by the create (off the
   WindowServer drain), by `lateCreateBound`, or by its window's
   destroy, re-key or app exit — never by a consumer's own timer
   or ledger read. A boot step's adoption answers existing on every
-  host (`EventLoop.adoptsAsBootStep`). Only what a consumer owes
+  host (`EventLoop.adoptsAsBootStep`). Never hold an id
+  WindowServer already created, since a re-show gets no second
+  create (#2867): a close return reads new on every host, and
+  every provenance consumer takes it as new save the spawn follow,
+  which stays (`LaunchFollowSpawnTests`), the door taking
+  the fold's `closedDepartures` mark — a pocket window's close
+  included — as an input and never keeping a set of its own; any
+  other id whose ledger create is at least the bound old reads
+  existing (`ArrivalKnownWindowTests`). Only what a consumer owes
   waits; placement, focus and the retile never do. A new consumer
   adds its arm to `settleArrival` — an arm that changes state
   ahead of the owed event, so the event reports where the window
@@ -834,15 +842,17 @@ editing here:
   recorded in `titledRulePending`, and only where the fold's rule
   gate was open, no follow was owed, neither a Pocket key's claim
   nor a quiet open held the window, and the arrival's provenance
-  read `.created` or `.awaitingCreate` (the stamp `handle` mirrors
-  in), so a boot
+  read `.created`, `.awaitingCreate` or `.closeReturn` (the stamp
+  `handle` mirrors in, `watchedOpen`), so a boot
   sweep, a re-track or a heal records nothing. A match found while
   the arrival's create is still due waits for `settleArrival`,
   whose arm runs after the pocket claim's, pays it on a created
   settle and ends the record past the bound; a departing settle
   leaves the record to the departure's own fold. A host whose
-  create route is not live records nothing, every arrival reading
-  `.unreported`. Its first matching title
+  create route is not live records only a close return, every
+  other arrival reading `.unreported`
+  (`TitledRuleLateMatchTests` ▸ `closeReturnRecords`). Its first
+  matching title
   report files it through `payLateTitledRule`, which reads the press
   and the `CrossSessionMatch.titleSettle` bound against the arrival
   stamp mirrored in like `arrivalDisplay`, and stands down for the

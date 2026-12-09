@@ -69,7 +69,7 @@ extension KiwiCore {
         let pocketClaim = claimPocketArrival(event, provenance: provenance)
         state.pocketClaimed = pocketClaim  // #2612
         // A late titled match's gate (#3341).
-        let watched = provenance?.watchedCreate == true
+        let watched = provenance?.watchedOpen == true
         state.arrivalStamp = watched ? wallClock() : nil
         let anchorBeforeFold =
             event.goneWindowID == nil ? nil : focusedWindowID  // #2888

@@ -203,4 +203,15 @@ struct LaunchFollowSpawnTests {
         Base.arrive(8, on: core, overlay: true)
         Base.expectStayed(core, window: 8)
     }
+
+    /// The one arm `.closeReturn` reads apart from `.created`: an
+    /// app that hides on close re-shows the window, and opens none.
+    @Test("A close return its rule files stays put (#2867)")
+    func closeReturnStays() {
+        let core = Self.makeCore()
+        Self.created(9, on: core)
+        core.state.closedDepartures.insert(WindowID(9))
+        Base.arrive(9, on: core)
+        Base.expectStayed(core)
+    }
 }
