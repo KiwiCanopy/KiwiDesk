@@ -249,14 +249,21 @@ extension KiwiCore {
         guard target.isCurrent else { return }
         let from = state.workspaces.space(of: window)
         guard let managed = state.windows[window],
-            let display = display(forUUID: target.displayIdentifier),
+            let display = display(forUUID: target.displayIdentifier)
+        else { return }
+        // A frame naming no area — a park (#3839) — keeps the
+        // window's own area where it lies on that screen.
+        let ownArea = from.flatMap { state.workspaces.placement(of: $0) }
+            .flatMap { $0.display == display ? $0 : nil }
+        guard
             let destination = state.screenHome(
                 of: managed,
                 leaving: from,
                 landingOn: display,
                 // The area its frame sits in, as the fold reads it
-                // (#3517 ruling 5), else the screen's lead area.
+                // (#3517 ruling 5), else its own, else the lead.
                 in: areaPlacement(holding: arrivalFrame(of: managed))
+                    ?? ownArea
                     ?? state.workspaces.leadPlacement(of: display)
             )
         else { return }

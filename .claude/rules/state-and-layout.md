@@ -477,6 +477,12 @@ editing here:
   follow, 2026-11-07, macOS 27.2, separate Spaces on), and the net
   would stand down (`DesktopFollowAcrossScreensTests`). Its gate
   mirrors the fold's `arrivalScreenHome`: widen them together.
+  A frame names an area only through `areaPlacement(holding:)`,
+  and a parked frame names none there, while the screen read keeps
+  the park, whose corner is its own screen's (#3517 ruling 6); a
+  caller with no area for a park falls back to the window's own
+  area on that screen before the lead's (#3839,
+  `AreaDesktopReturnHomeTests`).
   Re-home through `workspaces.add` — the fold's
   own, or `addFocusedToSpace` at the command altitude — never
   `moveWindow(_:to:follow:)`: it fires a focus hand-off, the

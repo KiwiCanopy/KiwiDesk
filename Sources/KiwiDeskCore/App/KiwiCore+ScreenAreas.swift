@@ -90,7 +90,9 @@ extension KiwiCore {
     /// the rule `TilingEngine.screen(containing:)` takes, nil on an
     /// unsplit screen (#3517 ruling 5). The physical screen is
     /// resolved first, so a frame never lands in another screen's
-    /// area. The frame is read only while a screen is split.
+    /// area. The frame is read only while a screen is split. A
+    /// parked frame is in no area: parking is physical (ruling 6),
+    /// so its corner lies in whichever area holds it (#3839).
     func areaPlacement(
         holding read: @autoclosure () -> CGRect
     ) -> PlacementID? {
@@ -100,7 +102,8 @@ extension KiwiCore {
             })
         else { return nil }
         let frame = read()
-        guard let screen = TilingEngine.screen(containing: frame),
+        guard !tiler.looksStashed(frame),
+            let screen = TilingEngine.screen(containing: frame),
             let display = screen.kiwiDisplayID
         else { return nil }
         let areas = state.workspaces.placements(of: display).map {
