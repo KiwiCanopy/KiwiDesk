@@ -140,7 +140,7 @@ extension KiwiCore {
         let fits = fitting != nil
         spacePins = keepingPins(
             of: temporaries.subtracting(declared),
-            over: runtimePins(of: crossOwedPlan(profile))
+            over: runtimePins(of: profile)
         )
         // Adopt the profile's explicit rehome target (#68);
         // a dangling reference reads as unset.

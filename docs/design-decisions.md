@@ -12287,12 +12287,14 @@ profile was placed under two numberings.
   once every count has crossed, since the crossing of a count not
   yet connected still reads it. A profile this release writes owes
   nothing: its unpinned Spaces were meant to follow main.
-- **The crossing ends after one release.** A count still owed then
-  takes a byte-level step that pins by the plan's positional index,
-  main first, as the Screen number, and the plan is deleted. The
-  cost, accepted: on a desk whose main screen is not the leftmost,
-  the unpinned Spaces of a count not connected during that release
-  swap screens once.
+- **The crossing ended after one release (#3810).** A count still
+  owed after 6.1.0 takes a byte-level step that pins by the plan's
+  positional index, main first, as the Screen number, and the plan
+  and the apply-time crossing are deleted, so nothing writes a
+  profile at apply time any more and an open Settings draft can no
+  longer miss a crossing's write. The cost, accepted: on a desk
+  whose main screen is not the leftmost, the unpinned Spaces of a
+  count not connected during that release swap screens once.
 - **The debt is the profile file's, whoever owns the config.** A
   saved profile live under an `init.lua` config crosses like any
   other, since its file is what carries the old meaning. A desk no

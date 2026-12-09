@@ -6,7 +6,7 @@ import Foundation
 /// follows the main screen, so each count of two or more screens the
 /// profile knows, at which a Space has no pin or the Main list names
 /// one, is listed in `plan_owed` for the crossing to pin
-/// (`Profile.planDebt`). Where none owes, the Main list leaves with
+/// (`migratingPlanCrossed`). Where none owes, the Main list leaves with
 /// nothing to read it. A count the profile knows is one its sets, its
 /// `screen_counts` or its pins name. Reaches a profile root and a
 /// bundle's `profiles[]`; `gui.json` stores neither. Gated on the

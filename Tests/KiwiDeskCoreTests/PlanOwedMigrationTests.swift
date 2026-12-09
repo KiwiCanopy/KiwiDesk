@@ -5,10 +5,11 @@ import Testing
 
 /// A profile written before #3805 is stamped `plan_owed` — the screen
 /// counts of two or more at which the numbered plan placed a Space —
-/// at each reader of the shape, through `ConfigMigration.migrated`
-/// from the format the last release shipped. Fixtures are the
-/// encoder's output with the debt taken back out and the old Main
-/// list put in, re-stamped to format 47.
+/// by its own step, read off the step's bytes since the next step
+/// (`migratingPlanCrossed`, #3810) crosses the debt and drops it;
+/// `PlanCrossedMigrationTests` takes a format-47 file through
+/// `ConfigMigration.migrated`. Fixtures are the encoder's output
+/// with the old Main list put in, re-stamped to format 47.
 @Suite("Plan owed migration (#3805)")
 struct PlanOwedMigrationTests {
     static let screens = ["A:1000x800", "B:1200x900"]
@@ -44,18 +45,18 @@ struct PlanOwedMigrationTests {
             JSONSerialization.jsonObject(with: encoder.encode(profile))
                 as? [String: Any]
         )
-        root["plan_owed"] = nil
         if !mains.isEmpty { root["main_spaces"] = mains }
         root["format"] = 47
         return root
     }
 
-    private func migrated(_ root: [String: Any]) throws -> Profile {
+    /// `root` as the #3805 step alone leaves it.
+    private func migrated(_ root: [String: Any]) throws -> [String: Any] {
         let data = try JSONSerialization.data(withJSONObject: root)
-        let out = try #require(ConfigMigration.migrated(data))
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return try decoder.decode(Profile.self, from: out)
+        let out = ConfigMigration.migratingPlanOwed(data) ?? data
+        return try #require(
+            JSONSerialization.jsonObject(with: out) as? [String: Any]
+        )
     }
 
     @Test("an unpinned Space owes its count; the Main list is kept")
@@ -65,10 +66,8 @@ struct PlanOwedMigrationTests {
             mains: ["2"]
         )
         let out = try migrated(root)
-        #expect(out.planOwed == [2])
-        #expect(out.planMainSpaces == ["2"])
-        #expect(out.owesPlan(count: 2))
-        #expect(!out.owesPlan(count: 1))
+        #expect(out["plan_owed"] as? [Int] == [2])
+        #expect(out["main_spaces"] as? [String] == ["2"])
     }
 
     @Test("every Space pinned and no Main list owes nothing")
@@ -79,8 +78,8 @@ struct PlanOwedMigrationTests {
             )
         )
         let out = try migrated(root)
-        #expect(out.planOwed == nil)
-        #expect(out.planMainSpaces == nil)
+        #expect(out["plan_owed"] == nil)
+        #expect(out["main_spaces"] == nil)
     }
 
     @Test("a one-screen profile owes nothing, and drops its Main list")
@@ -95,20 +94,10 @@ struct PlanOwedMigrationTests {
             savedAt: single.savedAt
         )
         let out = try migrated(try legacy(single, mains: ["1"]))
-        #expect(out.planOwed == nil)
-        #expect(out.planMainSpaces == nil)
+        #expect(out["plan_owed"] == nil)
+        #expect(out["main_spaces"] == nil)
     }
 
-    private func rawMigrated(_ root: [String: Any]) throws -> [String: Any] {
-        let data = try JSONSerialization.data(withJSONObject: root)
-        let out = try #require(ConfigMigration.migrated(data))
-        return try #require(
-            JSONSerialization.jsonObject(with: out) as? [String: Any]
-        )
-    }
-
-    /// Read off the bytes, since the decoder drops a Main list where
-    /// nothing is owed.
     @Test("an unowed file's Main list leaves the bytes")
     func unowedDropsMainBytes() throws {
         let root = try legacy(
@@ -121,7 +110,7 @@ struct PlanOwedMigrationTests {
             ),
             mains: ["1"]
         )
-        let out = try rawMigrated(root)
+        let out = try migrated(root)
         #expect(out["main_spaces"] == nil)
         #expect(out["plan_owed"] == nil)
     }
@@ -134,13 +123,13 @@ struct PlanOwedMigrationTests {
             ),
             mains: ["2"]
         )
-        #expect(try migrated(root).planOwed == [2])
+        #expect(try migrated(root)["plan_owed"] as? [Int] == [2])
     }
 
     @Test("a set alone names an owed count")
     func setNamesTheCount() throws {
         let root = try legacy(profile(pins: ScreenPins()))
-        #expect(try migrated(root).planOwed == [2])
+        #expect(try migrated(root)["plan_owed"] as? [Int] == [2])
     }
 
     /// A pin at another count does not place a Space at this one.
@@ -163,7 +152,7 @@ struct PlanOwedMigrationTests {
                 settings: TilingSettings()
             )
         )
-        #expect(try migrated(root).planOwed == [2])
+        #expect(try migrated(root)["plan_owed"] as? [Int] == [2])
     }
 
     @Test("a backup's inline profiles are stamped too")
@@ -178,7 +167,7 @@ struct PlanOwedMigrationTests {
             "profiles": [inline],
         ]
         let data = try JSONSerialization.data(withJSONObject: bundle)
-        let out = try #require(ConfigMigration.migrated(data))
+        let out = try #require(ConfigMigration.migratingPlanOwed(data))
         let root = try #require(
             JSONSerialization.jsonObject(with: out) as? [String: Any]
         )
