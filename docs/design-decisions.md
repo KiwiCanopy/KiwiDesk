@@ -4578,7 +4578,7 @@ and track already decide. What stays: a master zone lined up
 along the split has no cross-axis share, and the writer refuses
 that drag exactly as it refuses the key.
 
-**The stack zone's lineup derives from its position — no
+**The stack zone's orientation derives from its position — no
 `stack_orientation` knob; piles always cascade downward.** The
 stack arrangement is configurable (#222): `stack_position`
 (top/right/bottom/left) picks the split axis, and
@@ -4613,11 +4613,11 @@ region's min edge, which put the boundary master (the
 promote/demote swap slot) at the point *farthest* from a
 leading stack — every boundary crossing teleported across the
 master zone. Mirrored slot order (leading stack + parallel
-master lineup only) is a pure render mapping: the flat array,
+master orientation only) is a pure render mapping: the flat array,
 the promote/demote swaps, and seniority stay untouched;
 geometric navigation follows the frames; `StackSchematic`
 mirrors via the same `StackLayout.mirrorsMasterZone` predicate
-so the preview cannot lie. Perpendicular lineups stay in
+so the preview cannot lie. Perpendicular orientations stay in
 natural reading order — every master already touches the seam.
 Boundary crossings read identically to the trailing-stack
 (default) arrangement: the crossing window moves locally,
