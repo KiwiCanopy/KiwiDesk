@@ -29,5 +29,6 @@ extension Profile {
         case tileRules = "tile_rules"
         case look
         case lensReach = "lens_reach"
+        case lineups
     }
 }

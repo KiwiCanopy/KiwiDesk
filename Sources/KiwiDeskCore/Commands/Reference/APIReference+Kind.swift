@@ -60,6 +60,8 @@ extension APIReference {
         "on": .setting,
         "define_layer": .setting,
         "define_sequence": .setting,
+        "define_lineup": .setting,
+        "delete_lineup": .setting,
         KiwiCore.keepSettingsCommand: .setting,
         KiwiCore.revertSettingsCommand: .setting,
         // Writes `gap.global`.

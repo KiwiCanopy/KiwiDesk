@@ -196,11 +196,12 @@ extension KiwiCore {
         if let stored { try refuseStarterSave(stored) }
         let template = stored == nil ? starterTemplate(named: name) : nil
         guard var existing = stored ?? template else {
-            let built = buildProfile(
+            var built = buildProfile(
                 name: name,
                 modes: modes,
                 isStarterSetup: false
             )
+            built.lineups = capturedLineups
             let released = try saveProfile(built)
             // Save as New is deliberate; a Save of an existing
             // profile never records (owner, 2026-11-27).
@@ -247,6 +248,7 @@ extension KiwiCore {
         existing.spaces = fresh.spaces
         existing.fallbackSpace = fresh.fallbackSpace
         existing.spaceModes = fresh.spaceModes
+        existing.lineups = capturedLineups
         existing.unpinUnlisted()
         existing.settings = fresh.settings
         existing.savedAt = .now

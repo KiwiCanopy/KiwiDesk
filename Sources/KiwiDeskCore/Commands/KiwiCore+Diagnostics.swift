@@ -241,6 +241,9 @@ extension KiwiCore {
             "exec_running": .number(
                 Double(exec.runningCount)
             ),
+            // Every live lineup and the one shown (#3821).
+            "lineups": lineupsJSON,
+            "current_lineup": currentLineupJSON,
         ])
     }
 

@@ -143,6 +143,7 @@ extension KiwiCore {
         profile.fallbackSpace = config.fallbackSpace.flatMap {
             config.spaces.contains($0) ? $0 : nil
         }
+        profile.lineups = config.lineups.isEmpty ? nil : config.lineups
         // Dense over the PROFILE's own spaces, which is where
         // this differs from `buildProfile`'s live ones: `spaces`
         // is profile-derived here (see `overlayProfileState`),

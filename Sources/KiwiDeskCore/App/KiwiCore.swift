@@ -195,7 +195,6 @@ public final class KiwiCore {
 
     /// The warp's machine tail (#186); nil until `start()` wires it.
     var pointerWarp: (@MainActor (CGRect) -> Void)?
-
     /// One-shot settle tasks, keyed so `stop()` cancels all (#49).
     let deferred = DeferredTasks()
     /// The in-flight boot's phase, spans and timestamps (#801).
@@ -277,6 +276,7 @@ public final class KiwiCore {
     /// Rehome target (#68): adopted from the active profile, GUI-edited,
     /// saved back; nil falls back to the space order's first survivor.
     var fallbackSpace: SpaceID?
+    var lineups = LineupStore()  // #3821, `KiwiCore+Lineups`
     /// The layouts `cycle_mode` walks (#453, `KiwiCore+ModeCycle`).
     var modeCycle = ModeCycleState()
     /// What a focus key does at an edge (#2493, `KiwiCore+FocusWrap`).

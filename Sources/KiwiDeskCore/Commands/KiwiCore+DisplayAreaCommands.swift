@@ -327,6 +327,9 @@ extension KiwiCore {
                             ScreenSlotKey.typedSpelling($0, areaID: area.id)
                         )
                     } ?? .null,
+                    // The full slot a lineup cell names (#3821).
+                    "slot": liveScreenOrder.slot(of: placement.key)
+                        .map { .string($0.description) } ?? .null,
                     "name": area.name.map(JSONValue.string) ?? .null,
                     "x": .number(Double(area.x)),
                     "y": .number(Double(area.y)),

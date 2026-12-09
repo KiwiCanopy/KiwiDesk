@@ -26,6 +26,8 @@ import Testing
 // behavioural test of its own. The draft's Screen pins are such a
 // store since #3647 — keyed by screen NUMBER, typed `ScreenSlotKey`
 // — and `mergeTakesTheDoor` and `applyCopiesEveryMap` hold them.
+// The lineups are another, an Array of structs keyed by slot
+// (#3821 ruling 17): `lineupsTakeTheMerge` holds them.
 
 private let screen = "Wide:3440x1440"
 private let vanished = ScreenSlotKey(count: 1, number: 1, areaID: 2)!
@@ -218,6 +220,27 @@ struct ScreenAreaRemapParityTests {
         )
         let refused = config.mergeAreas(0, 9, on: screen, order: order)
         #expect(refused == nil)
+    }
+
+    @Test("a merge keeps the survivor's cell and moves a lone one")
+    func lineupsTakeTheMerge() throws {
+        var config = GuiConfig()
+        let both = try #require(
+            Lineup(
+                name: "Both",
+                count: 1,
+                cells: [survivor: SpaceID("1"), vanished: SpaceID("2")]
+            )
+        )
+        let lone = try #require(
+            Lineup(name: "Lone", count: 1, cells: [vanished: SpaceID("3")])
+        )
+        config.lineups = [both, lone]
+        config.apply(
+            ScreenAreaRemap(vanished: vanished, survivor: survivor)
+        )
+        #expect(config.lineups[0].cells == [survivor: SpaceID("1")])
+        #expect(config.lineups[1].cells == [survivor: SpaceID("3")])
     }
 }
 

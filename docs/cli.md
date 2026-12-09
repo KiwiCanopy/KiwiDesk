@@ -835,6 +835,15 @@ every lens with why it cannot turn on.
 the Lua form, with the focus it may name, is
 [focus_spaces](lua-reference.md#focus_spaces).
 
+:::unreleased
+`define_lineup` takes a name, its cells as a JSON object and,
+optionally, its options as one:
+`kiwidesk define_lineup Work '{"2/1":"mail","2/2#1":"4"}'`.
+`delete_lineup` takes the name. Both last the session; see
+[define_lineup](lua-reference.md#define_lineup--delete_lineup).
+`get_state` also returns `lineups` and `current_lineup`.
+:::
+
 `scroll_gesture.set_long_swipes` defaults to `true`.
 
 `scroll_gesture.set_step_distance` is retired and fails, naming
@@ -1048,6 +1057,11 @@ key, name, rect and `space_id`. See
 
 An area is also named `"N#id"`, Screen N's area `id`, as
 `areas[].numbered_key` prints it.
+
+:::unreleased
+`areas[].slot` prints its full key, `"C/N#id"`, which a lineup's
+cells take.
+:::
 
 `move_to_space`, `move_to_space_and_follow`, `make_floating`,
 `make_tiled` and `toggle_floating` take an optional last

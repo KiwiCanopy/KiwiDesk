@@ -22,6 +22,8 @@ public struct GuiConfig: Codable, Equatable, Sendable {
     /// (profile-scoped, #3647); `KiwiCore.liveScreenOrder` reads it
     /// onto the screens.
     public var spacePins: [SpaceID: ScreenSlotKey] = [:]
+    /// The profile's lineups, every count's (profile-scoped, #3821).
+    public var lineups: [Lineup] = []
     /// Explicit fallback space when a profile switch drops spaces (#68).
     public var fallbackSpace: SpaceID?
     /// Windows that never tile (`float_rules`).
@@ -109,10 +111,11 @@ public struct GuiConfig: Codable, Equatable, Sendable {
     /// as its area twin `desktopAreaSpaces` is (#3517).
     /// `appWide` (#1741) and the shared `look` (#1752) are
     /// stamped the same way, and `shortcutOffer` (#2324) is the
-    /// top-ups' bookkeeping, merged at the write.
+    /// top-ups' bookkeeping, merged at the write. `lineups` waits
+    /// for its Settings card (#3821 phase 3), as `modeCycle` did.
     public static let undraftedFields: Set<String> = [
         "format", "desktopSpaces", "desktopAreaSpaces", "appWide",
-        "look", "shortcutOffer",
+        "look", "shortcutOffer", "lineups",
     ]
 
     /// Fields `gui.json` never carries: they mean something on

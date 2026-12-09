@@ -97,13 +97,15 @@ extension GuiConfig {
     }
 
     /// Rewrites every field that stores an area key: the Screen
-    /// pins, the areas' Desktop memory and the per-screen maps in
-    /// the settings (`ScreenAreaRemapParityTests` finds them by
-    /// reflection).
+    /// pins, the lineups' cells (#3821 ruling 17), the areas'
+    /// Desktop memory and the per-screen maps in the settings
+    /// (`ScreenAreaRemapParityTests` finds them by reflection, the
+    /// lineups by a test of their own).
     public mutating func apply(_ remap: ScreenAreaRemap) {
         for (space, pin) in spacePins where pin == remap.vanished {
             spacePins[space] = remap.survivor
         }
+        lineups.apply(remap)
         for (desktop, var shown) in desktopAreaSpaces {
             remap.move(in: &shown)
             desktopAreaSpaces[desktop] = shown

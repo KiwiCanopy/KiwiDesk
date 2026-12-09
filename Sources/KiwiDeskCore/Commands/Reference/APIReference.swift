@@ -45,6 +45,8 @@ public enum APIReference {
             ("set_display_area_name", "set_display_area_name"),
             ("create_space", "create_space"),
             ("delete_space", "delete_space"),
+            ("define_lineup", "define_lineup"),
+            ("delete_lineup", "delete_lineup"),
             ("make_floating", "make_floating"),
             ("make_tiled", "make_tiled"),
             ("toggle_floating", "toggle_floating"),

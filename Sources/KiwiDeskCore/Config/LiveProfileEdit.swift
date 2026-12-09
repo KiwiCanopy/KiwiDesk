@@ -124,6 +124,7 @@ extension Profile {
             spaceModes[id] = nil
             if fallbackSpace == id { fallbackSpace = nil }
             unpinAll(id)
+            lineups?.removeSpace(id)
             settings.removeSpace(id)
         case .kept(let leaves):
             settings = leaves.applied(to: settings)

@@ -72,6 +72,9 @@ public struct Profile: Codable, Sendable, Equatable {
     /// `VisionLens.reachKey`, `false` where left out; nil and a
     /// lens it does not name reach it.
     public var lensReach: [String: Bool]?
+    /// Its lineups, in definition order (#3821 ruling 16); nil where
+    /// it has none, so an older file needs no step.
+    public var lineups: [Lineup]?
 
     public init(
         format: Int = Profile.currentFormat,
@@ -308,6 +311,7 @@ public struct Profile: Codable, Sendable, Equatable {
         else { return false }
         spaceMonitorMap.drop(count: count)
         settings.dropAreas(count: count)
+        lineups?.forget(count: count)
         dormantScreenCounts = Self.dormant(
             Set(dormantScreenCounts ?? []).subtracting([count]),
             beside: monitorSets
