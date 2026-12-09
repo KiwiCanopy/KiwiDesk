@@ -57,12 +57,16 @@ public struct LineupReading: Equatable, Sendable {
     /// The slot-to-Space map `get_state` and `lineup_change` carry
     /// (#3821 ruling 18), every cell's slot key to its Space.
     public var cellsJSON: JSONValue {
-        .object(
-            Dictionary(
-                uniqueKeysWithValues: cells.map {
-                    ($0.slot.description, .string($0.space.raw))
-                }
-            )
+        .object(cellMap.mapValues(JSONValue.string))
+    }
+
+    /// Each cell's slot key and Space id, the one map `cellsJSON`
+    /// and `lineup_change`'s Lua table both read.
+    public var cellMap: [String: String] {
+        Dictionary(
+            uniqueKeysWithValues: cells.map {
+                ($0.slot.description, $0.space.raw)
+            }
         )
     }
 

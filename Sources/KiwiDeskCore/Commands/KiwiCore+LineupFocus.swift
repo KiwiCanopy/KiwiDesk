@@ -77,6 +77,7 @@ extension KiwiCore {
                 from: lineupHistory.current ?? lineupHistory.left.first,
                 by: step,
                 wrap: focusWrap.mode != .off,
+                landsOnAnchor: lineupHistory.current == nil,
                 eligible: showable.contains
             )
         else {
@@ -110,13 +111,15 @@ extension KiwiCore {
 
     /// The name `step` places from `anchor` in `names`, the first
     /// `eligible` accepts; nil past an end without `wrap`, or back
-    /// at `anchor`. With no anchor in `names`, a step starts
-    /// outside the end it walks away from.
+    /// at `anchor` unless `landsOnAnchor` — an anchor left, not
+    /// shown, may show again. With no anchor in `names`, a step
+    /// starts outside the end it walks away from.
     static func lineupStep(
         _ names: [String],
         from anchor: String?,
         by step: Int,
         wrap: Bool,
+        landsOnAnchor: Bool = false,
         eligible: (String) -> Bool
     ) -> String? {
         let count = names.count
@@ -131,7 +134,7 @@ extension KiwiCore {
             } else if !names.indices.contains(index) {
                 return nil
             }
-            if names[index] == anchor { return nil }
+            if names[index] == anchor, !landsOnAnchor { return nil }
             if eligible(names[index]) { return names[index] }
         }
         return nil

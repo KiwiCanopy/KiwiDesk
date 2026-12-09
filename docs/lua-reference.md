@@ -476,8 +476,11 @@ when it changes.
 
 Each refuses, switching nothing, where there is no such lineup,
 the lineup is for another screen count, or none of its cells can
-show; the three without a name refuse where no other lineup can
-show.
+show. `focus_lineup_next` and `focus_lineup_previous` refuse where
+no other lineup can show, or at the end of the list while
+`focus_wrap` is `off`; `focus_lineup_last` refuses where no lineup
+has been left yet. Those three bump the focused window's ring as a
+Space step at its end does.
 
 **Example:**
 
@@ -5969,7 +5972,7 @@ can be switched to.
 | `hover_move` | Moves the pointer with no button held | `move` or `resize` |
 | `click`, `right_click` | A click, a secondary click | Lua |
 | `wheel_click` | Presses the wheel (button 2) | Lua |
-| `side_buttons` | Presses Back or Forward (buttons 3 and 4) | `focus` or `space`, or a table of `back` and `forward` |
+| `side_buttons` | Presses Back or Forward (buttons 3 and 4) | `focus`, `space` or another family named below it, or a table of `back` and `forward` |
 | `wheel` | Scrolls with no finger phase, up or down: a notched mouse wheel | `walk` or `space`, or a table of `up` and `down` |
 | `wheel_x` | Scrolls sideways with no finger phase: a tilt or thumb wheel | `walk` or `space`, or a table of `left` and `right` |
 | `swipe2` | Scrolls with a finger phase: a two-finger swipe on a trackpad or a Magic Mouse | any family but `layout`, or a table of `up`, `down`, `left` and `right` and of the axes `left_right` and `up_down` |
@@ -6076,9 +6079,10 @@ The families:
 :::unreleased
 The `lineup` family steps the lineups as `space` steps the Spaces,
 one [`focus_lineup_next`](#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)
-or `focus_lineup_previous` per swipe: fingers moving left or up
-show the next one. It is offered on the multi-finger swipes and
-the side buttons, where Forward shows the next.
+or `focus_lineup_previous` per swipe or press: fingers moving left
+or up show the next one. It is offered on `swipe2`, the
+multi-finger swipes and the side buttons, where Forward shows the
+next.
 :::
 
 On `swipe2`, `wheel` and `wheel_x`, `focus`, `walk` and `space`
@@ -9619,10 +9623,11 @@ end)
 [lineup shown now](#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)
 changes, to none included. Its Lua arguments are `name` (`nil`
 where none is shown), `cells` (each cell's slot key to its Space,
-empty where none is) and `space_id`, the focused Space. A
-`focus_spaces` call that shows no lineup fires none, so a
-`space_change` callback that wants every Space on screen reads
-[get_state](#get_state)'s per-Space `shown`.
+empty where none is) and `space_id`, the focused Space (`""`
+where none is). It follows the switch's own `space_change`. A
+`focus_spaces` call that leaves the lineup shown now as it was
+fires none, so a `space_change` callback that wants every Space
+on screen reads [get_state](#get_state)'s per-Space `shown`.
 :::
 
 `desktop_change`'s `screen` is the switched screen's
@@ -11232,7 +11237,8 @@ children still running).
 screen), `live` (whether the two agree) and `shown`. A
 lineup is fully shown when it is offered, has a live cell, and
 every live cell's Space is shown; `current_lineup` names the
-first such lineup, `nil` for none. It is partly shown when it is
+[lineup shown now](#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last),
+`nil` for none. It is partly shown when it is
 offered and some, but not every, live cell's Space is shown.
 :::
 

@@ -42,6 +42,13 @@ public struct LineupHistory: Sendable, Equatable {
         return true
     }
 
+    /// A deleted lineup leaves the trail, so one defined later under
+    /// its name starts with none.
+    public mutating func drop(_ name: String) {
+        left.removeAll { $0 == name }
+        if lastShown == name { lastShown = nil }
+    }
+
     /// The newest lineup left that `eligible` accepts.
     public func last(_ eligible: (String) -> Bool) -> String? {
         left.first(where: eligible)

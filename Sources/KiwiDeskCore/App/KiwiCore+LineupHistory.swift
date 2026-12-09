@@ -25,7 +25,11 @@ extension KiwiCore {
 
     /// Re-reads the current lineup, and where it changed, leaves the
     /// old one on the trail and fires `lineup_change`.
+    /// Stands down while a switch holds it for its `space_change`
+    /// and while a config load declares its lineups one at a time;
+    /// `emitSpaceChange` and `loadConfig` settle after each.
     func settleLineup() {
+        if configLoading || spaceHistory.lineupSettleHeld { return }
         if lineups.effective.isEmpty, lineupHistory.current == nil {
             return
         }
@@ -40,24 +44,18 @@ extension KiwiCore {
     /// Space, as `space_change` names it.
     func emitLineupChange(_ current: LineupReading?) {
         let name = current?.lineup.name
-        let cells = current?.cells ?? []
+        let cells = current?.cellMap ?? [:]
         let space = state.workspaces.activeSpace
         bus.emit(
             .lineupChange,
             data: .object([
                 "name": name.map(JSONValue.string) ?? .null,
-                "cells": current?.cellsJSON ?? .object([:]),
+                "cells": .object(cells.mapValues(JSONValue.string)),
                 "space_id": space.map { .string($0.raw) } ?? .null,
             ]),
             luaArgs: [
                 name.map(LuaValue.string) ?? .none,
-                .table(
-                    Dictionary(
-                        uniqueKeysWithValues: cells.map {
-                            ($0.slot.description, .string($0.space.raw))
-                        }
-                    )
-                ),
+                .table(cells.mapValues(LuaValue.string)),
                 .string(space?.raw ?? ""),
             ]
         )

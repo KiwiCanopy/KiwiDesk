@@ -45,6 +45,9 @@ extension KiwiCore {
             scrolled: scrolled
         )
         state.workspaces.activate(space)
+        // Its retile settles no lineup: `emitSpaceChange` does, so
+        // `lineup_change` follows `space_change` (#3821).
+        spaceHistory.lineupSettleHeld = true
         // After the activate, so each lands in its area's shown slot
         // and only the focus area slides (#3821).
         var shown: Set<PlacementID> = Set(
@@ -80,6 +83,7 @@ extension KiwiCore {
         // focus for its landing to compare (#3826).
         if next == nil { _ = stampZOrderRaise([], excluding: nil) }
         raiseFloatsAndSticky(thenFocus: next, emptyHandOff: handOff)
+        spaceHistory.lineupSettleHeld = false
         emitSpaceChange()
         scheduleSpaceSettle(
             space,

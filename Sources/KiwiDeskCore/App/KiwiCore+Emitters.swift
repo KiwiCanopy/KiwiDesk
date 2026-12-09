@@ -5,6 +5,8 @@ import Foundation
 extension KiwiCore {
     func emitSpaceChange() {
         noteSpaceVisits()  // #1655
+        // #3821: `lineup_change` follows the switch's own event.
+        defer { settleLineup() }
         guard let id = state.workspaces.activeSpace,
             let space = state.workspaces[id]
         else { return }
@@ -22,7 +24,6 @@ extension KiwiCore {
                 .string(space.mode.rawValue),
             ]
         )
-        settleLineup()  // #3821: after the switch's own event
     }
 
     func emitLayoutChange(space: Space) {

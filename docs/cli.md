@@ -1302,6 +1302,10 @@ Events: `space_change`, `layout_change`, `focus_change`,
 `monitor_change`, `desktop_change`, `window_created`,
 `window_destroyed`, `window_moved_to_space`, `layer_change`.
 
+:::unreleased
+`lineup_change` joins them.
+:::
+
 Give no arguments and you get every event; give arguments and
 the filter is honoured exactly. An argument that names no event
 is dropped, and the subscription still succeeds — so the
@@ -1520,8 +1524,9 @@ names, `default` included:
 ```
 
 :::unreleased
-`lineup_change` fires when the lineup shown now changes, to none
-included. It carries the lineup's `name` (`null` for none), its
+`lineup_change` fires when the
+[lineup shown now](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)
+changes, to none included, after the switch's own `space_change`. It carries the lineup's `name` (`null` for none), its
 `cells`, each slot key to its Space (`{}` for none), and the
 focused Space's `space_id`:
 
@@ -1531,9 +1536,10 @@ focused Space's `space_id`:
           "space_id": "mail"}}
 ```
 
-A `focus_spaces` call that shows no lineup fires none; a
-`space_change` subscriber that wants every Space on screen reads
-`get_state`'s per-Space `shown`.
+A `focus_spaces` call that leaves the lineup shown now as it was
+fires none; see
+[`lineup_change`](lua-reference.md#events) for reading every Space
+on screen.
 :::
 
 ### Running a Command per Event

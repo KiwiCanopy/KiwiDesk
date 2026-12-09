@@ -154,14 +154,31 @@ struct LineupHistoryTests {
     func pureStep() {
         let names = ["A", "B", "C"]
         let all: (String) -> Bool = { _ in true }
-        let step = KiwiCore.lineupStep
-        #expect(step(names, "A", 1, false, all) == "B")
-        #expect(step(names, "C", 1, false, all) == nil)
-        #expect(step(names, "C", 1, true, all) == "A")
-        #expect(step(names, nil, 1, false, all) == "A")
-        #expect(step(names, nil, -1, false, all) == "C")
-        #expect(step(names, "A", 1, true, { $0 == "C" }) == "C")
-        #expect(step(names, "A", 1, true, { $0 == "A" }) == nil)
+        func step(
+            _ anchor: String?,
+            _ by: Int,
+            _ wrap: Bool,
+            landing: Bool = false,
+            _ eligible: (String) -> Bool
+        ) -> String? {
+            KiwiCore.lineupStep(
+                names,
+                from: anchor,
+                by: by,
+                wrap: wrap,
+                landsOnAnchor: landing,
+                eligible: eligible
+            )
+        }
+        #expect(step("A", 1, false, all) == "B")
+        #expect(step("C", 1, false, all) == nil)
+        #expect(step("C", 1, true, all) == "A")
+        #expect(step(nil, 1, false, all) == "A")
+        #expect(step(nil, -1, false, all) == "C")
+        #expect(step("A", 1, true, { $0 == "C" }) == "C")
+        #expect(step("A", 1, true, { $0 == "A" }) == nil)
+        // An anchor left rather than shown may show again.
+        #expect(step("A", 1, true, landing: true, { $0 == "A" }) == "A")
     }
 
     @Test("the lineup family steps the lineups as space does Spaces")
@@ -174,9 +191,8 @@ struct LineupHistoryTests {
             GestureFamily.lineup.lua(.right)
                 == "KiwiDesk.focus_lineup_previous()"
         )
-        #expect(
-            GestureFamily.lineup.stepsForward(.left)
-                == GestureFamily.space.stepsForward(.left)
-        )
+        #expect(GestureFamily.lineup.stepsForward(.left) == true)
+        #expect(GestureFamily.lineup.stepsForward(.right) == false)
+        #expect(GestureFamily.lineup.stepsForward(.forward) == true)
     }
 }
