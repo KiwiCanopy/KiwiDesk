@@ -128,6 +128,8 @@ struct ShownAreaFloatRaiseTests {
         let areas = core.state.workspaces.placements(of: DisplayID(7))
             .map(\.id)
         core.state.workspaces.show(SpaceID(3), on: areas[1])
+        // A second tile gives Space 1 a floor, so a lane could form.
+        add(11, floating: false, to: 1, in: core)
         add(10, floating: true, to: 1, in: core)
         let lanes = core.shownFloatLanes(excluding: WindowID(1))
         #expect(lanes.map { $0.pairs.map(\.0) } == [[WindowID(30)]])
