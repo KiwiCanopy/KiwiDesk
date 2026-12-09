@@ -151,10 +151,11 @@ struct ZOrderSequenceWiringTests {
         #expect(source.contains("policy: .restore"))
     }
 
-    /// Two hops since #1286: the raise takes `floatRaiseFloor`,
-    /// which asks the effective float before handing the plane
-    /// to `raiseFloor`. A raise that re-derived either beside the
-    /// call would put a floating-mode member back on the plane
+    /// Three hops: the raise takes `floatLayerFloor`, which joins
+    /// every shown Space's `floatRaiseFloor` (#3826), which asks
+    /// the effective float before handing the plane to
+    /// `raiseFloor` (#1286). A raise that re-derived either beside
+    /// the call would put a floating-mode member back on the plane
     /// with `FloatingModeRaiseTests` green — that suite reads the
     /// derivation, not the call site.
     @Test("The float raise derives its floor through the rule")
@@ -163,8 +164,14 @@ struct ZOrderSequenceWiringTests {
             of: "raiseFloatsAndSticky",
             in: "KiwiCore+ZOrderFloats.swift"
         )
-        #expect(raise.contains("floatRaiseFloor("))
+        #expect(raise.contains("floatLayerFloor("))
         #expect(!raise.contains("effectiveTiledMembers("))
+        let layer = try body(
+            of: "floatLayerFloor",
+            in: "KiwiCore+ZOrderFloatLayer.swift"
+        )
+        #expect(layer.contains("floatLayerSpaces()"))
+        #expect(layer.contains("floatRaiseFloor("))
         let floor = try body(
             of: "floatRaiseFloor",
             in: "KiwiCore+ZOrderFloatLayer.swift"

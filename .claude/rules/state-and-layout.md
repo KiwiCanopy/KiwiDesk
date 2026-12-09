@@ -1514,7 +1514,11 @@ editing here:
   its direct hand-off (#412, #1727). A stash
   restore repositions but cannot re-order, so a landing without
   the raise leaves its floats buried under the tiled plane until
-  the next genuine focus. The raise is paid on every landing of
+  the next genuine focus. The raise lifts every Space a screen or
+  an area shows, each over its own tiles, through the one
+  `floatLayerSpaces`: a Space a pass shows beside the active one
+  is un-stashed too (#3826, `ShownAreaFloatRaiseTests`). The
+  raise is paid on every landing of
   such a path, an already-shown Space included, where it is
   harmless; a path that can ONLY land on a shown Space (the #446
   display follow, `handFollowFocus`) un-stashes nothing and

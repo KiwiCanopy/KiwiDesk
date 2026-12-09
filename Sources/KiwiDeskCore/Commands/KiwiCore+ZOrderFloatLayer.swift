@@ -27,9 +27,33 @@ extension KiwiCore {
         )
     }
 
+    /// The Spaces whose float layer the raise lifts: the active one,
+    /// then every other Space a screen or an area shows, by id. A
+    /// shown Space's stash restore cannot re-order either, so its
+    /// floats stay under its last-raised tile until raised (#3826).
+    func floatLayerSpaces() -> [Space] {
+        let active = activeSpace
+        let others = state.workspaces.visibleSpaces
+            .filter { $0 != active?.id }
+            .sorted { $0.raw < $1.raw }
+            .compactMap { state.workspaces[$0] }
+        return (active.map { [$0] } ?? []) + others
+    }
+
+    /// The plane every shown Space's floats are lifted over: each
+    /// one's `floatRaiseFloor`, joined. Areas and screens never
+    /// overlap, so clearing another Space's tiles costs no raise a
+    /// float's own plane would not (#3826).
+    func floatLayerFloor(excluding focused: WindowID?) -> [WindowID] {
+        floatLayerSpaces().flatMap {
+            floatRaiseFloor(of: $0, excluding: focused)
+        }
+    }
+
     /// The ids of the windows that belong ABOVE the tiled plane:
-    /// the active space's floating windows plus every floating
-    /// sticky window (visible on all spaces, never stashed). The
+    /// the floating windows of every shown Space, the active one's
+    /// first (`floatLayerSpaces`), plus every floating sticky window
+    /// (visible on all spaces, never stashed). The
     /// gate is `isFloating`, never `isSticky` alone — a tiled-sticky
     /// window is a real layout participant (#414 v2) and stays on
     /// the tiled plane. Sorted by id so overlapping floats keep a
@@ -56,8 +80,8 @@ extension KiwiCore {
     /// threaded into the drain. Deferred rather than guessed.
     func floatLayerTargets() -> [WindowID] {
         var targets: [WindowID] = []
-        if let space = activeSpace {
-            targets = space.windows.filter {
+        for space in floatLayerSpaces() {
+            targets += space.windows.filter {
                 state.windows[$0]?.isFloating == true
             }
         }

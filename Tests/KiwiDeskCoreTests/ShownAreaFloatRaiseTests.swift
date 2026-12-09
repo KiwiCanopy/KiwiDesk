@@ -1,0 +1,112 @@
+import ApplicationServices
+import CoreGraphics
+import Foundation
+import Testing
+
+@testable import KiwiDeskCore
+
+/// A switch that shows several areas lifts every shown Space's
+/// float layer, not only the focused one's (#3826): a Space shown
+/// in another area is un-stashed, and a stash restore cannot
+/// re-order, so its float stayed under its last-raised tile.
+///
+/// The raise is observed through the echo ledger its stamp writes
+/// (`zOrderRaiseEchoes`), as `FollowSwitchFloatRaiseTests` does: a
+/// float's element is the test process's own application, which
+/// raises on the main actor, so nothing moves.
+@Suite("Shown areas raise their floats (#3826)", .serialized)
+@MainActor
+struct ShownAreaFloatRaiseTests {
+    private static let pid = ProcessInfo.processInfo.processIdentifier
+
+    /// One screen split side by side: Spaces 1 and 4 left, 2 and 3
+    /// right; 1 active with tile 1, the right area showing 2. Space
+    /// 3 holds tile 3 and float 30, Space 4 tile 4 and float 40.
+    private func makeCore() throws -> KiwiCore {
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent("kiwidesk-\(UUID().uuidString)")
+        )
+        let size = CGSize(width: 3440, height: 1440)
+        let display = Display(
+            id: DisplayID(7),
+            name: "Wide",
+            frame: CGRect(origin: .zero, size: size)
+        )
+        let split = ScreenSplit.whole(
+            width: Int(size.width),
+            height: Int(size.height)
+        ).splitting(0, .sideBySide)
+        core.state.workspaces.setAreaSplits(
+            split.map { [display.fingerprint: $0] } ?? [:]
+        )
+        core.state.workspaces.upsertDisplay(display)
+        let areas = core.state.workspaces.placements(of: display.id)
+            .map(\.id)
+        try #require(areas.count == 2)
+        for (space, area) in [(1, 0), (2, 1), (3, 1), (4, 0)] {
+            core.state.workspaces.ensureSpace(SpaceID(space))
+            core.state.workspaces.assign(SpaceID(space), to: areas[area])
+        }
+        core.state.workspaces.activate(SpaceID(1))
+        core.state.workspaces.show(SpaceID(2), on: areas[1])
+        let members: [(UInt32, Int, Bool)] = [
+            (1, 1, false), (3, 3, false), (30, 3, true),
+            (4, 4, false), (40, 4, true),
+        ]
+        for (id, space, floating) in members {
+            core.state.windows.upsert(window(id, floating: floating))
+            core.state.workspaces.add(WindowID(id), to: SpaceID(space))
+        }
+        core.state.workspaces.focus(WindowID(1), in: SpaceID(1))
+        let element = AXUIElementCreateApplication(Self.pid)
+        core.eventLoop.elements[Self.pid] = [
+            WindowID(30): element, WindowID(40): element,
+        ]
+        #expect(core.zOrderRaiseEchoes[WindowID(30)] == nil)
+        return core
+    }
+
+    private func window(_ id: UInt32, floating: Bool) -> ManagedWindow {
+        ManagedWindow(
+            id: WindowID(id),
+            pid: Self.pid,
+            appName: "App",
+            appBundleID: "com.example.app",
+            title: "Title",
+            frame: CGRect(x: 100, y: 100, width: 400, height: 300),
+            isFloating: floating
+        )
+    }
+
+    @Test("focus_spaces raises the float of the area it did not focus")
+    func focusSpacesRaisesOtherArea() throws {
+        let core = try makeCore()
+        let reply = core.execute(
+            "focus_spaces",
+            args: [.string("1"), .string("3")]
+        )
+        #expect(reply.isSuccess)
+        #expect(core.state.workspaces.activeSpace == SpaceID(1))
+        #expect(core.zOrderRaiseEchoes[WindowID(30)] != nil)
+        // Space 4 shows nowhere, so its float is not lifted.
+        #expect(core.zOrderRaiseEchoes[WindowID(40)] == nil)
+    }
+
+    @Test("A shown Space's float is a target and its tile a floor")
+    func targetsAndFloorReachShownSpaces() throws {
+        let core = try makeCore()
+        let areas = core.state.workspaces.placements(of: DisplayID(7))
+            .map(\.id)
+        core.state.workspaces.show(SpaceID(3), on: areas[1])
+        #expect(core.floatLayerTargets() == [WindowID(30)])
+        #expect(
+            core.floatLayerFloor(excluding: WindowID(1)) == [WindowID(3)]
+        )
+        #expect(
+            Set(core.floatLayerFloor(excluding: nil))
+                == [WindowID(1), WindowID(3)]
+        )
+    }
+}

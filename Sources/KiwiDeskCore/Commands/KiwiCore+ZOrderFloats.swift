@@ -4,7 +4,7 @@ import Foundation
 
 extension KiwiCore {
     /// Quiet-raises the windows that belong ABOVE the tiled
-    /// plane: the active space's floating windows — their stash
+    /// plane: every shown space's floating windows (#3826) — their stash
     /// restore repositions but cannot re-order, so a focus raise
     /// buries them behind full-frame tiled windows — and every
     /// FLOATING sticky window (visible on all spaces, never
@@ -57,10 +57,7 @@ extension KiwiCore {
         // What the floats must clear, and why the focused window
         // is not part of it, is argued on `raiseFloor`; which
         // members ARE a plane, on `floatRaiseFloor`.
-        let floor =
-            activeSpace.map { space in
-                floatRaiseFloor(of: space, excluding: focused)
-            } ?? []
+        let floor = floatLayerFloor(excluding: focused)
         performZOrderSequence(
             targets: pairs,
             above: floor,
