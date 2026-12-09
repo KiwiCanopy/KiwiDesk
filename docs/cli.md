@@ -801,7 +801,7 @@ every lens with why it cannot turn on.
 | Stack | `stack.promote` / `stack.demote` | — |
 | | `stack.set_master_count` | n |
 | | `stack.set_master_ratio` | 0.1–0.9 |
-| | `stack.set_stack_position` | `top\|right\|bottom\|left` (default `right`; derives the stack's lineup) |
+| | `stack.set_stack_position` | `top\|right\|bottom\|left` (default `right`; derives the stack's orientation) |
 | | `stack.set_master_orientation` | `vertical\|horizontal` (default `horizontal`) |
 | | `stack.set_new_window_placement` | placement¹ (default `first`) |
 | | `stack.set_fill_when_alone` | true\|false (default true; off keeps the master zone even alone) |

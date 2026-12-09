@@ -2167,8 +2167,8 @@ stack.demote()
 
 **Does:** sets which side of the space the stack zone takes;
 the master zone gets the rest. `left`/`right` split the width,
-`top`/`bottom` the height. The stack zone's lineup derives from
-the position — a left/right zone stacks its windows vertically,
+`top`/`bottom` the height. The stack zone's orientation derives
+from the position — a left/right zone stacks its windows vertically,
 a top/bottom zone lines them up side by side; there is no
 separate stack orientation knob. A pile always cascades
 downward. When the stack leads (`left`/`top`) and the masters
