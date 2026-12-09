@@ -91,7 +91,7 @@ extension KiwiCore {
                 profiles.markClean()
                 spacePins = keepingPins(
                     of: Set(liveTemporarySpaces),
-                    over: runtimePins(of: crossOwedPlan(profile))
+                    over: runtimePins(of: profile)
                 )
                 returnHeldSpacesWithoutApply(to: profile)
             }

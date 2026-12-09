@@ -140,7 +140,7 @@ extension KiwiCore {
         let fits = fitting != nil
         spacePins = keepingPins(
             of: temporaries.subtracting(declared),
-            over: runtimePins(of: crossOwedPlan(profile))
+            over: runtimePins(of: profile)
         )
         // Adopt the profile's explicit rehome target (#68);
         // a dangling reference reads as unset.
@@ -239,8 +239,8 @@ extension KiwiCore {
             )
         }
         // Honor the composed layout's own plan (#485): the resolve
-        // below falls back to the frozen plan by number (#3294), so
-        // a composed plan's Spaces would otherwise scatter into it.
+        // below puts an unpinned Space on main (#3805), so a composed
+        // plan's Spaces would otherwise pile onto it.
         adoptComposedPlacement(
             composed,
             keepingPinsOf: temporaries.subtracting(composed.spaces)

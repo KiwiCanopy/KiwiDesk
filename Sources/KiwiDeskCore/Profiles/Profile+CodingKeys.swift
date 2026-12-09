@@ -9,8 +9,6 @@ extension Profile {
         case monitorSets = "monitor_sets"
         case dormantScreenCounts = "screen_counts"
         case spaceMonitorMap = "space_monitor_map"
-        case planMainSpaces = "main_spaces"
-        case planOwed = "plan_owed"
         case isStarterSetup = "starter_setup"
         case spaces
         case fallbackSpace = "fallback_space"

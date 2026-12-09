@@ -2,11 +2,10 @@ import Foundation
 
 /// The Spaces a profile declares, and their display order.
 extension Profile {
-    /// All spaces declared across ordered list, modes, Main, or pins.
+    /// All spaces declared across ordered list, modes, or pins.
     public var declaredSpaces: Set<SpaceID> {
         var all = Set(spaces)
         all.formUnion(spaceModes.keys)
-        all.formUnion(planMainSpaces ?? [])
         all.formUnion(spaceMonitorMap.spaces)
         return all
     }
@@ -33,7 +32,6 @@ extension Profile {
     mutating func unpinUnlisted() {
         guard !spaces.isEmpty else { return }
         let listed = Set(spaces).union(spaceModes.keys)
-            .union(planMainSpaces ?? [])
         for space in Array(spaceMonitorMap.spaces)
         where !listed.contains(space) {
             unpinAll(space)
