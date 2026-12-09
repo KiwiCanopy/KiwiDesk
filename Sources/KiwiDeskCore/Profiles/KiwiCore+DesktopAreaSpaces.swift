@@ -111,10 +111,14 @@ extension KiwiCore {
                             areaID: survivor.id
                         )
                     else { return nil }
-                    // The merge's own order: top, then left.
+                    // The merge's own order, top then left, against
+                    // where the survivor sat before it grew.
+                    let was =
+                        before.areas.first { $0.id == survivor.id }?.rect
+                        ?? survivor.rect
                     let leads =
                         (area.rect.minY, area.rect.minX)
-                        < (survivor.rect.minY, survivor.rect.minX)
+                        < (was.minY, was.minX)
                     return ScreenAreaRemap(
                         vanished: vanished,
                         survivor: into,

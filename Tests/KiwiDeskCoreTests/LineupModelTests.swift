@@ -198,7 +198,8 @@ struct LineupWriterTests {
         #expect(!config.carriesOverrides(SpaceID("2")))
         config.restoreSpace(SpaceID("2"), from: before)
         #expect(config.lineups == before.lineups)
-        #expect(config.carriesOverrides(SpaceID("2")))
+        // A cell alone asks no confirmation, as the bar's Delete.
+        #expect(!config.carriesOverrides(SpaceID("2")))
     }
 
     @Test("a profile drops the cells of Spaces it no longer lists")
