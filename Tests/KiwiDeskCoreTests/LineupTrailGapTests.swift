@@ -124,13 +124,27 @@ struct LineupTrailGapTests {
 
     @Test("next settles a break no retile has read yet")
     func nextSettlesFirst() throws {
-        let (core, areas, _) = makeCore()
+        let (core, areas, slots) = makeCore()
         try #require(areas.count == 2)
         _ = core.execute("focus_lineup", args: [.string("Mail")])
+        define(core, "Files", slots, "6", "5")
+        define(core, "Project", slots, "2", "1")
         core.state.workspaces.show(SpaceID(6), on: areas[1])
-        // Settled, Mail is the lineup left and the step lands on
-        // it after a full circle; unsettled, Mail is current.
-        #expect(run(core, "focus_lineup_next") == "Files")
+        // Only Mail can show. Settled, it is the lineup left and the
+        // step lands on it after a full circle; unsettled, it is
+        // current and no other lineup can show.
+        #expect(run(core, "focus_lineup_next") == "Mail")
+    }
+
+    @Test("a switch inside a hold leaves the hold on")
+    func holdNests() throws {
+        let (core, areas, _) = makeCore()
+        try #require(areas.count == 2)
+        core.holdingLineupSettle {
+            _ = core.execute("focus_space", args: [.string("4")])
+            #expect(core.spaceHistory.lineupSettleHeld)
+        }
+        #expect(!core.spaceHistory.lineupSettleHeld)
     }
 
     @Test("a retile alone and a space_change alone each settle")

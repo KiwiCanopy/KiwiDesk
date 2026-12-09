@@ -44,47 +44,46 @@ extension KiwiCore {
             step: step,
             scrolled: scrolled
         )
-        state.workspaces.activate(space)
         // Its retile settles no lineup: `emitSpaceChange` does, so
         // `lineup_change` follows `space_change` (#3821).
-        let wasHeld = spaceHistory.lineupSettleHeld
-        spaceHistory.lineupSettleHeld = true
-        // After the activate, so each lands in its area's shown slot
-        // and only the focus area slides (#3821).
-        var shown: Set<PlacementID> = Set(
-            [state.workspaces.placement(of: space)].compactMap { $0 }
-        )
-        for other in alsoShowing {
-            guard let area = state.workspaces.placement(of: other),
-                state.workspaces[placement: area] != nil,
-                shown.insert(area).inserted
-            else { continue }
-            state.workspaces.show(other, on: area)
+        holdingLineupSettle {
+            state.workspaces.activate(space)
+            // After the activate, so each lands in its area's shown slot
+            // and only the focus area slides (#3821).
+            var shown: Set<PlacementID> = Set(
+                [state.workspaces.placement(of: space)].compactMap { $0 }
+            )
+            for other in alsoShowing {
+                guard let area = state.workspaces.placement(of: other),
+                    state.workspaces[placement: area] != nil,
+                    shown.insert(area).inserted
+                else { continue }
+                state.workspaces.show(other, on: area)
+            }
+            logSpaceContents(space)
+            spaceSwitchRetile(asSwitch: true, slide: slide)
+            // Floats and sticky windows come back above the
+            // tiled plane, then real (AX) focus lands on the
+            // space's last focused window — otherwise keystrokes
+            // keep going to a window that is now stashed
+            // offscreen (#412 QA: without the raise, a restored
+            // float sat buried behind full-frame tiled windows).
+            // Warp at INTENT time: the deferred re-assert runs
+            // under the z-order counter, where warps are swallowed
+            // — and the forced retile above already assigned the
+            // slot the warp targets. An empty Space onto another
+            // screen warps too (#2548).
+            let next = resolveSpaceSwitchFocusTarget()
+            if warp {
+                warpForSwitch(to: space, focusing: next, leaving: priorScreen)
+            }
+            // Decided ahead of the raises, which may move the focus.
+            let handOff = next == nil ? emptySwitchHandOff() : nil
+            // An older raise would lift what this switch stashed, with
+            // no focus for its landing to compare (#3826).
+            if next == nil { _ = stampZOrderRaise([], excluding: nil) }
+            raiseFloatsAndSticky(thenFocus: next, emptyHandOff: handOff)
         }
-        logSpaceContents(space)
-        spaceSwitchRetile(asSwitch: true, slide: slide)
-        // Floats and sticky windows come back above the
-        // tiled plane, then real (AX) focus lands on the
-        // space's last focused window — otherwise keystrokes
-        // keep going to a window that is now stashed
-        // offscreen (#412 QA: without the raise, a restored
-        // float sat buried behind full-frame tiled windows).
-        // Warp at INTENT time: the deferred re-assert runs
-        // under the z-order counter, where warps are swallowed
-        // — and the forced retile above already assigned the
-        // slot the warp targets. An empty Space onto another
-        // screen warps too (#2548).
-        let next = resolveSpaceSwitchFocusTarget()
-        if warp {
-            warpForSwitch(to: space, focusing: next, leaving: priorScreen)
-        }
-        // Decided ahead of the raises, which may move the focus.
-        let handOff = next == nil ? emptySwitchHandOff() : nil
-        // An older raise would lift what this switch stashed, with no
-        // focus for its landing to compare (#3826).
-        if next == nil { _ = stampZOrderRaise([], excluding: nil) }
-        raiseFloatsAndSticky(thenFocus: next, emptyHandOff: handOff)
-        spaceHistory.lineupSettleHeld = wasHeld
         emitSpaceChange()
         scheduleSpaceSettle(
             space,

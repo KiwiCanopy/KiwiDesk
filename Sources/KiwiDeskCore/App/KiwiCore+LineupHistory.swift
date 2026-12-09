@@ -31,12 +31,23 @@ extension KiwiCore {
     func settleLineup() {
         if configLoading || spaceHistory.lineupSettleHeld { return }
         if lineups.effective.isEmpty, lineupHistory.current == nil {
+            lineupHistory.keep(only: [])
             return
         }
         let current = currentLineup(in: lineupReadings)
         let changed = lineupHistory.settle(current: current?.lineup.name)
         lineupHistory.keep(only: Set(lineups.effective.map(\.name)))
         if changed { emitLineupChange(current) }
+    }
+
+    /// Runs `body` with the lineup settle held, so the
+    /// `space_change` after it settles and `lineup_change` follows
+    /// that event (#3821). Nests: an inner hold keeps the outer.
+    func holdingLineupSettle(_ body: () -> Void) {
+        let wasHeld = spaceHistory.lineupSettleHeld
+        spaceHistory.lineupSettleHeld = true
+        defer { spaceHistory.lineupSettleHeld = wasHeld }
+        body()
     }
 
     /// `lineup_change {name, cells, space_id}`: the current lineup's

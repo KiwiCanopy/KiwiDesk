@@ -260,6 +260,13 @@ editing here:
   beside the switch: a loop retiles and emits per Space, and a show
   on the active area takes the focus (#3821, `FocusSpacesTests` ▸
   `onePass`, `FocusSpacesTests` ▸ `seamSkipsTargetArea`).
+  A door that activates a Space and wants `lineup_change` after
+  its `space_change` runs its retile inside
+  `holdingLineupSettle`, never a flag of its own; a config load
+  settles the lineup once at its tail, and the lineup trail is
+  pruned to `lineups.effective` at settle, so a trail reader
+  settles first (#3821, `LineupTrailEdgeTests` ▸ `eventOrder`,
+  `LineupTrailEdgeTests` ▸ `reloadKeepsTheTrail`).
 - Layout algorithms are **pure functions** over that flat array —
   keep them actor-free and unit-testable; no AX or AppKit calls.
 - Display **bounds** reach layout only through

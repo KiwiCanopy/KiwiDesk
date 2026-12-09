@@ -96,6 +96,12 @@ struct LineupTrailEdgeTests {
         #expect(core.lineupHistory.left == ["Project"])
         _ = core.execute("delete_lineup", args: [.string("Project")])
         #expect(core.lineupHistory.left.isEmpty)
+        // The last delete, with none current, still leaves the
+        // trail bare for a lineup defined again under that name.
+        _ = core.execute("focus_space", args: [.string("6")])
+        #expect(core.lineupHistory.left == ["Mail"])
+        _ = core.execute("delete_lineup", args: [.string("Mail")])
+        #expect(core.lineupHistory.left.isEmpty)
         var pure = LineupHistory()
         pure.willShow("A")
         pure.settle(current: "A")
