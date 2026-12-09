@@ -151,6 +151,8 @@ struct LineupStoreTests {
         store.define(mail)
         store.rewrite { $0.removeSpace(SpaceID("1")) }
         store.rewrite { $0.removeSpace(SpaceID("2")) }
+        // Both survive the rewrite, or the check below reads nothing.
+        #expect(store.effective.map(\.name) == [work.name, mail.name])
         #expect(store.effective.allSatisfy { $0.cells.isEmpty })
     }
 }
@@ -255,6 +257,10 @@ struct LineupWriterTests {
         core.lineups.define(lineup("Mine", [slot(2, 1): "2"]))
         let reply = core.execute("delete_space", args: [.string("2")])
         #expect(reply.isSuccess)
+        #expect(
+            core.lineups.effective.map(\.name)
+                == config().lineups.map(\.name) + ["Mine"]
+        )
         for lineup in core.lineups.effective {
             #expect(lineup.cell(of: SpaceID("2")) == nil, "\(lineup.name)")
         }

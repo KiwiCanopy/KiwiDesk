@@ -138,7 +138,7 @@ struct LineupCommandTests {
             Issue.record("no lineups")
             return
         }
-        #expect(list.count == 2)
+        try #require(list.count == 2)
         guard case .object(let back) = list[0] else { return }
         #expect(back["fully_shown"] == .bool(false))
         #expect(back["partly_shown"] == .bool(false))

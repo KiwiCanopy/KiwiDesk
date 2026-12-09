@@ -55,6 +55,20 @@ struct LineupWiringTests {
         #expect(saved.lineups?.map(\.name) == ["Work"])
     }
 
+    @Test("applying a profile installs its lineups")
+    func applyInstallsStored() throws {
+        let core = makeCore()
+        var config = GuiConfig()
+        config.lineups = [try lineup("Work", "1")]
+        core.applyProfileScopedState(from: config)
+        try core.persistProfile(named: "lineups", modes: nil)
+        let saved = try core.profiles.read(name: "lineups")
+        core.applyProfileScopedState(from: GuiConfig())
+        #expect(core.lineups.stored.isEmpty)
+        core.apply(profile: saved, cause: .event)
+        #expect(core.lineups.stored.map(\.name) == ["Work"])
+    }
+
     @Test("Reset All forgets the stored and declared lineups")
     func resetForgets() throws {
         let core = makeCore()
