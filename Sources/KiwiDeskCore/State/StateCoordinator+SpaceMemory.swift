@@ -237,20 +237,21 @@ extension StateCoordinator {
     /// classification; only a departed or pocket window can carry
     /// it, so a minimize or an unfiled removal marks nothing.
     mutating func rememberClosedDeparture(_ id: WindowID) {
-        // A pocket window is in no Space; its re-show is a close
-        // return too, which a Pocket key claims (#2867).
-        if pocketPhase(of: id) != nil {
-            closedDepartures.insert(id)
-            hiddenDepartures.remove(id)
-            return
+        var departed: SpaceID?
+        if case .departed(let space)? = rememberedSpaces[id] {
+            departed = space
         }
-        guard case .departed(let space)? = rememberedSpaces[id] else {
+        // A pocketed window is in no Space; its re-show is a close
+        // return too, which a Pocket key claims (#2867).
+        guard departed != nil || pocketPhase(of: id) != nil else {
             return
         }
         closedDepartures.insert(id)
         hiddenDepartures.remove(id)
         // A close is no Desktop departure: its maximize ends (#2448).
-        if workspaces[space]?.maximized?.window == id {
+        if let space = departed,
+            workspaces[space]?.maximized?.window == id
+        {
             workspaces.withSpace(space) { $0.maximized = nil }
         }
     }

@@ -78,6 +78,30 @@ struct ArrivalKnownWindowTests {
         #expect(read(door, at: later) == .awaitingCreate)
     }
 
+    @Test("a route's stop forgets its creates")
+    func stopForgetsCreates() {
+        let door = door()
+        let created = Date()
+        door.ledger.noteCreated(mine, at: created)
+        door.ledger.isLive = false
+        door.ledger.isLive = true
+        let later = created.addingTimeInterval(WindowCreateLedger.bound)
+        #expect(read(door, at: later) == .awaitingCreate)
+    }
+
+    /// The close mark is handed in (#2867): any new stored
+    /// property, whatever its name or type, is a store the door
+    /// keeps beside the fold's and owes a ruling.
+    @Test("the door stores nothing beyond its known state")
+    func doorStoresNoClosedSet() {
+        let labels = Mirror(reflecting: ArrivalProvenanceDoor())
+            .children.compactMap(\.label)
+        #expect(
+            Set(labels) == ["ledger", "waiting", "landed", "pocketClaims"],
+            "found: \(labels)"
+        )
+    }
+
     // MARK: - The wiring
 
     private func makeCore() -> (KiwiCore, () -> Events, () -> [String]) {

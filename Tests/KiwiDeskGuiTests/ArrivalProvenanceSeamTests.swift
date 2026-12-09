@@ -105,7 +105,9 @@ struct ArrivalProvenanceSeamTests {
     }
 
     /// The close mark is the fold's, handed in (#2867): the door
-    /// keeps no closed-id store of its own beside it.
+    /// keeps no closed-id store of its own beside it. Reach: the
+    /// door's own file and these two spellings; any other stored
+    /// shape is `ArrivalKnownWindowTests` ▸ `doorStoresNoClosedSet`'s.
     @Test("the door keeps no closed set of its own")
     func noClosedSetInTheDoor() throws {
         for needle in ["closedDepartures", "Set<WindowID>"] {

@@ -821,8 +821,9 @@ editing here:
   or ledger read. A boot step's adoption answers existing on every
   host (`EventLoop.adoptsAsBootStep`). Never hold an id
   WindowServer already created, since a re-show gets no second
-  create (#2867): a close return reads new on every host and pays
-  every `settleArrival` arm but the spawn follow, the door taking
+  create (#2867): a close return reads new on every host, and
+  every provenance consumer takes it as new save the spawn follow,
+  which stays (`LaunchFollowSpawnTests`), the door taking
   the fold's `closedDepartures` mark — a pocket window's close
   included — as an input and never keeping a set of its own; any
   other id whose ledger create is at least the bound old reads

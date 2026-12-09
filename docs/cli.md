@@ -1405,8 +1405,8 @@ session restore.
 
 :::unreleased
 Its `window_created` reason is `new`, sent at once. Any other
-window macOS reported opening while KiwiDesk was running is
-`existing`, also at once.
+window macOS reported opening while KiwiDesk was running, and
+that it adopts or shows again later, is `existing`, also at once.
 :::
 
 A macOS Desktop switch thus fires a burst of `vanished`
