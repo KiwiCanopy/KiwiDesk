@@ -36,6 +36,15 @@ public indirect enum LuaValue: Sendable, Equatable {
     }
 }
 
+/// What a Swift function registered into Lua returns (#3830).
+public enum LuaReturn: Sendable, Equatable {
+    /// One value; `.none` returns nothing.
+    case value(LuaValue)
+    /// A refused call, returned as Lua's fail idiom: `nil` plus
+    /// the message, so `if r` and `r == nil` checks keep working.
+    case refused(String)
+}
+
 /// Stack push/read helpers. All functions expect to run on the
 /// thread that owns the Lua state.
 enum LuaBridge {

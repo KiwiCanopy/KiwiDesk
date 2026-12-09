@@ -201,9 +201,9 @@ struct LuaUpvalueCaptureTests {
             guard case .string(let comboText) = args.first,
                 case .functionRef(let ref) = args.dropFirst().first,
                 let combo = KeyCombo.parse(comboText)
-            else { return .none }
+            else { return .value(.none) }
             manager.bind(combo, ref: ref)
-            return .none
+            return .value(.none)
         }
         try lua.runFile(file).get()
 

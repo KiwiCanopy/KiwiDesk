@@ -52,7 +52,7 @@ struct KeybindingManagerTests {
             if case .functionRef(let ref) = args.first {
                 captured.append(ref)
             }
-            return .none
+            return .value(.none)
         }
         lua.run(
             """
@@ -106,7 +106,7 @@ struct KeybindingManagerTests {
             if case .functionRef(let r) = args.first {
                 ref = r
             }
-            return .none
+            return .value(.none)
         }
         lua.run("KiwiDesk.grab(function() error('kaput') end)")
         let combo = try #require(KeyCombo.parse("cmd+k"))
@@ -128,7 +128,7 @@ struct KeybindingManagerTests {
         var ref: Int32?
         lua.register("grab") { args in
             if case .functionRef(let r) = args.first { ref = r }
-            return .none
+            return .value(.none)
         }
         lua.run(
             "KiwiDesk.grab(function() fired = (fired or 0) + 1 end)"
@@ -168,7 +168,7 @@ struct KeybindingManagerTests {
             if case .functionRef(let r) = args.first {
                 captured.append(r)
             }
-            return .none
+            return .value(.none)
         }
         lua.run(
             """

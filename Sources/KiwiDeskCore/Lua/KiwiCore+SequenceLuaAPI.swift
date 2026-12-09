@@ -8,15 +8,18 @@ import Foundation
 extension KiwiCore {
     func registerSequenceAPI(on lua: LuaInterpreter) {
         lua.register("define_sequence") { [weak self, weak lua] args in
-            guard let self, let lua else { return .none }
+            guard let self, let lua else { return .value(.none) }
             guard let text = args.first?.stringValue,
                 let leader = KeyCombo.parse(text),
                 KeySequence.admitsLeader(leader),
                 case .table(let table) = args.dropFirst().first ?? .none
             else {
-                self.onLog("define_sequence(): expected leader and table")
                 Self.releaseRefs(in: args, lua: lua)
-                return .none
+                return Self.refusal(
+                    "define_sequence",
+                    "expected leader and table",
+                    by: self
+                )
             }
             var options: [String: LuaValue] = [:]
             if case .table(let opts)? = args.dropFirst(2).first {
@@ -43,7 +46,7 @@ extension KiwiCore {
                 in: options["layer"]?.stringValue
                     ?? KeybindingManager.defaultLayer
             )
-            return .none
+            return .value(.none)
         }
     }
 

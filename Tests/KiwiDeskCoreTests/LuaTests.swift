@@ -53,7 +53,7 @@ struct LuaTests {
         var received: [LuaValue] = []
         lua.register("set_gap") { args in
             received = args
-            return .number(99)
+            return .value(.number(99))
         }
         let result = lua.run(
             "back = KiwiDesk.set_gap(12, 'space')"
@@ -71,7 +71,7 @@ struct LuaTests {
             if case .functionRef(let ref) = args.first {
                 captured = ref
             }
-            return .none
+            return .value(.none)
         }
         lua.run(
             """
@@ -94,7 +94,7 @@ struct LuaTests {
         var rules: LuaValue = .none
         lua.register("set_rules") { args in
             rules = args.first ?? .none
-            return .table(["ok": .bool(true)])
+            return .value(.table(["ok": .bool(true)]))
         }
         lua.run(
             """

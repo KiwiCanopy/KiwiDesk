@@ -25,9 +25,9 @@ extension KiwiCore {
             guard let self,
                 let table = args.first?.stringValue,
                 let key = args.dropFirst().first?.stringValue
-            else { return .none }
+            else { return .value(.none) }
             self.reportUnknownCall(table: table, key: key)
-            return .none
+            return .value(.none)
         }
         let tables =
             ["KiwiDesk"] + APIReference.namespaces.keys.sorted()

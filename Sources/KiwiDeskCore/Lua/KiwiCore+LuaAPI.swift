@@ -71,7 +71,7 @@ extension KiwiCore {
     private func registerUIAPI(on lua: LuaInterpreter) {
         lua.register("open_settings") { [weak self] _ in
             self?.uiBridge.onOpenSettings()
-            return .none
+            return .value(.none)
         }
     }
 
@@ -87,10 +87,11 @@ extension KiwiCore {
                 case .functionRef(let ref) =
                     args.dropFirst().first ?? .none
             else {
-                self?.onLog(
-                    "bind(): expected combo and function"
+                return Self.refusal(
+                    "bind",
+                    "expected combo and function",
+                    by: self
                 )
-                return .none
             }
             // An optional third table says what the binding does
             // (#2544).
@@ -99,7 +100,7 @@ extension KiwiCore {
                 meta = KeyBindingMeta(options: options)
             }
             self.keys.bind(combo, ref: ref, meta: meta)
-            return .none
+            return .value(.none)
         }
         lua.register("define_layer") { [weak self] args in
             guard let self,
@@ -107,10 +108,11 @@ extension KiwiCore {
                 case .table(let table) =
                     args.dropFirst().first ?? .none
             else {
-                self?.onLog(
-                    "define_layer(): expected name and table"
+                return Self.refusal(
+                    "define_layer",
+                    "expected name and table",
+                    by: self
                 )
-                return .none
             }
             var bindings: [KeyCombo: Int32] = [:]
             var meta: [KeyCombo: KeyBindingMeta] = [:]
@@ -144,18 +146,19 @@ extension KiwiCore {
                 icon: icon,
                 meta: meta.filter { bindings[$0.key] != nil }
             )
-            return .none
+            return .value(.none)
         }
         registerSequenceAPI(on: lua)
         lua.register("switch_layer") { [weak self] args in
             guard let name = args.first?.stringValue else {
-                self?.onLog(
-                    "switch_layer(): expected layer name"
+                return Self.refusal(
+                    "switch_layer",
+                    "expected layer name",
+                    by: self
                 )
-                return .none
             }
             self?.keys.switchLayer(name)
-            return .none
+            return .value(.none)
         }
     }
 
@@ -177,15 +180,27 @@ extension KiwiCore {
         _ lua: LuaInterpreter
     ) {
         lua.register(luaName, in: table) { [weak self] args in
-            guard let self else { return .none }
+            guard let self else { return .value(.none) }
             let values = args.map(\.jsonValue)
             let response = self.execute(command, args: values)
             if let error = response.error {
                 let call = Self.loggedCall(command, values)
                 self.onLog("\(call): \(error)")
+                return .refused(error)
             }
-            return response.data?.luaValue ?? .none
+            return .value(response.data?.luaValue ?? .none)
         }
+    }
+
+    /// A hand-registered verb's refusal (#3830): logged as
+    /// `verb(): message`, returned to Lua as `nil, message`.
+    static func refusal(
+        _ verb: String,
+        _ message: String,
+        by core: KiwiCore?
+    ) -> LuaReturn {
+        core?.onLog("\(verb)(): \(message)")
+        return .refused(message)
     }
 
     /// A failed Lua call for the log, with the values a script's
@@ -212,13 +227,14 @@ extension KiwiCore {
                 case .functionRef(let ref) =
                     args.dropFirst().first ?? .none
             else {
-                self?.onLog(
-                    "on(): expected event name and function"
+                return Self.refusal(
+                    "on",
+                    "expected event name and function",
+                    by: self
                 )
-                return .none
             }
             self.bus.on(event, ref: ref)
-            return .none
+            return .value(.none)
         }
     }
 }

@@ -30,6 +30,22 @@ Three safety rails apply to all Lua code:
   During a config load the typo is also reported in the menu
   bar's **Config Issues** window.
 
+:::unreleased
+A refused call returns `nil` plus the refusal's message, Lua's own
+`fail` idiom, and still logs it. A success returns what its entry
+below says. This holds for every function KiwiDesk adds to Lua,
+`bind`, `on` and `exec` included:
+
+```lua
+local ok, err = KiwiDesk.set_gap_global("wide")
+if ok == nil and err then print(err) end
+```
+
+A check like `if r` or `r == nil` works as before. A call with no
+reply returns nothing on success, so test the message to tell a
+refusal from it.
+:::
+
 ## Settings app vs init.lua
 
 The Settings app stores its settings in
@@ -9629,6 +9645,11 @@ immediately. Returns the child's pid (a number), or `nil` when
 the command could not be started **or was skipped as a
 duplicate** (see `dedup`). If the config reloads before the
 command finishes, the callback is dropped silently.
+
+:::unreleased
+A missing or empty command string is refused: `nil` plus the
+message.
+:::
 
 **Output cap:** stdout and stderr are each capped at ~1 MB.
 Output beyond the cap is still read (so the child never blocks
