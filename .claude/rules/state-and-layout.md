@@ -266,7 +266,10 @@ editing here:
   settles the lineup once at its tail, and the lineup trail is
   pruned to `lineups.effective` at settle, so a trail reader
   settles first (#3821, `LineupTrailEdgeTests` ▸ `eventOrder`,
-  `LineupTrailEdgeTests` ▸ `reloadKeepsTheTrail`).
+  `LineupTrailGapTests` ▸ `holdNests`,
+  `LineupTrailEdgeTests` ▸ `reloadKeepsTheTrail`,
+  `LineupTrailEdgeTests` ▸ `deleteDrops`,
+  `LineupTrailGapTests` ▸ `nextSettlesFirst`).
 - Layout algorithms are **pure functions** over that flat array —
   keep them actor-free and unit-testable; no AX or AppKit calls.
 - Display **bounds** reach layout only through
