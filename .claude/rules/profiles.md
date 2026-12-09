@@ -355,8 +355,7 @@ change here:
   (the Keep doors: `StarterKeepTests`). So do the writers that are
   no save: `applyStandard` (the seed and the tour), the restore
   (`restoreStarter`, #3754), a claim, a
-  strip or a settle of its sets, the #3805 plan crossing
-  (`crossOwedPlan`), the shared look's re-stamps, a
+  strip or a settle of its sets, the shared look's re-stamps, a
   checklist or `shortcut.*` reach through `saveRuleReach`, and
   `saveLookReach`. A door that commits a whole draft or the whole
   live desk under a profile's name is a save and calls
@@ -472,30 +471,6 @@ change here:
   which `landingDisplay` reads too, so a gate names the screen the
   Space lands on. The #1994 net below keeps placing what no door
   pinned, on main.
-- **The frozen plan survives one release, as the upgrade's input
-  alone (#3805 ruling 4).** A profile below the crossing's format is
-  stamped `plan_owed` — each count of two or more screens where the
-  plan could place a Space — by a `ConfigMigration` step that drops
-  `main_spaces` only where it stamps no count
-  (`PlanOwedMigrationTests`). Every read of its pins at an owed count
-  sees the crossed view through `arrangement(of:in:)`
-  (`PlanDebt.crossing`: a pinned Space kept, since a pin outranked
-  the Main role; an unpinned Main-list one left to follow main; any
-  other pinned to the screen the plan gave it unless that is main),
-  and the debt ends only in the profile's pin-store doors, so any
-  writer of that count's pins ends it, the apply's own write
-  included through `crossOwedPlan`, which stands down while a synced
-  change is adopted. Drop `main_spaces` only as `plan_owed` empties,
-  in that same door, never by a byte step ahead of the adoption;
-  carry both from the file at every profile write, since no runtime
-  or draft mirror holds them (`PlanCrossingTests`,
-  `PlanCrossingApplyTests`, `PlanCrossingSeamTests`). The debt is
-  the FILE's: a profile live under `init.lua` crosses too, and a
-  desk with no profile owes nothing. When it ends is
-  `docs/design-decisions.md`'s (*The crossing ends after one
-  release*): a byte step over `SpacePlacement.positionalScreenIndex`
-  then crosses what is still owed, and the plan, the crossing and
-  this bullet are deleted.
 - **An unlisted mode in a sparse preset follows the screen.**
   `StandardLayout.mode(of:on:)` answers a space the map does not
   declare with that screen's best layout, `ScreenClass.layouts`'
@@ -2255,7 +2230,7 @@ loaded with it. The obligations:
   argument, `N#id`, `list_monitors`, `desktop_change` — through
   `KiwiCore.numberedScreens` or its `screen(numbered:)` /
   `screenNumber(of:)`, never `PositionalDisplays`**, which only
-  assigns layouts and finds main (the heal leads, `numberedPlan`,
+  assigns layouts and finds main (the heal leads,
   `ProfileComposition`, the tour, the starter), and never an index
   into the displays list (#3647, `NumberedScreenArgumentTests`).
 - **A writer of a screen order hands one covering exactly the

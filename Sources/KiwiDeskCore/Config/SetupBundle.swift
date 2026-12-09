@@ -143,7 +143,9 @@ public struct SetupBundle: Codable, Sendable, Equatable {
     /// count (#3644); no step, as `DesktopBindingsFile` 2.
     /// 61 = a bundle's `[Profile]` lists the counts the numbered
     /// plan's crossing owes (#3805).
-    public static let currentFormat = 61
+    /// 62 = a bundle's `[Profile]` has what that crossing owed
+    /// crossed in its pins and carries no debt (#3810).
+    public static let currentFormat = 62
 
     public let format: Int
 

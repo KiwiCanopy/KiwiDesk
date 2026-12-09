@@ -69,12 +69,14 @@ extension Profile {
     /// `monitor_count` is `screen_counts` (#3644,
     /// `migratingSlotsOntoCounts`), 48 it lists in `plan_owed` the
     /// counts the numbered plan's crossing still owes (#3805,
-    /// `migratingPlanOwed`).
+    /// `migratingPlanOwed`), 49 what it still owed is crossed in
+    /// the bytes and the debt dropped (#3810,
+    /// `migratingPlanCrossed`).
     /// The bump is what RUNS a step: `needsMigration`
     /// short-circuits on it, so a step reaching this shape owes one
     /// whatever it rewrites — a retired key decodes to the default
     /// and an absent leaf to the NEW default, silently, without it.
-    public static let currentFormat = 48
+    public static let currentFormat = 49
 
     /// Throws where `container`'s `format` is newer than this build
     /// reads; an absent one is 0.
