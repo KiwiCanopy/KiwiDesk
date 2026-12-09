@@ -1519,7 +1519,10 @@ editing here:
   sequence as a drain lane judged against its own tiles alone,
   through the one `shownFloatLanes`, never a union floor, which
   lets one screen's stacking plan raises on another; a screen
-  not showing a user Desktop gets no lane (#1345). Readers that
+  not showing a user Desktop gets no lane (#1345). A Desktop
+  switch, whose arrival re-lists every area and whose settle may
+  re-assert an unchanged focus, lifts them at `desktopSettle`
+  through `raiseFloatsAbove`. Readers that
   mean the focused Space alone — the per-focus gate's
   `floatLayerTargets` clause, the #2850 yield, KiwiVision's
   request — keep `floatLayerTargets` (#3826, `ShownAreaFloatRaiseTests`,

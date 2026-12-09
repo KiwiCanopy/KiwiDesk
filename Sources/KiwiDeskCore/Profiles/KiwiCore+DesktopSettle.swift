@@ -115,6 +115,12 @@ extension KiwiCore {
                 warp: true
             )
         }
+        // The switch re-listed every area's windows in arbitrary
+        // stacking, and a re-asserted focus raises nothing: lift
+        // the shown Spaces' floats here, coalesced (#3826).
+        if let anchor = focusedWindowID {
+            raiseFloatsAbove(afterFocusing: anchor)
+        }
     }
 
     /// The settle's delay, which the switch batch's bound sits

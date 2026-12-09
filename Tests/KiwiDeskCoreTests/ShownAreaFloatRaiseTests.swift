@@ -133,6 +133,24 @@ struct ShownAreaFloatRaiseTests {
         #expect(core.zOrderRaiseEchoes[WindowID(30)] != nil)
     }
 
+    /// The Desktop switch's arrival moves each area onto its Space
+    /// (`showAreaSpaces`, held by `AreaDesktopMemoryTests`); the
+    /// settle that follows is the door that lifts their floats.
+    @Test("A Desktop switch's settle lifts another area's float")
+    func desktopSettleRaisesOtherArea() async throws {
+        let core = try makeCore()
+        let areas = core.state.workspaces.placements(of: DisplayID(7))
+            .map(\.id)
+        core.state.workspaces.show(SpaceID(3), on: areas[1])
+        core.desktopMemory.lastDesktopSpace = nil
+        core.desktopSettle(ifStill: nil)
+        let task = core.deferred.task(for: .floatRaise)
+        #expect(task != nil)
+        await task?.value
+        #expect(core.zOrderRaiseEchoes[WindowID(30)] != nil)
+        #expect(core.zOrderRaiseEchoes[WindowID(40)] == nil)
+    }
+
     @Test("With no float shown, a tile's focus schedules no raise")
     func focusWithNoShownFloatIsFree() throws {
         let core = try makeCore()
