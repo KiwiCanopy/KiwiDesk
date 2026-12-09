@@ -173,6 +173,9 @@ struct DesktopMoveRehomeWiringTests {
         // not appear here.
         #expect(scope.contains("fileMembership(window, into:"))
         #expect(!scope.contains("moveWindow("))
+        // The area through the fold's own door, which reads a
+        // parked frame as no area (#3839).
+        #expect(scope.contains("in: areaPlacement(holding:"))
         // …plus the retile: with `isCurrent` the follow's
         // `switchDesktop` stands down, so nothing else reflows
         // the destination screen.
