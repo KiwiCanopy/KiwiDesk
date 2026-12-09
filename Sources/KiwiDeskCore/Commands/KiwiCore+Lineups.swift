@@ -27,7 +27,6 @@ extension KiwiCore {
                 return .fail("no lineup named \(name)")
             }
             settleLineup()
-            lineupHistory.drop(name)
             return .ok()
         }
         switch Self.parseLineup(name: name, Array(args.dropFirst())) {

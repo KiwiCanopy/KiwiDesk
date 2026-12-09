@@ -34,9 +34,9 @@ extension KiwiCore {
             return
         }
         let current = currentLineup(in: lineupReadings)
-        guard lineupHistory.settle(current: current?.lineup.name)
-        else { return }
-        emitLineupChange(current)
+        let changed = lineupHistory.settle(current: current?.lineup.name)
+        lineupHistory.keep(only: Set(lineups.effective.map(\.name)))
+        if changed { emitLineupChange(current) }
     }
 
     /// `lineup_change {name, cells, space_id}`: the current lineup's

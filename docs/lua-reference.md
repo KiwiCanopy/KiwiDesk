@@ -9624,7 +9624,8 @@ end)
 changes, to none included. Its Lua arguments are `name` (`nil`
 where none is shown), `cells` (each cell's slot key to its Space,
 empty where none is) and `space_id`, the focused Space (`""`
-where none is). It follows the switch's own `space_change`. A
+where none is). A Space or lineup verb's switch fires it after its
+own `space_change`; a switch macOS makes may fire it first. A
 `focus_spaces` call that leaves the lineup shown now as it was
 fires none, so a `space_change` callback that wants every Space
 on screen reads [get_state](#get_state)'s per-Space `shown`.

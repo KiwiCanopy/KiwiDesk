@@ -122,6 +122,17 @@ struct LineupTrailGapTests {
         #expect(run(core, "focus_lineup_last") == "Mail")
     }
 
+    @Test("next settles a break no retile has read yet")
+    func nextSettlesFirst() throws {
+        let (core, areas, _) = makeCore()
+        try #require(areas.count == 2)
+        _ = core.execute("focus_lineup", args: [.string("Mail")])
+        core.state.workspaces.show(SpaceID(6), on: areas[1])
+        // Settled, Mail is the lineup left and the step lands on
+        // it after a full circle; unsettled, Mail is current.
+        #expect(run(core, "focus_lineup_next") == "Files")
+    }
+
     @Test("a retile alone and a space_change alone each settle")
     func eachDoorSettles() throws {
         let (core, areas, _) = makeCore()
@@ -146,7 +157,8 @@ struct LineupTrailGapTests {
             else { return }
             names.append(o["name"])
         }
-        for name in ["Project", "Mail", "Files"] {
+        // Project last: its delete leaves no lineup at all.
+        for name in ["Mail", "Files", "Project"] {
             _ = core.execute("delete_lineup", args: [.string(name)])
         }
         #expect(core.lineupHistory.current == nil)

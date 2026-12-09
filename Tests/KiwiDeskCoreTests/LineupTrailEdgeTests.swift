@@ -100,7 +100,7 @@ struct LineupTrailEdgeTests {
         pure.willShow("A")
         pure.settle(current: "A")
         pure.settle(current: nil)
-        pure.drop("A")
+        pure.keep(only: ["B"])
         #expect(pure.left.isEmpty)
         #expect(pure.pick(among: ["B", "A"]) == "B")
     }
@@ -138,5 +138,11 @@ struct LineupTrailEdgeTests {
         #expect(events == 0)
         #expect(core.lineupHistory.current == "B")
         #expect(core.lineupHistory.left == left)
+        // A load that no longer declares B leaves it off the trail.
+        try #"KiwiDesk.define_lineup("A", { ["1/1"] = "1" })"#
+            .write(to: core.configURL, atomically: true, encoding: .utf8)
+        core.loadConfig()
+        #expect(core.lineupHistory.current == "A")
+        #expect(!core.lineupHistory.left.contains("B"))
     }
 }
