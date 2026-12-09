@@ -27,7 +27,7 @@ extension KiwiCore {
     /// old one on the trail and fires `lineup_change`.
     /// Stands down while a switch holds it for its `space_change`
     /// and while a config load declares its lineups one at a time;
-    /// `emitSpaceChange` and `loadConfig` settle after each.
+    /// the switch's tail and `loadConfig` settle after each.
     func settleLineup() {
         if configLoading || spaceHistory.lineupSettleHeld { return }
         if lineups.effective.isEmpty, lineupHistory.current == nil {

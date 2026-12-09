@@ -63,6 +63,15 @@ extension WorkspaceManager {
         return activeSpace(on: placement)
     }
 
+    /// The Space each placement of a connected screen shows.
+    public var shownByPlacement: [PlacementID: SpaceID] {
+        var result: [PlacementID: SpaceID] = [:]
+        for placement in placements.keys {
+            result[placement] = activeSpace(on: placement)
+        }
+        return result
+    }
+
     /// All spaces currently visible across placements.
     public var visibleSpaces: Set<SpaceID> {
         var result: Set<SpaceID> = []

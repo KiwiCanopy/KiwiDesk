@@ -260,6 +260,12 @@ editing here:
   beside the switch: a loop retiles and emits per Space, and a show
   on the active area takes the focus (#3821, `FocusSpacesTests` ▸
   `onePass`, `FocusSpacesTests` ▸ `seamSkipsTargetArea`).
+  A switch that leaves the active Space and every area's shown
+  Space as they were emits no `space_change`. That gate stays in
+  `switchSpace`, never in `emitSpaceChange`, whose other callers
+  announce a change to something else, and it skips the event
+  alone: the retile, the history visit and the lineup settle still
+  run (#3845, `UnchangedSwitchEventTests`).
   A door that activates a Space and wants `lineup_change` after
   its `space_change` runs its retile inside
   `holdingLineupSettle`, never a flag of its own; a config load

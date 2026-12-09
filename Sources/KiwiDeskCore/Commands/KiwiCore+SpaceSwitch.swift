@@ -20,7 +20,9 @@ extension KiwiCore {
     /// are Spaces of other areas `focus_spaces` shows in the same
     /// pass (#3821); one on no connected area, or whose area the
     /// pass already shows, the target's included, is skipped, so
-    /// none can take the focus.
+    /// none can take the focus. A switch that leaves the active
+    /// Space and every area's shown Space as they were emits no
+    /// `space_change` (#3845); the rest of it runs all the same.
     func switchSpace(
         to space: SpaceID,
         warp: Bool,
@@ -34,6 +36,10 @@ extension KiwiCore {
         let priorFrontmost = frontmostPIDProvider?()
         let priorScreen = focusedScreen
         tiler.meter.noteSpaceSwitch()  // #1508
+        // Ahead of `ensureSpace`, which activates a first Space (#3845).
+        let priorActive = state.workspaces.activeSpace
+        let priorShown = state.workspaces.shownByPlacement
+        var shownChanged = true
         // A first visit to an undeclared id gets its screen ahead
         // of the slide's read, so it slides too (#1994), pinned where
         // it was made (#3805).
@@ -44,7 +50,7 @@ extension KiwiCore {
             step: step,
             scrolled: scrolled
         )
-        // Its retile settles no lineup: `emitSpaceChange` does, so
+        // Its retile settles no lineup: the tail below does, so
         // `lineup_change` follows `space_change` (#3821).
         holdingLineupSettle {
             state.workspaces.activate(space)
@@ -60,6 +66,9 @@ extension KiwiCore {
                 else { continue }
                 state.workspaces.show(other, on: area)
             }
+            shownChanged =
+                state.workspaces.activeSpace != priorActive
+                || state.workspaces.shownByPlacement != priorShown
             logSpaceContents(space)
             spaceSwitchRetile(asSwitch: true, slide: slide)
             // Floats and sticky windows come back above the
@@ -84,7 +93,13 @@ extension KiwiCore {
             if next == nil { _ = stampZOrderRaise([], excluding: nil) }
             raiseFloatsAndSticky(thenFocus: next, emptyHandOff: handOff)
         }
-        emitSpaceChange()
+        if shownChanged {
+            emitSpaceChange()
+        } else {
+            // A lineup can change where no Space does (#3845).
+            noteSpaceVisits()
+            settleLineup()
+        }
         scheduleSpaceSettle(
             space,
             priorFrontmost: priorFrontmost

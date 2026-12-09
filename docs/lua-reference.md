@@ -391,6 +391,11 @@ stays in its area: the listed space there takes it, and with none
 listed there the focus stays where it is. Only the focused
 space's area plays the [Space transition](#set_space_transition).
 
+:::unreleased
+A call that changes nothing on screen, focus included, sends no
+`space_change` event.
+:::
+
 It refuses a list naming an unknown space, two spaces in one
 area, a space on no connected screen, or a focus it does not
 list, and switches nothing.
@@ -451,8 +456,9 @@ take nothing.
 
 **Does:** `focus_lineup` shows the lineup: each cell's Space in
 its area, in one switch, as [focus_spaces](#focus_spaces) does —
-one layout pass, one `space_change` event and one visit on each
-trail of the [Space history](#set_space_history). An area the
+one layout pass, one `space_change` event, or none where nothing
+changes on screen, and one visit on each trail of the
+[Space history](#set_space_history). An area the
 lineup names no cell for keeps what it shows, and a cell whose
 Space no longer lays out in its area does nothing. The focus goes
 to the lineup's `focus` cell, and on another screen the pointer
@@ -9625,13 +9631,18 @@ end)
 | `layer_change` | `from`, `to` (layer names, `default` included; fires only when the layer actually changed) |
 
 :::unreleased
+A `focus_space`, `focus_spaces` or lineup switch that leaves the
+focused Space and every Space on screen as they were fires no
+`space_change`.
+
 `lineup_change` fires when the
 [lineup shown now](#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)
 changes, to none included. Its Lua arguments are `name` (`nil`
 where none is shown), `cells` (each cell's slot key to its Space,
 empty where none is) and `space_id`, the focused Space (`""`
 where none is). A Space or lineup verb's switch fires it after its
-own `space_change`; a switch macOS makes may fire it first. A
+own `space_change`, or alone where nothing changes on screen; a
+switch macOS makes may fire it first. A
 `focus_spaces` call that leaves the lineup shown now as it was
 fires none, so a `space_change` callback that wants every Space
 on screen reads [get_state](#get_state)'s per-Space `shown`.
