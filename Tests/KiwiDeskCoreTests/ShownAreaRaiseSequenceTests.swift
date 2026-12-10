@@ -10,7 +10,8 @@ import Testing
 /// judged against the tiles of the Space it renders on. Split at the
 /// file ceiling: `+HandBack` holds the focus the raise hands back and
 /// the Desktop settle, `+EmptySwitch` the switch with no focus,
-/// `+Passes` which pass a float rides and what leaving a tile owes.
+/// `+Passes` which pass a float rides and what leaving a tile owes,
+/// `+Doors` a key that moved ahead of the focus command.
 @Suite("Shown areas' raise sequence (#3826)", .serialized)
 @MainActor
 struct ShownAreaRaiseSequenceTests {
@@ -33,6 +34,8 @@ struct ShownAreaRaiseSequenceTests {
         )
         let server = FakeWindowServer(order: order.map(WindowID.init))
         core.zOrderMachine = server.machine
+        // A moving plane owes the raise to a rest `settle` can't see.
+        core.tiler.animation.isEnabled = false
         let size = CGSize(width: 3440, height: 1440)
         let display = Display(
             id: DisplayID(7),

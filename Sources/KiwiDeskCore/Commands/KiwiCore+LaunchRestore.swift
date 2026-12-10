@@ -4,7 +4,8 @@ import Foundation
 /// Every machine touch the app verbs make — both branches of
 /// `launch` — in one place, so a test can state the world and
 /// record what the command did to it (#673). `new_window`
-/// brings its app forward through the same `activate` (#1518).
+/// brings its app forward through the same `activate` (#1518), as
+/// an empty switch's hand-off does (#3826).
 ///
 /// A bundle rather than separate properties on `KiwiCore`: they
 /// are one feature's seams, always substituted together, and the

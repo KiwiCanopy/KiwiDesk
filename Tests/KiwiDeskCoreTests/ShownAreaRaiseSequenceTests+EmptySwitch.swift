@@ -109,6 +109,7 @@ extension ShownAreaRaiseSequenceTests {
         try await settle(core)
         try #require(server.raised == [Self.laneFloat])
         #expect(activated.isEmpty)
+        #expect(core.zOrderRaiseEchoes[Self.laneTile] == nil)
     }
 
     /// An older raise still draining would lift floats this switch

@@ -93,6 +93,15 @@ extension KiwiCore {
         }
     }
 
+    /// Whether a shown Space beside the active one draws a float,
+    /// sticky ones included: `shownSpacesHoldFloat` at raise time,
+    /// where the WindowServer read is paid anyway.
+    func shownSpacesDrawFloat() -> Bool {
+        shownFloatSpaces().contains { space in
+            shownFloats(of: space).contains(where: floatIsDrawn)
+        }
+    }
+
     /// The Spaces shown beside the active one — in another area or
     /// on another screen — by id, each on a screen showing a user
     /// Desktop: a raise on a full-screen Space's screen would switch

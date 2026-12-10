@@ -76,13 +76,9 @@ extension KiwiCore {
     func emptySwitchHandOff(yielding: Bool = true) -> EmptySwitchHandOff {
         let shown = frontmostPIDProvider?()
         let front = keyAppPID()
-        let visible = state.workspaces.visibleSpaces
         let window = state.workspaces.lastFocused.flatMap { id in
-            guard let window = state.windows[id], window.pid == front,
-                let space = state.renderSpace(of: window),
-                visible.contains(space)
-            else { return nil as WindowID? }
-            return id
+            state.windows[id]?.pid == front && isOnShownSpace(id)
+                ? id : nil
         }
         return EmptySwitchHandOff(
             yields: yielding && emptySwitchOwesYield(),
@@ -90,6 +86,13 @@ extension KiwiCore {
             front: front,
             lentTo: frontIsLent(shown) ? shown : nil
         )
+    }
+
+    private func isOnShownSpace(_ id: WindowID) -> Bool {
+        guard let window = state.windows[id],
+            let space = state.renderSpace(of: window)
+        else { return false }
+        return state.workspaces.visibleSpaces.contains(space)
     }
 
     /// Pays `handOff` once `raised` landed: the desktop takes the
@@ -116,9 +119,11 @@ extension KiwiCore {
         } else if !lent {
             return
         }
-        // Neither may switch the Desktop (#1345).
+        // Neither may switch the Desktop (#1345), nor the window hold
+        // the key where a newer switch stashed it (#463).
         if let window = handOff.window {
-            guard !raiseCrossesDesktops(window) else { return }
+            guard !raiseCrossesDesktops(window), isOnShownSpace(window)
+            else { return }
             raiseWindow(window)
             zOrderRaiseEchoes[window] = wallClock()
         } else if let app = handOff.front,

@@ -205,10 +205,9 @@ extension KiwiCore {
     /// absent with it: it must follow the retile this twin does
     /// not own, and neither arm lands on a Space it un-stashes —
     /// the paid arrival rides a native Desktop reveal, the other
-    /// arm's Space is already shown (#1727). Where the key moves,
-    /// the per-focus raise is owed here: the activate makes the
-    /// window the Space's focus already, so `focusWindow` sees no
-    /// change (#3826). A window with no
+    /// arm's Space is already shown (#1727). Where the key leaves
+    /// another area's tile, `focusWindow` owes the per-focus raise
+    /// (#3826). A window with no
     /// focus to keep or a Space to un-stash taking `followSwitch`
     /// (#2888). The #463 dropped-activate
     /// SETTLE is deliberately absent on both: the paid arrival
@@ -229,12 +228,8 @@ extension KiwiCore {
         warp: Bool = true
     ) {
         let priorScreen = focusedScreen
-        let key = state.workspaces.lastFocused
         state.workspaces.activate(destination)
         if focusWindow(window, refocusRetile: false, warp: false) {
-            if key != window {
-                raiseFloatsAbove(afterFocusing: window, leaving: key)
-            }
             // The screen handoff as `followSwitch`'s (#2548); hover
             // passes false, its pointer being the cause.
             if warp {

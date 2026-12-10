@@ -177,7 +177,13 @@ extension KiwiCore {
             let priorFrontmost = frontmostPIDProvider?()
             // The moved window would keep macOS focus while
             // stashed offscreen; refocus the current space.
-            focusWindow(next, refocusRetile: false, warp: true)
+            // The filing moved the state focus already (#3826).
+            focusWindow(
+                next,
+                refocusRetile: false,
+                warp: true,
+                leaving: held
+            )
             // Arm the settle that re-raises `next` once when the
             // moved window's app provably kept frontmost. Only a
             // move that held key focus can leave that hazard;

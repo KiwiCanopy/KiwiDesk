@@ -39,18 +39,13 @@ extension KiwiCore {
         // A raise starting now supersedes one scheduled or owed.
         deferred.cancel(.floatRaise)
         floatRaiseDebt.owed = nil
-        // Read ahead of the hand-back, which moves the key window.
         let key = state.workspaces.lastFocused
-        let owesAnother =
-            focused.map { keyLeavingOwesFloatRaise(key, to: $0) } ?? false
         let passes = floatRaisePasses(excluding: focused)
         guard !passes.isEmpty else {
             if let focused {
-                handBackFocus(to: focused, owesAnother: owesAnother)
+                focusWindow(focused, refocusRetile: false, warp: false)
             }
             if let emptyHandOff {
-                // An older raise would lift what this switch stashed.
-                _ = zOrderRaiseGeneration.bump()
                 payEmptySwitch(emptyHandOff, raised: [])
             }
             return
@@ -74,10 +69,10 @@ extension KiwiCore {
             self.landFloatRaise(
                 thenFocus: focused,
                 generation: generation,
-                owesAnother: owesAnother
+                from: key
             )
-            // Not generation-bound: a newer switch read the front app
-            // this raise changed, so only this one can give it back.
+            // Not generation-bound: a tiled restore's bump would leave
+            // the front with the raised float's app.
             if let emptyHandOff {
                 self.payEmptySwitch(emptyHandOff, raised: raised)
             }
@@ -98,14 +93,13 @@ extension KiwiCore {
     /// the anchor's overlays as its reorder event would — a float
     /// landing directly under the frontmost window separates the
     /// window from its ring, and that float's event re-stacks only
-    /// its own (#2284). A stale sequence does neither. Where it
-    /// `owesAnother`, the raise follows the hand-back: the window
-    /// that held the key stood over its Space's floats until then
-    /// (#3826).
+    /// its own (#2284). A stale sequence does neither, nor one whose
+    /// key, `key` as it started, moved elsewhere meanwhile: that
+    /// focus's follow is still due (#3826).
     func landFloatRaise(
         thenFocus focused: WindowID?,
         generation: Int,
-        owesAnother: Bool = false
+        from key: WindowID?
     ) {
         guard generation == zOrderRaiseGeneration.value else {
             return
@@ -113,19 +107,11 @@ extension KiwiCore {
         // The anchor, not `activeSpace?.focused`: a sticky
         // traveler homed elsewhere is never that slot (#1727).
         guard let focused, focused == focusedWindowID else { return }
-        handBackFocus(to: focused, owesAnother: owesAnother)
+        let holder = state.workspaces.lastFocused
+        guard holder == nil || holder == key || holder == focused
+        else { return }
+        focusWindow(focused, refocusRetile: false, warp: false)
         windowServer.restack(focused)
-    }
-
-    /// A refused focus (#1345) leaves the key where it was, so a raise
-    /// owed behind it would owe itself again for good.
-    private func handBackFocus(to focused: WindowID, owesAnother: Bool) {
-        let landed = focusWindow(
-            focused,
-            refocusRetile: false,
-            warp: false
-        )
-        if landed, owesAnother { scheduleFloatRaise(for: focused) }
     }
 
     /// The #412 raise a Space LANDING owes once its own retile
@@ -145,8 +131,9 @@ extension KiwiCore {
     /// float echoes are reverted (`zOrderRaiseEchoes`), so the
     /// ring stays on the focused tiled window while the floats keep
     /// their z-order above it. Called for a genuine (non-echo)
-    /// focus report and for a commanded focus change (#2284), never
-    /// for the hand-back, which would re-trigger it. An EFFECTIVE
+    /// focus report and for a commanded focus change (#2284), and
+    /// for a hand-back only where it moves the key off another area
+    /// (#3826), or it would re-trigger itself. An EFFECTIVE
     /// float needs no raise over itself (#1286), so its focus owes
     /// one only for the area `key` leaves.
     ///
@@ -161,7 +148,7 @@ extension KiwiCore {
     /// no-ops and a tiled-sticky traveler still counts (#1727).
     /// `key` is the window the focus came from: a float that took it
     /// off a shown Space's tile owes that Space's floats a raise
-    /// (#3826).
+    /// (#3826); nil means the key did not move.
     func raiseFloatsAbove(
         afterFocusing id: WindowID,
         leaving key: WindowID? = nil
@@ -174,19 +161,17 @@ extension KiwiCore {
             : floatLayerTargets().contains(where: floatIsDrawn)
                 || shownSpacesHoldFloat()
         guard owes else { return }
-        scheduleFloatRaise(for: id)
-    }
-
-    /// The coalesced raise behind `raiseFloatsAbove` and a hand-back
-    /// that owes one, which a focused float may hold (#3826).
-    private func scheduleFloatRaise(for id: WindowID) {
         // This focus supersedes a raise owed to an earlier one.
         floatRaiseDebt.owed = nil
         deferred.schedule(.floatRaise, after: .milliseconds(50)) {
             [weak self] in
             guard let self else { return }
             guard id == self.focusedWindowID else {
-                self.raiseFloatsForFocusedFloat()
+                // Not while the key is elsewhere, its follow still
+                // due: the hand-back would take it (#3826).
+                if self.focusedWindowID == self.state.workspaces.lastFocused {
+                    self.raiseFloatsForFocusedFloat()
+                }
                 return
             }
             if self.tiledPlaneMoving {

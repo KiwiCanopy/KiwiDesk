@@ -52,21 +52,18 @@ extension KiwiCore {
     /// The raise a focused float's own focus never schedules, since
     /// it needs none for itself: tiles lifted ahead of it still stand
     /// over the other floats (#2985). True when the focus is a float,
-    /// which takes the raise now or owes it to the plane's rest. Not
-    /// while the key is already elsewhere, its follow still due: the
-    /// hand-back would take it from there (#3826). A
+    /// which takes the raise now or owes it to the plane's rest. A
     /// Space with no tile has no plane to lift the floats over, as in
     /// floating mode (#1286), save where another shown Space's floats
     /// ride the same raise (#3826).
     @discardableResult
     func raiseFloatsForFocusedFloat() -> Bool {
         guard let focus = focusedWindowID,
-            focus == state.workspaces.lastFocused,
             isEffectiveFloatOnActiveSpace(focus)
         else { return false }
         guard let space = activeSpace,
             !floatRaiseFloor(of: space, excluding: focus).isEmpty
-                || shownSpacesHoldFloat()
+                || shownSpacesDrawFloat()
         else { return true }
         if tiledPlaneMoving {
             floatRaiseDebt.owed = focus

@@ -31,7 +31,7 @@ struct FloatRaiseLandingWiringTests {
             in: "KiwiCore+ZOrderFloats.swift",
             under: "Commands"
         )
-        let focus = landing.range(of: "handBackFocus(to: focused,")
+        let focus = landing.range(of: "focusWindow(focused,")
         let restack = landing.range(of: "windowServer.restack(focused)")
         #expect(focus != nil)
         #expect(restack != nil)

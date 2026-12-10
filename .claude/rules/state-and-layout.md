@@ -1531,7 +1531,15 @@ editing here:
   `ShownAreaRaiseSequenceTests` ▸
   `leavingTheOnlyTileRaisesAfterwards`, `floatClickPaysTheAreaLeft`),
   scheduled only where that focus landed: a refused one leaves the
-  key and would owe itself for good (`refusedHandBackEnds`). Where
+  key and would owe itself for good (`refusedHandBackEnds`).
+  `focusWindow` and the focus report alone decide that debt, so a
+  door adds no raise of its own (`hoverPaysTheAreaLeft`); one that
+  moved `lastFocused` ahead of its focus command hands `focusWindow`
+  the window it left as `leaving` (`moveIntoAShownAreaLifts`);
+  a move that empties the active Space yields to the desktop and
+  lifts nothing, so that float waits for the next focus. A landing
+  takes no focus back from a key that moved while the raise ran
+  (`runningRaiseLeavesANewerKey`). Where
   the focus moved ahead of the raise, the shown passes name it as
   their `front` and wait for it (`followWaitsForTheKey`). A raised
   float's report is an echo, so its Space keeps the focus it
@@ -1542,8 +1550,10 @@ editing here:
   area, and a re-asserted focus raises nothing, so the settle, and a
   return focus paid after it, lift them through the one
   `raiseFloatsAtSettle` — only where the settle re-asserted the focus
-  or the active Space holds none, since the hand-back would undo a
-  stand-down (`settleStandsDown`, `settleOnAnEmptySpaceLifts`). An
+  or the active Space has no focus anchor, since the hand-back would
+  undo a stand-down (`settleStandsDown`, `settleOnAnEmptySpaceLifts`);
+  under a sticky visitor the other areas' floats wait for the next
+  focus (`settleUnderAVisitorRaisesNothing`). An
   empty switch's hand-off never activates an app whose windows are on
   another Desktop (#1345, `crossingHandBackIsDropped`).
   Readers that mean the focused Space alone — the per-focus gate's

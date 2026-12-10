@@ -223,7 +223,7 @@ struct ZOrderScrollingRestoreTests {
     @Test("A superseded drain stops waiting")
     func supersededStopsWaiting() {
         let server = FakeWindowServer(order: ids([1, 3, 4]))
-        // Current at the drain's opening guard, stale within the wait.
+        // Current as the wait starts, stale within it.
         server.currentUntilClock = 0.03
         let drain = server.restoreDrain(
             ids([3]),
