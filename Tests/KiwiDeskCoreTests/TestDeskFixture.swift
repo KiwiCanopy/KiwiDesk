@@ -9,14 +9,16 @@ import Foundation
 /// `scripts/test-desk regen` rewrites them.
 ///
 /// Six Spaces, one layout each, so one desk reaches every layout.
-/// No profile names a real screen: each is its screen count's
-/// default, matched on any host with that many screens.
+/// No profile names a real screen: `machine.json` makes each its
+/// screen count's default (#3648), so it loads on any host with
+/// that many screens.
 enum TestDeskFixture {
-    /// `Tests/KiwiDeskCoreTests/TestDesk/config`, excluded from the
-    /// target in `Package.swift` and read by path.
-    static let configDirectory = URL(fileURLWithPath: #filePath)
+    /// `Tests/KiwiDeskCoreTests/TestDesk`, its `config` and
+    /// `machine` folders, excluded from the target in
+    /// `Package.swift` and read by path.
+    static let root = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()
-        .appendingPathComponent("TestDesk/config")
+        .appendingPathComponent("TestDesk")
 
     static let spaces: [SpaceID] = (1...6).map { SpaceID("\($0)") }
 
@@ -74,18 +76,25 @@ enum TestDeskFixture {
         )
     }
 
-    /// Writes the desk into `config`; `machine` takes the files
-    /// the stores split off for this Mac, which the desk omits.
-    /// Main actor for `ProfileManager`: a few small file writes.
+    /// Writes the desk's `config` and `machine` folders into `root`.
+    /// The machine file names the per-count defaults alone, no
+    /// Desktop stamp. Main actor for `ProfileManager`: a few small
+    /// file writes.
     @MainActor
-    static func write(config: URL, machine: URL) throws {
+    static func write(into root: URL) throws {
+        let config = TestDesk.configDirectory(under: root)
+        let machine = TestDesk.machineDirectory(under: root)
         try GuiConfigStore(directory: config, machine: machine)
             .save(guiConfig())
         let manager = ProfileManager(
             directory: config.appendingPathComponent("profiles")
         )
+        manager.machine = MachineConfigStore(directory: machine)
         for profile in profiles() {
             try manager.write(profile)
+            for count in profile.screenCounts {
+                try manager.setDefault(name: profile.name, count: count)
+            }
         }
         try initLua.write(
             to: config.appendingPathComponent("init.lua"),

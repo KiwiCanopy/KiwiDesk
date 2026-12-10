@@ -16,7 +16,7 @@ struct TestDeskFixtureTests {
         == "1"
     private static let hint = "run scripts/test-desk regen"
 
-    /// Every file the desk carries, relative to its config folder.
+    /// Every file the desk carries, relative to its root.
     private static func files(under root: URL) throws -> [String] {
         let walk = FileManager.default.enumerator(atPath: root.path)
         var found: [String] = []
@@ -36,30 +36,21 @@ struct TestDeskFixtureTests {
         let base = testTemporaryDirectory.appendingPathComponent(
             "test-desk-\(UUID().uuidString)"
         )
-        let config = base.appendingPathComponent("config")
-        try TestDeskFixture.write(
-            config: config,
-            machine: base.appendingPathComponent("machine")
-        )
-        return config
+        try TestDeskFixture.write(into: base)
+        return base
     }
 
     @Test("the checked-in desk is the stores' bytes")
     @MainActor
     func desksMatch() throws {
-        let checkedIn = TestDeskFixture.configDirectory
+        let checkedIn = TestDeskFixture.root
         if Self.regen {
             try? FileManager.default.removeItem(at: checkedIn)
-            try TestDeskFixture.write(
-                config: checkedIn,
-                machine: testTemporaryDirectory.appendingPathComponent(
-                    "test-desk-discard-\(UUID().uuidString)"
-                )
-            )
+            try TestDeskFixture.write(into: checkedIn)
         }
         let built = try Self.fresh()
         let names = try Self.files(under: built)
-        #expect(names.contains("gui.json"), "the build writes a desk")
+        #expect(names.contains("config/gui.json"), "the build writes a desk")
         #expect(
             try Self.files(under: checkedIn) == names,
             "the desk's files differ; \(Self.hint)"
@@ -81,7 +72,7 @@ struct TestDeskFixtureTests {
         .disabled(if: regen)
     )
     func filesAreCurrent() throws {
-        let root = TestDeskFixture.configDirectory
+        let root = TestDesk.configDirectory(under: TestDeskFixture.root)
         let gui = try Data(contentsOf: root.appendingPathComponent("gui.json"))
         #expect(!ConfigMigration.needsMigration(gui))
         let config = try JSONDecoder().decode(GuiConfig.self, from: gui)
@@ -100,6 +91,34 @@ struct TestDeskFixtureTests {
             #expect(!ConfigMigration.needsMigration(data), "\(name)")
             let profile = try decoder.decode(Profile.self, from: data)
             #expect(profile.format == Profile.currentFormat, "\(name)")
+        }
+    }
+
+    /// Off on a regeneration, as above.
+    @Test(
+        "each profile loads on unknown screens of its count",
+        .disabled(if: regen)
+    )
+    @MainActor
+    func profilesMatchByCount() {
+        let root = TestDeskFixture.root
+        let manager = KiwiCore.makeProfileManager(
+            TestDesk.configDirectory(under: root),
+            TestDesk.machineDirectory(under: root)
+        )
+        for (name, screens) in [
+            ("Test", ["Host:1512x982"]),
+            ("Test Dual", ["Host:1512x982", "Other:1920x1080"]),
+        ] {
+            guard
+                case .countDefault(let profile) = manager.match(
+                    fingerprints: screens
+                )
+            else {
+                Issue.record("\(name) is no count default")
+                continue
+            }
+            #expect(profile.name == name)
         }
     }
 }

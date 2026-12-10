@@ -3,8 +3,8 @@ description: Launch a scratch KiwiDesk bundle against the in-repo test desk (Tes
 argument-hint: "[up <bundle.app> | windows <n> | cli <args> | down | regen]"
 ---
 
-The test desk is a config folder checked into the repo
-(`Tests/KiwiDeskCoreTests/TestDesk/config`) and the `KIWIDESK_HOME` QA lever
+The test desk is a config folder and a machine folder checked into
+the repo (`Tests/KiwiDeskCoreTests/TestDesk`) and the `KIWIDESK_HOME` QA lever
 (#3121). With `KIWIDESK_HOME=<root>` set, a KiwiDesk process reads
 `<root>/config` as its config folder and `<root>/machine` as its
 machine folder, so the socket, the snapshots and the migration
@@ -21,12 +21,14 @@ KiwiVision appearance debt, which only one instance owns at a time.
 - `gui.json`: Spaces 1–6, BSP · Scrolling · Stack · Monocle · Grid ·
   Floating, and the default shortcuts.
 - `profiles/Test.json` and `profiles/Test Dual.json`: the one-screen
-  and two-screen defaults. Neither names a real screen, so each is
-  matched by screen count on any host. A two-screen check adds a
-  virtual screen with the `extra-screen` skill.
+  and two-screen defaults. Neither names a real screen, so each
+  loads as its screen count's default on any host. A two-screen
+  check adds a virtual screen with the `extra-screen` skill.
 - `init.lua`, which declares nothing, so `gui.json` owns the desk.
-- No machine files. `machine.json` and `bindings.json` are keyed by
-  Desktop stamps that only one Mac minted.
+- `machine/machine.json`, which names those two defaults and nothing
+  else; without it no profile loads on its own and the desk boots
+  into the Standard Spaces (#3648). Never add a Desktop memory or a
+  `bindings.json`: both are keyed by stamps only one Mac minted.
 
 ## Drive it
 

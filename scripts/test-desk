@@ -19,7 +19,7 @@
 set -uo pipefail
 EXE="Contents/MacOS/KiwiDesk"
 HERE="$(cd "$(dirname "$0")/.." && pwd -P)"
-FIXTURE="$HERE/Tests/KiwiDeskCoreTests/TestDesk/config"
+FIXTURE="$HERE/Tests/KiwiDeskCoreTests/TestDesk"
 SUITE="com.kiwicanopy.kiwidesk.testdesk"
 LABEL="org.kiwidesk.KiwiDesk"
 POINTER="${TMPDIR:-/tmp}/kiwidesk-test-desk.root"
@@ -87,8 +87,8 @@ up)
     ROOT="/tmp/kd-desk-$(id -u)"
     [ "${3:-}" = "--root" ] && ROOT="${4:?root}"
     [ -e "$ROOT" ] && die "$ROOT exists; remove it or pass --root"
-    mkdir -p "$ROOT/machine" && cp -R "$FIXTURE" "$ROOT/config" \
-        || exit 1
+    mkdir -p "$ROOT" && cp -R "$FIXTURE/config" "$FIXTURE/machine" \
+        "$ROOT/" || exit 1
     ROOT="$(cd "$ROOT" && pwd -P)"
     PREV="$(running)"
     was=0; pgrep -xq TextEdit && was=1

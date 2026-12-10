@@ -1,0 +1,10 @@
+{
+  "default_profile" : {
+    "1" : "test-desk-1",
+    "2" : "test-desk-2"
+  },
+  "desktop_spaces" : {
+
+  },
+  "format" : 4
+}
