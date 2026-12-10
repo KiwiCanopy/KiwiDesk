@@ -873,7 +873,9 @@ holds the secondary-switch decision including its nil case.
 - **A writer that renames, deletes or merges a Space or an area,
   or forgets a screen count, rewrites the lineups' cells in the same
   write (#3821 rulings 16, 17)**, so a Space keeps at most one cell
-  and no cell names a gone Space or area: the live store through
+  and no cell names a gone Space or area, nor the stored `focus` a
+  gone cell — it moves with a merged area and is cleared with a
+  dropped cell, never passed on (ruling 23): the live store through
   `LineupStore.rewrite`, which reaches the stored and the declared
   lineups alike, and the files through `GuiConfig`'s rename, remove,
   restore and `apply(_ remap:)`, `Profile.unpinUnlisted`,

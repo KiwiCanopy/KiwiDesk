@@ -58,7 +58,8 @@ extension KiwiCore {
     }
 
     /// A lineup from Lua's `{["2/1"] = "1", ["2/2#1"] = "4"}` and an
-    /// optional `{icon = …}`: full slot keys, one screen count.
+    /// optional `{icon = …, focus = "2/2#1"}`: full slot keys, one
+    /// screen count.
     static func parseLineup(
         name: String,
         _ args: [JSONValue]
@@ -80,25 +81,34 @@ extension KiwiCore {
             cells[slot] = SpaceID(space)
         }
         var icon: String?
+        var focus: ScreenSlotKey?
         if args.count > 1 {
             guard let opts = tableArg(args[1]) else {
                 return fail("expected an options table")
             }
             for (key, value) in opts {
-                guard key == "icon" else {
+                switch key {
+                case "icon":
+                    guard let symbol = value.stringValue else {
+                        return fail("expected a symbol name for icon")
+                    }
+                    icon = symbol
+                case "focus":
+                    guard let raw = value.stringValue,
+                        let slot = ScreenSlotKey(parsing: raw)
+                    else { return fail("expected a cell for focus") }
+                    focus = slot
+                default:
                     return fail("not an option: \(key)")
                 }
-                guard let symbol = value.stringValue else {
-                    return fail("expected a symbol name for icon")
-                }
-                icon = symbol
             }
         }
         let count = cells.keys.map(\.count).min() ?? 0
         if let problem = Lineup.problem(
             name: name,
             count: count,
-            cells: cells
+            cells: cells,
+            focus: focus
         ) {
             return fail(problem)
         }
@@ -107,7 +117,8 @@ extension KiwiCore {
                 name: name,
                 icon: icon,
                 count: count,
-                cells: cells
+                cells: cells,
+                focus: focus
             )
         else { return fail("not a lineup") }
         return .success(lineup)

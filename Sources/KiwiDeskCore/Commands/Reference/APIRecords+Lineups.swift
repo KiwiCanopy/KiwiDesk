@@ -16,8 +16,8 @@ extension APIReference {
             .text("name")
         ),
         "focus_lineup": APIRecord(
-            "Shows a lineup: one Space in each area it names, in one "
-                + "switch; the focus stays in its area.",
+            "Shows a lineup, one Space per area, in one switch; "
+                + "the focus goes to its focus area or stays.",
             .text("name")
         ),
         "focus_lineup_next": APIRecord(

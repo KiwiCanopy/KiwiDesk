@@ -416,13 +416,16 @@ for this session, or replaces the one of its name; a name is
 case-sensitive and names one lineup. Each cell's key is the area's
 full slot, `"C/N"` for Screen N of C screens, or `"C/N#id"` for
 one of its areas, as [list_monitors](#list_windows)' `areas[].slot`
-prints it; its value is a Space. The only option is `icon`, an SF
-Symbol name.
+prints it; its value is a Space. The options are `icon`, an SF
+Symbol name, and `focus`, the key of the cell whose area takes the
+focus when the lineup shows; without it the focus stays in the
+area it is in.
 
 It refuses an empty name, cells at two screen counts, a Space in
 two cells, a key that is no slot, a value that is no Space, an
-empty table, an options value that is no table, an unknown option
-and an `icon` that is no name. `delete_lineup` refuses a name no
+empty table, an options value that is no table, an unknown option,
+an `icon` that is no name and a `focus` that is none of its cells.
+`delete_lineup` refuses a name no
 lineup has.
 
 Like the other declarations, a lineup lasts the session: each
@@ -435,7 +438,7 @@ still match where their Spaces lay out, and the one shown.
 
 ```lua
 KiwiDesk.define_lineup("Work", { ["2/1"] = "mail", ["2/2#1"] = 4 },
-    { icon = "briefcase" })
+    { icon = "briefcase", focus = "2/2#1" })
 KiwiDesk.delete_lineup("Work")
 ```
 :::
@@ -451,10 +454,12 @@ its area, in one switch, as [focus_spaces](#focus_spaces) does —
 one layout pass, one `space_change` event and one visit on each
 trail of the [Space history](#set_space_history). An area the
 lineup names no cell for keeps what it shows, and a cell whose
-Space no longer lays out in its area does nothing. The focus stays
-in its area: the lineup's Space there takes it, and where the
-lineup names none there the focus stays where it is. Afterwards
-each area still switches on its own.
+Space no longer lays out in its area does nothing. The focus goes
+to the lineup's `focus` cell. With no `focus`, or while that cell
+does nothing, it stays in its area: the lineup's Space there takes
+it, and where the lineup names none there the focus stays where it
+is. Afterwards each area still switches on its own. To pick the
+focus for one call, use [focus_spaces](#focus_spaces).
 
 `focus_lineup_next` and `focus_lineup_previous` show the next or
 previous lineup in definition order, from the one shown now, or
@@ -10570,13 +10575,16 @@ reaches the profile, and without the key every lens does.
 `lineups` lists the profile's stored
 [lineups](#define_lineup--delete_lineup), each
 `{ "name": …, "icon": …, "count": 2, "spaces": { "1": "1",
-"2#1": "4" } }`: `count` is the screen count, and each key in
-`spaces` is a screen number, or `N#id` for one of its areas, under
-that count; `icon` is optional. Two lineups of one name, a key that
-is no number, or a Space in two cells make the whole profile
-unreadable. Deleting a Space drops its cell, renaming it renames
-the cell, merging two areas that both hold a cell keeps the left
-or top one's, and forgetting a screen count's last
+"2#1": "4" }, "focus": "2#1" }`: `count` is the screen count, and
+each key in `spaces` is a screen number, or `N#id` for one of its
+areas, under that count; `focus` is the key of the cell that takes
+the focus. `icon` and `focus` are optional. Two lineups of one
+name, a key that is no number, a Space in two cells, or a `focus`
+that is none of the cells make the whole profile unreadable.
+Deleting a Space drops its cell, and a `focus` on it; renaming it
+renames the cell. Merging two areas that both hold a cell keeps
+the left or top one's, and a `focus` on the area that goes moves to
+the one that stays. Forgetting a screen count's last
 setup drops that count's lineups. A Save keeps the stored lineups
 and adds none of `define_lineup`'s.
 :::

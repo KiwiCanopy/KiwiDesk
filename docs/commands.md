@@ -36,7 +36,7 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 | [`move_space_to_display`](lua-reference.md#move_space_to_display) | Moves a Space to another screen, named by number, fingerprint or name, and shows it there. |
 | [`create_space`](lua-reference.md#create_space) | Makes a Space; temporary unless scope is profile, which may take the optional mode's place. |
 | [`delete_space`](lua-reference.md#delete_space) | Removes a Space after rehoming its windows; scope profile removes it from the profile too. |
-| [`focus_lineup`](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last) | Shows a lineup: one Space in each area it names, in one switch; the focus stays in its area. |
+| [`focus_lineup`](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last) | Shows a lineup, one Space per area, in one switch; the focus goes to its focus area or stays. |
 | [`focus_lineup_next`](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last) | Shows the next lineup for these screens, in definition order; wraps unless focus_wrap is off. |
 | [`focus_lineup_previous`](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last) | Shows the previous lineup for these screens in definition order; wraps unless focus_wrap is off. |
 | [`focus_lineup_last`](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last) | Shows the lineup last left, or the one a change of one area broke; repeated, it toggles. |

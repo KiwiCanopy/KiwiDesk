@@ -51,12 +51,14 @@ struct LineupFocusTests {
     private func define(
         _ core: KiwiCore,
         _ name: String,
-        _ cells: [String: String]
+        _ cells: [String: String],
+        focus: String? = nil
     ) {
-        let reply = core.execute(
-            "define_lineup",
-            args: [.string(name), .object(cells.mapValues { .string($0) })]
-        )
+        var args: [JSONValue] = [
+            .string(name), .object(cells.mapValues { .string($0) }),
+        ]
+        if let focus { args.append(.object(["focus": .string(focus)])) }
+        let reply = core.execute("define_lineup", args: args)
         #expect(reply.isSuccess, "\(name)")
     }
 
@@ -101,6 +103,51 @@ struct LineupFocusTests {
                 .isSuccess
         )
         #expect(shown(core, areas) == [SpaceID(1), SpaceID(3)])
+    }
+
+    /// The Space each `lineup_change` names as focused.
+    private func focusedSpaces(_ core: KiwiCore, _ body: () -> Void)
+        -> [JSONValue?]
+    {
+        var spaces: [JSONValue?] = []
+        core.bus.addSink { event, data in
+            guard event == .lineupChange, case .object(let fields) = data
+            else { return }
+            spaces.append(fields["space_id"])
+        }
+        body()
+        return spaces
+    }
+
+    @Test("a lineup's focus area takes the focus")
+    func focusAreaTakesTheFocus() throws {
+        let (core, areas, slots) = makeCore()
+        try #require(slots.count == 2)
+        let cells = [slots[0]: "4", slots[1]: "3"]
+        define(core, "Mail", cells, focus: slots[1])
+        let spaces = focusedSpaces(core) {
+            _ = core.execute("focus_lineup", args: [.string("Mail")])
+        }
+        #expect(shown(core, areas) == [SpaceID(4), SpaceID(3)])
+        #expect(core.state.workspaces.activeSpace == SpaceID(3))
+        #expect(spaces == [.string("3")])
+    }
+
+    @Test("a dead focus cell leaves the focus in its area")
+    func deadFocusCellStays() throws {
+        let (core, areas, slots) = makeCore()
+        try #require(slots.count == 2)
+        // Space 4 lives on the left, so the right cell is dead.
+        let cells = [slots[0]: "1", slots[1]: "4"]
+        core.state.workspaces.activate(SpaceID(2))
+        core.state.workspaces.show(SpaceID(4), on: areas[0])
+        define(core, "Dead", cells, focus: slots[1])
+        let spaces = focusedSpaces(core) {
+            _ = core.execute("focus_lineup", args: [.string("Dead")])
+        }
+        #expect(shown(core, areas) == [SpaceID(1), SpaceID(2)])
+        #expect(core.state.workspaces.activeSpace == SpaceID(2))
+        #expect(spaces == [.string("2")])
     }
 
     @Test("one retile, one space_change, one visit per trail")

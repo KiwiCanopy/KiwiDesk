@@ -2,10 +2,11 @@ import Foundation
 
 /// A named choice of one Space for each area it names, under one
 /// screen count (#3821 rulings 1, 16): stored as
-/// `{name, icon, count, spaces: {"1": …, "2#1": …}}`, the count once.
-/// Every cell is at `count` and a Space takes at most one, so no
-/// value of this type mixes counts or holds a Space twice; a writer
-/// keeps both through the mutators below.
+/// `{name, icon, count, spaces: {"1": …, "2#1": …}, focus: "2#1"}`,
+/// the count once. Every cell is at `count`, a Space takes at most
+/// one and `focus` names one or none, so no value of this type
+/// breaks any of these; a writer keeps them through the mutators
+/// below.
 public struct Lineup: Equatable, Sendable {
     /// The id, as a Space's name is (ruling 4): required, unique in
     /// its list, case-sensitive.
@@ -16,21 +17,31 @@ public struct Lineup: Equatable, Sendable {
     public let count: Int
     /// Each cell's Space, keyed by the full slot at `count`.
     public private(set) var cells: [ScreenSlotKey: SpaceID]
+    /// The cell whose area takes the focus when the lineup shows
+    /// (ruling 23), always one of `cells`; nil for "Current area".
+    public private(set) var focus: ScreenSlotKey?
 
     /// Nil where `problem(…)` names one.
     public init?(
         name: String,
         icon: String? = nil,
         count: Int,
-        cells: [ScreenSlotKey: SpaceID]
+        cells: [ScreenSlotKey: SpaceID],
+        focus: ScreenSlotKey? = nil
     ) {
         guard
-            Self.problem(name: name, count: count, cells: cells) == nil
+            Self.problem(
+                name: name,
+                count: count,
+                cells: cells,
+                focus: focus
+            ) == nil
         else { return nil }
         self.name = name
         self.icon = icon
         self.count = count
         self.cells = cells
+        self.focus = focus
     }
 
     /// Why these parts make no lineup, in English for Lua and the
@@ -38,7 +49,8 @@ public struct Lineup: Equatable, Sendable {
     public static func problem(
         name: String,
         count: Int,
-        cells: [ScreenSlotKey: SpaceID]
+        cells: [ScreenSlotKey: SpaceID],
+        focus: ScreenSlotKey?
     ) -> String? {
         if name.isEmpty { return "expected a lineup name" }
         if count < 1 { return "expected a screen count of at least 1" }
@@ -55,6 +67,10 @@ public struct Lineup: Equatable, Sendable {
             }
             seen[space] = slot
         }
+        if let focus, cells[focus] == nil {
+            return "the focus takes one of the lineup's cells: "
+                + "\(focus) is none"
+        }
         return nil
     }
 
@@ -68,33 +84,44 @@ public struct Lineup: Equatable, Sendable {
     /// one cell.
     public mutating func renameSpace(from: SpaceID, to: SpaceID) {
         guard from != to, let slot = cell(of: from) else { return }
-        cells[slot] = cell(of: to) == nil ? to : nil
+        if cell(of: to) == nil { cells[slot] = to } else { drop(slot) }
     }
 
     /// A Space deletion (ruling 4): its cell leaves.
     public mutating func removeSpace(_ space: SpaceID) {
-        if let slot = cell(of: space) { cells[slot] = nil }
+        if let slot = cell(of: space) { drop(slot) }
+    }
+
+    /// A cell leaves, and a focus on it with it: the focus never
+    /// passes to another cell (ruling 23).
+    private mutating func drop(_ slot: ScreenSlotKey) {
+        cells[slot] = nil
+        if focus == slot { focus = nil }
     }
 
     /// Puts back the cell `other`, this lineup's earlier copy, held
-    /// for `space`, where neither it nor the cell is taken: the
-    /// inverse of `removeSpace` (#792).
+    /// for `space`, where neither it nor the cell is taken, and the
+    /// focus `other` had on it where none is set since: the inverse
+    /// of `removeSpace` (#792).
     public mutating func restoreSpace(_ space: SpaceID, from other: Lineup) {
         guard other.count == count, cell(of: space) == nil,
             let slot = other.cell(of: space), cells[slot] == nil
         else { return }
         cells[slot] = space
+        if focus == nil, other.focus == slot { focus = slot }
     }
 
     /// An area merge (ruling 17): the vanished area's cell moves to
     /// the survivor; where both hold one, the first (left or top)
-    /// area's stays and the other Space leaves.
+    /// area's stays and the other Space leaves. A focus on the
+    /// vanished area moves with it (ruling 23).
     public mutating func apply(_ remap: ScreenAreaRemap) {
         guard let moved = cells.removeValue(forKey: remap.vanished)
         else { return }
         if cells[remap.survivor] == nil || remap.vanishedLeads {
             cells[remap.survivor] = moved
         }
+        if focus == remap.vanished { focus = remap.survivor }
     }
 }
 
@@ -104,10 +131,12 @@ extension Lineup: Codable {
         case icon
         case count
         case spaces
+        case focus
     }
 
     /// Strict, as every stored decoder (AGENTS.md §5): a cell not
-    /// `N` or `N#id` at `count`, or a Space in two cells, refuses.
+    /// `N` or `N#id` at `count`, a Space in two cells, or a focus
+    /// on no cell refuses.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let name = try container.decode(String.self, forKey: .name)
@@ -117,8 +146,10 @@ extension Lineup: Codable {
             [String: SpaceID].self,
             forKey: .spaces
         )
-        var cells: [ScreenSlotKey: SpaceID] = [:]
-        for (key, space) in raw {
+        func slot(
+            _ key: String,
+            for field: CodingKeys
+        ) throws -> ScreenSlotKey {
             guard let typed = ScreenSlotKey.typed(key),
                 let slot = ScreenSlotKey(
                     count: max(count, 1),
@@ -127,14 +158,25 @@ extension Lineup: Codable {
                 )
             else {
                 throw DecodingError.dataCorruptedError(
-                    forKey: .spaces,
+                    forKey: field,
                     in: container,
                     debugDescription: "not a cell at \(count): \(key)"
                 )
             }
-            cells[slot] = space
+            return slot
         }
-        if let problem = Self.problem(name: name, count: count, cells: cells) {
+        var cells: [ScreenSlotKey: SpaceID] = [:]
+        for (key, space) in raw {
+            cells[try slot(key, for: .spaces)] = space
+        }
+        let focus = try container.decodeIfPresent(String.self, forKey: .focus)
+            .map { try slot($0, for: .focus) }
+        if let problem = Self.problem(
+            name: name,
+            count: count,
+            cells: cells,
+            focus: focus
+        ) {
             throw DecodingError.dataCorruptedError(
                 forKey: .spaces,
                 in: container,
@@ -145,6 +187,7 @@ extension Lineup: Codable {
         self.icon = icon
         self.count = count
         self.cells = cells
+        self.focus = focus
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -153,13 +196,17 @@ extension Lineup: Codable {
         try container.encodeIfPresent(icon, forKey: .icon)
         try container.encode(count, forKey: .count)
         var raw: [String: SpaceID] = [:]
-        for (slot, space) in cells {
-            raw[
-                ScreenSlotKey.typedSpelling(slot.number, areaID: slot.areaID)
-            ] =
-                space
-        }
+        for (slot, space) in cells { raw[Self.stored(slot)] = space }
         try container.encode(raw, forKey: .spaces)
+        try container.encodeIfPresent(
+            focus.map(Self.stored),
+            forKey: .focus
+        )
+    }
+
+    /// A slot as stored under `count`: `N` or `N#id`.
+    private static func stored(_ slot: ScreenSlotKey) -> String {
+        ScreenSlotKey.typedSpelling(slot.number, areaID: slot.areaID)
     }
 }
 
