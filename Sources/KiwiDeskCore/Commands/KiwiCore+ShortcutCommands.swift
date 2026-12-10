@@ -271,9 +271,8 @@ extension KiwiCore {
 
     static var noShortcutPage: CommandResponse {
         .fail(
-            "The shortcut verbs need a saved profile live and an "
-                + "init.lua that declares no shortcut, layer, gesture, "
-                + "app rule or Desktop binding"
+            "The shortcut verbs need a saved profile live and a "
+                + "config that init.lua does not own"
         )
     }
 }
