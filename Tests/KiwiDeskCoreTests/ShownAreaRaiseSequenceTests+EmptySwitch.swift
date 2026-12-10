@@ -84,6 +84,44 @@ extension ShownAreaRaiseSequenceTests {
         #expect(core.zOrderRaiseEchoes[Self.tile] != nil)
     }
 
+    /// Each would switch the Desktop: the window's own refusal, and an
+    /// app with its windows on another Desktop (#1345).
+    @Test(
+        "A hand-back that would switch the Desktop is dropped",
+        arguments: [true, false]
+    )
+    func crossingHandBackIsDropped(window: Bool) async throws {
+        let (core, server) = try makeCore(
+            stacking: [3, 33, 30, 1],
+            active: window ? 3 : 1
+        )
+        if window {
+            add(33, to: 3, in: core)
+            core.state.workspaces.focus(Self.laneTile, in: SpaceID(3))
+            core.windowIsOnScreen = { $0 == Self.laneTile ? false : nil }
+        } else {
+            raisesSteal(from: Self.otherApp, in: core, server)
+            core.openOrFocus.activationStaysHere = { _ in false }
+        }
+        var activated: [pid_t] = []
+        core.openOrFocus.activate = { activated.append($0) }
+        core.execute("focus_space", args: [.string("2")])
+        try await settle(core)
+        try #require(server.raised == [Self.laneFloat])
+        #expect(activated.isEmpty)
+    }
+
+    /// An older raise still draining would lift floats this switch
+    /// stashed, behind the yield.
+    @Test("A switch with nothing to raise supersedes a running raise")
+    func emptyPassesSupersede() throws {
+        let (core, _) = try makeCore(stacking: [3, 1])
+        core.state.workspaces.remove(Self.laneFloat)
+        let running = core.zOrderRaiseGeneration.value
+        core.execute("focus_space", args: [.string("2")])
+        #expect(core.zOrderRaiseGeneration.value != running)
+    }
+
     @Test("A user who moved on during the raises keeps the focus")
     func movedOnStandsDown() async throws {
         let (core, server) = try makeCore(stacking: [3, 30, 1])

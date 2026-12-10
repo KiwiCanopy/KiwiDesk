@@ -100,7 +100,10 @@ extension KiwiCore {
         // #1564: the carried sticky window the user left with
         // took the focus back; the refocus below is moot.
         if payStickyReturn(stickyOwed) { return true }
-        guard let focused = activeSpace?.focused else { return true }
+        // A sticky visitor is an anchor this settle did not re-assert.
+        guard let focused = activeSpace?.focused else {
+            return focusedWindowID == nil
+        }
         if departedWithThisSwitch(focused) {
             // A focus the switch itself removed was re-listed,
             // not chosen; raising it pulls the user back (#1364).

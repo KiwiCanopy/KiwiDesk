@@ -1,8 +1,8 @@
 import ApplicationServices
 import Foundation
 
-/// The passes of one float raise (#3826): each float rides exactly
-/// one, the Space it renders on naming it, and is judged against that
+/// The passes of one float raise (#3826): each float rides at
+/// most one, the Space it renders on naming it, and is judged against that
 /// Space's tiles alone. A float over two areas stays its own Space's,
 /// never placed by geometry.
 extension KiwiCore {

@@ -16,6 +16,14 @@ extension AXHelper {
             .count { $0 == pid }
     }
 
+    /// Whether activating `pid` switches no Desktop: it has a window
+    /// on screen, or none at all (#446). The second query is paid only
+    /// where something could switch.
+    public static func activationStaysHere(pid: pid_t) -> Bool {
+        normalWindowCount(pid: pid, onScreenOnly: false) == 0
+            || normalWindowCount(pid: pid, onScreenOnly: true) > 0
+    }
+
     /// Set of visible layer-0 document window IDs per PID (#675).
     public static func onScreenNormalWindowIDs()
         -> [pid_t: Set<WindowID>]

@@ -9,7 +9,8 @@ import Testing
 /// doors to the raises a WindowServer sees (#3826): each float is
 /// judged against the tiles of the Space it renders on. Split at the
 /// file ceiling: `+HandBack` holds the focus the raise hands back and
-/// the Desktop settle, `+EmptySwitch` the switch with no focus.
+/// the Desktop settle, `+EmptySwitch` the switch with no focus,
+/// `+Passes` which pass a float rides and what leaving a tile owes.
 @Suite("Shown areas' raise sequence (#3826)", .serialized)
 @MainActor
 struct ShownAreaRaiseSequenceTests {
@@ -94,9 +95,14 @@ struct ShownAreaRaiseSequenceTests {
 
     /// Waits out every drain and the float raise a drain scheduled.
     func settle(_ core: KiwiCore) async throws {
+        // A fired body stays in its slot, so one awaited is done.
+        var fired: Task<Void, Never>?
         for _ in 0..<400 {
-            if let task = core.deferred.task(for: .floatRaise) {
+            if let task = core.deferred.task(for: .floatRaise),
+                task != fired
+            {
                 await task.value
+                fired = task
             } else if core.zOrderRestoresInFlight == 0 {
                 return
             }

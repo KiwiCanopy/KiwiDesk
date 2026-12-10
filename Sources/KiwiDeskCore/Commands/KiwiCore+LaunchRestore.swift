@@ -52,6 +52,11 @@ struct OpenOrFocusSeams {
         NSRunningApplication(processIdentifier: pid)?.activate()
     }
 
+    /// Whether activating the app switches no Desktop, asked by an
+    /// activation the user did not ask for (#1345).
+    var activationStaysHere: @MainActor (pid_t) -> Bool =
+        AXHelper.activationStaysHere
+
     /// Jump's raise of a window on its own full-screen Space
     /// (#2939), its app activated first; false where the element no
     /// longer names the window.

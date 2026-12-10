@@ -86,6 +86,35 @@ extension ShownAreaRaiseSequenceTests {
         #expect(server.raised == [Self.laneFloat])
     }
 
+    /// The destination remembers the window already, so the focus
+    /// command sees no change of its own.
+    @Test(
+        "A hover into another area pays the one whose tile lost the key",
+        arguments: [false, true]
+    )
+    func hoverPaysTheAreaLeft(ontoFloat: Bool) async throws {
+        let (core, server) = try makeCore(
+            stacking: [10, 3, 30, 1],
+            active: 3
+        )
+        let target = ontoFloat ? WindowID(10) : Self.tile
+        if ontoFloat { add(10, floating: true, to: 1, in: core) }
+        core.state.workspaces.focus(target, in: SpaceID(1))
+        core.state.workspaces.activate(SpaceID(3))
+        core.state.workspaces.focus(Self.laneTile, in: SpaceID(3))
+        core.handFollowFocus(to: target, in: SpaceID(1), warp: false)
+        try await settle(core)
+        #expect(server.raised == [Self.laneFloat])
+        #expect(core.state.workspaces.lastFocused == target)
+    }
+
+    @Test("A hand-off that keeps the key owes no raise")
+    func keptKeyOwesNothing() throws {
+        let (core, _) = try makeCore(stacking: [1, 3, 30])
+        core.handFollowFocus(to: Self.tile, in: SpaceID(1), warp: false)
+        #expect(core.deferred.task(for: .floatRaise) == nil)
+    }
+
     /// Plain float clicks re-sort no siblings.
     @Test("A click between one area's floats raises nothing")
     func floatClickWithinAnAreaIsFree() async throws {

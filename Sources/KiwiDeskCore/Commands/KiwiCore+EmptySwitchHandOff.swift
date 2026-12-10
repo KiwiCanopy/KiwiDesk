@@ -116,10 +116,14 @@ extension KiwiCore {
         } else if !lent {
             return
         }
-        if let window = handOff.window, !raiseCrossesDesktops(window) {
+        // Neither may switch the Desktop (#1345).
+        if let window = handOff.window {
+            guard !raiseCrossesDesktops(window) else { return }
             raiseWindow(window)
             zOrderRaiseEchoes[window] = wallClock()
-        } else if let app = handOff.front {
+        } else if let app = handOff.front,
+            openOrFocus.activationStaysHere(app)
+        {
             // Never skipped for `app` reading as front already: the
             // raise's activation may still be on its way.
             if let key = state.workspaces.lastFocused,

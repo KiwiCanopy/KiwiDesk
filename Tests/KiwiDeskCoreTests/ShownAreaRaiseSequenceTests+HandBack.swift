@@ -73,6 +73,35 @@ extension ShownAreaRaiseSequenceTests {
         #expect(server.raised == [Self.laneFloat])
     }
 
+    /// No press moved the active Space first, so the raise the report
+    /// scheduled still reads the float left as its anchor.
+    @Test("A raise scheduled off a lone float takes no focus back")
+    func reportOffALoneFloatKeepsTheFocus() async throws {
+        let (core, _) = try makeCore(stacking: [3, 10, 30])
+        core.state.workspaces.remove(Self.tile)
+        add(10, floating: true, to: 1, in: core)
+        core.state.workspaces.focus(WindowID(10), in: SpaceID(1))
+        core.handle(.windowFocused(Self.laneTile))
+        try #require(core.state.workspaces.lastFocused == Self.laneTile)
+        try #require(core.focusedWindowID == WindowID(10))
+        try await settle(core)
+        core.deferred.cancel(.focusFollow)
+        #expect(core.state.workspaces.lastFocused == Self.laneTile)
+    }
+
+    @Test("A settle under a sticky visitor hands it no focus")
+    func settleUnderAVisitorRaisesNothing() async throws {
+        let (core, server) = try makeCore(stacking: [50, 3, 30, 1])
+        add(50, floating: true, sticky: .global, to: 3, in: core)
+        core.state.workspaces.focus(WindowID(50), in: SpaceID(3))
+        core.state.workspaces.activate(SpaceID(2))
+        try #require(core.activeSpace?.focused == nil)
+        try #require(core.focusedWindowID == WindowID(50))
+        core.desktopSettle(ifStill: nil)
+        try await settle(core)
+        #expect(server.raised.isEmpty)
+    }
+
     @Test("A settle that re-asserts the focus lifts the other area")
     func settleLifts() async throws {
         let (core, server) = try makeCore(stacking: [1, 3, 30])

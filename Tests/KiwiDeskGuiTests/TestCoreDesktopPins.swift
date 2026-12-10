@@ -56,6 +56,7 @@ func pinDesktopReads(_ core: KiwiCore) {
     core.tiler.readArrangement = { _ in [] }
     core.tiler.writeArrangement = { _ in false }
     core.windowIsOnScreen = { _ in nil }
+    core.openOrFocus.activationStaysHere = { _ in true }
     core.windowIsOnShownDesktop = { _ in nil }
     core.vision.listWindows = { [] }
     core.desktopMemory.readCensus = { _ in nil }

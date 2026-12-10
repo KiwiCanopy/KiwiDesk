@@ -48,7 +48,11 @@ extension KiwiCore {
             if let focused {
                 handBackFocus(to: focused, owesAnother: owesAnother)
             }
-            emptyHandOff.map { payEmptySwitch($0, raised: []) }
+            if let emptyHandOff {
+                // An older raise would lift what this switch stashed.
+                _ = zOrderRaiseGeneration.bump()
+                payEmptySwitch(emptyHandOff, raised: [])
+            }
             return
         }
         // Stamp the floats so the focus echoes their AX raises emit
@@ -142,10 +146,9 @@ extension KiwiCore {
     /// ring stays on the focused tiled window while the floats keep
     /// their z-order above it. Called for a genuine (non-echo)
     /// focus report and for a commanded focus change (#2284), never
-    /// for the hand-back, which would re-trigger it; skipped when
-    /// the focused window is itself an EFFECTIVE float (#1286):
-    /// nothing tiled was focused, so there is nothing to keep the
-    /// layer above.
+    /// for the hand-back, which would re-trigger it. An EFFECTIVE
+    /// float needs no raise over itself (#1286), so its focus owes
+    /// one only for the area `key` leaves.
     ///
     /// Coalesced through the `.floatRaise` deferred slot: a burst of
     /// focus changes (rapid clicks, held focus-nav) would otherwise
@@ -163,8 +166,8 @@ extension KiwiCore {
         afterFocusing id: WindowID,
         leaving key: WindowID? = nil
     ) {
-        // Focusing a float returns without rescheduling: a `.floatRaise`
-        // still pending from a tile focus pays for the float instead.
+        // A float that owes none leaves a `.floatRaise` still pending
+        // from a tile focus standing, which pays for it instead.
         let owes =
             isEffectiveFloatOnActiveSpace(id)
             ? keyLeavingOwesFloatRaise(key, to: id)

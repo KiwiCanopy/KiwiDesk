@@ -55,8 +55,6 @@ struct ZOrderDrain: Sendable {
         for pass in passes {
             let order = pass.order.filter { seenIDs.insert($0).inserted }
             guard !order.isEmpty else { continue }
-            // An unread stacking raises without asking again.
-            guard isCurrent() else { break }
             raised += run(
                 order,
                 above: pass.floor,
@@ -80,6 +78,7 @@ struct ZOrderDrain: Sendable {
         // against it would drop every raise silently for as long
         // as the read failed (architect review, 2026-08-02).
         guard !observed.isEmpty else {
+            guard isCurrent() else { return [] }
             order.forEach(raise)
             return order
         }

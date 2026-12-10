@@ -1543,7 +1543,9 @@ editing here:
   return focus paid after it, lift them through the one
   `raiseFloatsAtSettle` — only where the settle re-asserted the focus
   or the active Space holds none, since the hand-back would undo a
-  stand-down (`settleStandsDown`, `settleOnAnEmptySpaceLifts`).
+  stand-down (`settleStandsDown`, `settleOnAnEmptySpaceLifts`). An
+  empty switch's hand-off never activates an app whose windows are on
+  another Desktop (#1345, `crossingHandBackIsDropped`).
   Readers that mean the focused Space alone — the per-focus gate's
   `floatLayerTargets` clause, KiwiVision's request — keep
   `floatLayerTargets` (#3826, `ShownAreaFloatRaiseTests`,
@@ -1551,7 +1553,8 @@ editing here:
   such a path, an already-shown Space included, where it is
   harmless; a path that can ONLY land on a shown Space (the #446
   display follow, `handFollowFocus`) un-stashes nothing and
-  states that it owes none; a Desktop follow whose window held no
+  states that it owes none, save the per-focus raise where it moves
+  the key (#3826, `hoverPaysTheAreaLeft`); a Desktop follow whose window held no
   focus, or whose Space is not shown, takes `followSwitch`
   (#2888, `DesktopMoveNamedFocusTests` ▸
   `focusedFollowToUnshownSpace`); a profile restore's follow

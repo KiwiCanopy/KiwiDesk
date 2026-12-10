@@ -302,6 +302,7 @@ struct ReturningFocusSeamTests {
                 in: source
             ),
             let owed = settle.range(of: "returnFocus.owed()"),
+            let next = settle.range(of: "payStickyReturn("),
             let raise = settle.range(of: "focusWindow(")
         else {
             Issue.record(
@@ -314,8 +315,9 @@ struct ReturningFocusSeamTests {
             "the debt is read before the settle's raise"
         )
         // The owed branch returns, so the raise runs only where no
-        // debt stands.
-        let between = settle[owed.upperBound..<raise.lowerBound]
+        // debt stands. Cut at the next arm: later ones return too.
+        try #require(owed.upperBound < next.lowerBound)
+        let between = settle[owed.upperBound..<next.lowerBound]
         #expect(
             between.contains("return false"),
             "the settle raises only where no debt is owed"
