@@ -50,6 +50,8 @@ enum SettingsContainer: CaseIterable, Hashable {
     case looks
     /// Shortcuts' Layout group (#453).
     case layout
+    /// Spaces' Lineups card (#3821).
+    case lineups
     case luaBindings
     case screenFingerprints
     /// Screens' New screens card: this Mac's default per count
@@ -125,7 +127,7 @@ enum SettingsContainer: CaseIterable, Hashable {
             .focus, .gaps, .general, .maximize, .grid, .showHide,
             .habits, .kiwishelf, .appliesImmediately, .layers,
             .layout,
-            .looks, .luaBindings,
+            .lineups, .looks, .luaBindings,
             .screenFingerprints, .newScreens, .monocle, .gestures,
             .modifierKeys,
             .moveWindows, .macosDesktops, .openApplications,

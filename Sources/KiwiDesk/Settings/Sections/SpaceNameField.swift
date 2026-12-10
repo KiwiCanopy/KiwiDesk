@@ -1,7 +1,7 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// An editable space name. Commits the rename on Return or when
+/// An editable Space or lineup name. Commits the rename on Return or when
 /// focus leaves; reverts to the current name if the new one is
 /// empty or already taken, so a bad edit never renames. The
 /// field reports its draft's `SpaceNameNotice` through `onNotice`
@@ -9,6 +9,7 @@ import SwiftUI
 /// revert lands (#1623).
 struct SpaceNameField: View {
     let space: SpaceID
+    let row: NamedRow
     let isAvailable: (SpaceID) -> Bool
     let onRename: (SpaceID) -> Void
     let onNotice: (SpaceNameNotice?) -> Void
@@ -22,12 +23,14 @@ struct SpaceNameField: View {
 
     init(
         space: SpaceID,
+        row: NamedRow = .space,
         isAvailable: @escaping (SpaceID) -> Bool,
         onRename: @escaping (SpaceID) -> Void,
         onNotice: @escaping (SpaceNameNotice?) -> Void,
         width: CGFloat? = 180
     ) {
         self.space = space
+        self.row = row
         self.isAvailable = isAvailable
         self.onRename = onRename
         self.onNotice = onNotice
@@ -38,12 +41,8 @@ struct SpaceNameField: View {
     var body: some View {
         TextField("", text: $draft)
             .textFieldStyle(.roundedBorder)
-            // Accessible label for the nameless field (#812) —
-            // the DIFF ROW's key, not a twin: one key cannot
-            // disagree with itself across ten locales.
-            .accessibilityLabel(
-                L("diff.label.space_name", "Space name")
-            )
+            // Accessible label for the nameless field (#812).
+            .accessibilityLabel(row.fieldName)
             .fontWeight(.medium)
             .frame(width: width, alignment: .leading)
             .frame(maxWidth: width == nil ? .infinity : nil)
@@ -67,6 +66,7 @@ struct SpaceNameField: View {
         SpaceNameNotice.of(
             draft: draft,
             space: space,
+            row: row,
             isAvailable: isAvailable
         )
     }

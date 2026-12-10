@@ -109,8 +109,15 @@ extension SettingsModel {
     /// A lens's toggle picks follow its rename, as a layer's switch
     /// picks do (`LayerRowPicks.renamed`).
     private func rekeyLensPicks(from old: String, to new: String) {
-        let was = KeybindingCatalog.toggleLens(old).lua
-        let now = KeybindingCatalog.toggleLens(new).lua
+        rekeyPicks(
+            from: KeybindingCatalog.toggleLens(old).lua,
+            to: KeybindingCatalog.toggleLens(new).lua
+        )
+    }
+
+    /// Every checklist pick of the chords running `was`, filed under
+    /// `now`: what a renamed lens or lineup (#3821) owes its chords.
+    func rekeyPicks(from was: String, to now: String) {
         func moved<V>(_ map: [String: V]?) -> [String: V]? {
             map.map { map in
                 Dictionary(

@@ -14,19 +14,36 @@ public struct SpaceSet: Sendable, Equatable {
     /// it replaces, and whose view a draft takes.
     public let count: Int
     public let fallbackSpace: SpaceID?
+    /// The profile's lineups, cells and focus, for a Revert to put
+    /// back (#3821); nil for a preset, which declares none and only
+    /// takes the cells of the Spaces it leaves out.
+    public let lineups: [Lineup]?
 
     public init(
         spaces: [SpaceID],
         spaceModes: [SpaceID: LayoutMode],
         pins: ScreenPins,
         count: Int,
-        fallbackSpace: SpaceID? = nil
+        fallbackSpace: SpaceID? = nil,
+        lineups: [Lineup]? = nil
     ) {
         self.spaces = spaces
         self.spaceModes = spaceModes
         self.pins = pins
         self.count = count
         self.fallbackSpace = fallbackSpace
+        self.lineups = lineups
+    }
+
+    /// `current` once this set replaced its Spaces.
+    func lineups(replacing current: [Lineup]) -> [Lineup] {
+        if let lineups { return lineups }
+        var kept = current
+        for space in Set(current.flatMap(\.cells.values))
+        where !spaces.contains(space) {
+            kept.removeSpace(space)
+        }
+        return kept
     }
 }
 
@@ -39,7 +56,8 @@ extension Profile {
             spaceModes: spaceModes,
             pins: spaceMonitorMap,
             count: count,
-            fallbackSpace: fallbackSpace
+            fallbackSpace: fallbackSpace,
+            lineups: lineups ?? []
         )
     }
 
@@ -61,9 +79,7 @@ extension Profile {
         spaceModes = set.spaceModes
         fallbackSpace = set.fallbackSpace
         replacePins(with: pins)
-        for space in Set(lineups?.flatMap(\.cells.values) ?? [])
-        where !set.spaces.contains(space) {
-            lineups?.removeSpace(space)
-        }
+        let kept = set.lineups(replacing: lineups ?? [])
+        lineups = kept.isEmpty ? nil : kept
     }
 }

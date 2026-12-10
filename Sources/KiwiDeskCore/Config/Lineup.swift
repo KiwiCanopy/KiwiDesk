@@ -79,6 +79,35 @@ public struct Lineup: Equatable, Sendable {
         cells.first { $0.value == space }?.key
     }
 
+    /// Gives `slot` to `space`, or empties it for nil (ruling 8). A
+    /// Space already in another cell moves, so it keeps one; a focus
+    /// on the cell it leaves goes with it. False, changing nothing,
+    /// for a slot at another count.
+    @discardableResult
+    public mutating func setCell(
+        _ slot: ScreenSlotKey,
+        to space: SpaceID?
+    ) -> Bool {
+        guard slot.count == count else { return false }
+        guard let space else {
+            drop(slot)
+            return true
+        }
+        if let held = cell(of: space), held != slot { drop(held) }
+        cells[slot] = space
+        return true
+    }
+
+    /// Puts the focus on `slot`, one of the cells, or takes it back
+    /// to "Current area" for nil (ruling 23). False, changing
+    /// nothing, for a slot that is no cell.
+    @discardableResult
+    public mutating func setFocus(_ slot: ScreenSlotKey?) -> Bool {
+        if let slot, cells[slot] == nil { return false }
+        focus = slot
+        return true
+    }
+
     /// A Space rename (ruling 4): `from`'s cell names `to`. Where
     /// `to` already takes a cell, `from`'s leaves, so a Space keeps
     /// one cell.
@@ -214,42 +243,5 @@ extension Lineup: Codable {
     /// A slot as stored under `count`: `N` or `N#id`.
     private static func stored(_ slot: ScreenSlotKey) -> String {
         ScreenSlotKey.typedSpelling(slot.number, areaID: slot.areaID)
-    }
-}
-
-extension Array where Element == Lineup {
-    /// The lineup named `name`, exactly (ruling 4).
-    public func named(_ name: String) -> Lineup? {
-        first { $0.name == name }
-    }
-
-    /// The first name two lineups share, nil where none does.
-    public var duplicateName: String? {
-        var seen: Set<String> = []
-        for lineup in self where !seen.insert(lineup.name).inserted {
-            return lineup.name
-        }
-        return nil
-    }
-
-    /// Every lineup's cell of `from` names `to` (ruling 4).
-    public mutating func renameSpace(from: SpaceID, to: SpaceID) {
-        for index in indices { self[index].renameSpace(from: from, to: to) }
-    }
-
-    /// Every lineup's cell of `space` leaves (ruling 4).
-    public mutating func removeSpace(_ space: SpaceID) {
-        for index in indices { self[index].removeSpace(space) }
-    }
-
-    /// Every lineup at the remap's count takes the merge (ruling 17).
-    public mutating func apply(_ remap: ScreenAreaRemap) {
-        for index in indices { self[index].apply(remap) }
-    }
-
-    /// Drops the lineups filed under a forgotten screen count
-    /// (ruling 4).
-    public mutating func forget(count: Int) {
-        removeAll { $0.count == count }
     }
 }

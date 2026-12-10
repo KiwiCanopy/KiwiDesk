@@ -66,6 +66,7 @@ struct SpacesSection: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 spacesSection
+                LineupsCard(model: model)
             }
             .padding(.horizontal, SettingsMetrics.paneInset)
             .settingsPageBottom()

@@ -53,7 +53,7 @@ enum SettingEffectCoverage {
         .general(.refusalSound), .general(.quitGridTargetDepth),
         .appRules(.appRules), .appRules(.titledAppRules),
         .appRules(.appRulesAddTile),
-        .spaces(.spaceOverrideResetActive),
+        .spaces(.spaceOverrideResetActive), .spaces(.lineups),
         .screens(.placementUnavailable),
         .screens(.orphanPinClear),
         .profiles(.profileBindings),

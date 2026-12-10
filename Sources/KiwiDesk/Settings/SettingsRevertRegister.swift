@@ -76,6 +76,9 @@ enum SettingsRevertRegister {
         .spaces(.spaceList): spaceList,
         .spaces(.spaceModes): .entry(\.spaceModes, key: { SpaceID($0) }),
         .spaces(.fallbackSpace): .leaf(\.fallbackSpace),
+        .spaces(.lineups): RevertWriter(paths: ["config.lineups"]) {
+            $0.revertLineup($1)
+        },
     ]
 
     /// The Space list through its doors (#68), since a Space owns

@@ -20,12 +20,17 @@ extension ShortcutsReferenceBuilder {
         layerNames: [String],
         layerIcons: [String: String] = [:],
         lenses: [String] = [],
+        lineups: [Lineup] = [],
         rows: ([NavCommand], ShortcutGroup?) -> [ShortcutRow]
     ) -> [ShortcutSubgroup] {
         let focus =
             KeybindingCatalog.focusDirections
             + [KeybindingCatalog.screenLastRow]
             + KeybindingCatalog.spaceStepRows
+            + KeybindingCatalog.lineupStepRows
+            + lineups.map {
+                KeybindingCatalog.showLineup($0.name, icon: $0.icon)
+            }
             + KeybindingCatalog.spaceHistoryRows
             + [KeybindingCatalog.spaceLastRow]
             + KeybindingCatalog.goToSpace(spaces, icons: spaceIcons)
@@ -122,6 +127,7 @@ extension ShortcutsReferenceBuilder {
         _ layer: KeyLayer,
         spaces: [SpaceID],
         layers: [String],
+        lineups: [String],
         spaceIcons: [SpaceID: String],
         rows: ([NavCommand]) -> [ShortcutRow]
     ) -> [ShortcutRow] {
@@ -130,6 +136,7 @@ extension ShortcutsReferenceBuilder {
                 bindings: layer.bindings,
                 spaces: spaces,
                 layers: layers,
+                lineups: lineups,
                 icons: spaceIcons
             )
         )

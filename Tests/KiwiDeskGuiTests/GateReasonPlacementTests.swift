@@ -72,10 +72,9 @@ struct GateReasonPlacementTests {
                 // #2142: the app-wide Desktop switch cue, the same
                 // shape on Shortcuts ▸ macOS Desktops (#2655).
                 .shortcuts(.desktopCue),
-                // #1870: the Hyper key's recorder, the same shape
-                // on its own card above the layer header.
+                // #1870: the Hyper key's recorder and its move offer,
+                // the same shape on the card above the layer header.
                 .shortcuts(.hyperKey),
-                // #1870: its move offer, on the same card.
                 .shortcuts(.shortcutBase),
                 // #2601: the sides switch, on the same card.
                 .shortcuts(.modifierSides),
@@ -84,6 +83,7 @@ struct GateReasonPlacementTests {
                 // both on other pages, so each links there.
                 .behaviour(.tilingOffHidesBorders),
                 .behaviour(.tilingOffHidesBars),
+                .spaces(.lineups),  // #3821
                 // #3346: greyed by the bars' and the Pocket's Show.
                 .kiwishelf(.maximizedVisibility),
                 // #2524, #2971: the Space switch pickers, the same

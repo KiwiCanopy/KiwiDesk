@@ -29,6 +29,8 @@ extension SettingsValueReadout {
                     new: new.fallbackSpace?.raw ?? unset
                 )
             ]
+        case .lineups:
+            return lineupRows(census, old: old, new: new)
         case .spaceOverrideResetActive, .spaceOverrideResetAll,
             .spacesDelete, .spacesAddToProfile:
             // "(action)" ids are skipped by `censusBases()` — no

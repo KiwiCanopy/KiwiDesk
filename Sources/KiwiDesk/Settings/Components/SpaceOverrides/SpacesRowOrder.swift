@@ -12,6 +12,9 @@ enum SpacesRowOrder {
         .spaces(.fallbackSpace),
     ]
 
+    /// The Lineups card, one row per lineup (#3821).
+    static let lineups: [SettingKey] = [.spaces(.lineups)]
+
     /// Per-space override rows grouped by layout mode
     /// (`SpaceOverrideRows`, `SpacesSection+Overrides`).
     static let perSpaceOverrides: [SettingKey] = [
@@ -45,6 +48,7 @@ enum SpacesRowOrder {
     /// Rows grouped by settings container.
     static let byContainer: [SettingsContainer: [SettingKey]] = [
         .spaceList: spaceList,
+        .lineups: lineups,
         .perSpaceOverrides: perSpaceOverrides,
     ]
 
@@ -52,6 +56,7 @@ enum SpacesRowOrder {
     /// iteration.
     static let bespokeContainers: Set<SettingsContainer> = [
         .spaceList,
+        .lineups,
         .perSpaceOverrides,
     ]
 }

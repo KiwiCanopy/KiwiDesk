@@ -12,6 +12,7 @@ extension ShortcutsFamilyRows {
         layer: String
     ) -> ShortcutsFamilyRows {
         let bindings = model.config.layers.flatMap(\.bindings)
+        let lineups = model.listedLineups
         return ShortcutsFamilyRows(
             spaces: model.config.spaces,
             icons: model.config.settings.spaceIcons,
@@ -27,6 +28,12 @@ extension ShortcutsFamilyRows {
             currentLayer: layer,
             lenses: KeybindingCatalog.lensOffer(
                 stored: model.draftLenses.map(\.name),
+                bindings: bindings
+            ),
+            lineups: lineups.map(\.name),
+            lineupIcons: lineups.icons,
+            lineupSteps: KeybindingCatalog.offersLineupSteps(
+                lineups: lineups.map(\.name),
                 bindings: bindings
             )
         )

@@ -101,6 +101,13 @@ struct LayerRowWriterCensusTests {
                     + " saved ones, every action whose chord moved"
                     + " taken with it (BindingRevertSetTests)"
             ),
+        "KiwiDeskCore/Config/LineupLuaArg.swift":
+            (
+                1,
+                "lineup rename: drops a stale row of the new name; the"
+                    + " rewrite goes through mappingActions (#3821,"
+                    + " LineupRenameTests)"
+            ),
         "KiwiDesk/Settings/Components/Keybindings/"
             + "KeybindingCatalog+Lenses.swift":
             (

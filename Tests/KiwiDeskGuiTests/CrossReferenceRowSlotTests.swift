@@ -52,10 +52,8 @@ import Testing
 /// English"), which `extract-keys --check` runs inside
 /// `scripts/lint.sh` — so pre-commit, the verify gate and CI all
 /// refuse it. Verified by mutation 2026-08-03: reverting
-/// `sticky.mark.forced` — a fourth row since retired with its
-/// coverage guard — to its shipped dangling English redded
-/// lint on every shipped locale at exit 1 while this suite
-/// stayed green.
+/// a row's shipped dangling English redded lint on every
+/// shipped locale at exit 1 while this suite stayed green.
 ///
 /// Pinning a locale here instead was rejected for the reason
 /// above — `LocalizationManager.shared` is global state that
@@ -124,6 +122,8 @@ struct CrossReferenceRowSlotTests {
         "SharedLookPointer.swift:follows?Self.sharedProse:Self.ownProse",
         "SpacesSection+LiveOnly.swift:Self.noProfileProse",
         "SpacesSection.swift:Self.shortcutsProse",
+        "LineupsCard.swift:Self.shortcutsProse",  // LineupsCardTests
+        "LineupsCard.swift:LineupsGateHelp.sentence(for:.oneArea)",
         "AILookPointer.swift:Self.prose",
         "KiwiShelfKeyRows.swift:Self.caption(key)",  // #761
         "TilingOffRows.swift:link.prose",  // TilingOffRowsTests

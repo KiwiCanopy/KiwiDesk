@@ -4,6 +4,7 @@ import KiwiDeskCore
 
 struct SpacesControls: Sendable {
     let spacesCard = SettingsControl("spaces.title", "Spaces")
+    let lineupsCard = SettingsControl("lineups.title", "Lineups")
     /// Detail panel per-Space preview (#794).
     let spacePreview = SettingsControl(
         "spaces.preview.title",

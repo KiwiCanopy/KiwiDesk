@@ -82,7 +82,7 @@ extension SettingRuntimeGate {
             .automaticInstallUnavailable, .luaOwnsConfig,
             .noBarHides, .noHandleRests, .noBarShows,
             .nothingRevealsMaximized, .focusBorderOff,
-            .spaceHasNoOverrides,
+            .spaceHasNoOverrides, .oneAreaConnected,
             .reduceMotion,
             .reduceTransparency,
             .noBindingStore, .defaultsToRestore, .noPanSwipe:
@@ -127,6 +127,10 @@ extension SettingRuntimeGate {
         case .noPanSwipe:
             // The rows above show the bindings, not that long swipes
             // need a focus or walk swipe (#3369).
+            return false
+        case .oneAreaConnected:
+            // Nothing in the Lineups card says it counts areas
+            // (#3821).
             return false
         case .editingStoredProfile, .screenCountMismatch:
             return true

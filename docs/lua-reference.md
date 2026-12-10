@@ -10598,8 +10598,8 @@ Deleting a Space drops its cell, and a `focus` on it; renaming it
 renames the cell. Merging two areas moves the cell of the area that
 goes, and a `focus` on it, to the one that stays; where both hold a
 cell, the left or top one's Space is kept. Forgetting a screen count's last
-setup drops that count's lineups. A Save keeps the stored lineups
-and adds none of `define_lineup`'s.
+setup drops that count's lineups. A Save stores the lineups Settings
+▸ Spaces lists, and none of `define_lineup`'s.
 :::
 
 ### macOS Desktops (Mission Control)

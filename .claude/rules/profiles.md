@@ -890,7 +890,13 @@ holds the secondary-switch decision including its nil case.
   (`capturedLineups`, inside `buildProfile`), never a
   `define_lineup`, and a GuiConfig built from live carries
   `lineups.stored`, since any apply of one installs it
-  (`LineupWiringTests` ▸ `seedCarriesStored`).
+  (`LineupWiringTests` ▸ `seedCarriesStored`). A Settings Save lays
+  the draft's lineups over live's through `[Lineup].rebased`, never
+  the draft's list as it opened, so a merge or a deletion since then
+  stands (`LineupRebaseTests`); a Settings edit of a cell or a focus
+  goes through `Lineup.setCell` / `setFocus`, and a rename through
+  `GuiConfig.renameLineup`, which its shortcuts and gestures follow
+  (`LineupCellWriterTests`, `LineupRenameTests`).
 - **Code renames freely; only a stored value needs a crossing
   (#42).** Command names, Lua/CLI verbs and event names take no
   compatibility aliases or deprecation layers — a retired verb

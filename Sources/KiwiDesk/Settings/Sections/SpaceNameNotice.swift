@@ -1,16 +1,33 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// What a Space name field's draft earns while focused (#1623): a
-/// refusal for a name another Space holds, a hint for an empty
+/// What a name field names, which its words follow: a Space, or a
+/// lineup, named as a Space is (#3821 ruling 4).
+enum NamedRow {
+    case space
+    case lineup
+
+    /// The field's VoiceOver name: the diff row's own key, so one
+    /// string cannot disagree with itself.
+    @MainActor var fieldName: String {
+        switch self {
+        case .space: L("diff.label.space_name", "Space name")
+        case .lineup: L("diff.label.lineup_name", "Lineup name")
+        }
+    }
+}
+
+/// What a name field's draft earns while focused (#1623): a
+/// refusal for a name another row holds, a hint for an empty
 /// one. Derived from the draft, never stored by the field.
 enum SpaceNameNotice: Equatable {
-    case taken(String)
+    case taken(String, NamedRow = .space)
     case empty(keeping: String)
 
     static func of(
         draft: String,
         space: SpaceID,
+        row: NamedRow = .space,
         isAvailable: (SpaceID) -> Bool
     ) -> SpaceNameNotice? {
         let target = SpaceID(draft.trimmed)
@@ -18,12 +35,18 @@ enum SpaceNameNotice: Equatable {
         guard target != space, !isAvailable(target) else {
             return nil
         }
-        return .taken(target.raw)
+        return .taken(target.raw, row)
     }
 
     @MainActor var sentence: String {
         switch self {
-        case .taken(let name):
+        case .taken(let name, .lineup):
+            L(
+                "lineups.rename.taken",
+                "A lineup named “%1$@” already exists.",
+                name
+            )
+        case .taken(let name, .space):
             L(
                 "spaces.rename.taken",
                 "A Space named “%1$@” already exists.",

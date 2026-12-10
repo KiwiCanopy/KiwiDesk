@@ -103,6 +103,7 @@ extension KeybindingCatalog {
         spaces: [SpaceID],
         layerNames: [String],
         steps: [Int],
+        lineups: [String] = [],
         bindings: [KeyBinding]
     ) -> [NavCommand] {
         var commands = navigationGroups(spaces: spaces)
@@ -119,6 +120,10 @@ extension KeybindingCatalog {
         // name whatever the live list holds.
         commands += bindings.compactMap { lensTarget(of: $0.lua) }
             .map(toggleLens)
+        // A lineup's rows likewise; `lineups` adds those only a
+        // gesture shows.
+        let shown = bindings.compactMap { LineupLuaArg.target(of: $0.lua) }
+        commands += (lineups + shown).map { showLineup($0) }
         commands += pocketApps(in: bindings).map(pocketApp)
         return commands
     }

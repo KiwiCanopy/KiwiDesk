@@ -43,6 +43,11 @@ extension SettingsButtonStyleConventionTests {
                 "Returned to the row-menu builder the rowActions "
                     + "seam feeds (#845, #2673)"
             ),
+            "LineupRow.swift": (
+                3, "rowActions",
+                "Returned to the row-menu builder the rowActions "
+                    + "seam hosts: move and delete (#3821)"
+            ),
             // Simple's Space card menu (#2777).
             "SimpleSpacesCard.swift": (
                 3, "rowActions",

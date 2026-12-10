@@ -2,7 +2,8 @@ import KiwiDeskCore
 import SwiftUI
 
 /// Display and editing group for orphaned space shortcuts (#92)
-/// and switches to a layer the config no longer lists (#2016).
+/// and those naming a layer (#2016) or a lineup (#3821) the config
+/// no longer lists.
 /// Surfaced, never pruned: the binding revives when its space
 /// returns, so dropping it on save would lose config across a
 /// routine profile/monitor swap.
@@ -11,6 +12,7 @@ struct OrphanedShortcutsGroup: View {
     @Binding var bindings: [KeyBinding]
     let spaces: [SpaceID]
     let layers: [String]
+    let lineups: [String]
     @Environment(\.keybindingLayerName)
     private var layerName
     @Environment(\.systemShortcutState)
@@ -21,6 +23,7 @@ struct OrphanedShortcutsGroup: View {
             bindings: bindings,
             spaces: spaces,
             layers: layers,
+            lineups: lineups,
             icons: model.config.settings.spaceIcons
         )
         let captions = OrphanedShortcuts.captions(for: commands)
@@ -30,6 +33,7 @@ struct OrphanedShortcutsGroup: View {
             ) {
                 if captions.spaces { captionText(caption) }
                 if captions.layers { captionText(layerCaption) }
+                if captions.lineups { captionText(lineupCaption) }
                 // Dimmed as a block: the rows stay fully
                 // interactive, but read as parked rather
                 // than part of the live space list.
@@ -61,6 +65,15 @@ struct OrphanedShortcutsGroup: View {
             "shortcuts.inactive.layer_caption",
             "These shortcuts switch to a layer that is not in "
                 + "this profile's layer list. Rebind or remove "
+                + "them here."
+        )
+    }
+
+    private var lineupCaption: String {
+        L(
+            "shortcuts.inactive.lineup_caption",
+            "These shortcuts show a lineup that is not in this "
+                + "profile, so they do nothing. Rebind or remove "
                 + "them here."
         )
     }

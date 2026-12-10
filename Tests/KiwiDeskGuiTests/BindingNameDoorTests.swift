@@ -125,6 +125,15 @@ struct BindingNameDoorTests {
             1,
             "a NavCommand's label written into a binding on rename"
         ),
+        "KeybindingCatalog+Lineups.swift": (
+            1,
+            "a lineup row's stored label, which Core writes (#3821)"
+        ),
+        "LineupLuaArg.swift": (
+            1,
+            "a lineup rename compares a binding's label with the one "
+                + "the catalog wrote, and writes the new name's (#3821)"
+        ),
         "KeybindingCatalog+Lenses.swift": (
             3,
             "a lens rename compares a binding's label with the label "

@@ -102,7 +102,8 @@ extension SettingsModel {
             OrphanedShortcuts.commands(
                 bindings: layer.bindings,
                 spaces: reachable,
-                layers: config.layers.map(\.name)
+                layers: config.layers.map(\.name),
+                lineups: listedLineups.map(\.name)
             )
             .map(\.lua)
         )

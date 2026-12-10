@@ -5,7 +5,8 @@
 enum SettingRuntimeGate: Hashable {
     /// A stored profile is being edited, so global settings are locked.
     case editingStoredProfile
-    /// Presets apply only when connected screen count matches.
+    /// The target has no layout for the connected screen count:
+    /// presets and lineup cells (#3821) apply to a matching one only.
     case screenCountMismatch
     /// Login item follows SMAppService status (#342).
     case loginItemServiceStatus
@@ -45,6 +46,9 @@ enum SettingRuntimeGate: Hashable {
     case reduceTransparency
     /// Space pinned to a disconnected screen.
     case orphanPinsExist
+    /// Fewer than two areas are connected, so a lineup has nothing
+    /// to group (#3821).
+    case oneAreaConnected
     /// Stored profile edited while screens are disconnected.
     case screensDisconnected
     /// Palettes that carry neon Glow pairing (#578).

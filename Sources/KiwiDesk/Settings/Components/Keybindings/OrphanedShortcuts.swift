@@ -2,11 +2,11 @@ import KiwiDeskCore
 
 /// Determines orphaned catalog commands for deleted spaces
 /// (#92) and, where the caller names its layers, deleted layers
-/// (#2016) — listed and never pruned, since a layer `init.lua`
-/// defines is absent from the config. A surface asking "is this
-/// binding inactive?" asks HERE rather than re-deriving — two
-/// surfaces disagreeing about what is inactive is the whole
-/// defect #820 was.
+/// (#2016) and lineups (#3821) — listed and never pruned, since a
+/// layer `init.lua` defines is absent from the config.
+/// A surface asking "is this binding inactive?" asks HERE rather
+/// than re-deriving — two surfaces disagreeing about what is
+/// inactive is the whole defect #820 was.
 enum OrphanedShortcuts {
     /// Reconstructs navigation commands for bindings targeting inactive spaces
     /// (`NavRow`, `SpaceLuaArg`, #92, #820).
@@ -15,6 +15,7 @@ enum OrphanedShortcuts {
         bindings: [KeyBinding],
         spaces: [SpaceID],
         layers: [String]? = nil,
+        lineups: [String]? = nil,
         icons: [SpaceID: String] = [:]
     ) -> [NavCommand] {
         let live = Set(spaces)
@@ -32,6 +33,14 @@ enum OrphanedShortcuts {
                 commands.append(
                     KeybindingCatalog.switchLayerCommand(layer)
                 )
+                continue
+            }
+            if let lineups,
+                let lineup = LineupLuaArg.target(of: binding.lua),
+                !lineups.contains(lineup),
+                seen.insert(binding.lua).inserted
+            {
+                commands.append(KeybindingCatalog.showLineup(lineup))
                 continue
             }
             guard
@@ -57,15 +66,22 @@ enum OrphanedShortcuts {
     }
 
     /// Which captions the Inactive group draws for `commands`: the
-    /// Spaces one for any non-switch row, the layers one for any
-    /// switch row (#2016).
+    /// layers one for any switch row (#2016), the lineups one for any
+    /// lineup's (#3821), the Spaces one for any other.
     static func captions(
         for commands: [NavCommand]
-    ) -> (spaces: Bool, layers: Bool) {
+    ) -> (spaces: Bool, layers: Bool, lineups: Bool) {
         let switches = commands.filter {
             KeybindingCatalog.switchTarget(of: $0.lua) != nil
         }
-        return (switches.count < commands.count, !switches.isEmpty)
+        let shows = commands.filter {
+            LineupLuaArg.target(of: $0.lua) != nil
+        }
+        return (
+            switches.count + shows.count < commands.count,
+            !switches.isEmpty,
+            !shows.isEmpty
+        )
     }
 
     /// Generates per-space family commands (`ShortcutsFamilyRows`,

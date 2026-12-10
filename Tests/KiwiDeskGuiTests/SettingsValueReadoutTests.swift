@@ -52,6 +52,7 @@ struct SettingsValueReadoutTests {
         "config.tileRules",
         "config.layers",
         "config.gesture",
+        "config.lineups",
     ]
 
     @Test("every scalar model-path key narrates on defaults")
@@ -176,6 +177,10 @@ struct SettingsValueReadoutTests {
         edited = clean
         edited.spaces = [SpaceID("new")]
         expectRows(.spaces(.spaceList), clean, edited)
+
+        edited = clean
+        edited.lineups = [Lineup(name: "Work", count: 1, cells: [:])!]
+        expectRows(.spaces(.lineups), clean, edited)
 
         edited = clean
         edited.ignoreRules = ["com.apple.finder"]

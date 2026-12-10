@@ -219,6 +219,35 @@ struct TourStartReplaceTests {
         #expect(restored.spaceModes["1"] == .stack)
     }
 
+    /// A replace drops the cells of the Spaces it leaves out; the
+    /// Revert puts every lineup back, its cells and focus included
+    /// (#3821), in the profile, live and in a draft alike.
+    @Test("a Revert restores the lineups the replace cut")
+    func revertRestoresLineups() throws {
+        let core = makeCore()
+        try core.applyStandard(StandardProfiles.developer1)
+        var before = try core.profiles.read(name: "Developer")
+        let cell = ScreenSlotKey(count: 1, number: 1)!
+        let work = try #require(
+            Lineup(name: "Work", count: 1, cells: [cell: "4"], focus: cell)
+        )
+        before.lineups = [work]
+        try core.profiles.write(before)
+        core.lineups.stored = [work]
+        let baseline = try #require(core.tourSpacesBaseline())
+        #expect(core.replaceSpaces(with: StandardProfiles.focus1))
+        let after = try core.profiles.read(name: "Developer")
+        #expect(after.lineups?.first?.cells == [:])
+        #expect(after.lineups?.first?.focus == nil)
+        #expect(core.restoreSpaces(baseline))
+        let restored = try core.profiles.read(name: "Developer")
+        #expect(restored.lineups == [work])
+        #expect(core.lineups.stored == [work])
+        var draft = GuiConfig()
+        draft.apply(.replaceSpaces(baseline.spaces))
+        #expect(draft.lineups == [work])
+    }
+
     @Test("a Revert is refused once another profile is live")
     func revertRefusedElsewhere() throws {
         let core = makeCore()

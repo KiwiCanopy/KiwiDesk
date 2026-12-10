@@ -64,6 +64,12 @@ struct KeySequenceReaderCensusTests {
                     + " (keyedRows), and sameShortcuts reads its tree"
                     + " (KeySequenceReaderTests ▸ shapeSeesSteps)"
             ),
+        "KiwiDeskCore/Config/LineupLuaArg.swift":
+            (
+                2,
+                "a lineup rename keeps one press row; its end keys"
+                    + " follow through mappingActions (#3821)"
+            ),
         "KiwiDeskCore/Config/ShortcutBaseSwitch.swift":
             (3, "the base switch moves a leader's chord with the rest"),
         "KiwiDeskCore/Config/SpaceShortcutRemoval.swift":

@@ -55,7 +55,9 @@ struct SequenceActionGlyphTests {
             resizeStep: 42,
             layerNames: [KeyLayer.defaultName, "Mouse"],
             currentLayer: KeyLayer.defaultName,
-            lenses: ["Writing"]
+            lenses: ["Writing"],
+            lineups: ["Work"],
+            lineupSteps: true
         )
         let commands = SequenceActionCatalog(expander: expander)
             .groups.flatMap(\.commands)
