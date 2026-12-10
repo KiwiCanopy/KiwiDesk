@@ -12,6 +12,12 @@ struct SpaceHistoryState {
     /// is not split — newest first, for `focus_display_last`
     /// (#2512, #3517); session-only, and no setting governs it.
     var areas: [PlacementID] = []
+    /// The lineup trail (#3821), session-only like the rest.
+    var lineups = LineupHistory()
+    /// True while a switch is between its activate and its
+    /// `space_change`, whose tail settles the lineup instead, so
+    /// `lineup_change` follows `space_change` (#3821).
+    var lineupSettleHeld = false
 
     var kind: SpaceHistoryKind { profileOverride ?? base }
 }

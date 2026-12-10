@@ -7,14 +7,24 @@ extension APIReference {
 
     /// Unified core command records (`APIRecordCensusTests`).
     public static let coreRecords: [String: APIRecord] =
-        coreWindowRecords.merging(coreSettingRecords) { keep, _ in
-            keep
+        coreRecordTables.reduce(into: [:]) { merged, table in
+            merged.merge(table) { keep, _ in keep }
         }
+
+    /// The tables `coreRecords` merges, read by the duplicate check
+    /// too, so a table added here is checked.
+    static let coreRecordTables = [
+        coreWindowRecords, coreSettingRecords, lineupRecords,
+    ]
 
     /// Duplicate core record keys detected by `APIRecordCensusTests`.
     static var duplicateCoreRecordKeys: Set<String> {
-        Set(coreWindowRecords.keys)
-            .intersection(coreSettingRecords.keys)
+        var seen = Set<String>()
+        var duplicates = Set<String>()
+        for key in coreRecordTables.flatMap(\.keys) {
+            if !seen.insert(key).inserted { duplicates.insert(key) }
+        }
+        return duplicates
     }
 
     /// Records grouped by namespace table.

@@ -2,13 +2,12 @@ import Foundation
 
 /// init.lua loading and declarative config globals.
 extension KiwiCore {
-    /// Loads (or reloads) init.lua into a fresh VM.
-    /// A load rewrites Spaces no user act chose, so it clears
-    /// their undo history rather than recording (#3515).
+    /// Loads (or reloads) init.lua into a fresh VM. A load rewrites
+    /// Spaces no user act chose, so it clears their undo history
+    /// rather than recording (#3515).
     public func loadConfig() {
-        recordingLayoutStep("config", undoable: false) {
-            loadConfigBody()
-        }
+        recordingLayoutStep("config", undoable: false) { loadConfigBody() }
+        settleLineup()  // #3821: once, on all the run declared
     }
 
     private func loadConfigBody() {

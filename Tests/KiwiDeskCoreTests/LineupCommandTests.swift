@@ -79,12 +79,13 @@ struct LineupCommandTests {
             core,
             "Work",
             ["2/1": "1", "2/2#1": "4"],
-            ["icon": .string("briefcase")]
+            ["icon": .string("briefcase"), "focus": .string("2/2#1")]
         )
         #expect(reply.isSuccess)
         let work = try #require(core.lineups.effective.named("Work"))
         #expect(work.count == 2)
         #expect(work.icon == "briefcase")
+        #expect(work.focus?.description == "2/2#1")
         #expect(work.cell(of: SpaceID("4"))?.description == "2/2#1")
         #expect(core.lineups.stored.isEmpty)
         #expect(core.capturedLineups == nil)
@@ -98,7 +99,11 @@ struct LineupCommandTests {
             (["2/1": "1", "2/2": "1"], nil),
             (["2#1": "1"], nil),
             ([:], nil),
-            (["1/1": "1"], ["focus": JSONValue.string("1")]),
+            (["1/1": "1"], ["nope": JSONValue.string("1/1")]),
+            (["2/1": "1"], ["focus": JSONValue.string("1")]),
+            (["2/1": "1"], ["focus": JSONValue.string("2/2")]),
+            (["2/1": "1"], ["focus": JSONValue.string("1/1")]),
+            (["2/1": "1"], ["focus": JSONValue.bool(true)]),
         ] as [([String: String], [String: JSONValue]?)] {
             let reply = define(core, "W", cells, opts)
             #expect(!reply.isSuccess, "\(cells)")
@@ -131,7 +136,12 @@ struct LineupCommandTests {
         let keys = slots(core, areas)
         try #require(keys.count == 2)
         _ = define(core, "Back", [keys[0]: "4", keys[1]: "3"])
-        _ = define(core, "Front", [keys[0]: "1", keys[1]: "2"])
+        _ = define(
+            core,
+            "Front",
+            [keys[0]: "1", keys[1]: "2"],
+            ["focus": .string(keys[1])]
+        )
         let state = reading(core)
         #expect(state["current_lineup"] == .string("Front"))
         guard case .array(let list)? = state["lineups"] else {
@@ -139,7 +149,14 @@ struct LineupCommandTests {
             return
         }
         try #require(list.count == 2)
-        guard case .object(let back) = list[0] else { return }
+        guard case .object(let back) = list[0],
+            case .object(let front) = list[1]
+        else {
+            Issue.record("no readings")
+            return
+        }
+        #expect(back["focus"] == .null)
+        #expect(front["focus"] == .string(keys[1]))
         #expect(back["fully_shown"] == .bool(false))
         #expect(back["partly_shown"] == .bool(false))
         #expect(back["offered"] == .bool(true))

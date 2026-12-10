@@ -12,9 +12,10 @@ private func slot(_ count: Int, _ number: Int, _ area: Int = 0)
 private func lineup(
     _ name: String,
     count: Int = 2,
-    _ cells: [ScreenSlotKey: SpaceID]
+    _ cells: [ScreenSlotKey: SpaceID],
+    focus: ScreenSlotKey? = nil
 ) -> Lineup {
-    Lineup(name: name, count: count, cells: cells)!
+    Lineup(name: name, count: count, cells: cells, focus: focus)!
 }
 
 /// The stored `lineups` key (#3821 rulings 4, 16): the count once,
@@ -44,6 +45,43 @@ struct LineupCodingTests {
         #expect(try JSONDecoder().decode(Lineup.self, from: data) == work)
     }
 
+    @Test("the focus is stored as its cell's key, or not at all")
+    func focusRoundTrips() throws {
+        let cells = [slot(2, 1): SpaceID("1"), slot(2, 2, 1): SpaceID("4")]
+        for focus in [slot(2, 2, 1), nil] {
+            let work = lineup("Work", cells, focus: focus)
+            let data = try JSONEncoder().encode(work)
+            let object =
+                try JSONSerialization.jsonObject(with: data)
+                as? [String: Any]
+            #expect(object?["focus"] as? String == focus.map { _ in "2#1" })
+            #expect(object?.keys.contains("focus") == (focus != nil))
+            let back = try JSONDecoder().decode(Lineup.self, from: data)
+            #expect(back.focus == focus)
+        }
+    }
+
+    @Test("a focus on none of the cells refuses the lineup")
+    func strayFocusRefuses() throws {
+        func json(_ focus: String) -> String {
+            #"{"name":"W","count":2,"spaces":{"1":"1"},"focus":\#(focus)}"#
+        }
+        #expect(try decode(json(#""1""#)).focus == slot(2, 1))
+        for focus in [#""2""#, #""1#1""#, #""2/1""#, #""x""#, "1"] {
+            #expect(throws: DecodingError.self, "\(focus)") {
+                try decode(json(focus))
+            }
+        }
+        #expect(blamedKey(json(#""2""#)) == "focus")
+        let built = Lineup(
+            name: "W",
+            count: 2,
+            cells: [slot(2, 1): SpaceID("1")],
+            focus: slot(1, 1)
+        )
+        #expect(built == nil)
+    }
+
     @Test("a cell that is no N or N#id refuses")
     func badCellRefuses() {
         #expect(throws: DecodingError.self) {
@@ -53,11 +91,19 @@ struct LineupCodingTests {
 
     @Test("a Space in two cells refuses")
     func spaceTwiceRefuses() {
-        #expect(throws: DecodingError.self) {
-            try decode(
-                #"{"name":"W","count":2,"spaces":{"1":"1","2":"1"}}"#
-            )
+        let key = blamedKey(
+            #"{"name":"W","count":2,"spaces":{"1":"1","2":"1"},"focus":"1"}"#
+        )
+        #expect(key == "spaces")
+    }
+
+    /// The key the refusal names as at fault in a hand-edited file.
+    private func blamedKey(_ json: String) -> String? {
+        let error = #expect(throws: DecodingError.self) {
+            try decode(json)
         }
+        guard case .dataCorrupted(let context)? = error else { return nil }
+        return context.codingPath.last?.stringValue
     }
 
     @Test("a nameless lineup refuses")
@@ -200,6 +246,40 @@ struct LineupWriterTests {
         #expect(config.lineups == before.lineups)
         // A cell alone asks no confirmation, as the bar's Delete.
         #expect(!config.carriesOverrides(SpaceID("2")))
+    }
+
+    @Test("a focus follows a rename, and leaves with a dropped cell")
+    func renameAndFocus() {
+        let cells = [slot(2, 1): SpaceID("1"), slot(2, 2): SpaceID("2")]
+        var kept = lineup("W", cells, focus: slot(2, 1))
+        kept.renameSpace(from: SpaceID("1"), to: SpaceID("9"))
+        #expect(kept.focus == slot(2, 1))
+        // 1's cell leaves: 2 keeps its own, and gains no focus.
+        var dropped = lineup("W", cells, focus: slot(2, 1))
+        dropped.renameSpace(from: SpaceID("1"), to: SpaceID("2"))
+        #expect(dropped.focus == nil)
+        var other = lineup("W", cells, focus: slot(2, 2))
+        other.renameSpace(from: SpaceID("1"), to: SpaceID("2"))
+        #expect(other.focus == slot(2, 2))
+    }
+
+    @Test("a Space delete clears a focus on its cell alone")
+    func removeAndFocus() {
+        let cells = [slot(2, 1): SpaceID("1"), slot(2, 2): SpaceID("2")]
+        let before = lineup("W", cells, focus: slot(2, 2))
+        var work = before
+        work.removeSpace(SpaceID("1"))
+        #expect(work.focus == slot(2, 2))
+        work = before
+        work.removeSpace(SpaceID("2"))
+        #expect(work.focus == nil)
+        work.restoreSpace(SpaceID("2"), from: before)
+        #expect(work == before)
+        // Restoring another Space's cell brings no focus back.
+        work.removeSpace(SpaceID("1"))
+        work.removeSpace(SpaceID("2"))
+        work.restoreSpace(SpaceID("1"), from: before)
+        #expect(work.focus == nil)
     }
 
     @Test("a profile drops the cells of Spaces it no longer lists")

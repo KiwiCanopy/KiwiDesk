@@ -83,7 +83,7 @@ extension KiwiCore {
     /// The focus when none is named: the listed Space in the focused
     /// area, else the active Space, which stays; the first listed
     /// only where no Space is active.
-    private func focusStaying(among members: [SpaceID]) -> SpaceID {
+    func focusStaying(among members: [SpaceID]) -> SpaceID {
         guard let active = state.workspaces.activeSpace else {
             return members[0]
         }

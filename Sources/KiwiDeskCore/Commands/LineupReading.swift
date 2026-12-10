@@ -38,7 +38,11 @@ public struct LineupReading: Equatable, Sendable {
         }
     }
 
-    private var liveCells: [Cell] { cells.filter(\.live) }
+    /// The cells whose Space lays out in their own slot.
+    public var liveCells: [Cell] { cells.filter(\.live) }
+
+    /// Offered, with a live cell: what a lineup verb can show.
+    public var showable: Bool { offered && !liveCells.isEmpty }
 
     /// Offered, with a live cell, and every live cell shown.
     public var fullyShown: Bool {
@@ -50,6 +54,22 @@ public struct LineupReading: Equatable, Sendable {
         offered && liveCells.contains(where: \.shown) && !fullyShown
     }
 
+    /// The slot-to-Space map `get_state` and `lineup_change` carry
+    /// (#3821 ruling 18), every cell's slot key to its Space.
+    public var cellsJSON: JSONValue {
+        .object(cellMap.mapValues(JSONValue.string))
+    }
+
+    /// Each cell's slot key and Space id, the one map `cellsJSON`
+    /// and `lineup_change`'s Lua table both read.
+    public var cellMap: [String: String] {
+        Dictionary(
+            uniqueKeysWithValues: cells.map {
+                ($0.slot.description, $0.space.raw)
+            }
+        )
+    }
+
     /// The reply `get_state` carries.
     public var json: JSONValue {
         .object([
@@ -59,15 +79,9 @@ public struct LineupReading: Equatable, Sendable {
             "offered": .bool(offered),
             "fully_shown": .bool(fullyShown),
             "partly_shown": .bool(partlyShown),
-            // The slot-to-Space map `lineup_change` carries too
-            // (#3821 ruling 18); each cell's reading beside it.
-            "cells": .object(
-                Dictionary(
-                    uniqueKeysWithValues: cells.map {
-                        ($0.slot.description, .string($0.space.raw))
-                    }
-                )
-            ),
+            // Each cell's reading beside the map.
+            "cells": cellsJSON,
+            "focus": lineup.focus.map { .string($0.description) } ?? .null,
             "cell_states": .array(
                 cells.map { cell in
                     .object([

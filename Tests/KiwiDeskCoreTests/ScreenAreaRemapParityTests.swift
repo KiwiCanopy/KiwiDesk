@@ -229,7 +229,8 @@ struct ScreenAreaRemapParityTests {
             Lineup(
                 name: "Both",
                 count: 1,
-                cells: [survivor: SpaceID("1"), vanished: SpaceID("2")]
+                cells: [survivor: SpaceID("1"), vanished: SpaceID("2")],
+                focus: vanished
             )
         )
         let lone = try #require(
@@ -241,6 +242,8 @@ struct ScreenAreaRemapParityTests {
         )
         #expect(config.lineups[0].cells == [survivor: SpaceID("1")])
         #expect(config.lineups[1].cells == [survivor: SpaceID("3")])
+        // A focus on the vanished area moves too (ruling 23).
+        #expect(config.lineups.map(\.focus) == [survivor, nil])
         // A leading vanished area's cell outranks the survivor's.
         config.lineups = [both]
         config.apply(

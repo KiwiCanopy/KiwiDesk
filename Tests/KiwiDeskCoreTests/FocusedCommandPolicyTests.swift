@@ -38,6 +38,11 @@ struct FocusedCommandPolicyTests {
         // Session declarations, moving no window (#3821).
         "define_lineup",
         "delete_lineup",
+        // Show a lineup's Spaces (#3821), focus_spaces' class.
+        "focus_lineup",
+        "focus_lineup_next",
+        "focus_lineup_previous",
+        "focus_lineup_last",
         "focus_or_spawn",
         // Steps focus_or_spawn's own cycle, which asks the OS
         // for the frontmost app itself (#1785), moving no

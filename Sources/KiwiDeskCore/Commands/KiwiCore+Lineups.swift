@@ -1,7 +1,7 @@
 import Foundation
 
 /// Lineups (#3821 phase 2a): the Lua and CLI declarations and the
-/// live reading `get_state` reports. Showing one is a later lane.
+/// live reading `get_state` reports.
 extension KiwiCore {
     static let defineLineupCommand = "define_lineup"
     static let deleteLineupCommand = "delete_lineup"
@@ -26,6 +26,7 @@ extension KiwiCore {
             guard lineups.delete(name) else {
                 return .fail("no lineup named \(name)")
             }
+            settleLineup()
             return .ok()
         }
         switch Self.parseLineup(name: name, Array(args.dropFirst())) {
@@ -33,6 +34,7 @@ extension KiwiCore {
             return .fail(problem.message)
         case .success(let lineup):
             lineups.define(lineup)
+            settleLineup()
             return .ok()
         }
     }
@@ -56,7 +58,8 @@ extension KiwiCore {
     }
 
     /// A lineup from Lua's `{["2/1"] = "1", ["2/2#1"] = "4"}` and an
-    /// optional `{icon = …}`: full slot keys, one screen count.
+    /// optional `{icon = …, focus = "2/2#1"}`: full slot keys, one
+    /// screen count.
     static func parseLineup(
         name: String,
         _ args: [JSONValue]
@@ -78,25 +81,34 @@ extension KiwiCore {
             cells[slot] = SpaceID(space)
         }
         var icon: String?
+        var focus: ScreenSlotKey?
         if args.count > 1 {
             guard let opts = tableArg(args[1]) else {
                 return fail("expected an options table")
             }
             for (key, value) in opts {
-                guard key == "icon" else {
+                switch key {
+                case "icon":
+                    guard let symbol = value.stringValue else {
+                        return fail("expected a symbol name for icon")
+                    }
+                    icon = symbol
+                case "focus":
+                    guard let raw = value.stringValue,
+                        let slot = ScreenSlotKey(parsing: raw)
+                    else { return fail("expected a cell for focus") }
+                    focus = slot
+                default:
                     return fail("not an option: \(key)")
                 }
-                guard let symbol = value.stringValue else {
-                    return fail("expected a symbol name for icon")
-                }
-                icon = symbol
             }
         }
         let count = cells.keys.map(\.count).min() ?? 0
         if let problem = Lineup.problem(
             name: name,
             count: count,
-            cells: cells
+            cells: cells,
+            focus: focus
         ) {
             return fail(problem)
         }
@@ -105,7 +117,8 @@ extension KiwiCore {
                 name: name,
                 icon: icon,
                 count: count,
-                cells: cells
+                cells: cells,
+                focus: focus
             )
         else { return fail("not a lineup") }
         return .success(lineup)
@@ -142,11 +155,10 @@ extension KiwiCore {
         .array(lineupReadings.map(\.json))
     }
 
-    /// `get_state`'s `current_lineup`: among the lineups fully shown,
-    /// the first in definition order; null where none is. The one
-    /// shown last outranks it once the showing verbs land.
+    /// `get_state`'s `current_lineup`, as `currentLineup(in:)`
+    /// picks it; null where none is fully shown.
     var currentLineupJSON: JSONValue {
-        lineupReadings.first(where: \.fullyShown)
+        currentLineup(in: lineupReadings)
             .map { .string($0.lineup.name) } ?? .null
     }
 }

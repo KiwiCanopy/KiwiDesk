@@ -1,0 +1,36 @@
+import Foundation
+
+/// Lineup command records (#3821): the session declarations and the
+/// verbs that show one.
+extension APIReference {
+    static let lineupRecords: [String: APIRecord] = [
+        "define_lineup": APIRecord(
+            "Adds a session lineup: cells map C/N or C/N#id to a "
+                + "Space, as a table or JSON object.",
+            .text("name"),
+            .text("cells"),
+            .text("options", optional: true)
+        ),
+        "delete_lineup": APIRecord(
+            "Removes a lineup for this session.",
+            .text("name")
+        ),
+        "focus_lineup": APIRecord(
+            "Shows a lineup, one Space per area, in one switch; "
+                + "the focus goes to its focus area or stays.",
+            .text("name")
+        ),
+        "focus_lineup_next": APIRecord(
+            "Shows the next lineup for these screens, in definition "
+                + "order; wraps unless focus_wrap is off."
+        ),
+        "focus_lineup_previous": APIRecord(
+            "Shows the previous lineup for these screens in "
+                + "definition order; wraps unless focus_wrap is off."
+        ),
+        "focus_lineup_last": APIRecord(
+            "Shows the lineup last left, or the one a change of one "
+                + "area broke; repeated, it toggles."
+        ),
+    ]
+}
