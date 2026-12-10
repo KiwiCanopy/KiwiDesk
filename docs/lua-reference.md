@@ -518,7 +518,9 @@ lineup shown over other Spaces gives them all back.
 
 It goes by what was on screen, not by the focused area or the
 [Space history](#set_space_history): moving the focus to a Space
-already shown is no switch. [focus_space_last](#focus_space_last)
+already shown is no switch. Nor is a macOS Desktop switch, or a screen
+connected or unplugged: a press afterwards still reverts the last
+Space or lineup switch. [focus_space_last](#focus_space_last)
 is the verb for the history. A Space that is gone, or now sits in
 another area, does not come back; where that is the Space that had
 the focus, the focus stays in its area. With nothing to go back to it

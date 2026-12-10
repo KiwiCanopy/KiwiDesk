@@ -16,6 +16,9 @@ struct SpaceHistoryState {
     var lineups = LineupHistory()
     /// What `focus_space_or_lineup_last` reverts (#3821 ruling 24).
     var lastSwitch = LastSwitch()
+    /// True while `handleDesktopChange` shows the arriving Desktop's
+    /// Spaces, which is no switch to revert (#3821).
+    var desktopSwitching = false
     /// True while a switch is between its activate and its tail,
     /// which settles the lineup instead, so `lineup_change` follows
     /// `space_change` (#3821).
@@ -51,12 +54,18 @@ extension KiwiCore {
         if let active = state.workspaces.activeSpace {
             spaceHistory.trails.visit(active, under: .allScreens)
         }
-        spaceHistory.lastSwitch.note(
-            shown: state.workspaces.shownByPlacement,
-            focused: state.workspaces.activeSpace,
-            lineup: lineupHistory.current,
-            remains: { state.workspaces.laysOut($0, in: $1) }
-        )
+        let shown = state.workspaces.shownByPlacement
+        let active = state.workspaces.activeSpace
+        if spaceHistory.desktopSwitching {
+            spaceHistory.lastSwitch.rebase(shown: shown, focused: active)
+        } else {
+            spaceHistory.lastSwitch.note(
+                shown: shown,
+                focused: active,
+                lineup: lineupHistory.current,
+                remains: { state.workspaces.laysOut($0, in: $1) }
+            )
+        }
         if let here = focusedPlacement, spaceHistory.areas.first != here {
             spaceHistory.areas.removeAll { $0 == here }
             spaceHistory.areas.insert(here, at: 0)

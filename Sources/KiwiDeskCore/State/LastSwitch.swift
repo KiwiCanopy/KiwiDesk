@@ -35,10 +35,7 @@ public struct LastSwitch: Sendable, Equatable {
         lineup: String?,
         remains: (SpaceID, PlacementID) -> Bool
     ) {
-        defer {
-            shown = now
-            focused = active
-        }
+        defer { rebase(shown: now, focused: active) }
         guard focused != nil, Set(now.keys) == Set(shown.keys) else {
             return
         }
@@ -49,6 +46,16 @@ public struct LastSwitch: Sendable, Equatable {
         before = left
         focusBefore = focused
         lineupBefore = lineup
+    }
+
+    /// A reading that is no switch, whatever it changed: a macOS
+    /// Desktop switch (owner ruling 2026-12-10). The record stays.
+    public mutating func rebase(
+        shown now: [PlacementID: SpaceID],
+        focused active: SpaceID?
+    ) {
+        shown = now
+        focused = active
     }
 
     /// A held Space renumbered: the record follows it.
