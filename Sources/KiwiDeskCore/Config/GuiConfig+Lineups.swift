@@ -33,20 +33,18 @@ extension GuiConfig {
     public func carrying(
         _ lineups: [Lineup],
         onto draft: GuiConfig,
-        renamed: [SpaceID: SpaceID],
+        renamed: RenameLog<SpaceID>,
         merged: [ScreenAreaRemap]
     ) -> [Lineup] {
         let had = Set(spaces)
         let has = Set(draft.spaces)
         // A name another stored Space took is no longer this one's.
-        let taken = Set(
-            renamed.filter { had.contains($0.key) && has.contains($0.value) }
-                .values
-        )
+        let renamed = renamed.pairs(stored: had, drafted: has).names
+        let taken = Set(renamed.values)
         var lineups = lineups
         for index in lineups.indices {
             lineups[index].mapSpaces { space in
-                if let new = renamed[space], has.contains(new) { return new }
+                if let new = renamed[space] { return new }
                 if taken.contains(space) { return nil }
                 return has.contains(space) || !had.contains(space)
                     ? space : nil

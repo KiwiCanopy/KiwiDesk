@@ -897,7 +897,7 @@ holds the secondary-switch decision including its nil case.
   (`LineupRebaseTests`). What the draft's lineups diff, revert and
   save against is the baseline carried along the draft's logged Space
   renames, lineup renames and area merges (`GuiConfig.carrying`,
-  `ScreenNumbering`), never a pairing guessed from list positions
+  `DraftLog`), never a pairing guessed from list positions
   (`LineupBaselineTests`); a Settings edit of a cell or a focus
   goes through `Lineup.setCell` / `setFocus`, and a rename through
   `GuiConfig.renameLineup`, which its shortcuts and gestures follow

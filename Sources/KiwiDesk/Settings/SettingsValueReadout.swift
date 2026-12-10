@@ -19,7 +19,7 @@ enum SettingsValueReadout {
         new: GuiConfig,
         screenOrder: ScreenOrder? = nil,
         baseScreenOrder: ScreenOrder? = nil,
-        lineupRenames: [String: String] = [:]
+        lineupRenames: RenameLog<String> = RenameLog()
     ) -> [SettingsDiffRow] {
         switch key {
         case .appBar(let k):

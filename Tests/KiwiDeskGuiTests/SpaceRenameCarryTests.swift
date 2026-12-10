@@ -83,7 +83,7 @@ struct SpaceRenameCarryTests {
     func refusedLogsNothing() {
         let model = model()
         #expect(!model.renameSpace(from: a, to: b))
-        #expect(model.screenNumbering.renamedSpaces.isEmpty)
+        #expect(model.draftLog.spaces.names.isEmpty)
     }
 
     @Test("config.renameSpace( is spelled only in the rename door")

@@ -11,7 +11,7 @@ extension SettingsModel {
         _ lineups: [Lineup],
         onto draft: GuiConfig? = nil
     ) -> [Lineup] {
-        var merged = screenNumbering.mergedAreas
+        var merged = draftLog.mergedAreas
         if !merged.isEmpty {
             let slots = Set(lineupPlaces.slots)
             merged.removeAll { slots.contains($0.vanished) }
@@ -19,7 +19,7 @@ extension SettingsModel {
         return cleanConfig.carrying(
             lineups,
             onto: draft ?? config,
-            renamed: screenNumbering.renamedSpaces,
+            renamed: draftLog.spaces,
             merged: merged
         )
     }
@@ -41,13 +41,12 @@ extension SettingsModel {
         )
     }
 
-    /// The renames that still pair a stored lineup with a drafted
-    /// one, stored name → draft name.
-    var lineupRenames: [String: String] {
-        screenNumbering.renamedLineups.filter { from, to in
-            cleanConfig.lineups.named(from) != nil
-                && config.lineups.named(to) != nil
-        }
+    /// The lineup renames that still pair.
+    var lineupRenames: RenameLog<String> {
+        draftLog.lineups.pairs(
+            stored: Set(cleanConfig.lineups.map(\.name)),
+            drafted: Set(config.lineups.map(\.name))
+        )
     }
 
     /// The baseline a deleted Space comes back from: its cells in
@@ -69,17 +68,12 @@ extension SettingsModel {
 
     /// The ↺ of a lineup's diff row: a rename goes back with its
     /// shortcuts, a deleted lineup returns in its place, an added one
-    /// leaves, and a row naming none takes the baseline's order.
+    /// leaves, and naming none takes the baseline whole, as the order
+    /// row's ↺ and a sync arrival ask (`RevertWriter`).
     func revertLineup(_ name: String?) {
         let clean = carried(cleanConfig.lineups)
         guard let name else {
-            let order = clean.map(\.name)
-            config.lineups = config.lineups.enumerated().sorted {
-                let a = order.firstIndex(of: $0.element.name) ?? order.count
-                let b = order.firstIndex(of: $1.element.name) ?? order.count
-                return a == b ? $0.offset < $1.offset : a < b
-            }
-            .map(\.element)
+            config.lineups = clean
             return
         }
         guard let stored = lineupRenames.storedName(of: name),
@@ -93,7 +87,7 @@ extension SettingsModel {
             // Back under the name its shortcuts hold, so the rename
             // below takes them along.
             var lineup = clean[at]
-            held = screenNumbering.renamedLineups[stored] ?? stored
+            held = draftLog.lineups.names[stored] ?? stored
             lineup.name = held
             config.lineups.insert(
                 lineup,

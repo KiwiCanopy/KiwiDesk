@@ -193,7 +193,7 @@ struct LineupBaselineTests {
         next.renameSpace(from: "3", to: "mail")
         next.config.spaces.append("3")
         next.renameSpace(from: "3", to: "web")
-        #expect(next.screenNumbering.renamedSpaces == ["3": "mail"])
+        #expect(next.draftLog.spaces.names == ["3": "mail"])
         #expect(Fix.rows(next).isEmpty)
     }
 

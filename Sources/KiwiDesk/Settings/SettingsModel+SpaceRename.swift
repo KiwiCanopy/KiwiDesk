@@ -13,21 +13,21 @@ extension SettingsModel {
         guard config.renameSpace(from: from, to: to) else {
             return false
         }
-        screenNumbering.renamedSpaces.logRename(from: from, to: to)
+        draftLog.spaces.log(from: from, to: to)
         return true
     }
 
     /// The renames a Save carries: each from a Space the baseline
     /// lists to one the draft lists, where the new name is no
     /// untouched stored Space's. The old name may be listed again,
-    /// by a rename (a swap) or a Space added under it.
+    /// by a rename (a swap) or a Space added under it. Stricter than a
+    /// lineup's `carrying`: a deleted Space's name keeps its pins at
+    /// the screen counts the draft does not show.
     var spaceRenamesToCarry: [SpaceID: SpaceID] {
-        let renamed = screenNumbering.renamedSpaces
+        let renamed = draftLog.spaces.names
         let stored = Set(cleanConfig.spaces)
-        let drafted = Set(config.spaces)
-        return renamed.filter { from, to in
-            stored.contains(from) && drafted.contains(to)
-                && (!stored.contains(to) || renamed[to] != nil)
-        }
+        return draftLog.spaces
+            .pairs(stored: stored, drafted: Set(config.spaces)).names
+            .filter { !stored.contains($0.value) || renamed[$0.value] != nil }
     }
 }

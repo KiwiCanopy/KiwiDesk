@@ -55,12 +55,11 @@ extension SettingsModel {
         guiManaged ? config.lineups : core.lineups.effective
     }
 
-    /// The lineups a shortcut can show: the listed ones, and on the
-    /// live target those a `define_lineup` of this session adds, whose
-    /// chords work (ruling 15).
+    /// The lineups a shortcut can show: the listed ones, and those a
+    /// `define_lineup` of this session adds, which work under every
+    /// profile (ruling 15).
     var shortcutLineups: [Lineup] {
         let listed = listedLineups
-        guard !editingStoredProfile else { return listed }
         return listed
             + core.lineups.defined.filter { listed.named($0.name) == nil }
     }
@@ -108,7 +107,7 @@ extension SettingsModel {
                         on: display.id
                     )
                 else { continue }
-                shown[slot] = screenNumbering.renamedSpaces[space] ?? space
+                shown[slot] = draftLog.spaces.names[space] ?? space
             }
         }
         return shown
@@ -142,7 +141,7 @@ extension SettingsModel {
     @discardableResult
     func renameLineup(from old: String, to new: String) -> Bool {
         guard config.renameLineup(from: old, to: new) else { return false }
-        screenNumbering.renamedLineups.logRename(from: old, to: new)
+        draftLog.lineups.log(from: old, to: new)
         rekeyPicks(
             from: LineupLuaArg.focus(old),
             to: LineupLuaArg.focus(new)

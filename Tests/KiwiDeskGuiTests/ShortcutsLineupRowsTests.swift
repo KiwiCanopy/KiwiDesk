@@ -89,6 +89,10 @@ struct ShortcutsLineupRowsTests {
         let model = Fix.model([Fix.lineup("Work")])
         model.core.lineups.define(Fix.lineup("Desk"))
         #expect(model.listedLineups.map(\.name) == ["Work"])
+        // A declaration belongs to the config load, not a profile.
+        model.target = .storedProfile("Other")
+        #expect(model.shortcutLineups.map(\.name) == ["Work", "Desk"])
+        model.target = .live
         #expect(model.shortcutLineups.map(\.name) == ["Work", "Desk"])
         #expect(
             luas(model, .showLineup)

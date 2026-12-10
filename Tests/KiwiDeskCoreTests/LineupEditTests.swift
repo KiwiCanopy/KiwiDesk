@@ -264,7 +264,7 @@ struct LineupRebaseTests {
         play.name = "Play"
         var live = work
         live.removeSpace("2")
-        let names = ["Work": "Play"]
+        let names = RenameLog(["Work": "Play"])
         let list = [play].rebased(from: [work], onto: [live], renamed: names)
         #expect(list.map(\.name) == ["Play"])
         #expect(list[0].cells == live.cells)
@@ -291,7 +291,7 @@ struct LineupRebaseTests {
         let carried = base.carrying(
             [held, other],
             onto: draft,
-            renamed: ["1": "2", "2": "1"],
+            renamed: RenameLog(["1": "2", "2": "1"]),
             merged: [merge]
         )
         #expect(carried[0].cells == [slot(1): "2", slot(2): "1"])

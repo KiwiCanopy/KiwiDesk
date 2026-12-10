@@ -4,13 +4,13 @@ import KiwiDeskCore
 /// renamed or edited, and one for a new order alone. A cell a Space
 /// rename or deletion moved is that Space's row, not a lineup's:
 /// `old` is `SettingsModel.diffBaseline`, and `renamed` the draft's
-/// log, stored name → draft name.
+/// log.
 extension SettingsValueReadout {
     static func lineupRows(
         _ census: SettingKey,
         old: GuiConfig,
         new: GuiConfig,
-        renamed: [String: String]
+        renamed: RenameLog<String>
     ) -> [SettingsDiffRow] {
         let base = L("diff.label.lineup", "Lineup")
         let saved = old.lineups

@@ -51,7 +51,7 @@ extension Array where Element == Lineup {
     public func rebased(
         from base: [Lineup],
         onto live: [Lineup],
-        renamed: [String: String] = [:]
+        renamed: RenameLog<String> = RenameLog()
     ) -> [Lineup] {
         var list = compactMap { lineup -> Lineup? in
             guard let stored = renamed.storedName(of: lineup.name),

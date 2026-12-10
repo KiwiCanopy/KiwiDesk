@@ -129,9 +129,9 @@ final class SettingsModel: ObservableObject {
     @Published var placementEditable = true
     /// The target's screen numbers and the draft's renumber (#3647).
     @Published var screenNumbering = ScreenNumbering()
+    @Published var draftLog = DraftLog()
     @Published var profiles: [String] = []
-    /// `isGuiManaged`, the sidecar's presence and its latch (#2324),
-    /// read once per refresh: the first re-reads init.lua (#1392).
+    /// `isGuiManaged`, sidecar and latch, read per refresh (#1392).
     @Published var guiManaged = true
     @Published var sidecarExists = true
     @Published var writeLatch: NewerFormatOnDisk?

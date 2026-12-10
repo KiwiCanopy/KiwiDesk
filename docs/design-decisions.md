@@ -25253,7 +25253,7 @@ The consequences:
   as it was, and its next Save writes it back — a Save at any count
   adds the setup anyway. A Settings rename carries a Space's pins at
   every count: the draft holds one count's view, so it logs the
-  rename (stored id → draft id, `ScreenNumbering.renamedSpaces`)
+  rename (stored id → draft id, `DraftLog.spaces`)
   and both Save doors move the other counts' pins before
   `unpinUnlisted`; a rename is otherwise indistinguishable from a
   delete and an add.

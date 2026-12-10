@@ -64,6 +64,29 @@ struct SyncAdoptTests {
         #expect(model.sync.conflicts.isEmpty)
     }
 
+    /// The lineup writer takes the draft's list whole, and the
+    /// rename log stays with it (#3821).
+    @Test("A lineup edit stays, its rename still a rename")
+    func lineupEditStays() throws {
+        let (core, model) = try setup()
+        let slot = try #require(ScreenSlotKey(count: 1, number: 1))
+        let work = try #require(
+            Lineup(name: "Work", count: 1, cells: [:])
+        )
+        core.lineups.stored = [work]
+        model.reload()
+        model.renameLineup(from: "Work", to: "Play")
+        let space = try #require(model.config.spaces.first)
+        model.editLineup("Play") { $0.setCell(slot, to: space) }
+        let drafted = model.config.lineups
+        try theirs(core) { $0.spaceHistory = .allScreens }
+        core.lineups.stored = [work]
+        model.adoptSyncedChange(change)
+        #expect(model.config.spaceHistory == .allScreens)
+        #expect(model.config.lineups == drafted)
+        #expect(model.lineupRenames.names == ["Work": "Play"])
+    }
+
     @Test("A setting both changed is one sheet row, at Save")
     func sameSettingAsks() throws {
         let (core, model) = try setup()

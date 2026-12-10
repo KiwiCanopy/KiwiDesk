@@ -65,7 +65,7 @@ extension SettingsModel {
             on: fingerprint,
             order: screenOrder
         )
-        if let remap { screenNumbering.mergedAreas.append(remap) }
+        if let remap { draftLog.mergedAreas.append(remap) }
         // Merged back to whole where the saved setup had no split:
         // nothing to keep, so the Save books no row for a no-op.
         let order = screenOrder
