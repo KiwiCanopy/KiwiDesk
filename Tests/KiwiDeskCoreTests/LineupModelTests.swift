@@ -72,15 +72,7 @@ struct LineupCodingTests {
                 try decode(json(focus))
             }
         }
-        // The error names the key at fault in a hand-edited file.
-        let error = #expect(throws: DecodingError.self) {
-            try decode(json(#""2""#))
-        }
-        guard case .dataCorrupted(let context)? = error else {
-            Issue.record("\(String(describing: error))")
-            return
-        }
-        #expect(context.codingPath.last?.stringValue == "focus")
+        #expect(blamedKey(json(#""2""#)) == "focus")
         let built = Lineup(
             name: "W",
             count: 2,
@@ -99,11 +91,19 @@ struct LineupCodingTests {
 
     @Test("a Space in two cells refuses")
     func spaceTwiceRefuses() {
-        #expect(throws: DecodingError.self) {
-            try decode(
-                #"{"name":"W","count":2,"spaces":{"1":"1","2":"1"}}"#
-            )
+        let key = blamedKey(
+            #"{"name":"W","count":2,"spaces":{"1":"1","2":"1"},"focus":"1"}"#
+        )
+        #expect(key == "spaces")
+    }
+
+    /// The key the refusal names as at fault in a hand-edited file.
+    private func blamedKey(_ json: String) -> String? {
+        let error = #expect(throws: DecodingError.self) {
+            try decode(json)
         }
+        guard case .dataCorrupted(let context)? = error else { return nil }
+        return context.codingPath.last?.stringValue
     }
 
     @Test("a nameless lineup refuses")

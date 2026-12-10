@@ -456,11 +456,11 @@ trail of the [Space history](#set_space_history). An area the
 lineup names no cell for keeps what it shows, and a cell whose
 Space no longer lays out in its area does nothing. The focus goes
 to the lineup's `focus` cell, and on another screen the pointer
-moves there too, as [focus_space](#focus_space) does. With no `focus`, or while that cell
-does nothing, it stays in its area: the lineup's Space there takes
-it, and where the lineup names none there the focus stays where it
-is. Afterwards each area still switches on its own. To pick the
-focus for one call, use [focus_spaces](#focus_spaces).
+moves there too, as [focus_space](#focus_space) does. With no
+`focus`, or while that cell does nothing, it stays in its area: the
+lineup's Space there takes it, and where the lineup names none there
+the focus stays where it is. Afterwards each area still switches on
+its own. To pick the focus for one call, use [focus_spaces](#focus_spaces).
 
 `focus_lineup_next` and `focus_lineup_previous` show the next or
 previous lineup in definition order, from the one shown now, or
@@ -11242,7 +11242,8 @@ children still running).
 `name`, `icon` (`nil` for none), `screen_count`, `offered`
 (whether it is for the connected screen count), `fully_shown`,
 `partly_shown`, `cells` (each slot mapped to its Space), `focus`
-(the slot that takes the focus, `nil` for none) and `cell_states`, one per cell with its `slot`, its `space_id`,
+(the slot that takes the focus, `nil` for none) and `cell_states`,
+one per cell with its `slot`, its `space_id`,
 `space_slot` (where that Space lays out now, `nil` for no
 screen), `live` (whether the two agree) and `shown`. A
 lineup is fully shown when it is offered, has a live cell, and
