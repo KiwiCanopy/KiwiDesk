@@ -38,10 +38,16 @@ extension GuiConfig {
     ) -> [Lineup] {
         let had = Set(spaces)
         let has = Set(draft.spaces)
+        // A name another stored Space took is no longer this one's.
+        let taken = Set(
+            renamed.filter { had.contains($0.key) && has.contains($0.value) }
+                .values
+        )
         var lineups = lineups
         for index in lineups.indices {
             lineups[index].mapSpaces { space in
                 if let new = renamed[space], has.contains(new) { return new }
+                if taken.contains(space) { return nil }
                 return has.contains(space) || !had.contains(space)
                     ? space : nil
             }

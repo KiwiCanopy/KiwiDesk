@@ -50,30 +50,19 @@ extension SettingsModel {
         }
     }
 
-    /// Logs a rename `config` took. A lineup deleted under `new`
-    /// loses its entry to the one that has the name now.
-    func logLineupRename(from old: String, to new: String) {
-        var log = screenNumbering.renamedLineups
-        let stored = log.first { $0.value == old }?.key ?? old
-        log = log.filter { $0.value != new }
-        log[stored] = new
-        screenNumbering.renamedLineups = log.filter { $0.key != $0.value }
-    }
-
     /// The baseline a deleted Space comes back from: its cells in
     /// the lineups under their draft names.
     func baseline(restoring space: SpaceID) -> GuiConfig {
         var holding = config
         if !holding.spaces.contains(space) { holding.spaces.append(space) }
         var clean = cleanConfig
-        clean.lineups = carried(clean.lineups, onto: holding)
-        for (from, to) in lineupRenames {
-            guard
-                let at = cleanConfig.lineups.firstIndex(where: {
-                    $0.name == from
-                })
-            else { continue }
-            clean.lineups[at].name = to
+        let stored = carried(clean.lineups, onto: holding)
+        let renamed = lineupRenames
+        clean.lineups = config.lineups.compactMap { lineup in
+            var saved = renamed.storedName(of: lineup.name)
+                .flatMap(stored.named)
+            saved?.name = lineup.name
+            return saved
         }
         return clean
     }
@@ -93,7 +82,7 @@ extension SettingsModel {
             .map(\.element)
             return
         }
-        guard let stored = clean.storedName(of: name, lineupRenames),
+        guard let stored = lineupRenames.storedName(of: name),
             let at = clean.firstIndex(where: { $0.name == stored })
         else {
             deleteLineup(name)

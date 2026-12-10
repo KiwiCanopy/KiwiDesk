@@ -13,10 +13,7 @@ extension SettingsModel {
         guard config.renameSpace(from: from, to: to) else {
             return false
         }
-        var renamed = screenNumbering.renamedSpaces
-        let stored = renamed.first { $0.value == from }?.key ?? from
-        renamed[stored] = to
-        screenNumbering.renamedSpaces = renamed.filter { $0.key != $0.value }
+        screenNumbering.renamedSpaces.logRename(from: from, to: to)
         return true
     }
 

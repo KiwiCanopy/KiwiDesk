@@ -138,6 +138,65 @@ struct LineupBaselineTests {
         )
     }
 
+    /// "Lineup 1" renamed frees its name for the next Add Lineup, so
+    /// the second one's rename is not the first one's.
+    @Test("a freed default name keeps two lineups apart")
+    func freedNameIsNotTheOld() {
+        let first = Fix.lineup("Lineup 1", [Fix.left: "2"])
+        let model = Fix.model([first])
+        model.renameLineup(from: "Lineup 1", to: "Mail")
+        model.addLineup()
+        #expect(Fix.rows(model).map(\.newValue) == ["Mail", nil])
+        model.renameLineup(from: "Lineup 1", to: "Play")
+        let rows = Fix.rows(model)
+        #expect(rows.map(\.instance) == ["Mail", "Play"])
+        #expect(rows.map(\.oldValue) == ["Lineup 1", nil])
+        model.revertLineup("Play")
+        model.revertLineup("Mail")
+        #expect(model.config.lineups == [first])
+    }
+
+    @Test("a rename onto a deleted lineup's name lists both")
+    func renameOntoDeletedName() throws {
+        let mail = Fix.lineup("Mail", [Fix.left: "2"])
+        let model = Fix.model([mail, work])
+        model.deleteLineup("Mail")
+        model.renameLineup(from: "Work", to: "Mail")
+        let rows = Fix.rows(model)
+        #expect(rows.map(\.oldValue) == ["Work", nil])
+        #expect(Set(rows.map(\.id)).count == 2)
+        #expect(rows.last?.revert == SettingsRowRevert.none)
+        // A restored Space reads the renamed lineup's own cells.
+        #expect(
+            model.baseline(restoring: "3").lineups.map(\.cells)
+                == [work.cells]
+        )
+        // While another holds the saved name, the rename has no ↺.
+        model.renameLineup(from: "Mail", to: "Play")
+        model.addLineup()
+        model.renameLineup(from: "Lineup 1", to: "Work")
+        let blocked = try #require(
+            Fix.rows(model).first { $0.instance == "Play" }
+        )
+        #expect(blocked.revert == SettingsRowRevert.none)
+    }
+
+    @Test("a Space renamed onto a deleted one's name is not it")
+    func spaceOntoDeletedName() {
+        let model = Fix.model([Fix.lineup("Work", [Fix.left: "1"])])
+        model.config.removeSpace("1")
+        model.renameSpace(from: "3", to: "1")
+        #expect(model.config.lineups[0].cells.isEmpty)
+        #expect(Fix.rows(model).isEmpty)
+        // A new Space under a freed name is not the renamed one.
+        let next = Fix.model([work])
+        next.renameSpace(from: "3", to: "mail")
+        next.config.spaces.append("3")
+        next.renameSpace(from: "3", to: "web")
+        #expect(next.screenNumbering.renamedSpaces == ["3": "mail"])
+        #expect(Fix.rows(next).isEmpty)
+    }
+
     @Test("a lineup keeps its name as typed")
     func namesStayAsTyped() {
         #expect(NamedRow.lineup.stored("007") == "007")

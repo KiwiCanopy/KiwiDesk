@@ -25,21 +25,22 @@ extension SettingsValueReadout {
         }
         var rows: [SettingsDiffRow] = []
         for lineup in drafted {
-            let stored = saved.storedName(of: lineup.name, renamed)
+            let stored = renamed.storedName(of: lineup.name)
             let before = stored.flatMap(saved.named)
             if let was = before?.name, was != lineup.name {
-                rows.append(
-                    .change(
-                        census,
-                        instance: lineup.name,
-                        label: instanceLabel(
-                            NamedRow.lineup.fieldName,
-                            lineup.name
-                        ),
-                        old: was,
-                        new: lineup.name
-                    )
+                var row = SettingsDiffRow.change(
+                    census,
+                    instance: lineup.name,
+                    label: instanceLabel(
+                        NamedRow.lineup.fieldName,
+                        lineup.name
+                    ),
+                    old: was,
+                    new: lineup.name
                 )
+                // Another lineup holds the saved name: no way back.
+                if drafted.named(was) != nil { row.revert = .none }
+                rows.append(row)
             } else if let before {
                 if before != lineup {
                     rows.append(note(lineup.name, editedNote))
@@ -48,11 +49,14 @@ extension SettingsValueReadout {
                 rows.append(note(lineup.name, addedNote))
             }
         }
-        for lineup in saved
-        where drafted.named(lineup.name) == nil
-            && renamed[lineup.name] == nil
-        {
-            rows.append(note(lineup.name, removedNote))
+        let kept = Set(drafted.compactMap { renamed.storedName(of: $0.name) })
+        for lineup in saved where !kept.contains(lineup.name) {
+            var row = note(lineup.name, removedNote)
+            if drafted.named(lineup.name) != nil {
+                row.id += "#removed"
+                row.revert = .none
+            }
+            rows.append(row)
         }
         if rows.isEmpty, saved.map(\.name) != drafted.map(\.name) {
             rows.append(

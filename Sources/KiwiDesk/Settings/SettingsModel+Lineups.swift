@@ -142,7 +142,7 @@ extension SettingsModel {
     @discardableResult
     func renameLineup(from old: String, to new: String) -> Bool {
         guard config.renameLineup(from: old, to: new) else { return false }
-        logLineupRename(from: old, to: new)
+        screenNumbering.renamedLineups.logRename(from: old, to: new)
         rekeyPicks(
             from: LineupLuaArg.focus(old),
             to: LineupLuaArg.focus(new)

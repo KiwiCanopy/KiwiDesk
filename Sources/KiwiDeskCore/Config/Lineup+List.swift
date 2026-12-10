@@ -54,7 +54,7 @@ extension Array where Element == Lineup {
         renamed: [String: String] = [:]
     ) -> [Lineup] {
         var list = compactMap { lineup -> Lineup? in
-            guard let stored = storedName(of: lineup.name, renamed),
+            guard let stored = renamed.storedName(of: lineup.name),
                 let was = base.named(stored)
             else { return lineup }
             guard let now = live.named(stored) else {
@@ -69,15 +69,5 @@ extension Array where Element == Lineup {
             list.append(lineup)
         }
         return list
-    }
-
-    /// The stored name of the draft lineup `name`, by the renames'
-    /// log; nil for a new lineup under a name another left.
-    public func storedName(
-        of name: String,
-        _ renamed: [String: String]
-    ) -> String? {
-        renamed.first { $0.value == name }?.key
-            ?? (renamed[name] == nil ? name : nil)
     }
 }
