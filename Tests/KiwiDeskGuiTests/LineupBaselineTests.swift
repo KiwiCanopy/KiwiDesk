@@ -94,6 +94,18 @@ struct LineupBaselineTests {
         #expect(Self.chords(model) == ["w": "Work"])
     }
 
+    /// The sync sheet's Theirs and the order row's ↺.
+    @Test("the list taken back whole takes its shortcuts along")
+    func wholeListReverts() {
+        let model = Fix.model([work])
+        model.config.layers = [Self.layer(["w": "Work"])]
+        model.renameLineup(from: "Work", to: "Play")
+        model.addLineup()
+        model.revertLineup(nil)
+        #expect(model.config.lineups == [work])
+        #expect(Self.chords(model) == ["w": "Work"])
+    }
+
     @Test("a renamed, deleted lineup returns with its shortcut")
     func deletedRenameReturns() {
         let model = Fix.model([work])

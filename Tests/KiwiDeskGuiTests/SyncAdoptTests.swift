@@ -87,6 +87,34 @@ struct SyncAdoptTests {
         #expect(model.lineupRenames.names == ["Work": "Play"])
     }
 
+    /// The Space list is laid back whole, so a rename keeps its
+    /// lineup cells and its carry (#3821).
+    @Test("An unsaved Space rename stays, with its lineup cells")
+    func spaceRenameStays() throws {
+        let (core, model) = try setup()
+        let slot = try #require(ScreenSlotKey(count: 1, number: 1))
+        let space = try #require(model.config.spaces.first)
+        let work = try #require(
+            Lineup(name: "Work", count: 1, cells: [slot: space])
+        )
+        core.lineups.stored = [work]
+        model.reload()
+        model.renameSpace(from: space, to: "mail")
+        let drafted = model.config
+        try #require(drafted.lineups[0].cells == [slot: "mail"])
+        try theirs(core) { $0.spaceHistory = .allScreens }
+        core.lineups.stored = [work]
+        model.adoptSyncedChange(change)
+        #expect(model.config.spaces == drafted.spaces)
+        #expect(model.config.lineups == drafted.lineups)
+        #expect(model.spaceRenamesToCarry == [space: "mail"])
+        // Theirs takes the Space, its cell and the list back.
+        SettingsRevertRegister.writers[.spaces(.spaceList)]?
+            .apply(model, nil)
+        #expect(model.config.spaces == model.cleanConfig.spaces)
+        #expect(model.config.lineups == [work])
+    }
+
     @Test("A setting both changed is one sheet row, at Save")
     func sameSettingAsks() throws {
         let (core, model) = try setup()

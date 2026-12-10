@@ -73,6 +73,10 @@ extension SettingsModel {
     func revertLineup(_ name: String?) {
         let clean = carried(cleanConfig.lineups)
         guard let name else {
+            // Their shortcuts first, which the list does not hold.
+            for (stored, held) in lineupRenames.names {
+                renameLineup(from: held, to: stored)
+            }
             config.lineups = clean
             return
         }

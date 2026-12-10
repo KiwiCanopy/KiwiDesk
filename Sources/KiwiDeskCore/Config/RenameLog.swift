@@ -24,6 +24,11 @@ public struct RenameLog<Name: Hashable & Sendable>: Equatable, Sendable {
             ?? (names[name] == nil ? name : nil)
     }
 
+    /// The way back, drafted name → stored name.
+    public var inverted: RenameLog {
+        RenameLog(names.reduce(into: [:]) { $0[$1.value] = $1.key })
+    }
+
     /// The renames that still pair a stored item with a drafted one.
     public func pairs(stored: Set<Name>, drafted: Set<Name>) -> RenameLog {
         RenameLog(
