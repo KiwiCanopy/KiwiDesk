@@ -1006,8 +1006,10 @@ built-in layout is live its split wins (see
 [Profiles & Screens](#profiles--screens)). Otherwise a split
 `init.lua` makes as it loads lasts while the file makes it. Once
 a reload no longer calls `set_display_areas` for that screen, the
-screen is whole again. A split made in Settings or from the CLI
-stays.
+screen is whole again, while a split made from the CLI stays. With
+a profile or built-in layout live, a reload brings back the split it
+stores, so one made from the CLI lasts until then unless you save
+the profile; a Save in Settings stores its split.
 
 Once a screen is split, a screen argument —
 `move_space_to_display`, `pin_space_to_display`, the bars'
