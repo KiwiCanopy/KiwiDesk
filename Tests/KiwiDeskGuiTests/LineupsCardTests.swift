@@ -131,21 +131,43 @@ struct LineupsCardTests {
     func viewsAreWired() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
-                "Sources/KiwiDesk/Settings/Components/Lineups"
+                "Sources/KiwiDesk/Settings"
             )
         let needles = [
-            ("LineupsCard.swift", "gates.inertReason(for:.spaces(.lineups))"),
-            ("LineupRow.swift", "gates.editsCells("),
+            (
+                "Components/Lineups/LineupsCard.swift",
+                "gates.inertReason(for:.spaces(.lineups))"
+            ),
+            ("Components/Lineups/LineupRow.swift", "gates.editsCells("),
             // A deletion lands on the next row's name field, or on
             // Add Lineup (#816).
             (
-                "LineupRow.swift",
+                "Components/Lineups/LineupRow.swift",
                 ".focused($returning,equals:.row(lineup.name))"
             ),
-            ("LineupsCard.swift", ".focused($returning,equals:.add)"),
             (
-                "LineupsCard.swift",
+                "Components/Lineups/LineupsCard.swift",
+                ".focused($returning,equals:.add)"
+            ),
+            (
+                "Components/Lineups/LineupsCard.swift",
                 "returning=neighbour.map(Landing.row)??.add"
+            ),
+            (
+                "Components/Lineups/LineupsCard.swift",
+                "screenCount:places.count"
+            ),
+            // The diff list, the Save and the Inactive group read the
+            // lineups' one owner each.
+            ("SettingsDetailPanel.swift", "old:model.diffBaseline"),
+            ("SettingsDetailPanel.swift", "lineupRenames:model.lineupRenames"),
+            (
+                "SettingsModel+Profiles.swift",
+                "committing.lineups=committedLineups"
+            ),
+            (
+                "Sections/ShortcutsSection.swift",
+                "lineups:model.shortcutLineups.map(\\.name)"
             ),
         ]
         for (file, needle) in needles {
