@@ -147,4 +147,24 @@ extension ShownAreaRaiseSequenceTests {
         try await settle(core)
         #expect(server.raised.isEmpty)
     }
+
+    /// The active Space holds a float too, so the other area's rides a
+    /// pass that is not the last one.
+    /// Float 10 stays put, under the key tile (#2284).
+    @Test("Another area's float is an echo while both areas raise")
+    func everyPassIsStamped() async throws {
+        let (core, server) = try makeCore(stacking: [3, 30, 1, 10])
+        add(10, floating: true, to: 1, in: core)
+        core.raiseFloatsAndSticky(thenFocus: Self.tile)
+        try #require(core.zOrderRestoresInFlight > 0)
+        core.handle(.windowFocused(Self.laneFloat))
+        #expect(core.deferred.task(for: .focusFollow) == nil)
+        let workspaces = core.state.workspaces
+        #expect(workspaces.activeSpace == SpaceID(1))
+        #expect(workspaces.lastFocused == Self.tile)
+        #expect(workspaces[SpaceID(3)]?.focused == Self.laneTile)
+        try await settle(core)
+        #expect(server.raised == [Self.laneFloat])
+        #expect(core.focusedWindowID == Self.tile)
+    }
 }
