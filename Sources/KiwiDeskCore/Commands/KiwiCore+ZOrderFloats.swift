@@ -39,7 +39,6 @@ extension KiwiCore {
         // A raise starting now supersedes one scheduled or owed.
         deferred.cancel(.floatRaise)
         floatRaiseDebt.owed = nil
-        let key = state.workspaces.lastFocused
         let passes = floatRaisePasses(excluding: focused)
         guard !passes.isEmpty else {
             if let focused {
@@ -68,8 +67,7 @@ extension KiwiCore {
             guard let self else { return }
             self.landFloatRaise(
                 thenFocus: focused,
-                generation: generation,
-                from: key
+                generation: generation
             )
             // Not generation-bound: a tiled restore's bump would leave
             // the front with the raised float's app.
@@ -93,23 +91,14 @@ extension KiwiCore {
     /// the anchor's overlays as its reorder event would — a float
     /// landing directly under the frontmost window separates the
     /// window from its ring, and that float's event re-stacks only
-    /// its own (#2284). A stale sequence does neither, nor one whose
-    /// key, `key` as it started, moved elsewhere meanwhile: that
-    /// focus's follow is still due (#3826).
-    func landFloatRaise(
-        thenFocus focused: WindowID?,
-        generation: Int,
-        from key: WindowID?
-    ) {
+    /// its own (#2284). A stale sequence does neither.
+    func landFloatRaise(thenFocus focused: WindowID?, generation: Int) {
         guard generation == zOrderRaiseGeneration.value else {
             return
         }
         // The anchor, not `activeSpace?.focused`: a sticky
         // traveler homed elsewhere is never that slot (#1727).
         guard let focused, focused == focusedWindowID else { return }
-        let holder = state.workspaces.lastFocused
-        guard holder == nil || holder == key || holder == focused
-        else { return }
         focusWindow(focused, refocusRetile: false, warp: false)
         windowServer.restack(focused)
     }

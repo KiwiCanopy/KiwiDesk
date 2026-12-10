@@ -1537,9 +1537,7 @@ editing here:
   moved `lastFocused` ahead of its focus command hands `focusWindow`
   the window it left as `leaving` (`moveIntoAShownAreaLifts`);
   a move that empties the active Space yields to the desktop and
-  lifts nothing, so that float waits for the next focus. A landing
-  takes no focus back from a key that moved while the raise ran
-  (`runningRaiseLeavesANewerKey`). Where
+  lifts nothing, so that float waits for the next focus. Where
   the focus moved ahead of the raise, the shown passes name it as
   their `front` and wait for it (`followWaitsForTheKey`). A raised
   float's report is an echo, so its Space keeps the focus it
@@ -1563,8 +1561,9 @@ editing here:
   such a path, an already-shown Space included, where it is
   harmless; a path that can ONLY land on a shown Space (the #446
   display follow, `handFollowFocus`) un-stashes nothing and
-  states that it owes none, save the per-focus raise where it moves
-  the key (#3826, `hoverPaysTheAreaLeft`); a Desktop follow whose window held no
+  states that it owes none, save the per-focus raise `focusWindow`
+  owes, also where only the key leaves another area's tile (#3826,
+  `hoverPaysTheAreaLeft`); a Desktop follow whose window held no
   focus, or whose Space is not shown, takes `followSwitch`
   (#2888, `DesktopMoveNamedFocusTests` ▸
   `focusedFollowToUnshownSpace`); a profile restore's follow

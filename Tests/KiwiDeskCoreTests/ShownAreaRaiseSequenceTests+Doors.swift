@@ -4,8 +4,8 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// The doors that move the key ahead of their own focus command, and
-/// a key that moves while a raise runs (#3826).
+/// The doors that move the key ahead of their own focus command
+/// (#3826).
 extension ShownAreaRaiseSequenceTests {
     /// The filing made the successor the Space's focus already, so
     /// the focus command sees no change of its own.
@@ -28,21 +28,6 @@ extension ShownAreaRaiseSequenceTests {
         try await settle(core)
         #expect(server.raised == [Self.laneFloat])
         #expect(core.state.workspaces.lastFocused != Self.tile)
-    }
-
-    /// The report's follow is still due, so the active Space's anchor
-    /// is the old focus and the drain lands under it.
-    @Test("A raise still running takes no focus back from a newer key")
-    func runningRaiseLeavesANewerKey() async throws {
-        let (core, server) = try makeCore(stacking: [3, 30, 1])
-        core.raiseFloatsAndSticky(thenFocus: Self.tile)
-        core.handle(.windowFocused(Self.laneTile))
-        core.deferred.cancel(.focusFollow)
-        try #require(core.state.workspaces.lastFocused == Self.laneTile)
-        try #require(core.focusedWindowID == Self.tile)
-        try await settle(core)
-        try #require(server.raised == [Self.laneFloat])
-        #expect(core.state.workspaces.lastFocused == Self.laneTile)
     }
 
     /// A bare desktop click activates an area and leaves the key where

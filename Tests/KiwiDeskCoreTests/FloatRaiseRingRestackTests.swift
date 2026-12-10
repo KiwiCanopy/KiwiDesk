@@ -75,11 +75,7 @@ struct FloatRaiseRingRestackTests {
         seed(core)
         #expect(orders.counts == [1: 1, 2: 1])
         let generation = core.zOrderRaiseGeneration.bump()
-        core.landFloatRaise(
-            thenFocus: WindowID(1),
-            generation: generation,
-            from: nil
-        )
+        core.landFloatRaise(thenFocus: WindowID(1), generation: generation)
         #expect(orders.counts == [1: 2, 2: 1])
     }
 
@@ -91,11 +87,7 @@ struct FloatRaiseRingRestackTests {
         seed(core)
         let stale = core.zOrderRaiseGeneration.bump()
         _ = core.zOrderRaiseGeneration.bump()
-        core.landFloatRaise(
-            thenFocus: WindowID(1),
-            generation: stale,
-            from: nil
-        )
+        core.landFloatRaise(thenFocus: WindowID(1), generation: stale)
         #expect(orders.counts == [1: 1, 2: 1])
     }
 
@@ -106,11 +98,7 @@ struct FloatRaiseRingRestackTests {
         defer { core.borders.clear() }
         seed(core)
         let generation = core.zOrderRaiseGeneration.bump()
-        core.landFloatRaise(
-            thenFocus: WindowID(2),
-            generation: generation,
-            from: nil
-        )
+        core.landFloatRaise(thenFocus: WindowID(2), generation: generation)
         #expect(orders.counts == [1: 1, 2: 1])
     }
 }
