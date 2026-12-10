@@ -102,8 +102,8 @@ extension KiwiCore {
     /// callers keep their own focus policy and retile. A
     /// same-space re-file is geometry-neutral and emits nothing:
     /// the window may sit on another display than its membership
-    /// by USER choice, and placement always wins. `restoring` is
-    /// the cross-session pass's (#1385): no focus, no event.
+    /// by USER choice, and placement always wins. `restoring`
+    /// marks a filing no user drove (#1385): no focus, no event.
     /// `fileTrade` files a pair through the same `settleFiling`.
     func fileMembership(
         _ window: WindowID,
@@ -122,8 +122,8 @@ extension KiwiCore {
         let takesFocus =
             state.workspaces.lastFocused == window
             || target == state.workspaces.activeSpace
-        // A move reshapes both Spaces (#3822); a restore files
-        // what a memory names and fits nothing.
+        // A move reshapes both Spaces (#3822); a filing no user
+        // drove fits nothing.
         let reshaped: Set<SpaceID> =
             restoring ? [] : Set([target, from].compactMap { $0 })
         fittingPlates(in: reshaped) {

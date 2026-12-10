@@ -218,7 +218,7 @@ extension KiwiCore {
     /// Files an own window that opened ahead of the boot scan —
     /// "What's new" after an update — in the Space the replay
     /// restored: the scan put it in whatever Space was active then
-    /// (#3840). One the session names or an app rule files stays.
+    /// (#3840). One the session names or an app rule filed stays.
     private func fileOwnWindowsInFront(
         unnamedBy snapshot: StateSnapshot
     ) {
@@ -227,10 +227,9 @@ extension KiwiCore {
         for window in state.windows.all
         where EventLoop.isOwnProcess(window.pid)
             && !named.contains(window.id)
-            && state.appRuleSpace(of: window) == nil
         {
             guard let home = state.workspaces.space(of: window.id),
-                home != front
+                home != front, home != state.appRuleSpace(of: window)
             else { continue }
             fileMembership(
                 window.id,
