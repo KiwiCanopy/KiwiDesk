@@ -250,6 +250,13 @@ struct LineupRebaseTests {
         wanted.icon = "star"
         #expect([iconed].rebased(from: [base], onto: [live]) == [wanted])
 
+        // An icon the draft left alone is live's.
+        live.icon = "moon"
+        var edited = base
+        edited.setCell(slot(1), to: "5")
+        let relit = [edited].rebased(from: [base], onto: [live])
+        #expect(relit.map(\.icon) == ["moon"])
+
         // A Space the draft moved keeps its one cell.
         var moved = base
         moved.setCell(slot(1), to: "2")
