@@ -78,6 +78,15 @@ extension KiwiCore {
         // arbitrary stacking; put the overlapping
         // layouts' z-order back before handing focus over.
         scheduleZOrderRestore()
+        if settleRefocus(stickyOwed) { raiseFloatsAtSettle() }
+    }
+
+    /// Re-asserts the settled Desktop's focus. False where the focus
+    /// stays where macOS put it, which a float raise's hand-back
+    /// would undo.
+    private func settleRefocus(
+        _ stickyOwed: (window: WindowID, at: ContinuousClock.Instant)?
+    ) -> Bool {
         // #1207: a return still owing its focus to a window not
         // yet re-listed stands this refocus down — raising
         // `Space.focused` here is the first-in-row jump.
@@ -86,12 +95,16 @@ extension KiwiCore {
                 "desktop return: focus owed to w\(owed.raw), "
                     + "settle refocus stands down"
             )
-        } else if payStickyReturn(stickyOwed) {
-            // #1564: the carried sticky window the user left with
-            // took the focus back; the refocus below is moot.
-        } else if let focused = activeSpace?.focused,
-            departedWithThisSwitch(focused)
-        {
+            return false
+        }
+        // #1564: the carried sticky window the user left with
+        // took the focus back; the refocus below is moot.
+        if payStickyReturn(stickyOwed) { return true }
+        // A sticky visitor is an anchor this settle did not re-assert.
+        guard let focused = activeSpace?.focused else {
+            return focusedWindowID == nil
+        }
+        if departedWithThisSwitch(focused) {
             // A focus the switch itself removed was re-listed,
             // not chosen; raising it pulls the user back (#1364).
             onLog(
@@ -99,22 +112,33 @@ extension KiwiCore {
                     + "switch and came back — refocus stands down "
                     + "(#1364)"
             )
-        } else if let focused = activeSpace?.focused,
-            state.windows[focused]?.isFullscreen != true
-        {
-            // The instant retile above already placed the
-            // windows; re-tiling on focus would fly them
-            // from stale frames (issue #11). A fullscreen
-            // window can still hold the focused slot (the
-            // fold never clears it, #670 review) — raising
-            // it would switch the user to its Space, so it
-            // is the one focus this settle never re-asserts.
-            focusWindow(
-                focused,
-                refocusRetile: false,
-                warp: true
-            )
+            return false
         }
+        // A fullscreen window can still hold the focused slot (the
+        // fold never clears it, #670 review) — raising it would
+        // switch the user to its Space, so it is the one focus
+        // this settle never re-asserts.
+        guard state.windows[focused]?.isFullscreen != true
+        else { return false }
+        // The instant retile above already placed the windows;
+        // re-tiling on focus would fly them from stale frames
+        // (issue #11).
+        return focusWindow(focused, refocusRetile: false, warp: true)
+    }
+
+    /// Lifts the floats a switch re-listed in arbitrary stacking,
+    /// every shown Space's, since a re-asserted focus raises nothing
+    /// (#3826). An empty active Space keeps the focus it has.
+    func raiseFloatsAtSettle() {
+        guard let anchor = focusedWindowID else {
+            raiseFloatsAndSticky(
+                thenFocus: nil,
+                emptyHandOff: emptySwitchHandOff(yielding: false)
+            )
+            return
+        }
+        if raiseFloatsForFocusedFloat() { return }
+        raiseFloatsAbove(afterFocusing: anchor)
     }
 
     /// The settle's delay, which the switch batch's bound sits

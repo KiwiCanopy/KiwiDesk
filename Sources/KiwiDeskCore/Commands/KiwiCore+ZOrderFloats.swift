@@ -4,7 +4,9 @@ import Foundation
 
 extension KiwiCore {
     /// Quiet-raises the windows that belong ABOVE the tiled
-    /// plane: the active space's floating windows — their stash
+    /// plane: the active space's floating windows, and each other
+    /// shown Space's over its own tiles (`floatRaisePasses`,
+    /// #3826) — their stash
     /// restore repositions but cannot re-order, so a focus raise
     /// buries them behind full-frame tiled windows — and every
     /// FLOATING sticky window (visible on all spaces, never
@@ -27,21 +29,23 @@ extension KiwiCore {
     /// is now HELD and re-fired, no longer swallowed) — so
     /// callers that want the pointer to follow warp at INTENT
     /// time, before calling this (as `focusSpace` does). With
-    /// nothing to raise, focus is handed over directly.
+    /// nothing to raise, focus is handed over directly. With no
+    /// `focused`, `emptyHandOff` runs in its place, after the raises
+    /// so none of them keeps the focus (#3826).
     func raiseFloatsAndSticky(
-        thenFocus focused: WindowID?
+        thenFocus focused: WindowID?,
+        emptyHandOff: EmptySwitchHandOff? = nil
     ) {
         // A raise starting now supersedes one scheduled or owed.
         deferred.cancel(.floatRaise)
         floatRaiseDebt.owed = nil
-        let pairs = floatRaisePairs()
-        guard !pairs.isEmpty else {
+        let passes = floatRaisePasses(excluding: focused)
+        guard !passes.isEmpty else {
             if let focused {
-                focusWindow(
-                    focused,
-                    refocusRetile: false,
-                    warp: false
-                )
+                focusWindow(focused, refocusRetile: false, warp: false)
+            }
+            if let emptyHandOff {
+                payEmptySwitch(emptyHandOff, raised: [])
             }
             return
         }
@@ -51,27 +55,36 @@ extension KiwiCore {
         // the returned generation guards the handoff against a stale
         // sequence stealing focus back.
         let generation = stampZOrderRaise(
-            pairs.map(\.0),
+            passes.flatMap(\.ids),
             excluding: focused
         )
+        logFloatRaise(passes, generation: generation)
         // What the floats must clear, and why the focused window
         // is not part of it, is argued on `raiseFloor`; which
         // members ARE a plane, on `floatRaiseFloor`.
-        let floor =
-            activeSpace.map { space in
-                floatRaiseFloor(of: space, excluding: focused)
-            } ?? []
-        performZOrderSequence(
-            targets: pairs,
-            above: floor,
-            generation: generation
-        ) {
-            [weak self] in
-            self?.landFloatRaise(
+        performZOrderSequence(passes, generation: generation) {
+            [weak self] raised in
+            guard let self else { return }
+            self.landFloatRaise(
                 thenFocus: focused,
                 generation: generation
             )
+            // Not generation-bound: a tiled restore's bump would leave
+            // the front with the raised float's app.
+            if let emptyHandOff {
+                self.payEmptySwitch(emptyHandOff, raised: raised)
+            }
         }
+    }
+
+    /// Names what a float raise is about to lift, and over what; the
+    /// sequence logs what it sent.
+    private func logFloatRaise(_ passes: [RaisePass], generation: Int) {
+        func list(_ ids: [WindowID]) -> String {
+            "[" + ids.map { "w\($0.raw)" }.joined(separator: " ") + "]"
+        }
+        let each = passes.map { "\(list($0.ids)) over \(list($0.floor))" }
+        onLog("float raise \(generation): " + each.joined(separator: "; "))
     }
 
     /// The raise sequence's landing: hands focus back and re-stacks
@@ -92,20 +105,12 @@ extension KiwiCore {
 
     /// The #412 raise a Space LANDING owes once its own retile
     /// placed the Space: the un-stashed floats come back above
-    /// the tiled plane and focus returns to `id`. A no-op when no
-    /// float target has an element — the caller has already
-    /// focused `id`, so the direct hand-off would focus it twice.
+    /// the tiled plane and focus returns to `id`. A no-op with no
+    /// pass to raise — the caller has already focused `id`, so the
+    /// direct hand-off would focus it twice.
     func raiseLandingFloats(thenFocus id: WindowID) {
-        guard !floatRaisePairs().isEmpty else { return }
+        guard !floatRaisePasses(excluding: id).isEmpty else { return }
         raiseFloatsAndSticky(thenFocus: id)
-    }
-
-    /// The float-layer targets the raise can reach — drawn, with an
-    /// element — read by the raise and by the landing's gate alike.
-    private func floatRaisePairs() -> [(WindowID, AXUIElement)] {
-        drawnFloatTargets().compactMap { id in
-            eventLoop.element(for: id).map { (id, $0) }
-        }
     }
 
     /// Re-raises the float layer after focus lands on a tiled
@@ -115,11 +120,11 @@ extension KiwiCore {
     /// float echoes are reverted (`zOrderRaiseEchoes`), so the
     /// ring stays on the focused tiled window while the floats keep
     /// their z-order above it. Called for a genuine (non-echo)
-    /// focus report and for a commanded focus change (#2284), never
-    /// for the hand-back, which would re-trigger it; skipped when
-    /// the focused window is itself an EFFECTIVE float (#1286):
-    /// nothing tiled was focused, so there is nothing to keep the
-    /// layer above.
+    /// focus report and for a commanded focus change (#2284), and
+    /// for a hand-back only where it moves the key off another area
+    /// (#3826), or it would re-trigger itself. An EFFECTIVE
+    /// float needs no raise over itself (#1286), so its focus owes
+    /// one only for the area `key` leaves.
     ///
     /// Coalesced through the `.floatRaise` deferred slot: a burst of
     /// focus changes (rapid clicks, held focus-nav) would otherwise
@@ -130,27 +135,39 @@ extension KiwiCore {
     /// leaving exactly the focused tile above them. The body re-reads
     /// the focus anchor (`focusedWindowID`) so a stale target
     /// no-ops and a tiled-sticky traveler still counts (#1727).
-    func raiseFloatsAbove(afterFocusing id: WindowID) {
-        // Focusing a float returns without rescheduling: a `.floatRaise`
-        // still pending from a tile focus pays for the float instead.
-        guard
-            !isEffectiveFloatOnActiveSpace(id),
-            floatLayerTargets().contains(where: floatIsDrawn)
-        else { return }
+    /// `key` is the window the focus came from: a float that took it
+    /// off a shown Space's tile owes that Space's floats a raise
+    /// (#3826); nil means the key did not move.
+    func raiseFloatsAbove(
+        afterFocusing id: WindowID,
+        leaving key: WindowID? = nil
+    ) {
+        // A float that owes none leaves a `.floatRaise` still pending
+        // from a tile focus standing, which pays for it instead.
+        let owes =
+            isEffectiveFloatOnActiveSpace(id)
+            ? keyLeavingOwesFloatRaise(key, to: id)
+            : floatLayerTargets().contains(where: floatIsDrawn)
+                || shownSpacesHoldFloat()
+        guard owes else { return }
         // This focus supersedes a raise owed to an earlier one.
         floatRaiseDebt.owed = nil
         deferred.schedule(.floatRaise, after: .milliseconds(50)) {
             [weak self] in
             guard let self else { return }
             guard id == self.focusedWindowID else {
-                self.raiseFloatsForFocusedFloat()
+                // Not while the key is elsewhere, its follow still
+                // due: the hand-back would take it (#3826).
+                if self.focusedWindowID == self.state.workspaces.lastFocused {
+                    self.raiseFloatsForFocusedFloat()
+                }
                 return
             }
             if self.tiledPlaneMoving {
                 self.floatRaiseDebt.owed = id
                 return
             }
-            self.raiseFloatsAndSticky(thenFocus: id)
+            self.raiseLandingFloats(thenFocus: id)
         }
     }
 
@@ -224,119 +241,5 @@ extension KiwiCore {
         for id in targets where !awaited.contains(id) {
             zOrderRaiseEchoes[id] = nil
         }
-    }
-
-    /// Runs a serial Z-order raise sequence on `zOrderQueue`,
-    /// holding `zOrderRestoresInFlight` until the main-actor
-    /// completion block finishes (#415 architect follow-up).
-    ///
-    /// Our OWN windows (the tracked Settings float) must be raised on
-    /// the main thread: `AXUIElementPerformAction` on an own-process
-    /// window runs AppKit's window ordering IN-PROCESS on the calling
-    /// thread, so the background `zOrderQueue` trips AppKit's
-    /// main-thread assertion and crashes (#426). Foreign raises are
-    /// blocking IPC to another process's main thread and belong off
-    /// our main thread. So own windows are raised here (this runs on
-    /// the main actor), foreign ones on the queue.
-    /// `generation` is the one the caller's `stampZOrderRaise`
-    /// returned — passed in rather than re-read here, so the
-    /// sequence has ONE identity: the drain's staleness check, the
-    /// stamp release and the focus handoff all key on the same
-    /// value. Re-reading it agreed only for as long as nothing ran
-    /// between the stamp and this call (architect review,
-    /// 2026-08-02).
-    ///
-    /// The drain holds the core WEAKLY (#1501), which costs
-    /// nothing only because `AppDelegate` owns it for the
-    /// process: make a `KiwiCore` that can die mid-drain and the
-    /// stamp release and the `zOrderRestoresInFlight` decrement
-    /// become live nil paths.
-    func performZOrderSequence(
-        targets: [(WindowID, AXUIElement)],
-        above floor: [WindowID],
-        front: WindowID? = nil,
-        generation: Int,
-        completion: @MainActor @escaping () -> Void
-    ) {
-        for (_, element) in targets
-        where AXHelper.mustRaiseOnMainThread(element) {
-            AXHelper.raiseQuietly(element)
-        }
-        let foreign = targets.filter {
-            !AXHelper.mustRaiseOnMainThread($0.1)
-        }
-        // All-own (no foreign) runs the completion synchronously,
-        // skipping the `zOrderRestoresInFlight` bracket. Safe
-        // against re-arm loops since #689 made BOTH restore
-        // arms semantic: the closing re-assert targets the
-        // focus that is already current, so monocle's
-        // `previousFocused != id` and scrolling's jump test
-        // (#674) each refuse it without asking the counter —
-        // as long as the re-asserted window is the one
-        // `focusAnchor` then returns. The counter is
-        // warp-scoped only.
-        guard !foreign.isEmpty else {
-            completion()
-            return
-        }
-        zOrderRestoresInFlight += 1
-        let drain = zOrderDrain(
-            over: foreign,
-            above: floor,
-            front: front,
-            generation: generation
-        )
-        let order = foreign.map(\.0)
-        // Weak at the DISPATCH, not only on the Task: a capture
-        // list on the inner closure alone leaves this one holding
-        // the core strongly across the drain (#1501).
-        zOrderQueue.async { [weak self] in
-            let raised = drain.run(order)
-            Task { @MainActor in
-                self?.releaseZOrderStamps(
-                    of: order,
-                    keeping: raised,
-                    generation: generation
-                )
-                completion()
-                self?.zOrderRestoresInFlight -= 1
-                // Fire the warp this drain (or an overlapping
-                // one) held — after the decrement, so the
-                // counter reads zero only once every sequence
-                // has re-asserted (#689).
-                self?.runPendingMouseWarp()
-            }
-        }
-    }
-
-    /// The drain for one foreign raise sequence, with every
-    /// machine effect bound to the real one (`ZOrderDrain` carries
-    /// the argument, and the seams are what let it be tested
-    /// without a WindowServer). The staleness seam reads the
-    /// generation live, so a sequence superseded mid-drain
-    /// abandons the raises it has left.
-    private func zOrderDrain(
-        over targets: [(WindowID, AXUIElement)],
-        above floor: [WindowID],
-        front: WindowID?,
-        generation: Int
-    ) -> ZOrderDrain {
-        nonisolated(unsafe) let elements = Dictionary(
-            targets,
-            uniquingKeysWith: { first, _ in first }
-        )
-        let generations = zOrderRaiseGeneration
-        return ZOrderDrain(
-            raise: { id in
-                elements[id].map(AXHelper.raiseQuietly)
-            },
-            stacking: { AXHelper.onScreenStackingOrder() },
-            now: { ProcessInfo.processInfo.systemUptime },
-            sleep: { Thread.sleep(forTimeInterval: $0) },
-            isCurrent: { generations.value == generation },
-            floor: floor,
-            front: front,
-            policy: .restore
-        )
     }
 }

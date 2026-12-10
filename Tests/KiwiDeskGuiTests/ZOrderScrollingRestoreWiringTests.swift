@@ -49,13 +49,15 @@ struct ZOrderScrollingRestoreWiringTests {
 
     @Test("The front reaches the drain the sequence builds")
     func frontReachesTheDrain() throws {
-        for (name, file) in [
-            ("raiseSequentially", "KiwiCore+ZOrder.swift"),
-            ("performZOrderSequence", "KiwiCore+ZOrderFloats.swift"),
-            ("zOrderDrain", "KiwiCore+ZOrderFloats.swift"),
+        for (name, file, needle) in [
+            ("raiseSequentially", "KiwiCore+ZOrder.swift", "front:front"),
+            (
+                "zOrderDrain", "KiwiCore+ZOrderSequence.swift",
+                "front:$0.front"
+            ),
         ] {
             #expect(
-                try body(of: name, in: file).contains("front:front"),
+                try body(of: name, in: file).contains(needle),
                 "\(name)"
             )
         }

@@ -54,7 +54,8 @@ extension KiwiCore {
     /// over the other floats (#2985). True when the focus is a float,
     /// which takes the raise now or owes it to the plane's rest. A
     /// Space with no tile has no plane to lift the floats over, as in
-    /// floating mode (#1286).
+    /// floating mode (#1286), save where another shown Space's floats
+    /// ride the same raise (#3826).
     @discardableResult
     func raiseFloatsForFocusedFloat() -> Bool {
         guard let focus = focusedWindowID,
@@ -62,6 +63,7 @@ extension KiwiCore {
         else { return false }
         guard let space = activeSpace,
             !floatRaiseFloor(of: space, excluding: focus).isEmpty
+                || shownSpacesDrawFloat()
         else { return true }
         if tiledPlaneMoving {
             floatRaiseDebt.owed = focus

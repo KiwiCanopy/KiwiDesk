@@ -71,14 +71,16 @@ extension KiwiCore {
         return maximizedFloatLowest(targets)
     }
 
-    /// `targets` with the active Space's maximized float raised
-    /// first, so it sits under every other float while focus is on
-    /// one of them and cannot bury a dialog (#3036); the hand-back
-    /// raises it again while it holds focus.
-    private func maximizedFloatLowest(
-        _ targets: [WindowID]
+    /// `targets` with `space`'s maximized float (the active
+    /// Space's by default) raised first, so it sits under every
+    /// other float while focus is on one of them and cannot bury a
+    /// dialog (#3036); the hand-back raises it again while it holds
+    /// focus.
+    func maximizedFloatLowest(
+        _ targets: [WindowID],
+        of space: Space? = nil
     ) -> [WindowID] {
-        guard let space = activeSpace,
+        guard let space = space ?? activeSpace,
             let maximized = state.maximizedFloat(of: space),
             let index = targets.firstIndex(of: maximized)
         else { return targets }
@@ -87,7 +89,7 @@ extension KiwiCore {
         return [maximized] + ordered
     }
 
-    /// The targets the float raise lifts, and the floats that hold
+    /// The drawn floats, of which those on the active Space hold
     /// off the empty-switch yield (#2850): `floatLayerTargets` less
     /// a window the WindowServer draws at no visible size (#2840).
     /// `floatLayerTargets` stays a pure state filter and owns no

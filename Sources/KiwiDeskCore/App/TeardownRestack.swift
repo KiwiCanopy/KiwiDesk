@@ -54,7 +54,7 @@ struct TeardownRestack {
             guard !order.isEmpty,
                 let drain = drain(order, policy.limited(to: remaining))
             else { continue }
-            let raised = drain.run(order)
+            let raised = drain.run()
             // NOT `raised.count < order.count`: the drain raises
             // only what is out of place, so fewer than the circle
             // names is ordinary success. The clock is the signal

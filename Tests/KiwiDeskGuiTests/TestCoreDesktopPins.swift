@@ -17,6 +17,11 @@ func pinDesktopReads(_ core: KiwiCore) {
     core.desktopMemory.readWindowSpace = { _ in .unavailable }
     core.desktopMemory.readOffShown = { _ in false }
     core.desktopMemory.liveSpaceIsUser = { _ in true }
+    // A raise sequence's AX raises and stacking read (#3826): every
+    // element reads own, so nothing is drained off the main actor.
+    core.zOrderMachine.raise = { _, _ in }
+    core.zOrderMachine.stacking = { [] }
+    core.zOrderMachine.isForeign = { _ in false }
     // The two reads behind every stand-down and the cold-start bar
     // (#3442): a display's UUID read once per process, and the
     // active Space a user Desktop unless a suite states otherwise.
@@ -51,6 +56,7 @@ func pinDesktopReads(_ core: KiwiCore) {
     core.tiler.readArrangement = { _ in [] }
     core.tiler.writeArrangement = { _ in false }
     core.windowIsOnScreen = { _ in nil }
+    core.openOrFocus.activationStaysHere = { _ in true }
     core.windowIsOnShownDesktop = { _ in nil }
     core.vision.listWindows = { [] }
     core.desktopMemory.readCensus = { _ in nil }

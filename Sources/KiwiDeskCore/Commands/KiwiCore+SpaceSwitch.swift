@@ -74,10 +74,12 @@ extension KiwiCore {
         if warp {
             warpForSwitch(to: space, focusing: next, leaving: priorScreen)
         }
-        raiseFloatsAndSticky(thenFocus: next)
-        if next == nil {
-            yieldFocusAfterEmptySwitch()
-        }
+        // Decided ahead of the raises, which may move the focus.
+        let handOff = next == nil ? emptySwitchHandOff() : nil
+        // An older raise would lift what this switch stashed, with no
+        // focus for its landing to compare (#3826).
+        if next == nil { _ = stampZOrderRaise([], excluding: nil) }
+        raiseFloatsAndSticky(thenFocus: next, emptyHandOff: handOff)
         emitSpaceChange()
         scheduleSpaceSettle(
             space,

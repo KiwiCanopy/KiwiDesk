@@ -78,8 +78,9 @@ extension KiwiCore {
     /// (the AX echo of the instant switch has not landed yet),
     /// which is the "fly out of the corner" bug (issue #11).
     /// False where the #1345 gate refused it, which changed nothing.
-    /// `leaving` names the focus it moves off for a caller that
-    /// already moved state focus (#2703); nil reads the anchor.
+    /// `leaving` names the focus and the key it moves off, for a
+    /// caller that already moved state focus (#2703, #3826); nil
+    /// reads the anchor and `lastFocused`.
     @discardableResult
     public func focusWindow(
         _ id: WindowID,
@@ -118,6 +119,7 @@ extension KiwiCore {
                 )
             }
         let previousUnraised = leftWindowOwesRaise(previousFocused)
+        let key = leaving ?? state.workspaces.lastFocused
         let space = state.workspaces.space(of: id)
         if let space {
             state.workspaces.focus(id, in: space)
@@ -156,13 +158,13 @@ extension KiwiCore {
         if !defersRaise {
             raiseWindow(id)
             // A commanded focus reports back as our own echo, which
-            // the focus handler skips; a re-assert of the same
-            // window — the raise's hand-back — owes none (#2284).
-            // It pays a deferred raise owed to `id`, floats and all,
-            // so no arm reads that debt as standing (#2985).
-            if previousFocused != id {
+            // the focus handler skips; a re-assert of the same window
+            // owes none (#2284), save where it takes the key off
+            // another area's tile (#3826). It pays a deferred raise
+            // owed to `id`, so no arm reads that debt (#2985).
+            if previousFocused != id || keyLeavingOwesFloatRaise(key, to: id) {
                 if pendingFocusRaise == id { pendingFocusRaise = nil }
-                raiseFloatsAbove(afterFocusing: id)
+                raiseFloatsAbove(afterFocusing: id, leaving: key)
             }
         }
         // Mouse follows focus (#186) fires at the intent point,

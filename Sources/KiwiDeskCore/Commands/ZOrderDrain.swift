@@ -13,15 +13,24 @@ struct ZOrderDrain: Sendable {
     let sleep: @Sendable (TimeInterval) -> Void
     /// False once a newer raise sequence has superseded this one.
     let isCurrent: @Sendable () -> Bool
-    /// Windows the sequence must land above but never raises (#418).
-    let floor: [WindowID]
-    /// The window just raised ahead of this sequence, waited on
-    /// before the first raise for at most `landingLimit`: the old
-    /// key window in the floor stands above a raise until the
-    /// activation lands (#2985).
-    var front: WindowID?
     /// Budget and exhaustion policy.
     let policy: Policy
+    /// What the sequence raises, first pass first (#3826).
+    let passes: [Pass]
+
+    /// One order judged against a floor of its own, so one screen's
+    /// stacking never plans a raise on another's (#3826).
+    struct Pass: Sendable {
+        /// Raised deepest first.
+        let order: [WindowID]
+        /// Windows the order must land above but never raises (#418).
+        let floor: [WindowID]
+        /// The window just raised ahead of this pass, waited on
+        /// before its first raise for at most `landingLimit`: the
+        /// old key window in the floor stands above a raise until
+        /// the activation lands (#2985).
+        let front: WindowID?
+    }
 
     /// Max per-window landing wait — 6x the 20 ms worst case
     /// measured; per-window so one wedged app cannot stall the
@@ -30,31 +39,50 @@ struct ZOrderDrain: Sendable {
     /// Poll interval while awaiting landing (5ms).
     static let pollInterval: TimeInterval = 0.005
 
-    /// Raises `order` deepest first; exactly one pass per window
-    /// (owner QA 2026-08-02; #688, #689). Blocking: call on
-    /// `zOrderQueue`, never the main actor — the one exception is
-    /// the teardown restack (#688), which has no live session left
-    /// to block. Returns the windows actually RAISED, and every
-    /// one of them: the caller keys the echo ledger off this and
-    /// drops the stamps of the rest (`releaseZOrderStamps`).
-    func run(_ rawOrder: [WindowID]) -> [WindowID] {
-        guard isCurrent() else { return [] }
+    /// Raises each pass's order, every window at most once (owner QA
+    /// 2026-08-02; #688, #689) and all inside one budget. Blocking:
+    /// call on `zOrderQueue`, never the main actor — the one
+    /// exception is the teardown restack (#688), which has no live
+    /// session left to block. Returns the windows actually RAISED,
+    /// and every one of them: the caller keys the echo ledger off
+    /// this and drops the stamps of the rest (`releaseZOrderStamps`).
+    func run() -> [WindowID] {
         let deadline = now() + policy.budget
-        // Uniqued to prevent duplicate raises on caller error
-        // (review 2026-08-02).
+        // The caller names a window once; a repeat is dropped, never
+        // raised twice (review 2026-08-02).
         var seenIDs = Set<WindowID>()
-        let order = rawOrder.filter { seenIDs.insert($0).inserted }
-        let targets = seenIDs
-        let observed = frontSettled(deadline: deadline)
+        var raised: [WindowID] = []
+        for pass in passes {
+            let order = pass.order.filter { seenIDs.insert($0).inserted }
+            guard !order.isEmpty else { continue }
+            raised += run(
+                order,
+                above: pass.floor,
+                observed: settled(pass, deadline: deadline),
+                deadline: deadline
+            )
+        }
+        return raised
+    }
+
+    /// One order's plan and raises against `floor`, from `observed`.
+    private func run(
+        _ order: [WindowID],
+        above floor: [WindowID],
+        observed: [WindowID],
+        deadline: TimeInterval
+    ) -> [WindowID] {
         // An empty read is `CGWindowListCopyWindowInfo` answering
         // nothing at all (the list otherwise always carries the
         // menu bar) — never a screen with no windows. Diffing
         // against it would drop every raise silently for as long
         // as the read failed (architect review, 2026-08-02).
         guard !observed.isEmpty else {
+            guard isCurrent() else { return [] }
             order.forEach(raise)
             return order
         }
+        let targets = Set(order)
         let seen = observed.filter { targets.contains($0) }
         let plan = Self.plan(
             raiseOrder: order,
@@ -64,15 +92,25 @@ struct ZOrderDrain: Sendable {
         guard !plan.isEmpty else { return [] }
         let planned = Set(plan)
         let untouched = seen.filter { !planned.contains($0) }
-        return issue(plan, over: untouched, deadline: deadline)
+        return issue(
+            plan,
+            over: untouched,
+            above: floor,
+            deadline: deadline
+        )
     }
 
-    /// The stacking once `front` clears the floor, or as it stands
-    /// when no front is named or the wait runs out.
-    private func frontSettled(deadline: TimeInterval) -> [WindowID] {
+    /// The stacking once the pass's `front` clears its floor, or as
+    /// it stands when no front is named or the wait runs out.
+    private func settled(
+        _ pass: Pass,
+        deadline: TimeInterval
+    ) -> [WindowID] {
         var observed = stacking()
-        guard let front, !floor.isEmpty else { return observed }
-        let below = Set(floor)
+        guard let front = pass.front, !pass.floor.isEmpty else {
+            return observed
+        }
+        let below = Set(pass.floor)
         let limit = min(now() + Self.landingLimit, deadline)
         while !observed.isEmpty,
             !Self.clears([front], floor: below, in: observed),
@@ -92,6 +130,7 @@ struct ZOrderDrain: Sendable {
     private func issue(
         _ plan: [WindowID],
         over untouched: [WindowID],
+        above floor: [WindowID],
         deadline: TimeInterval
     ) -> [WindowID] {
         var raised: [WindowID] = []
@@ -111,6 +150,7 @@ struct ZOrderDrain: Sendable {
             _ = awaitLanding(
                 raised: raised,
                 over: untouched,
+                above: floor,
                 deadline: deadline
             )
         }
@@ -124,6 +164,7 @@ struct ZOrderDrain: Sendable {
     private func awaitLanding(
         raised: [WindowID],
         over untouched: [WindowID],
+        above floor: [WindowID],
         deadline: TimeInterval
     ) -> Bool {
         let want = Array(raised.reversed()) + untouched

@@ -60,8 +60,8 @@ struct TeardownRestackTests {
                     // writing this suite).
                     sleep: { recorder.clock += $0 },
                     isCurrent: { true },
-                    floor: [],
-                    policy: policy
+                    policy: policy,
+                    passes: [.init(order: order, floor: [], front: nil)]
                 )
             },
             log: { recorder.logs.append($0) },

@@ -1,3 +1,4 @@
+import ApplicationServices
 import Foundation
 import Testing
 
@@ -42,7 +43,7 @@ struct ZOrderTeardownDrainTests {
                 order: ids([4, 5, 3, 2, 1]),
                 pinned: pinned
             )
-            _ = server.teardownDrain().run(order)
+            _ = server.teardownDrain(order).run()
             let spent = server.clock
             // Perform whatever is still in flight, so what is
             // compared is where the apps left the pile.
@@ -96,7 +97,7 @@ struct ZOrderTeardownDrainTests {
             }
             server.latency[WindowID(2)] = 0.01
             server.latency[WindowID(1)] = 0.10
-            _ = server.teardownDrain(budget: budget).run(circle)
+            _ = server.teardownDrain(circle, budget: budget).run()
             // Let every raise still in flight be performed, so
             // what is compared is where the apps left the pile and
             // not merely what had happened by the deadline.
@@ -114,5 +115,26 @@ struct ZOrderTeardownDrainTests {
             settle(under: ZOrderDrain.Policy.restore.budget)
                 == ids([3, 2, 4, 5, 6, 7, 8, 1])
         )
+    }
+
+    /// The core's own drain, through the live sequence's machine.
+    @Test("The core's teardown drain raises the circle in order")
+    @MainActor
+    func coreDrainRaisesTheCircle() throws {
+        let core = makeTestCore()
+        let circle = ids([2, 1])
+        let server = FakeWindowServer(order: ids([2, 1]))
+        core.zOrderMachine = server.machine
+        let pid = ProcessInfo.processInfo.processIdentifier
+        for id in circle {
+            core.eventLoop.elements[pid, default: [:]][id] =
+                AXUIElementCreateApplication(pid)
+        }
+        let drain = try #require(
+            core.teardownDrain(over: circle, policy: .teardown)
+        )
+        _ = drain.run()
+        #expect(server.raised == [WindowID(1)])
+        #expect(server.stacking() == ids([1, 2]))
     }
 }

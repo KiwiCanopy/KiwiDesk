@@ -27,41 +27,6 @@ extension KiwiCore {
         return first
     }
 
-    /// A switch onto a space with nothing to focus leaves the
-    /// PREVIOUS space's focused window key while it sits stashed
-    /// offscreen — keystrokes keep going to an invisible window
-    /// (#463). Hand focus to the desktop instead, the same
-    /// orphan cleanup a move-out of the last window uses (#446),
-    /// with the same teleport-gated yield behind it.
-    ///
-    /// Guarded to the exact hazard: `lastFocused` must be a
-    /// non-sticky managed window now on a NON-visible space (a
-    /// sticky window stays visible somewhere by design, #445),
-    /// and — when the frontmost seam is wired — its app must
-    /// still be the OS-frontmost one; if the user's real focus
-    /// is an unmanaged app, stealing it for Finder would be
-    /// worse than the swallowed keys. A visible float/sticky
-    /// layer also skips (review): those windows are legitimate
-    /// focus recipients, and their in-flight raise-activations
-    /// would race the Finder activate — focus settling on a
-    /// VISIBLE window never re-creates the #463 hazard. A float
-    /// the WindowServer draws at no size is no recipient (#2850).
-    func yieldFocusAfterEmptySwitch() {
-        guard
-            let last = state.workspaces.lastFocused,
-            let lastSpace = state.workspaces.space(of: last),
-            !state.workspaces.visibleSpaces.contains(lastSpace),
-            state.windows[last]?.isSticky != true,
-            drawnFloatTargets().isEmpty
-        else { return }
-        if let frontmost = frontmostPIDProvider?(),
-            frontmost != state.windows[last]?.pid
-        {
-            return
-        }
-        desktopFocusYield?()
-    }
-
     /// A virtual-space switch applies each window's target frame
     /// exactly once. Slow-AX apps (Electron/WebKit answer lazily)
     /// and deprioritized background windows occasionally drop

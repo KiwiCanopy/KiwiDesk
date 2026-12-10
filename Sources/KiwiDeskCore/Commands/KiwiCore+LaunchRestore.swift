@@ -4,7 +4,8 @@ import Foundation
 /// Every machine touch the app verbs make — both branches of
 /// `launch` — in one place, so a test can state the world and
 /// record what the command did to it (#673). `new_window`
-/// brings its app forward through the same `activate` (#1518).
+/// brings its app forward through the same `activate` (#1518), as
+/// an empty switch's hand-off does (#3826).
 ///
 /// A bundle rather than separate properties on `KiwiCore`: they
 /// are one feature's seams, always substituted together, and the
@@ -51,6 +52,11 @@ struct OpenOrFocusSeams {
     var activate: @MainActor (pid_t) -> Void = { pid in
         NSRunningApplication(processIdentifier: pid)?.activate()
     }
+
+    /// Whether activating the app switches no Desktop, asked by an
+    /// activation the user did not ask for (#1345).
+    var activationStaysHere: @MainActor (pid_t) -> Bool =
+        AXHelper.activationStaysHere
 
     /// Jump's raise of a window on its own full-screen Space
     /// (#2939), its app activated first; false where the element no

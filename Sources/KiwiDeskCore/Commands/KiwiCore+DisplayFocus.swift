@@ -205,7 +205,9 @@ extension KiwiCore {
     /// absent with it: it must follow the retile this twin does
     /// not own, and neither arm lands on a Space it un-stashes —
     /// the paid arrival rides a native Desktop reveal, the other
-    /// arm's Space is already shown (#1727), a window with no
+    /// arm's Space is already shown (#1727). `focusWindow` owes
+    /// its per-focus raise here as anywhere, also where only the
+    /// key leaves another area's tile (#3826). A window with no
     /// focus to keep or a Space to un-stash taking `followSwitch`
     /// (#2888). The #463 dropped-activate
     /// SETTLE is deliberately absent on both: the paid arrival
@@ -271,21 +273,8 @@ extension KiwiCore {
                 withBundleIdentifier: Self.finderBundleID
             ).first
         else { return }
-        let pid = finder.processIdentifier
-        let anyWindows = AXHelper.normalWindowCount(
-            pid: pid,
-            onScreenOnly: false
-        )
-        // Only pay the second WindowServer query when there is
-        // something that could teleport.
-        let onScreen =
-            anyWindows == 0
-            ? 0
-            : AXHelper.normalWindowCount(
-                pid: pid,
-                onScreenOnly: true
-            )
-        guard anyWindows == 0 || onScreen > 0 else { return }
+        guard AXHelper.activationStaysHere(pid: finder.processIdentifier)
+        else { return }
         finder.activate()
     }
 }

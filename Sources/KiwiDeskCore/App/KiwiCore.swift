@@ -138,6 +138,8 @@ public final class KiwiCore {
     /// OBJECT because the drain re-reads it off the main actor
     /// between raises — `ZOrderGeneration` carries the argument.
     let zOrderRaiseGeneration = ZOrderGeneration()
+    /// The raise sequence's machine touches; `makeTestCore` pins them.
+    var zOrderMachine = ZOrderMachine()
 
     /// Resolves the OS foreground app's pid for the focused-command
     /// preflight (#292). nil disables the guard (the unit-test
@@ -158,9 +160,8 @@ public final class KiwiCore {
     /// none; nil in unit tests, `start()` wires the real one.
     var desktopFocusYield: (@MainActor () -> Void)?
 
-    /// Every machine touch Open or Focus's already-running branch
-    /// makes (#673), declared and argued as a bundle in
-    /// `KiwiCore+LaunchRestore.swift`; all four live by default.
+    /// Open or Focus's machine touches (#673), argued as a bundle in
+    /// `KiwiCore+LaunchRestore.swift`; live by default.
     var openOrFocus = OpenOrFocusSeams()
     /// The AX presses behind `new_window` / `close_window` (#1518).
     var windowActions = WindowActionSeams()
@@ -188,9 +189,8 @@ public final class KiwiCore {
     /// and `runPendingMouseWarp` alone read it.
     var zOrderRestoresInFlight = 0
 
-    /// The warp a draining restore held (#689): recorded while
-    /// the counter above is up, fired when the last drain ends,
-    /// staleness-checked (the `runPendingFocusRaise` pattern).
+    /// The warp a draining restore held (#689), fired when the last
+    /// drain ends, staleness-checked as `runPendingFocusRaise` is.
     var pendingMouseWarp: WindowID?
 
     /// The warp's machine tail (#186); nil until `start()` wires it.

@@ -103,7 +103,9 @@ extension KiwiCore {
             return
         }
         onLog("desktop return: focus paid to w\(window.raw)")
-        focusWindow(window, refocusRetile: false, warp: true)
+        if focusWindow(window, refocusRetile: false, warp: true) {
+            raiseFloatsAtSettle()
+        }
     }
 
     /// How fresh a return must be for its focus report to read as

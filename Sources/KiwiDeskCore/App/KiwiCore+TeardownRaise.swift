@@ -107,7 +107,7 @@ extension KiwiCore {
     /// clear (the pile-restore shape), and nothing can supersede a
     /// sequence issued while the app is quitting — there is no
     /// generation left to bump.
-    private func teardownDrain(
+    func teardownDrain(
         over order: [WindowID],
         policy: ZOrderDrain.Policy
     ) -> ZOrderDrain? {
@@ -118,16 +118,17 @@ extension KiwiCore {
             uniquingKeysWith: { first, _ in first }
         )
         guard !elements.isEmpty else { return nil }
+        let machine = zOrderMachine
         return ZOrderDrain(
             raise: { id in
-                elements[id].map(AXHelper.raiseQuietly)
+                elements[id].map { machine.raise(id, $0) }
             },
-            stacking: { AXHelper.onScreenStackingOrder() },
-            now: { ProcessInfo.processInfo.systemUptime },
-            sleep: { Thread.sleep(forTimeInterval: $0) },
+            stacking: machine.stacking,
+            now: machine.now,
+            sleep: machine.sleep,
             isCurrent: { true },
-            floor: [],
-            policy: policy
+            policy: policy,
+            passes: [.init(order: order, floor: [], front: nil)]
         )
     }
 }

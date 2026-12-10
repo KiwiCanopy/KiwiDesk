@@ -182,10 +182,11 @@ struct ZOrderScrollingRestoreTests {
         let server = FakeWindowServer(order: ids([1, 3, 4]))
         server.land(WindowID(4), after: 0.03)
         let drain = server.restoreDrain(
+            ids([3]),
             above: ids([1]),
             front: WindowID(4)
         )
-        _ = drain.run(ids([3]))
+        _ = drain.run()
         #expect(server.raised == ids([3]))
         #expect(server.raisedAt.first.map { $0 >= 0.03 } == true)
         #expect(server.stacking() == ids([3, 4, 1]))
@@ -195,10 +196,11 @@ struct ZOrderScrollingRestoreTests {
     func waitIsBounded() {
         let server = FakeWindowServer(order: ids([1, 3, 4]))
         let drain = server.restoreDrain(
+            ids([3]),
             above: ids([1]),
             front: WindowID(4)
         )
-        _ = drain.run(ids([3]))
+        _ = drain.run()
         let at = server.raisedAt.first ?? .infinity
         #expect(at >= ZOrderDrain.landingLimit)
         #expect(
@@ -210,23 +212,25 @@ struct ZOrderScrollingRestoreTests {
     func noWaitWhenSettled() {
         let server = FakeWindowServer(order: ids([4, 1, 3]))
         let drain = server.restoreDrain(
+            ids([3]),
             above: ids([1]),
             front: WindowID(4)
         )
-        _ = drain.run(ids([3]))
+        _ = drain.run()
         #expect(server.raisedAt == [0])
     }
 
     @Test("A superseded drain stops waiting")
     func supersededStopsWaiting() {
         let server = FakeWindowServer(order: ids([1, 3, 4]))
-        // Current at the drain's opening guard, stale within the wait.
+        // Current as the wait starts, stale within it.
         server.currentUntilClock = 0.03
         let drain = server.restoreDrain(
+            ids([3]),
             above: ids([1]),
             front: WindowID(4)
         )
-        _ = drain.run(ids([3]))
+        _ = drain.run()
         #expect(server.raised.isEmpty)
         #expect(server.clock < ZOrderDrain.landingLimit)
     }
@@ -234,7 +238,7 @@ struct ZOrderScrollingRestoreTests {
     @Test("A drain that names no focus does not wait")
     func noFrontNoWait() {
         let server = FakeWindowServer(order: ids([1, 3, 4]))
-        _ = server.restoreDrain(above: ids([1])).run(ids([3]))
+        _ = server.restoreDrain(ids([3]), above: ids([1])).run()
         #expect(server.raisedAt == [0])
     }
 }
