@@ -203,6 +203,8 @@ extension KiwiCore {
         restore(holds.snapshot)
         settleHeldSpacesAtBoot(holds)
         adoptCarriedPartitioning(from: session)
+        // Ahead of the follow below, which reads its filing (#3840).
+        fileOwnWindowsInFront(unnamedBy: holds.snapshot)
         activateSpaceOfFocusedWindow()
         // A row gone since the capture unties onto that Space (#2612).
         reconcilePocketKeys()
@@ -211,5 +213,30 @@ extension KiwiCore {
         emitSpaceChange()
         signposter.endInterval("sessionRestore", span)
         onLog("restored previous session arrangement")
+    }
+
+    /// Files an own window that opened ahead of the boot scan —
+    /// "What's new" after an update — in the Space the replay
+    /// restored: the scan put it in whatever Space was active then
+    /// (#3840). One the session names or an app rule filed stays.
+    private func fileOwnWindowsInFront(
+        unnamedBy snapshot: StateSnapshot
+    ) {
+        guard let front = state.workspaces.activeSpace else { return }
+        let named = Set(snapshot.windows.map(\.windowID))
+        for window in state.windows.all
+        where EventLoop.isOwnProcess(window.pid)
+            && !named.contains(window.id)
+        {
+            guard let home = state.workspaces.space(of: window.id),
+                home != front, home != state.appRuleSpace(of: window)
+            else { continue }
+            fileMembership(
+                window.id,
+                into: front,
+                from: home,
+                restoring: true
+            )
+        }
     }
 }
