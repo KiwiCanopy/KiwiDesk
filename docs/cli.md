@@ -849,6 +849,9 @@ kiwidesk define_lineup Work '{"2/1":"mail","2/2#1":"4"}' '{"focus":"2/2#1"}'
 `focus_lineup` takes the name; `focus_lineup_next`,
 `focus_lineup_previous` and `focus_lineup_last` take nothing
 ([focus_lineup](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)).
+`focus_space_or_lineup_last` takes nothing and reverts the last
+switch, a Space or a whole lineup
+([focus_space_or_lineup_last](lua-reference.md#focus_space_or_lineup_last)).
 :::
 
 `scroll_gesture.set_long_swipes` defaults to `true`.

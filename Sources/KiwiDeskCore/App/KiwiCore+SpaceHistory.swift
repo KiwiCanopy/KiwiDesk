@@ -14,6 +14,8 @@ struct SpaceHistoryState {
     var areas: [PlacementID] = []
     /// The lineup trail (#3821), session-only like the rest.
     var lineups = LineupHistory()
+    /// What `focus_space_or_lineup_last` reverts (#3821 ruling 24).
+    var lastSwitch = LastSwitch()
     /// True while a switch is between its activate and its tail,
     /// which settles the lineup instead, so `lineup_change` follows
     /// `space_change` (#3821).
@@ -47,6 +49,11 @@ extension KiwiCore {
         if let active = state.workspaces.activeSpace {
             spaceHistory.trails.visit(active, under: .allScreens)
         }
+        spaceHistory.lastSwitch.note(
+            shown: state.workspaces.shownByPlacement,
+            focused: state.workspaces.activeSpace,
+            remains: { state.workspaces.laysOut($0, in: $1) }
+        )
         if let here = focusedPlacement, spaceHistory.areas.first != here {
             spaceHistory.areas.removeAll { $0 == here }
             spaceHistory.areas.insert(here, at: 0)

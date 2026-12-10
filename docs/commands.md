@@ -40,6 +40,7 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 | [`focus_lineup_next`](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last) | Shows the next lineup for these screens, in definition order; wraps unless focus_wrap is off. |
 | [`focus_lineup_previous`](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last) | Shows the previous lineup for these screens in definition order; wraps unless focus_wrap is off. |
 | [`focus_lineup_last`](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last) | Shows the lineup last left, or the one a change of one area broke; repeated, it toggles. |
+| [`focus_space_or_lineup_last`](lua-reference.md#focus_space_or_lineup_last) | Reverts the last switch, a Space or a whole lineup; repeated, it toggles. |
 | [`make_floating`](lua-reference.md#make_floating) | Marks the focused window, or the one a window id names, as floating above the tiles. |
 | [`make_tiled`](lua-reference.md#make_tiled) | Tiles the focused or named window, a float rule's too; refused where detection floats it. |
 | [`toggle_floating`](lua-reference.md#toggle_floating) | Flips the focused or named window between floating and tiled, refused as make_tiled is. |

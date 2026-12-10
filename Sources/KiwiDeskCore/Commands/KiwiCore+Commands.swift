@@ -83,6 +83,8 @@ extension KiwiCore {
         case Self.focusLineupCommand, Self.focusLineupNextCommand,
             Self.focusLineupPreviousCommand, Self.focusLineupLastCommand:
             return lineupFocusCommand(command, args)
+        case Self.focusSpaceOrLineupLastCommand:
+            return focusSpaceOrLineupLast()
         case "make_floating":
             return setFloating(command, args, true)
         case "make_tiled":

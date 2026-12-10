@@ -72,6 +72,11 @@ extension WorkspaceManager {
         return result
     }
 
+    /// Whether `space` exists and lays out in `placement`.
+    func laysOut(_ space: SpaceID, in placement: PlacementID) -> Bool {
+        self[space] != nil && self.placement(of: space) == placement
+    }
+
     /// All spaces currently visible across placements.
     public var visibleSpaces: Set<SpaceID> {
         var result: Set<SpaceID> = []

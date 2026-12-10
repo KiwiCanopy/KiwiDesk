@@ -281,6 +281,10 @@ editing here:
   `LineupTrailEdgeTests` ▸ `reloadKeepsTheTrail`,
   `LineupTrailEdgeTests` ▸ `deleteDrops`,
   `LineupTrailGapTests` ▸ `nextSettlesFirst`).
+  What the last switch changed is the one `LastSwitch` record,
+  which `noteSpaceVisits` feeds; answer "what was shown just
+  before" from it, never by comparing the Space trails with the
+  lineup trail (#3821 ruling 24, `SpaceOrLineupLastTests`).
 - Layout algorithms are **pure functions** over that flat array —
   keep them actor-free and unit-testable; no AX or AppKit calls.
 - Display **bounds** reach layout only through

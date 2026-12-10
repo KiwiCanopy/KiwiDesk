@@ -501,6 +501,32 @@ KiwiDesk.focus_lineup("Work")
 KiwiDesk.focus_lineup_next()
 KiwiDesk.focus_lineup_last()
 ```
+
+### focus_space_or_lineup_last
+
+**Expects:** nothing.
+
+**Does:** reverts the last switch, whether that was a Space or a
+lineup. The revert is a switch too, so the next press goes forward
+again.
+
+Every area the switch changed gets the Space back that it showed
+before, in one pass, and the focus returns to where it was. So a
+lineup you broke by changing one area comes back whole, and a
+lineup shown over other Spaces gives them all back.
+
+It goes by what was on screen, not by the focused area or the
+[Space history](#set_space_history): moving the focus to a Space
+already shown is no switch. [focus_space_last](#focus_space_last)
+is the verb for the history. A Space that is gone, or now sits in
+another area, does not come back. With nothing to go back to it
+refuses, and the focused window's ring bumps.
+
+**Example:**
+
+```lua
+KiwiDesk.focus_space_or_lineup_last()
+```
 :::
 
 ### focus_space_previous / focus_space_next
@@ -1008,8 +1034,9 @@ built-in layout is live its split wins (see
 a reload no longer calls `set_display_areas` for that screen, the
 screen is whole again, while a split made from the CLI stays. With
 a profile or built-in layout live, a reload brings back the split it
-stores, so one made from the CLI lasts until then unless you save
-the profile; a Save in Settings stores its split.
+stores, so one made from the CLI lasts until a reload or a profile
+load unless you save the profile; a Save in Settings stores its
+split.
 
 Once a screen is split, a screen argument —
 `move_space_to_display`, `pin_space_to_display`, the bars'
