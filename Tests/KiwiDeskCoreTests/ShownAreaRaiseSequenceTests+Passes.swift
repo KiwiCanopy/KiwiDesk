@@ -126,4 +126,25 @@ extension ShownAreaRaiseSequenceTests {
         try await settle(core)
         #expect(server.raised.isEmpty)
     }
+
+    /// Float 30 is drawn at no size, so nothing waits in the area left;
+    /// 10, under its tile, shows a raise that ran anyway.
+    @Test("Leaving an area that draws no float owes no raise")
+    func leavingAnAreaWithoutADrawnFloatIsFree() async throws {
+        let (core, server) = try makeCore(
+            stacking: [11, 3, 1, 10, 30],
+            active: 3
+        )
+        add(10, floating: true, to: 1, in: core)
+        add(11, floating: true, to: 1, in: core)
+        core.windowServer.readWindowBounds = { id in
+            id == Self.laneFloat
+                ? .zero : CGRect(x: 100, y: 100, width: 400, height: 300)
+        }
+        core.state.workspaces.focus(Self.laneTile, in: SpaceID(3))
+        core.state.workspaces.activate(SpaceID(1))
+        core.handle(.windowFocused(WindowID(11)))
+        try await settle(core)
+        #expect(server.raised.isEmpty)
+    }
 }
