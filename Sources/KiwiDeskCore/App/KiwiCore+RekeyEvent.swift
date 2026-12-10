@@ -38,6 +38,9 @@ extension KiwiCore {
             pendingFocusRaise = new
         }
         raiseFlight?.rekey(old: old, new: new)
+        if raiseHandBack.newerKey?.window == old {
+            raiseHandBack.newerKey?.window = new
+        }
         // The re-key releases the episode, so its debt goes too.
         retireDelayedClose(touching: [old, new], why: "re-keyed")
         // The move-intent latch is id-keyed bookkeeping too

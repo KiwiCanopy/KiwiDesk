@@ -13,7 +13,7 @@ extension KiwiCore {
         withUserMotion {
             switch target {
             case .hiddenApp(let pid):
-                openOrFocus.activate(pid)
+                activateApp(pid)
             case .window(let id):
                 jumpToWindow(id)
             }
@@ -63,7 +63,7 @@ extension KiwiCore {
                 enterMoveHereSpace(active)
                 jump.owe(id, in: active, at: wallClock(), relocates: true)
                 openOrFocus.deminiaturize(parked.pid, id)
-                openOrFocus.activate(parked.pid)
+                activateApp(parked.pid)
             }
             return true
         }
@@ -103,7 +103,7 @@ extension KiwiCore {
                     "jump: w\(id.raw) not reached on its Desktop — "
                         + "app activated"
                 )
-                openOrFocus.activate(away.pid)
+                activateApp(away.pid)
                 return
             }
             return
@@ -123,7 +123,7 @@ extension KiwiCore {
                 jump.owe(id, in: active, at: wallClock(), relocates: false)
             }
             openOrFocus.deminiaturize(parked.pid, id)
-            openOrFocus.activate(parked.pid)
+            activateApp(parked.pid)
         }
     }
 

@@ -99,7 +99,9 @@ extension KiwiCore {
         // The anchor, not `activeSpace?.focused`: a sticky
         // traveler homed elsewhere is never that slot (#1727).
         guard let focused, focused == focusedWindowID else { return }
-        focusWindow(focused, refocusRetile: false, warp: false)
+        if raiseHandsBack(to: focused) {
+            focusWindow(focused, refocusRetile: false, warp: false)
+        }
         windowServer.restack(focused)
     }
 

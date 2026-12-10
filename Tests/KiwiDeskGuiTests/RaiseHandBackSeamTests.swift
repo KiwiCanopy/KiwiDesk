@@ -1,0 +1,59 @@
+import Foundation
+import Testing
+
+/// The wirings no behaviour suite sees go missing (#3847): an app
+/// brought forward past the recording door reads as the user's ⌘Tab,
+/// and a new closing re-assert that asks nothing takes it back.
+@Suite("Raise hand-back wiring (#3847)")
+struct RaiseHandBackSeamTests {
+    private static let home = "KiwiCore+RaiseHandBack.swift"
+
+    @Test(
+        "An app comes forward without a raise through one file",
+        arguments: ["openOrFocus.activate(", "desktopFocusYield?("]
+    )
+    func activationHasOneDoor(needle: String) throws {
+        #expect(try files(spelling: needle) == [Self.home: 1])
+    }
+
+    /// The window is named with no ledger entry, so a second writer
+    /// would hand the key to a window the user never took.
+    @Test("The focus report alone records a newer key")
+    func reportRecordsTheKey() throws {
+        #expect(
+            try files(spelling: "noteNewerKey(") == [
+                Self.home: 1, "KiwiCore+FocusEvents.swift": 1,
+            ]
+        )
+    }
+
+    @Test(
+        "Each closing re-assert asks before it focuses",
+        arguments: [
+            ("landFloatRaise", "KiwiCore+ZOrderFloats.swift"),
+            ("raiseSequentially", "KiwiCore+ZOrder.swift"),
+        ]
+    )
+    func closersAsk(function: String, file: String) throws {
+        let body = try SourceScan.functionBody(
+            of: function,
+            in: file,
+            under: "Commands"
+        )
+        let ask = try #require(body.range(of: "raiseHandsBack(to: focused)"))
+        let focus = try #require(body.range(of: "focusWindow(focused,"))
+        #expect(ask.lowerBound < focus.lowerBound)
+    }
+
+    private func files(spelling needle: String) throws -> [String: Int] {
+        let core = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDeskCore")
+        var found: [String: Int] = [:]
+        for url in try SourceScan.swiftSources(under: core) {
+            let source = try SourceScan.strippedSource(at: url)
+            let hits = source.components(separatedBy: needle).count - 1
+            if hits > 0 { found[url.lastPathComponent] = hits }
+        }
+        return found
+    }
+}

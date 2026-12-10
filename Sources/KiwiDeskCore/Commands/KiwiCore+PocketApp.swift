@@ -39,7 +39,7 @@ extension KiwiCore {
             else {
                 return .fail("the pocket window's app cannot be found")
             }
-            openOrFocus.activate(pid)
+            activateApp(pid)
             return .ok()
         }
         if state.isPocketed(id) {
@@ -70,7 +70,7 @@ extension KiwiCore {
             return reopenPocketApp(bundleID)
         }
         let shows = showsAnyWindow(openOrFocus.census(pid))
-        if shows { openOrFocus.activate(pid) }
+        if shows { activateApp(pid) }
         windowActions.newWindow(pid) { [weak self] pressed in
             guard !pressed, let self else { return }
             guard shows else {

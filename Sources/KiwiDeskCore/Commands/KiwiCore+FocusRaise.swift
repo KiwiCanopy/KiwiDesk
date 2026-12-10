@@ -106,6 +106,7 @@ extension KiwiCore {
         if (leaving ?? activeSpace?.focused) != id {
             eventLoop.lastCommandedFocus = .now
         }
+        raiseHandBack.newerKey = nil
         // The anchor, not `activeSpace?.focused`: stepping off a
         // tiled-sticky traveler must classify the scroll pan
         // direction from the traveler's slot, not from the stale

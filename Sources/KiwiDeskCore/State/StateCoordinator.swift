@@ -272,6 +272,7 @@ public struct StateCoordinator: Sendable {
             effects.focusBefore = workspaces.activeSpace
                 .flatMap { workspaces[$0]?.focused }
             effects.keyBefore = workspaces.lastFocused
+            effects.candidateBefore = workspaces.focusReturnCandidate
             if let space = workspaces.space(of: id) {
                 if space != workspaces.activeSpace {
                     effects.trackersBefore = workspaces.trackers(of: space)

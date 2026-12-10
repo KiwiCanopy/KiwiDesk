@@ -2871,6 +2871,23 @@ accepted cost: inside that second, a re-raise of the fronted
 window while the user moves between KiwiDesk's own windows is
 honored rather than reverted.
 
+**A ⌘Tab during the raises wins**
+([#3847](https://github.com/KiwiCanopy/KiwiDesk/issues/3847), owner
+2026-12-10). The closing re-assert hands the focus back to the
+window it had when the sequence began, so it asks first whether the
+user left in the meantime. A window macOS reported since, with its
+app in front, takes the focus back instead, also where the raised
+float belongs to the same app. An app that came forward with no
+report yet keeps the front, because the report of a ⌘Tab can arrive
+after the sequence has ended. A window covered for a moment by the
+raise is an accepted flicker. The app in front alone proves
+nothing: an activation KiwiDesk asked for lands late too, so an app
+KiwiDesk raised or brought forward itself within the echo window's
+~1 s is never read as a switch. Two cases stay eaten, both listed in
+the [accepted limitations](accepted-limitations.md): a ⌘Tab onto an
+app KiwiDesk focused within that second, and one onto another
+window of the raised float's app that macOS does not report.
+
 ### Windows KiwiDesk moves on its own wait for your hand to rest (#804)
 
 **[Rationale]**

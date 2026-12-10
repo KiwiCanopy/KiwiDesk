@@ -88,7 +88,7 @@ extension KiwiCore {
             {
                 return .ok()
             }
-            openOrFocus.activate(pid)
+            activateApp(pid)
             return .ok()
         }
         // Not running (or `newInstance`): LaunchServices resolves

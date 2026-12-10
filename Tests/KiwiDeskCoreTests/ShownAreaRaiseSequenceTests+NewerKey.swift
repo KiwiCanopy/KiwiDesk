@@ -1,0 +1,135 @@
+import ApplicationServices
+import Foundation
+import Testing
+
+@testable import KiwiDeskCore
+
+/// A focus another shown area's window took while a raise ran keeps
+/// it: neither closing re-assert nor the echo revert writes the
+/// active Space's focus back over it (#3847).
+extension ShownAreaRaiseSequenceTests {
+    @Test("A raise still running takes no focus back from a newer key")
+    func runningRaiseLeavesANewerKey() async throws {
+        let (core, server) = try makeCore(stacking: [3, 30, 1])
+        core.raiseFloatsAndSticky(thenFocus: Self.tile)
+        core.handle(.windowFocused(Self.laneTile))
+        core.deferred.cancel(.focusFollow)
+        try #require(core.state.workspaces.lastFocused == Self.laneTile)
+        try #require(core.focusedWindowID == Self.tile)
+        try await settle(core)
+        core.deferred.cancel(.focusFollow)
+        try #require(server.raised == [Self.laneFloat])
+        #expect(core.state.workspaces.lastFocused == Self.laneTile)
+    }
+
+    /// With a float focused mid-drain, the restore owes it a raise
+    /// whose hand-back would take the key as well.
+    @Test(
+        "A tiled restore takes no focus back from a newer key",
+        arguments: [false, true]
+    )
+    func restoreLeavesANewerKey(underAFloat: Bool) async throws {
+        let (core, server) = try makeCore(stacking: [3, 33, 30, 1, 11])
+        add(33, to: 3, in: core)
+        add(11, to: 1, in: core)
+        add(10, floating: true, to: 1, in: core)
+        core.eventLoop.elements[Self.pid]?[WindowID(11)] =
+            AXUIElementCreateApplication(Self.pid)
+        core.state.workspaces.focus(Self.laneTile, in: SpaceID(3))
+        core.state.workspaces.focus(Self.tile, in: SpaceID(1))
+        core.raiseSequentially(
+            [WindowID(11)],
+            thenFocus: Self.tile,
+            above: [Self.tile]
+        )
+        if underAFloat {
+            core.state.workspaces.focus(WindowID(10), in: SpaceID(1))
+        }
+        core.handle(.windowFocused(Self.laneTile))
+        core.deferred.cancel(.focusFollow)
+        try #require(core.state.workspaces.lastFocused == Self.laneTile)
+        try await settle(core)
+        core.deferred.cancel(.focusFollow)
+        try #require(server.raised.first == WindowID(11))
+        #expect(core.state.workspaces.lastFocused == Self.laneTile)
+    }
+
+    @Test("A reverted echo leaves the key where a newer focus put it")
+    func revertLeavesANewerKey() throws {
+        let (core, _) = try makeCore(stacking: [3, 1, 10])
+        add(10, floating: true, to: 1, in: core)
+        core.state.workspaces.focus(Self.tile, in: SpaceID(1))
+        core.state.workspaces.focus(Self.laneTile, in: SpaceID(3))
+        core.zOrderRaiseEchoes[WindowID(10)] = core.wallClock()
+        core.handle(.windowFocused(WindowID(10)))
+        #expect(core.activeSpace?.focused == Self.tile)
+        #expect(core.state.workspaces.lastFocused == Self.laneTile)
+        #expect(core.state.workspaces.focusReturnCandidate == Self.tile)
+    }
+
+    /// The key sits on the echoed window only where the trackers had
+    /// already parted, so the active Space's focus answers.
+    @Test("A reverted echo never leaves the key on its own window")
+    func revertOffTheEchoedWindow() throws {
+        let (core, _) = try makeCore(stacking: [3, 1, 10])
+        add(10, floating: true, to: 1, in: core)
+        core.state.workspaces.focus(WindowID(10), in: SpaceID(1))
+        core.state.workspaces.withSpace(SpaceID(1)) {
+            $0.focused = Self.tile
+        }
+        core.zOrderRaiseEchoes[WindowID(10)] = core.wallClock()
+        core.handle(.windowFocused(WindowID(10)))
+        #expect(core.activeSpace?.focused == Self.tile)
+        #expect(core.state.workspaces.lastFocused == Self.tile)
+    }
+
+    @Test("A dropped scrolling self-echo leaves a newer key alone")
+    func selfEchoDropLeavesANewerKey() throws {
+        let (core, _) = try makeCore(stacking: [3, 1, 11])
+        add(11, to: 1, in: core)
+        core.state.workspaces.withSpace(SpaceID(1)) {
+            $0.mode = .scrolling
+        }
+        core.state.workspaces.focus(Self.tile, in: SpaceID(1))
+        core.state.workspaces.focus(Self.laneTile, in: SpaceID(3))
+        core.stampSelfRaise(WindowID(11), now: core.wallClock())
+        core.handle(.windowFocused(WindowID(11)))
+        #expect(core.activeSpace?.focused == Self.tile)
+        #expect(core.state.workspaces.lastFocused == Self.laneTile)
+    }
+
+    @Test("The newer key ends where the focus moves on")
+    func newerKeyEnds() throws {
+        let (core, _) = try makeCore(stacking: [3, 1])
+        func take() throws {
+            core.state.workspaces.activate(SpaceID(1))
+            core.handle(.windowFocused(Self.laneTile))
+            core.deferred.cancel(.focusFollow)
+            try #require(core.newerKey == Self.laneTile)
+        }
+        try take()
+        core.handle(.windowFocused(Self.tile))
+        #expect(core.newerKey == nil)
+        try take()
+        core.focusWindow(Self.tile, refocusRetile: false, warp: false)
+        #expect(core.newerKey == nil)
+        try take()
+        core.state.workspaces.activate(SpaceID(2))
+        #expect(core.newerKey == nil)
+        try take()
+        core.handle(.windowRekeyed(Self.laneTile, WindowID(4)))
+        #expect(core.newerKey == WindowID(4))
+        core.handle(.windowDestroyed(WindowID(4), wasMinimized: false))
+        #expect(core.newerKey == nil)
+    }
+
+    /// Our own raise's late report is no focus the user took.
+    @Test("A self-echo outside the active Space is no newer key")
+    func selfEchoIsNoNewerKey() throws {
+        let (core, _) = try makeCore(stacking: [3, 1])
+        core.stampSelfRaise(Self.laneTile, now: core.wallClock())
+        core.handle(.windowFocused(Self.laneTile))
+        core.deferred.cancel(.focusFollow)
+        #expect(core.newerKey == nil)
+    }
+}

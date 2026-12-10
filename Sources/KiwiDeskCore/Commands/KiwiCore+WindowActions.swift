@@ -81,7 +81,7 @@ extension KiwiCore {
         none: @escaping @MainActor () -> Void
     ) {
         if let app { oweLaunchFollow(app) }
-        if activates { openOrFocus.activate(pid) }
+        if activates { activateApp(pid) }
         windowActions.newWindow(pid) { [weak self] pressed in
             guard !pressed, let self else { return }
             if let app { launchFollow.forget(pending: app) }

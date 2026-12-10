@@ -178,7 +178,8 @@ extension KiwiCore {
             let space = activeSpace,
             let focused = state.focusAnchor(of: space),
             let pid = state.windows[focused]?.pid,
-            pid != frontmost
+            pid != frontmost,
+            newerKey == nil
         else { return }
         onLog(
             "\(context): keyboard focus stayed with pid "

@@ -24,6 +24,6 @@ extension KiwiCore {
             return
         }
         onLog("jump: w\(id.raw) is full screen — app activated")
-        openOrFocus.activate(pid)
+        activateApp(pid)
     }
 }

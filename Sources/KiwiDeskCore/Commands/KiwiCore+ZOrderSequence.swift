@@ -35,6 +35,7 @@ extension KiwiCore {
         generation: Int,
         completion: @MainActor @escaping ([WindowID]) -> Void
     ) {
+        noteRaiseBaseline()
         let machine = zOrderMachine
         let ownPairs = passes.flatMap(\.pairs)
             .filter { !machine.isForeign($0.1) }
