@@ -78,7 +78,7 @@ extension KiwiCore {
         let handOff = next == nil ? emptySwitchHandOff() : nil
         // An older raise would lift what this switch stashed, with no
         // focus for its landing to compare (#3826).
-        if next == nil { _ = zOrderRaiseGeneration.bump() }
+        if next == nil { _ = stampZOrderRaise([], excluding: nil) }
         raiseFloatsAndSticky(thenFocus: next, emptyHandOff: handOff)
         emitSpaceChange()
         scheduleSpaceSettle(

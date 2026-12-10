@@ -1589,7 +1589,9 @@ editing here:
   placed first in `jumpSnapshot`, never left to recency; a second
   reader of "the window you are in" in the list takes that value
   (`JumpYoursTests`).
-- **A focused float schedules no float-tier raise of its own, so a
+- **A focused float schedules no float-tier raise of its own, save
+  where it takes the key off another area's tile (#3826,
+  `ShownAreaRaiseSequenceTests` ▸ `floatClickPaysTheAreaLeft`), so a
   raise owed ahead of it and any mode's restore ending under it pay
   through `raiseFloatsForFocusedFloat` (#2985,
   `FocusedFloatRaiseTests`)**, and a Space with no tile owes none,
@@ -1601,9 +1603,10 @@ editing here:
   Space Bar or App Bar click and a keyboard focus move lifted
   nothing. `focusWindow` schedules it for a focus that changed,
   never for a re-assert of the same window, which is the raise's
-  own hand-back; scrolling's deferred raise schedules it after the
-  tile's. The per-focus raise carries the shown Spaces' passes as
-  the landing raise does, gated on the state read
+  own hand-back, save one that takes the key off another area's tile
+  (#3826, `keyLeavingOwesFloatRaise`); scrolling's deferred raise
+  schedules it after the tile's. The per-focus raise carries the shown Spaces' passes as
+  the landing raise does, a tile's focus gated on the state read
   `shownSpacesHoldFloat`, never a WindowServer read before the
   coalescing (#3826). A door that raises the layer itself supersedes it:
   `raiseFloatsAndSticky` cancels a scheduled or owed raise. The

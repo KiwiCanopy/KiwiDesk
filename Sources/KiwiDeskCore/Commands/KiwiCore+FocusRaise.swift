@@ -78,8 +78,9 @@ extension KiwiCore {
     /// (the AX echo of the instant switch has not landed yet),
     /// which is the "fly out of the corner" bug (issue #11).
     /// False where the #1345 gate refused it, which changed nothing.
-    /// `leaving` names the focus it moves off for a caller that
-    /// already moved state focus (#2703); nil reads the anchor.
+    /// `leaving` names the focus and the key it moves off, for a
+    /// caller that already moved state focus (#2703, #3826); nil
+    /// reads the anchor and `lastFocused`.
     @discardableResult
     public func focusWindow(
         _ id: WindowID,
