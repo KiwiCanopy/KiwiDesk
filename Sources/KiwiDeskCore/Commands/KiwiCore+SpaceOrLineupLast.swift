@@ -20,6 +20,9 @@ extension KiwiCore {
             return .fail("no last Space or lineup to show")
         }
         let focus = focusReverted(with: spaces)
+        if let lineup = spaceHistory.lastSwitch.lineupBefore {
+            lineupHistory.willShow(lineup)
+        }
         switchSpace(
             to: focus,
             warp: focus != workspaces.activeSpace,

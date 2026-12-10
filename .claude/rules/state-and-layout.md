@@ -28,8 +28,9 @@ editing here:
 - **A per-Space session store follows a Space's renumber and its
   end (#1655).** One keyed by `SpaceID` rekeys where a held Space
   is renumbered (`moveMembers`) and forgets in the one Space drop,
-  `forwardWindows(of:to:)`; the Space history's trails are the
-  instance (`SpaceDropHookNeedleTests`). The one ruled exception
+  `forwardWindows(of:to:)`; the Space history's trails and the
+  `LastSwitch` record beside them are the instances
+  (`SpaceDropHookNeedleTests`). The one ruled exception
   is the layout undo stacks, which clear at both instead (the
   bullet below). A verb walking that
   history resolves its trail, shown Space and reachability through
@@ -281,10 +282,11 @@ editing here:
   `LineupTrailEdgeTests` ▸ `reloadKeepsTheTrail`,
   `LineupTrailEdgeTests` ▸ `deleteDrops`,
   `LineupTrailGapTests` ▸ `nextSettlesFirst`).
-  What the last switch changed is the one `LastSwitch` record,
-  which `noteSpaceVisits` feeds; answer "what was shown just
+  Feed the one `LastSwitch` record from `noteSpaceVisits` alone,
+  ahead of the lineup settle, and answer "what was shown just
   before" from it, never by comparing the Space trails with the
-  lineup trail (#3821 ruling 24, `SpaceOrLineupLastTests`).
+  lineup trail (#3821 ruling 24; `SpaceOrLineupLastTests` holds the
+  answer, a second feed or comparison is review's).
 - Layout algorithms are **pure functions** over that flat array —
   keep them actor-free and unit-testable; no AX or AppKit calls.
 - Display **bounds** reach layout only through

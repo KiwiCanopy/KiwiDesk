@@ -102,7 +102,8 @@ KiwiDesk.bind("hyper+h", function() KiwiDesk.focus("left") end)
 **Stops the first-launch seed — a setting.** A setting leaves the
 owner as it is once `gui.json` exists. On a desk with no
 `gui.json` yet, declaring one keeps KiwiDesk from seeding the
-default. A setting is:
+default, and the configuration is `init.lua`'s until one exists. A
+setting is:
 
 - Any `set_*` verb on `KiwiDesk` or on a namespace table —
   `KiwiDesk.set_mode`, `bsp.set_ratio_h`,
@@ -519,7 +520,8 @@ It goes by what was on screen, not by the focused area or the
 [Space history](#set_space_history): moving the focus to a Space
 already shown is no switch. [focus_space_last](#focus_space_last)
 is the verb for the history. A Space that is gone, or now sits in
-another area, does not come back. With nothing to go back to it
+another area, does not come back; where that is the Space that had
+the focus, the focus stays in its area. With nothing to go back to it
 refuses, and the focused window's ring bumps.
 
 **Example:**
@@ -1032,11 +1034,12 @@ built-in layout is live its split wins (see
 [Profiles & Screens](#profiles--screens)). Otherwise a split
 `init.lua` makes as it loads lasts while the file makes it. Once
 a reload no longer calls `set_display_areas` for that screen, the
-screen is whole again, while a split made from the CLI stays. With
-a profile or built-in layout live, a reload brings back the split it
-stores, so one made from the CLI lasts until a reload or a profile
-load unless you save the profile; a Save in Settings stores its
-split.
+screen is whole again.
+
+With a profile or built-in layout live, a split made from the CLI
+lasts until a reload or a profile load brings back the stored one;
+save the profile to keep it. With neither live, it stays through a
+reload. A Save in Settings stores its split.
 
 Once a screen is split, a screen argument —
 `move_space_to_display`, `pin_space_to_display`, the bars'

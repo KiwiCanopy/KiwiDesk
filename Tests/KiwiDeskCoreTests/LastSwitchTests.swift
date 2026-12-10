@@ -13,12 +13,15 @@ struct LastSwitchTests {
         remains: (SpaceID, PlacementID) -> Bool = { _, _ in true }
     ) -> LastSwitch {
         var last = LastSwitch()
-        last.note(shown: [left: "1", right: "2"], focused: "1") { _, _ in
+        last.note(shown: [left: "1", right: "2"], focused: "1", lineup: nil) {
+            _,
+            _ in
             true
         }
         last.note(
             shown: [left: "1", right: "3"],
             focused: "3",
+            lineup: "Project",
             remains: remains
         )
         return last
@@ -27,7 +30,9 @@ struct LastSwitchTests {
     @Test("the first reading is no switch")
     func firstReading() {
         var last = LastSwitch()
-        last.note(shown: [left: "1"], focused: "1") { _, _ in true }
+        last.note(shown: [left: "1"], focused: "1", lineup: nil) { _, _ in
+            true
+        }
         #expect(last.before.isEmpty && last.focusBefore == nil)
     }
 
@@ -36,12 +41,15 @@ struct LastSwitchTests {
         let last = switched()
         #expect(last.before == [right: "2"])
         #expect(last.focusBefore == "1")
+        #expect(last.lineupBefore == "Project")
     }
 
     @Test("a re-read and a focus move keep the record")
     func keeps() {
         var last = switched()
-        last.note(shown: [left: "1", right: "3"], focused: "1") { _, _ in
+        last.note(shown: [left: "1", right: "3"], focused: "1", lineup: nil) {
+            _,
+            _ in
             true
         }
         #expect(last.before == [right: "2"])
@@ -56,11 +64,53 @@ struct LastSwitchTests {
     @Test("an area that comes or goes with its screen changes nothing")
     func areaComesAndGoes() {
         var last = switched()
-        last.note(shown: [left: "1"], focused: "1") { _, _ in true }
-        last.note(shown: [left: "1", right: "4"], focused: "1") { _, _ in
+        last.note(shown: [left: "1"], focused: "1", lineup: nil) { _, _ in
+            true
+        }
+        last.note(shown: [left: "1", right: "4"], focused: "1", lineup: nil) {
+            _,
+            _ in
             true
         }
         #expect(last.before == [right: "2"])
+    }
+
+    /// The right screen goes while its Space has the focus: the
+    /// Space lands on the left one, and goes home with its screen.
+    @Test("a Space placed anew by a screen change is no switch")
+    func survivorChanges() {
+        var last = switched()
+        last.note(shown: [left: "3"], focused: "3", lineup: nil) { _, _ in
+            true
+        }
+        last.note(
+            shown: [left: "1", right: "3"],
+            focused: "3",
+            lineup: nil
+        ) { _, _ in true }
+        #expect(last.before == [right: "2"])
+        #expect(last.focusBefore == "1")
+    }
+
+    @Test("a focus that jumps as its Space is dropped is no switch")
+    func droppedFocus() {
+        var last = switched()
+        last.forget("3")
+        last.note(
+            shown: [left: "4", right: "2"],
+            focused: "4",
+            lineup: nil
+        ) { _, _ in true }
+        #expect(last.before == [right: "2"])
+    }
+
+    @Test("a dropped Space leaves the record")
+    func forgets() {
+        var last = switched()
+        last.forget("2")
+        #expect(last.before.isEmpty)
+        last.forget("1")
+        #expect(last.focusBefore == nil)
     }
 
     @Test("a renumbered Space keeps its place in the record")

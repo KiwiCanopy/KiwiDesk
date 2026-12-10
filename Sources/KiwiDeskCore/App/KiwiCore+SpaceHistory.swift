@@ -33,10 +33,12 @@ struct SpaceHistoryState {
 /// the order step wraps unless Wrap around is Off (#2592).
 extension KiwiCore {
     /// Records what every area shows now, and what the focused
-    /// screen shows, as visits. Every arrival — a key, a click, a
-    /// move-and-follow, a Desktop switch activating a bound
-    /// profile's Space — reaches `emitSpaceChange` or a retile,
-    /// which both call this, so no path names itself here.
+    /// screen shows, as visits, and what changed since the last call
+    /// as the last switch (#3821), so it runs ahead of the lineup
+    /// settle, which moves the current lineup. Every arrival — a
+    /// key, a click, a move-and-follow, a Desktop switch activating
+    /// a bound profile's Space — reaches `emitSpaceChange` or a
+    /// retile, which both call this, so no path names itself here.
     func noteSpaceVisits() {
         spaceHistory.trails.keepAreas(
             Set(state.workspaces.allPlacements.map(\.id))
@@ -52,6 +54,7 @@ extension KiwiCore {
         spaceHistory.lastSwitch.note(
             shown: state.workspaces.shownByPlacement,
             focused: state.workspaces.activeSpace,
+            lineup: lineupHistory.current,
             remains: { state.workspaces.laysOut($0, in: $1) }
         )
         if let here = focusedPlacement, spaceHistory.areas.first != here {

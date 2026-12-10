@@ -111,6 +111,23 @@ struct SpaceOrLineupLastTests {
         #expect(desk.lineup == "Project")
     }
 
+    /// Wide shows whole whenever Project does here, and is defined
+    /// first, so the Spaces alone would name it.
+    @Test("the lineup that was current is current again")
+    func currentLineupComesBack() throws {
+        let desk = try LineupDesk.make(third: true)
+        desk.core.execute("delete_lineup", args: [.string("Project")])
+        desk.define("Wide", ["1", "2", "7"])
+        desk.define("Project", ["1", "2", nil])
+        desk.define("Side", [nil, "3", "8"])
+        desk.show("Project")
+        desk.show("Side")
+        #expect(desk.press() == ["1", "2", "7"])
+        #expect(desk.lineup == "Project")
+        #expect(desk.press() == ["1", "3", "8"])
+        #expect(desk.lineup == "Side")
+    }
+
     /// Project covers the left two areas, Side the right two.
     @Test("a lineup comes back with the area it leaves out")
     func outsideAreaComesBack() throws {
@@ -145,6 +162,18 @@ struct SpaceOrLineupLastTests {
         try #require(desk.core.state.workspaces[SpaceID(5)] == nil)
         #expect(desk.press() == ["4", "6"])
         #expect(desk.focused == "4")
+    }
+
+    @Test("a Space made anew under a deleted one's name stays away")
+    func recreatedSpace() throws {
+        let desk = try LineupDesk.make()
+        desk.go("6")
+        desk.go("5")
+        desk.show("Mail")
+        desk.core.execute("delete_space", args: [.string("5")])
+        desk.core.state.workspaces.ensureSpace(SpaceID(5))
+        desk.core.state.workspaces.assign(SpaceID(5), to: desk.areas[0])
+        #expect(desk.press() == ["4", "6"])
     }
 
     @Test("a switch no pass has noted yet counts")
