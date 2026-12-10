@@ -9,10 +9,17 @@ extension KiwiCore {
     /// The shown Spaces' passes by id, then the active Space's, so
     /// the focused area ends on top. `focused` rides the active pass.
     func floatRaisePasses(excluding focused: WindowID?) -> [RaisePass] {
+        // A door that already moved the focus raised its window ahead
+        // of these passes; until that lands, the old key tile in a
+        // floor beats every quiet raise (#2985).
+        let front = focused.flatMap {
+            $0 == state.workspaces.lastFocused ? $0 : nil
+        }
         var passes = shownFloatSpaces().compactMap { space in
             floatRaisePass(
                 over: shownFloatFloor(of: space, excluding: focused),
-                raising: shownFloats(of: space).filter { $0 != focused }
+                raising: shownFloats(of: space).filter { $0 != focused },
+                front: front
             )
         }
         // A shown Space with no plane, as in floating mode (#1286) or
@@ -32,12 +39,14 @@ extension KiwiCore {
     /// A pass over the drawn floats the AX can reach, or nil.
     private func floatRaisePass(
         over floor: [WindowID],
-        raising floats: [WindowID]
+        raising floats: [WindowID],
+        front: WindowID? = nil
     ) -> RaisePass? {
         let pairs = floats.filter(floatIsDrawn).compactMap { id in
             eventLoop.element(for: id).map { (id, $0) }
         }
-        return pairs.isEmpty ? nil : RaisePass(pairs: pairs, floor: floor)
+        guard !pairs.isEmpty else { return nil }
+        return RaisePass(pairs: pairs, floor: floor, front: front)
     }
 
     /// The floats drawn on a shown `space`, sticky ones last by id,
@@ -52,7 +61,7 @@ extension KiwiCore {
         )
     }
 
-    private func rendersFloat(_ id: WindowID, on space: Space) -> Bool {
+    func rendersFloat(_ id: WindowID, on space: Space) -> Bool {
         guard let window = state.windows[id] else { return false }
         return window.isFloating
             && state.renderSpace(of: window) == space.id
@@ -70,13 +79,14 @@ extension KiwiCore {
         )
     }
 
-    /// Whether the key window the passes spare is a shown Space's
-    /// tile that a hand-back to `focused` takes the key from: that
-    /// Space's floats may still stand under it, so the hand-back owes
-    /// them a raise. False once `focused` holds the key itself.
-    func handBackOwesFloatRaise(to focused: WindowID) -> Bool {
-        guard let key = state.workspaces.lastFocused, key != focused
-        else { return false }
+    /// Whether `key` is a shown Space's tile that `focused` takes the
+    /// key from: that Space's floats may still stand under it, since
+    /// no raise clears the key window, so leaving it owes them one.
+    func keyLeavingOwesFloatRaise(
+        _ key: WindowID?,
+        to focused: WindowID
+    ) -> Bool {
+        guard let key, key != focused else { return false }
         return shownFloatSpaces().contains { space in
             floatRaiseFloor(of: space, excluding: focused).contains(key)
                 && shownFloats(of: space).contains(where: floatIsDrawn)

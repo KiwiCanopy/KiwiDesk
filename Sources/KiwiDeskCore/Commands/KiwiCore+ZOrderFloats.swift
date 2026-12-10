@@ -40,16 +40,13 @@ extension KiwiCore {
         deferred.cancel(.floatRaise)
         floatRaiseDebt.owed = nil
         // Read ahead of the hand-back, which moves the key window.
-        let owesAnother = focused.map(handBackOwesFloatRaise(to:)) ?? false
+        let key = state.workspaces.lastFocused
+        let owesAnother =
+            focused.map { keyLeavingOwesFloatRaise(key, to: $0) } ?? false
         let passes = floatRaisePasses(excluding: focused)
         guard !passes.isEmpty else {
             if let focused {
-                focusWindow(
-                    focused,
-                    refocusRetile: false,
-                    warp: false
-                )
-                if owesAnother { scheduleFloatRaise(for: focused) }
+                handBackFocus(to: focused, owesAnother: owesAnother)
             }
             emptyHandOff.map { payEmptySwitch($0, raised: []) }
             return
@@ -112,30 +109,29 @@ extension KiwiCore {
         // The anchor, not `activeSpace?.focused`: a sticky
         // traveler homed elsewhere is never that slot (#1727).
         guard let focused, focused == focusedWindowID else { return }
-        focusWindow(focused, refocusRetile: false, warp: false)
+        handBackFocus(to: focused, owesAnother: owesAnother)
         windowServer.restack(focused)
-        if owesAnother { scheduleFloatRaise(for: focused) }
+    }
+
+    /// A refused focus (#1345) leaves the key where it was, so a raise
+    /// owed behind it would owe itself again for good.
+    private func handBackFocus(to focused: WindowID, owesAnother: Bool) {
+        let landed = focusWindow(
+            focused,
+            refocusRetile: false,
+            warp: false
+        )
+        if landed, owesAnother { scheduleFloatRaise(for: focused) }
     }
 
     /// The #412 raise a Space LANDING owes once its own retile
     /// placed the Space: the un-stashed floats come back above
-    /// the tiled plane and focus returns to `id`. A no-op when no
-    /// float target has an element — the caller has already
-    /// focused `id`, so the direct hand-off would focus it twice.
+    /// the tiled plane and focus returns to `id`. A no-op with no
+    /// pass to raise — the caller has already focused `id`, so the
+    /// direct hand-off would focus it twice.
     func raiseLandingFloats(thenFocus id: WindowID) {
-        guard
-            !floatRaisePairs().isEmpty
-                || shownSpacesHoldFloat()
-        else { return }
+        guard !floatRaisePasses(excluding: id).isEmpty else { return }
         raiseFloatsAndSticky(thenFocus: id)
-    }
-
-    /// The float-layer targets the raise can reach — drawn, with an
-    /// element — read by the raise and by the landing's gate alike.
-    private func floatRaisePairs() -> [(WindowID, AXUIElement)] {
-        drawnFloatTargets().compactMap { id in
-            eventLoop.element(for: id).map { (id, $0) }
-        }
     }
 
     /// Re-raises the float layer after focus lands on a tiled
@@ -160,14 +156,21 @@ extension KiwiCore {
     /// leaving exactly the focused tile above them. The body re-reads
     /// the focus anchor (`focusedWindowID`) so a stale target
     /// no-ops and a tiled-sticky traveler still counts (#1727).
-    func raiseFloatsAbove(afterFocusing id: WindowID) {
+    /// `key` is the window the focus came from: a float that took it
+    /// off a shown Space's tile owes that Space's floats a raise
+    /// (#3826).
+    func raiseFloatsAbove(
+        afterFocusing id: WindowID,
+        leaving key: WindowID? = nil
+    ) {
         // Focusing a float returns without rescheduling: a `.floatRaise`
         // still pending from a tile focus pays for the float instead.
-        guard
-            !isEffectiveFloatOnActiveSpace(id),
-            floatLayerTargets().contains(where: floatIsDrawn)
+        let owes =
+            isEffectiveFloatOnActiveSpace(id)
+            ? keyLeavingOwesFloatRaise(key, to: id)
+            : floatLayerTargets().contains(where: floatIsDrawn)
                 || shownSpacesHoldFloat()
-        else { return }
+        guard owes else { return }
         scheduleFloatRaise(for: id)
     }
 
@@ -187,7 +190,7 @@ extension KiwiCore {
                 self.floatRaiseDebt.owed = id
                 return
             }
-            self.raiseFloatsAndSticky(thenFocus: id)
+            self.raiseLandingFloats(thenFocus: id)
         }
     }
 

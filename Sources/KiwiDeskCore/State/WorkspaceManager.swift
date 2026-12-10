@@ -320,6 +320,13 @@ public struct WorkspaceManager: Sendable {
         }
     }
 
+    /// Puts `trackers` back, one that held nothing included (#3826).
+    mutating func restore(_ trackers: FocusTrackers) {
+        withSpace(trackers.space) { $0.focused = trackers.focused }
+        lastFocused = trackers.lastFocused
+        focusReturnCandidate = trackers.candidate
+    }
+
     /// Mutates space in place.
     public mutating func withSpace(
         _ id: SpaceID,

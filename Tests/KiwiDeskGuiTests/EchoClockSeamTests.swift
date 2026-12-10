@@ -43,7 +43,7 @@ struct EchoClockSeamTests {
         "FrameApplier.swift": 1,
         "PlacementLedger.swift": 1,
         "ZOrderMachine.swift": 1,
-        "KiwiCore+TeardownRaise.swift": 2,
+        "KiwiCore+TeardownRaise.swift": 1,
         "KiwiCore+InPlaceRestart.swift": 1,
         "BootNoticeController.swift": 1,
         // `BarPeek.now`, the hover peek's cool-down clock (#1946).

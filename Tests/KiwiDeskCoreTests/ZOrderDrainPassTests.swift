@@ -16,8 +16,8 @@ struct ZOrderDrainPassTests {
     /// The other area's pass, then the active Space's.
     private var passes: [ZOrderDrain.Pass] {
         [
-            .init(order: [otherFloat], floor: [otherTile]),
-            .init(order: [float], floor: [tile]),
+            .init(order: [otherFloat], floor: [otherTile], front: nil),
+            .init(order: [float], floor: [tile], front: nil),
         ]
     }
 
@@ -56,6 +56,15 @@ struct ZOrderDrainPassTests {
         #expect(server.raised == [otherFloat])
     }
 
+    /// A read with no answer raises blind, so it is the pass's own
+    /// check that stops the second one.
+    @Test("A superseded drain with no stacking to read stops there")
+    func supersededOnAnEmptyRead() {
+        let server = FakeWindowServer(order: [])
+        server.currentUntilRaises = 1
+        #expect(server.restoreDrain(passes).run() == [otherFloat])
+    }
+
     /// Two wedged passes spend one budget, not one each.
     @Test("The passes share one budget")
     func passesShareTheBudget() {
@@ -66,8 +75,8 @@ struct ZOrderDrainPassTests {
         )
         server.defaultLatency = .infinity
         _ = server.restoreDrain([
-            .init(order: floats, floor: [tile]),
-            .init(order: others, floor: [otherTile]),
+            .init(order: floats, floor: [tile], front: nil),
+            .init(order: others, floor: [otherTile], front: nil),
         ]).run()
         #expect(
             server.clock <= ZOrderDrain.Policy.restore.budget
@@ -80,8 +89,8 @@ struct ZOrderDrainPassTests {
         let server = FakeWindowServer(order: [tile, otherTile, float])
         server.defaultLatency = .infinity
         let drain = server.restoreDrain([
-            .init(order: [float], floor: [otherTile]),
-            .init(order: [float], floor: [tile]),
+            .init(order: [float], floor: [otherTile], front: nil),
+            .init(order: [float], floor: [tile], front: nil),
         ])
         #expect(drain.run() == [float])
     }

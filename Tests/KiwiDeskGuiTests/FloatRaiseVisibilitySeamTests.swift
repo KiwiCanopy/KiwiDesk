@@ -1,23 +1,19 @@
 import Foundation
 import Testing
 
-/// The float raise's drain needs live `AXUIElement`s, so no unit
-/// test reaches `floatRaisePairs` (`FloatRaiseLandingWiringTests`
-/// says the same of the landing); this pins that it, and the
-/// verdict both raise paths ask, still read the #2840 filter.
-/// Reading `floatLayerTargets` there again leaves every behaviour
-/// suite green while the invisible helper drains on every step.
+/// Pins that the one door every raise pass is built through, and the
+/// verdict both raise paths ask, still read the #2840 filter, or an
+/// invisible helper window drains on every step.
 @Suite("Float raise visibility seam (#2840)")
 struct FloatRaiseVisibilitySeamTests {
-    @Test("The raise's targets are the drawn targets")
+    @Test("Every pass raises drawn floats alone")
     func raiseTakesTheFilter() throws {
-        let pairs = try SourceScan.functionBody(
-            of: "floatRaisePairs",
-            in: "KiwiCore+ZOrderFloats.swift",
+        let pass = try SourceScan.functionBody(
+            of: "floatRaisePass",
+            in: "KiwiCore+FloatRaisePasses.swift",
             under: "Commands"
         )
-        #expect(pairs.contains("drawnFloatTargets().compactMap"))
-        #expect(!pairs.contains("floatLayerTargets()"))
+        #expect(pass.contains("floats.filter(floatIsDrawn)"))
     }
 
     @Test("The verdict reads the watch's bounds seam")

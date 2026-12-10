@@ -18,15 +18,4 @@ extension WorkspaceManager {
             candidate: focusReturnCandidate
         )
     }
-
-    /// Puts `trackers` back; one that held nothing stays as the
-    /// report left it, save the Space's own focus.
-    mutating func restore(_ trackers: FocusTrackers) {
-        withSpace(trackers.space) { $0.focused = trackers.focused }
-        restoreFocusTrackers(
-            lastFocused: trackers.lastFocused,
-            candidate: trackers.candidate,
-            spaceFocus: [:]
-        )
-    }
 }

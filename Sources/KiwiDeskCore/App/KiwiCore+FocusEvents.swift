@@ -51,8 +51,7 @@ extension KiwiCore {
         if let stamp = zOrderRaiseEchoes[id],
             now.timeIntervalSince(stamp)
                 < Self.zOrderRaiseEchoWindow,
-            effects.focusBefore != id,
-            effects.focusBefore != nil || effects.trackersBefore != nil,
+            raiseEchoTookFocus(id, effects),
             !selfRaiseVetoesRevert(id, now: now),
             !recentClickReached(id, now: now),
             !ownFrontIntended(id, now: now)
@@ -62,14 +61,13 @@ extension KiwiCore {
                 "focus: w\(id.raw) z-order echo reverted to "
                     + (intended.map { "w\($0.raw)" } ?? "none")
             )
-            if let intended,
-                let space = state.workspaces.space(of: intended)
-            {
-                state.workspaces.focus(intended, in: space)
-            }
             // Another shown Space's float: that Space keeps its focus.
             if let before = effects.trackersBefore {
                 state.workspaces.restore(before)
+            } else if let intended,
+                let space = state.workspaces.space(of: intended)
+            {
+                state.workspaces.focus(intended, in: space)
             }
             updateBorders()
             updateMarks()
@@ -334,7 +332,7 @@ extension KiwiCore {
             || (effects.focusBefore != id
                 && recentClickReached(id, now: now))
         {
-            raiseFloatsAbove(afterFocusing: id)
+            raiseFloatsAbove(afterFocusing: id, leaving: effects.keyBefore)
         }
     }
 }

@@ -118,6 +118,7 @@ extension KiwiCore {
                 )
             }
         let previousUnraised = leftWindowOwesRaise(previousFocused)
+        let key = state.workspaces.lastFocused
         let space = state.workspaces.space(of: id)
         if let space {
             state.workspaces.focus(id, in: space)
@@ -162,7 +163,7 @@ extension KiwiCore {
             // so no arm reads that debt as standing (#2985).
             if previousFocused != id {
                 if pendingFocusRaise == id { pendingFocusRaise = nil }
-                raiseFloatsAbove(afterFocusing: id)
+                raiseFloatsAbove(afterFocusing: id, leaving: key)
             }
         }
         // Mouse follows focus (#186) fires at the intent point,

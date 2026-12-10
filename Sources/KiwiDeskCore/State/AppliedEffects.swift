@@ -15,6 +15,8 @@ public struct AppliedEffects: Sendable {
     /// The trackers ahead of a focus report for a window outside the
     /// active Space, which a raise echo's revert restores (#3826).
     var trackersBefore: FocusTrackers?
+    /// The last focus ahead of a focus report (#3826).
+    var keyBefore: WindowID?
 
     /// Whether float state flipped from remembered title override (#160).
     var floatFlipped = false

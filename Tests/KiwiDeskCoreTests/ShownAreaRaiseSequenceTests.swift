@@ -7,19 +7,21 @@ import Testing
 
 /// The whole float raise over two areas, driven from the core's own
 /// doors to the raises a WindowServer sees (#3826): each float is
-/// judged against the tiles of the Space it renders on.
+/// judged against the tiles of the Space it renders on. Split at the
+/// file ceiling: `+HandBack` holds the focus the raise hands back and
+/// the Desktop settle, `+EmptySwitch` the switch with no focus.
 @Suite("Shown areas' raise sequence (#3826)", .serialized)
 @MainActor
 struct ShownAreaRaiseSequenceTests {
-    private static let pid = ProcessInfo.processInfo.processIdentifier
-    private static let tile = WindowID(1)
-    private static let laneTile = WindowID(3)
-    private static let laneFloat = WindowID(30)
+    static let pid = ProcessInfo.processInfo.processIdentifier
+    static let tile = WindowID(1)
+    static let laneTile = WindowID(3)
+    static let laneFloat = WindowID(30)
 
     /// One screen split side by side. Left: Space 1 with tile 1, and
     /// Space 2, empty. Right: Space 3 with tile 3 and float 30. Both
     /// 1 and 3 are shown; `active` holds the focus on its tile.
-    private func makeCore(
+    func makeCore(
         stacking order: [UInt32],
         active: Int = 1
     ) throws -> (KiwiCore, FakeWindowServer) {
@@ -66,8 +68,9 @@ struct ShownAreaRaiseSequenceTests {
         return (core, server)
     }
 
-    private func add(
+    func add(
         _ id: UInt32,
+        pid: pid_t = Self.pid,
         floating: Bool = false,
         sticky: StickyScope = .none,
         to space: Int,
@@ -75,7 +78,7 @@ struct ShownAreaRaiseSequenceTests {
     ) {
         var window = ManagedWindow(
             id: WindowID(id),
-            pid: Self.pid,
+            pid: pid,
             appName: "App",
             frame: CGRect(x: 100, y: 100, width: 400, height: 300),
             stickyScope: sticky
@@ -85,12 +88,12 @@ struct ShownAreaRaiseSequenceTests {
         core.state.workspaces.add(WindowID(id), to: SpaceID(space))
         // Floats alone: a tile's focus raise would reach the real AX.
         guard floating else { return }
-        core.eventLoop.elements[Self.pid, default: [:]][WindowID(id)] =
+        core.eventLoop.elements[pid, default: [:]][WindowID(id)] =
             AXUIElementCreateApplication(Self.pid)
     }
 
     /// Waits out every drain and the float raise a drain scheduled.
-    private func settle(_ core: KiwiCore) async throws {
+    func settle(_ core: KiwiCore) async throws {
         for _ in 0..<400 {
             if let task = core.deferred.task(for: .floatRaise) {
                 await task.value

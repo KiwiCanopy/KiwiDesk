@@ -298,14 +298,14 @@ struct ReturningFocusSeamTests {
         )
         guard
             let settle = SourceScan.declarationBody(
-                after: "func desktopSettle",
+                after: "func settleRefocus",
                 in: source
             ),
             let owed = settle.range(of: "returnFocus.owed()"),
             let raise = settle.range(of: "focusWindow(")
         else {
             Issue.record(
-                "desktopSettle no longer reads the debt and raises"
+                "settleRefocus no longer reads the debt and raises"
             )
             return
         }
@@ -313,11 +313,11 @@ struct ReturningFocusSeamTests {
             owed.lowerBound < raise.lowerBound,
             "the debt is read before the settle's raise"
         )
-        // The raise is the debt's ELSE: the two are one
-        // `if … else if` chain, never two independent statements.
+        // The owed branch returns, so the raise runs only where no
+        // debt stands.
         let between = settle[owed.upperBound..<raise.lowerBound]
         #expect(
-            between.contains("} else if"),
+            between.contains("return false"),
             "the settle raises only where no debt is owed"
         )
     }

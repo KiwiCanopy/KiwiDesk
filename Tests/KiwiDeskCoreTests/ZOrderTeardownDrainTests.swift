@@ -1,3 +1,4 @@
+import ApplicationServices
 import Foundation
 import Testing
 
@@ -114,5 +115,26 @@ struct ZOrderTeardownDrainTests {
             settle(under: ZOrderDrain.Policy.restore.budget)
                 == ids([3, 2, 4, 5, 6, 7, 8, 1])
         )
+    }
+
+    /// The core's own drain, through the live sequence's machine.
+    @Test("The core's teardown drain raises the circle in order")
+    @MainActor
+    func coreDrainRaisesTheCircle() throws {
+        let core = makeTestCore()
+        let circle = ids([2, 1])
+        let server = FakeWindowServer(order: ids([2, 1]))
+        core.zOrderMachine = server.machine
+        let pid = ProcessInfo.processInfo.processIdentifier
+        for id in circle {
+            core.eventLoop.elements[pid, default: [:]][id] =
+                AXUIElementCreateApplication(pid)
+        }
+        let drain = try #require(
+            core.teardownDrain(over: circle, policy: .teardown)
+        )
+        _ = drain.run()
+        #expect(server.raised == [WindowID(1)])
+        #expect(server.stacking() == ids([1, 2]))
     }
 }

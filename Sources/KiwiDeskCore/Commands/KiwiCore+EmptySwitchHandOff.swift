@@ -11,6 +11,9 @@ struct EmptySwitchHandOff {
     let window: WindowID?
     /// The app in front ahead of the raises.
     let front: pid_t?
+    /// The app an earlier raise lent the front, recorded here since
+    /// these raises release that raise's stamps.
+    let lentTo: pid_t?
 }
 
 extension KiwiCore {
@@ -32,21 +35,47 @@ extension KiwiCore {
     /// focus recipients, and their in-flight raise-activations
     /// would race the Finder activate — focus settling on a
     /// VISIBLE window never re-creates the #463 hazard. A float
-    /// the WindowServer draws at no size is no recipient (#2850).
+    /// the WindowServer draws at no size is no recipient (#2850),
+    /// nor is one drawn on another shown Space (#3826).
     private func emptySwitchOwesYield() -> Bool {
         guard
             let last = state.workspaces.lastFocused,
             let lastSpace = state.workspaces.space(of: last),
             !state.workspaces.visibleSpaces.contains(lastSpace),
             state.windows[last]?.isSticky != true,
-            drawnFloatTargets().isEmpty
+            let active = activeSpace,
+            !drawnFloatTargets().contains(where: {
+                rendersFloat($0, on: active)
+            })
         else { return false }
-        guard let frontmost = frontmostPIDProvider?() else { return true }
+        guard let frontmost = keyAppPID() else { return true }
         return frontmost == state.windows[last]?.pid
     }
 
-    func emptySwitchHandOff() -> EmptySwitchHandOff {
+    /// Whether a raise still draining lent `front` the front: the key
+    /// stays the last focus's until that raise hands it back.
+    private func frontIsLent(_ front: pid_t?) -> Bool {
+        guard zOrderRestoresInFlight > 0, let front else { return false }
+        return zOrderRaiseEchoes.keys.contains {
+            state.windows[$0]?.pid == front
+        }
+    }
+
+    /// The app holding the key, read past a running raise.
+    private func keyAppPID() -> pid_t? {
         let front = frontmostPIDProvider?()
+        guard frontIsLent(front),
+            let key = state.workspaces.lastFocused,
+            let pid = state.windows[key]?.pid
+        else { return front }
+        return pid
+    }
+
+    /// `yielding` is false at a Desktop settle, whose arrival already
+    /// decided who takes the keys.
+    func emptySwitchHandOff(yielding: Bool = true) -> EmptySwitchHandOff {
+        let shown = frontmostPIDProvider?()
+        let front = keyAppPID()
         let visible = state.workspaces.visibleSpaces
         let window = state.workspaces.lastFocused.flatMap { id in
             guard let window = state.windows[id], window.pid == front,
@@ -56,9 +85,10 @@ extension KiwiCore {
             return id
         }
         return EmptySwitchHandOff(
-            yields: emptySwitchOwesYield(),
+            yields: yielding && emptySwitchOwesYield(),
             window: window,
-            front: front
+            front: front,
+            lentTo: frontIsLent(shown) ? shown : nil
         )
     }
 
@@ -67,27 +97,48 @@ extension KiwiCore {
     /// it back, stamped as an echo so the report switches no Space.
     /// Stands down once the user moved on during the raises.
     func payEmptySwitch(_ handOff: EmptySwitchHandOff, raised: [WindowID]) {
-        let pids = raised.compactMap { state.windows[$0]?.pid }
         let front = frontmostPIDProvider?()
-        guard focusedWindowID == nil,
-            front == handOff.front || front.map(pids.contains) == true
+        let lent =
+            (front != nil && front == handOff.lentTo)
+            || raised.contains { state.windows[$0]?.pid == front }
+        guard focusedWindowID == nil, front == handOff.front || lent
         else { return }
         if handOff.yields {
             desktopFocusYield?()
             return
         }
-        // The active Space's own float is a focus recipient.
-        guard let last = raised.last.flatMap({ state.windows[$0] }),
-            state.renderSpace(of: last) != state.workspaces.activeSpace
-        else { return }
+        if let last = raised.last.flatMap({ state.windows[$0] }) {
+            // The active Space's own float is a focus recipient.
+            guard
+                state.renderSpace(of: last)
+                    != state.workspaces.activeSpace
+            else { return }
+        } else if !lent {
+            return
+        }
         if let window = handOff.window, !raiseCrossesDesktops(window) {
             raiseWindow(window)
             zOrderRaiseEchoes[window] = wallClock()
-        } else if let app = handOff.front, app != front {
-            if let key = state.workspaces.lastFocused {
+        } else if let app = handOff.front {
+            // Never skipped for `app` reading as front already: the
+            // raise's activation may still be on its way.
+            if let key = state.workspaces.lastFocused,
+                state.windows[key]?.pid == app
+            {
                 zOrderRaiseEchoes[key] = wallClock()
             }
             openOrFocus.activate(app)
         }
+    }
+
+    /// Whether a float raise's echo took the focus off what the
+    /// active Space shows: off a focus of its own, or, on a Space with
+    /// none, onto a window drawn elsewhere (#3826).
+    func raiseEchoTookFocus(_ id: WindowID, _ effects: AppliedEffects) -> Bool
+    {
+        if let before = effects.focusBefore { return before != id }
+        guard effects.trackersBefore != nil, let window = state.windows[id]
+        else { return false }
+        return state.renderSpace(of: window) != state.workspaces.activeSpace
     }
 }

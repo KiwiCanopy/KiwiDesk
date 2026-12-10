@@ -89,7 +89,7 @@ extension KiwiCore {
         return [maximized] + ordered
     }
 
-    /// The targets the float raise lifts, and the floats that hold
+    /// The drawn floats, of which those on the active Space hold
     /// off the empty-switch yield (#2850): `floatLayerTargets` less
     /// a window the WindowServer draws at no visible size (#2840).
     /// `floatLayerTargets` stays a pure state filter and owns no

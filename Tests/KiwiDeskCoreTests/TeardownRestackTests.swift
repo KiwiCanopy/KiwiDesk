@@ -61,7 +61,7 @@ struct TeardownRestackTests {
                     sleep: { recorder.clock += $0 },
                     isCurrent: { true },
                     policy: policy,
-                    passes: [.init(order: order, floor: [])]
+                    passes: [.init(order: order, floor: [], front: nil)]
                 )
             },
             log: { recorder.logs.append($0) },

@@ -125,7 +125,7 @@ extension KiwiCore {
 struct RaisePass {
     var pairs: [(WindowID, AXUIElement)]
     let floor: [WindowID]
-    var front: WindowID?
+    let front: WindowID?
 
     var ids: [WindowID] { pairs.map(\.0) }
 

@@ -40,6 +40,7 @@ final class FakeWindowServer: @unchecked Sendable {
     /// is what let a landing condition no real raise can satisfy
     /// sit under twelve green tests.
     var pinned: WindowID?
+    private var nextKey: WindowID?
 
     init(order: [WindowID], pinned: WindowID? = nil) {
         self.order = order
@@ -85,6 +86,13 @@ final class FakeWindowServer: @unchecked Sendable {
         inFlight.append((id, clock + delay))
     }
 
+    /// An activation moving the key window to `id`, `delay` from
+    /// now: until it lands, `pinned` still beats every raise.
+    func key(_ id: WindowID, after delay: TimeInterval) {
+        land(id, after: delay)
+        nextKey = id
+    }
+
     /// The drain the quit-grid restack builds
     /// (`KiwiCore.teardownDrain`, #688).
     func teardownDrain(
@@ -93,7 +101,7 @@ final class FakeWindowServer: @unchecked Sendable {
     ) -> ZOrderDrain {
         let policy = ZOrderDrain.Policy.teardown
         return drain(
-            [.init(order: order, floor: [])],
+            [.init(order: order, floor: [], front: nil)],
             policy: budget.map(policy.limited(to:)) ?? policy
         )
     }
@@ -132,11 +140,13 @@ final class FakeWindowServer: @unchecked Sendable {
             .sorted { $0.due < $1.due }
         inFlight.removeAll { $0.due <= clock }
         for entry in due where entry.id != pinned {
+            if entry.id == nextKey { pinned = nil }
             order.removeAll { $0 == entry.id }
             let front =
                 pinned.flatMap { order.firstIndex(of: $0) }
                 .map { $0 + 1 } ?? 0
             order.insert(entry.id, at: front)
+            if entry.id == nextKey { pinned = entry.id }
         }
         return order
     }

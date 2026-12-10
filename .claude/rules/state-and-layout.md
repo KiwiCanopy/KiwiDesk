@@ -1519,27 +1519,34 @@ editing here:
   sequence as a pass of its own, judged against its own tiles
   alone, never a union floor, which lets one screen's stacking plan
   raises on another. The one `floatRaisePasses` builds them: give
-  each float exactly one pass, the Space `renderSpace(of:)` names —
+  each float at most one pass, the Space `renderSpace(of:)` names —
   a sticky float's included, never geometry — save the focused
   float, which rides the active Space's; order the shown Spaces
-  by id, then the active one; and give a screen
-  not showing a user Desktop no pass (#1345). A pass spares the key
-  window, so a hand-back that takes the key off a shown Space's
-  tile owes another raise behind it (`handBackOwesFloatRaise`,
+  by id, then the active one, whose floats a spent shared budget
+  therefore costs first; and give no pass to a shown Space with no
+  floor or on a screen not showing a user Desktop (#1345). A shown
+  Space's pass spares the key window, so a focus that takes the key
+  off such a Space's tile — a hand-back, or a float's own focus —
+  owes another raise behind it (`keyLeavingOwesFloatRaise`,
   `ShownAreaRaiseSequenceTests` ▸
-  `leavingTheOnlyTileRaisesAfterwards`). A raised float's report is
-  an echo, so its Space keeps the focus it remembers
-  (`ShownAreaRaiseSequenceTests` ▸ `echoKeepsTheOtherSpacesFocus`),
-  and a switch onto a Space with nothing to focus decides its
-  hand-off ahead of the raises and pays it behind them, through
-  `EmptySwitchHandOff` (`ShownAreaRaiseSequenceTests` ▸
-  `emptySpaceYieldsAfterTheRaise`). A Desktop
-  switch, whose arrival re-lists every area and whose settle may
-  re-assert an unchanged focus, lifts them at `desktopSettle`
-  through `raiseFloatsAbove`. Readers that
-  mean the focused Space alone — the per-focus gate's
-  `floatLayerTargets` clause, the #2850 yield, KiwiVision's
-  request — keep `floatLayerTargets` (#3826, `ShownAreaFloatRaiseTests`,
+  `leavingTheOnlyTileRaisesAfterwards`, `floatClickPaysTheAreaLeft`),
+  scheduled only where that focus landed: a refused one leaves the
+  key and would owe itself for good (`refusedHandBackEnds`). Where
+  the focus moved ahead of the raise, the shown passes name it as
+  their `front` and wait for it (`followWaitsForTheKey`). A raised
+  float's report is an echo, so its Space keeps the focus it
+  remembers (`echoKeepsTheOtherSpacesFocus`), and a switch onto a
+  Space with nothing to focus decides its hand-off ahead of the
+  raises and pays it behind them, through `EmptySwitchHandOff`
+  (`emptySpaceYieldsAfterTheRaise`). A Desktop switch re-lists every
+  area, and a re-asserted focus raises nothing, so the settle, and a
+  return focus paid after it, lift them through the one
+  `raiseFloatsAtSettle` — only where the settle re-asserted the focus
+  or the active Space holds none, since the hand-back would undo a
+  stand-down (`settleStandsDown`, `settleOnAnEmptySpaceLifts`).
+  Readers that mean the focused Space alone — the per-focus gate's
+  `floatLayerTargets` clause, KiwiVision's request — keep
+  `floatLayerTargets` (#3826, `ShownAreaFloatRaiseTests`,
   `ZOrderDrainPassTests`). The raise is paid on every landing of
   such a path, an already-shown Space included, where it is
   harmless; a path that can ONLY land on a shown Space (the #446
@@ -1573,7 +1580,9 @@ editing here:
 - **A focused float schedules no float-tier raise of its own, so a
   raise owed ahead of it and any mode's restore ending under it pay
   through `raiseFloatsForFocusedFloat` (#2985,
-  `FocusedFloatRaiseTests`)**, and a Space with no tile owes none.
+  `FocusedFloatRaiseTests`)**, and a Space with no tile owes none,
+  save where another shown Space's floats ride the same raise
+  (#3826, `ShownAreaRaiseSequenceTests` ▸ `floatWithNoPlanePays`).
 - **A commanded focus onto another window owes the float-tier
   raise at the command (#2284)** — its report comes back as our
   own echo, which the focus handler's `!selfEcho` arm skips, so a
@@ -1599,17 +1608,19 @@ editing here:
   **The raise lifts only floats the WindowServer draws (#2840).**
   A float drawn with a side of 1 pt or less is left out through
   the one `floatIsDrawn` verdict, which the raise reads through
-  `drawnFloatTargets` and the per-focus gate directly;
+  `floatRaisePass` and the per-focus gate directly;
   `floatLayerTargets` never asks it, so the target set stays a
   pure state filter. The verdict is read live through the
   watch's `readWindowBounds` seam, never a fact cached at
   adoption, so a float that grows is lifted on its next focus; a
   read with no answer keeps the window
   (`FloatRaiseVisibilityTests`, `FloatRaiseVisibilitySeamTests`).
-  **The empty-switch Finder yield stands down for exactly the
-  floats the raise lifts**, read through `drawnFloatTargets`,
-  never a filter beside it: an undrawn float takes no raise and
-  is no focus recipient (#2850, `EmptySwitchYieldVisibilityTests`).
+  **The empty-switch Finder yield stands down for the drawn floats
+  on the active Space alone**, read through `drawnFloatTargets` and
+  `rendersFloat`: an undrawn float takes no raise and is no focus
+  recipient (#2850, `EmptySwitchYieldVisibilityTests`), nor is one
+  drawn in another area (#3826, `ShownAreaRaiseSequenceTests` ▸
+  `stickyElsewhereStillYields`).
 - A mutation that can change **which windows overlap** — a
   reorder, a swap, a focus move that crosses more than one slot
   or, in Scrolling, moves the row and shows another window (#2985,

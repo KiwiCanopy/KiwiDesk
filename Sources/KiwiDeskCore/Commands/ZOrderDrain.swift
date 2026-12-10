@@ -29,7 +29,7 @@ struct ZOrderDrain: Sendable {
         /// before its first raise for at most `landingLimit`: the
         /// old key window in the floor stands above a raise until
         /// the activation lands (#2985).
-        var front: WindowID?
+        let front: WindowID?
     }
 
     /// Max per-window landing wait — 6x the 20 ms worst case
@@ -55,6 +55,7 @@ struct ZOrderDrain: Sendable {
         for pass in passes {
             let order = pass.order.filter { seenIDs.insert($0).inserted }
             guard !order.isEmpty else { continue }
+            // An unread stacking raises without asking again.
             guard isCurrent() else { break }
             raised += run(
                 order,
