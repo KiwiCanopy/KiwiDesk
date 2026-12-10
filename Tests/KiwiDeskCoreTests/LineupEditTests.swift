@@ -137,11 +137,29 @@ struct LineupRenameTests {
         )
     }
 
+    @Test("a rename reaches a key sequence's end key")
+    func carriesSequences() {
+        let step = row("w", "Work")
+        var config = config([
+            .sequence(combo: "cmd+k", label: "Leader", steps: [step])
+        ])
+        config.renameLineup(from: "Work", to: "Play")
+        let keys = config.layers[0].sequences.flatMap(\.endKeys)
+        #expect(
+            keys.map(\.binding.lua) == [LineupLuaArg.focus("Play")]
+        )
+    }
+
     @Test("a deleted namesake's stale row gives way")
     func staleRowGivesWay() {
         var config = config([row("cmd+1", "Work"), row("cmd+9", "Play")])
         config.renameLineup(from: "Work", to: "Play")
         #expect(config.layers[0].bindings.map(\.combo) == ["cmd+1"])
+        // With no row of its own to replace it, it stays.
+        config.renameLineup(from: "Mail", to: "Work")
+        config.layers[0].bindings = [row("cmd+9", "Gone")]
+        config.renameLineup(from: "Work", to: "Gone")
+        #expect(config.layers[0].bindings.map(\.combo) == ["cmd+9"])
     }
 
     @Test("a rename reaches the gestures, a direction's arm included")
@@ -182,7 +200,7 @@ struct LineupRenameTests {
 }
 
 /// What a Save commits: the draft's edits over the live lineups as
-/// they are now (#3821), and the renames a diff reads.
+/// they are now, and what it reads both sides against (#3821).
 @Suite("Lineup draft rebase (#3821)")
 struct LineupRebaseTests {
     private let work = lineup("Work", [slot(1): "1", slot(2): "2"])
@@ -207,22 +225,77 @@ struct LineupRebaseTests {
             onto: [work, mail, declared]
         )
         #expect(list == [edited, added, declared])
+        // Added on both sides under one name: the draft's, once.
+        let both = [added].rebased(
+            from: [],
+            onto: [lineup("Play", [slot(2): "9"])]
+        )
+        #expect(both == [added])
     }
 
-    @Test("a rename pairs the same parts first, then the same place")
-    func renamesPair() {
+    /// The draft's edit stands beside what live changed in the parts
+    /// it left alone: here a merge moved another cell and the focus.
+    @Test("an edited lineup takes live's other parts")
+    func editsRebasePartByPart() {
+        let base = lineup(
+            "Work",
+            [slot(1): "1", slot(2, 2): "2"],
+            focus: slot(2, 2)
+        )
+        var live = base
+        live.apply(ScreenAreaRemap(vanished: slot(2, 2), survivor: slot(2)))
+        var iconed = base
+        iconed.icon = "star"
+        var wanted = live
+        wanted.icon = "star"
+        #expect([iconed].rebased(from: [base], onto: [live]) == [wanted])
+
+        // A Space the draft moved keeps its one cell.
+        var moved = base
+        moved.setCell(slot(1), to: "2")
+        let list = [moved].rebased(from: [base], onto: [live])
+        #expect(list.map(\.cells) == [[slot(1): "2"]])
+        #expect(list[0].focus == nil)
+    }
+
+    @Test("a renamed lineup rebases on its stored name")
+    func renamedRebases() {
         var play = work
         play.name = "Play"
-        // Moved and renamed: the parts pair it.
+        var live = work
+        live.removeSpace("2")
+        let names = ["Work": "Play"]
+        let list = [play].rebased(from: [work], onto: [live], renamed: names)
+        #expect(list.map(\.name) == ["Play"])
+        #expect(list[0].cells == live.cells)
+        // A new lineup under the name it left is the draft's own.
+        let taken = lineup("Work", [slot(1): "7"])
         #expect(
-            [mail, play].renames(since: [work, mail]) == ["Play": "Work"]
+            [play, taken].rebased(
+                from: [work],
+                onto: [work],
+                renamed: names
+            ) == [play, taken]
         )
-        // Renamed and edited: the place pairs it.
-        play.setCell(slot(2), to: nil)
-        #expect(
-            [play, mail].renames(since: [work, mail]) == ["Play": "Work"]
+    }
+
+    @Test("carrying follows renames, a swap, deletions and merges")
+    func carryingFollowsTheLog() {
+        var base = GuiConfig()
+        base.spaces = ["1", "2", "3"]
+        var draft = base
+        draft.spaces = ["2", "1"]
+        let held = lineup("Work", [slot(1): "1", slot(2): "2"])
+        let other = lineup("Mail", [slot(1): "3", slot(2, 2): "live"])
+        let merge = ScreenAreaRemap(vanished: slot(2, 2), survivor: slot(2))
+        let carried = base.carrying(
+            [held, other],
+            onto: draft,
+            renamed: ["1": "2", "2": "1"],
+            merged: [merge]
         )
-        // A new lineup beside the old ones is no rename.
-        #expect([work, mail, play].renames(since: [work, mail]).isEmpty)
+        #expect(carried[0].cells == [slot(1): "2", slot(2): "1"])
+        // Space 3 is deleted; one only live holds is not.
+        #expect(carried[1].cells == [slot(2): "live"])
     }
 }

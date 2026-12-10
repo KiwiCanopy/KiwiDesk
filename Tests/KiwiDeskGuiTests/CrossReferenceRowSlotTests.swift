@@ -51,9 +51,9 @@ import Testing
 /// `scripts/localization_guards.py` ("adds %1$@ relative to the
 /// English"), which `extract-keys --check` runs inside
 /// `scripts/lint.sh` — so pre-commit, the verify gate and CI all
-/// refuse it. Verified by mutation 2026-08-03: reverting
-/// a row's shipped dangling English redded lint on every
-/// shipped locale at exit 1 while this suite stayed green.
+/// refuse it. Verified by mutation 2026-08-03: reverting a row
+/// to its shipped dangling English redded lint on every shipped
+/// locale at exit 1 while this suite stayed green.
 ///
 /// Pinning a locale here instead was rejected for the reason
 /// above — `LocalizationManager.shared` is global state that

@@ -121,6 +121,45 @@ public struct Lineup: Equatable, Sendable {
         if let slot = cell(of: space) { drop(slot) }
     }
 
+    /// Every cell's Space as `to` names it now, all at once so two
+    /// may swap; nil drops the cell.
+    mutating func mapSpaces(_ to: (SpaceID) -> SpaceID?) {
+        var seen: Set<SpaceID> = []
+        for (slot, space) in cells.sorted(by: { $0.key < $1.key }) {
+            if let new = to(space), seen.insert(new).inserted {
+                cells[slot] = new
+            } else {
+                drop(slot)
+            }
+        }
+    }
+
+    /// This draft of `base` over `live`, part by part under the
+    /// draft's name: an icon, a cell or a focus the draft left as
+    /// `base` held it takes live's, and a Space the draft put
+    /// elsewhere keeps that one cell.
+    func rebased(from base: Lineup, onto live: Lineup) -> Lineup {
+        var (base, live) = (base, live)
+        (base.name, live.name) = (name, name)
+        if self == base { return live }
+        guard base.count == count, live.count == count else { return self }
+        var result = self
+        if icon == base.icon { result.icon = live.icon }
+        let follows = Set(base.cells.keys).union(live.cells.keys).filter {
+            cells[$0] == base.cells[$0]
+        }
+        for slot in follows { result.cells[slot] = nil }
+        for slot in follows.sorted() {
+            guard let space = live.cells[slot],
+                result.cell(of: space) == nil
+            else { continue }
+            result.cells[slot] = space
+        }
+        let wanted = focus == base.focus ? live.focus : focus
+        result.focus = wanted.flatMap { result.cells[$0] == nil ? nil : $0 }
+        return result
+    }
+
     /// A cell leaves, and a focus on it with it: the focus never
     /// passes to another cell (ruling 23).
     private mutating func drop(_ slot: ScreenSlotKey) {

@@ -12,7 +12,7 @@ extension ShortcutsFamilyRows {
         layer: String
     ) -> ShortcutsFamilyRows {
         let bindings = model.config.layers.flatMap(\.bindings)
-        let lineups = model.listedLineups
+        let lineups = model.shortcutLineups
         return ShortcutsFamilyRows(
             spaces: model.config.spaces,
             icons: model.config.settings.spaceIcons,

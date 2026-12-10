@@ -205,10 +205,11 @@ enum SettingsDiffRowSource {
             // (#2412); every other row states its own way back.
             rows += SettingsValueReadout.rows(
                 for: key,
-                old: model.cleanConfig,
+                old: model.diffBaseline,
                 new: model.config,
                 screenOrder: model.screenOrder,
-                baseScreenOrder: model.baseScreenOrder
+                baseScreenOrder: model.baseScreenOrder,
+                lineupRenames: model.lineupRenames
             ).map {
                 var row = $0
                 row.revert =

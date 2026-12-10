@@ -13,12 +13,14 @@ struct LineupsCardTests {
     private func gates(
         guiManaged: Bool = true,
         placementEditable: Bool = true,
-        areas: Int = 2
+        areas: Int = 2,
+        screens: Int = 1
     ) -> LineupsGates {
         LineupsGates(
             guiManaged: guiManaged,
             placementEditable: placementEditable,
-            areaCount: areas
+            areaCount: areas,
+            screenCount: screens
         )
     }
 
@@ -32,6 +34,12 @@ struct LineupsCardTests {
                 == .noLayoutHere
         )
         #expect(gates(areas: 1).inertReason(for: key) == .oneArea)
+        // Two screens of one model and size read as one area.
+        #expect(
+            gates(areas: 1, screens: 2).inertReason(for: key)
+                == .sameScreens
+        )
+        #expect(gates(areas: 2, screens: 2).inertReason(for: key) == nil)
         #expect(LineupsGates.resolved == SpacesGates.resolvedElsewhere)
         let sentences = LineupsGates.InertReason.allCases.map(
             LineupsGateHelp.sentence

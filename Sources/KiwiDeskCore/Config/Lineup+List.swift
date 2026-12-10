@@ -43,42 +43,24 @@ extension Array where Element == Lineup {
         removeAll { $0.count == count }
     }
 
-    /// The lineups of this list that are `old`'s under another name
-    /// (new name → old name): one gone and one added with the same
-    /// parts, else at the same place. A draft stores no rename, so
-    /// its diff and its revert both read it here.
-    public func renames(since old: [Lineup]) -> [String: String] {
-        typealias Entry = EnumeratedSequence<[Lineup]>.Element
-        var gone = old.enumerated().filter { named($0.element.name) == nil }
-        let added = enumerated().filter { old.named($0.element.name) == nil }
-        var renames: [String: String] = [:]
-        func pair(_ matches: (Entry, Entry) -> Bool) {
-            for new in added where renames[new.element.name] == nil {
-                guard let at = gone.firstIndex(where: { matches($0, new) })
-                else { continue }
-                renames[new.element.name] = gone.remove(at: at).element.name
+    /// This draft list laid over `live` (#3821): each lineup through
+    /// `Lineup.rebased`, so a merge or a deletion since the draft
+    /// opened stands in every part the draft left alone. One live
+    /// dropped goes unless the draft edited it, and one only live
+    /// holds stays. `renamed` pairs a stored name with the draft's.
+    public func rebased(
+        from base: [Lineup],
+        onto live: [Lineup],
+        renamed: [String: String] = [:]
+    ) -> [Lineup] {
+        var list = compactMap { lineup -> Lineup? in
+            guard let stored = storedName(of: lineup.name, renamed),
+                let was = base.named(stored)
+            else { return lineup }
+            guard let now = live.named(stored) else {
+                return lineup == was ? nil : lineup
             }
-        }
-        pair { was, new in
-            var moved = was.element
-            moved.name = new.element.name
-            return moved == new.element
-        }
-        pair { was, new in
-            was.offset == new.offset && was.element.count == new.element.count
-        }
-        return renames
-    }
-
-    /// This draft list laid over `live` (#3821): a lineup the draft
-    /// left as `base` held it takes live's copy, or goes where live
-    /// dropped it, so a delete or a merge since the draft opened
-    /// stands; an edited or added one stays the draft's, and one only
-    /// live holds stays.
-    public func rebased(from base: [Lineup], onto live: [Lineup]) -> [Lineup] {
-        var list = compactMap { lineup in
-            base.named(lineup.name) == lineup
-                ? live.named(lineup.name) : lineup
+            return lineup.rebased(from: was, onto: now)
         }
         for lineup in live
         where base.named(lineup.name) == nil
@@ -87,5 +69,15 @@ extension Array where Element == Lineup {
             list.append(lineup)
         }
         return list
+    }
+
+    /// The stored name of the draft lineup `name`, by the renames'
+    /// log; nil for a new lineup under a name another left.
+    public func storedName(
+        of name: String,
+        _ renamed: [String: String]
+    ) -> String? {
+        renamed.first { $0.value == name }?.key
+            ?? (renamed[name] == nil ? name : nil)
     }
 }

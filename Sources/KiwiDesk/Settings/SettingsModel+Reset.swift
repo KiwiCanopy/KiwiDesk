@@ -89,7 +89,7 @@ extension SettingsModel {
     }
 
     /// Inactive Space shortcut Lua in default layer (#820, #92).
-    private var orphanLuaInDefaultLayer: Set<String> {
+    var orphanLuaInDefaultLayer: Set<String> {
         guard
             let layer = config.layers.first(where: {
                 $0.name == KeyLayer.defaultName
@@ -103,7 +103,7 @@ extension SettingsModel {
                 bindings: layer.bindings,
                 spaces: reachable,
                 layers: config.layers.map(\.name),
-                lineups: listedLineups.map(\.name)
+                lineups: shortcutLineups.map(\.name)
             )
             .map(\.lua)
         )

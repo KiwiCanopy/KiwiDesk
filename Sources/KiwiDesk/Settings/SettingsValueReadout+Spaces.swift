@@ -30,7 +30,7 @@ extension SettingsValueReadout {
                 )
             ]
         case .lineups:
-            return lineupRows(census, old: old, new: new)
+            return []  // `rows` sends it to `lineupRows`.
         case .spaceOverrideResetActive, .spaceOverrideResetAll,
             .spacesDelete, .spacesAddToProfile:
             // "(action)" ids are skipped by `censusBases()` — no

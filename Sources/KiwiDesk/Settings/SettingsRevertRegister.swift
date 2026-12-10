@@ -93,7 +93,10 @@ enum SettingsRevertRegister {
         if let instance {
             let space = SpaceID(instance)
             if clean.spaces.contains(space) {
-                config.restoreSpace(space, from: clean)
+                config.restoreSpace(
+                    space,
+                    from: model.baseline(restoring: space)
+                )
             } else {
                 config.removeSpace(space)
             }

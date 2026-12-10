@@ -73,8 +73,7 @@ struct OrphanedShortcutsGroup: View {
         L(
             "shortcuts.inactive.lineup_caption",
             "These shortcuts show a lineup that is not in this "
-                + "profile, so they do nothing. Rebind or remove "
-                + "them here."
+                + "profile. Rebind or remove them here."
         )
     }
 

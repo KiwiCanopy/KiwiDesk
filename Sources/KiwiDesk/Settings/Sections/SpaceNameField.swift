@@ -8,10 +8,10 @@ import SwiftUI
 /// for the row to draw, and speaks a refusal once when the
 /// revert lands (#1623).
 struct SpaceNameField: View {
-    let space: SpaceID
+    let name: String
     let row: NamedRow
-    let isAvailable: (SpaceID) -> Bool
-    let onRename: (SpaceID) -> Void
+    let isAvailable: (String) -> Bool
+    let onRename: (String) -> Void
     let onNotice: (SpaceNameNotice?) -> Void
     /// The field's width; nil takes what the row leaves (a Space
     /// card, #2777).
@@ -22,20 +22,20 @@ struct SpaceNameField: View {
     @FocusState private var focused: Bool
 
     init(
-        space: SpaceID,
+        name: String,
         row: NamedRow = .space,
-        isAvailable: @escaping (SpaceID) -> Bool,
-        onRename: @escaping (SpaceID) -> Void,
+        isAvailable: @escaping (String) -> Bool,
+        onRename: @escaping (String) -> Void,
         onNotice: @escaping (SpaceNameNotice?) -> Void,
         width: CGFloat? = 180
     ) {
-        self.space = space
+        self.name = name
         self.row = row
         self.isAvailable = isAvailable
         self.onRename = onRename
         self.onNotice = onNotice
         self.width = width
-        _draft = State(initialValue: space.raw)
+        _draft = State(initialValue: name)
     }
 
     var body: some View {
@@ -65,28 +65,28 @@ struct SpaceNameField: View {
     private func notice(for draft: String) -> SpaceNameNotice? {
         SpaceNameNotice.of(
             draft: draft,
-            space: space,
+            name: name,
             row: row,
             isAvailable: isAvailable
         )
     }
 
     private func commit() {
-        let target = SpaceID(draft.trimmed)
-        guard target != space else {
-            draft = space.raw
+        let target = row.stored(draft.trimmed)
+        guard target != name else {
+            draft = name
             return
         }
         if let refusal = notice(for: draft), refusal.isRefusal {
-            draft = space.raw
+            draft = name
             announcement?.cancel()
             announcement = DelayedAnnouncement.schedule(
                 refusal.sentence
             )
             return
         }
-        guard !target.raw.isEmpty else {
-            draft = space.raw
+        guard !target.isEmpty else {
+            draft = name
             return
         }
         onRename(target)

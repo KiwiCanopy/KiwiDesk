@@ -296,7 +296,7 @@ struct ShortcutsSection: View {
                 bindings: bindingsBinding,
                 spaces: expander.liveSpaces,
                 layers: model.config.layers.map(\.name),
-                lineups: model.listedLineups.map(\.name)
+                lineups: model.shortcutLineups.map(\.name)
             )
         case .luaBindings:
             luaDrawer

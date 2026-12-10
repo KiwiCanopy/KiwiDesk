@@ -137,7 +137,11 @@ struct LineupFocusPicker: View {
     let editable: Bool
 
     var body: some View {
-        LineupFieldColumn(title: LineupWords.focus) {
+        HStack(spacing: 6) {
+            Text(LineupWords.focus)
+                .font(.caption)
+                .foregroundStyle(SettingsTheme.ink2)
+                .accessibilityHidden(true)
             Picker("", selection: selection) {
                 Text(LineupWords.currentArea).tag(ScreenSlotKey?.none)
                 ForEach(lineup.cells.keys.sorted(), id: \.self) { slot in
@@ -147,7 +151,7 @@ struct LineupFocusPicker: View {
             .labelsHidden()
             .pickerStyle(.menu)
             .neutralMenuLabel()
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize()
             .disabled(!editable)
             .accessibilityLabel(
                 LineupWords.spoken(LineupWords.focus, in: lineup)
@@ -198,7 +202,7 @@ enum LineupWords {
         L("lineups.cell.none", "Not included")
     }
 
-    static var focus: String { L("lineups.focus", "Focus") }
+    static var focus: String { L("lineups.focus", "Focus on switch") }
 
     static var currentArea: String {
         L("lineups.focus.current", "Current area")

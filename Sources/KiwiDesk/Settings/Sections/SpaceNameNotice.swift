@@ -15,6 +15,15 @@ enum NamedRow {
         case .lineup: L("diff.label.lineup_name", "Lineup name")
         }
     }
+
+    /// The id a typed name stands for: a Space's number is stored
+    /// plain, a lineup's name exactly as typed.
+    func stored(_ name: String) -> String {
+        switch self {
+        case .space: SpaceID(name).raw
+        case .lineup: name
+        }
+    }
 }
 
 /// What a name field's draft earns while focused (#1623): a
@@ -26,16 +35,16 @@ enum SpaceNameNotice: Equatable {
 
     static func of(
         draft: String,
-        space: SpaceID,
+        name: String,
         row: NamedRow = .space,
-        isAvailable: (SpaceID) -> Bool
+        isAvailable: (String) -> Bool
     ) -> SpaceNameNotice? {
-        let target = SpaceID(draft.trimmed)
-        if target.raw.isEmpty { return .empty(keeping: space.raw) }
-        guard target != space, !isAvailable(target) else {
+        let target = row.stored(draft.trimmed)
+        if target.isEmpty { return .empty(keeping: name) }
+        guard target != name, !isAvailable(target) else {
             return nil
         }
-        return .taken(target.raw, row)
+        return .taken(target, row)
     }
 
     @MainActor var sentence: String {

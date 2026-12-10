@@ -25,50 +25,29 @@ extension GuiConfig {
         return true
     }
 
-    /// This config's lineups as `draft`'s Space renames and
-    /// deletions leave them: the side a draft's lineups diff
-    /// against, so a Space's own row is the only one its edit adds,
-    /// and what a lineup's revert restores.
-    public func lineups(followingSpacesOf draft: GuiConfig) -> [Lineup] {
-        var lineups = self.lineups
-        let gone = spaces.filter { !draft.spaces.contains($0) }
-        guard !gone.isEmpty else { return lineups }
-        let renamed = renames(in: draft)
-        for space in gone {
-            if let new = renamed[space] {
-                lineups.renameSpace(from: space, to: new)
-            } else {
-                lineups.removeSpace(space)
+    /// `lineups`, stored or live, as `draft`'s Space renames and
+    /// deletions and its area merges leave them: the side a draft's
+    /// lineups diff, revert and rebase against, so what another page
+    /// edited is no lineup edit. The draft's own log says what was
+    /// renamed (stored → draft) and merged; a list cannot.
+    public func carrying(
+        _ lineups: [Lineup],
+        onto draft: GuiConfig,
+        renamed: [SpaceID: SpaceID],
+        merged: [ScreenAreaRemap]
+    ) -> [Lineup] {
+        let had = Set(spaces)
+        let has = Set(draft.spaces)
+        var lineups = lineups
+        for index in lineups.indices {
+            lineups[index].mapSpaces { space in
+                if let new = renamed[space], has.contains(new) { return new }
+                return has.contains(space) || !had.contains(space)
+                    ? space : nil
             }
         }
+        for remap in merged { lineups.apply(remap) }
         return lineups
-    }
-
-    /// This config's Spaces that `draft` holds under a new name. A
-    /// rename keeps the Space's place in the list (`renameSpace`),
-    /// so it pairs with the new name after the same kept Space,
-    /// where as many came as went.
-    private func renames(
-        in draft: GuiConfig
-    ) -> [SpaceID: SpaceID] {
-        func runs(_ list: [SpaceID], kept: [SpaceID]) -> [SpaceID?: [SpaceID]]
-        {
-            var after: SpaceID?
-            return list.reduce(into: [:]) { runs, space in
-                if kept.contains(space) {
-                    after = space
-                } else {
-                    runs[after, default: []].append(space)
-                }
-            }
-        }
-        let came = runs(draft.spaces, kept: spaces)
-        return runs(spaces, kept: draft.spaces).reduce(into: [:]) {
-            guard let new = came[$1.key], new.count == $1.value.count else {
-                return
-            }
-            for (old, new) in zip($1.value, new) { $0[old] = new }
-        }
     }
 }
 

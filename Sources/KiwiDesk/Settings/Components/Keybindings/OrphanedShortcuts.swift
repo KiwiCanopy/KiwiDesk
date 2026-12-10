@@ -2,8 +2,8 @@ import KiwiDeskCore
 
 /// Determines orphaned catalog commands for deleted spaces
 /// (#92) and, where the caller names its layers, deleted layers
-/// (#2016) and lineups (#3821) — listed and never pruned, since a
-/// layer `init.lua` defines is absent from the config.
+/// (#2016) and lineups (#3821) — listed and never pruned, since one
+/// `init.lua` defines is absent from the config.
 /// A surface asking "is this binding inactive?" asks HERE rather
 /// than re-deriving — two surfaces disagreeing about what is
 /// inactive is the whole defect #820 was.

@@ -114,14 +114,6 @@ struct LineupDraftTests {
 
     // MARK: - Revert and readout
 
-    private func rows(_ model: SettingsModel) -> [SettingsDiffRow] {
-        SettingsValueReadout.rows(
-            for: .spaces(.lineups),
-            old: model.cleanConfig,
-            new: model.config
-        )
-    }
-
     @Test("each edit reads as one row, and its revert undoes it")
     func revertsEachRow() throws {
         let work = Fix.lineup("Work", [Fix.left: "1"], focus: Fix.left)
@@ -135,37 +127,16 @@ struct LineupDraftTests {
         for (name, edit) in edits {
             let model = Fix.model([work, mail])
             edit(model)
-            let drawn = rows(model)
+            let drawn = Fix.rows(model)
             #expect(drawn.map(\.instance) == [name])
             model.revertLineup(try #require(drawn.first).instance)
             #expect(model.config.lineups == [work, mail], "\(name)")
-            #expect(rows(model).isEmpty)
+            #expect(Fix.rows(model).isEmpty)
         }
         let moved = Fix.model([work, mail])
         moved.moveLineup("Work", by: 1)
-        #expect(rows(moved).map(\.instance) == [nil])
+        #expect(Fix.rows(moved).map(\.instance) == [nil])
         moved.revertLineup(nil)
         #expect(moved.config.lineups == [work, mail])
-    }
-
-    /// A Space's rename or deletion reaches the cells through Core's
-    /// Space doors; only the Space's own row says so.
-    @Test("a Space's edit is no lineup row, and a revert keeps it")
-    func spaceEditsStayTheSpaces() {
-        let work = Fix.lineup("Work", [Fix.left: "1", Fix.right: "3"])
-        let model = Fix.model([work])
-        model.config.renameSpace(from: "1", to: "web")
-        #expect(model.config.lineups[0].cells[Fix.left] == "web")
-        #expect(rows(model).isEmpty)
-        model.editLineup("Work") { $0.setCell(Fix.right, to: nil) }
-        #expect(rows(model).map(\.instance) == ["Work"])
-        model.revertLineup("Work")
-        #expect(
-            model.config.lineups[0].cells
-                == [Fix.left: "web", Fix.right: "3"]
-        )
-        model.config.removeSpace("3")
-        #expect(model.config.lineups[0].cells == [Fix.left: "web"])
-        #expect(rows(model).isEmpty)
     }
 }

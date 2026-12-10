@@ -55,6 +55,16 @@ extension SettingsModel {
         guiManaged ? config.lineups : core.lineups.effective
     }
 
+    /// The lineups a shortcut can show: the listed ones, and on the
+    /// live target those a `define_lineup` of this session adds, whose
+    /// chords work (ruling 15).
+    var shortcutLineups: [Lineup] {
+        let listed = listedLineups
+        guard !editingStoredProfile else { return listed }
+        return listed
+            + core.lineups.defined.filter { listed.named($0.name) == nil }
+    }
+
     var lineupPlaces: LineupPlaces {
         let order = screenOrder
         let main = mainDisplay.flatMap { display in
@@ -132,6 +142,7 @@ extension SettingsModel {
     @discardableResult
     func renameLineup(from old: String, to new: String) -> Bool {
         guard config.renameLineup(from: old, to: new) else { return false }
+        logLineupRename(from: old, to: new)
         rekeyPicks(
             from: LineupLuaArg.focus(old),
             to: LineupLuaArg.focus(new)
@@ -173,34 +184,5 @@ extension SettingsModel {
     func moveLineup(_ name: String, by delta: Int) {
         guard let (from, to) = lineupSwap(name, by: delta) else { return }
         config.lineups.swapAt(from, to)
-    }
-
-    /// The ↺ of a lineup's diff row: a rename goes back with its
-    /// shortcuts, a deleted lineup returns in its place, an added one
-    /// leaves, and a row naming none takes the baseline's order.
-    func revertLineup(_ name: String?) {
-        let clean = cleanConfig.lineups(followingSpacesOf: config)
-        guard let name else {
-            let order = clean.map(\.name)
-            config.lineups = config.lineups.enumerated().sorted {
-                let a = order.firstIndex(of: $0.element.name) ?? order.count
-                let b = order.firstIndex(of: $1.element.name) ?? order.count
-                return a == b ? $0.offset < $1.offset : a < b
-            }
-            .map(\.element)
-            return
-        }
-        let stored = config.lineups.renames(since: clean)[name] ?? name
-        guard let saved = clean.named(stored) else {
-            deleteLineup(name)
-            return
-        }
-        if stored != name { renameLineup(from: name, to: stored) }
-        if config.lineups.named(stored) != nil {
-            editLineup(stored) { $0 = saved }
-        } else {
-            let at = clean.firstIndex { $0.name == stored } ?? 0
-            config.lineups.insert(saved, at: min(at, config.lineups.count))
-        }
     }
 }

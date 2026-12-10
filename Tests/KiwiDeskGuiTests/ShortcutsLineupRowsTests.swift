@@ -82,6 +82,32 @@ struct ShortcutsLineupRowsTests {
         )
     }
 
+    /// A `define_lineup` beside a Settings-managed config works, so
+    /// its chord is no orphan and Restore Defaults keeps it.
+    @Test("a session lineup's chord is live on the live target")
+    func sessionLineupIsLive() {
+        let model = Fix.model([Fix.lineup("Work")])
+        model.core.lineups.define(Fix.lineup("Desk"))
+        #expect(model.listedLineups.map(\.name) == ["Work"])
+        #expect(model.shortcutLineups.map(\.name) == ["Work", "Desk"])
+        #expect(
+            luas(model, .showLineup)
+                == ["Work", "Desk"].map(LineupLuaArg.focus)
+        )
+        model.config.layers = [
+            KeyLayer(
+                name: KeyLayer.defaultName,
+                bindings: [
+                    row(LineupLuaArg.focus("Desk")),
+                    row(LineupLuaArg.focus("Gone")),
+                ]
+            )
+        ]
+        #expect(
+            model.orphanLuaInDefaultLayer == [LineupLuaArg.focus("Gone")]
+        )
+    }
+
     @Test("an imported lineup call files as its row")
     func importsClassify() {
         var config = GuiConfig()

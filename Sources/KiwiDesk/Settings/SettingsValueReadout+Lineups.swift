@@ -2,17 +2,19 @@ import KiwiDeskCore
 
 /// The lineups' diff rows (#3821): one per lineup added, removed,
 /// renamed or edited, and one for a new order alone. A cell a Space
-/// rename or deletion moved is that Space's row, not a lineup's.
+/// rename or deletion moved is that Space's row, not a lineup's:
+/// `old` is `SettingsModel.diffBaseline`, and `renamed` the draft's
+/// log, stored name → draft name.
 extension SettingsValueReadout {
     static func lineupRows(
         _ census: SettingKey,
         old: GuiConfig,
-        new: GuiConfig
+        new: GuiConfig,
+        renamed: [String: String]
     ) -> [SettingsDiffRow] {
         let base = L("diff.label.lineup", "Lineup")
-        let saved = old.lineups(followingSpacesOf: new)
+        let saved = old.lineups
         let drafted = new.lineups
-        let renames = drafted.renames(since: saved)
         func note(_ name: String, _ note: String) -> SettingsDiffRow {
             .note(
                 census,
@@ -23,7 +25,9 @@ extension SettingsValueReadout {
         }
         var rows: [SettingsDiffRow] = []
         for lineup in drafted {
-            if let was = renames[lineup.name] {
+            let stored = saved.storedName(of: lineup.name, renamed)
+            let before = stored.flatMap(saved.named)
+            if let was = before?.name, was != lineup.name {
                 rows.append(
                     .change(
                         census,
@@ -36,7 +40,7 @@ extension SettingsValueReadout {
                         new: lineup.name
                     )
                 )
-            } else if let before = saved.named(lineup.name) {
+            } else if let before {
                 if before != lineup {
                     rows.append(note(lineup.name, editedNote))
                 }
@@ -44,10 +48,9 @@ extension SettingsValueReadout {
                 rows.append(note(lineup.name, addedNote))
             }
         }
-        let renamed = Set(renames.values)
         for lineup in saved
         where drafted.named(lineup.name) == nil
-            && !renamed.contains(lineup.name)
+            && renamed[lineup.name] == nil
         {
             rows.append(note(lineup.name, removedNote))
         }

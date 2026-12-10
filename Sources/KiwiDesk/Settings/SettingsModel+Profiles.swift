@@ -110,12 +110,7 @@ extension SettingsModel {
             from: cleanConfig.settings,
             onto: core.tiler.settings
         )
-        // The same for the lineups: a delete or a merge since the
-        // draft opened has rewritten live's (#3821).
-        committing.lineups = config.lineups.rebased(
-            from: cleanConfig.lineups,
-            onto: core.lineups.stored
-        )
+        committing.lineups = committedLineups
         committing.settings.tiling = keepingLiveTilingToggle(
             committing.settings.tiling
         )

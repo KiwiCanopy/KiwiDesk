@@ -27,10 +27,12 @@ struct SimpleSpaceCard: View {
                     preview: .chip
                 )
                 SpaceNameField(
-                    space: space,
-                    isAvailable: { !model.takenSpaceNames.contains($0) },
+                    name: space.raw,
+                    isAvailable: {
+                        !model.takenSpaceNames.contains(SpaceID($0))
+                    },
                     onRename: {
-                        model.renameSpace(from: space, to: $0)
+                        model.renameSpace(from: space, to: SpaceID($0))
                     },
                     onNotice: onNotice,
                     width: nil

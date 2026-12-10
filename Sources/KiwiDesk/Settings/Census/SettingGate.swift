@@ -5,8 +5,8 @@
 enum SettingRuntimeGate: Hashable {
     /// A stored profile is being edited, so global settings are locked.
     case editingStoredProfile
-    /// The target has no layout for the connected screen count:
-    /// presets and lineup cells (#3821) apply to a matching one only.
+    /// Presets apply only where the screen count matches; lineup
+    /// cells only where the target holds the connected setup (#3821).
     case screenCountMismatch
     /// Login item follows SMAppService status (#342).
     case loginItemServiceStatus

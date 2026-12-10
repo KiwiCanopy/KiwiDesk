@@ -891,9 +891,14 @@ holds the secondary-switch decision including its nil case.
   `define_lineup`, and a GuiConfig built from live carries
   `lineups.stored`, since any apply of one installs it
   (`LineupWiringTests` ▸ `seedCarriesStored`). A Settings Save lays
-  the draft's lineups over live's through `[Lineup].rebased`, never
-  the draft's list as it opened, so a merge or a deletion since then
-  stands (`LineupRebaseTests`); a Settings edit of a cell or a focus
+  the draft's lineups over live's through `[Lineup].rebased`, part by
+  part, so a merge or a deletion since the draft opened stands in
+  every icon, cell and focus the draft left alone
+  (`LineupRebaseTests`). What the draft's lineups diff, revert and
+  save against is the baseline carried along the draft's logged Space
+  renames, lineup renames and area merges (`GuiConfig.carrying`,
+  `ScreenNumbering`), never a pairing guessed from list positions
+  (`LineupBaselineTests`); a Settings edit of a cell or a focus
   goes through `Lineup.setCell` / `setFocus`, and a rename through
   `GuiConfig.renameLineup`, which its shortcuts and gestures follow
   (`LineupCellWriterTests`, `LineupRenameTests`).

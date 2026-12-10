@@ -119,12 +119,12 @@ struct SpacesSection: View {
                     preview: .chip
                 )
                 SpaceNameField(
-                    space: space,
-                    isAvailable: { !takenSpaces.contains($0) },
+                    name: space.raw,
+                    isAvailable: { !takenSpaces.contains(SpaceID($0)) },
                     onRename: {
                         model.renameSpace(
                             from: space,
-                            to: $0
+                            to: SpaceID($0)
                         )
                     },
                     onNotice: { renameNotices[space] = $0 }

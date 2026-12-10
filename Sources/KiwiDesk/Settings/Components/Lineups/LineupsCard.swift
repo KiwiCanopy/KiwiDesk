@@ -21,7 +21,8 @@ struct LineupsCard: View {
         let gates = LineupsGates(
             guiManaged: model.guiManaged,
             placementEditable: model.placementEditable,
-            areaCount: places.slots.count
+            areaCount: places.slots.count,
+            screenCount: places.count
         )
         let reason = gates.inertReason(for: .spaces(.lineups))
         SettingsSection(SettingsCatalog.spaces.lineupsCard) {

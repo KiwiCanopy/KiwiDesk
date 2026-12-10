@@ -24,6 +24,16 @@ enum LineupFixture {
         Lineup(name: name, count: count, cells: cells, focus: focus)!
     }
 
+    /// The draft's lineup rows, as the unsaved-changes list asks.
+    static func rows(_ model: SettingsModel) -> [SettingsDiffRow] {
+        SettingsValueReadout.rows(
+            for: .spaces(.lineups),
+            old: model.diffBaseline,
+            new: model.config,
+            lineupRenames: model.lineupRenames
+        )
+    }
+
     /// A live draft holding `lineups`, its baseline the same.
     static func model(
         _ lineups: [Lineup] = [],

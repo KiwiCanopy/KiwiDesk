@@ -1,8 +1,9 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// One lineup: its icon and name as a Space's row draws them, then a
-/// pop-up per area and the focus's (#3821 rulings 3, 4, 8, 23).
+/// One lineup: its icon and name as a Space's row draws them beside
+/// the focus, then a line of one pop-up per area (#3821 rulings 3,
+/// 4, 8, 23; owner, 2026-12-10).
 struct LineupRow: View {
     @ObservedObject var model: SettingsModel
     let lineup: Lineup
@@ -19,7 +20,7 @@ struct LineupRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            header.disabled(!gates.editsList)
+            header
             if let notice { SpaceNameNoticeCaption(notice: notice) }
             LazyVGrid(
                 columns: [
@@ -37,11 +38,6 @@ struct LineupRow: View {
                         editable: editsCells
                     )
                 }
-                LineupFocusPicker(
-                    model: model,
-                    lineup: lineup,
-                    editable: editsCells
-                )
             }
         }
         .padding(8)
@@ -55,26 +51,48 @@ struct LineupRow: View {
         .rowActions { actions }
     }
 
+    /// The focus drops under the name where one line is too narrow.
     private var header: some View {
-        HStack {
-            IconPicker(icon: icon, preview: .chip, symbolsOnly: true)
-            SpaceNameField(
-                space: SpaceID(lineup.name),
-                row: .lineup,
-                isAvailable: { model.config.lineups.named($0.raw) == nil },
-                onRename: { new in
-                    model.renameLineup(from: lineup.name, to: new.raw)
-                },
-                onNotice: { notice = $0 }
-            )
-            .focused($returning, equals: .row(lineup.name))
+        HStack(alignment: .top) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) {
+                    identity
+                    focus
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    identity
+                    focus
+                }
+            }
             Spacer()
             Button(action: onDelete) {
                 Image(systemName: "trash")
             }
             .buttonStyle(.borderless)
             .iconButtonAffordance(L("lineups.delete.help", "Delete Lineup"))
+            .disabled(!gates.editsList)
+            // Centred on the name field, whatever wraps below it.
+            .padding(.top, 4)
         }
+    }
+
+    private var focus: some View {
+        LineupFocusPicker(model: model, lineup: lineup, editable: editsCells)
+    }
+
+    private var identity: some View {
+        HStack {
+            IconPicker(icon: icon, preview: .chip, symbolsOnly: true)
+            SpaceNameField(
+                name: lineup.name,
+                row: .lineup,
+                isAvailable: { model.config.lineups.named($0) == nil },
+                onRename: { model.renameLineup(from: lineup.name, to: $0) },
+                onNotice: { notice = $0 }
+            )
+            .focused($returning, equals: .row(lineup.name))
+        }
+        .disabled(!gates.editsList)
     }
 
     private var icon: Binding<String> {

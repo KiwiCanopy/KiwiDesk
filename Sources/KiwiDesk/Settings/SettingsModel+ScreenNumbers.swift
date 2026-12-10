@@ -13,6 +13,12 @@ struct ScreenNumbering: Equatable {
     /// carries their pins at the screen counts the draft does not
     /// show (#3644). Written by `SettingsModel.renameSpace` alone.
     var renamedSpaces: [SpaceID: SpaceID] = [:]
+    /// The lineups the draft renamed, stored name → draft name, kept
+    /// past a deletion for its revert (#3821). Written by
+    /// `SettingsModel.renameLineup` alone.
+    var renamedLineups: [String: String] = [:]
+    /// The area merges the draft took, in order; `mergeArea`'s alone.
+    var mergedAreas: [ScreenAreaRemap] = []
 }
 
 /// The Screens cards' number badge and menu (#3647 ▸ lane 2): every
