@@ -9489,7 +9489,8 @@ load only from the saved files, so a write saves at once and the
 key works straight away — the shortcut rows alone, never the rest
 of the profile. A new shortcut goes into the shared base on the
 loaded profile, as Settings ▸ Shortcuts starts one. With
-`init.lua` owning the config, or no saved profile live, the verbs
+`init.lua` [owning the config](#what-coexists-with-the-settings-app-and-what-doesnt),
+or no saved profile live, the verbs
 refuse, save `shortcut.list_groups`, which reads the shortcuts in
 effect.
 
