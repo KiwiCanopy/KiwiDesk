@@ -872,10 +872,11 @@ holds the secondary-switch decision including its nil case.
   `ManagedConfigTests` ▸ `gestureBindIsForeign`).
 - **A writer that renames, deletes or merges a Space or an area,
   or forgets a screen count, rewrites the lineups' cells in the same
-  write (#3821 rulings 16, 17)**, so a Space keeps at most one cell
-  and no cell names a gone Space or area, nor the stored `focus` a
-  gone cell — it moves with a merged area and is cleared with a
-  dropped cell, never passed on (ruling 23): the live store through
+  write (#3821 rulings 16, 17)**, so a Space keeps at most one cell,
+  no cell names a gone Space or area, and a lineup's `focus` names
+  one of its own cells or none — a merge moves it to the surviving
+  area, a dropped cell clears it and never passes it on, and
+  restoring that cell restores it (ruling 23): the live store through
   `LineupStore.rewrite`, which reaches the stored and the declared
   lineups alike, and the files through `GuiConfig`'s rename, remove,
   restore and `apply(_ remap:)`, `Profile.unpinUnlisted`,

@@ -72,6 +72,15 @@ struct LineupCodingTests {
                 try decode(json(focus))
             }
         }
+        // The error names the key at fault in a hand-edited file.
+        let error = #expect(throws: DecodingError.self) {
+            try decode(json(#""2""#))
+        }
+        guard case .dataCorrupted(let context)? = error else {
+            Issue.record("\(String(describing: error))")
+            return
+        }
+        #expect(context.codingPath.last?.stringValue == "focus")
         let built = Lineup(
             name: "W",
             count: 2,

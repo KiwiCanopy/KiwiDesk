@@ -418,15 +418,15 @@ full slot, `"C/N"` for Screen N of C screens, or `"C/N#id"` for
 one of its areas, as [list_monitors](#list_windows)' `areas[].slot`
 prints it; its value is a Space. The options are `icon`, an SF
 Symbol name, and `focus`, the key of the cell whose area takes the
-focus when the lineup shows; without it the focus stays in the
-area it is in.
+focus when
+[`focus_lineup`](#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)
+shows the lineup.
 
 It refuses an empty name, cells at two screen counts, a Space in
 two cells, a key that is no slot, a value that is no Space, an
 empty table, an options value that is no table, an unknown option,
 an `icon` that is no name and a `focus` that is none of its cells.
-`delete_lineup` refuses a name no
-lineup has.
+`delete_lineup` refuses a name no lineup has.
 
 Like the other declarations, a lineup lasts the session: each
 load of `init.lua` declares it again, and a lineup a profile
@@ -455,7 +455,8 @@ one layout pass, one `space_change` event and one visit on each
 trail of the [Space history](#set_space_history). An area the
 lineup names no cell for keeps what it shows, and a cell whose
 Space no longer lays out in its area does nothing. The focus goes
-to the lineup's `focus` cell. With no `focus`, or while that cell
+to the lineup's `focus` cell, and on another screen the pointer
+moves there too, as [focus_space](#focus_space) does. With no `focus`, or while that cell
 does nothing, it stays in its area: the lineup's Space there takes
 it, and where the lineup names none there the focus stays where it
 is. Afterwards each area still switches on its own. To pick the
@@ -10582,9 +10583,9 @@ the focus. `icon` and `focus` are optional. Two lineups of one
 name, a key that is no number, a Space in two cells, or a `focus`
 that is none of the cells make the whole profile unreadable.
 Deleting a Space drops its cell, and a `focus` on it; renaming it
-renames the cell. Merging two areas that both hold a cell keeps
-the left or top one's, and a `focus` on the area that goes moves to
-the one that stays. Forgetting a screen count's last
+renames the cell. Merging two areas moves the cell of the area that
+goes, and a `focus` on it, to the one that stays; where both hold a
+cell, the left or top one's Space is kept. Forgetting a screen count's last
 setup drops that count's lineups. A Save keeps the stored lineups
 and adds none of `define_lineup`'s.
 :::
@@ -11240,8 +11241,8 @@ children still running).
 `lineups` lists every lineup in definition order, each with
 `name`, `icon` (`nil` for none), `screen_count`, `offered`
 (whether it is for the connected screen count), `fully_shown`,
-`partly_shown`, `cells` (each slot mapped to its Space) and
-`cell_states`, one per cell with its `slot`, its `space_id`,
+`partly_shown`, `cells` (each slot mapped to its Space), `focus`
+(the slot that takes the focus, `nil` for none) and `cell_states`, one per cell with its `slot`, its `space_id`,
 `space_slot` (where that Space lays out now, `nil` for no
 screen), `live` (whether the two agree) and `shown`. A
 lineup is fully shown when it is offered, has a live cell, and

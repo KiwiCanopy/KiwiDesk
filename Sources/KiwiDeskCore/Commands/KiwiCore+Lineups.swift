@@ -1,7 +1,7 @@
 import Foundation
 
 /// Lineups (#3821 phase 2a): the Lua and CLI declarations and the
-/// live reading `get_state` reports. Showing one is a later lane.
+/// live reading `get_state` reports.
 extension KiwiCore {
     static let defineLineupCommand = "define_lineup"
     static let deleteLineupCommand = "delete_lineup"

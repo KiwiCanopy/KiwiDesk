@@ -177,8 +177,15 @@ extension Lineup: Codable {
             cells: cells,
             focus: focus
         ) {
+            let cellsHold =
+                Self.problem(
+                    name: name,
+                    count: count,
+                    cells: cells,
+                    focus: nil
+                ) == nil
             throw DecodingError.dataCorruptedError(
-                forKey: .spaces,
+                forKey: cellsHold ? .focus : .spaces,
                 in: container,
                 debugDescription: problem
             )

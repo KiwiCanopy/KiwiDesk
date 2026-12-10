@@ -136,7 +136,12 @@ struct LineupCommandTests {
         let keys = slots(core, areas)
         try #require(keys.count == 2)
         _ = define(core, "Back", [keys[0]: "4", keys[1]: "3"])
-        _ = define(core, "Front", [keys[0]: "1", keys[1]: "2"])
+        _ = define(
+            core,
+            "Front",
+            [keys[0]: "1", keys[1]: "2"],
+            ["focus": .string(keys[1])]
+        )
         let state = reading(core)
         #expect(state["current_lineup"] == .string("Front"))
         guard case .array(let list)? = state["lineups"] else {
@@ -144,7 +149,14 @@ struct LineupCommandTests {
             return
         }
         try #require(list.count == 2)
-        guard case .object(let back) = list[0] else { return }
+        guard case .object(let back) = list[0],
+            case .object(let front) = list[1]
+        else {
+            Issue.record("no readings")
+            return
+        }
+        #expect(back["focus"] == .null)
+        #expect(front["focus"] == .string(keys[1]))
         #expect(back["fully_shown"] == .bool(false))
         #expect(back["partly_shown"] == .bool(false))
         #expect(back["offered"] == .bool(true))

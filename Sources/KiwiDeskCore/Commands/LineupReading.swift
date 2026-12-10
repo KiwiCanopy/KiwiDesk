@@ -81,6 +81,7 @@ public struct LineupReading: Equatable, Sendable {
             "partly_shown": .bool(partlyShown),
             // Each cell's reading beside the map.
             "cells": cellsJSON,
+            "focus": lineup.focus.map { .string($0.description) } ?? .null,
             "cell_states": .array(
                 cells.map { cell in
                     .object([

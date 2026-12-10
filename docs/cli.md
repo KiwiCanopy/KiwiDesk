@@ -838,8 +838,11 @@ the Lua form, with the focus it may name, is
 :::unreleased
 `define_lineup` takes a name, its cells as a JSON object and,
 optionally, its options as one:
-`kiwidesk define_lineup Work '{"2/1":"mail","2/2#1":"4"}'
-'{"focus":"2/2#1"}'`.
+
+```bash
+kiwidesk define_lineup Work '{"2/1":"mail","2/2#1":"4"}' '{"focus":"2/2#1"}'
+```
+
 `delete_lineup` takes the name. Both last the session; see
 [define_lineup](lua-reference.md#define_lineup--delete_lineup).
 `get_state` also returns `lineups` and `current_lineup`.
@@ -1535,7 +1538,7 @@ focused Space's `space_id`:
 ```json
 {"event": "lineup_change",
  "data": {"name": "Work", "cells": {"2/1": "mail", "2/2#1": "4"},
-          "space_id": "mail"}}
+          "space_id": "4"}}
 ```
 
 A `focus_spaces` call that leaves the lineup shown now as it was
