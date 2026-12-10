@@ -355,7 +355,11 @@ editing AX code:
   `BootArrangesAfterRestoreTests` and
   `InPlaceRestartNoMotionTests` drive `arrangeBootDesk` over a
   scanned desk and read every frame it issues through
-  `FrameApplier.issued`.
+  `FrameApplier.issued`. An own window that opens ahead of the
+  scan, as "What's new" does after an update, is in no session, so
+  the replay files it in the Space in front before
+  `activateSpaceOfFocusedWindow` follows it (#3840,
+  `BootOwnWindowSpaceTests`).
 - **Never assume an installed observer delivers (#675).**
   `AXObserverAddNotification` can refuse a fresh-launch app whose
   AX tree is not ready, and the refusal used to be discarded —

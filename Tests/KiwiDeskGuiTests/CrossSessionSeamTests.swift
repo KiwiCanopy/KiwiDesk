@@ -79,16 +79,17 @@ struct CrossSessionSeamTests {
         #expect(stamp.lowerBound < move.lowerBound)
     }
 
-    /// The cross-session title pass and a titled rule's late match
-    /// (#3341) file a window the user has not filed, so neither
-    /// stamps a user filing.
-    @Test("the restore policy is the two title passes' alone")
-    func restoringIsTheTitlePasses() throws {
+    /// The cross-session title pass, a titled rule's late match
+    /// (#3341) and the boot tail's own windows (#3840) file a
+    /// window the user has not filed, so none stamps a user filing.
+    @Test("the restore policy is the passes' no user drove")
+    func restoringIsNoUserFiling() throws {
         let found = try counts(of: "restoring: true")
         #expect(
             found == [
                 "KiwiCore+CrossSession.swift": 1,
                 "KiwiCore+LateTitledRule.swift": 1,
+                "KiwiCore+Restore.swift": 1,
             ]
         )
     }

@@ -70,6 +70,8 @@ struct PendingSpaceSeamTests {
                 "KiwiCore+PocketWindow.swift",
                 "KiwiCore+LateTitledRule.swift",
                 "KiwiCore+CrossSession.swift",
+                // An own window up before the boot scan (#3840).
+                "KiwiCore+Restore.swift",
             ]
         ),
         // The two filing doors share one settle (#2509): its
