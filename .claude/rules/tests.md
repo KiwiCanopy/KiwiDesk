@@ -219,8 +219,10 @@ bite large test PRs:
     `MachineTouchTests` the twins.
   - *the fake WindowServer* in `ZOrderDrainFake.swift` — the late-
     landing, fake-clock window server the drain suites run
-    against, shared by `ZOrderDrainTests` (#684) and
-    `ZOrderTeardownDrainTests` (#688). Admitted on the
+    against, shared by `ZOrderDrainTests` (#684),
+    `ZOrderTeardownDrainTests` (#688) and, through
+    `KiwiCore.zOrderMachine`, the suites driving a whole sequence
+    (#3826, `ShownAreaRaiseSequenceTests`). Admitted on the
     divergence ground, with the harm already on record rather
     than hypothesized: a fake that models every raise as reaching
     index 0 makes a landing condition no real raise can satisfy

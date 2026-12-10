@@ -1516,17 +1516,31 @@ editing here:
   the raise leaves its floats buried under the tiled plane until
   the next genuine focus. A Space shown beside the active one, in
   another area or on another screen, is lifted in the same
-  sequence as a drain lane judged against its own tiles alone,
-  through the one `shownFloatLanes`, never a union floor, which
-  lets one screen's stacking plan raises on another; a screen
-  not showing a user Desktop gets no lane (#1345). A Desktop
+  sequence as a pass of its own, judged against its own tiles
+  alone, never a union floor, which lets one screen's stacking plan
+  raises on another. The one `floatRaisePasses` builds them: give
+  each float exactly one pass, the Space `renderSpace(of:)` names —
+  a sticky float's included, never geometry — save the focused
+  float, which rides the active Space's; order the shown Spaces
+  by id, then the active one; and give a screen
+  not showing a user Desktop no pass (#1345). A pass spares the key
+  window, so a hand-back that takes the key off a shown Space's
+  tile owes another raise behind it (`handBackOwesFloatRaise`,
+  `ShownAreaRaiseSequenceTests` ▸
+  `leavingTheOnlyTileRaisesAfterwards`). A raised float's report is
+  an echo, so its Space keeps the focus it remembers
+  (`ShownAreaRaiseSequenceTests` ▸ `echoKeepsTheOtherSpacesFocus`),
+  and a switch onto a Space with nothing to focus decides its
+  hand-off ahead of the raises and pays it behind them, through
+  `EmptySwitchHandOff` (`ShownAreaRaiseSequenceTests` ▸
+  `emptySpaceYieldsAfterTheRaise`). A Desktop
   switch, whose arrival re-lists every area and whose settle may
   re-assert an unchanged focus, lifts them at `desktopSettle`
   through `raiseFloatsAbove`. Readers that
   mean the focused Space alone — the per-focus gate's
   `floatLayerTargets` clause, the #2850 yield, KiwiVision's
   request — keep `floatLayerTargets` (#3826, `ShownAreaFloatRaiseTests`,
-  `ZOrderDrainLaneTests`). The raise is paid on every landing of
+  `ZOrderDrainPassTests`). The raise is paid on every landing of
   such a path, an already-shown Space included, where it is
   harmless; a path that can ONLY land on a shown Space (the #446
   display follow, `handFollowFocus`) un-stashes nothing and
@@ -1567,7 +1581,7 @@ editing here:
   nothing. `focusWindow` schedules it for a focus that changed,
   never for a re-assert of the same window, which is the raise's
   own hand-back; scrolling's deferred raise schedules it after the
-  tile's. The per-focus raise carries the shown Spaces' lanes as
+  tile's. The per-focus raise carries the shown Spaces' passes as
   the landing raise does, gated on the state read
   `shownSpacesHoldFloat`, never a WindowServer read before the
   coalescing (#3826). A door that raises the layer itself supersedes it:
@@ -1920,9 +1934,10 @@ editing here:
   here. What earns the sequence is a landing worth verifying — an
   order to keep, or a floor the raise must clear; a raise with
   neither needs none of it. A further order with its own floor
-  rides the same sequence as a `ZOrderDrain.Lane`, judged against
+  rides the same sequence as another `RaisePass`, judged against
   that floor alone, its floor exempting the key window through
-  `raiseFloor` as the main floor does (#3826). Nothing scans for a bare loop, so a
+  `raiseFloor` as every floor does; the passes share one
+  generation and one budget (#3826). Nothing scans for a bare loop, so a
   new ordered raise owes this deliberately. Weigh a teardown
   raise harder than a live one, and buy it a bigger budget: the
   quit-grid restack's raises run after management stops, so no

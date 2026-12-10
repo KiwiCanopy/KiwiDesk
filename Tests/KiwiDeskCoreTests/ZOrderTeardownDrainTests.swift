@@ -42,7 +42,7 @@ struct ZOrderTeardownDrainTests {
                 order: ids([4, 5, 3, 2, 1]),
                 pinned: pinned
             )
-            _ = server.teardownDrain().run(order)
+            _ = server.teardownDrain(order).run()
             let spent = server.clock
             // Perform whatever is still in flight, so what is
             // compared is where the apps left the pile.
@@ -96,7 +96,7 @@ struct ZOrderTeardownDrainTests {
             }
             server.latency[WindowID(2)] = 0.01
             server.latency[WindowID(1)] = 0.10
-            _ = server.teardownDrain(budget: budget).run(circle)
+            _ = server.teardownDrain(circle, budget: budget).run()
             // Let every raise still in flight be performed, so
             // what is compared is where the apps left the pile and
             // not merely what had happened by the deadline.

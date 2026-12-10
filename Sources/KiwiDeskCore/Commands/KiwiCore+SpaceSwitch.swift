@@ -74,10 +74,11 @@ extension KiwiCore {
         if warp {
             warpForSwitch(to: space, focusing: next, leaving: priorScreen)
         }
-        raiseFloatsAndSticky(thenFocus: next)
-        if next == nil {
-            yieldFocusAfterEmptySwitch()
-        }
+        // Decided ahead of the raises, which may move the focus.
+        raiseFloatsAndSticky(
+            thenFocus: next,
+            emptyHandOff: next == nil ? emptySwitchHandOff() : nil
+        )
         emitSpaceChange()
         scheduleSpaceSettle(
             space,

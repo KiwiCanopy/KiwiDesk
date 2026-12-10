@@ -31,28 +31,18 @@ extension KiwiCore {
     /// stamp release and the `zOrderRestoresInFlight` decrement
     /// become live nil paths.
     func performZOrderSequence(
-        targets: [(WindowID, AXUIElement)],
-        above floor: [WindowID],
-        lanes: [RaiseLane] = [],
-        front: WindowID? = nil,
+        _ passes: [RaisePass],
         generation: Int,
-        completion: @MainActor @escaping () -> Void
+        completion: @MainActor @escaping ([WindowID]) -> Void
     ) {
-        for (_, element) in targets + lanes.flatMap(\.pairs)
-        where AXHelper.mustRaiseOnMainThread(element) {
-            AXHelper.raiseQuietly(element)
+        let machine = zOrderMachine
+        let ownPairs = passes.flatMap(\.pairs)
+            .filter { !machine.isForeign($0.1) }
+        ownPairs.forEach(machine.raise)
+        let own = ownPairs.map(\.0)
+        let foreign = passes.compactMap { pass in
+            pass.keeping { machine.isForeign($0) }
         }
-        let foreign = targets.filter {
-            !AXHelper.mustRaiseOnMainThread($0.1)
-        }
-        let foreignLanes = lanes.map { lane in
-            RaiseLane(
-                pairs: lane.pairs.filter {
-                    !AXHelper.mustRaiseOnMainThread($0.1)
-                },
-                floor: lane.floor
-            )
-        }.filter { !$0.pairs.isEmpty }
         // All-own (no foreign) runs the completion synchronously,
         // skipping the `zOrderRestoresInFlight` bracket. Safe
         // against re-arm loops since #689 made BOTH restore
@@ -63,32 +53,31 @@ extension KiwiCore {
         // as long as the re-asserted window is the one
         // `focusAnchor` then returns. The counter is
         // warp-scoped only.
-        guard !foreign.isEmpty || !foreignLanes.isEmpty else {
-            completion()
+        guard !foreign.isEmpty else {
+            completion(own)
             return
         }
         zOrderRestoresInFlight += 1
-        let drain = zOrderDrain(
-            over: foreign,
-            above: floor,
-            lanes: foreignLanes,
-            front: front,
-            generation: generation
-        )
-        let order = (foreign + foreignLanes.flatMap(\.pairs))
-            .map(\.0)
+        let drain = zOrderDrain(foreign, generation: generation)
+        let order = foreign.flatMap(\.ids)
         // Weak at the DISPATCH, not only on the Task: a capture
         // list on the inner closure alone leaves this one holding
         // the core strongly across the drain (#1501).
         zOrderQueue.async { [weak self] in
-            let raised = drain.run(order)
+            let raised = drain.run()
             Task { @MainActor in
+                let sent = raised.map { "w\($0.raw)" }
+                self?.onLog(
+                    "z-order sequence \(generation): sent "
+                        + "[\(sent.joined(separator: " "))] "
+                        + "of \(order.count)"
+                )
                 self?.releaseZOrderStamps(
                     of: order,
                     keeping: raised,
                     generation: generation
                 )
-                completion()
+                completion(own + raised)
                 self?.zOrderRestoresInFlight -= 1
                 // Fire the warp this drain (or an overlapping
                 // one) held — after the decrement, so the
@@ -106,31 +95,45 @@ extension KiwiCore {
     /// generation live, so a sequence superseded mid-drain
     /// abandons the raises it has left.
     private func zOrderDrain(
-        over targets: [(WindowID, AXUIElement)],
-        above floor: [WindowID],
-        lanes: [RaiseLane],
-        front: WindowID?,
+        _ passes: [RaisePass],
         generation: Int
     ) -> ZOrderDrain {
         nonisolated(unsafe) let elements = Dictionary(
-            targets + lanes.flatMap(\.pairs),
+            passes.flatMap(\.pairs),
             uniquingKeysWith: { first, _ in first }
         )
         let generations = zOrderRaiseGeneration
+        let machine = zOrderMachine
         return ZOrderDrain(
             raise: { id in
-                elements[id].map(AXHelper.raiseQuietly)
+                elements[id].map { machine.raise(id, $0) }
             },
-            stacking: { AXHelper.onScreenStackingOrder() },
-            now: { ProcessInfo.processInfo.systemUptime },
-            sleep: { Thread.sleep(forTimeInterval: $0) },
+            stacking: machine.stacking,
+            now: machine.now,
+            sleep: machine.sleep,
             isCurrent: { generations.value == generation },
-            floor: floor,
-            front: front,
             policy: .restore,
-            lanes: lanes.map {
-                ZOrderDrain.Lane(order: $0.pairs.map(\.0), floor: $0.floor)
+            passes: passes.map {
+                .init(order: $0.ids, floor: $0.floor, front: $0.front)
             }
         )
+    }
+}
+
+/// One order of a raise sequence with the plane it must clear, the
+/// main-actor twin of `ZOrderDrain.Pass` carrying elements (#3826).
+struct RaisePass {
+    var pairs: [(WindowID, AXUIElement)]
+    let floor: [WindowID]
+    var front: WindowID?
+
+    var ids: [WindowID] { pairs.map(\.0) }
+
+    /// The pass over the windows whose element `keeps`, or nil where
+    /// none is left.
+    func keeping(_ keeps: (AXUIElement) -> Bool) -> RaisePass? {
+        var kept = self
+        kept.pairs = pairs.filter { keeps($0.1) }
+        return kept.pairs.isEmpty ? nil : kept
     }
 }

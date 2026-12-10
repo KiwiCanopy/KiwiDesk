@@ -12,6 +12,10 @@ public struct AppliedEffects: Sendable {
     /// Set by those two folds and read only on their own event's arm.
     var focusBefore: WindowID?
 
+    /// The trackers ahead of a focus report for a window outside the
+    /// active Space, which a raise echo's revert restores (#3826).
+    var trackersBefore: FocusTrackers?
+
     /// Whether float state flipped from remembered title override (#160).
     var floatFlipped = false
 

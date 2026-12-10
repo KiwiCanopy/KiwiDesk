@@ -88,9 +88,10 @@ struct FloatFlagReaderCensusTests {
         // One window, one floor: a float reads Floating's (#2237).
         "Commands/KiwiCore+MinWindowSize.swift": [.routed: 2],
         // The floor is routed; the targets stay the flag's, the
-        // shown areas' lanes and their gate included (#3826).
+        // shown areas' passes and their gate included (#3826).
         "Commands/KiwiCore+ZOrderFloatLayer.swift":
-            [.routed: 1, .ruledToStay: 4],
+            [.routed: 1, .ruledToStay: 2],
+        "Commands/KiwiCore+FloatRaisePasses.swift": [.ruledToStay: 2],
         "State/StateCoordinator+EffectiveMembers.swift":
             [.tiledMember: 4],
         // A float's Maximize stands while it is an effective float

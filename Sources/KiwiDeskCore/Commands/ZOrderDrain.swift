@@ -13,27 +13,23 @@ struct ZOrderDrain: Sendable {
     let sleep: @Sendable (TimeInterval) -> Void
     /// False once a newer raise sequence has superseded this one.
     let isCurrent: @Sendable () -> Bool
-    /// Windows the sequence must land above but never raises (#418).
-    let floor: [WindowID]
-    /// The window just raised ahead of this sequence, waited on
-    /// before the first raise for at most `landingLimit`: the old
-    /// key window in the floor stands above a raise until the
-    /// activation lands (#2985).
-    var front: WindowID?
     /// Budget and exhaustion policy.
     let policy: Policy
-    /// Further orders, each judged against a floor of its own and
-    /// raised after `run`'s order: a shown Space's floats over that
-    /// Space's tiles alone (#3826), so one screen's stacking never
-    /// plans a raise on another's. Raised last, a lane float
-    /// straddling an area edge lands above an overlapping float of
-    /// the active Space — accepted residue.
-    var lanes: [Lane] = []
+    /// What the sequence raises, first pass first (#3826).
+    let passes: [Pass]
 
-    /// One order and the plane it must clear.
-    struct Lane: Sendable {
+    /// One order judged against a floor of its own, so one screen's
+    /// stacking never plans a raise on another's (#3826).
+    struct Pass: Sendable {
+        /// Raised deepest first.
         let order: [WindowID]
+        /// Windows the order must land above but never raises (#418).
         let floor: [WindowID]
+        /// The window just raised ahead of this pass, waited on
+        /// before its first raise for at most `landingLimit`: the
+        /// old key window in the floor stands above a raise until
+        /// the activation lands (#2985).
+        var front: WindowID?
     }
 
     /// Max per-window landing wait — 6x the 20 ms worst case
@@ -43,38 +39,27 @@ struct ZOrderDrain: Sendable {
     /// Poll interval while awaiting landing (5ms).
     static let pollInterval: TimeInterval = 0.005
 
-    /// Raises `order` deepest first; exactly one pass per window
-    /// (owner QA 2026-08-02; #688, #689). Blocking: call on
-    /// `zOrderQueue`, never the main actor — the one exception is
-    /// the teardown restack (#688), which has no live session left
-    /// to block. Returns the windows actually RAISED, and every
-    /// one of them: the caller keys the echo ledger off this and
-    /// drops the stamps of the rest (`releaseZOrderStamps`).
-    func run(_ rawOrder: [WindowID]) -> [WindowID] {
-        guard isCurrent() else { return [] }
+    /// Raises each pass's order, every window at most once (owner QA
+    /// 2026-08-02; #688, #689) and all inside one budget. Blocking:
+    /// call on `zOrderQueue`, never the main actor — the one
+    /// exception is the teardown restack (#688), which has no live
+    /// session left to block. Returns the windows actually RAISED,
+    /// and every one of them: the caller keys the echo ledger off
+    /// this and drops the stamps of the rest (`releaseZOrderStamps`).
+    func run() -> [WindowID] {
         let deadline = now() + policy.budget
-        // Uniqued to prevent duplicate raises on caller error
-        // (review 2026-08-02).
+        // The caller names a window once; a repeat is dropped, never
+        // raised twice (review 2026-08-02).
         var seenIDs = Set<WindowID>()
-        let order = rawOrder.filter { seenIDs.insert($0).inserted }
-        let later = lanes.map { lane in
-            Lane(
-                order: lane.order.filter { seenIDs.insert($0).inserted },
-                floor: lane.floor
-            )
-        }
-        var raised = run(
-            order,
-            above: floor,
-            observed: frontSettled(deadline: deadline),
-            deadline: deadline
-        )
-        for lane in later where !lane.order.isEmpty {
+        var raised: [WindowID] = []
+        for pass in passes {
+            let order = pass.order.filter { seenIDs.insert($0).inserted }
+            guard !order.isEmpty else { continue }
             guard isCurrent() else { break }
             raised += run(
-                lane.order,
-                above: lane.floor,
-                observed: stacking(),
+                order,
+                above: pass.floor,
+                observed: settled(pass, deadline: deadline),
                 deadline: deadline
             )
         }
@@ -115,12 +100,17 @@ struct ZOrderDrain: Sendable {
         )
     }
 
-    /// The stacking once `front` clears the floor, or as it stands
-    /// when no front is named or the wait runs out.
-    private func frontSettled(deadline: TimeInterval) -> [WindowID] {
+    /// The stacking once the pass's `front` clears its floor, or as
+    /// it stands when no front is named or the wait runs out.
+    private func settled(
+        _ pass: Pass,
+        deadline: TimeInterval
+    ) -> [WindowID] {
         var observed = stacking()
-        guard let front, !floor.isEmpty else { return observed }
-        let below = Set(floor)
+        guard let front = pass.front, !pass.floor.isEmpty else {
+            return observed
+        }
+        let below = Set(pass.floor)
         let limit = min(now() + Self.landingLimit, deadline)
         while !observed.isEmpty,
             !Self.clears([front], floor: below, in: observed),

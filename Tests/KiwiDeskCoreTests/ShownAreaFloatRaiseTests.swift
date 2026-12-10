@@ -94,22 +94,22 @@ struct ShownAreaFloatRaiseTests {
         #expect(core.zOrderRaiseEchoes[WindowID(40)] == nil)
     }
 
-    @Test("A shown Space's float gets a lane over its own tiles")
-    func laneReachesShownSpaces() throws {
+    @Test("A shown Space's float gets a pass over its own tiles")
+    func passReachesShownSpaces() throws {
         let core = try makeCore()
         let areas = core.state.workspaces.placements(of: DisplayID(7))
             .map(\.id)
         core.state.workspaces.show(SpaceID(3), on: areas[1])
-        let lanes = core.shownFloatLanes(excluding: WindowID(1))
-        #expect(lanes.map { $0.pairs.map(\.0) } == [[WindowID(30)]])
-        #expect(lanes.map(\.floor) == [[WindowID(3)]])
+        let passes = core.floatRaisePasses(excluding: WindowID(1))
+        #expect(passes.map(\.ids) == [[WindowID(30)]])
+        #expect(passes.map(\.floor) == [[WindowID(3)]])
         // The focused Space's own targets, which the per-focus gate
         // and the empty-switch yield read, stay its own.
         #expect(core.floatLayerTargets().isEmpty)
         #expect(core.drawnFloatTargets().isEmpty)
     }
 
-    /// Adds `id` to `space` with an element, so a lane can raise it.
+    /// Adds `id` to `space` with an element, so a pass can raise it.
     private func add(
         _ id: UInt32,
         floating: Bool,
@@ -122,33 +122,47 @@ struct ShownAreaFloatRaiseTests {
             AXUIElementCreateApplication(Self.pid)
     }
 
-    @Test("The active Space's floats ride no lane")
-    func activeSpaceRidesNoLane() throws {
+    @Test("The active Space's floats ride the last pass")
+    func activeSpaceRidesTheLastPass() throws {
         let core = try makeCore()
         let areas = core.state.workspaces.placements(of: DisplayID(7))
             .map(\.id)
         core.state.workspaces.show(SpaceID(3), on: areas[1])
-        // A second tile gives Space 1 a floor, so a lane could form.
         add(11, floating: false, to: 1, in: core)
         add(10, floating: true, to: 1, in: core)
-        let lanes = core.shownFloatLanes(excluding: WindowID(1))
-        #expect(lanes.map { $0.pairs.map(\.0) } == [[WindowID(30)]])
+        let passes = core.floatRaisePasses(excluding: WindowID(1))
+        #expect(passes.map(\.ids) == [[WindowID(30)], [WindowID(10)]])
+        #expect(passes.map(\.floor) == [[WindowID(3)], [WindowID(11)]])
     }
 
-    @Test("A lane's floor leaves out the key window")
-    func laneFloorSparesTheKeyWindow() throws {
+    /// The float holding the focus rides the active pass, even where
+    /// it is a sticky one drawn in another area.
+    @Test("A focused float rides the active pass alone")
+    func focusedFloatRidesTheActivePass() throws {
+        let core = try makeCore()
+        let areas = core.state.workspaces.placements(of: DisplayID(7))
+            .map(\.id)
+        core.state.workspaces.show(SpaceID(3), on: areas[1])
+        add(31, floating: true, to: 3, in: core)
+        core.state.windows.setSticky(WindowID(31), .display)
+        let passes = core.floatRaisePasses(excluding: WindowID(31))
+        #expect(passes.map(\.ids) == [[WindowID(30)], [WindowID(31)]])
+    }
+
+    @Test("A shown Space's floor leaves out the key window")
+    func shownFloorSparesTheKeyWindow() throws {
         let core = try makeCore()
         let areas = core.state.workspaces.placements(of: DisplayID(7))
             .map(\.id)
         core.state.workspaces.show(SpaceID(3), on: areas[1])
         add(32, floating: false, to: 3, in: core)
         core.state.workspaces.focus(WindowID(32), in: SpaceID(3))
-        let lanes = core.shownFloatLanes(excluding: WindowID(1))
-        #expect(lanes.map(\.floor) == [[WindowID(3)]])
+        let passes = core.floatRaisePasses(excluding: WindowID(1))
+        #expect(passes.map(\.floor) == [[WindowID(3)]])
     }
 
-    @Test("A lane raises its maximized float first, lowest")
-    func laneRaisesMaximizedFirst() throws {
+    @Test("A pass raises its maximized float first, lowest")
+    func passRaisesMaximizedFirst() throws {
         let core = try makeCore()
         let areas = core.state.workspaces.placements(of: DisplayID(7))
             .map(\.id)
@@ -166,9 +180,9 @@ struct ShownAreaFloatRaiseTests {
                 core.state.maximizedFloat(of: $0)
             } == WindowID(31)
         )
-        let lanes = core.shownFloatLanes(excluding: WindowID(1))
+        let passes = core.floatRaisePasses(excluding: WindowID(1))
         #expect(
-            lanes.map { $0.pairs.map(\.0) }
+            passes.map(\.ids)
                 == [[WindowID(31), WindowID(30)]]
         )
     }
@@ -184,7 +198,7 @@ struct ShownAreaFloatRaiseTests {
         #expect(core.zOrderRaiseEchoes[WindowID(40)] == nil)
     }
 
-    @Test("A screen on a full-screen Space gets no lane")
+    @Test("A screen on a full-screen Space gets no pass")
     func fullScreenScreenIsSkipped() throws {
         let core = try makeCore()
         let areas = core.state.workspaces.placements(of: DisplayID(7))
@@ -192,10 +206,10 @@ struct ShownAreaFloatRaiseTests {
         core.state.workspaces.show(SpaceID(3), on: areas[1])
         core.desktopMemory.readDisplayUUID = { _ in "UUID-WIDE" }
         core.desktopMemory.liveSpaceIsUser = { _ in false }
-        #expect(core.shownFloatLanes(excluding: WindowID(1)).isEmpty)
+        #expect(core.floatRaisePasses(excluding: WindowID(1)).isEmpty)
     }
 
-    @Test("A tile's focus lifts another area's float lane")
+    @Test("A tile's focus lifts another area's float")
     func focusRaisesOtherArea() async throws {
         let core = try makeCore()
         let areas = core.state.workspaces.placements(of: DisplayID(7))

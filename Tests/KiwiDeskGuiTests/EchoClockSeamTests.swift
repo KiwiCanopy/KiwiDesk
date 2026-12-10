@@ -11,7 +11,7 @@ import Testing
 /// Two clauses, the `MouseButtonSeamGuardTests` shape. The host
 /// uptime is read only where a closure seam DEFAULTS to it —
 /// `FrameApplier.clock`, `PlacementLedger.live` (#1161),
-/// `ZOrderDrain.now`'s and `TeardownRestack.now`'s live
+/// `ZOrderMachine.now`'s and `TeardownRestack.now`'s live
 /// wiring — never inside a ledger,
 /// so a new bound in either tree reds here until it takes a
 /// seam of its own; counted per file, since a total stays green
@@ -42,7 +42,7 @@ struct EchoClockSeamTests {
     private static let allowed: [String: Int] = [
         "FrameApplier.swift": 1,
         "PlacementLedger.swift": 1,
-        "KiwiCore+ZOrderSequence.swift": 1,
+        "ZOrderMachine.swift": 1,
         "KiwiCore+TeardownRaise.swift": 2,
         "KiwiCore+InPlaceRestart.swift": 1,
         "BootNoticeController.swift": 1,
@@ -168,6 +168,7 @@ struct EchoClockSeamTests {
         "App/KiwiCore+ClickProvenance.swift",
         "App/KiwiCore+FocusEvents.swift",
         "App/KiwiCore+MouseWarp.swift",
+        "Commands/KiwiCore+EmptySwitchHandOff.swift",
         "Commands/KiwiCore+FocusRaise.swift",
         "Commands/KiwiCore+ZOrderFloats.swift",
     ]

@@ -126,8 +126,8 @@ extension KiwiCore {
             now: { ProcessInfo.processInfo.systemUptime },
             sleep: { Thread.sleep(forTimeInterval: $0) },
             isCurrent: { true },
-            floor: [],
-            policy: policy
+            policy: policy,
+            passes: [.init(order: order, floor: [])]
         )
     }
 }

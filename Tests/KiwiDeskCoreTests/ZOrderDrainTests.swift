@@ -43,8 +43,8 @@ struct ZOrderDrainTests {
             pinned: WindowID(7)
         )
         server.latency[WindowID(2)] = 0.06
-        let drain = server.restoreDrain(above: ids([9]))
-        _ = drain.run(ids([2, 1]))
+        let drain = server.restoreDrain(ids([2, 1]), above: ids([9]))
+        _ = drain.run()
         #expect(server.stacking() == ids([7, 1, 2, 9]))
         #expect(server.raised == ids([2, 1]))
     }
@@ -61,8 +61,8 @@ struct ZOrderDrainTests {
             order: ids([7, 1, 2]),
             pinned: WindowID(7)
         )
-        let drain = server.restoreDrain(above: ids([7]))
-        let raised = drain.run(ids([2, 1]))
+        let drain = server.restoreDrain(ids([2, 1]), above: ids([7]))
+        let raised = drain.run()
         // Both halves: it really did the work (a drain that ran
         // nothing would satisfy the bound trivially), and it
         // reports the raises so their stamps are not dropped
@@ -88,8 +88,8 @@ struct ZOrderDrainTests {
         // Obsidian-shaped: an order of magnitude slower than the
         // rest, and raised first, which is the case that broke.
         server.latency[WindowID(3)] = 0.08
-        let drain = server.restoreDrain()
-        _ = drain.run(ids([4, 3, 2, 1]))
+        let drain = server.restoreDrain(ids([4, 3, 2, 1]))
+        _ = drain.run()
         #expect(server.stacking() == ids([1, 2, 3, 4]))
         #expect(server.raised == ids([3, 2, 1]))
     }
@@ -101,8 +101,8 @@ struct ZOrderDrainTests {
     func wedgedWindowIsSkipped() {
         let server = FakeWindowServer(order: ids([4, 3, 2, 1]))
         server.latency[WindowID(3)] = .infinity
-        let drain = server.restoreDrain()
-        let returned = drain.run(ids([4, 3, 2, 1]))
+        let drain = server.restoreDrain(ids([4, 3, 2, 1]))
+        let returned = drain.run()
         #expect(server.raised.contains(WindowID(1)))
         #expect(server.raised.contains(WindowID(2)))
         // The wedged raise is still RETURNED: the echo ledger keys
@@ -132,8 +132,8 @@ struct ZOrderDrainTests {
         let order = ids([8, 7, 6, 5, 4, 3, 2, 1])
         let server = FakeWindowServer(order: order)
         for id in order { server.latency[id] = .infinity }
-        let drain = server.restoreDrain()
-        let raised = drain.run(order)
+        let drain = server.restoreDrain(order)
+        let raised = drain.run()
         // Window 8 belongs at the back and is already there, so
         // the plan is the other seven — every one of them issued,
         // none dropped, inside the total budget.
@@ -166,8 +166,8 @@ struct ZOrderDrainTests {
         for latency in [0.2, TimeInterval.infinity] {
             let server = FakeWindowServer(order: ids([4, 3, 2, 1]))
             server.latency[WindowID(2)] = latency
-            let drain = server.restoreDrain()
-            _ = drain.run(ids([4, 3, 2, 1]))
+            let drain = server.restoreDrain(ids([4, 3, 2, 1]))
+            _ = drain.run()
             // Non-empty first: `Set(raised).count == raised.count`
             // is also true of a drain that raised nothing, so
             // without this the guard passes on the very failure
@@ -189,9 +189,9 @@ struct ZOrderDrainTests {
     @Test("A failed stacking read still issues every raise")
     func emptyReadFallsBackToUnverified() {
         let server = FakeWindowServer(order: [])
-        let drain = server.restoreDrain()
         let order = ids([3, 2, 1])
-        #expect(drain.run(order) == order)
+        let drain = server.restoreDrain(order)
+        #expect(drain.run() == order)
         #expect(server.raised == order)
     }
 
@@ -203,8 +203,8 @@ struct ZOrderDrainTests {
     @Test("A duplicated target is still raised only once")
     func duplicateTargetIsRaisedOnce() {
         let server = FakeWindowServer(order: ids([3, 2, 1]))
-        let drain = server.restoreDrain()
-        _ = drain.run(ids([3, 2, 2, 1]))
+        let drain = server.restoreDrain(ids([3, 2, 2, 1]))
+        _ = drain.run()
         #expect(!server.raised.isEmpty)
         #expect(Set(server.raised).count == server.raised.count)
     }
@@ -216,8 +216,8 @@ struct ZOrderDrainTests {
     func supersededDrainStops() {
         let server = FakeWindowServer(order: ids([4, 3, 2, 1]))
         server.currentUntilRaises = 2
-        let drain = server.restoreDrain()
-        _ = drain.run(ids([4, 3, 2, 1]))
+        let drain = server.restoreDrain(ids([4, 3, 2, 1]))
+        _ = drain.run()
         #expect(server.raised == ids([3, 2]))
     }
 }

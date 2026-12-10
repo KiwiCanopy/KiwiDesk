@@ -17,7 +17,7 @@ struct FloatRaiseLandingWiringTests {
             in: "KiwiCore+ZOrderFloats.swift",
             under: "Commands"
         )
-        #expect(raise.contains("self?.landFloatRaise("))
+        #expect(raise.contains("self.landFloatRaise("))
     }
 
     /// After the focus hand-back, so nothing the landing does can

@@ -5,7 +5,7 @@ import Foundation
 extension KiwiCore {
     /// Quiet-raises the windows that belong ABOVE the tiled
     /// plane: the active space's floating windows, and each other
-    /// shown Space's over its own tiles (`shownFloatLanes`,
+    /// shown Space's over its own tiles (`floatRaisePasses`,
     /// #3826) — their stash
     /// restore repositions but cannot re-order, so a focus raise
     /// buries them behind full-frame tiled windows — and every
@@ -29,23 +29,29 @@ extension KiwiCore {
     /// is now HELD and re-fired, no longer swallowed) — so
     /// callers that want the pointer to follow warp at INTENT
     /// time, before calling this (as `focusSpace` does). With
-    /// nothing to raise, focus is handed over directly.
+    /// nothing to raise, focus is handed over directly. With no
+    /// `focused`, `emptyHandOff` runs in its place, after the raises
+    /// so none of them keeps the focus (#3826).
     func raiseFloatsAndSticky(
-        thenFocus focused: WindowID?
+        thenFocus focused: WindowID?,
+        emptyHandOff: EmptySwitchHandOff? = nil
     ) {
         // A raise starting now supersedes one scheduled or owed.
         deferred.cancel(.floatRaise)
         floatRaiseDebt.owed = nil
-        let pairs = floatRaisePairs()
-        let lanes = shownFloatLanes(excluding: focused)
-        guard !pairs.isEmpty || !lanes.isEmpty else {
+        // Read ahead of the hand-back, which moves the key window.
+        let owesAnother = focused.map(handBackOwesFloatRaise(to:)) ?? false
+        let passes = floatRaisePasses(excluding: focused)
+        guard !passes.isEmpty else {
             if let focused {
                 focusWindow(
                     focused,
                     refocusRetile: false,
                     warp: false
                 )
+                if owesAnother { scheduleFloatRaise(for: focused) }
             }
+            emptyHandOff.map { payEmptySwitch($0, raised: []) }
             return
         }
         // Stamp the floats so the focus echoes their AX raises emit
@@ -54,36 +60,52 @@ extension KiwiCore {
         // the returned generation guards the handoff against a stale
         // sequence stealing focus back.
         let generation = stampZOrderRaise(
-            (pairs + lanes.flatMap(\.pairs)).map(\.0),
+            passes.flatMap(\.ids),
             excluding: focused
         )
+        logFloatRaise(passes, generation: generation)
         // What the floats must clear, and why the focused window
         // is not part of it, is argued on `raiseFloor`; which
         // members ARE a plane, on `floatRaiseFloor`.
-        let floor =
-            activeSpace.map { space in
-                floatRaiseFloor(of: space, excluding: focused)
-            } ?? []
-        performZOrderSequence(
-            targets: pairs,
-            above: floor,
-            lanes: lanes,
-            generation: generation
-        ) {
-            [weak self] in
-            self?.landFloatRaise(
+        performZOrderSequence(passes, generation: generation) {
+            [weak self] raised in
+            guard let self else { return }
+            self.landFloatRaise(
                 thenFocus: focused,
-                generation: generation
+                generation: generation,
+                owesAnother: owesAnother
             )
+            // Not generation-bound: a newer switch read the front app
+            // this raise changed, so only this one can give it back.
+            if let emptyHandOff {
+                self.payEmptySwitch(emptyHandOff, raised: raised)
+            }
         }
+    }
+
+    /// Names what a float raise is about to lift, and over what; the
+    /// sequence logs what it sent.
+    private func logFloatRaise(_ passes: [RaisePass], generation: Int) {
+        func list(_ ids: [WindowID]) -> String {
+            "[" + ids.map { "w\($0.raw)" }.joined(separator: " ") + "]"
+        }
+        let each = passes.map { "\(list($0.ids)) over \(list($0.floor))" }
+        onLog("float raise \(generation): " + each.joined(separator: "; "))
     }
 
     /// The raise sequence's landing: hands focus back and re-stacks
     /// the anchor's overlays as its reorder event would — a float
     /// landing directly under the frontmost window separates the
     /// window from its ring, and that float's event re-stacks only
-    /// its own (#2284). A stale sequence does neither.
-    func landFloatRaise(thenFocus focused: WindowID?, generation: Int) {
+    /// its own (#2284). A stale sequence does neither. Where it
+    /// `owesAnother`, the raise follows the hand-back: the window
+    /// that held the key stood over its Space's floats until then
+    /// (#3826).
+    func landFloatRaise(
+        thenFocus focused: WindowID?,
+        generation: Int,
+        owesAnother: Bool = false
+    ) {
         guard generation == zOrderRaiseGeneration.value else {
             return
         }
@@ -92,6 +114,7 @@ extension KiwiCore {
         guard let focused, focused == focusedWindowID else { return }
         focusWindow(focused, refocusRetile: false, warp: false)
         windowServer.restack(focused)
+        if owesAnother { scheduleFloatRaise(for: focused) }
     }
 
     /// The #412 raise a Space LANDING owes once its own retile
@@ -145,6 +168,12 @@ extension KiwiCore {
             floatLayerTargets().contains(where: floatIsDrawn)
                 || shownSpacesHoldFloat()
         else { return }
+        scheduleFloatRaise(for: id)
+    }
+
+    /// The coalesced raise behind `raiseFloatsAbove` and a hand-back
+    /// that owes one, which a focused float may hold (#3826).
+    private func scheduleFloatRaise(for id: WindowID) {
         // This focus supersedes a raise owed to an earlier one.
         floatRaiseDebt.owed = nil
         deferred.schedule(.floatRaise, after: .milliseconds(50)) {

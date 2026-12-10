@@ -123,11 +123,6 @@ extension KiwiCore {
             return
         }
         raiseFloatsAbove(afterFocusing: anchor)
-        let owed = deferred.task(for: .floatRaise) != nil
-        onLog(
-            "desktop settle: float raise for w\(anchor.raw) "
-                + (owed ? "scheduled" : "not owed")
-        )
     }
 
     /// The settle's delay, which the switch batch's bound sits

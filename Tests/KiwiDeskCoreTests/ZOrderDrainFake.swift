@@ -46,15 +46,37 @@ final class FakeWindowServer: @unchecked Sendable {
         self.pinned = pinned
     }
 
-    /// The drain a live restore builds
-    /// (`KiwiCore.performZOrderSequence`).
+    /// The drain `KiwiCore.performZOrderSequence` builds for `passes`.
+    func restoreDrain(_ passes: [ZOrderDrain.Pass]) -> ZOrderDrain {
+        drain(passes, policy: .restore)
+    }
+
     func restoreDrain(
+        _ order: [WindowID],
         above floor: [WindowID] = [],
         front: WindowID? = nil
     ) -> ZOrderDrain {
-        var drain = drain(above: floor, policy: .restore)
-        drain.front = front
-        return drain
+        restoreDrain([.init(order: order, floor: floor, front: front)])
+    }
+
+    /// The seams a live sequence runs on, every window foreign, so
+    /// the drain the core builds raises here (#3826).
+    var machine: ZOrderMachine {
+        ZOrderMachine(
+            raise: { [self] id, _ in accept(id) },
+            stacking: { [self] in stacking() },
+            isForeign: { _ in true },
+            now: { [self] in clock },
+            sleep: { [self] seconds in clock += seconds }
+        )
+    }
+
+    private func accept(_ id: WindowID) {
+        raised.append(id)
+        raisedAt.append(clock)
+        let delay = latency[id] ?? defaultLatency
+        guard delay.isFinite else { return }
+        inFlight.append((id, clock + delay))
     }
 
     /// A raise issued ahead of the drain, landing `delay` from now:
@@ -66,11 +88,12 @@ final class FakeWindowServer: @unchecked Sendable {
     /// The drain the quit-grid restack builds
     /// (`KiwiCore.teardownDrain`, #688).
     func teardownDrain(
+        _ order: [WindowID],
         budget: TimeInterval? = nil
     ) -> ZOrderDrain {
         let policy = ZOrderDrain.Policy.teardown
         return drain(
-            above: [],
+            [.init(order: order, floor: [])],
             policy: budget.map(policy.limited(to:)) ?? policy
         )
     }
@@ -84,17 +107,11 @@ final class FakeWindowServer: @unchecked Sendable {
     /// what shipped once (guard-prover, 2026-08-03). A third
     /// sequence adds a third factory.
     private func drain(
-        above floor: [WindowID],
+        _ passes: [ZOrderDrain.Pass],
         policy: ZOrderDrain.Policy
     ) -> ZOrderDrain {
         ZOrderDrain(
-            raise: { [self] id in
-                raised.append(id)
-                raisedAt.append(clock)
-                let delay = latency[id] ?? defaultLatency
-                guard delay.isFinite else { return }
-                inFlight.append((id, clock + delay))
-            },
+            raise: { [self] id in accept(id) },
             stacking: { [self] in stacking() },
             now: { [self] in clock },
             sleep: { [self] seconds in clock += seconds },
@@ -102,8 +119,8 @@ final class FakeWindowServer: @unchecked Sendable {
                 raised.count < currentUntilRaises
                     && clock < currentUntilClock
             },
-            floor: floor,
-            policy: policy
+            policy: policy,
+            passes: passes
         )
     }
 

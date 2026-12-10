@@ -111,7 +111,7 @@ struct ZOrderSequenceWiringTests {
         // is the focus jump this branch already shipped once. A
         // two-string presence check passed that mutation
         // (guard-prover, 2026-08-02).
-        #expect(source.contains("let raised = drain.run("))
+        #expect(source.contains("let raised = drain.run()"))
         #expect(source.contains("keeping: raised"))
     }
 
@@ -156,23 +156,30 @@ struct ZOrderSequenceWiringTests {
     /// to `raiseFloor`. A raise that re-derived either beside the
     /// call would put a floating-mode member back on the plane
     /// with `FloatingModeRaiseTests` green — that suite reads the
-    /// derivation, not the call site. A shown Space's lane takes
+    /// derivation, not the call site. A shown Space's pass takes
     /// the same rule for its own plane (#3826).
-    @Test("The float raise derives its floor through the rule")
+    @Test("The float raise derives its floors through the rule")
     func floatRaiseUsesTheFloorRule() throws {
         let raise = try body(
             of: "raiseFloatsAndSticky",
             in: "KiwiCore+ZOrderFloats.swift"
         )
-        #expect(raise.contains("floatRaiseFloor("))
-        #expect(raise.contains("shownFloatLanes("))
+        #expect(raise.contains("floatRaisePasses("))
         #expect(!raise.contains("effectiveTiledMembers("))
-        let lanes = try body(
-            of: "shownFloatLanes",
-            in: "KiwiCore+ZOrderFloatLayer.swift"
+        let passes = try body(
+            of: "floatRaisePasses",
+            in: "KiwiCore+FloatRaisePasses.swift"
         )
-        #expect(lanes.contains("floatRaiseFloor("))
-        #expect(lanes.contains("shownFloatSpaces()"))
+        #expect(passes.contains("floatRaiseFloor("))
+        #expect(passes.contains("shownFloatFloor("))
+        #expect(passes.contains("shownFloatSpaces()"))
+        #expect(!passes.contains("effectiveTiledMembers("))
+        let shown = try body(
+            of: "shownFloatFloor",
+            in: "KiwiCore+FloatRaisePasses.swift"
+        )
+        #expect(shown.contains("floatRaiseFloor("))
+        #expect(shown.contains("raiseFloor("))
         let floor = try body(
             of: "floatRaiseFloor",
             in: "KiwiCore+ZOrderFloatLayer.swift"

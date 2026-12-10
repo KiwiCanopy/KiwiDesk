@@ -298,12 +298,10 @@ extension KiwiCore {
         )
         floatRaiseDebt.restoresInFlight += 1
         performZOrderSequence(
-            targets: pairs,
-            above: floor,
-            front: front,
+            [RaisePass(pairs: pairs, floor: floor, front: front)],
             generation: generation
         ) {
-            [weak self] in
+            [weak self] _ in
             guard let self else { return }
             self.floatRaiseDebt.restoresInFlight -= 1
             defer {
