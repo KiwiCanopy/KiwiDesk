@@ -96,7 +96,7 @@ extension KiwiCore {
         let arrived = Set(now.values).subtracting(prior.values)
         if !arrived.isEmpty { oweReturnedScreens(arrived) }
         onLog("screens changed: Desktops \(reading.currentSpaces)")
-        fileSettledDesktops(reading, cursor: false)
+        fileSettledDesktops(reading)
         return true
     }
 
@@ -182,18 +182,14 @@ extension KiwiCore {
     /// run inside the switch handler (#888). With them a late Desktop
     /// notification repeating them moves nothing and the next swipe is
     /// judged against them, not the arrangement before.
-    /// The report leaves `lastDesktopSpace`: a Desktop settle still
-    /// pending compares it with its own switch's reading.
-    func fileSettledDesktops(
-        _ reading: DesktopSnapshot,
-        cursor: Bool = true
-    ) {
+    /// Moves `lastDesktopSpace` with `lastDesktop`. A Desktop settle
+    /// pending at a report that changes the main screen's Desktop
+    /// stands down; the monitor settle retiles.
+    func fileSettledDesktops(_ reading: DesktopSnapshot) {
         guard !reading.currentSpaces.isEmpty else { return }
         desktopMemory.settledSpaces = reading.currentSpaces
         desktopMemory.shownDesktops = reading.currentDesktops
         lastDesktop = reading.mainCurrentKey
-        if cursor {
-            desktopMemory.lastDesktopSpace = reading.mainCurrentSpace
-        }
+        desktopMemory.lastDesktopSpace = reading.mainCurrentSpace
     }
 }

@@ -145,17 +145,20 @@ struct ScreenChangeBaselineTests {
         #expect(core.focusedWindowID == desk.window(of: "Code"))
     }
 
-    /// A Desktop settle owed by the notification ahead of the report
-    /// still runs (#3860).
-    @Test("the report leaves the Desktop settle its cursor")
-    func reportKeepsTheCursor() throws {
+    /// The Desktop and its native Space move together, so a swipe
+    /// ahead of the settle files a sticky window under the Desktop
+    /// it really left (#1564).
+    @Test("the report files the Desktop with its Space")
+    func reportFilesTheCursorToo() throws {
         let desk = ReplugDesk(topology: .mainOwnDesktop)
         defer { desk.reset() }
         let core = try docked(desk)
-        let cursor = core.desktopMemory.lastDesktopSpace
         desk.connect(docked: false)
+        let reading = NativeSpaces.desktopSnapshot()
         core.handle(.displaysChanged([desk.builtIn]))
-        #expect(core.desktopMemory.lastDesktopSpace == cursor)
-        #expect(core.lastDesktop == (try current()))
+        #expect(core.lastDesktop == reading.mainCurrentKey)
+        #expect(
+            core.desktopMemory.lastDesktopSpace == reading.mainCurrentSpace
+        )
     }
 }
