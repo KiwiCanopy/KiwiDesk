@@ -770,6 +770,8 @@ KiwiDesk still takes the focus back where it cannot tell your switch
 from its own raise:
 
 - you switch to a window it is raising at that moment;
+- macOS brings your app forward just after the raises end, a few
+  milliseconds past KiwiDesk's last look;
 - you switch, without a click, to another window of the app it
   focused within the last second;
 - another app's window arrives in an empty Space as the raises run;
