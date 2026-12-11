@@ -1691,7 +1691,8 @@ editing here:
   (`ShownAreaRaiseSequenceTests` ▸ `siblingReReportIsNoNewerKey`).
   It is stale once `WorkspaceManager.keyWrites` moved: a key write
   counts unless it folds or undoes a macOS report, or re-homes the key
-  unchanged, and a new uncounted writer joins `RaiseHandBackSeamTests` ▸
+  unchanged, and a new uncounted writer of `lastFocused` joins
+  `RaiseHandBackSeamTests` ▸
   `uncountedKeyWriters` and says which. The user leaving for an app
   that writes nothing ends it at its follow with no raise running, or
   at the closing stand-down; never a clock, since an animation
@@ -1705,8 +1706,9 @@ editing here:
   with `noteOwnActivation`, or its late landing reads as the user's
   ⌘Tab (`RaiseHandBackSeamTests` ▸ `activationHasOneDoor`). A dropped
   echo in the active Space restores the trackers through
-  `revertFocusEcho`, never `workspaces.focus`, which takes the key
-  from another shown Space's window (`ShownAreaRaiseSequenceTests` ▸
+  `revertFocusEcho`, one of any Space through `undoReport`, never
+  `workspaces.focus`, which takes the key from another shown Space's
+  window (`ShownAreaRaiseSequenceTests` ▸ `consumedReportKeepsTheKey`,
   `revertLeavesANewerKey`, `selfEchoDropLeavesANewerKey`).
 - A mutation that can change **which windows overlap** — a
   reorder, a swap, a focus move that crosses more than one slot

@@ -88,12 +88,19 @@ extension KiwiCore {
     }
 
     /// Whether the user left `id`'s app: another is in front, and no
-    /// raise lent it the front.
+    /// recent raise lent it the front. The age is read here, since
+    /// `lent` is pruned only as the next sequence starts.
     private func keyLeft(_ id: WindowID) -> Bool {
         guard let front = frontmostPIDProvider?(),
             let pid = state.windows[id]?.pid
         else { return false }
-        return !owns(front: front, pid: pid) && !raiseLentFront(to: front)
+        let now = wallClock()
+        return !owns(front: front, pid: pid)
+            && !raiseHandBack.lent.contains {
+                owns(front: front, pid: $0.key)
+                    && now.timeIntervalSince($0.value)
+                        < Self.zOrderRaiseEchoWindow
+            }
     }
 
     /// Brings an app forward with no window to raise. The one door, so
@@ -218,6 +225,16 @@ extension KiwiCore {
                 && state.windows[id].map {
                     owns(front: front, pid: $0.pid)
                 } ?? false
+        }
+    }
+
+    /// Undoes a dropped report. A window of another Space leaves that
+    /// Space its own focus.
+    func undoReport(of id: WindowID, _ effects: AppliedEffects) {
+        if let before = effects.trackersBefore {
+            state.workspaces.restore(before)
+        } else {
+            revertFocusEcho(of: id, effects)
         }
     }
 

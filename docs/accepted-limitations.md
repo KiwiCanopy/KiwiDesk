@@ -772,6 +772,7 @@ from its own raise:
 - you switch to a window it is raising at that moment;
 - you switch, without a click, to another window of the app it
   focused within the last second;
+- another app's window arrives in an empty Space as the raises run;
 - macOS has not reported your window when the raises end, and its app
   is the one in front as they began, or one KiwiDesk raised, focused
   or brought forward within the last second. A ⌘Tab just before the

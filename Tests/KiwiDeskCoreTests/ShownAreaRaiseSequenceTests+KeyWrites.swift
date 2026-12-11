@@ -41,6 +41,24 @@ extension ShownAreaRaiseSequenceTests {
         #expect(core.newerKey == Self.laneTile)
     }
 
+    /// A quick terminal's app re-reports its main window late (#951),
+    /// in the active Space or another.
+    @Test(
+        "A report a dismissed panel caused leaves the newer key",
+        arguments: [1, 2]
+    )
+    func consumedReportKeepsTheKey(space: Int) throws {
+        let core = try coreWithAKey()
+        let terminal = Self.pid + 5
+        add(12, pid: terminal, to: space, in: core)
+        core.ignoredPanel.active = [terminal]
+        core.handle(.windowFocused(WindowID(12)))
+        try #require(core.ignoredPanel.active.isEmpty)
+        #expect(core.activeSpace?.focused == Self.tile)
+        #expect(core.state.workspaces.lastFocused == Self.laneTile)
+        #expect(core.newerKey == Self.laneTile)
+    }
+
     /// Window 10 sits in the active Space, 30 in another shown one, so
     /// each takes its own revert.
     @Test("A reverted raise echo leaves the newer key", arguments: [10, 30])

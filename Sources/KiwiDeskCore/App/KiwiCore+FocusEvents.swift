@@ -61,12 +61,7 @@ extension KiwiCore {
                 "focus: w\(id.raw) z-order echo reverted to "
                     + (intended.map { "w\($0.raw)" } ?? "none")
             )
-            // Another shown Space's float: that Space keeps its focus.
-            if let before = effects.trackersBefore {
-                state.workspaces.restore(before)
-            } else {
-                revertFocusEcho(of: id, effects)
-            }
+            undoReport(of: id, effects)
             updateBorders()
             updateMarks()
             return

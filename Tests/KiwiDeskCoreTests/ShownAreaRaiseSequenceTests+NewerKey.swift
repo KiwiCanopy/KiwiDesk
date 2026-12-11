@@ -212,17 +212,21 @@ extension ShownAreaRaiseSequenceTests {
     /// a key the user took and left again.
     @Test(
         "A newer key ends as its follow finds the app left",
-        arguments: [(false, false), (true, false), (false, true)]
+        arguments: [(false, nil), (true, nil), (false, 0), (false, 60)]
     )
-    func leftKeyEnds(raising: Bool, lent: Bool) async throws {
+    func leftKeyEnds(raising: Bool, lentAge: Double?) async throws {
         let (core, _) = try makeCore(stacking: [3, 1])
         core.handle(.windowFocused(Self.laneTile))
         try #require(core.newerKey == Self.laneTile)
         core.frontmostPIDProvider = { Self.pid + 1 }
         core.zOrderRestoresInFlight = raising ? 1 : 0
-        if lent { core.raiseHandBack.lent[Self.pid + 1] = Date() }
+        core.raiseHandBack.lent[Self.pid + 1] = lentAge.map {
+            core.wallClock().addingTimeInterval(-$0)
+        }
         await core.deferred.task(for: .focusFollow)?.value
-        #expect(core.newerKey == (raising || lent ? Self.laneTile : nil))
+        #expect(
+            core.newerKey == (raising || lentAge == 0 ? Self.laneTile : nil)
+        )
     }
 
     /// Raises wait out the plane's animation, so no clock ends a key
