@@ -101,8 +101,8 @@ extension KiwiCore {
     /// reach that arm, so their flow is exactly the pre-#888
     /// one.
     func handleDesktopChange() {
-        spaceHistory.desktopSwitching = true  // #3821: no switch
-        defer { spaceHistory.desktopSwitching = false }
+        spaceHistory.rebasesLastSwitch = true  // #3821
+        defer { spaceHistory.rebasesLastSwitch = false }
         // Stamped at the first switch that shows a new Desktop, and
         // the ONE reading every question below asks (#1147).
         let snapshot = stampedDesktopSnapshot()

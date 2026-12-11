@@ -41,17 +41,19 @@ extension KeybindingCatalog {
                 L("keybinding.lineup_last", "Show last lineup")
             }
         ),
-        NavCommand(
-            label: "Show last Space or lineup",
-            lua: "KiwiDesk.focus_space_or_lineup_last()",
-            displayLabel: {
-                L(
-                    "keybinding.lineup_or_space_last",
-                    "Show last Space or lineup"
-                )
-            }
-        ),
+        spaceOrLineupLastRow,
     ]
+
+    static let spaceOrLineupLastRow = NavCommand(
+        label: "Show last Space or lineup",
+        lua: "KiwiDesk.focus_space_or_lineup_last()",
+        displayLabel: {
+            L(
+                "keybinding.lineup_or_space_last",
+                "Show last Space or lineup"
+            )
+        }
+    )
 
     /// Whether the step rows are drawn: a lineup to step to, or a
     /// chord bound to one of them.

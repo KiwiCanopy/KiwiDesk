@@ -133,6 +133,14 @@ struct ShortcutsLineupRowsTests {
         )
     }
 
+    @Test("every lineup step wears the lineup glyph")
+    func stepGlyphs() {
+        let glyphs = KeybindingCatalog.lineupStepRows.map {
+            ShortcutsReferenceBuilder.icon(for: $0)?.symbolName
+        }
+        #expect(Set(glyphs) == ["rectangle.split.2x2"])
+    }
+
     /// The catalogue's stored label is the one Core's rename door
     /// rewrites, and a lineup named for a Space verb keeps its own
     /// glyph.

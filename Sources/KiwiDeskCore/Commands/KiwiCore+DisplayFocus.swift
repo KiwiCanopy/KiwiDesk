@@ -190,7 +190,10 @@ extension KiwiCore {
             )
             return
         }
-        handFollowFocus(to: window, in: destination)
+        // Part of the Desktop switch that brought it (#3821).
+        rebasingLastSwitch {
+            handFollowFocus(to: window, in: destination)
+        }
     }
 
     /// The hand-off both follow arms share (#1007): a follow is

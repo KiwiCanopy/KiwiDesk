@@ -49,7 +49,8 @@ public struct LastSwitch: Sendable, Equatable {
     }
 
     /// A reading that is no switch, whatever it changed: a macOS
-    /// Desktop switch (owner ruling 2026-12-10). The record stays.
+    /// Desktop switch or a screen change (#3821 ruling 24). The
+    /// record stays.
     public mutating func rebase(
         shown now: [PlacementID: SpaceID],
         focused active: SpaceID?

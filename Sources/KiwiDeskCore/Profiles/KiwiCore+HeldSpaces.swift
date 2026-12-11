@@ -195,6 +195,8 @@ extension KiwiCore {
                     to: origin.name,
                     under: origin.arrangement
                 )
+                // Ahead of the drop, which forgets the id (#3821).
+                spaceHistory.lastSwitch.rekey(id, to: origin.name)
                 forwardWindows(of: id, to: origin.name)
                 tiler.settings.removeSpace(id)
             }

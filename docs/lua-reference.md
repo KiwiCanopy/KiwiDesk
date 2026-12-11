@@ -102,7 +102,7 @@ KiwiDesk.bind("hyper+h", function() KiwiDesk.focus("left") end)
 **Stops the first-launch seed — a setting.** A setting leaves the
 owner as it is once `gui.json` exists. On a desk with no
 `gui.json` yet, declaring one keeps KiwiDesk from seeding the
-default, and the configuration is `init.lua`'s until one exists. A
+default, and the configuration is `init.lua`'s until `gui.json` exists. A
 setting is:
 
 - Any `set_*` verb on `KiwiDesk` or on a namespace table —
@@ -518,9 +518,9 @@ lineup shown over other Spaces gives them all back.
 
 It goes by what was on screen, not by the focused area or the
 [Space history](#set_space_history): moving the focus to a Space
-already shown is no switch. Nor is a macOS Desktop switch, or a screen
-connected or unplugged: a press afterwards still reverts the last
-Space or lineup switch. [focus_space_last](#focus_space_last)
+already shown is no switch. A macOS Desktop switch, or a screen
+connected or unplugged, does not replace the last switch either; a
+profile you load that changes the Spaces shown does. [focus_space_last](#focus_space_last)
 is the verb for the history. A Space that is gone, or now sits in
 another area, does not come back; where that is the Space that had
 the focus, the focus stays in its area. With nothing to go back to it

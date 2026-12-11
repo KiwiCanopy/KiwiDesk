@@ -58,10 +58,12 @@ extension KiwiCore {
         retireOrphanedHealSeeds()
         // Read before the choice, whose own apply may focus.
         let owed = unplugFocusStanding()
-        handleScreenChange(announcing: true)
-        // A restore follow the choice paid (#3191) outranks it.
-        let followed =
-            !state.settling.restoreFollowed && payUnplugFocus(owed)
+        // The profile and the follow are no switch to revert (#3821).
+        let followed = rebasingLastSwitch {
+            handleScreenChange(announcing: true)
+            // A restore follow the choice paid (#3191) outranks it.
+            return !state.settling.restoreFollowed && payUnplugFocus(owed)
+        }
         state.settling = SettlingReading()
         emitMonitorChange()
         // The follow's switch laid the screens out (#11).

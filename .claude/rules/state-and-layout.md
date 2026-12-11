@@ -286,7 +286,10 @@ editing here:
   ahead of the lineup settle, and answer "what was shown just
   before" from it, never by comparing the Space trails with the
   lineup trail (#3821 ruling 24; `SpaceOrLineupLastTests` holds the
-  answer, a second feed or comparison is review's).
+  answer, a second feed or comparison is review's). Show Spaces for
+  a macOS Desktop switch or a screen change, a follow paid after it
+  included, under `rebasingLastSwitch`, since neither is a switch to
+  revert (`LastSwitchDesktopTests`, `LastSwitchScreenTests`).
 - Layout algorithms are **pure functions** over that flat array —
   keep them actor-free and unit-testable; no AX or AppKit calls.
 - Display **bounds** reach layout only through
