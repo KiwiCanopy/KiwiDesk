@@ -178,6 +178,22 @@ struct DesktopStampingTests {
         )
     }
 
+    /// A settle reads ahead of the choice, which mints (#3860). A
+    /// stamped reading there would leave the choice's own to judge a
+    /// write still landing.
+    @Test("a settle's reading writes no stamp")
+    func settleReadingStampsNothing() {
+        defer { reset() }
+        pin([space(1)])
+        let core = makeCore()
+        withBridge {
+            core.settlingReturns { #expect(Written.values.isEmpty) }
+            #expect(Written.values.isEmpty)
+            _ = core.stampedDesktopSnapshot()
+            #expect(Written.values.count == 1)
+        }
+    }
+
     /// The mirror: a stamp that DID land clears the attempt, so
     /// the Desktop is never marked unstampable.
     @Test("a stamp that lands is confirmed, not condemned")

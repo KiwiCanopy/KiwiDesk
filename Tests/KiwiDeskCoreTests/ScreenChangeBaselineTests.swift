@@ -1,0 +1,164 @@
+import CoreGraphics
+import Foundation
+import Testing
+
+@testable import KiwiDeskCore
+
+/// Which Desktops the next switch is judged against around a screen
+/// change (#3860): the ones the display report and the settle filed,
+/// never a profile apply's.
+@Suite("Screen change baseline (#3860)", .serialized)
+@MainActor
+struct ScreenChangeBaselineTests {
+    /// The LG is main on a Desktop of its own and shows `Code`; the
+    /// built-in shows `Comms`.
+    private func docked(_ desk: ReplugDesk) throws -> KiwiCore {
+        let core = try desk.undocked(on: "Code")
+        try desk.replug(core)
+        try desk.go(core, to: "Code")
+        #expect(core.state.workspaces.activeSpace(on: desk.lg.id) == "Code")
+        return core
+    }
+
+    private func current() throws -> DesktopKey {
+        try #require(NativeSpaces.desktopSnapshot().mainCurrentKey)
+    }
+
+    /// The user swipes the built-in, alone, to another Desktop.
+    private func swipe() {
+        let shown = NativeSpaces.spacesOverride?
+            .first { $0.displayUUID == "UUID-B" }
+        NativeSpaces.spacesOverride = [
+            authoritySpace(
+                shown?.id ?? 50,
+                display: "UUID-B",
+                identity: shown?.identity
+            ),
+            authoritySpace(161, display: "UUID-B", current: true),
+        ]
+    }
+
+    /// macOS sends no Desktop change on an unplug, so the report says
+    /// which Desktop the next swipe leaves.
+    @Test(
+        "a swipe ahead of an unplug's settle leaves the built-in's",
+        arguments: [false, true]
+    )
+    func swipeAheadOfTheSettle(loadsProfile: Bool) throws {
+        let desk = ReplugDesk(topology: .mainOwnDesktop)
+        defer { desk.reset() }
+        let core = try docked(desk)
+        let lgDesktop = try current()
+        desk.connect(docked: false)
+        let builtIn = try current()
+        core.handle(.displaysChanged([desk.builtIn]))
+        #expect(core.monitorSettlePending)
+        #expect(core.desktopMemory.virtualSpaces[lgDesktop] == "Code")
+        if loadsProfile {
+            core.execute("load_profile", args: [.string("Desk")])
+            #expect(!core.monitorSettlePending)
+        }
+        try desk.go(core, to: "Docs")
+        swipe()
+        core.handleDesktopChange()
+        #expect(core.desktopMemory.virtualSpaces[lgDesktop] == "Code")
+        #expect(core.desktopMemory.virtualSpaces[builtIn] == "Docs")
+    }
+
+    /// A hook runs inside the switch handler; its apply supersedes the
+    /// settle and leaves the handler's reading filed (#888).
+    @Test("a profile a hook loads mid-switch files no Desktops")
+    func hookLoadFilesNothing() throws {
+        let desk = ReplugDesk(topology: .mainOwnDesktop)
+        defer { desk.reset() }
+        let core = try docked(desk)
+        desk.connect(docked: false)
+        core.handle(.displaysChanged([desk.builtIn]))
+        swipe()
+        let arrived = try current()
+        var loaded = false
+        let sink = core.bus.addSink { event, _ in
+            guard event == .spaceChange, !loaded else { return }
+            loaded = true
+            // macOS has moved on before the hook's apply runs.
+            desk.connect(docked: false)
+            core.execute("load_profile", args: [.string("Desk")])
+        }
+        defer { core.bus.removeSink(sink) }
+        #expect(core.monitorSettlePending)
+        core.handleDesktopChange()
+        #expect(loaded)
+        #expect(!core.monitorSettlePending)
+        #expect(core.lastDesktop == arrived)
+    }
+
+    /// The choice takes time; a swipe landing in it keeps its own
+    /// notification, on both paths that choose.
+    @Test(
+        "a swipe during the profile choice stays a switch",
+        arguments: [false, true]
+    )
+    func swipeDuringTheChoice(sameCount: Bool) throws {
+        let desk = ReplugDesk(topology: .mainOwnDesktop)
+        defer { desk.reset() }
+        let core =
+            sameCount
+            ? try desk.undocked(on: "Code") : try docked(desk)
+        if sameCount {
+            // The LG alone, for the built-in alone: a swap.
+            desk.connect(docked: true)
+            NativeSpaces.spacesOverride = NativeSpaces.spacesOverride?
+                .filter { $0.displayUUID == "UUID-LG" }
+            core.handle(.displaysChanged([desk.lg]))
+        }
+        desk.connect(docked: false)
+        let before = NativeSpaces.desktopSnapshot()
+        let left = try current()
+        core.onNewScreenSetup = { _, _ in swipe() }
+        core.handle(.displaysChanged([desk.builtIn]))
+        if !sameCount { core.settleMonitorChange() }
+        #expect(core.desktopMemory.settledSpaces == before.currentSpaces)
+        let space = try #require(core.state.workspaces.activeSpace)
+        core.handleDesktopChange()
+        #expect(core.desktopMemory.virtualSpaces[left] == space)
+        #expect(core.state.workspaces.activeSpace != space)
+    }
+
+    /// macOS may move the Desktops after the report and send no
+    /// notification until the settle is past: the settle files what
+    /// it found, so that notification is no swipe.
+    @Test("the settle refreshes a reading the report took too early")
+    func settleRefreshesTheReport() throws {
+        let desk = ReplugDesk()
+        defer { desk.reset() }
+        let core = try desk.undocked(on: "Code")
+        desk.connect(docked: true)
+        let arrived = NativeSpaces.spacesOverride
+        // The LG is reported; its Desktops are not listed yet.
+        NativeSpaces.spacesOverride = arrived?
+            .filter { $0.displayUUID == "UUID-B" }
+        core.handle(.displaysChanged([desk.builtIn, desk.lg]))
+        NativeSpaces.spacesOverride = arrived
+        core.settleMonitorChange()
+        core.handleDesktopChange()
+        #expect(core.state.workspaces.activeSpace == "Code")
+        #expect(core.focusedWindowID == desk.window(of: "Code"))
+    }
+
+    /// The Desktop and its native Space move together, so a swipe
+    /// ahead of the settle files a sticky window under the Desktop
+    /// it really left (#1564).
+    @Test("the report files the Desktop with its Space")
+    func reportFilesTheCursorToo() throws {
+        let desk = ReplugDesk(topology: .mainOwnDesktop)
+        defer { desk.reset() }
+        let core = try docked(desk)
+        desk.connect(docked: false)
+        let reading = NativeSpaces.desktopSnapshot()
+        core.handle(.displaysChanged([desk.builtIn]))
+        #expect(core.lastDesktop == reading.mainCurrentKey)
+        #expect(
+            core.desktopMemory.lastDesktopSpace == reading.mainCurrentSpace
+        )
+    }
+}

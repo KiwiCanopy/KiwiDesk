@@ -1725,6 +1725,25 @@ reported screens at once and OWES the profile choice to
   screen-count change owes it, since a same-count swap hands the
   screen's number to a stand-in, and a twin's screen reads as
   connected while its twin is (#3496).
+- **Pick no Space from a Desktop reading while a returning screen is
+  unsettled (#3860).** macOS sends that reading about half a second
+  ahead of the display report (traced 2026-12-11, macOS 27.2),
+  while every Space still lays out on the old screens, so a pick
+  there avoids the Space the user is in. Ask the one
+  `desktopsRearranged(in:)` before an arm of `handleDesktopChange`
+  picks, files a departure or loads a profile, and show what a
+  returned screen remembers only once the Spaces are placed
+  (`showReturnedScreens`, after the profile choice). Read a gone
+  screen's UUID from `DesktopMemory.connectedScreens`, never from
+  macOS, which names none, and have a fixture answer nil for it too.
+  File the Desktops on screen only where a change is observed: boot,
+  a display report that changes the screens (`noteScreens`, since an
+  unplug sent no Desktop change in that trace), a Desktop switch, and
+  the settle, ahead of its profile choice (`settlingReturns`). A
+  profile apply never files them: a Lua hook can load a profile
+  inside the switch handler, which files its own reading
+  (`ScreenChangeBaselineTests`, `ReplugFocusTests`,
+  `ReplugAreaTests`).
 - **Ask `monitorSettlePending`, never the scheduler slot.**
 - **A fixture settles inline, never skips the step.**
   `makeTestCore` pins `timings.monitorSettleDelay` to nil, which

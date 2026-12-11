@@ -174,6 +174,15 @@ public struct DesktopSnapshot: Sendable {
         return NativeSpaces.isUserSpace(id, in: spaces)
     }
 
+    /// The Desktop each screen this reading names shows, by its
+    /// stamp; one without a stamp is absent.
+    var currentDesktops: [String: DesktopKey] {
+        currentSpaces.keys.reduce(into: [:]) {
+            guard let key = currentKey(on: $1), key.isIdentity else { return }
+            $0[$1] = key
+        }
+    }
+
     /// `currentSpaceIsUser` for every screen this reading names.
     var currentSpacesAreUser: [String: Bool] {
         Dictionary(

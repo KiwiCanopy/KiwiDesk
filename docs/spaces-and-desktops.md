@@ -225,6 +225,12 @@ plugging the screen back in puts them home. When the screen holding
 the focused window goes away, that window's Space becomes the one
 shown where the window lands.
 
+:::unreleased
+When you plug a screen in, the Space you are in stays the one shown
+and focused, on whichever screen it lands. Everywhere else, a screen
+that comes back shows what it showed before the unplug.
+:::
+
 The suggestion runs until an arrangement is kept: **Use** or
 **Copy…** in the [New Screen Setup
 window](user-guide.md#one-profile-on-every-screen-setup), a Save, or

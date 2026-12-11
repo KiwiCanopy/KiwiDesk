@@ -129,6 +129,8 @@ extension KiwiCore {
         // `isUser`, never the nil Desktop). Nil falls through to
         // the main arm, whose fullscreen branch stands down the
         // way it did before #888 (review, 2026-08-18).
+        noteReturning(in: snapshot)
+        let rearranged = desktopsRearranged(in: snapshot)
         let diff = switchedDisplays(in: snapshot)
         let changed = diff.changed
         let secondarySwitch = Self.isSecondarySwitch(
@@ -147,7 +149,9 @@ extension KiwiCore {
         // ARRIVED on it, and re-deriving it from a number in the
         // topology we have already left is the renumber #1147
         // closes.
-        if let leaving = lastDesktop, leaving != key,
+        //
+        // Around a returning screen no Desktop was left (#3860).
+        if !rearranged, let leaving = lastDesktop, leaving != key,
             let active = state.workspaces.activeSpace
         {
             rememberDeparture(of: active, leaving: leaving, in: snapshot)
@@ -155,7 +159,9 @@ extension KiwiCore {
         lastDesktop = key
         desktopMemory.lastDesktopSpace = snapshot.mainCurrentSpace
         var loaded: String?
-        if secondarySwitch {
+        if rearranged {
+            updateBars()
+        } else if secondarySwitch {
             // A secondary display's Desktop switched: the
             // binding authority is unmoved, so the PROFILE stands
             // down. The Space that display shows does not —
@@ -251,37 +257,9 @@ extension KiwiCore {
     /// (`ReachFilingOrderSeamTests`).
     func fileDisplaySpaces(in snapshot: DesktopSnapshot) {
         desktopMemory.lastDisplaySpaces = snapshot.currentSpaces
-    }
-
-    /// Whether this switch belongs to a secondary display: the
-    /// authority is a live Desktop that did not move, and some
-    /// display OTHER than the main one changed its Space.
-    ///
-    /// A pure decision, so it is assertable without a
-    /// WindowServer (`SecondarySwitchTests`) — the arm it gates
-    /// force-retiles, and a retile is only observable on a host
-    /// with a screen.
-    ///
-    /// **`authority != nil` is the load-bearing clause.** A nil
-    /// authority is satisfied by a main display on a
-    /// fullscreen/system space AND by SkyLight being unavailable,
-    /// which is the conflation #670 bans deciding on
-    /// (state-and-layout.md: the fullscreen verdict is `isUser`,
-    /// never the nil Desktop). Without it, a
-    /// fullscreen main display took this arm and force-retiled
-    /// where the pre-#888 handler — and `desktopSettle` —
-    /// deliberately stand down, and a host without SkyLight
-    /// force-retiled on every switch (review, 2026-08-18).
-    static func isSecondarySwitch(
-        authority: DesktopKey?,
-        lastAuthority: DesktopKey?,
-        changed: [String],
-        mainUUID: String?
-    ) -> Bool {
-        guard let authority, authority == lastAuthority else {
-            return false
+        if desktopMemory.settledSpaces != snapshot.currentSpaces {
+            desktopMemory.settledSpaces = nil
         }
-        return changed.contains { $0 != mainUUID }
     }
 
     /// The display UUIDs whose current Space differs from the
@@ -292,7 +270,7 @@ extension KiwiCore {
     func switchedDisplays(
         in snapshot: DesktopSnapshot
     ) -> DisplaySwitch {
-        let previous = desktopMemory.lastDisplaySpaces
+        let previous = desktopMemory.filedSpaces
         return DisplaySwitch(
             changed: snapshot.currentSpaces
                 .filter { $0.value != previous[$0.key] }

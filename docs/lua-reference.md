@@ -10452,6 +10452,17 @@ When the screen of the focused window is unplugged, that window's
 Space becomes the active Space on the screen it lands on, unless you
 click or a command moves the focus before the change settles.
 
+:::unreleased
+When a screen connects, the active Space stays active on whichever
+screen it lands on. A screen that comes back shows the Spaces it
+showed before the unplug in every other area, unless you click or a
+command moves the focus before the change settles. A Desktop binding
+still decides which profile loads. An active Space that profile does
+not name is held while it has windows, and the screen shows one of the
+profile's own. Where the profile puts the focused window back in
+another of its Spaces, that Space becomes the active one.
+:::
+
 Pins of the suggestion take a whole screen. `save_profile`, a
 Settings Save, the New Screen Setup window's Use, or moving a setup
 of that count to the profile on the Profiles page stores the

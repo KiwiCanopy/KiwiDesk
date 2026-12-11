@@ -8245,6 +8245,19 @@ identical-monitors ambiguity (#734) gets the same answer as its
 existing Monitors row — the main screen is unambiguous at the
 CoreGraphics level, so no new machinery. (#8, #888)
 
+**A screen that comes back is no swipe** (#3860, owner 2026-12-11).
+macOS rearranges the Desktops on a replug, so the pick for a Desktop
+never visited, which avoids every Space on screen, would avoid the
+one Space the user is in. The Space in front stays in front, wherever
+it lands, as focus follows the window on an unplug. A restored window
+position and a held Space going home outrank it. The cost: a swipe
+made in the second before KiwiDesk has settled on the new screens
+cannot be told from macOS's own rearranging, and keeps the Space too. And a
+Desktop switch settling at the moment the report changes the main
+screen's Desktop skips its settle: the arrival sweep, the sticky
+re-carry and the refocus wait for the next pass, and the screen
+change's own retile draws.
+
 **Profiles may override *behavior* settings, never *routing*
 ones.** A profile owns tiling, and may also carry a sparse
 override of a global setting that shapes how KiwiDesk
