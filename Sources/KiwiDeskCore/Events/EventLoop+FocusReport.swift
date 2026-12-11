@@ -218,12 +218,15 @@ extension EventLoop {
 
     /// Whether KiwiDesk commanded a focus after `requested`: a
     /// report asked before it describes a state the command
-    /// superseded, and the command's own echo follows (#1088).
+    /// superseded, and the command's own echo follows (#1088). The
+    /// desktop taking the key supersedes one alike (#3861), and no
+    /// other reader of a commanded focus may see that.
     func focusCommanded(since requested: ContinuousClock.Instant)
         -> Bool
     {
-        guard let commanded = lastCommandedFocus else { return false }
-        return requested < commanded
+        [lastCommandedFocus, desktopTookKey].contains {
+            $0.map { requested < $0 } ?? false
+        }
     }
 
     /// Whether `pid` is the app macOS activated last. Before any

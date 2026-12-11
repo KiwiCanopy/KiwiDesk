@@ -16,7 +16,7 @@ extension AXHelper {
         }
         guard error == .success, let value,
             CFGetTypeID(value) == AXUIElementGetTypeID()
-        else { return error == .noValue ? .desktop : .unanswered }
+        else { return error == .noValue ? .nothing : .unanswered }
         let element = value as! AXUIElement
         if let id = windowID(of: element) { return .window(id.raw) }
         let role = attribute(element, kAXRoleAttribute, as: String.self)
@@ -26,14 +26,18 @@ extension AXHelper {
 
     /// Makes a window its app's main window, with no raise and no
     /// activation, so an app in the background takes the key there
-    /// the next time it comes forward (#3848).
-    static func makeMain(_ element: AXUIElement) {
-        WorkMeter.shared.ax {
+    /// the next time it comes forward (#3848). False where it wrote
+    /// nothing: a window that is minimized, or did not say.
+    static func makeMainUnlessMinimized(_ element: AXUIElement) -> Bool {
+        guard
+            attribute(element, kAXMinimizedAttribute, as: Bool.self) == false
+        else { return false }
+        return WorkMeter.shared.ax {
             AXUIElementSetAttributeValue(
                 element,
                 kAXMainAttribute as CFString,
                 kCFBooleanTrue
-            )
+            ) == .success
         }
     }
 }

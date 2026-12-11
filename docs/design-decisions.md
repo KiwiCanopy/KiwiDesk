@@ -2920,8 +2920,9 @@ comes forward, so a ⌘Tab to Finder dropped here would never be
 reported again and would leave the user stuck. The dropping therefore
 ends as soon as the desktop is seen to hold the keyboard, usually
 within a tenth of a second, and as soon as the user brings another app
-forward. Where KiwiDesk had to activate Finder instead, nothing proves
-the first, so the second or another app coming forward ends it. Asking
+forward. Where KiwiDesk had to activate Finder instead, nothing shows
+that the desktop holds the keyboard, so only the second running out or
+another app coming forward ends it. Asking
 Finder again at the second's end was ruled out: Finder names the window
 that activation itself gave the keyboard to, and nothing says the user
 asked for it. Nor is an app that does not answer proof of anything: the
@@ -2933,17 +2934,19 @@ Activating Finder gives the keyboard to whichever window Finder last
 used, a hidden one included, so typing on an empty Space could rename
 or open a file nobody saw. macOS has no public call that focuses the
 desktop, so KiwiDesk names the screen's desktop window through
-SkyLight, checks that the keyboard went there, and activates Finder
-where it did not.
+SkyLight and checks that the keyboard went there. Where it did not,
+activating Finder stays the fallback, under its old limits
+([accepted limitations](accepted-limitations.md)).
 
-Finder keeps the desktop as its key
-window after that, so once the user goes to another app KiwiDesk gives
-the key back to the Finder window that had it, and ⌘Tab to Finder goes
-there as before.
+Finder keeps the desktop as its key window after that. So once the
+user goes to another app, KiwiDesk gives the key back to the Finder
+window that had it, unless that window is gone or minimized, and
+⌘Tab to Finder goes there as before. Both steps move Finder's key
+window, so one of them waits for the other.
 
-An invisible window of KiwiDesk's own was ruled out:
-only one window holds the keyboard, and ⌘Tab back to the app the user
-left would go through KiwiDesk.
+An invisible window of KiwiDesk's own, one for all or one per area,
+was ruled out: only one window can hold the keyboard, and a ⌘Tab back
+to the app the user left could go unnoticed.
 :::
 
 ### Windows KiwiDesk moves on its own wait for your hand to rest (#804)
@@ -3720,9 +3723,8 @@ is in front (#1281); every other own window, a dialog or the tour,
 stands hover down.
 
 It always RAISES. Focus without a raise needs a private event
-path no public API offers — one KiwiDesk takes for the desktop alone,
-which no raise can bring forward (#3848) — and a hover focus goes
-through the focus command like any other, so its report is our intent rather
+path no public API offers, and a hover focus goes through the
+focus command like any other, so its report is our intent rather
 than a clickless focus the #1161 distrust bounces, and it records
 the raise flight the `focus` verb does (#1812). A focus that
 would move any window of the Space — a scrolling pan under a
@@ -3735,6 +3737,13 @@ the settle after a Desktop switch is dropped, as a click's
 display follow is. The setting lives beside `mouse.follows_focus`
 and shares its per-profile scope
 ([accepted limitations](accepted-limitations.md)).
+
+:::unreleased
+KiwiDesk does take such a private path to focus the desktop on an
+empty Space ([#3848](https://github.com/KiwiCanopy/KiwiDesk/issues/3848)).
+That is no reason to use it here: the desktop cannot be raised, and
+a window can.
+:::
 
 
 ### Layout and resize behavior

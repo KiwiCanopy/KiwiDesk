@@ -190,6 +190,7 @@ public final class EventLoop {
     /// follows (#1088). The report-reacting re-asserts write no
     /// stamp by ruling (input-and-animation.md).
     var lastCommandedFocus: ContinuousClock.Instant?
+    var desktopTookKey: ContinuousClock.Instant?
     public internal(set) var isRunning = false
 
     /// The chunked boot pass's queue, counters and per-app budget

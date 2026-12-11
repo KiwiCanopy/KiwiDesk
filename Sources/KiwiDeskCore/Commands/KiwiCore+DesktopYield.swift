@@ -11,22 +11,15 @@ final class DesktopYield {
         let at: Date
     }
 
-    /// Focuses the desktop and answers the app that owns it, or nil
-    /// where it stood down. nil in unit tests; `start()` wires it.
+    /// Focuses the desktop and answers the app it activated, or nil
+    /// where it stood down or stamps each step itself. nil in unit
+    /// tests; `start()` wires it.
     var focus: (@MainActor () -> pid_t?)?
     /// The last hand-over. Never ends by its report, as no echo
     /// ledger does (#689): by age, or by one of the two enders below.
     fileprivate(set) var echo: Echo?
-    /// Counts the hand-overs, so a give-back sees a newer one.
-    fileprivate(set) var handed = 0
-    /// The window the desktop took the key from, owed to its app once
-    /// the user leaves it (`KiwiCore+DesktopKeyReturn`).
-    var taken: DesktopKeyTaken?
     /// nil in unit tests; `start()` wires it.
-    var giveBack: DesktopKeyReturn?
-    /// The give-back under way. Never cleared, so it says nothing
-    /// about whether one is.
-    var returning: Task<Void, Never>?
+    var giveBack: DesktopKeyHandOver.Return?
     let handOver = DesktopKeyHandOver()
 }
 
@@ -46,17 +39,24 @@ extension KiwiCore {
     }
 
     private func stampDesktopYield(_ pid: pid_t) {
-        noteOwnActivation(pid)
+        noteDesktopActivation(pid)
         desktopYield.echo = .init(pid: pid, at: wallClock())
-        desktopYield.handed += 1
+    }
+
+    /// A hand-over ended ahead of the front switch, so the next report
+    /// and the next landing are the user's.
+    func desktopYieldUnsent() {
+        desktopYield.echo = nil
+        forgetDesktopActivation()
     }
 
     /// The desktop holds the key, so a report from here on is a pick
     /// of the user's (#3861). One still being read is not: it was
-    /// asked ahead of this, as ahead of any commanded focus (#1088).
+    /// asked ahead of this. No commanded focus: a debt that one ends
+    /// stands (#1088).
     func desktopTookKey() {
         desktopYield.echo = nil
-        eventLoop.lastCommandedFocus = .now
+        eventLoop.desktopTookKey = .now
     }
 
     /// Another app came forward by the user's own act, so the desktop
@@ -65,28 +65,9 @@ extension KiwiCore {
     /// good (#3861). A late landing of our own raise ends nothing.
     func endDesktopYield(leftFor pid: pid_t, now: Date) {
         guard let echo = desktopYield.echo, echo.pid != pid,
-            !broughtForward(appOf: pid, before: echo.at, now: now)
+            !raisedAhead(pid, of: echo.at, now: now)
         else { return }
         desktopYield.echo = nil
-    }
-
-    /// Whether KiwiDesk raised a window of `pid` just ahead of the
-    /// hand-over, for the focus or for the stacking order: both can
-    /// bring its app forward late. A raise behind it is the user's.
-    private func broughtForward(
-        appOf pid: pid_t,
-        before handed: Date,
-        now: Date
-    ) -> Bool {
-        let raised = selfRaiseStamps.filter {
-            freshSelfRaise($0.key, now: now)
-        }
-        let stacked = zOrderRaiseEchoes.filter {
-            now.timeIntervalSince($0.value) < Self.zOrderRaiseEchoWindow
-        }
-        return (Array(raised) + Array(stacked)).contains {
-            $0.value <= handed && state.windows[$0.key]?.pid == pid
-        }
     }
 
     /// Drops the desktop app's report for a window off the active
@@ -113,8 +94,8 @@ extension KiwiCore {
     }
 
     /// Focuses the active Space's screen's desktop, and answers the
-    /// app that owns it (#446, #3848). The key lands a moment later;
-    /// nil where nothing was handed over.
+    /// app it activated (#446, #3848). The hand-over answers nil: its
+    /// key lands a moment later, and it stamps each step.
     func focusDesktop() -> pid_t? {
         guard
             let finder = NSRunningApplication.runningApplications(
@@ -126,20 +107,23 @@ extension KiwiCore {
             return activateGated(finder) ? pid : nil
         }
         let anchor = focusedWindowID
+        let began = wallClock()
         desktopYield.handOver.run(
             app: pid,
             machine: machine,
-            standing: { [weak self] in self?.focusedWindowID == anchor },
-            onTaken: { [weak self] window in
-                self?.desktopYield.taken = window.map {
-                    .init(pid: pid, window: WindowID($0))
-                }
-            },
-            onSent: { [weak self] in self?.stampDesktopYield(pid) },
-            onLanded: { [weak self] in self?.desktopTookKey() },
-            onLog: { [weak self] in self?.onLog($0) }
+            hooks: .init(
+                standing: { [weak self] in self?.focusedWindowID == anchor },
+                raised: { [weak self] front in
+                    guard let self else { return false }
+                    return raisedAhead(front, of: began, now: wallClock())
+                },
+                onSent: { [weak self] in self?.stampDesktopYield(pid) },
+                onUnsent: { [weak self] in self?.desktopYieldUnsent() },
+                onLanded: { [weak self] in self?.desktopTookKey() },
+                log: { [weak self] in self?.onLog($0) }
+            )
         )
-        return pid
+        return nil
     }
 
     /// The public fallback: Finder comes forward unless that could
@@ -151,7 +135,7 @@ extension KiwiCore {
             onLog("focus: Finder could switch Desktops, left alone")
             return false
         }
-        noteOwnActivation(finder.processIdentifier)
+        noteDesktopActivation(finder.processIdentifier)
         finder.activate()
         return true
     }
@@ -193,7 +177,7 @@ extension KiwiCore {
             bringForward: {
                 SkyLight.bringForward(serial, keying: desktop)
             },
-            activate: { [weak self] in _ = self?.activateGated(finder) },
+            activate: { [weak self] in self?.activateGated(finder) ?? false },
             front: { [weak self] in self?.frontmostPIDProvider?() },
             sleep: { try? await Task.sleep(for: $0) }
         )

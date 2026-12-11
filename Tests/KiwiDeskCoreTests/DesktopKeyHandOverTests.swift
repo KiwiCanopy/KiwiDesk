@@ -23,7 +23,9 @@ struct DesktopKeyHandOverTests {
         var takesOn: Int? = 1
         var attempts = 0
         var landed = 0
-        var taken: [CGWindowID?] = []
+        var ours: Set<pid_t> = []
+        var activates = true
+        var onRead: () -> Void = {}
         var comesForward = true
         var onSleep: (Int) -> Void = { _ in }
         private var sleeps = 0
@@ -42,7 +44,10 @@ struct DesktopKeyHandOverTests {
 
     private func machine(_ desk: Desk) -> DesktopKeyHandOver.Machine {
         .init(
-            key: { _ in desk.key },
+            key: { _ in
+                desk.onRead()
+                return desk.key
+            },
             release: { desk.steps.append("release \($0)") },
             take: {
                 desk.steps.append($0.map { "back \($0)" } ?? "take")
@@ -53,24 +58,46 @@ struct DesktopKeyHandOverTests {
                 if desk.comesForward { desk.front = Self.finder }
                 if desk.attempts == desk.takesOn { desk.key = .desktop }
             },
-            activate: { desk.steps.append("activate") },
+            activate: {
+                desk.steps.append("activate")
+                return desk.activates
+            },
             front: { desk.front },
             sleep: { desk.slept($0) }
         )
     }
 
-    @discardableResult
-    private func run(_ desk: Desk) async -> Int {
-        let handOver = DesktopKeyHandOver()
-        var sent = 0
+    private func start(
+        _ desk: Desk,
+        on handOver: DesktopKeyHandOver,
+        sent: @escaping @MainActor () -> Void = {},
+        unsent: @escaping @MainActor () -> Void = {}
+    ) {
         handOver.run(
             app: Self.finder,
             machine: machine(desk),
-            standing: { desk.standing },
-            onTaken: { desk.taken.append($0) },
-            onSent: { sent += 1 },
-            onLanded: { desk.landed += 1 },
-            onLog: { _ in }
+            hooks: .init(
+                standing: { desk.standing },
+                raised: { desk.ours.contains($0) },
+                onSent: sent,
+                onUnsent: unsent,
+                onLanded: { desk.landed += 1 },
+                log: { _ in }
+            )
+        )
+    }
+
+    @discardableResult
+    private func run(
+        _ desk: Desk,
+        on handOver: DesktopKeyHandOver = .init()
+    ) async -> Int {
+        var sent = 0
+        start(
+            desk,
+            on: handOver,
+            sent: { sent += 1 },
+            unsent: { sent = 0 }
         )
         await handOver.task?.value
         return sent
@@ -102,9 +129,12 @@ struct DesktopKeyHandOverTests {
         let desk = Desk(front: Self.app, key: .window(Self.parked))
         desk.takesOn = 2
         let sent = await run(desk)
-        #expect(desk.steps.filter { $0 == "front" }.count == 2)
-        #expect(desk.steps.contains("sleep 60.0"))
-        #expect(!desk.steps.contains("activate"))
+        #expect(
+            desk.steps == [
+                "release 7", "sleep 20.0", "take", "front", "sleep 60.0",
+                "release 7", "sleep 60.0", "take", "front", "sleep 60.0",
+            ]
+        )
         #expect(sent == 2)
     }
 
@@ -133,15 +163,55 @@ struct DesktopKeyHandOverTests {
 
     /// Finder is owed the window back once the user leaves it, save
     /// where the hand-over gave it back itself.
-    @Test(
-        "The window that gave the key up is named",
-        arguments: [true, false]
-    )
-    func takenIsNamed(standing: Bool) async {
+    @Test("The window that gave the key up is owed", arguments: [true, false])
+    func takenIsOwed(standing: Bool) async {
         let desk = Desk(front: Self.app, key: .window(Self.parked))
         if !standing { desk.onSleep = { _ in desk.standing = false } }
+        let handOver = DesktopKeyHandOver()
+        await run(desk, on: handOver)
+        let owed = DesktopKeyHandOver.Owed(
+            app: Self.finder,
+            window: WindowID(Self.parked)
+        )
+        #expect(handOver.owed == (standing ? owed : nil))
+    }
+
+    /// The release worked and the take did not.
+    @Test("An app that names nothing has not taken the key")
+    func nothingIsNoLanding() async {
+        let desk = Desk(front: Self.app, key: .nothing)
+        desk.takesOn = nil
         await run(desk)
-        #expect(desk.taken == (standing ? [Self.parked] : [Self.parked, nil]))
+        #expect(desk.landed == 0)
+        #expect(desk.steps.last == "activate")
+    }
+
+    @Test("A fallback that stood down is no hand-over")
+    func refusedFallbackSendsNothing() async {
+        let desk = Desk(front: Self.app, key: .window(Self.parked))
+        desk.takesOn = nil
+        desk.activates = false
+        #expect(await run(desk) == 2)
+    }
+
+    /// A raise ahead of the hand-over activates its app late.
+    @Test("KiwiDesk's own late landing does not end it")
+    func ownLandingIsOverruled() async {
+        let desk = Desk(front: Self.app, key: .window(Self.parked))
+        desk.ours = [900_003]
+        desk.onSleep = { if $0 == 1 { desk.front = 900_003 } }
+        await run(desk)
+        #expect(desk.landed == 1)
+    }
+
+    /// The window they chose there keeps the key.
+    @Test("A switch to the app itself ahead of it is the user's")
+    func pickAheadWins() async {
+        let desk = Desk(front: Self.app, key: .window(Self.parked))
+        desk.onRead = { desk.front = Self.finder }
+        let sent = await run(desk)
+        #expect(desk.steps.isEmpty)
+        #expect(sent == 0)
     }
 
     /// A timeout is no proof, and an activation would hand the key to
@@ -208,22 +278,25 @@ struct DesktopKeyHandOverTests {
         let first = Desk(front: Self.app, key: .window(Self.parked))
         let second = Desk(front: Self.app, key: .desktop)
         let handOver = DesktopKeyHandOver()
-        for desk in [first, second] {
-            handOver.run(
-                app: Self.finder,
-                machine: machine(desk),
-                standing: { true },
-                onTaken: { _ in },
-                onSent: {},
-                onLanded: {},
-                onLog: { _ in }
-            )
-            if desk === first { continue }
-            await handOver.task?.value
-        }
-        for _ in 0..<10 { await Task.yield() }
+        start(first, on: handOver)
+        await run(second, on: handOver)
         #expect(first.steps.isEmpty)
         #expect(second.steps == ["front", "sleep 60.0"])
+    }
+
+    /// The newer one wants the window released, and owes it the key.
+    @Test("One replaced inside its gap gives nothing back")
+    func replacedInTheGap() async {
+        let first = Desk(front: Self.app, key: .window(Self.parked))
+        let second = Desk(front: Self.app, key: .nothing)
+        let handOver = DesktopKeyHandOver()
+        first.onSleep = { _ in start(second, on: handOver) }
+        await run(first, on: handOver)
+        await handOver.task?.value
+        #expect(first.steps == ["release 7", "sleep 20.0"])
+        #expect(second.steps == ["front", "sleep 60.0"])
+        #expect(second.landed == 1)
+        #expect(handOver.owed?.window == WindowID(Self.parked))
     }
 
     @Test("The records name their window and kind")

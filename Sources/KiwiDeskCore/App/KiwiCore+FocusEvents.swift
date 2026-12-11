@@ -251,6 +251,7 @@ extension KiwiCore {
         {
             noteNewerKey(id)
         }
+        noteDesktopKeyPicked(id)
         let filedHere = payHiddenAppMove(focused: id)
         rememberHonoredFocus(id)
         // Ends a maximize, drawn by the one pass below (#2448).

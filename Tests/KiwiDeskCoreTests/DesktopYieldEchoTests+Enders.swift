@@ -36,6 +36,15 @@ extension DesktopYieldEchoTests {
         #expect(!core.eventLoop.focusCommanded(since: .now))
     }
 
+    /// Move here owes its focus from before the landing, and a landing
+    /// read as the user's own focus would drop it.
+    @Test("A landing is no commanded focus")
+    func landingIsNoCommand() throws {
+        let (core, _) = try makeCore()
+        core.desktopTookKey()
+        #expect(core.eventLoop.lastCommandedFocus == nil)
+    }
+
     @Test("A return to the desktop's app is honored")
     func returnIsHonored() throws {
         let (core, box) = try makeCore()
@@ -53,14 +62,15 @@ extension DesktopYieldEchoTests {
     /// The app of the Space left a moment ago may come forward late.
     @Test(
         "A late landing of our own raise ends nothing",
-        arguments: [false, true]
+        arguments: ["focus", "stacking", "lent", "activated"]
     )
-    func ownLandingKeepsTheEcho(stacking: Bool) throws {
+    func ownLandingKeepsTheEcho(raise: String) throws {
         let (core, box) = try makeCore()
-        if stacking {
-            core.zOrderRaiseEchoes[Self.tile] = box.now
-        } else {
-            core.stampSelfRaise(Self.tile, now: box.now)
+        switch raise {
+        case "focus": core.stampSelfRaise(Self.tile, now: box.now)
+        case "stacking": core.zOrderRaiseEchoes[Self.tile] = box.now
+        case "lent": core.raiseHandBack.lent[Self.app] = box.now
+        default: core.noteOwnActivation(Self.app)
         }
         core.execute("focus_space", args: [.string("2")])
         box.now += 0.1
@@ -83,5 +93,69 @@ extension DesktopYieldEchoTests {
         core.noteAppActivation(activation(of: Self.finder), now: box.now)
         report(Self.finderWindow, in: core, box)
         expectHonored(core, box)
+    }
+
+    /// The user's own pick of the desktop's app inside the gap.
+    @Test("A hand-over that brought nothing forward leaves no echo")
+    func unsentLeavesNoEcho() throws {
+        let (core, box) = try makeCore()
+        core.noteOwnActivation(Self.app)
+        core.execute("focus_space", args: [.string("2")])
+        #expect(core.raiseHandBack.activation?.pid == Self.finder)
+        core.desktopYieldUnsent()
+        #expect(core.raiseHandBack.activation?.pid == Self.app)
+        report(Self.finderWindow, in: core, box)
+        expectHonored(core, box)
+    }
+
+    private func owe(_ core: KiwiCore) -> DesktopKeyHandOver {
+        core.desktopYield.giveBack = .init(
+            key: { _ in .unanswered },
+            front: { Self.app },
+            makeMain: { _ in true }
+        )
+        core.desktopYield.handOver.owed = .init(
+            app: Self.finder,
+            window: Self.finderWindow
+        )
+        return core.desktopYield.handOver
+    }
+
+    @Test("Another app coming forward starts the give-back")
+    func leavingStartsTheGiveBack() throws {
+        let (core, box) = try makeCore()
+        let handOver = owe(core)
+        core.noteAppActivation(activation(of: Self.finder), now: box.now)
+        #expect(handOver.returning == nil)
+        core.noteAppActivation(activation(of: Self.app), now: box.now)
+        #expect(handOver.returning != nil)
+    }
+
+    @Test("A window gone meanwhile is owed nothing")
+    func goneWindowIsOwedNothing() throws {
+        let (core, box) = try makeCore()
+        let handOver = owe(core)
+        core.state.windows.remove(Self.finderWindow)
+        core.noteAppActivation(activation(of: Self.app), now: box.now)
+        #expect(handOver.owed == nil)
+        #expect(handOver.returning == nil)
+    }
+
+    @Test("A window of the desktop's app the user took ends the debt")
+    func pickEndsTheDebt() throws {
+        let (core, box) = try makeCore()
+        let handOver = owe(core)
+        report(Self.tile, in: core, box)
+        #expect(handOver.owed != nil)
+        report(Self.finderWindow, in: core, box)
+        #expect(handOver.owed == nil)
+    }
+
+    @Test("A native-tab switch carries the debt")
+    func debtFollowsRekey() throws {
+        let (core, _) = try makeCore()
+        let handOver = owe(core)
+        core.handle(.windowRekeyed(Self.finderWindow, WindowID(9)))
+        #expect(handOver.owed?.window == WindowID(9))
     }
 }

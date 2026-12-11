@@ -199,7 +199,8 @@ struct NotificationArmNeedleTests {
             in: "EventLoop+FocusReport.swift",
             under: "Events"
         )
-        #expect(staleness.contains("requested < commanded"))
+        #expect(staleness.contains("lastCommandedFocus, desktopTookKey"))
+        #expect(staleness.contains("requested < $0"))
         for (function, file) in [
             ("handleFocusedWindowChanged", "EventLoop+FocusReport.swift"),
             ("deliverActivationFocus", "EventLoop+ActivationFocus.swift"),

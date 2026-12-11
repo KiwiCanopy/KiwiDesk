@@ -19,7 +19,7 @@ struct RaiseHandBackSeamTests {
             in: "KiwiCore+DesktopYield.swift",
             under: "Commands"
         )
-        let note = try #require(yield.range(of: "noteOwnActivation("))
+        let note = try #require(yield.range(of: "noteDesktopActivation("))
         let go = try #require(yield.range(of: "finder.activate()"))
         #expect(note.lowerBound < go.lowerBound)
     }

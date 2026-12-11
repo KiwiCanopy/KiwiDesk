@@ -94,9 +94,9 @@ struct DesktopYieldEchoTests {
     }
 
     /// An observer for the tile's app, which the #292 preflight asks.
-    private func passPreflight(_ core: KiwiCore) throws {
-        core.eventLoop.observers[Self.app] = try #require(
-            AXApplicationObserver(pid: getpid())
+    private func passPreflight(_ core: KiwiCore) {
+        core.eventLoop.observers[Self.app] = AXApplicationObserver(
+            pid: getpid()
         )
     }
 
@@ -198,7 +198,7 @@ struct DesktopYieldEchoTests {
     @Test("A move that empties the Space owes the same drop")
     func moveDoor() throws {
         let (core, box) = try makeCore()
-        try passPreflight(core)
+        passPreflight(core)
         core.execute("move_to_space", args: [.string("4")])
         try #require(box.yields == 1)
         report(Self.finderWindow, in: core, box)
@@ -208,7 +208,7 @@ struct DesktopYieldEchoTests {
     @Test("Pocketing the last window owes the same drop")
     func pocketDoor() async throws {
         let (core, box) = try makeCore()
-        try passPreflight(core)
+        passPreflight(core)
         core.execute("toggle_pocket_window")
         core.execute("pocket")
         for _ in 0..<400 where box.yields == 0 {
