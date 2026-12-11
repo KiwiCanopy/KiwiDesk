@@ -162,14 +162,17 @@ extension DesktopYieldEchoTests {
         #expect(handOver.returning != nil)
     }
 
-    @Test("A window gone meanwhile is owed nothing")
-    func goneWindowIsOwedNothing() throws {
+    /// A hand-over in its gap may have let an untracked window go, and
+    /// its restore reads the debt.
+    @Test("A window gone meanwhile keeps its debt for the give-back")
+    func goneWindowKeepsTheDebt() async throws {
         let (core, box) = try makeCore()
         let handOver = owe(core)
         core.state.windows.remove(Self.finderWindow)
         core.noteAppActivation(activation(of: Self.app), now: box.now)
-        #expect(handOver.owed == nil)
-        #expect(handOver.returning == nil)
+        #expect(handOver.owed != nil)
+        #expect(handOver.returning != nil)
+        #expect(await !core.desktopKeyReturn().makeMain(Self.finderWindow))
     }
 
     @Test("A window of the desktop's app the user took ends the debt")

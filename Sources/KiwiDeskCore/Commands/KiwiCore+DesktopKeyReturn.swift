@@ -4,17 +4,14 @@ import Foundation
 /// When Finder's window gets back the key the desktop took (#3848).
 extension KiwiCore {
     /// Another app came forward, so the desktop's app is in the
-    /// background. A window no longer tracked, closed or on another
-    /// Desktop, is owed nothing.
+    /// background. A window closed or on another Desktop has no element
+    /// for `makeMain`. Never end its debt here: a hand-over in its gap
+    /// may have released it.
     func returnDesktopKey(leftFor pid: pid_t) {
         guard let machine = desktopYield.giveBack,
             let owed = desktopYield.handOver.owed,
             !owns(front: pid, pid: owed.app)
         else { return }
-        guard state.windows[owed.window] != nil else {
-            desktopYield.handOver.owed = nil
-            return
-        }
         desktopYield.handOver.giveBack(machine) { [weak self] in
             self?.onLog($0)
         }
