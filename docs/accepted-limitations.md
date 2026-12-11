@@ -772,7 +772,8 @@ from its own raise:
 - you switch to a window it is raising at that moment;
 - macOS has not reported your window when the raises end, and its app
   is the one in front as they began, or one KiwiDesk raised, focused
-  or brought forward within the last second.
+  or brought forward within the last second. A ⌘Tab just before the
+  raises begin, to an app slow to report its window, is such a case.
 
 Press ⌘Tab again, or click the window. Why:
 [design decisions](design-decisions.md#raise-echo-revert-state-only-and-a-click-is-provenance).
