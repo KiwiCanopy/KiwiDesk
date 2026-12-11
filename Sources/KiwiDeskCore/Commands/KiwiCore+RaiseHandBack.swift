@@ -36,8 +36,8 @@ final class RaiseHandBack {
     var activation: Activation?
     var baseline: Baseline?
     /// The apps whose windows a sequence raised, so lent the front, by
-    /// when. Kept here since a later sequence releases the z-order
-    /// stamp of a window an earlier one raised.
+    /// the sequence's end. Kept here since a later sequence releases
+    /// the z-order stamp of a window an earlier one raised.
     var lent: [pid_t: Date] = [:]
 }
 
@@ -60,14 +60,15 @@ extension KiwiCore {
     /// the report put the key on the anchor. A window just sent away
     /// re-reports by itself and is no focus the user took (#482).
     func noteNewerKey(_ id: WindowID) {
+        if id == focusedWindowID {
+            raiseHandBack.newerKey = nil
+            return
+        }
         guard !moveLatch.isLatched(id) else { return }
-        raiseHandBack.newerKey =
-            id == focusedWindowID
-            ? nil
-            : .init(
-                window: id,
-                activation: state.workspaces.activations
-            )
+        raiseHandBack.newerKey = .init(
+            window: id,
+            activation: state.workspaces.activations
+        )
     }
 
     /// Brings an app forward with no window to raise. The one door, so
@@ -157,10 +158,7 @@ extension KiwiCore {
     /// key, or a sticky visitor, which is the anchor itself by now.
     private func focusTaken(since anchor: WindowID) -> WindowID? {
         if let newerKey { return newerKey }
-        guard let live = focusedWindowID, live != anchor,
-            raiseHandBack.baseline?.anchor == anchor
-        else { return nil }
-        return live
+        return focusedWindowID == anchor ? nil : focusedWindowID
     }
 
     private func raiseLentFront(to front: pid_t) -> Bool {
@@ -174,18 +172,18 @@ extension KiwiCore {
         -> Bool
     {
         let now = wallClock()
-        let raised = selfRaiseStamps.keys.contains { id in
+        if let activation = raiseHandBack.activation,
+            now.timeIntervalSince(activation.at) < Self.selfRaiseEchoWindow,
+            owns(front: front, pid: activation.pid)
+        {
+            return activation.anchor != anchor
+        }
+        return selfRaiseStamps.keys.contains { id in
             freshSelfRaise(id, now: now)
                 && state.windows[id].map {
                     owns(front: front, pid: $0.pid)
                 } ?? false
         }
-        if raised { return true }
-        guard let activation = raiseHandBack.activation,
-            activation.anchor != anchor,
-            now.timeIntervalSince(activation.at) < Self.selfRaiseEchoWindow
-        else { return false }
-        return owns(front: front, pid: activation.pid)
     }
 
     /// Puts the trackers back where a dropped echo of a window in the

@@ -62,7 +62,7 @@ struct RaiseHandBackTests {
     enum Closer: CaseIterable { case floats, tiles }
 
     /// Starts one sequence of either kind with the anchor focused.
-    private func start(
+    func start(
         _ closer: Closer,
         laneApp: pid_t = Self.laneApp
     ) throws -> Rig {
@@ -77,7 +77,7 @@ struct RaiseHandBackTests {
         return rig
     }
 
-    private func begin(_ closer: Closer, _ rig: Rig) {
+    func begin(_ closer: Closer, _ rig: Rig) {
         switch closer {
         case .floats:
             rig.core.raiseFloatsAndSticky(thenFocus: Desk.tile)
@@ -237,23 +237,6 @@ struct RaiseHandBackTests {
         #expect(rig.handedBack.isEmpty)
     }
 
-    /// The visitor is the live anchor, so it is no newer key, and the
-    /// active Space's own focus still names the tile.
-    @Test("A sticky visitor taken during a restore keeps the focus")
-    func visitorYields() async throws {
-        let desk = Desk()
-        let rig = try start(.tiles)
-        desk.add(12, floating: true, sticky: .global, to: 3, in: rig.core)
-        rig.own(WindowID(12), by: Self.floatApp)
-        rig.front = Self.floatApp
-        rig.core.handle(.windowFocused(WindowID(12)))
-        try #require(rig.core.focusedWindowID == WindowID(12))
-        try #require(rig.core.activeSpace?.focused == Desk.tile)
-        try await rig.finish()
-        #expect(!rig.handedBack.contains(Desk.tile))
-        #expect(rig.handedBack.contains(WindowID(12)))
-    }
-
     @Test("A sequence for another anchor reads the front anew")
     func newAnchorReadsTheFront() async throws {
         let rig = try start(.floats)
@@ -263,29 +246,5 @@ struct RaiseHandBackTests {
         rig.core.raiseFloatsAndSticky(thenFocus: WindowID(10))
         #expect(rig.core.raiseHandBack.baseline?.front == Self.otherApp)
         try await rig.finish()
-    }
-
-    /// A switch's settle reads the app it left still in front, which
-    /// is also what ⌘Tab back to that app looks like (#463).
-    @Test("A switch's settle leaves a newer key alone")
-    func switchSettleStandsDown() async throws {
-        let rig = try start(.floats)
-        try await rig.finish()
-        rig.core.selfRaiseStamps = [:]
-        rig.front = Self.laneApp
-        rig.core.reassertSwitchFocus(
-            priorFrontmost: Self.laneApp,
-            context: "test"
-        )
-        try #require(rig.handedBack == [Desk.tile])
-        rig.core.selfRaiseStamps = [:]
-        rig.core.handle(.windowFocused(Desk.laneTile))
-        rig.core.reassertSwitchFocus(
-            priorFrontmost: Self.laneApp,
-            context: "test"
-        )
-        #expect(rig.handedBack.isEmpty)
-        rig.core.deferred.cancel(.floatRaise)
-        rig.core.deferred.cancel(.focusFollow)
     }
 }

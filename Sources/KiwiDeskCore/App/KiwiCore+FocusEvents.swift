@@ -248,7 +248,11 @@ extension KiwiCore {
                 + "before \(honoredBefore), "
                 + "selfEcho=\(selfEcho)"
         )
-        if !selfEcho || recentClickReached(id, now: now) {
+        // A click on the anchor ends the record; elsewhere its late
+        // echo may trail a newer command.
+        if !selfEcho
+            || (id == focusedWindowID && recentClickReached(id, now: now))
+        {
             noteNewerKey(id)
         }
         let filedHere = payHiddenAppMove(focused: id)

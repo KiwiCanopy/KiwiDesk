@@ -152,6 +152,31 @@ extension ShownAreaRaiseSequenceTests {
         #expect(core.newerKey == nil)
     }
 
+    /// The click's own raise reports twice, the second time behind a
+    /// `focus_space` made since.
+    @Test("A clicked window's late echo is no newer key")
+    func clickedEchoIsNoNewerKey() throws {
+        let (core, _) = try makeCore(stacking: [3, 1])
+        core.stampSelfRaise(Self.laneTile, now: core.wallClock())
+        core.lastLeftClick = (
+            core.wallClock(), CGPoint(x: 200, y: 200), Self.laneTile
+        )
+        core.handle(.windowFocused(Self.laneTile))
+        core.deferred.cancel(.focusFollow)
+        #expect(core.newerKey == nil)
+    }
+
+    @Test("A just moved window still ends the newer key as the anchor")
+    func latchedAnchorEndsTheKey() throws {
+        let (core, _) = try makeCore(stacking: [3, 1])
+        core.moveLatch.stamp(Self.tile)
+        core.handle(.windowFocused(Self.laneTile))
+        core.deferred.cancel(.focusFollow)
+        try #require(core.newerKey == Self.laneTile)
+        core.handle(.windowFocused(Self.tile))
+        #expect(core.raiseHandBack.newerKey == nil)
+    }
+
     /// Its app re-reports it where macOS dropped the origin's refocus,
     /// which the move's settle heals (#482).
     @Test("A window just sent away is no newer key")

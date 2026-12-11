@@ -1683,9 +1683,10 @@ editing here:
   own stand-down. `raiseVerdict(for:)` is the one judge of whose
   front it is; a new way for KiwiDesk to take the front joins it
   there (`RaiseHandBackTests`). Record `newerKey` only at the honored
-  tail of `handleWindowFocused`, never for a self-echo without a
-  click nor for a latched move (`ShownAreaRaiseSequenceTests` ▸
-  `selfEchoIsNoNewerKey`, `latchedReportIsNoNewerKey`); `focusWindow`
+  tail of `handleWindowFocused`, never for a self-echo, clicked or
+  not, nor for a latched move (`ShownAreaRaiseSequenceTests` ▸
+  `selfEchoIsNoNewerKey`, `clickedEchoIsNoNewerKey`,
+  `latchedReportIsNoNewerKey`); `focusWindow`
   clears it and a Space activation ends it. Never derive it from the
   `.focusFollow` slot, which a sticky or latched window never fills.
   A settle that re-raises the anchor asks it too
