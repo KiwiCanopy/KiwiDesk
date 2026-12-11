@@ -65,7 +65,11 @@ struct DesktopKeyReturnTests {
                 },
                 activate: { true },
                 front: { desk.front },
-                sleep: { _ in desk.onSleep() }
+                sleep: { _ in
+                    desk.onSleep()
+                    // A real gap suspends, so a give-back may run in it.
+                    for _ in 0..<8 { await Task.yield() }
+                }
             ),
             hooks: .init(
                 standing: { true },

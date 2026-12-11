@@ -33,6 +33,22 @@ extension DesktopKeyHandOverTests {
         #expect(handOver.owed?.window == WindowID(Self.parked))
     }
 
+    /// The newer one sends, so the report it brings is still ours.
+    @Test("One replaced inside its gap leaves its stamp to the newer")
+    func replacedKeepsTheStamp() async {
+        let first = Desk(front: Self.app, key: .window(Self.parked))
+        let second = Desk(front: Self.app, key: .nothing)
+        let handOver = DesktopKeyHandOver()
+        var unsent = 0
+        first.onSleep = { _ in start(second, on: handOver) }
+        start(first, on: handOver, unsent: { unsent += 1 })
+        let older = handOver.task
+        await older?.value
+        await handOver.task?.value
+        #expect(unsent == 0)
+        #expect(second.landed == 1)
+    }
+
     /// Back on a Space with windows before the newer one began.
     @Test("One that stands down gives back what the older released")
     func replacedThenLeft() async {
