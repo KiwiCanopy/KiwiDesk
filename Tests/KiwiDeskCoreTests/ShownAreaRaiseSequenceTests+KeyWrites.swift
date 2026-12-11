@@ -51,12 +51,17 @@ extension ShownAreaRaiseSequenceTests {
         let core = try coreWithAKey()
         let terminal = Self.pid + 5
         add(12, pid: terminal, to: space, in: core)
+        add(13, to: 2, in: core)
+        core.state.workspaces.stampFocus(WindowID(13), in: SpaceID(2))
         core.ignoredPanel.active = [terminal]
         core.handle(.windowFocused(WindowID(12)))
         try #require(core.ignoredPanel.active.isEmpty)
         #expect(core.activeSpace?.focused == Self.tile)
         #expect(core.state.workspaces.lastFocused == Self.laneTile)
         #expect(core.newerKey == Self.laneTile)
+        #expect(
+            core.state.workspaces[SpaceID(2)]?.focused == WindowID(13)
+        )
     }
 
     /// Window 10 sits in the active Space, 30 in another shown one, so
