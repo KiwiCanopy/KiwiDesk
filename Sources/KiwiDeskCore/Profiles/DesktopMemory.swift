@@ -188,7 +188,7 @@ final class DesktopMemory {
     var filedSpaces: [String: SkyLight.SpaceID] {
         settledSpaces ?? lastDisplaySpaces
     }
-    /// The Desktop each screen shows, under its key.
+    /// The Desktop each screen shows, under its stamp.
     var shownDesktops: [String: DesktopKey] = [:]
 
     /// The per-Desktop census (#1146) against the caller's one
@@ -282,6 +282,10 @@ final class DesktopMemory {
     /// Seeds display space readings from desktop snapshot at boot.
     func seed(_ snapshot: DesktopSnapshot) {
         lastDisplaySpaces = snapshot.currentSpaces
+        // A restarted session's screens and settle are gone (#3860).
+        returnedScreens = nil
+        connectedScreens = nil
+        settledSpaces = nil
         fileShown(snapshot)
     }
 }

@@ -96,8 +96,9 @@ extension KiwiCore {
                 // Owed: windows wait for the profile, bars re-home.
                 if monitorSettlePending { updateBars() }
             } else {
+                let returned = screensChanged ? takeReturnedScreens() : nil
                 handleScreenChange(announcing: priorDisplayCount == 0)
-                if screensChanged { payReturnedScreens() }
+                if let returned { showReturnedScreens(returned) }
                 emitMonitorChange()
             }
         case .windowFocused(let id):

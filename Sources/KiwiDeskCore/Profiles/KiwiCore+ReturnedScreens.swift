@@ -79,7 +79,9 @@ extension KiwiCore {
         guard let prior else { return false }
         let left = prior.filter { !now.values.contains($0.value) }
         for (display, uuid) in left {
-            guard let desktop = desktopMemory.shownDesktops[uuid]
+            // One still owed its memory shows the resolve's defaults.
+            guard desktopMemory.returnedScreens?.uuids.contains(uuid) != true,
+                let desktop = departedDesktop(of: uuid)
             else { continue }
             rememberLeaving(display, leaving: desktop)
         }
@@ -88,9 +90,22 @@ extension KiwiCore {
         return !left.isEmpty || !arrived.isEmpty
     }
 
+    /// The Desktop a gone screen showed, by its stamp alone: the
+    /// unplug renumbers the rest. A first visit's stamp is confirmed
+    /// by a later reading, so it is read again.
+    private func departedDesktop(of uuid: String) -> DesktopKey? {
+        if let filed = desktopMemory.shownDesktops[uuid] { return filed }
+        guard let native = desktopMemory.filedSpaces[uuid],
+            let key = desktopMemory.readDesktops().key(of: native),
+            key.isIdentity
+        else { return nil }
+        return key
+    }
+
     /// Ends the debt: the returned screens now connected, or none
     /// after a press or a commanded focus since, which chose what the
-    /// screens show.
+    /// screens show. Taken ahead of the profile choice, whose own
+    /// apply may focus.
     func takeReturnedScreens() -> Set<String> {
         guard let owed = desktopMemory.returnedScreens else { return [] }
         desktopMemory.returnedScreens = nil
@@ -99,12 +114,6 @@ extension KiwiCore {
             !eventLoop.focusCommanded(since: owed.at)
         else { return [] }
         return owed.uuids.intersection(displaysByUUID().keys)
-    }
-
-    /// A same-count change's whole payment; a settle takes the debt
-    /// ahead of its profile choice and shows it after.
-    func payReturnedScreens() {
-        showReturnedScreens(takeReturnedScreens())
     }
 
     /// Files the settled Desktops, then shows what each returned

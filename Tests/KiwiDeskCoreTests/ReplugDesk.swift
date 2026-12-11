@@ -99,6 +99,7 @@ struct ReplugDesk {
         }
         core.handleDesktopChange()
         core.desktopMemory.seed(NativeSpaces.desktopSnapshot())
+        core.handle(.displaysChanged([builtIn]))
         try go(core, to: space)
         return core
     }

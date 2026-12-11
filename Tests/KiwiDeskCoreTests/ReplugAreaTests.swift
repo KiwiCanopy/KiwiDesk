@@ -164,4 +164,61 @@ struct ReplugAreaTests {
         core.execute("load_profile", args: [.string("Desk")])
         #expect(core.desktopMemory.returnedScreens == nil)
     }
+
+    /// macOS reports in-between layouts (#1612): a screen that drops
+    /// again before its memory was shown files nothing over it.
+    @Test("a flapping replug keeps the memory")
+    func flapKeepsTheMemory() throws {
+        let desk = try desk()
+        defer { desk.reset() }
+        let core = try docked(desk)
+        for docked in [false, true, false, true] {
+            desk.connect(docked: docked)
+            core.handle(
+                .displaysChanged(
+                    docked ? [desk.builtIn, desk.lg] : [desk.builtIn]
+                )
+            )
+        }
+        core.settleMonitorChange()
+        #expect(shown(core, desk) == ["Code", "Browse"])
+    }
+
+    /// A first visit is filed by number until its stamp is confirmed,
+    /// and an unplug renumbers.
+    @Test("a Desktop stamped since is remembered by its stamp")
+    func lateStampIsRead() throws {
+        let desk = try desk()
+        defer { desk.reset() }
+        let core = try docked(desk)
+        let key = try #require(NativeSpaces.desktopSnapshot().mainCurrentKey)
+        NativeSpaces.spacesOverride = NativeSpaces.spacesOverride?.map {
+            authoritySpace($0.id, display: $0.displayUUID, current: true)
+        }
+        core.handleDesktopChange()
+        #expect(core.desktopMemory.shownDesktops.isEmpty)
+        try desk.go(core, to: "Comms")
+        desk.unplug(core)
+        #expect(core.desktopMemory.virtualSpaces[key] == SpaceID("Code"))
+        try desk.replug(core)
+        #expect(shown(core, desk) == ["Code", "Browse"])
+    }
+
+    /// Management can stop and start on one core.
+    @Test("a new session starts without the last one's screens")
+    func seedStartsClean() throws {
+        let desk = try desk()
+        defer { desk.reset() }
+        let core = try docked(desk)
+        #expect(core.desktopMemory.settledSpaces != nil)
+        #expect(core.desktopMemory.connectedScreens != nil)
+        core.desktopMemory.returnedScreens = ReturnedScreens(
+            uuids: ["UUID-LG"],
+            wallAt: core.wallClock()
+        )
+        core.desktopMemory.seed(NativeSpaces.desktopSnapshot())
+        #expect(core.desktopMemory.settledSpaces == nil)
+        #expect(core.desktopMemory.connectedScreens == nil)
+        #expect(core.desktopMemory.returnedScreens == nil)
+    }
 }
