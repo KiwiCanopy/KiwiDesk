@@ -1736,11 +1736,14 @@ reported screens at once and OWES the profile choice to
   (`showReturnedScreens`, after the profile choice). Read a gone
   screen's UUID from `DesktopMemory.connectedScreens`, never from
   macOS, which names none, and have a fixture answer nil for it too.
-  A path that settles a screen change files the Desktops it left
-  shown (`fileSettledDesktops`), since an unplug sent no Desktop
-  change in that trace, and files the reading taken ahead of the
-  profile choice (`settlingReturns`): one taken after it swallows a
-  swipe made meanwhile (`ReplugFocusTests`, `ReplugAreaTests`).
+  File the Desktops on screen only where a change is observed: boot,
+  a display report that changes the screens (`noteScreens`, since an
+  unplug sent no Desktop change in that trace), a Desktop switch, and
+  the settle, ahead of its profile choice (`settlingReturns`). A
+  profile apply never files them: a Lua hook can load a profile
+  inside the switch handler, which files its own reading
+  (`ScreenChangeBaselineTests`, `ReplugFocusTests`,
+  `ReplugAreaTests`).
 - **Ask `monitorSettlePending`, never the scheduler slot.**
 - **A fixture settles inline, never skips the step.**
   `makeTestCore` pins `timings.monitorSettleDelay` to nil, which

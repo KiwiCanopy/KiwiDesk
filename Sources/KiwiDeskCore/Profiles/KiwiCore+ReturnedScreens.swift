@@ -68,9 +68,11 @@ extension KiwiCore {
 
     /// Ahead of a display report's fold: each screen it drops files
     /// what it shows under the Desktop it was on, and each one it
-    /// brings is owed that memory. The UUIDs of the screens connected
-    /// are kept here, since macOS names no gone screen's. Returns
-    /// whether the set of screens changed; never at the first report.
+    /// brings is owed that memory. The Desktops left shown are filed
+    /// here, so a swipe ahead of the settle leaves one of them. The
+    /// UUIDs of the screens connected are kept here, since macOS names
+    /// no gone screen's. Returns whether the set of screens changed;
+    /// never at the first report.
     func noteScreens(for event: KiwiEvent) -> Bool {
         guard case .displaysChanged(let displays) = event else { return false }
         var now: [DisplayID: String] = [:]
@@ -79,27 +81,33 @@ extension KiwiCore {
         }
         let prior = desktopMemory.connectedScreens
         desktopMemory.connectedScreens = now
-        guard let prior else { return false }
+        guard let prior, Set(prior.values) != Set(now.values)
+        else { return false }
+        let reading = desktopMemory.readDesktops()
         let left = prior.filter { !now.values.contains($0.value) }
         for (display, uuid) in left {
             // One still owed its memory shows the resolve's defaults.
             guard desktopMemory.returnedScreens?.uuids.contains(uuid) != true,
-                let desktop = departedDesktop(of: uuid)
+                let desktop = departedDesktop(of: uuid, in: reading)
             else { continue }
             rememberLeaving(display, leaving: desktop)
         }
         let arrived = Set(now.values).subtracting(prior.values)
         if !arrived.isEmpty { oweReturnedScreens(arrived) }
-        return !left.isEmpty || !arrived.isEmpty
+        fileSettledDesktops(reading)
+        return true
     }
 
     /// The Desktop a gone screen showed, by its stamp alone: the
     /// unplug renumbers the rest. A first visit's stamp is confirmed
-    /// by a later reading, so it is read again.
-    private func departedDesktop(of uuid: String) -> DesktopKey? {
+    /// by a later reading, so `reading` answers for it.
+    private func departedDesktop(
+        of uuid: String,
+        in reading: DesktopSnapshot
+    ) -> DesktopKey? {
         if let filed = desktopMemory.shownDesktops[uuid] { return filed }
         guard let native = desktopMemory.filedSpaces[uuid],
-            let key = desktopMemory.readDesktops().key(of: native),
+            let key = reading.key(of: native),
             key.isIdentity
         else { return nil }
         return key
@@ -114,7 +122,9 @@ extension KiwiCore {
     ) {
         guard screensChanged else { return choice() }
         let returned = takeReturnedScreens()
-        let reading = stampedDesktopSnapshot()
+        // Unstamped: the choice mints, and a second stamped reading
+        // this close would judge a write still landing (#1147).
+        let reading = desktopMemory.readDesktops()
         choice()
         fileSettledDesktops(reading)
         showReturnedScreens(returned, in: reading)
@@ -165,7 +175,9 @@ extension KiwiCore {
         }
     }
 
-    /// The Desktops a screen change left shown, so a late Desktop
+    /// The Desktops a screen change left shown: filed at its report
+    /// and again at its settle, never by a profile apply, which may
+    /// run inside the switch handler (#888). With them a late Desktop
     /// notification repeating them moves nothing and the next swipe is
     /// judged against them, not the arrangement before.
     func fileSettledDesktops(_ reading: DesktopSnapshot) {

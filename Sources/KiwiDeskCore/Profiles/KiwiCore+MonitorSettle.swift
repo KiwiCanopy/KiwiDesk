@@ -75,12 +75,7 @@ extension KiwiCore {
         guard monitorSettlePending else { return }
         deferred.cancel(.monitorSettle)
         state.settling = SettlingReading()
-        // Only a debt files here: without one the caller may be the
-        // switch handler, which files its own reading (#888).
-        if desktopMemory.returnedScreens != nil {
-            desktopMemory.returnedScreens = nil
-            fileSettledDesktops(desktopMemory.readDesktops())
-        }
+        desktopMemory.returnedScreens = nil
         emitMonitorChange()
     }
 }

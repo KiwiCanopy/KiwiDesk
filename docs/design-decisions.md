@@ -8175,15 +8175,6 @@ Spaces ON. Shipping 1.0 with "change a macOS default" as
 standing advice and retracting it later would have been guidance
 churn.
 
-**A screen that comes back is no swipe** (#3860, owner 2026-12-11).
-macOS rearranges the Desktops on a replug, so the pick for a Desktop
-never visited, which avoids every Space on screen, would avoid the
-one Space the user is in. The Space in front stays in front, wherever
-it lands, as focus follows the window on an unplug. A restored window
-position and a held Space going home outrank it. The cost: a swipe
-made in the second before KiwiDesk has settled on the new screens
-cannot be told from macOS's own rearranging, and keeps the Space too.
-
 Two alternatives rejected. **Coordinated
 switching** (KiwiDesk switches all displays together so a global
 number stays well-defined) is drift-prone — one swipe on one
@@ -8198,6 +8189,15 @@ honest, documented, and cheaper than either machinery. The
 identical-monitors ambiguity (#734) gets the same answer as its
 existing Monitors row — the main screen is unambiguous at the
 CoreGraphics level, so no new machinery. (#8, #888)
+
+**A screen that comes back is no swipe** (#3860, owner 2026-12-11).
+macOS rearranges the Desktops on a replug, so the pick for a Desktop
+never visited, which avoids every Space on screen, would avoid the
+one Space the user is in. The Space in front stays in front, wherever
+it lands, as focus follows the window on an unplug. A restored window
+position and a held Space going home outrank it. The cost: a swipe
+made in the second before KiwiDesk has settled on the new screens
+cannot be told from macOS's own rearranging, and keeps the Space too.
 
 **Profiles may override *behavior* settings, never *routing*
 ones.** A profile owns tiling, and may also carry a sparse

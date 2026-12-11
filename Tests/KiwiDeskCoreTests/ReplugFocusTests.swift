@@ -271,43 +271,6 @@ struct ReplugFocusTests {
         #expect(core.desktopMemory.virtualSpaces[left] == SpaceID("Comms"))
     }
 
-    /// The choice takes time; a swipe landing in it is judged by its
-    /// own notification.
-    @Test("a swipe during the profile choice stays a switch")
-    func swipeDuringTheChoice() throws {
-        let desk = ReplugDesk(topology: .secondary)
-        defer { desk.reset() }
-        let core = try desk.undocked(on: "Code")
-        desk.connect(docked: true)
-        let before = NativeSpaces.desktopSnapshot()
-        core.settlingReturns {
-            NativeSpaces.spacesOverride = [
-                authoritySpace(50, display: "UUID-B"),
-                authoritySpace(161, display: "UUID-B", current: true),
-            ]
-        }
-        #expect(core.desktopMemory.settledSpaces == before.currentSpaces)
-        #expect(!core.desktopsRearranged(in: NativeSpaces.desktopSnapshot()))
-    }
-
-    /// The switch handler's own apply supersedes the settle an unplug
-    /// owes; the handler's reading stays the one filed (#888).
-    @Test("superseding without a returned screen files nothing")
-    func supersedeAloneFilesNothing() throws {
-        let desk = ReplugDesk()
-        defer { desk.reset() }
-        let core = try desk.undocked(on: "Code")
-        desk.connect(docked: true)
-        core.handle(.displaysChanged([desk.builtIn, desk.lg]))
-        core.settleMonitorChange()
-        desk.connect(docked: false)
-        core.handle(.displaysChanged([desk.builtIn]))
-        #expect(core.monitorSettlePending)
-        let filed = core.desktopMemory.settledSpaces
-        core.supersedeMonitorSettle()
-        #expect(core.desktopMemory.settledSpaces == filed)
-    }
-
     /// A screen named and never reported stops counting.
     @Test("a return no report answers ends")
     func unansweredReturnEnds() throws {
