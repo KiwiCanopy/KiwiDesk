@@ -257,6 +257,20 @@ struct ReplugFocusTests {
         #expect(core.state.workspaces.activeSpace == SpaceID("Browse"))
     }
 
+    /// The LG brings a Desktop of its own and becomes main, so the main
+    /// screen's Desktop changes with nobody leaving the old one.
+    @Test("a replug files no departure")
+    func replugIsNoDeparture() throws {
+        let desk = ReplugDesk(topology: .mainOwnDesktop)
+        defer { desk.reset() }
+        let core = try desk.undocked(on: "Code")
+        let left = try #require(core.lastDesktop)
+        core.desktopMemory.virtualSpaces[left] = SpaceID("Comms")
+        try desk.replug(core)
+        #expect(core.lastDesktop != left)
+        #expect(core.desktopMemory.virtualSpaces[left] == SpaceID("Comms"))
+    }
+
     /// A screen named and never reported stops counting.
     @Test("a return no report answers ends")
     func unansweredReturnEnds() throws {
