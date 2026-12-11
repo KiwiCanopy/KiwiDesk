@@ -110,6 +110,7 @@ struct StickyReachOverrideTests {
         core.handle(.windowHidden(id))
         core.handle(.windowCreated(window))
         #expect(core.state.stickyReachOverrides[id] == false)
+        core.desktopMemory.readWindowSpace = { _ in .gone }
         core.handle(.windowDestroyed(id, wasMinimized: false))
         core.handle(.windowCreated(window))
         #expect(core.state.stickyReachOverrides[id] == nil)

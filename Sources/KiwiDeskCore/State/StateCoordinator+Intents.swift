@@ -27,7 +27,8 @@ extension StateCoordinator {
 
     /// Floats a window as the user's choice, or clears that choice
     /// and tiles it (#1810). A Tile also forgets the window's
-    /// reopen memory, so nothing brings the float back.
+    /// reopen memory, so nothing brings the float back; one that
+    /// returned under its own id has none (#3846).
     public mutating func setFloating(
         _ id: WindowID,
         _ floating: Bool
@@ -40,7 +41,9 @@ extension StateCoordinator {
             userFloated.insert(id)
         } else {
             userFloated.remove(id)
-            rememberedFloating.remove(WindowIdentity(of: window))
+            if !returnedOnce(window) {
+                rememberedFloating.remove(WindowIdentity(of: window))
+            }
         }
     }
 

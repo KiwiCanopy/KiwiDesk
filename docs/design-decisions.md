@@ -6962,8 +6962,9 @@ record changes nothing now, and later keeps the window floating
 after the user removes the rule that floated it — the hidden
 state by the other door. So the rule holds from every door, not
 only the verb's: a record made earlier is dropped the moment
-detection floats the window, and neither the reopen memory nor a
-restart restores one onto a window detection floats. A Float of
+detection floats the window, and neither a window's
+return, the reopen memory nor a restart restores one onto a
+window detection floats. A Float of
 a window tiled over a rule ends that Tile and records nothing
 either.
 
@@ -7009,8 +7010,10 @@ no id left to ask, a window that closed and opened again (#160,
 for both let a browser tile a floating window by loading a page on
 a hidden Desktop, and let a tiled window take the float of a closed
 one with its title. The price is a window closed while it is hidden
-or minimized: nothing reports that close, so its float and sticky
-scope reach the title memory only when its app quits.
+or minimized: KiwiDesk acts on the WindowServer's report of a close
+only for a window it tracks or one away on another Desktop, so this
+window's float and sticky scope reach the title memory only when its
+app quits.
 
 **A grid's track sizes belong to positions, and outlive the
 column count (#763).** [Trade-off] A grid stores one unnormalised

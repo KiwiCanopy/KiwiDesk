@@ -88,7 +88,7 @@ extension KiwiCore {
             // over a rule (#2975), and files the hand float and the
             // sticky scope for a reopen (#3846); a vanish or a hide
             // comes back under the same id and keeps them all.
-            state.forgetFloatMemory(of: id)
+            state.endWindowRecords(of: id)
             state.focusRecency[id] = nil
             // Closing the window empties its slot (#2446).
             state.emptyPocket(id)

@@ -71,7 +71,7 @@ extension StateCoordinator {
     /// tracked window no Space's stored Maximize names. A window
     /// not tracked keeps its record — a Desktop departure's
     /// Maximize stands, a minimize returns to the frame — until
-    /// `forgetFloatMemory` ends it.
+    /// `endWindowRecords` ends it.
     func owedMaximizedFloatReturns() -> [WindowID: FloatFrame] {
         let held = Set(workspaces.allSpaces.compactMap(\.maximized?.window))
         return maximizedFloatReturn.filter {

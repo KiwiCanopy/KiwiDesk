@@ -218,9 +218,6 @@ public struct StateCoordinator: Sendable {
             break
 
         case .appTerminated(let pid):
-            // The windows that left earlier end first, so a live
-            // one wins an identity they share.
-            fileIntents(pid: pid)
             for window in windows.windows(pid: pid) {
                 parkIntent(of: window)
             }
@@ -231,7 +228,7 @@ public struct StateCoordinator: Sendable {
                 workspaces.remove(id)
                 titledRulePending[id] = nil  // #3341
             }
-            forgetFloatMemory(pid: pid)
+            endWindowRecords(pid: pid)
             forgetRecency(of: pid)
             forgetMinimized(pid: pid)
             // The app's exit ends its away entries for good

@@ -8,6 +8,6 @@ extension StateCoordinator {
     mutating func close(_ id: WindowID) {
         apply(.windowDestroyed(id, wasMinimized: false))
         rememberClosedDeparture(id)
-        forgetFloatMemory(of: id)
+        endWindowRecords(of: id)
     }
 }

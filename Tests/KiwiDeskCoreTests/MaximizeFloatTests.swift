@@ -268,10 +268,10 @@ struct MaximizeFloatTests {
         state.maximizedFloatReturn[float] = .init(pid: 1, frame: start)
         state.rekeyFloatMemory(float, to: other)
         #expect(state.maximizedFloatReturn[other]?.frame == start)
-        state.forgetFloatMemory(of: other)
+        state.endWindowRecords(of: other)
         #expect(state.maximizedFloatReturn[other] == nil)
         state.maximizedFloatReturn[float] = .init(pid: 4, frame: start)
-        state.forgetFloatMemory(pid: 4)
+        state.endWindowRecords(pid: 4)
         #expect(state.maximizedFloatReturn[float] == nil)
     }
 

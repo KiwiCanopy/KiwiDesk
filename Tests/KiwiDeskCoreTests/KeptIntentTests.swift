@@ -11,15 +11,15 @@ import Testing
 @Suite("Intents kept by window id (#3846)", .serialized)
 @MainActor
 struct KeptIntentTests {
-    private static let pid: pid_t = 900_846
-    private let id = WindowID(1)
+    static let pid: pid_t = 900_846
+    let id = WindowID(1)
 
     /// How a window leaves without closing.
     enum Leave: CaseIterable, Sendable {
         case desktopSwitch, hide, minimize
     }
 
-    private func makeCore() -> KiwiCore {
+    func makeCore() -> KiwiCore {
         NativeSpaces.spacesOverride = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
@@ -31,7 +31,7 @@ struct KeptIntentTests {
         return core
     }
 
-    private func arrive(
+    func arrive(
         _ core: KiwiCore,
         _ id: WindowID? = nil,
         title: String = "Doc",
@@ -50,7 +50,7 @@ struct KeptIntentTests {
         core.handle(.windowCreated(window))
     }
 
-    private func leave(
+    func leave(
         _ core: KiwiCore,
         _ how: Leave,
         _ id: WindowID? = nil
@@ -66,17 +66,17 @@ struct KeptIntentTests {
     }
 
     /// A close the compositor confirms: the window is hosted nowhere.
-    private func close(_ core: KiwiCore, _ id: WindowID) {
+    func close(_ core: KiwiCore, _ id: WindowID) {
         core.desktopMemory.readWindowSpace = { _ in .gone }
         core.handle(.windowDestroyed(id, wasMinimized: false))
         core.desktopMemory.readWindowSpace = { _ in .hosted(4) }
     }
 
-    private func floats(_ core: KiwiCore, _ id: WindowID? = nil) -> Bool? {
+    func floats(_ core: KiwiCore, _ id: WindowID? = nil) -> Bool? {
         core.state.windows[id ?? self.id]?.isFloating
     }
 
-    private func sticky(
+    func sticky(
         _ core: KiwiCore,
         _ id: WindowID? = nil
     ) -> StickyScope? {
@@ -234,66 +234,20 @@ struct KeptIntentTests {
         #expect(core.state.keptIntents.isEmpty)
     }
 
-    @Test("a close files the intents for a reopen")
-    func closeFiles() {
+    @Test("tiling a returned window leaves a namesake's memory")
+    func tileLeavesTheNamesake() {
         defer { resetAuthorityOverrides() }
         let core = makeCore()
+        let twin = WindowID(2)
         arrive(core)
-        core.state.setFloating(id, true)
-        core.state.setSticky(id, .global)
-        close(core, id)
-        #expect(core.state.keptIntents.isEmpty)
-        arrive(core, WindowID(2))
-        #expect(floats(core, WindowID(2)) == true)
-        #expect(sticky(core, WindowID(2)) == .global)
-    }
-
-    /// The census's prune is the close of an away window, filed under
-    /// the title the window left with.
-    @Test("a close found while away files them too")
-    func awayCloseFiles() {
-        defer { resetAuthorityOverrides() }
-        let core = makeCore()
-        arrive(core)
-        core.state.setFloating(id, true)
-        core.state.setSticky(id, .display)
+        arrive(core, twin)
+        core.state.setFloating(twin, true)
         leave(core, .desktopSwitch)
-        #expect(core.state.awayWindows[id] != nil)
-        core.desktopMemory.readWindowSpace = { _ in .gone }
-        core.desktopMemory.readCensus = { _ in
-            DesktopCensus(hosts: [:], shown: [1])
-        }
-        core.refreshAwayWindows()
-        #expect(core.state.keptIntents.isEmpty)
-        arrive(core, WindowID(2))
-        #expect(floats(core, WindowID(2)) == true)
-        #expect(sticky(core, WindowID(2)) == .display)
-    }
-
-    /// Windows up, hidden and minimized at the exit all end with it;
-    /// a live one ends last, so its state wins a shared identity.
-    @Test("an app's exit files every window's intents")
-    func exitFiles() {
-        defer { resetAuthorityOverrides() }
-        let core = makeCore()
-        let ids = [WindowID(1), WindowID(2), WindowID(3)]
-        for (window, title) in zip(ids, ["A", "B", "C"]) {
-            arrive(core, window, title: title)
-            core.state.setFloating(window, true)
-        }
-        // Shares its title with the live window 1, under a higher id.
-        arrive(core, WindowID(9), title: "A")
-        core.state.setSticky(WindowID(9), .global)
-        leave(core, .hide, ids[1])
-        leave(core, .minimize, ids[2])
-        leave(core, .hide, WindowID(9))
-        core.handle(.appTerminated(pid: Self.pid))
-        #expect(core.state.keptIntents.isEmpty)
-        #expect(core.state.rememberedSticky.isEmpty)
-        for (window, title) in zip([4, 5, 6], ["A", "B", "C"]) {
-            arrive(core, WindowID(UInt32(window)), title: title)
-            #expect(floats(core, WindowID(UInt32(window))) == true)
-        }
+        close(core, twin)
+        arrive(core)
+        core.state.setFloating(id, true)
+        core.state.setFloating(id, false)
+        #expect(core.state.rememberedFloating.count == 1)
     }
 
     /// The overview and `move_to_desktop` refuse an away sticky

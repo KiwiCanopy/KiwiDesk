@@ -46,8 +46,10 @@ extension StateCoordinator {
         }
     }
 
-    /// Ends every record above for an app that exited.
-    mutating func forgetFloatMemory(pid: pid_t) {
+    /// Ends every record of an exited app's windows, and files what
+    /// the user set on them for a reopen (#3846): no cleanup, since
+    /// the next namesake takes it.
+    mutating func endWindowRecords(pid: pid_t) {
         floatFrames = floatFrames.filter { $0.value.pid != pid }
         floatAspects = floatAspects.filter { $0.value.pid != pid }
         tiledOverRule = tiledOverRule.filter { $0.value != pid }
@@ -57,9 +59,9 @@ extension StateCoordinator {
         fileIntents(pid: pid)
     }
 
-    /// Ends the per-window records for a window gone for good: a
-    /// close or an away window's retirement.
-    mutating func forgetFloatMemory(of id: WindowID) {
+    /// Ends the per-window records for a window gone for good, a
+    /// close or an away window's retirement, and files them alike.
+    mutating func endWindowRecords(of id: WindowID) {
         floatFrames[id] = nil
         floatAspects[id] = nil
         tiledOverRule[id] = nil

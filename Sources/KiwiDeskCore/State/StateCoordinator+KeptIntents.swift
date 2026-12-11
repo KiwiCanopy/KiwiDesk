@@ -20,6 +20,11 @@ extension StateCoordinator {
             var floating = false
             var sticky = StickyScope.none
             var reach: Bool?
+            /// Its place in the order windows left in.
+            var order = 0
+            /// A namesake that left later ended first: its sticky
+            /// scope is the newer one and stands.
+            var stickyOutranked = false
         }
     }
 
@@ -28,7 +33,10 @@ extension StateCoordinator {
     mutating func parkIntent(of window: ManagedWindow) {
         let id = window.id
         var parked = KeptIntent.Parked(
-            reach: stickyReachOverrides.removeValue(forKey: id)
+            reach: stickyReachOverrides.removeValue(forKey: id),
+            order: 1
+                + (keptIntents.values.compactMap(\.parked?.order)
+                    .max() ?? 0)
         )
         if pocketPhase(of: id) == nil {
             parked.floating = userFloated.remove(id) != nil
@@ -42,8 +50,10 @@ extension StateCoordinator {
 
     /// Gives an arrival its intents: its own record where it is a
     /// return, else the reopen memory. `wasAway` is a window the
-    /// away ledger held, a return though a boot seeded it unseen. A
-    /// record of another process is a reused id's, and is dropped.
+    /// away ledger held, a return though a boot seeded it unseen; one
+    /// hidden or minimized at the boot is in neither, and reads the
+    /// memory. A record of another process is a reused id's, and is
+    /// dropped.
     mutating func restoreIntents(of window: ManagedWindow, wasAway: Bool) {
         let id = window.id
         let record = keptIntents.removeValue(forKey: id)
@@ -64,9 +74,15 @@ extension StateCoordinator {
     /// A title that landed late may be a reopened window's (#160);
     /// one that returned under its own id takes nothing from it.
     mutating func restoreReopenMemory(of window: ManagedWindow) {
-        guard keptIntents[window.id]?.pid != window.pid else { return }
+        guard !returnedOnce(window) else { return }
         restoreFloatOverride(of: window)
         restoreStickyIntent(of: window)
+    }
+
+    /// Whether `window` came back under its own id, so the title
+    /// memory is a closed namesake's and none of its own.
+    func returnedOnce(_ window: ManagedWindow) -> Bool {
+        keptIntents[window.id]?.pid == window.pid
     }
 
     /// Whether the away window `id` of process `pid` left with a
@@ -78,21 +94,29 @@ extension StateCoordinator {
         return parked.sticky != .none
     }
 
-    /// `id` ended for good: its record passes to the reopen memory,
-    /// the last one to end winning a shared identity.
+    /// `id` ended for good: its record passes to the reopen memory.
+    /// Of namesakes the last to LEAVE wins the sticky scope, in
+    /// whatever order they end: an app's exit closes its live windows
+    /// ahead of the ones that left before. A float is only added.
     mutating func fileIntent(of id: WindowID) {
         guard let parked = keptIntents.removeValue(forKey: id)?.parked,
             let identity = parked.identity
         else { return }
         if parked.floating { rememberedFloating.insert(identity) }
+        for (other, kept) in keptIntents
+        where kept.parked?.identity == identity {
+            if let order = kept.parked?.order, order < parked.order {
+                keptIntents[other]?.parked?.stickyOutranked = true
+            }
+        }
+        guard !parked.stickyOutranked else { return }
         rememberedSticky[identity] =
             parked.sticky == .none ? nil : parked.sticky
     }
 
-    /// Ends every record of an exited app, in id order.
+    /// Ends every record of an exited app.
     mutating func fileIntents(pid: pid_t) {
-        let ended = keptIntents.filter { $0.value.pid == pid }.keys
-        for id in ended.sorted(by: { $0.raw < $1.raw }) {
+        for (id, kept) in keptIntents where kept.pid == pid {
             fileIntent(of: id)
         }
     }
