@@ -35,7 +35,8 @@ extension KiwiCore {
 
     /// Whether `snapshot` is macOS rearranging the Desktops around a
     /// returning screen rather than a switch: a screen is still owed
-    /// its memory, or the reading repeats the one the settle filed.
+    /// its memory, or the reading repeats the one the screen change
+    /// filed.
     func desktopsRearranged(in snapshot: DesktopSnapshot) -> Bool {
         if desktopMemory.settledSpaces == snapshot.currentSpaces {
             return true
@@ -94,7 +95,8 @@ extension KiwiCore {
         }
         let arrived = Set(now.values).subtracting(prior.values)
         if !arrived.isEmpty { oweReturnedScreens(arrived) }
-        fileSettledDesktops(reading)
+        onLog("screens changed: Desktops \(reading.currentSpaces)")
+        fileSettledDesktops(reading, cursor: false)
         return true
     }
 
@@ -180,11 +182,18 @@ extension KiwiCore {
     /// run inside the switch handler (#888). With them a late Desktop
     /// notification repeating them moves nothing and the next swipe is
     /// judged against them, not the arrangement before.
-    func fileSettledDesktops(_ reading: DesktopSnapshot) {
+    /// The report leaves `lastDesktopSpace`: a Desktop settle still
+    /// pending compares it with its own switch's reading.
+    func fileSettledDesktops(
+        _ reading: DesktopSnapshot,
+        cursor: Bool = true
+    ) {
         guard !reading.currentSpaces.isEmpty else { return }
         desktopMemory.settledSpaces = reading.currentSpaces
         desktopMemory.shownDesktops = reading.currentDesktops
         lastDesktop = reading.mainCurrentKey
-        desktopMemory.lastDesktopSpace = reading.mainCurrentSpace
+        if cursor {
+            desktopMemory.lastDesktopSpace = reading.mainCurrentSpace
+        }
     }
 }

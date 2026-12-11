@@ -123,4 +123,39 @@ struct ScreenChangeBaselineTests {
         #expect(core.desktopMemory.virtualSpaces[left] == space)
         #expect(core.state.workspaces.activeSpace != space)
     }
+
+    /// macOS may move the Desktops after the report and send no
+    /// notification until the settle is past: the settle files what
+    /// it found, so that notification is no swipe.
+    @Test("the settle refreshes a reading the report took too early")
+    func settleRefreshesTheReport() throws {
+        let desk = ReplugDesk()
+        defer { desk.reset() }
+        let core = try desk.undocked(on: "Code")
+        desk.connect(docked: true)
+        let arrived = NativeSpaces.spacesOverride
+        // The LG is reported; its Desktops are not listed yet.
+        NativeSpaces.spacesOverride = arrived?
+            .filter { $0.displayUUID == "UUID-B" }
+        core.handle(.displaysChanged([desk.builtIn, desk.lg]))
+        NativeSpaces.spacesOverride = arrived
+        core.settleMonitorChange()
+        core.handleDesktopChange()
+        #expect(core.state.workspaces.activeSpace == "Code")
+        #expect(core.focusedWindowID == desk.window(of: "Code"))
+    }
+
+    /// A Desktop settle owed by the notification ahead of the report
+    /// still runs (#3860).
+    @Test("the report leaves the Desktop settle its cursor")
+    func reportKeepsTheCursor() throws {
+        let desk = ReplugDesk(topology: .mainOwnDesktop)
+        defer { desk.reset() }
+        let core = try docked(desk)
+        let cursor = core.desktopMemory.lastDesktopSpace
+        desk.connect(docked: false)
+        core.handle(.displaysChanged([desk.builtIn]))
+        #expect(core.desktopMemory.lastDesktopSpace == cursor)
+        #expect(core.lastDesktop == (try current()))
+    }
 }

@@ -181,7 +181,7 @@ final class DesktopMemory {
     /// Each connected screen's UUID, recorded at the display report;
     /// nil before the first.
     var connectedScreens: [DisplayID: String]?
-    /// The native Spaces the last screen change settled on, until a
+    /// The native Spaces the last screen change filed, until a
     /// Desktop switch reads others. Apart from `lastDisplaySpaces`,
     /// which is filed only behind the sticky carry (#1215).
     var settledSpaces: [String: SkyLight.SpaceID]?
