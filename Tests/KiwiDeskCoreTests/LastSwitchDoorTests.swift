@@ -55,7 +55,7 @@ struct LastSwitchDoorTests {
         try comesBack(desk)
     }
 
-    /// Space 2 moves to the built-in and shows there, over 1.
+    /// Space 4 moves to the built-in and shows there, over 1.
     @Test("a Space moved to another screen")
     func moveToDisplay() throws {
         let screens = HeldSpaceDesk()
@@ -70,6 +70,49 @@ struct LastSwitchDoorTests {
         try #require(core.state.workspaces.activeSpace == SpaceID(4))
         core.execute(LineupDesk.verb)
         #expect(core.state.workspaces.activeSpace == SpaceID(1))
+    }
+
+    /// Space 3 was on screen on the DELL, where it cannot come back.
+    @Test("a shown Space moved to another screen")
+    func moveShownToDisplay() throws {
+        let screens = HeldSpaceDesk()
+        let core = try screens.docked()
+        core.execute("focus_space", args: [.string("1")])
+        core.execute("focus_space", args: [.string("3")])
+        let response = core.execute(
+            "move_space_to_display",
+            args: [.string("3"), .string(screens.builtIn.name)]
+        )
+        try #require(response.isSuccess)
+        let before = core.spaceHistory.lastSwitch.before
+        #expect(Array(before.values) == [SpaceID(1)])
+        #expect(before.keys.map(\.display) == [screens.builtIn.id])
+    }
+
+    /// Our follow of the same app's window, and the return the close
+    /// owes, are both no act of the user's (#2002).
+    @Test("a close confirmed late keeps the switch before it")
+    func delayedClose() throws {
+        let fixture = DelayedCloseFixture()
+        let (core, _) = fixture.makeCore()
+        defer { fixture.tearDown() }
+        // The fixture has no screen, and a switch is an area's.
+        let screen = HeldSpaceDesk().builtIn
+        core.state.workspaces.upsertDisplay(screen)
+        for space in core.state.workspaces.allSpaces {
+            core.state.workspaces.assign(space.id, to: screen.id)
+        }
+        core.execute("focus_space", args: [.string("3")])
+        core.execute("focus_space", args: [.string("1")])
+        core.handle(.windowFocused(fixture.closing))
+        let switched = core.spaceHistory.lastSwitch
+        try #require(Array(switched.before.values) == [SpaceID(3)])
+        fixture.refuse(core)
+        fixture.keySuccessor(core)
+        try #require(core.spaceHistory.lastSwitch != switched)
+        fixture.confirmClose(core)
+        try #require(core.state.workspaces.activeSpace == "1")
+        #expect(core.spaceHistory.lastSwitch == switched)
     }
 
     /// The resolve and the retile may place Spaces anew on their own.

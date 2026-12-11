@@ -4,7 +4,7 @@ import Foundation
 /// each area it changed with the Space shown there before, the Space
 /// that had the focus, and the current lineup.
 /// `focus_space_or_lineup_last` reverts it. Pure and actor-free;
-/// `KiwiCore.recordingSwitch` is its one writer, and it is
+/// `KiwiCore.recordingSwitch` is its one recorder, and it is
 /// session-only, like the Space and lineup trails beside it.
 public struct LastSwitch: Sendable, Equatable {
     /// The changed areas' Spaces before the switch.

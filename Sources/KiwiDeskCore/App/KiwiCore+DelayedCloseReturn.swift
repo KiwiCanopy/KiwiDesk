@@ -13,6 +13,8 @@ struct DelayedCloseDebt {
     let episodeOpened: Date
     /// When it was noted, on the commanded-focus clock (#1088).
     let mark: ContinuousClock.Instant
+    /// The last switch before our own follow replaced it (#3821).
+    let lastSwitch: LastSwitch
     /// Our own focus follow carried the active Space to the
     /// successor — the one switch the debt survives.
     var followed = false
@@ -69,7 +71,8 @@ extension KiwiCore {
             space: space,
             noted: now,
             episodeOpened: opened,
-            mark: .now
+            mark: .now,
+            lastSwitch: spaceHistory.lastSwitch
         )
         onLog(
             "close distrust: w\(id.raw) keyed while w\(before.raw) "
@@ -130,6 +133,8 @@ extension KiwiCore {
                 + "in space \(debt.space.raw) over "
                 + "w\(debt.successor.raw) (#2002)"
         )
+        // The follow and this return were no switch of the user's.
+        spaceHistory.lastSwitch = debt.lastSwitch
         var healed = effects
         healed.removedWindow = removed.losingFocus
         return CloseReturnFacts(effects: healed, owedSpace: debt.space)

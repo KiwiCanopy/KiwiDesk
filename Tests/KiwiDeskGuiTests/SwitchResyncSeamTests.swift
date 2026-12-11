@@ -80,15 +80,15 @@ struct SwitchResyncSeamTests {
         let source = try Self.squeezed(
             "Sources/KiwiDeskCore/App/KiwiCore+CloseReturn.swift"
         )
-        #expect(
-            source.contains(
-                "afterSwitchResync{[self]iniflet"
-                    + "owedSpace{followSwitch(to:owedSpace,focusing:next)}"
-                    + "else{focusWindow(next,warp:true)}"
-                    + "armCloseReturnRestack(to:next,"
-                    + "fromRemovedSlot:removedSlot)}"
-            )
-        )
+        let raise = [
+            "afterSwitchResync{[self]iniflet",
+            "owedSpace{followSwitch(to:owedSpace,focusing:next,",
+            "byUser:false)}",
+            "else{focusWindow(next,warp:true)}",
+            "armCloseReturnRestack(to:next,",
+            "fromRemovedSlot:removedSlot)}",
+        ].joined()
+        #expect(source.contains(raise))
         #expect(
             source.contains(
                 "afterSwitchResync{[self]in"

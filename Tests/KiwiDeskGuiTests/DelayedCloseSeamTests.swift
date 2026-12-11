@@ -108,7 +108,7 @@ struct DelayedCloseSeamTests {
             tail.range(of: "!closeReturnRaiseStandsDown")
         )
         let owedSwitch = try #require(
-            tail.range(of: "followSwitch(to: owedSpace, focusing: next)")
+            tail.range(of: "to: owedSpace,")
         )
         let restack = try #require(tail.range(of: "armCloseReturnRestack("))
         #expect(verdict.lowerBound < owedSwitch.lowerBound)
