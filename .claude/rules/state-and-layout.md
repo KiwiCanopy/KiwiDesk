@@ -282,14 +282,19 @@ editing here:
   `LineupTrailEdgeTests` ▸ `reloadKeepsTheTrail`,
   `LineupTrailEdgeTests` ▸ `deleteDrops`,
   `LineupTrailGapTests` ▸ `nextSettlesFirst`).
-  Feed the one `LastSwitch` record from `noteSpaceVisits` alone,
-  ahead of the lineup settle, and answer "what was shown just
-  before" from it, never by comparing the Space trails with the
-  lineup trail (#3821 ruling 24; `SpaceOrLineupLastTests` holds the
-  answer, a second feed or comparison is review's). Show Spaces for
-  a macOS Desktop switch or a screen change, a follow paid after it
-  included, under `rebasingLastSwitch`, since neither is a switch to
-  revert (`LastSwitchDesktopTests`, `LastSwitchScreenTests`).
+  **A door that shows a Space by the user's own act records it
+  through `recordingSwitch`, around the state write alone, ahead of
+  its retile (#3821 ruling 24).** Every other show — a macOS Desktop
+  switch, a screen change, a profile load, a heal, a follow paid
+  after one of them — records nothing, so it needs no flag; never
+  derive the record from a retile or a trail. Each caller of
+  `workspaces.activate(` and `show(` states which it is in
+  `SpaceShowDoorCensusTests`, and a follow the user did not ask for
+  hands `followSwitch` `byUser: false`, which is review's. Answer
+  "what was shown just before" from that one record, never by
+  comparing the Space trails with the lineup trail
+  (`SpaceOrLineupLastTests`, `LastSwitchDoorTests`,
+  `LastSwitchDesktopTests`, `LastSwitchScreenTests`).
 - Layout algorithms are **pure functions** over that flat array —
   keep them actor-free and unit-testable; no AX or AppKit calls.
 - Display **bounds** reach layout only through

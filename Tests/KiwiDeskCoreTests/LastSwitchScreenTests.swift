@@ -50,6 +50,41 @@ struct LastSwitchScreenTests {
         try #require(before(core) != [SpaceID(4)], "never renumbered")
         core.handle(.displaysChanged([desk.builtIn, desk.dell]))
         #expect(before(core) == [SpaceID(4)])
+        #expect(core.execute(LineupDesk.verb).isSuccess)
+        #expect(
+            core.state.workspaces.activeSpace(on: desk.dell.id)
+                == SpaceID(4)
+        )
+    }
+
+    /// The settle follows no window here: the user switched since.
+    @Test("a switch while the screens settle counts")
+    func switchInsideTheSettle() async throws {
+        let core = try docked(visiting: ["3", "1"])
+        core.timings.monitorSettleDelay = .milliseconds(100)
+        core.handle(.displaysChanged([desk.builtIn]))
+        core.execute("focus_space", args: [.string("1")])
+        core.execute("focus_space", args: [.string("2")])
+        try #require(before(core) == [SpaceID(1)])
+        await core.deferred.task(for: .monitorSettle)?.value
+        #expect(before(core) == [SpaceID(1)])
+    }
+
+    @Test("a loaded profile leaves the last switch")
+    func loadedProfile() throws {
+        let core = try docked(visiting: ["1", "2"])
+        let other = desk.profile(
+            "other",
+            screens: [desk.builtIn.fingerprint, desk.dell.fingerprint],
+            spaces: [1, 2, 3, 4].map { SpaceID($0) },
+            pins: [SpaceID(2): desk.dell.fingerprint]
+        )
+        try core.profiles.write(other)
+        let shown = core.state.workspaces.shownByPlacement
+        core.execute("load_profile", args: [.string("other")])
+        try #require(core.profiles.currentName == "other")
+        try #require(core.state.workspaces.shownByPlacement != shown)
+        #expect(before(core) == [SpaceID(1)])
     }
 
     @Test("a follow onto another Desktop leaves the last switch")

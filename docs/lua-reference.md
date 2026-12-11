@@ -518,13 +518,13 @@ lineup shown over other Spaces gives them all back.
 
 It goes by what was on screen, not by the focused area or the
 [Space history](#set_space_history): moving the focus to a Space
-already shown is no switch. A macOS Desktop switch, or a screen
-connected or unplugged, does not replace the last switch either; a
-profile you load that changes the Spaces shown does. [focus_space_last](#focus_space_last)
-is the verb for the history. A Space that is gone, or now sits in
-another area, does not come back; where that is the Space that had
-the focus, the focus stays in its area. With nothing to go back to it
-refuses, and the focused window's ring bumps.
+already shown is no switch. A macOS Desktop switch, a screen
+connected or unplugged, or a profile that loads does not replace the
+last switch either. [focus_space_last](#focus_space_last) is the verb
+for the history. A Space that is gone, or now sits in another area,
+does not come back; where that is the Space that had the focus, the
+focus stays in its area. With nothing to go back to it refuses, and
+the focused window's ring bumps.
 
 **Example:**
 

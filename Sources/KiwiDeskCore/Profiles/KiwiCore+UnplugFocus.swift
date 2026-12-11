@@ -94,7 +94,7 @@ extension KiwiCore {
                 || focusedWindowID != id
         else { return false }
         onLog("unplug focus: Space \(space.raw) follows w\(id.raw) (#3644)")
-        followSwitch(to: space, focusing: id)
+        followSwitch(to: space, focusing: id, byUser: false)
         return true
     }
 }

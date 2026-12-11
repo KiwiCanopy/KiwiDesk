@@ -176,14 +176,6 @@ struct SpaceOrLineupLastTests {
         #expect(desk.press() == ["4", "6"])
     }
 
-    @Test("a switch no pass has noted yet counts")
-    func unnotedSwitchCounts() throws {
-        let desk = try LineupDesk.make()
-        desk.go("6")
-        desk.core.state.workspaces.show(SpaceID(3), on: desk.areas[1])
-        #expect(desk.press() == ["1", "6"])
-    }
-
     @Test("with nothing to return to, it refuses and bumps")
     func refusesAtNothing() throws {
         let desk = try LineupDesk.make()

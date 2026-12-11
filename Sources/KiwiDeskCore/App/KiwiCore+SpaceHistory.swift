@@ -16,10 +16,6 @@ struct SpaceHistoryState {
     var lineups = LineupHistory()
     /// What `focus_space_or_lineup_last` reverts (#3821 ruling 24).
     var lastSwitch = LastSwitch()
-    /// True while a macOS Desktop switch or a screen change shows
-    /// Spaces, which is no switch to revert (#3821 ruling 24). What a
-    /// Lua callback shows meanwhile belongs to that change.
-    var rebasesLastSwitch = false
     /// True while a switch is between its activate and its tail,
     /// which settles the lineup instead, so `lineup_change` follows
     /// `space_change` (#3821).
@@ -37,10 +33,7 @@ struct SpaceHistoryState {
 /// the order step wraps unless Wrap around is Off (#2592).
 extension KiwiCore {
     /// Records what every area shows now, and what the focused
-    /// screen shows, as visits, and what changed since the last call
-    /// as the last switch (#3821), save under `rebasingLastSwitch`,
-    /// so it runs ahead of the lineup
-    /// settle, which moves the current lineup. Every arrival — a
+    /// screen shows, as visits. Every arrival — a
     /// key, a click, a move-and-follow, a Desktop switch activating
     /// a bound profile's Space — reaches `emitSpaceChange` or a
     /// retile, which both call this, so no path names itself here.
@@ -56,31 +49,30 @@ extension KiwiCore {
         if let active = state.workspaces.activeSpace {
             spaceHistory.trails.visit(active, under: .allScreens)
         }
-        let shown = state.workspaces.shownByPlacement
-        let active = state.workspaces.activeSpace
-        if spaceHistory.rebasesLastSwitch {
-            spaceHistory.lastSwitch.rebase(shown: shown, focused: active)
-        } else {
-            spaceHistory.lastSwitch.note(
-                shown: shown,
-                focused: active,
-                lineup: lineupHistory.current,
-                remains: { state.workspaces.laysOut($0, in: $1) }
-            )
-        }
         if let here = focusedPlacement, spaceHistory.areas.first != here {
             spaceHistory.areas.removeAll { $0 == here }
             spaceHistory.areas.insert(here, at: 0)
         }
     }
 
-    /// Runs `body`, whose changes of the Spaces shown are no switch
-    /// `focus_space_or_lineup_last` reverts (#3821 ruling 24).
-    func rebasingLastSwitch<T>(_ body: () -> T) -> T {
-        let outer = spaceHistory.rebasesLastSwitch
-        spaceHistory.rebasesLastSwitch = true
-        defer { spaceHistory.rebasesLastSwitch = outer }
-        return body()
+    /// Runs `act`, which shows Spaces by the user's own act, and
+    /// records what it changed as the switch
+    /// `focus_space_or_lineup_last` reverts (#3821 ruling 24). Hand it
+    /// the state write alone, ahead of the retile, whose passes may
+    /// show or drop Spaces nobody switched to.
+    func recordingSwitch<T>(_ act: () -> T) -> T {
+        let left = state.workspaces.shownByPlacement
+        let focused = state.workspaces.activeSpace
+        let lineup = lineupHistory.current
+        let result = act()
+        spaceHistory.lastSwitch.record(
+            from: left,
+            to: state.workspaces.shownByPlacement,
+            focused: focused,
+            lineup: lineup,
+            remains: { state.workspaces.laysOut($0, in: $1) }
+        )
+        return result
     }
 
     /// The screen a key verb acts on: the focused one.

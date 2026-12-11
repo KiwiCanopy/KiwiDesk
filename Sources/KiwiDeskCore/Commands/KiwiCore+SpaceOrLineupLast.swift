@@ -7,7 +7,6 @@ extension KiwiCore {
     static let focusSpaceOrLineupLastCommand = "focus_space_or_lineup_last"
 
     func focusSpaceOrLineupLast() -> CommandResponse {
-        noteSpaceVisits()
         let workspaces = state.workspaces
         let spaces = workspaces.allPlacements.map(\.id).compactMap { area in
             spaceHistory.lastSwitch.before[area].flatMap { space in

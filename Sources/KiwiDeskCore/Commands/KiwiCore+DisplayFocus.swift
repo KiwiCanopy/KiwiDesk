@@ -95,7 +95,7 @@ extension KiwiCore {
     /// and the AX focus-follow (`scheduleFocusFollow`, #22) — each
     /// caller adds its own raise / warp / settle afterwards.
     func applyFocusedSpaceSwitch(to space: SpaceID) {
-        state.workspaces.activate(space)
+        recordingSwitch { state.workspaces.activate(space) }
         spaceSwitchRetile(asSwitch: true)
         emitSpaceChange()
     }
@@ -121,12 +121,15 @@ extension KiwiCore {
     /// `leaving` names the screen and front app a caller read
     /// before it activated `target` itself (#3191); nil reads them.
     /// `stateChange` names the windows a float trade changed (#2887).
+    /// `byUser: false` is a follow the user did not ask for, which is
+    /// no switch to revert (#3821 ruling 24).
     func followSwitch(
         to target: SpaceID,
         focusing id: WindowID,
         arriving: Bool = false,
         leaving: (screen: DisplayID?, frontmost: pid_t?)? = nil,
-        stateChange: Set<WindowID> = []
+        stateChange: Set<WindowID> = [],
+        byUser: Bool = true
     ) {
         let priorFrontmost =
             leaving.map(\.frontmost)
@@ -136,7 +139,11 @@ extension KiwiCore {
         // filed but unplaced: place it before the slide reads it.
         placeUnplacedSpaces()
         let slide = spaceSlideIntent(to: target)
-        state.workspaces.activate(target)
+        if byUser {
+            recordingSwitch { state.workspaces.activate(target) }
+        } else {
+            state.workspaces.activate(target)
+        }
         // After the raise, as `focusWindow`'s own warp; a focus the
         // #1345 gate refused moves no pointer.
         if focusWindow(id, refocusRetile: false, warp: false) {
@@ -190,10 +197,7 @@ extension KiwiCore {
             )
             return
         }
-        // Part of the Desktop switch that brought it (#3821).
-        rebasingLastSwitch {
-            handFollowFocus(to: window, in: destination)
-        }
+        handFollowFocus(to: window, in: destination)
     }
 
     /// The hand-off both follow arms share (#1007): a follow is
