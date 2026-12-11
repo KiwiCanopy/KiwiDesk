@@ -1673,6 +1673,26 @@ editing here:
   recipient (#2850, `EmptySwitchYieldVisibilityTests`), nor is one
   drawn in another area (#3826, `ShownAreaRaiseSequenceTests` ▸
   `stickyElsewhereStillYields`).
+  **Hand the key to the desktop through the one `yieldToDesktop()`,
+  never `desktopYield.focus` itself (#3861).** That door stamps the
+  hand-over, and the focus Finder reports behind it for a window off
+  the active Space is KiwiDesk's own doing: `consumeDesktopYieldEcho`
+  drops it ahead of the focus follow and the honored focus, and a
+  click on that window, or a later focus KiwiDesk gave it, is
+  honored. The seam answers nil where it stood down, which stamps
+  nothing (`DesktopYieldEchoTests`).
+  **End that echo at the first proof the next report is the user's,
+  never by the report itself**: macOS reports an app once as it comes
+  forward, so a pick dropped here is lost for good. There are two
+  proofs beside the age: the desktop read back as the key
+  (`desktopTookKey()`, which also outdates a report still being read)
+  and another app coming forward by no raise of ours
+  (`endDesktopYield(leftFor:now:)`). The Finder fallback gives no
+  first proof, and never re-read Finder's focus to make up for it:
+  the window it names is the one our own activation keyed, so
+  following it is the defect again (`DesktopYieldEchoTests` ▸
+  `pickAfterTheLandingIsHonored`, `returnIsHonored`,
+  `ownLandingKeepsTheEcho`).
 - **A raise sequence's closing re-assert asks
   `raiseHandsBack(to:)` first, after its own staleness guards
   (#3847)**, so a focus the user took during the raises wins; a new

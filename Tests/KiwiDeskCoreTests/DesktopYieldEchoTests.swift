@@ -11,12 +11,12 @@ import Testing
 @Suite("The desktop yield's echo (#3861)", .serialized)
 @MainActor
 struct DesktopYieldEchoTests {
-    private static let app: pid_t = 900_001
-    private static let finder: pid_t = 900_002
-    private static let tile = WindowID(1)
-    private static let finderWindow = WindowID(3)
+    static let app: pid_t = 900_001
+    static let finder: pid_t = 900_002
+    static let tile = WindowID(1)
+    static let finderWindow = WindowID(3)
 
-    private final class Box {
+    final class Box {
         var now = Date(timeIntervalSinceReferenceDate: 1000)
         var yields = 0
         var focusChanges = 0
@@ -25,7 +25,7 @@ struct DesktopYieldEchoTests {
     /// Space 1 holds the focused tile, 2 and 4 are empty, 3 holds the
     /// desktop app's window: in the other area where `split`, hidden
     /// on the same screen where not.
-    private func makeCore(
+    func makeCore(
         split: Bool = false,
         standsDown: Bool = false
     ) throws -> (KiwiCore, Box) {
@@ -93,12 +93,19 @@ struct DesktopYieldEchoTests {
         core.state.workspaces.add(WindowID(id), to: SpaceID(space))
     }
 
-    private func report(_ id: WindowID, in core: KiwiCore, _ box: Box) {
+    /// An observer for the tile's app, which the #292 preflight asks.
+    private func passPreflight(_ core: KiwiCore) throws {
+        core.eventLoop.observers[Self.app] = try #require(
+            AXApplicationObserver(pid: getpid())
+        )
+    }
+
+    func report(_ id: WindowID, in core: KiwiCore, _ box: Box) {
         box.focusChanges = 0
         core.handle(.windowFocused(id))
     }
 
-    private func expectDropped(
+    func expectDropped(
         _ core: KiwiCore,
         _ box: Box,
         active: Int = 2,
@@ -120,7 +127,7 @@ struct DesktopYieldEchoTests {
         #expect(box.focusChanges == 0, sourceLocation: location)
     }
 
-    private func expectHonored(
+    func expectHonored(
         _ core: KiwiCore,
         _ box: Box,
         _ location: SourceLocation = #_sourceLocation
@@ -191,6 +198,7 @@ struct DesktopYieldEchoTests {
     @Test("A move that empties the Space owes the same drop")
     func moveDoor() throws {
         let (core, box) = try makeCore()
+        try passPreflight(core)
         core.execute("move_to_space", args: [.string("4")])
         try #require(box.yields == 1)
         report(Self.finderWindow, in: core, box)
@@ -200,6 +208,8 @@ struct DesktopYieldEchoTests {
     @Test("Pocketing the last window owes the same drop")
     func pocketDoor() async throws {
         let (core, box) = try makeCore()
+        try passPreflight(core)
+        core.execute("toggle_pocket_window")
         core.execute("pocket")
         for _ in 0..<400 where box.yields == 0 {
             try await Task.sleep(for: .milliseconds(5))

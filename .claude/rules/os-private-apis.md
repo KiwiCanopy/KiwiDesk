@@ -353,5 +353,13 @@ Every one of the following binds whoever touches them:
   which `makeTestCore` pins to a refusal beside `readArrangement`
   (`ScreenShiftEdgeTests` ▸ `doorsTakeTheSeams`). A write is
   verified by re-reading the bounds, as above.
+- **The desktop takes the key through `DesktopKeyHandOver` alone
+  (#3848).** It posts event records whose layout is undocumented, so
+  it re-reads which window holds the key rather than any status, and
+  a key that did not land falls back to activating Finder; a missing
+  symbol goes there at once. Post the release of Finder's own key
+  window only where Finder has one, and follow it with a take on
+  every path, or Finder is left in front with no key window
+  (`DesktopKeyHandOverTests` ▸ `fallsBack`, `movedOnInTheGap`).
 - No Accessibility trust is needed for any bridge operation
   (#889 item 2); do not add a permission prompt for one.

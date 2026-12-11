@@ -1,0 +1,83 @@
+import CoreGraphics
+import Foundation
+
+/// Puts the key on a screen's desktop itself, so Finder never picks
+/// one of its own windows for it (#3848). It checks where the key went
+/// and activates Finder where the desktop did not take it.
+@MainActor
+final class DesktopKeyHandOver {
+    /// Every machine touch, so a test drives the order.
+    struct Machine {
+        /// The app's key window; nil for the desktop, which has no
+        /// window id, and for no answer.
+        var keyWindow: @MainActor (pid_t) async -> CGWindowID?
+        var release: @MainActor (CGWindowID) -> Void
+        /// Gives the key to the desktop, or back to the window named.
+        var take: @MainActor (CGWindowID?) -> Void
+        var bringForward: @MainActor () -> Void
+        var activate: @MainActor () -> Void
+        var front: @MainActor () -> pid_t?
+        var sleep: @MainActor (Duration) async -> Void
+    }
+
+    /// How long Finder gets between giving the key up and taking it,
+    /// one entry per attempt: 5 ms lost 1 in 10 and 10 ms none
+    /// (macOS 27.2, #3848).
+    static let gaps: [Duration] = [.milliseconds(20), .milliseconds(60)]
+    /// The desktop read as the key about 20 ms after the last record.
+    static let settle: Duration = .milliseconds(60)
+
+    private(set) var task: Task<Void, Never>?
+
+    /// `standing` answers whether the desktop is still owed the key.
+    /// `onSent` runs as each front switch is sent, whose report is
+    /// KiwiDesk's own; `onLanded` once the desktop reads as the key,
+    /// and never behind the fallback, which gives no proof.
+    func run(
+        app: pid_t,
+        machine: Machine,
+        standing: @escaping @MainActor () -> Bool,
+        onSent: @escaping @MainActor () -> Void,
+        onLanded: @escaping @MainActor () -> Void,
+        onLog: @escaping @MainActor (String) -> Void
+    ) {
+        task?.cancel()
+        let before = machine.front()
+        // The user's own app switch ends it as a newer focus does.
+        let owed: @MainActor () -> Bool = {
+            let front = machine.front()
+            return !Task.isCancelled && standing()
+                && (front == before || front == app)
+        }
+        task = Task { @MainActor in
+            for gap in Self.gaps {
+                let old = await machine.keyWindow(app)
+                guard owed() else { return }
+                if let old {
+                    machine.release(old)
+                    await machine.sleep(gap)
+                    guard owed() else {
+                        // Never leave the app without a key window,
+                        // nor take it off one clicked meanwhile.
+                        let now = await machine.keyWindow(app)
+                        if now == nil || now == old { machine.take(old) }
+                        return
+                    }
+                    machine.take(nil)
+                }
+                onSent()
+                machine.bringForward()
+                await machine.sleep(Self.settle)
+                let key = await machine.keyWindow(app)
+                guard owed() else { return }
+                if key == nil, machine.front() == app {
+                    onLanded()
+                    return
+                }
+            }
+            onLog("focus: the desktop took no key, activating its app")
+            onSent()
+            machine.activate()
+        }
+    }
+}

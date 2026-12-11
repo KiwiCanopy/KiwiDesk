@@ -14,9 +14,10 @@ final class DesktopYield {
     /// Focuses the desktop and answers the app that owns it, or nil
     /// where it stood down. nil in unit tests; `start()` wires it.
     var focus: (@MainActor () -> pid_t?)?
-    /// The last hand-over. Ends by age, never by its report, as every
-    /// echo ledger does (#689).
+    /// The last hand-over. Never ends by its report, as no echo
+    /// ledger does (#689): by age, or by one of the two enders below.
     fileprivate(set) var echo: Echo?
+    let handOver = DesktopKeyHandOver()
 }
 
 extension KiwiCore {
@@ -31,7 +32,32 @@ extension KiwiCore {
     /// the seam itself would leave Finder's report to be followed.
     func yieldToDesktop() {
         guard let pid = desktopYield.focus?() else { return }
+        stampDesktopYield(pid)
+    }
+
+    private func stampDesktopYield(_ pid: pid_t) {
         desktopYield.echo = .init(pid: pid, at: wallClock())
+    }
+
+    /// The desktop holds the key, so a report from here on is a pick
+    /// of the user's (#3861). One still being read is not: it was
+    /// asked ahead of this, as ahead of any commanded focus (#1088).
+    func desktopTookKey() {
+        desktopYield.echo = nil
+        eventLoop.lastCommandedFocus = .now
+    }
+
+    /// Another app came forward by the user's own act, so the desktop
+    /// app's next report is their return to it. macOS reports an app
+    /// once as it comes forward: dropped, that pick would be lost for
+    /// good (#3861). A late landing of our own raise ends nothing.
+    func endDesktopYield(leftFor pid: pid_t, now: Date) {
+        guard let echo = desktopYield.echo, echo.pid != pid,
+            !selfRaiseStamps.keys.contains(where: {
+                state.windows[$0]?.pid == pid && freshSelfRaise($0, now: now)
+            })
+        else { return }
+        desktopYield.echo = nil
     }
 
     /// Drops the desktop app's report for a window off the active
@@ -59,33 +85,76 @@ extension KiwiCore {
         return true
     }
 
-    /// Hands key focus to the desktop when a move empties the
-    /// focused display's space (#446). macOS exposes no "focus the
-    /// empty desktop" API, so we activate Finder (the desktop's
-    /// owner) — but only when doing so cannot teleport the user to
-    /// another Space (option 3, per ui-designer):
-    ///   • Finder has no document windows anywhere → clean activate,
-    ///     the desktop simply becomes frontmost.
-    ///   • Finder has a window on a currently-visible space (any
-    ///     display) → activate surfaces it on-screen, no switch.
-    ///   • Finder's windows live only on non-visible spaces →
-    ///     SKIP. Activating would jump Spaces (the "switch to a
-    ///     Space with open windows" setting); leaving focus to
-    ///     swallow keystrokes matches stock macOS's "last window
-    ///     closed, no key window" state and is recoverable with a
-    ///     click.
-    /// Finder whose only windows are *minimized* also skips (it is
-    /// off-screen, indistinguishable from other-space via the
-    /// WindowServer) — an over-conservative but safe missed
-    /// activation, not a teleport.
+    /// Focuses the active Space's screen's desktop, and answers the
+    /// app that owns it (#446, #3848). The key lands a moment later;
+    /// nil where nothing was handed over.
     func focusDesktop() -> pid_t? {
         guard
             let finder = NSRunningApplication.runningApplications(
                 withBundleIdentifier: Self.finderBundleID
-            ).first,
-            AXHelper.activationStaysHere(pid: finder.processIdentifier)
+            ).first
         else { return nil }
+        let pid = finder.processIdentifier
+        guard let machine = desktopKeyMachine(finder) else {
+            return activateGated(finder) ? pid : nil
+        }
+        let anchor = focusedWindowID
+        desktopYield.handOver.run(
+            app: pid,
+            machine: machine,
+            standing: { [weak self] in self?.focusedWindowID == anchor },
+            onSent: { [weak self] in self?.stampDesktopYield(pid) },
+            onLanded: { [weak self] in self?.desktopTookKey() },
+            onLog: { [weak self] in self?.onLog($0) }
+        )
+        return pid
+    }
+
+    /// The public fallback: Finder comes forward unless that could
+    /// switch Desktops for a window it keeps elsewhere (#446).
+    private func activateGated(_ finder: NSRunningApplication) -> Bool {
+        guard
+            AXHelper.activationStaysHere(pid: finder.processIdentifier)
+        else {
+            onLog("focus: Finder could switch Desktops, left alone")
+            return false
+        }
         finder.activate()
-        return finder.processIdentifier
+        return true
+    }
+
+    /// The live hand-over, nil where this macOS lacks a call it needs.
+    private func desktopKeyMachine(
+        _ finder: NSRunningApplication
+    ) -> DesktopKeyHandOver.Machine? {
+        guard SkyLight.canHandKeyToDesktop,
+            let serial = SkyLight.processSerial(
+                of: finder.processIdentifier
+            ),
+            let display = state.workspaces.activeSpace.flatMap({
+                state.workspaces.display(of: $0)
+            }),
+            let uuid = desktopMemory.readDisplayUUID(display),
+            let desktop = SkyLight.desktopWindow(displayUUID: uuid)
+        else { return nil }
+        return .init(
+            // Off the main actor: a slow Finder must not hold it.
+            keyWindow: { pid in
+                await Task.detached(priority: .userInitiated) {
+                    AXHelper.focusedWindow(pid: pid)
+                        .flatMap { AXHelper.windowID(of: $0)?.raw }
+                }.value
+            },
+            release: { SkyLight.post(.release, for: $0, to: serial) },
+            take: {
+                SkyLight.post(.take, for: $0 ?? desktop, to: serial)
+            },
+            bringForward: {
+                SkyLight.bringForward(serial, keying: desktop)
+            },
+            activate: { [weak self] in _ = self?.activateGated(finder) },
+            front: { [weak self] in self?.frontmostPIDProvider?() },
+            sleep: { try? await Task.sleep(for: $0) }
+        )
     }
 }
