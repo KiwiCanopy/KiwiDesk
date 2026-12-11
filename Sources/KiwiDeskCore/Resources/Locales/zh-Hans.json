@@ -1067,6 +1067,7 @@
   "keybinding.grow_width": "增大宽度",
   "keybinding.lineup_last": "显示上次使用的阵容",
   "keybinding.lineup_next": "显示下一个阵容",
+  "keybinding.lineup_or_space_last": "显示上次使用的空间或阵容",
   "keybinding.lineup_previous": "显示上一个阵容",
   "keybinding.make_display_sticky": "在此显示器上设为 Sticky",
   "keybinding.make_floating": "设为浮动",

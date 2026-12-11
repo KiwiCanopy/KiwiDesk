@@ -1067,6 +1067,7 @@
   "keybinding.grow_width": "Grow width",
   "keybinding.lineup_last": "Show last lineup",
   "keybinding.lineup_next": "Show next lineup",
+  "keybinding.lineup_or_space_last": "Show last Space or lineup",
   "keybinding.lineup_previous": "Show previous lineup",
   "keybinding.make_display_sticky": "Make sticky on this screen",
   "keybinding.make_floating": "Make floating",

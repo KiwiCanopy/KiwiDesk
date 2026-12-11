@@ -12,9 +12,10 @@ enum ShortcutsKey: String, CaseIterable, Hashable {
     case screenLast = "keybinding.focus_display_last"
     /// The previous / next Space in the screen's order (#1655).
     case spaceStep = "keybinding.space_{previous,next}"
-    /// The previous, next and last lineup, and one row per lineup
-    /// (#3821).
-    case lineupStep = "keybinding.lineup_{previous,next,last}"
+    /// The previous, next and last lineup, the last Space or lineup,
+    /// and one row per lineup (#3821).
+    case lineupStep =
+        "keybinding.lineup_{previous,next,last,or_space_last}"
     case showLineup = "keybinding.show_lineup (x N lineups)"
     /// Back / forward through the Space history (#1655).
     case spaceHistoryStep = "keybinding.space_{back,forward}"

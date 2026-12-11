@@ -1067,6 +1067,7 @@
   "keybinding.grow_width": "Увеличить ширину",
   "keybinding.lineup_last": "Показать последнюю использованную расстановку",
   "keybinding.lineup_next": "Показать следующую расстановку",
+  "keybinding.lineup_or_space_last": "Показать последнее использованное пространство или расстановку",
   "keybinding.lineup_previous": "Показать предыдущую расстановку",
   "keybinding.make_display_sticky": "Сделать Sticky на этом экране",
   "keybinding.make_floating": "Сделать окно плавающим",

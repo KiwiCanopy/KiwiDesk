@@ -1067,6 +1067,7 @@
   "keybinding.grow_width": "Agrandar la anchura",
   "keybinding.lineup_last": "Mostrar la última formación usada",
   "keybinding.lineup_next": "Mostrar la formación siguiente",
+  "keybinding.lineup_or_space_last": "Mostrar el último espacio o la última formación usados",
   "keybinding.lineup_previous": "Mostrar la formación anterior",
   "keybinding.make_display_sticky": "Hacer sticky en esta pantalla",
   "keybinding.make_floating": "Hacer flotar la ventana",

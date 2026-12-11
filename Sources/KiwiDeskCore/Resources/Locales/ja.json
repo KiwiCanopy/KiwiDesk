@@ -1067,6 +1067,7 @@
   "keybinding.grow_width": "幅を広げる",
   "keybinding.lineup_last": "最後に使ったラインナップを表示",
   "keybinding.lineup_next": "次のラインナップを表示",
+  "keybinding.lineup_or_space_last": "最後に使ったスペースまたはラインナップを表示",
   "keybinding.lineup_previous": "前のラインナップを表示",
   "keybinding.make_display_sticky": "この画面で Sticky にする",
   "keybinding.make_floating": "フローティングにする",
