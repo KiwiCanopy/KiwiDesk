@@ -70,6 +70,7 @@ public final class KiwiCore {
     var pendingZOrderRestore = false
     /// The float raise owed behind the tiled plane (#2284).
     let floatRaiseDebt = FloatRaiseDebt()
+    let raiseHandBack = RaiseHandBack()
 
     /// A command reordered windows but its paired retile is the
     /// dispatcher's trailing `retile(pass: .apply)` (#153), so
@@ -133,10 +134,9 @@ public final class KiwiCore {
     var wallClock: () -> Date = Date.init
 
     /// Bumped per z-order raise sequence so a stale sequence's
-    /// focus handoff cannot steal focus back (the
-    /// `runPendingFocusRaise` staleness pattern); a counter
-    /// OBJECT because the drain re-reads it off the main actor
-    /// between raises — `ZOrderGeneration` carries the argument.
+    /// focus handoff cannot steal focus back; a counter OBJECT
+    /// because the drain re-reads it off the main actor between
+    /// raises — `ZOrderGeneration` carries the argument.
     let zOrderRaiseGeneration = ZOrderGeneration()
     /// The raise sequence's machine touches; `makeTestCore` pins them.
     var zOrderMachine = ZOrderMachine()

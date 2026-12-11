@@ -76,6 +76,9 @@ extension KiwiCore {
         zOrderRaiseEchoes[id] = nil
         recentReturns[id] = nil
         ownFronts[id] = nil
+        if raiseHandBack.newerKey?.window == id {
+            raiseHandBack.newerKey = nil
+        }
         tiler.unsolicitedCorrections.forget(id)
         tiler.placements.forget(id)
         if let pid {

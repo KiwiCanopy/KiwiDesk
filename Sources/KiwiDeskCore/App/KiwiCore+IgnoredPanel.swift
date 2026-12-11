@@ -149,11 +149,7 @@ extension KiwiCore {
         // The id's self-raise stamp stays: age bounds it, and the
         // #465 order read needs it as the newer sibling against the
         // app's next re-report.
-        if let before = effects.focusBefore,
-            let space = state.workspaces.space(of: before)
-        {
-            state.workspaces.focus(before, in: space)
-        }
+        undoReport(of: id, effects)
         return true
     }
 }

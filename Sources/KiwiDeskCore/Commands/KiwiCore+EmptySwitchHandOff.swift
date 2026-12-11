@@ -136,7 +136,7 @@ extension KiwiCore {
             {
                 zOrderRaiseEchoes[key] = wallClock()
             }
-            openOrFocus.activate(app)
+            activateApp(app)
         }
     }
 

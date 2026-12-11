@@ -45,7 +45,7 @@ extension KiwiCore {
     public func openApp(_ bundleID: String) -> Bool {
         let id = bundleID.lowercased()
         return withUserMotion {
-            guard openOrFocus.openApp(id, .reopen) else {
+            guard reopenApp(id) else {
                 onLog("kiwihub: app not found: \(id)")
                 return false
             }

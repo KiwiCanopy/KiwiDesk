@@ -61,14 +61,7 @@ extension KiwiCore {
                 "focus: w\(id.raw) z-order echo reverted to "
                     + (intended.map { "w\($0.raw)" } ?? "none")
             )
-            // Another shown Space's float: that Space keeps its focus.
-            if let before = effects.trackersBefore {
-                state.workspaces.restore(before)
-            } else if let intended,
-                let space = state.workspaces.space(of: intended)
-            {
-                state.workspaces.focus(intended, in: space)
-            }
+            undoReport(of: id, effects)
             updateBorders()
             updateMarks()
             return
@@ -177,11 +170,7 @@ extension KiwiCore {
                 "focus: w\(id.raw) self-echo dropped; "
                     + "keeping w\(intended.raw)"
             )
-            if let space = state.workspaces.space(
-                of: intended
-            ) {
-                state.workspaces.focus(intended, in: space)
-            }
+            revertFocusEcho(of: id, effects)
             return
         }
         // A background open's app taking the focus anyway (#3141),
@@ -254,6 +243,13 @@ extension KiwiCore {
                 + "before \(honoredBefore), "
                 + "selfEcho=\(selfEcho)"
         )
+        // A click on the anchor ends the record; elsewhere its late
+        // echo may trail a newer command.
+        if !selfEcho
+            || (id == focusedWindowID && recentClickReached(id, now: now))
+        {
+            noteNewerKey(id)
+        }
         let filedHere = payHiddenAppMove(focused: id)
         rememberHonoredFocus(id)
         // Ends a maximize, drawn by the one pass below (#2448).

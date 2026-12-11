@@ -17,6 +17,8 @@ public struct AppliedEffects: Sendable {
     var trackersBefore: FocusTrackers?
     /// The last focus ahead of a focus report (#3826).
     var keyBefore: WindowID?
+    /// The close-return candidate ahead of a focus report (#3847).
+    var candidateBefore: WindowID?
 
     /// Whether float state flipped from remembered title override (#160).
     var floatFlipped = false

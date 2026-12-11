@@ -48,7 +48,7 @@ struct WindowActionWiringTests {
             under: "Commands"
         )
         let activate = try #require(
-            body.range(of: "openOrFocus.activate(")
+            body.range(of: "activateApp(")
         )
         let press = try #require(
             body.range(of: "windowActions.newWindow(")

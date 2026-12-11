@@ -84,11 +84,11 @@ extension KiwiCore {
             // unreadable census could not confirm keeps the
             // activate; one the census no longer lists does not.
             if isWindowless(bundleID, census: census, reach: reach),
-                openOrFocus.openApp(bundleID, .reopen)
+                reopenApp(bundleID)
             {
                 return .ok()
             }
-            openOrFocus.activate(pid)
+            activateApp(pid)
             return .ok()
         }
         // Not running (or `newInstance`): LaunchServices resolves

@@ -19,7 +19,12 @@ public struct WorkspaceManager: Sendable {
     var areaSplits: [String: ScreenSplit] = [:]
     var spacePlacement: [SpaceID: PlacementID] = [:]
     /// Space shown on currently focused display.
-    public private(set) var activeSpace: SpaceID?
+    public private(set) var activeSpace: SpaceID? {
+        didSet { keyWrites += 1 }
+    }
+    /// Counts each time KiwiDesk set the focus or the active Space
+    /// itself, to the same value included (#3847).
+    private(set) var keyWrites = 0
 
     /// Spaces shown on non-focused placements (#multi-monitor). The
     /// invariant: `placement(of: activeSpace)` is never a key here;
@@ -235,6 +240,7 @@ public struct WorkspaceManager: Sendable {
     /// over (#3035). No `Space.focused` write: a traveler is never
     /// one (#431).
     mutating func handFocusBack(toTraveler window: WindowID) {
+        keyWrites += 1
         lastFocused = window
     }
 
@@ -252,10 +258,13 @@ public struct WorkspaceManager: Sendable {
         spaces[id]?.rekey(old, to: new)
     }
 
-    public mutating func focus(
-        _ window: WindowID,
-        in id: SpaceID
-    ) {
+    public mutating func focus(_ window: WindowID, in id: SpaceID) {
+        keyWrites += 1
+        reportFocus(window, in: id)
+    }
+
+    /// Folds a macOS focus report: no write of KiwiDesk's, so uncounted.
+    mutating func reportFocus(_ window: WindowID, in id: SpaceID) {
         guard spaces[id]?.windows.contains(window) == true else {
             return
         }

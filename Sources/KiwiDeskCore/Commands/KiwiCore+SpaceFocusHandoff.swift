@@ -139,7 +139,8 @@ extension KiwiCore {
     /// - A cmd-tab BACK to the pre-switch app inside the 300 ms
     ///   settle reads as "activate never landed" and is
     ///   re-raised over once (macOS MRU puts exactly that app
-    ///   first). Single-shot and recoverable — accepted, see
+    ///   first), unless macOS already reported its window
+    ///   (`newerKey`, #3847). Single-shot and recoverable — accepted, see
     ///   the design-decisions limitations row.
     /// - App-granular by choice: a dropped WINDOW raise inside
     ///   an already-frontmost app is invisible here; #463's
@@ -178,7 +179,8 @@ extension KiwiCore {
             let space = activeSpace,
             let focused = state.focusAnchor(of: space),
             let pid = state.windows[focused]?.pid,
-            pid != frontmost
+            pid != frontmost,
+            newerKey == nil
         else { return }
         onLog(
             "\(context): keyboard focus stayed with pid "

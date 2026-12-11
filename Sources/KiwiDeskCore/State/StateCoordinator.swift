@@ -272,11 +272,12 @@ public struct StateCoordinator: Sendable {
             effects.focusBefore = workspaces.activeSpace
                 .flatMap { workspaces[$0]?.focused }
             effects.keyBefore = workspaces.lastFocused
+            effects.candidateBefore = workspaces.focusReturnCandidate
             if let space = workspaces.space(of: id) {
                 if space != workspaces.activeSpace {
                     effects.trackersBefore = workspaces.trackers(of: space)
                 }
-                workspaces.focus(id, in: space)
+                workspaces.reportFocus(id, in: space)
             }
 
         case .windowTitleChanged(let id, let title):
