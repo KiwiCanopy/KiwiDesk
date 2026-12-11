@@ -6,11 +6,18 @@ import Foundation
 /// and activates Finder where the desktop did not take it.
 @MainActor
 final class DesktopKeyHandOver {
+    /// Who holds the app's key.
+    enum Key: Equatable {
+        case window(CGWindowID)
+        /// The app answered, and no window of its own has it.
+        case desktop
+        /// The app did not answer, which proves nothing.
+        case unanswered
+    }
+
     /// Every machine touch, so a test drives the order.
     struct Machine {
-        /// The app's key window; nil for the desktop, which has no
-        /// window id, and for no answer.
-        var keyWindow: @MainActor (pid_t) async -> CGWindowID?
+        var key: @MainActor (pid_t) async -> Key
         var release: @MainActor (CGWindowID) -> Void
         /// Gives the key to the desktop, or back to the window named.
         var take: @MainActor (CGWindowID?) -> Void
@@ -50,17 +57,20 @@ final class DesktopKeyHandOver {
                 && (front == before || front == app)
         }
         task = Task { @MainActor in
+            var key = Key.unanswered
             for gap in Self.gaps {
-                let old = await machine.keyWindow(app)
+                key = await machine.key(app)
                 guard owed() else { return }
-                if let old {
+                if case .window(let old) = key {
                     machine.release(old)
                     await machine.sleep(gap)
                     guard owed() else {
                         // Never leave the app without a key window,
                         // nor take it off one clicked meanwhile.
-                        let now = await machine.keyWindow(app)
-                        if now == nil || now == old { machine.take(old) }
+                        let now = await machine.key(app)
+                        if [key, .desktop, .unanswered].contains(now) {
+                            machine.take(old)
+                        }
                         return
                     }
                     machine.take(nil)
@@ -68,12 +78,17 @@ final class DesktopKeyHandOver {
                 onSent()
                 machine.bringForward()
                 await machine.sleep(Self.settle)
-                let key = await machine.keyWindow(app)
+                key = await machine.key(app)
                 guard owed() else { return }
-                if key == nil, machine.front() == app {
+                if key == .desktop, machine.front() == app {
                     onLanded()
                     return
                 }
+            }
+            // An activation could take the key off the desktop again.
+            guard key != .unanswered || machine.front() != app else {
+                onLog("focus: the desktop's app did not answer, left as is")
+                return
             }
             onLog("focus: the desktop took no key, activating its app")
             onSent()

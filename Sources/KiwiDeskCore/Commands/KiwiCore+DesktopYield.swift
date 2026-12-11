@@ -53,11 +53,23 @@ extension KiwiCore {
     /// good (#3861). A late landing of our own raise ends nothing.
     func endDesktopYield(leftFor pid: pid_t, now: Date) {
         guard let echo = desktopYield.echo, echo.pid != pid,
-            !selfRaiseStamps.keys.contains(where: {
-                state.windows[$0]?.pid == pid && freshSelfRaise($0, now: now)
-            })
+            !recentlyRaised(appOf: pid, now: now)
         else { return }
         desktopYield.echo = nil
+    }
+
+    /// Whether KiwiDesk raised a window of `pid` a moment ago, for the
+    /// focus or for the stacking order: both can bring its app forward.
+    private func recentlyRaised(appOf pid: pid_t, now: Date) -> Bool {
+        let raised = selfRaiseStamps.keys.filter {
+            freshSelfRaise($0, now: now)
+        }
+        let stacked = zOrderRaiseEchoes.filter {
+            now.timeIntervalSince($0.value) < Self.zOrderRaiseEchoWindow
+        }
+        return (raised + stacked.keys).contains {
+            state.windows[$0]?.pid == pid
+        }
     }
 
     /// Drops the desktop app's report for a window off the active
@@ -127,22 +139,30 @@ extension KiwiCore {
     private func desktopKeyMachine(
         _ finder: NSRunningApplication
     ) -> DesktopKeyHandOver.Machine? {
-        guard SkyLight.canHandKeyToDesktop,
+        func missing(_ piece: String) -> DesktopKeyHandOver.Machine? {
+            onLog("focus: no \(piece) for the desktop, activating Finder")
+            return nil
+        }
+        guard SkyLight.canHandKeyToDesktop else {
+            return missing("SkyLight focus call")
+        }
+        guard
             let serial = SkyLight.processSerial(
                 of: finder.processIdentifier
-            ),
+            )
+        else { return missing("process serial") }
+        guard
             let display = state.workspaces.activeSpace.flatMap({
                 state.workspaces.display(of: $0)
             }),
             let uuid = desktopMemory.readDisplayUUID(display),
             let desktop = SkyLight.desktopWindow(displayUUID: uuid)
-        else { return nil }
+        else { return missing("window") }
         return .init(
             // Off the main actor: a slow Finder must not hold it.
-            keyWindow: { pid in
+            key: { pid in
                 await Task.detached(priority: .userInitiated) {
-                    AXHelper.focusedWindow(pid: pid)
-                        .flatMap { AXHelper.windowID(of: $0)?.raw }
+                    AXHelper.desktopKey(pid: pid)
                 }.value
             },
             release: { SkyLight.post(.release, for: $0, to: serial) },

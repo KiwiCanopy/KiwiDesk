@@ -16,17 +16,18 @@ struct DesktopKeyHandOverTests {
     /// A Finder whose key moves only as the script says.
     private final class Desk {
         var steps: [String] = []
-        var key: CGWindowID?
+        var key: DesktopKeyHandOver.Key
         var front: pid_t
         var standing = true
         /// The attempt the desktop takes the key on; nil for never.
         var takesOn: Int? = 1
         var attempts = 0
         var landed = 0
+        var comesForward = true
         var onSleep: (Int) -> Void = { _ in }
         private var sleeps = 0
 
-        init(front: pid_t, key: CGWindowID?) {
+        init(front: pid_t, key: DesktopKeyHandOver.Key) {
             self.front = front
             self.key = key
         }
@@ -40,7 +41,7 @@ struct DesktopKeyHandOverTests {
 
     private func machine(_ desk: Desk) -> DesktopKeyHandOver.Machine {
         .init(
-            keyWindow: { _ in desk.key },
+            key: { _ in desk.key },
             release: { desk.steps.append("release \($0)") },
             take: {
                 desk.steps.append($0.map { "back \($0)" } ?? "take")
@@ -48,8 +49,8 @@ struct DesktopKeyHandOverTests {
             bringForward: {
                 desk.steps.append("front")
                 desk.attempts += 1
-                desk.front = Self.finder
-                if desk.attempts == desk.takesOn { desk.key = nil }
+                if desk.comesForward { desk.front = Self.finder }
+                if desk.attempts == desk.takesOn { desk.key = .desktop }
             },
             activate: { desk.steps.append("activate") },
             front: { desk.front },
@@ -78,7 +79,7 @@ struct DesktopKeyHandOverTests {
         arguments: [app, finder]
     )
     func releaseComesFirst(front: pid_t) async {
-        let desk = Desk(front: front, key: Self.parked)
+        let desk = Desk(front: front, key: .window(Self.parked))
         let sent = await run(desk)
         #expect(
             desk.steps
@@ -89,14 +90,14 @@ struct DesktopKeyHandOverTests {
 
     @Test("A Finder with no key window is brought forward at once")
     func nothingToRelease() async {
-        let desk = Desk(front: Self.app, key: nil)
+        let desk = Desk(front: Self.app, key: .desktop)
         await run(desk)
         #expect(desk.steps == ["front", "sleep 60.0"])
     }
 
     @Test("A key that stayed is asked again with a longer gap")
     func secondAttempt() async {
-        let desk = Desk(front: Self.app, key: Self.parked)
+        let desk = Desk(front: Self.app, key: .window(Self.parked))
         desk.takesOn = 2
         let sent = await run(desk)
         #expect(desk.steps.filter { $0 == "front" }.count == 2)
@@ -107,7 +108,7 @@ struct DesktopKeyHandOverTests {
 
     @Test("A desktop that never takes the key falls back to Finder")
     func fallsBack() async {
-        let desk = Desk(front: Self.app, key: Self.parked)
+        let desk = Desk(front: Self.app, key: .window(Self.parked))
         desk.takesOn = nil
         let sent = await run(desk)
         #expect(desk.steps.filter { $0 == "front" }.count == 2)
@@ -122,15 +123,36 @@ struct DesktopKeyHandOverTests {
         arguments: [(1, 1), (2, 1), (nil, 0)] as [(Int?, Int)]
     )
     func landingIsProven(takesOn: Int?, landed: Int) async {
-        let desk = Desk(front: Self.app, key: Self.parked)
+        let desk = Desk(front: Self.app, key: .window(Self.parked))
         desk.takesOn = takesOn
         await run(desk)
         #expect(desk.landed == landed)
     }
 
+    /// A timeout is no proof, and an activation would hand the key to
+    /// Finder's own window again.
+    @Test("An app that never answers lands nothing and is left as is")
+    func silenceIsNoLanding() async {
+        let desk = Desk(front: Self.app, key: .unanswered)
+        desk.takesOn = nil
+        await run(desk)
+        #expect(desk.landed == 0)
+        #expect(desk.steps.filter { $0 == "front" }.count == 2)
+        #expect(!desk.steps.contains("activate"))
+    }
+
+    @Test("A front switch that never came activates the silent app")
+    func silenceBehindFallsBack() async {
+        let desk = Desk(front: Self.app, key: .unanswered)
+        desk.takesOn = nil
+        desk.comesForward = false
+        await run(desk)
+        #expect(desk.steps.last == "activate")
+    }
+
     @Test("A focus that moved on reports no landing")
     func movedOnIsNoLanding() async {
-        let desk = Desk(front: Self.app, key: nil)
+        let desk = Desk(front: Self.app, key: .desktop)
         desk.onSleep = { _ in desk.front = 900_003 }
         await run(desk)
         #expect(desk.landed == 0)
@@ -140,7 +162,7 @@ struct DesktopKeyHandOverTests {
     /// Finder keeps the key window it had.
     @Test("A focus that moved on gives Finder's window its key back")
     func movedOnInTheGap() async {
-        let desk = Desk(front: Self.app, key: Self.parked)
+        let desk = Desk(front: Self.app, key: .window(Self.parked))
         desk.onSleep = { _ in desk.standing = false }
         let sent = await run(desk)
         #expect(desk.steps == ["release 7", "sleep 20.0", "back 7"])
@@ -149,10 +171,10 @@ struct DesktopKeyHandOverTests {
 
     @Test("A window clicked inside the gap keeps the key")
     func clickedInTheGap() async {
-        let desk = Desk(front: Self.finder, key: Self.parked)
+        let desk = Desk(front: Self.finder, key: .window(Self.parked))
         desk.onSleep = { _ in
             desk.standing = false
-            desk.key = 8
+            desk.key = .window(8)
         }
         await run(desk)
         #expect(desk.steps == ["release 7", "sleep 20.0"])
@@ -160,7 +182,7 @@ struct DesktopKeyHandOverTests {
 
     @Test("An app switch behind the front switch is not fought")
     func appSwitchWins() async {
-        let desk = Desk(front: Self.app, key: nil)
+        let desk = Desk(front: Self.app, key: .desktop)
         desk.onSleep = { _ in desk.front = 900_003 }
         await run(desk)
         #expect(desk.steps == ["front", "sleep 60.0"])
@@ -168,8 +190,8 @@ struct DesktopKeyHandOverTests {
 
     @Test("A newer hand-over replaces the running one")
     func newerReplaces() async {
-        let first = Desk(front: Self.app, key: Self.parked)
-        let second = Desk(front: Self.app, key: nil)
+        let first = Desk(front: Self.app, key: .window(Self.parked))
+        let second = Desk(front: Self.app, key: .desktop)
         let handOver = DesktopKeyHandOver()
         for desk in [first, second] {
             handOver.run(

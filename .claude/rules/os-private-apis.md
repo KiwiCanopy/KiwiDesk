@@ -357,7 +357,10 @@ Every one of the following binds whoever touches them:
   (#3848).** It posts event records whose layout is undocumented, so
   it re-reads which window holds the key rather than any status, and
   a key that did not land falls back to activating Finder; a missing
-  symbol goes there at once. Post the release of Finder's own key
+  symbol goes there at once, its log line naming the piece. A read the
+  app did not answer is never a landing: keep it apart from the
+  desktop's answer in `AXHelper.desktopKey` (`DesktopKeyHandOverTests`
+  ▸ `silenceIsNoLanding`). Post the release of Finder's own key
   window only where Finder has one, and follow it with a take on
   every path, or Finder is left in front with no key window
   (`DesktopKeyHandOverTests` ▸ `fallsBack`, `movedOnInTheGap`).

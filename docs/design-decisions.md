@@ -2920,10 +2920,12 @@ comes forward, so a ⌘Tab to Finder dropped here would never be
 reported again and would leave the user stuck. The dropping therefore
 ends as soon as the desktop is seen to hold the keyboard, usually
 within a tenth of a second, and as soon as the user brings another app
-forward. Where KiwiDesk had to activate Finder instead, only the
-second holds. Asking Finder again at its end was ruled out: Finder
-names the window that activation itself gave the keyboard to, so the
-answer cannot tell the user's choice from KiwiDesk's.
+forward. Where KiwiDesk had to activate Finder instead, nothing proves
+the first, so the second or another app coming forward ends it. Asking
+Finder again at the second's end was ruled out: Finder names the window
+that activation itself gave the keyboard to, and nothing says the user
+asked for it. Nor is an app that does not answer proof of anything: the
+desktop counts as holding the keyboard only where Finder says so.
 
 **And the desktop itself takes the keyboard, not Finder** (owner,
 2026-12-11, [#3848](https://github.com/KiwiCanopy/KiwiDesk/issues/3848)).

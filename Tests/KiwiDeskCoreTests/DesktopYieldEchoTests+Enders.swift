@@ -51,10 +51,17 @@ extension DesktopYieldEchoTests {
     }
 
     /// The app of the Space left a moment ago may come forward late.
-    @Test("A late landing of our own raise ends nothing")
-    func ownLandingKeepsTheEcho() throws {
+    @Test(
+        "A late landing of our own raise ends nothing",
+        arguments: [false, true]
+    )
+    func ownLandingKeepsTheEcho(stacking: Bool) throws {
         let (core, box) = try makeCore()
-        core.stampSelfRaise(Self.tile, now: box.now)
+        if stacking {
+            core.zOrderRaiseEchoes[Self.tile] = box.now
+        } else {
+            core.stampSelfRaise(Self.tile, now: box.now)
+        }
         core.execute("focus_space", args: [.string("2")])
         box.now += 0.1
         core.noteAppActivation(activation(of: Self.app), now: box.now)
