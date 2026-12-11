@@ -334,10 +334,4 @@ public struct Space: Sendable, Equatable {
 public struct DisplaySwitch: Sendable {
     public let changed: [String]
     public let previous: [String: SkyLight.SpaceID]
-
-    /// The screens no filed reading holds — just connected (#3860).
-    /// Empty before the first filing, when none is known.
-    var returned: [String] {
-        previous.isEmpty ? [] : changed.filter { previous[$0] == nil }
-    }
 }

@@ -205,5 +205,69 @@ struct ReplugFocusTests {
             core.state.workspaces.activeSpace(on: desk.lg.id)
         )
         #expect(["A", "B"].contains(shown.raw))
+        // Held with its window, so the user stays in it.
+        #expect(core.state.heldSpaces[SpaceID("Docs")] != nil)
+        #expect(core.state.workspaces.activeSpace == SpaceID("Docs"))
+    }
+
+    /// No Desktop notification at all: the settle files what the
+    /// screens show, so the swipe after it is judged as one.
+    @Test("a swipe after a silent replug is a swipe")
+    func silentReplugThenSwipe() throws {
+        let desk = ReplugDesk(topology: .secondary)
+        defer { desk.reset() }
+        let core = try desk.undocked(on: "Code")
+        desk.connect(docked: true)
+        core.handle(.displaysChanged([desk.builtIn, desk.lg]))
+        core.settleMonitorChange()
+        let other = try #require(
+            NativeSpaces.spacesOverride?.first { $0.displayUUID == "UUID-LG" }
+        )
+        let main = try #require(NativeSpaces.desktopSnapshot().mainCurrentKey)
+        NativeSpaces.spacesOverride = [
+            authoritySpace(
+                50,
+                display: "UUID-B",
+                identity: NativeSpaces.spacesOverride?.first?.identity
+            ),
+            authoritySpace(161, display: "UUID-B", current: true),
+            other,
+        ]
+        core.handleDesktopChange()
+        #expect(core.desktopMemory.virtualSpaces[main] == SpaceID("Code"))
+        #expect(core.state.workspaces.activeSpace != SpaceID("Code"))
+    }
+
+    /// The dock and the lid: the one screen goes as the other comes.
+    @Test(
+        "a swap of the only screen keeps the Space",
+        arguments: [false, true]
+    )
+    func sameCountSwap(desktopFirst: Bool) throws {
+        let desk = ReplugDesk()
+        defer { desk.reset() }
+        let core = try desk.undocked(on: "Browse")
+        desk.connect(docked: true)
+        NativeSpaces.spacesOverride = NativeSpaces.spacesOverride?
+            .filter { $0.displayUUID == "UUID-LG" }
+        if desktopFirst { core.handleDesktopChange() }
+        core.handle(.displaysChanged([desk.lg]))
+        #expect(core.desktopMemory.returnedScreens == nil)
+        core.handleDesktopChange()
+        #expect(core.state.workspaces.activeSpace == SpaceID("Browse"))
+    }
+
+    /// A screen named and never reported stops counting.
+    @Test("a return no report answers ends")
+    func unansweredReturnEnds() throws {
+        let desk = ReplugDesk()
+        defer { desk.reset() }
+        let core = try desk.undocked(on: "Code")
+        desk.connect(docked: true)
+        let reading = NativeSpaces.desktopSnapshot()
+        #expect(core.desktopsRearranged(in: reading))
+        core.desktopMemory.returnedScreens?.at =
+            .now - KiwiCore.returnBound - .seconds(1)
+        #expect(!core.desktopsRearranged(in: reading))
     }
 }

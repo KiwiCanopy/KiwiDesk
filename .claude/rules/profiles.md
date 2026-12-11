@@ -1725,18 +1725,20 @@ reported screens at once and OWES the profile choice to
   screen-count change owes it, since a same-count swap hands the
   screen's number to a stand-in, and a twin's screen reads as
   connected while its twin is (#3496).
-- **A Desktop reading that first names a connected screen picks no
-  Space (#3860).** macOS sends it ahead of the display report, while
-  every Space still lays out on the screens that were there, so
-  `handleDesktopChange` routes it to `handleReturnedScreens`: the
-  active Space stays active, and what the returned screens' other
-  areas remember is owed (`DesktopMemory.returnedScreens`) and shown
-  once the Spaces are placed — at the settle, after its profile
-  choice, or at once where none is pending — never in the arms that
-  pick for a swipe. An unplug sends no Desktop change, so the report
-  that drops a screen also drops its filed reading
-  (`fileDepartingScreens`), or the next replug reads as a swipe
-  (`ReplugFocusTests` ▸ `secondReplug`, `ReplugAreaTests`).
+- **Pick no Space from a Desktop reading while a returning screen is
+  unsettled (#3860).** macOS sends that reading about half a second
+  ahead of the display report (traced 2026-12-11, macOS 27.2),
+  while every Space still lays out on the old screens, so a pick
+  there avoids the Space the user is in. Ask the one
+  `desktopsRearranged(in:)` before an arm of `handleDesktopChange`
+  picks, files a departure or loads a profile, and show what a
+  returned screen remembers only once the Spaces are placed
+  (`showReturnedScreens`, after the profile choice). Read a gone
+  screen's UUID from `DesktopMemory.connectedScreens`, never from
+  macOS, which names none, and have a fixture answer nil for it too.
+  A path that settles a screen change files the Desktops it left
+  shown (`fileSettledDesktops`), since an unplug sent no Desktop
+  change in that trace (`ReplugFocusTests`, `ReplugAreaTests`).
 - **Ask `monitorSettlePending`, never the scheduler slot.**
 - **A fixture settles inline, never skips the step.**
   `makeTestCore` pins `timings.monitorSettleDelay` to nil, which

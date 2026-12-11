@@ -10,10 +10,14 @@ import Testing
 /// otherwise.
 @MainActor
 struct ReplugDesk {
-    /// Which of macOS's two notifications lands first. Traced: the
+    /// Which of macOS's notifications lands first. Traced: the
     /// Desktop one, half a second ahead.
     enum Order: CaseIterable {
         case desktopFirst, screensFirst
+        /// The Desktop one repeats, around the report and the settle.
+        case repeated
+        /// The Desktop one lands once the change has settled.
+        case settledFirst
     }
 
     /// Where the Desktops are once the LG is back.
@@ -55,9 +59,6 @@ struct ReplugDesk {
 
     /// On the built-in alone, in `space` with its window focused.
     func undocked(on space: String) throws -> KiwiCore {
-        NativeSpaces.displayUUIDOverride = { id in
-            id == DisplayID(1) ? "UUID-B" : "UUID-LG"
-        }
         NativeSpaces.currentSpaceIsUserOverride = { _ in true }
         let core = makeAuthorityCore()
         // After the factory, which pins the main screen itself. By
@@ -127,10 +128,20 @@ struct ReplugDesk {
         case .desktopFirst:
             core.handleDesktopChange()
             screens()
+        case .repeated:
+            core.handleDesktopChange()
+            core.handleDesktopChange()
+            screens()
+            core.handleDesktopChange()
+        case .settledFirst:
+            screens()
         }
         try during()
         #expect(core.monitorSettlePending)
         core.settleMonitorChange()
+        if order == .repeated || order == .settledFirst {
+            core.handleDesktopChange()
+        }
     }
 
     /// Traced: an unplug sends the display report alone.
@@ -160,6 +171,10 @@ struct ReplugDesk {
             case (true, .secondary):
                 [desktop(0, "UUID-B"), desktop(2, "UUID-LG")]
             }
+        // macOS names no gone screen's UUID.
+        NativeSpaces.displayUUIDOverride = { id in
+            id == DisplayID(1) ? "UUID-B" : docked ? "UUID-LG" : nil
+        }
         let lgMain = docked && topology != .secondary
         NativeSpaces.mainDisplayUUIDOverride = lgMain ? "UUID-LG" : "UUID-B"
         let main = lgMain ? lg.id : builtIn.id

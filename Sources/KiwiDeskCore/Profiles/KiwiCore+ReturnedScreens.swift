@@ -1,70 +1,120 @@
 import Foundation
 
-/// Screens a Desktop reading names for the first time since they
-/// were connected, and when: macOS rearranged the Desktops, nobody
-/// swiped. Paid once their Spaces are placed (#3860).
+/// Screens back whose Desktops' memory is not shown yet (#3860).
+/// While it stands, macOS is rearranging the Desktops and no reading
+/// is a swipe.
 struct ReturnedScreens: Equatable {
     /// SkyLight display UUIDs.
     var uuids: Set<String>
-    var at: ContinuousClock.Instant
+    var at: ContinuousClock.Instant = .now
     var wallAt: Date
 }
 
 /// On replug, the Space the user is in stays the one shown, on
 /// whichever screen it lands on (#3860) — the mirror of
 /// `KiwiCore+UnplugFocus.swift`. macOS sends the Desktop change about
-/// half a second AHEAD of the display report, so the handler runs
-/// while every Space still lays out on the screens that were there:
-/// it picks no Space, and the settle that places the Spaces pays what
-/// the returned screens' other areas remember.
+/// half a second AHEAD of the display report, and may send more than
+/// one, so from the first sign of a returning screen until its
+/// report is settled the switch handler picks no Space. The settle,
+/// which places the Spaces, then shows what the returned screens
+/// remember.
 extension KiwiCore {
-    /// The Desktop reading that first names a connected screen. The
-    /// display report's own pass judges the profile, a binding's
-    /// included; one already done has nothing left to wait for.
-    func handleReturnedScreens(
-        _ uuids: [String],
-        in snapshot: DesktopSnapshot
-    ) {
-        var owed =
-            desktopMemory.returnedScreens
-            ?? ReturnedScreens(uuids: [], at: .now, wallAt: wallClock())
-        owed.uuids.formUnion(uuids)
-        desktopMemory.returnedScreens = owed
-        let known = displaysByUUID()
-        if !monitorSettlePending, uuids.allSatisfy({ known[$0] != nil }) {
-            showReturnedScreens(takeReturnedScreens(), in: snapshot)
-            tiler.motionGate.exemptingSwitch {
-                retile(animated: false, pass: .reissue)
-            }
+    /// How long a screen a reading names may stay unreported before
+    /// its readings count as swipes again.
+    nonisolated static let returnBound: Duration = .seconds(5)
+
+    /// Whether `snapshot` is macOS rearranging the Desktops around a
+    /// returning screen rather than a switch: it names a screen no
+    /// display report has, one is still owed, or it repeats the
+    /// reading the settle filed.
+    func desktopsRearranged(in snapshot: DesktopSnapshot) -> Bool {
+        if desktopMemory.settledSpaces == snapshot.currentSpaces {
+            return true
         }
-        updateBars()
+        let unreported = unreportedScreens(in: snapshot)
+        let owed = desktopMemory.returnedScreens
+        if !unreported.isSubset(of: owed?.uuids ?? []) {
+            oweReturnedScreens(unreported)
+            return true
+        }
+        guard let owed else { return false }
+        return monitorSettlePending
+            || owed.at.duration(to: .now) < Self.returnBound
     }
 
-    /// The returned screens now connected, taken off the debt; one
-    /// not reported yet stays owed. None after a press or a commanded
-    /// focus since, which chose what the screens show.
+    /// The screens `snapshot` names that no display report has. None
+    /// in shared mode, whose one managed display is no screen's.
+    private func unreportedScreens(
+        in snapshot: DesktopSnapshot
+    ) -> Set<String> {
+        let connected = Set((desktopMemory.connectedScreens ?? [:]).values)
+        guard !connected.isDisjoint(with: desktopMemory.filedSpaces.keys)
+        else { return [] }
+        return Set(snapshot.currentSpaces.keys).subtracting(connected)
+    }
+
+    private func oweReturnedScreens(_ uuids: Set<String>) {
+        // One no report answered is an older return's.
+        var owed =
+            desktopMemory.returnedScreens.flatMap {
+                $0.at.duration(to: .now) < Self.returnBound ? $0 : nil
+            } ?? ReturnedScreens(uuids: [], wallAt: wallClock())
+        owed.uuids.formUnion(uuids)
+        desktopMemory.returnedScreens = owed
+    }
+
+    /// Ahead of a display report's fold: each screen it drops files
+    /// what it shows under the Desktop it was on, and each one it
+    /// brings is owed that memory. The UUIDs of the screens connected
+    /// are kept here, since macOS names no gone screen's. Returns
+    /// whether the set of screens changed; never at the first report.
+    func noteScreens(for event: KiwiEvent) -> Bool {
+        guard case .displaysChanged(let displays) = event else { return false }
+        var now: [DisplayID: String] = [:]
+        for display in displays {
+            now[display.id] = desktopMemory.readDisplayUUID(display.id)
+        }
+        let prior = desktopMemory.connectedScreens
+        desktopMemory.connectedScreens = now
+        guard let prior else { return false }
+        let left = prior.filter { !now.values.contains($0.value) }
+        for (display, uuid) in left {
+            guard let desktop = desktopMemory.shownDesktops[uuid]
+            else { continue }
+            rememberLeaving(display, leaving: desktop)
+        }
+        let arrived = Set(now.values).subtracting(prior.values)
+        if !arrived.isEmpty { oweReturnedScreens(arrived) }
+        return !left.isEmpty || !arrived.isEmpty
+    }
+
+    /// Ends the debt: the returned screens now connected, or none
+    /// after a press or a commanded focus since, which chose what the
+    /// screens show.
     func takeReturnedScreens() -> Set<String> {
-        guard var owed = desktopMemory.returnedScreens else { return [] }
-        let ready = owed.uuids.intersection(displaysByUUID().keys)
-        owed.uuids.subtract(ready)
-        desktopMemory.returnedScreens = owed.uuids.isEmpty ? nil : owed
+        guard let owed = desktopMemory.returnedScreens else { return [] }
+        desktopMemory.returnedScreens = nil
         guard
             !leftPress(since: owed.wallAt),
             !eventLoop.focusCommanded(since: owed.at)
         else { return [] }
-        return ready
+        return owed.uuids.intersection(displaysByUUID().keys)
     }
 
-    /// Shows what each returned screen's Desktop remembers, save in
-    /// the area holding the active Space. A Desktop with no memory
-    /// leaves the screen as the resolve placed it: the first-visit
-    /// pick avoids every Space shown, the user's own first.
-    func showReturnedScreens(
-        _ uuids: Set<String>,
-        in snapshot: DesktopSnapshot? = nil
-    ) {
-        guard !uuids.isEmpty else { return }
-        let reading = snapshot ?? desktopMemory.readDesktops()
+    /// A same-count change's whole payment; a settle takes the debt
+    /// ahead of its profile choice and shows it after.
+    func payReturnedScreens() {
+        showReturnedScreens(takeReturnedScreens())
+    }
+
+    /// Files the settled Desktops, then shows what each returned
+    /// screen's Desktop remembers, save in the area holding the
+    /// active Space. A Desktop with no memory leaves the screen as
+    /// the resolve placed it: the first-visit pick avoids every Space
+    /// shown, the user's own first.
+    func showReturnedScreens(_ uuids: Set<String>) {
+        let reading = desktopMemory.readDesktops()
+        fileSettledDesktops(reading)
         let active = state.workspaces.activeSpace
             .flatMap { state.workspaces.placement(of: $0) }
         for uuid in uuids.sorted() {
@@ -88,29 +138,14 @@ extension KiwiCore {
         }
     }
 
-    /// Ahead of a display report's fold: each screen it drops files
-    /// what its areas show under the Desktop it was on, for the
-    /// return, and leaves the filed reading, so the reading that names
-    /// it again reads as a return and no swipe.
-    func fileDepartingScreens(for event: KiwiEvent) {
-        guard case .displaysChanged(let displays) = event else { return }
-        let staying = Set(displays.map(\.id))
-        let leaving = displaysByUUID().filter {
-            !staying.contains($0.value.id)
-        }
-        guard !leaving.isEmpty else { return }
-        let split = leaving.filter {
-            state.workspaces.placements(of: $0.value.id).count > 1
-        }
-        if !split.isEmpty {
-            let reading = desktopMemory.readDesktops()
-            for (uuid, display) in split {
-                guard let left = desktopMemory.shownSpaces[uuid],
-                    let desktop = reading.key(of: left)
-                else { continue }
-                rememberAreaSpaces(on: display.id, leaving: desktop)
-            }
-        }
-        for uuid in leaving.keys { desktopMemory.forgetScreen(uuid) }
+    /// The Desktops a screen change left shown, so a late Desktop
+    /// notification repeating them moves nothing and the next swipe is
+    /// judged against them, not the arrangement before.
+    func fileSettledDesktops(_ reading: DesktopSnapshot) {
+        guard !reading.currentSpaces.isEmpty else { return }
+        desktopMemory.settledSpaces = reading.currentSpaces
+        desktopMemory.shownDesktops = reading.currentDesktops
+        lastDesktop = reading.mainCurrentKey
+        desktopMemory.lastDesktopSpace = reading.mainCurrentSpace
     }
 }

@@ -62,6 +62,29 @@ struct ReplugAreaTests {
         #expect(core.focusedWindowID == desk.window(of: "Code"))
     }
 
+    /// The Desktop's cursor from an older swipe is not what the
+    /// screen showed.
+    @Test(
+        "with the focus elsewhere, every area shows what it showed",
+        arguments: ReplugDesk.Order.allCases
+    )
+    func focusOnTheOtherScreen(order: ReplugDesk.Order) throws {
+        let desk = try desk()
+        defer { desk.reset() }
+        let core = try docked(desk)
+        let key = try #require(NativeSpaces.desktopSnapshot().mainCurrentKey)
+        core.desktopMemory.virtualSpaces[key] = SpaceID("Docs")
+        try desk.go(core, to: "Comms")
+        desk.unplug(core)
+        try desk.replug(core, order: order)
+        #expect(shown(core, desk) == ["Code", "Browse"])
+        #expect(core.state.workspaces.activeSpace == SpaceID("Comms"))
+        #expect(
+            core.state.workspaces.activeSpace(on: desk.builtIn.id)
+                == SpaceID("Comms")
+        )
+    }
+
     @Test("the focused Space outranks its area's memory")
     func focusOutranksMemory() throws {
         let desk = try desk()

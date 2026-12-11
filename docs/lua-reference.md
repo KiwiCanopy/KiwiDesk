@@ -10448,12 +10448,14 @@ Space becomes the active Space on the screen it lands on, unless you
 click or a command moves the focus before the change settles.
 
 :::unreleased
-When a screen comes back, the active Space stays active on whichever
-screen it lands on. Each other area of a returning split screen
-shows the Space it showed before the unplug, unless you click or a
+When a screen connects, the active Space stays active on whichever
+screen it lands on. A screen that comes back shows the Spaces it
+showed before the unplug in every other area, unless you click or a
 command moves the focus before the change settles. A Desktop binding
-still decides which profile loads, and a profile without that Space
-shows one of its own.
+still decides which profile loads. An active Space that profile does
+not name is held while it has windows, and the screen shows one of the
+profile's own. Where the profile puts the focused window back in
+another of its Spaces, that Space becomes the active one.
 :::
 
 Pins of the suggestion take a whole screen. `save_profile`, a

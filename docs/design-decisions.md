@@ -8159,16 +8159,20 @@ display selects profiles and a swipe on a secondary display never
 does. That is the PROFILE half. The Space half is #1230's:
 every Desktop keeps its own Space memory, each screen's
 included, and a secondary swipe moves that screen onto its own
-Desktop's Space without touching the profile. A screen that comes
-back is no swipe (#3860, owner 2026-12-11): macOS rearranges the
-Desktops on a replug, so the pick for a Desktop never visited, which
-avoids every Space on screen, would avoid the one Space the user is
-in. The Space in front stays in front, wherever it lands, as focus
-follows the window on an unplug. Shared mode and a
+Desktop's Space without touching the profile. Shared mode and a
 single display are degenerate cases — the main screen's Desktop
 IS the global one — so their behavior is unchanged, and the
 precedent was already in the tree: the starter setup's
 profile-wide tuning is the main screen's.
+
+**A screen that comes back is no swipe** (#3860, owner 2026-12-11).
+macOS rearranges the Desktops on a replug, so the pick for a Desktop
+never visited, which avoids every Space on screen, would avoid the
+one Space the user is in. The Space in front stays in front, wherever
+it lands, as focus follows the window on an unplug. A restored window
+position and a held Space going home outrank it. The cost: a swipe
+made in the second before KiwiDesk has settled on the new screens
+cannot be told from macOS's own rearranging, and keeps the Space too.
 
 It supersedes #8's recommendation to turn the option off, which
 was wrong-by-default twice over: every multi-display user met

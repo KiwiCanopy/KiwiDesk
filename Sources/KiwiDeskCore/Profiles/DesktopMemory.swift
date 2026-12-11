@@ -175,9 +175,21 @@ final class DesktopMemory {
     /// docs/cli.md).
     var lastDisplaySpaces: [String: SkyLight.SpaceID] = [:]
 
-    /// Screens back since the last display report, their Desktops'
-    /// memory not shown yet (#3860, `KiwiCore+ReturnedScreens`).
+    /// The replug's state (#3860, `KiwiCore+ReturnedScreens`): the
+    /// screens back whose memory is not shown yet.
     var returnedScreens: ReturnedScreens?
+    /// Each connected screen's UUID, recorded at the display report;
+    /// nil before the first.
+    var connectedScreens: [DisplayID: String]?
+    /// The native Spaces the last screen change settled on, until a
+    /// Desktop switch reads others.
+    var settledSpaces: [String: SkyLight.SpaceID]?
+    /// What the next switch is judged against.
+    var filedSpaces: [String: SkyLight.SpaceID] {
+        settledSpaces ?? lastDisplaySpaces
+    }
+    /// The Desktop each screen shows, under its key.
+    var shownDesktops: [String: DesktopKey] = [:]
 
     /// The per-Desktop census (#1146) against the caller's one
     /// topology reading — live by default, replaced by a test;
@@ -257,6 +269,7 @@ final class DesktopMemory {
     /// Files the native Space each screen shows from `snapshot`.
     func fileShown(_ snapshot: DesktopSnapshot) {
         shownSpaces = snapshot.currentSpaces
+        shownDesktops = snapshot.currentDesktops
         fileShownUserSpaces(snapshot)
     }
 
@@ -264,11 +277,6 @@ final class DesktopMemory {
     /// `shownSpaces` to the switch handler (#1215).
     func fileShownUserSpaces(_ snapshot: DesktopSnapshot) {
         shownUserSpaces = snapshot.currentSpacesAreUser
-    }
-
-    /// Drops a disconnected screen's filed reading (#3860).
-    func forgetScreen(_ uuid: String) {
-        lastDisplaySpaces[uuid] = nil
     }
 
     /// Seeds display space readings from desktop snapshot at boot.

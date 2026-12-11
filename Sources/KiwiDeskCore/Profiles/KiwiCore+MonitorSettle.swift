@@ -78,6 +78,7 @@ extension KiwiCore {
         deferred.cancel(.monitorSettle)
         state.settling = SettlingReading()
         desktopMemory.returnedScreens = nil
+        fileSettledDesktops(desktopMemory.readDesktops())
         emitMonitorChange()
     }
 }

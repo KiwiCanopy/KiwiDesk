@@ -174,6 +174,14 @@ public struct DesktopSnapshot: Sendable {
         return NativeSpaces.isUserSpace(id, in: spaces)
     }
 
+    /// The Desktop each screen this reading names shows, by its key;
+    /// a screen on a full-screen Space is absent.
+    var currentDesktops: [String: DesktopKey] {
+        currentSpaces.keys.reduce(into: [:]) {
+            $0[$1] = currentKey(on: $1)
+        }
+    }
+
     /// `currentSpaceIsUser` for every screen this reading names.
     var currentSpacesAreUser: [String: Bool] {
         Dictionary(

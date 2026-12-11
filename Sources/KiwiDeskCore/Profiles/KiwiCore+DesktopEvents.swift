@@ -110,4 +110,35 @@ extension KiwiCore {
         snapshot.mainUUID.flatMap(screenNumber(forUUID:))
             ?? screenNumber(of: PositionalDisplays.liveMainID)
     }
+
+    /// Whether this switch belongs to a secondary display: the
+    /// authority is a live Desktop that did not move, and some
+    /// display OTHER than the main one changed its Space.
+    ///
+    /// A pure decision, so it is assertable without a
+    /// WindowServer (`SecondarySwitchTests`) — the arm it gates
+    /// force-retiles, and a retile is only observable on a host
+    /// with a screen.
+    ///
+    /// **`authority != nil` is the load-bearing clause.** A nil
+    /// authority is satisfied by a main display on a
+    /// fullscreen/system space AND by SkyLight being unavailable,
+    /// which is the conflation #670 bans deciding on
+    /// (state-and-layout.md: the fullscreen verdict is `isUser`,
+    /// never the nil Desktop). Without it, a
+    /// fullscreen main display took this arm and force-retiled
+    /// where the pre-#888 handler — and `desktopSettle` —
+    /// deliberately stand down, and a host without SkyLight
+    /// force-retiled on every switch (review, 2026-08-18).
+    static func isSecondarySwitch(
+        authority: DesktopKey?,
+        lastAuthority: DesktopKey?,
+        changed: [String],
+        mainUUID: String?
+    ) -> Bool {
+        guard let authority, authority == lastAuthority else {
+            return false
+        }
+        return changed.contains { $0 != mainUUID }
+    }
 }

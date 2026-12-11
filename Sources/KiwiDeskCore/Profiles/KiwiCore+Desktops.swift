@@ -129,6 +129,7 @@ extension KiwiCore {
         // `isUser`, never the nil Desktop). Nil falls through to
         // the main arm, whose fullscreen branch stands down the
         // way it did before #888 (review, 2026-08-18).
+        let rearranged = desktopsRearranged(in: snapshot)
         let diff = switchedDisplays(in: snapshot)
         let changed = diff.changed
         let secondarySwitch = Self.isSecondarySwitch(
@@ -148,9 +149,8 @@ extension KiwiCore {
         // topology we have already left is the renumber #1147
         // closes.
         //
-        // A returning screen left no Desktop: macOS rearranged them.
-        let returned = diff.returned
-        if returned.isEmpty, let leaving = lastDesktop, leaving != key,
+        // Around a returning screen no Desktop was left (#3860).
+        if !rearranged, let leaving = lastDesktop, leaving != key,
             let active = state.workspaces.activeSpace
         {
             rememberDeparture(of: active, leaving: leaving, in: snapshot)
@@ -158,8 +158,8 @@ extension KiwiCore {
         lastDesktop = key
         desktopMemory.lastDesktopSpace = snapshot.mainCurrentSpace
         var loaded: String?
-        if !returned.isEmpty {
-            handleReturnedScreens(returned, in: snapshot)
+        if rearranged {
+            updateBars()
         } else if secondarySwitch {
             // A secondary display's Desktop switched: the
             // binding authority is unmoved, so the PROFILE stands
@@ -256,6 +256,9 @@ extension KiwiCore {
     /// (`ReachFilingOrderSeamTests`).
     func fileDisplaySpaces(in snapshot: DesktopSnapshot) {
         desktopMemory.lastDisplaySpaces = snapshot.currentSpaces
+        if desktopMemory.settledSpaces != snapshot.currentSpaces {
+            desktopMemory.settledSpaces = nil
+        }
     }
 
     /// The display UUIDs whose current Space differs from the
@@ -266,7 +269,7 @@ extension KiwiCore {
     func switchedDisplays(
         in snapshot: DesktopSnapshot
     ) -> DisplaySwitch {
-        let previous = desktopMemory.lastDisplaySpaces
+        let previous = desktopMemory.filedSpaces
         return DisplaySwitch(
             changed: snapshot.currentSpaces
                 .filter { $0.value != previous[$0.key] }

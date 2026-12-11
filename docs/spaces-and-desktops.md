@@ -226,9 +226,9 @@ the focused window goes away, that window's Space becomes the one
 shown where the window lands.
 
 :::unreleased
-When a screen comes back, the Space you are in stays the one shown
-and focused, on whichever screen it lands. The other areas of a
-split screen show what they showed before the unplug.
+When you plug a screen in, the Space you are in stays the one shown
+and focused, on whichever screen it lands. Everywhere else, a screen
+that comes back shows what it showed before the unplug.
 :::
 
 The suggestion runs until an arrangement is kept: **Use** or
