@@ -73,6 +73,7 @@ extension KiwiCore {
                 // retile places the Space and lifts its floats
                 // (#11, #412, #2002).
                 if let owedSpace {
+                    takeBack(facts.ownSwitch)
                     followSwitch(
                         to: owedSpace,
                         focusing: next,

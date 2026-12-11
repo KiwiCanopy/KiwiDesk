@@ -97,7 +97,8 @@ struct DelayedCloseSeamTests {
         let heal = try source("App/" + Self.home)
         for spelling in [
             "applyFocusedSpaceSwitch(", "followSwitch(", "focusWindow(",
-            "workspaces.activate(",
+            "workspaces.activate(", "spaceHistory.lastSwitch =",
+            "takeBack(",
         ] {
             #expect(!heal.contains(spelling), "\(spelling)")
         }

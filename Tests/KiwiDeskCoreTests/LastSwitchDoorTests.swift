@@ -89,13 +89,12 @@ struct LastSwitchDoorTests {
         #expect(before.keys.map(\.display) == [screens.builtIn.id])
     }
 
-    /// Our follow of the same app's window, and the return the close
-    /// owes, are both no act of the user's (#2002).
-    @Test("a close confirmed late keeps the switch before it")
-    func delayedClose() throws {
-        let fixture = DelayedCloseFixture()
+    /// The #2002 desk on one screen, the user gone from 3 to 1, the
+    /// close refused and our follow on 2, with the switch before it.
+    private func followed(
+        _ fixture: DelayedCloseFixture
+    ) throws -> (KiwiCore, LastSwitch) {
         let (core, _) = fixture.makeCore()
-        defer { fixture.tearDown() }
         // The fixture has no screen, and a switch is an area's.
         let screen = HeldSpaceDesk().builtIn
         core.state.workspaces.upsertDisplay(screen)
@@ -109,10 +108,51 @@ struct LastSwitchDoorTests {
         try #require(Array(switched.before.values) == [SpaceID(3)])
         fixture.refuse(core)
         fixture.keySuccessor(core)
-        try #require(core.spaceHistory.lastSwitch != switched)
+        let follow = core.spaceHistory.lastSwitch.before
+        try #require(Array(follow.values) == [SpaceID(1)])
+        return (core, switched)
+    }
+
+    /// Our follow of the same app's window, and the return the close
+    /// owes, are both no act of the user's (#2002).
+    @Test("a close confirmed late keeps the switch before it")
+    func delayedClose() throws {
+        let fixture = DelayedCloseFixture()
+        let (core, switched) = try followed(fixture)
+        defer { fixture.tearDown() }
         fixture.confirmClose(core)
         try #require(core.state.workspaces.activeSpace == "1")
         #expect(core.spaceHistory.lastSwitch == switched)
+    }
+
+    /// The user stays on 2, so a press goes back to 1.
+    @Test("a return that stands down keeps the follow's switch")
+    func delayedCloseStandsDown() throws {
+        let fixture = DelayedCloseFixture()
+        let (core, _) = try followed(fixture)
+        defer { fixture.tearDown() }
+        core.eventLoop.ownKeyWindow = {
+            OwnKeyWindowReading(number: 7, isDialog: true)
+        }
+        fixture.confirmClose(core)
+        try #require(core.state.workspaces.activeSpace == "2")
+        let before = core.spaceHistory.lastSwitch.before
+        #expect(Array(before.values) == [SpaceID(1)])
+    }
+
+    /// A renumbered Space stands in for any change since: a switch
+    /// that commands no focus leaves the return owed.
+    @Test("a record changed after the follow outlives the return")
+    func changedAfterTheFollow() throws {
+        let fixture = DelayedCloseFixture()
+        let (core, _) = try followed(fixture)
+        defer { fixture.tearDown() }
+        var later = core.spaceHistory.lastSwitch
+        later.rekey("1", to: "2")
+        core.spaceHistory.lastSwitch = later
+        fixture.confirmClose(core)
+        try #require(core.state.workspaces.activeSpace == "1")
+        #expect(core.spaceHistory.lastSwitch == later)
     }
 
     /// The resolve and the retile may place Spaces anew on their own.

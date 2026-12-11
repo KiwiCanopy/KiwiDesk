@@ -221,4 +221,12 @@ extension KiwiCore {
         spaceHistory.base = kind
         return .ok()
     }
+
+    /// Puts back the last switch from before a follow of our own,
+    /// unless the user has switched since.
+    func takeBack(_ own: OwnSwitch?) {
+        guard let own, spaceHistory.lastSwitch == own.after
+        else { return }
+        spaceHistory.lastSwitch = own.before
+    }
 }

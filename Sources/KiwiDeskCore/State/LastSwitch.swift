@@ -52,3 +52,9 @@ public struct LastSwitch: Sendable, Equatable {
         if focusBefore == space { focusBefore = nil }
     }
 }
+
+/// A last switch a follow of our own recorded, and the one before it.
+struct OwnSwitch {
+    let before: LastSwitch
+    let after: LastSwitch
+}
