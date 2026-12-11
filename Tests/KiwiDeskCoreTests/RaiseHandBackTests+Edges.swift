@@ -57,6 +57,21 @@ extension RaiseHandBackTests {
         #expect(rig.handedBack.isEmpty)
     }
 
+    /// Sequences that keep overlapping hand nothing back in between, so
+    /// an app the first one raised can hold the front past the window.
+    @Test("A lent app does not age while a sequence runs")
+    func lentAppOutlastsAnOverlap() async throws {
+        let rig = try start(.floats)
+        rig.core.raiseHandBack.lent[Self.otherApp] = .distantPast
+        // Another anchor's baseline: the same one's returns early.
+        rig.core.raiseHandBack.baseline = nil
+        rig.core.noteRaiseBaseline()
+        #expect(rig.core.raiseHandBack.lent[Self.otherApp] != nil)
+        try await rig.finish()
+        rig.core.noteRaiseBaseline()
+        #expect(rig.core.raiseHandBack.lent[Self.otherApp] == nil)
+    }
+
     /// Jump raises a full-screen window itself, so it stamps it too.
     @Test("An asked-for app keeps the front past its own raise stamp")
     func askedForAppOutranksItsStamp() async throws {
