@@ -1738,7 +1738,9 @@ reported screens at once and OWES the profile choice to
   macOS, which names none, and have a fixture answer nil for it too.
   A path that settles a screen change files the Desktops it left
   shown (`fileSettledDesktops`), since an unplug sent no Desktop
-  change in that trace (`ReplugFocusTests`, `ReplugAreaTests`).
+  change in that trace, and files the reading taken ahead of the
+  profile choice (`settlingReturns`): one taken after it swallows a
+  swipe made meanwhile (`ReplugFocusTests`, `ReplugAreaTests`).
 - **Ask `monitorSettlePending`, never the scheduler slot.**
 - **A fixture settles inline, never skips the step.**
   `makeTestCore` pins `timings.monitorSettleDelay` to nil, which

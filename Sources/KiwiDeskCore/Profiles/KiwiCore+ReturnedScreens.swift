@@ -23,21 +23,24 @@ extension KiwiCore {
     /// its readings count as swipes again.
     nonisolated static let returnBound: Duration = .seconds(5)
 
+    /// Opens the debt for a screen `snapshot` names that no display
+    /// report has. The switch handler's alone, ahead of the verdict.
+    func noteReturning(in snapshot: DesktopSnapshot) {
+        guard desktopMemory.settledSpaces != snapshot.currentSpaces
+        else { return }
+        let unreported = unreportedScreens(in: snapshot)
+        let owed = desktopMemory.returnedScreens?.uuids ?? []
+        if !unreported.isSubset(of: owed) { oweReturnedScreens(unreported) }
+    }
+
     /// Whether `snapshot` is macOS rearranging the Desktops around a
-    /// returning screen rather than a switch: it names a screen no
-    /// display report has, one is still owed, or it repeats the
-    /// reading the settle filed.
+    /// returning screen rather than a switch: a screen is still owed
+    /// its memory, or the reading repeats the one the settle filed.
     func desktopsRearranged(in snapshot: DesktopSnapshot) -> Bool {
         if desktopMemory.settledSpaces == snapshot.currentSpaces {
             return true
         }
-        let unreported = unreportedScreens(in: snapshot)
-        let owed = desktopMemory.returnedScreens
-        if !unreported.isSubset(of: owed?.uuids ?? []) {
-            oweReturnedScreens(unreported)
-            return true
-        }
-        guard let owed else { return false }
+        guard let owed = desktopMemory.returnedScreens else { return false }
         return monitorSettlePending
             || owed.at.duration(to: .now) < Self.returnBound
     }
@@ -102,11 +105,26 @@ extension KiwiCore {
         return key
     }
 
+    /// Runs a screen change's profile choice, then pays the debt. The
+    /// Desktops are read ahead of the choice, so a swipe landing
+    /// during it differs from what is filed and stays a switch.
+    func settlingReturns(
+        if screensChanged: Bool = true,
+        _ choice: () -> Void
+    ) {
+        guard screensChanged else { return choice() }
+        let returned = takeReturnedScreens()
+        let reading = stampedDesktopSnapshot()
+        choice()
+        fileSettledDesktops(reading)
+        showReturnedScreens(returned, in: reading)
+    }
+
     /// Ends the debt: the returned screens now connected, or none
     /// after a press or a commanded focus since, which chose what the
     /// screens show. Taken ahead of the profile choice, whose own
     /// apply may focus.
-    func takeReturnedScreens() -> Set<String> {
+    private func takeReturnedScreens() -> Set<String> {
         guard let owed = desktopMemory.returnedScreens else { return [] }
         desktopMemory.returnedScreens = nil
         guard
@@ -116,14 +134,14 @@ extension KiwiCore {
         return owed.uuids.intersection(displaysByUUID().keys)
     }
 
-    /// Files the settled Desktops, then shows what each returned
-    /// screen's Desktop remembers, save in the area holding the
-    /// active Space. A Desktop with no memory leaves the screen as
-    /// the resolve placed it: the first-visit pick avoids every Space
-    /// shown, the user's own first.
-    func showReturnedScreens(_ uuids: Set<String>) {
-        let reading = desktopMemory.readDesktops()
-        fileSettledDesktops(reading)
+    /// Shows what each returned screen's Desktop remembers, save in
+    /// the area holding the active Space. A Desktop with no memory
+    /// leaves the screen as the resolve placed it: the first-visit
+    /// pick avoids every Space shown, the user's own first.
+    private func showReturnedScreens(
+        _ uuids: Set<String>,
+        in reading: DesktopSnapshot
+    ) {
         let active = state.workspaces.activeSpace
             .flatMap { state.workspaces.placement(of: $0) }
         for uuid in uuids.sorted() {

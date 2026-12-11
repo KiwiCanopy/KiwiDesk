@@ -8165,15 +8165,6 @@ IS the global one — so their behavior is unchanged, and the
 precedent was already in the tree: the starter setup's
 profile-wide tuning is the main screen's.
 
-**A screen that comes back is no swipe** (#3860, owner 2026-12-11).
-macOS rearranges the Desktops on a replug, so the pick for a Desktop
-never visited, which avoids every Space on screen, would avoid the
-one Space the user is in. The Space in front stays in front, wherever
-it lands, as focus follows the window on an unplug. A restored window
-position and a held Space going home outrank it. The cost: a swipe
-made in the second before KiwiDesk has settled on the new screens
-cannot be told from macOS's own rearranging, and keeps the Space too.
-
 It supersedes #8's recommendation to turn the option off, which
 was wrong-by-default twice over: every multi-display user met
 the degraded state out of the box, and following the advice
@@ -8183,6 +8174,15 @@ blanking the others, all of which exist only with separate
 Spaces ON. Shipping 1.0 with "change a macOS default" as
 standing advice and retracting it later would have been guidance
 churn.
+
+**A screen that comes back is no swipe** (#3860, owner 2026-12-11).
+macOS rearranges the Desktops on a replug, so the pick for a Desktop
+never visited, which avoids every Space on screen, would avoid the
+one Space the user is in. The Space in front stays in front, wherever
+it lands, as focus follows the window on an unplug. A restored window
+position and a held Space going home outrank it. The cost: a swipe
+made in the second before KiwiDesk has settled on the new screens
+cannot be told from macOS's own rearranging, and keeps the Space too.
 
 Two alternatives rejected. **Coordinated
 switching** (KiwiDesk switches all displays together so a global

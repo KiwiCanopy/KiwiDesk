@@ -129,6 +129,7 @@ extension KiwiCore {
         // `isUser`, never the nil Desktop). Nil falls through to
         // the main arm, whose fullscreen branch stands down the
         // way it did before #888 (review, 2026-08-18).
+        noteReturning(in: snapshot)
         let rearranged = desktopsRearranged(in: snapshot)
         let diff = switchedDisplays(in: snapshot)
         let changed = diff.changed
