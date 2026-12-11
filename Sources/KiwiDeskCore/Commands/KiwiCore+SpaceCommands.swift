@@ -29,6 +29,7 @@ extension KiwiCore {
             after: .milliseconds(250)
         ) { [weak self] in
             guard let self else { return }
+            self.endLeftKey(id)
             guard
                 // Re-checked at fire: a no-follow move issued
                 // while this follow was pending re-latches.

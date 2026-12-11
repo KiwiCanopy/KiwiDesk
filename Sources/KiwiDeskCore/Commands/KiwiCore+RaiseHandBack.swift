@@ -58,17 +58,35 @@ extension KiwiCore {
 
     /// Records an honored report's window, or clears the record where
     /// the report put the key on the anchor. A window just sent away
-    /// re-reports by itself and is no focus the user took (#482).
+    /// re-reports by itself and is no focus the user took (#482), and
+    /// neither is the old window an app re-reports as a sibling of it
+    /// is raised (#465), unless a click reached it.
     func noteNewerKey(_ id: WindowID) {
         if id == focusedWindowID {
             raiseHandBack.newerKey = nil
             return
         }
-        guard !moveLatch.isLatched(id) else { return }
+        let now = wallClock()
+        guard !moveLatch.isLatched(id),
+            !siblingRaiseOutranks(id, now: now)
+                || recentClickReached(id, now: now)
+        else { return }
         raiseHandBack.newerKey = .init(
             window: id,
             activation: state.workspaces.activations
         )
+    }
+
+    /// Ends the record of `id` as its follow finds the app left again:
+    /// a declined follow activates no Space. A running raise may have
+    /// lent the front elsewhere, so its closing re-assert decides.
+    func endLeftKey(_ id: WindowID) {
+        guard raiseHandBack.newerKey?.window == id,
+            zOrderRestoresInFlight == 0,
+            let pid = state.windows[id]?.pid,
+            !frontmostOwns(pid: pid)
+        else { return }
+        raiseHandBack.newerKey = nil
     }
 
     /// Brings an app forward with no window to raise. The one door, so
@@ -76,6 +94,15 @@ extension KiwiCore {
     func activateApp(_ pid: pid_t) {
         noteOwnActivation(pid)
         openOrFocus.activate(pid)
+    }
+
+    /// Reopens a running app, or launches one. A launch has no process
+    /// to record yet.
+    func reopenApp(_ bundleID: String) -> Bool {
+        let running = openOrFocus.runningAppPID(bundleID)
+        guard openOrFocus.openApp(bundleID, .reopen) else { return false }
+        if let running { noteOwnActivation(running) }
+        return true
     }
 
     func noteOwnActivation(_ pid: pid_t) {

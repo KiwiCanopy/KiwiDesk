@@ -83,6 +83,18 @@ extension RaiseHandBackTests {
         #expect(!rig.handedBack.contains(Desk.tile))
     }
 
+    @Test("A reopened app is recorded as our own activation")
+    func reopenIsRecorded() throws {
+        let rig = Rig(try Desk().makeCore(stacking: [3, 30, 1]))
+        rig.core.openOrFocus.runningAppPID = { _ in Self.otherApp }
+        rig.core.openOrFocus.openApp = { _, _ in false }
+        #expect(!rig.core.reopenApp("app"))
+        #expect(rig.core.raiseHandBack.activation == nil)
+        rig.core.openOrFocus.openApp = { _, _ in true }
+        #expect(rig.core.reopenApp("app"))
+        #expect(rig.core.raiseHandBack.activation?.pid == Self.otherApp)
+    }
+
     /// A switch's settle reads the app it left still in front, which
     /// is also what ⌘Tab back to that app looks like (#463).
     @Test("A switch's settle leaves a newer key alone")

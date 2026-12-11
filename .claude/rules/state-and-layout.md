@@ -1684,14 +1684,19 @@ editing here:
   front it is; a new way for KiwiDesk to take the front joins it
   there (`RaiseHandBackTests`). Record `newerKey` only at the honored
   tail of `handleWindowFocused`, never for a self-echo, clicked or
-  not, nor for a latched move (`ShownAreaRaiseSequenceTests` ▸
+  not, nor for a latched move or a sibling of the window just raised
+  (`ShownAreaRaiseSequenceTests` ▸
   `selfEchoIsNoNewerKey`, `clickedEchoIsNoNewerKey`,
-  `latchedReportIsNoNewerKey`); `focusWindow`
-  clears it and a Space activation ends it. Never derive it from the
+  `latchedReportIsNoNewerKey`, `siblingReReportIsNoNewerKey`);
+  `focusWindow` clears it, and a Space activation ends it, as does
+  its follow finding the app left; never a clock, since an animation
+  can hold the raises longer (`ShownAreaRaiseSequenceTests` ▸
+  `leftKeyEnds`, `newerKeyOutlastsAnAnimation`). Never derive it from the
   `.focusFollow` slot, which a sticky or latched window never fills.
   A settle that re-raises the anchor asks it too
   (`RaiseHandBackTests` ▸ `switchSettleStandsDown`). Bring an app
-  forward without a window raise through `activateApp`, or record it
+  forward without a window raise through `activateApp`, reopen one
+  through `reopenApp`, or record it
   with `noteOwnActivation`, or its late landing reads as the user's
   ⌘Tab (`RaiseHandBackSeamTests` ▸ `activationHasOneDoor`). A dropped
   echo in the active Space restores the trackers through

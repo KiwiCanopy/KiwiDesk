@@ -103,6 +103,8 @@ extension ShownAreaRaiseSequenceTests {
         let (core, _) = try makeCore(stacking: [3, 1])
         func take() throws {
             core.state.workspaces.activate(SpaceID(1))
+            // Every window here is one app's, and the tile was raised.
+            core.selfRaiseStamps = [:]
             core.handle(.windowFocused(Self.laneTile))
             core.deferred.cancel(.focusFollow)
             try #require(core.newerKey == Self.laneTile)
@@ -141,10 +143,10 @@ extension ShownAreaRaiseSequenceTests {
     @Test("A click back on the anchor ends the newer key")
     func clickBackEndsTheKey() throws {
         let (core, _) = try makeCore(stacking: [3, 1])
-        core.stampSelfRaise(Self.tile, now: core.wallClock())
         core.handle(.windowFocused(Self.laneTile))
         core.deferred.cancel(.focusFollow)
         try #require(core.newerKey == Self.laneTile)
+        core.stampSelfRaise(Self.tile, now: core.wallClock())
         core.lastLeftClick = (
             core.wallClock(), CGPoint(x: 200, y: 200), Self.tile
         )
@@ -186,6 +188,54 @@ extension ShownAreaRaiseSequenceTests {
         core.handle(.windowFocused(Self.laneTile))
         core.deferred.cancel(.focusFollow)
         #expect(core.newerKey == nil)
+    }
+
+    /// Raising a window activates its app, which re-reports its old
+    /// one, here in another area of the same screen (#465).
+    @Test(
+        "The app's old window is no newer key without a click",
+        arguments: [false, true]
+    )
+    func siblingReReportIsNoNewerKey(clicked: Bool) throws {
+        let (core, _) = try makeCore(stacking: [3, 1])
+        core.stampSelfRaise(Self.tile, now: core.wallClock())
+        if clicked {
+            core.lastLeftClick = (
+                core.wallClock(), CGPoint(x: 200, y: 200), Self.laneTile
+            )
+        }
+        core.handle(.windowFocused(Self.laneTile))
+        core.deferred.cancel(.focusFollow)
+        try #require(core.state.workspaces.lastFocused == Self.laneTile)
+        #expect(core.newerKey == (clicked ? Self.laneTile : nil))
+    }
+
+    /// A follow that declines activates no Space, so nothing else ends
+    /// a key the user took and left again.
+    @Test(
+        "A newer key ends as its follow finds the app left",
+        arguments: [false, true]
+    )
+    func leftKeyEnds(raising: Bool) async throws {
+        let (core, _) = try makeCore(stacking: [3, 1])
+        core.handle(.windowFocused(Self.laneTile))
+        try #require(core.newerKey == Self.laneTile)
+        core.frontmostPIDProvider = { Self.pid + 1 }
+        core.zOrderRestoresInFlight = raising ? 1 : 0
+        await core.deferred.task(for: .focusFollow)?.value
+        #expect(core.newerKey == (raising ? Self.laneTile : nil))
+    }
+
+    /// Raises wait out the plane's animation, so no clock ends a key
+    /// whose app is still in front.
+    @Test("A newer key outlasts a long animation")
+    func newerKeyOutlastsAnAnimation() async throws {
+        let (core, _) = try makeCore(stacking: [3, 1])
+        core.handle(.windowFocused(Self.laneTile))
+        await core.deferred.task(for: .focusFollow)?.value
+        let later = Date().addingTimeInterval(60)
+        core.wallClock = { later }
+        #expect(core.newerKey == Self.laneTile)
     }
 
     /// Our own raise's late report is no focus the user took.

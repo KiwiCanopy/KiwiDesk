@@ -13,6 +13,7 @@ struct RaiseHandBackSeamTests {
         #expect(
             try files(spelling: "openOrFocus.activate(") == [Self.home: 1]
         )
+        #expect(try files(spelling: ", .reopen)") == [Self.home: 1])
         let yield = try SourceScan.functionBody(
             of: "yieldFocusToDesktop",
             in: "KiwiCore+DisplayFocus.swift",
