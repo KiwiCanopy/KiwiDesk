@@ -103,8 +103,6 @@ extension ShownAreaRaiseSequenceTests {
         let (core, _) = try makeCore(stacking: [3, 1])
         func take() throws {
             core.state.workspaces.activate(SpaceID(1))
-            // Every window here is one app's, and the tile was raised.
-            core.selfRaiseStamps = [:]
             core.handle(.windowFocused(Self.laneTile))
             core.deferred.cancel(.focusFollow)
             try #require(core.newerKey == Self.laneTile)
@@ -214,16 +212,17 @@ extension ShownAreaRaiseSequenceTests {
     /// a key the user took and left again.
     @Test(
         "A newer key ends as its follow finds the app left",
-        arguments: [false, true]
+        arguments: [(false, false), (true, false), (false, true)]
     )
-    func leftKeyEnds(raising: Bool) async throws {
+    func leftKeyEnds(raising: Bool, lent: Bool) async throws {
         let (core, _) = try makeCore(stacking: [3, 1])
         core.handle(.windowFocused(Self.laneTile))
         try #require(core.newerKey == Self.laneTile)
         core.frontmostPIDProvider = { Self.pid + 1 }
         core.zOrderRestoresInFlight = raising ? 1 : 0
+        if lent { core.raiseHandBack.lent[Self.pid + 1] = Date() }
         await core.deferred.task(for: .focusFollow)?.value
-        #expect(core.newerKey == (raising ? Self.laneTile : nil))
+        #expect(core.newerKey == (raising || lent ? Self.laneTile : nil))
     }
 
     /// Raises wait out the plane's animation, so no clock ends a key
@@ -232,7 +231,8 @@ extension ShownAreaRaiseSequenceTests {
     func newerKeyOutlastsAnAnimation() async throws {
         let (core, _) = try makeCore(stacking: [3, 1])
         core.handle(.windowFocused(Self.laneTile))
-        await core.deferred.task(for: .focusFollow)?.value
+        let follow = try #require(core.deferred.task(for: .focusFollow))
+        await follow.value
         let later = Date().addingTimeInterval(60)
         core.wallClock = { later }
         #expect(core.newerKey == Self.laneTile)

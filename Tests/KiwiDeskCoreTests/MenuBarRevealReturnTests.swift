@@ -223,6 +223,17 @@ struct MenuBarRevealReturnTests {
         #expect(F.focused(core) == WindowID(1))
     }
 
+    /// Or a later raise hands the key to a window nobody chose (#3847).
+    @Test("An owed return ends the newer key its report left")
+    func owedReturnEndsTheNewerKey() {
+        let core = F.makeCore(inStrip: false)
+        core.state.workspaces.add(WindowID(2), to: SpaceID("2"))
+        core.handle(.windowFocused(WindowID(2)))
+        #expect(core.newerKey == WindowID(2))
+        core.statusMenuDidOpen()
+        #expect(core.newerKey == nil)
+    }
+
     /// A lazy app's duplicate of the declined report (#887) keeps
     /// the candidate for the open.
     @Test("A repeat of the declined report keeps it for the open")

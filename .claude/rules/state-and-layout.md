@@ -1684,12 +1684,17 @@ editing here:
   front it is; a new way for KiwiDesk to take the front joins it
   there (`RaiseHandBackTests`). Record `newerKey` only at the honored
   tail of `handleWindowFocused`, never for a self-echo, clicked or
-  not, nor for a latched move or a sibling of the window just raised
+  not, nor for a latched move, nor a sibling of the window just raised
   (`ShownAreaRaiseSequenceTests` ▸
   `selfEchoIsNoNewerKey`, `clickedEchoIsNoNewerKey`,
-  `latchedReportIsNoNewerKey`, `siblingReReportIsNoNewerKey`);
-  `focusWindow` clears it, and a Space activation ends it, as does
-  its follow finding the app left; never a clock, since an animation
+  `latchedReportIsNoNewerKey`), the sibling unless a click reached it
+  (`ShownAreaRaiseSequenceTests` ▸ `siblingReReportIsNoNewerKey`).
+  It is stale once `WorkspaceManager.keyWrites` moved: a key write
+  counts unless it folds or undoes a macOS report, or re-homes the key
+  unchanged, and a new uncounted writer joins `RaiseHandBackSeamTests` ▸
+  `uncountedKeyWriters` and says which. The user leaving for an app
+  that writes nothing ends it at its follow with no raise running, or
+  at the closing stand-down; never a clock, since an animation
   can hold the raises longer (`ShownAreaRaiseSequenceTests` ▸
   `leftKeyEnds`, `newerKeyOutlastsAnAnimation`). Never derive it from the
   `.focusFollow` slot, which a sticky or latched window never fills.

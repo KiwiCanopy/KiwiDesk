@@ -47,6 +47,29 @@ struct RaiseHandBackSeamTests {
         )
     }
 
+    /// `focus(` counts, so a forgotten caller is safe; these do not.
+    @Test("Each uncounted key writer is named")
+    func uncountedKeyWriters() throws {
+        let manager = "WorkspaceManager.swift"
+        #expect(
+            try files(spelling: "reportFocus(") == [
+                manager: 2, "StateCoordinator.swift": 1,
+            ]
+        )
+        #expect(
+            try files(spelling: "workspaces.restore(") == [
+                "KiwiCore+FocusEvents.swift": 1, Self.home: 1,
+            ]
+        )
+        #expect(
+            try files(spelling: "restoreFocusTrackers(") == [
+                manager: 1, "KiwiCore+HeldSpaceFocus.swift": 1,
+                "KiwiCore+ProfileSpaces.swift": 1,
+            ]
+        )
+        #expect(try files(spelling: "lastFocused = ")[manager] == 6)
+    }
+
     @Test(
         "Each closing re-assert asks before it focuses",
         arguments: [

@@ -5,11 +5,11 @@ import Foundation
 @MainActor
 final class RaiseHandBack {
     /// A focus honored outside the anchor: the key is on `window`
-    /// while the active Space waits for the follow. Over with the next
-    /// Space activation, one of the same Space included.
+    /// while the active Space waits for the follow. Over once KiwiDesk
+    /// sets the focus or the active Space itself.
     struct NewerKey {
         var window: WindowID
-        let activation: Int
+        let keyWrites: Int
     }
 
     /// An app KiwiDesk brought forward with no window raise, which
@@ -46,10 +46,10 @@ final class RaiseHandBack {
 /// the echo window (#3847 ▸ Ruling).
 extension KiwiCore {
     /// The window holding the key outside the active Space's anchor,
-    /// nil once a Space activation made the record stale.
+    /// nil once a focus KiwiDesk set made the record stale.
     var newerKey: WindowID? {
         guard let key = raiseHandBack.newerKey,
-            key.activation == state.workspaces.activations,
+            key.keyWrites == state.workspaces.keyWrites,
             key.window != focusedWindowID,
             state.windows[key.window] != nil
         else { return nil }
@@ -73,20 +73,27 @@ extension KiwiCore {
         else { return }
         raiseHandBack.newerKey = .init(
             window: id,
-            activation: state.workspaces.activations
+            keyWrites: state.workspaces.keyWrites
         )
     }
 
-    /// Ends the record of `id` as its follow finds the app left again:
-    /// a declined follow activates no Space. A running raise may have
-    /// lent the front elsewhere, so its closing re-assert decides.
+    /// Ends the record of `id` as its follow finds the app left again,
+    /// for an app KiwiDesk may not track and so writes nothing for. A
+    /// running raise decides by its closing re-assert instead.
     func endLeftKey(_ id: WindowID) {
         guard raiseHandBack.newerKey?.window == id,
-            zOrderRestoresInFlight == 0,
-            let pid = state.windows[id]?.pid,
-            !frontmostOwns(pid: pid)
+            zOrderRestoresInFlight == 0, keyLeft(id)
         else { return }
         raiseHandBack.newerKey = nil
+    }
+
+    /// Whether the user left `id`'s app: another is in front, and no
+    /// raise lent it the front.
+    private func keyLeft(_ id: WindowID) -> Bool {
+        guard let front = frontmostPIDProvider?(),
+            let pid = state.windows[id]?.pid
+        else { return false }
+        return !owns(front: front, pid: pid) && !raiseLentFront(to: front)
     }
 
     /// Brings an app forward with no window to raise. The one door, so
@@ -150,6 +157,7 @@ extension KiwiCore {
         if floatRaiseDebt.owed == anchor { floatRaiseDebt.owed = nil }
         if focusedWindowID == anchor { deferred.cancel(.floatRaise) }
         guard case .yield(let key) = verdict else {
+            if let newerKey, keyLeft(newerKey) { raiseHandBack.newerKey = nil }
             onLog("raise: w\(anchor.raw) stands down, another app in front")
             return false
         }

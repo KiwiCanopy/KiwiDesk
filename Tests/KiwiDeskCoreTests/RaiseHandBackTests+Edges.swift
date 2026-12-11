@@ -83,6 +83,19 @@ extension RaiseHandBackTests {
         #expect(!rig.handedBack.contains(Desk.tile))
     }
 
+    /// No follow ends it: the raise was running as that fired.
+    @Test("A stand-down ends a newer key whose app was left")
+    func standDownEndsALeftKey() async throws {
+        let rig = try start(.floats)
+        rig.core.handle(.windowFocused(Desk.laneTile))
+        try #require(rig.core.newerKey == Desk.laneTile)
+        rig.core.deferred.cancel(.focusFollow)
+        rig.front = Self.otherApp
+        try await rig.finish()
+        #expect(rig.handedBack.isEmpty)
+        #expect(rig.core.raiseHandBack.newerKey == nil)
+    }
+
     @Test("A reopened app is recorded as our own activation")
     func reopenIsRecorded() throws {
         let rig = Rig(try Desk().makeCore(stacking: [3, 30, 1]))

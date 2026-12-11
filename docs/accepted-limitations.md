@@ -777,6 +777,9 @@ from its own raise:
   or brought forward within the last second. A ⌘Tab just before the
   raises begin, to an app slow to report its window, is such a case.
 
-Press ⌘Tab again, or click the window. Why:
+Press ⌘Tab again, or click the window. The other way round, an app
+that reports an old window late, as KiwiDesk raises another of its
+windows, can take the focus to the old one when the two sit in
+different areas of a split screen. Why:
 [design decisions](design-decisions.md#raise-echo-revert-state-only-and-a-click-is-provenance).
 :::
