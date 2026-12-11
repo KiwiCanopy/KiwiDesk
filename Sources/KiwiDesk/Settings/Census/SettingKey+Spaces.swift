@@ -6,6 +6,8 @@ enum SpacesKey: String, CaseIterable, Hashable {
     case spacesName = "config.spaces[].name"
     case spaceModes = "config.spaceModes[space]"
     case fallbackSpace = "config.fallbackSpace"
+    /// The lineup list, its cells and its focus (#3821).
+    case lineups = "config.lineups"
     case spaceOverrideResetActive = "(action) space_override.reset_active"
     case spaceOverrideResetAll = "(action) space_override.reset_all"
     case spacesDelete = "(action) spaces.delete"
@@ -22,6 +24,16 @@ extension SpacesKey {
             return .row(.spacesAndLayouts, .spaceList, .atRest)
         case .fallbackSpace:
             return .row(.spacesAndLayouts, .spaceList, .showMore)
+        case .lineups:
+            return .row(
+                .spacesAndLayouts,
+                .lineups,
+                .atRest,
+                gate: .runtimeAnyOf([
+                    .luaOwnsConfig, .screenCountMismatch,
+                    .oneAreaConnected,
+                ])
+            )
         case .spaceOverrideResetActive:
             // Inactive when the space has no overrides (#678).
             return .row(
@@ -40,7 +52,7 @@ extension SpacesKey {
     var text: SettingRowText {
         switch self {
         case .spaceIcon, .spaceList, .spacesName, .spaceModes,
-            .fallbackSpace, .spaceOverrideResetActive,
+            .fallbackSpace, .lineups, .spaceOverrideResetActive,
             .spacesAddToProfile:
             // The add button names its Space (#1790).
             return .dynamic

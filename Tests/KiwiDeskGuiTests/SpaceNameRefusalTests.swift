@@ -18,8 +18,8 @@ struct SpaceNameRefusalTests {
     private func notice(_ draft: String) -> SpaceNameNotice? {
         SpaceNameNotice.of(
             draft: draft,
-            space: SpaceID("Mail"),
-            isAvailable: { !taken.contains($0) }
+            name: "Mail",
+            isAvailable: { !taken.contains(SpaceID($0)) }
         )
     }
 

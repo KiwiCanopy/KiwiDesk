@@ -1303,8 +1303,9 @@ The Tile picker's list is the one exception: it holds only the
 apps a guess floated (#2071, design-decisions ▸ App rules), with
 no search field over its short list.
 
-The Space name field is the same channel for a typed edit
-(#1623): while the draft names another Space or is empty, a
+The Space name field, and the lineup name field with it (#3821), is
+the same channel for a typed edit (#1623): while the draft names
+another row of its kind or is empty, a
 caption with a warning triangle under the row says why the edit
 will not stick, and a refused name's revert is announced. The
 add row takes the same caption for a taken name (#1531) and

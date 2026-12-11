@@ -79,11 +79,29 @@ struct SpaceRenameCarryTests {
         #expect(model.spaceRenamesToCarry.isEmpty)
     }
 
+    @Test("a deleted rename gives its name to the next one")
+    func deletedRenameGivesItsName() {
+        let model = model()
+        model.renameSpace(from: a, to: SpaceID("Mail"))
+        model.config.removeSpace(SpaceID("Mail"))
+        model.renameSpace(from: b, to: SpaceID("Mail"))
+        #expect(model.spaceRenamesToCarry == [b: SpaceID("Mail")])
+    }
+
+    @Test("a reload forgets the draft's log")
+    func reloadForgets() {
+        let model = model()
+        model.renameSpace(from: a, to: SpaceID("Mail"))
+        #expect(model.draftLog != DraftLog())
+        model.reload()
+        #expect(model.draftLog == DraftLog())
+    }
+
     @Test("a refused rename logs nothing")
     func refusedLogsNothing() {
         let model = model()
         #expect(!model.renameSpace(from: a, to: b))
-        #expect(model.screenNumbering.renamedSpaces.isEmpty)
+        #expect(model.draftLog.spaces.names.isEmpty)
     }
 
     @Test("config.renameSpace( is spelled only in the rename door")

@@ -64,7 +64,8 @@ struct SpacesGates {
         .behaviour(.minSizePerSpaceOverride),
     ]
 
-    static let resolvedElsewhere: Set<SettingKey> = []
+    /// `LineupsGates` answers for the whole list, not one Space.
+    static let resolvedElsewhere: Set<SettingKey> = LineupsGates.resolved
 }
 
 extension SpacesGates.InertReason {

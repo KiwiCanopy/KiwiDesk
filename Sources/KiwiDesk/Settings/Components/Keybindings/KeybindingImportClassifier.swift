@@ -76,12 +76,14 @@ enum KeybindingImportClassifier {
         }
         // A lens toggle is matched by shape, as a Desktop row is:
         // the config records no lens a session defined; so is an
-        // app's Pocket key (#2612 ▸ 6).
+        // app's Pocket key (#2612 ▸ 6) and a lineup's (#3821).
         let lens = KeybindingCatalog.lensTarget(of: binding.lua)
             .map(KeybindingCatalog.toggleLens)
         let pocketApp = PocketAppLuaArg.bundleID(of: binding.lua)
             .map(KeybindingCatalog.pocketApp)
-        if let command = lens ?? pocketApp
+        let lineup = LineupLuaArg.target(of: binding.lua)
+            .map { KeybindingCatalog.showLineup($0) }
+        if let command = lens ?? pocketApp ?? lineup
             ?? KeybindingCatalog.desktopCommand(
                 from: binding.lua
             )

@@ -163,10 +163,7 @@ extension GuiConfig {
             spaceModes = set.spaceModes.filter { $0.value != .bsp }
             spacePins = set.pins.view(count: set.count)
             fallbackSpace = set.fallbackSpace
-            for space in Set(lineups.flatMap(\.cells.values))
-            where !set.spaces.contains(space) {
-                lineups.removeSpace(space)
-            }
+            lineups = set.lineups(replacing: lineups)
         }
     }
 }

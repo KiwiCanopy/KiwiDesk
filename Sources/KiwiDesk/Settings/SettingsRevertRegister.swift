@@ -76,12 +76,16 @@ enum SettingsRevertRegister {
         .spaces(.spaceList): spaceList,
         .spaces(.spaceModes): .entry(\.spaceModes, key: { SpaceID($0) }),
         .spaces(.fallbackSpace): .leaf(\.fallbackSpace),
+        .spaces(.lineups): RevertWriter(paths: ["config.lineups"]) {
+            $0.revertLineup($1)
+        },
     ]
 
     /// The Space list through its doors (#68), since a Space owns
     /// what is filed under it: an added Space leaves with all of
-    /// it, a removed one returns as the baseline held it, and a
-    /// row naming none — a reorder — takes the baseline's order.
+    /// it, a removed one returns as the baseline held it, and naming
+    /// none — a reorder, a synced change — takes the baseline's list
+    /// whole, and a lineup lets go of a Space that list lacks (#3821).
     private static let spaceList = RevertWriter(
         paths: ["config.spaces"]
     ) { model, instance in
@@ -90,12 +94,21 @@ enum SettingsRevertRegister {
         if let instance {
             let space = SpaceID(instance)
             if clean.spaces.contains(space) {
-                config.restoreSpace(space, from: clean)
+                config.restoreSpace(
+                    space,
+                    from: model.baseline(restoring: space)
+                )
             } else {
                 config.removeSpace(space)
             }
-        } else if Set(config.spaces) == Set(clean.spaces) {
+        } else {
             config.spaces = clean.spaces
+            config.lineups = model.config.carrying(
+                config.lineups,
+                onto: config,
+                renamed: model.draftLog.spaces.inverted,
+                merged: []
+            )
         }
         model.config = config
     }

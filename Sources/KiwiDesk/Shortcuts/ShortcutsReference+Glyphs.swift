@@ -86,7 +86,9 @@ extension ShortcutsReferenceBuilder {
     static func spaceFallbackIcon(
         for lua: String
     ) -> String? {
-        guard lua.contains("_space") else { return nil }
+        guard lua.contains("_space"), lineupIcon(for: lua) == nil else {
+            return nil
+        }
         if let id = quotedArg(in: lua), let n = Int(id),
             (0...50).contains(n)
         {
@@ -194,6 +196,7 @@ extension ShortcutsReferenceBuilder {
         default:
             break
         }
+        if let lineup = lineupIcon(for: lua) { return lineup }
         if lua.hasPrefix("KiwiDesk.switch_layer(") {
             return "square.3.layers.3d"
         }
@@ -213,6 +216,13 @@ extension ShortcutsReferenceBuilder {
                 : "arrow.up.and.line.horizontal.and.arrow.down"
         }
         return nil
+    }
+
+    /// Every lineup row's glyph but one with its own icon: Spaces
+    /// side by side (#3821).
+    private static func lineupIcon(for lua: String) -> String? {
+        lua.hasPrefix("KiwiDesk.focus_lineup")
+            ? "rectangle.split.2x2" : nil
     }
 
     /// The symbols the Shortcuts side draws on no command row —

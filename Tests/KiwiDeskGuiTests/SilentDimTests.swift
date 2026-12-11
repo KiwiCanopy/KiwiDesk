@@ -108,6 +108,11 @@ struct SilentDimTests {
             + "since re-recording is a way off Hyper, and the reason "
             + "is a caption drawn under it, its hint and its help "
             + "(`shortcuts.gestures.hyper_dormant`)",
+        "LineupPickers.swift":
+            "a lineup cell whose Space sits elsewhere now (#3821 "
+            + "ruling 3): the pop-up stays live, since re-picking "
+            + "is the way out, and the caption under it says where "
+            + "the Space is",
     ]
 
     @Test("a conditional dim is GreyOut's or is listed")

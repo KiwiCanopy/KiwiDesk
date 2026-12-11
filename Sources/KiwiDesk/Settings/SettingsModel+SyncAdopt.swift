@@ -59,6 +59,7 @@ extension SettingsModel {
         let baseLua = cleanLuaSource
         let reach = reachEdits
         let look = lookReachEdits
+        let log = draftLog
         let previous = sync.conflicts
         let previousTaken = sync.taken
         reload()
@@ -78,6 +79,7 @@ extension SettingsModel {
             SettingsRevertRegister.writers[key]?.apply(self, nil)
         }
         cleanConfig = theirs
+        draftLog = log
         if yoursLua != baseLua { luaSource = yoursLua }
         // An earlier arrival's question stands while its edit does.
         var conflicts = previous.filter { old in

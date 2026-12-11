@@ -39,6 +39,7 @@ struct ShortcutRowSymbolTests {
             resizeStep: 50,
             layerNames: [KeyLayer.defaultName, "Mouse"],
             lenses: ["Reading"],
+            lineups: [Lineup(name: "my_space", count: 2, cells: [:])!],
             rows: { commands, _ in record(commands) }
         )
         let orphans = KeyLayer(
@@ -47,6 +48,7 @@ struct ShortcutRowSymbolTests {
                 "KiwiDesk.focus_space(\"9\")",
                 "KiwiDesk.move_to_space(\"gone\")",
                 "KiwiDesk.switch_layer(\"Gone\")",
+                "KiwiDesk.focus_lineup(\"Gone\")",
             ].map {
                 KeyBinding(
                     combo: "control+option+0",
@@ -59,6 +61,7 @@ struct ShortcutRowSymbolTests {
             orphans,
             spaces: ["1"],
             layers: [KeyLayer.defaultName],
+            lineups: [],
             spaceIcons: [:],
             rows: record
         )
@@ -91,7 +94,9 @@ struct ShortcutRowSymbolTests {
             resizeStep: 42,
             layerNames: [KeyLayer.defaultName, "Mouse"],
             currentLayer: KeyLayer.defaultName,
-            lenses: ["Writing"]
+            lenses: ["Writing"],
+            lineups: ["Work"],
+            lineupSteps: true
         )
         let rows = ShortcutsKey.allCases.flatMap {
             expander.rows(for: .shortcuts($0)) ?? []

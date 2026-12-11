@@ -330,7 +330,9 @@ struct ShortcutsFamilyRowsTests {
             resizeStep: 42,
             layerNames: [KeyLayer.defaultName, "resize"],
             currentLayer: KeyLayer.defaultName,
-            lenses: ["Writing"]
+            lenses: ["Writing"],
+            lineups: ["Work"],
+            lineupSteps: true
         )
     }
 }

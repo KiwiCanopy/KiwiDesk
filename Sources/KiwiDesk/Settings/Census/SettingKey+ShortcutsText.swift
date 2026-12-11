@@ -7,7 +7,8 @@ extension ShortcutsKey {
             return .none
         case .layers, .openApplications, .pocketApps, .advanced,
             .focusDir,
-            .screenLast, .spaceStep, .spaceHistoryStep, .spaceLast,
+            .screenLast, .spaceStep, .lineupStep, .showLineup,
+            .spaceHistoryStep, .spaceLast,
             .goToSpace,
             .swapDir, .screenMove,
             .moveWindowToTrack, .swapWithTrack,

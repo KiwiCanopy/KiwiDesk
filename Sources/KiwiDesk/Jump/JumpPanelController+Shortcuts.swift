@@ -107,6 +107,7 @@ extension JumpPanelController {
             layerNames: layers.map(\.name),
             layerIcons: KeyLayer.icons(of: layers),
             lenses: core.kiwiVisionLensChoices.map(\.name),
+            lineups: core.lineups.effective,
             unread: unread,
             dropsOpeners: dropsOpeners
         )
@@ -116,6 +117,7 @@ extension JumpPanelController {
                 spaces: config.spaces,
                 layerNames: layers.map(\.name),
                 steps: [Int(config.settings.resizeStep)],
+                lineups: core.lineups.effective.map(\.name),
                 bindings: layers.flatMap(\.bindings)
             )
             gestured = ShortcutsReferenceBuilder.withGestures(

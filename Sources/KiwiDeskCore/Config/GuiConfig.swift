@@ -111,11 +111,10 @@ public struct GuiConfig: Codable, Equatable, Sendable {
     /// as its area twin `desktopAreaSpaces` is (#3517).
     /// `appWide` (#1741) and the shared `look` (#1752) are
     /// stamped the same way, and `shortcutOffer` (#2324) is the
-    /// top-ups' bookkeeping, merged at the write. `lineups` waits
-    /// for its Settings card (#3821 phase 3), as `modeCycle` did.
+    /// top-ups' bookkeeping, merged at the write.
     public static let undraftedFields: Set<String> = [
         "format", "desktopSpaces", "desktopAreaSpaces", "appWide",
-        "look", "shortcutOffer", "lineups",
+        "look", "shortcutOffer",
     ]
 
     /// Fields `gui.json` never carries: they mean something on

@@ -18,7 +18,8 @@ enum SettingsValueReadout {
         old: GuiConfig,
         new: GuiConfig,
         screenOrder: ScreenOrder? = nil,
-        baseScreenOrder: ScreenOrder? = nil
+        baseScreenOrder: ScreenOrder? = nil,
+        lineupRenames: RenameLog<String> = RenameLog()
     ) -> [SettingsDiffRow] {
         switch key {
         case .appBar(let k):
@@ -66,7 +67,9 @@ enum SettingsValueReadout {
         case .spaceBar(let k):
             return spaceBarRows(k, old: old, new: new)
         case .spaces(let k):
-            return spacesRows(k, old: old, new: new)
+            return k == .lineups
+                ? lineupRows(key, old: old, new: new, renamed: lineupRenames)
+                : spacesRows(k, old: old, new: new)
         }
     }
 

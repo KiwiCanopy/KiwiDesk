@@ -22,6 +22,7 @@ struct SettingEffectCoverageTests {
             LayoutDefaultsGates.resolvedElsewhere
         ),
         ShortcutsGates.resolved.union(ShortcutsGates.resolvedElsewhere),
+        LineupsGates.resolved,
         SpacesGates.resolved.union(SpacesGates.resolvedElsewhere),
         GeneralGates.resolved.union(GeneralGates.resolvedElsewhere),
         AppRulesGates.resolved.union(AppRulesGates.resolvedElsewhere),

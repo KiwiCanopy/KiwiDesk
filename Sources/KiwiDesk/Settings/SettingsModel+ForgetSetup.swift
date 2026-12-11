@@ -153,8 +153,8 @@ extension SettingsModel {
             )
             config.settings.keepScreenEdges(in: scope)
             cleanConfig.settings.keepScreenEdges(in: scope)
-            // A count whose arrangement went takes its splits too
-            // (#3644 ▸ data-model ruling 7).
+            // A count whose arrangement went takes its splits and
+            // lineups too (#3644 ▸ data-model ruling 7, #3821).
             // The live draft keeps the connected count's splits, as
             // Core keeps the live copy's; a stored draft follows
             // the file.
@@ -164,6 +164,8 @@ extension SettingsModel {
             {
                 config.settings.dropAreas(count: monitors.count)
                 cleanConfig.settings.dropAreas(count: monitors.count)
+                config.lineups.forget(count: monitors.count)
+                cleanConfig.lineups.forget(count: monitors.count)
             }
         }
         refreshBindingReadings()

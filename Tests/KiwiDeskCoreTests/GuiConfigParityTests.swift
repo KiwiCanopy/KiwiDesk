@@ -46,9 +46,8 @@ struct GuiConfigParityTests {
         // and merged upward at the write (`GuiConfigStore.save`).
         // `lineups` (#3821) is profile-scoped like `spacePins`:
         // `guiConfigSeed`, `overlayLiveProfileState` and
-        // `applyProfileScopedState` carry it, and it stays
-        // undrafted until its Settings card, the live Save taking
-        // live's copy.
+        // `applyProfileScopedState` carry it, and a Save lays the
+        // draft's over live's (`[Lineup].rebased`).
         #expect(
             fields == [
                 "format", "settings", "spaces", "spaceModes",

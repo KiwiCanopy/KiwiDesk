@@ -17,6 +17,7 @@ enum ShortcutsReferenceBuilder {
         layerNames: [String],
         layerIcons: [String: String] = [:],
         lenses: [String] = [],
+        lineups: [Lineup] = [],
         unread: [UnreadChord] = [],
         dropsOpeners: Bool = true
     ) -> ShortcutsReference {
@@ -165,6 +166,7 @@ enum ShortcutsReferenceBuilder {
             layerNames: layerNames,
             layerIcons: layerIcons,
             lenses: lenses,
+            lineups: lineups,
             rows: { rows($0, band: $1, regroups: true) }
         )
         filingPocketApps(
@@ -177,6 +179,7 @@ enum ShortcutsReferenceBuilder {
             layer,
             spaces: spaces,
             layers: layerNames,
+            lineups: lineups.map(\.name),
             spaceIcons: spaceIcons,
             rows: { rows($0, band: nil, regroups: false) }
         )

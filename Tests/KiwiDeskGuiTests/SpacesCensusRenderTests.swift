@@ -73,8 +73,8 @@ struct SpacesCensusRenderTests {
     /// The bespoke claim, read off the TREE rather than restated
     /// against another literal: a container is bespoke exactly when
     /// nothing `ForEach`es its order list. The space list is drawn
-    /// by `SpacesSection`, the overrides by `SpaceOverrideRows`, so
-    /// both trees are scanned.
+    /// by `SpacesSection`, the overrides by `SpaceOverrideRows`,
+    /// the lineups by `LineupsCard`, so each tree is scanned.
     @Test("the bespoke containers really have no ForEach")
     func bespokeMeansNoForEach() throws {
         #expect(
@@ -95,11 +95,16 @@ struct SpacesCensusRenderTests {
         ).filter {
             $0.lastPathComponent.hasPrefix("SpacesSection")
         }
+        files += try SourceScan.swiftSources(
+            under: root.appendingPathComponent(
+                "Sources/KiwiDesk/Settings/Components/Lineups"
+            )
+        )
         // Assert the scan found its input before asserting about
         // it: an enumerator over a renamed directory yields [] and
         // every check below would pass for having looked at
         // nothing.
-        #expect(files.count >= 10)
+        #expect(files.count >= 13)
         for file in files {
             let source = try SourceScan.blankedSource(at: file)
             let squashed = source.split(

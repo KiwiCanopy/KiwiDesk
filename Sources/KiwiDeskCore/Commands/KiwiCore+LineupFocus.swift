@@ -5,7 +5,7 @@ import Foundation
 /// Each shows every live cell through `switchSpace`'s
 /// `alsoShowing`, the one pass `focus_spaces` takes.
 extension KiwiCore {
-    static let focusLineupCommand = "focus_lineup"
+    nonisolated static let focusLineupCommand = "focus_lineup"
     static let focusLineupNextCommand = "focus_lineup_next"
     static let focusLineupPreviousCommand = "focus_lineup_previous"
     static let focusLineupLastCommand = "focus_lineup_last"

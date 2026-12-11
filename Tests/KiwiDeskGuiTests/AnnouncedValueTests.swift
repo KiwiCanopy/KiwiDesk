@@ -53,6 +53,8 @@ struct AnnouncedValueTests {
         "SpaceScreenMenu.swift": 1,
         // #3647: a screen card's number pull-down, its face spoken.
         "ScreenNumberBadge.swift": 1,
+        // #3821: a lineup's area and Focus pop-ups.
+        "LineupPickers.swift": 2,
         // #1790: a temporary or held Space's greyed mode readout.
         "LiveOnlySpaceRow.swift": 1,
         "DesktopsGroup+Row.swift": 1,

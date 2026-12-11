@@ -59,13 +59,13 @@ extension SettingsModel {
         on display: Display
     ) -> Int? {
         let fingerprint = display.fingerprint
-        let survivor = config.mergeAreas(
+        let remap = config.mergeAreas(
             id,
             other,
             on: fingerprint,
             order: screenOrder
-        )?
-        .survivor.areaID
+        )
+        if let remap { draftLog.mergedAreas.append(remap) }
         // Merged back to whole where the saved setup had no split:
         // nothing to keep, so the Save books no row for a no-op.
         let order = screenOrder
@@ -76,7 +76,7 @@ extension SettingsModel {
         {
             config.settings.displayAreas[number: number, in: order] = nil
         }
-        return survivor
+        return remap?.survivor.areaID
     }
 
     /// Every member of the run area `id` sits in as long as an

@@ -30,6 +30,11 @@ struct ShortcutsFamilyRows {
     /// The lenses to draw a row for (`KeybindingCatalog.lensOffer`,
     /// #2103 ruling 42).
     var lenses: [String] = []
+    /// The lineups to draw a row for, each with its icon (#3821).
+    var lineups: [String] = []
+    var lineupIcons: [String: String] = [:]
+    /// `KeybindingCatalog.offersLineupSteps`.
+    var lineupSteps = false
 
     func rows(for key: SettingKey) -> [NavCommand]? {
         guard case .shortcuts(let family) = key else {
@@ -48,6 +53,12 @@ struct ShortcutsFamilyRows {
             return [KeybindingCatalog.screenLastRow]
         case .spaceStep:
             return KeybindingCatalog.spaceStepRows
+        case .lineupStep:
+            return lineupSteps ? KeybindingCatalog.lineupStepRows : []
+        case .showLineup:
+            return lineups.map {
+                KeybindingCatalog.showLineup($0, icon: lineupIcons[$0])
+            }
         case .spaceHistoryStep:
             return KeybindingCatalog.spaceHistoryRows
         case .spaceLast:

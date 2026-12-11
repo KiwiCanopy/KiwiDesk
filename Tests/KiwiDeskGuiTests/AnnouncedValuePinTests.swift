@@ -118,6 +118,8 @@ struct AnnouncedValuePinTests {
         // A lens's name and the Every lens rule (#2103 PR 7).
         "KiwiVisionLensHeader.swift": 1,
         "KiwiVisionLensPage.swift": 1,
+        // A lineup card group's screen count (#3821).
+        "LineupsCard.swift": 1,
         "HomeScreen.swift": 1,
         // The key panel's Shortcuts section titles (#1292, #2246),
         // one heading level since the bands went.
