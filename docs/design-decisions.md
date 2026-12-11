@@ -2941,8 +2941,10 @@ activating Finder stays the fallback, under its old limits
 Finder keeps the desktop as its key window after that. So once the
 user goes to another app, KiwiDesk gives the key back to the Finder
 window that had it, unless that window is gone, minimized or on another Desktop, and
-⌘Tab to Finder goes there as before. Both steps move Finder's key
-window, so one of them waits for the other.
+⌘Tab to Finder goes there as before. That lifts the window one place,
+behind the app in front, which is where activating Finder left it
+too. Both steps move Finder's key window, so one of them waits for
+the other.
 
 An invisible window of KiwiDesk's own, one for all or one per area,
 was ruled out: only one window can hold the keyboard, and a ⌘Tab back
