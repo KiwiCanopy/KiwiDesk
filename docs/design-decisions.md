@@ -8197,7 +8197,11 @@ one Space the user is in. The Space in front stays in front, wherever
 it lands, as focus follows the window on an unplug. A restored window
 position and a held Space going home outrank it. The cost: a swipe
 made in the second before KiwiDesk has settled on the new screens
-cannot be told from macOS's own rearranging, and keeps the Space too.
+cannot be told from macOS's own rearranging, and keeps the Space too. And a
+Desktop switch settling at the moment the report changes the main
+screen's Desktop skips its settle: the arrival sweep, the sticky
+re-carry and the refocus wait for the next pass, and the screen
+change's own retile draws.
 
 **Profiles may override *behavior* settings, never *routing*
 ones.** A profile owns tiling, and may also carry a sparse

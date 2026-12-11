@@ -182,9 +182,10 @@ extension KiwiCore {
     /// run inside the switch handler (#888). With them a late Desktop
     /// notification repeating them moves nothing and the next swipe is
     /// judged against them, not the arrangement before.
-    /// Moves `lastDesktopSpace` with `lastDesktop`. A Desktop settle
-    /// pending at a report that changes the main screen's Desktop
-    /// stands down; the monitor settle retiles.
+    /// Moves `lastDesktopSpace` with `lastDesktop`, so a Desktop
+    /// settle pending at a report that changes the main screen's
+    /// Desktop stands down whole; the screen change's own retile
+    /// draws (`docs/design-decisions.md`, #3860).
     func fileSettledDesktops(_ reading: DesktopSnapshot) {
         guard !reading.currentSpaces.isEmpty else { return }
         desktopMemory.settledSpaces = reading.currentSpaces
