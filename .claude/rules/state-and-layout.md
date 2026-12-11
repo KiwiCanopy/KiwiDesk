@@ -289,13 +289,13 @@ editing here:
   arrangement (a Space pinned or deleted, a screen split), a follow
   paid after one of them — records nothing; never derive the record
   from a retile or a trail. A follow the user did not ask for hands
-  `followSwitch` `byUser: false`, and one that answers our own
-  earlier follow puts the record from before it back, as the delayed
-  close does. Each caller of `workspaces.activate(`, `show(` and
-  `followSwitch(` states which it is in `SpaceShowDoorCensusTests`.
-  Answer
-  "what was shown just before" from that one record, never by
-  comparing the Space trails with the lineup trail
+  `followSwitch` `byUser: false`, and one that undoes our own
+  earlier follow takes that follow's record back through `takeBack`,
+  on the branch that returns, as the delayed close does. Each caller
+  of `workspaces.activate(`, `show(` and `followSwitch(` states which
+  it is in `SpaceShowDoorCensusTests`. Answer "what was shown just
+  before" from that one record, never by comparing the Space trails
+  with the lineup trail
   (`SpaceOrLineupLastTests`, `LastSwitchDoorTests`,
   `LastSwitchDesktopTests`, `LastSwitchScreenTests`).
 - Layout algorithms are **pure functions** over that flat array —
