@@ -25,9 +25,7 @@ struct OwnWindowIdentityTests {
     }
 
     private func close(_ id: UInt32, in state: inout StateCoordinator) {
-        state.apply(
-            .windowDestroyed(WindowID(id), wasMinimized: false)
-        )
+        state.close(WindowID(id))
     }
 
     @Test("A float closed on one area reopens floated on Home")

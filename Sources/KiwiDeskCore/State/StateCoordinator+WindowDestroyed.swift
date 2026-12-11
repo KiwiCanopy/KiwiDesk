@@ -32,11 +32,9 @@ extension StateCoordinator {
             rememberDepartedSlot(of: id, in: space)
             handedTo = departedSlots[id]?.handedTo
         }
-        // A pocket window's flags are the slot's (#2446).
-        if let window = windows[id], pocketPhase(of: id) == nil {
-            rememberFloatOverride(of: window)
-            rememberStickyIntent(of: window)
-        }
+        // After the pocket's half above, which decides whose the
+        // flags are (#3846).
+        if let window = windows[id] { parkIntent(of: window) }
         let home = workspaces.space(of: id)
         let heldFocus =
             home.map { workspaces[$0]?.focused == id }

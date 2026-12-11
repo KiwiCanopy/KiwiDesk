@@ -85,8 +85,9 @@ extension KiwiCore {
             // (#1414): a re-shown window takes the focus.
             state.rememberClosedDeparture(id)
             // A close ends the re-float memory (#1675) and a Tile
-            // over a rule (#2975); a vanish or a hide comes back
-            // under the same id and keeps both.
+            // over a rule (#2975), and files the hand float and the
+            // sticky scope for a reopen (#3846); a vanish or a hide
+            // comes back under the same id and keeps them all.
             state.forgetFloatMemory(of: id)
             state.focusRecency[id] = nil
             // Closing the window empties its slot (#2446).

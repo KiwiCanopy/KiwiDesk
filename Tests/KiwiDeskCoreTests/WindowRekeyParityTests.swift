@@ -83,6 +83,7 @@ private func trackedFixture() -> StateCoordinator {
         pid: 7,
         frame: CGRect(x: 9, y: 9, width: 9, height: 9)
     )
+    state.keptIntents[old] = .init(pid: 7, parked: .init(floating: true))
     state.departedSlots[old] = .init(rank: 0)
     state.closedDepartures.insert(old)
     state.hiddenDepartures.insert(old)
@@ -108,7 +109,8 @@ private func trackedFixture() -> StateCoordinator {
 /// `restoredFrames` (#1362), `userFloated`,
 /// `stickyReachOverrides` (#1145), `floatFrames` (#1675),
 /// `floatAspects` (#2973), `tiledOverRule` (#2975),
-/// `maximizedFloatReturn` (#3036), `departedSlots` (#1207),
+/// `maximizedFloatReturn` (#3036), `keptIntents` (#3846),
+/// `departedSlots` (#1207),
 /// `awayWindows` (#1146), `closedDepartures` (#1414),
 /// `hiddenDepartures` (#3822),
 /// `unjudgedFilings` (#1646), `titledRulePending` (#3341),
@@ -124,7 +126,7 @@ private func trackedFixture() -> StateCoordinator {
 /// clear it. The fixture's `scrollRest` is deliberately NOT
 /// counted: it holds a bare id, not a container, so reflection
 /// never renders it here (see the limitations above).
-private let expectedContainerCount = 26
+private let expectedContainerCount = 27
 
 /// The renderings of every WindowID-keyed container the shared
 /// walker (`idContainers`) finds.

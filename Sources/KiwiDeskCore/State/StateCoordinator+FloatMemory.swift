@@ -3,7 +3,8 @@ import Foundation
 
 /// The per-window float records that live as long as the window:
 /// a float's frame and aspect, a Tile over a float rule and a
-/// maximized float's return frame (#3036).
+/// maximized float's return frame (#3036). `KeptIntent` shares their
+/// enders, which file it into the reopen memory (#3846).
 extension StateCoordinator {
     /// One remembered float frame and the process that owns it.
     struct FloatFrame: Sendable, Equatable {
@@ -40,6 +41,9 @@ extension StateCoordinator {
         if let frame = maximizedFloatReturn.removeValue(forKey: old) {
             maximizedFloatReturn[new] = frame
         }
+        if let kept = keptIntents.removeValue(forKey: old) {
+            keptIntents[new] = kept
+        }
     }
 
     /// Ends every record above for an app that exited.
@@ -50,6 +54,7 @@ extension StateCoordinator {
         maximizedFloatReturn = maximizedFloatReturn.filter {
             $0.value.pid != pid
         }
+        fileIntents(pid: pid)
     }
 
     /// Ends the per-window records for a window gone for good: a
@@ -59,6 +64,7 @@ extension StateCoordinator {
         floatAspects[id] = nil
         tiledOverRule[id] = nil
         maximizedFloatReturn[id] = nil
+        fileIntent(of: id)
     }
 
     /// Whether a Tile keeps `id` tiled over a float rule (#2975):

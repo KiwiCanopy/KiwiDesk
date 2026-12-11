@@ -3199,6 +3199,27 @@ editing here:
   `TileOverRuleCarryTests` ▸ `keyIsPinned`), so a crash re-floats; and
   `TileRefusalSeamTests` holds the predicate's callers and the
   reader's place ahead of the fold.
+- **A hand float, a sticky scope and a reach pin are kept by window
+  id until the window ENDS, and the app-and-title memory is written
+  only there (#3846).** A destroy fold does not know the reason, so
+  it parks the window's `KeptIntent` through the one `parkIntent`
+  and writes no title memory; the create fold pays it back through
+  `restoreIntents`, on a matching pid. File it into
+  `rememberedFloating` / `rememberedSticky` only from
+  `fileIntent(of:)` / `fileIntents(pid:)`, which the two
+  `forgetFloatMemory` doors call, so the `.closed` verdict,
+  `forgetAway` and the app's exit reach it together — a new
+  gone-for-good ender takes that door. A record stays on a returned
+  window with nothing parked: it is what keeps a closed namesake's
+  memory off it, at its arrival and at a retitle, so a new reader of
+  the title memory goes through `restoreReopenMemory`. A question
+  about an AWAY window's sticky scope reads `keepsSticky(_:pid:)`,
+  never the title memory, and a new per-window flag the user sets by
+  hand joins `KeptIntent.Parked`. A test that means a close folds
+  `StateCoordinator.close(_:)` or drives `KiwiCore.handle`; a bare
+  `.windowDestroyed` is a departure (`KeptIntentTests`). Nothing
+  ends a record for a window closed while hidden or minimized before
+  its app exits, as for `floatFrames`.
 - **A float safety NET asks `EffectiveFloat.applies`, never the
   flag alone** (#1178). `FloatingLayout` assigns no frames, so a
   `.floating` space's members are unmanaged in exactly the way a

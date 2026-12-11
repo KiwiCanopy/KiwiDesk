@@ -94,21 +94,24 @@ struct StickyReachOverrideTests {
         )
     }
 
-    /// A minimize keeps the id and the scope, and a hide keeps
-    /// the window (#913), so the pin survives both; a genuine
-    /// close drops it — old ids get recycled onto unrelated
-    /// windows.
+    /// A minimize and a hide bring the same window back (#913), so
+    /// the pin returns with it; a genuine close drops it — old ids
+    /// get recycled onto unrelated windows.
     @Test("only a genuine close drops the pin")
     func minimizeAndHideKeepThePin() {
         defer { reset() }
         let core = makeCore()
         let id = WindowID(1)
+        let window = ManagedWindow(id: id, pid: 1, appName: "App1")
         core.state.stickyReachOverrides[id] = false
         core.handle(.windowDestroyed(id, wasMinimized: true))
+        core.handle(.windowCreated(window))
         #expect(core.state.stickyReachOverrides[id] == false)
         core.handle(.windowHidden(id))
+        core.handle(.windowCreated(window))
         #expect(core.state.stickyReachOverrides[id] == false)
         core.handle(.windowDestroyed(id, wasMinimized: false))
+        core.handle(.windowCreated(window))
         #expect(core.state.stickyReachOverrides[id] == nil)
     }
 

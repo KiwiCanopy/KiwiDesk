@@ -6996,6 +6996,22 @@ tiled it — a "float on top" toggle, or a level set a moment after
 the window opens: it stays tiled until it reopens or KiwiDesk
 restarts.
 
+**What you set on a window follows its id; the title finds it only
+after a close
+([#3846](https://github.com/KiwiCanopy/KiwiDesk/issues/3846)).**
+[Rationale] A hand float, a sticky scope and a reach pin belong to
+one window, and while that window exists its id names it exactly. A
+Desktop switch, a hide and a minimize end nothing, so each is kept
+by id and process, and a title that changes meanwhile costs
+nothing. The app-and-title memory is a guess for the one case with
+no id left to ask, a window that closed and opened again (#160,
+#414), so it is written only when a window ends. Keeping one memory
+for both let a browser tile a floating window by loading a page on
+a hidden Desktop, and let a tiled window take the float of a closed
+one with its title. The price is a window closed while it is hidden
+or minimized: nothing reports that close, so its float and sticky
+scope reach the title memory only when its app quits.
+
 **A grid's track sizes belong to positions, and outlive the
 column count (#763).** [Trade-off] A grid stores one unnormalised
 weight per column index and per row index, `1` an equal share and

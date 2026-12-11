@@ -7103,6 +7103,12 @@ window that closes while untitled has no identity to match and
 loses it) and applies only to that window — use `float_rules` to
 float every window of an app.
 
+:::unreleased
+A floating window that is hidden, minimized or on another macOS
+Desktop stays floating when it comes back, even if its title
+changed meanwhile.
+:::
+
 A window that a `float_rules` entry, KiwiDesk's dialog and panel
 detection, or its app having no Dock icon already floats is left
 as it is, and nothing is remembered for it.
@@ -7364,6 +7370,13 @@ derived slot on every space, while a swap or bar drag targeting
 it on a foreign space does nothing. On a crowded space a tiled
 sticky window keeps a fully visible slot and a non-sticky window
 overflows in its place.
+
+:::unreleased
+A sticky window that is hidden, minimized or on another macOS
+Desktop keeps its flag and its
+[`override_sticky_reach`](#override_sticky_reach) pin when it comes
+back, even if its title changed meanwhile.
+:::
 
 Sticky comes in two scopes:
 

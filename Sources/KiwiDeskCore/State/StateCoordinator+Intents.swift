@@ -53,19 +53,6 @@ extension StateCoordinator {
         windows.setSticky(id, scope)
     }
 
-    /// Saves a user float into reopen memory keyed by identity
-    /// (#160). An empty title carries no identity — every
-    /// pre-title window of the app would match it — so the
-    /// float is dropped instead of remembered.
-    mutating func rememberFloatOverride(
-        of window: ManagedWindow
-    ) {
-        guard userFloated.remove(window.id) != nil,
-            WindowIdentity.exists(for: window)
-        else { return }
-        rememberedFloating.insert(WindowIdentity(of: window))
-    }
-
     /// Restores a remembered user float onto a (re)tracked window
     /// (#160) — consumed, never restored, where detection already
     /// floats it (#1810), a rule a Tile overrules included (#2975).
@@ -75,32 +62,9 @@ extension StateCoordinator {
         guard !userFloated.contains(window.id),
             WindowIdentity.exists(for: window),
             rememberedFloating.remove(WindowIdentity(of: window))
-                != nil,
-            windows[window.id]?.isFloating == false,
-            tiledOverRule[window.id] == nil
+                != nil
         else { return }
-        windows.setFloating(window.id, true)
-        userFloated.insert(window.id)
-    }
-
-    /// Saves closing window's sticky state into identity memory (#414).
-    mutating func rememberStickyIntent(
-        of window: ManagedWindow
-    ) {
-        guard WindowIdentity.exists(for: window) else { return }
-        let identity = WindowIdentity(of: window)
-        if window.stickyScope == .none {
-            rememberedSticky[identity] = nil
-        } else {
-            rememberedSticky[identity] = window.stickyScope
-        }
-    }
-
-    /// Whether `window` left with a sticky scope `restoreStickyIntent`
-    /// will put back at its arrival.
-    func remembersSticky(_ window: ManagedWindow) -> Bool {
-        WindowIdentity.exists(for: window)
-            && rememberedSticky[WindowIdentity(of: window)] != nil
+        refloat(window.id)
     }
 
     /// Restores remembered sticky intent onto (re)tracked window (#414).
@@ -113,5 +77,15 @@ extension StateCoordinator {
             )
         else { return }
         windows.setSticky(window.id, scope)
+    }
+
+    /// Puts a hand float back where detection tiles the window and
+    /// no Tile stands over a rule.
+    mutating func refloat(_ id: WindowID) {
+        guard windows[id]?.isFloating == false,
+            tiledOverRule[id] == nil
+        else { return }
+        windows.setFloating(id, true)
+        userFloated.insert(id)
     }
 }
