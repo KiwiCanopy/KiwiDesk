@@ -58,7 +58,9 @@ extension KiwiCore {
         retireOrphanedHealSeeds()
         // Read before the choice, whose own apply may focus.
         let owed = unplugFocusStanding()
+        let returned = takeReturnedScreens()
         handleScreenChange(announcing: true)
+        showReturnedScreens(returned)
         // A restore follow the choice paid (#3191) outranks it.
         let followed =
             !state.settling.restoreFollowed && payUnplugFocus(owed)
@@ -75,6 +77,7 @@ extension KiwiCore {
         guard monitorSettlePending else { return }
         deferred.cancel(.monitorSettle)
         state.settling = SettlingReading()
+        desktopMemory.returnedScreens = nil
         emitMonitorChange()
     }
 }

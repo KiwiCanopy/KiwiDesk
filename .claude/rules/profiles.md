@@ -1725,6 +1725,18 @@ reported screens at once and OWES the profile choice to
   screen-count change owes it, since a same-count swap hands the
   screen's number to a stand-in, and a twin's screen reads as
   connected while its twin is (#3496).
+- **A Desktop reading that first names a connected screen picks no
+  Space (#3860).** macOS sends it ahead of the display report, while
+  every Space still lays out on the screens that were there, so
+  `handleDesktopChange` routes it to `handleReturnedScreens`: the
+  active Space stays active, and what the returned screens' other
+  areas remember is owed (`DesktopMemory.returnedScreens`) and shown
+  once the Spaces are placed — at the settle, after its profile
+  choice, or at once where none is pending — never in the arms that
+  pick for a swipe. An unplug sends no Desktop change, so the report
+  that drops a screen also drops its filed reading
+  (`fileDepartingScreens`), or the next replug reads as a swipe
+  (`ReplugFocusTests` ▸ `secondReplug`, `ReplugAreaTests`).
 - **Ask `monitorSettlePending`, never the scheduler slot.**
 - **A fixture settles inline, never skips the step.**
   `makeTestCore` pins `timings.monitorSettleDelay` to nil, which

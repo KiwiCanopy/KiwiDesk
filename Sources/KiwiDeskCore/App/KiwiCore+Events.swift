@@ -57,6 +57,7 @@ extension KiwiCore {
         let goneWindowPID = goneWindowPID(of: event)
         let priorDisplayCount = state.workspaces.allDisplays.count
         let prior = settlingReading(for: event)
+        fileDepartingScreens(for: event)  // #3860
         if case .appLaunched(let pid, _, let bundleID) = event {
             otherWindowManagers.noteLaunch(pid: pid, bundleID: bundleID)
         }
@@ -96,6 +97,7 @@ extension KiwiCore {
                 if monitorSettlePending { updateBars() }
             } else {
                 handleScreenChange(announcing: priorDisplayCount == 0)
+                showReturnedScreens(takeReturnedScreens())  // #3860
                 emitMonitorChange()
             }
         case .windowFocused(let id):
