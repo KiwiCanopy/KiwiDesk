@@ -58,7 +58,10 @@ struct SpaceSwitchFocusHandoffTests {
     func emptySwitchYieldsDesktopFocus() {
         let core = makeCore()
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         addWindow(core, 1)
         #expect(core.activeSpace?.focused == WindowID(1))
         core.execute("focus_space", args: [.string("2")])
@@ -71,7 +74,10 @@ struct SpaceSwitchFocusHandoffTests {
     func populatedSwitchSkipsYield() {
         let core = makeCore()
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         addWindow(core, 1)
         addWindow(core, 2)
         core.moveWindow(
@@ -95,7 +101,10 @@ struct SpaceSwitchFocusHandoffTests {
     func unmanagedFrontmostSkipsYield() {
         let core = makeCore()
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         core.frontmostPIDProvider = { 42 }
         addWindow(core, 1, pid: 7)
         core.execute("focus_space", args: [.string("2")])
@@ -110,7 +119,10 @@ struct SpaceSwitchFocusHandoffTests {
     func fallbackStampsFirstMember() {
         let core = makeCore()
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         addWindow(core, 1)
         // Bare membership move: unlike `move_to_space`, this
         // stamps no focus on space 2 — the defensive gap the
@@ -133,7 +145,10 @@ struct SpaceSwitchFocusHandoffTests {
     func wiredMatchingFrontmostYields() {
         let core = makeCore()
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         core.frontmostPIDProvider = { 7 }
         addWindow(core, 1, pid: 7)
         core.execute("focus_space", args: [.string("2")])
@@ -148,7 +163,10 @@ struct SpaceSwitchFocusHandoffTests {
     func visibleStickySkipsYield() {
         let core = makeCore()
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         core.state.apply(
             .windowCreated(makeStickyFloat(50, pid: 6))
         )
@@ -170,7 +188,10 @@ struct SpaceSwitchFocusHandoffTests {
         let core = makeCore()
         var yields = 0
         var logs: [String] = []
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         core.onLog = { logs.append($0) }
         addWindow(core, 1, pid: 5)
         core.state.apply(

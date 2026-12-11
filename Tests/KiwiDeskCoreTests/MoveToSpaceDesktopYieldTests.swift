@@ -49,7 +49,10 @@ struct MoveToSpaceDesktopYieldTests {
     func emptyingSpaceYieldsDesktopFocus() {
         let core = makeCore()
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         addWindow(core, 1)
         #expect(core.activeSpace?.focused == WindowID(1))
         core.execute("move_to_space", args: [.string("2")])
@@ -63,7 +66,10 @@ struct MoveToSpaceDesktopYieldTests {
     func remainingNeighborSkipsDesktopYield() {
         let core = makeCore()
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         addWindow(core, 1)
         addWindow(core, 2)
         // Window 2 is the focus; move it away, 1 remains.
@@ -84,7 +90,10 @@ struct MoveToSpaceDesktopYieldTests {
     func nonActiveOriginStillYields() {
         let core = makeCore()
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         addWindow(core, 1)
         // Park window 1 on space 2; the move re-stamps it as the
         // system focus while active space 1 is left empty.
@@ -110,7 +119,10 @@ struct MoveToSpaceDesktopYieldTests {
     func followSkipsDesktopYield() {
         let core = makeCore()
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         addWindow(core, 1)
         core.execute(
             "move_to_space_and_follow",

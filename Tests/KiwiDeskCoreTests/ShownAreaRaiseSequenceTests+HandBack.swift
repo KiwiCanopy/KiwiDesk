@@ -164,7 +164,10 @@ extension ShownAreaRaiseSequenceTests {
         let (core, server) = try makeCore(stacking: [1, 3, 30])
         core.state.workspaces.activate(SpaceID(2))
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         core.desktopSettle(ifStill: nil)
         try await settle(core)
         #expect(server.raised == [Self.laneFloat])

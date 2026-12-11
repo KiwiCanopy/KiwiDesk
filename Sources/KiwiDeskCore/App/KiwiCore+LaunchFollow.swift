@@ -36,6 +36,8 @@ extension KiwiCore {
         now: Date = Date()
     ) {
         state.stampAppRecency(activation.pid)
+        endDesktopYield(leftFor: activation.pid, now: wallClock())
+        returnDesktopKey(leftFor: activation.pid)
         handBackBackgroundActivation(activation, now: now)  // #3141
         // Keyed as a rule names the app (#3211): its bundle id, or
         // its process name where it has none.

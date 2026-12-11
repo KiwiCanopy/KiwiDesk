@@ -155,10 +155,9 @@ public final class KiwiCore {
     /// `KiwiCore+WakeFocus.swift` is the one machine mutating it.
     var wakeFocusHealArmedAt: Date?
 
-    /// Hands key focus to Finder when a no-follow move empties the
-    /// focused display's space (#446), so the stashed window keeps
-    /// none; nil in unit tests, `start()` wires the real one.
-    var desktopFocusYield: (@MainActor () -> Void)?
+    /// The desktop's share of the focus (#446): its seam, nil in unit
+    /// tests, and the echo the hand-over owes (#3861).
+    let desktopYield = DesktopYield()
 
     /// Open or Focus's machine touches (#673), argued as a bundle in
     /// `KiwiCore+LaunchRestore.swift`; live by default.

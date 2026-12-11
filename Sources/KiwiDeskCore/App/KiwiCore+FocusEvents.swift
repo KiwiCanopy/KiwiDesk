@@ -17,6 +17,7 @@ extension KiwiCore {
         if consumeIgnoredPanelReport(id, effects: effects, now: now) {
             return
         }
+        if consumeDesktopYieldEcho(id, effects: effects, now: now) { return }
         // A focus echo from our own z-order raise (#418/#425):
         // AX couples the raise with app activation, so raising a
         // float above the tiled plane, or a pile member during a
@@ -250,6 +251,7 @@ extension KiwiCore {
         {
             noteNewerKey(id)
         }
+        noteDesktopKeyPicked(id)
         let filedHere = payHiddenAppMove(focused: id)
         rememberHonoredFocus(id)
         // Ends a maximize, drawn by the one pass below (#2448).

@@ -251,38 +251,4 @@ extension KiwiCore {
                 + "\(destination.raw)"
         )
     }
-
-    /// Finder's bundle id, lower-cased as `ManagedWindow` stores it.
-    static let finderBundleID = "com.apple.finder"
-
-    /// Hands key focus to the desktop when a move empties the
-    /// focused display's space (#446). macOS exposes no "focus the
-    /// empty desktop" API, so we activate Finder (the desktop's
-    /// owner) — but only when doing so cannot teleport the user to
-    /// another Space (option 3, per ui-designer):
-    ///   • Finder has no document windows anywhere → clean activate,
-    ///     the desktop simply becomes frontmost.
-    ///   • Finder has a window on a currently-visible space (any
-    ///     display) → activate surfaces it on-screen, no switch.
-    ///   • Finder's windows live only on non-visible spaces →
-    ///     SKIP. Activating would jump Spaces (the "switch to a
-    ///     Space with open windows" setting); leaving focus to
-    ///     swallow keystrokes matches stock macOS's "last window
-    ///     closed, no key window" state and is recoverable with a
-    ///     click. This is the installed `desktopFocusYield`.
-    /// Finder whose only windows are *minimized* also skips (it is
-    /// off-screen, indistinguishable from other-space via the
-    /// WindowServer) — an over-conservative but safe missed
-    /// activation, not a teleport.
-    func yieldFocusToDesktop() {
-        guard
-            let finder = NSRunningApplication.runningApplications(
-                withBundleIdentifier: Self.finderBundleID
-            ).first
-        else { return }
-        guard AXHelper.activationStaysHere(pid: finder.processIdentifier)
-        else { return }
-        noteOwnActivation(finder.processIdentifier)
-        finder.activate()
-    }
 }

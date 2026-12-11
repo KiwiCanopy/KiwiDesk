@@ -1667,12 +1667,38 @@ editing here:
   adoption, so a float that grows is lifted on its next focus; a
   read with no answer keeps the window
   (`FloatRaiseVisibilityTests`, `FloatRaiseVisibilitySeamTests`).
-  **The empty-switch Finder yield stands down for the drawn floats
+  **The empty-switch desktop yield stands down for the drawn floats
   on the active Space alone**, read through `drawnFloatTargets` and
   `rendersFloat`: an undrawn float takes no raise and is no focus
   recipient (#2850, `EmptySwitchYieldVisibilityTests`), nor is one
   drawn in another area (#3826, `ShownAreaRaiseSequenceTests` ▸
   `stickyElsewhereStillYields`).
+  **Hand the key to the desktop through the one `yieldToDesktop()`,
+  never `desktopYield.focus` itself (#3861).** That door stamps the
+  hand-over, and the focus Finder reports behind it for a window off
+  the active Space is KiwiDesk's own doing: `consumeDesktopYieldEcho`
+  drops it ahead of the focus follow and the honored focus, and a
+  click on that window, or a later focus KiwiDesk gave it, is
+  honored. A hand-over that ended ahead of its front switch leaves
+  no stamp, and a fallback that stood down adds none
+  (`DesktopYieldEchoTests`, `DesktopKeyHandOverTests` ▸ `pickAheadWins`,
+  `refusedFallbackSendsNothing`, `movedOnInTheGap`; the one door is
+  `DesktopYieldSeamTests` ▸ `seamHasOneCaller`).
+  **End that echo at the first proof the next report is the user's,
+  never by the report itself**: macOS reports an app once as it comes
+  forward, so a pick dropped here is lost for good. There are two
+  proofs beside the age: the desktop read back as the key
+  (`desktopTookKey()`, which also outdates a report still being read,
+  through `reportOutdated` alone: a debt asks `focusCommanded`, which a
+  landing must not answer, `DesktopYieldEchoTests` ▸ `landingIsNoCommand`)
+  and another app coming forward, unless a raise of ours from before
+  the hand-over brought it (`raisedAhead`, which the hand-over asks
+  too). The Finder fallback gives no
+  first proof, and never re-read Finder's focus to make up for it:
+  the window it names is the one our own activation keyed, so
+  following it is the defect again (`DesktopYieldEchoTests` ▸
+  `pickAfterTheLandingIsHonored`, `returnIsHonored`,
+  `ownLandingKeepsTheEcho`, `laterRaiseEndsTheEcho`).
 - **A raise sequence's closing re-assert asks
   `raiseHandsBack(to:)` first, after its own staleness guards
   (#3847)**, so a focus the user took during the raises wins; a new

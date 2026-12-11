@@ -48,6 +48,7 @@ struct PrivatePathCensusTests {
         "CGDisplayCreateUUIDFromDisplayID",
         "SLSGetAppearanceThemeLegacy", "MTDeviceCreateList",
         "MTDeviceGetSensorSurfaceDimensions",
+        "SLSManagedDisplaysCopyRoleWindows", "GetProcessForPID",
     ]
 
     /// The resolver spellings: the three named resolvers, a bare

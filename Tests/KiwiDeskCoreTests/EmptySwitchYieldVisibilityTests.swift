@@ -51,7 +51,10 @@ struct EmptySwitchYieldVisibilityTests {
     func undrawnFloatsYield() {
         let core = makeCore(undrawn: [50, 60])
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         core.execute("focus_space", args: [.string("2")])
         #expect(yields == 1)
     }
@@ -60,7 +63,10 @@ struct EmptySwitchYieldVisibilityTests {
     func drawnFloatSkipsYield() {
         let core = makeCore(undrawn: [50])
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         core.execute("focus_space", args: [.string("2")])
         #expect(yields == 0)
     }
