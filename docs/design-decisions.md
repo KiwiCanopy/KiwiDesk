@@ -2934,7 +2934,9 @@ used, a hidden one included, so typing on an empty Space could rename
 or open a file nobody saw. macOS has no public call that focuses the
 desktop, so KiwiDesk names the screen's desktop window through
 SkyLight, checks that the keyboard went there, and activates Finder
-where it did not. Finder keeps the desktop as its key
+where it did not.
+
+Finder keeps the desktop as its key
 window after that, so once the user goes to another app KiwiDesk gives
 the key back to the Finder window that had it, and ⌘Tab to Finder goes
 there as before.

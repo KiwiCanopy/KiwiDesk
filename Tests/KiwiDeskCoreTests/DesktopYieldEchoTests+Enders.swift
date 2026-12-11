@@ -70,24 +70,18 @@ extension DesktopYieldEchoTests {
         expectDropped(core, box)
     }
 
-    /// Finder would otherwise come back with the desktop as its key.
-    @Test("Leaving the desktop's app gives its window the key back, once")
-    func leavingGivesTheKeyBack() throws {
+    /// KiwiDesk's focus of another app behind the hand-over is the
+    /// user's own move, unlike a raise ahead of it.
+    @Test("A raise behind the hand-over ends the echo")
+    func laterRaiseEndsTheEcho() throws {
         let (core, box) = try makeCore()
-        var given: [DesktopKeyTaken] = []
-        core.desktopYield.giveBack = { given.append($0) }
-        let taken = DesktopKeyTaken(
-            pid: Self.finder,
-            window: Self.finderWindow
-        )
+        core.execute("focus_space", args: [.string("2")])
+        box.now += 0.2
+        core.stampSelfRaise(Self.tile, now: box.now)
         core.noteAppActivation(activation(of: Self.app), now: box.now)
-        #expect(given.isEmpty)
-        core.desktopYield.taken = taken
+        box.now += 0.2
         core.noteAppActivation(activation(of: Self.finder), now: box.now)
-        #expect(given.isEmpty)
-        for _ in 0..<2 {
-            core.noteAppActivation(activation(of: Self.app), now: box.now)
-        }
-        #expect(given == [taken])
+        report(Self.finderWindow, in: core, box)
+        expectHonored(core, box)
     }
 }

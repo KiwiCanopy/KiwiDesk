@@ -26,6 +26,26 @@ struct DesktopYieldSeamTests {
         #expect(body.contains("self?.desktopTookKey()"))
     }
 
+    /// A hand-over unrecorded reads as the user's own ⌘Tab (#3847),
+    /// so it is noted ahead of the front switch.
+    @Test("A hand-over is noted as KiwiDesk's own activation")
+    func handOverIsNoted() throws {
+        let stamp = try SourceScan.functionBody(
+            of: "stampDesktopYield",
+            in: Self.home,
+            under: "Commands"
+        )
+        #expect(stamp.contains("noteOwnActivation(pid)"))
+        let run = try SourceScan.functionBody(
+            of: "run",
+            in: "DesktopKeyHandOver.swift",
+            under: "Commands"
+        )
+        let sent = try #require(run.range(of: "onSent()"))
+        let go = try #require(run.range(of: "machine.bringForward()"))
+        #expect(sent.lowerBound < go.lowerBound)
+    }
+
     /// Without it ⌘Tab to Finder ends on the desktop for good.
     @Test("The hand-over and the app switch pay the give-back")
     func giveBackIsWired() throws {
@@ -36,7 +56,7 @@ struct DesktopYieldSeamTests {
         )
         #expect(yield.contains("self?.desktopYield.taken = "))
         #expect(
-            try files(spelling: "self?.giveDesktopKeyBack(") == [
+            try files(spelling: "giveBack = desktopKeyReturn()") == [
                 "KiwiCore+BootSeams.swift": 1
             ]
         )

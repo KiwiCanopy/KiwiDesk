@@ -369,8 +369,7 @@ Every one of the following binds whoever touches them:
   ends on the desktop: no event record undoes the take, the public
   AXMain write does (macOS 27.2, 2026-12-12). Never write it while a
   newer hand-over stands, which would key the hidden window again
-  (`DesktopYieldEchoTests` ▸ `leavingGivesTheKeyBack`,
-  `DesktopYieldSeamTests` ▸ `giveBackIsWired`; the stand-down is
-  review's, since the live write runs in no test).
+  (`DesktopKeyReturnTests` ▸ `newerHandOverStands`, `movedKeyStands`;
+  `DesktopYieldSeamTests` ▸ `giveBackIsWired`).
 - No Accessibility trust is needed for any bridge operation
   (#889 item 2); do not add a permission prompt for one.

@@ -15,8 +15,8 @@ struct RaiseHandBackSeamTests {
         )
         #expect(try files(spelling: ", .reopen)") == [Self.home: 1])
         let yield = try SourceScan.functionBody(
-            of: "yieldFocusToDesktop",
-            in: "KiwiCore+DisplayFocus.swift",
+            of: "activateGated",
+            in: "KiwiCore+DesktopYield.swift",
             under: "Commands"
         )
         let note = try #require(yield.range(of: "noteOwnActivation("))

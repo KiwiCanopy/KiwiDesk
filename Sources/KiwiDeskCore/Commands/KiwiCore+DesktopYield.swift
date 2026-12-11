@@ -22,9 +22,11 @@ final class DesktopYield {
     /// The window the desktop took the key from, owed to its app once
     /// the user leaves it (`KiwiCore+DesktopKeyReturn`).
     var taken: DesktopKeyTaken?
-    /// Gives a window its app's key back, in the background. nil in
-    /// unit tests; `start()` wires it.
-    var giveBack: (@MainActor (DesktopKeyTaken) -> Void)?
+    /// nil in unit tests; `start()` wires it.
+    var giveBack: DesktopKeyReturn?
+    /// The give-back under way. Never cleared, so it says nothing
+    /// about whether one is.
+    var returning: Task<Void, Never>?
     let handOver = DesktopKeyHandOver()
 }
 
@@ -44,6 +46,7 @@ extension KiwiCore {
     }
 
     private func stampDesktopYield(_ pid: pid_t) {
+        noteOwnActivation(pid)
         desktopYield.echo = .init(pid: pid, at: wallClock())
         desktopYield.handed += 1
     }
@@ -62,22 +65,27 @@ extension KiwiCore {
     /// good (#3861). A late landing of our own raise ends nothing.
     func endDesktopYield(leftFor pid: pid_t, now: Date) {
         guard let echo = desktopYield.echo, echo.pid != pid,
-            !recentlyRaised(appOf: pid, now: now)
+            !broughtForward(appOf: pid, before: echo.at, now: now)
         else { return }
         desktopYield.echo = nil
     }
 
-    /// Whether KiwiDesk raised a window of `pid` a moment ago, for the
-    /// focus or for the stacking order: both can bring its app forward.
-    private func recentlyRaised(appOf pid: pid_t, now: Date) -> Bool {
-        let raised = selfRaiseStamps.keys.filter {
-            freshSelfRaise($0, now: now)
+    /// Whether KiwiDesk raised a window of `pid` just ahead of the
+    /// hand-over, for the focus or for the stacking order: both can
+    /// bring its app forward late. A raise behind it is the user's.
+    private func broughtForward(
+        appOf pid: pid_t,
+        before handed: Date,
+        now: Date
+    ) -> Bool {
+        let raised = selfRaiseStamps.filter {
+            freshSelfRaise($0.key, now: now)
         }
         let stacked = zOrderRaiseEchoes.filter {
             now.timeIntervalSince($0.value) < Self.zOrderRaiseEchoWindow
         }
-        return (raised + stacked.keys).contains {
-            state.windows[$0]?.pid == pid
+        return (Array(raised) + Array(stacked)).contains {
+            $0.value <= handed && state.windows[$0.key]?.pid == pid
         }
     }
 
@@ -98,9 +106,7 @@ extension KiwiCore {
             (selfRaiseStamp(id, now: now) ?? .distantPast) <= echo.at
         else { return false }
         onLog("focus: w\(id.raw) is the desktop yield's echo, dropped")
-        if let before = effects.trackersBefore {
-            state.workspaces.restore(before)
-        }
+        undoReport(of: id, effects)
         updateBorders()
         updateMarks()
         return true
@@ -145,6 +151,7 @@ extension KiwiCore {
             onLog("focus: Finder could switch Desktops, left alone")
             return false
         }
+        noteOwnActivation(finder.processIdentifier)
         finder.activate()
         return true
     }
