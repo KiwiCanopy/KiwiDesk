@@ -34,6 +34,9 @@ final class RaiseHandBack {
 
     var newerKey: NewerKey?
     var activation: Activation?
+    /// The activation a desktop hand-over replaced, which can still
+    /// land behind it (#3861).
+    var outrun: Activation?
     var baseline: Baseline?
     /// The apps whose windows a sequence raised, so lent the front, by
     /// the sequence's end. Kept here since a later sequence releases
@@ -125,6 +128,22 @@ extension KiwiCore {
             anchor: focusedWindowID,
             at: wallClock()
         )
+    }
+
+    /// Records a desktop hand-over, keeping the activation it outran.
+    func noteDesktopActivation(_ pid: pid_t) {
+        if let last = raiseHandBack.activation, last.pid != pid {
+            raiseHandBack.outrun = last
+        }
+        noteOwnActivation(pid)
+    }
+
+    /// Ends the record of a hand-over that brought nothing forward,
+    /// never a newer activation's.
+    func forgetDesktopActivation(_ pid: pid_t) {
+        guard raiseHandBack.activation?.pid == pid else { return }
+        raiseHandBack.activation = raiseHandBack.outrun
+        raiseHandBack.outrun = nil
     }
 
     /// Records the app in front as a sequence begins. One starting for
@@ -226,6 +245,34 @@ extension KiwiCore {
                     owns(front: front, pid: $0.pid)
                 } ?? false
         }
+    }
+
+    /// Whether a raise of KiwiDesk's from before `moment` brought
+    /// `front` forward: for the focus, for the stacking order, with no
+    /// window, or lent by a sequence that ended since. Such an app can
+    /// land late; a raise behind `moment` is a newer move.
+    func raisedAhead(_ front: pid_t, of moment: Date, now: Date) -> Bool {
+        func recent(_ at: Date) -> Bool {
+            at <= moment
+                && now.timeIntervalSince(at) < Self.zOrderRaiseEchoWindow
+        }
+        let lent = raiseHandBack.lent.contains {
+            recent($0.value) && owns(front: front, pid: $0.key)
+        }
+        let activated = [raiseHandBack.activation, raiseHandBack.outrun]
+            .contains {
+                $0.map { recent($0.at) && owns(front: front, pid: $0.pid) }
+                    ?? false
+            }
+        let focused = selfRaiseStamps.filter {
+            $0.value <= moment && freshSelfRaise($0.key, now: now)
+        }
+        let stacked = zOrderRaiseEchoes.filter { recent($0.value) }
+        return lent || activated
+            || (Array(focused.keys) + Array(stacked.keys)).contains {
+                state.windows[$0].map { owns(front: front, pid: $0.pid) }
+                    ?? false
+            }
     }
 
     /// Undoes a dropped report. A window of another Space leaves that

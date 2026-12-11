@@ -11,6 +11,7 @@ extension SkyLight {
         _ context: PrivatePathContext
     ) -> [PrivatePathProbe] {
         spaceProbes() + writeProbes() + windowProbes(context)
+            + desktopKeyProbes()
     }
 
     @MainActor
@@ -40,6 +41,28 @@ extension SkyLight {
         ]
     }
 
+    /// Liveness only: no public call names the desktop's window.
+    @MainActor
+    private static func desktopKeyProbes() -> [PrivatePathProbe] {
+        let home = "SkyLight"
+        return [
+            .read(roleWindowsSymbol.resolution, home: home) {
+                let window = NativeSpaces.mainDisplayUUID()
+                    .flatMap { desktopWindow(displayUUID: $0) }
+                return PrivatePathVerify.answered(
+                    window,
+                    "desktop window \(window ?? 0)"
+                )
+            },
+            .read(processForPIDSymbol.resolution, home: home) {
+                PrivatePathVerify.answered(
+                    processSerial(of: getpid()),
+                    "KiwiDesk's own process"
+                )
+            },
+        ]
+    }
+
     /// Writes the read-only run looks up and never calls.
     @MainActor
     private static func writeProbes() -> [PrivatePathProbe] {
@@ -50,6 +73,8 @@ extension SkyLight {
             transactionCreateSymbol.resolution,
             transactionCommitSymbol.resolution,
             transactionMoveSymbol.resolution,
+            setFrontProcessSymbol.resolution,
+            postEventRecordSymbol.resolution,
         ].map { PrivatePathProbe.write($0, home: "SkyLight") }
     }
 

@@ -355,10 +355,15 @@ KiwiDesk.swap_here(1234)
 **Does:** switches to that space, hiding the current space's
 tiled windows and revealing the target's. Keyboard focus
 follows: the target's focused window (or its first window when
-none is stamped) is raised and its app activated; switching to
-an **empty** space hands focus to Finder. If macOS drops the
-activation, the post-switch settle (~300 ms) detects the
-unchanged frontmost app and re-raises once.
+none is stamped) is raised and its app activated; on an
+**empty** space Finder, which owns the desktop, becomes the app in
+front. If macOS drops the activation, the post-switch settle
+(~300 ms) detects the unchanged frontmost app and re-raises once.
+
+:::unreleased
+On an empty space the desktop itself takes the keyboard, not a
+Finder window ([limits](accepted-limitations.md)).
+:::
 
 When the target Space is on another screen, the pointer moves
 there too, whether or not

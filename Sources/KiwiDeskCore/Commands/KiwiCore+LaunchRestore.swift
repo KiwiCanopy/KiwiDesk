@@ -135,7 +135,7 @@ extension KiwiCore {
     /// windows: how many are up, and which are parked.
     ///
     /// Both come from ONE `kAXWindows` walk rather than from the
-    /// WindowServer count `yieldFocusToDesktop` uses, and that is
+    /// WindowServer count `activationStaysHere` uses, and that is
     /// a correctness choice before a cost one. `.optionOnScreenOnly`
     /// omits the windows of an app **hidden** with ⌘H as readily
     /// as minimized ones, so a hidden app with three windows up

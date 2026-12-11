@@ -74,7 +74,7 @@ extension EventLoop {
         guard lastActivePid == pid, observers[pid] != nil,
             !focusOrder.isSuperseded(ticket, pid: pid)
         else { return }
-        guard !focusCommanded(since: requested) else {
+        guard !reportOutdated(since: requested) else {
             onLog(
                 "activation: pid \(pid) focus stale — a focus was "
                     + "commanded during its read, dropped"

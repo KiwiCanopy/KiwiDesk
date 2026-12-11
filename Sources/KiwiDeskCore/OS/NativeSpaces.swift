@@ -302,7 +302,7 @@ public enum NativeSpaces {
 
     /// CoreGraphics is already loaded; look the symbol up in the
     /// global namespace.
-    private static func globalSymbol<T>(
+    static func globalSymbol<T>(
         _ name: String,
         as type: T.Type
     ) -> PrivateSymbol<T> {

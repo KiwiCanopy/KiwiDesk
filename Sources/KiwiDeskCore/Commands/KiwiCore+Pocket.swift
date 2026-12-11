@@ -111,7 +111,7 @@ extension KiwiCore {
         handPocketFocus(after: play?.handOff) { [weak self] in
             guard let self else { return }
             guard let next else {
-                self.desktopFocusYield?()
+                self.yieldToDesktop()
                 return
             }
             // And through the echo of the hand-off itself.
