@@ -266,5 +266,7 @@ struct KeptIntentTests {
         #expect(core.awayIsSticky(away))
         let other = try #require(core.state.awayWindows[twin])
         #expect(!core.awayIsSticky(other))
+        // A reused id of another process reads nothing.
+        #expect(!core.state.keepsSticky(id, pid: Self.pid + 1))
     }
 }
