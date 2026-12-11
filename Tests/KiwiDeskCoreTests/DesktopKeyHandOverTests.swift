@@ -23,6 +23,7 @@ struct DesktopKeyHandOverTests {
         var takesOn: Int? = 1
         var attempts = 0
         var landed = 0
+        var taken: [CGWindowID?] = []
         var comesForward = true
         var onSleep: (Int) -> Void = { _ in }
         private var sleeps = 0
@@ -66,6 +67,7 @@ struct DesktopKeyHandOverTests {
             app: Self.finder,
             machine: machine(desk),
             standing: { desk.standing },
+            onTaken: { desk.taken.append($0) },
             onSent: { sent += 1 },
             onLanded: { desk.landed += 1 },
             onLog: { _ in }
@@ -127,6 +129,19 @@ struct DesktopKeyHandOverTests {
         desk.takesOn = takesOn
         await run(desk)
         #expect(desk.landed == landed)
+    }
+
+    /// Finder is owed the window back once the user leaves it, save
+    /// where the hand-over gave it back itself.
+    @Test(
+        "The window that gave the key up is named",
+        arguments: [true, false]
+    )
+    func takenIsNamed(standing: Bool) async {
+        let desk = Desk(front: Self.app, key: .window(Self.parked))
+        if !standing { desk.onSleep = { _ in desk.standing = false } }
+        await run(desk)
+        #expect(desk.taken == (standing ? [Self.parked] : [Self.parked, nil]))
     }
 
     /// A timeout is no proof, and an activation would hand the key to
@@ -198,6 +213,7 @@ struct DesktopKeyHandOverTests {
                 app: Self.finder,
                 machine: machine(desk),
                 standing: { true },
+                onTaken: { _ in },
                 onSent: {},
                 onLanded: {},
                 onLog: { _ in }

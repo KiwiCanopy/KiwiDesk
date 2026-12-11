@@ -17,6 +17,14 @@ final class DesktopYield {
     /// The last hand-over. Never ends by its report, as no echo
     /// ledger does (#689): by age, or by one of the two enders below.
     fileprivate(set) var echo: Echo?
+    /// Counts the hand-overs, so a give-back sees a newer one.
+    fileprivate(set) var handed = 0
+    /// The window the desktop took the key from, owed to its app once
+    /// the user leaves it (`KiwiCore+DesktopKeyReturn`).
+    var taken: DesktopKeyTaken?
+    /// Gives a window its app's key back, in the background. nil in
+    /// unit tests; `start()` wires it.
+    var giveBack: (@MainActor (DesktopKeyTaken) -> Void)?
     let handOver = DesktopKeyHandOver()
 }
 
@@ -37,6 +45,7 @@ extension KiwiCore {
 
     private func stampDesktopYield(_ pid: pid_t) {
         desktopYield.echo = .init(pid: pid, at: wallClock())
+        desktopYield.handed += 1
     }
 
     /// The desktop holds the key, so a report from here on is a pick
@@ -115,6 +124,11 @@ extension KiwiCore {
             app: pid,
             machine: machine,
             standing: { [weak self] in self?.focusedWindowID == anchor },
+            onTaken: { [weak self] window in
+                self?.desktopYield.taken = window.map {
+                    .init(pid: pid, window: WindowID($0))
+                }
+            },
             onSent: { [weak self] in self?.stampDesktopYield(pid) },
             onLanded: { [weak self] in self?.desktopTookKey() },
             onLog: { [weak self] in self?.onLog($0) }

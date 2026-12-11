@@ -363,6 +363,14 @@ Every one of the following binds whoever touches them:
   ▸ `silenceIsNoLanding`). Post the release of Finder's own key
   window only where Finder has one, and follow it with a take on
   every path, or Finder is left in front with no key window
-  (`DesktopKeyHandOverTests` ▸ `fallsBack`, `movedOnInTheGap`).
+  (`DesktopKeyHandOverTests` ▸ `fallsBack`, `movedOnInTheGap`). The
+  window it took the key from gets it back as another app comes
+  forward, through `returnDesktopKey(leftFor:)`, or ⌘Tab to Finder
+  ends on the desktop: no event record undoes the take, the public
+  AXMain write does (macOS 27.2, 2026-12-12). Never write it while a
+  newer hand-over stands, which would key the hidden window again
+  (`DesktopYieldEchoTests` ▸ `leavingGivesTheKeyBack`,
+  `DesktopYieldSeamTests` ▸ `giveBackIsWired`; the stand-down is
+  review's, since the live write runs in no test).
 - No Accessibility trust is needed for any bridge operation
   (#889 item 2); do not add a permission prompt for one.

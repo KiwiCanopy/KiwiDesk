@@ -23,4 +23,17 @@ extension AXHelper {
         guard let role, role != kAXWindowRole else { return .unanswered }
         return .desktop
     }
+
+    /// Makes a window its app's main window, with no raise and no
+    /// activation, so an app in the background takes the key there
+    /// the next time it comes forward (#3848).
+    static func makeMain(_ element: AXUIElement) {
+        WorkMeter.shared.ax {
+            AXUIElementSetAttributeValue(
+                element,
+                kAXMainAttribute as CFString,
+                kCFBooleanTrue
+            )
+        }
+    }
 }

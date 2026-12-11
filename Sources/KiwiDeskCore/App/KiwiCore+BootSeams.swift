@@ -57,6 +57,9 @@ extension KiwiCore {
         desktopYield.focus = { [weak self] in
             self?.focusDesktop()
         }
+        desktopYield.giveBack = { [weak self] in
+            self?.giveDesktopKeyBack($0)
+        }
         // The warp's machine tail (#186): target geometry is pure
         // (`MouseWarp.target`), the cursor read and the pointer
         // move are not.

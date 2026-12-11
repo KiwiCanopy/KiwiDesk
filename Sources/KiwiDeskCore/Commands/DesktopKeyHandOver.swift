@@ -37,6 +37,7 @@ final class DesktopKeyHandOver {
     private(set) var task: Task<Void, Never>?
 
     /// `standing` answers whether the desktop is still owed the key.
+    /// `onTaken` names the window that gave it up, nil once given back.
     /// `onSent` runs as each front switch is sent, whose report is
     /// KiwiDesk's own; `onLanded` once the desktop reads as the key,
     /// and never behind the fallback, which gives no proof.
@@ -44,6 +45,7 @@ final class DesktopKeyHandOver {
         app: pid_t,
         machine: Machine,
         standing: @escaping @MainActor () -> Bool,
+        onTaken: @escaping @MainActor (CGWindowID?) -> Void,
         onSent: @escaping @MainActor () -> Void,
         onLanded: @escaping @MainActor () -> Void,
         onLog: @escaping @MainActor (String) -> Void
@@ -63,6 +65,7 @@ final class DesktopKeyHandOver {
                 guard owed() else { return }
                 if case .window(let old) = key {
                     machine.release(old)
+                    onTaken(old)
                     await machine.sleep(gap)
                     guard owed() else {
                         // Never leave the app without a key window,
@@ -70,6 +73,7 @@ final class DesktopKeyHandOver {
                         let now = await machine.key(app)
                         if [key, .desktop, .unanswered].contains(now) {
                             machine.take(old)
+                            onTaken(nil)
                         }
                         return
                     }

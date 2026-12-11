@@ -69,4 +69,25 @@ extension DesktopYieldEchoTests {
         report(Self.finderWindow, in: core, box)
         expectDropped(core, box)
     }
+
+    /// Finder would otherwise come back with the desktop as its key.
+    @Test("Leaving the desktop's app gives its window the key back, once")
+    func leavingGivesTheKeyBack() throws {
+        let (core, box) = try makeCore()
+        var given: [DesktopKeyTaken] = []
+        core.desktopYield.giveBack = { given.append($0) }
+        let taken = DesktopKeyTaken(
+            pid: Self.finder,
+            window: Self.finderWindow
+        )
+        core.noteAppActivation(activation(of: Self.app), now: box.now)
+        #expect(given.isEmpty)
+        core.desktopYield.taken = taken
+        core.noteAppActivation(activation(of: Self.finder), now: box.now)
+        #expect(given.isEmpty)
+        for _ in 0..<2 {
+            core.noteAppActivation(activation(of: Self.app), now: box.now)
+        }
+        #expect(given == [taken])
+    }
 }

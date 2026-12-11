@@ -26,6 +26,22 @@ struct DesktopYieldSeamTests {
         #expect(body.contains("self?.desktopTookKey()"))
     }
 
+    /// Without it ⌘Tab to Finder ends on the desktop for good.
+    @Test("The hand-over and the app switch pay the give-back")
+    func giveBackIsWired() throws {
+        let yield = try SourceScan.functionBody(
+            of: "focusDesktop",
+            in: Self.home,
+            under: "Commands"
+        )
+        #expect(yield.contains("self?.desktopYield.taken = "))
+        #expect(
+            try files(spelling: "self?.giveDesktopKeyBack(") == [
+                "KiwiCore+BootSeams.swift": 1
+            ]
+        )
+    }
+
     private func files(spelling needle: String) throws -> [String: Int] {
         let core = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
