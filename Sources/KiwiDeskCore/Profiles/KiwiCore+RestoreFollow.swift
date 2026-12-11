@@ -53,7 +53,8 @@ extension KiwiCore {
         followSwitch(
             to: owed.space,
             focusing: owed.window,
-            leaving: leaving
+            leaving: leaving,
+            byUser: false
         )
     }
 

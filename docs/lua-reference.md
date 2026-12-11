@@ -102,7 +102,8 @@ KiwiDesk.bind("hyper+h", function() KiwiDesk.focus("left") end)
 **Stops the first-launch seed — a setting.** A setting leaves the
 owner as it is once `gui.json` exists. On a desk with no
 `gui.json` yet, declaring one keeps KiwiDesk from seeding the
-default. A setting is:
+default, and the configuration is `init.lua`'s until `gui.json` exists. A
+setting is:
 
 - Any `set_*` verb on `KiwiDesk` or on a namespace table —
   `KiwiDesk.set_mode`, `bsp.set_ratio_h`,
@@ -500,6 +501,35 @@ Space step at its end does.
 KiwiDesk.focus_lineup("Work")
 KiwiDesk.focus_lineup_next()
 KiwiDesk.focus_lineup_last()
+```
+
+### focus_space_or_lineup_last
+
+**Expects:** nothing.
+
+**Does:** reverts the last switch, whether that was a Space or a
+lineup. The revert is a switch too, so the next press goes forward
+again.
+
+Every area the switch changed gets the Space back that it showed
+before, in one pass, and the focus returns to where it was. So a
+lineup you broke by changing one area comes back whole, and a
+lineup shown over other Spaces gives them all back.
+
+It goes by what was on screen, not by the focused area or the
+[Space history](#set_space_history): moving the focus to a Space
+already shown is no switch. A macOS Desktop switch, a screen
+connected or unplugged, or a profile that loads does not replace the
+last switch either. [focus_space_last](#focus_space_last) is the verb
+for the history. A Space that is gone, or now sits in another area,
+does not come back; where that is the Space that had the focus, the
+focus stays in its area. With nothing to go back to it refuses, and
+the focused window's ring bumps.
+
+**Example:**
+
+```lua
+KiwiDesk.focus_space_or_lineup_last()
 ```
 :::
 
@@ -1006,8 +1036,12 @@ built-in layout is live its split wins (see
 [Profiles & Screens](#profiles--screens)). Otherwise a split
 `init.lua` makes as it loads lasts while the file makes it. Once
 a reload no longer calls `set_display_areas` for that screen, the
-screen is whole again. A split made in Settings or from the CLI
-stays.
+screen is whole again.
+
+With a profile or built-in layout live, a split made from the CLI
+lasts until a reload or a profile load brings back the stored one;
+save the profile to keep it. With neither live, it stays through a
+reload. A Save in Settings stores its split.
 
 Once a screen is split, a screen argument —
 `move_space_to_display`, `pin_space_to_display`, the bars'
@@ -9489,7 +9523,8 @@ load only from the saved files, so a write saves at once and the
 key works straight away — the shortcut rows alone, never the rest
 of the profile. A new shortcut goes into the shared base on the
 loaded profile, as Settings ▸ Shortcuts starts one. With
-`init.lua` owning the config, or no saved profile live, the verbs
+`init.lua` [owning the config](#what-coexists-with-the-settings-app-and-what-doesnt),
+or no saved profile live, the verbs
 refuse, save `shortcut.list_groups`, which reads the shortcuts in
 effect.
 
@@ -9642,8 +9677,10 @@ changes, to none included. Its Lua arguments are `name` (`nil`
 where none is shown), `cells` (each cell's slot key to its Space,
 empty where none is) and `space_id`, the focused Space (`""`
 where none is). A Space or lineup verb's switch fires it after its
-own `space_change`, or alone where that switch fires none; a
-switch macOS makes may fire it first. A
+own `space_change`, or alone where that switch fires none; any
+other change of the Spaces shown, such as a
+[`move_space_to_display`](#move_space_to_display) or a switch macOS
+makes, may fire it first. A
 `focus_spaces` call that leaves the lineup shown now as it was
 fires none, so a `space_change` callback that wants every Space
 on screen reads [get_state](#get_state)'s per-Space `shown`.

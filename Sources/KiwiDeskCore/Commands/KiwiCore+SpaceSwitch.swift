@@ -39,36 +39,26 @@ extension KiwiCore {
         // Ahead of `ensureSpace`, which activates a first Space (#3845).
         let priorActive = state.workspaces.activeSpace
         let priorShown = state.workspaces.shownByPlacement
-        var shownChanged = true
-        // A first visit to an undeclared id gets its screen ahead
-        // of the slide's read, so it slides too (#1994), pinned where
-        // it was made (#3805).
-        state.workspaces.ensureSpace(space)
-        placeNewSpace(space, origin: .act(in: nil))
-        let slide = spaceSlideIntent(
-            to: space,
-            step: step,
-            scrolled: scrolled
-        )
+        let slide = recordingSwitch {
+            // A first visit to an undeclared id gets its screen ahead
+            // of the slide's read, so it slides too (#1994), pinned
+            // where it was made (#3805).
+            state.workspaces.ensureSpace(space)
+            placeNewSpace(space, origin: .act(in: nil))
+            let slide = spaceSlideIntent(
+                to: space,
+                step: step,
+                scrolled: scrolled
+            )
+            showSwitched(space, beside: alsoShowing)
+            return slide
+        }
+        let shownChanged =
+            state.workspaces.activeSpace != priorActive
+            || state.workspaces.shownByPlacement != priorShown
         // Its retile settles no lineup: the tail below does, so
         // `lineup_change` follows `space_change` (#3821).
         holdingLineupSettle {
-            state.workspaces.activate(space)
-            // After the activate, so each lands in its area's shown slot
-            // and only the focus area slides (#3821).
-            var shown: Set<PlacementID> = Set(
-                [state.workspaces.placement(of: space)].compactMap { $0 }
-            )
-            for other in alsoShowing {
-                guard let area = state.workspaces.placement(of: other),
-                    state.workspaces[placement: area] != nil,
-                    shown.insert(area).inserted
-                else { continue }
-                state.workspaces.show(other, on: area)
-            }
-            shownChanged =
-                state.workspaces.activeSpace != priorActive
-                || state.workspaces.shownByPlacement != priorShown
             logSpaceContents(space)
             spaceSwitchRetile(asSwitch: true, slide: slide)
             // Floats and sticky windows come back above the
@@ -104,5 +94,23 @@ extension KiwiCore {
             space,
             priorFrontmost: priorFrontmost
         )
+    }
+
+    /// `switchSpace`'s state write: `space` active, and each of
+    /// `others` in its own area.
+    private func showSwitched(_ space: SpaceID, beside others: [SpaceID]) {
+        state.workspaces.activate(space)
+        // After the activate, so each lands in its area's shown slot
+        // and only the focus area slides (#3821).
+        var shown: Set<PlacementID> = Set(
+            [state.workspaces.placement(of: space)].compactMap { $0 }
+        )
+        for other in others {
+            guard let area = state.workspaces.placement(of: other),
+                state.workspaces[placement: area] != nil,
+                shown.insert(area).inserted
+            else { continue }
+            state.workspaces.show(other, on: area)
+        }
     }
 }

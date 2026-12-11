@@ -14,6 +14,8 @@ struct SpaceHistoryState {
     var areas: [PlacementID] = []
     /// The lineup trail (#3821), session-only like the rest.
     var lineups = LineupHistory()
+    /// What `focus_space_or_lineup_last` reverts (#3821 ruling 24).
+    var lastSwitch = LastSwitch()
     /// True while a switch is between its activate and its tail,
     /// which settles the lineup instead, so `lineup_change` follows
     /// `space_change` (#3821).
@@ -31,10 +33,10 @@ struct SpaceHistoryState {
 /// the order step wraps unless Wrap around is Off (#2592).
 extension KiwiCore {
     /// Records what every area shows now, and what the focused
-    /// screen shows, as visits. Every arrival — a key, a click, a
-    /// move-and-follow, a Desktop switch activating a bound
-    /// profile's Space — reaches `emitSpaceChange` or a retile,
-    /// which both call this, so no path names itself here.
+    /// screen shows, as visits. Every arrival — a
+    /// key, a click, a move-and-follow, a Desktop switch activating
+    /// a bound profile's Space — reaches `emitSpaceChange` or a
+    /// retile, which both call this, so no path names itself here.
     func noteSpaceVisits() {
         spaceHistory.trails.keepAreas(
             Set(state.workspaces.allPlacements.map(\.id))
@@ -51,6 +53,26 @@ extension KiwiCore {
             spaceHistory.areas.removeAll { $0 == here }
             spaceHistory.areas.insert(here, at: 0)
         }
+    }
+
+    /// Runs `act`, which shows Spaces by the user's own act, and
+    /// records what it changed as the switch
+    /// `focus_space_or_lineup_last` reverts (#3821 ruling 24). Hand it
+    /// the state write alone, ahead of the retile, whose passes may
+    /// show or drop Spaces nobody switched to.
+    func recordingSwitch<T>(_ act: () -> T) -> T {
+        let left = state.workspaces.shownByPlacement
+        let focused = state.workspaces.activeSpace
+        let lineup = lineupHistory.current
+        let result = act()
+        spaceHistory.lastSwitch.record(
+            from: left,
+            to: state.workspaces.shownByPlacement,
+            focused: focused,
+            lineup: lineup,
+            remains: { state.workspaces.laysOut($0, in: $1) }
+        )
+        return result
     }
 
     /// The screen a key verb acts on: the focused one.
@@ -198,5 +220,13 @@ extension KiwiCore {
         else { return .expected(SpaceHistoryKind.self) }
         spaceHistory.base = kind
         return .ok()
+    }
+
+    /// Puts back the last switch from before a follow of our own,
+    /// unless the user has switched since.
+    func takeBack(_ own: OwnSwitch?) {
+        guard let own, spaceHistory.lastSwitch == own.after
+        else { return }
+        spaceHistory.lastSwitch = own.before
     }
 }

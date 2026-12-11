@@ -61,6 +61,25 @@ struct HeldSpaceMemoryTests {
         #expect(core.state.rememberedSpaces[hidden] == .departed(held))
     }
 
+    @Test("a reclaim's renumber re-points the last switch (#3821)")
+    func reclaimCarriesTheLastSwitch() throws {
+        let core = try dockedWithHidden()
+        core.handle(.displaysChanged([desk.builtIn]))
+        core.execute("focus_space", args: [.string("5")])
+        core.execute("focus_space", args: [.string("1")])
+        try #require(
+            Array(core.spaceHistory.lastSwitch.before.values) == [SpaceID(5)]
+        )
+        var solo = try core.profiles.read(name: "solo")
+        solo.spaces.append(SpaceID(5))
+        solo.spaceModes[SpaceID(5)] = .bsp
+        core.apply(profile: solo, cause: .event)
+        let held = try #require(
+            core.state.heldSpaces.first { $0.value.name == SpaceID(3) }?.key
+        )
+        #expect(Array(core.spaceHistory.lastSwitch.before.values) == [held])
+    }
+
     @Test("an up away window keeps its rank and loses its break")
     func upAwayWindowKeepsItsRank() throws {
         let core = try desk.docked()

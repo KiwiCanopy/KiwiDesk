@@ -1067,6 +1067,7 @@
   "keybinding.grow_width": "增加寬度",
   "keybinding.lineup_last": "顯示上次使用的陣容",
   "keybinding.lineup_next": "顯示下一個陣容",
+  "keybinding.lineup_or_space_last": "顯示上次使用的空間或陣容",
   "keybinding.lineup_previous": "顯示上一個陣容",
   "keybinding.make_display_sticky": "在此螢幕上設為 Sticky",
   "keybinding.make_floating": "讓視窗浮動",

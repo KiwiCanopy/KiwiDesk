@@ -43,6 +43,7 @@ struct FocusedCommandPolicyTests {
         "focus_lineup_next",
         "focus_lineup_previous",
         "focus_lineup_last",
+        "focus_space_or_lineup_last",
         "focus_or_spawn",
         // Steps focus_or_spawn's own cycle, which asks the OS
         // for the frontmost app itself (#1785), moving no

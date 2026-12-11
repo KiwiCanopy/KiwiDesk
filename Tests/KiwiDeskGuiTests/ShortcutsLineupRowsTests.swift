@@ -36,7 +36,7 @@ struct ShortcutsLineupRowsTests {
                 bindings: [row("KiwiDesk.focus_lineup_last()")]
             )
         ]
-        #expect(luas(model, .lineupStep).count == 3)
+        #expect(luas(model, .lineupStep).count == 4)
     }
 
     @Test("a lineup draws its row, with its icon, and the steps")
@@ -49,6 +49,7 @@ struct ShortcutsLineupRowsTests {
                 "KiwiDesk.focus_lineup_previous()",
                 "KiwiDesk.focus_lineup_next()",
                 "KiwiDesk.focus_lineup_last()",
+                "KiwiDesk.focus_space_or_lineup_last()",
             ]
         )
         #expect(
@@ -132,6 +133,14 @@ struct ShortcutsLineupRowsTests {
         )
     }
 
+    @Test("every lineup step wears the lineup glyph")
+    func stepGlyphs() {
+        let glyphs = KeybindingCatalog.lineupStepRows.map {
+            ShortcutsReferenceBuilder.icon(for: $0)?.symbolName
+        }
+        #expect(Set(glyphs) == ["rectangle.split.2x2"])
+    }
+
     /// The catalogue's stored label is the one Core's rename door
     /// rewrites, and a lineup named for a Space verb keeps its own
     /// glyph.
@@ -164,5 +173,6 @@ struct ShortcutsLineupRowsTests {
         ).groups.flatMap(\.commands).map(\.lua)
         #expect(offered.contains(LineupLuaArg.focus("Work")))
         #expect(offered.contains("KiwiDesk.focus_lineup_last()"))
+        #expect(offered.contains("KiwiDesk.focus_space_or_lineup_last()"))
     }
 }

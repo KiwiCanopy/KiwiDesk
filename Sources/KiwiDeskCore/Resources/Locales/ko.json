@@ -1067,6 +1067,7 @@
   "keybinding.grow_width": "너비 늘리기",
   "keybinding.lineup_last": "마지막으로 사용한 라인업 보기",
   "keybinding.lineup_next": "다음 라인업 보기",
+  "keybinding.lineup_or_space_last": "마지막으로 사용한 공간 또는 라인업 보기",
   "keybinding.lineup_previous": "이전 라인업 보기",
   "keybinding.make_display_sticky": "이 화면에서 Sticky로 설정",
   "keybinding.make_floating": "플로팅으로 전환",

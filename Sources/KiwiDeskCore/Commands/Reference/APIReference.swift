@@ -51,6 +51,7 @@ public enum APIReference {
             ("focus_lineup_next", "focus_lineup_next"),
             ("focus_lineup_previous", "focus_lineup_previous"),
             ("focus_lineup_last", "focus_lineup_last"),
+            ("focus_space_or_lineup_last", "focus_space_or_lineup_last"),
             ("make_floating", "make_floating"),
             ("make_tiled", "make_tiled"),
             ("toggle_floating", "toggle_floating"),

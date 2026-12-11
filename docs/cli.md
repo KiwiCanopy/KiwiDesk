@@ -849,6 +849,9 @@ kiwidesk define_lineup Work '{"2/1":"mail","2/2#1":"4"}' '{"focus":"2/2#1"}'
 `focus_lineup` takes the name; `focus_lineup_next`,
 `focus_lineup_previous` and `focus_lineup_last` take nothing
 ([focus_lineup](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)).
+`focus_space_or_lineup_last` takes nothing and reverts the last
+switch, a Space or a whole lineup
+([focus_space_or_lineup_last](lua-reference.md#focus_space_or_lineup_last)).
 :::
 
 `scroll_gesture.set_long_swipes` defaults to `true`.
@@ -1532,7 +1535,9 @@ names, `default` included:
 `lineup_change` fires when the
 [lineup shown now](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)
 changes, to none included; a Space or lineup verb's switch fires it
-after its own `space_change`, or alone where that switch fires none.
+after its own `space_change`, or alone where that switch fires none;
+any other change of the Spaces shown, such as a
+`move_space_to_display`, may fire it first.
 It carries the lineup's `name` (`null` for none), its
 `cells`, each slot key to its Space (`{}` for none), and the
 focused Space's `space_id`:

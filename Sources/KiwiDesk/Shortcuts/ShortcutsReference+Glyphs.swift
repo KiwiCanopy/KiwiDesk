@@ -222,6 +222,7 @@ extension ShortcutsReferenceBuilder {
     /// side by side (#3821).
     private static func lineupIcon(for lua: String) -> String? {
         lua.hasPrefix("KiwiDesk.focus_lineup")
+            || lua == KeybindingCatalog.spaceOrLineupLastRow.lua
             ? "rectangle.split.2x2" : nil
     }
 

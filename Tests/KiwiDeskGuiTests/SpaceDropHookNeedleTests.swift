@@ -16,6 +16,7 @@ struct SpaceDropHookNeedleTests {
             under: "Profiles"
         )
         #expect(body.contains("spaceHistory.trails.forget(space)"))
+        #expect(body.contains("spaceHistory.lastSwitch.forget(space)"))
         #expect(body.contains("oweShortcutDropIfLiveOnly(space)"))
     }
 
@@ -27,6 +28,7 @@ struct SpaceDropHookNeedleTests {
             under: "Profiles"
         )
         #expect(body.contains("spaceHistory.trails.rekey("))
+        #expect(body.contains("spaceHistory.lastSwitch.rekey("))
     }
 
     @Test("every end of a hold owes its shortcuts first")

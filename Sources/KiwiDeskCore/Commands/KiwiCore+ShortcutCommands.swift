@@ -271,8 +271,8 @@ extension KiwiCore {
 
     static var noShortcutPage: CommandResponse {
         .fail(
-            "shortcuts are writable only with a saved profile live and "
-                + "no init.lua"
+            "The shortcut verbs need a saved profile live and a "
+                + "config that init.lua does not own"
         )
     }
 }

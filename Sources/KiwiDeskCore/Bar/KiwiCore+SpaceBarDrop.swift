@@ -114,7 +114,7 @@ extension KiwiCore {
         if from != target {
             fileMembership(window, into: target, from: from)
         }
-        state.workspaces.activate(target)
+        recordingSwitch { state.workspaces.activate(target) }
         retile(animated: false, pass: .reissue)
         emitSpaceChange()
         return true

@@ -1067,6 +1067,7 @@
   "keybinding.grow_width": "Breite vergrößern",
   "keybinding.lineup_last": "Letzte Aufstellung anzeigen",
   "keybinding.lineup_next": "Nächste Aufstellung anzeigen",
+  "keybinding.lineup_or_space_last": "Letzten Space oder letzte Aufstellung anzeigen",
   "keybinding.lineup_previous": "Vorherige Aufstellung anzeigen",
   "keybinding.make_display_sticky": "Sticky auf diesem Bildschirm aktivieren",
   "keybinding.make_floating": "Fenster schweben lassen",

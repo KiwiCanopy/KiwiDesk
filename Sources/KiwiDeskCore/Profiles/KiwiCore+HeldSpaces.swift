@@ -195,6 +195,8 @@ extension KiwiCore {
                     to: origin.name,
                     under: origin.arrangement
                 )
+                // Ahead of the drop, which forgets the id (#3821).
+                spaceHistory.lastSwitch.rekey(id, to: origin.name)
                 forwardWindows(of: id, to: origin.name)
                 tiler.settings.removeSpace(id)
             }
@@ -288,6 +290,7 @@ extension KiwiCore {
         // Every remembered window, a hidden app's included (#1669).
         state.renameRememberedSpace(source, to: target)
         spaceHistory.trails.rekey(source, to: target)  // #1655
+        spaceHistory.lastSwitch.rekey(source, to: target)  // #3821
         rekeyTilingToggles(source, to: target)  // #3008
         rekeyStackFlips(source, to: target)  // #2771
         rekeySessionRatios(source, to: target, under: origin.arrangement)

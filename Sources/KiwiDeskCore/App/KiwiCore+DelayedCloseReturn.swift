@@ -13,9 +13,13 @@ struct DelayedCloseDebt {
     let episodeOpened: Date
     /// When it was noted, on the commanded-focus clock (#1088).
     let mark: ContinuousClock.Instant
+    /// The last switch before our own follow replaced it (#3821).
+    let switchBefore: LastSwitch
     /// Our own focus follow carried the active Space to the
     /// successor — the one switch the debt survives.
-    var followed = false
+    var followed: Bool { switchAfter != nil }
+    /// The last switch as that follow left it.
+    var switchAfter: LastSwitch?
 }
 
 /// The removal facts the close-return tail acts on, and the
@@ -24,6 +28,8 @@ struct DelayedCloseDebt {
 struct CloseReturnFacts {
     let effects: AppliedEffects
     let owedSpace: SpaceID?
+    /// The follow's own last switch, which the return takes back.
+    var ownSwitch: OwnSwitch?
 }
 
 /// The delayed-close return (#2002): the debt's one home — the
@@ -69,7 +75,8 @@ extension KiwiCore {
             space: space,
             noted: now,
             episodeOpened: opened,
-            mark: .now
+            mark: .now,
+            switchBefore: spaceHistory.lastSwitch
         )
         onLog(
             "close distrust: w\(id.raw) keyed while w\(before.raw) "
@@ -81,7 +88,7 @@ extension KiwiCore {
     /// Marks the debt's successor as carried by our own follow.
     func noteDelayedCloseFollowed(_ id: WindowID) {
         guard delayedCloseDebt?.successor == id else { return }
-        delayedCloseDebt?.followed = true
+        delayedCloseDebt?.switchAfter = spaceHistory.lastSwitch
     }
 
     /// Drops the debt when its episode ends without a close or
@@ -132,7 +139,13 @@ extension KiwiCore {
         )
         var healed = effects
         healed.removedWindow = removed.losingFocus
-        return CloseReturnFacts(effects: healed, owedSpace: debt.space)
+        return CloseReturnFacts(
+            effects: healed,
+            owedSpace: debt.space,
+            ownSwitch: debt.switchAfter.map {
+                OwnSwitch(before: debt.switchBefore, after: $0)
+            }
+        )
     }
 
     /// Why the owed return stands down, nil where it runs.

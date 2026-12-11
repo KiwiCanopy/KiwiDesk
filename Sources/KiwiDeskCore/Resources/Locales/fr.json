@@ -1067,6 +1067,7 @@
   "keybinding.grow_width": "Agrandir la largeur",
   "keybinding.lineup_last": "Afficher la dernière composition utilisée",
   "keybinding.lineup_next": "Afficher la composition suivante",
+  "keybinding.lineup_or_space_last": "Afficher le dernier espace ou la dernière composition utilisés",
   "keybinding.lineup_previous": "Afficher la composition précédente",
   "keybinding.make_display_sticky": "Rendre Sticky sur cet écran",
   "keybinding.make_floating": "Faire flotter la fenêtre",

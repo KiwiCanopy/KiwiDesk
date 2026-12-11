@@ -28,8 +28,9 @@ editing here:
 - **A per-Space session store follows a Space's renumber and its
   end (#1655).** One keyed by `SpaceID` rekeys where a held Space
   is renumbered (`moveMembers`) and forgets in the one Space drop,
-  `forwardWindows(of:to:)`; the Space history's trails are the
-  instance (`SpaceDropHookNeedleTests`). The one ruled exception
+  `forwardWindows(of:to:)`; the Space history's trails and the
+  `LastSwitch` record beside them are the instances
+  (`SpaceDropHookNeedleTests`). The one ruled exception
   is the layout undo stacks, which clear at both instead (the
   bullet below). A verb walking that
   history resolves its trail, shown Space and reachability through
@@ -281,6 +282,22 @@ editing here:
   `LineupTrailEdgeTests` ▸ `reloadKeepsTheTrail`,
   `LineupTrailEdgeTests` ▸ `deleteDrops`,
   `LineupTrailGapTests` ▸ `nextSettlesFirst`).
+  **A door that shows a Space by the user's own act records it
+  through `recordingSwitch`, around the state write alone, ahead of
+  its retile (#3821 ruling 24).** Every other show — a macOS Desktop
+  switch, a screen change, a profile load, a heal, an edit of the
+  arrangement (a Space pinned or deleted, a screen split), a follow
+  paid after one of them — records nothing; never derive the record
+  from a retile or a trail. A follow the user did not ask for hands
+  `followSwitch` `byUser: false`, and one that undoes our own
+  earlier follow takes that follow's record back through `takeBack`,
+  on the branch that returns, as the delayed close does. Each caller
+  of `workspaces.activate(`, `show(` and `followSwitch(` states which
+  it is in `SpaceShowDoorCensusTests`. Answer "what was shown just
+  before" from that one record, never by comparing the Space trails
+  with the lineup trail
+  (`SpaceOrLineupLastTests`, `LastSwitchDoorTests`,
+  `LastSwitchDesktopTests`, `LastSwitchScreenTests`).
 - Layout algorithms are **pure functions** over that flat array —
   keep them actor-free and unit-testable; no AX or AppKit calls.
 - Display **bounds** reach layout only through

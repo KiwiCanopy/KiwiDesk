@@ -32,5 +32,9 @@ extension APIReference {
             "Shows the lineup last left, or the one a change of one "
                 + "area broke; repeated, it toggles."
         ),
+        "focus_space_or_lineup_last": APIRecord(
+            "Reverts the last switch, a Space or a whole lineup; "
+                + "repeated, it toggles."
+        ),
     ]
 }

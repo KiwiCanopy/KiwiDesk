@@ -101,9 +101,8 @@ extension KiwiCore {
     /// reach that arm, so their flow is exactly the pre-#888
     /// one.
     func handleDesktopChange() {
-        // Stamped (#1147): a Desktop the user just created is
-        // stamped at the first switch that shows it, and every
-        // question below is still answered from this ONE reading.
+        // Stamped at the first switch that shows a new Desktop, and
+        // the ONE reading every question below asks (#1147).
         let snapshot = stampedDesktopSnapshot()
         desktopMemory.fileShown(snapshot)
         refileTilingToggles()  // #3008: each Desktop keeps its own

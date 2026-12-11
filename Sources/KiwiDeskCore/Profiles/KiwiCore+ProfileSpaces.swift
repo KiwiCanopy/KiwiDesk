@@ -167,6 +167,7 @@ extension KiwiCore {
         state.temporaryArmed.remove(space)
         forgetTilingToggles(of: space)  // #3008
         spaceHistory.trails.forget(space)  // #1655
+        spaceHistory.lastSwitch.forget(space)  // #3821
         forgetStackFlips(of: space)  // #2771
         forgetDroppedSessionRatios(of: space)  // #2921
         layoutHistory.history.clear(space)  // #3515
