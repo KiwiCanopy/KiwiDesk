@@ -107,7 +107,7 @@ extension KiwiCore {
         guard focusedWindowID == nil, front == handOff.front || lent
         else { return }
         if handOff.yields {
-            desktopFocusYield?()
+            yieldToDesktop()
             return
         }
         if let last = raised.last.flatMap({ state.windows[$0] }) {

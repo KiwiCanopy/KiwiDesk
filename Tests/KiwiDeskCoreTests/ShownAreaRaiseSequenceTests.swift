@@ -243,7 +243,10 @@ struct ShownAreaRaiseSequenceTests {
     func emptySpaceYieldsAfterTheRaise() async throws {
         let (core, server) = try makeCore(stacking: [3, 30, 1])
         var raisedAtYield: [[WindowID]] = []
-        core.desktopFocusYield = { raisedAtYield.append(server.raised) }
+        core.desktopYield.focus = {
+            raisedAtYield.append(server.raised)
+            return nil
+        }
         core.execute("focus_space", args: [.string("2")])
         try await settle(core)
         #expect(raisedAtYield == [[Self.laneFloat]])

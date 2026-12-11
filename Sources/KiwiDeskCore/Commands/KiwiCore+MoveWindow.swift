@@ -211,7 +211,7 @@ extension KiwiCore {
             // NOT hold system focus never yields, and a #414
             // traveler / secondary-display window that DID hold it
             // is cleaned up wherever its origin was.
-            desktopFocusYield?()
+            yieldToDesktop()
         }
         if !follow {
             // The follow branch retiled inside `followSwitch`

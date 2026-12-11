@@ -54,8 +54,8 @@ extension KiwiCore {
         // focused display's space (#446) — Finder owns the
         // desktop, gated so it never teleports the user to
         // another Desktop.
-        desktopFocusYield = { [weak self] in
-            self?.yieldFocusToDesktop()
+        desktopYield.focus = { [weak self] in
+            self?.focusDesktop()
         }
         // The warp's machine tail (#186): target geometry is pure
         // (`MouseWarp.target`), the cursor read and the pointer

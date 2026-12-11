@@ -58,7 +58,10 @@ extension ShownAreaRaiseSequenceTests {
         var activated: [pid_t] = []
         core.openOrFocus.activate = { activated.append($0) }
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         core.execute("focus_space", args: [.string("2")])
         try await settle(core)
         #expect(activated == [Self.otherApp])
@@ -128,7 +131,10 @@ extension ShownAreaRaiseSequenceTests {
         let (core, server) = try makeCore(stacking: [3, 30, 1])
         raisesSteal(from: Self.pid, to: Self.otherApp, in: core, server)
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         core.execute("focus_space", args: [.string("2")])
         try await settle(core)
         try #require(server.raised == [Self.laneFloat])
@@ -144,7 +150,10 @@ extension ShownAreaRaiseSequenceTests {
         core.zOrderRaiseEchoes[Self.laneFloat] = core.wallClock()
         core.zOrderRestoresInFlight = 1
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         core.execute("focus_space", args: [.string("2")])
         core.zOrderRestoresInFlight -= 1
         try await settle(core)
@@ -161,7 +170,10 @@ extension ShownAreaRaiseSequenceTests {
         core.state.workspaces.focus(Self.laneTile, in: SpaceID(3))
         core.state.workspaces.focus(Self.tile, in: SpaceID(1))
         var yields = 0
-        core.desktopFocusYield = { yields += 1 }
+        core.desktopYield.focus = {
+            yields += 1
+            return nil
+        }
         core.execute("focus_space", args: [.string("2")])
         try await settle(core)
         #expect(server.raised.isEmpty)
