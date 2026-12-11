@@ -59,6 +59,7 @@ extension KiwiCore {
             let element = eventLoop.element(for: id)
         {
             stampSelfRaise(id, now: wallClock())
+            noteDesktopKeyPicked(id)
             AXHelper.raise(element, pid: window.pid)
         }
     }

@@ -373,9 +373,9 @@ Every one of the following binds whoever touches them:
   Post the release of Finder's own key window only where Finder has
   one, and follow it with a take, or Finder is left with no key
   window; a window that took the key in the gap keeps it, and a newer
-  hand-over takes over the release (`DesktopKeyHandOverTests` ▸
+  hand-over answers for what the one it replaced already did (`DesktopKeyHandOverTests` ▸
   `releaseComesFirst`, `movedOnInTheGap`, `clickedInTheGap`,
-  `replacedInTheGap`).
+  `replacedInTheGap`, `replacedThenLeft`, `replacedBehindTheSwitch`).
   **Give the key back to the window it came from once another app is
   in front**, through `returnDesktopKey(leftFor:)`, or ⌘Tab to Finder
   ends on the desktop. Use the public AXMain write: no event record

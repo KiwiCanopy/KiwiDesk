@@ -1,3 +1,4 @@
+import ApplicationServices
 import Foundation
 import Testing
 
@@ -30,19 +31,26 @@ extension DesktopYieldEchoTests {
     func landingOutdatesOlderReads() throws {
         let (core, _) = try makeCore()
         let asked = ContinuousClock.now
-        #expect(!core.eventLoop.focusCommanded(since: asked))
+        #expect(!core.eventLoop.reportOutdated(since: asked))
         core.desktopTookKey()
-        #expect(core.eventLoop.focusCommanded(since: asked))
-        #expect(!core.eventLoop.focusCommanded(since: .now))
+        #expect(core.eventLoop.reportOutdated(since: asked))
+        #expect(!core.eventLoop.reportOutdated(since: .now))
     }
 
-    /// Move here owes its focus from before the landing, and a landing
-    /// read as the user's own focus would drop it.
+    /// Move here and a screen's return owe a focus from before the
+    /// landing, and one read as the user's own would drop it.
     @Test("A landing is no commanded focus")
     func landingIsNoCommand() throws {
         let (core, _) = try makeCore()
+        core.state.settling.focus = UnplugFocus(
+            window: Self.tile,
+            screen: "gone",
+            at: .now,
+            wallAt: core.wallClock()
+        )
         core.desktopTookKey()
         #expect(core.eventLoop.lastCommandedFocus == nil)
+        #expect(core.unplugFocusStanding()?.window == Self.tile)
     }
 
     @Test("A return to the desktop's app is honored")
@@ -106,6 +114,29 @@ extension DesktopYieldEchoTests {
         #expect(core.raiseHandBack.activation?.pid == Self.app)
         report(Self.finderWindow, in: core, box)
         expectHonored(core, box)
+    }
+
+    /// An app KiwiDesk opened behind the stamp keeps its own record.
+    @Test("An unsent hand-over leaves a newer activation's record")
+    func unsentKeepsANewerActivation() throws {
+        let (core, _) = try makeCore()
+        core.execute("focus_space", args: [.string("2")])
+        core.noteOwnActivation(Self.app)
+        core.desktopYieldUnsent()
+        #expect(core.raiseHandBack.activation?.pid == Self.app)
+    }
+
+    /// The raise's own report comes later than a running hand-over's
+    /// restore, which would key the older window over it.
+    @Test("KiwiDesk's own raise there ends the debt at once")
+    func ownRaiseEndsTheDebt() throws {
+        let (core, _) = try makeCore()
+        let handOver = owe(core)
+        core.eventLoop.elements[Self.finder] = [
+            Self.finderWindow: AXUIElementCreateApplication(Self.finder)
+        ]
+        core.raiseWindow(Self.finderWindow)
+        #expect(handOver.owed == nil)
     }
 
     private func owe(_ core: KiwiCore) -> DesktopKeyHandOver {

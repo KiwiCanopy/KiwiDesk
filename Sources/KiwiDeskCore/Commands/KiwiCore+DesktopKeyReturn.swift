@@ -20,8 +20,8 @@ extension KiwiCore {
         }
     }
 
-    /// A window of the desktop's app took the key by the user's pick,
-    /// so an older one is owed nothing.
+    /// A window of the desktop's app takes the key, by the user's pick
+    /// or a raise of ours, so an older one is owed nothing.
     func noteDesktopKeyPicked(_ id: WindowID) {
         guard let owed = desktopYield.handOver.owed,
             state.windows[id]?.pid == owed.app

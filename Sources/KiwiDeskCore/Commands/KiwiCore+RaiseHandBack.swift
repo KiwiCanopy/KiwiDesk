@@ -138,8 +138,10 @@ extension KiwiCore {
         noteOwnActivation(pid)
     }
 
-    /// Ends the record of a hand-over that brought nothing forward.
-    func forgetDesktopActivation() {
+    /// Ends the record of a hand-over that brought nothing forward,
+    /// never a newer activation's.
+    func forgetDesktopActivation(_ pid: pid_t) {
+        guard raiseHandBack.activation?.pid == pid else { return }
         raiseHandBack.activation = raiseHandBack.outrun
         raiseHandBack.outrun = nil
     }

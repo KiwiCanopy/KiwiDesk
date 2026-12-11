@@ -9,12 +9,12 @@ import Testing
 @Suite("The desktop key hand-over (#3848)")
 @MainActor
 struct DesktopKeyHandOverTests {
-    private nonisolated static let app: pid_t = 900_001
-    private nonisolated static let finder: pid_t = 900_002
-    private nonisolated static let parked: CGWindowID = 7
+    nonisolated static let app: pid_t = 900_001
+    nonisolated static let finder: pid_t = 900_002
+    nonisolated static let parked: CGWindowID = 7
 
     /// A Finder whose key moves only as the script says.
-    private final class Desk {
+    final class Desk {
         var steps: [String] = []
         var key: DesktopKeyHandOver.Key
         var front: pid_t
@@ -67,7 +67,7 @@ struct DesktopKeyHandOverTests {
         )
     }
 
-    private func start(
+    func start(
         _ desk: Desk,
         on handOver: DesktopKeyHandOver,
         sent: @escaping @MainActor () -> Void = {},
@@ -88,7 +88,7 @@ struct DesktopKeyHandOverTests {
     }
 
     @discardableResult
-    private func run(
+    func run(
         _ desk: Desk,
         on handOver: DesktopKeyHandOver = .init()
     ) async -> Int {
@@ -186,6 +186,23 @@ struct DesktopKeyHandOverTests {
         #expect(desk.steps.last == "activate")
     }
 
+    /// Its window let go and the desktop did not take: asking for the
+    /// front alone again would leave Finder with no key window.
+    @Test("A desktop that missed its take is given it again")
+    func missedTakeIsRepeated() async {
+        let desk = Desk(front: Self.app, key: .window(Self.parked))
+        desk.takesOn = 2
+        desk.onSleep = { if $0 == 1 { desk.key = .nothing } }
+        await run(desk)
+        #expect(
+            desk.steps == [
+                "release 7", "sleep 20.0", "take", "front", "sleep 60.0",
+                "take", "front", "sleep 60.0",
+            ]
+        )
+        #expect(desk.landed == 1)
+    }
+
     @Test("A fallback that stood down is no hand-over")
     func refusedFallbackSendsNothing() async {
         let desk = Desk(front: Self.app, key: .window(Self.parked))
@@ -265,38 +282,26 @@ struct DesktopKeyHandOverTests {
         #expect(desk.steps == ["release 7", "sleep 20.0"])
     }
 
+    /// KiwiDesk's own focus of another Finder window, not reported yet.
+    @Test("A debt ended inside the gap gives nothing back")
+    func raisedInTheGap() async {
+        let desk = Desk(front: Self.app, key: .window(Self.parked))
+        let handOver = DesktopKeyHandOver()
+        desk.onSleep = { _ in
+            desk.standing = false
+            desk.key = .nothing
+            handOver.owed = nil
+        }
+        await run(desk, on: handOver)
+        #expect(desk.steps == ["release 7", "sleep 20.0"])
+    }
+
     @Test("An app switch behind the front switch is not fought")
     func appSwitchWins() async {
         let desk = Desk(front: Self.app, key: .desktop)
         desk.onSleep = { _ in desk.front = 900_003 }
         await run(desk)
         #expect(desk.steps == ["front", "sleep 60.0"])
-    }
-
-    @Test("A newer hand-over replaces the running one")
-    func newerReplaces() async {
-        let first = Desk(front: Self.app, key: .window(Self.parked))
-        let second = Desk(front: Self.app, key: .desktop)
-        let handOver = DesktopKeyHandOver()
-        start(first, on: handOver)
-        await run(second, on: handOver)
-        #expect(first.steps.isEmpty)
-        #expect(second.steps == ["front", "sleep 60.0"])
-    }
-
-    /// The newer one wants the window released, and owes it the key.
-    @Test("One replaced inside its gap gives nothing back")
-    func replacedInTheGap() async {
-        let first = Desk(front: Self.app, key: .window(Self.parked))
-        let second = Desk(front: Self.app, key: .nothing)
-        let handOver = DesktopKeyHandOver()
-        first.onSleep = { _ in start(second, on: handOver) }
-        await run(first, on: handOver)
-        await handOver.task?.value
-        #expect(first.steps == ["release 7", "sleep 20.0"])
-        #expect(second.steps == ["front", "sleep 60.0"])
-        #expect(second.landed == 1)
-        #expect(handOver.owed?.window == WindowID(Self.parked))
     }
 
     @Test("The records name their window and kind")

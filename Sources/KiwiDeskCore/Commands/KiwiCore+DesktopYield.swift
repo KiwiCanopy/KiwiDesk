@@ -46,8 +46,9 @@ extension KiwiCore {
     /// A hand-over ended ahead of the front switch, so the next report
     /// and the next landing are the user's.
     func desktopYieldUnsent() {
+        guard let echo = desktopYield.echo else { return }
         desktopYield.echo = nil
-        forgetDesktopActivation()
+        forgetDesktopActivation(echo.pid)
     }
 
     /// The desktop holds the key, so a report from here on is a pick

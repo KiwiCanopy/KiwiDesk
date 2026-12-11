@@ -1679,7 +1679,8 @@ editing here:
   the active Space is KiwiDesk's own doing: `consumeDesktopYieldEcho`
   drops it ahead of the focus follow and the honored focus, and a
   click on that window, or a later focus KiwiDesk gave it, is
-  honored. A hand-over that stood down leaves no stamp
+  honored. A hand-over that ended ahead of its front switch leaves
+  no stamp, and a fallback that stood down adds none
   (`DesktopYieldEchoTests`, `DesktopKeyHandOverTests` ▸ `pickAheadWins`,
   `refusedFallbackSendsNothing`, `movedOnInTheGap`; the one door is
   `DesktopYieldSeamTests` ▸ `seamHasOneCaller`).
@@ -1688,8 +1689,8 @@ editing here:
   forward, so a pick dropped here is lost for good. There are two
   proofs beside the age: the desktop read back as the key
   (`desktopTookKey()`, which also outdates a report still being read,
-  through an instant of its own: a commanded focus would cancel the
-  debts that ask for one, `DesktopYieldEchoTests` ▸ `landingIsNoCommand`)
+  through `reportOutdated` alone: a debt asks `focusCommanded`, which a
+  landing must not answer, `DesktopYieldEchoTests` ▸ `landingIsNoCommand`)
   and another app coming forward, unless a raise of ours from before
   the hand-over brought it (`raisedAhead`, which the hand-over asks
   too). The Finder fallback gives no

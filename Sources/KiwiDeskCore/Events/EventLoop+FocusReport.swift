@@ -71,7 +71,7 @@ extension EventLoop {
             else { return }
             // A focus KiwiDesk commanded during the reconcile
             // supersedes this report, as at delivery below.
-            guard !focusCommanded(since: requested) else {
+            guard !reportOutdated(since: requested) else {
                 onLog(
                     "focus: w\(reported.raw) stale — a focus was "
                         + "commanded during its reconcile, dropped"
@@ -191,7 +191,7 @@ extension EventLoop {
         // A report older than the last focus KiwiDesk commanded
         // describes a state the command superseded; the
         // command's own echo follows, so this one is stale.
-        guard !focusCommanded(since: requested) else {
+        guard !reportOutdated(since: requested) else {
             onLog(
                 "focus: w\(id.raw) stale — a focus was commanded "
                     + "during its read, dropped"
@@ -218,15 +218,21 @@ extension EventLoop {
 
     /// Whether KiwiDesk commanded a focus after `requested`: a
     /// report asked before it describes a state the command
-    /// superseded, and the command's own echo follows (#1088). The
-    /// desktop taking the key supersedes one alike (#3861), and no
-    /// other reader of a commanded focus may see that.
+    /// superseded, and the command's own echo follows (#1088).
     func focusCommanded(since requested: ContinuousClock.Instant)
         -> Bool
     {
-        [lastCommandedFocus, desktopTookKey].contains {
-            $0.map { requested < $0 } ?? false
-        }
+        lastCommandedFocus.map { requested < $0 } ?? false
+    }
+
+    /// Whether a report asked at `requested` is stale: KiwiDesk
+    /// commanded a focus since, or the desktop took the key (#3861).
+    /// For report deliveries alone: a debt asks `focusCommanded`.
+    func reportOutdated(since requested: ContinuousClock.Instant)
+        -> Bool
+    {
+        focusCommanded(since: requested)
+            || desktopTookKey.map { requested < $0 } ?? false
     }
 
     /// Whether `pid` is the app macOS activated last. Before any

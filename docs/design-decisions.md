@@ -2940,7 +2940,7 @@ activating Finder stays the fallback, under its old limits
 
 Finder keeps the desktop as its key window after that. So once the
 user goes to another app, KiwiDesk gives the key back to the Finder
-window that had it, unless that window is gone or minimized, and
+window that had it, unless that window is gone, minimized or on another Desktop, and
 ⌘Tab to Finder goes there as before. Both steps move Finder's key
 window, so one of them waits for the other.
 

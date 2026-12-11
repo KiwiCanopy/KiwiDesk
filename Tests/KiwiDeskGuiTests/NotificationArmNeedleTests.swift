@@ -193,14 +193,14 @@ struct NotificationArmNeedleTests {
         try #require(!delivery.isEmpty)
         // The drop is one predicate (#1930), which every delivery
         // that judges a stale report asks.
-        #expect(delivery.contains("!focusCommanded(since: requested)"))
+        #expect(delivery.contains("!reportOutdated(since: requested)"))
         let staleness = try SourceScan.functionBody(
-            of: "focusCommanded",
+            of: "reportOutdated",
             in: "EventLoop+FocusReport.swift",
             under: "Events"
         )
-        #expect(staleness.contains("lastCommandedFocus, desktopTookKey"))
-        #expect(staleness.contains("requested < $0"))
+        #expect(staleness.contains("focusCommanded(since: requested)"))
+        #expect(staleness.contains("desktopTookKey.map { requested < $0 }"))
         for (function, file) in [
             ("handleFocusedWindowChanged", "EventLoop+FocusReport.swift"),
             ("deliverActivationFocus", "EventLoop+ActivationFocus.swift"),
@@ -211,7 +211,7 @@ struct NotificationArmNeedleTests {
                 under: "Events"
             )
             #expect(
-                body.contains("!focusCommanded(since: requested)"),
+                body.contains("!reportOutdated(since: requested)"),
                 "\(function) does not ask the predicate"
             )
         }

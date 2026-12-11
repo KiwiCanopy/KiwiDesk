@@ -50,6 +50,16 @@ final class DesktopKeyHandOver {
         var window: WindowID
     }
 
+    /// What the running hand-over did so far. One cancelled leaves it
+    /// to its successor, which answers for it.
+    private struct Progress {
+        var stamped = false
+        var sent = false
+        var released: CGWindowID?
+        /// The desktop was given the key the window let go.
+        var taken = false
+    }
+
     /// What the hand-over asks and tells its owner.
     struct Hooks {
         /// Whether the desktop is still owed the key.
@@ -80,6 +90,7 @@ final class DesktopKeyHandOver {
     /// desktop holding it already.
     var owed: Owed?
     private(set) var task: Task<Void, Never>?
+    private var progress = Progress()
     /// The last give-back. Never cleared, so it says nothing about
     /// whether one is under way.
     private(set) var returning: Task<Void, Never>?
@@ -101,36 +112,42 @@ final class DesktopKeyHandOver {
         _ machine: Machine,
         _ hooks: Hooks
     ) async {
-        var sent = false
+        // Cancelled means replaced: `run` alone cancels this task.
+        defer { if !Task.isCancelled { progress = .init() } }
         // The user's own app switch ends it as a newer focus does, one
         // to the app itself too until KiwiDesk brought it forward.
         func stands() -> Bool {
             guard !Task.isCancelled, hooks.standing() else { return false }
             let front = machine.front()
-            return front == before || (sent && front == app)
+            return front == before || (progress.sent && front == app)
                 || front.map { $0 != app && hooks.raised($0) } ?? false
         }
         var key = Key.unanswered
         for gap in Self.gaps {
             key = await machine.key(app)
             guard stands() else {
-                if !sent { hooks.onUnsent() }
+                await standDown(app, machine, hooks)
                 return
             }
             hooks.onSent()
+            progress.stamped = true
             if case .window(let old) = key {
                 owed = Owed(app: app, window: WindowID(old))
                 machine.release(old)
+                progress.released = old
+                progress.taken = false
                 await machine.sleep(gap)
                 guard stands() else {
-                    if !sent { hooks.onUnsent() }
-                    await restore(old, of: app, machine)
+                    await standDown(app, machine, hooks)
                     return
                 }
+            }
+            if progress.released != nil, key != .desktop {
                 machine.take(nil)
+                progress.taken = true
             }
             machine.bringForward()
-            sent = true
+            progress.sent = true
             await machine.sleep(Self.settle)
             key = await machine.key(app)
             guard stands() else { return }
@@ -148,16 +165,29 @@ final class DesktopKeyHandOver {
         if machine.activate() { hooks.onSent() }
     }
 
+    /// Ends one the focus left, ahead of its take or its front switch.
+    private func standDown(
+        _ app: pid_t,
+        _ machine: Machine,
+        _ hooks: Hooks
+    ) async {
+        guard !Task.isCancelled else { return }
+        if progress.stamped, !progress.sent { hooks.onUnsent() }
+        if let old = progress.released, !progress.taken {
+            await restore(old, of: app, machine)
+        }
+    }
+
     /// Leaves no app without a key window, nor takes the key off a
-    /// window clicked meanwhile. A newer hand-over wants it released.
+    /// window picked meanwhile, which ended the debt or reads as the
+    /// key. A newer hand-over wants it released.
     private func restore(
         _ old: CGWindowID,
         of app: pid_t,
         _ machine: Machine
     ) async {
-        guard !Task.isCancelled else { return }
         let now = await machine.key(app)
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, owed != nil else { return }
         owed = nil
         if case .window(let other) = now, other != old { return }
         machine.take(old)
