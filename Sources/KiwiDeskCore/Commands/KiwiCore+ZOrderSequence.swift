@@ -55,6 +55,7 @@ extension KiwiCore {
         // `focusAnchor` then returns. The counter is
         // warp-scoped only.
         guard !foreign.isEmpty else {
+            noteRaiseLent(own)
             completion(own)
             return
         }
@@ -78,6 +79,7 @@ extension KiwiCore {
                     keeping: raised,
                     generation: generation
                 )
+                self?.noteRaiseLent(own + raised)
                 completion(own + raised)
                 self?.zOrderRestoresInFlight -= 1
                 // Fire the warp this drain (or an overlapping

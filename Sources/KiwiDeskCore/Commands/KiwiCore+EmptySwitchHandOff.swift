@@ -56,7 +56,9 @@ extension KiwiCore {
     /// stays the last focus's until that raise hands it back.
     private func frontIsLent(_ front: pid_t?) -> Bool {
         guard zOrderRestoresInFlight > 0, let front else { return false }
-        return raiseLentFront(to: front)
+        return zOrderRaiseEchoes.keys.contains {
+            state.windows[$0]?.pid == front
+        }
     }
 
     /// The app holding the key, read past a running raise.
@@ -105,7 +107,7 @@ extension KiwiCore {
         guard focusedWindowID == nil, front == handOff.front || lent
         else { return }
         if handOff.yields {
-            yieldToDesktop()
+            desktopFocusYield?()
             return
         }
         if let last = raised.last.flatMap({ state.windows[$0] }) {

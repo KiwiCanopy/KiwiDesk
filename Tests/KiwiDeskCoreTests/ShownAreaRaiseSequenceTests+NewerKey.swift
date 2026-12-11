@@ -120,6 +120,46 @@ extension ShownAreaRaiseSequenceTests {
         core.handle(.windowRekeyed(Self.laneTile, WindowID(4)))
         #expect(core.newerKey == WindowID(4))
         core.handle(.windowDestroyed(WindowID(4), wasMinimized: false))
+        add(4, to: 3, in: core)
+        #expect(core.newerKey == nil)
+    }
+
+    /// A command back to the Space is newer than the key taken there.
+    @Test("A Space activation ends the newer key", arguments: [1, 2])
+    func activationEndsTheKey(space: Int) throws {
+        let (core, _) = try makeCore(stacking: [3, 1])
+        core.handle(.windowFocused(Self.laneTile))
+        core.deferred.cancel(.focusFollow)
+        try #require(core.newerKey == Self.laneTile)
+        core.state.workspaces.activate(SpaceID(space))
+        core.state.workspaces.activate(SpaceID(1))
+        #expect(core.newerKey == nil)
+    }
+
+    /// Our own raise of the anchor is fresh, so its report is a
+    /// self-echo, and the click says the user came back.
+    @Test("A click back on the anchor ends the newer key")
+    func clickBackEndsTheKey() throws {
+        let (core, _) = try makeCore(stacking: [3, 1])
+        core.stampSelfRaise(Self.tile, now: core.wallClock())
+        core.handle(.windowFocused(Self.laneTile))
+        core.deferred.cancel(.focusFollow)
+        try #require(core.newerKey == Self.laneTile)
+        core.lastLeftClick = (
+            core.wallClock(), CGPoint(x: 200, y: 200), Self.tile
+        )
+        core.handle(.windowFocused(Self.tile))
+        #expect(core.newerKey == nil)
+    }
+
+    /// Its app re-reports it where macOS dropped the origin's refocus,
+    /// which the move's settle heals (#482).
+    @Test("A window just sent away is no newer key")
+    func latchedReportIsNoNewerKey() throws {
+        let (core, _) = try makeCore(stacking: [3, 1])
+        core.moveLatch.stamp(Self.laneTile)
+        core.handle(.windowFocused(Self.laneTile))
+        core.deferred.cancel(.focusFollow)
         #expect(core.newerKey == nil)
     }
 

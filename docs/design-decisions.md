@@ -2778,7 +2778,15 @@ leaves (state on the intended focus, OS still on the echoed
 window) is transient by construction: the closing re-assert
 ends it, and an echo arriving *after* that re-assert finds OS
 focus already restored, so reverting state alone is exactly
-right. The one case where the divergence persisted was a
+right.
+
+:::unreleased
+Where the user switched away during the raises, the re-assert stands
+down and that switch's own report ends the divergence (*A ⌘Tab
+during the raises wins*, below).
+:::
+
+The one case where the divergence persisted was a
 wrongly-reverted click — closed by the second ruling, not by
 re-asserting.
 
@@ -2873,20 +2881,27 @@ honored rather than reverted.
 
 **A ⌘Tab during the raises wins**
 ([#3847](https://github.com/KiwiCanopy/KiwiDesk/issues/3847), owner
-2026-12-10). The closing re-assert hands the focus back to the
-window it had when the sequence began, so it asks first whether the
-user left in the meantime. A window macOS reported since, with its
-app in front, takes the focus back instead, also where the raised
-float belongs to the same app. An app that came forward with no
-report yet keeps the front, because the report of a ⌘Tab can arrive
-after the sequence has ended. A window covered for a moment by the
-raise is an accepted flicker. The app in front alone proves
-nothing: an activation KiwiDesk asked for lands late too, so an app
-KiwiDesk raised or brought forward itself within the echo window's
-~1 s is never read as a switch. Two cases stay eaten, both listed in
-the [accepted limitations](accepted-limitations.md): a ⌘Tab onto an
-app KiwiDesk focused within that second, and one onto another
-window of the raised float's app that macOS does not report.
+2026-12-10).
+
+:::unreleased
+The closing re-assert hands the focus back to the window it had when
+the sequence began, so it asks first whether the user left in the
+meantime. A window macOS has reported since takes the focus back
+instead, whether its own app is in front or the raised window's app
+still holds the front the raise lent it. An app that came forward
+with no report yet keeps the front, because the report of a ⌘Tab can
+arrive after the sequence has ended. A window covered for a moment
+by the raise is an accepted flicker.
+
+Without a report, the app in front alone proves nothing. An
+activation KiwiDesk asked for lands late too, so three kinds of app
+are not read as a switch: one in front since the raises began, one a
+raise lifted, and one KiwiDesk focused or brought forward within the
+echo window's ~1 s for an earlier focus. One it brought forward for
+the current focus was asked for and keeps the front. The switches
+this still loses are in the
+[accepted limitations](accepted-limitations.md).
+:::
 
 ### Windows KiwiDesk moves on its own wait for your hand to rest (#804)
 

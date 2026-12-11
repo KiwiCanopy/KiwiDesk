@@ -4,17 +4,18 @@ import Foundation
 /// one the user took while it ran (#3847).
 @MainActor
 final class RaiseHandBack {
-    /// A focus honored outside the anchor, in `space`'s time: the key
-    /// is on `window` while the active Space waits for the follow.
+    /// A focus honored outside the anchor: the key is on `window`
+    /// while the active Space waits for the follow. Over with the next
+    /// Space activation, one of the same Space included.
     struct NewerKey {
         var window: WindowID
-        let space: SpaceID?
+        let activation: Int
     }
 
     /// An app KiwiDesk brought forward with no window raise, which
-    /// `selfRaiseStamps` cannot name. A nil `pid` is the desktop's.
+    /// `selfRaiseStamps` cannot name.
     struct Activation {
-        let pid: pid_t?
+        let pid: pid_t
         let anchor: WindowID?
         let at: Date
     }
@@ -34,6 +35,10 @@ final class RaiseHandBack {
     var newerKey: NewerKey?
     var activation: Activation?
     var baseline: Baseline?
+    /// The apps whose windows a sequence raised, so lent the front, by
+    /// when. Kept here since a later sequence releases the z-order
+    /// stamp of a window an earlier one raised.
+    var lent: [pid_t: Date] = [:]
 }
 
 /// A ⌘Tab during a running raise wins over the sequence's closing
@@ -41,10 +46,10 @@ final class RaiseHandBack {
 /// the echo window (#3847 ▸ Ruling).
 extension KiwiCore {
     /// The window holding the key outside the active Space's anchor,
-    /// nil once a Space switch or its close made the record stale.
+    /// nil once a Space activation made the record stale.
     var newerKey: WindowID? {
         guard let key = raiseHandBack.newerKey,
-            key.space == state.workspaces.activeSpace,
+            key.activation == state.workspaces.activations,
             key.window != focusedWindowID,
             state.windows[key.window] != nil
         else { return nil }
@@ -52,12 +57,17 @@ extension KiwiCore {
     }
 
     /// Records an honored report's window, or clears the record where
-    /// the report put the key on the anchor.
+    /// the report put the key on the anchor. A window just sent away
+    /// re-reports by itself and is no focus the user took (#482).
     func noteNewerKey(_ id: WindowID) {
+        guard !moveLatch.isLatched(id) else { return }
         raiseHandBack.newerKey =
             id == focusedWindowID
             ? nil
-            : .init(window: id, space: state.workspaces.activeSpace)
+            : .init(
+                window: id,
+                activation: state.workspaces.activations
+            )
     }
 
     /// Brings an app forward with no window to raise. The one door, so
@@ -67,13 +77,7 @@ extension KiwiCore {
         openOrFocus.activate(pid)
     }
 
-    /// Hands the keyboard to the desktop, recorded like `activateApp`.
-    func yieldToDesktop() {
-        noteOwnActivation(nil)
-        desktopFocusYield?()
-    }
-
-    private func noteOwnActivation(_ pid: pid_t?) {
+    func noteOwnActivation(_ pid: pid_t) {
         raiseHandBack.activation = .init(
             pid: pid,
             anchor: focusedWindowID,
@@ -86,16 +90,26 @@ extension KiwiCore {
     /// app in front by now may be the user's.
     func noteRaiseBaseline() {
         let anchor = focusedWindowID
-        if zOrderRestoresInFlight > 0,
-            let running = raiseHandBack.baseline,
-            running.anchor == anchor
-        {
-            return
+        if zOrderRestoresInFlight > 0 {
+            if raiseHandBack.baseline?.anchor == anchor { return }
+        } else {
+            let now = wallClock()
+            raiseHandBack.lent = raiseHandBack.lent.filter {
+                now.timeIntervalSince($0.value) < Self.zOrderRaiseEchoWindow
+            }
         }
         raiseHandBack.baseline = .init(
             anchor: anchor,
             front: frontmostPIDProvider?()
         )
+    }
+
+    /// Records what a sequence raised, ahead of its completion.
+    func noteRaiseLent(_ raised: [WindowID]) {
+        let now = wallClock()
+        for pid in raised.compactMap({ state.windows[$0]?.pid }) {
+            raiseHandBack.lent[pid] = now
+        }
     }
 
     /// Whether a sequence's completion re-asserts `anchor`. False
@@ -105,8 +119,8 @@ extension KiwiCore {
     func raiseHandsBack(to anchor: WindowID) -> Bool {
         let verdict = raiseVerdict(for: anchor)
         guard verdict != .reassert else { return true }
-        floatRaiseDebt.owed = nil
-        deferred.cancel(.floatRaise)
+        if floatRaiseDebt.owed == anchor { floatRaiseDebt.owed = nil }
+        if focusedWindowID == anchor { deferred.cancel(.floatRaise) }
         guard case .yield(let key) = verdict else {
             onLog("raise: w\(anchor.raw) stands down, another app in front")
             return false
@@ -124,7 +138,8 @@ extension KiwiCore {
             let pid = state.windows[anchor]?.pid
         else { return .reassert }
         // Its own app, or one a raise of ours lent the front.
-        if let key = newerKey, let keyPID = state.windows[key]?.pid,
+        if let key = focusTaken(since: anchor),
+            let keyPID = state.windows[key]?.pid,
             owns(front: front, pid: keyPID) || raiseLentFront(to: front)
         {
             return raiseCrossesDesktops(key) ? .standDown : .yield(to: key)
@@ -138,16 +153,18 @@ extension KiwiCore {
         return .standDown
     }
 
-    /// Whether `front`'s app owns a window a z-order raise of ours
-    /// lifted within the echo window.
-    func raiseLentFront(to front: pid_t) -> Bool {
-        let now = wallClock()
-        return zOrderRaiseEchoes.contains { id, stamp in
-            now.timeIntervalSince(stamp) < Self.zOrderRaiseEchoWindow
-                && state.windows[id].map {
-                    owns(front: front, pid: $0.pid)
-                } ?? false
-        }
+    /// The window macOS reported since the sequence began: a newer
+    /// key, or a sticky visitor, which is the anchor itself by now.
+    private func focusTaken(since anchor: WindowID) -> WindowID? {
+        if let newerKey { return newerKey }
+        guard let live = focusedWindowID, live != anchor,
+            raiseHandBack.baseline?.anchor == anchor
+        else { return nil }
+        return live
+    }
+
+    private func raiseLentFront(to front: pid_t) -> Bool {
+        raiseHandBack.lent.keys.contains { owns(front: front, pid: $0) }
     }
 
     /// Whether `front` is an app KiwiDesk focused itself a moment ago,
@@ -168,7 +185,7 @@ extension KiwiCore {
             activation.anchor != anchor,
             now.timeIntervalSince(activation.at) < Self.selfRaiseEchoWindow
         else { return false }
-        return activation.pid.map { owns(front: front, pid: $0) } ?? true
+        return owns(front: front, pid: activation.pid)
     }
 
     /// Puts the trackers back where a dropped echo of a window in the

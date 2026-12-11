@@ -91,7 +91,8 @@ extension KiwiCore {
     /// the anchor's overlays as its reorder event would — a float
     /// landing directly under the frontmost window separates the
     /// window from its ring, and that float's event re-stacks only
-    /// its own (#2284). A stale sequence does neither.
+    /// its own (#2284). A stale sequence does neither, and where the
+    /// user moved on it only re-stacks (`raiseHandsBack`, #3847).
     func landFloatRaise(thenFocus focused: WindowID?, generation: Int) {
         guard generation == zOrderRaiseGeneration.value else {
             return

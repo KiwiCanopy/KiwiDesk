@@ -282,6 +282,7 @@ extension KiwiCore {
         else { return }
         guard AXHelper.activationStaysHere(pid: finder.processIdentifier)
         else { return }
+        noteOwnActivation(finder.processIdentifier)
         finder.activate()
     }
 }

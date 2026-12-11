@@ -310,8 +310,11 @@ extension KiwiCore {
             guard generation == self.zOrderRaiseGeneration.value
             else { return }
             if let focused, focused == self.activeSpace?.focused {
-                guard self.raiseHandsBack(to: focused) else { return }
-                self.focusWindow(focused, warp: false)
+                if self.raiseHandsBack(to: focused) {
+                    self.focusWindow(focused, warp: false)
+                } else if focused == self.focusedWindowID {
+                    return
+                }
             }
             // The raises lifted tiles over the other floats, and neither
             // a re-assert nor a float's focus owes a raise; the rest

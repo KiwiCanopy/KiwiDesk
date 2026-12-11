@@ -179,22 +179,6 @@ struct RaiseHandBackTests {
         #expect(rig.handedBack.contains(Desk.tile))
     }
 
-    /// The desktop's yield names no window, so no raise stamp tells
-    /// its late landing from a switch to Finder.
-    @Test("An empty Space's late yield is no switch")
-    func lateYieldIsNoSwitch() async throws {
-        let desk = Desk()
-        let rig = Rig(try desk.makeCore(stacking: [3, 30, 1]))
-        rig.core.desktopFocusYield = {}
-        rig.core.state.workspaces.activate(SpaceID(2))
-        rig.core.yieldToDesktop()
-        rig.core.state.workspaces.activate(SpaceID(1))
-        rig.core.raiseFloatsAndSticky(thenFocus: Desk.tile)
-        rig.front = Self.otherApp
-        try await rig.finish()
-        #expect(rig.handedBack == [Desk.tile])
-    }
-
     @Test(
         "An app KiwiDesk brings forward keeps the front it was asked for",
         arguments: [false, true]
@@ -225,6 +209,49 @@ struct RaiseHandBackTests {
         #expect(rig.core.raiseHandBack.baseline?.front == Self.anchorApp)
         try await rig.finish()
         #expect(rig.handedBack.isEmpty)
+    }
+
+    /// The second sequence finds the float in place and releases its
+    /// stamp; the first one raised it and handed nothing back.
+    @Test("A superseded sequence's raise is still no switch")
+    func overlapKeepsTheLentApp() async throws {
+        let rig = try start(.floats)
+        // Blocks the main actor, so the first completion waits.
+        for _ in 0..<1000 where rig.server.raised.isEmpty { usleep(1000) }
+        try #require(rig.server.raised == [Desk.laneFloat])
+        rig.front = Self.floatApp
+        begin(.floats, rig)
+        try await rig.finish()
+        try #require(rig.server.raised == [Desk.laneFloat])
+        #expect(rig.handedBack == [Desk.tile])
+    }
+
+    @Test("A float left in place lends its app nothing")
+    func unraisedFloatLendsNothing() async throws {
+        let rig = Rig(try Desk().makeCore(stacking: [30, 3, 1]))
+        begin(.floats, rig)
+        try #require(rig.core.zOrderRestoresInFlight == 1)
+        rig.front = Self.floatApp
+        try await rig.finish()
+        try #require(rig.server.raised.isEmpty)
+        #expect(rig.handedBack.isEmpty)
+    }
+
+    /// The visitor is the live anchor, so it is no newer key, and the
+    /// active Space's own focus still names the tile.
+    @Test("A sticky visitor taken during a restore keeps the focus")
+    func visitorYields() async throws {
+        let desk = Desk()
+        let rig = try start(.tiles)
+        desk.add(12, floating: true, sticky: .global, to: 3, in: rig.core)
+        rig.own(WindowID(12), by: Self.floatApp)
+        rig.front = Self.floatApp
+        rig.core.handle(.windowFocused(WindowID(12)))
+        try #require(rig.core.focusedWindowID == WindowID(12))
+        try #require(rig.core.activeSpace?.focused == Desk.tile)
+        try await rig.finish()
+        #expect(!rig.handedBack.contains(Desk.tile))
+        #expect(rig.handedBack.contains(WindowID(12)))
     }
 
     @Test("A sequence for another anchor reads the front anew")

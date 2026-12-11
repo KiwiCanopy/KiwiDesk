@@ -8,12 +8,31 @@ import Testing
 struct RaiseHandBackSeamTests {
     private static let home = "KiwiCore+RaiseHandBack.swift"
 
-    @Test(
-        "An app comes forward without a raise through one file",
-        arguments: ["openOrFocus.activate(", "desktopFocusYield?("]
-    )
-    func activationHasOneDoor(needle: String) throws {
-        #expect(try files(spelling: needle) == [Self.home: 1])
+    @Test("An app comes forward without a raise through one door")
+    func activationHasOneDoor() throws {
+        #expect(
+            try files(spelling: "openOrFocus.activate(") == [Self.home: 1]
+        )
+        let yield = try SourceScan.functionBody(
+            of: "yieldFocusToDesktop",
+            in: "KiwiCore+DisplayFocus.swift",
+            under: "Commands"
+        )
+        let note = try #require(yield.range(of: "noteOwnActivation("))
+        let go = try #require(yield.range(of: "finder.activate()"))
+        #expect(note.lowerBound < go.lowerBound)
+    }
+
+    /// A third caller brings a closer `closersAsk` does not read.
+    @Test("Two closers end a raise sequence")
+    func sequenceHasTwoCallers() throws {
+        #expect(
+            try files(spelling: "performZOrderSequence(") == [
+                "KiwiCore+ZOrderSequence.swift": 1,
+                "KiwiCore+ZOrder.swift": 1,
+                "KiwiCore+ZOrderFloats.swift": 1,
+            ]
+        )
     }
 
     /// The window is named with no ledger entry, so a second writer

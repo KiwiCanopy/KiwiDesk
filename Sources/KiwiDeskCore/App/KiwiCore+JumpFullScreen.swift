@@ -20,6 +20,7 @@ extension KiwiCore {
         if let element, openOrFocus.raiseFullScreen(element, id, pid) {
             // Our own raise, so its report is no bounce (#1161, #465).
             if tracked { stampSelfRaise(id, now: wallClock()) }
+            noteOwnActivation(pid)
             onLog("jump: w\(id.raw) is full screen — raised on its Space")
             return
         }

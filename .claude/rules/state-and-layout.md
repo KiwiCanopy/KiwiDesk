@@ -1675,22 +1675,28 @@ editing here:
   drawn in another area (#3826, `ShownAreaRaiseSequenceTests` ▸
   `stickyElsewhereStillYields`).
 - **A raise sequence's closing re-assert asks
-  `raiseHandsBack(to:)` first, after its own staleness guards, and
-  a new closer does the same (#3847).** The focus the user took
-  while the raises ran wins, read off two facts: `newerKey`, the
-  honored report outside the anchor, and the app in front against
-  the one `noteRaiseBaseline` read as the sequence began. Record
-  the key only at the honored tail of `handleWindowFocused`, never
-  for a self-echo, and clear it in `focusWindow`; never derive it
-  from the `.focusFollow` slot. A closer that stands down leaves no
-  float raise owed to the old anchor. Bring an app forward without
-  a window raise through `activateApp` or `yieldToDesktop` alone,
-  never `openOrFocus.activate` or `desktopFocusYield` beside them,
-  or its late landing reads as the user's ⌘Tab (`RaiseHandBackTests`,
-  `ShownAreaRaiseSequenceTests`, `RaiseHandBackSeamTests`). A
-  dropped echo in the active Space restores the trackers through
+  `raiseHandsBack(to:)` first, after its own staleness guards
+  (#3847)**, so a focus the user took during the raises wins; a new
+  caller of `performZOrderSequence` joins
+  `RaiseHandBackSeamTests` ▸ `sequenceHasTwoCallers` and
+  `closersAsk`. `payEmptySwitch` hands back no anchor and keeps its
+  own stand-down. `raiseVerdict(for:)` is the one judge of whose
+  front it is; a new way for KiwiDesk to take the front joins it
+  there (`RaiseHandBackTests`). Record `newerKey` only at the honored
+  tail of `handleWindowFocused`, never for a self-echo without a
+  click nor for a latched move (`ShownAreaRaiseSequenceTests` ▸
+  `selfEchoIsNoNewerKey`, `latchedReportIsNoNewerKey`); `focusWindow`
+  clears it and a Space activation ends it. Never derive it from the
+  `.focusFollow` slot, which a sticky or latched window never fills.
+  A settle that re-raises the anchor asks it too
+  (`RaiseHandBackTests` ▸ `switchSettleStandsDown`). Bring an app
+  forward without a window raise through `activateApp`, or record it
+  with `noteOwnActivation`, or its late landing reads as the user's
+  ⌘Tab (`RaiseHandBackSeamTests` ▸ `activationHasOneDoor`). A dropped
+  echo in the active Space restores the trackers through
   `revertFocusEcho`, never `workspaces.focus`, which takes the key
-  from another shown Space's window.
+  from another shown Space's window (`ShownAreaRaiseSequenceTests` ▸
+  `revertLeavesANewerKey`, `selfEchoDropLeavesANewerKey`).
 - A mutation that can change **which windows overlap** — a
   reorder, a swap, a focus move that crosses more than one slot
   or, in Scrolling, moves the row and shows another window (#2985,

@@ -19,7 +19,11 @@ public struct WorkspaceManager: Sendable {
     var areaSplits: [String: ScreenSplit] = [:]
     var spacePlacement: [SpaceID: PlacementID] = [:]
     /// Space shown on currently focused display.
-    public private(set) var activeSpace: SpaceID?
+    public private(set) var activeSpace: SpaceID? {
+        didSet { activations += 1 }
+    }
+    /// Counts every activation, one of the same Space included (#3847).
+    private(set) var activations = 0
 
     /// Spaces shown on non-focused placements (#multi-monitor). The
     /// invariant: `placement(of: activeSpace)` is never a key here;
