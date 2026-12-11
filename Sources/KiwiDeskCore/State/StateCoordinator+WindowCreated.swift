@@ -32,7 +32,7 @@ extension StateCoordinator {
         effects.restoredFrame = restored?.frame
         // Back on a shown Desktop: the away ledger's entry ends
         // (#1146).
-        awayWindows[window.id] = nil
+        let away = awayWindows.removeValue(forKey: window.id)
         // A live window's hand-off link means nothing (#1387):
         // read once for the departed return below, then spent on
         // every arrival, since a restore or a re-home returns a
@@ -40,11 +40,10 @@ extension StateCoordinator {
         defer { departedSlots[window.id]?.handedTo = nil }
         windows.upsert(window)
         // A pocket window's flags are the slot's (#2446).
-        if pocketPhase(of: window.id) == nil {
-            if restored?.floating == true { floatByHand(window.id) }
-            restoreFloatOverride(of: window)
-            restoreStickyIntent(of: window)
+        if pocketPhase(of: window.id) == nil, restored?.floating == true {
+            floatByHand(window.id)
         }
+        restoreIntents(of: window, wasAway: away?.pid == window.pid)
         // Screen wins on multi-monitor Desktop moves (#1010).
         let arrival = arrivalDisplay
         arrivalDisplay = nil

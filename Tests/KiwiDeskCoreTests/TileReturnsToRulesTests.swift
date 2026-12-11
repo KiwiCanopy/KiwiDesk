@@ -179,7 +179,7 @@ struct TileReturnsToRulesTests {
         let core = makeCore()
         track(core)
         #expect(core.execute("make_floating").isSuccess)
-        core.state.apply(.windowDestroyed(id, wasMinimized: false))
+        core.state.close(id)
         #expect(core.state.rememberedFloating.count == 1)
         track(core, .floats(.rule))
         #expect(core.state.userFloated.isEmpty)
@@ -220,7 +220,7 @@ struct TileReturnsToRulesTests {
         #expect(
             core.execute("make_floating", args: [.number(1)]).isSuccess
         )
-        core.state.apply(.windowDestroyed(id, wasMinimized: false))
+        core.state.close(id)
         #expect(core.state.rememberedFloating.count == 1)
         let twinArgs: [JSONValue] = [.number(2)]
         #expect(core.execute("make_floating", args: twinArgs).isSuccess)

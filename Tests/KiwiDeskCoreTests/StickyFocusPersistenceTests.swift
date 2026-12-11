@@ -80,9 +80,7 @@ struct StickyPersistenceTests {
         var state = StateCoordinator()
         state.apply(.windowCreated(makeWindow(1)))
         state.setSticky(WindowID(1), .global)
-        state.apply(
-            .windowDestroyed(WindowID(1), wasMinimized: false)
-        )
+        state.close(WindowID(1))
         state.apply(.windowCreated(makeWindow(2)))
         #expect(state.windows[WindowID(2)]?.isSticky == true)
     }
@@ -92,16 +90,12 @@ struct StickyPersistenceTests {
         var state = StateCoordinator()
         state.apply(.windowCreated(makeWindow(1)))
         state.setSticky(WindowID(1), .global)
-        state.apply(
-            .windowDestroyed(WindowID(1), wasMinimized: false)
-        )
+        state.close(WindowID(1))
         // Reopen restores sticky; the user then turns it off.
         state.apply(.windowCreated(makeWindow(2)))
         #expect(state.windows[WindowID(2)]?.isSticky == true)
         state.setSticky(WindowID(2), .none)
-        state.apply(
-            .windowDestroyed(WindowID(2), wasMinimized: false)
-        )
+        state.close(WindowID(2))
         state.apply(.windowCreated(makeWindow(3)))
         #expect(state.windows[WindowID(3)]?.isSticky == false)
     }
@@ -121,9 +115,7 @@ struct StickyPersistenceTests {
         var state = StateCoordinator()
         state.apply(.windowCreated(makeWindow(1)))
         state.setSticky(WindowID(1), .global)
-        state.apply(
-            .windowDestroyed(WindowID(1), wasMinimized: false)
-        )
+        state.close(WindowID(1))
         state.apply(.windowCreated(makeWindow(2, title: "")))
         #expect(state.windows[WindowID(2)]?.isSticky == false)
         state.apply(.windowTitleChanged(WindowID(2), "Doc"))
@@ -135,9 +127,7 @@ struct StickyPersistenceTests {
         var state = StateCoordinator()
         state.apply(.windowCreated(makeWindow(1, title: "")))
         state.setSticky(WindowID(1), .global)
-        state.apply(
-            .windowDestroyed(WindowID(1), wasMinimized: false)
-        )
+        state.close(WindowID(1))
         state.apply(.windowCreated(makeWindow(2, title: "")))
         #expect(state.windows[WindowID(2)]?.isSticky == false)
     }
@@ -147,13 +137,9 @@ struct StickyPersistenceTests {
         var state = StateCoordinator()
         state.apply(.windowCreated(makeWindow(1)))
         state.setSticky(WindowID(1), .global)
-        state.apply(
-            .windowDestroyed(WindowID(1), wasMinimized: false)
-        )
+        state.close(WindowID(1))
         state.apply(.windowCreated(makeWindow(2)))
-        state.apply(
-            .windowDestroyed(WindowID(2), wasMinimized: false)
-        )
+        state.close(WindowID(2))
         state.apply(.windowCreated(makeWindow(3)))
         #expect(state.windows[WindowID(3)]?.isSticky == true)
     }

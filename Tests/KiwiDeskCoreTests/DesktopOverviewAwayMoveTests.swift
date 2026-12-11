@@ -149,14 +149,10 @@ struct DesktopOverviewAwayMoveTests {
     func stickyAgrees() {
         let core = makeCore()
         defer { teardown() }
-        var window = ManagedWindow(
-            id: away,
+        core.state.keptIntents[away] = .init(
             pid: 900_001,
-            appName: "Away",
-            title: "Elsewhere"
+            parked: .init(sticky: .global)
         )
-        window.stickyScope = .global
-        core.state.rememberStickyIntent(of: window)
         #expect(
             core.awayMoveRefusal(away, toDesktop: 10, follow: false)
                 == .sticky

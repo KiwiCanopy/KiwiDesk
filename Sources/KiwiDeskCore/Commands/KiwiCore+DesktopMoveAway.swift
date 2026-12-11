@@ -170,18 +170,11 @@ extension KiwiCore {
     }
 
     /// Whether `away` left with a sticky scope, restored at its
-    /// arrival (#414). A named Space is a membership write, and the
+    /// arrival (#414, #3846). A named Space is a membership write, and the
     /// sticky gate reads tracked windows, so every scope refuses here,
     /// a screen-sticky window's other-screen re-home included.
     func awayIsSticky(_ away: AwayWindow) -> Bool {
-        let window = ManagedWindow(
-            id: away.id,
-            pid: away.pid,
-            appName: away.appName,
-            appBundleID: away.appBundleID,
-            title: away.title
-        )
-        return state.remembersSticky(window)
+        state.keepsSticky(away.id, pid: away.pid)
     }
 
     /// The Space a follow onto a shown Desktop lands in: its filing,

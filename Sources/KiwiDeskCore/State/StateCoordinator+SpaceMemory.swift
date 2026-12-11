@@ -265,7 +265,7 @@ extension StateCoordinator {
         hiddenDepartures.remove(id)
         unjudgedFilings.remove(id)
         restoredFrames[id] = nil
-        forgetFloatMemory(of: id)
+        endWindowRecords(of: id)
         retireDepartureRecord(of: id)
     }
 

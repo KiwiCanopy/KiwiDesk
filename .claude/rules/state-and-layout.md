@@ -1225,11 +1225,10 @@ editing here:
     `isPocketed` — or it files the pocketed window and draws
     it (`PocketCommandTests` ▸ `hideKeeps`,
     `outReadoptKeepsFlags`). A new per-window flag memory that a
-    close writes and an arrival restores skips the pocket window,
-    whose flags are the slot's; `PocketCommandTests` ▸
-    `closeLeavesNoMemory` holds the sticky memory alone, since
-    pocketing clears `userFloated` and the float memory never
-    records the window.
+    departure parks or an end files skips the pocket window, whose
+    flags are the slot's; its reach pin is its own and is kept
+    (`KeptIntentTests` ▸ `pocketKeepsTheSlot`,
+    `PocketCommandTests` ▸ `closeLeavesNoMemory`).
   - **Ask whether a window is the pocket's through
     `StateCoordinator.pocketPhase(of:)`**, which answers the phase
     too, or `isPocketed`; a new consumer that draws, refuses
@@ -3169,8 +3168,9 @@ editing here:
   a reason detection never composes, so a new STATE reason joins
   it there and never `autoFloatVerdict`. A user-float record never stands on
   a window detection floats, from any door (`userFloated`'s
-  fold, the reopen memory, the in-place restore;
-  `TileReturnsToRulesTests`); the argument is
+  fold, the kept record and the reopen memory through the one
+  `refloat`, the in-place restore; `TileReturnsToRulesTests`,
+  `KeptIntentTests` ▸ `ruleFloatTakesNone`); the argument is
   `docs/design-decisions.md`'s.
   **A Tile over a float rule is a per-window record, never a user
   float (#2975).** Whether a reason refuses a Tile is the one
@@ -3180,10 +3180,10 @@ editing here:
   `.rule` comparison decides only whether the record applies. The
   record is `StateCoordinator.tiledOverRule`, keyed by id with its
   pid, and never stands beside a user float: `setFloating` and the
-  pocket's writes end it, the reopen memory refuses beside it, and
+  pocket's writes end it, `refloat` refuses beside it, and
   a new writer of `userFloated` joins `TileRefusalSeamTests`'
   census of them with its answer. A new ender of `floatFrames` ends it through
-  `forgetFloatMemory`, which is review's, since nothing counts the
+  `endWindowRecords`, which is review's, since nothing counts the
   enders; a re-key moves it with them. Its one applier is
   `KiwiCore.applyingTileOverRule`, at the head of `handle` ahead of
   the fold, which keeps a re-adoption or a rule's float tiled and
@@ -3199,6 +3199,40 @@ editing here:
   `TileOverRuleCarryTests` ▸ `keyIsPinned`), so a crash re-floats; and
   `TileRefusalSeamTests` holds the predicate's callers and the
   reader's place ahead of the fold.
+- **A hand float, a sticky scope and a reach pin are kept by window
+  id until the window ENDS, and the app-and-title memory is written
+  only there (#3846).** A destroy fold does not know the reason, so
+  it parks the window's `KeptIntent` through the one `parkIntent`
+  and writes no title memory (`KeptIntentTests` ▸
+  `changedTitleKeeps`); the create fold pays it back through
+  `restoreIntents`, on a matching pid (▸ `otherPidTakesNothing`).
+  File it into `rememberedFloating` / `rememberedSticky` only from
+  `fileIntent(of:)`, reached through the two `endWindowRecords`
+  doors, which every gone-for-good ender takes: the `.closed`
+  verdict, `forgetAway` and the app's exit (▸ `closeFiles`,
+  `awayCloseFiles`, `exitFiles`). Those doors file, so never call
+  one as a cleanup. Of namesakes the last to LEAVE wins the sticky
+  scope, never the last to end, since an app's exit closes its live
+  windows ahead of `.appTerminated` (▸ `exitKeepsTheLiveScope`,
+  `leavingOrderDecides`). Keep the record on a returned window with
+  nothing parked: it keeps a closed namesake's memory off it, at its
+  arrival, at a retitle and at a Tile (▸ `namesakeKeepsItsMemory`,
+  `tileLeavesTheNamesake`), so a new reader of the title memory goes
+  through `restoreReopenMemory` and a new writer asks `returnedOnce`.
+  A window re-shown after a `.closed` verdict is a NEW window here
+  too (#1414): its record was filed. A question about an AWAY
+  window's sticky scope reads `keepsSticky(_:pid:)`, never the title
+  memory (▸ `awayReadsTheRecord`). A new per-window flag the user
+  sets by hand that the destroy fold would drop joins
+  `KeptIntent.Parked`, and says whether `fileIntent` files it; the
+  reach pin is not filed. A test that means a close folds
+  `StateCoordinator.close(_:)` or drives `KiwiCore.handle`; a bare
+  `.windowDestroyed` is a departure. A window closed while hidden or
+  minimized is the accepted residue in
+  `docs/accepted-limitations.md`: a change that acts on that close
+  ends the record through `endWindowRecords(of:)`. No scan counts
+  the title memory's readers and writers or the enders, so a new one
+  is review's.
 - **A float safety NET asks `EffectiveFloat.applies`, never the
   flag alone** (#1178). `FloatingLayout` assigns no frames, so a
   `.floating` space's members are unmanaged in exactly the way a

@@ -151,8 +151,9 @@ struct TileOverRuleTests {
     }
 
     /// The reopen memory of a same-titled window floated by hand
-    /// never floats a window tiled over its rule: consumed at the
-    /// re-adoption and at a retitle alike.
+    /// never floats a window tiled over its rule. One back under its
+    /// own id leaves the memory for the twin's reopen (#3846); one
+    /// that never left consumes it at a retitle.
     @Test("the reopen memory never floats a Tile over a rule")
     func reopenMemoryKeepsTheTile() {
         let core = tiledOverRule()
@@ -168,7 +169,8 @@ struct TileOverRuleTests {
         arrive(core, .floats(.rule))
         #expect(floats(core) == false)
         #expect(core.state.userFloated.isEmpty)
-        #expect(core.state.rememberedFloating.isEmpty)
+        #expect(core.state.rememberedFloating == [identity])
+        let stayed = tiledOverRule()
         let retitled = StateCoordinator.WindowIdentity(
             of: ManagedWindow(
                 id: id,
@@ -177,11 +179,11 @@ struct TileOverRuleTests {
                 title: "New"
             )
         )
-        core.state.rememberedFloating.insert(retitled)
-        core.handle(.windowTitleChanged(id, "New"))
-        #expect(floats(core) == false)
-        #expect(core.state.tilesOverRule(id))
-        #expect(core.state.rememberedFloating.isEmpty)
+        stayed.state.rememberedFloating.insert(retitled)
+        stayed.handle(.windowTitleChanged(id, "New"))
+        #expect(floats(stayed) == false)
+        #expect(stayed.state.tilesOverRule(id))
+        #expect(stayed.state.rememberedFloating.isEmpty)
     }
 
     @Test("a toggle flips a Tile over a rule both ways")

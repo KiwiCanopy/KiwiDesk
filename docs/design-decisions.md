@@ -6962,8 +6962,9 @@ record changes nothing now, and later keeps the window floating
 after the user removes the rule that floated it — the hidden
 state by the other door. So the rule holds from every door, not
 only the verb's: a record made earlier is dropped the moment
-detection floats the window, and neither the reopen memory nor a
-restart restores one onto a window detection floats. A Float of
+detection floats the window, and neither a window's
+return, the reopen memory nor a restart restores one onto a
+window detection floats. A Float of
 a window tiled over a rule ends that Tile and records nothing
 either.
 
@@ -6995,6 +6996,24 @@ subrole heals. The price is a window an app raises after KiwiDesk
 tiled it — a "float on top" toggle, or a level set a moment after
 the window opens: it stays tiled until it reopens or KiwiDesk
 restarts.
+
+**What you set on a window follows its id; the title finds it only
+after a close
+([#3846](https://github.com/KiwiCanopy/KiwiDesk/issues/3846)).**
+[Rationale] A hand float, a sticky scope and a reach pin belong to
+one window, and while that window exists its id names it exactly. A
+Desktop switch, a hide and a minimize end nothing, so each is kept
+by id and process, and a title that changes meanwhile costs
+nothing. The app-and-title memory is a guess for the one case with
+no id left to ask, a window that closed and opened again (#160,
+#414), so it is written only when a window ends. Keeping one memory
+for both let a browser tile a floating window by loading a page on
+a hidden Desktop, and let a tiled window take the float of a closed
+one with its title. The price is a window closed while it is hidden
+or minimized: KiwiDesk acts on the WindowServer's report of a close
+only for a window it tracks or one away on another Desktop, so this
+window's float and sticky scope reach the title memory only when its
+app quits.
 
 **A grid's track sizes belong to positions, and outlive the
 column count (#763).** [Trade-off] A grid stores one unnormalised

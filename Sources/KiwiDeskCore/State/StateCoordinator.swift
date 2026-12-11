@@ -155,7 +155,7 @@ public struct StateCoordinator: Sendable {
 
     /// Per-window `override_sticky_reach` verdicts (#1145): absent =
     /// the global `sticky.desktop_reach` toggle rules. Session
-    /// state, dropped on destroy — old ids can be recycled.
+    /// state of a tracked window; `keptIntents` holds a gone one's.
     var stickyReachOverrides: [WindowID: Bool] = [:]
 
     /// The frame each window last had while floating, written when
@@ -174,6 +174,11 @@ public struct StateCoordinator: Sendable {
     /// close, a gone-for-good retire and the app's exit end.
     var floatAspects: [WindowID: FloatAspect] = [:]
     var floatAspectFlight: FloatAspectFlight?
+
+    /// Each returned or departed window's own float, sticky scope
+    /// and reach pin (#3846): `StateCoordinator+KeptIntents`, with
+    /// `floatFrames`' lifetime.
+    var keptIntents: [WindowID: KeptIntent] = [:]
 
     /// User floats remembered across close/reopen (#160, #1810).
     /// Keyed by app + title, not `WindowID`: a reopened window
@@ -213,20 +218,17 @@ public struct StateCoordinator: Sendable {
             break
 
         case .appTerminated(let pid):
-            for window in windows.windows(pid: pid)
-            where pocketPhase(of: window.id) == nil {
-                rememberFloatOverride(of: window)
-                rememberStickyIntent(of: window)
+            for window in windows.windows(pid: pid) {
+                parkIntent(of: window)
             }
             for slot in pocket where windows[slot.window]?.pid == pid {
                 emptyPocket(slot.window)
             }
             for id in windows.removeAll(pid: pid) {
                 workspaces.remove(id)
-                stickyReachOverrides[id] = nil
                 titledRulePending[id] = nil  // #3341
             }
-            forgetFloatMemory(pid: pid)
+            endWindowRecords(pid: pid)
             forgetRecency(of: pid)
             forgetMinimized(pid: pid)
             // The app's exit ends its away entries for good
@@ -244,12 +246,6 @@ public struct StateCoordinator: Sendable {
                 wasMinimized: wasMinimized,
                 effects: &effects
             )
-            // Only a genuine close drops the reach pin (#1145): a
-            // minimize keeps its id and scope, and a hide — folded
-            // below as a destroy — keeps its window.
-            if !wasMinimized {
-                stickyReachOverrides[id] = nil
-            }
 
         // Hides fold as non-minimized destroys to remember space (#913).
         case .windowHidden(let id):
@@ -286,8 +282,7 @@ public struct StateCoordinator: Sendable {
             effects.lateTitledRule = consumeTitledRule(id, title: title)
             // Retry lazy-title app overrides once real title lands (#160).
             if let window = windows[id], pocketPhase(of: id) == nil {
-                restoreFloatOverride(of: window)
-                restoreStickyIntent(of: window)
+                restoreReopenMemory(of: window)
             }
             if let floatBefore,
                 windows[id]?.isFloating != floatBefore

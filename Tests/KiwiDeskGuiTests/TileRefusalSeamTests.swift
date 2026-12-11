@@ -162,7 +162,8 @@ struct TileRefusalSeamTests {
         )
         // A user float stands only where these write it, each ending
         // or refusing a Tile over a rule (#2975): the re-key, the
-        // float verbs' `setFloating` and the reopen memory.
+        // float verbs' `setFloating`, and `refloat`, which the kept
+        // record and the reopen memory share (#3846).
         #expect(
             Self.census("userFloated.insert(", in: sources) == [
                 "State/StateCoordinator+Rekey.swift": 1,

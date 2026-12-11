@@ -79,6 +79,7 @@ struct SnapshotStoreCensusTests {
         core.state.floatFrames[WindowID(1)] = .init(pid: 7, frame: .zero)
         core.state.floatAspects[WindowID(1)] = .init(pid: 7, ratio: 1.5)
         core.state.tiledOverRule[WindowID(1)] = 7
+        core.state.keptIntents[WindowID(1)] = .init(pid: 7)
         core.windowCreates.noteCreated(WindowID(1), at: core.wallClock())
         for raw: UInt32 in [2, 3] {
             core.arrivals.hold(

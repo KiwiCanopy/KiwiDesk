@@ -166,7 +166,7 @@ struct PocketCommandTests {
         let core = makeCore()
         core.execute("pocket")
         core.execute("pocket")
-        core.state.apply(.windowDestroyed(one, wasMinimized: false))
+        core.state.close(one)
         core.state.pocket = []
         core.state.apply(
             .windowCreated(

@@ -41,6 +41,12 @@ extension SnapshotStoreCensusTests {
             (.stop, "a float set by hand, which the scan cannot see"),
         "state.stickyReachOverrides":
             (.inPlace, "a reach pin set by hand"),
+        "state.keptIntents":
+            (
+                .behind,
+                "what a window away at the stop left with (#3846); "
+                    + "no snapshot reads an untracked window's flags"
+            ),
         "state.rememberedSpaces":
             (.always, "carried as each Space's pending filings (#2008)"),
         "tiler.monocleShownMembers":

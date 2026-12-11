@@ -27,9 +27,7 @@ struct FloatPersistenceTests {
         var state = StateCoordinator()
         state.apply(.windowCreated(makeWindow(1)))
         state.setFloating(WindowID(1), true)
-        state.apply(
-            .windowDestroyed(WindowID(1), wasMinimized: false)
-        )
+        state.close(WindowID(1))
         // Reopened: the OS handed out a new WindowID and
         // detection classified it tiled again.
         state.apply(.windowCreated(makeWindow(2)))
@@ -44,9 +42,7 @@ struct FloatPersistenceTests {
         state.apply(.windowCreated(makeWindow(1)))
         state.setFloating(WindowID(1), true)
         state.setFloating(WindowID(1), false)
-        state.apply(
-            .windowDestroyed(WindowID(1), wasMinimized: false)
-        )
+        state.close(WindowID(1))
         state.apply(
             .windowCreated(makeWindow(2, floating: true))
         )
@@ -59,9 +55,7 @@ struct FloatPersistenceTests {
         var state = StateCoordinator()
         state.apply(.windowCreated(makeWindow(1, title: "A")))
         state.setFloating(WindowID(1), true)
-        state.apply(
-            .windowDestroyed(WindowID(1), wasMinimized: false)
-        )
+        state.close(WindowID(1))
         state.apply(.windowCreated(makeWindow(2, title: "B")))
         #expect(state.windows[WindowID(2)]?.isFloating == false)
     }
@@ -104,9 +98,7 @@ struct FloatPersistenceTests {
             )
         )
         #expect(state.windows[WindowID(1)]?.isFloating == true)
-        state.apply(
-            .windowDestroyed(WindowID(1), wasMinimized: false)
-        )
+        state.close(WindowID(1))
         state.apply(.windowCreated(makeWindow(2)))
         #expect(state.windows[WindowID(2)]?.isFloating == true)
     }
@@ -179,9 +171,7 @@ struct FloatPersistenceTests {
         var state = StateCoordinator()
         state.apply(.windowCreated(makeWindow(1)))
         state.setFloating(WindowID(1), true)
-        state.apply(
-            .windowDestroyed(WindowID(1), wasMinimized: false)
-        )
+        state.close(WindowID(1))
         // Electron/WebKit reopen: tracked before the title
         // arrives, so the create-time identity match misses.
         state.apply(.windowCreated(makeWindow(2, title: "")))
@@ -200,9 +190,7 @@ struct FloatPersistenceTests {
         state.apply(
             .windowTitleChanged(WindowID(1), "B")
         )
-        state.apply(
-            .windowDestroyed(WindowID(1), wasMinimized: false)
-        )
+        state.close(WindowID(1))
         state.apply(.windowCreated(makeWindow(2, title: "B")))
         #expect(state.windows[WindowID(2)]?.isFloating == true)
     }
@@ -212,9 +200,7 @@ struct FloatPersistenceTests {
         var state = StateCoordinator()
         state.apply(.windowCreated(makeWindow(1, title: "")))
         state.setFloating(WindowID(1), true)
-        state.apply(
-            .windowDestroyed(WindowID(1), wasMinimized: false)
-        )
+        state.close(WindowID(1))
         state.apply(.windowCreated(makeWindow(2, title: "")))
         #expect(state.windows[WindowID(2)]?.isFloating == false)
     }
@@ -224,13 +210,9 @@ struct FloatPersistenceTests {
         var state = StateCoordinator()
         state.apply(.windowCreated(makeWindow(1)))
         state.setFloating(WindowID(1), true)
-        state.apply(
-            .windowDestroyed(WindowID(1), wasMinimized: false)
-        )
+        state.close(WindowID(1))
         state.apply(.windowCreated(makeWindow(2)))
-        state.apply(
-            .windowDestroyed(WindowID(2), wasMinimized: false)
-        )
+        state.close(WindowID(2))
         state.apply(.windowCreated(makeWindow(3)))
         #expect(state.windows[WindowID(3)]?.isFloating == true)
     }
@@ -255,9 +237,7 @@ struct FloatPersistenceTests {
         )
         #expect(state.windows[WindowID(1)]?.isFloating == true)
         // ... and reopen restores nothing (#164).
-        state.apply(
-            .windowDestroyed(WindowID(1), wasMinimized: false)
-        )
+        state.close(WindowID(1))
         state.apply(.windowCreated(makeWindow(2)))
         #expect(state.windows[WindowID(2)]?.isFloating == false)
     }
