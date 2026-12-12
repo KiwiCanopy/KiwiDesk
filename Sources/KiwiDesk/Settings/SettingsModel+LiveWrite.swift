@@ -53,9 +53,16 @@ extension SettingsModel {
         config.layers = config.layers.removingRows(naming: spaces).layers
         cleanConfig.layers =
             cleanConfig.layers.removingRows(naming: spaces).layers
-        config.gesture = config.gesture.removingRuns(naming: spaces)
-        cleanConfig.gesture =
-            cleanConfig.gesture.removingRuns(naming: spaces)
+        // The resolved maps lie over the seeds alone, so a dropped
+        // run reads as Core's files resolve it (#3870).
+        config.gesture = config.gesture.removingRuns(
+            naming: spaces,
+            over: config.shortcutBase
+        )
+        cleanConfig.gesture = cleanConfig.gesture.removingRuns(
+            naming: spaces,
+            over: cleanConfig.shortcutBase
+        )
         if profileEditingBaseLayers != nil {
             profileEditingBaseLayers = core.baseKeyLayers()
         }

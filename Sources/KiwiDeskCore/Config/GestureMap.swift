@@ -199,8 +199,8 @@ public enum GestureSeeds {
 extension GestureMap {
     /// This map with every Lua action it runs, a direction's arm
     /// included, passed through `transform`. A nil takes the run
-    /// out: its entry goes, or its arm, and a split left with
-    /// neither an arm nor an axis goes whole (#3870).
+    /// out: its entry goes, or its arm, and a split that loses its
+    /// last arm with no axis left goes whole (#3870).
     func mappingRuns(
         _ transform: (LuaAction) -> LuaAction?
     ) -> GestureMap {
@@ -210,8 +210,11 @@ extension GestureMap {
                 case .bound(.run(let action)):
                     return transform(action).map { .bound(.run($0)) }
                 case .bound(.split(var split)):
+                    let armed = !split.arms.isEmpty
                     split.arms = split.arms.compactMapValues(transform)
-                    guard !split.arms.isEmpty || !split.axes.isEmpty
+                    guard
+                        !armed || !split.arms.isEmpty
+                            || !split.axes.isEmpty
                     else { return nil }
                     return .bound(.split(split))
                 case .bound(.family), .bound(.grab), .unbound:

@@ -116,10 +116,12 @@ struct LiveOnlyShortcutRowsTests {
         #expect(
             model.cleanConfig.layers.allSatisfy { $0.bindings.isEmpty }
         )
-        #expect(model.config.gesture[KeyLayer.defaultName][tap] == nil)
-        #expect(
-            model.cleanConfig.gesture[KeyLayer.defaultName][tap] == nil
-        )
+        // Seeded, so it goes dead rather than back to the seed.
+        let side = { (config: GuiConfig) in
+            config.gesture[KeyLayer.defaultName][tap]
+        }
+        #expect(side(model.config) == .unbound)
+        #expect(side(model.cleanConfig) == .unbound)
         #expect(model.isDirty)
     }
 }

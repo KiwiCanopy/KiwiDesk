@@ -35,14 +35,14 @@ extension KiwiCore {
     /// once (#1790, #3870).
     func oweShortcutDrop(_ space: SpaceID) {
         let all = profiles.allProfiles()
-        let overrides = all.compactMap(\.layers)
-        let layers = baseKeyLayers() + overrides.flatMap(\.layers)
-        let gestures =
-            [guiConfigStore.load()?.gesture] + all.map(\.gesture)
+        let base = guiConfigStore.load() ?? guiConfigSeed()
+        let overrides = all.compactMap(\.layers).flatMap(\.layers)
+        let layers = base.layers + overrides
+        let gestures = [base.gesture] + all.compactMap(\.gesture)
         let named =
             layers.contains { layer in
                 layer.bindings.contains { $0.names([space]) }
-            } || gestures.contains { $0?.names([space]) == true }
+            } || gestures.contains { $0.names([space]) }
         guard named else { return }
         state.owedShortcutDrops.insert(space)
     }
@@ -87,7 +87,10 @@ extension KiwiCore {
             return true
         }
         let base = sidecar.layers.removingRows(naming: spaces)
-        let baseGesture = sidecar.gesture.removingRuns(naming: spaces)
+        let baseGesture = sidecar.gesture.removingRuns(
+            naming: spaces,
+            over: sidecar.shortcutBase
+        )
         let baseChanged =
             !base.removed.isEmpty || baseGesture != sidecar.gesture
         let baseNames = Set(sidecar.layers.map(\.name))
@@ -99,7 +102,12 @@ extension KiwiCore {
                 baseRemoved: base.removed,
                 baseLayers: baseNames
             )
-            if let gesture = profile.gesture?.removingRuns(naming: spaces) {
+            if let gesture = profile.gesture?.removingRuns(
+                naming: spaces,
+                overBase: baseGesture,
+                droppedFrom: sidecar.gesture,
+                shortcutBase: sidecar.shortcutBase
+            ) {
                 profile.gesture = gesture.isEmpty ? nil : gesture
             }
             guard profile != before else { continue }

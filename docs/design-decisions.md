@@ -16871,10 +16871,12 @@ was added to the profile, which is live and declared. A Lua-owned
 config's shortcuts are `init.lua`'s, which nothing rewrites.
 
 :::unreleased
-A trackpad gesture naming the Space is such a binding too (#3870):
-its entry goes, or the one arm of a direction split that names the
-Space, and the layer beneath answers for that gesture again, as it
-does for a dropped shortcut row.
+A trackpad gesture naming the Space is such a binding too (#3870),
+and it goes dead rather than handing the gesture to a lower layer:
+a seeded gesture the user had rebound does not come back, nor does
+the shared base's under a profile that had replaced it. A direction
+split loses only the arm naming the Space, and that direction then
+runs nothing.
 :::
 
 **No new chords for named Spaces or Spaces past ten.** Once the
