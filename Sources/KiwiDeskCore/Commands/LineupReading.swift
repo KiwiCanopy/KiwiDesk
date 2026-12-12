@@ -17,9 +17,9 @@ public struct LineupReading: Equatable, Sendable {
     public let lineup: Lineup
     /// Whether the lineup is for the connected screen count.
     public let offered: Bool
-    /// Whether the profile has a screen setup with the lineup's
-    /// count; an offered lineup always does (#3867). Marks a count
-    /// that can never show yet, never refuses it.
+    /// Whether the profile judged against holds a screen setup with
+    /// the lineup's count (#3867): a mark, never a refusal, and no
+    /// gate on showing, which `offered` alone decides.
     public let knownCount: Bool
     /// Every cell, in slot order.
     public let cells: [Cell]
@@ -27,13 +27,13 @@ public struct LineupReading: Equatable, Sendable {
     public init(
         lineup: Lineup,
         connectedCount: Int,
-        knownCounts: Set<Int>,
+        knows: (Int) -> Bool,
         slot: (SpaceID) -> ScreenSlotKey?,
         shown: (SpaceID) -> Bool
     ) {
         self.lineup = lineup
         offered = lineup.count == connectedCount
-        knownCount = offered || knownCounts.contains(lineup.count)
+        knownCount = knows(lineup.count)
         cells = lineup.cells.sorted { $0.key < $1.key }.map {
             Cell(
                 slot: $0.key,

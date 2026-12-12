@@ -144,11 +144,17 @@ extension KiwiCore {
             LineupReading(
                 lineup: lineup,
                 connectedCount: liveScreenOrder.count,
-                knownCounts: profiles.currentScreenCounts ?? [],
+                knows: liveProfileKnows(count:),
                 slot: liveSlot(of:),
                 shown: shown.contains
             )
         }
+    }
+
+    /// Whether the live profile holds a screen setup of `count`
+    /// screens; true with none live, which has nothing to judge by.
+    func liveProfileKnows(count: Int) -> Bool {
+        profiles.currentScreenCounts?.contains(count) ?? true
     }
 
     /// `get_state`'s `lineups`, in definition order.

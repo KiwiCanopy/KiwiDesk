@@ -115,35 +115,57 @@ struct LineupsCardTests {
         #expect(drawn == [LineupCell(slot: slot, space: "9", state: .live)])
     }
 
-    @Test("a count the profile has no screen setup for is marked")
+    private func summary(_ name: String, _ counts: Set<Int>)
+        -> ProfileSummary
+    {
+        ProfileSummary(
+            name: name,
+            profileID: .legacy(name: name),
+            counts: counts,
+            sets: [],
+            defaultCounts: [],
+            matchesLive: false,
+            matchesConnectedCount: false,
+            spaceCount: 0,
+            shortcutOverrideCount: 0,
+            isBuiltIn: false
+        )
+    }
+
+    @Test("a count the listed profile has no setup for is marked")
     func unknownCountMarked() {
         let model = Fix.model()
-        let nine = Fix.lineup("Nine", count: 9)
-        let two = Fix.lineup("Two", count: 2)
-        // No saved profile live: only the connected count is known.
-        #expect(!model.lineupPlaces.reading(two).knownCount)
-        #expect(model.lineupPlaces.reading(Fix.lineup("One")).knownCount)
+        let unknown = L(
+            "lineups.group.unknown_count",
+            "This profile has no screen setup with this many screens "
+                + "yet."
+        )
+        // No saved profile: nothing to judge by, so no mark.
+        #expect(model.lineupPlaces.knownCounts == nil)
+        #expect(
+            model.lineupPlaces.reading(Fix.lineup("Nine", count: 9))
+                .knownCount
+        )
+        #expect(LineupsCard.groupNote(9, in: model.lineupPlaces) != unknown)
+        #expect(LineupsCard.groupNote(1, in: model.lineupPlaces) == nil)
         model.profileSummaries = [
-            ProfileSummary(
-                name: "Desk",
-                profileID: .legacy(name: "Desk"),
-                counts: [1, 2],
-                sets: [],
-                defaultCounts: [],
-                matchesLive: true,
-                matchesConnectedCount: true,
-                spaceCount: 0,
-                shortcutOverrideCount: 0,
-                isBuiltIn: false
-            )
+            summary("Desk", [1, 2]), summary("Two", [2]),
         ]
         model.activeProfile = "Desk"
-        #expect(model.lineupPlaces.reading(two).knownCount)
-        #expect(!model.lineupPlaces.reading(nine).knownCount)
-        #expect(
-            LineupWords.unknownCount(9)
-                == "No screen setup yet with this many screens: 9"
-        )
+        let places = model.lineupPlaces
+        #expect(!places.reading(Fix.lineup("Nine", count: 9)).knownCount)
+        #expect(places.reading(Fix.lineup("Two", count: 2)).knownCount)
+        #expect(LineupsCard.groupNote(9, in: places) == unknown)
+        #expect(LineupsCard.groupNote(2, in: places) != unknown)
+        #expect(LineupsCard.groupNote(1, in: places) == nil)
+        // A stored profile's draft is judged by that profile, even at
+        // the connected count.
+        model.target = .storedProfile("Two")
+        #expect(model.lineupProfileCounts == [2])
+        #expect(LineupsCard.groupNote(1, in: model.lineupPlaces) == unknown)
+        // Under Lua the card lists the live lineups: the live profile.
+        model.guiManaged = false
+        #expect(model.lineupProfileCounts == [1, 2])
     }
 
     @Test("the card's two pointers place their link")
@@ -171,9 +193,8 @@ struct LineupsCardTests {
             ),
             ("Components/Lineups/LineupRow.swift", "gates.editsCells("),
             (
-                "Components/Lineups/LineupRow.swift",
-                "if!places.reading(lineup).knownCount{"
-                    + "Text(LineupWords.unknownCount(lineup.count))"
+                "Components/Lineups/LineupsCard.swift",
+                "ifletnote=Self.groupNote(count,in:places){Text(note)"
             ),
             // A deletion lands on the next row's name field, or on
             // Add Lineup (#816).
