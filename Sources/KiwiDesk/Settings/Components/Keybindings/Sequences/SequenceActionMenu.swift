@@ -211,15 +211,11 @@ struct SequenceActionMenu: View {
         return Button {
             pick(command)
         } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "checkmark")
-                    .font(.caption.weight(.semibold))
-                    .opacity(picked ? 1 : 0)
-                    .frame(width: 12)
-                    .accessibilityHidden(true)
+            SequenceActionRowLabel(
+                title: bolded(command.resolvedLabel),
+                picked: picked
+            ) {
                 catalogueGlyph(command)
-                Text(bolded(command.resolvedLabel)).lineLimit(1)
-                Spacer(minLength: 0)
             }
             .foregroundStyle(DropdownRowStyle.ink(onCursor))
             .contentShape(Rectangle())
@@ -259,20 +255,19 @@ struct SequenceActionMenu: View {
         return Button {
             take(slot, in: shownGroups)
         } label: {
-            HStack(spacing: 6) {
-                // The check column the catalogue rows keep, so a
-                // picked pin keeps its own glyph (#3281).
-                Image(systemName: "checkmark")
-                    .font(.caption.weight(.semibold))
-                    .opacity(picked ? 1 : 0)
-                    .frame(width: 12)
-                    .accessibilityHidden(true)
+            // The check column the catalogue rows keep, so a picked
+            // pin keeps its own glyph (#3281).
+            SequenceActionRowLabel(
+                title: AttributedString(label),
+                picked: picked
+            ) {
                 GlyphImage(symbol)
                     .font(.caption.weight(.semibold))
-                    .frame(width: ShortcutGlyphView.rowSide)
+                    .frame(
+                        width: ShortcutGlyphView.rowSide,
+                        height: ShortcutGlyphView.rowSide
+                    )
                     .accessibilityHidden(true)
-                Text(label)
-                Spacer(minLength: 0)
             }
             .foregroundStyle(DropdownRowStyle.ink(onCursor))
             .contentShape(Rectangle())
