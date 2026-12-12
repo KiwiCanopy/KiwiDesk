@@ -2,9 +2,11 @@ import AppKit
 
 /// One plate's face (#3808): a solid fill wearing KiwiShelf's
 /// Fill, the app's icon and the window's title, the icon alone
-/// under `iconOnlyWidth`. No window snapshot, which would need
-/// Screen Recording. A press focuses the real window; VoiceOver
-/// reads the plate as a button named by the window's title.
+/// under `iconOnlyWidth`, and the window's close and minimize
+/// buttons where they fit (#3854). No window snapshot, which would
+/// need Screen Recording. A press elsewhere focuses the real
+/// window; VoiceOver reads the plate as a button named by the
+/// window's title, the two buttons its custom actions.
 @MainActor
 final class CellPlateView: NSView {
     /// Below this width the title is dropped and the icon stays.
@@ -13,7 +15,12 @@ final class CellPlateView: NSView {
 
     private let icon = NSImageView()
     private let label = NSTextField(labelWithString: "")
+    let buttons = CellPlateButtons(frame: .zero)
     var onPress: () -> Void = {}
+    /// A press on one of the window's buttons.
+    var onButton: (CellPlateButtons.Button) -> Void = { _ in } {
+        didSet { buttons.onPress = onButton }
+    }
 
     override var isFlipped: Bool { true }
 
@@ -30,8 +37,19 @@ final class CellPlateView: NSView {
         icon.setAccessibilityElement(false)
         addSubview(icon)
         addSubview(label)
+        addSubview(buttons)
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
+    }
+
+    /// Built at each read, so a language change reaches VoiceOver.
+    override func accessibilityCustomActions()
+        -> [NSAccessibilityCustomAction]?
+    {
+        [
+            action(.close, L("cell_plate.close.ax", "Close")),
+            action(.minimize, L("cell_plate.minimize.ax", "Minimize")),
+        ]
     }
 
     @available(*, unavailable)
@@ -40,9 +58,9 @@ final class CellPlateView: NSView {
     /// Dresses the face: `fill` behind, `image` and `title` on it.
     func dress(title: String, image: NSImage?, fill: NSColor) {
         layer?.backgroundColor = fill.cgColor
-        label.textColor =
-            fill.usingColorSpace(.sRGB)?.wantsLightInk == true
-            ? .white : .black
+        let light = fill.usingColorSpace(.sRGB)?.wantsLightInk == true
+        label.textColor = light ? .white : .black
+        buttons.lightInk = light
         label.stringValue = title
         icon.image = image
         setAccessibilityLabel(title)
@@ -70,6 +88,19 @@ final class CellPlateView: NSView {
             width: max(0, bounds.width - 16),
             height: 20
         )
+        let pair = CellPlateButtons.frame(on: bounds.size, icon: icon.frame)
+        buttons.isHidden = pair == nil
+        if let pair { buttons.frame = pair }
+    }
+
+    private func action(
+        _ button: CellPlateButtons.Button,
+        _ name: String
+    ) -> NSAccessibilityCustomAction {
+        NSAccessibilityCustomAction(name: name) { [weak self] in
+            self?.onButton(button)
+            return true
+        }
     }
 
     override func mouseDown(with event: NSEvent) { onPress() }

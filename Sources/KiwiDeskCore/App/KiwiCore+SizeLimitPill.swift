@@ -20,10 +20,12 @@ extension KiwiCore {
         )
     }
 
-    /// The frame a refusal pill draws on: the one the window was
-    /// ISSUED (#934) — a floor's residue sits inward of its slot.
+    /// The frame a refusal pill draws on: the cell plate standing
+    /// in for the window (#3814), else the frame it was ISSUED
+    /// (#934) — a floor's residue sits inward of its slot.
     func refusalPillFrame(_ window: WindowID) -> CGRect? {
-        tiler.placedFrames(state: state)[window]
+        overlayStandIn(of: window)?.frame
+            ?? tiler.placedFrames(state: state)[window]
             ?? state.windows[window]?.frame
     }
 

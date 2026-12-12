@@ -56,8 +56,9 @@ struct WindowActionWiringTests {
         #expect(activate.lowerBound < press.lowerBound)
     }
 
-    /// Both twins keep the three pins: without them a suite that
-    /// runs `new_window` activates and walks a real app.
+    /// Both twins keep the four pins: without them a suite that
+    /// runs `new_window`, or presses a plate's button (#3854),
+    /// activates and walks a real app.
     @Test("both test cores pin the window actions inert")
     func testCoresPin() throws {
         for target in ["KiwiDeskCoreTests", "KiwiDeskGuiTests"] {
@@ -71,6 +72,7 @@ struct WindowActionWiringTests {
                 "core.openOrFocus.activate = { _ in }",
                 "core.windowActions.newWindow = { _, _ in }",
                 "core.windowActions.close = { _, _ in }",
+                "core.windowActions.minimize = { _, _ in }",
             ] {
                 #expect(source.occurrences(of: pin) == 1, "\(target): \(pin)")
             }

@@ -39,6 +39,11 @@ final class CellPlateOverlay {
     var playsMotion: Bool { ordersPanels && !reduceMotion() }
     /// A press on a plate: focus its window.
     var onPick: @MainActor (WindowID) -> Void = { _ in }
+    /// A press on one of a plate's window buttons (#3854).
+    var onButton: @MainActor (WindowID, CellPlateButtons.Button) -> Void = {
+        _,
+        _ in
+    }
     /// A plate was stacked over its window: what rides the plate
     /// owes a stack above it (#3814).
     var onOrdered: @MainActor (WindowID) -> Void = { _ in }
@@ -272,6 +277,9 @@ final class CellPlateOverlay {
         ]
         let view = CellPlateView()
         view.onPress = { [weak self] in self?.onPick(spec.window) }
+        view.onButton = { [weak self] in
+            self?.onButton(spec.window, $0)
+        }
         panel.contentView = view
         return Plate(panel: panel, view: view, spec: spec)
     }

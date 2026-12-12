@@ -473,6 +473,11 @@ opening and the plate-motion hold; it does not load under
 - **The panel stays on its window's Desktop**, never every
   Desktop (`StickyOverlaySpanTests` ▸
   `cellPlateStaysOnItsDesktop`).
+- **A plate's buttons press through the window actions' doors,
+  `pressClose` and `pressMinimize`** (#3854), never a seam call
+  or an AX write of their own: the doors refuse KiwiDesk's own
+  window and cue a refused press (`CellPlateButtonsWiringTests`,
+  `CellPlateButtonsTests`).
 - **Play an opening at `BarPanel.belowShelf`**, above every
   window and under the shelf, since a raise landing mid-flight
   out-orders any order, and drop it to `.normal` at its landing.
