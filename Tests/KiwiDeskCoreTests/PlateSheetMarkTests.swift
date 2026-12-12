@@ -76,6 +76,60 @@ struct PlateSheetMarkTests {
         #expect(core.state.workspaces.lastFocused == other)
     }
 
+    /// The open checks the bound itself, not only the loop's ask.
+    @Test("A mark past its bound opens nothing unasked")
+    func expiredUnasked() {
+        var now = Date(timeIntervalSince1970: 0)
+        let core = makeCore(now: { now })
+        standPlate(core)
+        pressClose(core)
+        now += TilingEngine.plateCloseBound + 1
+        core.openPlateUnderSheet(plated)
+        #expect(core.state.workspaces.lastFocused == other)
+    }
+
+    @Test("A focus move after the press stands the open down")
+    func focusMovedStands() {
+        let core = makeCore()
+        standPlate(core)
+        pressClose(core)
+        let third = WindowID(3)
+        core.state.apply(
+            .windowCreated(
+                ManagedWindow(id: third, pid: pid, appName: "TextEdit")
+            )
+        )
+        _ = core.focusWindow(third, warp: false)
+        core.openPlateUnderSheet(plated)
+        #expect(core.state.workspaces.lastFocused == third)
+    }
+
+    @Test("A press after the close press stands the open down")
+    func pressStands() {
+        var now = Date(timeIntervalSince1970: 0)
+        let core = makeCore(now: { now })
+        standPlate(core)
+        pressClose(core)
+        now += 1
+        core.lastLeftClick = (now, .zero, nil)
+        core.openPlateUnderSheet(plated)
+        #expect(core.state.workspaces.lastFocused == other)
+    }
+
+    /// The close button's own click lands before its mark, so it
+    /// is no act since.
+    @Test("The close click itself stands nothing down")
+    func ownClickKeeps() {
+        var now = Date(timeIntervalSince1970: 0)
+        let core = makeCore(now: { now })
+        standPlate(core)
+        core.lastLeftClick = (now, .zero, nil)
+        now += 0.1
+        pressClose(core)
+        core.openPlateUnderSheet(plated)
+        #expect(core.state.workspaces.lastFocused == plated)
+    }
+
     @Test("A second sheet report opens nothing")
     func spentOnce() {
         let core = makeCore()

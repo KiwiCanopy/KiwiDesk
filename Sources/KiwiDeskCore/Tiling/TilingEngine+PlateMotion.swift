@@ -36,7 +36,7 @@ extension TilingEngine {
         /// the next pass keeps it there while its cell holds.
         var openAt: [WindowID: CGRect] = [:]
         /// When KiwiDesk pressed each standing plate's close (#3876).
-        var closes: [WindowID: Date] = [:]
+        var closes: [WindowID: PlateCloseMark] = [:]
         var motions: [PlateMotion] = []
         var plays = false
     }

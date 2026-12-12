@@ -125,7 +125,10 @@ struct PlateLedgerTests {
         engine.plateLedger.covering[w1] = park
         engine.plateLedger.cells[w1] = cell
         engine.plateLedger.openAt[w1] = cell
-        engine.plateLedger.closes[w1] = Date(timeIntervalSince1970: 0)
+        engine.plateLedger.closes[w1] = PlateCloseMark(
+            at: Date(timeIntervalSince1970: 0),
+            focus: nil
+        )
         let filled = records(engine.plateLedger)
         let onlyW1 = filled.values.allSatisfy { $0 == [w1] }
         #expect(filled.count >= 3)

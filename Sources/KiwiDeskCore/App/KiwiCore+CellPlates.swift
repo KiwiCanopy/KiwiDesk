@@ -38,6 +38,17 @@ extension KiwiCore {
         _ = focusWindow(id, warp: false)
     }
 
+    /// Marks KiwiDesk's close press on `id`'s standing plate.
+    func markPlateClose(_ id: WindowID) {
+        tiler.notePlateClose(
+            id,
+            mark: PlateCloseMark(
+                at: wallClock(),
+                focus: state.workspaces.lastFocused
+            )
+        )
+    }
+
     /// Whether a window of `pid`'s carries a live close mark.
     func awaitsPlateSheet(_ pid: pid_t) -> Bool {
         tiler.livePlateCloses(now: wallClock()).contains {
@@ -46,11 +57,14 @@ extension KiwiCore {
     }
 
     /// Opens a window whose app put a sheet over it after
-    /// KiwiDesk pressed its close (#3876), spending the mark, and
-    /// only while its plate still stands; an app's own sheet, or
-    /// one over a window gone or shown, leaves the focus alone.
+    /// KiwiDesk pressed its close (#3876), spending the mark, while
+    /// its plate stands and the user has not acted since: an app's
+    /// own sheet, or one after a press or a focus move, leaves the
+    /// focus alone.
     func openPlateUnderSheet(_ id: WindowID) {
-        guard tiler.takePlateClose(id, now: wallClock()),
+        guard let mark = tiler.takePlateClose(id, now: wallClock()),
+            state.workspaces.lastFocused == mark.focus,
+            !(lastLeftClick.map { $0.at > mark.at } ?? false),
             state.windows[id] != nil,
             tiler.standingPlates()[id] != nil
         else { return }

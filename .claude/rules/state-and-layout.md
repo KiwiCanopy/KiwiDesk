@@ -2350,11 +2350,14 @@ editing here:
   paths call the first two.
   **A sheet opens a plated window only on a close mark (#3876)**:
   `pressClose` mints it, after its guards and ahead of the off-main
-  press, and only for a standing plate; the sheet spends it,
-  `forgetPlate`, `rekeyPlate` and `sweepPlates` clear it, and
+  press, and only for a standing plate; the sheet spends it, an
+  app's refusal of the press drops it, `forgetPlate` and
+  `sweepPlates` clear it, `rekeyPlate` carries it, and
   `plateCloseBound` expires it, never opening anything. The open
   spends the mark before any other check, so a refusal still ends
-  it, and the loop asks `SheetFocus.awaits` before any AX read. A
+  it, and stands down where a press or a focus move came after the
+  mark, as the other owed focuses do; the loop asks
+  `SheetFocus.awaits` before any AX read. A
   new door that opens a window under a sheet reads that mark,
   never a focus or a timer of its own (`PlateSheetOpenTests`,
   `PlateSheetMarkTests`, `SheetFocusWiringTests` ▸

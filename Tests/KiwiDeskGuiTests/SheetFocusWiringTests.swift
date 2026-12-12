@@ -66,6 +66,7 @@ struct SheetFocusWiringTests {
             under: "Commands"
         )
         #expect(press.contains("pressing()press(element){"))
+        #expect(press.contains("guard!pressed,letselfelse{return}refused()"))
         // The core's door, not the off-main seam of the same name.
         let close = try SourceScan.functionBody(
             of: "pressClose",
@@ -73,10 +74,7 @@ struct SheetFocusWiringTests {
             in: "KiwiCore+WindowActions.swift",
             under: "Commands"
         ).filter { !$0.isWhitespace }
-        #expect(
-            close.contains(
-                "tiler.notePlateClose(window.id,now:wallClock())"
-            )
-        )
+        #expect(close.contains("pressing:{markPlateClose(window.id)}"))
+        #expect(close.contains("self?.tiler.dropPlateClose(window.id)"))
     }
 }

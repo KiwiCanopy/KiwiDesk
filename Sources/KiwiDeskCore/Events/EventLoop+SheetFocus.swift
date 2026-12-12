@@ -4,7 +4,8 @@ import ApplicationServices
 /// a sheet in its window's children, never in the app's windows, so
 /// it is never tracked; the app's focused-window report naming it
 /// is the signal (device, TextEdit, 2026-12-13: 0.5 s after the
-/// close press, the app in front or behind).
+/// close press, the app in front or behind). Only the focus channel
+/// carries it: an activation report has no element to read.
 struct SheetFocus {
     /// The element `element` hangs from as a sheet, nil for any
     /// other element. A seam: no fixture answers AX.

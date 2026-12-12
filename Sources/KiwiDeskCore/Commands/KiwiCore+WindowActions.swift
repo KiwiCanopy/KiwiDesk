@@ -117,8 +117,9 @@ extension KiwiCore {
         pressButton(
             window,
             windowActions.close,
-            pressing: {
-                tiler.notePlateClose(window.id, now: wallClock())
+            pressing: { markPlateClose(window.id) },
+            refused: { [weak self] in
+                self?.tiler.dropPlateClose(window.id)
             }
         ) {
             .noCloseButton(window: $0)
@@ -139,6 +140,7 @@ extension KiwiCore {
         _ window: ManagedWindow,
         _ press: (AXUIElement, @escaping WindowActionSeams.Done) -> Void,
         pressing: () -> Void = {},
+        refused: @escaping @MainActor () -> Void = {},
         refusal: @escaping @MainActor (String) -> WindowActionRefusal
     ) -> CommandResponse {
         guard !EventLoop.isOwnProcess(window.pid) else {
@@ -150,6 +152,7 @@ extension KiwiCore {
         pressing()
         press(element) { [weak self] pressed in
             guard !pressed, let self else { return }
+            refused()
             cueWindowAction(
                 refusal(String(windowTitle(window.id).prefix(40))),
                 on: window.id
