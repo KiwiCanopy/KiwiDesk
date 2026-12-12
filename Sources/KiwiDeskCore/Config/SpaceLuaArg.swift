@@ -83,6 +83,12 @@ public enum SpaceLuaArg {
         return result
     }
 
+    /// Whether `lua` is a Space call naming one of `spaces`, its
+    /// argument quoted or a bare number.
+    static func names(_ lua: String, _ spaces: Set<SpaceID>) -> Bool {
+        target(of: lua).map { spaces.contains($0.space) } ?? false
+    }
+
     /// `action` with every Space call naming `from` naming `to`.
     static func renamed(
         _ action: LuaAction,

@@ -2113,7 +2113,12 @@ in the profile*. The obligations:
   which re-registers the keys and tells an open draft of ANY target
   through `onShortcutsDropped`, never the live-profile door
   (`SpaceShortcutDropTests`, `SpaceShortcutDropOwedTests`,
-  `LiveOnlyShortcutRowsTests`, `LayerRowWriterCensusTests`).
+  `LiveOnlyShortcutRowsTests`, `LayerRowWriterCensusTests`). A
+  binding is a shortcut row or a gesture run alike: owe, drop and
+  draft adoption each take both, the gesture through
+  `LayerGestures.removingRuns`, which leaves it dead rather than
+  letting a seed or the base answer (#3870,
+  `SpaceGestureDropTests`).
 
 ## A change report reads one judgement (#1685)
 

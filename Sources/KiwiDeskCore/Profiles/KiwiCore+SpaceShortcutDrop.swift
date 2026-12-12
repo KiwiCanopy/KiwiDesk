@@ -29,15 +29,20 @@ extension KiwiCore {
     }
 
     /// Owes `space`'s shortcuts: its temporary life or hold ended.
-    /// Only a Space a stored shortcut names owes one — the base or
-    /// any profile's override, the set the drop rewrites — so an
-    /// emptied Space with none frees its number at once (#1790).
+    /// Only a Space a stored shortcut or gesture names owes one —
+    /// the base or any profile's override, the set the drop
+    /// rewrites — so an emptied Space with none frees its number at
+    /// once (#1790, #3870).
     func oweShortcutDrop(_ space: SpaceID) {
-        let overrides = profiles.allProfiles().compactMap(\.layers)
-        let layers = baseKeyLayers() + overrides.flatMap(\.layers)
-        let named = layers.contains { layer in
-            layer.bindings.contains { $0.names([space]) }
-        }
+        let all = profiles.allProfiles()
+        let base = guiConfigStore.load() ?? guiConfigSeed()
+        let overrides = all.compactMap(\.layers).flatMap(\.layers)
+        let layers = base.layers + overrides
+        let gestures = [base.gesture] + all.compactMap(\.gesture)
+        let named =
+            layers.contains { layer in
+                layer.bindings.contains { $0.names([space]) }
+            } || gestures.contains { $0.names([space]) }
         guard named else { return }
         state.owedShortcutDrops.insert(space)
     }
@@ -70,8 +75,9 @@ extension KiwiCore {
         state.owedShortcutDrops.formUnion(orphaned)
     }
 
-    /// Rewrites `gui.json`'s layers and every profile override
-    /// without a row naming `spaces`, re-registers the shortcuts
+    /// Rewrites `gui.json`'s layers and gestures and every profile
+    /// override without a row or gesture run naming `spaces`
+    /// (#3870), re-registers the shortcuts and gestures
     /// and tells an open Settings draft through
     /// `onShortcutsDropped`. A Lua-owned config is `init.lua`'s,
     /// which nothing rewrites. False only where a write failed.
@@ -81,27 +87,39 @@ extension KiwiCore {
             return true
         }
         let base = sidecar.layers.removingRows(naming: spaces)
+        let baseGesture = sidecar.gesture.removingRuns(
+            naming: spaces,
+            over: sidecar.shortcutBase
+        )
+        let baseChanged =
+            !base.removed.isEmpty || baseGesture != sidecar.gesture
         let baseNames = Set(sidecar.layers.map(\.name))
         var pending: [Profile] = []
         for var profile in profiles.allProfiles() {
-            guard let override = profile.layers else { continue }
-            let trimmed = override.removingRows(
+            let before = profile
+            profile.layers = profile.layers?.removingRows(
                 naming: spaces,
                 baseRemoved: base.removed,
                 baseLayers: baseNames
             )
-            guard trimmed != override else { continue }
-            profile.layers = trimmed
+            if let gesture = profile.gesture?.removingRuns(
+                naming: spaces,
+                overBase: baseGesture,
+                droppedFrom: sidecar.gesture,
+                shortcutBase: sidecar.shortcutBase
+            ) {
+                profile.gesture = gesture.isEmpty ? nil : gesture
+            }
+            guard profile != before else { continue }
             pending.append(profile)
         }
-        guard !base.removed.isEmpty || !pending.isEmpty else {
-            return true
-        }
+        guard baseChanged || !pending.isEmpty else { return true }
         let names = spaces.map(\.raw).sorted().joined(separator: ", ")
         do {
             for profile in pending { try profiles.write(profile) }
-            if !base.removed.isEmpty {
+            if baseChanged {
                 sidecar.layers = base.layers
+                sidecar.gesture = baseGesture
                 try guiConfigStore.save(sidecar)
             }
         } catch {
