@@ -2370,6 +2370,10 @@ truncates at its tail with the full name on hover, while the
 chord, the icons, the reach column and the remove keep their size;
 a new container on that line joins `KeySequenceIndentTests` ▸
 `titleGivesWay` (#3425).
+Its action picker takes the opposite line: a
+row's name wraps in the fixed popover, never truncates, drawn
+through `SequenceActionRowLabel` (#3856,
+`SequenceActionNameFitTests` ▸ `longNamesWrap`, `rowsTakeTheFace`).
 
 **A list of `ShortcutRowView`s takes its columns from
 `ShortcutPanelColumns`, applied once over the whole list** (#3380,

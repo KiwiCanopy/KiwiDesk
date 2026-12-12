@@ -886,9 +886,11 @@ removed by its `stop()`, and the scroll tap itself a fake.
 A suite that lays out a real
 control to measure translated labels takes host font metrics
 and is a deliberate re-admission of that read: it states so here
-in the same change. The service tests only parse
-`launchctl` strings; nothing spawns it. **Unit tests never need
-the running app**; its run state is irrelevant to them.
+in the same change. `SequenceActionNameFitTests` measures the key
+sequence action picker's names in every catalog (#3856). The
+service tests only parse `launchctl` strings; nothing spawns it.
+**Unit tests never need the running app**; its run state is
+irrelevant to them.
 
 **A run writes `KiwiDesk: …` lines to the unified log**, so a
 `log stream` during one shows test diagnostics that read exactly
