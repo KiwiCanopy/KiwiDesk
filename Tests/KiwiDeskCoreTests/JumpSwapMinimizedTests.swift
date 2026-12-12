@@ -132,16 +132,20 @@ struct JumpSwapMinimizedTests {
         let slot = core.tiler.calculatedFrames(state: core.state)
         #expect(slot[WindowID(7)] != nil)
         #expect(core.tiler.placements.recent(WindowID(7)) == slot[WindowID(7)])
-        // The seat is a recorded step.
+        // The seat is a recorded step until yours's report lands.
         #expect(core.execute("undo_layout").isSuccess)
         #expect(members(core, "1") == [1, 2, 7, 3])
         #expect(core.execute("redo_layout").isSuccess)
         #expect(members(core, "1") == [1, 7, 2, 3])
-        // macOS reports yours minimized: the destroy fold files it.
-        minimize(core, 2)
+        // macOS reports yours minimized: the destroy fold files it,
+        // and a minimize is not rebased (#3601), so the next undo
+        // finds the step stale and rewinds nothing.
+        core.handle(.windowDestroyed(WindowID(2), wasMinimized: true))
         #expect(members(core, "1") == [1, 7, 3])
         #expect(minimizedIDs(core) == [2])
         #expect(core.state.workspaces["1"]?.focused == WindowID(7))
+        _ = core.execute("undo_layout")
+        #expect(members(core, "1") == [1, 7, 3])
     }
 
     @Test("a refused minimize seats nothing: a plain Move here")
@@ -251,6 +255,8 @@ struct JumpSwapMinimizedTests {
         #expect(queued.count == 1)
         #expect(calls.minimizes.isEmpty)
         #expect(members(core, "1") == before)
+        let reason = floated == 7 ? "it floats on its arrival" : "w2 floats"
+        #expect(calls.lines.contains { $0.hasSuffix(reason) })
     }
 
     @Test("the row and the press refuse a floating window of yours")
