@@ -1,8 +1,9 @@
 import ApplicationServices
 import Foundation
 
-/// The two presses behind `new_window` and `close_window` (#1518):
-/// an app's File ▸ New Window and a window's close button. Each
+/// The presses behind `new_window` and `close_window` (#1518):
+/// an app's File ▸ New Window and a window's close button, and the
+/// minimize button a cell plate presses (#3854). Each
 /// is a blocking AX walk of another app, so it runs off the main
 /// actor (`WindowActionSeams`), bounded by the process-global
 /// messaging timeout.
@@ -111,10 +112,23 @@ enum AXWindowActions {
     /// test. The app answers unsaved work its
     /// own way, as a click would.
     static func pressClose(_ window: AXUIElement) -> Bool {
+        press(kAXCloseButtonAttribute, of: window)
+    }
+
+    /// Presses the window's minimize button (#3854), as
+    /// `pressClose` presses its close button.
+    static func pressMinimize(_ window: AXUIElement) -> Bool {
+        press(kAXMinimizeButtonAttribute, of: window)
+    }
+
+    private static func press(
+        _ attribute: String,
+        of window: AXUIElement
+    ) -> Bool {
         guard
             let button = AXHelper.attribute(
                 window,
-                kAXCloseButtonAttribute,
+                attribute,
                 as: AXUIElement.self
             ),
             AXHelper.attribute(

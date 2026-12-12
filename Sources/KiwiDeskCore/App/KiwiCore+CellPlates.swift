@@ -9,6 +9,9 @@ extension KiwiCore {
         plateOverlay.onPick = { [weak self] id in
             _ = self?.focusWindow(id, warp: false)
         }
+        plateOverlay.onButton = { [weak self] id, button in
+            self?.pressPlateButton(id, button)
+        }
         plateOverlay.onOrdered = { [weak self] id in
             self?.oweMarkOrder(id)
         }

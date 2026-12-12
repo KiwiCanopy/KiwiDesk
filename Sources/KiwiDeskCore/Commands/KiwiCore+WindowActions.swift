@@ -18,6 +18,10 @@ struct WindowActionSeams {
     var close: @MainActor (AXUIElement, @escaping Done) -> Void =
         Self.pressClose
 
+    /// Presses the window's minimize button (#3854).
+    var minimize: @MainActor (AXUIElement, @escaping Done) -> Void =
+        Self.pressMinimize
+
     private static func pressNewWindow(
         _ pid: pid_t,
         _ done: @escaping Done
@@ -31,6 +35,14 @@ struct WindowActionSeams {
     ) {
         nonisolated(unsafe) let window = element
         offMain(done) { AXWindowActions.pressClose(window) }
+    }
+
+    private static func pressMinimize(
+        _ element: AXUIElement,
+        _ done: @escaping Done
+    ) {
+        nonisolated(unsafe) let window = element
+        offMain(done) { AXWindowActions.pressMinimize(window) }
     }
 
     private static func offMain(
@@ -90,17 +102,27 @@ extension KiwiCore {
     }
 
     func closeWindow(_ args: [JSONValue]) -> CommandResponse {
-        let window: ManagedWindow
         switch actionTarget("close_window", args) {
         case .failure(let refusal): return refusal.response
-        case .success(let target): window = target
+        case .success(let window):
+            return pressClose(window, pressed: { _ in })
         }
+    }
+
+    /// Presses `window`'s close button — the one door
+    /// `close_window` and a cell plate's close button share
+    /// (#3854). A press the app refuses is cued; `pressed` hears
+    /// whether it happened.
+    func pressClose(
+        _ window: ManagedWindow,
+        pressed: @escaping @MainActor (Bool) -> Void
+    ) -> CommandResponse {
         guard let element = eventLoop.element(for: window.id) else {
             return .fail("the window has no AX element")
         }
-        windowActions.close(element) { [weak self] pressed in
-            guard !pressed else { return }
-            guard let self else { return }
+        windowActions.close(element) { [weak self] done in
+            pressed(done)
+            guard !done, let self else { return }
             cueWindowAction(
                 .noCloseButton(
                     window: String(windowTitle(window.id).prefix(40))

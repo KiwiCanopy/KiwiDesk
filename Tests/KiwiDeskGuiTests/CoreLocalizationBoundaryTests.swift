@@ -114,6 +114,9 @@ struct CoreLocalizationBoundaryTests {
         // The overflow mark's VoiceOver name, one key per direction
         // (#2235); the mark is drawn by Core.
         "App/KiwiCore+OverflowMarks.swift": 4,
+        // The cell plate's two window-button actions (#3854),
+        // VoiceOver's names for them; Core draws the plate.
+        "Borders/CellPlateView.swift": 2,
         // The pocket plate's VoiceOver name (#2678); Core draws it.
         "App/KiwiCore+PocketPlate.swift": 1,
         // An empty Pocket's peek copy (#2941): its header, lines
@@ -166,9 +169,10 @@ struct CoreLocalizationBoundaryTests {
         // swap verbs' per-state refusals (#2885), Move here's
         // full-screen one, a full-screen window's Desktop move
         // (#2888), a screen move onto a full-screen screen
-        // (#3117), a full-screen window's Space move (#3119) and
-        // a swap whose Space lies on another screen (#2884).
-        "Commands/WindowActionRefusal.swift": 22,
+        // (#3117), a full-screen window's Space move (#3119), a
+        // swap whose Space lies on another screen (#2884) and a
+        // cell plate's minimize button refused (#3854).
+        "Commands/WindowActionRefusal.swift": 23,
         // KiwiVision's out-of-reach pill (#2103 ruling 16) and a lens
         // notice (#3122), one frame for an app named and one for
         // an app only its id names (#3276).
