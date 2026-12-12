@@ -22,6 +22,8 @@ struct CrossSessionSeamTests {
         "StateCoordinator+WindowCreated.swift":
             (3, "fold — an arrival's placement"),
         "StateSnapshot.swift": (1, "restore — the replay's adopt"),
+        "StateSnapshot+Pending.swift":
+            (1, "restore — a tracked carried window seated (#3879)"),
         "KiwiCore+DragCrossing.swift":
             (1, "cancel — a crossing put back where it began"),
         "KiwiCore+DragEmptyZone.swift":

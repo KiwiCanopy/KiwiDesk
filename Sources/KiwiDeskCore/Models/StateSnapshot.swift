@@ -301,11 +301,9 @@ extension StateCoordinator {
             }
             let row = record.windows.map(WindowID.init)
             rankRestoredRow(row)
-            refilePending(
-                record.pending.map(WindowID.init),
-                in: space,
-                rankedFrom: row.count
-            )
+            let pending = record.pending.map(WindowID.init)
+            seatTrackedPending(pending, in: space, after: row.count)
+            refilePending(pending, in: space, rankedFrom: row.count)
             adoptSession(record, in: space)
         }
         for record in snapshot.windows {

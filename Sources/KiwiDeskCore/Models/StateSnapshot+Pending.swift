@@ -78,6 +78,23 @@ extension StateCoordinator {
         }
     }
 
+    /// Seats each pending window the start already tracks at its
+    /// carried slot, after the row (#3879): the scan filed it in
+    /// its own order, which `refilePending`, skipping tracked
+    /// windows, would keep.
+    mutating func seatTrackedPending(
+        _ ids: [WindowID],
+        in space: SpaceID,
+        after first: Int
+    ) {
+        for (offset, id) in ids.enumerated() where windows[id] != nil {
+            workspaces.add(id, to: space)
+            if departedSlots[id] == nil {
+                departedSlots[id] = DepartedSlot(rank: first + offset)
+            }
+        }
+    }
+
     /// Ranks a restored row by its place (#2907), tracked or not,
     /// so a return ranks against the members already back: a
     /// rankless member let the first return land last, and the

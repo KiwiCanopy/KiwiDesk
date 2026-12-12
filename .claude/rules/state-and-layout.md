@@ -1038,15 +1038,21 @@ editing here:
   the one writer inside the arm). The ROW comes back too: a
   departed window carries its slot in `departedSlots` —
   written at a departure by `rememberDepartedSlot`, and at a
-  restart by `rankRestoredRow` and `refilePending` alone, whose
+  restart by `rankRestoredRow`, `seatTrackedPending` and
+  `refilePending` alone, whose
   ranks order the restored row and then the carried list and
   carry no break provenance or hand-off link, so
   `forgetRestoredFiling` retires one with nothing to promote
-  (#2907; the residue is `docs/accepted-limitations.md`'s) — and the
-  fold re-inserts a `.departed` return by RANK against the
-  members already back — never at the index, which a later slot
-  already back would overtake (`ReturningSlotFoldTests`) — and
-  AHEAD of the track spawn rule, which placed a return as a new
+  (#2907; the residue is `docs/accepted-limitations.md`'s); a
+  carried window the start already tracks is seated at its slot,
+  and `remember` retires any older slot, so no other `.restored`
+  filing inherits one (#3879, `RestartRowOrderTests`) — and the
+  fold re-inserts a `.departed` return, and a `.restored` filing
+  the restart ranked, by RANK against the members already back,
+  a departure counting both as siblings — never at the index,
+  which a later slot already back would overtake
+  (`ReturningSlotFoldTests`) — and AHEAD of the track spawn
+  rule, which placed a return as a new
   window, at index 0 in re-track order under `own_track`/`first`
   (#1387). The return takes back the BREAK it had too:
   `Space.remove` hands a departing head's break to its successor,
