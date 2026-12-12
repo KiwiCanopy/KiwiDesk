@@ -20,8 +20,6 @@ extension JumpRowText {
             L("jump.status.pocketed", "In your pocket")
         case .unfiled:
             L("jump.place.swap_block.unfiled", "In no Space")
-        case .minimized:
-            L("jump.status.minimized", "Minimized")
         case .hiddenApp:
             L("jump.status.hidden", "Hidden")
         case .otherDesktop(let number?):
@@ -68,9 +66,8 @@ extension JumpRowText {
         switch block {
         case .floating, .yoursFloating:
             refusal(block)
-        case .fullScreen, .sticky, .pocketed, .unfiled, .minimized,
-            .hiddenApp, .otherDesktop, .otherScreen, .yours,
-            .yoursFullScreen,
+        case .fullScreen, .sticky, .pocketed, .unfiled, .hiddenApp,
+            .otherDesktop, .otherScreen, .yours, .yoursFullScreen,
             .yoursSticky, .nothingHere:
             L("jump.ax.swap_refused", "Can't swap: %1$@", refusal(block))
         }

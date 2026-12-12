@@ -48,7 +48,6 @@ enum WindowActionRefusal: Equatable {
     /// the verb's unfiled sides and KiwiHub's rows no verb can see.
     case cannotSwapPocketed
     case cannotSwapUnfiled
-    case cannotSwapMinimized
     case cannotSwapHiddenApp
     case cannotSwapHiddenDesktop
     /// Yours would land in a Space on another screen (#2884).
@@ -168,11 +167,6 @@ enum WindowActionRefusal: Equatable {
                 "window_action.refusal.cannot_swap_unfiled",
                 "A window in no Space can't be swapped"
             )
-        case .cannotSwapMinimized:
-            L(
-                "window_action.refusal.cannot_swap_minimized",
-                "A minimized window can't be swapped"
-            )
         case .cannotSwapHiddenApp:
             L(
                 "window_action.refusal.cannot_swap_hidden_app",
@@ -224,8 +218,6 @@ enum WindowActionRefusal: Equatable {
             "a pocketed window cannot be swapped"
         case .cannotSwapUnfiled:
             "a window in no Space cannot be swapped"
-        case .cannotSwapMinimized:
-            "a minimized window cannot be swapped"
         case .cannotSwapHiddenApp:
             "a hidden app's window cannot be swapped"
         case .cannotSwapHiddenDesktop:

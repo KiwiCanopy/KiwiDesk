@@ -252,7 +252,6 @@ struct RefusalWordingTests {
             ),
             (.cannotSwapPocketed, "A pocketed window can't be swapped"),
             (.cannotSwapUnfiled, "A window in no Space can't be swapped"),
-            (.cannotSwapMinimized, "A minimized window can't be swapped"),
             (.cannotSwapHiddenApp, "A hidden app's window can't be swapped"),
             (
                 .cannotSwapHiddenDesktop,
@@ -276,18 +275,8 @@ struct RefusalWordingTests {
         core.state.workspaces.activate("1")
         track(core, 1)
         core.state.awayWindows[WindowID(9)] = away(9)
-        core.state.minimizeOrder.append(
-            .init(
-                id: WindowID(8),
-                pid: 4242,
-                bundleID: "com.example.app",
-                app: "App",
-                title: "Folded"
-            )
-        )
         let reasons: [(JumpEntry.Target, WindowActionRefusal)] = [
             (.window(WindowID(9)), .cannotSwapHiddenDesktop),
-            (.window(WindowID(8)), .cannotSwapMinimized),
             (.hiddenApp(4242), .cannotSwapHiddenApp),
             (.window(WindowID(77)), .cannotSwapGone),
         ]

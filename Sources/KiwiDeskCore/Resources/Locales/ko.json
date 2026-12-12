@@ -3297,7 +3297,6 @@
   "window_action.refusal.cannot_swap_gone": "해당 윈도우는 더 이상 여기에 없습니다",
   "window_action.refusal.cannot_swap_hidden_app": "가려진 앱의 윈도우는 교체할 수 없습니다",
   "window_action.refusal.cannot_swap_hidden_desktop": "가려진 데스크탑의 윈도우는 교체할 수 없습니다",
-  "window_action.refusal.cannot_swap_minimized": "최소화된 윈도우는 교체할 수 없습니다",
   "window_action.refusal.cannot_swap_pocketed": "Pocket에 있는 윈도우는 교체할 수 없습니다",
   "window_action.refusal.cannot_swap_unfiled": "공간에 없는 윈도우는 교체할 수 없습니다",
   "window_action.refusal.no_close_button": "‘%1$@’에는 닫기 버튼이 없습니다",

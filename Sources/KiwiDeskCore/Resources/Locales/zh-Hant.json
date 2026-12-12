@@ -3297,7 +3297,6 @@
   "window_action.refusal.cannot_swap_gone": "該視窗已不在這裡",
   "window_action.refusal.cannot_swap_hidden_app": "已隱藏 App 的視窗無法互換",
   "window_action.refusal.cannot_swap_hidden_desktop": "隱藏的桌面上的視窗無法互換",
-  "window_action.refusal.cannot_swap_minimized": "已縮到最小的視窗無法互換",
   "window_action.refusal.cannot_swap_pocketed": "Pocket 中的視窗無法互換",
   "window_action.refusal.cannot_swap_unfiled": "不在空間中的視窗無法互換",
   "window_action.refusal.no_close_button": "「%1$@」沒有關閉按鈕",

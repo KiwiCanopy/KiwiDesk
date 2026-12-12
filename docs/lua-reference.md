@@ -8599,9 +8599,8 @@ window with yours, as [swap_here](#swap_here) does, and **⌥⌘1** …
 **⌥⌘9** (or **⇧⌥⌘1** …) swap one of the first nine. Yours is
 the window focused on
 the screen KiwiHub opened on, else the focused window. A hidden app
-and a pocketed window are refused, and so, until #2884, is a
-minimized window. A refused swap or Move here keeps KiwiHub open,
-with the refusal sound where that is on.
+and a pocketed window are refused. A refused swap or Move here keeps
+KiwiHub open, with the refusal sound where that is on.
 
 :::unreleased
 A window on another macOS Desktop swaps too: the window comes here
@@ -8613,6 +8612,13 @@ another screen than that Desktop's, and on a Mac where KiwiDesk
 cannot move windows between Desktops. Where yours cannot leave once
 the window is on its way, the window still comes here, as Move here
 would bring it, and yours stays.
+
+A minimized window swaps by trading places with yours: it comes
+back from the Dock into your place, and yours is minimized. It is
+refused when it would float or when yours floats. Where yours
+cannot be minimized, or is no longer here when the window comes
+back, the window comes back as Move here would bring it, and yours
+stays.
 :::
 
 **↑** on the first row selects the last, and **↓** on the last

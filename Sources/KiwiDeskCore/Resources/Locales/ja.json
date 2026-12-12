@@ -3297,7 +3297,6 @@
   "window_action.refusal.cannot_swap_gone": "そのウインドウはもうここにありません",
   "window_action.refusal.cannot_swap_hidden_app": "非表示のアプリのウインドウは入れ替えできません",
   "window_action.refusal.cannot_swap_hidden_desktop": "非表示のデスクトップのウインドウは入れ替えできません",
-  "window_action.refusal.cannot_swap_minimized": "Dock内のウインドウは入れ替えできません",
   "window_action.refusal.cannot_swap_pocketed": "Pocket 内のウインドウは入れ替えできません",
   "window_action.refusal.cannot_swap_unfiled": "スペース外のウインドウは入れ替えできません",
   "window_action.refusal.no_close_button": "「%1$@」には閉じるボタンがありません",

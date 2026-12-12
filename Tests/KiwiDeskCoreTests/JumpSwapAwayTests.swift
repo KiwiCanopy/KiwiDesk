@@ -166,7 +166,7 @@ struct JumpSwapAwayTests {
         core.swapHere(.window(desk.away))
         #expect(SwapAwayBridge.moves.map(\.0) == [[7], [2]])
         #expect(SwapAwayBridge.moves.map(\.1) == [10, 11])
-        #expect(core.jump.owed?.slot == .init(holder: desk.mine))
+        #expect(core.jump.owed?.slot == .leftForDesktop(holder: desk.mine))
         desk.depart(core)
         #expect(core.state.rememberedSpace(of: desk.mine) == "2")
         #expect(core.state.departedSlots[desk.mine]?.rank == 0)

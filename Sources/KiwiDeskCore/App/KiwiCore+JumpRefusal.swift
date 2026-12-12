@@ -26,8 +26,8 @@ extension KiwiCore {
                 desktops: desktopMemory.readDesktops()
             )
         }
-        if state.minimizeOrder.contains(where: { $0.id == id }) {
-            return yours ?? .minimized
+        if let record = minimizedRecord(id) {
+            return minimizedSwapBlock(record, partner: partner)
         }
         guard state.windows[id] != nil else { return nil }
         return jumpSwapBlock(id, partner: partner)

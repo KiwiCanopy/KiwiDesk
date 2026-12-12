@@ -22,17 +22,21 @@ extension KiwiCore {
         guard canDriveDesktops, number != nil else {
             return .otherDesktop(number)
         }
-        guard let partner, state.workspaces.space(of: partner) != nil,
-            !state.isPocketed(partner)
-        else { return .nothingHere }
-        // A float holds no slot to hand over (#2509).
-        if isEffectiveFloatForPlacement(partner) { return .yoursFloating }
+        if let block = partnerSlotBlock(partner) { return block }
+        guard let partner else { return .nothingHere }
         // An unfiled window's arrival takes its app rule (#1510).
         guard let theirs = state.rememberedSpaces[away.id]?.space else {
             return .unfiled
         }
         if awayIsSticky(away) { return .sticky }
-        if awayFloats(away) { return .floating }
+        if arrivalFloats(
+            away.id,
+            pid: away.pid,
+            app: AppRef(bundleID: away.appBundleID, name: away.appName),
+            title: away.title
+        ) {
+            return .floating
+        }
         // Yours lands in their Space through the Desktop move.
         if let number,
             let target = Self.desktopTarget(number: number, in: desktops),
@@ -76,17 +80,30 @@ extension KiwiCore {
         enterMoveHereSpace(home)
     }
 
-    /// Whether `away` floats on its arrival: a hand float kept for
-    /// it, or a float rule matching its app and the title it left
-    /// with. A float holds no slot to take (#2509). A detection
-    /// guess needs the window's AX facts and is not asked.
-    private func awayFloats(_ away: AwayWindow) -> Bool {
-        if state.keepsFloating(away.id, pid: away.pid) { return true }
-        let app = AppRef(bundleID: away.appBundleID, name: away.appName)
-        return eventLoop.floatRules.matches(
-            app: app.listKey,
-            title: away.title
-        )
+    /// Why yours holds no slot to hand a row no verb can see — away
+    /// or minimized (#2884) — nil where it does: in a Space, out of
+    /// the pocket, and tiled, since a float holds no slot (#2509).
+    func partnerSlotBlock(_ partner: WindowID?) -> JumpSwapBlock? {
+        guard let partner, state.workspaces.space(of: partner) != nil,
+            !state.isPocketed(partner)
+        else { return .nothingHere }
+        if isEffectiveFloatForPlacement(partner) { return .yoursFloating }
+        return nil
+    }
+
+    /// Whether a window coming back floats on its arrival: a hand
+    /// float kept for it, or a float rule matching its app and the
+    /// title it left with. A float holds no slot to take (#2509).
+    /// A detection guess needs the window's AX facts and is asked
+    /// only at the arrival.
+    func arrivalFloats(
+        _ id: WindowID,
+        pid: pid_t,
+        app: AppRef,
+        title: String
+    ) -> Bool {
+        if state.keepsFloating(id, pid: pid) { return true }
+        return eventLoop.floatRules.matches(app: app.listKey, title: title)
     }
 
     /// The two moves: the hop first, then yours through the Desktop
@@ -173,7 +190,7 @@ extension KiwiCore {
             at: wallClock(),
             relocates: true,
             hopped: true,
-            slot: .init(holder: mine)
+            slot: .leftForDesktop(holder: mine)
         )
         onLog(
             "swap here: w\(away.id.raw) hops into space \(home.raw), "
