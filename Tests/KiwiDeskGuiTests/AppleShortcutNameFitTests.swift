@@ -8,7 +8,7 @@ import Testing
 /// (#3877): a name wider than the row's title column wraps
 /// instead of being cut. The names are the user's own, so the
 /// fixtures are long ones in several scripts, two sharing their
-/// start. Main-actor spend: three 2x renders per fixture.
+/// start. Main-actor spend: four 2x renders per fixture.
 @Suite("Apple Shortcuts picker names fit (#3877)")
 @MainActor
 struct AppleShortcutNameFitTests {
@@ -21,10 +21,10 @@ struct AppleShortcutNameFitTests {
         - 2 * AppleShortcutPickerButton.inset
         - 2 * AppleShortcutPickerButton.rowInset
 
-    /// The title's column: the row less the check and the stack's
-    /// two gaps around the title (no glyph here).
-    private static let titleWidth =
-        rowWidth - Face.checkWidth - 2 * Face.gap
+    private static let titleWidth = Face.titleWidth(
+        in: rowWidth,
+        glyph: nil
+    )
 
     private static let names = [
         "Morgenroutine: Fokus einschalten, Musik starten und "
@@ -90,14 +90,14 @@ struct AppleShortcutNameFitTests {
         )
     }
 
-    /// What would cut a name at the call site, which the render of
-    /// the face alone cannot see. The walker reads `func`s only, so
-    /// a cap on `list`'s stack (a `var`) is review's.
+    /// What would cut a name at the call site or in the list above
+    /// the face, which the render of the face alone cannot see. A
+    /// cap set higher still (`popover`, `body`) is review's.
     private static let cuts = ["lineLimit(", "truncationMode("]
 
     @Test("a row draws the wrapping face")
     func rowTakesTheFace() throws {
-        for function in ["row", "label"] {
+        for function in ["row", "list", "label"] {
             let source = try SourceScan.functionBody(
                 of: function,
                 in: "AppleShortcutPickerButton.swift",

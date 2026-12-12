@@ -2374,9 +2374,11 @@ Its action picker takes the opposite line: a
 row's name wraps in the fixed popover, never truncates, drawn
 through `SequenceActionRowLabel` (#3856,
 `SequenceActionNameFitTests` ▸ `longNamesWrap`, `rowsTakeTheFace`).
-The Apple Shortcuts picker's rows draw the same face, since a
-user's Shortcut names can share their start (#3877,
-`AppleShortcutNameFitTests` ▸ `longNamesWrap`, `rowTakesTheFace`).
+A fixed-width picker over names wraps a row's name through that
+face, never truncates it, and a new such picker joins a fit suite
+of its own: the Apple Shortcuts picker's is
+`AppleShortcutNameFitTests` ▸ `longNamesWrap`, `rowTakesTheFace`
+(#3877).
 
 **A list of `ShortcutRowView`s takes its columns from
 `ShortcutPanelColumns`, applied once over the whole list** (#3380,
@@ -2406,7 +2408,8 @@ field.
 `AppleShortcutAction.isAppRow`, and one meaning "a shortcut row"
 `AppleShortcutAction.isRow`, never the kind alone**
 (`ApplicationKindReaderCensusTests`, whose register a new
-comparison joins with its reason).
+comparison joins with its reason). Its picker's rows wrap a long
+name, by the fixed-width picker line above (#3877).
 
 **An app's Pocket key row is read through
 `PocketAppLuaArg.bundleID(of:)` alone** — profiles.md ▸ *A verb

@@ -81,7 +81,7 @@ struct AppleShortcutPickerButton: View {
             .onSubmit {
                 if let first = shown.first { pick(first) }
             }
-            list
+            list()
             Divider()
             Text(AppleShortcutAction.conflictBlindSpot)
                 .font(.caption)
@@ -93,7 +93,7 @@ struct AppleShortcutPickerButton: View {
         .onAppear { searchFocused = true }
     }
 
-    @ViewBuilder private var list: some View {
+    @ViewBuilder private func list() -> some View {
         if library.names == nil, loading {
             Text(L("shortcuts.apple_shortcut.loading", "Reading shortcuts…"))
                 .font(.callout)
