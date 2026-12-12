@@ -1645,6 +1645,7 @@
   "lineups.gate.one_area": "阵容至少需要两个分区。请连接另一台显示器，或在%1$@中分割这台显示器。",
   "lineups.gate.same_screens": "KiwiDesk 无法区分相同的显示器，因此阵容在这里只能找到一个分区。",
   "lineups.group.not_connected": "仅在连接的显示器数量正好相同时使用。",
+  "lineups.group.unknown_count": "此描述文件还没有这个显示器数量的屏幕组合。",
   "lineups.rename.taken": "已存在名为“%1$@”的阵容。",
   "lineups.shortcuts_xref": "阵容的快捷键位于%1$@。",
   "lineups.title": "阵容",

@@ -1645,6 +1645,7 @@
   "lineups.gate.one_area": "陣容至少需要兩個分區。請連接另一個螢幕，或在%1$@中分割這個螢幕。",
   "lineups.gate.same_screens": "KiwiDesk 無法區分相同的螢幕，因此陣容在這裡只能找到一個分區。",
   "lineups.group.not_connected": "僅在連接的螢幕數量正好相同時使用。",
+  "lineups.group.unknown_count": "此描述檔還沒有這個螢幕數量的螢幕組態。",
   "lineups.rename.taken": "已有名為「%1$@」的陣容。",
   "lineups.shortcuts_xref": "陣容的快速鍵位於%1$@。",
   "lineups.title": "陣容",

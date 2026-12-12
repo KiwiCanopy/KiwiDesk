@@ -1645,6 +1645,7 @@
   "lineups.gate.one_area": "A lineup needs at least two areas. Connect another screen, or split this one in %1$@.",
   "lineups.gate.same_screens": "KiwiDesk can't tell identical screens apart, so a lineup finds only one area here.",
   "lineups.group.not_connected": "Used only with this many screens connected.",
+  "lineups.group.unknown_count": "This profile has no screen setup with this many screens yet.",
   "lineups.rename.taken": "A lineup named “%1$@” already exists.",
   "lineups.shortcuts_xref": "Shortcuts for your lineups are on %1$@.",
   "lineups.title": "Lineups",

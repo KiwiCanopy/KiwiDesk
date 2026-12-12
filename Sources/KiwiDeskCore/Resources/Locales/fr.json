@@ -1645,6 +1645,7 @@
   "lineups.gate.one_area": "Une composition nécessite au moins deux secteurs. Connectez un autre écran ou divisez celui-ci dans %1$@.",
   "lineups.gate.same_screens": "KiwiDesk ne peut pas distinguer des écrans identiques, une composition ne trouve donc qu'un seul secteur ici.",
   "lineups.group.not_connected": "Uniquement avec exactement ce nombre d'écrans connectés.",
+  "lineups.group.unknown_count": "Ce profil n'a pas encore de configuration à ce nombre d'écrans.",
   "lineups.rename.taken": "Une composition nommée « %1$@ » existe déjà.",
   "lineups.shortcuts_xref": "Les raccourcis de vos compositions se trouvent dans %1$@.",
   "lineups.title": "Compositions",

@@ -1645,6 +1645,7 @@
   "lineups.gate.one_area": "Uma formação precisa de pelo menos duas áreas. Conecte outra tela ou divida esta em %1$@.",
   "lineups.gate.same_screens": "O KiwiDesk não consegue distinguir telas idênticas, então uma formação encontra só uma área aqui.",
   "lineups.group.not_connected": "Somente com exatamente este número de telas conectadas.",
+  "lineups.group.unknown_count": "Este perfil ainda não tem uma configuração com este número de telas.",
   "lineups.rename.taken": "Já existe uma formação chamada “%1$@”.",
   "lineups.shortcuts_xref": "Os atalhos das suas formações ficam em %1$@.",
   "lineups.title": "Formações",

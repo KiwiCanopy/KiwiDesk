@@ -1645,6 +1645,7 @@
   "lineups.gate.one_area": "ラインナップには少なくとも2つのエリアが必要です。別の画面を接続するか、%1$@でこの画面を分割してください。",
   "lineups.gate.same_screens": "KiwiDeskは同一の画面を区別できないため、ラインナップで使えるエリアはここでは1つだけです。",
   "lineups.group.not_connected": "画面の接続数がちょうどこの数のときだけ使われます。",
+  "lineups.group.unknown_count": "このプロファイルには、この画面数の画面構成がまだありません。",
   "lineups.rename.taken": "「%1$@」という名前のラインナップはすでに存在します。",
   "lineups.shortcuts_xref": "ラインナップのショートカットは%1$@にあります。",
   "lineups.title": "ラインナップ",
