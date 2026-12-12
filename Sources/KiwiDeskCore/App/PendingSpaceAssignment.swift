@@ -47,17 +47,22 @@ final class PendingSpaceAssignment {
     /// Names the Space `id` joins when it departs. `crossingFrom` is
     /// the frame to carry onto that Space's screen, where the Space
     /// lies off the window's screen on shared Desktops (#3048).
+    /// Returns the trade a name recorded before carried, which the
+    /// caller retires (#2884).
+    @discardableResult
     func record(
         _ id: WindowID,
         space: SpaceID,
         crossingFrom: CGRect? = nil,
         at now: Date = Date()
-    ) {
+    ) -> Trade? {
+        let displaced = pending[id]?.trade
         pending[id] = Entry(
             space: space,
             crossingFrom: crossingFrom,
             at: now
         )
+        return displaced
     }
 
     /// Attaches a KiwiHub swap's trade to `id`'s recorded name

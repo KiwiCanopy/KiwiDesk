@@ -1,18 +1,10 @@
 import Foundation
 
 /// KiwiHub's Swap here with a window on a hidden Desktop (#2884):
-/// the away window hops here into your slot, and yours leaves for
-/// that Desktop into the away window's Space and slot. The hop goes
-/// first, so a refusal at either step never strands yours on
-/// another Desktop: a refused hop moves nothing, and a refused
-/// Desktop move leaves a plain Move here. Each half is paid where
-/// the window becomes addressable — yours at its departure
-/// (`PendingSpaceAssignment`, #1150), the away window at its
-/// arrival (Move here's owed filing, #2883) — and the two windows
-/// trade their departure records whole, break provenance included.
-/// Where the Space remembered for the away window is yours, Spaces
-/// being shared across Desktops, the trade is a Desktop exchange
-/// with traded slots inside one Space.
+/// the away window hops into your slot, and yours leaves for its
+/// Desktop into its Space and slot, each half paid through the door
+/// that already pays it. Order and the record trade:
+/// design-decisions ▸ Swap here, *Amended* (#2884).
 extension KiwiCore {
     /// Why Swap here would not trade away `away` with `partner`,
     /// read now; nil where it trades. Your full-screen window
@@ -46,7 +38,7 @@ extension KiwiCore {
             let target = Self.desktopTarget(number: number, in: desktops),
             spaceLandingRefusal(theirs.raw, for: target) != nil
         {
-            return .otherDesktop(number)
+            return .otherScreen
         }
         // Yours joins their Space: a membership write (#1150).
         if stickyMoveBlock(partner, to: theirs) != nil {
@@ -101,6 +93,9 @@ extension KiwiCore {
     /// move verb. A refused hop puts the away window's record back
     /// and moves nothing; a refused Desktop move leaves the hop a
     /// plain Move here, the record retired as a hop retires it.
+    /// A trade no departure pays ends at the claim or an overwrite
+    /// (`retireTakenRecord`); one never claimed is the residue
+    /// docs/accepted-limitations.md names.
     private func tradeAway(
         _ away: AwayWindow,
         with mine: WindowID,
@@ -143,14 +138,14 @@ extension KiwiCore {
         )
         // A hidden target departs nothing inside the verb, so the
         // trade lands on the record before the claim reads it.
-        guard left.isSuccess,
-            pendingSpace.carry(
+        let carried =
+            left.isSuccess
+            && pendingSpace.carry(
                 .init(slot: traded, partner: away.id),
                 to: mine
             )
-        else {
-            state.restoreDepartureRecord(traded, of: away.id)
-            state.retireDepartureRecord(of: away.id)
+        guard carried else {
+            state.retireTakenRecord(traded)
             jump.owe(
                 away.id,
                 in: home,
@@ -158,12 +153,18 @@ extension KiwiCore {
                 relocates: true,
                 hopped: true
             )
+            // A Desktop shown meanwhile files yours at once: moved,
+            // but with no departure to trade at.
             onLog(
                 "swap here: w\(away.id.raw) hops into space "
-                    + "\(home.raw), w\(mine.raw) did not leave — "
-                    + (left.error ?? "no departure owed")
+                    + "\(home.raw), w\(mine.raw) "
+                    + (left.isSuccess
+                        ? "filed with no slot traded"
+                        : "did not leave — \(left.error ?? "")")
             )
-            cueWindowAction(.cannotSwapHiddenDesktop, on: mine)
+            if !left.isSuccess {
+                cueWindowAction(.cannotSwapHiddenDesktop, on: mine)
+            }
             return true
         }
         jump.owe(

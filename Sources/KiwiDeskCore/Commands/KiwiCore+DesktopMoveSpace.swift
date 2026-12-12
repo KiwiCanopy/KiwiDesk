@@ -23,11 +23,12 @@ extension KiwiCore {
         target: DesktopTarget
     ) {
         guard target.isCurrent else {
-            pendingSpace.record(
+            let displaced = pendingSpace.record(
                 window,
                 space: space,
                 crossingFrom: crossingBase(of: window, to: space, target)
             )
+            state.retireTakenRecord(displaced?.slot)
             onLog(
                 "move_to_desktop: w\(window.raw) will join space "
                     + "\(space.raw) when it departs"

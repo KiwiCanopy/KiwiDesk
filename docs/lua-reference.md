@@ -8598,7 +8598,8 @@ with the refusal sound where that is on.
 A window on another macOS Desktop swaps too: the window comes here
 into your place, and yours moves to that Desktop, into the Space
 and the place the window had there. It is refused when it floats or
-is in no Space, when yours floats, when its Space lays out on
+is in no Space, when yours floats, when either is sticky where it
+is, when its Space lays out on
 another screen than that Desktop's, and on a Mac where KiwiDesk
 cannot move windows between Desktops. Where yours cannot leave once
 the window is on its way, the window still comes here, as Move here

@@ -43,9 +43,11 @@ extension KiwiCore {
         let crossingBase = pendingSpace.crossingBase(of: id)
         let trade = pendingSpace.trade(of: id)
         var crossing: SpaceID?
+        var paid = false
         if let space = pendingSpace.claim(id),
             state.redirectDeparture(of: id, to: space, trade: trade)
         {
+            paid = true
             crossing = crossingBase == nil ? nil : space
             // Created at the claim, and only for a departure
             // the redirect took: the arrival's
@@ -57,6 +59,8 @@ extension KiwiCore {
                     + "under space \(space.raw)"
             )
         }
+        // A trade no departure paid ends its record (#2884).
+        if !paid { state.retireTakenRecord(trade?.slot) }
         let spaces = NativeSpaces.allSpaces()
         let presence = eagerDeparturePresence(
             of: id,

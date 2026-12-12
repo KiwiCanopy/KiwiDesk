@@ -166,8 +166,9 @@ struct CoreLocalizationBoundaryTests {
         // swap verbs' per-state refusals (#2885), Move here's
         // full-screen one, a full-screen window's Desktop move
         // (#2888), a screen move onto a full-screen screen
-        // (#3117) and a full-screen window's Space move (#3119).
-        "Commands/WindowActionRefusal.swift": 21,
+        // (#3117), a full-screen window's Space move (#3119) and
+        // a swap whose Space lies on another screen (#2884).
+        "Commands/WindowActionRefusal.swift": 22,
         // KiwiVision's out-of-reach pill (#2103 ruling 16) and a lens
         // notice (#3122), one frame for an app named and one for
         // an app only its id names (#3276).

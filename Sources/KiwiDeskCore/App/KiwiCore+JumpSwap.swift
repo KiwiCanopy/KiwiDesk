@@ -82,9 +82,11 @@ extension KiwiCore {
         switch swapRefusal(target, on: area) {
         case .hiddenApp: .cannotSwapHiddenApp
         case .minimized: .cannotSwapMinimized
-        // An away row's own blocks (#2884): a tracked row reaches
-        // the verb, which cues its own.
+        // An away row's blocks (#2884), and the `yours` side of a
+        // hidden-app or minimized row; a tracked row reaches the
+        // verb, which cues its own.
         case .otherDesktop, .sticky: .cannotSwapHiddenDesktop
+        case .otherScreen: .cannotSwapAcrossScreens
         case .unfiled: .cannotSwapUnfiled
         case .floating, .yoursFloating: .cannotSwapFloating
         case .nothingHere: .nothingHereToSwap

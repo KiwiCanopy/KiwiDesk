@@ -102,65 +102,6 @@ extension StateCoordinator {
             workspaces[space]?.handOffTarget(of: id)
     }
 
-    /// Re-files a departure the destroy fold just recorded under
-    /// the Space an explicit Desktop-move target named (#1150).
-    /// It writes `rememberedSpaces` outside a fold, and is safe as
-    /// one because it runs in the same synchronous arm as that
-    /// fold, before any reader:
-    /// `forgetGoneWindow` reads nothing of it, and the away
-    /// ledger files the NATIVE Space.
-    /// The `.departed` memory takes the name and the slot record
-    /// is retired, a rank meaning something only in the Space it
-    /// was taken in; rankless, the create fold's spawn placement
-    /// is the authority for where the return lands, and the away
-    /// merge (`withAwayMembers`) previews it LAST, which may
-    /// differ. A KiwiHub swap's `trade` exchanges records instead
-    /// (#2884): the window's own record passes to the partner while
-    /// the partner is still away and remembered in the Space it
-    /// left, so the partner returns into its slot, break included,
-    /// and the window takes the partner's record from the named
-    /// Space. False, and a no-op, for anything but a `.departed`
-    /// record — a minimize, a close, a `.restored` filing.
-    @discardableResult
-    mutating func redirectDeparture(
-        of id: WindowID,
-        to space: SpaceID,
-        trade: PendingSpaceAssignment.Trade? = nil
-    ) -> Bool {
-        guard case .departed(let left)? = rememberedSpaces[id] else {
-            return false
-        }
-        rememberedSpaces[id] = .departed(space)
-        if let partner = trade?.partner, windows[partner] == nil,
-            rememberedSpaces[partner]?.space == left,
-            let own = departedSlots.removeValue(forKey: id)
-        {
-            departedSlots[partner] = own
-        } else {
-            retireDepartureRecord(of: id)
-        }
-        if let slot = trade?.slot { departedSlots[id] = slot }
-        return true
-    }
-
-    /// Takes `id`'s departure record out WITHOUT promoting its
-    /// holder: a KiwiHub swap hands it whole to the window taking
-    /// the slot (#2884), or gives it back through
-    /// `restoreDepartureRecord`.
-    mutating func takeDepartureRecord(
-        of id: WindowID
-    ) -> DepartedSlot? {
-        departedSlots.removeValue(forKey: id)
-    }
-
-    /// Puts back a record `takeDepartureRecord` took.
-    mutating func restoreDepartureRecord(
-        _ slot: DepartedSlot?,
-        of id: WindowID
-    ) {
-        if let slot { departedSlots[id] = slot }
-    }
-
     /// Re-points an AWAY window's remembered Space at the one the
     /// incoming profile records for it (#1248) — or at the Space a
     /// `gather` hop brings it into (#1510), whose arrival carries
@@ -224,6 +165,12 @@ extension StateCoordinator {
     mutating func promoteHandedSuccessor(of id: WindowID) {
         guard let holder = departedSlots[id]?.handedTo else { return }
         departedSlots[id]?.handedTo = nil
+        promoteHandedBreak(heldBy: holder)
+    }
+
+    /// The holder's half of the promotion: live, in its Space;
+    /// away, on its own record.
+    mutating func promoteHandedBreak(heldBy holder: WindowID) {
         if windows[holder] != nil,
             let space = workspaces.space(of: holder)
         {

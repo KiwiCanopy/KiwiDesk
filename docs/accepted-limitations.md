@@ -762,15 +762,20 @@ re-applied; a Desktop bound to another profile loads that profile
 after, so on that Desktop the screen shows the other profile's value.
 
 :::unreleased
-A **KiwiHub swap with a window on another macOS Desktop** can leave
-both windows on that Desktop when macOS accepts the move of that
-window and never performs it, since the window's arrival is the first
-proof it moved and yours has left by then
-([#2884](https://github.com/KiwiCanopy/KiwiDesk/issues/2884)). It
-also hands yours away for a window that then floats where KiwiDesk
-would float that window on a guess about its size, which reads the
-window itself and cannot while it is on another Desktop; a float rule
-for its app refuses the swap. Show that Desktop and move the window
+A **KiwiHub swap with a window on another macOS Desktop** trades
+the two windows' places only when both moves land in time
+([#2884](https://github.com/KiwiCanopy/KiwiDesk/issues/2884)).
+Where macOS accepts the move of the window you picked and never
+performs it, both windows stay on that Desktop, since its arrival
+is the first proof it moved and yours has left by then. Where the
+window you picked arrives more than five seconds after the press
+and before yours leaves, it keeps the place macOS opened it at, and
+where yours never leaves, the place that window had in its own
+Space is not given on to the window behind it. The swap also hands
+yours away for a window that then floats where KiwiDesk would float
+that window on a guess about its size, which reads the window
+itself and cannot while it is on another Desktop; a float rule for
+its app refuses the swap. Show that Desktop and move the window
 back, or swap again.
 :::
 
