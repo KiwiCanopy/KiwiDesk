@@ -146,7 +146,13 @@ struct LineupsCardTests {
             model.lineupPlaces.reading(Fix.lineup("Nine", count: 9))
                 .knownCount
         )
-        #expect(LineupsCard.groupNote(9, in: model.lineupPlaces) != unknown)
+        let notConnected = L(
+            "lineups.group.not_connected",
+            "Used only with this many screens connected."
+        )
+        #expect(
+            LineupsCard.groupNote(9, in: model.lineupPlaces) == notConnected
+        )
         #expect(LineupsCard.groupNote(1, in: model.lineupPlaces) == nil)
         model.profileSummaries = [
             summary("Desk", [1, 2]), summary("Two", [2]),
@@ -195,6 +201,10 @@ struct LineupsCardTests {
             (
                 "Components/Lineups/LineupsCard.swift",
                 "ifletnote=Self.groupNote(count,in:places){Text(note)"
+            ),
+            (
+                "Components/Lineups/LineupsCard.swift",
+                "groupHeader(group.count,in:places)"
             ),
             // A deletion lands on the next row's name field, or on
             // Add Lineup (#816).
