@@ -901,7 +901,12 @@ holds the secondary-switch decision including its nil case.
   (`LineupBaselineTests`); a Settings edit of a cell or a focus
   goes through `Lineup.setCell` / `setFocus`, and a rename through
   `GuiConfig.renameLineup`, which its shortcuts and gestures follow
-  (`LineupCellWriterTests`, `LineupRenameTests`).
+  (`LineupCellWriterTests`, `LineupRenameTests`). A lineup's
+  `known_count` marks a count and never refuses one or gates its
+  showing (#3867 ruling): judge it against the profile whose
+  lineups the surface lists — Settings' edit target, Core's live
+  profile — and read no profile as nothing to mark
+  (`LineupsCardTests`, `LineupCommandTests`).
 - **Code renames freely; only a stored value needs a crossing
   (#42).** Command names, Lua/CLI verbs and event names take no
   compatibility aliases or deprecation layers — a retired verb

@@ -17,17 +17,23 @@ public struct LineupReading: Equatable, Sendable {
     public let lineup: Lineup
     /// Whether the lineup is for the connected screen count.
     public let offered: Bool
+    /// Whether the profile judged against holds a screen setup with
+    /// the lineup's count (#3867): a mark, never a refusal, and no
+    /// gate on showing; the count gate is `offered`.
+    public let knownCount: Bool
     /// Every cell, in slot order.
     public let cells: [Cell]
 
     public init(
         lineup: Lineup,
         connectedCount: Int,
+        knows: (Int) -> Bool,
         slot: (SpaceID) -> ScreenSlotKey?,
         shown: (SpaceID) -> Bool
     ) {
         self.lineup = lineup
         offered = lineup.count == connectedCount
+        knownCount = knows(lineup.count)
         cells = lineup.cells.sorted { $0.key < $1.key }.map {
             Cell(
                 slot: $0.key,
@@ -77,6 +83,7 @@ public struct LineupReading: Equatable, Sendable {
             "icon": lineup.icon.map(JSONValue.string) ?? .null,
             "screen_count": .number(Double(lineup.count)),
             "offered": .bool(offered),
+            "known_count": .bool(knownCount),
             "fully_shown": .bool(fullyShown),
             "partly_shown": .bool(partlyShown),
             // Each cell's reading beside the map.

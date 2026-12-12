@@ -208,6 +208,59 @@ struct LineupCommandTests {
         #expect(dock.cells.allSatisfy { !$0.live })
     }
 
+    @Test("with no profile live, no count is marked")
+    func noProfileMarksNothing() throws {
+        let (core, _) = makeCore()
+        #expect(define(core, "Nine", ["9/1": "1"]).isSuccess)
+        let nine = try #require(core.lineupReadings.first)
+        #expect(nine.knownCount)
+        guard case .array(let list)? = reading(core)["lineups"],
+            case .object(let json)? = list.first
+        else {
+            Issue.record("no lineups")
+            return
+        }
+        #expect(json["known_count"] == .bool(true))
+    }
+
+    @Test("a count the live profile has no setup for is marked")
+    func knownCountFromProfile() throws {
+        let (core, areas) = makeCore()
+        let keys = slots(core, areas)
+        try #require(keys.count == 2)
+        try core.profiles.save(
+            Profile(
+                name: "Dual",
+                monitorSets: [MonitorSet(monitors: ["A:1x1", "B:1x1"])],
+                spaceModes: ["1": .bsp],
+                settings: TilingSettings(),
+                savedAt: Date(timeIntervalSince1970: 1_780_000_000)
+            )
+        )
+        // Accepted, never refused (#3867 ruling).
+        #expect(define(core, "Nine", ["9/1": "1"]).isSuccess)
+        _ = define(core, "Dock", ["2/1": "1", "2/2": "2"])
+        _ = define(core, "Here", [keys[0]: "1", keys[1]: "2"])
+        let byName = Dictionary(
+            uniqueKeysWithValues: core.lineupReadings.map {
+                ($0.lineup.name, $0)
+            }
+        )
+        #expect(byName["Nine"]?.knownCount == false)
+        #expect(byName["Dock"]?.knownCount == true)
+        #expect(byName["Dock"]?.offered == false)
+        // Offered, yet Dual holds no one-screen setup.
+        #expect(byName["Here"]?.offered == true)
+        #expect(byName["Here"]?.knownCount == false)
+        guard case .array(let list)? = reading(core)["lineups"],
+            case .object(let nine)? = list.first
+        else {
+            Issue.record("no lineups")
+            return
+        }
+        #expect(nine["known_count"] == .bool(false))
+    }
+
     @Test("list_monitors names each area's full slot")
     func monitorsCarrySlot() throws {
         let (core, areas) = makeCore()

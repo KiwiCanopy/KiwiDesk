@@ -1645,6 +1645,7 @@
   "lineups.gate.one_area": "Una formazione richiede almeno due aree. Collega un altro schermo o dividi questo in %1$@.",
   "lineups.gate.same_screens": "KiwiDesk non può distinguere schermi identici, quindi una formazione trova qui una sola area.",
   "lineups.group.not_connected": "Solo con esattamente questo numero di schermi collegati.",
+  "lineups.group.unknown_count": "Questo profilo non ha ancora una configurazione con questo numero di schermi.",
   "lineups.rename.taken": "Esiste già una formazione chiamata «%1$@».",
   "lineups.shortcuts_xref": "Le scorciatoie per le tue formazioni si trovano in %1$@.",
   "lineups.title": "Formazioni",

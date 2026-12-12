@@ -39,7 +39,7 @@ struct LineupsCard: View {
                 Self.groups(model.listedLineups, connected: places.count),
                 id: \.count
             ) { group in
-                groupHeader(group.count, connected: places.count)
+                groupHeader(group.count, in: places)
                 ForEach(group.lineups, id: \.name) { lineup in
                     LineupRow(
                         model: model,
@@ -82,24 +82,39 @@ struct LineupsCard: View {
             .map { CountGroup(count: $0.key, lineups: $0.value) }
     }
 
-    private func groupHeader(_ count: Int, connected: Int) -> some View {
+    private func groupHeader(
+        _ count: Int,
+        in places: LineupPlaces
+    ) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(screensPhrase(count))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(SettingsTheme.ink)
                 .accessibilityAddTraits(.isHeader)
-            if count != connected {
-                Text(
-                    L(
-                        "lineups.group.not_connected",
-                        "Used only with this many screens connected."
-                    )
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            if let note = Self.groupNote(count, in: places) {
+                Text(note)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.top, 4)
+    }
+
+    /// The line under a count's heading: no screen setup with that
+    /// count yet (#3867), else not the connected count; else none.
+    static func groupNote(_ count: Int, in places: LineupPlaces) -> String? {
+        if !places.knows(count: count) {
+            return L(
+                "lineups.group.unknown_count",
+                "This profile has no screen setup with this many screens "
+                    + "yet."
+            )
+        }
+        guard count != places.count else { return nil }
+        return L(
+            "lineups.group.not_connected",
+            "Used only with this many screens connected."
+        )
     }
 
     @ViewBuilder private func addRow(
