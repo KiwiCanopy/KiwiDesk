@@ -1043,10 +1043,13 @@ editing here:
   ranks order the restored row and then the carried list and
   carry no break provenance or hand-off link, so
   `forgetRestoredFiling` retires one with nothing to promote
-  (#2907; the residue is `docs/accepted-limitations.md`'s); a
-  carried window the start already tracks is seated at its slot,
-  and `remember` retires any older slot, so no other `.restored`
-  filing inherits one (#3879, `RestartRowOrderTests`) — and the
+  (#2907; the residue is `docs/accepted-limitations.md`'s).
+  Write a `.restored` filing only through `remember` or
+  `refileAway`, which retire any older slot,
+  `renameRememberedSpace` being the one carry that keeps its
+  rank, so no `.restored` filing inherits a slot no restart gave
+  it (#3879, `RestartRowOrderTests`,
+  `CrossSessionSeamTests` ▸ `restoredHasThreeWriters`) — and the
   fold re-inserts a `.departed` return, and a `.restored` filing
   the restart ranked, by RANK against the members already back,
   a departure counting both as siblings — never at the index,

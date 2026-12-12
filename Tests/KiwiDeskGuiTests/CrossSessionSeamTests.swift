@@ -81,6 +81,16 @@ struct CrossSessionSeamTests {
         #expect(stamp.lowerBound < move.lowerBound)
     }
 
+    /// A `.restored` filing ranks into its slot at arrival
+    /// (#3879), so it is written only where its slot is decided:
+    /// `remember` and `refileAway`, which retire any older one,
+    /// and the rename, which carries its own.
+    @Test("a restored filing has three writers")
+    func restoredHasThreeWriters() throws {
+        let found = try counts(of: "] = .restored(")
+        #expect(found == ["StateCoordinator+SpaceMemory.swift": 3])
+    }
+
     /// The cross-session title pass, a titled rule's late match
     /// (#3341) and the boot tail's own windows (#3840) file a
     /// window the user has not filed, so none stamps a user filing.

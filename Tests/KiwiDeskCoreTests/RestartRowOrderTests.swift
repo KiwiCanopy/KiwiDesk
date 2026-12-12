@@ -76,9 +76,8 @@ struct RestartRowOrderTests {
         var next = freshDesk()
         next.adopt(try shownCapture())
         for id in row.dropFirst() { arrive(id, in: &next) }
-        next.rememberDepartedSlot(of: row[3], in: space)
-        next.workspaces.remove(row[3])
-        next.rememberedSpaces[row[3]] = .departed(space)
+        next.apply(.windowDestroyed(row[3], wasMinimized: false))
+        #expect(next.rememberedSpaces[row[3]] == .departed(space))
         arrive(row[0], in: &next)
         arrive(row[3], in: &next)
         #expect(members(next) == row)
@@ -101,6 +100,56 @@ struct RestartRowOrderTests {
         }
         next.adopt(snapshot)
         #expect(members(next) == row)
+        // Its next departure returns it to the same place.
+        let ranks = row.map { next.departedSlots[$0]?.rank }
+        #expect(ranks == Array(row.indices))
+    }
+
+    /// A carried window the scan filed into another Space stays
+    /// there: seating orders a Space, it moves nothing across.
+    @Test("a carried window the scan filed elsewhere stays there")
+    func trackedPendingElsewhereStays() throws {
+        var desk = freshDesk()
+        for (rank, id) in row.enumerated() {
+            desk.rememberedSpaces[id] = .departed(space)
+            desk.departedSlots[id] = .init(rank: rank)
+        }
+        let snapshot = try roundTrip(desk.snapshot())
+        var next = freshDesk()
+        for id in row { arrive(id, in: &next) }
+        next.workspaces.add(row[1], to: SpaceID(2))
+        next.adopt(snapshot)
+        #expect(next.workspaces.space(of: row[1]) == SpaceID(2))
+        #expect(members(next) == [row[0], row[2], row[3]])
+    }
+
+    /// A held Space's filings rank after the row the replay
+    /// restored there, as its capture listed them.
+    @Test("a held Space's filing ranks after the restored row")
+    func heldFilingRanksAfterTheRow() throws {
+        var next = freshDesk()
+        next.adopt(try shownCapture())
+        let held = WindowID(900_900)
+        next.refilePending([held], in: space)
+        arrive(held, in: &next)
+        for id in row { arrive(id, in: &next) }
+        #expect(members(next) == row + [held])
+    }
+
+    /// A wake replays a capture taken before the sleep: a window
+    /// that departed since keeps its departure record whole, so
+    /// its break hand-off stays revocable.
+    @Test("a wake keeps a departure newer than its capture")
+    func wakeKeepsTheDeparture() throws {
+        let capture = try shownCapture()
+        var live = freshDesk()
+        for id in row { arrive(id, in: &live) }
+        live.workspaces.withSpace(space) { $0.windows = row }
+        live.apply(.windowDestroyed(row[0], wasMinimized: false))
+        let record = try #require(live.departedSlots[row[0]])
+        live.adopt(capture.droppingPending())
+        #expect(live.rememberedSpaces[row[0]] == .departed(space))
+        #expect(live.departedSlots[row[0]] == record)
     }
 
     /// A slot that outlived its filing — a minimize keeps it — is

@@ -63,31 +63,44 @@ extension StateCoordinator {
     /// place in `ids` after `first` as its slot (#2907): a window
     /// the boot census finds on another Desktop resumes its
     /// departure through `resumeCarriedDeparture` and returns to
-    /// that slot.
+    /// that slot. With no `first`, the slots follow every slot the
+    /// Space already ranks, so a held Space's filings come after
+    /// its restored row (#3879).
     mutating func refilePending(
         _ ids: [WindowID],
         in space: SpaceID,
-        rankedFrom first: Int = 0
+        rankedFrom first: Int? = nil
     ) {
+        let first = first ?? nextSlotRank(in: space)
         for (offset, id) in ids.enumerated()
         where windows[id] == nil && rememberedSpaces[id] == nil {
             remember(id, in: space)
-            if departedSlots[id] == nil {
-                departedSlots[id] = DepartedSlot(rank: first + offset)
-            }
+            departedSlots[id] = DepartedSlot(rank: first + offset)
         }
     }
 
-    /// Seats each pending window the start already tracks at its
-    /// carried slot, after the row (#3879): the scan filed it in
-    /// its own order, which `refilePending`, skipping tracked
-    /// windows, would keep.
+    /// One past the highest slot ranked in `space`, by a member or
+    /// a filing; 0 for a Space with none.
+    func nextSlotRank(in space: SpaceID) -> Int {
+        let ranks = departedSlots.compactMap { id, slot in
+            workspaces.space(of: id) == space
+                || rememberedSpaces[id]?.space == space
+                ? slot.rank : nil
+        }
+        return (ranks.max() ?? -1) + 1
+    }
+
+    /// Seats each pending window the scan filed into `space` at
+    /// its carried slot, after the row (#3879): `refilePending`,
+    /// skipping tracked windows, keeps the scan's order. One the
+    /// scan filed elsewhere stays there.
     mutating func seatTrackedPending(
         _ ids: [WindowID],
         in space: SpaceID,
         after first: Int
     ) {
-        for (offset, id) in ids.enumerated() where windows[id] != nil {
+        for (offset, id) in ids.enumerated()
+        where workspaces.space(of: id) == space {
             workspaces.add(id, to: space)
             if departedSlots[id] == nil {
                 departedSlots[id] = DepartedSlot(rank: first + offset)

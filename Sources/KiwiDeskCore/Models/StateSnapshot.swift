@@ -269,6 +269,9 @@ extension StateCoordinator {
                 let id = WindowID(raw)
                 if windows[id] != nil {
                     workspaces.add(id, to: space)
+                } else if case .departed? = rememberedSpaces[id] {
+                    // A departure since a wake's capture is newer
+                    // than it, and keeps its record (#3879).
                 } else {
                     remember(id, in: space)
                 }
