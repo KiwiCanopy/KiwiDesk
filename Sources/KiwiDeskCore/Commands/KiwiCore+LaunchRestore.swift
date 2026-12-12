@@ -47,10 +47,10 @@ struct OpenOrFocusSeams {
 
     /// Minimizes one window through the element the event loop
     /// registered for it, nil where none is known; true where the
-    /// write took (#2884). No window-list walk: it runs beside an
-    /// arrival, not at a press.
-    var miniaturize: @MainActor (pid_t, WindowID, AXUIElement?) -> Bool =
-        { _, _, element in element.map(AXHelper.minimize) ?? false }
+    /// write took (#2884). The id names it to a test. No window-list
+    /// walk: it runs beside an arrival, not at a press.
+    var miniaturize: @MainActor (WindowID, AXUIElement?) -> Bool =
+        KiwiCore.writeMiniaturize
 
     /// Brings the app forward. Separate from the deminiaturize so
     /// a test can pin that the restore runs FIRST — the order is
@@ -206,6 +206,14 @@ extension KiwiCore {
             )
         else { return }
         AXHelper.unminimize(element)
+    }
+
+    /// The live `miniaturize`: no element, no write.
+    @MainActor
+    static func writeMiniaturize(_: WindowID, _ element: AXUIElement?)
+        -> Bool
+    {
+        element.map(AXHelper.minimize) ?? false
     }
 
     /// Restores one window of `pid` when the app has none up.

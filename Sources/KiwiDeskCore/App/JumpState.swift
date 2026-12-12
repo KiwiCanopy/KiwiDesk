@@ -32,8 +32,8 @@ final class JumpState {
         let relocates: Bool
         /// Move here's hop from another Desktop (#2770).
         let hopped: Bool
-        /// A KiwiHub swap's partner (#2884): the window that left
-        /// for the away window's Desktop, whose slot it takes.
+        /// A KiwiHub swap's partner (#2884): whose slot the arrival
+        /// takes, and how it gives it up (`SwapSlot`).
         let slot: SwapSlot?
     }
 
@@ -245,8 +245,8 @@ extension KiwiCore {
     }
 
     /// Seats `window` in its partner's slot while the partner is
-    /// still a member of `space`, the arrival's own retile laying
-    /// it out.
+    /// still a member of `space`; the caller lays it out (the
+    /// arrival's own retile, or the minimized trade's retile).
     func seat(
         _ window: WindowID,
         in space: SpaceID,

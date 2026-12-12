@@ -7,7 +7,8 @@ import Testing
 /// KiwiHub's Swap here with a minimized window (#2884 ▸ Ruling):
 /// the two trade states, and no outcome is a half-swap. Space 1
 /// holds 1 2 3 with 2 focused (yours); 7 was minimized from
-/// Space 2. `makeTestCore` runs the trade's second half at once.
+/// Space 2. `makeTestCore` runs the trade's second half at once;
+/// `tradesStates` queues it past the arrival handler, as live.
 @Suite("KiwiHub swap with a minimized window (#2884)", .serialized)
 @MainActor
 struct JumpSwapMinimizedTests {
@@ -36,7 +37,7 @@ struct JumpSwapMinimizedTests {
         core.openOrFocus.activate = { [calls] in
             calls.lines.append("activate \($0)")
         }
-        core.openOrFocus.miniaturize = { [calls] _, id, _ in
+        core.openOrFocus.miniaturize = { [calls] id, _ in
             calls.minimizes.append(id)
             return !calls.refuseMinimize
         }
@@ -56,6 +57,16 @@ struct JumpSwapMinimizedTests {
         )
         core.state.apply(.windowCreated(window))
         core.state.workspaces.add(WindowID(id), to: SpaceID(space))
+    }
+
+    private func track(
+        _ core: KiwiCore,
+        _ id: UInt32,
+        in space: String,
+        sticky: StickyScope
+    ) {
+        track(core, id, in: space)
+        core.state.windows.setSticky(WindowID(id), sticky)
     }
 
     private func minimize(_ core: KiwiCore, _ id: UInt32) {
@@ -92,6 +103,8 @@ struct JumpSwapMinimizedTests {
     func tradesStates() {
         let calls = Calls()
         let core = makeCore(calls)
+        var queued: [@MainActor () -> Void] = []
+        core.jump.afterArrival = { queued.append($0) }
         core.swapHere(.window(WindowID(7)))
         #expect(calls.lines.contains("restore 7"))
         #expect(calls.lines.contains("activate \(pid)"))
@@ -102,7 +115,16 @@ struct JumpSwapMinimizedTests {
         #expect(calls.minimizes.isEmpty)
         #expect(members(core, "1") == [1, 2, 3])
         arrive(core, 7)
+        // The second half waits for the arrival handler to end.
+        #expect(calls.minimizes.isEmpty)
+        #expect(queued.count == 1)
+        queued.forEach { $0() }
         #expect(calls.minimizes == [WindowID(2)])
+        #expect(members(core, "1") == [1, 7, 2, 3])
+        // The seat is a recorded step, laid out by its own retile.
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(members(core, "1") == [1, 2, 7, 3])
+        #expect(core.execute("redo_layout").isSuccess)
         #expect(members(core, "1") == [1, 7, 2, 3])
         // macOS reports yours minimized: the destroy fold files it.
         minimize(core, 2)
@@ -139,6 +161,20 @@ struct JumpSwapMinimizedTests {
         #expect(members(core, "1") == [1, 3, 7])
     }
 
+    @Test("yours moved to another Space meanwhile: nothing is written")
+    func holderMovedWritesNothing() {
+        let calls = Calls()
+        let core = makeCore(calls)
+        core.swapHere(.window(WindowID(7)))
+        core.state.workspaces.remove(WindowID(2))
+        core.state.workspaces.add(WindowID(2), to: "2")
+        arrive(core, 7)
+        #expect(calls.minimizes.isEmpty)
+        // Where the arrival placed it, never seated.
+        #expect(members(core, "1") == [1, 3, 7])
+        #expect(members(core, "2") == [2])
+    }
+
     @Test("an arrival past the bound trades nothing")
     func lateArrivalTradesNothing() {
         let calls = Calls()
@@ -165,16 +201,26 @@ struct JumpSwapMinimizedTests {
         #expect(members(core, "1") == [1, 7, 2, 3])
     }
 
-    @Test("an arrival that floats keeps yours")
-    func floatingArrivalKeepsYours() {
+    /// A float the detection guess catches at the arrival, or one
+    /// of yours floated meanwhile, holds no slot: re-checked when
+    /// the second half runs.
+    @Test(
+        "a float on either side at the arrival keeps yours",
+        arguments: [UInt32(7), UInt32(2)]
+    )
+    func floatAtArrivalKeepsYours(_ floated: UInt32) {
         let calls = Calls()
         let core = makeCore(calls)
+        var queued: [@MainActor () -> Void] = []
+        core.jump.afterArrival = { queued.append($0) }
         core.swapHere(.window(WindowID(7)))
-        core.state.windows.setFloating(WindowID(7), true)
-        let owed = core.jump.owed
-        core.tradeMinimized(WindowID(7), for: WindowID(2), in: "1")
-        #expect(owed?.slot == .minimizes(holder: WindowID(2)))
+        arrive(core, 7)
+        let before = members(core, "1")
+        core.state.windows.setFloating(WindowID(floated), true)
+        queued.forEach { $0() }
+        #expect(queued.count == 1)
         #expect(calls.minimizes.isEmpty)
+        #expect(members(core, "1") == before)
     }
 
     @Test("the row and the press refuse a floating window of yours")
@@ -185,6 +231,10 @@ struct JumpSwapMinimizedTests {
         #expect(
             core.swapRefusal(.window(WindowID(7))) == .yoursFloating
         )
+        let row = core.jumpEntries().first {
+            $0.target == .window(WindowID(7))
+        }
+        #expect(row?.swapBlock == .yoursFloating)
         core.swapHere(.window(WindowID(7)))
         #expect(!calls.lines.contains("restore 7"))
         #expect(core.jump.owed == nil)

@@ -778,11 +778,11 @@ itself and cannot while it is on another Desktop; a float rule for
 its app refuses the swap. Show that Desktop and move the window
 back, or swap again.
 
-A swap with a **minimized window** that comes back from the Dock
-more than five seconds after the press, or comes back floating,
-leaves yours where it is: the window comes back as Move here would
-bring it, and no minimize is sent. Minimize yours by hand, or swap
-again.
+A swap with a **minimized window** leaves yours where it is when
+the window comes back from the Dock more than five seconds after
+the press or floating, when yours left its Space or floats by then,
+or when yours refuses to minimize: the window comes back as Move
+here would bring it. Minimize yours by hand, or swap again.
 :::
 
 :::unreleased

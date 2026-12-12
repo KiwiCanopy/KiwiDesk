@@ -59,34 +59,27 @@ extension KiwiCore {
         )
     }
 
-    /// The trade's second half, after `window`'s arrival was filed
-    /// and its focus paid: `holder` is minimized, then `window` is
-    /// seated in its slot. Nothing is written unless both still
-    /// tile side by side in `space`, and nothing is seated unless
-    /// the minimize took.
+    /// The trade's second half, a main-queue turn after `window`'s
+    /// arrival was filed and its focus paid: `holder` is minimized,
+    /// then `window` is seated in its slot and the Space laid out.
+    /// Nothing is written unless both still tile side by side in
+    /// `space`, and nothing is seated unless the minimize took.
+    /// `holder` is the one the arrival named: a re-key in between
+    /// trades nothing, a plain Move here.
     func tradeMinimized(
         _ window: WindowID,
         for holder: WindowID,
         in space: SpaceID
     ) {
-        guard let members = state.workspaces[space]?.windows,
-            members.contains(window), members.contains(holder),
-            let held = state.windows[holder],
-            !isEffectiveFloatForPlacement(window),
-            !isEffectiveFloatForPlacement(holder)
-        else {
+        if let refusal = minimizedTradeRefusal(window, holder, space) {
             onLog(
                 "swap here: w\(window.raw) filed as a plain Move here — "
-                    + "w\(holder.raw) no longer beside it"
+                    + refusal
             )
             return
         }
         guard
-            openOrFocus.miniaturize(
-                held.pid,
-                holder,
-                eventLoop.element(for: holder)
-            )
+            openOrFocus.miniaturize(holder, eventLoop.element(for: holder))
         else {
             onLog(
                 "swap here: w\(window.raw) filed as a plain Move here — "
@@ -94,7 +87,33 @@ extension KiwiCore {
             )
             return
         }
-        seat(window, in: space, holder: holder)
+        recordingLayoutStep("swap_here") {
+            seat(window, in: space, holder: holder)
+            retile()
+        }
         onLog("swap here: w\(holder.raw) minimized")
+    }
+
+    /// Why the trade's second half writes nothing, nil where it
+    /// goes ahead; each reason logged apart for a device trace.
+    private func minimizedTradeRefusal(
+        _ window: WindowID,
+        _ holder: WindowID,
+        _ space: SpaceID
+    ) -> String? {
+        let members = state.workspaces[space]?.windows ?? []
+        if !members.contains(window) {
+            return "it landed outside space \(space.raw)"
+        }
+        if !members.contains(holder) || state.windows[holder] == nil {
+            return "w\(holder.raw) is no longer in space \(space.raw)"
+        }
+        if isEffectiveFloatForPlacement(window) {
+            return "it floats on its arrival"
+        }
+        if isEffectiveFloatForPlacement(holder) {
+            return "w\(holder.raw) floats"
+        }
+        return nil
     }
 }
