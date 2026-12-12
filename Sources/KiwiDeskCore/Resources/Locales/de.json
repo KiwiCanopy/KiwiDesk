@@ -3297,7 +3297,6 @@
   "window_action.refusal.cannot_swap_gone": "Dieses Fenster ist nicht mehr hier",
   "window_action.refusal.cannot_swap_hidden_app": "Das Fenster einer ausgeblendeten App kann nicht getauscht werden",
   "window_action.refusal.cannot_swap_hidden_desktop": "Ein Fenster auf einem ausgeblendeten Schreibtisch kann nicht getauscht werden",
-  "window_action.refusal.cannot_swap_minimized": "Ein minimiertes Fenster kann nicht getauscht werden",
   "window_action.refusal.cannot_swap_pocketed": "Ein Fenster in der Pocket kann nicht getauscht werden",
   "window_action.refusal.cannot_swap_unfiled": "Ein Fenster außerhalb aller Spaces kann nicht getauscht werden",
   "window_action.refusal.no_close_button": "„%1$@“ hat keine Schließen-Taste",

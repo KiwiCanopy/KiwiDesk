@@ -777,6 +777,12 @@ that window on a guess about its size, which reads the window
 itself and cannot while it is on another Desktop; a float rule for
 its app refuses the swap. Show that Desktop and move the window
 back, or swap again.
+
+A swap with a **minimized window** that comes back from the Dock
+more than five seconds after the press, or comes back floating,
+leaves yours where it is: the window comes back as Move here would
+bring it, and no minimize is sent. Minimize yours by hand, or swap
+again.
 :::
 
 :::unreleased

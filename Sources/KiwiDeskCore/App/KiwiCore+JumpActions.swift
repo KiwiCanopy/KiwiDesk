@@ -58,7 +58,7 @@ extension KiwiCore {
             if let away = state.awayWindows[id] {
                 return moveAway(away, into: active)
             }
-            if let parked = minimized(id) {
+            if let parked = minimizedRecord(id) {
                 // Filed here at its arrival, wherever it lands.
                 enterMoveHereSpace(active)
                 jump.owe(id, in: active, at: wallClock(), relocates: true)
@@ -108,7 +108,7 @@ extension KiwiCore {
             }
             return
         }
-        if let parked = minimized(id) {
+        if let parked = minimizedRecord(id) {
             // An un-minimize is an open: the launch follow carries
             // the user to the Space it lands in (#1599).
             if let unminimized = AppRef(
@@ -125,12 +125,6 @@ extension KiwiCore {
             openOrFocus.deminiaturize(parked.pid, id)
             activateApp(parked.pid)
         }
-    }
-
-    private func minimized(
-        _ id: WindowID
-    ) -> StateCoordinator.MinimizedWindow? {
-        state.minimizeOrder.first { $0.id == id }
     }
 
     /// False where the bridge, the census or the switch refused.

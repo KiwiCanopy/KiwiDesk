@@ -17580,6 +17580,20 @@ Desktops, so the away window's Space can be yours: the same two
 moves then trade Desktops and slots in one Space. A float on either
 side is refused, as no slot is there to hand over.
 
+*Amended* (#2884, minimized): a swap with a minimized window trades
+states, by owner ruling: the minimized window comes back into your
+slot and yours is minimized, so your window ends in the row the
+user picked. The minimized window comes back through Move here's
+own un-minimize. Nothing is done to yours before that window
+arrives, because the un-minimize may never land. At the arrival,
+yours is minimized first and the arrival seated in its slot only
+once that write took: seating first and then failing to minimize
+would leave yours on screen without its slot, beside the newcomer,
+the half-swap the ruling forbids. The minimize runs after the
+arrival's own focus payment, off its handler, so the app that
+loses its key window is no longer the one the focus report races.
+The trade is the filing, paid whether or not the focus stands down.
+
 **The layout picker is a side of the ⌃⌥J panel, not a menu
 (#2229).** #762 made the picker a native menu because a menu
 brings arrows, type-select, Return, Escape and VoiceOver for free.

@@ -192,9 +192,9 @@ func makeTestCore(
     // presentation verdict reads (#1787): live, they hand every
     // fixture the host desk.
     core.frontStack = { [] }
-    // Jump to window's minimize-record check (#1875) reads every
-    // window id on the host otherwise.
+    // Jump's host-id read (#1875); a minimized swap (#2884) at once.
     core.jump.knownWindows = { nil }
+    core.jump.afterArrival = { $0() }
     core.tiler.allScreenFrames = { [] }
     core.tiler.applier.separateSpaces = { false }
     // Same class, fifth time (#933): the own-key-window seam

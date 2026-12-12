@@ -175,7 +175,6 @@ public enum JumpSwapBlock: Sendable, Equatable {
     case pocketed
     /// Tracked in no Space, so it holds no slot to trade.
     case unfiled
-    case minimized
     case hiddenApp
     /// Up on another macOS Desktop, by its Mission Control number.
     case otherDesktop(Int?)

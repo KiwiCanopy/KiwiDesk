@@ -180,6 +180,8 @@ func makeTestCore(
     // Jump to window's minimize-record check (#1875) reads every
     // window id on the host otherwise.
     core.jump.knownWindows = { nil }
+    // A minimized swap's second half (#2884) runs at once.
+    core.jump.afterArrival = { $0() }
     core.tiler.allScreenFrames = { [] }
     core.tiler.applier.separateSpaces = { false }
     // Same class, fifth time (#933): the own-key-window seam

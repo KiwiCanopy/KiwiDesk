@@ -694,7 +694,13 @@ editing here:
   to the hop while it is still away, so its arrival fold returns
   it into your slot; an arrival ahead of your departure is seated
   through `Space.seat` on that debt (`JumpState.SwapSlot`)
-  (`JumpSwapAwayTests`, `PendingSpaceSeamTests`). The hidden-app Move here never takes that
+  (`JumpSwapAwayTests`, `PendingSpaceSeamTests`). Its swap with a
+  minimized window rides Move here's un-minimize the same way and
+  writes nothing to yours before the arrival; at the arrival, after
+  the focus payment and off the handler (`JumpState.afterArrival`),
+  yours is minimized first and the arrival seated only once that
+  write took, so a refused minimize leaves a plain Move here, never
+  yours without its slot (`JumpSwapMinimizedTests`). The hidden-app Move here never takes that
   split: its window is named by the app's first honored focus
   report, not by a dispatch, so a press or a commanded focus
   since stands it down whole (`JumpHiddenAppTests` ▸

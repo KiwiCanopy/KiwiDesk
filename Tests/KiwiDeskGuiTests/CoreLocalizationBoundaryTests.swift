@@ -172,7 +172,7 @@ struct CoreLocalizationBoundaryTests {
         // (#3117), a full-screen window's Space move (#3119), a
         // swap whose Space lies on another screen (#2884) and a
         // cell plate's minimize button refused (#3854).
-        "Commands/WindowActionRefusal.swift": 23,
+        "Commands/WindowActionRefusal.swift": 22,
         // KiwiVision's out-of-reach pill (#2103 ruling 16) and a lens
         // notice (#3122), one frame for an app named and one for
         // an app only its id names (#3276).

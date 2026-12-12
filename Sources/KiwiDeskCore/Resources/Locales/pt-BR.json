@@ -3297,7 +3297,6 @@
   "window_action.refusal.cannot_swap_gone": "Essa janela não está mais aqui",
   "window_action.refusal.cannot_swap_hidden_app": "A janela de um app oculto não pode ser trocada",
   "window_action.refusal.cannot_swap_hidden_desktop": "Uma janela em uma Mesa oculta não pode ser trocada",
-  "window_action.refusal.cannot_swap_minimized": "Uma janela minimizada não pode ser trocada",
   "window_action.refusal.cannot_swap_pocketed": "Uma janela no Pocket não pode ser trocada",
   "window_action.refusal.cannot_swap_unfiled": "Uma janela fora de qualquer espaço não pode ser trocada",
   "window_action.refusal.no_close_button": "“%1$@” não tem botão de fechar",

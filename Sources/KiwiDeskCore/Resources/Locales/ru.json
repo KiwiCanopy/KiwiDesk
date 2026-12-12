@@ -3297,7 +3297,6 @@
   "window_action.refusal.cannot_swap_gone": "Этого окна здесь больше нет",
   "window_action.refusal.cannot_swap_hidden_app": "Окно скрытого приложения нельзя поменять местами",
   "window_action.refusal.cannot_swap_hidden_desktop": "Окно на скрытом рабочем столе нельзя поменять местами",
-  "window_action.refusal.cannot_swap_minimized": "Свёрнутое окно нельзя поменять местами",
   "window_action.refusal.cannot_swap_pocketed": "Окно в Pocket нельзя поменять местами",
   "window_action.refusal.cannot_swap_unfiled": "Окно вне пространств нельзя поменять местами",
   "window_action.refusal.no_close_button": "У окна «%1$@» нет кнопки закрытия",

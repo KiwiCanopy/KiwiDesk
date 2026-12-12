@@ -45,6 +45,13 @@ struct OpenOrFocusSeams {
     var deminiaturize: @MainActor (pid_t, WindowID) -> Void =
         KiwiCore.writeDeminiaturize
 
+    /// Minimizes one window through the element the event loop
+    /// registered for it, nil where none is known; true where the
+    /// write took (#2884). No window-list walk: it runs beside an
+    /// arrival, not at a press.
+    var miniaturize: @MainActor (pid_t, WindowID, AXUIElement?) -> Bool =
+        { _, _, element in element.map(AXHelper.minimize) ?? false }
+
     /// Brings the app forward. Separate from the deminiaturize so
     /// a test can pin that the restore runs FIRST — the order is
     /// the difference between the app arriving with a window on

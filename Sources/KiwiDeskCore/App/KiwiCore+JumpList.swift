@@ -65,7 +65,7 @@ extension KiwiCore {
         let windows =
             trackedJumpEntries(here: here, hub: hub, partner: partner)
             + awayJumpEntries(here: here, hub: hub, partner: partner)
-            + minimizedJumpEntries(here: here, yours: yours)
+            + minimizedJumpEntries(here: here, partner: partner)
         let ordered = windows.enumerated().sorted { lhs, rhs in
             if lhs.element.tier != rhs.element.tier {
                 return lhs.element.tier < rhs.element.tier
@@ -231,7 +231,7 @@ extension KiwiCore {
     /// longer lists is left out. No reading keeps every record.
     private func minimizedJumpEntries(
         here: SpaceID?,
-        yours: JumpSwapBlock?
+        partner: WindowID?
     ) -> [JumpEntry] {
         let known = jump.knownWindows()
         return state.minimizeOrder.reversed().filter { record in
@@ -246,7 +246,7 @@ extension KiwiCore {
                 spaceIcon: nil,
                 status: .minimized,
                 movesHere: here != nil,
-                swapBlock: yours ?? .minimized,
+                swapBlock: minimizedSwapBlock(record, partner: partner),
                 isOtherApp: jumpIsOtherApp(
                     AppRef(bundleID: record.bundleID, name: record.app)
                 )

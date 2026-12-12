@@ -157,6 +157,19 @@ public enum AXHelper {
         } == .success
     }
 
+    /// Minimizes a window to the Dock (#2884); false where the app
+    /// refused the write.
+    @discardableResult
+    public static func minimize(_ element: AXUIElement) -> Bool {
+        WorkMeter.shared.ax {
+            AXUIElementSetAttributeValue(
+                element,
+                kAXMinimizedAttribute as CFString,
+                kCFBooleanTrue
+            )
+        } == .success
+    }
+
     /// True if window is in native fullscreen. Snapshot at
     /// track/reconcile only — never in the border or layout path
     /// (AGENTS.md §5).

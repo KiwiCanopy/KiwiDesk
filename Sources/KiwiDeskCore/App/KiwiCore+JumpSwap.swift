@@ -5,7 +5,8 @@ import Foundation
 /// "Your window" is the focus of the Space the panel's screen
 /// shows, as for Move here (#2791), else the global focus. A
 /// tracked row trades through the swap verbs, a row on a hidden
-/// Desktop through `swapAwayHere` (#2884); every refusal is cued.
+/// Desktop through `swapAwayHere` and a minimized one through
+/// `swapMinimizedHere` (#2884); every refusal is cued.
 extension KiwiCore {
     /// Swaps `target`'s window with yours through the public swap
     /// verbs, so a refusal is the verb's own and the change report
@@ -19,6 +20,12 @@ extension KiwiCore {
                 let away = state.awayWindows[id]
             {
                 swapAwayHere(away, on: area)
+                return
+            }
+            if case .window(let id) = target,
+                let record = minimizedRecord(id)
+            {
+                swapMinimizedHere(record, on: area)
                 return
             }
             guard case .window(let id) = target, state.windows[id] != nil
@@ -58,8 +65,8 @@ extension KiwiCore {
         jumpHereFocus(in: here) ?? focusedWindowID
     }
 
-    /// A row no verb can see — a hidden app, a minimized window, a
-    /// window on a hidden Desktop that cannot trade — cued on the
+    /// A row no verb can see — a hidden app, a window on a hidden
+    /// Desktop or a minimized one that cannot trade — cued on the
     /// focused window, where the user is looking.
     func refuseJumpSwap(
         _ target: JumpEntry.Target,
@@ -81,9 +88,7 @@ extension KiwiCore {
     ) -> WindowActionRefusal {
         switch swapRefusal(target, on: area) {
         case .hiddenApp: .cannotSwapHiddenApp
-        case .minimized: .cannotSwapMinimized
-        // An away row's blocks (#2884), and the `yours` side of a
-        // hidden-app or minimized row; a tracked row reaches the
+        // An away row's blocks (#2884); a tracked row reaches the
         // verb, which cues its own.
         case .otherDesktop, .sticky: .cannotSwapHiddenDesktop
         case .otherScreen: .cannotSwapAcrossScreens
@@ -101,6 +106,13 @@ extension KiwiCore {
         case nil, .pocketed, .yours, .yoursSticky:
             .cannotSwapGone
         }
+    }
+
+    /// The minimize record of `id`, nil where none is kept.
+    func minimizedRecord(
+        _ id: WindowID
+    ) -> StateCoordinator.MinimizedWindow? {
+        state.minimizeOrder.first { $0.id == id }
     }
 
     private func awayName(_ target: JumpEntry.Target) -> String {

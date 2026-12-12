@@ -3297,7 +3297,6 @@
   "window_action.refusal.cannot_swap_gone": "That window is no longer here",
   "window_action.refusal.cannot_swap_hidden_app": "A hidden app's window can't be swapped",
   "window_action.refusal.cannot_swap_hidden_desktop": "A window on a hidden Desktop can't be swapped",
-  "window_action.refusal.cannot_swap_minimized": "A minimized window can't be swapped",
   "window_action.refusal.cannot_swap_pocketed": "A pocketed window can't be swapped",
   "window_action.refusal.cannot_swap_unfiled": "A window in no Space can't be swapped",
   "window_action.refusal.no_close_button": "“%1$@” has no close button",

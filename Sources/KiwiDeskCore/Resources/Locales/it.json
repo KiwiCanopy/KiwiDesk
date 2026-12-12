@@ -3297,7 +3297,6 @@
   "window_action.refusal.cannot_swap_gone": "Quella finestra non è più qui",
   "window_action.refusal.cannot_swap_hidden_app": "La finestra di un'app nascosta non può essere scambiata",
   "window_action.refusal.cannot_swap_hidden_desktop": "Una finestra su una Scrivania nascosta non può essere scambiata",
-  "window_action.refusal.cannot_swap_minimized": "Una finestra ridotta non può essere scambiata",
   "window_action.refusal.cannot_swap_pocketed": "Una finestra nella Pocket non può essere scambiata",
   "window_action.refusal.cannot_swap_unfiled": "Una finestra fuori da ogni spazio non può essere scambiata",
   "window_action.refusal.no_close_button": "«%1$@» non ha il pulsante di chiusura",
