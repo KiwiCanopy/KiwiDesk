@@ -81,19 +81,19 @@ struct AppleShortcutPickerButton: View {
             .onSubmit {
                 if let first = shown.first { pick(first) }
             }
-            list
+            list()
             Divider()
             Text(AppleShortcutAction.conflictBlindSpot)
                 .font(.caption)
                 .foregroundStyle(SettingsTheme.ink3)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(12)
-        .frame(width: 300, height: 320)
+        .padding(Self.inset)
+        .frame(width: Self.width, height: 320)
         .onAppear { searchFocused = true }
     }
 
-    @ViewBuilder private var list: some View {
+    @ViewBuilder private func list() -> some View {
         if library.names == nil, loading {
             Text(L("shortcuts.apple_shortcut.loading", "Reading shortcuts…"))
                 .font(.callout)
@@ -136,23 +136,31 @@ struct AppleShortcutPickerButton: View {
         return Button {
             pick(name)
         } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "checkmark")
-                    .font(.caption.weight(.semibold))
-                    .opacity(picked ? 1 : 0)
-                    .frame(width: 12)
-                    .accessibilityHidden(true)
-                Text(name).lineLimit(1)
-                Spacer(minLength: 0)
-            }
-            .contentShape(Rectangle())
-            .padding(.vertical, 3)
-            .padding(.horizontal, 4)
+            Self.label(name, picked: picked)
+                .contentShape(Rectangle())
+                .padding(.vertical, 3)
+                .padding(.horizontal, Self.rowInset)
         }
         .buttonStyle(.plain)
         .rowHoverHighlight()
         .accessibilityAddTraits(picked ? .isSelected : [])
     }
+
+    /// A row's face: the action picker's, with no glyph. A user's
+    /// long name wraps, since two cut short can read alike (#3877).
+    static func label(_ name: String, picked: Bool) -> some View {
+        SequenceActionRowLabel(
+            title: AttributedString(name),
+            picked: picked
+        ) {
+            EmptyView()
+        }
+    }
+
+    /// The popover's width, its padding, and a row's own.
+    static let width: CGFloat = 300
+    static let inset: CGFloat = 12
+    static let rowInset: CGFloat = 4
 
     private func pick(_ name: String) {
         showing = false

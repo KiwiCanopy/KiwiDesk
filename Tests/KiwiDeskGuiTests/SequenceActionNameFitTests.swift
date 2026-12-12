@@ -21,11 +21,10 @@ struct SequenceActionNameFitTests {
         SequenceActionMenu.width - 2 * SequenceActionMenu.inset
         - 2 * SequenceActionMenu.rowInset
 
-    /// The title's column: the row less the check, the glyph and
-    /// the stack's three gaps around them and the spacer.
-    private static let titleWidth =
-        rowWidth - Face.checkWidth - ShortcutGlyphView.rowSide
-        - 3 * Face.gap
+    private static let titleWidth = Face.titleWidth(
+        in: rowWidth,
+        glyph: ShortcutGlyphView.rowSide
+    )
 
     private func catalogueLabels() -> [String] {
         let expander = ShortcutsFamilyRows(
