@@ -13,9 +13,10 @@
 # tour, stops the running KiwiDesk by its own bundle path, and opens
 # <bundle.app> with KIWIDESK_HOME=<root>; the desk replaces the
 # running instance (MachineLocation.lockPath says why). `down` quits the test
-# instance, closes every TextEdit window opened since `up`, deletes
-# the root and the defaults suite, and reopens the KiwiDesk that was
-# running. Run `down` before the next `up`; one desk at a time.
+# instance, closes the TextEdit windows `windows` created and no
+# other (#3883), deletes the root and the defaults suite, and reopens
+# the KiwiDesk that was running. Run `down` before the next `up`;
+# one desk at a time.
 set -uo pipefail
 EXE="Contents/MacOS/KiwiDesk"
 HERE="$(cd "$(dirname "$0")/.." && pwd -P)"
@@ -67,10 +68,47 @@ seed_defaults() {  # $1 = bundle: skip the tour and What's New
     defaults write "$SUITE" updates.lastRunVersion -string "$version"
 }
 
-textedit_ids() {
+textedit_ids() {  # every TextEdit window id, one per line
     pgrep -xq TextEdit || return 0
     osascript -e 'tell application "TextEdit" to get id of every window' \
-        2>/dev/null | tr -d ' '
+        2>/dev/null | tr -d ' ' | tr ',' '\n' | grep .
+}
+
+# #3883: a TextEdit the desk launches restores no earlier document,
+# and only ids the desk created are ever closed.
+launch_textedit() {
+    pgrep -xq TextEdit && return 0
+    echo textedit.started=1 >> "$(root_dir)/state"
+    open -a TextEdit --args -ApplePersistenceIgnoreState YES
+    for _ in $(seq 50); do
+        osascript -e 'tell application "TextEdit" to count windows' \
+            >/dev/null 2>&1 && break
+        sleep 0.2
+    done
+    sleep 1
+    # Its own launch document is the desk's; an unmodified one only,
+    # so a restore that slipped through is never closed.
+    local id
+    for id in $(textedit_ids); do
+        [ "$(osascript -e "tell application \"TextEdit\" to get \
+modified of document of window id $id" 2>/dev/null)" = false ] \
+            && echo "textedit.created=$id" >> "$(root_dir)/state"
+    done
+}
+
+new_textedit_id() {  # make one document, print its window's id
+    osascript <<'EOF' 2>/dev/null
+tell application "TextEdit"
+    set before to id of every window
+    make new document
+    repeat 20 times
+        repeat with w in windows
+            if before does not contain (id of w) then return id of w
+        end repeat
+        delay 0.1
+    end repeat
+end tell
+EOF
 }
 
 case "${1:-}" in
@@ -91,9 +129,7 @@ up)
         "$ROOT/" || exit 1
     ROOT="$(cd "$ROOT" && pwd -P)"
     PREV="$(running)"
-    was=0; pgrep -xq TextEdit && was=1
-    printf 'prev=%s\nmine=%s\ntextedit.was=%s\ntextedit.ids=%s\n' \
-        "$PREV" "$MINE" "$was" "$(textedit_ids)" > "$ROOT/state"
+    printf 'prev=%s\nmine=%s\n' "$PREV" "$MINE" > "$ROOT/state"
     echo "$ROOT" > "$POINTER"
     [ -n "$PREV" ] && stop "$PREV"
     seed_defaults "$MINE"
@@ -108,19 +144,19 @@ up)
     ;;
 windows)
     [ -n "$(root_dir)" ] || die "no test desk is up"
-    want=$(( $(osascript -e 'tell application "TextEdit" to count windows' \
-        2>/dev/null || echo 0) + ${2:?count} ))
+    n=${2:?count}
+    launch_textedit
     osascript -e 'tell application "TextEdit" to activate' >/dev/null
     sleep 1
-    # Counted, not looped blind: a fresh TextEdit opens a document
-    # of its own at launch.
-    for _ in $(seq "$2"); do
-        have=$(osascript -e \
-            'tell application "TextEdit" to count windows')
-        [ "$have" -ge "$want" ] && break
-        osascript -e 'tell application "TextEdit" to make new document' \
-            >/dev/null
+    # Counted by the ids made here, never by the window total.
+    made=0
+    for _ in $(seq "$n"); do
+        id=$(new_textedit_id)
+        [ -n "$id" ] || die "TextEdit made no window"
+        echo "textedit.created=$id" >> "$(root_dir)/state"
+        made=$((made + 1))
     done
+    echo "opened $made TextEdit windows"
     ;;
 cli)
     [ -n "$(root_dir)" ] || die "no test desk is up"
@@ -131,14 +167,16 @@ down)
     ROOT="$(root_dir)"
     [ -n "$ROOT" ] || die "no test desk is up"
     stop "$(get mine)"
-    before=",$(get textedit.ids),"
-    for id in $(textedit_ids | tr ',' ' '); do
-        case "$before" in *",$id,"*) continue ;; esac
+    live=" $(textedit_ids | tr '\n' ' ') "
+    for id in $(get textedit.created); do
+        case "$live" in *" $id "*) ;; *) continue ;; esac
         osascript -e "tell application \"TextEdit\" to close \
 (window id $id) saving no" >/dev/null 2>&1
     done
-    # The desk started TextEdit, so it quits it.
-    if [ "$(get textedit.was)" = 0 ] && pgrep -xq TextEdit; then
+    # Quit only a TextEdit the desk launched, and only once no window
+    # the desk did not create remains.
+    if [ "$(get textedit.started)" = 1 ] && pgrep -xq TextEdit \
+        && [ -z "$(textedit_ids)" ]; then
         osascript -e 'tell application "TextEdit" to quit' \
             >/dev/null 2>&1
     fi
