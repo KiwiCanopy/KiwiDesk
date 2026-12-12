@@ -7,7 +7,13 @@ extension KiwiCore {
     /// Wires the plate overlay; called once from bootstrap.
     func wireCellPlates() {
         plateOverlay.onPick = { [weak self] id in
-            _ = self?.focusWindow(id, warp: false)
+            self?.openPlate(id)
+        }
+        eventLoop.sheetFocus.awaits = { [weak self] pid in
+            self?.awaitsPlateSheet(pid) ?? false
+        }
+        eventLoop.sheetFocus.onParent = { [weak self] id in
+            self?.openPlateUnderSheet(id)
         }
         plateOverlay.onButton = { [weak self] id, button in
             self?.pressPlateButton(id, button)
@@ -25,6 +31,31 @@ extension KiwiCore {
                 self.retile()
             }
         }
+    }
+
+    /// Opens a plated window as a click on its plate does.
+    func openPlate(_ id: WindowID) {
+        _ = focusWindow(id, warp: false)
+    }
+
+    /// Whether a window of `pid`'s carries a live close mark.
+    func awaitsPlateSheet(_ pid: pid_t) -> Bool {
+        tiler.livePlateCloses(now: wallClock()).contains {
+            state.windows[$0]?.pid == pid
+        }
+    }
+
+    /// Opens a window whose app put a sheet over it after
+    /// KiwiDesk pressed its close (#3876), spending the mark, and
+    /// only while its plate still stands; an app's own sheet, or
+    /// one over a window gone or shown, leaves the focus alone.
+    func openPlateUnderSheet(_ id: WindowID) {
+        guard tiler.takePlateClose(id, now: wallClock()),
+            state.windows[id] != nil,
+            tiler.standingPlates()[id] != nil
+        else { return }
+        onLog("sheet over plated w\(id.raw) — opening it")
+        openPlate(id)
     }
 
     /// Whether the coming pass holds its plate changes for a play;

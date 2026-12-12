@@ -29,14 +29,15 @@ public final class EventLoop {
         _ in
     }
 
-    /// Fired when a transient filter drops a window mid-launch
-    /// (#675), queued in `pendingRetrack` for the core's one-shot
-    /// re-track (`scheduleTransientRetrack`).
+    /// A transient filter dropped a window mid-launch (#675), for
+    /// the core's one-shot re-track (`scheduleTransientRetrack`).
     var onTransientDrop: @MainActor () -> Void = {}
     /// Every activation, ahead of its reconciles (#1599).
     var onAppActivated: @MainActor (AppActivation) -> Void = { _ in }
     /// The focus command for an unhidden window (#2027).
     var onUnhideFocus: @MainActor (WindowID) -> Void = { _ in }
+    /// A sheet focused over a tracked window (#3876).
+    var sheetFocus = SheetFocus()
     /// #1157's notices: a pid joined an idle `pendingRemovalRecheck`
     /// (`scheduleRemovalRecheck`), and episodes ended re-listed.
     var onRemovalDistrust: @MainActor () -> Void = {}

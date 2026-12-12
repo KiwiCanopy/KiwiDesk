@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 
 /// The plate's cover-then-move (#3808): a window parks or unparks
 /// only while its plate covers it, so a slow app's jump never
@@ -34,6 +35,8 @@ extension TilingEngine {
         /// Where each window last stood open, never a held frame:
         /// the next pass keeps it there while its cell holds.
         var openAt: [WindowID: CGRect] = [:]
+        /// When KiwiDesk pressed each standing plate's close (#3876).
+        var closes: [WindowID: Date] = [:]
         var motions: [PlateMotion] = []
         var plays = false
     }
@@ -189,6 +192,7 @@ extension TilingEngine {
         plateLedger.issued[id] = nil
         plateLedger.cells[id] = nil
         plateLedger.openAt[id] = nil
+        plateLedger.closes[id] = nil
     }
 
     /// Forgets every plate record but `kept`'s: a window that left
@@ -204,6 +208,7 @@ extension TilingEngine {
         plateLedger.issued = plateLedger.issued.filter { keeps($0.key) }
         plateLedger.cells = plateLedger.cells.filter { keeps($0.key) }
         plateLedger.openAt = plateLedger.openAt.filter { keeps($0.key) }
+        plateLedger.closes = plateLedger.closes.filter { keeps($0.key) }
     }
 
     /// Moves `old`'s plate record to `new`.
@@ -216,6 +221,7 @@ extension TilingEngine {
         plateLedger.issued[new] = plateLedger.issued.removeValue(forKey: old)
         plateLedger.cells[new] = plateLedger.cells.removeValue(forKey: old)
         plateLedger.openAt[new] = plateLedger.openAt.removeValue(forKey: old)
+        plateLedger.closes[new] = plateLedger.closes.removeValue(forKey: old)
     }
 
     /// Whether a hold stands on `id`, which the #2758 take door

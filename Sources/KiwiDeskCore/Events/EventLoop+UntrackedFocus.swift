@@ -41,6 +41,15 @@ extension EventLoop {
                     + "flagged ignored panel"
             )
             onIgnoredPanelFocus(pid, bundleID)
+        } else if let element,
+            let parent = sheetParent(of: element, pid: pid)
+        {
+            onLog(
+                "\(channel): untracked w\(id.raw) "
+                    + "(\(bundleID ?? "?")) is a sheet "
+                    + "over w\(parent.raw)"
+            )
+            sheetFocus.onParent(parent)
         } else {
             // In NEITHER class: no #244 distrust arms, so the
             // app's dismissal re-report will be honored.
