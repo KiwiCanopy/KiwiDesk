@@ -19,7 +19,7 @@ public struct LineupReading: Equatable, Sendable {
     public let offered: Bool
     /// Whether the profile judged against holds a screen setup with
     /// the lineup's count (#3867): a mark, never a refusal, and no
-    /// gate on showing, which `offered` alone decides.
+    /// gate on showing; the count gate is `offered`.
     public let knownCount: Bool
     /// Every cell, in slot order.
     public let cells: [Cell]

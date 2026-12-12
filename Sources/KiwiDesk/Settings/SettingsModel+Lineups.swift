@@ -103,7 +103,8 @@ extension SettingsModel {
     }
 
     /// The counts of the profile whose lineups the card lists: the
-    /// edit target's draft, or under Lua the live profile's (#3867).
+    /// edit target's stored profile, or under Lua the live one's
+    /// (#3867).
     var lineupProfileCounts: Set<Int>? {
         let name = guiManaged ? editingProfile ?? activeProfile : activeProfile
         return profileSummaries.first { $0.name == name }?.counts
