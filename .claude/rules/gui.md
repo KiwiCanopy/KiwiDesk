@@ -2374,6 +2374,9 @@ Its action picker takes the opposite line: a
 row's name wraps in the fixed popover, never truncates, drawn
 through `SequenceActionRowLabel` (#3856,
 `SequenceActionNameFitTests` ▸ `longNamesWrap`, `rowsTakeTheFace`).
+The Apple Shortcuts picker's rows draw the same face, since a
+user's Shortcut names can share their start (#3877,
+`AppleShortcutNameFitTests` ▸ `longNamesWrap`, `rowTakesTheFace`).
 
 **A list of `ShortcutRowView`s takes its columns from
 `ShortcutPanelColumns`, applied once over the whole list** (#3380,
