@@ -1634,6 +1634,7 @@
   "lineups.cell.gone": "Not in this profile",
   "lineups.cell.moved": "Now on %1$@",
   "lineups.cell.none": "Not included",
+  "lineups.count.unknown": "No screen setup yet with this many screens: %1$d",
   "lineups.default_name": "Lineup %1$d",
   "lineups.delete.help": "Delete Lineup",
   "lineups.empty": "No lineups yet. Show the Spaces you want together, then add one.",

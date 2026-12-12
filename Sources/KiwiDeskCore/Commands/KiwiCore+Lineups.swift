@@ -144,6 +144,7 @@ extension KiwiCore {
             LineupReading(
                 lineup: lineup,
                 connectedCount: liveScreenOrder.count,
+                knownCounts: profiles.currentScreenCounts ?? [],
                 slot: liveSlot(of:),
                 shown: shown.contains
             )

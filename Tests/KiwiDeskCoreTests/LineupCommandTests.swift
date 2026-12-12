@@ -208,6 +208,48 @@ struct LineupCommandTests {
         #expect(dock.cells.allSatisfy { !$0.live })
     }
 
+    @Test("a count no screen setup has is marked, not refused")
+    func unknownCountMarked() throws {
+        let (core, areas) = makeCore()
+        let keys = slots(core, areas)
+        try #require(keys.count == 2)
+        #expect(define(core, "Nine", ["9/1": "1"]).isSuccess)
+        _ = define(core, "Here", [keys[0]: "1", keys[1]: "2"])
+        let readings = core.lineupReadings
+        try #require(readings.count == 2)
+        #expect(!readings[0].knownCount)
+        // Offered is known even with no profile live.
+        #expect(readings[1].knownCount)
+        guard case .array(let list)? = reading(core)["lineups"],
+            case .object(let nine)? = list.first
+        else {
+            Issue.record("no lineups")
+            return
+        }
+        #expect(nine["known_count"] == .bool(false))
+    }
+
+    @Test("a count the live profile knows is known, not offered")
+    func knownCountFromProfile() throws {
+        let (core, _) = makeCore()
+        try core.profiles.save(
+            Profile(
+                name: "Dual",
+                monitorSets: [MonitorSet(monitors: ["A:1x1", "B:1x1"])],
+                spaceModes: ["1": .bsp],
+                settings: TilingSettings(),
+                savedAt: Date(timeIntervalSince1970: 1_780_000_000)
+            )
+        )
+        _ = define(core, "Dock", ["2/1": "1", "2/2": "2"])
+        _ = define(core, "Nine", ["9/1": "1"])
+        let readings = core.lineupReadings
+        try #require(readings.count == 2)
+        #expect(!readings[0].offered)
+        #expect(readings[0].knownCount)
+        #expect(!readings[1].knownCount)
+    }
+
     @Test("list_monitors names each area's full slot")
     func monitorsCarrySlot() throws {
         let (core, areas) = makeCore()

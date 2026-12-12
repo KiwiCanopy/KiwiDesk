@@ -1634,6 +1634,7 @@
   "lineups.cell.gone": "Non in questo profilo",
   "lineups.cell.moved": "Ora su %1$@",
   "lineups.cell.none": "Non incluso",
+  "lineups.count.unknown": "Ancora nessuna configurazione con così tanti schermi: %1$d",
   "lineups.default_name": "Formazione %1$d",
   "lineups.delete.help": "Elimina formazione",
   "lineups.empty": "Ancora nessuna formazione. Mostra gli spazi che vuoi insieme, poi aggiungine una.",

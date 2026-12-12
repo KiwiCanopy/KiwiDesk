@@ -1634,6 +1634,7 @@
   "lineups.cell.gone": "不在此描述檔中",
   "lineups.cell.moved": "現位於%1$@",
   "lineups.cell.none": "不包含",
+  "lineups.count.unknown": "還沒有這個螢幕數量的螢幕組態：%1$d",
   "lineups.default_name": "陣容 %1$d",
   "lineups.delete.help": "刪除陣容",
   "lineups.empty": "還沒有陣容。先顯示你想放在一起的空間，然後加入一個。",

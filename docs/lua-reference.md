@@ -439,6 +439,13 @@ empty table, an options value that is no table, an unknown option,
 an `icon` that is no name and a `focus` that is none of its cells.
 `delete_lineup` refuses a name no lineup has.
 
+A count no screen setup of the profile has yet is accepted, since
+`init.lua` runs before KiwiDesk knows the screens: such a lineup
+never shows until a screen setup with that count exists.
+[get_state](#get_state) marks it with `known_count` false, and
+[list_monitors](#list_windows)' `areas[].slot` shows the counts
+and slots of the screens connected now.
+
 Like the other declarations, a lineup lasts the session: each
 load of `init.lua` declares it again, and a lineup a profile
 stores comes back at the next load after a `delete_lineup`.
@@ -11319,7 +11326,9 @@ children still running).
 :::unreleased
 `lineups` lists every lineup in definition order, each with
 `name`, `icon` (`nil` for none), `screen_count`, `offered`
-(whether it is for the connected screen count), `fully_shown`,
+(whether it is for the connected screen count), `known_count`
+(whether the live profile has a screen setup with that count;
+always true when offered), `fully_shown`,
 `partly_shown`, `cells` (each slot mapped to its Space), `focus`
 (the slot that takes the focus, `nil` for none) and `cell_states`,
 one per cell with its `slot`, its `space_id`,

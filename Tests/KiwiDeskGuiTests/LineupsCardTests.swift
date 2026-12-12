@@ -115,6 +115,37 @@ struct LineupsCardTests {
         #expect(drawn == [LineupCell(slot: slot, space: "9", state: .live)])
     }
 
+    @Test("a count the profile has no screen setup for is marked")
+    func unknownCountMarked() {
+        let model = Fix.model()
+        let nine = Fix.lineup("Nine", count: 9)
+        let two = Fix.lineup("Two", count: 2)
+        // No saved profile live: only the connected count is known.
+        #expect(!model.lineupPlaces.reading(two).knownCount)
+        #expect(model.lineupPlaces.reading(Fix.lineup("One")).knownCount)
+        model.profileSummaries = [
+            ProfileSummary(
+                name: "Desk",
+                profileID: .legacy(name: "Desk"),
+                counts: [1, 2],
+                sets: [],
+                defaultCounts: [],
+                matchesLive: true,
+                matchesConnectedCount: true,
+                spaceCount: 0,
+                shortcutOverrideCount: 0,
+                isBuiltIn: false
+            )
+        ]
+        model.activeProfile = "Desk"
+        #expect(model.lineupPlaces.reading(two).knownCount)
+        #expect(!model.lineupPlaces.reading(nine).knownCount)
+        #expect(
+            LineupWords.unknownCount(9)
+                == "No screen setup yet with this many screens: 9"
+        )
+    }
+
     @Test("the card's two pointers place their link")
     func pointersPlaceTheirLink() {
         for prose in [
@@ -139,6 +170,11 @@ struct LineupsCardTests {
                 "gates.inertReason(for:.spaces(.lineups))"
             ),
             ("Components/Lineups/LineupRow.swift", "gates.editsCells("),
+            (
+                "Components/Lineups/LineupRow.swift",
+                "if!places.reading(lineup).knownCount{"
+                    + "Text(LineupWords.unknownCount(lineup.count))"
+            ),
             // A deletion lands on the next row's name field, or on
             // Add Lineup (#816).
             (

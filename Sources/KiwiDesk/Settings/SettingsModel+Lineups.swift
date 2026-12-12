@@ -11,6 +11,8 @@ struct LineupPlaces: Equatable {
     let slots: [ScreenSlotKey]
     /// Each draft Space's slot.
     let slotOf: [SpaceID: ScreenSlotKey]
+    /// The screen counts the edited profile has a setup for (#3867).
+    let knownCounts: Set<Int>
 
     /// The draft's Spaces living in `slot`, in list order.
     func spaces(in slot: ScreenSlotKey, of list: [SpaceID]) -> [SpaceID] {
@@ -22,6 +24,7 @@ struct LineupPlaces: Equatable {
         LineupReading(
             lineup: lineup,
             connectedCount: count,
+            knownCounts: knownCounts,
             slot: { slotOf[$0] },
             shown: { _ in false }
         )
@@ -88,8 +91,16 @@ extension SettingsModel {
             slots: areaKeys.compactMap {
                 order.slot(of: ScreenAreaKey(parsing: $0))
             },
-            slotOf: slotOf
+            slotOf: slotOf,
+            knownCounts: lineupProfileCounts
         )
+    }
+
+    /// The counts of the profile whose lineups the card lists; none
+    /// where no saved profile is live.
+    private var lineupProfileCounts: Set<Int> {
+        let name = guiManaged ? editingProfile ?? activeProfile : activeProfile
+        return profileSummaries.first { $0.name == name }?.counts ?? []
     }
 
     /// The Space each connected area shows now, under the draft's

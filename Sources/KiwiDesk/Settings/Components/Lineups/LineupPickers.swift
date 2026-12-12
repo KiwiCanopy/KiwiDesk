@@ -208,6 +208,16 @@ enum LineupWords {
         L("lineups.focus.current", "Current area")
     }
 
+    /// Under a lineup whose count the profile has no screen setup
+    /// for, so it cannot show yet (#3867). The count comes last.
+    static func unknownCount(_ count: Int) -> String {
+        L(
+            "lineups.count.unknown",
+            "No screen setup yet with this many screens: %1$d",
+            count
+        )
+    }
+
     /// A pop-up's spoken name: what it sets, and whose.
     static func spoken(_ title: String, in lineup: Lineup) -> String {
         L("lineups.field.ax", "%1$@ in lineup %2$@", title, lineup.name)

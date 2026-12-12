@@ -22,6 +22,12 @@ struct LineupRow: View {
         VStack(alignment: .leading, spacing: 8) {
             header
             if let notice { SpaceNameNoticeCaption(notice: notice) }
+            if !places.reading(lineup).knownCount {
+                Text(LineupWords.unknownCount(lineup.count))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             LazyVGrid(
                 columns: [
                     GridItem(.adaptive(minimum: 170), alignment: .topLeading)

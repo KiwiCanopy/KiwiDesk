@@ -1634,6 +1634,7 @@
   "lineups.cell.gone": "Absent de ce profil",
   "lineups.cell.moved": "Maintenant sur %1$@",
   "lineups.cell.none": "Non inclus",
+  "lineups.count.unknown": "Pas encore de configuration d'écrans avec autant d'écrans : %1$d",
   "lineups.default_name": "Composition %1$d",
   "lineups.delete.help": "Supprimer la composition",
   "lineups.empty": "Aucune composition pour l'instant. Affichez les espaces que vous voulez réunir, puis ajoutez-en une.",

@@ -1634,6 +1634,7 @@
   "lineups.cell.gone": "Nicht in diesem Profil",
   "lineups.cell.moved": "Jetzt auf %1$@",
   "lineups.cell.none": "Nicht enthalten",
+  "lineups.count.unknown": "Noch kein Bildschirm-Setup mit so vielen Bildschirmen: %1$d",
   "lineups.default_name": "Aufstellung %1$d",
   "lineups.delete.help": "Aufstellung löschen",
   "lineups.empty": "Noch keine Aufstellungen. Zeige die Spaces an, die zusammengehören, und füge dann eine hinzu.",

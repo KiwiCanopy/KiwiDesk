@@ -1634,6 +1634,7 @@
   "lineups.cell.gone": "不在此描述文件中",
   "lineups.cell.moved": "现位于%1$@",
   "lineups.cell.none": "不包含",
+  "lineups.count.unknown": "还没有这个屏幕数量的屏幕组合：%1$d",
   "lineups.default_name": "阵容 %1$d",
   "lineups.delete.help": "删除阵容",
   "lineups.empty": "还没有阵容。先显示你想放在一起的空间，然后添加一个。",

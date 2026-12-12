@@ -1634,6 +1634,7 @@
   "lineups.cell.gone": "이 프로필에 없음",
   "lineups.cell.moved": "현재 위치: %1$@",
   "lineups.cell.none": "포함 안 함",
+  "lineups.count.unknown": "이 화면 수의 화면 구성이 아직 없습니다: %1$d",
   "lineups.default_name": "라인업 %1$d",
   "lineups.delete.help": "라인업 삭제",
   "lineups.empty": "아직 라인업이 없습니다. 함께 보고 싶은 공간을 표시한 다음 추가하십시오.",
