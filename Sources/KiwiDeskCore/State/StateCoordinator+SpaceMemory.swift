@@ -114,18 +114,23 @@ extension StateCoordinator {
     /// taken in; rankless, the create fold's spawn placement is
     /// the authority for where the return lands, and the away
     /// merge (`withAwayMembers`) previews it LAST, which may
-    /// differ. False, and a no-op, for anything but a `.departed`
-    /// record — a minimize, a close, a `.restored` filing.
+    /// differ. A `rank` replaces it: a KiwiHub swap's window takes
+    /// the slot of the window it traded with, a rank taken in that
+    /// same Space (#2884). False, and a no-op, for anything but a
+    /// `.departed` record — a minimize, a close, a `.restored`
+    /// filing.
     @discardableResult
     mutating func redirectDeparture(
         of id: WindowID,
-        to space: SpaceID
+        to space: SpaceID,
+        rank: Int? = nil
     ) -> Bool {
         guard case .departed? = rememberedSpaces[id] else {
             return false
         }
         rememberedSpaces[id] = .departed(space)
         retireDepartureRecord(of: id)
+        if let rank { departedSlots[id] = DepartedSlot(rank: rank) }
         return true
     }
 

@@ -682,7 +682,14 @@ editing here:
   press or a commanded focus since. Past
   `FollowFocusIntent.drainWindow` neither is paid
   (`JumpFocusTests`, `JumpMoveHereCrossScreenTests` ▸
-  `pressStillFiles`). The hidden-app Move here never takes that
+  `pressStillFiles`). KiwiHub's swap with a window on a hidden
+  Desktop (#2884) pays both of its halves through these same
+  doors, never a payer beside them: the hop's seat in your slot
+  rides that debt (`JumpState.SwapSlot`), and your window takes
+  the traded rank through the pending assignment's
+  `carry(rank:to:)`, paid at its departure by
+  `redirectDeparture` (`JumpSwapAwayTests`,
+  `PendingSpaceSeamTests`). The hidden-app Move here never takes that
   split: its window is named by the app's first honored focus
   report, not by a dispatch, so a press or a commanded focus
   since stands it down whole (`JumpHiddenAppTests` ▸

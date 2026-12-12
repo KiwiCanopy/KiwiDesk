@@ -94,6 +94,15 @@ extension StateCoordinator {
         return parked.sticky != .none
     }
 
+    /// Whether the away window `id` of process `pid` left floating,
+    /// a float its arrival puts back.
+    func keepsFloating(_ id: WindowID, pid: pid_t) -> Bool {
+        guard let record = keptIntents[id], record.pid == pid else {
+            return false
+        }
+        return record.parked?.floating == true
+    }
+
     /// `id` ended for good: its record passes to the reopen memory.
     /// Of namesakes the last to LEAVE wins the sticky scope, in
     /// whatever order they end: an app's exit closes its live windows

@@ -24,9 +24,16 @@ final class PendingSpaceAssignment {
     static let drainWindow: TimeInterval =
         FollowFocusIntent.drainWindow
 
-    private var pending:
-        [WindowID: (space: SpaceID, crossingFrom: CGRect?, at: Date)] =
-            [:]
+    private struct Entry {
+        let space: SpaceID
+        let crossingFrom: CGRect?
+        let at: Date
+        /// The rank the window takes in `space` at its departure,
+        /// a KiwiHub swap's trade (#2884); nil drops the rank.
+        var rank: Int?
+    }
+
+    private var pending: [WindowID: Entry] = [:]
 
     var isEmpty: Bool { pending.isEmpty }
 
@@ -39,7 +46,27 @@ final class PendingSpaceAssignment {
         crossingFrom: CGRect? = nil,
         at now: Date = Date()
     ) {
-        pending[id] = (space, crossingFrom, now)
+        pending[id] = Entry(
+            space: space,
+            crossingFrom: crossingFrom,
+            at: now
+        )
+    }
+
+    /// Gives `id`'s recorded name a slot rank in its Space: a
+    /// KiwiHub swap's window takes the rank of the window it traded
+    /// with (#2884). False where no name is recorded — a Desktop
+    /// already shown files at once and departs nothing.
+    @discardableResult
+    func carry(rank: Int, to id: WindowID) -> Bool {
+        guard pending[id] != nil else { return false }
+        pending[id]?.rank = rank
+        return true
+    }
+
+    /// The rank carried for `id`, read ahead of the claim.
+    func rank(of id: WindowID) -> Int? {
+        pending[id]?.rank
     }
 
     /// The frame recorded to carry across, read ahead of the claim.

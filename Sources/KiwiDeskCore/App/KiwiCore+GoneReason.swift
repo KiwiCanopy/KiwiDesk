@@ -41,9 +41,10 @@ extension KiwiCore {
         // replaces the remembered Space, and the arrival's
         // ordinary rule lands the window in it.
         let crossingBase = pendingSpace.crossingBase(of: id)
+        let rank = pendingSpace.rank(of: id)
         var crossing: SpaceID?
         if let space = pendingSpace.claim(id),
-            state.redirectDeparture(of: id, to: space)
+            state.redirectDeparture(of: id, to: space, rank: rank)
         {
             crossing = crossingBase == nil ? nil : space
             // Created at the claim, and only for a departure

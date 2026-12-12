@@ -32,6 +32,18 @@ final class JumpState {
         let relocates: Bool
         /// Move here's hop from another Desktop (#2770).
         let hopped: Bool
+        /// A KiwiHub swap's slot (#2884): the window lands where
+        /// the one it traded with sat.
+        let slot: SwapSlot?
+    }
+
+    /// Where a swapped-in window is seated at its arrival: at
+    /// `holder`'s index while it is still a member — it leaves for
+    /// another Desktop, and may depart after the arrival — else at
+    /// `index`, its index when the swap was pressed.
+    struct SwapSlot: Equatable {
+        let holder: WindowID
+        let index: Int
     }
 
     private(set) var owed: Owed?
@@ -93,7 +105,8 @@ final class JumpState {
         in space: SpaceID,
         at now: Date,
         relocates: Bool,
-        hopped: Bool = false
+        hopped: Bool = false,
+        slot: SwapSlot? = nil
     ) {
         owed = Owed(
             window: window,
@@ -101,7 +114,8 @@ final class JumpState {
             at: now,
             commandedAt: .now,
             relocates: relocates,
-            hopped: hopped
+            hopped: hopped,
+            slot: slot
         )
     }
 
@@ -161,7 +175,8 @@ extension KiwiCore {
     /// Move here's filing: a landing elsewhere files into the owed
     /// Space (a hidden one parks it) past the sticky gate, and a
     /// hopped float that landed there is placed on its new screen.
-    /// Both need the Space still to exist.
+    /// Both need the Space still to exist. A swap's window is then
+    /// seated in its slot (#2884).
     private func fileMoveHere(_ window: WindowID, _ owed: JumpState.Owed) {
         guard let landed = state.workspaces.space(of: window),
             state.workspaces[owed.space] != nil
@@ -175,5 +190,22 @@ extension KiwiCore {
             // A hopped float may report its pre-move frame (#2770).
             onLog("move here: w\(window.raw) placed on its new screen")
         }
+        if let slot = owed.slot { seat(window, in: owed.space, slot) }
+    }
+
+    /// Moves `window` to its swap slot in `space`, the arrival's
+    /// own retile laying it out.
+    private func seat(
+        _ window: WindowID,
+        in space: SpaceID,
+        _ slot: JumpState.SwapSlot
+    ) {
+        guard let members = state.workspaces[space]?.windows,
+            members.contains(window)
+        else { return }
+        let others = members.filter { $0 != window }
+        let index = others.firstIndex(of: slot.holder) ?? slot.index
+        state.workspaces.withSpace(space) { $0.move(window, to: index) }
+        onLog("swap here: w\(window.raw) seated at slot \(index)")
     }
 }
