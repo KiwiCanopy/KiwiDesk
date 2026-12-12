@@ -204,7 +204,12 @@ struct CellPlateButtonsTests {
         core.plateOverlay.onButton(WindowID(2), .close)
         core.plateOverlay.onButton(WindowID(2), .minimize)
         #expect(presses == 0)
-        #expect(log.lines.count == 2)
+        #expect(
+            log.lines == [
+                "plate close: w2 the window is one of KiwiDesk's own",
+                "plate minimize: w2 the window is one of KiwiDesk's own",
+            ]
+        )
     }
 
     /// A plated window parks off screen; its refusal draws on the

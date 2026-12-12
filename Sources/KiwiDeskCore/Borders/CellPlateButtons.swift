@@ -103,15 +103,9 @@ final class CellPlateButtons: NSView {
     override func mouseEntered(with event: NSEvent) { lit = true }
     override func mouseExited(with event: NSEvent) { lit = false }
 
-    // No exit arrives when the pair hides or its panel moves under
-    // a still pointer.
+    // No exit arrives when the pair hides under the pointer.
     override func viewDidHide() {
         super.viewDidHide()
-        rest()
-    }
-
-    override func viewWillMove(toWindow newWindow: NSWindow?) {
-        super.viewWillMove(toWindow: newWindow)
         rest()
     }
 

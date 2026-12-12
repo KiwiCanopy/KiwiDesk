@@ -54,14 +54,19 @@ struct CellPlateButtonsWiringTests {
         #expect(press.contains("case.minimize:pressMinimize(window)"))
     }
 
-    /// A second caller of either seam would press without the
-    /// doors' own-window refusal and refusal cue.
+    /// A second caller of either seam, or of the AX press behind
+    /// it, would press without the doors' own-window refusal and
+    /// refusal cue.
     @Test("Each AX press seam has one caller")
     func seamsHaveOneCaller() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources")
         var counts: [String: Int] = [:]
-        let needles = ["windowActions.close", "windowActions.minimize"]
+        let needles = [
+            "windowActions.close", "windowActions.minimize",
+            "AXWindowActions.pressClose",
+            "AXWindowActions.pressMinimize",
+        ]
         let files = try SourceScan.swiftSources(under: root)
         #expect(files.count > 100)
         for file in files {
