@@ -13,18 +13,19 @@ import Testing
 @Suite("Action picker names fit (#3856)")
 @MainActor
 struct SequenceActionNameFitTests {
+    private typealias Face = SequenceActionRowLabel<EmptyView>
+
     /// The width the popover hands a row: its padding and the
     /// row's own off `SequenceActionMenu.width`.
-    private static let rowWidth = SequenceActionMenu.width - 2 * 12 - 2 * 4
+    private static let rowWidth =
+        SequenceActionMenu.width - 2 * SequenceActionMenu.inset
+        - 2 * SequenceActionMenu.rowInset
 
     /// The title's column: the row less the check, the glyph and
     /// the stack's three gaps around them and the spacer.
     private static let titleWidth =
-        rowWidth - 12 - ShortcutGlyphView.rowSide - 3 * 6
-
-    private static let font = NSFont.systemFont(
-        ofSize: NSFont.systemFontSize
-    )
+        rowWidth - Face.checkWidth - ShortcutGlyphView.rowSide
+        - 3 * Face.gap
 
     private func catalogueLabels() -> [String] {
         let expander = ShortcutsFamilyRows(
@@ -42,45 +43,62 @@ struct SequenceActionNameFitTests {
             .groups.flatMap(\.commands).map(\.resolvedLabel)
     }
 
-    /// `label` laid out in the title's column: its one-line width
-    /// and the height it needs to show whole.
+    /// `label`'s bare text, as SwiftUI draws it: its one-line
+    /// width, and the height it needs to show whole in the title's
+    /// column. AppKit's bold measures wider than SwiftUI's.
     private func measured(
         _ label: String
-    ) -> (width: CGFloat, height: CGFloat) {
-        let text = NSAttributedString(
-            string: label,
-            attributes: [.font: Self.font]
-        )
-        let wrapped = text.boundingRect(
-            with: NSSize(
-                width: Self.titleWidth,
-                height: .greatestFiniteMagnitude
-            ),
-            options: [.usesLineFragmentOrigin, .usesFontLeading]
-        )
-        return (text.size().width, wrapped.height)
-    }
-
-    /// The row face's rendered height at the row's width.
-    private func renderedHeight(_ label: String) throws -> CGFloat {
-        let renderer = ImageRenderer(
-            content: SequenceActionRowLabel(
-                title: AttributedString(label),
-                picked: true
-            ) {
-                Color.clear.frame(
-                    width: ShortcutGlyphView.rowSide,
-                    height: ShortcutGlyphView.rowSide
-                )
-            }
-            .background(Color.white)
-        )
-        renderer.scale = 2
-        renderer.proposedSize = ProposedViewSize(
-            width: Self.rowWidth,
+    ) throws -> (width: CGFloat, height: CGFloat) {
+        let text = Text(Self.bold(label))
+        let line = try rendered(text, width: nil, height: nil)
+        let whole = try rendered(
+            text.fixedSize(horizontal: false, vertical: true),
+            width: Self.titleWidth,
             height: nil
         )
-        return try #require(renderer.nsImage).size.height
+        return (line.width, whole.height)
+    }
+
+    private func rendered(
+        _ view: some View,
+        width: CGFloat?,
+        height: CGFloat?
+    ) throws -> CGSize {
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        renderer.proposedSize = ProposedViewSize(
+            width: width,
+            height: height
+        )
+        return try #require(renderer.nsImage).size
+    }
+
+    /// A search match bolds part of a name, so every name is
+    /// measured and drawn wholly bold, its widest.
+    private static func bold(_ label: String) -> AttributedString {
+        var text = AttributedString(label)
+        text.inlinePresentationIntent = .stronglyEmphasized
+        return text
+    }
+
+    /// The row face's rendered height at the row's width, offered
+    /// `height`: nil as a scroll offers, or one line's, as the
+    /// pinned rows' fixed-height stack may.
+    private func renderedHeight(
+        _ label: String,
+        offered height: CGFloat?
+    ) throws -> CGFloat {
+        let face = SequenceActionRowLabel(
+            title: Self.bold(label),
+            picked: true
+        ) {
+            Color.clear.frame(
+                width: ShortcutGlyphView.rowSide,
+                height: ShortcutGlyphView.rowSide
+            )
+        }
+        return try rendered(face, width: Self.rowWidth, height: height)
+            .height
     }
 
     @Test("a name wider than the column wraps, never cut")
@@ -91,17 +109,19 @@ struct SequenceActionNameFitTests {
         for locale in LocalizationManager.shared.available {
             LocalizationManager.shared.select(locale)
             for label in catalogueLabels() {
-                let need = measured(label)
+                let need = try measured(label)
                 guard need.width > Self.titleWidth else { continue }
                 checked += 1
-                let height = try renderedHeight(label)
-                #expect(
-                    height >= need.height - 2,
-                    """
-                    \(locale): "\(label)" drew \(height) pt \
-                    of \(need.height) pt
-                    """
-                )
+                for offer in [nil, ShortcutGlyphView.rowSide] {
+                    let height = try renderedHeight(label, offered: offer)
+                    #expect(
+                        height >= need.height - 2,
+                        """
+                        \(locale), offered \(offer ?? 0) pt: \
+                        "\(label)" drew \(height) pt of \(need.height)
+                        """
+                    )
+                }
             }
         }
         // `ru` alone has several names past the column (#3856).
@@ -117,8 +137,23 @@ struct SequenceActionNameFitTests {
         ).filter { !$0.isWhitespace }
     }
 
+    /// What would cut a name at a call site or in the list above
+    /// the face, which the render of the face alone cannot see.
+    /// A fixed row height is review's: the glyph frames spell one.
+    private static let cuts = ["lineLimit(", "truncationMode("]
+
     @Test("catalogue and pinned rows draw the wrapping face")
     func rowsTakeTheFace() throws {
+        for function in ["row", "pinned", "list"] {
+            let source = try body(of: function)
+            #expect(!source.isEmpty)
+            for cut in Self.cuts {
+                #expect(
+                    !source.contains(cut),
+                    "\(function) cuts a name with \(cut)"
+                )
+            }
+        }
         for function in ["row", "pinned"] {
             let source = try body(of: function)
             #expect(!source.isEmpty)

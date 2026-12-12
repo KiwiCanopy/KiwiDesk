@@ -108,7 +108,7 @@ struct SequenceActionMenu: View {
                 pinned(.lua, Self.luaLabel, symbol: Self.luaSymbol)
             }
         }
-        .padding(12)
+        .padding(Self.inset)
         .frame(width: Self.width, height: 360)
         .onAppear { searchFocused = true }
     }
@@ -220,7 +220,7 @@ struct SequenceActionMenu: View {
             .foregroundStyle(DropdownRowStyle.ink(onCursor))
             .contentShape(Rectangle())
             .padding(.vertical, 3)
-            .padding(.horizontal, 4)
+            .padding(.horizontal, Self.rowInset)
         }
         .buttonStyle(.plain)
         .dropdownCursorRow(onCursor) { hover(slot) }
@@ -272,7 +272,7 @@ struct SequenceActionMenu: View {
             .foregroundStyle(DropdownRowStyle.ink(onCursor))
             .contentShape(Rectangle())
             .padding(.vertical, 3)
-            .padding(.horizontal, 4)
+            .padding(.horizontal, Self.rowInset)
         }
         .buttonStyle(.plain)
         .dropdownCursorRow(onCursor) { hover(slot) }
@@ -298,6 +298,9 @@ struct SequenceActionMenu: View {
     /// The searchable picker's width: the room its titles had before
     /// the glyph column (#3283), plus the column and its row gap.
     static let width: CGFloat = 280 + ShortcutGlyphView.rowSide + 6
+    /// The searchable picker's padding, and a row's own.
+    static let inset: CGFloat = 12
+    static let rowInset: CGFloat = 4
 
     /// Drawn after a `plus` mark: "+ Extend Sequence" (#3162).
     static var branchLabel: String {
