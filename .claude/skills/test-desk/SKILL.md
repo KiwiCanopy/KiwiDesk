@@ -43,10 +43,9 @@ KiwiVision appearance debt, which only one instance owns at a time.
    instance answers `get_state`.
 3. `scripts/test-desk windows 3` opens three new TextEdit windows in
    the Space on screen and records each one's id in the desk's state
-   file. A TextEdit that is not running is launched with state
-   restoration off, so no earlier document comes back. Run it on an
-   empty macOS Desktop, so the owner's own windows stay where they
-   are.
+   file. A TextEdit that is not running is launched normally, and
+   any document it restores stays the owner's. Run it on an empty
+   macOS Desktop, so the owner's own windows stay where they are.
 4. `scripts/test-desk cli <command>` runs any CLI verb on the desk's
    socket. A bare `KiwiDesk <command>` without the variable talks to
    the owner's socket.
