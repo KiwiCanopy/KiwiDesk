@@ -52,8 +52,10 @@ editing here:
   CLEARS at `moveMembers` and `forwardWindows(of:to:)` rather than
   rekeying, since every step names the old id. A new `Space` field
   joins `SpaceArrangement` or that suite's ruled-out list
-  (`SpaceArrangementParityTests`). A window opening or closing
-  rebases the stacks rather than clearing them (#3601), through
+  (`SpaceArrangementParityTests`). A window opening or closing,
+  a minimize and an un-minimize included (#3878,
+  `LayoutUndoMinimizeTests`), rebases the stacks rather than
+  clearing them (#3601), through
   the event fold's rebase in `KiwiCore.handle` (`layoutUndoFold`
   ahead of `state.apply`, `rebaseLayoutUndo` after the handler's
   last write; `LayoutUndoRebaseTests`). A new door that changes

@@ -1487,10 +1487,17 @@ A window closing keeps the history: it leaves every stored step,
 and a step that only moved it is gone. A new window keeps it too,
 joining each earlier step where its placement put it, beside the
 same window or at the start or end, and at the end of a step that
-lacks that window. A window that comes back from a hide, a
-minimize or another Desktop, a window Track's new-window rule
-places, or a window opening or closing while a drag or a held key
-is still going, still clears the history.
+lacks that window. A window that comes back from a hide or
+another Desktop, a window Track's new-window rule places, or a
+window opening or closing while a drag or a held key is still
+going, still clears the history.
+
+:::unreleased
+A minimize keeps the history the way a close does, and a window
+coming back from the Dock joins each earlier step the way a new
+window does, so undo still works after KiwiHub's swap with a
+minimized window.
+:::
 
 A failed or empty undo from a key plays the refusal
 sound when [`set_refusal_sound`](#set_refusal_sound) is on; a

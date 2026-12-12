@@ -4541,7 +4541,7 @@ fold checks that history still sits where the event found the
 Space, so a change no act saw still clears, and so does anything
 the handler writes beyond the window list, such as a launch's
 riders re-filed. A return by rank, a track
-spawn, a hide, a minimize, a move between Spaces no act made and
+spawn, a hide, a move between Spaces no act made and
 an open or close while an act is still open (a drag, a held key's
 glide) still clear, each awaiting a ruling of its own. A new user act that should be undoable opens a bracket. Undo refuses rather than
 skipping past the change, because reverting under a state the
@@ -4556,6 +4556,19 @@ before is taken at its first move, since a spring or a display
 crossing moves the window mid-gesture. Focus, the viewport and a
 Maximize stay out, each owned by doors of its own. It never takes
 `⌘Z`, which belongs to the focused app.
+
+:::unreleased
+*Amended (#3878, owner 2026-12-13):* a minimize leaves the stored
+steps as a close does, keeping the window's BSP splits because the
+live store keeps them for its return, and an un-minimize, which
+the fold already places by `new_window_placement`, joins them as
+an open does. KiwiHub's swap with a minimized window therefore
+rebases its own step away, and undo after it reverts what came
+before. Making the swap itself undoable was set aside: undo is
+synchronous, while an un-minimize arrives late or never and cannot
+be rolled back. Whether a hide and its return follow the same rule
+is open.
+:::
 
 *Amended (#3822):* a BSP plate fit the event or its handler made
 is no write beyond the window list: the rebased step carries its
