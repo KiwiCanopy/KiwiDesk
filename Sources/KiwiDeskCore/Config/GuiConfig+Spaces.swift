@@ -60,14 +60,8 @@ extension GuiConfig {
         }
         // The gestures follow as the shortcuts do (#3855).
         gesture = gesture.mapLayers { _, map in
-            map.mappingRuns { action in
-                var action = action
-                action.lua = SpaceLuaArg.rename(
-                    in: action.lua,
-                    from: from.raw,
-                    to: to.raw
-                )
-                return action
+            map.mappingRuns {
+                SpaceLuaArg.renamed($0, from: from.raw, to: to.raw)
             }
         }
         // Rows a deleted `to` left behind (#92) now meet the
