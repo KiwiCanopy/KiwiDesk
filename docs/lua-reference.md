@@ -1495,8 +1495,8 @@ going, still clears the history.
 :::unreleased
 A minimize keeps the history the way a close does, and a window
 coming back from the Dock joins each earlier step the way a new
-window does, so undo still works after KiwiHub's swap with a
-minimized window.
+window does. So after KiwiHub's swap with a minimized window, undo
+takes back the change made before the swap.
 :::
 
 A failed or empty undo from a key plays the refusal

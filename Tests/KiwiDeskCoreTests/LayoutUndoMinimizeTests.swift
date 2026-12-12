@@ -107,5 +107,10 @@ struct LayoutUndoMinimizeTests {
         #expect(splits() == kept)
         #expect(core.execute("undo_layout").isSuccess)
         #expect(order(core) == [2, 3])
+        // The resize step stays: undo takes 1's split back for its
+        // return, though nothing on screen moves.
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(order(core) == [2, 3])
+        #expect(splits()?.ratio(of: WindowID(1), sideBySide: true) == nil)
     }
 }

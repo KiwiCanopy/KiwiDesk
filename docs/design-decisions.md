@@ -4528,7 +4528,7 @@ key changed is never recorded. None of those paths carries a
 clear; the two that do clear explicitly are a config load, which
 runs as a bracket that may not be undone, and a Space renumbered
 or dropped, whose steps name an id that is gone. A window opening
-or closing is the one membership change that rebases instead
+or closing is a membership change that rebases instead
 (#3601, owner 2026-11-24): the event fold, outside any bracket,
 removes a closed window from every stored step, dropping a step
 left changing nothing, and inserts a window `new_window_placement`
@@ -4557,6 +4557,11 @@ crossing moves the window mid-gesture. Focus, the viewport and a
 Maximize stay out, each owned by doors of its own. It never takes
 `⌘Z`, which belongs to the focused app.
 
+*Amended (#3822):* a BSP plate fit the event or its handler made
+is no write beyond the window list: the rebased step carries its
+split, on the undo and the redo side alike, so the history still
+sits where the fold left it.
+
 :::unreleased
 *Amended (#3878, owner 2026-12-13):* a minimize leaves the stored
 steps as a close does, keeping the window's BSP splits because the
@@ -4566,14 +4571,12 @@ an open does. KiwiHub's swap with a minimized window therefore
 rebases its own step away, and undo after it reverts what came
 before. Making the swap itself undoable was set aside: undo is
 synchronous, while an un-minimize arrives late or never and cannot
-be rolled back. Whether a hide and its return follow the same rule
-is open.
+be rolled back. A step that only resized the minimized window's
+own split stays, so its undo moves nothing on screen and takes
+back the split the window returns with; dropping it would leave
+the step below it naming another split, and the history would
+clear. Whether a hide and its return follow the same rule is open.
 :::
-
-*Amended (#3822):* a BSP plate fit the event or its handler made
-is no write beyond the window list: the rebased step carries its
-split, on the undo and the redo side alike, so the history still
-sits where the fold left it.
 
 The pair is seeded on the key that types Z on the active layout
 (#3599, owner 2026-11-24), the one default placed by letter: every

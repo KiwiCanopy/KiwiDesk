@@ -55,21 +55,21 @@ extension KiwiCore {
         let now = Self.members(after)
         let closed = Set(was.keys).subtracting(now.keys)
         let opened = Set(now.keys).subtracting(was.keys)
-        // A minimize leaves as a close does (#3878), keeping its
-        // BSP splits as the live store does; a hide comes back by
-        // rank.
-        let minimized = gone == .minimized
+        // A minimize leaves as a close does (#3878), its BSP splits
+        // kept where the live store keeps them; a hide comes back
+        // by rank.
         let isClose: Bool
         if case .appTerminated = fold.event {
             isClose = true
         } else {
-            isClose = gone == .closed || minimized
+            isClose = gone == .closed || gone == .minimized
         }
+        let keepsSplits = gone.map { !$0.endsWindowRecords } ?? false
         let rebase: (SpaceID, SpaceArrangement) -> SpaceArrangement
         if !closed.isEmpty, opened.isEmpty, isClose {
             rebase = { _, side in
                 closed.reduce(side) {
-                    $0.removing($1, keepingSplits: minimized)
+                    $0.removing($1, keepingSplits: keepsSplits)
                 }
             }
         } else if closed.isEmpty, opened.count == 1,

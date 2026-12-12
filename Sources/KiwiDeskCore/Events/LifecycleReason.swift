@@ -27,6 +27,12 @@ public enum WindowGoneReason: String, Sendable {
     /// Window application hid explicitly (⌘H, #913).
     case hidden
 
+    /// Whether the window is gone for good, so its per-window
+    /// records end with it: the gone handler's and the layout undo
+    /// rebase's one answer (#3878). A vanish, a hide or a minimize
+    /// comes back under the same id.
+    public var endsWindowRecords: Bool { self == .closed }
+
     /// Minimized wins; a window hosted on a user Desktop nobody
     /// shows is one gesture away (`vanished`); hosted nowhere,
     /// or on a Desktop the user is looking at while its app no

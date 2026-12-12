@@ -62,7 +62,12 @@ editing here:
   membership outside an act and should keep history goes through
   that rebase, and a new spawn branch that should rebase sets
   `AppliedEffects.spawnPlaced`; both are review's, since no scan
-  can name a membership door. The argument is
+  can name a membership door. A rebased removal forgets a window's
+  BSP splits exactly where the live store does, both reading
+  `WindowGoneReason.endsWindowRecords`, or the next undo goes
+  inert; a new ender of `forgetBspSplits`, or a gone reason the
+  rebase starts admitting, decides both together
+  (`LayoutUndoMinimizeTests` ▸ `minimizeKeepsTheSplit`). The argument is
   `docs/design-decisions.md` ▸ *Layout undo validates instead of
   hooking*.
 - **A Space whose tiling is off is placed as Floating, through
