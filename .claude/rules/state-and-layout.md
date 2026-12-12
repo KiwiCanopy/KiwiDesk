@@ -543,7 +543,8 @@ editing here:
   claims it and re-files the departure the fold just recorded
   (`StateCoordinator.redirectDeparture`, which also drops the
   #1207 slot rank, meaningful only in the Space it was taken
-  in), and the arrival's remembered-space rule pays it; a
+  in, unless a KiwiHub swap trades the two windows' records,
+  #2884), and the arrival's remembered-space rule pays it; a
   Desktop its screen ALREADY shows files NOW through
   `addFocusedToSpace`, on the same `isCurrent` gate the #1010
   re-home splits on, and the explicit name outranks that
@@ -682,7 +683,18 @@ editing here:
   press or a commanded focus since. Past
   `FollowFocusIntent.drainWindow` neither is paid
   (`JumpFocusTests`, `JumpMoveHereCrossScreenTests` ▸
-  `pressStillFiles`). The hidden-app Move here never takes that
+  `pressStillFiles`). KiwiHub's swap with a window on a hidden
+  Desktop (#2884) pays both of its halves through these same
+  doors, never a payer beside them. The hop goes first, so no
+  refusal leaves yours on another Desktop. The two windows trade
+  their departure records whole, rank and break provenance as one
+  value: the away window's record is taken unpromoted
+  (`takeDepartureRecord`) and rides your pending name
+  (`carry(_:to:)`), and `redirectDeparture` hands your own record
+  to the hop while it is still away, so its arrival fold returns
+  it into your slot; an arrival ahead of your departure is seated
+  through `Space.seat` on that debt (`JumpState.SwapSlot`)
+  (`JumpSwapAwayTests`, `PendingSpaceSeamTests`). The hidden-app Move here never takes that
   split: its window is named by the app's first honored focus
   report, not by a dispatch, so a press or a commanded focus
   since stands it down whole (`JumpHiddenAppTests` ▸
@@ -1067,7 +1079,10 @@ editing here:
   gone handler's `.closed` arm being the one promote-without-retire
   since the rank is kept for later arrivals
   (`HandedBreakEnderTests` ▸ `everyEnderPromotes`,
-  `ClosePromotesHandedBreakTests`) — while a hide or a Desktop
+  `ClosePromotesHandedBreakTests`); a record a KiwiHub swap takes
+  out of `departedSlots` (#2884) ends traded, put back, or through
+  `retireTakenRecord`, never dropped
+  (`JumpSwapAwayRecordTests`) — while a hide or a Desktop
   departure keeps it revocable. The residue the ruling accepts: a
   departing window of ANOTHER Desktop, live in the same-named
   Space for the settle's beat, hands its break into this row the

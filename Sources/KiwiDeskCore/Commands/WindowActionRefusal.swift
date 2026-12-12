@@ -49,6 +49,8 @@ enum WindowActionRefusal: Equatable {
     case cannotSwapMinimized
     case cannotSwapHiddenApp
     case cannotSwapHiddenDesktop
+    /// Yours would land in a Space on another screen (#2884).
+    case cannotSwapAcrossScreens
     /// KiwiHub's row names a window no longer tracked or listed.
     case cannotSwapGone
 
@@ -173,6 +175,12 @@ enum WindowActionRefusal: Equatable {
                 "window_action.refusal.cannot_swap_hidden_desktop",
                 "A window on a hidden Desktop can't be swapped"
             )
+        case .cannotSwapAcrossScreens:
+            L(
+                "window_action.refusal.cannot_swap_across_screens",
+                "A swap can only take your window to a Space on its new "
+                    + "Desktop's screen"
+            )
         case .cannotSwapGone:
             L(
                 "window_action.refusal.cannot_swap_gone",
@@ -213,6 +221,9 @@ enum WindowActionRefusal: Equatable {
             "a hidden app's window cannot be swapped"
         case .cannotSwapHiddenDesktop:
             "a window on a hidden Desktop cannot be swapped"
+        case .cannotSwapAcrossScreens:
+            "a swap can only take your window to a Space on its new "
+                + "Desktop's screen"
         case .cannotSwapGone: "the window is no longer here"
         }
     }

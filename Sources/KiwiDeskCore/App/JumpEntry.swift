@@ -179,6 +179,9 @@ public enum JumpSwapBlock: Sendable, Equatable {
     case hiddenApp
     /// Up on another macOS Desktop, by its Mission Control number.
     case otherDesktop(Int?)
+    /// Its Space lays out on another screen than its Desktop's, so
+    /// yours cannot follow it there (#2884).
+    case otherScreen
     /// The row is your own window.
     case yours
     /// Yours floats where `floating` says the row's would.

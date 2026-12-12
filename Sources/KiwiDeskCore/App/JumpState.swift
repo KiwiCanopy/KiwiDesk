@@ -32,6 +32,18 @@ final class JumpState {
         let relocates: Bool
         /// Move here's hop from another Desktop (#2770).
         let hopped: Bool
+        /// A KiwiHub swap's partner (#2884): the window that left
+        /// for the away window's Desktop, whose slot it takes.
+        let slot: SwapSlot?
+    }
+
+    /// Whose slot a swapped-in window takes at its arrival. While
+    /// `holder` is still a member it is seated there
+    /// (`Space.seat`); once `holder` departed, the departure handed
+    /// its record to the window and the arrival fold already
+    /// returned it into that slot by rank.
+    struct SwapSlot: Equatable {
+        let holder: WindowID
     }
 
     private(set) var owed: Owed?
@@ -93,7 +105,8 @@ final class JumpState {
         in space: SpaceID,
         at now: Date,
         relocates: Bool,
-        hopped: Bool = false
+        hopped: Bool = false,
+        slot: SwapSlot? = nil
     ) {
         owed = Owed(
             window: window,
@@ -101,7 +114,8 @@ final class JumpState {
             at: now,
             commandedAt: .now,
             relocates: relocates,
-            hopped: hopped
+            hopped: hopped,
+            slot: slot
         )
     }
 
@@ -161,7 +175,8 @@ extension KiwiCore {
     /// Move here's filing: a landing elsewhere files into the owed
     /// Space (a hidden one parks it) past the sticky gate, and a
     /// hopped float that landed there is placed on its new screen.
-    /// Both need the Space still to exist.
+    /// Both need the Space still to exist. A swap's window is then
+    /// seated in its slot (#2884).
     private func fileMoveHere(_ window: WindowID, _ owed: JumpState.Owed) {
         guard let landed = state.workspaces.space(of: window),
             state.workspaces[owed.space] != nil
@@ -175,5 +190,26 @@ extension KiwiCore {
             // A hopped float may report its pre-move frame (#2770).
             onLog("move here: w\(window.raw) placed on its new screen")
         }
+        if let slot = owed.slot { seat(window, in: owed.space, slot) }
+    }
+
+    /// Seats `window` in its partner's slot while the partner is
+    /// still a member of `space`, the arrival's own retile laying
+    /// it out.
+    private func seat(
+        _ window: WindowID,
+        in space: SpaceID,
+        _ slot: JumpState.SwapSlot
+    ) {
+        guard let members = state.workspaces[space]?.windows,
+            members.contains(window), members.contains(slot.holder)
+        else { return }
+        state.workspaces.withSpace(space) {
+            $0.seat(window, inSlotOf: slot.holder)
+        }
+        onLog(
+            "swap here: w\(window.raw) seated in "
+                + "w\(slot.holder.raw)'s slot"
+        )
     }
 }

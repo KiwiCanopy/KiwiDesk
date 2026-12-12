@@ -105,7 +105,13 @@ struct DesktopScreenNumberTests {
     @Test("an away row takes its screen and the number verbs take")
     func awayRow() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
+        // No bridge: the row names the Desktop rather than swapping
+        // (#2884), whatever the host's own bridge answers.
+        WMBridge.classResolverOverride = { _ in nil }
+        defer {
+            WMBridge.classResolverOverride = nil
+            resetAuthorityOverrides()
+        }
         core.state.awayWindows[WindowID(7)] = AwayWindow(
             id: WindowID(7),
             pid: 900_200,

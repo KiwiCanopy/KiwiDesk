@@ -106,11 +106,12 @@ struct AwayFullScreenTests {
         #expect(core.moveHere(.window(WindowID(7))) == false)
         let cue = WindowActionRefusal.cannotMoveHereFullScreen.logReason
         #expect(logs.contains { $0.contains(cue) })
-        // On a user Desktop it is the other-Desktop row it was.
+        // On a user Desktop it is the other-Desktop row it was, its
+        // swap no longer refused as full screen (#2884).
         core.state.awayWindows[WindowID(7)]?.nativeSpace = 4
         let desk = core.jumpEntries().first
         #expect(desk?.status == .away(desktop: 2))
-        #expect(desk?.swapBlock == .otherDesktop(2))
+        #expect(desk?.swapBlock == .nothingHere)
         #expect(desk?.moveBlock == nil)
         #expect(desk?.movesHere == true)
         #expect(core.moveHereRefusal(.window(WindowID(7))) == nil)
@@ -120,7 +121,12 @@ struct AwayFullScreenTests {
     /// Desktop 1 said "Desktop 1"; yours is the reason.
     @Test("your full-screen window refuses every row's swap first")
     func yoursFullScreenRefusesFirst() {
-        defer { resetAuthorityOverrides() }
+        // No bridge: the row's own place names its Desktop (#2884).
+        WMBridge.classResolverOverride = { _ in nil }
+        defer {
+            WMBridge.classResolverOverride = nil
+            resetAuthorityOverrides()
+        }
         let core = makeCore()
         var mine = ManagedWindow(
             id: WindowID(5),

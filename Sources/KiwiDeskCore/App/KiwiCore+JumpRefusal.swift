@@ -20,10 +20,11 @@ extension KiwiCore {
             return yours ?? .hiddenApp
         }
         if let away = state.awayWindows[id] {
-            let desktops = desktopMemory.readDesktops()
-            if let yours { return yours }
-            if awayIsFullScreen(away, in: desktops) { return .fullScreen }
-            return .otherDesktop(desktops.number(of: away.nativeSpace))
+            return awaySwapBlock(
+                away,
+                partner: partner,
+                desktops: desktopMemory.readDesktops()
+            )
         }
         if state.minimizeOrder.contains(where: { $0.id == id }) {
             return yours ?? .minimized

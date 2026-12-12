@@ -28,6 +28,11 @@ extension JumpRowText {
             desktopName(number)
         case .otherDesktop(nil):
             L("jump.place.swap_block.other_desktop", "Another Desktop")
+        case .otherScreen:
+            L(
+                "jump.place.swap_block.other_screen",
+                "Its Space isn't on its Desktop's screen"
+            )
         case .yours:
             L("jump.place.swap_block.yours", "Your window")
         case .yoursFloating:
@@ -64,7 +69,8 @@ extension JumpRowText {
         case .floating, .yoursFloating:
             refusal(block)
         case .fullScreen, .sticky, .pocketed, .unfiled, .minimized,
-            .hiddenApp, .otherDesktop, .yours, .yoursFullScreen,
+            .hiddenApp, .otherDesktop, .otherScreen, .yours,
+            .yoursFullScreen,
             .yoursSticky, .nothingHere:
             L("jump.ax.swap_refused", "Can't swap: %1$@", refusal(block))
         }

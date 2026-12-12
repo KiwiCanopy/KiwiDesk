@@ -3,8 +3,9 @@ import Foundation
 /// KiwiHub's Swap here (#2885, slice 1): the picked window takes
 /// your slot and the focus, yours takes its slot, and you stay.
 /// "Your window" is the focus of the Space the panel's screen
-/// shows, as for Move here (#2791), else the global focus. Only a
-/// tracked row trades in this slice; every refusal is cued.
+/// shows, as for Move here (#2791), else the global focus. A
+/// tracked row trades through the swap verbs, a row on a hidden
+/// Desktop through `swapAwayHere` (#2884); every refusal is cued.
 extension KiwiCore {
     /// Swaps `target`'s window with yours through the public swap
     /// verbs, so a refusal is the verb's own and the change report
@@ -14,6 +15,12 @@ extension KiwiCore {
         on area: PlacementID? = nil
     ) {
         withUserMotion {
+            if case .window(let id) = target,
+                let away = state.awayWindows[id]
+            {
+                swapAwayHere(away, on: area)
+                return
+            }
             guard case .window(let id) = target, state.windows[id] != nil
             else {
                 refuseJumpSwap(target, on: area)
@@ -51,10 +58,10 @@ extension KiwiCore {
         jumpHereFocus(in: here) ?? focusedWindowID
     }
 
-    /// A row no verb can see in this slice — a hidden app, or a
-    /// window minimized or on a Desktop no screen shows — cued on
-    /// the focused window, where the user is looking.
-    private func refuseJumpSwap(
+    /// A row no verb can see — a hidden app, a minimized window, a
+    /// window on a hidden Desktop that cannot trade — cued on the
+    /// focused window, where the user is looking.
+    func refuseJumpSwap(
         _ target: JumpEntry.Target,
         on area: PlacementID?
     ) {
@@ -75,7 +82,14 @@ extension KiwiCore {
         switch swapRefusal(target, on: area) {
         case .hiddenApp: .cannotSwapHiddenApp
         case .minimized: .cannotSwapMinimized
-        case .otherDesktop: .cannotSwapHiddenDesktop
+        // An away row's blocks (#2884), and the `yours` side of a
+        // hidden-app or minimized row; a tracked row reaches the
+        // verb, which cues its own.
+        case .otherDesktop, .sticky: .cannotSwapHiddenDesktop
+        case .otherScreen: .cannotSwapAcrossScreens
+        case .unfiled: .cannotSwapUnfiled
+        case .floating, .yoursFloating: .cannotSwapFloating
+        case .nothingHere: .nothingHereToSwap
         case .fullScreen:
             .cannotSwapFullScreen(window: awayName(target))
         case .yoursFullScreen:
@@ -84,8 +98,7 @@ extension KiwiCore {
                     in: moveHereSpace(in: area)
                 ).map(windowTitle) ?? ""
             )
-        case nil, .floating, .sticky, .pocketed, .unfiled, .yours,
-            .yoursFloating, .yoursSticky, .nothingHere:
+        case nil, .pocketed, .yours, .yoursSticky:
             .cannotSwapGone
         }
     }

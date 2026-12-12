@@ -64,7 +64,7 @@ extension KiwiCore {
         let yours = yoursSwapBlock(partner)
         let windows =
             trackedJumpEntries(here: here, hub: hub, partner: partner)
-            + awayJumpEntries(here: here, hub: hub, yours: yours)
+            + awayJumpEntries(here: here, hub: hub, partner: partner)
             + minimizedJumpEntries(here: here, yours: yours)
         let ordered = windows.enumerated().sorted { lhs, rhs in
             if lhs.element.tier != rhs.element.tier {
@@ -174,7 +174,7 @@ extension KiwiCore {
     private func awayJumpEntries(
         here: SpaceID?,
         hub: DisplayID?,
-        yours: JumpSwapBlock?
+        partner: WindowID?
     ) -> [JumpEntry] {
         let away = state.awayWindows.values
             .filter(\.isUp)
@@ -185,10 +185,6 @@ extension KiwiCore {
             let space = state.rememberedSpace(of: entry.id)
             let host = snapshot.spaces.first { $0.id == entry.nativeSpace }
             let fullScreen = awayIsFullScreen(entry, in: snapshot)
-            let block: JumpSwapBlock =
-                fullScreen
-                ? .fullScreen
-                : .otherDesktop(snapshot.number(of: entry.nativeSpace))
             return JumpEntry(
                 target: .window(entry.id),
                 pid: entry.pid,
@@ -203,7 +199,12 @@ extension KiwiCore {
                     ),
                 movesHere: !fullScreen && canDriveDesktops
                     && entry.appBundleID != nil && here != nil,
-                swapBlock: yours ?? block,
+                // Swap here's one verdict, as the press asks it.
+                swapBlock: awaySwapBlock(
+                    entry,
+                    partner: partner,
+                    desktops: snapshot
+                ),
                 moveBlock: fullScreen ? .fullScreen : nil,
                 isOtherApp: jumpIsOtherApp(
                     AppRef(bundleID: entry.appBundleID, name: entry.appName)

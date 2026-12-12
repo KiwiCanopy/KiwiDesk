@@ -17549,6 +17549,28 @@ has not followed — with the switch to that Space after the trade.
 *Amended* (#3572): "your window" is the focus of the Space shown in
 the area KiwiHub opened over, the same "here" Move here reads.
 
+*Amended* (#2884): a window on a hidden Desktop swaps too. Neither
+window can be filed where it is going at the press: yours joins
+KiwiDesk state on that Desktop only when the Desktop is shown, and
+the away window only when it arrives here, which may not happen. So
+each half is paid at that window's own moment, through the door
+that already pays it: the away window comes through Move here's
+hop, and yours leaves through `move_to_desktop` with the away
+window's Space named. A second payer beside either would race the
+one already there. The hop goes first because the two orders fail
+differently: a refused hop moves nothing, and a refused Desktop
+move after it leaves a plain Move here, while yours moving first
+and the hop failing would leave yours on another Desktop, the
+half-swap the #2884 ruling forbids. The windows trade their
+departure records whole, the slot rank and the break provenance
+together, so each heads the column the other headed: yours takes
+the away window's record at its departure, and its own record
+passes to the away window, whose arrival then returns into your
+slot like any return from a Desktop. Spaces are shared across
+Desktops, so the away window's Space can be yours: the same two
+moves then trade Desktops and slots in one Space. A float on either
+side is refused, as no slot is there to hand over.
+
 **The layout picker is a side of the ⌃⌥J panel, not a menu
 (#2229).** #762 made the picker a native menu because a menu
 brings arrows, type-select, Return, Escape and VoiceOver for free.

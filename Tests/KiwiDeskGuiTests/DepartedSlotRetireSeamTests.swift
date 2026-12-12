@@ -9,8 +9,8 @@ import Testing
 /// enders it knows, this holds the spelling for the one it does
 /// not. The #634 reset (`departedSlots = [:]`) drops holder and
 /// head together and is not matched; the re-key's `removeValue`
-/// moves an entry rather than ending it and is the one such
-/// spelling allowed.
+/// moves an entry rather than ending it, and so do a KiwiHub swap's
+/// take and record exchange (#2884), which hand a record on whole.
 @Suite("Departure record retire seam")
 struct DepartedSlotRetireSeamTests {
     @Test("a record is dropped only inside the retire door")
@@ -35,7 +35,12 @@ struct DepartedSlotRetireSeamTests {
         }
         #expect(
             hits == [
+                // The retire door.
                 "State/StateCoordinator+SpaceMemory.swift": 1,
+                // A swap's take (traded, put back or retired
+                // through `retireTakenRecord`) and its record
+                // exchange (#2884).
+                "State/StateCoordinator+TradedRecord.swift": 2,
                 // `rekey` moves the entry to the fresh id.
                 "State/StateCoordinator+Rekey.swift": 1,
             ],
