@@ -8,6 +8,8 @@ enum WindowActionRefusal: Equatable {
     case noNewWindow(app: String)
     /// The window has no enabled close button.
     case noCloseButton(window: String)
+    /// The window has no enabled minimize button (#3854).
+    case noMinimizeButton(window: String)
     /// `gather` found no window of the app to bring (#1510).
     case nothingToGather(app: String)
     /// Jump to window's Move here cannot move the window into
@@ -73,6 +75,12 @@ enum WindowActionRefusal: Equatable {
             L(
                 "window_action.refusal.no_close_button",
                 "“%1$@” has no close button",
+                window
+            )
+        case .noMinimizeButton(let window):
+            L(
+                "window_action.refusal.no_minimize_button",
+                "“%1$@” has no minimize button",
                 window
             )
         case .nothingToGather(let app):
@@ -194,6 +202,7 @@ enum WindowActionRefusal: Equatable {
         switch self {
         case .noNewWindow: "no enabled New Window item"
         case .noCloseButton: "no enabled close button"
+        case .noMinimizeButton: "no enabled minimize button"
         case .nothingToGather: "no window to gather"
         case .cannotMoveHere: "cannot move the window here"
         case .cannotMoveHereFullScreen:

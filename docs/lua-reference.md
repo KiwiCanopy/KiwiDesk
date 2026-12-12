@@ -6717,6 +6717,15 @@ it is never plated as a visitor. Under Reduce Motion a plate
 appears and opens at once
 ([#3808](https://github.com/KiwiCanopy/KiwiDesk/issues/3808)).
 
+:::unreleased
+A cell plate carries its window's close and minimize buttons at
+the top left, grey until the pointer is on them, as on a window in
+the background; they act on the window itself, and a plate too
+small for them leaves them out. A minimize button the app lacks or
+has turned off shows a refusal on the window
+([#3854](https://github.com/KiwiCanopy/KiwiDesk/issues/3854)).
+:::
+
 For a cascade to read correctly, upper windows must sit *behind*
 lower ones. KiwiDesk restores this z-order whenever a window
 crosses the master/stack boundary (drag swap, directional `swap`,
