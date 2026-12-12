@@ -82,4 +82,15 @@ public enum SpaceLuaArg {
         }
         return result
     }
+
+    /// `action` with every Space call naming `from` naming `to`.
+    static func renamed(
+        _ action: LuaAction,
+        from: String,
+        to: String
+    ) -> LuaAction {
+        var action = action
+        action.lua = rename(in: action.lua, from: from, to: to)
+        return action
+    }
 }

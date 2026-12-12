@@ -18,8 +18,8 @@ extension GuiConfig {
         return dense
     }
 
-    /// Renames a space across all references, overrides, and keybindings
-    /// (#13).
+    /// Renames a space across all references, overrides, keybindings
+    /// and gestures (#13, #3855).
     @discardableResult
     public mutating func renameSpace(
         from: SpaceID,
@@ -56,6 +56,12 @@ extension GuiConfig {
                     to: to.raw
                 )
                 return binding
+            }
+        }
+        // The gestures follow as the shortcuts do (#3855).
+        gesture = gesture.mapLayers { _, map in
+            map.mappingRuns {
+                SpaceLuaArg.renamed($0, from: from.raw, to: to.raw)
             }
         }
         // Rows a deleted `to` left behind (#92) now meet the

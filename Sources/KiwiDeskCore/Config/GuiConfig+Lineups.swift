@@ -54,23 +54,3 @@ extension GuiConfig {
         return lineups
     }
 }
-
-extension GestureMap {
-    /// This map with every Lua action it runs, a direction's arm
-    /// included, passed through `transform`.
-    func mappingRuns(_ transform: (LuaAction) -> LuaAction) -> GestureMap {
-        GestureMap(
-            entries.mapValues { entry in
-                switch entry {
-                case .bound(.run(let action)):
-                    return .bound(.run(transform(action)))
-                case .bound(.split(var split)):
-                    split.arms = split.arms.mapValues(transform)
-                    return .bound(.split(split))
-                case .bound(.family), .bound(.grab), .unbound:
-                    return entry
-                }
-            }
-        )
-    }
-}
