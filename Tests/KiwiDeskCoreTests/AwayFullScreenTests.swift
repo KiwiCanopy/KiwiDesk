@@ -111,8 +111,7 @@ struct AwayFullScreenTests {
         core.state.awayWindows[WindowID(7)]?.nativeSpace = 4
         let desk = core.jumpEntries().first
         #expect(desk?.status == .away(desktop: 2))
-        #expect(desk?.swapBlock != .fullScreen)
-        #expect(desk?.swapBlock == core.swapRefusal(.window(WindowID(7))))
+        #expect(desk?.swapBlock == .nothingHere)
         #expect(desk?.moveBlock == nil)
         #expect(desk?.movesHere == true)
         #expect(core.moveHereRefusal(.window(WindowID(7))) == nil)

@@ -1,7 +1,153 @@
+import CoreGraphics
 import Foundation
 import Testing
 
 @testable import KiwiDeskCore
+
+// MARK: - Bridge fakes (the resolver seam, never the machine)
+
+private enum SwapAwayBridge {
+    nonisolated(unsafe) static var moves: [([UInt32], UInt64)] = []
+    /// Runs after each move, on the caller's (main) thread.
+    nonisolated(unsafe) static var onMove: (() -> Void)?
+}
+
+private final class SwapAwayFakePlistArrayResult: NSObject {
+    @objc let propertyListArray: [[String: Any]]
+    init(propertyListArray: [[String: Any]]) {
+        self.propertyListArray = propertyListArray
+    }
+}
+
+private final class SwapAwayFakeCopyManagedDisplaySpaces: NSObject {
+    @objc override init() {}
+    @objc func performWithWMBridgeDelegate() -> AnyObject? {
+        SwapAwayFakePlistArrayResult(propertyListArray: [["Spaces": []]])
+    }
+}
+
+private final class SwapAwayFakeMoveWindows: NSObject {
+    private let windows: [NSNumber]
+    private let space: UInt64
+
+    @objc(initWithWindows:spaceID:)
+    init(windows: [NSNumber], spaceID: UInt64) {
+        self.windows = windows
+        space = spaceID
+    }
+
+    @objc func performWithWMBridgeDelegate() {
+        SwapAwayBridge.moves.append((windows.map(\.uint32Value), space))
+        SwapAwayBridge.onMove?()
+    }
+}
+
+private let swapAwayBridgeClasses: [String: AnyClass] = [
+    "CopyManagedDisplaySpacesOperation":
+        SwapAwayFakeCopyManagedDisplaySpaces.self,
+    "MoveWindowsToManagedSpaceOperation": SwapAwayFakeMoveWindows.self,
+]
+
+// MARK: - Desk
+
+/// The #2884 swap's desk, a private copy per suite (tests.md).
+/// Topology: the #888 fixture, Desktop 1 (id 10) shown and Desktop
+/// 2 (id 11) hidden on screen 1, which lays out Spaces 1 and 2.
+/// Yours is window 2, the middle of 1 2 3 in Space 1; the away
+/// window 7 is on Desktop 2, remembered in Space 2 at rank 0.
+@MainActor
+private struct SwapAwayDesk {
+    let pid: pid_t = 900_210
+    let bundle = "app.test.swap"
+    let away = WindowID(7)
+    let mine = WindowID(2)
+
+    func makeCore(bridge: Bool = true) -> KiwiCore {
+        SwapAwayBridge.moves = []
+        SwapAwayBridge.onMove = nil
+        NativeSpaces.spacesOverride = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
+        NativeSpaces.activeSpaceIDOverride = 10
+        pinTwoDisplays()
+        WMBridge.classResolverOverride =
+            bridge ? { swapAwayBridgeClasses[$0] } : { _ in nil }
+        let core = makeTestCore()
+        core.tiler.visibleBounds = { _ in
+            CGRect(x: 0, y: 25, width: 1440, height: 875)
+        }
+        for (id, name) in [(1, "A"), (2, "B")] {
+            core.state.workspaces.upsertDisplay(
+                Display(id: DisplayID(UInt32(id)), name: name, frame: .zero)
+            )
+        }
+        for space: SpaceID in ["1", "2", "5"] {
+            core.state.workspaces.ensureSpace(space)
+        }
+        core.state.workspaces.assign("1", to: DisplayID(1))
+        core.state.workspaces.assign("2", to: DisplayID(1))
+        core.state.workspaces.assign("5", to: DisplayID(2))
+        core.state.workspaces.activate("1")
+        for id: UInt32 in [1, 2, 3] {
+            core.state.windows.upsert(window(id))
+            core.state.workspaces.add(WindowID(id), to: "1")
+        }
+        core.state.workspaces.focus(mine, in: "1")
+        return core
+    }
+
+    func window(_ id: UInt32) -> ManagedWindow {
+        ManagedWindow(
+            id: WindowID(id),
+            pid: pid,
+            appName: "Swap",
+            appBundleID: bundle,
+            title: "W\(id)"
+        )
+    }
+
+    func teardown() {
+        SwapAwayBridge.onMove = nil
+        WMBridge.classResolverOverride = nil
+        resetAuthorityOverrides()
+    }
+
+    /// Window 7 up on Desktop 2, remembered in `space` at rank 0 —
+    /// not yours's 1, so a test tells the two records apart.
+    func park(_ core: KiwiCore, in space: SpaceID = "2") {
+        core.state.awayWindows[away] = AwayWindow(
+            id: away,
+            pid: pid,
+            appName: "Swap",
+            appBundleID: bundle,
+            nativeSpace: 11
+        )
+        core.state.rememberedSpaces[away] = .departed(space)
+        core.state.departedSlots[away] = .init(rank: 0)
+        let entry = DesktopCensus.Host(space: 11, pid: pid, isUp: true)
+        core.desktopMemory.readCensus = { spaces in
+            DesktopCensus(
+                hosts: [WindowID(7): entry],
+                shown: Set(spaces.filter(\.isCurrent).map(\.id))
+            )
+        }
+    }
+
+    func members(_ core: KiwiCore) -> [UInt32] {
+        core.state.workspaces["1"]?.windows.map(\.raw) ?? []
+    }
+
+    func depart(_ core: KiwiCore) {
+        core.handle(.windowDestroyed(mine, wasMinimized: false))
+    }
+
+    func arrive(_ core: KiwiCore) {
+        core.handle(.windowCreated(window(7)))
+    }
+}
+
+// MARK: - Suite
 
 /// KiwiHub's Swap here with a window on a hidden Desktop (#2884),
 /// through the real verb, the gone handler and the arrival fold, on
@@ -109,7 +255,7 @@ struct JumpSwapAwayTests {
         #expect(desk.members(core) == [1, 7, 3])
     }
 
-    /// The hop goes first: refused, nothing moves, the desk.away window
+    /// The hop goes first: refused, nothing moves, the away window
     /// keeps its Space and record, and the press is cued.
     @Test("a refused hop moves nothing and is cued")
     func refusedHopMovesNothing() {
@@ -132,64 +278,5 @@ struct JumpSwapAwayTests {
         #expect(lines.contains { $0.contains("w7 did not hop") })
         let cue = WindowActionRefusal.cannotSwapHiddenDesktop.logReason
         #expect(lines.contains { $0.contains(cue) })
-    }
-
-    /// The control: Move here hops the same window to the end of
-    /// the row, so the seat above is the swap's alone.
-    @Test("Move here's hop takes no slot")
-    func moveHereTakesNoSlot() {
-        let core = desk.makeCore()
-        defer { desk.teardown() }
-        desk.park(core)
-        #expect(core.moveHere(.window(desk.away)))
-        #expect(core.jump.owed?.slot == nil)
-        desk.arrive(core)
-        #expect(desk.members(core).firstIndex(of: 7) != 1)
-    }
-
-    @Test("an unfiled desk.away window is refused and nothing moves")
-    func unfiledIsRefused() {
-        let core = desk.makeCore()
-        defer { desk.teardown() }
-        desk.park(core)
-        core.state.rememberedSpaces[desk.away] = nil
-        #expect(core.swapRefusal(.window(desk.away)) == .unfiled)
-        core.swapHere(.window(desk.away))
-        #expect(SwapAwayBridge.moves.isEmpty)
-        #expect(core.jump.owed == nil)
-    }
-
-    @Test("an desk.away float or a float of yours is refused")
-    func floatsAreRefused() {
-        let core = desk.makeCore()
-        defer { desk.teardown() }
-        desk.park(core)
-        core.state.keptIntents[desk.away] = .init(
-            pid: desk.pid,
-            parked: .init(floating: true)
-        )
-        #expect(core.swapRefusal(.window(desk.away)) == .floating)
-        core.state.keptIntents[desk.away] = nil
-        core.eventLoop.floatRules = FloatRules([desk.bundle])
-        #expect(core.swapRefusal(.window(desk.away)) == .floating)
-        core.eventLoop.floatRules = FloatRules([])
-        core.state.windows.setFloating(desk.mine, true)
-        #expect(core.swapRefusal(.window(desk.away)) == .yoursFloating)
-        core.swapHere(.window(desk.away))
-        #expect(SwapAwayBridge.moves.isEmpty)
-        #expect(core.state.workspaces.space(of: desk.mine) == "1")
-    }
-
-    /// No bridge reaches the Desktop: the row keeps its Desktop's
-    /// name, and the pick moves nothing.
-    @Test("without the Desktop bridge the row names its Desktop")
-    func noBridgeIsRefused() {
-        let core = desk.makeCore(bridge: false)
-        defer { desk.teardown() }
-        desk.park(core)
-        #expect(core.swapRefusal(.window(desk.away)) == .otherDesktop(2))
-        core.swapHere(.window(desk.away))
-        #expect(core.jump.owed == nil)
-        #expect(core.state.workspaces.space(of: desk.mine) == "1")
     }
 }

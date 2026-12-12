@@ -178,7 +178,8 @@ enum WindowActionRefusal: Equatable {
         case .cannotSwapAcrossScreens:
             L(
                 "window_action.refusal.cannot_swap_across_screens",
-                "A swap can't take your window to a Space on another screen"
+                "A swap can only take your window to a Space on its new "
+                    + "Desktop's screen"
             )
         case .cannotSwapGone:
             L(
@@ -221,7 +222,8 @@ enum WindowActionRefusal: Equatable {
         case .cannotSwapHiddenDesktop:
             "a window on a hidden Desktop cannot be swapped"
         case .cannotSwapAcrossScreens:
-            "a swap cannot take your window to a Space on another screen"
+            "a swap can only take your window to a Space on its new "
+                + "Desktop's screen"
         case .cannotSwapGone: "the window is no longer here"
         }
     }

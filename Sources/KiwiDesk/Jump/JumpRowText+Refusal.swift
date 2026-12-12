@@ -31,7 +31,7 @@ extension JumpRowText {
         case .otherScreen:
             L(
                 "jump.place.swap_block.other_screen",
-                "Its Space is on another screen"
+                "Its Space isn't on its Desktop's screen"
             )
         case .yours:
             L("jump.place.swap_block.yours", "Your window")
