@@ -24,13 +24,20 @@ final class PendingSpaceAssignment {
     static let drainWindow: TimeInterval =
         FollowFocusIntent.drainWindow
 
+    /// A KiwiHub swap's half of the record (#2884): the departing
+    /// window takes `slot`, the away window's whole departure
+    /// record from `space`, and hands its own record to `partner`,
+    /// which returns into its slot.
+    struct Trade: Equatable {
+        let slot: StateCoordinator.DepartedSlot?
+        let partner: WindowID
+    }
+
     private struct Entry {
         let space: SpaceID
         let crossingFrom: CGRect?
         let at: Date
-        /// The rank the window takes in `space` at its departure,
-        /// a KiwiHub swap's trade (#2884); nil drops the rank.
-        var rank: Int?
+        var trade: Trade?
     }
 
     private var pending: [WindowID: Entry] = [:]
@@ -53,20 +60,20 @@ final class PendingSpaceAssignment {
         )
     }
 
-    /// Gives `id`'s recorded name a slot rank in its Space: a
-    /// KiwiHub swap's window takes the rank of the window it traded
-    /// with (#2884). False where no name is recorded — a Desktop
-    /// already shown files at once and departs nothing.
+    /// Attaches a KiwiHub swap's trade to `id`'s recorded name
+    /// (#2884), paid whole at its departure. False where no name is
+    /// recorded — a Desktop already shown files at once and departs
+    /// nothing.
     @discardableResult
-    func carry(rank: Int, to id: WindowID) -> Bool {
+    func carry(_ trade: Trade, to id: WindowID) -> Bool {
         guard pending[id] != nil else { return false }
-        pending[id]?.rank = rank
+        pending[id]?.trade = trade
         return true
     }
 
-    /// The rank carried for `id`, read ahead of the claim.
-    func rank(of id: WindowID) -> Int? {
-        pending[id]?.rank
+    /// The trade carried for `id`, read ahead of the claim.
+    func trade(of id: WindowID) -> Trade? {
+        pending[id]?.trade
     }
 
     /// The frame recorded to carry across, read ahead of the claim.

@@ -40,7 +40,7 @@ struct PendingSpaceSeamTests {
         // swap alone, and read beside the claim, or the departure
         // drops it and yours lands last in their Space.
         ("pendingSpace.carry(", ["KiwiCore+JumpSwapAway.swift"]),
-        ("pendingSpace.rank(", ["KiwiCore+GoneReason.swift"]),
+        ("pendingSpace.trade(", ["KiwiCore+GoneReason.swift"]),
         // The one membership filing (add, float re-anchor, focus
         // stamp, emit) — a third hand copy of that list shipped
         // with its re-anchor missing, and no fixture can see a

@@ -32,18 +32,18 @@ final class JumpState {
         let relocates: Bool
         /// Move here's hop from another Desktop (#2770).
         let hopped: Bool
-        /// A KiwiHub swap's slot (#2884): the window lands where
-        /// the one it traded with sat.
+        /// A KiwiHub swap's partner (#2884): the window that left
+        /// for the away window's Desktop, whose slot it takes.
         let slot: SwapSlot?
     }
 
-    /// Where a swapped-in window is seated at its arrival: at
-    /// `holder`'s index while it is still a member — it leaves for
-    /// another Desktop, and may depart after the arrival — else at
-    /// `index`, its index when the swap was pressed.
+    /// Whose slot a swapped-in window takes at its arrival. While
+    /// `holder` is still a member it is seated there
+    /// (`Space.seat`); once `holder` departed, the departure handed
+    /// its record to the window and the arrival fold already
+    /// returned it into that slot by rank.
     struct SwapSlot: Equatable {
         let holder: WindowID
-        let index: Int
     }
 
     private(set) var owed: Owed?
@@ -193,19 +193,23 @@ extension KiwiCore {
         if let slot = owed.slot { seat(window, in: owed.space, slot) }
     }
 
-    /// Moves `window` to its swap slot in `space`, the arrival's
-    /// own retile laying it out.
+    /// Seats `window` in its partner's slot while the partner is
+    /// still a member of `space`, the arrival's own retile laying
+    /// it out.
     private func seat(
         _ window: WindowID,
         in space: SpaceID,
         _ slot: JumpState.SwapSlot
     ) {
         guard let members = state.workspaces[space]?.windows,
-            members.contains(window)
+            members.contains(window), members.contains(slot.holder)
         else { return }
-        let others = members.filter { $0 != window }
-        let index = others.firstIndex(of: slot.holder) ?? slot.index
-        state.workspaces.withSpace(space) { $0.move(window, to: index) }
-        onLog("swap here: w\(window.raw) seated at slot \(index)")
+        state.workspaces.withSpace(space) {
+            $0.seat(window, inSlotOf: slot.holder)
+        }
+        onLog(
+            "swap here: w\(window.raw) seated in "
+                + "w\(slot.holder.raw)'s slot"
+        )
     }
 }

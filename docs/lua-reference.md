@@ -8595,11 +8595,14 @@ minimized window. A refused swap or Move here keeps KiwiHub open,
 with the refusal sound where that is on.
 
 :::unreleased
-A window on another macOS Desktop swaps too: yours moves to that
-Desktop, into the Space and the place the window had there, and the
-window comes here into your place. It is refused when it floats or
-is in no Space, when yours floats, and on a Mac where KiwiDesk
-cannot move windows between Desktops.
+A window on another macOS Desktop swaps too: the window comes here
+into your place, and yours moves to that Desktop, into the Space
+and the place the window had there. It is refused when it floats or
+is in no Space, when yours floats, when its Space lays out on
+another screen than that Desktop's, and on a Mac where KiwiDesk
+cannot move windows between Desktops. Where yours cannot leave once
+the window is on its way, the window still comes here, as Move here
+would bring it, and yours stays.
 :::
 
 **↑** on the first row selects the last, and **↓** on the last

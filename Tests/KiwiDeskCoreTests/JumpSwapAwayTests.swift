@@ -8,6 +8,8 @@ import Testing
 
 private enum Bridge {
     nonisolated(unsafe) static var moves: [([UInt32], UInt64)] = []
+    /// Runs after each move, on the caller's (main) thread.
+    nonisolated(unsafe) static var onMove: (() -> Void)?
 }
 
 private final class FakePlistArrayResult: NSObject {
@@ -36,6 +38,7 @@ private final class FakeMoveWindows: NSObject {
 
     @objc func performWithWMBridgeDelegate() {
         Bridge.moves.append((windows.map(\.uint32Value), space))
+        Bridge.onMove?()
     }
 }
 
@@ -63,6 +66,7 @@ struct JumpSwapAwayTests {
 
     private func makeCore(bridge: Bool = true) -> KiwiCore {
         Bridge.moves = []
+        Bridge.onMove = nil
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
@@ -70,7 +74,7 @@ struct JumpSwapAwayTests {
         NativeSpaces.activeSpaceIDOverride = 10
         pinTwoDisplays()
         WMBridge.classResolverOverride =
-            bridge ? { bridgeClasses[$0] } : nil
+            bridge ? { bridgeClasses[$0] } : { _ in nil }
         let core = makeTestCore()
         core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 25, width: 1440, height: 875)
@@ -106,6 +110,7 @@ struct JumpSwapAwayTests {
     }
 
     private func teardown() {
+        Bridge.onMove = nil
         WMBridge.classResolverOverride = nil
         resetAuthorityOverrides()
     }
@@ -142,26 +147,28 @@ struct JumpSwapAwayTests {
         core.handle(.windowCreated(window(7)))
     }
 
-    @Test("yours leaves for its Desktop and it hops into your slot")
+    @Test("it hops into your slot and yours leaves for its Desktop")
     func tradesBothHalves() {
         let core = makeCore()
         defer { teardown() }
         park(core)
         #expect(core.swapRefusal(.window(away)) == nil)
         core.swapHere(.window(away))
-        #expect(Bridge.moves.map(\.0) == [[2], [7]])
-        #expect(Bridge.moves.map(\.1) == [11, 10])
-        #expect(core.jump.owed?.slot == .init(holder: mine, index: 1))
+        #expect(Bridge.moves.map(\.0) == [[7], [2]])
+        #expect(Bridge.moves.map(\.1) == [10, 11])
+        #expect(core.jump.owed?.slot == .init(holder: mine))
         depart(core)
         #expect(core.state.rememberedSpace(of: mine) == "2")
         #expect(core.state.departedSlots[mine]?.rank == 1)
+        // Yours handed its own record on: the hop returns into it.
+        #expect(core.state.departedSlots[away]?.rank == 1)
         arrive(core)
         #expect(members(core) == [1, 7, 3])
         #expect(core.state.workspaces.lastFocused == away)
     }
 
-    /// The hop may land before yours departs: it is seated at
-    /// yours, which then leaves it the slot.
+    /// The hop may land before yours departs: it is seated in
+    /// yours's slot, which then leaves nothing behind.
     @Test("an arrival ahead of your departure takes your slot")
     func arrivalBeforeDeparture() {
         let core = makeCore()
@@ -174,16 +181,56 @@ struct JumpSwapAwayTests {
         #expect(members(core) == [1, 7, 3])
     }
 
+    /// The slot is the column too: in Track, yours heading the
+    /// second column hands it to the hop on either order.
+    @Test("the hop takes your column head", arguments: [false, true])
+    func takesTheColumnHead(arrivesFirst: Bool) {
+        let core = makeCore()
+        defer { teardown() }
+        park(core)
+        core.state.workspaces.setMode("1", .track)
+        core.state.workspaces.withSpace("1") {
+            $0.trackBreaks = [WindowID(1), mine]
+        }
+        core.swapHere(.window(away))
+        if arrivesFirst { arrive(core) }
+        depart(core)
+        if !arrivesFirst { arrive(core) }
+        #expect(members(core) == [1, 7, 3])
+        #expect(
+            core.state.workspaces["1"]?.trackBreaks
+                == [WindowID(1), away]
+        )
+    }
+
+    /// Yours takes their record whole, break provenance and link
+    /// included, so it heads their column on its return.
+    @Test("yours takes their slot record whole")
+    func takesTheirRecordWhole() {
+        let core = makeCore()
+        defer { teardown() }
+        park(core)
+        let theirs = StateCoordinator.DepartedSlot(
+            rank: 1,
+            trackBreak: .head,
+            handedTo: WindowID(9)
+        )
+        core.state.departedSlots[away] = theirs
+        core.swapHere(.window(away))
+        #expect(core.state.departedSlots[away] == nil)
+        depart(core)
+        #expect(core.state.departedSlots[mine] == theirs)
+    }
+
     /// Spaces are shared across Desktops: remembered in yours, the
-    /// trade is a Desktop exchange with traded ranks in one Space.
-    @Test("a trade inside one Space exchanges Desktops and ranks")
+    /// trade is a Desktop exchange with traded slots in one Space.
+    @Test("a trade inside one Space exchanges Desktops and slots")
     func sharedSpaceTrades() {
         let core = makeCore()
         defer { teardown() }
         park(core, in: "1")
         core.swapHere(.window(away))
-        #expect(Bridge.moves.map(\.1) == [11, 10])
-        #expect(core.state.departedSlots[away] == nil)
+        #expect(Bridge.moves.map(\.1) == [10, 11])
         depart(core)
         #expect(core.state.rememberedSpace(of: mine) == "1")
         #expect(core.state.departedSlots[mine]?.rank == 1)
@@ -191,29 +238,50 @@ struct JumpSwapAwayTests {
         #expect(members(core) == [1, 7, 3])
     }
 
-    /// A hop refused after yours left — here a census that stops
-    /// answering — leaves yours bound for their Space at their
-    /// rank, the away window untouched, and a cue.
-    @Test("a hop refused after yours left is cued, not silent")
-    func refusedHopIsCued() {
+    /// The hop goes first: refused, nothing moves, the away window
+    /// keeps its Space and record, and the press is cued.
+    @Test("a refused hop moves nothing and is cued")
+    func refusedHopMovesNothing() {
+        let core = makeCore()
+        defer { teardown() }
+        park(core)
+        WMBridge.classResolverOverride = {
+            $0 == "MoveWindowsToManagedSpaceOperation"
+                ? nil : bridgeClasses[$0]
+        }
+        var lines: [String] = []
+        core.onLog = { lines.append($0) }
+        core.swapHere(.window(away))
+        #expect(Bridge.moves.isEmpty)
+        #expect(core.jump.owed == nil)
+        #expect(core.pendingSpace.trade(of: mine) == nil)
+        #expect(core.state.workspaces.space(of: mine) == "1")
+        #expect(core.state.rememberedSpaces[away] == .departed("2"))
+        #expect(core.state.departedSlots[away]?.rank == 1)
+        #expect(lines.contains { $0.contains("w7 did not hop") })
+        let cue = WindowActionRefusal.cannotSwapHiddenDesktop.logReason
+        #expect(lines.contains { $0.contains(cue) })
+    }
+
+    /// Yours refused after the hop — here the window is no longer
+    /// tracked — leaves a plain Move here: no slot, no trade, cued.
+    @Test("a refused Desktop move leaves a plain Move here")
+    func refusedMoveIsAMoveHere() {
         let core = makeCore()
         defer { teardown() }
         park(core)
         var lines: [String] = []
         core.onLog = { lines.append($0) }
-        let census = core.desktopMemory.readCensus
-        core.desktopMemory.readCensus = { spaces in
-            Bridge.moves.isEmpty ? census(spaces) : nil
+        let mine = mine
+        Bridge.onMove = {
+            MainActor.assumeIsolated { _ = core.state.windows.remove(mine) }
         }
         core.swapHere(.window(away))
-        #expect(Bridge.moves.map(\.0) == [[2]])
-        #expect(core.jump.owed == nil)
-        #expect(core.state.rememberedSpaces[away] == .departed("2"))
-        #expect(core.state.departedSlots[away]?.rank == 1)
-        #expect(core.pendingSpace.rank(of: mine) == 1)
-        #expect(lines.contains { $0.contains("w7 did not hop") })
-        let cue = WindowActionRefusal.cannotSwapHiddenDesktop.logReason
-        #expect(lines.contains { $0.contains(cue) })
+        #expect(Bridge.moves.map(\.0) == [[7]])
+        #expect(core.jump.owed?.window == away)
+        #expect(core.jump.owed?.slot == nil)
+        #expect(core.pendingSpace.trade(of: mine) == nil)
+        #expect(lines.contains { $0.contains("w2 did not leave") })
     }
 
     /// The control: Move here hops the same window to the end of
@@ -252,6 +320,9 @@ struct JumpSwapAwayTests {
         )
         #expect(core.swapRefusal(.window(away)) == .floating)
         core.state.keptIntents[away] = nil
+        core.eventLoop.floatRules = FloatRules([bundle])
+        #expect(core.swapRefusal(.window(away)) == .floating)
+        core.eventLoop.floatRules = FloatRules([])
         core.state.windows.setFloating(mine, true)
         #expect(core.swapRefusal(.window(away)) == .yoursFloating)
         core.swapHere(.window(away))

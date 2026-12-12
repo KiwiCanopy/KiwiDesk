@@ -17554,16 +17554,22 @@ window can be filed where it is going at the press: yours joins
 KiwiDesk state on that Desktop only when the Desktop is shown, and
 the away window only when it arrives here, which may not happen. So
 each half is paid at that window's own moment, through the door
-that already pays it: yours leaves through `move_to_desktop` with
-the away window's Space named, and its departure takes the away
-window's rank there; the away window comes through Move here's hop,
-and its arrival seats it in your slot. A second payer beside either
-would race the one already there. Your window moves first, so the
-verb's own refusals stand before anything moves, and every check
-the hop makes runs before it. Spaces are shared across Desktops, so
-the away window's Space can be yours: the same two moves then trade
-Desktops, each window taking the other's rank in one Space. A float
-on either side is refused, as no slot is there to hand over.
+that already pays it: the away window comes through Move here's
+hop, and yours leaves through `move_to_desktop` with the away
+window's Space named. A second payer beside either would race the
+one already there. The hop goes first because the two orders fail
+differently: a refused hop moves nothing, and a refused Desktop
+move after it leaves a plain Move here, while yours moving first
+and the hop failing would leave yours on another Desktop, the
+half-swap the #2884 ruling forbids. The windows trade their
+departure records whole, the slot rank and the break provenance
+together, so each heads the column the other headed: yours takes
+the away window's record at its departure, and its own record
+passes to the away window, whose arrival then returns into your
+slot like any return from a Desktop. Spaces are shared across
+Desktops, so the away window's Space can be yours: the same two
+moves then trade Desktops and slots in one Space. A float on either
+side is refused, as no slot is there to hand over.
 
 **The layout picker is a side of the ⌃⌥J panel, not a menu
 (#2229).** #762 made the picker a native menu because a menu
