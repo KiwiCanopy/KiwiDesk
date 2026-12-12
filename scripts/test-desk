@@ -89,7 +89,7 @@ launch_textedit() {
     for _ in $(seq 50); do pgrep -xq TextEdit && break; sleep 0.2; done
     # Restored documents arrive over a second or two: wait until the
     # id list holds still, so none is mistaken for a new document.
-    local last="" now same=0
+    local last="-" now same=0
     for _ in $(seq 40); do
         sleep 0.5
         te_count >/dev/null || continue
@@ -120,6 +120,8 @@ end run
 EOF
 }
 
+# A new window counts only while blank, so a late restore or the
+# owner's own window is never taken for it.
 new_textedit_id() {  # make one document, print its window's id
     osascript <<'EOF' 2>/dev/null
 tell application "TextEdit"
@@ -127,7 +129,12 @@ tell application "TextEdit"
     make new document
     repeat 20 times
         repeat with w in windows
-            if oldIds does not contain (id of w) then return id of w
+            if oldIds does not contain (id of w) then
+                set d to document of w
+                if modified of d is false and path of d is missing value
+                    return id of w
+                end if
+            end if
         end repeat
         delay 0.1
     end repeat
