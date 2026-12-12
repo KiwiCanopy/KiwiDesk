@@ -38,11 +38,12 @@ extension SettingsModel {
         refreshUnsavedLive()
     }
 
-    /// A gone Space's shortcuts left the base and every profile
-    /// (#1827), so a draft of ANY target takes it: a clean one
-    /// re-reads, a dirty one drops the rows on both sides of its
-    /// diff and re-reads the stored tables its Save diffs against,
-    /// or that Save would write the rows back.
+    /// A gone Space's shortcuts and gestures left the base and
+    /// every profile (#1827, #3870), so a draft of ANY target takes
+    /// it: a clean one re-reads, a dirty one drops the rows and
+    /// gesture runs on both sides of its diff and re-reads the
+    /// stored tables its Save diffs against, or that Save would
+    /// write them back.
     func adoptShortcutDrop(_ spaces: Set<SpaceID>) {
         guard isDirty else {
             reload()
@@ -52,6 +53,9 @@ extension SettingsModel {
         config.layers = config.layers.removingRows(naming: spaces).layers
         cleanConfig.layers =
             cleanConfig.layers.removingRows(naming: spaces).layers
+        config.gesture = config.gesture.removingRuns(naming: spaces)
+        cleanConfig.gesture =
+            cleanConfig.gesture.removingRuns(naming: spaces)
         if profileEditingBaseLayers != nil {
             profileEditingBaseLayers = core.baseKeyLayers()
         }

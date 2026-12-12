@@ -92,6 +92,16 @@ struct LiveOnlyShortcutRowsTests {
             KeyLayer(name: KeyLayer.defaultName, bindings: [row])
         ]
         model.cleanConfig.layers = model.config.layers
+        // A gesture naming Space 9 goes with the row (#3870).
+        let tap = GestureKey(.tap3)
+        model.config.gesture = LayerGestures(
+            defaultLayer: GestureMap([
+                tap: .bound(
+                    .run(LuaAction(lua: row.lua, kind: .navigation))
+                )
+            ])
+        )
+        model.cleanConfig.gesture = model.config.gesture
         model.target = .storedProfile("Other")
         model.config.settings.resizeStep += 5
         model.recomputeDirty()
@@ -105,6 +115,10 @@ struct LiveOnlyShortcutRowsTests {
         #expect(model.config.layers.allSatisfy { $0.bindings.isEmpty })
         #expect(
             model.cleanConfig.layers.allSatisfy { $0.bindings.isEmpty }
+        )
+        #expect(model.config.gesture[KeyLayer.defaultName][tap] == nil)
+        #expect(
+            model.cleanConfig.gesture[KeyLayer.defaultName][tap] == nil
         )
         #expect(model.isDirty)
     }

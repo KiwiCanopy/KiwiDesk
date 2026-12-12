@@ -3,7 +3,8 @@ import Foundation
 /// Taking a gone Space's shortcuts out of the files (#1827): every
 /// row whose Lua names one of the Spaces — `focus_space`,
 /// `move_to_space`, `move_to_space_and_follow` — in the base
-/// layers and in each profile's override. Pure; the write is
+/// layers and in each profile's override, and every gesture run
+/// naming one (#3870). Pure; the write is
 /// `KiwiCore+SpaceShortcutDrop`'s.
 extension Array where Element == KeyLayer {
     /// These layers without a row naming one of `spaces`, and the
@@ -73,8 +74,31 @@ extension KeyBinding {
         if isSequence {
             return endKeys.contains { $0.binding.names(spaces) }
         }
-        return SpaceLuaArg.target(of: lua).map {
-            spaces.contains($0.space)
-        } ?? false
+        return SpaceLuaArg.names(lua, spaces)
+    }
+}
+
+extension LayerGestures {
+    /// These maps without a run naming one of `spaces` (#3870): the
+    /// entry goes, or the direction's arm, so the layer beneath —
+    /// the base under a profile, the seeds under the base — speaks
+    /// for that key again, as it does for a dropped shortcut row.
+    public func removingRuns(naming spaces: Set<SpaceID>) -> LayerGestures {
+        mapLayers { _, map in
+            map.mappingRuns { SpaceLuaArg.names($0.lua, spaces) ? nil : $0 }
+        }
+    }
+
+    /// Whether a run on any layer names one of `spaces`.
+    func names(_ spaces: Set<SpaceID>) -> Bool {
+        removingRuns(naming: spaces) != self
+    }
+}
+
+extension SpaceLuaArg {
+    /// Whether `lua` is a Space call naming one of `spaces`, its
+    /// argument quoted or a bare number.
+    static func names(_ lua: String, _ spaces: Set<SpaceID>) -> Bool {
+        target(of: lua).map { spaces.contains($0.space) } ?? false
     }
 }

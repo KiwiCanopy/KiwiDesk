@@ -16870,6 +16870,13 @@ shortcuts keeps surfacing it — and so does one that went home or
 was added to the profile, which is live and declared. A Lua-owned
 config's shortcuts are `init.lua`'s, which nothing rewrites.
 
+:::unreleased
+A trackpad gesture naming the Space is such a binding too (#3870):
+its entry goes, or the one arm of a direction split that names the
+Space, and the layer beneath answers for that gesture again, as it
+does for a dropped shortcut row.
+:::
+
 **No new chords for named Spaces or Spaces past ten.** Once the
 order steps and the history reach every Space, a chord per Space
 past the tenth digit is a want, not a gap: the per-Space rows on
