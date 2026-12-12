@@ -29,6 +29,9 @@ struct JumpSwapMinimizedTests {
             core.state.workspaces.ensureSpace(SpaceID(space))
         }
         core.state.workspaces.activate("1")
+        core.tiler.visibleBounds = { _ in
+            CGRect(x: 0, y: 0, width: 1600, height: 900)
+        }
         core.wallClock = { self.start }
         core.onLog = { [calls] in calls.lines.append($0) }
         core.openOrFocus.deminiaturize = { [calls] in
@@ -115,13 +118,21 @@ struct JumpSwapMinimizedTests {
         #expect(calls.minimizes.isEmpty)
         #expect(members(core, "1") == [1, 2, 3])
         arrive(core, 7)
-        // The second half waits for the arrival handler to end.
+        // The second half waits for the arrival handler to end,
+        // which has already handed the focus to the arrival.
         #expect(calls.minimizes.isEmpty)
         #expect(queued.count == 1)
+        #expect(core.state.workspaces.lastFocused == WindowID(7))
+        core.tiler.placements.forget(WindowID(7))
         queued.forEach { $0() }
         #expect(calls.minimizes == [WindowID(2)])
         #expect(members(core, "1") == [1, 7, 2, 3])
-        // The seat is a recorded step, laid out by its own retile.
+        // The seat is laid out by its own retile: 7 is sent the
+        // slot it now holds.
+        let slot = core.tiler.calculatedFrames(state: core.state)
+        #expect(slot[WindowID(7)] != nil)
+        #expect(core.tiler.placements.recent(WindowID(7)) == slot[WindowID(7)])
+        // The seat is a recorded step.
         #expect(core.execute("undo_layout").isSuccess)
         #expect(members(core, "1") == [1, 2, 7, 3])
         #expect(core.execute("redo_layout").isSuccess)
@@ -173,6 +184,25 @@ struct JumpSwapMinimizedTests {
         // Where the arrival placed it, never seated.
         #expect(members(core, "1") == [1, 3, 7])
         #expect(members(core, "2") == [2])
+    }
+
+    @Test("an arrival filed outside your Space trades nothing")
+    func arrivalElsewhereTradesNothing() {
+        let calls = Calls()
+        let core = makeCore(calls)
+        var queued: [@MainActor () -> Void] = []
+        core.jump.afterArrival = { queued.append($0) }
+        core.swapHere(.window(WindowID(7)))
+        arrive(core, 7)
+        core.state.workspaces.remove(WindowID(7))
+        core.state.workspaces.add(WindowID(7), to: "2")
+        queued.forEach { $0() }
+        #expect(queued.count == 1)
+        #expect(calls.minimizes.isEmpty)
+        #expect(members(core, "1") == [1, 2, 3])
+        #expect(
+            calls.lines.contains { $0.contains("landed outside space 1") }
+        )
     }
 
     @Test("an arrival past the bound trades nothing")
