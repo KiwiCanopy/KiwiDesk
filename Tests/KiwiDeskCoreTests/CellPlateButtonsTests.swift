@@ -29,6 +29,13 @@ struct CellPlateButtonsTests {
     func pairHides() {
         let tall = CGSize(width: 60, height: 160)
         #expect(CellPlateButtons.frame(on: tall, icon: .zero) != nil)
+        // The pair's 46 pt and the far inset: 55 pt is the edge.
+        #expect(
+            CellPlateButtons.frame(
+                on: CGSize(width: 55, height: 160),
+                icon: .zero
+            ) != nil
+        )
         #expect(
             CellPlateButtons.frame(
                 on: CGSize(width: 54, height: 160),
@@ -83,6 +90,19 @@ struct CellPlateButtonsTests {
         )
     }
 
+    /// A pair the plate hid keeps its last frame; a click there
+    /// opens the window, as the rest of the plate does.
+    @Test("a hidden pair takes no click")
+    func hiddenPairTakesNoClick() {
+        let view = CellPlateView()
+        view.frame = CGRect(x: 0, y: 0, width: 232, height: 160)
+        view.layoutSubtreeIfNeeded()
+        view.frame = CGRect(x: 0, y: 0, width: 50, height: 160)
+        view.layoutSubtreeIfNeeded()
+        #expect(view.buttons.isHidden)
+        #expect(view.hitTest(CGPoint(x: 16, y: 144)) === view)
+    }
+
     @Test("VoiceOver offers Close and Minimize on the plate")
     func voiceOverActions() {
         LocalizationManager.shared.select("en")
@@ -93,6 +113,9 @@ struct CellPlateButtonsTests {
         #expect(actions.map(\.name) == ["Close", "Minimize"])
         for action in actions { _ = action.handler?() }
         #expect(pressed == [.close, .minimize])
+        // A click on a button reaches the plate's handler too.
+        view.buttons.onPress(.minimize)
+        #expect(pressed == [.close, .minimize, .minimize])
     }
 
     final class Log { var lines: [String] = [] }
@@ -156,5 +179,43 @@ struct CellPlateButtonsTests {
                 "no enabled minimize button: w1",
             ]
         )
+    }
+
+    /// KiwiDesk's own window is never pressed: its AX walk from a
+    /// background queue deadlocks the main actor.
+    @Test("a plate never presses KiwiDesk's own window")
+    func ownWindowRefused() {
+        let log = Log()
+        let (core, element) = seededCore(log: log)
+        core.state.apply(
+            .windowCreated(
+                ManagedWindow(
+                    id: WindowID(2),
+                    pid: getpid(),
+                    appName: "KiwiDesk",
+                    title: "Settings"
+                )
+            )
+        )
+        core.eventLoop.elements[getpid()] = [WindowID(2): element]
+        var presses = 0
+        core.windowActions.close = { _, _ in presses += 1 }
+        core.windowActions.minimize = { _, _ in presses += 1 }
+        core.plateOverlay.onButton(WindowID(2), .close)
+        core.plateOverlay.onButton(WindowID(2), .minimize)
+        #expect(presses == 0)
+        #expect(log.lines.count == 2)
+    }
+
+    /// A plated window parks off screen; its refusal draws on the
+    /// plate standing in its cell (#3814).
+    @Test("a plated window's refusal pill draws on its plate")
+    func pillOnThePlate() {
+        let log = Log()
+        let (core, _) = seededCore(log: log)
+        let cell = CGRect(x: 600, y: 0, width: 300, height: 800)
+        core.tiler.plateLedger.states[WindowID(1)] = .parked
+        core.tiler.cellPlates[SpaceID(1)] = [WindowID(1): cell]
+        #expect(core.refusalPillFrame(WindowID(1)) == cell)
     }
 }

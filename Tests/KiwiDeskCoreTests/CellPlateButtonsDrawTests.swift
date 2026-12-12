@@ -115,6 +115,20 @@ struct CellPlateButtonsDrawTests {
         #expect(abs(zoom.r - fill.r) < 0.02, "no zoom: \(zoom)")
     }
 
+    @Test("a held button draws darker than its lit neighbour's rest")
+    func heldDarkens() throws {
+        let view = plate(CGSize(width: 232, height: 160), fill: dark)
+        view.buttons.light(true)
+        let lit = try colour(render(view), at: centre(view, 0))
+        view.buttons.hold(.close)
+        let rep = try render(view)
+        let held = try colour(rep, at: centre(view, 0))
+        #expect(held.r < lit.r - 0.1, "held \(held), lit \(lit)")
+        // Only the button held: minimize keeps its colour.
+        let minimize = try colour(rep, at: centre(view, 1))
+        #expect(minimize.r > 0.85, "minimize: \(minimize)")
+    }
+
     @Test("a plate too small for the buttons draws none")
     func smallPlateHides() throws {
         let view = plate(CGSize(width: 50, height: 160), fill: dark)

@@ -40,10 +40,16 @@ final class CellPlateView: NSView {
         addSubview(buttons)
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
-        setAccessibilityCustomActions([
+    }
+
+    /// Built at each read, so a language change reaches VoiceOver.
+    override func accessibilityCustomActions()
+        -> [NSAccessibilityCustomAction]?
+    {
+        [
             action(.close, L("cell_plate.close.ax", "Close")),
             action(.minimize, L("cell_plate.minimize.ax", "Minimize")),
-        ])
+        ]
     }
 
     @available(*, unavailable)

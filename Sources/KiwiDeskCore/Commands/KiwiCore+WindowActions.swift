@@ -104,29 +104,44 @@ extension KiwiCore {
     func closeWindow(_ args: [JSONValue]) -> CommandResponse {
         switch actionTarget("close_window", args) {
         case .failure(let refusal): return refusal.response
-        case .success(let window):
-            return pressClose(window, pressed: { _ in })
+        case .success(let window): return pressClose(window)
         }
     }
 
     /// Presses `window`'s close button — the one door
     /// `close_window` and a cell plate's close button share
-    /// (#3854). A press the app refuses is cued; `pressed` hears
-    /// whether it happened.
-    func pressClose(
+    /// (#3854). A press the app refuses is cued.
+    func pressClose(_ window: ManagedWindow) -> CommandResponse {
+        pressButton(window, windowActions.close) {
+            .noCloseButton(window: $0)
+        }
+    }
+
+    /// Presses `window`'s minimize button, the cell plate's
+    /// (#3854), as `pressClose` presses its close button.
+    func pressMinimize(_ window: ManagedWindow) -> CommandResponse {
+        pressButton(window, windowActions.minimize) {
+            .noMinimizeButton(window: $0)
+        }
+    }
+
+    /// Never one of KiwiDesk's own windows, whose AX walk from a
+    /// background queue deadlocks the main actor.
+    private func pressButton(
         _ window: ManagedWindow,
-        pressed: @escaping @MainActor (Bool) -> Void
+        _ press: (AXUIElement, @escaping WindowActionSeams.Done) -> Void,
+        refusal: @escaping @MainActor (String) -> WindowActionRefusal
     ) -> CommandResponse {
+        guard !EventLoop.isOwnProcess(window.pid) else {
+            return .fail("the window is one of KiwiDesk's own")
+        }
         guard let element = eventLoop.element(for: window.id) else {
             return .fail("the window has no AX element")
         }
-        windowActions.close(element) { [weak self] done in
-            pressed(done)
-            guard !done, let self else { return }
+        press(element) { [weak self] pressed in
+            guard !pressed, let self else { return }
             cueWindowAction(
-                .noCloseButton(
-                    window: String(windowTitle(window.id).prefix(40))
-                ),
+                refusal(String(windowTitle(window.id).prefix(40))),
                 on: window.id
             )
         }
