@@ -77,14 +77,14 @@ struct ShelfBorderPlateTests {
     /// the border is not glass (#1374).
     @Test("Reduce transparency keeps the plate's rim")
     func reduceTransparencyKeepsTheRim() throws {
-        LiquidGlassGate.override = { true }
-        defer { LiquidGlassGate.override = { false } }
-        var shelf = Border.bordered()
-        shelf.liquidGlass = true
-        let overlay = try plateOverlay(shelf)
-        let plate = try #require(overlay.solidPlate)
-        #expect(!plate.isHidden)
-        Border.expectStroke(overlay.plateBorder, frame: plate.frame)
+        try LiquidGlassGate.pinning(reduce: true) {
+            var shelf = Border.bordered()
+            shelf.liquidGlass = true
+            let overlay = try plateOverlay(shelf)
+            let plate = try #require(overlay.solidPlate)
+            #expect(!plate.isHidden)
+            Border.expectStroke(overlay.plateBorder, frame: plate.frame)
+        }
     }
 
     /// A shelf that switches to Boxed hides the rim it drew under

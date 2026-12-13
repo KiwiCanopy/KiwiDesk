@@ -136,11 +136,11 @@ struct BarHoverFillTests {
         let resting = appItem(Self.shelf(glass: true), hovered: false)
         #expect(resting.hoverFill.isHidden)
         // Reduce transparency: no glass draws, so the hover is flat.
-        LiquidGlassGate.override = { true }
-        defer { LiquidGlassGate.override = { false } }
-        let reduced = appItem(Self.shelf(glass: true), hovered: true)
-        #expect(reduced.hoverFill.isHidden)
-        #expect(abs(layerAlpha(reduced) - 0.5) < 0.01)
+        LiquidGlassGate.pinning(reduce: true) {
+            let reduced = appItem(Self.shelf(glass: true), hovered: true)
+            #expect(reduced.hoverFill.isHidden)
+            #expect(abs(layerAlpha(reduced) - 0.5) < 0.01)
+        }
     }
 
     /// The Space Bar reads its one `showsHover`: a drag hover shows

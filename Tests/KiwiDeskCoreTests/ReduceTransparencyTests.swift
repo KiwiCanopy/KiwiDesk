@@ -29,10 +29,7 @@ struct ReduceTransparencyTests {
         _ reduced: Bool,
         _ body: () throws -> T
     ) rethrows -> T {
-        let before = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = before }
-        LiquidGlassGate.override = { reduced }
-        return try body()
+        try LiquidGlassGate.pinning(reduce: reduced, body)
     }
 
     /// The setting asks for OPAQUE backgrounds: a Fill keeps its

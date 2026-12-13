@@ -44,9 +44,7 @@ struct BarRenderEnvironmentTests {
         }
         show()
         let first = renders
-        LiquidGlassGate.override = { true }
-        defer { LiquidGlassGate.override = { false } }
-        show()
+        LiquidGlassGate.pinning(reduce: true) { show() }
         #expect(renders > first)
     }
 
@@ -68,9 +66,7 @@ struct BarRenderEnvironmentTests {
         }
         show()
         let first = renders
-        LiquidGlassGate.override = { true }
-        defer { LiquidGlassGate.override = { false } }
-        show()
+        LiquidGlassGate.pinning(reduce: true) { show() }
         #expect(renders > first)
     }
 

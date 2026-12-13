@@ -71,15 +71,15 @@ struct BorderSheenTests {
     /// bar look carries the strength through the render gate.
     @Test("the bar looks carry the strength through the render gate")
     func looksCarryTheStrength() {
-        let before = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = before }
         var settings = TilingSettings()
         settings.kiwishelf.liquidGlass = false
         settings.borderStyle.sheen = -0.4
-        LiquidGlassGate.override = { true }
-        #expect(LiquidGlassGate.rendered(settings.spaceBarLook).sheen == -0.4)
-        let app = settings.appBarGlobalLook
-        #expect(LiquidGlassGate.rendered(app).sheen == -0.4)
+        LiquidGlassGate.pinning(reduce: true) {
+            let space = LiquidGlassGate.rendered(settings.spaceBarLook)
+            #expect(space.sheen == -0.4)
+            let app = settings.appBarGlobalLook
+            #expect(LiquidGlassGate.rendered(app).sheen == -0.4)
+        }
     }
 
     /// The focused ring's spec asks the strength alone, through the
@@ -90,41 +90,40 @@ struct BorderSheenTests {
         arguments: [0.5, -0.5, 0.0]
     )
     func ringAsksTheStrength(_ strength: Double) {
-        let before = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = before }
-        LiquidGlassGate.override = { true }
-        let core = makeTestCore(
-            configDirectory:
-                testTemporaryDirectory
-                .appendingPathComponent("kiwi-sheen-\(UUID().uuidString)")
-        )
-        core.tiler.visibleBounds = { _ in
-            CGRect(x: 0, y: 0, width: 1200, height: 800)
-        }
-        for id: UInt32 in 1...2 {
-            core.state.apply(
-                .windowCreated(
-                    ManagedWindow(
-                        id: WindowID(id),
-                        pid: pid_t(id),
-                        appName: "App\(id)"
+        LiquidGlassGate.pinning(reduce: true) {
+            let core = makeTestCore(
+                configDirectory:
+                    testTemporaryDirectory
+                    .appendingPathComponent("kiwi-sheen-\(UUID().uuidString)")
+            )
+            core.tiler.visibleBounds = { _ in
+                CGRect(x: 0, y: 0, width: 1200, height: 800)
+            }
+            for id: UInt32 in 1...2 {
+                core.state.apply(
+                    .windowCreated(
+                        ManagedWindow(
+                            id: WindowID(id),
+                            pid: pid_t(id),
+                            appName: "App\(id)"
+                        )
                     )
                 )
-            )
-        }
-        let focused = WindowID(1)
-        let space = core.state.workspaces.space(of: focused)!
-        core.state.workspaces.focus(focused, in: space)
-        core.tiler.settings.kiwishelf.liquidGlass = false
-        core.tiler.settings.borderStyle.unfocusedEnabled = true
-        core.tiler.settings.borderStyle.sheen = CGFloat(strength)
-        let specs = core.desiredBorderSpecs()
-        #expect(specs.count == 2)
-        for spec in specs {
-            #expect(
-                spec.sheen
-                    == (spec.window == focused ? CGFloat(strength) : 0)
-            )
+            }
+            let focused = WindowID(1)
+            let space = core.state.workspaces.space(of: focused)!
+            core.state.workspaces.focus(focused, in: space)
+            core.tiler.settings.kiwishelf.liquidGlass = false
+            core.tiler.settings.borderStyle.unfocusedEnabled = true
+            core.tiler.settings.borderStyle.sheen = CGFloat(strength)
+            let specs = core.desiredBorderSpecs()
+            #expect(specs.count == 2)
+            for spec in specs {
+                #expect(
+                    spec.sheen
+                        == (spec.window == focused ? CGFloat(strength) : 0)
+                )
+            }
         }
     }
 

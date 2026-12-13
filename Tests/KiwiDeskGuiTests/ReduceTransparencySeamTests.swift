@@ -308,13 +308,13 @@ struct ReduceTransparencySeamTests {
         )
     }
 
-    /// Every Core fixture that renders glass pins the OS read off
-    /// in `init`, or it passes on a developer's machine with the
-    /// setting off and fails on one with it on (#660). Found by
-    /// what the file touches, never by a list.
+    /// Every Core fixture that renders glass pins the OS read, or
+    /// it passes on a Mac with the setting off and fails with it on
+    /// (#660). Found by what the file touches, never by a list.
     @Test("every glass fixture pins the OS read")
     func glassFixturesPinTheRead() throws {
         var fixtures = 0
+        let pins = ["LiquidGlassGate.override", "LiquidGlassGate.pinning("]
         for file in try SourceScan.swiftSources(under: Self.coreTests) {
             let source = try SourceScan.strippedSource(at: file)
             guard
@@ -323,11 +323,11 @@ struct ReduceTransparencySeamTests {
             else { continue }
             fixtures += 1
             #expect(
-                source.contains("LiquidGlassGate.override"),
+                pins.contains(where: source.contains),
                 Comment(
                     rawValue:
                         "\(file.lastPathComponent) renders glass and "
-                        + "never pins LiquidGlassGate.override"
+                        + "never pins the gate"
                 )
             )
         }

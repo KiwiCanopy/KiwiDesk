@@ -213,53 +213,53 @@ struct GlassTintFadeTests {
     )
     func peekFadesFromTheEdge(increaseContrast: Bool) throws {
         try #require(Self.drawsGlass, "no glass below macOS 26")
-        LiquidGlassGate.contrastOverride = { increaseContrast }
-        defer { LiquidGlassGate.contrastOverride = nil }
-        var shelf = KiwiShelf()
-        shelf.fillColor = "#14201CB3"
-        shelf.liquidGlass = true
-        shelf.backgroundStyle = .plain
-        try #require(shelf.glassEnabled)
-        let peek = BarPeekPanel()
-        defer { peek.panel?.orderOut(nil) }
-        peek.show(
-            BarPeekContent(
-                rows: [
-                    BarWindowRow(
-                        window: WindowID(1),
-                        pid: 1,
-                        app: "App",
-                        title: "One",
-                        icon: nil
-                    )
-                ]
-            ),
-            shelf: shelf,
-            edge: .bottom,
-            anchor: CGRect(x: 300, y: 10, width: 20, height: 20),
-            strip: CGRect(x: 0, y: 0, width: 1440, height: 40),
-            visible: CGRect(x: 0, y: 0, width: 1440, height: 900),
-            fades: false
-        )
-        // The panel draws on its stage, a grown list's clip (#2563).
-        let tint = try #require(
-            Self.backdrop(in: peek.stage),
-            "the peek has no tint"
-        )
-        try #require(
-            !tint.isHiddenOrHasHiddenAncestor,
-            "the peek's tint was not painted"
-        )
-        #expect(tint.gradient?.startPoint == Self.anchor(.bottom))
-        let alphas = Self.alphas(tint)
-        try #require(alphas.count == 2, "\(alphas)")
-        #expect(alphas[0] >= alphas[1], "\(alphas)")
-        // The reading floor stops the fade (#2569 ▸ Ruling); under
-        // Increase Contrast the default Fill paints flat.
-        let floor = shelf.readingGlassFill(
-            increaseContrast: increaseContrast
-        ).minShare
-        try #require(floor > GlassTint.farShare(fade: 100))
-        #expect(abs(alphas[1] / alphas[0] - floor) < 0.001, "\(alphas)")
+        try LiquidGlassGate.pinning(contrast: increaseContrast) {
+            var shelf = KiwiShelf()
+            shelf.fillColor = "#14201CB3"
+            shelf.liquidGlass = true
+            shelf.backgroundStyle = .plain
+            try #require(shelf.glassEnabled)
+            let peek = BarPeekPanel()
+            defer { peek.panel?.orderOut(nil) }
+            peek.show(
+                BarPeekContent(
+                    rows: [
+                        BarWindowRow(
+                            window: WindowID(1),
+                            pid: 1,
+                            app: "App",
+                            title: "One",
+                            icon: nil
+                        )
+                    ]
+                ),
+                shelf: shelf,
+                edge: .bottom,
+                anchor: CGRect(x: 300, y: 10, width: 20, height: 20),
+                strip: CGRect(x: 0, y: 0, width: 1440, height: 40),
+                visible: CGRect(x: 0, y: 0, width: 1440, height: 900),
+                fades: false
+            )
+            // The panel draws on its stage, a grown list's clip (#2563).
+            let tint = try #require(
+                Self.backdrop(in: peek.stage),
+                "the peek has no tint"
+            )
+            try #require(
+                !tint.isHiddenOrHasHiddenAncestor,
+                "the peek's tint was not painted"
+            )
+            #expect(tint.gradient?.startPoint == Self.anchor(.bottom))
+            let alphas = Self.alphas(tint)
+            try #require(alphas.count == 2, "\(alphas)")
+            #expect(alphas[0] >= alphas[1], "\(alphas)")
+            // The reading floor stops the fade (#2569 ▸ Ruling); under
+            // Increase Contrast the default Fill paints flat.
+            let floor = shelf.readingGlassFill(
+                increaseContrast: increaseContrast
+            ).minShare
+            try #require(floor > GlassTint.farShare(fade: 100))
+            #expect(abs(alphas[1] / alphas[0] - floor) < 0.001, "\(alphas)")
+        }
     }
 }

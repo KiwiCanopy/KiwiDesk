@@ -7,29 +7,34 @@ import AppKit
 @MainActor
 enum LiquidGlassGate {
     #if DEBUG
-        /// Test seam over the OS read; nil reads the machine.
+        /// Test seam over the OS read; nil reads the machine. A
+        /// fixture pins it off or clears it, nothing else: every
+        /// parallel suite reads it (`GlassGatePinTests`).
         static var override: (() -> Bool)?
+
+        /// A test's own Reduce transparency, seen only by its task
+        /// and the tasks that task starts; wins over `override`.
+        @TaskLocal static var reducePin: Bool?
+
+        /// A test's own Increase Contrast, task-local as
+        /// `reducePin`; nil reads the machine.
+        @TaskLocal static var contrastPin: Bool?
     #endif
 
     static var reducesTransparency: Bool {
         #if DEBUG
+            if let reducePin { return reducePin }
             if let override { return override() }
         #endif
         return NSWorkspace.shared
             .accessibilityDisplayShouldReduceTransparency
     }
 
-    #if DEBUG
-        /// Test seam over the Increase Contrast read; nil reads the
-        /// machine.
-        static var contrastOverride: (() -> Bool)?
-    #endif
-
     /// macOS's Increase Contrast: a reading surface's fade then
     /// holds the bars' own ink floor (#2569 ▸ Ruling).
     static var increasesContrast: Bool {
         #if DEBUG
-            if let contrastOverride { return contrastOverride() }
+            if let contrastPin { return contrastPin }
         #endif
         return NSWorkspace.shared
             .accessibilityDisplayShouldIncreaseContrast
