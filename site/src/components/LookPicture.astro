@@ -155,15 +155,16 @@ const markOf = (section: Section) =>
     right: 12px;
     bottom: 12px;
   }
-  /* `height: auto`: the img's height attribute is a height hint that
-     would otherwise beat aspect-ratio and stretch it into a portrait
-     crop on a narrow card. */
+  /* A screenshot is scaled to fit the 16/10 frame, never cropped
+     (owner, 2026-12-13); `height: auto` stops the height attribute
+     beating aspect-ratio. */
   .pic__img {
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 16 / 10;
-    object-fit: cover;
+    object-fit: contain;
+    background: var(--bg-0);
     border-radius: 10px;
     border: 1px solid var(--border);
   }
