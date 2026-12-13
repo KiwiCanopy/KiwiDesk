@@ -361,12 +361,11 @@ editing AX code:
   after an update (#3840), or any app's window opened while
   KiwiDesk was not running (#3852) — in the restored active Space
   ahead of `activateSpaceOfFocusedWindow`, which follows that
-  filing (`fileUnknownWindowsInFront`). A window the snapshot
-  files anywhere (a frame record, a member, a pending or held
-  filing) is known and keeps the replay's Space, and so does one
+  filing (`fileUnknownWindowsInFront`). A window `filedWindows`
+  names is known and keeps the replay's Space, and so does one
   an app rule filed, a sticky or full-screen one, and one whose
   app `CrossSessionMatch.mayStillPair` (`BootOwnWindowSpaceTests`,
-  `BootUnknownWindowMatchTests`). A new snapshot list that files
+  `BootUnknownWindowTests`). A new snapshot list that files
   a window joins `filedWindows`.
 - **Never assume an installed observer delivers (#675).**
   `AXObserverAddNotification` can refuse a fresh-launch app whose
