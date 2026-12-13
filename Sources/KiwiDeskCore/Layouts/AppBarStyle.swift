@@ -49,9 +49,12 @@ public struct AppBarStyle: Sendable, Equatable {
         )
     }()
 
-    /// Clamps dim factor to valid range [0.05, 1.0].
+    /// The dim factors a bar keeps (`clampDim`).
+    public static let dimRange: ClosedRange<CGFloat> = 0.05...1
+
+    /// Clamps dim factor to `dimRange`.
     public static func clampDim(_ value: CGFloat) -> CGFloat {
-        max(0.05, min(value, 1))
+        max(dimRange.lowerBound, min(value, dimRange.upperBound))
     }
 }
 

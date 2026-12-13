@@ -14,6 +14,7 @@ enum CLIRoute: CaseIterable, Equatable {
     case complete
     case watch
     case preview
+    case lookSchema
     case socket
 
     /// The spellings that select this route. The socket takes
@@ -28,6 +29,7 @@ enum CLIRoute: CaseIterable, Equatable {
         case .complete: return [CLICompleter.verb]
         case .watch: return [CLIWatch.verb]
         case .preview: return [CLIPreview.verb]
+        case .lookSchema: return [CLILookSchema.verb]
         case .socket: return []
         }
     }

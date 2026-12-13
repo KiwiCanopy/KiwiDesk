@@ -24,6 +24,8 @@ func runCLI(_ arguments: [String]) -> Int32 {
         return CLIWatch.run(arguments)
     case .preview:
         return CLIPreview.run(arguments)
+    case .lookSchema:
+        return CLILookSchema.run(arguments)
     case .socket:
         return runSocketCommand(arguments)
     }
@@ -210,6 +212,7 @@ let cliUsage = """
       kiwidesk mcp                    MCP server on stdio, for AI apps
       kiwidesk preview <look.json> <out.png>
                                       draw a look file's preview
+      kiwidesk look-schema            print the look vocabulary (JSON)
 
     the API, from this binary (no running app needed):
       kiwidesk list_commands          every command, grouped
