@@ -1,9 +1,12 @@
 import AppKit
 
 /// A plate's close and minimize buttons (#3854), drawn at the size
-/// and place macOS gives a window's. Grey at rest, as on a window
-/// in the background; both take their colours and symbols while
-/// the pointer is over them. No zoom button (ruling, 2026-12-11).
+/// and place macOS gives a window's. Grey glass at rest, as on a
+/// window in the background; both turn to their colours and
+/// symbols while the pointer is over the pair (owner ruling
+/// 2026-12-13). No zoom button (ruling, 2026-12-11). Drawn, not
+/// `standardWindowButton`s: those light in a never-key panel only
+/// through AppKit's private `_mouseInGroup:`.
 @MainActor
 final class CellPlateButtons: NSView {
     enum Button: CaseIterable {
@@ -54,6 +57,7 @@ final class CellPlateButtons: NSView {
         didSet { if held != oldValue { needsDisplay = true } }
     }
     private var tracking: NSTrackingArea?
+    private var gateToken: NSObjectProtocol?
 
     override var isFlipped: Bool { true }
 
@@ -142,25 +146,53 @@ final class CellPlateButtons: NSView {
     }
 
     override func draw(_ dirtyRect: NSRect) {
+        let ground = CellPlateButtonFace.Ground.live(lightInk: lightInk)
         for button in Button.allCases {
-            let rect = circle(button)
-            fill(button).setFill()
-            NSBezierPath(ovalIn: rect).fill()
-            if lit { drawSymbol(button, in: rect) }
+            CellPlateButtonFace.draw(
+                button,
+                in: circle(button),
+                lit: lit,
+                held: held == button,
+                on: ground
+            )
         }
     }
 
-    private func fill(_ button: Button) -> NSColor {
-        guard lit else { return grey }
-        let colour = Self.colour(button)
-        guard held == button else { return colour }
-        return colour.blended(withFraction: 0.2, of: .black) ?? colour
+    /// Redraws when Reduce transparency or Increase Contrast flips
+    /// while the pair is in a window; lets go out of one.
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window == nil, let gateToken {
+            NSWorkspace.shared.notificationCenter
+                .removeObserver(gateToken)
+            self.gateToken = nil
+        } else if window != nil, gateToken == nil {
+            gateToken = LiquidGlassGate.observe { [weak self] in
+                self?.gateFlipped()
+            }
+        }
     }
 
-    private var grey: NSColor {
-        lightInk
-            ? NSColor.white.withAlphaComponent(0.28)
-            : NSColor.black.withAlphaComponent(0.18)
+    #if DEBUG
+        /// Flips the pair has heard; a test seam, never read in
+        /// production.
+        private(set) var gateFlips = 0
+    #endif
+
+    private func gateFlipped() {
+        #if DEBUG
+            gateFlips += 1
+        #endif
+        needsDisplay = true
+    }
+
+    /// A plate dropped while still in its panel never leaves the
+    /// window, so the token goes here too.
+    isolated deinit {
+        if let gateToken {
+            NSWorkspace.shared.notificationCenter
+                .removeObserver(gateToken)
+        }
     }
 
     private func circle(_ button: Button) -> CGRect {
@@ -173,51 +205,5 @@ final class CellPlateButtons: NSView {
             width: Self.diameter,
             height: Self.diameter
         )
-    }
-
-    /// The traffic-light colours macOS draws.
-    private static func colour(_ button: Button) -> NSColor {
-        switch button {
-        case .close:
-            NSColor(srgbRed: 1, green: 0.373, blue: 0.341, alpha: 1)
-        case .minimize:
-            NSColor(srgbRed: 0.996, green: 0.737, blue: 0.180, alpha: 1)
-        }
-    }
-
-    /// Each symbol in a deep shade of its own button's hue, as
-    /// macOS draws it.
-    private static func ink(_ button: Button) -> NSColor {
-        switch button {
-        case .close:
-            NSColor(srgbRed: 0.627, green: 0.078, blue: 0, alpha: 1)
-        case .minimize:
-            NSColor(srgbRed: 0.753, green: 0.333, blue: 0, alpha: 1)
-        }
-    }
-
-    private func drawSymbol(_ button: Button, in rect: CGRect) {
-        let path = NSBezierPath()
-        path.lineCapStyle = .round
-        let c = CGPoint(x: rect.midX, y: rect.midY)
-        switch button {
-        case .close:
-            let r: CGFloat = 2.65
-            path.lineWidth = 1.7
-            path.move(to: CGPoint(x: c.x - r, y: c.y - r))
-            path.line(to: CGPoint(x: c.x + r, y: c.y + r))
-            path.move(to: CGPoint(x: c.x - r, y: c.y + r))
-            path.line(to: CGPoint(x: c.x + r, y: c.y - r))
-        case .minimize:
-            path.lineWidth = 2
-            path.move(to: CGPoint(x: c.x - 3, y: c.y))
-            path.line(to: CGPoint(x: c.x + 3, y: c.y))
-        }
-        var ink = Self.ink(button)
-        if held == button {
-            ink = ink.blended(withFraction: 0.2, of: .black) ?? ink
-        }
-        ink.setStroke()
-        path.stroke()
     }
 }
