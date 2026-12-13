@@ -31,7 +31,9 @@ struct ClosedReturnSeamTests {
                 "App/KiwiCore+GoneReason.swift"
             )
         )
-        let arm = try #require(handler.range(of: "if reason == .closed {"))
+        let arm = try #require(
+            handler.range(of: "if reason.endsWindowRecords {")
+        )
         let call = try #require(
             handler.range(of: "rememberClosedDeparture(")
         )

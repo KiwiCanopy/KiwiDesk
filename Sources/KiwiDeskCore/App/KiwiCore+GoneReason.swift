@@ -84,7 +84,7 @@ extension KiwiCore {
         }
         // A close makes the departure fold's break hand-off
         // permanent (#1387); a vanish or a hide keeps it revocable.
-        if reason == .closed {
+        if reason.endsWindowRecords {
             state.promoteHandedSuccessor(of: id)
             // The departure's provenance, read at the return
             // (#1414): a re-shown window takes the focus.

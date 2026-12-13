@@ -5,13 +5,20 @@ import Foundation
 /// replays the same edit the Space took.
 extension SpaceArrangement {
     /// This arrangement with `window` gone, by `Space.remove`, so a
-    /// track break hands on as it did live.
-    func removing(_ window: WindowID) -> SpaceArrangement {
+    /// track break hands on as it did live. Its BSP splits end with
+    /// it, as a close ends the live store's (#3672), unless
+    /// `keepingSplits`, as a minimize keeps them (#3878).
+    func removing(
+        _ window: WindowID,
+        keepingSplits: Bool = false
+    ) -> SpaceArrangement {
         guard windows.contains(window) else { return self }
         var space = scratch(focused: nil)
         space.remove(window)
-        // Its BSP splits end with it, as the live store's do (#3672).
         var sizes = sessionSizes
+        if keepingSplits {
+            return SpaceArrangement(space, sessionSizes: sizes)
+        }
         sizes.ratios.bspSplits?.forget(window)
         if sizes.ratios.bspSplits?.isEmpty == true {
             sizes.ratios.bspSplits = nil

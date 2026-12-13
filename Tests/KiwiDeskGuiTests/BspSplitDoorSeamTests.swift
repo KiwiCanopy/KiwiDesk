@@ -85,7 +85,7 @@ struct BspSplitDoorSeamTests {
         )
         let closed = try #require(
             SourceScan.declarationBody(
-                after: "if reason == .closed",
+                after: "if reason.endsWindowRecords",
                 in: gone
             )
         )
