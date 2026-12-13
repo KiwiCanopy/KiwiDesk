@@ -2,6 +2,77 @@
   "generated_by": "scripts/changelog-sync",
   "releases": [
     {
+      "version": "6.2.0",
+      "tag": "v6.2.0",
+      "date": "2026-12-13",
+      "prerelease": false,
+      "url": "https://github.com/KiwiCanopy/KiwiDesk/releases/tag/v6.2.0",
+      "download": "https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.2.0/KiwiDesk-6.2.0.dmg",
+      "image": "/releases/6.2.0.png",
+      "summary": "I built lineups, so one shortcut now puts a chosen Space on each of your screens and areas at once.",
+      "spotlight": [
+        {
+          "title": "Line up your Spaces",
+          "line": "One shortcut shows a chosen Space on each screen and area at once.",
+          "symbol": "display.2"
+        },
+        {
+          "title": "Close it from the plate",
+          "line": "A plated window now has its own close and minimize buttons.",
+          "symbol": "rectangle.center.inset.filled"
+        },
+        {
+          "title": "Swap with more windows",
+          "line": "Swap here now reaches minimized windows and other Desktops.",
+          "symbol": "rectangle.on.rectangle"
+        }
+      ],
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "**New: lineups, a named set of Spaces with one for each of your screens or areas, which one shortcut shows all together while each screen still switches on its own.** Make one in the Lineups card on Settings ▸ Spaces (it needs two screens, or one screen split into areas), then give it a shortcut on Settings ▸ Shortcuts, where you can also step to the next, previous or last lineup, or set a trackpad swipe to Switch lineups. Show last Space or lineup, also on Settings ▸ Shortcuts, takes you back to your last switch, whether it was one Space or a whole lineup.",
+            "**New: a window waiting on a cell plate now shows its close and minimize buttons at the top left, so you can close or minimize it without opening it first.** If the app asks whether to save changes, the window opens with that question in front."
+          ],
+          "type": "new"
+        },
+        {
+          "title": "Improved",
+          "items": [
+            "**KiwiHub's Swap here now works with a minimized window, which takes your window's spot while yours minimizes, and with a window on another macOS Desktop, which trades places with yours.**",
+            "**Undo layout now keeps working when you minimize a window or hide an app with ⌘H, and still takes back your earlier changes once the window is back.**"
+          ],
+          "type": "improved"
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "**After a restart, a Space's windows now come back in the order you left them, also when an app opens its windows late.**",
+            "**After an update, the What's new window now opens in the Space you were in, instead of taking you to your first Space.**",
+            "**On a screen split into areas, coming back from another macOS Desktop no longer moves one area's windows into the other area's Space.**",
+            "**After a switch that shows several Spaces at once, floating windows now sit above the tiles on every shown Space, not only the focused one.**",
+            "**Pressing ⌘Tab while KiwiDesk brings floating windows forward no longer gets undone; the app you switched to stays in front.**",
+            "**A window you floated or made sticky by hand now stays that way after a hide, a minimize or a trip to another Desktop, even if its title changed while it was away.**",
+            "**On an empty Space, typing no longer goes to a hidden Finder window, and switching to an empty Space no longer bounces you straight to another one.**",
+            "**When a screen comes back, the Space you were in now stays the one in front, instead of another Space taking its place.**",
+            "**Trackpad gestures that name a Space now follow it when you rename it, and go away when a temporary Space ends, instead of later switching to a new Space with the same number.**",
+            "**Long names in the action and Apple Shortcuts pickers on Settings ▸ Shortcuts now wrap onto a second line instead of being cut off.**",
+            "**A window that an app such as Telegram or Spotify hides when you close it, then shows again, is now caught by that app's Pocket shortcut again.**"
+          ],
+          "type": "fixed"
+        },
+        {
+          "title": "Lua & CLI",
+          "items": [
+            "**New: `KiwiDesk.define_lineup(\"Work\", { [\"2/1\"] = \"mail\", [\"2/2#1\"] = 4 })` declares a lineup from your `init.lua`.** `focus_lineup(\"Work\")` shows it, `focus_lineup_next`, `focus_lineup_previous`, `focus_lineup_last` and `focus_space_or_lineup_last` step through them, and the `lineup_change` event fires when the lineup on screen changes.",
+            "**A refused Lua call now returns `nil` plus the reason, so `local ok, err = KiwiDesk.focus_lineup(\"Work\")` can tell you why; a call that works returns what it did before.**",
+            "**`space_change` no longer fires for a switch that changes nothing, such as pressing the same Space twice, and `window_created` for a window an app shows again after you closed it now fires at once with reason `new`.**"
+          ],
+          "type": "scripting"
+        }
+      ]
+    },
+    {
       "version": "6.1.0",
       "tag": "v6.1.0",
       "date": "2026-12-09",

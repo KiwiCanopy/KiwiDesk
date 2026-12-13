@@ -30,7 +30,6 @@ Three safety rails apply to all Lua code:
   During a config load the typo is also reported in the menu
   bar's **Config Issues** window.
 
-:::unreleased
 A refused call returns `nil` plus the refusal's message, Lua's own
 `fail` idiom, and still logs it. A success returns what its entry
 below says. This holds for every function KiwiDesk adds to Lua,
@@ -45,7 +44,6 @@ A check like `if r` or `r == nil` works as before. A call with no
 reply returns nothing on success, so test the message to tell a
 refusal from it. A misspelled or retired name returns nothing; its
 hint goes to the log and Config Issues, as above.
-:::
 
 ## Settings app vs init.lua
 
@@ -360,10 +358,8 @@ none is stamped) is raised and its app activated; on an
 front. If macOS drops the activation, the post-switch settle
 (~300 ms) detects the unchanged frontmost app and re-raises once.
 
-:::unreleased
 On an empty space the desktop itself takes the keyboard, not a
 Finder window ([limits](accepted-limitations.md)).
-:::
 
 When the target Space is on another screen, the pointer moves
 there too, whether or not
@@ -397,10 +393,8 @@ stays in its area: the listed space there takes it, and with none
 listed there the focus stays where it is. Only the focused
 space's area plays the [Space transition](#set_space_transition).
 
-:::unreleased
 A call that leaves the focused Space and every Space on screen as
 they were sends no [`space_change`](#events) event.
-:::
 
 It refuses a list naming an unknown space, two spaces in one
 area, a space on no connected screen, or a focus it does not
@@ -415,7 +409,6 @@ KiwiDesk.focus_spaces({ "mail", "chat" }, "chat")
 KiwiDesk.focus_spaces({ 5 })
 ```
 
-:::unreleased
 ### define_lineup / delete_lineup
 
 **Expects:** `define_lineup` takes a name, a table of cells and
@@ -459,9 +452,7 @@ KiwiDesk.define_lineup("Work", { ["2/1"] = "mail", ["2/2#1"] = 4 },
     { icon = "briefcase", focus = "2/2#1" })
 KiwiDesk.delete_lineup("Work")
 ```
-:::
 
-:::unreleased
 ### focus_lineup / focus_lineup_next / focus_lineup_previous / focus_lineup_last
 
 **Expects:** `focus_lineup` takes a lineup's name; the other three
@@ -543,7 +534,6 @@ the focused window's ring bumps.
 ```lua
 KiwiDesk.focus_space_or_lineup_last()
 ```
-:::
 
 ### focus_space_previous / focus_space_next
 
@@ -1185,9 +1175,7 @@ profile — save it to make the removal last), `standard:<name>`
 save a profile), `init.lua` (a verb there references it — remove
 the call). Test the return, not the status (#1509).
 
-:::unreleased
 A refused delete returns `nil` plus the message.
-:::
 
 A screen this leaves with no space is seeded one — see
 [Profile Screen Setups](#profile-screen-setups).
@@ -1492,7 +1480,6 @@ Desktop, a window Track's new-window rule places, or a window
 opening or closing while a drag or a held key is still going,
 still clears the history.
 
-:::unreleased
 A minimize keeps the history the way a close does, and a window
 coming back from the Dock joins each earlier step the way a new
 window does. So after KiwiHub's swap with a minimized window, undo
@@ -1502,7 +1489,6 @@ Hiding an app (⌘H, or Hide Others) keeps the history too: its
 windows leave every stored step. When the app comes back, each
 window takes its old place in every step, counted among that
 step's windows, or the end where the step has fewer.
-:::
 
 A failed or empty undo from a key plays the refusal
 sound when [`set_refusal_sound`](#set_refusal_sound) is on; a
@@ -6146,14 +6132,12 @@ The families:
 | `layout` | [`cycle_mode`](#cycle_mode): clockwise the next layout, counter-clockwise the previous; `rotate`'s only family |
 | `space` | The next or previous Space: on a multi-finger swipe, fingers moving left or up show the next one, as a macOS Desktop swipe does; on a scroll, the [Space step](#scroll-focus-and-space-step) |
 
-:::unreleased
 The `lineup` family steps the lineups as `space` steps the Spaces,
 one [`focus_lineup_next`](#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)
 or `focus_lineup_previous` per swipe or press: fingers moving left
 or up show the next one. It is offered on `swipe2`, the
 multi-finger swipes and the side buttons, where Forward shows the
 next.
-:::
 
 On `swipe2`, `wheel` and `wheel_x`, `focus`, `walk` and `space`
 act on the screen under the pointer; on a multi-finger swipe they
@@ -6729,7 +6713,6 @@ it is never plated as a visitor. Under Reduce Motion a plate
 appears and opens at once
 ([#3808](https://github.com/KiwiCanopy/KiwiDesk/issues/3808)).
 
-:::unreleased
 A cell plate carries its window's close and minimize buttons at
 the top left; they act on the window itself, and a plate too small
 for them leaves them out. They are grey glass until the pointer is
@@ -6737,16 +6720,13 @@ over the pair, as on a window in the background, and solid while
 Reduce transparency or Increase contrast is on. A minimize button the app lacks or
 has turned off shows a refusal on the window
 ([#3854](https://github.com/KiwiCanopy/KiwiDesk/issues/3854)).
-:::
 
-:::unreleased
 When the plate's close button or `close_window` closes a window
 behind a cell plate and its app answers with a sheet — "Save
 changes?" — within 10 seconds, the window opens with its sheet in
 front, as a click on its plate would. A sheet the app puts up on
 its own leaves the focus where it is
 ([#3876](https://github.com/KiwiCanopy/KiwiDesk/issues/3876)).
-:::
 
 For a cascade to read correctly, upper windows must sit *behind*
 lower ones. KiwiDesk restores this z-order whenever a window
@@ -7146,11 +7126,9 @@ window that closes while untitled has no identity to match and
 loses it) and applies only to that window — use `float_rules` to
 float every window of an app.
 
-:::unreleased
 A floating window that is hidden, minimized or on another macOS
 Desktop stays floating when it comes back, even if its title
 changed meanwhile.
-:::
 
 A window that a `float_rules` entry, KiwiDesk's dialog and panel
 detection, or its app having no Dock icon already floats is left
@@ -7414,12 +7392,10 @@ it on a foreign space does nothing. On a crowded space a tiled
 sticky window keeps a fully visible slot and a non-sticky window
 overflows in its place.
 
-:::unreleased
 A sticky window that is hidden, minimized or on another macOS
 Desktop keeps its flag and its
 [`override_sticky_reach`](#override_sticky_reach) pin when it comes
 back, even if its title changed meanwhile.
-:::
 
 Sticky comes in two scopes:
 
@@ -8624,7 +8600,6 @@ the screen KiwiHub opened on, else the focused window. A hidden app
 and a pocketed window are refused. A refused swap or Move here keeps
 KiwiHub open, with the refusal sound where that is on.
 
-:::unreleased
 A window on another macOS Desktop swaps too: the window comes here
 into your place, and yours moves to that Desktop, into the Space
 and the place the window had there. It is refused when it floats or
@@ -8641,7 +8616,6 @@ refused when it would float or when yours floats. Where yours
 cannot be minimized, or is no longer here when the window comes
 back, the window comes back as Move here would bring it, and yours
 stays.
-:::
 
 **↑** on the first row selects the last, and **↓** on the last
 selects the first. Holding the key down stops at the end instead,
@@ -9061,9 +9035,7 @@ end)
 fire until the next switch. An unknown name changes nothing and
 is logged.
 
-:::unreleased
 An unknown name returns `nil` plus the message.
-:::
 
 #### resize
 
@@ -9738,7 +9710,6 @@ end)
 | `window_moved_to_space` | `window_id`, `app`, `from`, `to`, `bundle_id` |
 | `layer_change` | `from`, `to` (layer names, `default` included; fires only when the layer actually changed) |
 
-:::unreleased
 Switching to what is already shown, by a Space or lineup verb that
 focuses, a gesture or a click on the Space Bar, fires no
 `space_change`: the focused Space and every Space on screen stay as
@@ -9757,7 +9728,6 @@ makes, may fire it first. A
 `focus_spaces` call that leaves the lineup shown now as it was
 fires none, so a `space_change` callback that wants every Space
 on screen reads [get_state](#get_state)'s per-Space `shown`.
-:::
 
 `desktop_change`'s `screen` is the switched screen's
 [Screen N](#move_space_to_display), and `main` says whether it is the
@@ -9833,11 +9803,9 @@ hides the window and shows the same one again — is placed like a
 new window; `"returned"` is a Desktop return, an unhide or a
 session restore.
 
-:::unreleased
 Its `window_created` reason is `"new"`, sent at once. Any other
 window macOS reported opening while KiwiDesk was running, and
 that it adopts or shows again later, is `"existing"`, also at once.
-:::
 
 A bar callback that only cares about real lifecycle filters in
 one line:
@@ -9905,11 +9873,9 @@ the command could not be started **or was skipped as a
 duplicate** (see `dedup`). If the config reloads before the
 command finishes, the callback is dropped silently.
 
-:::unreleased
 A command that is not a non-empty string is refused: `nil` plus
 the message. A command skipped or not started returns `nil` with
 no message.
-:::
 
 **Output cap:** stdout and stderr are each capped at ~1 MB.
 Output beyond the cap is still read (so the child never blocks
@@ -10507,7 +10473,6 @@ When the screen of the focused window is unplugged, that window's
 Space becomes the active Space on the screen it lands on, unless you
 click or a command moves the focus before the change settles.
 
-:::unreleased
 When a screen connects, the active Space stays active on whichever
 screen it lands on. A screen that comes back shows the Spaces it
 showed before the unplug in every other area, unless you click or a
@@ -10516,7 +10481,6 @@ still decides which profile loads. An active Space that profile does
 not name is held while it has windows, and the screen shows one of the
 profile's own. Where the profile puts the focused window back in
 another of its Spaces, that Space becomes the active one.
-:::
 
 Pins of the suggestion take a whole screen. `save_profile`, a
 Settings Save, the New Screen Setup window's Use, or moving a setup
@@ -10705,7 +10669,6 @@ the profile. It maps a lens name, in lower case, to `false`:
 `"lens_reach": { "writing": false }`. A lens the key does not name
 reaches the profile, and without the key every lens does.
 
-:::unreleased
 `lineups` lists the profile's stored
 [lineups](#define_lineup--delete_lineup), each
 `{ "name": …, "icon": …, "count": 2, "spaces": { "1": "1",
@@ -10722,7 +10685,6 @@ cell, the left or top one's Space is kept. Forgetting a screen count's last
 setup drops that count's lineups. Settings ▸ Spaces edits the stored
 lineups and does not list `define_lineup`'s; in a Lua-owned setup it
 lists both, read-only. A Save writes none of `define_lineup`'s.
-:::
 
 ### macOS Desktops (Mission Control)
 
@@ -11371,7 +11333,6 @@ number, `nil` for a window on a full-screen Space), `monitor_count`,
 bindings fire on), `exec_running` (count of `KiwiDesk.exec`
 children still running).
 
-:::unreleased
 `lineups` lists every lineup in definition order, each with
 `name`, `icon` (`nil` for none), `screen_count`, `offered`
 (whether it is for the connected screen count), `known_count`
@@ -11387,7 +11348,6 @@ every live cell's Space is shown; `current_lineup` names the
 [lineup shown now](#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last),
 `nil` for none. It is partly shown when it is
 offered and some, but not every, live cell's Space is shown.
-:::
 
 Each space object has: `id`, `mode`, `windows` (array of window ids),
 `focused` (focused window id or `nil`), `away_windows` (ids of the
@@ -11649,10 +11609,8 @@ is not split, `areas` is empty.
 Each area also carries `numbered_key`, `"N#id"`, the key a script
 names it by.
 
-:::unreleased
 And `slot`, `"C/N#id"`, the full key a
 [lineup](#define_lineup--delete_lineup) cell names it by.
-:::
 
 Each `list_windows` entry also carries `app`, `pid`, `index` (the
 window's place in its Space's row, from 1; `null` for a window no

@@ -475,9 +475,7 @@ A click on another window during the switch keeps your choice.
 
 A window you closed and then reopened — an app whose close hides the window and whose reopen shows the same one again, Telegram's main window for one — comes back like a new window: to the Space its app rule names, else the Space you are on, taking the focus there in every layout, rather than to the Space you closed it in with the slot it had there ([#1414](https://github.com/KiwiCanopy/KiwiDesk/issues/1414), [#1561](https://github.com/KiwiCanopy/KiwiDesk/issues/1561); the ruling is in [design decisions](design-decisions.md)); the [#1161](https://github.com/KiwiCanopy/KiwiDesk/issues/1161) row's bounce no longer reaches it. What remains: an app that re-shows a closed window on its own, with nothing you did behind it, takes the focus once, where you are.
 
-:::unreleased
 A window you close while it is minimized or its app is hidden opens again without the float or the sticky scope you gave it ([#3846](https://github.com/KiwiCanopy/KiwiDesk/issues/3846); the ruling is in [design decisions](design-decisions.md)). KiwiDesk does not track a hidden or minimized window, so it acts on that close only when the app quits; a window that opens with the same title after that takes both back. Until then, float the window or make it sticky again.
-:::
 
 On macOS 27 the focus that a menu-bar reveal moves to the previous app comes back: while the previous app's bar is revealed the Settings window looks inactive, and once the pointer leaves the edge — or KiwiDesk's menu-bar menu closes — KiwiDesk returns the focus to it once ([#1532](https://github.com/KiwiCanopy/KiwiDesk/issues/1532), [#2224](https://github.com/KiwiCanopy/KiwiDesk/issues/2224); the ruling is in [design decisions](design-decisions.md)). A click in the menu bar keeps the return; another window taking the focus meanwhile, or a shortcut that moves the focus, is honored instead.
 
@@ -761,7 +759,6 @@ rather than a profile or `gui.json`, lists nothing either. A row names the file 
 re-applied; a Desktop bound to another profile loads that profile
 after, so on that Desktop the screen shows the other profile's value.
 
-:::unreleased
 A **KiwiHub swap with a window on another macOS Desktop** trades
 the two windows' places only when both moves land in time
 ([#2884](https://github.com/KiwiCanopy/KiwiDesk/issues/2884)).
@@ -783,9 +780,7 @@ the window comes back from the Dock more than five seconds after
 the press or floating, when yours left its Space or floats by then,
 or when yours refuses to minimize: the window comes back as Move
 here would bring it. Minimize yours by hand, or swap again.
-:::
 
-:::unreleased
 A **⌘Tab you press while KiwiDesk raises windows** (the floats behind
 a focus change, or a restack of overlapping windows) wins
 ([#3847](https://github.com/KiwiCanopy/KiwiDesk/issues/3847)). The
@@ -813,9 +808,7 @@ that reports an old window late, as KiwiDesk raises another of its
 windows, can take the focus to the old one when the two sit in
 different areas of a split screen. Why:
 [design decisions](design-decisions.md#raise-echo-revert-state-only-and-a-click-is-provenance).
-:::
 
-:::unreleased
 On a Space with nothing to focus, KiwiDesk gives the keyboard to the
 **desktop** of that screen, so no hidden Finder window takes what you
 type ([#3848](https://github.com/KiwiCanopy/KiwiDesk/issues/3848)).
@@ -824,4 +817,3 @@ choosing Finder with ⌘Tab still does nothing while Finder is in front.
 Where the desktop does not take the keyboard, KiwiDesk activates
 Finder instead, with the limits in the table above. Why:
 [design decisions](design-decisions.md#raise-echo-revert-state-only-and-a-click-is-provenance).
-:::
