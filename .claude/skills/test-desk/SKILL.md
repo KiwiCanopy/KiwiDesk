@@ -41,15 +41,19 @@ KiwiVision appearance debt, which only one instance owns at a time.
    bundle path, seeds the defaults suite past the first-run tour, and
    opens the bundle with the variable set. It returns once the
    instance answers `get_state`.
-3. `scripts/test-desk windows 3` opens TextEdit windows in the Space
-   on screen. Run it on an empty macOS Desktop, so the owner's own
-   windows stay where they are.
+3. `scripts/test-desk windows 3` opens three new TextEdit windows in
+   the Space on screen and records each one's id in the desk's state
+   file. A TextEdit that is not running is launched normally, and
+   any document it restores stays the owner's. Run it on an empty
+   macOS Desktop, so the owner's own windows stay where they are.
 4. `scripts/test-desk cli <command>` runs any CLI verb on the desk's
    socket. A bare `KiwiDesk <command>` without the variable talks to
    the owner's socket.
 5. `scripts/test-desk down` quits the instance and closes, unsaved,
-   every TextEdit window opened since `up`, the owner's included. It deletes the root and the defaults
-   suite, then reopens the KiwiDesk that was running.
+   only the TextEdit windows `windows` recorded (#3883). It quits
+   TextEdit only when the desk launched it and no other window is
+   left. It deletes the root and the defaults suite, then reopens the
+   KiwiDesk that was running.
 
 `up` swaps the owner's running app for the test desk
 (`MachineLocation.lockPath` says why the two never run together): run it only where the owner's
