@@ -6731,10 +6731,10 @@ appears and opens at once
 
 :::unreleased
 A cell plate carries its window's close and minimize buttons at
-the top left, grey glass until the pointer is on either, as on a
-window in the background, and solid under Reduce transparency or
-Increase Contrast; they act on the window itself, and a plate too
-small for them leaves them out. A minimize button the app lacks or
+the top left; they act on the window itself, and a plate too small
+for them leaves them out. They are grey glass until the pointer is
+over the pair, as on a window in the background, and solid while
+Reduce transparency or Increase contrast is on. A minimize button the app lacks or
 has turned off shows a refusal on the window
 ([#3854](https://github.com/KiwiCanopy/KiwiDesk/issues/3854)).
 :::

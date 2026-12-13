@@ -163,18 +163,51 @@ struct CellPlateButtonsGlassTests {
 
     @Test("the pointer over the pair lights both, and leaving rests both")
     func hoverLightsThePair() throws {
+        try pinned(reduce: false, contrast: false) {
+            let view = plate()
+            let enter = try #require(event(.mouseEntered))
+            let exit = try #require(event(.mouseExited))
+            view.buttons.mouseEntered(with: enter)
+            #expect(view.buttons.lit)
+            let rep = try render(view)
+            let close = try colour(rep, face(view, 0))
+            let minimize = try colour(rep, face(view, 1))
+            #expect(close.r > 0.85 && close.g < 0.6, "close: \(close)")
+            #expect(
+                minimize.g > 0.6 && minimize.b < 0.5,
+                "min: \(minimize)"
+            )
+            view.buttons.mouseExited(with: exit)
+            #expect(!view.buttons.lit)
+        }
+    }
+
+    @Test("a display-options flip redraws a pair in a window only")
+    func flipRedraws() throws {
         let view = plate()
-        let enter = try #require(event(.mouseEntered))
-        let exit = try #require(event(.mouseExited))
-        view.buttons.mouseEntered(with: enter)
-        #expect(view.buttons.lit)
-        let rep = try render(view)
-        let close = try colour(rep, face(view, 0))
-        let minimize = try colour(rep, face(view, 1))
-        #expect(close.r > 0.85 && close.g < 0.6, "close: \(close)")
-        #expect(minimize.g > 0.6 && minimize.b < 0.5, "min: \(minimize)")
-        view.buttons.mouseExited(with: exit)
-        #expect(!view.buttons.lit)
+        let window = NSWindow(
+            contentRect: view.frame,
+            styleMask: .borderless,
+            backing: .buffered,
+            defer: true
+        )
+        window.contentView = view
+        view.buttons.needsDisplay = false
+        postFlip()
+        #expect(view.buttons.needsDisplay)
+        view.removeFromSuperview()
+        view.buttons.needsDisplay = false
+        postFlip()
+        #expect(!view.buttons.needsDisplay)
+    }
+
+    private func postFlip() {
+        let name = NSWorkspace
+            .accessibilityDisplayOptionsDidChangeNotification
+        NSWorkspace.shared.notificationCenter.post(
+            name: name,
+            object: nil
+        )
     }
 
     private func event(_ type: NSEvent.EventType) -> NSEvent? {

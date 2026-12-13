@@ -69,7 +69,7 @@ enum CellPlateButtonFace {
     static func rest(_ ground: Ground) -> NSColor {
         switch (ground.solid, ground.lightInk) {
         case (false, true): NSColor.white.withAlphaComponent(0.2)
-        case (false, false): NSColor.black.withAlphaComponent(0.07)
+        case (false, false): NSColor.black.withAlphaComponent(0.03)
         case (true, true): NSColor(white: 0.42, alpha: 1)
         case (true, false): NSColor(white: 0.74, alpha: 1)
         }
@@ -102,13 +102,19 @@ enum CellPlateButtonFace {
         let edge: NSColor
         let side: NSColor
         if lit || ground.lightInk {
-            edge = .white.withAlphaComponent(lit ? 0.4 : 0.5)
-            side = .white.withAlphaComponent(0.02)
+            edge = .white.withAlphaComponent(lit ? 0.5 : 0.55)
+            side = .white.withAlphaComponent(0)
         } else {
-            edge = .black.withAlphaComponent(0.03)
-            side = .black.withAlphaComponent(0.22)
+            edge = .black.withAlphaComponent(0.1)
+            side = .black.withAlphaComponent(0.25)
         }
-        NSGradient(colors: [edge, side, edge])?.draw(in: ring, angle: 90)
+        // Edge colour only in the top and bottom fifth of the arc.
+        let stops: [CGFloat] = [0, 0.2, 0.8, 1]
+        NSGradient(
+            colors: [edge, side, side, edge],
+            atLocations: stops,
+            colorSpace: .sRGB
+        )?.draw(in: ring, angle: 90)
     }
 
     private static func outline(
@@ -118,7 +124,7 @@ enum CellPlateButtonFace {
     ) -> NSColor {
         if lit { return mixed(body, 0.4, .black) }
         return ground.lightInk
-            ? NSColor(white: 0.8, alpha: 1)
+            ? NSColor(white: 0.6, alpha: 1)
             : NSColor(white: 0.35, alpha: 1)
     }
 

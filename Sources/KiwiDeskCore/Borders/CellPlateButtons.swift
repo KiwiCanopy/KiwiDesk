@@ -173,6 +173,15 @@ final class CellPlateButtons: NSView {
         }
     }
 
+    /// A plate dropped while still in its panel never leaves the
+    /// window, so the token goes here too.
+    isolated deinit {
+        if let gateToken {
+            NSWorkspace.shared.notificationCenter
+                .removeObserver(gateToken)
+        }
+    }
+
     private func circle(_ button: Button) -> CGRect {
         let index = CGFloat(
             Button.allCases.firstIndex(of: button) ?? 0
