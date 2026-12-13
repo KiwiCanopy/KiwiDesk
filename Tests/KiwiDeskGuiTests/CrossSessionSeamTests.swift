@@ -22,6 +22,8 @@ struct CrossSessionSeamTests {
         "StateCoordinator+WindowCreated.swift":
             (3, "fold — an arrival's placement"),
         "StateSnapshot.swift": (1, "restore — the replay's adopt"),
+        "StateSnapshot+Pending.swift":
+            (1, "restore — a tracked carried window seated (#3879)"),
         "KiwiCore+DragCrossing.swift":
             (1, "cancel — a crossing put back where it began"),
         "KiwiCore+DragEmptyZone.swift":
@@ -77,6 +79,21 @@ struct CrossSessionSeamTests {
         let stamp = try #require(trade.range(of: "stampUserFiling("))
         let move = try #require(trade.range(of: "workspaces.trade("))
         #expect(stamp.lowerBound < move.lowerBound)
+    }
+
+    /// A `.restored` filing ranks into its slot at arrival
+    /// (#3879), so it is written only where its slot is decided:
+    /// `remember` and `refileAway`, which retire any older one,
+    /// and the rename, which carries its own. It reads the spelling
+    /// `] = .restored(` alone: an `updateValue`, a qualified
+    /// `SpaceMemory.restored(` or a whole-memory carry (the rekey)
+    /// is review's; `updateValue` and `merge` are held at zero.
+    @Test("a restored filing has three writers")
+    func restoredHasThreeWriters() throws {
+        let found = try counts(of: "] = .restored(")
+        #expect(found == ["StateCoordinator+SpaceMemory.swift": 3])
+        #expect(try counts(of: "rememberedSpaces.updateValue(").isEmpty)
+        #expect(try counts(of: "rememberedSpaces.merge(").isEmpty)
     }
 
     /// The cross-session title pass, a titled rule's late match

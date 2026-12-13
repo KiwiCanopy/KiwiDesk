@@ -30,7 +30,6 @@ import {
   formatDate,
   SYSTEM_FONTS,
   LOOKS_REPO_URL,
-  SUBMIT_URL,
   REPORT_URL,
   CC_BY_URL,
   type Look,
@@ -159,6 +158,7 @@ const ghMark = ghMarkRaw
   .replace(/\swidth="\d+"\sheight="\d+"/, "")
   .replace("<svg", '<svg class="gh" aria-hidden="true" focusable="false"');
 const MAX_CARD_TAGS = 4;
+const [hintBefore, hintAfter] = t("looks_share_hint").split("{path}");
 ---
 
 <PageShell
@@ -175,10 +175,9 @@ const MAX_CARD_TAGS = 4;
       <h1>{t("looks_title")}</h1>
       <p class="looks-hero__lead">{t("looks_lead")}</p>
       <div class="looks-hero__actions">
-        <a class="btn btn--ghost btn--sm" href={SUBMIT_URL}
-          target="_blank" rel="noopener">
-          {t("looks_share")}<span aria-hidden="true"> ↗</span>
-        </a>
+        <p class="looks-hero__hint">
+          {hintBefore}<span class="looks-path">{t("looks_share_path")}</span>{hintAfter}
+        </p>
         <span class="small">{t("looks_share_note")}</span>
       </div>
     </header>
@@ -498,6 +497,16 @@ const MAX_CARD_TAGS = 4;
     flex-wrap: wrap;
     gap: 0.75rem 1.25rem;
     align-items: center;
+  }
+  .looks-hero__hint {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-dim);
+  }
+  .looks-path {
+    color: var(--text);
+    font-weight: 600;
   }
   .small {
     font-size: 0.85rem;

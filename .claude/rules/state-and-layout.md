@@ -1045,15 +1045,24 @@ editing here:
   the one writer inside the arm). The ROW comes back too: a
   departed window carries its slot in `departedSlots` —
   written at a departure by `rememberDepartedSlot`, and at a
-  restart by `rankRestoredRow` and `refilePending` alone, whose
+  restart by `rankRestoredRow`, `seatTrackedPending` and
+  `refilePending` alone, whose
   ranks order the restored row and then the carried list and
   carry no break provenance or hand-off link, so
   `forgetRestoredFiling` retires one with nothing to promote
-  (#2907; the residue is `docs/accepted-limitations.md`'s) — and the
-  fold re-inserts a `.departed` return by RANK against the
-  members already back — never at the index, which a later slot
-  already back would overtake (`ReturningSlotFoldTests`) — and
-  AHEAD of the track spawn rule, which placed a return as a new
+  (#2907; the residue is `docs/accepted-limitations.md`'s).
+  Write a `.restored` filing only through `remember` or
+  `refileAway`, which retire any older slot,
+  `renameRememberedSpace` being the one carry that keeps its
+  rank, so no `.restored` filing inherits a slot no restart gave
+  it (#3879, `RestartRowOrderTests`,
+  `CrossSessionSeamTests` ▸ `restoredHasThreeWriters`) — and the
+  fold re-inserts a `.departed` return, and a `.restored` filing
+  the restart ranked, by RANK against the members already back,
+  a departure counting both as siblings — never at the index,
+  which a later slot already back would overtake
+  (`ReturningSlotFoldTests`) — and AHEAD of the track spawn
+  rule, which placed a return as a new
   window, at index 0 in re-track order under `own_track`/`first`
   (#1387). The return takes back the BREAK it had too:
   `Space.remove` hands a departing head's break to its successor,
@@ -2355,6 +2364,23 @@ editing here:
   `rekeyPlate` and the recording pass's `sweepPlates` reach
   (`PlateLedgerTests`); the engine's gone, rekey and stash
   paths call the first two.
+  **A sheet opens a plated window only on a close mark (#3876)**:
+  `pressClose` mints it, after its guards and ahead of the off-main
+  press, and only for a standing plate; the sheet spends it, an
+  app's refusal of the press drops it, `forgetPlate` and
+  `sweepPlates` clear it, `rekeyPlate` carries it, and
+  `plateCloseBound` expires it, never opening anything. The open
+  spends the mark before any other check, so a refusal still ends
+  it, and stands down where a press or a focus move came after the
+  mark, as the other owed focuses do; the loop asks
+  `SheetFocus.awaits` before any AX read. A focus that leaves and
+  returns inside the bound reads as no act, an accepted residue:
+  never answer it with `WorkspaceManager.keyWrites`, which our own
+  re-asserts move. A
+  new door that opens a window under a sheet reads that mark,
+  never a focus or a timer of its own (`PlateSheetOpenTests`,
+  `PlateSheetMarkTests`, `SheetFocusWiringTests` ▸
+  `closeMarksBeforeThePress`).
   **BSP's one exception is the borrow (#3822)**: a plated cell
   takes spare room across the nearest cut on each side of its
   short axis, trailing first, through `BspPlateFit`, written as

@@ -868,6 +868,10 @@ editing here:
   `appActivated`'s own focused-window read, which is what closes
   the ordering race on a real cmd-tab — that read may name a lazy
   app's OLD window, and #465 then converges it.
+  The #3876 sheet signal emits none and skips the gate: it opens a
+  plated window by command, from a report the app sends while
+  behind, so KiwiDesk's own close mark stands in for provenance
+  (`SheetFocusSignalTests`, `PlateSheetMarkTests`).
 - **A pid LaunchServices cannot name is never an identity
   (#1785).** A process an app starts as its own LaunchServices
   child (Orion's second profile) is listed with pid -1 — even
