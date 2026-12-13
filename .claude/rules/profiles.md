@@ -1387,9 +1387,8 @@ refusing a newer file and crossing an older one in memory through
 `ConfigMigration.lookExportSteps`, since the file is never
 rewritten — so a `LookDocument.currentFormat` bump owes an entry
 there lifting to the new format (`LookExportStepsCensusTests`), and
-moves the site's `RELEASED_LOOK_FORMAT` (`site/src/lib/looks.ts`)
-with it, which the gallery's "Needs a newer KiwiDesk" label compares
-against (`scripts/check-site-tokens.py` ▸ `check_look_format`). An
+moves the site's copy with it (`site.md` ▸ the gallery's look
+format). An
 older build that saves the library drops each look's `author`,
 `based_on` and `gallery_id`, which its decoder does not know:
 accepted, since a

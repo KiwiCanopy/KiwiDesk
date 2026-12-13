@@ -613,11 +613,16 @@ locale the site GAINS does not red, the app keeping that reader
 on a live English page until someone widens the list.
 
 **The gallery's "Needs a newer KiwiDesk" label follows the app's
-look format.** `RELEASED_LOOK_FORMAT` in `site/src/lib/looks.ts`
-equals `LookDocument.currentFormat`, moved in the change set that
-bumps it; `scripts/check-site-tokens.py` ▸ `check_look_format`
-holds the two equal, and `site.yml` takes `LookDocument.swift` as a
-path input so the check fires when the Swift side moves.
+look format.** `APP_LOOK_FORMAT` in `site/src/lib/looks.ts` equals
+`LookDocument.currentFormat`, moved in the change set that bumps
+it; `scripts/check-site-tokens.py` ▸ `check_look_format` holds the
+two equal, and `site.yml` takes `LookDocument.swift` as a path
+input so the check fires when the Swift side moves. Equal on
+`main`, ahead of the release that ships a bump, is safe only while
+KiwiDesk-Looks' `lookcheck.py` refuses a look newer than its
+`keys.json` and that file syncs at a release: a change to that
+sync ties this constant to the release stamp instead, in the same
+sitting.
 
 **Every site catalog carries every key `en.json` has**, enforced
 by `scripts/extract-keys --site --check`, which `site.yml` runs on

@@ -2271,9 +2271,9 @@ def check_look_format() -> None:
     """The gallery's "Needs a newer KiwiDesk" line compares against
     the look format the app reads, `LookDocument.currentFormat`.
 
-    Equal on main, not tied to the release stamp: the gallery
-    refuses a look newer than its `keys.json`, which syncs only at a
-    release, so the early bump labels no reachable look wrong.
+    Equal on main, not tied to the release stamp: KiwiDesk-Looks'
+    `lookcheck.py` refuses a look newer than its `keys.json`, which
+    syncs only at a release, so an early bump mislabels no look.
     """
     swift = (
         REPO / "Sources/KiwiDeskCore/Appearance/LookDocument.swift"
@@ -2281,17 +2281,17 @@ def check_look_format() -> None:
     site = (REPO / "site/src/lib/looks.ts").read_text(encoding="utf-8")
     app = re.search(r"static let currentFormat = (\d+)", swift)
     shown = re.search(
-        r"export const RELEASED_LOOK_FORMAT = (\d+);", site
+        r"export const APP_LOOK_FORMAT = (\d+);", site
     )
     if app is None or shown is None:
         raise SystemExit(
             "check-site-tokens: could not read LookDocument.currentFormat "
-            "or RELEASED_LOOK_FORMAT; the gallery's newer-app label is "
+            "or APP_LOOK_FORMAT; the gallery's newer-app label is "
             "unguarded until this parser is fixed"
         )
     if app[1] != shown[1]:
         fail(
-            f"looks: RELEASED_LOOK_FORMAT is {shown[1]} but "
+            f"looks: APP_LOOK_FORMAT is {shown[1]} but "
             f"LookDocument.currentFormat is {app[1]}, so the gallery "
             "misjudges which looks need a newer KiwiDesk"
         )
