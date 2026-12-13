@@ -478,6 +478,12 @@ opening and the plate-motion hold; it does not load under
   or an AX write of their own: the doors refuse KiwiDesk's own
   window and cue a refused press (`CellPlateButtonsWiringTests`,
   `CellPlateButtonsTests`).
+- **A plate's buttons read Reduce transparency and Increase
+  Contrast through `LiquidGlassGate` in their draw, and redraw on
+  the pair's own observer**, which leaves with the window or the
+  view: a face drawn otherwise — a glass view, a face cached at
+  `dress` — owes the same solid stand-down and trigger
+  (`CellPlateButtonsGlassTests` ▸ `solidFallback`, `flipRedraws`).
 - **Play an opening at `BarPanel.belowShelf`**, above every
   window and under the shelf, since a raise landing mid-flight
   out-orders any order, and drop it to `.normal` at its landing.

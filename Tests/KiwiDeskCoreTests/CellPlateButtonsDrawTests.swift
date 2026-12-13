@@ -79,6 +79,16 @@ struct CellPlateButtonsDrawTests {
         )
     }
 
+    /// Inside the left of button `index`'s rim, level with its
+    /// centre: what outlines a glass bead on a light fill.
+    private func side(_ view: CellPlateView, _ index: Int) -> CGPoint {
+        let pair = view.buttons.frame
+        return CGPoint(
+            x: pair.minX + CGFloat(index) * CellPlateButtons.pitch + 0.4,
+            y: pair.minY + CellPlateButtons.diameter / 2
+        )
+    }
+
     private func isGrey(_ c: (r: CGFloat, g: CGFloat, b: CGFloat)) -> Bool {
         max(c.r, c.g, c.b) - min(c.r, c.g, c.b) < 0.06
     }
@@ -88,6 +98,12 @@ struct CellPlateButtonsDrawTests {
         arguments: [true, false]
     )
     func greyThenColour(darkFill: Bool) throws {
+        LiquidGlassGate.override = { false }
+        LiquidGlassGate.contrastOverride = { false }
+        defer {
+            LiquidGlassGate.override = nil
+            LiquidGlassGate.contrastOverride = nil
+        }
         let view = plate(
             CGSize(width: 232, height: 160),
             fill: darkFill ? dark : light
@@ -98,8 +114,10 @@ struct CellPlateButtonsDrawTests {
         for index in 0..<2 {
             let c = try colour(rest, at: centre(view, index))
             #expect(isGrey(c), "button \(index) at rest: \(c)")
-            // Grey, yet drawn: not the fill beneath it.
-            #expect(abs(c.r - fill.r) > 0.05, "button \(index) drawn")
+            // Grey, yet drawn: its body or its rim is not the fill.
+            let edge = try colour(rest, at: side(view, index))
+            let shown = max(abs(c.r - fill.r), abs(edge.r - fill.r))
+            #expect(shown > 0.05, "button \(index) drawn")
         }
         view.buttons.light(true)
         let lit = try render(view)
