@@ -132,6 +132,71 @@ struct LayoutUndoHideTests {
         #expect(order(core) == [1, 2])
     }
 
+    @Test("an open while hidden: the top step still meets live")
+    func openWhileHidden() {
+        let core = makeCore()
+        swapRight(core)
+        hide(core, 3)
+        core.state.workspaces.focus(WindowID(1), in: one)
+        unhide(core, 4)
+        #expect(order(core) == [2, 1, 4])
+        // 4 has no rank, so live passes it over: 3 goes last.
+        unhide(core, 3)
+        #expect(order(core) == [2, 1, 4, 3])
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(order(core) == [1, 4, 3, 2])
+        #expect(core.execute("redo_layout").isSuccess)
+        #expect(order(core) == [2, 1, 4, 3])
+    }
+
+    /// `makeCore(count:)` in a Scrolling row, where a swap moves
+    /// one slot, with the mode switch's step cleared.
+    private func makeRow(count: UInt32) -> KiwiCore {
+        let core = makeCore(count: count)
+        core.execute("set_mode", args: [.string("1"), .string("scrolling")])
+        core.layoutHistory.history = LayoutUndoStacks()
+        return core
+    }
+
+    @Test("a swap while hidden: the top step takes the live slot")
+    func swapWhileHidden() {
+        let core = makeRow(count: 4)
+        swapRight(core)
+        #expect(order(core) == [2, 1, 3, 4])
+        hide(core, 3)
+        // Past the quiet gap, so the second swap is its own step.
+        let later = core.wallClock().addingTimeInterval(5)
+        core.wallClock = { later }
+        core.state.workspaces.focus(WindowID(4), in: one)
+        #expect(core.execute("swap", args: [.string("left")]).isSuccess)
+        #expect(order(core) == [2, 4, 1])
+        // Rank 2 goes before 4, ranked 3: index 1, not 2.
+        unhide(core, 3)
+        #expect(order(core) == [2, 3, 4, 1])
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(order(core) == [2, 1, 3, 4])
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(order(core) == [1, 2, 3, 4])
+    }
+
+    @Test("returns out of rank order keep the history")
+    func returnsOutOfOrder() {
+        let core = makeRow(count: 4)
+        core.state.workspaces.focus(WindowID(4), in: one)
+        #expect(core.execute("swap", args: [.string("left")]).isSuccess)
+        #expect(order(core) == [1, 2, 4, 3])
+        hide(core, 1)
+        hide(core, 2)
+        // 2, rank 1, goes before 4, ranked 2: index 0, not 1.
+        unhide(core, 2)
+        #expect(order(core) == [2, 4, 3])
+        unhide(core, 1)
+        #expect(order(core) == [1, 2, 4, 3])
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(core.execute("redo_layout").isSuccess)
+        #expect(order(core) == [1, 2, 4, 3])
+    }
+
     @Test("every departure but a Desktop's vanish leaves the steps")
     func onlyAVanishStays() {
         #expect(WindowGoneReason.closed.leavesStoredSteps)

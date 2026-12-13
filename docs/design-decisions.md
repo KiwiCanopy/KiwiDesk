@@ -4580,10 +4580,11 @@ clear.
 *Amended (#3882, owner 2026-12-13):* a hide and its return follow
 the same rule, each hidden window leaving the steps and keeping
 its splits as a minimize does. The return comes back by its
-departure rank, not by `new_window_placement`, so each stored step
-takes it at that rank counted among the step's own windows, and
-at the end of a step with fewer, the fallback a missing anchor
-takes. Hide Others is one such departure per window. A Track
+departure rank, not by `new_window_placement`: the step the return
+found takes it where live put it, so undo still sits there, and
+every older step takes it at that rank counted among the step's
+own windows, at the end of a step with fewer, the fallback a
+missing anchor takes. Hide Others is one such departure per window. A Track
 head's return also takes its break back from the window it handed
 it to, which the steps do not replay, so there the history still
 clears at the next undo. A return

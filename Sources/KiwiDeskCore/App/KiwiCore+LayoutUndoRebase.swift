@@ -61,7 +61,7 @@ extension KiwiCore {
         // A minimize or a hide leaves as a close does (#3878,
         // #3882), its BSP splits kept where the live store keeps
         // them.
-        let reason = Self.goneReason(of: fold.event, handler: gone)
+        let reason = gone ?? fold.event.impliedGoneReason
         let leaves = reason?.leavesStoredSteps ?? false
         let keepsSplits = reason.map { !$0.endsWindowRecords } ?? false
         let rebase: (SpaceID, SpaceArrangement) -> SpaceArrangement
@@ -88,18 +88,22 @@ extension KiwiCore {
                     )
             }
         } else if closed.isEmpty, opened.count == 1,
-            effects.returnedFromHide,
             let back = effects.rankPlaced,
             opened.contains(back.window),
             now[back.window] == back.space,
-            let live = after[back.space]
+            let live = after[back.space],
+            let liveIndex = live.windows.firstIndex(of: back.window)
         {
+            // A side the fold found takes the live slot, so the top
+            // step meets live; an older one takes the rank among its
+            // own windows.
+            let found = fold.before[back.space]
             rebase = { space, side in
                 space != back.space
                     ? side
                     : side.inserting(
                         back.window,
-                        rank: back.rank,
+                        rank: side == found ? liveIndex : back.rank,
                         from: live
                     )
             }
@@ -157,19 +161,6 @@ extension KiwiCore {
             plateFit.satAtFit.insert(space)
         } else {
             plateFit.satAtFit.remove(space)
-        }
-    }
-
-    /// Why the fold's window left: the handler's answer, or the
-    /// event's own for an exit and a hide, whose arms set none.
-    private static func goneReason(
-        of event: KiwiEvent,
-        handler: WindowGoneReason?
-    ) -> WindowGoneReason? {
-        switch event {
-        case .appTerminated: return .closed
-        case .windowHidden: return .hidden
-        default: return handler
         }
     }
 

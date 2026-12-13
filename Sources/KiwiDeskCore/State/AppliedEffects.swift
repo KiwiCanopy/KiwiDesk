@@ -87,8 +87,8 @@ public struct AppliedEffects: Sendable {
         let anchor: WindowID?
     }
 
-    /// A returning window the fold placed back at its departed
-    /// rank (#1207): layout undo replays it by that rank (#3882).
+    /// A hide's return the fold placed back at its departed rank
+    /// (#1207): layout undo replays it by that rank (#3882).
     var rankPlaced: RankPlaced?
 
     struct RankPlaced: Sendable, Equatable {
