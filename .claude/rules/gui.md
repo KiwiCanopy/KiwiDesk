@@ -2860,7 +2860,13 @@ environment object and a live model, or the gallery's previews
 stop (`CLIPreviewTests`). Its App Bar art reads `AppIconCache`
 and `AppFont`, which therefore stay free of the same. Its verb, usage line and PNG size are
 read by the KiwiDesk-Looks CI, so a change there moves that repo
-in step (`CLIPreviewContractTests`).
+in step (`CLIPreviewContractTests`). **A change to the look format,
+a look's style or colour paths, or the exported file's keys
+regenerates that repo's `schema/keys.json` in step**, its checker
+too where a retired path needs a format gate, before the release
+ships, or every look exported from it is refused
+(`LookGalleryContractTests`). Its ranges and enum cases are
+review's.
 
 ## Strings
 
