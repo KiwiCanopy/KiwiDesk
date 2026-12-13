@@ -2,19 +2,22 @@ import AppKit
 import Sparkle
 
 /// The update window on screen (#1849): at most one — the check,
-/// the offer or the up-to-date answer — and replaced only through
+/// the offer, the up-to-date answer or the failed check (#3903) —
+/// and replaced only through
 /// `UpdatePromptDriver.replace(with:presenting:)`.
 @MainActor
 enum UpdateWindowSlot {
     case checking(UpdateCheckingWindowController)
     case offer(UpdateWindowController)
     case upToDate(UpToDateWindowController)
+    case checkFailed(UpdateCheckFailedWindowController)
 
     func present() {
         switch self {
         case .checking(let window): window.present()
         case .offer(let window): window.present()
         case .upToDate(let window): window.present()
+        case .checkFailed(let window): window.present()
         }
     }
 
@@ -23,6 +26,7 @@ enum UpdateWindowSlot {
         case .checking(let window): window.close()
         case .offer(let window): window.close()
         case .upToDate(let window): window.close()
+        case .checkFailed(let window): window.close()
         }
     }
 
@@ -44,6 +48,7 @@ enum UpdateWindowSlot {
         case .checking(let window): return window
         case .offer(let window): return window
         case .upToDate(let window): return window
+        case .checkFailed(let window): return window
         }
     }
 }
@@ -69,6 +74,11 @@ extension UpdatePromptDriver {
 
     var upToDate: UpToDateWindowController? {
         if case .upToDate(let window) = current { return window }
+        return nil
+    }
+
+    var checkFailed: UpdateCheckFailedWindowController? {
+        if case .checkFailed(let window) = current { return window }
         return nil
     }
 
@@ -171,5 +181,31 @@ extension UpdatePromptDriver {
         }
         shown = window
         replace(with: .upToDate(window))
+    }
+
+    /// A user's check failed before any offer (#3903): the window
+    /// holds Sparkle's acknowledgement. Try Again answers it and
+    /// starts the user's check once Sparkle's cycle ends, the one
+    /// moment `SPUUpdater` takes a new session.
+    func showCheckFailed(acknowledgement: @escaping () -> Void) {
+        var shown: UpdateCheckFailedWindowController?
+        let close = { [weak self] in
+            if let self, let shown, self.checkFailed === shown {
+                self.replace(with: nil)
+            }
+        }
+        let window = UpdateCheckFailedWindowController(
+            ok: {
+                close()
+                acknowledgement()
+            },
+            tryAgain: { [weak self] in
+                close()
+                self?.checksAtCycleEnd = true
+                acknowledgement()
+            }
+        )
+        shown = window
+        replace(with: .checkFailed(window))
     }
 }

@@ -745,7 +745,13 @@ version's notes, then Next, which it opens on — with one
 Done that answers Sparkle. Two answers to one question used to
 look like two apps. Only that reason is ours: a check refused
 because the system is too old or too new keeps Sparkle's own
-explanation, which says what to do about it. The window's ground
+explanation, which says what to do about it. A check the user
+started that fails before any offer — the feed out of reach while
+the network wakes, say — answers in the window too, with OK and
+Try Again (#3903): Sparkle's alert offered only "Cancel Update",
+with nothing under way to cancel, and Try Again is the answer the
+failure actually asks for. A scheduled check stays silent on
+failure, as Sparkle keeps it. The window's ground
 is the Settings window's card, opaque in both appearances, and
 the New Screen Setup window shares it (#3734). It first stood on
 the system glass, as the alert it replaced did, and every control
