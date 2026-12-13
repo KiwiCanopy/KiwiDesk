@@ -62,8 +62,11 @@ extension StateCoordinator {
     }
 
     /// Records restored space association for untracked window
-    /// (`rememberedSpaces`, #1010).
+    /// (`rememberedSpaces`, #1010). A slot left from before is
+    /// retired: only the restore's own ranking gives a `.restored`
+    /// filing its slot (#3879).
     mutating func remember(_ id: WindowID, in space: SpaceID) {
+        retireDepartureRecord(of: id)
         rememberedSpaces[id] = .restored(space)
     }
 
@@ -83,7 +86,7 @@ extension StateCoordinator {
         else { return }
         let departed = departedSlots.filter { entry in
             windows[entry.key] == nil
-                && rememberedSpaces[entry.key] == .departed(space)
+                && rememberedSpaces[entry.key]?.space == space
         }.values.map(\.rank).sorted()
         for (index, member) in members.enumerated() {
             var rank = index
