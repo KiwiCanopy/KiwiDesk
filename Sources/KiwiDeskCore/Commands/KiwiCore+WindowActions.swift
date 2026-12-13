@@ -111,8 +111,17 @@ extension KiwiCore {
     /// Presses `window`'s close button — the one door
     /// `close_window` and a cell plate's close button share
     /// (#3854). A press the app refuses is cued.
+    /// A press on a standing plate marks it, so the app's save
+    /// sheet opens the window (#3876).
     func pressClose(_ window: ManagedWindow) -> CommandResponse {
-        pressButton(window, windowActions.close) {
+        pressButton(
+            window,
+            windowActions.close,
+            pressing: { markPlateClose(window.id) },
+            refused: { [weak self] in
+                self?.tiler.dropPlateClose(window.id)
+            }
+        ) {
             .noCloseButton(window: $0)
         }
     }
@@ -130,6 +139,8 @@ extension KiwiCore {
     private func pressButton(
         _ window: ManagedWindow,
         _ press: (AXUIElement, @escaping WindowActionSeams.Done) -> Void,
+        pressing: () -> Void = {},
+        refused: @escaping @MainActor () -> Void = {},
         refusal: @escaping @MainActor (String) -> WindowActionRefusal
     ) -> CommandResponse {
         guard !EventLoop.isOwnProcess(window.pid) else {
@@ -138,8 +149,10 @@ extension KiwiCore {
         guard let element = eventLoop.element(for: window.id) else {
             return .fail("the window has no AX element")
         }
+        pressing()
         press(element) { [weak self] pressed in
             guard !pressed, let self else { return }
+            refused()
             cueWindowAction(
                 refusal(String(windowTitle(window.id).prefix(40))),
                 on: window.id
