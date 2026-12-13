@@ -136,20 +136,56 @@ struct RestartRowOrderTests {
         #expect(members(next) == row + [held])
     }
 
-    /// A wake replays a capture taken before the sleep: a window
+    /// The same where the row is tracked at the replay, its slots
+    /// held by members rather than filings.
+    @Test("a held filing ranks after a tracked row")
+    func heldFilingRanksAfterTrackedRow() throws {
+        let capture = try shownCapture()
+        var next = freshDesk()
+        for id in row { arrive(id, in: &next) }
+        next.adopt(capture)
+        let held = WindowID(900_900)
+        next.refilePending([held], in: space)
+        #expect(next.departedSlots[held]?.rank == row.count)
+    }
+
+    /// A wake replays a capture taken before the sleep: a head
     /// that departed since keeps its departure record whole, so
-    /// its break hand-off stays revocable.
+    /// the break it handed stays revocable, never promoted.
     @Test("a wake keeps a departure newer than its capture")
     func wakeKeepsTheDeparture() throws {
         let capture = try shownCapture()
         var live = freshDesk()
         for id in row { arrive(id, in: &live) }
-        live.workspaces.withSpace(space) { $0.windows = row }
+        live.workspaces.setMode(space, .track)
+        live.workspaces.withSpace(space) {
+            $0.windows = row
+            $0.trackBreaks = [row[0]]
+        }
         live.apply(.windowDestroyed(row[0], wasMinimized: false))
         let record = try #require(live.departedSlots[row[0]])
+        #expect(record.handedTo == row[1])
         live.adopt(capture.droppingPending())
         #expect(live.rememberedSpaces[row[0]] == .departed(space))
+        // The record keeps its hand-off link, which a retire spends
+        // promoting the holder.
         #expect(live.departedSlots[row[0]] == record)
+    }
+
+    /// A window moved to another Space since a wake's capture takes
+    /// no rank from the captured row: the move gave up its slot.
+    @Test("a wake ranks no window moved to another Space")
+    func wakeLeavesAMovedWindowUnranked() throws {
+        let capture = try shownCapture()
+        var live = freshDesk()
+        for id in row { arrive(id, in: &live) }
+        live.apply(.windowDestroyed(row[0], wasMinimized: false))
+        let moved = live.redirectDeparture(of: row[0], to: SpaceID(2))
+        #expect(moved)
+        #expect(live.departedSlots[row[0]] == nil)
+        live.adopt(capture.droppingPending())
+        #expect(live.rememberedSpaces[row[0]] == .departed(SpaceID(2)))
+        #expect(live.departedSlots[row[0]] == nil)
     }
 
     /// A slot that outlived its filing — a minimize keeps it — is

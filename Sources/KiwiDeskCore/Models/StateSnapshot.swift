@@ -303,7 +303,7 @@ extension StateCoordinator {
                 }
             }
             let row = record.windows.map(WindowID.init)
-            rankRestoredRow(row)
+            rankRestoredRow(row, in: space)
             let pending = record.pending.map(WindowID.init)
             seatTrackedPending(pending, in: space, after: row.count)
             refilePending(pending, in: space, rankedFrom: row.count)

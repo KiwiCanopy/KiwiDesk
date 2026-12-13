@@ -84,11 +84,16 @@ struct CrossSessionSeamTests {
     /// A `.restored` filing ranks into its slot at arrival
     /// (#3879), so it is written only where its slot is decided:
     /// `remember` and `refileAway`, which retire any older one,
-    /// and the rename, which carries its own.
+    /// and the rename, which carries its own. It reads the spelling
+    /// `] = .restored(` alone: an `updateValue`, a qualified
+    /// `SpaceMemory.restored(` or a whole-memory carry (the rekey)
+    /// is review's; `updateValue` and `merge` are held at zero.
     @Test("a restored filing has three writers")
     func restoredHasThreeWriters() throws {
         let found = try counts(of: "] = .restored(")
         #expect(found == ["StateCoordinator+SpaceMemory.swift": 3])
+        #expect(try counts(of: "rememberedSpaces.updateValue(").isEmpty)
+        #expect(try counts(of: "rememberedSpaces.merge(").isEmpty)
     }
 
     /// The cross-session title pass, a titled rule's late match
