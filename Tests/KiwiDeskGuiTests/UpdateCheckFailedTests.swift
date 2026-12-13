@@ -1,5 +1,6 @@
 import AppKit
 import Sparkle
+import SwiftUI
 import Testing
 
 @testable import KiwiDesk
@@ -91,7 +92,7 @@ struct UpdateCheckFailedTests {
     }
 
     @Test("the view draws the connection line only when offline")
-    func viewDrawsTheLineWhenOffline() {
+    func viewDrawsTheLineWhenOffline() throws {
         let offline = UpdateCheckFailedView(
             offline: true,
             ok: {},
@@ -104,6 +105,19 @@ struct UpdateCheckFailedTests {
         )
         #expect(offline.detailText == UpdateCheckFailedView.detail)
         #expect(other.detailText == nil)
+        // The body draws the line only when it is there: the two
+        // windows differ in pixels by it. Not by height, which the
+        // 48 pt icon holds when the title fits one line. The header
+        // draws the app icon, which needs the shared application.
+        _ = NSApplication.shared
+        let drawn = try [offline, other].map { view in
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 2
+            let data = try #require(renderer.cgImage?.dataProvider?.data)
+            return data as Data
+        }
+        let same = drawn[0] == drawn[1]
+        #expect(!same)
     }
 
     /// Home read "Checking…" under a window that held Sparkle's
@@ -129,10 +143,11 @@ struct UpdateCheckFailedTests {
             source.components(separatedBy: "driver.onCheckFailed = {")
                 .dropFirst().first
         )
-        // The closure alone: up to its own closing brace.
-        let body = try #require(
-            after.components(separatedBy: "\n        }\n").first
-        )
+        // The closure alone: up to its own closing brace, which
+        // must be found, or the needles would read the whole file.
+        let parts = after.components(separatedBy: "\n        }\n")
+        try #require(parts.count > 1)
+        let body = parts[0]
         #expect(body.contains("updates.set("))
         #expect(body.contains(".checkFailed(error)"))
     }

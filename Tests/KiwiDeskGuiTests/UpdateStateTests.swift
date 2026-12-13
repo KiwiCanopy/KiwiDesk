@@ -94,6 +94,12 @@ struct UpdateStateTests {
                 lastChecked: checked
             ) == open
         )
+        // Only a running check takes the verdict.
+        let found = UpdateState.available(version: "1.5.0")
+        #expect(
+            found.after(.checkFailed(offline), lastChecked: checked)
+                == found
+        )
     }
 
     @Test("A found version survives the cycle's end and a dismissal")
