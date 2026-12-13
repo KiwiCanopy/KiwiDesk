@@ -3190,6 +3190,32 @@ in the Space it left given up, priced at the same rarity.
 (`ClosedReturnFocusTests`, `ClosedReturnPlacementTests`,
 `ClosedReturnSeamTests`)
 
+:::unreleased
+**A press the user made is provenance, wherever it landed
+(#3905).** A Dock click never reaches the window, so the click
+escape above never saw it, and in the active scrolling Space every
+switch pans the row and so places the window the next click goes
+to: Dock clicks a second apart were bounced 11 times in 30 (device,
+2026-12-14, #3905's PR), and 0 in 30 with the press bound,
+the activation reaching KiwiDesk ahead of the window's report each
+time; a report that beats its activation is still bounced. The press
+is therefore bound to the FIRST app that
+comes forward within `LaunchFollowIntent.pressGrace` of it, the
+interval measured for a Dock click's activation (#1599), and that
+app's report inside the placement window is honored. Binding the
+first activation, once, is what keeps the emulator caught: its
+self-focus comes with no press, and after a press the app the user
+picked has already taken it (10 of 10 press-less grabs still
+bounced). Reading the press's position instead was rejected: an
+auto-hidden Dock draws over the tiles, so the Dock and the window
+beneath it share a point. A press one of KiwiDesk's bars absorbed
+binds nothing, since its own command takes the focus there. The
+trade: a press that brings no app forward waits for `pressGrace`,
+so an app that grabs the focus within it is honored; the commonest
+such press is a click inside the app already in front.
+(`PressedActivationBounceTests`, `PressedActivationBarTests`)
+:::
+
 State stays on the intended window and it is re-asserted with a
 direct, unstamped raise — the #465 sibling-distrust shape. The
 state-only ruling of the raise-echo revert above does not reach

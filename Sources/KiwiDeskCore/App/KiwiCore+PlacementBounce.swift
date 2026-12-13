@@ -12,7 +12,8 @@ extension KiwiCore {
     /// The placement a clickless report for `id` is its app's
     /// reaction to, nil where it is not: an entry of ours within
     /// `PlacementLedger.echoWindow`, no click reached the window,
-    /// and one of two arms. In the ACTIVE scrolling Space the live
+    /// no press brought its app forward (a Dock click, #3905), and
+    /// one of two arms. In the ACTIVE scrolling Space the live
     /// entry IS the verdict — a pan that moved the window, on
     /// screen or off, or a focus command that left it: the app
     /// answers either, and where it landed discriminates nothing
@@ -23,12 +24,13 @@ extension KiwiCore {
     func placementBounce(_ id: WindowID, now: Date) -> CGRect? {
         guard let placed = tiler.placements.recent(id),
             !recentClickReached(id, now: now),
-            let actual = state.windows[id]?.frame,
+            let window = state.windows[id],
+            !pressPicked(window.pid, now: now),
             // A show's first focus is its app starting it, never
             // an answer to our write — judged on both frames, the
             // echo of a restore of the show may trail its focus
             // (#1788).
-            !presents(id, at: actual), !presents(id, at: placed)
+            !presents(id, at: window.frame), !presents(id, at: placed)
         else { return nil }
         if let space = state.workspaces.space(of: id),
             space == state.workspaces.activeSpace,
@@ -37,11 +39,22 @@ extension KiwiCore {
             return placed
         }
         let tolerance = TilingEngine.retileTolerance
+        let actual = window.frame
         let originRefused =
             abs(actual.minX - placed.minX) > tolerance
             || abs(actual.minY - placed.minY) > tolerance
         return placementCrossesEdge(placed, of: id) && originRefused
             ? placed : nil
+    }
+
+    /// Whether a press brought `pid`'s app forward inside the echo
+    /// window (#3905): the announced pid names the app, a sibling
+    /// process included (#1785).
+    func pressPicked(_ pid: pid_t, now: Date) -> Bool {
+        guard let picked = pressedActivation.pick(now: now) else {
+            return false
+        }
+        return eventLoop.names(picked, appOf: pid, lookingUp: false)
     }
 
     /// The GUI's raise of an own window (#1281): the focus command

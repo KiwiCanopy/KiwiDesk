@@ -1982,8 +1982,18 @@ editing here:
   `PlacementDisplacementTests` the displacement and its wiring,
   `PlacementBounceSeamTests` the two leaves, the renew door, the
   one displacement recorder, the consult, the write-site census
-  and the raise. A report the focus command already INTENDED is
-  never bounced — `intended != id` is the consult's first clause
+  and the raise. A report from the app a left press brought
+  forward — a Dock click reaches no window — is the user's, never
+  a bounce (#3905): `PressedActivation` binds a press to the
+  FIRST activation within `LaunchFollowIntent.pressGrace`, and a
+  press a bar absorbed binds nothing (`PressedActivationBounceTests`,
+  `PressedActivationBarTests`); the activation's pid names the app
+  through `EventLoop.names(_:appOf:)`, never a bare compare. Feed
+  it from `stampLeftClick` and `noteAppActivation` alone: a new
+  press or activation door feeds that record rather than a second
+  one, which is review's, since nothing counts its writers. A
+  report the focus command already INTENDED is never bounced —
+  `intended != id` is the consult's first clause
   — and `focusOwnWindow(number:)`, beside the arm, is the door a
   GUI raise of an own window takes so its report arrives that way
   (#1281, `PlacementIntentTests`) — a raise CORE starts (hover

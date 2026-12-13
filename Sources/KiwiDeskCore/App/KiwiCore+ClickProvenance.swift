@@ -90,6 +90,13 @@ extension KiwiCore {
         return click.reached == id
     }
 
+    /// Whether a press at `point` (AX coords) landed in a painted
+    /// bar strip, KiwiDesk's own overlay, which absorbs it.
+    func barAbsorbs(_ point: CGPoint) -> Bool {
+        appBars.shownStrips.contains { $0.strip.contains(point) }
+            || spaceBars.shownStrips.contains { $0.strip.contains(point) }
+    }
+
     /// Whether ANY left press landed within the echo window —
     /// the one "mouse made this" reading: the warp hold's (#689).
     func recentLeftPress(now: Date) -> Bool {
@@ -109,10 +116,11 @@ extension KiwiCore {
     /// Resolves which managed window the press reached NOW —
     /// press time is when the fact exists.
     func stampLeftClick(at axPoint: CGPoint) {
-        lastLeftClick = (
-            wallClock(),
-            axPoint,
-            clickReachedWindow(at: axPoint)
+        let now = wallClock()
+        lastLeftClick = (now, axPoint, clickReachedWindow(at: axPoint))
+        pressedActivation.notePress(
+            at: now,
+            absorbed: barAbsorbs(axPoint)
         )
     }
 
@@ -144,14 +152,7 @@ extension KiwiCore {
         // a bar click over a stamped pile would then escape
         // that pile-mate's echo revert (device QA 2026-08-03,
         // `reach` resolving through the bar).
-        let absorbed =
-            appBars.shownStrips.contains {
-                $0.strip.contains(point)
-            }
-            || spaceBars.shownStrips.contains {
-                $0.strip.contains(point)
-            }
-        guard !absorbed,
+        guard !barAbsorbs(point),
             let stacking = stackingOrderProvider?()
         else { return nil }
         for candidate in stacking {
