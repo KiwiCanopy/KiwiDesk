@@ -34,8 +34,6 @@ const MAX_IMAGE_EDGE = 8000;
 export const LOOKS_REPO_URL = `https://github.com/${REPO}`;
 /** Every like and download link a look carries starts here. */
 const REPO_PREFIX = `${LOOKS_REPO_URL}/`;
-export const SUBMIT_URL =
-  `${LOOKS_REPO_URL}/issues/new?template=submit-look.yml`;
 export const REPORT_URL =
   `${LOOKS_REPO_URL}/issues/new?template=report-look.yml`;
 export const CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/";
