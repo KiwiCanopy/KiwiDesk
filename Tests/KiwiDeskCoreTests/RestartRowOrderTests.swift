@@ -188,6 +188,18 @@ struct RestartRowOrderTests {
         #expect(live.departedSlots[row[0]] == nil)
     }
 
+    /// A tracked member keeps its rank whatever an old filing of
+    /// it names: a live window's memory outlives its arrival.
+    @Test("a tracked member ranks despite a stale filing")
+    func trackedMemberRanksDespiteStaleFiling() throws {
+        let capture = try shownCapture()
+        var live = freshDesk()
+        for id in row { arrive(id, in: &live) }
+        live.rememberedSpaces[row[0]] = .departed(SpaceID(2))
+        live.adopt(capture.droppingPending())
+        #expect(live.departedSlots[row[0]]?.rank == 0)
+    }
+
     /// A slot that outlived its filing — a minimize keeps it — is
     /// no restart's: a later `.restored` filing (a cross-session
     /// match, the away seed) arrives as a new window, not into it.

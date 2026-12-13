@@ -111,12 +111,14 @@ extension StateCoordinator {
     /// Ranks a restored row by its place (#2907), tracked or not,
     /// so a return ranks against the members already back: a
     /// rankless member let the first return land last, and the
-    /// next departure's re-rank kept it there. A window filed in
-    /// another Space since the capture takes no rank from this
-    /// one (#3879).
+    /// next departure's re-rank kept it there. A window not yet
+    /// back that is filed in another Space since the capture takes
+    /// no rank from this one (#3879).
     mutating func rankRestoredRow(_ ids: [WindowID], in space: SpaceID) {
         for (rank, id) in ids.enumerated() where departedSlots[id] == nil {
-            if let filed = rememberedSpaces[id]?.space, filed != space {
+            if windows[id] == nil,
+                let filed = rememberedSpaces[id]?.space, filed != space
+            {
                 continue
             }
             departedSlots[id] = DepartedSlot(rank: rank)
