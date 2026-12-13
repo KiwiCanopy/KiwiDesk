@@ -37,6 +37,7 @@ public final class EventLoop {
     var onAppActivated: @MainActor (AppActivation) -> Void = { _ in }
     /// The focus command for an unhidden window (#2027).
     var onUnhideFocus: @MainActor (WindowID) -> Void = { _ in }
+    var sheetFocus = SheetFocus()
     /// #1157's notices: a pid joined an idle `pendingRemovalRecheck`
     /// (`scheduleRemovalRecheck`), and episodes ended re-listed.
     var onRemovalDistrust: @MainActor () -> Void = {}

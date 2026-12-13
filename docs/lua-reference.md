@@ -6733,6 +6733,15 @@ has turned off shows a refusal on the window
 ([#3854](https://github.com/KiwiCanopy/KiwiDesk/issues/3854)).
 :::
 
+:::unreleased
+When the plate's close button or `close_window` closes a window
+behind a cell plate and its app answers with a sheet — "Save
+changes?" — within 10 seconds, the window opens with its sheet in
+front, as a click on its plate would. A sheet the app puts up on
+its own leaves the focus where it is
+([#3876](https://github.com/KiwiCanopy/KiwiDesk/issues/3876)).
+:::
+
 For a cascade to read correctly, upper windows must sit *behind*
 lower ones. KiwiDesk restores this z-order whenever a window
 crosses the master/stack boundary (drag swap, directional `swap`,

@@ -2364,6 +2364,23 @@ editing here:
   `rekeyPlate` and the recording pass's `sweepPlates` reach
   (`PlateLedgerTests`); the engine's gone, rekey and stash
   paths call the first two.
+  **A sheet opens a plated window only on a close mark (#3876)**:
+  `pressClose` mints it, after its guards and ahead of the off-main
+  press, and only for a standing plate; the sheet spends it, an
+  app's refusal of the press drops it, `forgetPlate` and
+  `sweepPlates` clear it, `rekeyPlate` carries it, and
+  `plateCloseBound` expires it, never opening anything. The open
+  spends the mark before any other check, so a refusal still ends
+  it, and stands down where a press or a focus move came after the
+  mark, as the other owed focuses do; the loop asks
+  `SheetFocus.awaits` before any AX read. A focus that leaves and
+  returns inside the bound reads as no act, an accepted residue:
+  never answer it with `WorkspaceManager.keyWrites`, which our own
+  re-asserts move. A
+  new door that opens a window under a sheet reads that mark,
+  never a focus or a timer of its own (`PlateSheetOpenTests`,
+  `PlateSheetMarkTests`, `SheetFocusWiringTests` ▸
+  `closeMarksBeforeThePress`).
   **BSP's one exception is the borrow (#3822)**: a plated cell
   takes spare room across the nearest cut on each side of its
   short axis, trailing first, through `BspPlateFit`, written as
