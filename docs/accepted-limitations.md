@@ -115,10 +115,13 @@ class — see
 The placement bounce in the table above never takes a focus your
 own press caused
 ([#3905](https://github.com/KiwiCanopy/KiwiDesk/issues/3905)): after
-a click on an app's Dock icon, or on one of its windows or panels,
-that app's focus report is honored for two seconds, however recently
-KiwiDesk moved its window. An app that takes the focus with no press,
-or after another app answered your press, is still bounced.
+a click that brings an app forward, on its Dock icon or on one of its
+windows or panels, that app's focus report is honored for two
+seconds, however recently KiwiDesk moved its window. An app that
+takes the focus with no press, or after another app answered your
+press, is still bounced. The cost: a press that brings no app
+forward, such as a click inside the app already in front, leaves the
+next app to come forward within a second honored.
 :::
 
 Each BSP split keeps its own ratio

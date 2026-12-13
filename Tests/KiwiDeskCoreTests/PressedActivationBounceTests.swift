@@ -135,6 +135,34 @@ struct PressedActivationBounceTests {
         core.handle(.windowFocused(target))
         #expect(core.activeSpace?.focused == other)
     }
+
+    /// LaunchServices may announce an app's activation under a
+    /// sibling process's pid (#1785): the press still names the
+    /// app whose window reports.
+    @Test("An activation announced under a sibling process counts")
+    func siblingAnnouncementCounts() {
+        let (core, target, _) = makeFixture()
+        let parent: pid_t = 900_010
+        let bundle = "test.pressed-activation.sibling"
+        core.eventLoop.processIdentity.note(
+            RunningApp(
+                pid: parent,
+                activationPolicy: .regular,
+                ref: AppRef(bundleID: bundle, name: "App1")
+            )
+        )
+        core.eventLoop.processIdentity.record(
+            RunningApp(
+                pid: targetPid,
+                activationPolicy: .regular,
+                ref: AppRef(bundleID: bundle, name: "App1")
+            )
+        )
+        core.stampLeftClick(at: dockPoint)
+        activate(core, parent)
+        core.handle(.windowFocused(target))
+        #expect(core.activeSpace?.focused == target)
+    }
 }
 
 /// The record alone: one press, bound once, never by a bar.
@@ -149,8 +177,7 @@ struct PressedActivationTests {
         record.notePress(at: start, absorbed: false)
         record.noteActivation(of: 7, now: start + 0.3)
         record.noteActivation(of: 8, now: start + 0.4)
-        #expect(record.picked(7, now: start + 0.5))
-        #expect(!record.picked(8, now: start + 0.5))
+        #expect(record.pick(now: start + 0.5) == 7)
     }
 
     @Test("A press a bar absorbed binds nothing")
@@ -158,13 +185,13 @@ struct PressedActivationTests {
         var record = PressedActivation()
         record.notePress(at: start, absorbed: true)
         record.noteActivation(of: 7, now: start + 0.3)
-        #expect(!record.picked(7, now: start + 0.5))
+        #expect(record.pick(now: start + 0.5) == nil)
     }
 
     @Test("No press, no pick")
     func noPress() {
         var record = PressedActivation()
         record.noteActivation(of: 7, now: start)
-        #expect(!record.picked(7, now: start + 0.1))
+        #expect(record.pick(now: start + 0.1) == nil)
     }
 }

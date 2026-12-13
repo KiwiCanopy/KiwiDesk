@@ -33,11 +33,16 @@ struct PressedActivation {
         picked = (pid, at)
     }
 
-    /// Whether `pid` is the app a press activated within the
-    /// placement echo window before `now`: a report of its inside
-    /// that window answers the press, not a placement.
-    func picked(_ pid: pid_t, now: Date) -> Bool {
-        guard let picked, picked.pid == pid else { return false }
-        return now.timeIntervalSince(picked.at) < PlacementLedger.echoWindow
+    /// The pid a press activated, while `now` is inside the
+    /// placement echo window after that press: a report of its
+    /// app there answers the press, not a placement. It is the
+    /// pid the activation announced, which may be a sibling
+    /// process of the window's own (#1785), so a reader compares
+    /// it through `EventLoop.names(_:appOf:)`.
+    func pick(now: Date) -> pid_t? {
+        guard let picked,
+            now.timeIntervalSince(picked.at) < PlacementLedger.echoWindow
+        else { return nil }
+        return picked.pid
     }
 }

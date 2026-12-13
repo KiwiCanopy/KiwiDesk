@@ -25,7 +25,7 @@ extension KiwiCore {
         guard let placed = tiler.placements.recent(id),
             !recentClickReached(id, now: now),
             let window = state.windows[id],
-            !pressedActivation.picked(window.pid, now: now),
+            !pressPicked(window.pid, now: now),
             // A show's first focus is its app starting it, never
             // an answer to our write — judged on both frames, the
             // echo of a restore of the show may trail its focus
@@ -45,6 +45,16 @@ extension KiwiCore {
             || abs(actual.minY - placed.minY) > tolerance
         return placementCrossesEdge(placed, of: id) && originRefused
             ? placed : nil
+    }
+
+    /// Whether a press brought `pid`'s app forward inside the echo
+    /// window (#3905): the announced pid names the app, a sibling
+    /// process included (#1785).
+    func pressPicked(_ pid: pid_t, now: Date) -> Bool {
+        guard let picked = pressedActivation.pick(now: now) else {
+            return false
+        }
+        return eventLoop.names(picked, appOf: pid, lookingUp: false)
     }
 
     /// The GUI's raise of an own window (#1281): the focus command

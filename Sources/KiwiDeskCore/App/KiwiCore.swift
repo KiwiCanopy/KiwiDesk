@@ -101,17 +101,17 @@ public final class KiwiCore {
     /// `handleWindowFocused`'s.
     var selfRaiseStamps: [WindowID: Date] = [:]
 
-    /// Last left press, AX coords: the click discriminator for the
-    /// cross-display sibling distrust (#496, `recentClickInside`)
-    /// and the raise-echo revert's escape (#687,
-    /// `recentClickReached`). `reached` is the managed window the
-    /// press hit, resolved AT PRESS TIME (`clickReachedWindow` has
-    /// the argument). Written only by `stampLeftClick`, which both
-    /// press arms take (`ClickProvenanceWiringTests`,
-    /// `OwnPressProvenanceSeamTests`).
+    /// Last left press, AX coords: the click discriminator for
+    /// the cross-display sibling distrust (#496,
+    /// `recentClickInside`) and the raise-echo revert's escape
+    /// (#687, `recentClickReached`). `reached` is the managed
+    /// window the press hit, resolved AT PRESS TIME
+    /// (`clickReachedWindow` has the argument). Written only by
+    /// `stampLeftClick`, which both press arms take
+    /// (`ClickProvenanceWiringTests`, `OwnPressProvenanceSeamTests`).
     var lastLeftClick: (at: Date, point: CGPoint, reached: WindowID?)?
-    /// The app a left press activated (#3905): fed by
-    /// `stampLeftClick` and `noteAppActivation` alone.
+    /// The app a left press activated (#3905); its feeders are
+    /// state-and-layout.md's.
     var pressedActivation = PressedActivation()
 
     /// The WindowServer's front-to-back stacking, resolving
