@@ -2,12 +2,13 @@ import Foundation
 
 /// Layout undo across a window opening or closing (#3601): the
 /// event fold rebases the stored steps instead of leaving them to
-/// clear at the next undo. A window that closed or was minimized
-/// (#3878) leaves every step; one placed by `new_window_placement`,
-/// an un-minimize included, joins every step of its Space the way
-/// it was placed. Any other membership change — a return by rank,
-/// a track spawn, a hide, a move between Spaces — still clears
-/// lazily, as #3515 ruled.
+/// clear at the next undo. A window that closed, was minimized
+/// (#3878) or hidden (#3882) leaves every step; one placed by
+/// `new_window_placement`, an un-minimize included, joins every
+/// step of its Space the way it was placed, and a hide's return
+/// joins each at its rank. Any other membership change — a return
+/// from another Desktop, a track spawn, a move between Spaces —
+/// still clears lazily, as #3515 ruled.
 extension KiwiCore {
     /// Every Space's arrangement ahead of a fold that can change
     /// membership, or nil where nothing could be rebased: no
@@ -21,7 +22,9 @@ extension KiwiCore {
         plateFit.eventFits = []  // every event starts clean
         plateFit.satAtFit = []
         switch event {
-        case .windowCreated, .windowDestroyed, .appTerminated: break
+        case .windowCreated, .windowDestroyed, .windowHidden,
+            .appTerminated:
+            break
         default: return nil
         }
         let ledger = layoutHistory
@@ -55,18 +58,14 @@ extension KiwiCore {
         let now = Self.members(after)
         let closed = Set(was.keys).subtracting(now.keys)
         let opened = Set(now.keys).subtracting(was.keys)
-        // A minimize leaves as a close does (#3878), its BSP splits
-        // kept where the live store keeps them; a hide comes back
-        // by rank.
-        let isClose: Bool
-        if case .appTerminated = fold.event {
-            isClose = true
-        } else {
-            isClose = gone == .closed || gone == .minimized
-        }
-        let keepsSplits = gone.map { !$0.endsWindowRecords } ?? false
+        // A minimize or a hide leaves as a close does (#3878,
+        // #3882), its BSP splits kept where the live store keeps
+        // them.
+        let reason = gone ?? fold.event.impliedGoneReason
+        let leaves = reason?.leavesStoredSteps ?? false
+        let keepsSplits = reason.map { !$0.endsWindowRecords } ?? false
         let rebase: (SpaceID, SpaceArrangement) -> SpaceArrangement
-        if !closed.isEmpty, opened.isEmpty, isClose {
+        if !closed.isEmpty, opened.isEmpty, leaves {
             rebase = { _, side in
                 closed.reduce(side) {
                     $0.removing($1, keepingSplits: keepsSplits)
@@ -85,6 +84,26 @@ extension KiwiCore {
                         spawn.window,
                         placement: spawn.placement,
                         anchor: spawn.anchor,
+                        from: live
+                    )
+            }
+        } else if closed.isEmpty, opened.count == 1,
+            let back = effects.rankPlaced,
+            opened.contains(back.window),
+            now[back.window] == back.space,
+            let live = after[back.space],
+            let liveIndex = live.windows.firstIndex(of: back.window)
+        {
+            // A side the fold found takes the live slot, so the top
+            // step meets live; an older one takes the rank among its
+            // own windows.
+            let found = fold.before[back.space]
+            rebase = { space, side in
+                space != back.space
+                    ? side
+                    : side.inserting(
+                        back.window,
+                        rank: side == found ? liveIndex : back.rank,
                         from: live
                     )
             }

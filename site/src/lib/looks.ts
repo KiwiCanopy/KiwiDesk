@@ -23,9 +23,9 @@ const REPO = "KiwiCanopy/KiwiDesk-Looks";
 const RAW = `https://raw.githubusercontent.com/${REPO}/main/`;
 const INDEX_FORMAT = 1;
 const TIMEOUT_MS = 5000;
-/** The look format KiwiDesk 4.1.0 reads (`LookDocument.currentFormat`);
- * moves with the release that bumps that format. */
-export const RELEASED_LOOK_FORMAT = 3;
+/** The newest look format KiwiDesk reads: `LookDocument.currentFormat`,
+ * held equal by `check-site-tokens.py` ▸ `check_look_format`. */
+export const APP_LOOK_FORMAT = 6;
 /** The largest image the build downloads, in bytes. */
 const MAX_IMAGE_BYTES = 8_000_000;
 /** The longest image edge the build accepts, in pixels. */
@@ -34,8 +34,6 @@ const MAX_IMAGE_EDGE = 8000;
 export const LOOKS_REPO_URL = `https://github.com/${REPO}`;
 /** Every like and download link a look carries starts here. */
 const REPO_PREFIX = `${LOOKS_REPO_URL}/`;
-export const SUBMIT_URL =
-  `${LOOKS_REPO_URL}/issues/new?template=submit-look.yml`;
 export const REPORT_URL =
   `${LOOKS_REPO_URL}/issues/new?template=report-look.yml`;
 export const CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/";
@@ -156,10 +154,10 @@ export const mainAction = (look: Look) => ({
   ariaKey: "looks_add_aria",
 });
 
-/** Whether the look needs a KiwiDesk newer than the latest release
+/** Whether the look is newer than the format KiwiDesk reads
  * (#1740 ▸ Versions). */
 export const needsNewerApp = (look: Look): boolean =>
-  look.lookFormat > RELEASED_LOOK_FORMAT;
+  look.lookFormat > APP_LOOK_FORMAT;
 
 /** Families KiwiDesk itself draws with; never a "Needs font". */
 export const SYSTEM_FONTS: Record<string, string> = {

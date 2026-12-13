@@ -168,6 +168,23 @@ struct WarningGateTests {
         #expect(run.stderr.contains("deprecated in macOS 14 and"))
     }
 
+    /// CI run 49050449235's shape (#3888): a BARE marker, no
+    /// target name, split the same exempted deprecation.
+    @Test("A bare progress marker spliced into an exempt tag passes")
+    func splicedBareMarkerPasses() throws {
+        let flags = [
+            "-Xswiftc", "-Wwarning", "-Xswiftc",
+            "DeprecatedDeclaration",
+        ]
+        let log = Self.splicedDeprecation.replacingOccurrences(
+            of: Self.marker(232),
+            with: "[284\u{2009}/\u{2009}291]\n"
+        )
+        try #require(log.contains("in ma[284\u{2009}/"))
+        #expect(try gate(over: log, flags: flags).status == 0)
+        #expect(try gate(over: log, flags: []).status == 1)
+    }
+
     /// A marker can split a new warning anywhere, its
     /// `warning:` word included; the rejoined line still reds.
     @Test("A warning a progress marker splits still reds the gate")
@@ -176,7 +193,7 @@ struct WarningGateTests {
         let body = "ning: main actor-isolated static property"
         let markers = [
             Self.marker(12), "[12 / 40] Compiling A\n",
-            "[12/40] Compiling A\n",
+            "[12/40] Compiling A\n", "[12\u{2009}/\u{2009}40]\n",
         ]
         for marker in markers {
             let mid =
@@ -198,6 +215,9 @@ struct WarningGateTests {
         let run = try gate(over: fake + Self.tagged + "\n")
         #expect(run.status == 1)
         #expect(run.stderr.contains("A.swift:9:9"))
+        // Nor does a bare look-alike ending the message.
+        let bare = "/r/Sources/A.swift:9:9: warning: pick a[1/2]\n"
+        #expect(try gate(over: bare + Self.tagged + "\n").status == 1)
         // Nor does a source line swallow a macro warning's head.
         let snippet = "  12 | let y = a[1/2] + b\n"
         let macro = "macro expansion #expect:2:6: warning: x\n"

@@ -269,6 +269,9 @@ extension StateCoordinator {
                 let id = WindowID(raw)
                 if windows[id] != nil {
                     workspaces.add(id, to: space)
+                } else if case .departed? = rememberedSpaces[id] {
+                    // A departure since a wake's capture is newer
+                    // than it, and keeps its record (#3879).
                 } else {
                     remember(id, in: space)
                 }
@@ -300,12 +303,10 @@ extension StateCoordinator {
                 }
             }
             let row = record.windows.map(WindowID.init)
-            rankRestoredRow(row)
-            refilePending(
-                record.pending.map(WindowID.init),
-                in: space,
-                rankedFrom: row.count
-            )
+            rankRestoredRow(row, in: space)
+            let pending = record.pending.map(WindowID.init)
+            seatTrackedPending(pending, in: space, after: row.count)
+            refilePending(pending, in: space, rankedFrom: row.count)
             adoptSession(record, in: space)
         }
         for record in snapshot.windows {

@@ -115,19 +115,30 @@ extension StateCoordinator {
                 ?? TrackOverride())
                 .resolved(onto: trackParams)
             : nil
-        if case .departed(target)? = remembered,
+        if remembered?.space == target,
             let slot = departedSlots[window.id]
         {
             // A return takes the slot it left, ranked against the
             // members already back (#1207) — ahead of the track
-            // spawn rule, which placed it as a new window (#1387).
+            // spawn rule, which placed it as a new window (#1387) —
+            // and so does a restored filing the restart ranked
+            // (#3879).
+            if effects.returnedFromHide {
+                effects.rankPlaced = .init(
+                    window: window.id,
+                    space: target,
+                    rank: slot.rank
+                )
+            }
             workspaces.add(
                 window.id,
                 to: target,
                 rank: slot.rank,
                 ranks: departedRanks
             )
-            if mode == .track, slot.trackBreak == .head {
+            if mode == .track, slot.trackBreak == .head,
+                case .departed? = remembered
+            {
                 workspaces.withSpace(target) {
                     $0.takeTrackBreakBack(
                         for: window.id,

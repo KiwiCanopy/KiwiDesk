@@ -53,17 +53,27 @@ editing here:
   rekeying, since every step names the old id. A new `Space` field
   joins `SpaceArrangement` or that suite's ruled-out list
   (`SpaceArrangementParityTests`). A window opening or closing,
-  a minimize and an un-minimize included (#3878,
-  `LayoutUndoMinimizeTests`), rebases the stacks rather than
-  clearing them (#3601), through
+  a minimize, a hide and their returns included (#3878, #3882,
+  `LayoutUndoMinimizeTests`, `LayoutUndoHideTests`), rebases the
+  stacks rather than clearing them (#3601), through
   the event fold's rebase in `KiwiCore.handle` (`layoutUndoFold`
   ahead of `state.apply`, `rebaseLayoutUndo` after the handler's
   last write; `LayoutUndoRebaseTests`). A new door that changes
   membership outside an act and should keep history goes through
   that rebase, and a new spawn branch that should rebase sets
-  `AppliedEffects.spawnPlaced`; both are review's, since no scan
-  can name a membership door. A rebased removal forgets a window's
-  BSP splits exactly where the live store does, both reading
+  `AppliedEffects.spawnPlaced`; a return by rank that should
+  rejoin the steps sets `AppliedEffects.rankPlaced`, only where
+  its departure left the steps; all three are review's,
+  since no scan can name a membership door. Which departures
+  leave the steps is `WindowGoneReason.leavesStoredSteps`, never
+  a list of reasons in the rebase; a departure event whose arm
+  classifies nothing joins `layoutUndoFold`'s event list and
+  answers `KiwiEvent.impliedGoneReason`, or it clears lazily. A
+  rank return puts the window in the step the fold found at its
+  live index, so the top step meets live, and in an older step at
+  its rank among that step's windows (`LayoutUndoHideTests`). A
+  rebased removal forgets a window's BSP splits exactly where the
+  live store does, both reading
   `WindowGoneReason.endsWindowRecords`, or the next undo goes
   inert; a new ender of `forgetBspSplits`, or a gone reason the
   rebase starts admitting, decides both together
@@ -1045,15 +1055,24 @@ editing here:
   the one writer inside the arm). The ROW comes back too: a
   departed window carries its slot in `departedSlots` —
   written at a departure by `rememberDepartedSlot`, and at a
-  restart by `rankRestoredRow` and `refilePending` alone, whose
+  restart by `rankRestoredRow`, `seatTrackedPending` and
+  `refilePending` alone, whose
   ranks order the restored row and then the carried list and
   carry no break provenance or hand-off link, so
   `forgetRestoredFiling` retires one with nothing to promote
-  (#2907; the residue is `docs/accepted-limitations.md`'s) — and the
-  fold re-inserts a `.departed` return by RANK against the
-  members already back — never at the index, which a later slot
-  already back would overtake (`ReturningSlotFoldTests`) — and
-  AHEAD of the track spawn rule, which placed a return as a new
+  (#2907; the residue is `docs/accepted-limitations.md`'s).
+  Write a `.restored` filing only through `remember` or
+  `refileAway`, which retire any older slot,
+  `renameRememberedSpace` being the one carry that keeps its
+  rank, so no `.restored` filing inherits a slot no restart gave
+  it (#3879, `RestartRowOrderTests`,
+  `CrossSessionSeamTests` ▸ `restoredHasThreeWriters`) — and the
+  fold re-inserts a `.departed` return, and a `.restored` filing
+  the restart ranked, by RANK against the members already back,
+  a departure counting both as siblings — never at the index,
+  which a later slot already back would overtake
+  (`ReturningSlotFoldTests`) — and AHEAD of the track spawn
+  rule, which placed a return as a new
   window, at index 0 in re-track order under `own_track`/`first`
   (#1387). The return takes back the BREAK it had too:
   `Space.remove` hands a departing head's break to its successor,

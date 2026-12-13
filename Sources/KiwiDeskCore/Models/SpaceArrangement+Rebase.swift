@@ -28,8 +28,7 @@ extension SpaceArrangement {
 
     /// This arrangement with `window` placed by `placement` beside
     /// `anchor` — at the end when `anchor` is not a member — and
-    /// carrying the per-window sizing `live` gave it: a mirror of
-    /// the window-keyed fields `SpaceArrangementParityTests` holds.
+    /// carrying the per-window sizing `live` gave it.
     func inserting(
         _ window: WindowID,
         placement: SpawnPlacement,
@@ -40,7 +39,33 @@ extension SpaceArrangement {
         let focus = anchor.flatMap { windows.contains($0) ? $0 : nil }
         var space = scratch(focused: focus)
         space.insert(window, placement: placement)
-        var out = SpaceArrangement(space, sessionSizes: sessionSizes)
+        return SpaceArrangement(space, sessionSizes: sessionSizes)
+            .carrying(window, from: live)
+    }
+
+    /// This arrangement with `window` back at `rank` counted among
+    /// its own windows, at the end past them (#3882), carrying the
+    /// per-window sizing `live` gave it.
+    func inserting(
+        _ window: WindowID,
+        rank: Int,
+        from live: SpaceArrangement
+    ) -> SpaceArrangement {
+        guard !windows.contains(window) else { return self }
+        var space = scratch(focused: nil)
+        let index = min(max(rank, 0), space.windows.count)
+        space.windows.insert(window, at: index)
+        return SpaceArrangement(space, sessionSizes: sessionSizes)
+            .carrying(window, from: live)
+    }
+
+    /// `window`'s per-window sizing as `live` holds it: a mirror of
+    /// the window-keyed fields `SpaceArrangementParityTests` holds.
+    private func carrying(
+        _ window: WindowID,
+        from live: SpaceArrangement
+    ) -> SpaceArrangement {
+        var out = self
         out.stackWeights[window] = live.stackWeights[window]
         out.runSizes[window] = live.runSizes[window]
         out.trackWeights[window] = live.trackWeights[window]
