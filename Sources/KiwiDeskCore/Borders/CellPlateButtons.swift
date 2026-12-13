@@ -168,9 +168,22 @@ final class CellPlateButtons: NSView {
             self.gateToken = nil
         } else if window != nil, gateToken == nil {
             gateToken = LiquidGlassGate.observe { [weak self] in
-                self?.needsDisplay = true
+                self?.gateFlipped()
             }
         }
+    }
+
+    #if DEBUG
+        /// Flips the pair has heard; a test seam, never read in
+        /// production.
+        private(set) var gateFlips = 0
+    #endif
+
+    private func gateFlipped() {
+        #if DEBUG
+            gateFlips += 1
+        #endif
+        needsDisplay = true
     }
 
     /// A plate dropped while still in its panel never leaves the

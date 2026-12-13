@@ -192,13 +192,13 @@ struct CellPlateButtonsGlassTests {
             defer: true
         )
         window.contentView = view
-        view.buttons.needsDisplay = false
+        // `needsDisplay` cannot tell on an unshown window: count.
+        let before = view.buttons.gateFlips
         postFlip()
-        #expect(view.buttons.needsDisplay)
+        #expect(view.buttons.gateFlips == before + 1)
         view.removeFromSuperview()
-        view.buttons.needsDisplay = false
         postFlip()
-        #expect(!view.buttons.needsDisplay)
+        #expect(view.buttons.gateFlips == before + 1)
     }
 
     private func postFlip() {
