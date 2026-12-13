@@ -612,6 +612,13 @@ below reached through a different door. One-directional on purpose: a
 locale the site GAINS does not red, the app keeping that reader
 on a live English page until someone widens the list.
 
+**The gallery's "Needs a newer KiwiDesk" label follows the app's
+look format.** `RELEASED_LOOK_FORMAT` in `site/src/lib/looks.ts`
+equals `LookDocument.currentFormat`, moved in the change set that
+bumps it; `scripts/check-site-tokens.py` ▸ `check_look_format`
+holds the two equal, and `site.yml` takes `LookDocument.swift` as a
+path input so the check fires when the Swift side moves.
+
 **Every site catalog carries every key `en.json` has**, enforced
 by `scripts/extract-keys --site --check`, which `site.yml` runs on
 any PR touching an input on its list. The app
