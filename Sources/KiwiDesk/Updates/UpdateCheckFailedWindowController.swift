@@ -84,8 +84,8 @@ struct UpdateCheckFailedView: View {
     var body: some View {
         VStack(spacing: 0) {
             UpdateAlertHeader(title: Self.title) {
-                if offline {
-                    Text(Self.detail)
+                if let detailText {
+                    Text(detailText)
                         .font(.system(size: 13))
                         .foregroundStyle(SettingsTheme.ink2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -93,7 +93,7 @@ struct UpdateCheckFailedView: View {
             }
             footer
         }
-        .frame(width: UpdateAlertHeader<EmptyView>.width)
+        .frame(width: UpdateWindowMetrics.alertWidth)
         .updateWindowGround()
         .onAppear { primaryFocused = true }
     }
@@ -116,6 +116,10 @@ struct UpdateCheckFailedView: View {
         }
         .updateFooterBar()
     }
+
+    /// The line under the headline: the connection only for a fetch
+    /// failure, nothing for any other cause.
+    var detailText: String? { offline ? Self.detail : nil }
 
     static var title: String {
         L("update.window.check_failed", "Couldn't check for updates.")

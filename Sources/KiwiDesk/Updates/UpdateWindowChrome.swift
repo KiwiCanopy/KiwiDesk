@@ -119,7 +119,7 @@ enum UpdateWindowChrome {
         return window(
             root: root,
             height: probe.fittingSize.height + UpdateWindowMetrics.titleBar,
-            width: UpdateAlertHeader<EmptyView>.width
+            width: UpdateWindowMetrics.alertWidth
         )
     }
 

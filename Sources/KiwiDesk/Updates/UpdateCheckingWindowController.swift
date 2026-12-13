@@ -70,7 +70,7 @@ struct UpdateCheckingView: View {
             }
             UpdateCheckingFooter(cancel: cancel)
         }
-        .frame(width: UpdateAlertHeader<EmptyView>.width)
+        .frame(width: UpdateWindowMetrics.alertWidth)
         .updateWindowGround()
     }
 }
@@ -80,9 +80,6 @@ struct UpdateCheckingView: View {
 struct UpdateAlertHeader<Below: View>: View {
     let title: String
     @ViewBuilder let below: () -> Below
-    /// Alert-sized: a line and two buttons need none of the notes'
-    /// width.
-    static var width: CGFloat { 400 }
 
     var body: some View {
         HStack(spacing: 16) {

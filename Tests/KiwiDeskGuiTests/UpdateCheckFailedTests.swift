@@ -90,6 +90,22 @@ struct UpdateCheckFailedTests {
         #expect(otherLog.sparkle == 0)
     }
 
+    @Test("the view draws the connection line only when offline")
+    func viewDrawsTheLineWhenOffline() {
+        let offline = UpdateCheckFailedView(
+            offline: true,
+            ok: {},
+            tryAgain: {}
+        )
+        let other = UpdateCheckFailedView(
+            offline: false,
+            ok: {},
+            tryAgain: {}
+        )
+        #expect(offline.detailText == UpdateCheckFailedView.detail)
+        #expect(other.detailText == nil)
+    }
+
     /// Home read "Checking…" under a window that held Sparkle's
     /// abort: the window reports the failure as it opens.
     @Test("the window reports the failure as it opens")
@@ -113,11 +129,12 @@ struct UpdateCheckFailedTests {
             source.components(separatedBy: "driver.onCheckFailed = {")
                 .dropFirst().first
         )
+        // The closure alone: up to its own closing brace.
         let body = try #require(
-            after.components(separatedBy: "do {").first
+            after.components(separatedBy: "\n        }\n").first
         )
         #expect(body.contains("updates.set("))
-        #expect(body.contains(".finished(error)"))
+        #expect(body.contains(".checkFailed(error)"))
     }
 
     @Test("OK answers Sparkle once and starts nothing")

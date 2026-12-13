@@ -1,7 +1,5 @@
 import AppKit
-import KiwiDeskCore
 import Sparkle
-import os
 
 /// The update window on screen (#1849): at most one — the check,
 /// the offer, the up-to-date answer or the failed check (#3903) —
@@ -194,11 +192,9 @@ extension UpdatePromptDriver {
         acknowledgement: @escaping () -> Void
     ) {
         let nsError = error as NSError
-        let cause =
-            "\(nsError.domain) \(nsError.code): "
-            + nsError.localizedDescription
-        Logger(subsystem: KiwiLog.subsystem, category: "gui").log(
-            "KiwiDesk: update check failed: \(cause, privacy: .public)"
+        logUpdater(
+            "update check failed: \(nsError.domain) \(nsError.code): "
+                + nsError.localizedDescription
         )
         var shown: UpdateCheckFailedWindowController?
         let close = { [weak self] in

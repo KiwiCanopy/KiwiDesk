@@ -10,7 +10,7 @@ private let updaterLog = Logger(
     category: "gui"
 )
 
-private func logUpdater(_ message: String) {
+func logUpdater(_ message: String) {
     updaterLog.log("KiwiDesk: \(message, privacy: .public)")
 }
 
@@ -139,7 +139,7 @@ final class SparkleUpdater: AppUpdating {
         driver.onCheckFailed = { [updates, updater] error in
             updates.set(
                 updates.state.after(
-                    .finished(error),
+                    .checkFailed(error),
                     lastChecked: updater.lastUpdateCheckDate
                 )
             )
