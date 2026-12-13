@@ -123,6 +123,11 @@ extension StateCoordinator {
             // spawn rule, which placed it as a new window (#1387) —
             // and so does a restored filing the restart ranked
             // (#3879).
+            effects.rankPlaced = .init(
+                window: window.id,
+                space: target,
+                rank: slot.rank
+            )
             workspaces.add(
                 window.id,
                 to: target,

@@ -4540,8 +4540,8 @@ eager, at the fold, because only there is the anchor known; the
 fold checks that history still sits where the event found the
 Space, so a change no act saw still clears, and so does anything
 the handler writes beyond the window list, such as a launch's
-riders re-filed. A return by rank, a track
-spawn, a hide, a move between Spaces no act made and
+riders re-filed. A return from another Desktop, a track
+spawn, a move between Spaces no act made and
 an open or close while an act is still open (a drag, a held key's
 glide) still clear, each awaiting a ruling of its own. A new user act that should be undoable opens a bracket. Undo refuses rather than
 skipping past the change, because reverting under a state the
@@ -4575,7 +4575,21 @@ be rolled back. A step that only resized the minimized window's
 own split stays, so its undo moves nothing on screen and takes
 back the split the window returns with; dropping it would leave
 the step below it naming another split, and the history would
-clear. Whether a hide and its return follow the same rule is open.
+clear.
+
+*Amended (#3882, owner 2026-12-13):* a hide and its return follow
+the same rule, each hidden window leaving the steps and keeping
+its splits as a minimize does. The return comes back by its
+departure rank, not by `new_window_placement`, so each stored step
+takes it at that rank counted among the step's own windows, and
+at the end of a step with fewer, the fallback a missing anchor
+takes. Hide Others is one such departure per window. A Track
+head's return also takes its break back from the window it handed
+it to, which the steps do not replay, so there the history still
+clears at the next undo. A return
+from another Desktop shares that rank but still clears: its
+departure never rebased, so no step sits where the return finds
+the Space.
 :::
 
 The pair is seeded on the key that types Z on the active layout

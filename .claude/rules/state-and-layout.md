@@ -53,16 +53,19 @@ editing here:
   rekeying, since every step names the old id. A new `Space` field
   joins `SpaceArrangement` or that suite's ruled-out list
   (`SpaceArrangementParityTests`). A window opening or closing,
-  a minimize and an un-minimize included (#3878,
-  `LayoutUndoMinimizeTests`), rebases the stacks rather than
-  clearing them (#3601), through
+  a minimize, a hide and their returns included (#3878, #3882,
+  `LayoutUndoMinimizeTests`, `LayoutUndoHideTests`), rebases the
+  stacks rather than clearing them (#3601), through
   the event fold's rebase in `KiwiCore.handle` (`layoutUndoFold`
   ahead of `state.apply`, `rebaseLayoutUndo` after the handler's
   last write; `LayoutUndoRebaseTests`). A new door that changes
   membership outside an act and should keep history goes through
   that rebase, and a new spawn branch that should rebase sets
-  `AppliedEffects.spawnPlaced`; both are review's, since no scan
-  can name a membership door. A rebased removal forgets a window's
+  `AppliedEffects.spawnPlaced`, a return by rank
+  `AppliedEffects.rankPlaced`; both are review's, since no scan
+  can name a membership door. Which departures leave the steps is
+  `WindowGoneReason.leavesStoredSteps`, never a list of reasons
+  in the rebase. A rebased removal forgets a window's
   BSP splits exactly where the live store does, both reading
   `WindowGoneReason.endsWindowRecords`, or the next undo goes
   inert; a new ender of `forgetBspSplits`, or a gone reason the

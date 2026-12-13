@@ -33,6 +33,11 @@ public enum WindowGoneReason: String, Sendable {
     /// comes back under the same id.
     public var endsWindowRecords: Bool { self == .closed }
 
+    /// Whether layout undo takes the window out of its Space's
+    /// stored steps (#3601, #3878, #3882): every departure but a
+    /// vanish, whose Desktop return the steps cannot see.
+    public var leavesStoredSteps: Bool { self != .vanished }
+
     /// Minimized wins; a window hosted on a user Desktop nobody
     /// shows is one gesture away (`vanished`); hosted nowhere,
     /// or on a Desktop the user is looking at while its app no

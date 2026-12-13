@@ -1487,16 +1487,21 @@ A window closing keeps the history: it leaves every stored step,
 and a step that only moved it is gone. A new window keeps it too,
 joining each earlier step where its placement put it, beside the
 same window or at the start or end, and at the end of a step that
-lacks that window. A window that comes back from a hide or
-another Desktop, a window Track's new-window rule places, or a
-window opening or closing while a drag or a held key is still
-going, still clears the history.
+lacks that window. A window that comes back from another
+Desktop, a window Track's new-window rule places, or a window
+opening or closing while a drag or a held key is still going,
+still clears the history.
 
 :::unreleased
 A minimize keeps the history the way a close does, and a window
 coming back from the Dock joins each earlier step the way a new
 window does. So after KiwiHub's swap with a minimized window, undo
 takes back the change made before the swap.
+
+Hiding an app (⌘H, or Hide Others) keeps the history too: its
+windows leave every stored step. When the app comes back, each
+window takes its old place in every step, counted among that
+step's windows, or the end where the step has fewer.
 :::
 
 A failed or empty undo from a key plays the refusal
