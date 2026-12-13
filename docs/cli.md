@@ -365,7 +365,6 @@ kiwidesk preview ~/Desktop/Dusk.json ~/Desktop/Dusk.png
 
 ## Printing the Look Vocabulary
 
-:::unreleased
 `kiwidesk look-schema` prints, as JSON, every setting a look file
 may carry and the values this build imports for each, as a look
 file stores them: a style path's kind (`bool`, `number`, `enum`,
@@ -379,7 +378,6 @@ to keep its schema in step.
 ```sh
 kiwidesk look-schema > look-schema.json
 ```
-:::
 
 ## Service Control
 
@@ -853,7 +851,6 @@ every lens with why it cannot turn on.
 the Lua form, with the focus it may name, is
 [focus_spaces](lua-reference.md#focus_spaces).
 
-:::unreleased
 `define_lineup` takes a name, its cells as a JSON object and,
 optionally, its options as one:
 
@@ -870,7 +867,6 @@ kiwidesk define_lineup Work '{"2/1":"mail","2/2#1":"4"}' '{"focus":"2/2#1"}'
 `focus_space_or_lineup_last` takes nothing and reverts the last
 switch, a Space or a whole lineup
 ([focus_space_or_lineup_last](lua-reference.md#focus_space_or_lineup_last)).
-:::
 
 `scroll_gesture.set_long_swipes` defaults to `true`.
 
@@ -1086,10 +1082,8 @@ key, name, rect and `space_id`. See
 An area is also named `"N#id"`, Screen N's area `id`, as
 `areas[].numbered_key` prints it.
 
-:::unreleased
 `areas[].slot` prints its full key, `"C/N#id"`, which a lineup's
 cells take.
-:::
 
 `move_to_space`, `move_to_space_and_follow`, `make_floating`,
 `make_tiled` and `toggle_floating` take an optional last
@@ -1327,10 +1321,8 @@ Events: `space_change`, `layout_change`, `focus_change`,
 `monitor_change`, `desktop_change`, `window_created`,
 `window_destroyed`, `window_moved_to_space`, `layer_change`.
 
-:::unreleased
 `lineup_change` joins them. Switching to what is already shown
 fires no `space_change` ([Events](lua-reference.md#events)).
-:::
 
 Give no arguments and you get every event; give arguments and
 the filter is honoured exactly. An argument that names no event
@@ -1450,11 +1442,9 @@ hides the window and shows the same one again — is placed like a
 new window; `returned` is a Desktop return, an unhide or a
 session restore.
 
-:::unreleased
 Its `window_created` reason is `new`, sent at once. Any other
 window macOS reported opening while KiwiDesk was running, and
 that it adopts or shows again later, is `existing`, also at once.
-:::
 
 A macOS Desktop switch thus fires a burst of `vanished`
 destroys and a burst of `returned` creates — filter on
@@ -1549,7 +1539,6 @@ names, `default` included:
  "data": {"from_layer": "default", "to_layer": "resize"}}
 ```
 
-:::unreleased
 `lineup_change` fires when the
 [lineup shown now](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)
 changes, to none included; a Space or lineup verb's switch fires it
@@ -1570,7 +1559,6 @@ A `focus_spaces` call that leaves the lineup shown now as it was
 fires none; see
 [`lineup_change`](lua-reference.md#events) for reading every Space
 on screen.
-:::
 
 ### Running a Command per Event
 

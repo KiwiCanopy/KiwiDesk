@@ -2780,11 +2780,9 @@ ends it, and an echo arriving *after* that re-assert finds OS
 focus already restored, so reverting state alone is exactly
 right.
 
-:::unreleased
 Where the user switched away during the raises, the re-assert stands
 down and that switch's own report ends the divergence (*A ⌘Tab
 during the raises wins*, below).
-:::
 
 The one case where the divergence persisted was a
 wrongly-reverted click — closed by the second ruling, not by
@@ -2883,7 +2881,6 @@ honored rather than reverted.
 ([#3847](https://github.com/KiwiCanopy/KiwiDesk/issues/3847), owner
 2026-12-10).
 
-:::unreleased
 The closing re-assert hands the focus back to the window it had when
 the sequence began, so it asks first whether the user left in the
 meantime. A window macOS has reported since takes the focus back
@@ -2901,9 +2898,7 @@ echo window's ~1 s for an earlier focus. One it brought forward for
 the current focus was asked for and keeps the front. The switches
 this still loses are in the
 [accepted limitations](accepted-limitations.md).
-:::
 
-:::unreleased
 **The focus Finder reports behind a desktop hand-over is KiwiDesk's
 own doing** ([#3861](https://github.com/KiwiCanopy/KiwiDesk/issues/3861)).
 On a Space with nothing to focus KiwiDesk hands the keyboard to the
@@ -2949,7 +2944,6 @@ the other.
 An invisible window of KiwiDesk's own, one for all or one per area,
 was ruled out: only one window can hold the keyboard, and a ⌘Tab back
 to the app the user left could go unnoticed.
-:::
 
 ### Windows KiwiDesk moves on its own wait for your hand to rest (#804)
 
@@ -3740,12 +3734,10 @@ display follow is. The setting lives beside `mouse.follows_focus`
 and shares its per-profile scope
 ([accepted limitations](accepted-limitations.md)).
 
-:::unreleased
 KiwiDesk does take such a private path to focus the desktop on an
 empty Space ([#3848](https://github.com/KiwiCanopy/KiwiDesk/issues/3848)).
 That is no reason to use it here: the desktop cannot be raised, and
 a window can.
-:::
 
 
 ### Layout and resize behavior
@@ -4562,7 +4554,6 @@ is no write beyond the window list: the rebased step carries its
 split, on the undo and the redo side alike, so the history still
 sits where the fold left it.
 
-:::unreleased
 *Amended (#3878, owner 2026-12-13):* a minimize leaves the stored
 steps as a close does, keeping the window's BSP splits because the
 live store keeps them for its return, and an un-minimize, which
@@ -4591,7 +4582,6 @@ clears at the next undo. A return
 from another Desktop shares that rank but still clears: its
 departure never rebased, so no step sits where the return finds
 the Space.
-:::
 
 The pair is seeded on the key that types Z on the active layout
 (#3599, owner 2026-11-24), the one default placed by letter: every
@@ -12443,12 +12433,10 @@ profile was placed under two numberings.
   cost, accepted: on a desk whose main screen is not the leftmost,
   the unpinned Spaces of a count not connected during that release
   swap screens once.
-  :::unreleased
   *Amended (#3810):* that release was 6.1.0, and the step and the
   deletion have landed. The adoption above is gone with the plan:
   the apply no longer writes the crossing, so an open Settings
   draft can no longer miss it.
-  :::
 - **The debt is the profile file's, whoever owns the config.** A
   saved profile live under an `init.lua` config crosses like any
   other, since its file is what carries the old meaning. A desk no
@@ -16901,14 +16889,12 @@ shortcuts keeps surfacing it — and so does one that went home or
 was added to the profile, which is live and declared. A Lua-owned
 config's shortcuts are `init.lua`'s, which nothing rewrites.
 
-:::unreleased
 A trackpad gesture naming the Space is such a binding too (#3870),
 and it goes dead rather than handing the gesture to a lower layer:
 a seeded gesture the user had rebound does not come back, nor does
 the shared base's under a profile that had replaced it. A direction
 split loses only the arm naming the Space, and that direction then
 runs nothing.
-:::
 
 **No new chords for named Spaces or Spaces past ten.** Once the
 order steps and the history reach every Space, a chord per Space
