@@ -81,7 +81,8 @@ struct LayoutUndoHideTests {
         #expect(order(core) == [1, 4, 3])
         unhide(core, 2)
         #expect(order(core) == [1, 2, 4, 3])
-        // Rank 1 in the swap's before too, not after the focused 3.
+        // By rank in the swap's before, not by the spawn placement
+        // after the focused 3.
         #expect(core.execute("undo_layout").isSuccess)
         #expect(order(core) == [1, 2, 3, 4])
         #expect(core.execute("redo_layout").isSuccess)
@@ -192,7 +193,10 @@ struct LayoutUndoHideTests {
         #expect(order(core) == [2, 4, 3])
         unhide(core, 1)
         #expect(order(core) == [1, 2, 4, 3])
+        // The older side, 3 4 with both gone, takes 2 at rank 1,
+        // then 1 at rank 0.
         #expect(core.execute("undo_layout").isSuccess)
+        #expect(order(core) == [1, 3, 2, 4])
         #expect(core.execute("redo_layout").isSuccess)
         #expect(order(core) == [1, 2, 4, 3])
     }

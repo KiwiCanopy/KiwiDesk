@@ -62,8 +62,8 @@ editing here:
   membership outside an act and should keep history goes through
   that rebase, and a new spawn branch that should rebase sets
   `AppliedEffects.spawnPlaced`; a return by rank that should
-  rejoin the steps sets `AppliedEffects.rankPlaced`, which the
-  fold sets for a hide's return alone; all three are review's,
+  rejoin the steps sets `AppliedEffects.rankPlaced`, only where
+  its departure left the steps; all three are review's,
   since no scan can name a membership door. Which departures
   leave the steps is `WindowGoneReason.leavesStoredSteps`, never
   a list of reasons in the rebase; a departure event whose arm
@@ -71,8 +71,9 @@ editing here:
   answers `KiwiEvent.impliedGoneReason`, or it clears lazily. A
   rank return puts the window in the step the fold found at its
   live index, so the top step meets live, and in an older step at
-  its rank among that step's windows (`LayoutUndoHideTests`). A rebased removal forgets a window's
-  BSP splits exactly where the live store does, both reading
+  its rank among that step's windows (`LayoutUndoHideTests`). A
+  rebased removal forgets a window's BSP splits exactly where the
+  live store does, both reading
   `WindowGoneReason.endsWindowRecords`, or the next undo goes
   inert; a new ender of `forgetBspSplits`, or a gone reason the
   rebase starts admitting, decides both together
