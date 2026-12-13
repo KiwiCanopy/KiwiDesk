@@ -33,7 +33,3 @@ that section is free.
 -->
 
 ## Next on my list
-
-_As of 2026-12-09_
-
-- Lineups: one shortcut shows a chosen Space on each of your screens and areas at once, and each one still switches on its own
