@@ -1,6 +1,7 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/AX/**"
+  - "Sources/KiwiDeskCore/App/KiwiCore+BootUnknownWindows.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+BootScan.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+AppObservation.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+ProcessIdentity.swift"
@@ -356,15 +357,17 @@ editing AX code:
   `InPlaceRestartNoMotionTests` drive `arrangeBootDesk` over a
   scanned desk and read every frame it issues through
   `FrameApplier.issued`. File a window that is up before the
-  scan and that the session does not name — "What's new" after
-  an update (#3840), or any app's window opened while KiwiDesk
-  was not running (#3852) — in the restored Space ahead of
-  `activateSpaceOfFocusedWindow`, which follows that filing:
-  another app's in the Space its screen area shows, an own one
-  in the active Space. One the session names, one
+  scan and outside `StateSnapshot.filedWindows` — "What's new"
+  after an update (#3840), or any app's window opened while
+  KiwiDesk was not running (#3852) — in the restored active Space
+  ahead of `activateSpaceOfFocusedWindow`, which follows that
+  filing (`fileUnknownWindowsInFront`). A window the snapshot
+  files anywhere (a frame record, a member, a pending or held
+  filing) is known and keeps the replay's Space, and so does one
   an app rule filed, a sticky or full-screen one, and one whose
-  app a cross-session match may still pair stay where they are
-  (`BootOwnWindowSpaceTests`, `BootUnknownWindowMatchTests`).
+  app `CrossSessionMatch.mayStillPair` (`BootOwnWindowSpaceTests`,
+  `BootUnknownWindowMatchTests`). A new snapshot list that files
+  a window joins `filedWindows`.
 - **Never assume an installed observer delivers (#675).**
   `AXObserverAddNotification` can refuse a fresh-launch app whose
   AX tree is not ready, and the refusal used to be discarded —

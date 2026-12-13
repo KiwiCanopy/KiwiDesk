@@ -83,6 +83,12 @@ struct CrossSessionMatch: Sendable, Equatable {
     /// Open while a record waits; `close()` ends it.
     var isOpen: Bool { !pending.isEmpty }
 
+    /// Whether a window of `app` may still pair: a record of that
+    /// app waits (#3852).
+    func mayStillPair(app: String?) -> Bool {
+        pending.contains { $0.app == app }
+    }
+
     /// Titles have settled; the title pass calls it.
     mutating func settle() { settled = true }
 

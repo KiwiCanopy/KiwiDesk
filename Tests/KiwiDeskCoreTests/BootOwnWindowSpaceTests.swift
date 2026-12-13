@@ -9,11 +9,12 @@ private typealias F = BootRestoreFixture
 
 /// A window already up when the boot scan runs — "What's new"
 /// after an update relaunch (#3840), or another app's window
-/// opened while KiwiDesk was not running (#3852) — is filed ahead
-/// of the session replay, in whatever Space the scan had active,
-/// and then holds the keys. Driven in that order: scan, then the boot
+/// opened while KiwiDesk was not running (#3852) — holds the keys,
+/// and the scan files it ahead of the session replay in whatever
+/// Space was active then; the boot tail files it again in the
+/// Space the replay restored. Driven in that order: scan, then the boot
 /// tail's `arrangeBootDesk`.
-@Suite("A new window at boot opens in the Space in front (#3840)")
+@Suite("A new window at boot opens in the Space in front (#3852)")
 @MainActor
 struct BootOwnWindowSpaceTests {
     private static let update = WindowID(900)
