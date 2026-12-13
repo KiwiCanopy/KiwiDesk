@@ -136,14 +136,18 @@ struct DragMarkerSurfaceTests {
 
     @Test("The drop zone keeps its wash under Reduce transparency")
     func dropZoneIgnoresTheGate() throws {
-        defer { LiquidGlassGate.override = { false } }
-        LiquidGlassGate.override = { true }
-        try Self.withOverlay { overlay, id in
-            overlay.showDropZone(at: Self.slot, look: Self.look(), beneath: id)
-            let layer = try #require(overlay.dropZone?.view.layer)
-            #expect(
-                layer.backgroundColor?.alpha == DragMarkerView.washAlpha
-            )
+        try LiquidGlassGate.pinning(reduce: true) {
+            try Self.withOverlay { overlay, id in
+                overlay.showDropZone(
+                    at: Self.slot,
+                    look: Self.look(),
+                    beneath: id
+                )
+                let layer = try #require(overlay.dropZone?.view.layer)
+                #expect(
+                    layer.backgroundColor?.alpha == DragMarkerView.washAlpha
+                )
+            }
         }
     }
 
@@ -209,25 +213,29 @@ struct DragMarkerSurfaceTests {
 
     @Test("Under Reduce transparency the ghost is the Fill's material")
     func ghostStandsDownToTheMaterial() throws {
-        defer { LiquidGlassGate.override = { false } }
-        LiquidGlassGate.override = { true }
-        try Self.withOverlay { overlay, id in
-            overlay.showGhost(at: Self.slot, look: Self.look(), beneath: id)
-            let first = try #require(overlay.ghost?.plate)
-            overlay.showGhost(
-                at: Self.slot,
-                look: Self.look(fill: "#AA3355CC"),
-                beneath: id
-            )
-            let plate = try #require(overlay.ghost?.plate)
-            #expect(plate !== first, "a new Fill kept the old material")
-            let material = try #require(plate.material)
-            #expect(plate.glass == nil)
-            let wash = try #require(FrostPlate.washColour(of: material))
-            #expect(
-                Self.rgb(wash.cgColor)
-                    == Self.rgb(NSColor(kiwiHex: "#AA3355").cgColor)
-            )
+        try LiquidGlassGate.pinning(reduce: true) {
+            try Self.withOverlay { overlay, id in
+                overlay.showGhost(
+                    at: Self.slot,
+                    look: Self.look(),
+                    beneath: id
+                )
+                let first = try #require(overlay.ghost?.plate)
+                overlay.showGhost(
+                    at: Self.slot,
+                    look: Self.look(fill: "#AA3355CC"),
+                    beneath: id
+                )
+                let plate = try #require(overlay.ghost?.plate)
+                #expect(plate !== first, "a new Fill kept the old material")
+                let material = try #require(plate.material)
+                #expect(plate.glass == nil)
+                let wash = try #require(FrostPlate.washColour(of: material))
+                #expect(
+                    Self.rgb(wash.cgColor)
+                        == Self.rgb(NSColor(kiwiHex: "#AA3355").cgColor)
+                )
+            }
         }
     }
 

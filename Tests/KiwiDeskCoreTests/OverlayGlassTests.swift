@@ -65,11 +65,10 @@ struct OverlayGlassTests {
 
     @Test("Reduce transparency stands the overlays' glass down")
     func gateStandsDown() {
-        defer { LiquidGlassGate.override = { false } }
-        LiquidGlassGate.override = { true }
-        #expect(!LiquidGlassGate.rendered(glass: true))
-        #expect(!LiquidGlassGate.rendered(glass: false))
-        LiquidGlassGate.override = { false }
+        LiquidGlassGate.pinning(reduce: true) {
+            #expect(!LiquidGlassGate.rendered(glass: true))
+            #expect(!LiquidGlassGate.rendered(glass: false))
+        }
         #expect(LiquidGlassGate.rendered(glass: true) == Self.drawsGlass)
     }
 

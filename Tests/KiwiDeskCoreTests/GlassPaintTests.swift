@@ -56,11 +56,12 @@ struct GlassPaintTests {
     @Test("No colour, no paint")
     func noColourNoPaint() {
         #expect(GlassTint.paint(GlassFill(hex: ""), edge: .top) == nil)
-        LiquidGlassGate.override = { true }
-        defer { LiquidGlassGate.override = { false } }
-        #expect(
-            GlassTint.paint(GlassFill(hex: "#14201CB3"), edge: .top) == nil
-        )
+        LiquidGlassGate.pinning(reduce: true) {
+            #expect(
+                GlassTint.paint(GlassFill(hex: "#14201CB3"), edge: .top)
+                    == nil
+            )
+        }
     }
 
     /// KiwiHub and the cue plates draw the look's own inks on its

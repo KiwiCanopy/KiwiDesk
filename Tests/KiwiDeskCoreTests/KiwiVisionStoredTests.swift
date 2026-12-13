@@ -147,8 +147,6 @@ struct KiwiVisionStoredTests {
         .enabled(if: !NSScreen.screens.isEmpty, "needs a screen")
     )
     func valuesRedrawThePlate() throws {
-        let before = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = before }
         LiquidGlassGate.override = { false }
         let core = makeCore()
         core.tiler.visibleBounds = { _ in

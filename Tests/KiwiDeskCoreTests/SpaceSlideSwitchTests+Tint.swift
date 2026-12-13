@@ -14,9 +14,7 @@ extension SpaceSlideSwitchTests {
     )
     func platesTakeTheFill(tinted: Bool) throws {
         let (core, _) = try makeCore(slide: true)
-        let before = LiquidGlassGate.override
         LiquidGlassGate.override = { false }
-        defer { LiquidGlassGate.override = before }
         core.tiler.settings.kiwishelf.tintHubAndPlates = tinted
         core.tiler.settings.kiwishelf.fillFade = 40
         core.execute("focus_space", args: [.string("2")])
@@ -55,15 +53,14 @@ extension SpaceSlideSwitchTests {
     )
     func reducedTransparencyMovesTheFill() throws {
         let (core, _) = try makeCore(slide: true)
-        let before = LiquidGlassGate.override
-        LiquidGlassGate.override = { true }
-        defer { LiquidGlassGate.override = before }
-        core.tiler.settings.kiwishelf.tintHubAndPlates = true
-        core.execute("focus_space", args: [.string("2")])
-        defer { core.spaceSlide.end() }
-        let play = try #require(core.spaceSlide.play)
-        #expect(play.tint == nil)
-        #expect(play.frost?.alpha == 1)
+        try LiquidGlassGate.pinning(reduce: true) {
+            core.tiler.settings.kiwishelf.tintHubAndPlates = true
+            core.execute("focus_space", args: [.string("2")])
+            defer { core.spaceSlide.end() }
+            let play = try #require(core.spaceSlide.play)
+            #expect(play.tint == nil)
+            #expect(play.frost?.alpha == 1)
+        }
     }
 
     /// The plates follow KiwiHub's Liquid Glass leaf: off, the Fill
@@ -76,9 +73,7 @@ extension SpaceSlideSwitchTests {
     )
     func leafOffWearsTheFillFlat(tinted: Bool) throws {
         let (core, _) = try makeCore(slide: true)
-        let before = LiquidGlassGate.override
         LiquidGlassGate.override = { false }
-        defer { LiquidGlassGate.override = before }
         core.tiler.settings.kiwishelf.tintHubAndPlates = tinted
         core.tiler.settings.shortcutPanelLiquidGlass = false
         core.execute("focus_space", args: [.string("2")])

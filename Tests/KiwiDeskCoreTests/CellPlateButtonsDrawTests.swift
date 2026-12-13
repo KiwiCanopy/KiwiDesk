@@ -98,39 +98,35 @@ struct CellPlateButtonsDrawTests {
         arguments: [true, false]
     )
     func greyThenColour(darkFill: Bool) throws {
-        LiquidGlassGate.override = { false }
-        LiquidGlassGate.contrastOverride = { false }
-        defer {
-            LiquidGlassGate.override = nil
-            LiquidGlassGate.contrastOverride = nil
+        try LiquidGlassGate.pinning(reduce: false, contrast: false) {
+            let view = plate(
+                CGSize(width: 232, height: 160),
+                fill: darkFill ? dark : light
+            )
+            #expect(!view.buttons.isHidden)
+            let fill = try colour(render(view), at: CGPoint(x: 116, y: 30))
+            let rest = try render(view)
+            for index in 0..<2 {
+                let c = try colour(rest, at: centre(view, index))
+                #expect(isGrey(c), "button \(index) at rest: \(c)")
+                // Grey, yet drawn: its body or its rim is not the fill.
+                let edge = try colour(rest, at: side(view, index))
+                let shown = max(abs(c.r - fill.r), abs(edge.r - fill.r))
+                #expect(shown > 0.05, "button \(index) drawn")
+            }
+            view.buttons.light(true)
+            let lit = try render(view)
+            let close = try colour(lit, at: centre(view, 0))
+            #expect(close.r > 0.85 && close.g < 0.5, "close lit: \(close)")
+            let minimize = try colour(lit, at: centre(view, 1))
+            #expect(
+                minimize.r > 0.85 && minimize.g > 0.6 && minimize.b < 0.4,
+                "minimize lit: \(minimize)"
+            )
+            // No third button: a zoom slot stays the fill.
+            let zoom = try colour(lit, at: centre(view, 2))
+            #expect(abs(zoom.r - fill.r) < 0.02, "no zoom: \(zoom)")
         }
-        let view = plate(
-            CGSize(width: 232, height: 160),
-            fill: darkFill ? dark : light
-        )
-        #expect(!view.buttons.isHidden)
-        let fill = try colour(render(view), at: CGPoint(x: 116, y: 30))
-        let rest = try render(view)
-        for index in 0..<2 {
-            let c = try colour(rest, at: centre(view, index))
-            #expect(isGrey(c), "button \(index) at rest: \(c)")
-            // Grey, yet drawn: its body or its rim is not the fill.
-            let edge = try colour(rest, at: side(view, index))
-            let shown = max(abs(c.r - fill.r), abs(edge.r - fill.r))
-            #expect(shown > 0.05, "button \(index) drawn")
-        }
-        view.buttons.light(true)
-        let lit = try render(view)
-        let close = try colour(lit, at: centre(view, 0))
-        #expect(close.r > 0.85 && close.g < 0.5, "close lit: \(close)")
-        let minimize = try colour(lit, at: centre(view, 1))
-        #expect(
-            minimize.r > 0.85 && minimize.g > 0.6 && minimize.b < 0.4,
-            "minimize lit: \(minimize)"
-        )
-        // No third button: a zoom slot stays the fill.
-        let zoom = try colour(lit, at: centre(view, 2))
-        #expect(abs(zoom.r - fill.r) < 0.02, "no zoom: \(zoom)")
     }
 
     @Test("a held button draws darker than its lit neighbour's rest")

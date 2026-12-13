@@ -207,8 +207,6 @@ struct BoxStrokeAboveGlassTests {
     @Test("An App Bar box's stroke stack rides above its glass")
     func appBarStrokesAbove() throws {
         try #require(Self.platformGlass)
-        let gate = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = gate }
         LiquidGlassGate.override = { false }
         let overlay = appOverlay()
         #expect(overlay.boxGlasses.count == 2)
@@ -249,8 +247,6 @@ struct BoxStrokeAboveGlassTests {
     @Test("A Space Bar box's stroke stack rides above its glass")
     func spaceBarStrokesAbove() throws {
         try #require(Self.platformGlass)
-        let gate = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = gate }
         LiquidGlassGate.override = { false }
         let overlay = spaceOverlay()
         #expect(overlay.boxGlasses.count == 2)

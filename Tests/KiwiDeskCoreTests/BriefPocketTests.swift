@@ -89,16 +89,15 @@ struct BriefPocketTests {
         let core = makeCore()
         // Reduce transparency on, glass stored on: the gated looks
         // differ from the stored ones.
-        let gate = LiquidGlassGate.override
-        LiquidGlassGate.override = { true }
-        defer { LiquidGlassGate.override = gate }
         core.tiler.settings.kiwishelf.liquidGlass = true
         core.tiler.settings.shortcutPanelLiquidGlass = true
         core.tiler.settings.kiwishelf.pocketEdge = .right
         core.tiler.settings.kiwishelf.pocketPosition = 30
         core.tiler.settings.kiwishelf.outerMargin = 8
-        #expect(core.execute("pocket").isSuccess)
-        let request = try #require(core.briefPocket.playing)
+        let request = try LiquidGlassGate.pinning(reduce: true) {
+            #expect(core.execute("pocket").isSuccess)
+            return try #require(core.briefPocket.playing)
+        }
         // The one door for where the pocket is (#2678 review 5)…
         #expect(request.pocket == core.pocketLanding(on: request.display))
         // …at the stored placement: the whole mark, no handle under

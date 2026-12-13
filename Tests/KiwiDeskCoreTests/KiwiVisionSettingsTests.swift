@@ -9,9 +9,7 @@ import Testing
 /// default 60 %; the glass blur is ON by default, and Reduce
 /// transparency stands it down while the dim stays. Asserts read
 /// the plate request, which outlives where the values are stored.
-/// `.serialized`: `LiquidGlassGate.override` is process-global,
-/// so each test restores the value it found.
-@Suite("KiwiVision dim and blur", .serialized)
+@Suite("KiwiVision dim and blur")
 @MainActor
 struct KiwiVisionSettingsTests {
     private let w1 = WindowID(1)
@@ -34,10 +32,7 @@ struct KiwiVisionSettingsTests {
         reduced: Bool,
         _ body: () throws -> Void
     ) rethrows {
-        let before = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = before }
-        LiquidGlassGate.override = { reduced }
-        try body()
+        try LiquidGlassGate.pinning(reduce: reduced, body)
     }
 
     @Test("defaults: 60 % dim, blur on")
@@ -122,9 +117,10 @@ struct KiwiVisionSettingsTests {
             core.updateVision()
             try #require(!core.vision.plates.isEmpty)
             #expect(plate.blur == true)
-            LiquidGlassGate.override = { true }
-            core.reduceTransparencyDidChange()
-            #expect(plate.blur == false)
+            LiquidGlassGate.pinning(reduce: true) {
+                core.reduceTransparencyDidChange()
+                #expect(plate.blur == false)
+            }
         }
     }
 

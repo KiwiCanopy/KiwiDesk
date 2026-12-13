@@ -27,19 +27,17 @@ struct CellPlateButtonsGlassTests {
         return view
     }
 
-    /// Pins both display options, runs `body`, lets go.
+    /// Pins both display options for this test's task, runs `body`.
     private func pinned(
         reduce: Bool,
         contrast: Bool,
         _ body: () throws -> Void
     ) rethrows {
-        LiquidGlassGate.override = { reduce }
-        LiquidGlassGate.contrastOverride = { contrast }
-        defer {
-            LiquidGlassGate.override = nil
-            LiquidGlassGate.contrastOverride = nil
-        }
-        try body()
+        try LiquidGlassGate.pinning(
+            reduce: reduce,
+            contrast: contrast,
+            body
+        )
     }
 
     private func render(_ view: NSView) throws -> NSBitmapImageRep {

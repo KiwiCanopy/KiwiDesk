@@ -310,9 +310,15 @@ bite large test PRs:
   `NSApp.sendEvent` is the third: every live local monitor in the
   process hears it, another suite's `ChordRecorder` included, so a
   test drives a recorder through a seam of its own, never a posted
-  key (#3258, `ShortcutKeyRowOfferTests`). Neither a `--filter` run nor a `guard-prover`
-  mutation can reach this class: both observe the test on its
-  own, which is the state it passes in. CI's full run on the PR
+  key (#3258, `ShortcutKeyRowOfferTests`). A test seam every
+  fixture pins is the fourth: `LiquidGlassGate.override` is
+  only ever pinned off — a clear or a restore hands a neighbour the
+  machine's setting — and a test wanting Reduce transparency or
+  Increase Contrast on pins it through the task-local
+  `LiquidGlassGate.pinning`, read inside its body (#3898's 6.2.0
+  release-run race, `GlassGatePinTests`). Neither a `--filter`
+  run nor a `guard-prover` mutation can reach this class: both
+  observe the test on its own, which is the state it passes in. CI's full run on the PR
   is the full run this needs — a PR-gated change leaves it there
   (the `verify-gate` skill owns when a local one is owed).
 - **A test asserting localized output pins the locale first.**

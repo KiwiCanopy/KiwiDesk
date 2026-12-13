@@ -19,8 +19,6 @@ struct GlassHandBackTests {
 
     /// Glass off in the OS read, restored after the body.
     private func withGlass<T>(_ body: () throws -> T) rethrows -> T {
-        let before = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = before }
         LiquidGlassGate.override = { false }
         return try body()
     }

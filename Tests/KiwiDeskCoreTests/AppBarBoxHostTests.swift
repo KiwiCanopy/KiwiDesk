@@ -40,8 +40,6 @@ struct AppBarBoxHostTests {
     @Test("A dragged box fronts its host and keeps its glass in it")
     func dragFrontsTheHost() throws {
         guard #available(macOS 26, *) else { return }
-        let gate = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = gate }
         LiquidGlassGate.override = { false }
         let overlay = boxedOverlay([1, 2, 3])
         let view = try #require(overlay.itemViews.first)
@@ -64,8 +62,6 @@ struct AppBarBoxHostTests {
     @Test("A gliding box moves its host, never its glass or tint")
     func glideMovesTheHost() throws {
         guard #available(macOS 26, *) else { return }
-        let gate = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = gate }
         LiquidGlassGate.override = { false }
         let overlay = boxedOverlay([1, 2, 3])
         var writes: [(view: NSView, travels: Bool)] = []
@@ -101,8 +97,6 @@ struct AppBarBoxHostTests {
     @Test("A dissolve stands an arriving box's host transparent")
     func arrivalHostStandsTransparent() throws {
         guard #available(macOS 26, *) else { return }
-        let gate = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = gate }
         LiquidGlassGate.override = { false }
         let overlay = boxedOverlay([1])
 
@@ -121,8 +115,6 @@ struct AppBarBoxHostTests {
     @Test("A run turning bare fades a leaving view outside its box")
     func bareRunFadesTheViewItself() throws {
         guard #available(macOS 26, *) else { return }
-        let gate = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = gate }
         LiquidGlassGate.override = { false }
         let overlay = boxedOverlay([1])
         let leaving = try #require(overlay.itemViews.first)
