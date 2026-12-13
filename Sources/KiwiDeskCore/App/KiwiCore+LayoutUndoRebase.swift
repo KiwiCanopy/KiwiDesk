@@ -2,11 +2,12 @@ import Foundation
 
 /// Layout undo across a window opening or closing (#3601): the
 /// event fold rebases the stored steps instead of leaving them to
-/// clear at the next undo. A window that closed leaves every step;
-/// one placed by `new_window_placement` joins every step of its
-/// Space the way it was placed. Any other membership change — a
-/// return by rank, a track spawn, a hide, a minimize, a move
-/// between Spaces — still clears lazily, as #3515 ruled.
+/// clear at the next undo. A window that closed or was minimized
+/// (#3878) leaves every step; one placed by `new_window_placement`,
+/// an un-minimize included, joins every step of its Space the way
+/// it was placed. Any other membership change — a return by rank,
+/// a track spawn, a hide, a move between Spaces — still clears
+/// lazily, as #3515 ruled.
 extension KiwiCore {
     /// Every Space's arrangement ahead of a fold that can change
     /// membership, or nil where nothing could be rebased: no
@@ -54,17 +55,22 @@ extension KiwiCore {
         let now = Self.members(after)
         let closed = Set(was.keys).subtracting(now.keys)
         let opened = Set(now.keys).subtracting(was.keys)
-        // A window gone by a hide or minimize comes back by rank.
+        // A minimize leaves as a close does (#3878), its BSP splits
+        // kept where the live store keeps them; a hide comes back
+        // by rank.
         let isClose: Bool
         if case .appTerminated = fold.event {
             isClose = true
         } else {
-            isClose = gone == .closed
+            isClose = gone == .closed || gone == .minimized
         }
+        let keepsSplits = gone.map { !$0.endsWindowRecords } ?? false
         let rebase: (SpaceID, SpaceArrangement) -> SpaceArrangement
         if !closed.isEmpty, opened.isEmpty, isClose {
             rebase = { _, side in
-                closed.reduce(side) { $0.removing($1) }
+                closed.reduce(side) {
+                    $0.removing($1, keepingSplits: keepsSplits)
+                }
             }
         } else if closed.isEmpty, opened.count == 1,
             let spawn = effects.spawnPlaced,
