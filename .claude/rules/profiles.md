@@ -1432,13 +1432,16 @@ through its frozen wire list (`LookKeysCensusTests` ▸
 `motionWirePathsAreFrozen`), since `LookKeys.motion` is derived
 from `AnimationSettings`' keys; the migration crossing is review's.
 **The KiwiDesk-Looks gallery refuses a look file its own
-`schema/keys.json` does not describe**, so a change to the look
-format, a look's style or colour paths, or the exported file's
-keys regenerates that file in step, its `lookcheck.py` too where a
-retired path needs a format gate, before the release ships
-(`LookGalleryContractTests`, KiwiDesk-Looks#27). `keys.json`'s
-value ranges and enum cases, and the release deadline, are
-review's.
+`schema/keys.json` does not describe** (KiwiDesk-Looks#27). Its
+sync merges `kiwidesk look-schema` into that file on each
+published release (#3892), so a new path, case or wider range
+needs nothing here. A change the sync cannot make moves that
+repository in step before the release ships: the look format, the
+exported file's keys, and a path, case or Automatic colour that
+leaves, which owes a retirement there (`retired_style`, a
+`lookcheck.py` format gate) (`LookGalleryContractTests`). The sync
+reports a narrowed range or a gone case on its pull request, which
+review reads.
 **A stored `AnimationSettings` field joins every look and the
 shared look by that derivation (#2176)**, so adding one is a look
 change too, and a shared look missing it owes

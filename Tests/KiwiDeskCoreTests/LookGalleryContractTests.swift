@@ -5,43 +5,48 @@ import Testing
 
 /// The KiwiDesk-Looks gallery checks each submitted look file
 /// against its own copy of the look vocabulary, `schema/keys.json`,
-/// and refuses what it does not list (KiwiDesk-Looks#27). These
-/// frozen copies red a change to it, which owes that file in step
-/// (profiles.md ▸ the look library). It trades what it cannot see:
-/// value ranges and enum cases, and the shape inside a key —
-/// `based_on`'s fields, a wallpaper's string or per-screen form.
+/// and refuses what it does not list (KiwiDesk-Looks#27). Its sync
+/// adds what `kiwidesk look-schema` adds on each release (#3892), so
+/// these pins hold only what it cannot: the format, the exported
+/// file's keys, and a FLOOR under the paths, since a path or an
+/// Automatic colour that leaves strands looks the gallery holds.
+/// It trades what it cannot see: a new path left off the frozen
+/// lists, value ranges and enum cases (the sync's problem report),
+/// and the shape inside a key — `based_on`'s fields, a wallpaper's
+/// string or per-screen form.
 @Suite("Look gallery contract")
 struct LookGalleryContractTests {
     static let move =
         "the look vocabulary moved: update KiwiCanopy/KiwiDesk-Looks "
         + "schema/keys.json (and lookcheck.py) in step, then this pin"
+    static let gone =
+        "a look path left: the gallery's looks still carry it, so "
+        + "retire it in KiwiCanopy/KiwiDesk-Looks (retired_style, a "
+        + "lookcheck.py format gate) in step, then drop it here"
 
     @Test("the look format is the gallery's")
     func format() {
         #expect(LookDocument.currentFormat == 6, Comment(rawValue: Self.move))
     }
 
-    @Test("the style paths are the gallery's")
+    @Test("no style path the gallery holds leaves")
     func stylePaths() {
-        #expect(
-            LookKeys.all.sorted() == Self.style,
-            Comment(rawValue: Self.move)
-        )
+        let all = Set(LookKeys.all)
+        for path in Self.style where !all.contains(path) {
+            Issue.record("\(path): \(Self.gone)")
+        }
     }
 
-    @Test("the colour paths are the gallery's")
+    @Test("no colour or Automatic colour the gallery holds leaves")
     func colourPaths() {
-        #expect(
-            ColorPaletteKeys.all.sorted() == Self.colors,
-            Comment(rawValue: Self.move)
-        )
-        let automatic = ColorPaletteKeys.all.filter {
-            ColorPaletteKeys.allowsAutomatic($0)
+        let all = Set(ColorPaletteKeys.all)
+        for path in Self.colors where !all.contains(path) {
+            Issue.record("\(path): \(Self.gone)")
         }
-        #expect(
-            automatic.sorted() == Self.automatic,
-            Comment(rawValue: Self.move)
-        )
+        for path in Self.automatic
+        where !ColorPaletteKeys.allowsAutomatic(path) {
+            Issue.record("\(path) is no longer Automatic: \(Self.gone)")
+        }
     }
 
     /// Every key an exported file can carry: the gallery refuses an
