@@ -1386,7 +1386,9 @@ beside the body: `LookStore.importLook(data:)` is its one reader,
 refusing a newer file and crossing an older one in memory through
 `ConfigMigration.lookExportSteps`, since the file is never
 rewritten — so a `LookDocument.currentFormat` bump owes an entry
-there lifting to the new format (`LookExportStepsCensusTests`). An
+there lifting to the new format (`LookExportStepsCensusTests`), and
+moves the site's copy with it (`site.md` ▸ the gallery's look
+format). An
 older build that saves the library drops each look's `author`,
 `based_on` and `gallery_id`, which its decoder does not know:
 accepted, since a
