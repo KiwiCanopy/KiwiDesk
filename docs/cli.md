@@ -363,6 +363,24 @@ family the Mac lacks draws as `"System"`, as on the bars
 kiwidesk preview ~/Desktop/Dusk.json ~/Desktop/Dusk.png
 ```
 
+## Printing the Look Vocabulary
+
+:::unreleased
+`kiwidesk look-schema` prints, as JSON, every setting a look file
+may carry and the values this build imports for each, as a look
+file stores them: a style path's kind (`bool`, `number`, `enum`,
+`font` or `gaps`), a number's `[min, max]` with `null` for an open
+end, an enum's choices, the colour paths and which colours may be
+Automatic, beside the build's version (`kiwidesk`) and the look
+file format it writes (`look_format`). It reads no file and needs
+no running app. The KiwiDesk-Looks gallery runs it on each release
+to keep its schema in step.
+
+```sh
+kiwidesk look-schema > look-schema.json
+```
+:::
+
 ## Service Control
 
 ```sh

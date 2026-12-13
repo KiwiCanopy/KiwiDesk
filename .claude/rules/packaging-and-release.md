@@ -703,6 +703,17 @@ never in that repository. A new `kiwidesk mcp` tool owes the
 plugin's skill a line (`ClaudePluginSourceTests` ▸
 `skillNamesEveryTool`).
 
+**Tell the looks gallery only after publication (#3892).**
+`.github/workflows/looks-schema.yml` sends KiwiCanopy/KiwiDesk-Looks
+a `kiwidesk-release` dispatch carrying the tag on
+`release.published`, never on a tag push, and a manual run refuses
+a draft's tag. That repository's sync runs `kiwidesk look-schema`
+from the published app, so the event name and the
+`client_payload[tag]` key are its contract, and a rename moves it
+in step. A missing `LOOKS_DISPATCH_TOKEN` warns and passes, never
+failing the release, since the gallery's weekly sync is the
+backstop (`LooksSchemaDispatchWorkflowTests`).
+
 **The server's verb and name are stored outside this repository.**
 Every installed Claude Desktop extension bakes `kiwidesk mcp`'s
 verb into its launcher, and the published plugin starts the

@@ -1,0 +1,59 @@
+name: Tell the looks gallery
+
+# The KiwiDesk-Looks gallery keeps its look vocabulary in
+# schema/keys.json, which follows each release (#3892): on
+# publication this asks that repository's schema sync to run
+# `kiwidesk look-schema` from the published app and open a PR there.
+# Publication is the boundary, as for the Nix flake and the plugin:
+# a draft's app is no release the gallery may describe.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Published release tag to announce (e.g. v6.2.0)'
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  dispatch:
+    name: Dispatch the schema sync
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::tag must be vMAJOR.MINOR.PATCH: $TAG"
+            exit 1
+          fi
+          DRAFT="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
+            --jq '.draft' 2>/dev/null || echo missing)"
+          if [ "$DRAFT" != false ]; then
+            echo "::error::$TAG is not a published release"
+            exit 1
+          fi
+
+      # A missing token must never fail the release: the gallery's
+      # weekly backstop notices a new release on its own.
+      - name: Send the dispatch
+        env:
+          GH_TOKEN: ${{ secrets.LOOKS_DISPATCH_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::LOOKS_DISPATCH_TOKEN is not set;" \
+                 "the gallery's weekly sync will pick up $TAG"
+            exit 0
+          fi
+          gh api repos/KiwiCanopy/KiwiDesk-Looks/dispatches \
+            -f event_type=kiwidesk-release \
+            -f "client_payload[tag]=$TAG"

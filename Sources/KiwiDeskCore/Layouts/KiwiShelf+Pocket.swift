@@ -6,9 +6,15 @@ import CoreGraphics
 extension KiwiShelf {
     static let defaultPocketPosition: CGFloat = 82
 
-    /// `value` within 0...100; a non-finite one takes the default.
+    /// The pocket positions the shelf keeps, in percent.
+    public static let pocketPositionRange: ClosedRange<CGFloat> = 0...100
+
+    /// `value` within `pocketPositionRange`; a non-finite one takes
+    /// the default.
     public static func clampPocketPosition(_ value: CGFloat) -> CGFloat {
-        value.isFinite ? max(0, min(value, 100)) : defaultPocketPosition
+        guard value.isFinite else { return defaultPocketPosition }
+        let range = pocketPositionRange
+        return max(range.lowerBound, min(value, range.upperBound))
     }
 
     /// Whether the pocket takes the end of a bar's edge rather

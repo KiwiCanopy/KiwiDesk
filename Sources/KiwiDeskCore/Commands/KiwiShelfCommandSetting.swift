@@ -56,7 +56,7 @@ enum KiwiShelfCommandSetting {
             guard let value = args.first?.numberValue,
                 value.isFinite
             else { return .failure("expected a length (pt)") }
-            return .success(keyword(max(0, value)))
+            return .success(keyword(max(lengthFloor, value)))
         }
         if let path = colorFields[field] {
             // The palette register says which colour takes ""
@@ -199,6 +199,9 @@ enum KiwiShelfCommandSetting {
         let high = KiwiShelf.fontWeightRange.upperBound
         return .failure("expected a weight (\(low)–\(high)) or \(names)")
     }
+
+    /// The floor every length field takes before its own clamp.
+    static let lengthFloor: CGFloat = 0
 
     private static var numberFields:
         [String: (CGFloat) -> KiwiShelfCommandSetting]

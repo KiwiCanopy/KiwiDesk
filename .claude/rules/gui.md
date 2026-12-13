@@ -2862,6 +2862,15 @@ and `AppFont`, which therefore stay free of the same. Its verb, usage line and P
 read by the KiwiDesk-Looks CI, so a change there moves that repo
 in step (`CLIPreviewContractTests`).
 
+**`look-schema`'s verb, usage line and output keys are read by
+the KiwiDesk-Looks schema sync** (#3892): it probes the usage
+line to tell a build that has the verb and merges the output into
+its `schema/keys.json`, so a change to the verb, a top-level key
+or a rule's spelling moves that repo in step
+(`LookSchemaContractTests`). Derive each style rule from the
+constant its setter clamps or parses with, never a literal
+(`LookSchemaTests`).
+
 ## Strings
 
 - **A shortcut row's title is a verb phrase saying what pressing

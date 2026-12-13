@@ -44,7 +44,7 @@ struct CLICompleter {
             return .shellDefault
         case .socket:
             offer = socketCandidates(first, rest)
-        case .version, .mcp, .complete:
+        case .version, .mcp, .complete, .lookSchema:
             offer = []
         }
         return .candidates(offer.filter { $0.hasPrefix(current) })
