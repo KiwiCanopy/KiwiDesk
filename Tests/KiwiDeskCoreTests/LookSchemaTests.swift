@@ -51,6 +51,47 @@ struct LookSchemaTests {
         }
     }
 
+    /// The reverse of `choicesAreAccepted`: an enum rule lists every
+    /// case of the type its setter parses, so a case the gallery
+    /// would refuse cannot be one import takes. A new enum path
+    /// joins `setterCases`.
+    @Test("every enum rule lists all its setter's cases")
+    func choicesAreComplete() {
+        let choices = LookSchema.rules.compactMapValues { rule in
+            if case .choice(let cases) = rule { return cases }
+            return nil
+        }
+        #expect(Set(choices.keys) == Set(Self.setterCases.keys))
+        for (path, cases) in Self.setterCases {
+            #expect(choices[path] == cases, "\(path)")
+        }
+    }
+
+    private static func raws<T: CaseIterable & RawRepresentable>(
+        _ type: T.Type
+    ) -> [String] where T.RawValue == String {
+        type.allCases.map(\.rawValue)
+    }
+
+    /// Each enum path's setter type, read from the setters
+    /// (`KiwiShelfCommandSetting`, the bar and border settings).
+    private static let setterCases: [String: [String]] = [
+        "kiwishelf.alignment": raws(KiwiShelf.Alignment.self),
+        "kiwishelf.order": raws(KiwiShelf.Order.self),
+        "kiwishelf.background_style":
+            raws(KiwiShelf.BackgroundStyle.self),
+        "kiwishelf.background_fit": raws(KiwiShelf.BackgroundFit.self),
+        "kiwishelf.icon_source": raws(BarAppIconSource.self),
+        "kiwishelf.pocket_edge": raws(AppBarEdge.self),
+        "space_bar.edge": raws(AppBarEdge.self),
+        "app_bar.edge": raws(AppBarEdge.self),
+        "space_bar.active_indicator":
+            raws(SpaceBarStyle.ActiveIndicator.self),
+        "app_bar.active_indicator":
+            raws(AppBarStyle.ActiveIndicator.self),
+        "border.corner_style": raws(BorderStyle.CornerStyle.self),
+    ]
+
     @Test("a number's ends are where import clamps it")
     func numberEndsAreTheClamps() throws {
         for (path, rule) in LookSchema.rules {
@@ -74,6 +115,50 @@ struct LookSchemaTests {
             } else {
                 let far = (low ?? 0) + 10_000
                 #expect(stored(far) == far, "\(path) has a max")
+            }
+        }
+    }
+
+    /// The gallery checks a gaps table's shape itself (inner
+    /// horizontal and vertical, outer per side), so a stored table
+    /// must import whole and a partial one must not.
+    @Test("a font name and a gaps table import as written, blanks refused")
+    func fontAndGapsImport() throws {
+        for (path, rule) in LookSchema.rules {
+            switch rule {
+            case .font:
+                let names = [KiwiShelf.systemFontFamily, "Avenir Next"]
+                for name in names {
+                    #expect(
+                        Self.written(path, .string(name)) == .string(name),
+                        "\(path) refuses \(name)"
+                    )
+                }
+                #expect(
+                    Self.written(path, .string(" "))
+                        == Self.written(path, nil),
+                    "\(path) takes a blank name"
+                )
+            case .gaps:
+                let table: JSONValue = .object([
+                    "inner": .object([
+                        "horizontal": .number(7), "vertical": .number(9),
+                    ]),
+                    "outer": .object([
+                        "top": .number(1), "bottom": .number(2),
+                        "left": .number(3), "right": .number(4),
+                    ]),
+                ])
+                #expect(Self.written(path, table) == table, "\(path)")
+                let partial: JSONValue = .object([
+                    "inner": .object(["horizontal": .number(7)])
+                ])
+                #expect(
+                    Self.written(path, partial) == Self.written(path, nil),
+                    "\(path) takes a partial table"
+                )
+            default:
+                continue
             }
         }
     }

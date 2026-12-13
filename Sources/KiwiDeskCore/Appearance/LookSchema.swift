@@ -9,7 +9,9 @@ import Foundation
 /// prints the vocabulary this build reads. `LookSchemaTests` holds
 /// the rules to `LookKeys.all` and to the stored value's kind.
 public enum LookSchema {
-    /// The value a style path takes on import.
+    /// The value a style path takes on import, in the form a look
+    /// file stores it: a setter may take more (a weight name), which
+    /// an exported look never writes.
     public enum Rule: Equatable, Sendable {
         case bool
         /// A number the setter keeps within these ends; nil is an
@@ -18,7 +20,8 @@ public enum LookSchema {
         case number(min: Double?, max: Double?)
         /// One of the setter's enum cases, by raw value.
         case choice([String])
-        /// A font family name; "" is the system font.
+        /// A non-blank font family name; `KiwiShelf.systemFontFamily`
+        /// is the system font, and a blank name is refused.
         case font
         /// The global gaps' `inner` / `outer` table (`Gaps.stored`).
         case gaps

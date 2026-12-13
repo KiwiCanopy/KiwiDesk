@@ -21,7 +21,13 @@ struct LooksSchemaDispatchWorkflowTests {
         let yaml = try workflowSource(Self.file)
         let check = try workflowStep("Check the tag", in: yaml)
         #expect(check.contains("releases/tags/$TAG"))
-        #expect(check.contains("if [ \"$DRAFT\" != false ]; then"))
+        let draft = try #require(
+            check.range(of: "if [ \"$DRAFT\" != false ]; then")
+        )
+        let end = try #require(
+            check.range(of: "fi", range: draft.upperBound..<check.endIndex)
+        )
+        #expect(check[draft.upperBound..<end.lowerBound].contains("exit 1"))
     }
 
     /// The gallery's sync listens for this event name and reads
@@ -34,7 +40,8 @@ struct LooksSchemaDispatchWorkflowTests {
         #expect(
             send.contains("gh api repos/KiwiCanopy/KiwiDesk-Looks/dispatches")
         )
-        #expect(send.contains("-f event_type=kiwidesk-release"))
+        // Continuations are joined, so the space ends the name.
+        #expect(send.contains("-f event_type=kiwidesk-release "))
         #expect(send.contains("-f \"client_payload[tag]=$TAG\""))
     }
 
