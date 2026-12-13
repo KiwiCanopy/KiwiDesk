@@ -355,11 +355,16 @@ editing AX code:
   `BootArrangesAfterRestoreTests` and
   `InPlaceRestartNoMotionTests` drive `arrangeBootDesk` over a
   scanned desk and read every frame it issues through
-  `FrameApplier.issued`. File an own window that is up before
-  the scan, as "What's new" is after an update, in the restored
-  Space ahead of `activateSpaceOfFocusedWindow`, which follows
-  that filing; one the session names or an app rule filed stays
-  where it is (#3840, `BootOwnWindowSpaceTests`).
+  `FrameApplier.issued`. File a window that is up before the
+  scan and that the session does not name — "What's new" after
+  an update (#3840), or any app's window opened while KiwiDesk
+  was not running (#3852) — in the restored Space ahead of
+  `activateSpaceOfFocusedWindow`, which follows that filing:
+  another app's in the Space its screen area shows, an own one
+  in the active Space. One the session names, one
+  an app rule filed, a sticky or full-screen one, and one whose
+  app a cross-session match may still pair stay where they are
+  (`BootOwnWindowSpaceTests`, `BootUnknownWindowMatchTests`).
 - **Never assume an installed observer delivers (#675).**
   `AXObserverAddNotification` can refuse a fresh-launch app whose
   AX tree is not ready, and the refusal used to be discarded —

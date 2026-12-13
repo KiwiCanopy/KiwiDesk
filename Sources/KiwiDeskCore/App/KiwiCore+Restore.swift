@@ -203,8 +203,9 @@ extension KiwiCore {
         restore(holds.snapshot)
         settleHeldSpacesAtBoot(holds)
         adoptCarriedPartitioning(from: session)
-        // Ahead of the follow below, which reads its filing (#3840).
-        fileOwnWindowsInFront(unnamedBy: holds.snapshot)
+        // Ahead of the follow below, which reads its filing
+        // (#3840, #3852).
+        fileUnknownWindowsInFront(unnamedBy: holds.snapshot)
         activateSpaceOfFocusedWindow()
         // A row gone since the capture unties onto that Space (#2612).
         reconcilePocketKeys()
@@ -215,28 +216,49 @@ extension KiwiCore {
         onLog("restored previous session arrangement")
     }
 
-    /// Files an own window that opened ahead of the boot scan —
-    /// "What's new" after an update — in the Space the replay
-    /// restored: the scan put it in whatever Space was active then
-    /// (#3840). One the session names or an app rule filed stays.
-    private func fileOwnWindowsInFront(
+    /// Files a window up before the boot scan that the session
+    /// does not name (opened while KiwiDesk was not running, or
+    /// "What's new" after an update) in the Space the replay
+    /// restored, since the scan put it in the Space shown then
+    /// (#3840, #3852). Another app's window goes to the Space its
+    /// screen area shows now; an own window to the active one.
+    /// One an app rule filed, a sticky or full-screen one, and one
+    /// a cross-session match may still pair stay where they are.
+    private func fileUnknownWindowsInFront(
         unnamedBy snapshot: StateSnapshot
     ) {
         guard let front = state.workspaces.activeSpace else { return }
         let named = Set(snapshot.windows.map(\.windowID))
-        for window in state.windows.all
-        where EventLoop.isOwnProcess(window.pid)
-            && !named.contains(window.id)
-        {
+        for window in state.windows.all where !named.contains(window.id) {
             guard let home = state.workspaces.space(of: window.id),
-                home != front, home != state.appRuleSpace(of: window)
+                isUnknownAtBoot(window),
+                home != state.appRuleSpace(of: window)
             else { continue }
+            let target =
+                EventLoop.isOwnProcess(window.pid)
+                ? front
+                : state.workspaces.placement(of: home).flatMap {
+                    state.workspaces.activeSpace(on: $0)
+                } ?? front
+            guard target != home else { continue }
             fileMembership(
                 window.id,
-                into: front,
+                into: target,
                 from: home,
                 restoring: true
             )
         }
+    }
+
+    /// Whether nothing at boot claims `window`'s Space but the
+    /// scan: no sticky or full-screen home, and no record a
+    /// cross-session match may still pair it with.
+    private func isUnknownAtBoot(_ window: ManagedWindow) -> Bool {
+        guard window.stickyScope == .none,
+            spaceMoveBlock(window.id) == nil
+        else { return false }
+        let match = state.crossSession
+        return !match.isOpen
+            || !match.pending.contains { $0.app == window.appBundleID }
     }
 }
