@@ -3,13 +3,13 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// The KiwiDesk-Looks gallery validates every submitted look file
+/// The KiwiDesk-Looks gallery checks each submitted look file
 /// against its own copy of the look vocabulary, `schema/keys.json`,
-/// and refuses a format, key or colour it does not list. These
-/// frozen copies of that vocabulary red a change to it, which owes
-/// that repo a matching `keys.json` (gui.md ▸ the gallery). It trades
-/// what it cannot see: a value's range or enum cases, which the
-/// gallery lists too and only review checks.
+/// and refuses what it does not list (KiwiDesk-Looks#27). These
+/// frozen copies red a change to it, which owes that file in step
+/// (profiles.md ▸ the look library). It trades what it cannot see:
+/// value ranges and enum cases, and the shape inside a key —
+/// `based_on`'s fields, a wallpaper's string or per-screen form.
 @Suite("Look gallery contract")
 struct LookGalleryContractTests {
     static let move =
@@ -44,8 +44,9 @@ struct LookGalleryContractTests {
         )
     }
 
-    /// Every key an exported file can carry, each field set: the
-    /// gallery refuses an unknown one (`LOOK_KEYS`, `LOOK_BODY_KEYS`).
+    /// Every key an exported file can carry: the gallery refuses an
+    /// unknown one (`LOOK_KEYS`, `LOOK_BODY_KEYS`). A nil field would
+    /// encode no key, so a new optional one reds until it is set.
     @Test("the exported file's keys are the gallery's")
     func exportKeys() throws {
         let name = String(repeating: "a", count: 64) + ".png"
@@ -59,6 +60,15 @@ struct LookGalleryContractTests {
             wallpaper: .all(name)
         )
         let file = LookExport(look: look, wallpapers: [name: Data([1])])
+        let owners: [(String, Any)] = [
+            ("ShelfLook", look), ("LookExport", file),
+        ]
+        for (owner, value) in owners {
+            for child in Mirror(reflecting: value).children
+            where Self.isNil(child.value) {
+                Issue.record("\(owner).\(child.label ?? "?") is unset")
+            }
+        }
         let data = try JSONEncoder().encode(file)
         let root = try #require(
             JSONSerialization.jsonObject(with: data) as? [String: Any]
@@ -73,6 +83,11 @@ struct LookGalleryContractTests {
             body.keys.sorted() == ["colors", "name", "style", "wallpaper"],
             Comment(rawValue: Self.move)
         )
+    }
+
+    private static func isNil(_ value: Any) -> Bool {
+        let mirror = Mirror(reflecting: value)
+        return mirror.displayStyle == .optional && mirror.children.isEmpty
     }
 
     static let style = [

@@ -1429,6 +1429,14 @@ silently. `LookKeysCensusTests` reds the rename — the motion paths
 through its frozen wire list (`LookKeysCensusTests` ▸
 `motionWirePathsAreFrozen`), since `LookKeys.motion` is derived
 from `AnimationSettings`' keys; the migration crossing is review's.
+**The KiwiDesk-Looks gallery refuses a look file its own
+`schema/keys.json` does not describe**, so a change to the look
+format, a look's style or colour paths, or the exported file's
+keys regenerates that file in step, its `lookcheck.py` too where a
+retired path needs a format gate, before the release ships
+(`LookGalleryContractTests`, KiwiDesk-Looks#27). `keys.json`'s
+value ranges and enum cases, and the release deadline, are
+review's.
 **A stored `AnimationSettings` field joins every look and the
 shared look by that derivation (#2176)**, so adding one is a look
 change too, and a shared look missing it owes
