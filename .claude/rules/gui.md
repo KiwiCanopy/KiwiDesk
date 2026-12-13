@@ -514,8 +514,13 @@ to that window while one is open, and defers to the standard
 driver otherwise; of the no-update reasons only "on the newest
 version" and "newer than the feed's newest" are the window's. A
 failure while the user's checking window is up is the window's,
-its Try Again starting the check through the same one-shot
-cycle-end flag as a dropped parked offer; the other no-update
+naming the connection only for a fetch failure
+(`UpdateCycleObserver.isFetchFailure`), its Try Again starting
+the check through the same one-shot cycle-end flag as a dropped
+parked offer — **a setter of that flag guarantees Sparkle's
+cycle ends after it**, or a later scheduled cycle's end starts a
+check nobody asked for (`UpdateCheckFailedTests` ▸
+`tryAgainChecksAtCycleEnd`); the other no-update
 reasons, a failure with no update window open and an
 information-only offer stay Sparkle's
 (`UpdateWindowRoutingTests`, `UpdateUpToDateTests`,

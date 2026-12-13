@@ -134,6 +134,16 @@ final class SparkleUpdater: AppUpdating {
                 )
             )
         }
+        // Sparkle's abort comes only at the failed window's answer,
+        // so the cycle's verdict is folded in as it opens (#3903).
+        driver.onCheckFailed = { [updates, updater] error in
+            updates.set(
+                updates.state.after(
+                    .finished(error),
+                    lastChecked: updater.lastUpdateCheckDate
+                )
+            )
+        }
         do {
             try updater.start()
             // Until this session's first answer only the DATE of

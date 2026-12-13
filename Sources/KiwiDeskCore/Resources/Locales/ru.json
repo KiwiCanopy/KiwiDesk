@@ -3202,7 +3202,7 @@
   "update.window.all_releases": "Все выпуски",
   "update.window.cancel": "Отменить",
   "update.window.check_failed": "Не удалось проверить обновления.",
-  "update.window.check_failed_detail": "Проверьте подключение и попробуйте ещё раз.",
+  "update.window.check_failed_detail": "Проверь подключение и попробуй ещё раз.",
   "update.window.checking": "Проверка обновлений…",
   "update.window.done": "Готово",
   "update.window.downloading": "Загрузка… %1$@",

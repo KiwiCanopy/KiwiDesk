@@ -1,5 +1,7 @@
 import AppKit
+import KiwiDeskCore
 import Sparkle
+import os
 
 /// The update window on screen (#1849): at most one — the check,
 /// the offer, the up-to-date answer or the failed check (#3903) —
@@ -187,7 +189,17 @@ extension UpdatePromptDriver {
     /// holds Sparkle's acknowledgement. Try Again answers it and
     /// starts the user's check once Sparkle's cycle ends, the one
     /// moment `SPUUpdater` takes a new session.
-    func showCheckFailed(acknowledgement: @escaping () -> Void) {
+    func showCheckFailed(
+        _ error: any Error,
+        acknowledgement: @escaping () -> Void
+    ) {
+        let nsError = error as NSError
+        let cause =
+            "\(nsError.domain) \(nsError.code): "
+            + nsError.localizedDescription
+        Logger(subsystem: KiwiLog.subsystem, category: "gui").log(
+            "KiwiDesk: update check failed: \(cause, privacy: .public)"
+        )
         var shown: UpdateCheckFailedWindowController?
         let close = { [weak self] in
             if let self, let shown, self.checkFailed === shown {
@@ -195,6 +207,7 @@ extension UpdatePromptDriver {
             }
         }
         let window = UpdateCheckFailedWindowController(
+            offline: UpdateCycleObserver.isFetchFailure(error),
             ok: {
                 close()
                 acknowledgement()
@@ -207,5 +220,6 @@ extension UpdatePromptDriver {
         )
         shown = window
         replace(with: .checkFailed(window))
+        onCheckFailed(error)
     }
 }

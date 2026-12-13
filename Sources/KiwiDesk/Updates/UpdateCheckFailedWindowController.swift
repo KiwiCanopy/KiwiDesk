@@ -5,19 +5,25 @@ import SwiftUI
 /// The update window's answer to a user's check that failed before
 /// any update was offered (#3903): one plain line, OK and Try
 /// Again. Sparkle waits on the acknowledgement until it closes;
-/// Escape and the close button answer OK.
+/// Escape and the close button answer OK. Only a fetch failure
+/// names the connection; any other cause draws the headline alone.
 @MainActor
 final class UpdateCheckFailedWindowController: NSObject,
     NSWindowDelegate
 {
+    /// The feed was out of reach (`UpdateCycleObserver
+    /// .isFetchFailure`); internal so a test sees the verdict.
+    let offline: Bool
     private let ok: () -> Void
     private let tryAgain: () -> Void
     private var window: NSWindow?
 
     init(
+        offline: Bool,
         ok: @escaping () -> Void,
         tryAgain: @escaping () -> Void
     ) {
+        self.offline = offline
         self.ok = ok
         self.tryAgain = tryAgain
         super.init()
@@ -32,18 +38,12 @@ final class UpdateCheckFailedWindowController: NSObject,
 
     /// Internal so a test takes the production window.
     func makeWindow() -> NSWindow {
-        let view = UpdateCheckFailedView(
-            ok: { [weak self] in self?.answer(retrying: false) },
-            tryAgain: { [weak self] in self?.answer(retrying: true) }
-        )
-        let probe = NSHostingView(
-            rootView: LocaleScopedRoot { view }
-                .environmentObject(LocalizationManager.shared)
-        )
-        let window = UpdateWindowChrome.window(
-            root: view,
-            height: probe.fittingSize.height + UpdateWindowMetrics.titleBar,
-            width: UpdateCheckingView.width
+        let window = UpdateWindowChrome.alertWindow(
+            root: UpdateCheckFailedView(
+                offline: offline,
+                ok: { [weak self] in self?.answer(retrying: false) },
+                tryAgain: { [weak self] in self?.answer(retrying: true) }
+            )
         )
         window.delegate = self
         self.window = window
@@ -73,39 +73,27 @@ final class UpdateCheckFailedWindowController: NSObject,
     }
 }
 
-/// The failed check's content: the update header with the reason
+/// The failed check's content: the update header with the failure
 /// where the version line would be, then OK and Try Again.
 struct UpdateCheckFailedView: View {
+    let offline: Bool
     let ok: () -> Void
     let tryAgain: () -> Void
     @FocusState private var primaryFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(alignment: .top, spacing: 16) {
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable()
-                    .frame(width: 48, height: 48)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(Self.title)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(SettingsTheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
+            UpdateAlertHeader(title: Self.title) {
+                if offline {
                     Text(Self.detail)
                         .font(.system(size: 13))
                         .foregroundStyle(SettingsTheme.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 0)
             }
-            .padding(.top, 4)
-            .padding(.horizontal, UpdateWindowMetrics.inset)
-            .padding(.bottom, 22)
             footer
         }
-        .frame(width: UpdateCheckingView.width)
+        .frame(width: UpdateAlertHeader<EmptyView>.width)
         .updateWindowGround()
         .onAppear { primaryFocused = true }
     }

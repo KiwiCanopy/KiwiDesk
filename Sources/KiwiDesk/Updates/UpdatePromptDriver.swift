@@ -18,8 +18,8 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     var loadedItems: [SUAppcastItem] = []
     /// Starts a user-initiated check; Try Again's door.
     var startCheck: () -> Void = {}
-    /// A dropped parked offer (#3139) or a failed check's Try Again
-    /// (#3903) owes the user's check at the cycle's end.
+    /// Owes the user's check at the cycle's end, one-shot; a setter
+    /// guarantees Sparkle's cycle ends after it (gui.md).
     var checksAtCycleEnd = false
     /// The one update window on screen (#1849), replaced only
     /// through `replace(with:presenting:)`.
@@ -51,6 +51,9 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     /// Told as the answer opens and closes, so Home narrates it
     /// while Sparkle's session waits on the window's Done.
     var onAnswerOpen: (Bool) -> Void = { _ in }
+    /// Told as a failed check's window opens (#3903), so Home stops
+    /// narrating a check while Sparkle waits on its OK.
+    var onCheckFailed: (any Error) -> Void = { _ in }
     /// Replaces Sparkle's modal error alert in a test, which would
     /// otherwise block the run; nil is Sparkle's own.
     var sparkleError: ((any Error, @escaping () -> Void) -> Void)?
@@ -228,7 +231,10 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
         acknowledgement: @escaping () -> Void
     ) {
         if checking != nil {
-            return showCheckFailed(acknowledgement: acknowledgement)
+            return showCheckFailed(
+                error,
+                acknowledgement: acknowledgement
+            )
         }
         guard let window, window.session.phase != .found else {
             if let sparkleError {

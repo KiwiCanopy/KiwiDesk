@@ -71,6 +71,55 @@ struct UpdateCheckFailedTests {
         )
     }
 
+    /// Only a fetch failure names the connection: a bad signature
+    /// says nothing about the network (`isFetchFailure`).
+    @Test("only a fetch failure names the connection")
+    func onlyFetchFailureNamesTheConnection() throws {
+        let (driver, log) = driver()
+        #expect(try failCheck(driver, log).offline)
+        let (other, otherLog) = self.driver()
+        other.showUserInitiatedUpdateCheck {}
+        other.showUpdaterError(
+            NSError(
+                domain: SUSparkleErrorDomain,
+                code: Int(SUError.signatureError.rawValue)
+            )
+        ) {}
+        let failed = try #require(other.checkFailed)
+        #expect(!failed.offline)
+        #expect(otherLog.sparkle == 0)
+    }
+
+    /// Home read "Checking…" under a window that held Sparkle's
+    /// abort: the window reports the failure as it opens.
+    @Test("the window reports the failure as it opens")
+    func reportsAsItOpens() throws {
+        let (driver, log) = driver()
+        var reported: [Int] = []
+        driver.onCheckFailed = { reported.append(($0 as NSError).code) }
+        _ = try failCheck(driver, log)
+        #expect(reported == [NSURLErrorNotConnectedToInternet])
+    }
+
+    /// The live updater folds that report into Home's state.
+    @Test("the live updater folds the report into Home's state")
+    func liveUpdaterFoldsTheReport() throws {
+        let source = try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath).appendingPathComponent(
+                "Sources/KiwiDesk/Updates/AppUpdater.swift"
+            )
+        )
+        let after = try #require(
+            source.components(separatedBy: "driver.onCheckFailed = {")
+                .dropFirst().first
+        )
+        let body = try #require(
+            after.components(separatedBy: "do {").first
+        )
+        #expect(body.contains("updates.set("))
+        #expect(body.contains(".finished(error)"))
+    }
+
     @Test("OK answers Sparkle once and starts nothing")
     func okAcknowledges() throws {
         let (driver, log) = driver()
