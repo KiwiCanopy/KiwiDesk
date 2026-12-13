@@ -116,15 +116,13 @@ struct PlateSheetMarkTests {
         #expect(core.state.workspaces.lastFocused == other)
     }
 
-    /// The close button's own click lands before its mark, so it
-    /// is no act since.
+    /// The close button's own click lands at or before its mark —
+    /// one clock reading at the tie — so it is no act since.
     @Test("The close click itself stands nothing down")
     func ownClickKeeps() {
-        var now = Date(timeIntervalSince1970: 0)
-        let core = makeCore(now: { now })
+        let core = makeCore()
         standPlate(core)
-        core.lastLeftClick = (now, .zero, nil)
-        now += 0.1
+        core.lastLeftClick = (core.wallClock(), .zero, nil)
         pressClose(core)
         core.openPlateUnderSheet(plated)
         #expect(core.state.workspaces.lastFocused == plated)

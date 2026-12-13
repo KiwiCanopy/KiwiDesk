@@ -2357,7 +2357,10 @@ editing here:
   spends the mark before any other check, so a refusal still ends
   it, and stands down where a press or a focus move came after the
   mark, as the other owed focuses do; the loop asks
-  `SheetFocus.awaits` before any AX read. A
+  `SheetFocus.awaits` before any AX read. A focus that leaves and
+  returns inside the bound reads as no act, an accepted residue:
+  never answer it with `WorkspaceManager.keyWrites`, which our own
+  re-asserts move. A
   new door that opens a window under a sheet reads that mark,
   never a focus or a timer of its own (`PlateSheetOpenTests`,
   `PlateSheetMarkTests`, `SheetFocusWiringTests` ▸
