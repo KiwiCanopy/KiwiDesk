@@ -9,7 +9,7 @@ import Testing
 /// default 60 %; the glass blur is ON by default, and Reduce
 /// transparency stands it down while the dim stays. Asserts read
 /// the plate request, which outlives where the values are stored.
-@Suite("KiwiVision dim and blur", .serialized)
+@Suite("KiwiVision dim and blur")
 @MainActor
 struct KiwiVisionSettingsTests {
     private let w1 = WindowID(1)

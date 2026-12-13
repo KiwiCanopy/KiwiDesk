@@ -14,9 +14,7 @@ extension SpaceSlideSwitchTests {
     )
     func platesTakeTheFill(tinted: Bool) throws {
         let (core, _) = try makeCore(slide: true)
-        let before = LiquidGlassGate.override
         LiquidGlassGate.override = { false }
-        defer { LiquidGlassGate.override = before }
         core.tiler.settings.kiwishelf.tintHubAndPlates = tinted
         core.tiler.settings.kiwishelf.fillFade = 40
         core.execute("focus_space", args: [.string("2")])
@@ -75,9 +73,7 @@ extension SpaceSlideSwitchTests {
     )
     func leafOffWearsTheFillFlat(tinted: Bool) throws {
         let (core, _) = try makeCore(slide: true)
-        let before = LiquidGlassGate.override
         LiquidGlassGate.override = { false }
-        defer { LiquidGlassGate.override = before }
         core.tiler.settings.kiwishelf.tintHubAndPlates = tinted
         core.tiler.settings.shortcutPanelLiquidGlass = false
         core.execute("focus_space", args: [.string("2")])

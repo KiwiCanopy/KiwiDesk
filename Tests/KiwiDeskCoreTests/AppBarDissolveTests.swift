@@ -128,8 +128,6 @@ struct AppBarDissolveTests {
     @Test("A boxed glass dissolve fades each box as one unit")
     func glassDissolveFadesBoxes() async throws {
         guard #available(macOS 26, *) else { return }
-        let gate = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = gate }
         LiquidGlassGate.override = { false }
         pinShelfGlide()
         var style = AppBarLook()
@@ -198,8 +196,6 @@ struct AppBarDissolveTests {
     @Test("A press reaches each box through the hosts above it")
     func pressReachesEveryBox() throws {
         guard #available(macOS 26, *) else { return }
-        let gate = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = gate }
         LiquidGlassGate.override = { false }
         pinShelfGlide()
         var style = AppBarLook()

@@ -114,8 +114,6 @@ struct AppBarGroupGlideTests {
     @Test("A boxed glass run moves content, never a glass")
     func glassRunMovesContent() throws {
         guard #available(macOS 26, *) else { return }
-        let before = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = before }
         LiquidGlassGate.override = { false }
         var style = AppBarLook()
         style.liquidGlass = true
@@ -167,8 +165,6 @@ struct AppBarGroupGlideTests {
     @Test("A glide's landing leaves no glass behind")
     func landingLeavesNoGlass() throws {
         guard #available(macOS 26, *) else { return }
-        let before = LiquidGlassGate.override
-        defer { LiquidGlassGate.override = before }
         LiquidGlassGate.override = { false }
         var style = AppBarLook()
         style.liquidGlass = true

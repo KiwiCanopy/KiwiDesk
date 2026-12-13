@@ -8,17 +8,48 @@ import AppKit
 enum LiquidGlassGate {
     #if DEBUG
         /// Test seam over the OS read; nil reads the machine. A
-        /// fixture pins it off or clears it, nothing else: every
-        /// parallel suite reads it (`GlassGatePinTests`).
+        /// fixture only ever pins it off: every parallel suite reads
+        /// it, and a clear or a restore hands a neighbour the
+        /// machine's setting (`GlassGatePinTests`).
         static var override: (() -> Bool)?
 
-        /// A test's own Reduce transparency, seen only by its task
-        /// and the tasks that task starts; wins over `override`.
+        /// A test's own Reduce transparency; wins over `override`.
         @TaskLocal static var reducePin: Bool?
 
-        /// A test's own Increase Contrast, task-local as
-        /// `reducePin`; nil reads the machine.
+        /// A test's own Increase Contrast; nil reads the machine.
         @TaskLocal static var contrastPin: Bool?
+
+        /// Runs `body` with the reads pinned for this task only, so
+        /// a suite beside it never sees the pin. Read inside `body`
+        /// or a `Task` it starts: a GCD block, timer, display-link
+        /// tick or deferred draw reads `override`. nil keeps the pin
+        /// already in force.
+        static func pinning<T>(
+            reduce: Bool? = nil,
+            contrast: Bool? = nil,
+            _ body: () throws -> T
+        ) rethrows -> T {
+            try $reducePin.withValue(reduce ?? reducePin) {
+                try $contrastPin.withValue(
+                    contrast ?? contrastPin,
+                    operation: body
+                )
+            }
+        }
+
+        /// `pinning` across awaits.
+        static func pinning<T>(
+            reduce: Bool? = nil,
+            contrast: Bool? = nil,
+            _ body: () async throws -> T
+        ) async rethrows -> T {
+            try await $reducePin.withValue(reduce ?? reducePin) {
+                try await $contrastPin.withValue(
+                    contrast ?? contrastPin,
+                    operation: body
+                )
+            }
+        }
     #endif
 
     static var reducesTransparency: Bool {
