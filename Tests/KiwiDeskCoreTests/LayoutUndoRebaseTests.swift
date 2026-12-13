@@ -6,7 +6,8 @@ import Testing
 
 /// Layout undo across a window opening or closing (#3601), through
 /// the real event handler: a close or a placed open rebases the
-/// stored steps; a minimize still clears them, as #3515 ruled.
+/// stored steps; a hide still clears them, as #3515 ruled; a
+/// minimize is `LayoutUndoMinimizeTests`' (#3878).
 @Suite("Layout undo rebase (#3601)", .serialized)
 @MainActor
 struct LayoutUndoRebaseTests {
@@ -80,11 +81,11 @@ struct LayoutUndoRebaseTests {
         #expect(order(core) == [1, 4, 2, 3])
     }
 
-    @Test("a minimize still clears the Space's history")
-    func minimizeStillClears() {
+    @Test("a hide still clears the Space's history")
+    func hideStillClears() {
         let core = makeCore()
         swap(core)
-        core.handle(.windowDestroyed(WindowID(3), wasMinimized: true))
+        core.handle(.windowHidden(WindowID(3)))
         #expect(!core.execute("undo_layout").isSuccess)
         #expect(
             core.layoutHistory.history.candidate(.undo, of: one) == .empty

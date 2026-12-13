@@ -108,6 +108,9 @@ struct JumpSwapMinimizedTests {
         let core = makeCore(calls)
         var queued: [@MainActor () -> Void] = []
         core.jump.afterArrival = { queued.append($0) }
+        // A step ahead of the swap, for undo to come back to.
+        #expect(core.execute("swap", args: [.string("left")]).isSuccess)
+        #expect(members(core, "1") == [2, 1, 3])
         core.swapHere(.window(WindowID(7)))
         #expect(calls.lines.contains("restore 7"))
         #expect(calls.lines.contains("activate \(pid)"))
@@ -116,7 +119,7 @@ struct JumpSwapMinimizedTests {
         )
         // Nothing of yours is touched before the arrival.
         #expect(calls.minimizes.isEmpty)
-        #expect(members(core, "1") == [1, 2, 3])
+        #expect(members(core, "1") == [2, 1, 3])
         arrive(core, 7)
         // The second half waits for the arrival handler to end,
         // which has already handed the focus to the arrival.
@@ -126,7 +129,7 @@ struct JumpSwapMinimizedTests {
         core.tiler.placements.forget(WindowID(7))
         queued.forEach { $0() }
         #expect(calls.minimizes == [WindowID(2)])
-        #expect(members(core, "1") == [1, 7, 2, 3])
+        #expect(members(core, "1") == [7, 2, 1, 3])
         // The seat is laid out by its own retile: 7 is sent the
         // slot it now holds.
         let slot = core.tiler.calculatedFrames(state: core.state)
@@ -134,17 +137,18 @@ struct JumpSwapMinimizedTests {
         #expect(core.tiler.placements.recent(WindowID(7)) == slot[WindowID(7)])
         // The seat is a recorded step until yours's report lands.
         #expect(core.execute("undo_layout").isSuccess)
-        #expect(members(core, "1") == [1, 2, 7, 3])
+        #expect(members(core, "1") == [2, 7, 1, 3])
         #expect(core.execute("redo_layout").isSuccess)
-        #expect(members(core, "1") == [1, 7, 2, 3])
-        // macOS reports yours minimized: the destroy fold files it,
-        // and a minimize is not rebased (#3601), so the next undo
-        // finds the step stale and rewinds nothing.
+        #expect(members(core, "1") == [7, 2, 1, 3])
+        // macOS reports yours minimized: the destroy fold files it
+        // and rebases the history as for a close (#3878), so the
+        // seat's step goes and undo takes back the step before it.
         core.handle(.windowDestroyed(WindowID(2), wasMinimized: true))
-        #expect(members(core, "1") == [1, 7, 3])
+        #expect(members(core, "1") == [7, 1, 3])
         #expect(minimizedIDs(core) == [2])
         #expect(core.state.workspaces["1"]?.focused == WindowID(7))
-        _ = core.execute("undo_layout")
+        // The swap's before took 7 in beside yours, as it arrived.
+        #expect(core.execute("undo_layout").isSuccess)
         #expect(members(core, "1") == [1, 7, 3])
     }
 
