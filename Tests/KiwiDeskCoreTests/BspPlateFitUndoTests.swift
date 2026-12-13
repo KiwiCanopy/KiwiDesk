@@ -130,16 +130,22 @@ struct BspPlateFitUndoTests {
         #expect(order(core) == [1, 2, 3])
     }
 
-    @Test("a hide's fit leaves the history to its lazy clear")
-    func hideFitClearsLazily() {
+    @Test("swap, a hide that fits, undo: the swap comes back")
+    func hideFitKeepsHistory() {
         guard NSScreen.main != nil else { return }
         let core = makeCore([1, 2, 3])
         teach(core, w2, axis: "x", floor: 700, asks: [600, 550])
         #expect(core.execute("swap", args: [.string("right")]).isSuccess)
-        // A hide comes back by rank: the history clears, as #3601.
+        #expect(plated(core) == [w2])
+        // A hide leaves every step, as a close does (#3882).
         core.handle(.windowHidden(w3))
         #expect(plated(core).isEmpty)
-        #expect(!core.execute("undo_layout").isSuccess)
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(order(core) == [1, 2])
+        core.handle(.windowCreated(window(3)))
+        #expect(order(core) == [1, 2, 3])
+        #expect(core.execute("redo_layout").isSuccess)
+        #expect(order(core) == [2, 1, 3])
     }
 
     @Test("undo, a close that fits, redo: the swap goes again")
