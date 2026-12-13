@@ -15,7 +15,6 @@ import {
   needsNewerApp,
   lookAnchor,
   LOOKS_REPO_URL,
-  SUBMIT_URL,
   type Look,
 } from "../lib/looks";
 
@@ -34,6 +33,7 @@ const cards = isDev ? (featured ? [featured] : []) : offered.slice(0, 3);
 const looksHref = localePath(lang, "/looks/");
 const detailHref = (l: Look): string => `${looksHref}#${lookAnchor(l.id)}`;
 const by = (l: Look): string => t.looks_by.replace("{author}", l.author);
+const [hintBefore, hintAfter] = t.looks_share_hint.split("{path}");
 
 // The excerpt as JSON lines, each a list of [class, text] runs;
 // the remaining keys of the file are elided with "…".
@@ -96,11 +96,10 @@ const pictureName = featured ? `${featured.id}.png` : "";
         <a class="btn btn--primary" href={looksHref}>
           {t.looks_teaser_browse}
         </a>
-        <a class="btn btn--ghost" href={SUBMIT_URL} target="_blank"
-          rel="noopener">
-          {t.looks_share}<span aria-hidden="true"> ↗</span>
-        </a>
       </div>
+      <p class="lt__hint reveal">
+        {hintBefore}<span class="lt__path">{t.looks_share_path}</span>{hintAfter}
+      </p>
     </div>
   </section>
 )}
@@ -194,6 +193,16 @@ const pictureName = featured ? `${featured.id}.png` : "";
     justify-content: center;
     gap: 0.75rem;
     margin-top: clamp(1.75rem, 4vw, 2.5rem);
+  }
+  .lt__hint {
+    margin: 1rem 0 0;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--text-dim);
+  }
+  .lt__path {
+    color: var(--text);
+    font-weight: 600;
   }
   .lt__actions--start {
     justify-content: flex-start;
