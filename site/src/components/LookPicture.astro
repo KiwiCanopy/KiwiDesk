@@ -155,8 +155,13 @@ const markOf = (section: Section) =>
     right: 12px;
     bottom: 12px;
   }
+  /* `height: auto`: the img's height attribute is a height hint that
+     would otherwise beat aspect-ratio and stretch it into a portrait
+     crop on a narrow card. */
   .pic__img {
+    display: block;
     width: 100%;
+    height: auto;
     aspect-ratio: 16 / 10;
     object-fit: cover;
     border-radius: 10px;
