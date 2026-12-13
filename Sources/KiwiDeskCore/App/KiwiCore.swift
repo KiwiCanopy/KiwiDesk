@@ -51,14 +51,12 @@ public final class KiwiCore {
     /// Holds AX reconciles while `loadConfig` tries candidate rule
     /// states; one pass runs once the final profile wins.
     var defersWindowRuleReconcile = false
-
     /// Boot's half of the same suppression (#836): raised in
     /// `start()`, lowered where the startup sweep is armed or on
     /// any exit from it; argued at `mayReconcileWindowRulesNow`.
     var defersWindowRuleReconcileToSweep = false
     /// A bound Desktop switch's apply; its sweep follows (#2347).
     var defersRuleSweepToSwitchPass = false
-
     /// Boot and the startup sweep surface N windows in one burst
     /// (#672): while raised, `handle` skips its structural retile
     /// and the raiser runs one after lowering it.
@@ -103,15 +101,18 @@ public final class KiwiCore {
     /// `handleWindowFocused`'s.
     var selfRaiseStamps: [WindowID: Date] = [:]
 
-    /// Last left press, AX coords: the click discriminator for
-    /// the cross-display sibling distrust (#496,
-    /// `recentClickInside`) and the raise-echo revert's escape
-    /// (#687, `recentClickReached`). `reached` is the managed
-    /// window the press hit, resolved AT PRESS TIME
-    /// (`clickReachedWindow` has the argument). Written only by
-    /// `stampLeftClick`, which both press arms take
-    /// (`ClickProvenanceWiringTests`, `OwnPressProvenanceSeamTests`).
+    /// Last left press, AX coords: the click discriminator for the
+    /// cross-display sibling distrust (#496, `recentClickInside`)
+    /// and the raise-echo revert's escape (#687,
+    /// `recentClickReached`). `reached` is the managed window the
+    /// press hit, resolved AT PRESS TIME (`clickReachedWindow` has
+    /// the argument). Written only by `stampLeftClick`, which both
+    /// press arms take (`ClickProvenanceWiringTests`,
+    /// `OwnPressProvenanceSeamTests`).
     var lastLeftClick: (at: Date, point: CGPoint, reached: WindowID?)?
+    /// The app a left press activated (#3905): fed by
+    /// `stampLeftClick` and `noteAppActivation` alone.
+    var pressedActivation = PressedActivation()
 
     /// The WindowServer's front-to-back stacking, resolving
     /// which window a left press reached (#687) — overlapping

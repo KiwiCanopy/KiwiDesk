@@ -36,6 +36,10 @@ extension KiwiCore {
         now: Date = Date()
     ) {
         state.stampAppRecency(activation.pid)
+        pressedActivation.noteActivation(
+            of: activation.pid,
+            now: wallClock()
+        )
         endDesktopYield(leftFor: activation.pid, now: wallClock())
         returnDesktopKey(leftFor: activation.pid)
         handBackBackgroundActivation(activation, now: now)  // #3141
