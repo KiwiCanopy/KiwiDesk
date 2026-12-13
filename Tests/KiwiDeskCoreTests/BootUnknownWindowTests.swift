@@ -66,4 +66,32 @@ struct BootUnknownWindowTests: CrossSessionFixture {
         #expect(space(core, 10) == F.shown)
         #expect(space(core, 11) == F.hidden)
     }
+
+    /// Each list a snapshot files a window by names it: a frame
+    /// record, a member, a pending filing and a held filing.
+    @Test("Every list that files a window names it")
+    func everyFilingNames() {
+        let frame = CGRect(x: 0, y: 0, width: 100, height: 100)
+        let hold = StateSnapshot.HeldRecord(
+            origin: HeldOrigin(
+                name: "3",
+                screen: "S:1x1",
+                icon: nil,
+                arrangement: nil
+            ),
+            remembered: [WindowID(4)]
+        )
+        let snapshot = StateSnapshot(
+            windows: [.init(id: WindowID(1), frame: frame)],
+            spaces: [
+                .init(space: Space(id: "1", windows: [WindowID(2)])),
+                .init(space: Space(id: "2"), pending: [WindowID(3)]),
+                .init(space: Space(id: "3"), held: hold),
+            ],
+            activeSpace: "1"
+        )
+        #expect(
+            snapshot.filedWindows == Set((1...4).map { WindowID($0) })
+        )
+    }
 }
