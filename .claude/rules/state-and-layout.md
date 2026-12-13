@@ -1992,7 +1992,8 @@ editing here:
   it from `stampLeftClick` and `noteAppActivation` alone: a new
   press or activation door feeds that record rather than a second
   one, which is review's, since nothing counts its writers. A
-  report the focus command already INTENDED is never bounced — `intended != id` is the consult's first clause
+  report the focus command already INTENDED is never bounced —
+  `intended != id` is the consult's first clause
   — and `focusOwnWindow(number:)`, beside the arm, is the door a
   GUI raise of an own window takes so its report arrives that way
   (#1281, `PlacementIntentTests`) — a raise CORE starts (hover

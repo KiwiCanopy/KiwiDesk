@@ -3191,7 +3191,8 @@ switch pans the row and so places the window the next click goes
 to: Dock clicks a second apart were bounced 11 times in 30 (device,
 2026-12-14, #3905's PR), and 0 in 30 with the press bound,
 the activation reaching KiwiDesk ahead of the window's report each
-time; a report that beats its activation is still bounced. The press is therefore bound to the FIRST app that
+time; a report that beats its activation is still bounced. The press
+is therefore bound to the FIRST app that
 comes forward within `LaunchFollowIntent.pressGrace` of it, the
 interval measured for a Dock click's activation (#1599), and that
 app's report inside the placement window is honored. Binding the
