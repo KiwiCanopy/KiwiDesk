@@ -148,4 +148,18 @@ extension StateSnapshot {
         }
         return copy
     }
+
+    /// Every window this snapshot files into a Space: its frame
+    /// records, each Space's members and pending filings, and a
+    /// held Space's filings. A window outside it is one the
+    /// session does not know (#3852).
+    var filedWindows: Set<WindowID> {
+        var raw = Set(windows.map(\.id))
+        for record in spaces {
+            raw.formUnion(record.windows)
+            raw.formUnion(record.pending)
+            raw.formUnion(record.held?.remembered ?? [])
+        }
+        return Set(raw.map { WindowID($0) })
+    }
 }

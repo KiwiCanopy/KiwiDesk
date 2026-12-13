@@ -97,7 +97,7 @@ struct CrossSessionSeamTests {
     }
 
     /// The cross-session title pass, a titled rule's late match
-    /// (#3341) and the boot tail's own windows (#3840) file a
+    /// (#3341) and the boot tail's unknown windows (#3852) file a
     /// window the user has not filed, so none stamps a user filing.
     @Test("the restore policy is the passes' no user drove")
     func restoringIsNoUserFiling() throws {
@@ -106,7 +106,7 @@ struct CrossSessionSeamTests {
             found == [
                 "KiwiCore+CrossSession.swift": 1,
                 "KiwiCore+LateTitledRule.swift": 1,
-                "KiwiCore+Restore.swift": 1,
+                "KiwiCore+BootUnknownWindows.swift": 1,
             ]
         )
     }

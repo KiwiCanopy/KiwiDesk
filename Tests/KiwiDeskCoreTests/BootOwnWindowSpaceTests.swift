@@ -7,12 +7,14 @@ import Testing
 
 private typealias F = BootRestoreFixture
 
-/// An own window already up when the boot scan runs — "What's
-/// new" after an update relaunch — is filed ahead of the session
-/// replay, in whatever Space the scan had active, and then holds
-/// the keys (#3840). Driven in that order: scan, then the boot
+/// A window already up when the boot scan runs — "What's new"
+/// after an update relaunch (#3840), or another app's window
+/// opened while KiwiDesk was not running (#3852) — holds the keys,
+/// and the scan files it ahead of the session replay in whatever
+/// Space was active then; the boot tail files it again in the
+/// Space the replay restored. Driven in that order: scan, then the boot
 /// tail's `arrangeBootDesk`.
-@Suite("An own window at boot opens in the Space in front (#3840)")
+@Suite("A new window at boot opens in the Space in front (#3852)")
 @MainActor
 struct BootOwnWindowSpaceTests {
     private static let update = WindowID(900)
@@ -52,6 +54,7 @@ struct BootOwnWindowSpaceTests {
     private func relaunch(
         pid: pid_t = getpid(),
         session: StateSnapshot,
+        shape: (inout ManagedWindow) -> Void = { _ in },
         configure: (KiwiCore) -> Void = { _ in }
     ) throws -> KiwiCore {
         let core = try #require(F.makeCore())
@@ -70,17 +73,15 @@ struct BootOwnWindowSpaceTests {
         }
         core.trustedFrontmostProvider = { Self.update }
         core.defersEventRetiles = true
-        core.handle(
-            .windowCreated(
-                ManagedWindow(
-                    id: Self.update,
-                    pid: pid,
-                    appName: "KiwiDesk",
-                    frame: CGRect(x: 200, y: 200, width: 500, height: 400),
-                    isFloating: true
-                )
-            )
+        var late = ManagedWindow(
+            id: Self.update,
+            pid: pid,
+            appName: "KiwiDesk",
+            frame: CGRect(x: 200, y: 200, width: 500, height: 400),
+            isFloating: true
         )
+        shape(&late)
+        core.handle(.windowCreated(late))
         for found in F.scanOrder(Self.desk) {
             core.handle(.windowCreated(F.managed(found)))
         }
@@ -111,9 +112,10 @@ struct BootOwnWindowSpaceTests {
         .enabled(if: NSScreen.main != nil)
     )
     func ruleKeepsItsSpace() throws {
-        let core = try relaunch(session: session()) {
-            $0.state.appRules = ["kiwidesk": F.shown]
-        }
+        let core = try relaunch(
+            session: session(),
+            configure: { $0.state.appRules = ["kiwidesk": F.shown] }
+        )
         #expect(core.state.workspaces.space(of: Self.update) == F.shown)
     }
 
@@ -129,12 +131,41 @@ struct BootOwnWindowSpaceTests {
         #expect(core.state.workspaces.space(of: Self.update) == F.shown)
     }
 
+    /// Another app's window the session does not name opens in
+    /// the restored Space too, while every window it names keeps
+    /// its recorded Space (#3852).
     @Test(
-        "Another app's window stays where the scan filed it",
+        "Another app's new window opens there; known ones stay",
         .enabled(if: NSScreen.main != nil)
     )
-    func foreignWindowStays() throws {
+    func foreignWindowOpensInFront() throws {
         let core = try relaunch(pid: 900_001, session: session())
+        #expect(core.state.workspaces.activeSpace == F.hidden)
+        #expect(core.state.workspaces.space(of: Self.update) == F.hidden)
+        #expect(core.focusedWindowID == Self.update)
+        #expect(core.state.workspaces.space(of: Self.lone) == F.shown)
+        #expect(core.state.workspaces.space(of: Self.used) == F.hidden)
+    }
+
+    /// A sticky window's home is its stickiness's, and a full-screen
+    /// one's macOS Space is its own: the filing leaves both.
+    @Test(
+        "A sticky or full-screen new window stays",
+        .enabled(if: NSScreen.main != nil),
+        arguments: [false, true]
+    )
+    func stickyAndFullScreenStay(fullScreen: Bool) throws {
+        let core = try relaunch(
+            pid: 900_001,
+            session: session(),
+            shape: {
+                if fullScreen {
+                    $0.isFullscreen = true
+                } else {
+                    $0.stickyScope = .display
+                }
+            }
+        )
         #expect(core.state.workspaces.space(of: Self.update) == F.shown)
     }
 }
