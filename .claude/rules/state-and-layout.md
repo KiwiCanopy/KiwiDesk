@@ -1772,7 +1772,23 @@ editing here:
   `leftKeyEnds`, `newerKeyOutlastsAnAnimation`). Never derive it from the
   `.focusFollow` slot, which a sticky or latched window never fills.
   A settle that re-raises the anchor asks it too
-  (`RaiseHandBackTests` ▸ `switchSettleStandsDown`). Bring an app
+  (`RaiseHandBackTests` ▸ `switchSettleStandsDown`). A placement
+  bounce, a sibling distrust or an `open_in_background` hand-back puts
+  the focus back on `restoreTarget`, never on the anchor it read, so a
+  newer key wins, and an empty switch's payment and the desktop
+  hand-over stand down through `desktopYieldStands` once one is
+  recorded (#3857, `ShownAreaRaiseSequenceTests` ▸
+  `bounceKeepsTheReport`, `siblingKeepsTheReport`,
+  `backgroundReportKeepsTheReport`, `backgroundActivationKeepsTheReport`,
+  `emptySwitchKeepsTheReport`, `liveHandOverStopsAtTheReport`;
+  `DesktopYieldSeamTests` ▸ `handOverAsksTheReport`). A distrust
+  puts the focus back through the one `reassertOverReport`
+  (`RaiseHandBackSeamTests` ▸ `reassertHasOneDoor`); a hand-back
+  that is no distrust takes `restoreTarget`, which is review's. The
+  #958 and #1532 returns end at any later report, so a newer key
+  can be undone through them only where it was recorded before
+  their arm: an arm that names the window to return reads
+  `restoreTarget` at the arm, never at the payment. Bring an app
   forward without a window raise through `activateApp`, reopen one
   through `reopenApp`, or record it
   with `noteOwnActivation`, or its late landing reads as the user's

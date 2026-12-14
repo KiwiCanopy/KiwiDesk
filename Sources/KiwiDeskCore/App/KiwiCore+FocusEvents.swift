@@ -102,39 +102,24 @@ extension KiwiCore {
         // the window would distrust B's own echo.
         // And never when the re-assert itself would switch
         // Desktops (#1345): the report is honored instead.
+        // A window macOS reported since keeps the key (#3857).
         if state.windows[id]?.isSticky != true,
             siblingRaiseOutranks(id, now: now),
             distrustsSiblingSpace(of: id),
             !recentClickInside(id, now: now),
-            !reassertCrossesDesktops(effects.focusBefore, against: id)
+            case let reasserted = effects.focusBefore.map({
+                reassertOverReport(id, intended: $0, effects)
+            }),
+            reasserted != .some(nil)
         {
+            // The app genuinely keyed the sibling (forced activation
+            // resolves to its MRU window, #496); the direct raise is
+            // bounded by the original stamp's ~1 s window.
             onLog(
                 "focus: w\(id.raw) sibling re-report "
                     + "distrusted; re-asserting "
-                    + describe(effects.focusBefore)
+                    + describe(reasserted ?? nil)
             )
-            if let intended = effects.focusBefore,
-                intended != id,
-                let space = state.workspaces.space(
-                    of: intended
-                )
-            {
-                state.workspaces.focus(intended, in: space)
-                // The app genuinely keyed the sibling (forced
-                // activation resolves to its MRU window, #496):
-                // reverting state alone would split state focus
-                // from OS key focus. Re-assert the raise the
-                // app overrode — DIRECT and unstamped, so the
-                // ping-pong is bounded by the original stamp's
-                // ~1 s window instead of renewing itself.
-                if let window = state.windows[intended],
-                    let element = eventLoop.element(
-                        for: intended
-                    )
-                {
-                    AXHelper.raise(element, pid: window.pid)
-                }
-            }
             updateBorders()
             updateMarks()
             return
@@ -197,7 +182,8 @@ extension KiwiCore {
             reassertAgainstPlacementBounce(
                 id,
                 intended: intended,
-                placed: placed
+                placed: placed,
+                effects: effects
             )
         {
             return
