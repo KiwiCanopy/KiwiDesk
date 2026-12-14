@@ -19,7 +19,9 @@ interpreter is **Lua 5.5** with the full standard library.
 Three safety rails apply to all Lua code:
 
 - Any single call into the VM is aborted after **500 ms**, so an
-  accidental `while true do end` cannot freeze KiwiDesk.
+  accidental `while true do end` cannot freeze KiwiDesk. A call
+  that blocks outside Lua, such as reading a pipe or a hung
+  network volume, runs no Lua and is not stopped.
 - A callback (event handler or keybinding) that errors or
   times out is **disabled** and logged; everything else keeps
   working until the next `reload_config`.

@@ -92,17 +92,10 @@ extension OnboardingView {
             )
         }
         guard model.bootPhase != .ready else { return grantedBody }
-        return [
-            L(
-                "onboarding.grant.arranging.body",
-                """
-                KiwiDesk is going through your open apps and \
-                putting their windows in place. On a busy Mac \
-                this takes a moment.
-                """
-            ),
-            ownWindowNote,
-        ].joined(separator: "\n\n")
+        return L(
+            "onboarding.grant.arranging.body",
+            "On a busy Mac this takes a moment."
+        )
     }
 
     /// Whether window arrangement scan is actively running (#801).
@@ -129,14 +122,6 @@ extension OnboardingView {
                 model.bootPhase
         else { return nil }
         return (scanned, total)
-    }
-
-    private var ownWindowNote: String {
-        L(
-            "onboarding.grant.own_window",
-            "Windows like this one are never tiled, because they "
-                + "go away."
-        )
     }
 
     private var wordmark: some View {
@@ -251,20 +236,17 @@ extension OnboardingView {
     private var grantLead: String {
         L(
             "onboarding.grant.lead",
-            "macOS only lets an app move windows once you allow "
-                + "it. Nothing here works until this is on."
+            "macOS lets an app move windows only once you allow "
+                + "it."
         )
     }
 
     /// Explanation of arranged windows shown once granted (#678, #818).
     private var grantedBody: String {
-        [
-            L(
-                "onboarding.grant.done.body",
-                "Take a look behind this window — your open "
-                    + "windows have been arranged."
-            ),
-            ownWindowNote,
-        ].joined(separator: "\n\n")
+        L(
+            "onboarding.grant.done.body",
+            "Take a look behind this window — your open "
+                + "windows have been arranged."
+        )
     }
 }

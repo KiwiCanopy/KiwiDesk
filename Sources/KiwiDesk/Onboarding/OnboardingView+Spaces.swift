@@ -75,9 +75,8 @@ extension OnboardingView {
     private var spacesBody: String {
         L(
             "onboarding.starter_spaces.body",
-            "Use these the way you used your Mac's Desktops — one keystroke "
-                + "away, but each one arranges its windows for you. Each has "
-                + "its own layout, chosen for your screens."
+            "Like your Mac's Desktops, each is one keystroke away "
+                + "— and arranges its windows for you."
         )
     }
 
@@ -88,8 +87,7 @@ extension OnboardingView {
     private var spacesLayoutsDiffer: String {
         L(
             "onboarding.starter_spaces.layouts_differ",
-            "Each row shows how its layout behaves, and you can "
-                + "change a Space's layout later under %1$@ ▸ %2$@.",
+            "Change a Space's layout later under %1$@ ▸ %2$@.",
             L("home.title", "Settings"),
             SettingsDestination.spaces.title
         )

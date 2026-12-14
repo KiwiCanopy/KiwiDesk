@@ -93,9 +93,8 @@ extension OnboardingView {
     private var menuBarBody: String {
         L(
             "onboarding.ready.menu_bar",
-            "Click the KiwiDesk icon up in your menu bar to open "
-                + "Settings, where you change your layouts, "
-                + "shortcuts and everything else."
+            "Change layouts, shortcuts and more in Settings, from "
+                + "the KiwiDesk icon in your menu bar."
         )
     }
 
@@ -109,9 +108,8 @@ extension OnboardingView {
     private var doneFootnote: String {
         L(
             "onboarding.ready.checklist_footnote",
-            "%1$@ opens Settings at %2$@ — a short list of "
-                + "your Mac\u{2019}s own settings that fight a tiler, "
-                + "each with where to find it.",
+            "%1$@ opens Settings at %2$@, a short list of Mac "
+                + "settings and habits that make tiling smoother.",
             L("onboarding.ready.start", "Start using it"),
             SettingsDestination.macChecklist.title
         )
@@ -120,8 +118,7 @@ extension OnboardingView {
     private var doneBody: String {
         L(
             "onboarding.ready.body",
-            "KiwiDesk is managing your windows now, with Spaces chosen for "
-                + "your screens."
+            "KiwiDesk is managing your windows now."
         )
     }
 }
