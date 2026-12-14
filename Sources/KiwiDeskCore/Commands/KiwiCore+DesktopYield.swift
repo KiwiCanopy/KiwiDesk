@@ -107,24 +107,35 @@ extension KiwiCore {
         guard let machine = desktopKeyMachine(finder) else {
             return activateGated(finder) ? pid : nil
         }
-        let anchor = focusedWindowID
-        let began = wallClock()
         desktopYield.handOver.run(
             app: pid,
             machine: machine,
-            hooks: .init(
-                standing: { [weak self] in self?.focusedWindowID == anchor },
-                raised: { [weak self] front in
-                    guard let self else { return false }
-                    return raisedAhead(front, of: began, now: wallClock())
-                },
-                onSent: { [weak self] in self?.stampDesktopYield(pid) },
-                onUnsent: { [weak self] in self?.desktopYieldUnsent() },
-                onLanded: { [weak self] in self?.desktopTookKey() },
-                log: { [weak self] in self?.onLog($0) }
-            )
+            hooks: desktopHandOverHooks(app: pid)
         )
         return nil
+    }
+
+    /// What a hand-over to `pid`'s desktop asks and tells KiwiDesk,
+    /// read as it begins: the focus and the report record it stands
+    /// on, and the moment its own raises count from.
+    func desktopHandOverHooks(app pid: pid_t) -> DesktopKeyHandOver.Hooks {
+        let anchor = focusedWindowID
+        let record = newerRecord
+        let began = wallClock()
+        return .init(
+            standing: { [weak self] in
+                self?.desktopYieldStands(anchor: anchor, record: record)
+                    ?? false
+            },
+            raised: { [weak self] front in
+                guard let self else { return false }
+                return raisedAhead(front, of: began, now: wallClock())
+            },
+            onSent: { [weak self] in self?.stampDesktopYield(pid) },
+            onUnsent: { [weak self] in self?.desktopYieldUnsent() },
+            onLanded: { [weak self] in self?.desktopTookKey() },
+            log: { [weak self] in self?.onLog($0) }
+        )
     }
 
     /// The public fallback: Finder comes forward unless that could

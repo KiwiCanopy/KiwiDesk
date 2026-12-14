@@ -2906,6 +2906,20 @@ the current focus was asked for and keeps the front. The switches
 this still loses are in the
 [accepted limitations](accepted-limitations.md).
 
+:::unreleased
+The same question binds every focus KiwiDesk puts back, not only a
+sequence's closing re-assert
+([#3857](https://github.com/KiwiCanopy/KiwiDesk/issues/3857)): the
+placement bounce, the sibling re-report distrust and both
+`open_in_background` hand-backs give the focus to a window macOS
+reported since, its follow still pending, before the anchor. Each
+undoes another app's report, and the switch that report overtook is
+the user's; putting the anchor back undid both. The report being
+undone is never its own target, nor is a window whose raise would
+switch Desktops. A desktop hand-over on an empty Space stands down
+the same way once such a report is recorded.
+:::
+
 **The focus Finder reports behind a desktop hand-over is KiwiDesk's
 own doing** ([#3861](https://github.com/KiwiCanopy/KiwiDesk/issues/3861)).
 On a Space with nothing to focus KiwiDesk hands the keyboard to the
@@ -3228,6 +3242,13 @@ provokes no second bounce, and the ledger is never consumed, so
 the app's repeat is bounced the same way. The distrust runs
 below the z-order revert on purpose: a restore's echo keeps the
 state-only revert its sequence owns.
+
+:::unreleased
+Where macOS has reported a window outside the anchor since KiwiDesk
+last set the focus, that window is the one re-asserted, and state
+keeps its pending follow rather than taking a focus write (#3857;
+the argument is *A ⌘Tab during the raises wins*, above).
+:::
 
 An activation gate — "an app that activates with no input is not
 focus" — is the wrong shape: cmd-tab is also clickless

@@ -7,7 +7,7 @@ final class RaiseHandBack {
     /// A focus honored outside the anchor: the key is on `window`
     /// while the active Space waits for the follow. Over once KiwiDesk
     /// sets the focus or the active Space itself.
-    struct NewerKey {
+    struct NewerKey: Equatable {
         var window: WindowID
         let keyWrites: Int
     }

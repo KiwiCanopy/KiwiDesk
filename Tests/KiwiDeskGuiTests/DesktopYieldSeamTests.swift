@@ -18,7 +18,7 @@ struct DesktopYieldSeamTests {
     @Test("The live hand-over tells what it sent and that it landed")
     func handOverTellsTheEcho() throws {
         let body = try SourceScan.functionBody(
-            of: "focusDesktop",
+            of: "desktopHandOverHooks",
             in: Self.home,
             under: "Commands"
         )
@@ -26,6 +26,31 @@ struct DesktopYieldSeamTests {
         #expect(body.contains("self?.desktopTookKey()"))
         #expect(body.contains("self?.desktopYieldUnsent()"))
         #expect(body.contains("raisedAhead(front, of: began"))
+    }
+
+    /// A ⌘Tab back to the app in front moves no state focus, so the
+    /// hand-over must ask the report record too (#3857). The hooks'
+    /// behaviour is `liveHandOverStopsAtTheReport`'s; this holds the
+    /// live hand-over to them.
+    @Test("The live hand-over stands down for a newer report")
+    func handOverAsksTheReport() throws {
+        let caller = try SourceScan.functionBody(
+            of: "focusDesktop",
+            in: Self.home,
+            under: "Commands"
+        )
+        #expect(caller.contains("hooks: desktopHandOverHooks(app: pid)"))
+        let hooks = try SourceScan.functionBody(
+            of: "desktopHandOverHooks",
+            in: Self.home,
+            under: "Commands"
+        )
+        #expect(hooks.contains("let record = newerRecord"))
+        #expect(
+            hooks.contains(
+                "desktopYieldStands(anchor: anchor, record: record)"
+            )
+        )
     }
 
     /// A hand-over unrecorded reads as the user's own ⌘Tab (#3847),
