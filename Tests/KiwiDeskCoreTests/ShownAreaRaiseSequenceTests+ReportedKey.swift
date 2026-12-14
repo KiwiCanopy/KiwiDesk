@@ -258,6 +258,28 @@ extension ShownAreaRaiseSequenceTests {
         #expect(core.desktopYieldStands(anchor: anchor, record: record))
     }
 
+    /// A re-pick of the stale record's own window is a new report,
+    /// so it stands the hand-over down.
+    @Test(
+        "A re-pick after a stale record stands the hand-over down",
+        arguments: [false, true]
+    )
+    func rePickStandsTheHandOverDown(rePicked: Bool) throws {
+        let core = try makeTabbed(true)
+        let anchor = core.focusedWindowID
+        let record = core.newerRecord
+        core.state.workspaces.activate(SpaceID(1))
+        try #require(core.newerKey == nil)
+        if rePicked {
+            core.handle(.windowFocused(Self.picked))
+            core.deferred.cancel(.focusFollow)
+            try #require(core.newerKey == Self.picked)
+        }
+        try #require(core.focusedWindowID == anchor)
+        let stands = core.desktopYieldStands(anchor: anchor, record: record)
+        #expect(stands == !rePicked)
+    }
+
     /// A newer key off every shown Desktop is never re-asserted, so
     /// the anchor stands in for it.
     @Test(
