@@ -170,6 +170,25 @@ extension RaiseHandBackTests {
         #expect(rig.handedBack.contains(Desk.tile))
     }
 
+    @Test("An activation past its echo window is no landing of ours")
+    func oldActivationIsASwitch() async throws {
+        let rig = try await focused(.command)
+        let start = Date()
+        let window = KiwiCore.selfRaiseEchoWindow
+        rig.core.raiseHandBack.activation = .init(
+            pid: Self.otherApp,
+            anchor: Desk.laneTile,
+            at: start.addingTimeInterval(-1.2 * window)
+        )
+        rig.core.wallClock = { start }
+        rig.core.noteCommandedFocus(Desk.tile, leaving: nil)
+        rig.core.wallClock = { start.addingTimeInterval(0.2 * window) }
+        rig.front = Self.otherApp
+        begin(.floats, rig)
+        try await rig.finish()
+        #expect(rig.handedBack.isEmpty)
+    }
+
     /// An app that quits hands the front to one macOS picks.
     @Test("The app macOS picks after a quit is no switch")
     func successorOfAGoneAppIsNoSwitch() async throws {
@@ -211,6 +230,14 @@ extension RaiseHandBackTests {
             }
         }
         #expect(!Self.windowIDs(in: records).contains(old))
+    }
+
+    @Test("A native-tab re-key moves the core's records")
+    func rekeyEventMovesTheRecords() async throws {
+        let rig = try await focused(.command)
+        let fresh = WindowID(4_000_077)
+        rig.core.handleWindowRekeyed(old: Desk.tile, new: fresh)
+        #expect(rig.core.raiseHandBack.anchorFront?.anchor == fresh)
     }
 
     private static func windowIDs(in value: Any) -> [WindowID] {

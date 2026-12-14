@@ -35,7 +35,6 @@ extension KiwiCore {
         if (leaving ?? activeSpace?.focused) != id {
             eventLoop.lastCommandedFocus = .now
         }
-        raiseHandBack.newerKey = nil
         noteAnchorFront(id)
     }
 
