@@ -21,7 +21,8 @@ Three safety rails apply to all Lua code:
 - Any single call into the VM is aborted after **500 ms**, so an
   accidental `while true do end` cannot freeze KiwiDesk. A call
   blocked outside Lua, such as a pipe read or a hung network
-  volume, is not stopped: KiwiDesk waits until it returns.
+  volume, is not stopped: KiwiDesk waits until it returns
+  ([Accepted limitations](accepted-limitations.md)).
 - A callback (event handler or keybinding) that errors or
   times out is **disabled** and logged; everything else keeps
   working until the next `reload_config`.
