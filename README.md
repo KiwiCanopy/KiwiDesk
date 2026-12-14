@@ -51,10 +51,10 @@ I want KiwiDesk to be different. A few ideas drive how I build it:
 - **Still very much a nerd's toy.** Approachable doesn't mean
   neutered: there's a Lua config, a proper CLI and an event stream, so
   you can script whatever setup you want.
-- **Built to survive macOS updates.** Every private Apple API has a
-  public fallback, and the few things only Apple's own bridge can do
-  switch themselves off after an update instead of breaking your
-  desktop.
+- **Built to survive macOS updates.** Wherever tiling uses a private
+  Apple API, a public route sits beside it, and the few things only
+  Apple's own bridge can do switch themselves off after an update
+  instead of breaking your desktop.
 
 [How it compares with yabai, AeroSpace and the rest →](https://kiwidesk.kiwicanopy.com/compare/)
 

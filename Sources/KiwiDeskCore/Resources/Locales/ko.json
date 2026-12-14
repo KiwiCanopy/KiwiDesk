@@ -2191,7 +2191,7 @@
   "onboarding.starter_spaces.behaviour.scrolling": "윈도우가 한 줄로 놓이고, 화면이 포커스를 따라 스크롤됩니다.",
   "onboarding.starter_spaces.behaviour.stack": "마스터 윈도우는 하나이며, 새로운 윈도우는 그 옆의 스택에 들어갑니다.",
   "onboarding.starter_spaces.behaviour.track": "윈도우가 트랙에 줄지어 놓이며, 새 윈도우는 자기만의 트랙을 열 수도 있습니다.",
-  "onboarding.starter_spaces.body": "Mac의 데스크탑처럼 각 공간은 키 하나로 전환되며, 자기 윈도우를 알아서 배치해 줍니다.",
+  "onboarding.starter_spaces.body": "Mac의 데스크탑처럼 각 공간은 키 하나로 전환되며, 게다가 자기 윈도우를 알아서 배치해 줍니다.",
   "onboarding.starter_spaces.layouts_differ": "공간의 레이아웃은 나중에 %1$@ ▸ %2$@에서 변경할 수 있습니다.",
   "onboarding.starter_spaces.row.detail": "%1$@ · %2$@",
   "onboarding.starter_spaces.row.name": "공간 %1$@",

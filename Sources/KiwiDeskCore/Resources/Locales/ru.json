@@ -2191,7 +2191,7 @@
   "onboarding.starter_spaces.behaviour.scrolling": "Окна стоят в ряд, а экран прокручивается вслед за фокусом.",
   "onboarding.starter_spaces.behaviour.stack": "Одно главное окно; новые окна попадают в Stack рядом с ним.",
   "onboarding.starter_spaces.behaviour.track": "Окна выстраиваются в несколько Track, а новое может открыть собственный Track.",
-  "onboarding.starter_spaces.body": "Как и рабочие столы твоего Mac, каждое пространство — в одном нажатии клавиши и само расставляет свои окна.",
+  "onboarding.starter_spaces.body": "Как и рабочие столы твоего Mac, каждое пространство — в одном нажатии клавиши, но ещё и само расставляет свои окна.",
   "onboarding.starter_spaces.layouts_differ": "Сменить раскладку пространства можно позже в разделе %1$@ ▸ %2$@.",
   "onboarding.starter_spaces.row.detail": "%1$@ · %2$@",
   "onboarding.starter_spaces.row.name": "Пространство %1$@",

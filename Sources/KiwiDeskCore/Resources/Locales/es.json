@@ -2191,7 +2191,7 @@
   "onboarding.starter_spaces.behaviour.scrolling": "Las ventanas se colocan en una fila, y la pantalla se desplaza siguiendo el foco.",
   "onboarding.starter_spaces.behaviour.stack": "Una ventana principal; las nuevas ventanas se suman al Stack de al lado.",
   "onboarding.starter_spaces.behaviour.track": "Las ventanas se alinean en Tracks, y una nueva puede abrir su propio Track.",
-  "onboarding.starter_spaces.body": "Como los Escritorios de tu Mac, cada uno está a una tecla de distancia, y organiza sus ventanas por ti.",
+  "onboarding.starter_spaces.body": "Como los Escritorios de tu Mac, cada uno está a una tecla de distancia, pero además organiza sus ventanas por ti.",
   "onboarding.starter_spaces.layouts_differ": "Más adelante puedes cambiar el diseño de un espacio en %1$@ ▸ %2$@.",
   "onboarding.starter_spaces.row.detail": "%1$@ · %2$@",
   "onboarding.starter_spaces.row.name": "Espacio %1$@",

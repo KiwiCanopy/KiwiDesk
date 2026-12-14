@@ -38,8 +38,11 @@ Facts that matter when assessing KiwiDesk's attack surface:
   power any process of your user already has via init.lua.
 - **init.lua runs with full Lua stdlib** (including
   `os.execute`) because it is the user's own configuration,
-  equivalent to a shell profile. The 500 ms sandbox timeout
-  protects against hangs, not against malicious configs — do
-  not paste configs you do not understand.
-- Private macOS APIs (SkyLight) are resolved at runtime and
-  fall back to the public Accessibility API when unavailable.
+  equivalent to a shell profile. The 500 ms watchdog stops a
+  runaway Lua loop, not a call blocked outside Lua (a pipe
+  read, a hung volume) and not a malicious config — do not
+  paste configs you do not understand.
+- Private macOS APIs (SkyLight) are resolved at runtime; tiling
+  falls back to the public Accessibility API when one is
+  unavailable, and a feature only a private API offers switches
+  off instead.
