@@ -35,13 +35,11 @@ extension KiwiCore {
     /// Closes the gate once no ledger entry is live, else waits
     /// for the newest one to lapse.
     func keyStampLapseCheck() {
-        guard let latest = tiler.placements.latestLiveStamp() else {
+        guard let wait = tiler.placements.liveFor() else {
             keyStampGate.armed = false
             keys.setKeyStampGate(open: false)
             return
         }
-        let wait =
-            latest + PlacementLedger.echoWindow - tiler.placements.clock()
         keyStampGate.schedule(wait) { [weak self] in
             self?.keyStampLapseCheck()
         }

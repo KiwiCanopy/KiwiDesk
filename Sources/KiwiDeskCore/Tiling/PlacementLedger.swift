@@ -155,12 +155,12 @@ struct PlacementLedger {
         return now - entry.placed
     }
 
-    /// The newest stamp or renewal among live entries, nil when
-    /// none is live: the keyboard tap stamps until it lapses.
-    func latestLiveStamp() -> TimeInterval? {
+    /// Seconds until the last live entry lapses, nil when none is
+    /// live: the keyboard tap stamps until then (#3914).
+    func liveFor() -> TimeInterval? {
         let now = clock()
-        return entries.values.map(\.stamped)
-            .filter { now - $0 < Self.echoWindow }.max()
+        return entries.values.map { $0.stamped + Self.echoWindow - now }
+            .filter { $0 > 0 }.max()
     }
 
     /// Empties the ledger and keeps its clock — a test's reset,

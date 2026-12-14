@@ -1989,7 +1989,13 @@ editing here:
   RENEWS the placement through the ledger's one `renew` door —
   never a stamp — whose chain ends at a ceiling measured from the
   placement itself, so a user's own retries cannot extend their
-  lockout past twice the window (`PlacementLedgerTests`). These
+  lockout past twice the window (`PlacementLedgerTests`). The
+  ledger's liveness also decides when a stamp-only keyboard tap
+  runs (#3914): every write that makes an entry live goes through
+  `stamp` or `noteDisplaced`, whose `onStamp` hook opens the gate
+  and never reads or writes the ledger, since it runs inside the
+  ledger's mutation, and the gate closes on the ledger's own
+  `liveFor()` (`KeyStampGateTests`). These
   discriminators are FORGEABLE, unlike #465's ordering, and the
   trade is priced in `docs/accepted-limitations.md`. Its forget
   and rekey pair with the other ledgers' by hand, which review

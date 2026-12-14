@@ -15086,7 +15086,7 @@ is switched on at each placement's ledger stamp, before the frame
 is written, and off once the ledger holds no live entry
 (`KeyStampGate`); only a change calls `tapEnable`, a re-enable
 after a timeout honours the gate, and a tap rebuilt for new
-consumers starts in the gate's state. A tap that also serves a
+consumers is set to the gate's state as it is built. A tap that also serves a
 sided shortcut, a modifier tap or a key sequence stays on as
 before. The tap is listen-only unless one of those swallows. On
 its own thread it stores one number behind a lock, never a key code

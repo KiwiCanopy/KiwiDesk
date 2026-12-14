@@ -93,16 +93,16 @@ struct KeyStampGateTests {
         #expect(core.keys.keyPressStamp.gateOpen)
     }
 
-    @Test("The ledger's newest live stamp")
-    func latestLiveStamp() {
+    @Test("The ledger's time until its last live entry lapses")
+    func liveFor() {
         let (core, rig) = makeRig()
-        #expect(core.tiler.placements.latestLiveStamp() == nil)
+        #expect(core.tiler.placements.liveFor() == nil)
         core.tiler.placements.stamp(WindowID(1), target: frame)
         rig.now += 1
         core.tiler.placements.stamp(WindowID(2), target: frame)
-        #expect(core.tiler.placements.latestLiveStamp() == 101)
+        #expect(core.tiler.placements.liveFor() == 2)
         rig.now += 2
-        #expect(core.tiler.placements.latestLiveStamp() == nil)
+        #expect(core.tiler.placements.liveFor() == nil)
     }
 
     @Test("The manager tells the tap only of a change, and a new tap")

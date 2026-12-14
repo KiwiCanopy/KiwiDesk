@@ -213,11 +213,11 @@ editing here:
   `KeyPressStamp`, on the tap's thread with no allocation, storing
   no key code or flags; boot reads that same stamp
   (`KeyPressStampWiringTests`, `KeyPressStampTapTests`). A
-  stamp-only tap is switched on only while the placement ledger
-  holds a live entry, opened at the stamp before the frame write,
-  and a re-enable or rebuild honours that gate
-  (`KeyStampGateTests`), because an always-on tap measured about
-  4 ms of CPU per second of typing. A rowless refusal holds only
+  stamp-only tap must be on only while the placement ledger holds
+  a live entry, opened at the stamp before the frame write, and
+  every re-enable and rebuild honours that gate
+  (`KeyStampGateTests`); the measured cost of an always-on tap is
+  the #2601 amendment's in `docs/design-decisions.md`. A rowless refusal holds only
   until a row wants the tap. A new always-live consumer owes the
   same ruling. The cases are
   declared in precedence order and the callback asks each live
