@@ -22,11 +22,17 @@ extension KeyboardTap {
     }
 
     /// On the tap thread, after macOS disabled the tap: back on only
-    /// if wanted, and off again if the gate closed meanwhile.
-    func reenableAfterTimeout(_ enable: (Bool) -> Void) {
-        guard wantsEnabled else { return }
+    /// if wanted, and off again if the gate closed meanwhile. True
+    /// where it is left on.
+    @discardableResult
+    func reenableAfterTimeout(_ enable: (Bool) -> Void) -> Bool {
+        guard wantsEnabled else { return false }
         enable(true)
-        if !wantsEnabled { enable(false) }
+        guard wantsEnabled else {
+            enable(false)
+            return false
+        }
+        return true
     }
 
     #if DEBUG

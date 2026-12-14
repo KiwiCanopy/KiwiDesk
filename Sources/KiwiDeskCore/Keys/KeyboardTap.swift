@@ -214,16 +214,18 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     ) -> Unmanaged<CGEvent>? {
         let pass = Unmanaged.passUnretained(event)
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if let port {
-                reenableAfterTimeout {
-                    CGEvent.tapEnable(tap: port, enable: $0)
-                }
-            }
+            // The gate's own disable arrives here too: stay quiet.
+            let back =
+                port.map { port in
+                    reenableAfterTimeout {
+                        CGEvent.tapEnable(tap: port, enable: $0)
+                    }
+                } ?? false
             // A count half-heard across the gap is no tap.
             route(.key)
             // Keys passed while it was off: an open sequence lost them.
             closeSequenceAfterGap()
-            report("keyboard tap: re-enabled after \(type)")
+            if back { report("keyboard tap: re-enabled after \(type)") }
             return pass
         }
         var swallowed = false

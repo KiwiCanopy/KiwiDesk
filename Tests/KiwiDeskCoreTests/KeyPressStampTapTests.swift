@@ -113,11 +113,27 @@ struct KeyPressStampTapTests {
         let closed = tap(at: 5)
         closed.applyStampGate()
         var calls: [Bool] = []
-        closed.reenableAfterTimeout { calls.append($0) }
+        #expect(!closed.reenableAfterTimeout { calls.append($0) })
         #expect(calls.isEmpty)
         _ = closed.pressStamp.setGate(true)
         closed.applyStampGate()
-        closed.reenableAfterTimeout { calls.append($0) }
+        #expect(closed.reenableAfterTimeout { calls.append($0) })
         #expect(calls == [true])
+    }
+
+    @Test("A gate closed during the re-enable turns the tap off again")
+    func closedMidReenable() {
+        let tap = tap(at: 5)
+        _ = tap.pressStamp.setGate(true)
+        tap.applyStampGate()
+        var calls: [Bool] = []
+        let on = tap.reenableAfterTimeout { enable in
+            calls.append(enable)
+            guard enable else { return }
+            _ = tap.pressStamp.setGate(false)
+            tap.applyStampGate()
+        }
+        #expect(!on)
+        #expect(calls == [true, false])
     }
 }

@@ -95,4 +95,19 @@ struct KeyPressStampWiringTests {
         #expect(!stamp.contains("static let shared"))
         #expect(!tap.contains("pressStamp: KeyPressStamp ="))
     }
+
+    @Test("the tap's disabled branch re-enables through the gate")
+    func timeoutBranchHonoursTheGate() throws {
+        let tap = try source("Sources/KiwiDeskCore/Keys/KeyboardTap.swift")
+        let branch = try #require(
+            tap.range(
+                of: #"if type == \.tapDisabledByTimeout[\s\S]*?return pass"#,
+                options: .regularExpression
+            )
+        )
+        let body = String(tap[branch])
+        #expect(body.contains("reenableAfterTimeout {"))
+        // No bare re-enable beside the gate's.
+        #expect(!body.contains("enable: true"))
+    }
 }
