@@ -1772,7 +1772,13 @@ editing here:
   `leftKeyEnds`, `newerKeyOutlastsAnAnimation`). Never derive it from the
   `.focusFollow` slot, which a sticky or latched window never fills.
   A settle that re-raises the anchor asks it too
-  (`RaiseHandBackTests` ▸ `switchSettleStandsDown`). Bring an app
+  (`RaiseHandBackTests` ▸ `switchSettleStandsDown`). A distrust or a
+  hand-back that puts a focus back takes its target from
+  `restoreTarget`, so a newer key wins over the anchor, and a desktop
+  hand-over stands down once one is recorded through
+  `desktopYieldStands` (#3857, `ShownAreaRaiseSequenceTests` ▸
+  `bounceKeepsTheReport`, `siblingKeepsTheReport`,
+  `backgroundReportKeepsTheReport`, `handOverYieldsToTheReport`). Bring an app
   forward without a window raise through `activateApp`, reopen one
   through `reopenApp`, or record it
   with `noteOwnActivation`, or its late landing reads as the user's

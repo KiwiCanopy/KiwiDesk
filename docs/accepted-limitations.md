@@ -801,6 +801,16 @@ back, and floating windows can stay under tiled ones until you next
 focus a tiled window. A ⌘Tab back to the app you left, within 300 ms
 of a Space switch, stands too once macOS has reported its window.
 
+:::unreleased
+A ⌘Tab to a window in another area or on another screen also stands
+when another app reacts to it before KiwiDesk has moved there: an app
+answering a move by focusing itself, an app re-reporting its old
+window, or an app opened in the background coming forward
+([#3857](https://github.com/KiwiCanopy/KiwiDesk/issues/3857)). So
+does a ⌘Tab back to the app you left while KiwiDesk hands an empty
+Space's keyboard to the desktop.
+:::
+
 KiwiDesk still takes the focus back where it cannot tell your switch
 from its own raise:
 
