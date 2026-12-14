@@ -29,8 +29,8 @@ extension KiwiCore {
         launchFollow.pressAge = { KiwiCore.secondsSinceUserPress() }
         // The keyboard tap's last key press, for the #1161 escape
         // (#3914).
-        pressedActivation.keyPressAge = {
-            KeyboardTap.lastKeyPressAge()
+        pressedActivation.lastKeyPress = { [weak self] in
+            self?.keys.lastKeyPress()
         }
         // The unowed arm's process age (#2478).
         launchFollow.processAge = { [weak self] pid in

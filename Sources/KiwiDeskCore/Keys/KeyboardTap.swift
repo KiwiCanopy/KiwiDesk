@@ -1,61 +1,6 @@
 import AppKit
 import os
 
-/// A system-wide reader of key events joining the one keyboard tap
-/// (input-and-animation.md), each with its own mask. Declared in
-/// precedence order: the tap asks each live consumer in turn, a
-/// swallowing one first, and a listen-only one hears every event
-/// in its mask, swallowed or not.
-enum KeyboardTapConsumer: CaseIterable, Hashable, Sendable {
-    /// Key sequences (#1871): key-down, swallowing a leader and every
-    /// key while one is open, which outranks a sided chord; a
-    /// mouse-down closes an open one.
-    case sequences
-    /// Sided chords (#2601): key-down, swallowing a match.
-    case sides
-    /// Modifier taps (#1872): modifier changes, key-down and
-    /// mouse-down, so a key or ⌘-click ends a count; swallows
-    /// nothing.
-    case modifierTaps
-    /// The last key-down's time alone, always live (#3914).
-    case pressStamp
-
-    var mask: CGEventMask {
-        switch self {
-        case .sequences: Self.sequencesMask
-        case .sides: Self.sidesMask
-        case .modifierTaps: Self.modifierTapsMask
-        case .pressStamp: Self.pressStampMask
-        }
-    }
-
-    var swallows: Bool { self == .sequences || self == .sides }
-
-    static let sequencesMask =
-        bit(.keyDown) | bit(.leftMouseDown) | bit(.rightMouseDown)
-        | bit(.otherMouseDown)
-    static let sidesMask = bit(.keyDown)
-    static let modifierTapsMask =
-        bit(.flagsChanged) | bit(.keyDown) | bit(.leftMouseDown)
-        | bit(.rightMouseDown) | bit(.otherMouseDown)
-    static let pressStampMask = bit(.keyDown)
-
-    /// The tap's option for `consumers`: active only while one
-    /// swallows, listen-only otherwise.
-    static func options(_ consumers: Set<Self>) -> CGEventTapOptions {
-        consumers.contains { $0.swallows } ? .defaultTap : .listenOnly
-    }
-
-    /// The mask a tap serving `consumers` is created with.
-    static func union(_ consumers: Set<Self>) -> CGEventMask {
-        consumers.reduce(0) { $0 | $1.mask }
-    }
-
-    private static func bit(_ type: CGEventType) -> CGEventMask {
-        CGEventMask(1) << type.rawValue
-    }
-}
-
 /// What the keybinding manager holds of the keyboard tap — the
 /// seam a test replaces (#565).
 protocol KeyboardTapHandle: AnyObject {
@@ -94,6 +39,10 @@ protocol KeyboardTapHandle: AnyObject {
 final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     typealias Fire = @Sendable (UInt32) -> Void
     typealias Report = @Sendable (String) -> Void
+    /// Builds a tap for its consumers; nil where macOS refuses.
+    typealias Make = (
+        Set<KeyboardTapConsumer>, @escaping Fire, @escaping Report
+    ) -> KeyboardTapHandle?
 
     let consumers: Set<KeyboardTapConsumer>
     /// What every event is stamped on: the detector's flags and an
@@ -101,7 +50,7 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     let clock: Clock
     /// Schedules a single tap's lapse (#3593).
     private let scheduleLapse: Lapse
-    /// Where `.pressStamp` writes: `.shared`, a test's own.
+    /// Where `.pressStamp` writes: the manager's, or a test's own.
     let pressStamp: KeyPressStamp
     private let sideRows = OSAllocatedUnfairLock<[SideTapRow]>(
         initialState: []
@@ -131,7 +80,7 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
         report: @escaping Report,
         clock: @escaping Clock,
         scheduleLapse: @escaping Lapse,
-        pressStamp: KeyPressStamp = .shared
+        pressStamp: KeyPressStamp
     ) {
         self.consumers = consumers
         self.fire = fire
@@ -172,14 +121,16 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     static func live(
         consumers: Set<KeyboardTapConsumer>,
         fire: @escaping Fire,
-        report: @escaping Report
+        report: @escaping Report,
+        pressStamp: KeyPressStamp
     ) -> KeyboardTapHandle? {
         let tap = KeyboardTap(
             consumers: consumers,
             fire: fire,
             report: report,
             clock: liveClock,
-            scheduleLapse: liveLapse
+            scheduleLapse: liveLapse,
+            pressStamp: pressStamp
         )
         return tap.start() ? tap : nil
     }
@@ -278,7 +229,13 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
             case .modifierTaps:
                 if let input = tapInput(type, event) { route(input) }
             case .pressStamp:
-                if type == .keyDown { pressStamp.note(clock()) }
+                // A held key's repeats are no new press.
+                if type == .keyDown,
+                    event.getIntegerValueField(.keyboardEventAutorepeat)
+                        == 0
+                {
+                    pressStamp.note(clock())
+                }
             }
         }
         return swallowed ? nil : pass

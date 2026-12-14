@@ -60,6 +60,27 @@ struct KeySequenceTapTests {
         )
     }
 
+    @Test("a rowless refusal still lets a later sequence ask")
+    func rowlessRefusalLatchesNothing() throws {
+        let (manager, _) = rig()
+        var asked: [Set<KeyboardTapConsumer>] = []
+        manager.makeKeyboardTap = { consumers, _, _ in
+            asked.append(consumers)
+            return nil
+        }
+        manager.bind(try #require(KeyCombo.parse("cmd+h")), ref: 1)
+        #expect(asked.last == [.pressStamp])
+        // No row wanted it, so the refusal shows nothing and fails
+        // no shortcut.
+        #expect(manager.sideTapStatus == .off)
+        #expect(manager.activationFailures.isEmpty)
+        manager.retryKeyboardTap()
+        #expect(manager.sideTapStatus == .off)
+        #expect(manager.activationFailures.isEmpty)
+        manager.defineSequence(try sequence("ctrl+alt+space"), in: "default")
+        #expect(asked.last == [.sequences, .pressStamp])
+    }
+
     @Test("a defined sequence reaches the tap, its leader not Carbon")
     func reachesTheTap() throws {
         let (manager, taps) = rig()

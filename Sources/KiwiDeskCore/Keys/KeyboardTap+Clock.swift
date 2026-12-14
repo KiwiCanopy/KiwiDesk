@@ -22,9 +22,9 @@ extension KeyboardTap {
         )
     }
 
-    /// Seconds since the live tap's last key-down, on its clock;
-    /// nil before one (#3914).
-    static func lastKeyPressAge() -> TimeInterval? {
-        KeyPressStamp.shared.age(now: liveClock())
+    /// `stamp`'s last key-down, read on the live tap's clock
+    /// (#3914).
+    static func reading(of stamp: KeyPressStamp) -> KeyPressStamp.Reading? {
+        stamp.reading(now: liveClock())
     }
 }

@@ -24,15 +24,17 @@ struct PressedActivation {
     /// activation (#3914), Spotlight's Return 0.35 s (#1599).
     static let keyGrace: TimeInterval = 0.5
 
-    /// Seconds since the last key press, nil for none — the
-    /// keyboard tap's `KeyPressStamp`, wired at boot; unwired, no
-    /// key was pressed.
-    var keyPressAge: @MainActor () -> TimeInterval? = { nil }
+    /// The last key press, nil for none — the keyboard tap's
+    /// stamp, wired at boot (`KeyPressStampWiringTests`); unwired,
+    /// no key was pressed.
+    var lastKeyPress: @MainActor () -> KeyPressStamp.Reading? = {
+        nil
+    }
 
     /// A press no activation has claimed yet.
     private var press: Date?
-    /// The last key press an activation has spent.
-    private var spentKey: Date?
+    /// The stamp of the last key press an activation has spent.
+    private var spentKey: TimeInterval?
     /// The app the last bound press activated.
     private var picked: Pick?
 
@@ -62,16 +64,13 @@ struct PressedActivation {
     }
 
     /// The last key press, where no activation has spent it yet;
-    /// spends it. The stamp is read as an age, so the same press
-    /// may read a few microseconds apart across activations.
+    /// spends it.
     private mutating func freshKeyPress(now: Date) -> Date? {
-        guard let age = keyPressAge() else { return nil }
-        let at = now.addingTimeInterval(-age)
-        if let spent = spentKey, at.timeIntervalSince(spent) < 0.005 {
+        guard let key = lastKeyPress(), key.at != spentKey else {
             return nil
         }
-        spentKey = at
-        return at
+        spentKey = key.at
+        return now.addingTimeInterval(-key.age)
     }
 
     /// The press's pick, while `now` is inside the placement echo

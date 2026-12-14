@@ -65,8 +65,13 @@ private func makeFixture() -> (
     )
     core.state.workspaces.focus(other, in: space)
     let keys = KeyClock()
-    core.pressedActivation.keyPressAge = { [unowned core] in
-        keys.pressedAt.map { core.wallClock().timeIntervalSince($0) }
+    core.pressedActivation.lastKeyPress = { [unowned core] in
+        keys.pressedAt.map {
+            KeyPressStamp.Reading(
+                at: $0.timeIntervalSince1970,
+                age: core.wallClock().timeIntervalSince($0)
+            )
+        }
     }
     return (core, target, other, keys)
 }
@@ -148,7 +153,13 @@ struct KeyPressActivationBounceTests {
     }
 
     @Test("An activation past the key grace is no pick")
-    func staleKeyIsNoPick() {
+    func staleKeyIsNoPick() throws {
+        // Inside the echo window, so a red here is the grace, never
+        // the placement expiring; the grace covers Spotlight's 0.35 s.
+        try #require(
+            PressedActivation.keyGrace + 0.3 < PlacementLedger.echoWindow
+        )
+        #expect(PressedActivation.keyGrace >= 0.35)
         let (core, target, other, keys) = makeFixture()
         advance(core, by: 0.2)
         pressKey(core, keys)
@@ -169,7 +180,14 @@ struct PressedActivationKeyTests {
         -> PressedActivation
     {
         var record = PressedActivation()
-        record.keyPressAge = { keyAt.map { now().timeIntervalSince($0) } }
+        record.lastKeyPress = {
+            keyAt.map {
+                KeyPressStamp.Reading(
+                    at: $0.timeIntervalSince1970,
+                    age: now().timeIntervalSince($0)
+                )
+            }
+        }
         return record
     }
 
@@ -221,7 +239,18 @@ struct KeyPressStampTapTests {
             CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true)
         )
         #expect(!tap.handledForTesting(.keyDown, down))
-        #expect(tap.pressStamp.age(now: 5.25) == 0.25)
+        #expect(tap.pressStamp.reading(now: 5.25)?.age == 0.25)
+    }
+
+    @Test("A held key's repeats stamp nothing")
+    func repeatsDoNotStamp() throws {
+        let tap = tap(at: 5)
+        let held = try #require(
+            CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true)
+        )
+        held.setIntegerValueField(.keyboardEventAutorepeat, value: 1)
+        #expect(!tap.handledForTesting(.keyDown, held))
+        #expect(tap.pressStamp.reading(now: 6) == nil)
     }
 
     @Test("A key-up or modifier change stamps nothing")
@@ -232,7 +261,7 @@ struct KeyPressStampTapTests {
         )
         #expect(!tap.handledForTesting(.keyUp, up))
         #expect(!tap.handledForTesting(.flagsChanged, up))
-        #expect(tap.pressStamp.age(now: 6) == nil)
+        #expect(tap.pressStamp.reading(now: 6) == nil)
     }
 
     @Test("The stamp is listen-only on key-down alone")

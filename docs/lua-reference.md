@@ -1888,6 +1888,14 @@ this says: while one is defined, KiwiDesk reads key presses and
 clicks, takes its leader and, while a sequence is open, every key
 press but macOS's own shortcuts, and acts on nothing else.
 
+:::unreleased
+KiwiDesk also notes the time of the last key press, always, so that
+a ⌘Tab right after it moved a window is not taken for the app
+focusing itself ([accepted limitations](accepted-limitations.md)).
+It keeps that one time, never which key, and needs Accessibility
+alone.
+:::
+
 The GUI twin is **Tell left and right modifiers apart** in
 **Shortcuts ▸ Built-in ▸ Modifier keys**. Like
 [`set_hyper_key`](#set_hyper_key), the setting is app-wide, stored

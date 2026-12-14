@@ -141,16 +141,17 @@ public final class KeybindingManager {
             if sideTapStatus != oldValue { onSideTapStatusChange() }
         }
     }
-    /// Builds the keyboard tap for its consumers. Live in
-    /// production; `makeTestCore` pins one that touches nothing.
-    var makeKeyboardTap:
-        (
-            Set<KeyboardTapConsumer>,
-            @escaping KeyboardTap.Fire,
-            @escaping KeyboardTap.Report
-        ) -> KeyboardTapHandle? = {
-            KeyboardTap.live(consumers: $0, fire: $1, report: $2)
-        }
+    /// The live tap's key-press stamp (#3914), kept across rebuilds.
+    let keyPressStamp = KeyPressStamp()
+    /// Builds the keyboard tap: live here, inert in `makeTestCore`.
+    lazy var makeKeyboardTap: KeyboardTap.Make = { [keyPressStamp] in
+        KeyboardTap.live(
+            consumers: $0,
+            fire: $1,
+            report: $2,
+            pressStamp: keyPressStamp
+        )
+    }
     private var suspended = false
     /// The taps the keyboard tap holds (#1229);
     /// `KiwiCore.ownKeyWindowDidChange` is its one writer.

@@ -15083,8 +15083,15 @@ no allocation per event. Mouse presses are not stamped there:
 `stampLeftClick` already feeds the bounce, and a press one of
 KiwiDesk's bars absorbed binds nothing (#3905), which a tap-side
 mouse stamp could not tell. The tap still asks for Accessibility
-alone, and a refused tap is asked again where it always was. The
-measured cost is in #3914's pull request.
+alone, and a refused tap is asked again where it always was. A
+held key's repeats stamp nothing. While macOS's Secure Event Input
+is on, as in a password field, no tap hears a key, so a ⌘Tab out
+of such a field is still bounced. It retires with it #2601's "a
+default install … sees no keystroke", #3167's "a default install
+runs no keyboard tap", and "clearing every tap stops it" above: a
+default install now runs the tap, listen-only, and clearing every
+binding leaves it stamping. The measured cost is in #3914's pull
+request.
 :::
 
 Because the reader cannot keep macOS from answering a gesture too, a

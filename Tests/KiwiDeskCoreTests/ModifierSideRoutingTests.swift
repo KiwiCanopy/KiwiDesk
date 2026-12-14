@@ -100,8 +100,8 @@ struct ModifierSideRoutingTests {
         #expect(manager.sideTapStatus == .running)
     }
 
-    @Test("on with no sided row: no tap")
-    func onWithoutSidesHasNoTap() throws {
+    @Test("on with no sided row: the stamp tap alone")
+    func onWithoutSidesStampsOnly() throws {
         let (manager, registrar, tap) = rig()
         manager.bind(try combo("cmd+h"), ref: 1)
         manager.modifierSides = true
@@ -141,19 +141,20 @@ struct ModifierSideRoutingTests {
         manager.bind(try combo("rcmd+h"), ref: 2)
         manager.bind(try combo("cmd+j"), ref: 3)
         #expect(manager.sideTapStatus == .refused)
-        // The rowless press-stamp tap asked first (#3914); the
-        // switch moving asked again, and the refusal then held.
-        #expect(asked == 2)
+        // Each rowless arming asks and latches nothing (#3914): the
+        // bind, then the switch; the sided row asks, and that
+        // refusal holds.
+        #expect(asked == 3)
         #expect(changes >= 1)
         // cmd+h and cmd+j on Carbon; rcmd+h collapses and fails.
         #expect(registrar.live.count == 2)
         #expect(manager.activationFailures == [try combo("rcmd+h")])
         manager.modifierSides = false
         manager.modifierSides = true
-        #expect(asked == 4)
+        #expect(asked == 5)
         // The grant's door asks again too, and only after a refusal.
         manager.retryKeyboardTap()
-        #expect(asked == 5)
+        #expect(asked == 6)
         var live: FakeKeyboardTap?
         manager.makeKeyboardTap = { consumers, fire, _ in
             let tap = FakeKeyboardTap(consumers, fire)

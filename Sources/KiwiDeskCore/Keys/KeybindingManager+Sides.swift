@@ -59,7 +59,7 @@ extension KeybindingManager {
         // Rows decide the status; `.pressStamp` always rides along,
         // so the tap runs with no row (#3914, owner 2026-12-14).
         let rowConsumers = rows.consumers
-        let wanted = rowConsumers.union([.pressStamp])
+        let wanted = rowConsumers.union(KeyboardTapConsumer.alwaysLive)
         guard !keyboardTapRefused else {
             tapBindings = [:]
             dropKeyboardTap()
@@ -89,7 +89,8 @@ extension KeybindingManager {
             )
         }
         guard let keyboardTap else {
-            keyboardTapRefused = true
+            // A rowless refusal latches nothing: the next row asks.
+            if !rowConsumers.isEmpty { keyboardTapRefused = true }
             tapBindings = [:]
             sideTapStatus = rowConsumers.isEmpty ? .off : .refused
             return rowConsumers.isEmpty
@@ -128,6 +129,11 @@ extension KeybindingManager {
         if nextTapID >= KeyboardTap.leaderBase { nextTapID = 1 }
         tapBindings[nextTapID] = LiveBinding(ref: ref, combo: combo)
         return nextTapID
+    }
+
+    /// The last key press the tap stamped, nil before one (#3914).
+    func lastKeyPress() -> KeyPressStamp.Reading? {
+        KeyboardTap.reading(of: keyPressStamp)
     }
 
     /// Asks macOS for the tap again — at `KiwiCore.start()`, the

@@ -206,11 +206,15 @@ editing here:
   constant; the tap is created with the union of the live
   consumers' masks, active only while a live consumer swallows and
   listen-only otherwise, and rebuilt when the set of live
-  consumers changes. `.pressStamp` is always live, so the tap
-  runs with no row (#3914, owner 2026-12-14): it stamps only the
-  last key-down's time, into `KeyPressStamp`, on the tap's thread
-  with no allocation and no key code, and a new always-live
-  consumer owes the same ruling. The cases are
+  consumers changes. `.pressStamp` is always live
+  (`KeyboardTapConsumer.alwaysLive`), so the tap runs with no row
+  (#3914, owner 2026-12-14): it stamps only the last fresh
+  key-down's time, no repeat, into the manager's one
+  `KeyPressStamp`, on the tap's thread with no allocation and no
+  key code; boot reads that same stamp
+  (`KeyPressStampWiringTests`, `KeyPressStampTapTests`). A
+  rowless refusal latches nothing, so a later row asks again. A
+  new always-live consumer owes the same ruling. The cases are
   declared in precedence order and the callback asks each live
   one in turn: a swallowing consumer decides the event, and a
   listen-only one hears every event in its mask, swallowed or not
@@ -218,8 +222,9 @@ editing here:
   `KeyboardTapRoutingTests`). Obligations:
   - **No row, no consumer, save `.pressStamp`.** Every consumer's
     rows reach the tap through the one `KeyboardTapRows` value
-    and its `setRows` door, and the live consumers are read off its non-empty
-    fields, so a new consumer adds a field there. Which row goes
+    and its `setRows` door; the row consumers are read off its
+    non-empty fields, the manager's arming adding `.pressStamp`
+    beside them, so a new consumer adds a field there. Which row goes
     to which consumer is `KeyboardTapArming`'s, read by the
     manager's arming and by the conflict readers through the one
     `KeybindingConflicts.tapArming` (`sideReach`, `pressPath`); the
@@ -231,7 +236,7 @@ editing here:
     #3761), which the conflict readers therefore do not see; no
     scan holds that, so it is
     review's (#3278; `KeyboardTapArmingTests` ▸ `sortsRows`,
-    `ModifierSideRoutingTests` ▸ `onWithoutSidesHasNoTap`,
+    `ModifierSideRoutingTests` ▸ `onWithoutSidesStampsOnly`,
     `KeyboardTapRoutingTests` ▸ `noTapRowNoConsumer`,
     `rowsNameConsumers`).
   - **`.sequences` decides an open key sequence on the tap's

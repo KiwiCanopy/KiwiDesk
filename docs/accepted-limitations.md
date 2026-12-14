@@ -125,14 +125,16 @@ next app to come forward within a second honored.
 
 :::unreleased
 A key press counts the same way
-([#3914](https://github.com/KiwiCanopy/KiwiDesk/issues/3914)): a
-⌘Tab, or any other key that brings an app forward, within half a
-second after KiwiDesk moved that app's window is honored. The key
-that moved the window does not count, so an app that focuses
-itself after a focus move is still bounced. The cost: an app that
-takes the focus within half a second of a key you typed after its
-window moved is honored, and a ⌘Tab whose app switcher you hold
-open longer than half a second after the last Tab is still bounced.
+([#3914](https://github.com/KiwiCanopy/KiwiDesk/issues/3914)): when
+you press ⌘Tab, or any other key that brings an app forward within
+half a second, after KiwiDesk moved that app's window, the app's
+focus is honored. The key that moved the window does not count, so
+an app that focuses itself after a focus move is still bounced. The
+cost: an app that takes the focus within half a second of a key you
+typed after its window moved is honored, and a ⌘Tab whose app
+switcher you hold open longer than half a second after the last Tab
+is still bounced, as is a ⌘Tab out of a password field, whose keys
+macOS hides from every app.
 :::
 
 Each BSP split keeps its own ratio
