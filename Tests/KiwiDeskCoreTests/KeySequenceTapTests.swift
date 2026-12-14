@@ -65,7 +65,7 @@ struct KeySequenceTapTests {
         let (manager, taps) = rig()
         manager.defineSequence(try sequence("ctrl+alt+space"), in: "default")
         let tap = try #require(taps().last)
-        #expect(tap.consumers == [.sequences])
+        #expect(tap.consumers == [.sequences, .pressStamp])
         #expect(tap.sequences.map(\.stored) == ["ctrl+alt+space"])
         #expect(manager.activeBindings.isEmpty)
     }
@@ -111,7 +111,9 @@ struct KeySequenceTapTests {
         let (manager, taps) = rig()
         manager.defineSequence(try sequence("cmd+cmd"), in: "default")
         let tap = try #require(taps().last)
-        #expect(tap.consumers == [.sequences, .modifierTaps])
+        #expect(
+            tap.consumers == [.sequences, .modifierTaps, .pressStamp]
+        )
         #expect(tap.tapRows.map(\.id) == [KeyboardTap.leaderID(0)])
     }
 

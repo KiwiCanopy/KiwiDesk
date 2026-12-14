@@ -101,11 +101,12 @@ struct KiwiHubFollowChordTests {
         var reading: OwnKeyWindowReading? = Self.hub(.windows)
         core.eventLoop.ownKeyWindow = { reading }
         core.ownKeyWindowDidChange()
-        #expect(made.isEmpty)
+        // Only the press stamp (#3914) until the Desktops side.
+        #expect(made.allSatisfy { $0.consumers == [.pressStamp] })
         reading = Self.hub(.desktops)
         core.kiwiHubSideDidChange()
         let tap = made.last
-        #expect(tap?.consumers == [.sides])
+        #expect(tap?.consumers == [.sides, .pressStamp])
         #expect(
             tap?.rows == [
                 SideTapRow(

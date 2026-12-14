@@ -177,7 +177,7 @@ struct PressedActivationTests {
         record.notePress(at: start, absorbed: false)
         record.noteActivation(of: 7, now: start + 0.3)
         record.noteActivation(of: 8, now: start + 0.4)
-        #expect(record.pick(now: start + 0.5) == 7)
+        #expect(record.pick(now: start + 0.5)?.pid == 7)
     }
 
     @Test("A press a bar absorbed binds nothing")

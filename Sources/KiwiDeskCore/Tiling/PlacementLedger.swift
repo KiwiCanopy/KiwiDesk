@@ -137,6 +137,17 @@ struct PlacementLedger {
         return entry.target
     }
 
+    /// Seconds since KiwiDesk placed `id` or stepped off it, while
+    /// its entry is live: a key press younger than this came after
+    /// the placement (#3914). A renewal does not restart it.
+    func placedAge(_ id: WindowID) -> TimeInterval? {
+        let now = clock()
+        guard let entry = entries[id],
+            now - entry.stamped < Self.echoWindow
+        else { return nil }
+        return now - entry.placed
+    }
+
     /// Empties the ledger and keeps its clock — a test's reset,
     /// which a fresh ledger would take off the frozen clock.
     mutating func forgetAll() {

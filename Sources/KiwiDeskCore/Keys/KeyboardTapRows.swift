@@ -50,6 +50,7 @@ struct KeyboardTapRows: Equatable, Sendable {
     static let empty = KeyboardTapRows()
 
     /// The consumers these rows make live: one per non-empty field.
+    /// `.pressStamp` has no rows and is never among them.
     var consumers: Set<KeyboardTapConsumer> {
         Set(
             KeyboardTapConsumer.allCases.filter {
@@ -57,6 +58,8 @@ struct KeyboardTapRows: Equatable, Sendable {
                 case .sequences: !sequences.isEmpty
                 case .sides: !sides.isEmpty
                 case .modifierTaps: !taps.isEmpty
+                // Rowless: the manager's arming adds it (#3914).
+                case .pressStamp: false
                 }
             }
         )

@@ -21,10 +21,10 @@ public enum SideTapStatus: Equatable, Sendable {
 /// or leader names move to the tap while the switch is on (#2601),
 /// and every modifier tap rides it (#1872).
 extension KeybindingManager {
-    /// Hands the keyboard tap its rows per consumer, building it for
-    /// the first consumer, rebuilding it when the set of consumers
-    /// changes and stopping it with the last, so no row means no
-    /// tap. False where rows wanted a tap macOS refused.
+    /// Hands the keyboard tap its rows per consumer, building it
+    /// with `.pressStamp` and rebuilding it when the set of
+    /// consumers changes. False where rows wanted a tap macOS
+    /// refused.
     func armKeyboardTap(
         _ arming: KeyboardTapArming<Int32, KeySequence>
     ) -> Bool {
@@ -56,17 +56,15 @@ extension KeybindingManager {
             sequenceScrollKeys: sequenceScrollKeys,
             sequenceGeneration: sequenceGeneration
         )
-        let wanted = rows.consumers
-        guard !wanted.isEmpty else {
-            dropKeyboardTap()
-            sideTapStatus = .off
-            return true
-        }
+        // Rows decide the status; `.pressStamp` always rides along,
+        // so the tap runs with no row (#3914, owner 2026-12-14).
+        let rowConsumers = rows.consumers
+        let wanted = rowConsumers.union([.pressStamp])
         guard !keyboardTapRefused else {
             tapBindings = [:]
             dropKeyboardTap()
-            sideTapStatus = .refused
-            return false
+            sideTapStatus = rowConsumers.isEmpty ? .off : .refused
+            return rowConsumers.isEmpty
         }
         if keyboardTap?.consumers != wanted {
             dropKeyboardTap()
@@ -93,11 +91,11 @@ extension KeybindingManager {
         guard let keyboardTap else {
             keyboardTapRefused = true
             tapBindings = [:]
-            sideTapStatus = .refused
-            return false
+            sideTapStatus = rowConsumers.isEmpty ? .off : .refused
+            return rowConsumers.isEmpty
         }
         keyboardTap.setRows(rows)
-        sideTapStatus = .running
+        sideTapStatus = rowConsumers.isEmpty ? .off : .running
         return true
     }
 

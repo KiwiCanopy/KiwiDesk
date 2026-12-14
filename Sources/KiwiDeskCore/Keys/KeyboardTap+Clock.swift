@@ -21,4 +21,10 @@ extension KeyboardTap {
             execute: work
         )
     }
+
+    /// Seconds since the live tap's last key-down, on its clock;
+    /// nil before one (#3914).
+    static func lastKeyPressAge() -> TimeInterval? {
+        KeyPressStamp.shared.age(now: liveClock())
+    }
 }

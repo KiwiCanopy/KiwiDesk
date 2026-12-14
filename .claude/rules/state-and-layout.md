@@ -2004,8 +2004,14 @@ editing here:
   FIRST activation within `LaunchFollowIntent.pressGrace`, and a
   press a bar absorbed binds nothing (`PressedActivationBounceTests`,
   `PressedActivationBarTests`); the activation's pid names the app
-  through `EventLoop.names(_:appOf:)`, never a bare compare. Feed
-  it from `stampLeftClick` and `noteAppActivation` alone: a new
+  through `EventLoop.names(_:appOf:)`, never a bare compare. A key
+  press binds the same way within `keyGrace`, read through its
+  `keyPressAge` seam over the keyboard tap's `KeyPressStamp`, and
+  is honored only where it came after the window's placement
+  (`placedAge`), so the key that panned the row never excuses a
+  self-focus (#3914, `KeyPressActivationBounceTests`). Feed
+  it from `stampLeftClick`, `noteAppActivation` and that seam
+  alone: a new
   press or activation door feeds that record rather than a second
   one, which is review's, since nothing counts its writers. A
   report the focus command already INTENDED is never bounced —

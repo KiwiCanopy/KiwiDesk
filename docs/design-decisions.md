@@ -3228,6 +3228,29 @@ so an app that grabs the focus within it is honored; the commonest
 such press is a click inside the app already in front.
 (`PressedActivationBounceTests`, `PressedActivationBarTests`)
 
+:::unreleased
+**A key press after the placement is provenance too (#3914).** A
+⌘Tab right after a focus move in a scrolling Space was bounced: the
+pan had just moved the window ⌘Tab chose, and its report carries no
+click. The keyboard tap therefore stamps the time of each key-down
+(the #2601 amendment), and an activation within `keyGrace`
+(0.5 s) of a key press binds that press as a click binds a Dock
+press, once, for the first app to come forward. The measured ⌘Tab
+put the Tab key-down 82–214 ms before the release that activates.
+The press counts only where it came after the window's placement
+(`PlacementLedger.placedAge`): the focus key that panned the row is
+older than the pan, so the Android Emulator's self-focus 0.7–1.5 s
+after a pan finds no press younger than its placement and is still
+bounced. A left press outranks a key press. Reading the key time
+from `CGEventSource` instead was measured and rejected: its reading
+falls on a 0.5 s grid, so a ⌘Tab's key read as seconds old.
+The trade: an app that grabs the focus within 0.5 s of a keystroke
+typed after its window moved is honored, and a ⌘Tab whose switcher
+is held open more than 0.5 s after the last Tab is still bounced.
+(`KeyPressActivationBounceTests`, `PressedActivationKeyTests`,
+`KeyPressStampTapTests`)
+:::
+
 State stays on the intended window and it is re-asserted with a
 direct, unstamped raise — the #465 sibling-distrust shape. The
 state-only ruling of the raise-echo revert above does not reach
@@ -15044,6 +15067,25 @@ different ground:
   trade, accepted over asking a user to turn macOS's own gestures
   off. The callback reads that count as a lock-guarded number the
   reader writes, never a main-actor value.
+
+:::unreleased
+**Amended (#3914, owner 2026-12-14): the keyboard tap always runs,
+to stamp the last key press.** "No binding, no reader" is retired
+for one reading: the time of the last key-down, which the
+placement bounce needs to tell a ⌘Tab from an app focusing itself
+(the #1161 entry's #3914 paragraph). The owner's condition is that
+it costs nothing measurable. So the stamp is a consumer of the one
+tap, `.pressStamp`, whose mask is key-down alone; the tap stays
+listen-only unless a sided shortcut or a key sequence also needs
+it, so no key is held back. On the tap's own thread it stores one
+number behind a lock: no key code, no flags, no main-actor hop and
+no allocation per event. Mouse presses are not stamped there:
+`stampLeftClick` already feeds the bounce, and a press one of
+KiwiDesk's bars absorbed binds nothing (#3905), which a tap-side
+mouse stamp could not tell. The tap still asks for Accessibility
+alone, and a refused tap is asked again where it always was. The
+measured cost is in #3914's pull request.
+:::
 
 Because the reader cannot keep macOS from answering a gesture too, a
 gesture macOS owns and the tap cannot take does not fire: KiwiDesk

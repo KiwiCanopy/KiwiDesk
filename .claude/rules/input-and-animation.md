@@ -206,15 +206,19 @@ editing here:
   constant; the tap is created with the union of the live
   consumers' masks, active only while a live consumer swallows and
   listen-only otherwise, and rebuilt when the set of live
-  consumers changes; no live consumer, no tap. The cases are
+  consumers changes. `.pressStamp` is always live, so the tap
+  runs with no row (#3914, owner 2026-12-14): it stamps only the
+  last key-down's time, into `KeyPressStamp`, on the tap's thread
+  with no allocation and no key code, and a new always-live
+  consumer owes the same ruling. The cases are
   declared in precedence order and the callback asks each live
   one in turn: a swallowing consumer decides the event, and a
   listen-only one hears every event in its mask, swallowed or not
   (`ScrollTapSeamTests` ▸ `oneTapPerFile`, `consumerMasks`;
   `KeyboardTapRoutingTests`). Obligations:
-  - **No row, no consumer.** Every consumer's rows reach the tap
-    through the one `KeyboardTapRows` value and its `setRows`
-    door, and the live consumers are read off its non-empty
+  - **No row, no consumer, save `.pressStamp`.** Every consumer's
+    rows reach the tap through the one `KeyboardTapRows` value
+    and its `setRows` door, and the live consumers are read off its non-empty
     fields, so a new consumer adds a field there. Which row goes
     to which consumer is `KeyboardTapArming`'s, read by the
     manager's arming and by the conflict readers through the one

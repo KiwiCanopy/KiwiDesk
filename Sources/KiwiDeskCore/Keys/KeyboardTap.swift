@@ -17,16 +17,19 @@ enum KeyboardTapConsumer: CaseIterable, Hashable, Sendable {
     /// mouse-down, so a key or ⌘-click ends a count; swallows
     /// nothing.
     case modifierTaps
+    /// The last key-down's time alone, always live (#3914).
+    case pressStamp
 
     var mask: CGEventMask {
         switch self {
         case .sequences: Self.sequencesMask
         case .sides: Self.sidesMask
         case .modifierTaps: Self.modifierTapsMask
+        case .pressStamp: Self.pressStampMask
         }
     }
 
-    var swallows: Bool { self != .modifierTaps }
+    var swallows: Bool { self == .sequences || self == .sides }
 
     static let sequencesMask =
         bit(.keyDown) | bit(.leftMouseDown) | bit(.rightMouseDown)
@@ -35,6 +38,7 @@ enum KeyboardTapConsumer: CaseIterable, Hashable, Sendable {
     static let modifierTapsMask =
         bit(.flagsChanged) | bit(.keyDown) | bit(.leftMouseDown)
         | bit(.rightMouseDown) | bit(.otherMouseDown)
+    static let pressStampMask = bit(.keyDown)
 
     /// The tap's option for `consumers`: active only while one
     /// swallows, listen-only otherwise.
@@ -76,8 +80,7 @@ protocol KeyboardTapHandle: AnyObject {
     func setSequenceScrollKeys(_ keys: KiwiHubKeys)
 }
 
-/// The one keyboard event tap (#2601, #1872, #1871), run only
-/// while a consumer has rows.
+/// The one keyboard event tap (#2601, #1872, #1871, #3914).
 ///
 /// ACTIVE while a swallowing consumer is live — `.sequences` or
 /// `.sides` — so a press one answers is swallowed rather than
@@ -98,6 +101,8 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     let clock: Clock
     /// Schedules a single tap's lapse (#3593).
     private let scheduleLapse: Lapse
+    /// Where `.pressStamp` writes: `.shared`, a test's own.
+    let pressStamp: KeyPressStamp
     private let sideRows = OSAllocatedUnfairLock<[SideTapRow]>(
         initialState: []
     )
@@ -125,13 +130,15 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
         fire: @escaping Fire,
         report: @escaping Report,
         clock: @escaping Clock,
-        scheduleLapse: @escaping Lapse
+        scheduleLapse: @escaping Lapse,
+        pressStamp: KeyPressStamp = .shared
     ) {
         self.consumers = consumers
         self.fire = fire
         self.report = report
         self.clock = clock
         self.scheduleLapse = scheduleLapse
+        self.pressStamp = pressStamp
     }
 
     #if DEBUG
@@ -149,7 +156,8 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
                 fire: fire,
                 report: { _ in },
                 clock: clock,
-                scheduleLapse: scheduleLapse
+                scheduleLapse: scheduleLapse,
+                pressStamp: KeyPressStamp()
             )
         }
         /// Tests only: the callback's body, true where it swallowed
@@ -269,6 +277,8 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
                 }
             case .modifierTaps:
                 if let input = tapInput(type, event) { route(input) }
+            case .pressStamp:
+                if type == .keyDown { pressStamp.note(clock()) }
             }
         }
         return swallowed ? nil : pass

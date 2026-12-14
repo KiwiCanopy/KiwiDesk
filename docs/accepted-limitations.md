@@ -123,6 +123,18 @@ press, is still bounced. The cost: a press that brings no app
 forward, such as a click inside the app already in front, leaves the
 next app to come forward within a second honored.
 
+:::unreleased
+A key press counts the same way
+([#3914](https://github.com/KiwiCanopy/KiwiDesk/issues/3914)): a
+⌘Tab, or any other key that brings an app forward, within half a
+second after KiwiDesk moved that app's window is honored. The key
+that moved the window does not count, so an app that focuses
+itself after a focus move is still bounced. The cost: an app that
+takes the focus within half a second of a key you typed after its
+window moved is honored, and a ⌘Tab whose app switcher you hold
+open longer than half a second after the last Tab is still bounced.
+:::
+
 Each BSP split keeps its own ratio
 ([#3672](https://github.com/KiwiCanopy/KiwiDesk/issues/3672)): the
 inner window of a nested pair grows and shrinks like any other.
