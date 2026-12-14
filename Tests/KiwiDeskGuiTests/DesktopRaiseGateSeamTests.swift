@@ -20,8 +20,8 @@ struct DesktopRaiseGateSeamTests {
     /// The files that may spell the activating raise.
     private static let allowed: Set<String> = [
         "KiwiCore+FocusRaise.swift",
-        "KiwiCore+PlacementBounce.swift",
-        "KiwiCore+FocusEvents.swift",
+        // The distrusts' one re-assert door (#3857).
+        "KiwiCore+RaiseHandBack+Restore.swift",
         "KiwiCore+AccessibilityReturn.swift",
     ]
 

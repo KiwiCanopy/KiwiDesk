@@ -45,9 +45,11 @@ struct DesktopYieldSeamTests {
             in: Self.home,
             under: "Commands"
         )
-        #expect(hooks.contains("let key = newerKey"))
+        #expect(hooks.contains("let record = newerRecord"))
         #expect(
-            hooks.contains("desktopYieldStands(anchor: anchor, key: key)")
+            hooks.contains(
+                "desktopYieldStands(anchor: anchor, record: record)"
+            )
         )
     }
 

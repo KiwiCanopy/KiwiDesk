@@ -161,7 +161,18 @@ struct PlacementBounceSeamTests {
             after: "func reassertAgainstPlacementBounce(",
             in: source
         )
-        #expect(body != nil)
-        #expect(body?.contains("AXHelper.raise(") == true)
+        #expect(body?.contains("reassertOverReport(") == true)
+        let door = SourceScan.declarationBody(
+            after: "func reassertOverReport(",
+            in: SourceScan.stripComments(
+                try String(
+                    contentsOf: Self.core.appendingPathComponent(
+                        "Commands/KiwiCore+RaiseHandBack+Restore.swift"
+                    ),
+                    encoding: .utf8
+                )
+            )
+        )
+        #expect(door?.contains("AXHelper.raise(") == true)
     }
 }

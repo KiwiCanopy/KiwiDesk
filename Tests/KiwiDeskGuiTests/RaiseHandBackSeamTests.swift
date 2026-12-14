@@ -24,6 +24,21 @@ struct RaiseHandBackSeamTests {
         #expect(note.lowerBound < go.lowerBound)
     }
 
+    /// A distrust that writes the trackers and raises beside the door
+    /// can re-assert the anchor without asking for a newer key (#3857).
+    @Test("A distrust puts the focus back through one door")
+    func reassertHasOneDoor() throws {
+        let door = "KiwiCore+RaiseHandBack+Restore.swift"
+        #expect(
+            try files(spelling: "reassertOverReport(") == [
+                door: 1,
+                "KiwiCore+PlacementBounce.swift": 1,
+                "KiwiCore+FocusEvents.swift": 1,
+            ]
+        )
+        #expect(try files(spelling: "refocusTrackers(") == [door: 2])
+    }
+
     /// A third caller brings a closer `closersAsk` does not read.
     @Test("Two closers end a raise sequence")
     func sequenceHasTwoCallers() throws {

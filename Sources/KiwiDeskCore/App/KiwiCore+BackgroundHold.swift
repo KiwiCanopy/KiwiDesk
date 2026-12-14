@@ -55,18 +55,20 @@ extension KiwiCore {
         guard let app = activation.bundleID?.lowercased() else { return }
         launchFollow.holds.noteActivation(app)
         let focus = focusedWindowID
-        let target = focus.map { restoreTarget($0) }
+        let key = newerKey
         let clicked =
             lastLeftClick.map {
                 now.timeIntervalSince($0.at) < LaunchFollowIntent.pressGrace
-                    && $0.reached != focus && $0.reached != target
+                    && $0.reached != focus
+                    && (key == nil || $0.reached != key)
             } ?? false
         let ours = state.windows.all.contains {
             $0.appRef.listKey == app && freshSelfRaise($0.id, now: now)
         }
         // The user took the app, whatever the hold (#3152).
         if clicked || ours { launchFollow.liftQuietSpace(app) }
-        guard let target,
+        guard let focus, launchFollow.holds.opened[app] != nil,
+            case let target = restoreTarget(focus),
             let left = state.windows[target]?.appRef.listKey, left != app,
             launchFollow.holds.claim(app, at: now)
         else { return }

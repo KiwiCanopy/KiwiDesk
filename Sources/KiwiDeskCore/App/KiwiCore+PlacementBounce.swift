@@ -110,26 +110,13 @@ extension KiwiCore {
         placed: CGRect,
         effects: AppliedEffects
     ) -> Bool {
-        let target = restoreTarget(intended, undoing: id)
-        guard !reassertCrossesDesktops(target, against: id) else {
-            return false
-        }
+        guard let target = reassertOverReport(id, intended: intended, effects)
+        else { return false }
         tiler.placements.renew(id)
         onLog(
             "focus: w\(id.raw) placement bounce distrusted; "
                 + "re-asserting w\(target.raw)"
         )
-        refocusTrackers(
-            on: target,
-            intended: intended,
-            undoing: id,
-            effects
-        )
-        if let window = state.windows[target],
-            let element = eventLoop.element(for: target)
-        {
-            AXHelper.raise(element, pid: window.pid)
-        }
         updateBorders()
         updateMarks()
         return true

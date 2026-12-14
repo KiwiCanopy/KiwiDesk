@@ -120,11 +120,12 @@ extension KiwiCore {
     /// on, and the moment its own raises count from.
     func desktopHandOverHooks(app pid: pid_t) -> DesktopKeyHandOver.Hooks {
         let anchor = focusedWindowID
-        let key = newerKey
+        let record = newerRecord
         let began = wallClock()
         return .init(
             standing: { [weak self] in
-                self?.desktopYieldStands(anchor: anchor, key: key) ?? false
+                self?.desktopYieldStands(anchor: anchor, record: record)
+                    ?? false
             },
             raised: { [weak self] front in
                 guard let self else { return false }

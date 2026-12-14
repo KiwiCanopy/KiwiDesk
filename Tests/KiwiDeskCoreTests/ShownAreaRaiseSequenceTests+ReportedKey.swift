@@ -190,14 +190,14 @@ extension ShownAreaRaiseSequenceTests {
         core.desktopYield.focus = { nil }
         core.execute("focus_space", args: [.string("2")])
         let anchor = core.focusedWindowID
-        let key = core.newerKey
-        try #require(key == nil)
+        let record = core.newerRecord
+        try #require(record == nil)
         if reported {
             core.handle(.windowFocused(Self.tile))
             core.deferred.cancel(.focusFollow)
             try #require(core.newerKey == Self.tile)
         }
-        let stands = core.desktopYieldStands(anchor: anchor, key: key)
+        let stands = core.desktopYieldStands(anchor: anchor, record: record)
         #expect(stands == !reported)
     }
 }
@@ -251,11 +251,11 @@ extension ShownAreaRaiseSequenceTests {
     func staleKeyKeepsTheHandOver() throws {
         let core = try makeTabbed(true)
         let anchor = core.focusedWindowID
-        let key = core.newerKey
+        let record = core.newerRecord
         core.state.workspaces.activate(SpaceID(1))
         try #require(core.newerKey == nil)
         try #require(core.focusedWindowID == anchor)
-        #expect(core.desktopYieldStands(anchor: anchor, key: key))
+        #expect(core.desktopYieldStands(anchor: anchor, record: record))
     }
 
     /// A newer key off every shown Desktop is never re-asserted, so

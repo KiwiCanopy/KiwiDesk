@@ -107,38 +107,19 @@ extension KiwiCore {
             siblingRaiseOutranks(id, now: now),
             distrustsSiblingSpace(of: id),
             !recentClickInside(id, now: now),
-            case let siblingTarget = effects.focusBefore.map({
-                restoreTarget($0, undoing: id)
+            case let reasserted = effects.focusBefore.map({
+                reassertOverReport(id, intended: $0, effects)
             }),
-            !reassertCrossesDesktops(siblingTarget, against: id)
+            reasserted != .some(nil)
         {
+            // The app genuinely keyed the sibling (forced activation
+            // resolves to its MRU window, #496); the direct raise is
+            // bounded by the original stamp's ~1 s window.
             onLog(
                 "focus: w\(id.raw) sibling re-report "
                     + "distrusted; re-asserting "
-                    + describe(siblingTarget)
+                    + describe(reasserted ?? nil)
             )
-            if let intended = effects.focusBefore, intended != id,
-                let target = siblingTarget
-            {
-                refocusTrackers(
-                    on: target,
-                    intended: intended,
-                    undoing: id,
-                    effects
-                )
-                // The app genuinely keyed the sibling (forced
-                // activation resolves to its MRU window, #496):
-                // reverting state alone would split state focus
-                // from OS key focus. Re-assert the raise the
-                // app overrode — DIRECT and unstamped, so the
-                // ping-pong is bounded by the original stamp's
-                // ~1 s window instead of renewing itself.
-                if let window = state.windows[target],
-                    let element = eventLoop.element(for: target)
-                {
-                    AXHelper.raise(element, pid: window.pid)
-                }
-            }
             updateBorders()
             updateMarks()
             return

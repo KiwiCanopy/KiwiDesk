@@ -105,7 +105,7 @@ extension KiwiCore {
         let lent =
             (front != nil && front == handOff.lentTo)
             || raised.contains { state.windows[$0]?.pid == front }
-        guard desktopYieldStands(anchor: nil, key: nil),
+        guard desktopYieldStands(anchor: nil, record: nil),
             front == handOff.front || lent
         else { return }
         if handOff.yields {

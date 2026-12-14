@@ -1781,11 +1781,14 @@ editing here:
   `bounceKeepsTheReport`, `siblingKeepsTheReport`,
   `backgroundReportKeepsTheReport`, `backgroundActivationKeepsTheReport`,
   `emptySwitchKeepsTheReport`, `liveHandOverStopsAtTheReport`;
-  `DesktopYieldSeamTests` ▸ `handOverAsksTheReport`). The #958 and
-  #1532 returns keep their own target until a device run shows a
-  newer key undone through them, and a new door that puts a focus
-  back takes `restoreTarget`, which is review's, since nothing scans
-  for one. Bring an app
+  `DesktopYieldSeamTests` ▸ `handOverAsksTheReport`). A distrust
+  puts the focus back through the one `reassertOverReport`
+  (`RaiseHandBackSeamTests` ▸ `reassertHasOneDoor`); a hand-back
+  that is no distrust takes `restoreTarget`, which is review's. The
+  #958 and #1532 returns end at any later report, so a newer key
+  can be undone through them only where it was recorded before
+  their arm: an arm that names the window to return reads
+  `restoreTarget` at the arm, never at the payment. Bring an app
   forward without a window raise through `activateApp`, reopen one
   through `reopenApp`, or record it
   with `noteOwnActivation`, or its late landing reads as the user's

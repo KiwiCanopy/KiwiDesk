@@ -19,11 +19,37 @@ extension KiwiCore {
         return key
     }
 
+    /// Re-asserts `restoreTarget` over `id`'s report: the trackers, then
+    /// a DIRECT, unstamped raise, since the app took key focus and no
+    /// sequence's closing re-assert will. Answers the window
+    /// re-asserted, `intended` untouched where it is the report, or nil
+    /// — nothing done, the report honored — where the raise would
+    /// switch Desktops (#1345). The one door a distrust puts the focus
+    /// back through (#3857).
+    func reassertOverReport(
+        _ id: WindowID,
+        intended: WindowID,
+        _ effects: AppliedEffects
+    ) -> WindowID? {
+        guard intended != id else { return intended }
+        let target = restoreTarget(intended, undoing: id)
+        guard !reassertCrossesDesktops(target, against: id) else {
+            return nil
+        }
+        refocusTrackers(on: target, intended: intended, undoing: id, effects)
+        if let window = state.windows[target],
+            let element = eventLoop.element(for: target)
+        {
+            AXHelper.raise(element, pid: window.pid)
+        }
+        return target
+    }
+
     /// The trackers for a re-assert of `target` over `id`'s report.
     /// The anchor takes a focus write; a newer key undoes the report
     /// in whichever Space took it and names `target` the key, uncounted,
     /// so its record and its follow stand.
-    func refocusTrackers(
+    private func refocusTrackers(
         on target: WindowID,
         intended: WindowID,
         undoing id: WindowID,
@@ -50,15 +76,22 @@ extension KiwiCore {
 }
 
 extension KiwiCore {
+    /// The newer-key record while it stands, nil once stale.
+    var newerRecord: RaiseHandBack.NewerKey? {
+        newerKey == nil ? nil : raiseHandBack.newerKey
+    }
+
     /// Whether a desktop hand-over begun with `anchor` focused and
-    /// `key` recorded still stands. A report macOS sent since, even
-    /// for the app already in front, is the user's pick (#3857); a
-    /// record that only went stale picks nothing.
+    /// `record` standing still stands. A report macOS sent since, even
+    /// for the app already in front or a re-pick of the same window,
+    /// is the user's pick (#3857); a record that only went stale picks
+    /// nothing.
     func desktopYieldStands(
         anchor: WindowID?,
-        key: WindowID?
+        record: RaiseHandBack.NewerKey?
     ) -> Bool {
         guard focusedWindowID == anchor else { return false }
-        return newerKey == nil || newerKey == key
+        let now = newerRecord
+        return now == nil || now == record
     }
 }
