@@ -57,6 +57,14 @@ struct BindingPressStampTests {
         #expect(inside == KeyPressStamp.Reading(at: 40, age: 0.25))
     }
 
+    @Test("An older note never moves the stamp back")
+    func stampNeverRegresses() {
+        let stamp = KeyPressStamp()
+        stamp.note(5)
+        stamp.note(3)
+        #expect(stamp.reading(now: 6)?.at == 5)
+    }
+
     @Test("A sequence's end key stamps")
     func sequenceEndStamps() {
         let keys = manager()
