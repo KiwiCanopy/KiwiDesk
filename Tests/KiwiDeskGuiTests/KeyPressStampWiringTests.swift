@@ -39,8 +39,8 @@ struct KeyPressStampWiringTests {
             under: "App"
         )
         let pattern =
-            #"pressedActivation\.lastKeyPress\s*=\s*\{[\s\S]{0,80}?"#
-            + #"keys\.lastKeyPress\(\)"#
+            #"pressedActivation\.lastKeyPress\s*=\s*\{\s*"#
+            + #"\[weak self\]\s*in\s*self\?\.keys\.lastKeyPress\(\)\s*\}"#
         #expect(
             matches(body, pattern),
             Comment(

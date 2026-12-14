@@ -75,6 +75,7 @@ struct KeySequenceTapTests {
         #expect(manager.sideTapStatus == .off)
         #expect(manager.activationFailures.isEmpty)
         manager.bind(try #require(KeyCombo.parse("cmd+j")), ref: 2)
+        #expect(manager.sideTapStatus == .off)
         #expect(asked.count == 1)
         // The grant's door asks again.
         manager.retryKeyboardTap()
