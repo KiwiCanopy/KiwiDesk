@@ -102,24 +102,30 @@ extension KiwiCore {
         // the window would distrust B's own echo.
         // And never when the re-assert itself would switch
         // Desktops (#1345): the report is honored instead.
+        // A window macOS reported since keeps the key (#3857).
+        let siblingTarget = effects.focusBefore.map {
+            restoreTarget($0, undoing: id)
+        }
         if state.windows[id]?.isSticky != true,
             siblingRaiseOutranks(id, now: now),
             distrustsSiblingSpace(of: id),
             !recentClickInside(id, now: now),
-            !reassertCrossesDesktops(effects.focusBefore, against: id)
+            !reassertCrossesDesktops(siblingTarget, against: id)
         {
             onLog(
                 "focus: w\(id.raw) sibling re-report "
                     + "distrusted; re-asserting "
-                    + describe(effects.focusBefore)
+                    + describe(siblingTarget)
             )
-            if let intended = effects.focusBefore,
-                intended != id,
-                let space = state.workspaces.space(
-                    of: intended
-                )
+            if let intended = effects.focusBefore, intended != id,
+                let target = siblingTarget
             {
-                state.workspaces.focus(intended, in: space)
+                refocusTrackers(
+                    on: target,
+                    intended: intended,
+                    undoing: id,
+                    effects
+                )
                 // The app genuinely keyed the sibling (forced
                 // activation resolves to its MRU window, #496):
                 // reverting state alone would split state focus
@@ -127,10 +133,8 @@ extension KiwiCore {
                 // app overrode — DIRECT and unstamped, so the
                 // ping-pong is bounded by the original stamp's
                 // ~1 s window instead of renewing itself.
-                if let window = state.windows[intended],
-                    let element = eventLoop.element(
-                        for: intended
-                    )
+                if let window = state.windows[target],
+                    let element = eventLoop.element(for: target)
                 {
                     AXHelper.raise(element, pid: window.pid)
                 }
@@ -197,7 +201,8 @@ extension KiwiCore {
             reassertAgainstPlacementBounce(
                 id,
                 intended: intended,
-                placed: placed
+                placed: placed,
+                effects: effects
             )
         {
             return

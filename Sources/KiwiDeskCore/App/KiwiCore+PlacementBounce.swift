@@ -98,7 +98,8 @@ extension KiwiCore {
     /// unstamped raise — the #465 sibling-distrust shape: the app
     /// took key focus, so a state-only revert would split
     /// keystrokes from the ring, and the raise moves nothing, so
-    /// it provokes no second bounce. Renews the placement through
+    /// it provokes no second bounce. A window macOS reported since
+    /// is re-asserted instead (#3857). Renews the placement through
     /// the ledger's bounded door, so a still-reacting app stays
     /// distrusted while the chain still ends. False — nothing
     /// done, the caller honors the report — when the re-assert
@@ -106,21 +107,26 @@ extension KiwiCore {
     func reassertAgainstPlacementBounce(
         _ id: WindowID,
         intended: WindowID,
-        placed: CGRect
+        placed: CGRect,
+        effects: AppliedEffects
     ) -> Bool {
-        guard !reassertCrossesDesktops(intended, against: id) else {
+        let target = restoreTarget(intended, undoing: id)
+        guard !reassertCrossesDesktops(target, against: id) else {
             return false
         }
         tiler.placements.renew(id)
         onLog(
             "focus: w\(id.raw) placement bounce distrusted; "
-                + "re-asserting w\(intended.raw)"
+                + "re-asserting w\(target.raw)"
         )
-        if let space = state.workspaces.space(of: intended) {
-            state.workspaces.focus(intended, in: space)
-        }
-        if let window = state.windows[intended],
-            let element = eventLoop.element(for: intended)
+        refocusTrackers(
+            on: target,
+            intended: intended,
+            undoing: id,
+            effects
+        )
+        if let window = state.windows[target],
+            let element = eventLoop.element(for: target)
         {
             AXHelper.raise(element, pid: window.pid)
         }

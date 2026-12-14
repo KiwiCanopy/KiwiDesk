@@ -98,13 +98,15 @@ extension KiwiCore {
     /// Pays `handOff` once `raised` landed: the desktop takes the
     /// focus, or a raise beside the active Space that took it gives
     /// it back, stamped as an echo so the report switches no Space.
-    /// Stands down once the user moved on during the raises.
+    /// Stands down once the user moved on during the raises, or a
+    /// window macOS reported since holds the key (#3857).
     func payEmptySwitch(_ handOff: EmptySwitchHandOff, raised: [WindowID]) {
         let front = frontmostPIDProvider?()
         let lent =
             (front != nil && front == handOff.lentTo)
             || raised.contains { state.windows[$0]?.pid == front }
-        guard focusedWindowID == nil, front == handOff.front || lent
+        guard focusedWindowID == nil, newerKey == nil,
+            front == handOff.front || lent
         else { return }
         if handOff.yields {
             yieldToDesktop()

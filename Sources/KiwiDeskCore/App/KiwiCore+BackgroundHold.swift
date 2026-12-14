@@ -26,12 +26,14 @@ extension KiwiCore {
         // A click on the app's window takes it, whatever the hold.
         let clicked = recentClickReached(id, now: now)
         if clicked { launchFollow.liftQuietSpace(app) }  // #3152
+        // A window macOS reported since keeps the key (#3857).
         guard let before, before != id,
-            let left = state.windows[before]?.appRef.listKey, left != app,
+            case let target = restoreTarget(before, undoing: id),
+            let left = state.windows[target]?.appRef.listKey, left != app,
             launchFollow.holds.echoes(app, at: now)
                 || launchFollow.holds.claim(app, at: now)
         else { return false }
-        guard !clicked, handBack(to: before, from: app, leaving: id)
+        guard !clicked, handBack(to: target, from: app, leaving: id)
         else {
             onLog("open_in_background: w\(id.raw) keeps the focus")
             return false
@@ -40,7 +42,8 @@ extension KiwiCore {
     }
 
     /// The `noteAppActivation` door: a held app coming forward while
-    /// another app's window holds the focus. A click within
+    /// another app's window holds the focus, handed back to the
+    /// window macOS reported last. A click within
     /// `pressGrace` that did not land in that window (the Dock, the
     /// app's own window) or a raise of ours is a choice of the app,
     /// and spends the hold unpaid.
@@ -62,11 +65,12 @@ extension KiwiCore {
         // The user took the app, whatever the hold (#3152).
         if clicked || ours { launchFollow.liftQuietSpace(app) }
         guard let focus,
-            let left = state.windows[focus]?.appRef.listKey, left != app,
+            case let target = restoreTarget(focus),
+            let left = state.windows[target]?.appRef.listKey, left != app,
             launchFollow.holds.claim(app, at: now)
         else { return }
         guard !clicked, !ours,
-            handBack(to: focus, from: app, leaving: nil)
+            handBack(to: target, from: app, leaving: nil)
         else {
             onLog("open_in_background: \(app) keeps the focus")
             return
