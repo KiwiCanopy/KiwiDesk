@@ -3190,7 +3190,6 @@ in the Space it left given up, priced at the same rarity.
 (`ClosedReturnFocusTests`, `ClosedReturnPlacementTests`,
 `ClosedReturnSeamTests`)
 
-:::unreleased
 **A press the user made is provenance, wherever it landed
 (#3905).** A Dock click never reaches the window, so the click
 escape above never saw it, and in the active scrolling Space every
@@ -3214,7 +3213,6 @@ trade: a press that brings no app forward waits for `pressGrace`,
 so an app that grabs the focus within it is honored; the commonest
 such press is a click inside the app already in front.
 (`PressedActivationBounceTests`, `PressedActivationBarTests`)
-:::
 
 State stays on the intended window and it is re-asserted with a
 direct, unstamped raise — the #465 sibling-distrust shape. The

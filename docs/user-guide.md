@@ -139,10 +139,8 @@ screen setup changed during sleep; the screen-change profile
 switch takes over. If a restore leaves things wrong, **General ▸
 Files & Reset ▸ Saved window arrangement ▸ Discard** clears it.
 
-:::unreleased
 When KiwiDesk quits and opens again, it shows the Space you were
 in, and a window opened while it was not running opens there too.
-:::
 
 ## Moving to Another Mac: Backups
 
