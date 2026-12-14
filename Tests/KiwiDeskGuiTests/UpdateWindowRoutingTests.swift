@@ -298,6 +298,9 @@ struct UpdateWindowRoutingTests {
         #expect(session.phase == .failed(.download))
         #expect(acknowledged == 0)
         #expect(log.sparkleErrors == 0)
+        // The offer keeps its failure: the route that reaches the
+        // failed-check window never sees it (#3903).
+        #expect(driver.checkFailed == nil)
         session.later()
         #expect(acknowledged == 1)
     }

@@ -10,7 +10,7 @@ private let updaterLog = Logger(
     category: "gui"
 )
 
-private func logUpdater(_ message: String) {
+func logUpdater(_ message: String) {
     updaterLog.log("KiwiDesk: \(message, privacy: .public)")
 }
 
@@ -130,6 +130,16 @@ final class SparkleUpdater: AppUpdating {
             updates.set(
                 updates.state.after(
                     .answered(open: open),
+                    lastChecked: updater.lastUpdateCheckDate
+                )
+            )
+        }
+        // Sparkle's abort comes only at the failed window's answer,
+        // so the cycle's verdict is folded in as it opens (#3903).
+        driver.onCheckFailed = { [updates, updater] error in
+            updates.set(
+                updates.state.after(
+                    .checkFailed(error),
                     lastChecked: updater.lastUpdateCheckDate
                 )
             )

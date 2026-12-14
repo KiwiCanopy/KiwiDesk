@@ -109,6 +109,20 @@ enum UpdateWindowChrome {
         return window
     }
 
+    /// An alert-sized state (#1849, #3903): `root` measured once at
+    /// its own fitting height, under the title bar.
+    static func alertWindow<Root: View>(root: Root) -> NSWindow {
+        let probe = NSHostingView(
+            rootView: LocaleScopedRoot { root }
+                .environmentObject(LocalizationManager.shared)
+        )
+        return window(
+            root: root,
+            height: probe.fittingSize.height + UpdateWindowMetrics.titleBar,
+            width: UpdateWindowMetrics.alertWidth
+        )
+    }
+
     /// The notes' natural height at the window's width, measured
     /// once so the window opens at its content and scrolls beyond.
     private static func fittingHeight(

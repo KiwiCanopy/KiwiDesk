@@ -115,6 +115,7 @@ struct UpdateCheckingTests {
         case .checking: return "checking"
         case .offer: return "offer"
         case .upToDate: return "upToDate"
+        case .checkFailed: return "checkFailed"
         }
     }
 

@@ -147,10 +147,8 @@ struct ReduceMotionReachTests {
             (1, "a measuring probe; the window is UpdateWindowChrome's"),
         "Shortcuts/KeySequenceHintController.swift":
             (1, "ReduceMotion.isOn at draw"),
-        "Updates/UpdateCheckingWindowController.swift":
-            (1, "a measuring probe; the window is UpdateWindowChrome's"),
         "Updates/UpdateWindowChrome.swift":
-            (2, "ReduceMotion.isOn at show, and a measuring probe"),
+            (3, "ReduceMotion.isOn at show, and two measuring probes"),
     ]
 
     @Test("every hosting root states how it hands the value")

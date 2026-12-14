@@ -5,8 +5,9 @@ import Sparkle
 /// bouncing (#1011), and handing a found update to KiwiDesk's own
 /// window (#1542): each override below routes a phase to that
 /// window while one is open and defers to Sparkle otherwise.
-/// A user's check and "up to date" are the window's too (#1849);
-/// any other no-update reason keeps Sparkle's own wording.
+/// A user's check, "up to date" (#1849) and its failure (#3903)
+/// are the window's too; any other no-update reason keeps
+/// Sparkle's own wording.
 @MainActor
 final class UpdatePromptDriver: SPUStandardUserDriver {
     /// The policy the driver answers from, typed — Sparkle holds
@@ -17,8 +18,8 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     var loadedItems: [SUAppcastItem] = []
     /// Starts a user-initiated check; Try Again's door.
     var startCheck: () -> Void = {}
-    /// A dropped parked offer owes the user's check at the cycle's
-    /// end (#3139).
+    /// Owes the user's check at the cycle's end, one-shot; a setter
+    /// guarantees Sparkle's cycle ends after it (gui.md).
     var checksAtCycleEnd = false
     /// The one update window on screen (#1849), replaced only
     /// through `replace(with:presenting:)`.
@@ -50,6 +51,9 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     /// Told as the answer opens and closes, so Home narrates it
     /// while Sparkle's session waits on the window's Done.
     var onAnswerOpen: (Bool) -> Void = { _ in }
+    /// Told as a failed check's window opens (#3903), so Home stops
+    /// narrating a check while Sparkle waits on its OK.
+    var onCheckFailed: (any Error) -> Void = { _ in }
     /// Replaces Sparkle's modal error alert in a test, which would
     /// otherwise block the run; nil is Sparkle's own.
     var sparkleError: ((any Error, @escaping () -> Void) -> Void)?
@@ -218,13 +222,20 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
         )
     }
 
-    /// A failure after the offer holds Sparkle's acknowledgement
-    /// until the window's Later or Try Again answers it.
+    /// A failure holds Sparkle's acknowledgement until the window
+    /// answers it: after the offer, its Later or Try Again; during
+    /// a user's check, the failed check's OK or Try Again (#3903).
+    /// Any other failure — no window open — stays Sparkle's.
     override func showUpdaterError(
         _ error: any Error,
         acknowledgement: @escaping () -> Void
     ) {
-        if checking != nil { replace(with: nil) }
+        if checking != nil {
+            return showCheckFailed(
+                error,
+                acknowledgement: acknowledgement
+            )
+        }
         guard let window, window.session.phase != .found else {
             if let sparkleError {
                 return sparkleError(error, acknowledgement)

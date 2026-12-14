@@ -506,15 +506,25 @@ check is the Settings footer's (`UpdateReminderTests`,
 `UpdatesRowTests`).
 
 **Every update answer a user can meet is KiwiDesk's own window's
-— a user's check, the offer, "up to date" (#1542, #1849) — and
-the reminder DECISION stays the policy's.** `UpdatePromptDriver`
-routes every phase after the offer — download, preparing,
-installing, a failure — to that window while one is open, and
-defers to the standard driver otherwise; of the no-update
-reasons only "on the newest version" and "newer than the feed's
-newest" are the window's, the rest, a failure before the offer
-and an information-only offer stay Sparkle's
-(`UpdateWindowRoutingTests`, `UpdateUpToDateTests`). The window
+— a user's check, the offer, "up to date" (#1542, #1849), a
+user's check that failed (#3903) — and the reminder DECISION
+stays the policy's.** `UpdatePromptDriver` routes every phase
+after the offer — download, preparing, installing, a failure —
+to that window while one is open, and defers to the standard
+driver otherwise; of the no-update reasons only "on the newest
+version" and "newer than the feed's newest" are the window's. A
+failure while the user's checking window is up is the window's,
+naming the connection only for a fetch failure
+(`UpdateCycleObserver.isFetchFailure`), its Try Again starting
+the check through the same one-shot cycle-end flag as a dropped
+parked offer — **a setter of that flag guarantees Sparkle's
+cycle ends after it**, or a later scheduled cycle's end starts a
+check nobody asked for (`UpdateCheckFailedTests` ▸
+`tryAgainChecksAtCycleEnd`); the other no-update
+reasons, a failure with no update window open and an
+information-only offer stay Sparkle's
+(`UpdateWindowRoutingTests`, `UpdateUpToDateTests`,
+`UpdateCheckFailedTests`). The window
 is ONE slot, `UpdatePromptDriver.current`, changed only through
 `replace(with:presenting:)`, which puts the new state up and
 keyed BEFORE the old one closes — a closing key window hands

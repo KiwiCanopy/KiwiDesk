@@ -66,6 +66,42 @@ struct UpdateStateTests {
         )
     }
 
+    /// The failed check's window opens before Sparkle's abort
+    /// (#3903): offline only for a fetch failure, no verdict for
+    /// any other cause — never "up to date".
+    @Test("A failed check's window narrates by its cause")
+    func checkFailedFolds() {
+        let checking = UpdateState.checking
+        #expect(
+            checking.after(.checkFailed(offline), lastChecked: checked)
+                == .failed
+        )
+        #expect(
+            checking.after(
+                .checkFailed(sparkle(.signatureError)),
+                lastChecked: checked
+            ) == .notChecked(lastChecked: checked)
+        )
+        // The abort and the cycle's end then leave it alone.
+        let failed = UpdateState.failed
+        #expect(
+            failed.after(.aborted(offline), lastChecked: checked) == failed
+        )
+        let open = UpdateState.notChecked(lastChecked: checked)
+        #expect(
+            open.after(
+                .finished(sparkle(.signatureError)),
+                lastChecked: checked
+            ) == open
+        )
+        // Only a running check takes the verdict.
+        let found = UpdateState.available(version: "1.5.0")
+        #expect(
+            found.after(.checkFailed(offline), lastChecked: checked)
+                == found
+        )
+    }
+
     @Test("A found version survives the cycle's end and a dismissal")
     func availableSurvivesTheCycleEnd() {
         let available = UpdateState.available(version: "1.5.0")

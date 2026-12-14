@@ -62,6 +62,12 @@ enum UpdateState: Equatable {
                 return .failed
             }
             return .upToDate(lastChecked: lastChecked)
+        case .checkFailed(let error):
+            // The window holds Sparkle's abort (#3903): a fetch
+            // failure narrates offline, any other cause no verdict.
+            guard self == .checking else { return self }
+            return UpdateCycleObserver.isFetchFailure(error)
+                ? .failed : .notChecked(lastChecked: lastChecked)
         }
     }
 }
@@ -74,6 +80,9 @@ enum UpdateCycleOutcome {
     case answered(open: Bool)
     case aborted(any Error)
     case finished((any Error)?)
+    /// A user's check failed and its window opened (#3903), ahead
+    /// of the abort Sparkle sends at the window's answer.
+    case checkFailed(any Error)
 }
 
 /// The one home of `UpdateState`, observed by the views that draw

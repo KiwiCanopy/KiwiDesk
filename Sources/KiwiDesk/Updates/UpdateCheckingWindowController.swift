@@ -25,15 +25,8 @@ final class UpdateCheckingWindowController: NSObject, NSWindowDelegate {
 
     /// Internal so a test takes the production window.
     func makeWindow() -> NSWindow {
-        let view = UpdateCheckingView { [weak self] in self?.cancelled() }
-        let probe = NSHostingView(
-            rootView: LocaleScopedRoot { view }
-                .environmentObject(LocalizationManager.shared)
-        )
-        let window = UpdateWindowChrome.window(
-            root: view,
-            height: probe.fittingSize.height + UpdateWindowMetrics.titleBar,
-            width: UpdateCheckingView.width
+        let window = UpdateWindowChrome.alertWindow(
+            root: UpdateCheckingView { [weak self] in self?.cancelled() }
         )
         window.delegate = self
         self.window = window
@@ -66,40 +59,47 @@ final class UpdateCheckingWindowController: NSObject, NSWindowDelegate {
 /// where the version line will be, and Cancel.
 struct UpdateCheckingView: View {
     let cancel: () -> Void
-    /// Alert-sized: one line, a bar and Cancel need none of the
-    /// notes' width.
-    static let width: CGFloat = 400
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 16) {
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable()
-                    .frame(width: 48, height: 48)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(
-                        L(
-                            "update.window.checking",
-                            "Checking for updates…"
-                        )
-                    )
+            UpdateAlertHeader(
+                title: L("update.window.checking", "Checking for updates…")
+            ) {
+                ProgressView()
+                    .progressViewStyle(.linear)
+            }
+            UpdateCheckingFooter(cancel: cancel)
+        }
+        .frame(width: UpdateWindowMetrics.alertWidth)
+        .updateWindowGround()
+    }
+}
+
+/// An alert-sized state's header (#1849, #3903): the app icon, the
+/// title, and what sits under it where the version line would be.
+struct UpdateAlertHeader<Below: View>: View {
+    let title: String
+    @ViewBuilder let below: () -> Below
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 48, height: 48)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(SettingsTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                    ProgressView()
-                        .progressViewStyle(.linear)
-                }
-                Spacer(minLength: 0)
+                below()
             }
-            .padding(.top, 4)
-            .padding(.horizontal, UpdateWindowMetrics.inset)
-            .padding(.bottom, 22)
-            UpdateCheckingFooter(cancel: cancel)
+            Spacer(minLength: 0)
         }
-        .frame(width: Self.width)
-        .updateWindowGround()
+        .padding(.top, 4)
+        .padding(.horizontal, UpdateWindowMetrics.inset)
+        .padding(.bottom, 22)
     }
 }
 
