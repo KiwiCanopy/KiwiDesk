@@ -32,10 +32,13 @@ final class KeyPressStamp: Sendable {
         }
     }
 
-    /// Records a key-down at `at`, in seconds. No allocation: the
-    /// tap calls it for every key press on the Mac.
+    /// Records a key-down at `at`, in seconds, never moving the
+    /// stamp back: a ⌘ chord's binding notes its press on main after
+    /// the tap did. No allocation: the tap calls it for every key
+    /// press on the Mac. The two writes of one press are two stamps,
+    /// so one press can bind twice within those milliseconds.
     func note(_ at: TimeInterval) {
-        last.withLock { $0 = at }
+        last.withLock { $0 = max($0 ?? at, at) }
     }
 
     /// The last key-down as read at `now`, nil before one.

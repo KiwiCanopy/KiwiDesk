@@ -2015,10 +2015,8 @@ editing here:
   `lastKeyPress` seam over the keyboard tap's `KeyPressStamp`, and
   is honored only where it came after the window's placement
   (`placedAge`), so the key that panned the row never excuses a
-  self-focus (#3914, `KeyPressActivationBounceTests`). A fired
-  binding writes that stamp in `firePress` BEFORE it runs, never
-  after and never from `execute`, so a binding that pans cannot
-  excuse the self-focus answering it (#3919,
+  self-focus (#3914, `KeyPressActivationBounceTests`); a fired
+  binding is its second writer, input-and-animation.md's (#3919,
   `BindingPressBounceTests`). Feed
   it from `stampLeftClick`, `noteAppActivation` and that seam
   alone: a new

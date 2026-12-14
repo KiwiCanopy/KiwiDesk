@@ -141,9 +141,10 @@ extension KeybindingManager {
         keyboardTap?.applyStampGate()
     }
 
-    /// The last key press the tap stamped, nil before one (#3914).
+    /// The last key press the tap or a fired binding stamped, nil
+    /// before one (#3914, #3919), read on the clock it is noted on.
     func lastKeyPress() -> KeyPressStamp.Reading? {
-        KeyboardTap.reading(of: keyPressStamp)
+        keyPressStamp.reading(now: pressClock())
     }
 
     /// Asks macOS for the tap again — at `KiwiCore.start()`, the

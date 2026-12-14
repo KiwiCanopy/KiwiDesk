@@ -85,6 +85,22 @@ struct BindingPressStampTests {
         #expect(keys.keyPressStamp.reading(now: 40)?.at == 40)
     }
 
+    @Test("A sided chord the keyboard tap answers stamps")
+    func tapRowStamps() throws {
+        let keys = manager()
+        var made: FakeKeyboardTap?
+        keys.makeKeyboardTap = { consumers, fire, _ in
+            let tap = FakeKeyboardTap(consumers, fire)
+            made = tap
+            return tap
+        }
+        keys.bind(try #require(KeyCombo.parse("rcmd+h")), ref: 1)
+        keys.modifierSides = true
+        let row = try #require(made?.rows.first)
+        keys.tapFire(row.id)
+        #expect(keys.keyPressStamp.reading(now: 40)?.at == 40)
+    }
+
     @Test("A command run through execute stamps nothing")
     func executeDoesNotStamp() {
         let core = makeTestCore(

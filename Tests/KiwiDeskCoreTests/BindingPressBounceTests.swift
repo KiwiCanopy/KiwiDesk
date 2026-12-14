@@ -11,8 +11,8 @@ private final class Uptime: @unchecked Sendable {
 }
 
 /// Two apps' windows in an active Scrolling Space, `other` focused,
-/// with the core reading the keybinding manager's own stamp, as
-/// boot wires it (#3919).
+/// with the core reading `keys.lastKeyPress()`, as boot wires it
+/// (#3919), and every clock on one uptime.
 @MainActor
 private func makeFixture() -> (
     core: KiwiCore, target: WindowID, other: WindowID, clock: Uptime
@@ -55,7 +55,7 @@ private func makeFixture() -> (
     core.tiler.placements.forgetAll()
     core.keys.pressClock = { clock.now }
     core.pressedActivation.lastKeyPress = { [unowned core] in
-        core.keys.keyPressStamp.reading(now: clock.now)
+        core.keys.lastKeyPress()
     }
     core.state.workspaces.focus(other, in: space)
     return (core, target, other, clock)
@@ -103,6 +103,7 @@ struct BindingPressBounceTests {
         core.keys.firePress(id: nil, label: "ctrl+alt+right") {
             clock.now += 0.05
             place(core, target)
+            clock.now += 0.05
         }
         clock.now += 0.2
         answer(core, target)
