@@ -2015,7 +2015,9 @@ editing here:
   `lastKeyPress` seam over the keyboard tap's `KeyPressStamp`, and
   is honored only where it came after the window's placement
   (`placedAge`), so the key that panned the row never excuses a
-  self-focus (#3914, `KeyPressActivationBounceTests`). Feed
+  self-focus (#3914, `KeyPressActivationBounceTests`); a fired
+  binding is its second writer, input-and-animation.md's (#3919,
+  `BindingPressBounceTests`). Feed
   it from `stampLeftClick`, `noteAppActivation` and that seam
   alone: a new
   press or activation door feeds that record rather than a second

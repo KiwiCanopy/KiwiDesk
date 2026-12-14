@@ -2,7 +2,8 @@ import Foundation
 
 /// The app a user's press brought forward: a left press (#3905) —
 /// a click on its Dock icon, or on one of its windows or panels —
-/// or a key press (#3914), ⌘Tab, a launcher's Return. A placement
+/// or a key press (#3914), ⌘Tab, a launcher's Return, a KiwiDesk
+/// shortcut's fire (#3919). A placement
 /// bounce (#1161) is an app taking the focus with no input, so a
 /// focus report from the app the user's press activated is their
 /// pick, never a bounce. A press is bound to the FIRST app that
@@ -24,9 +25,10 @@ struct PressedActivation {
     /// activation (#3914), Spotlight's Return 0.35 s (#1599).
     static let keyGrace: TimeInterval = 0.5
 
-    /// The last key press, nil for none — the keyboard tap's
-    /// stamp, wired at boot (`KeyPressStampWiringTests`); unwired,
-    /// no key was pressed.
+    /// The last key press, nil for none — the keybinding manager's
+    /// stamp, which the keyboard tap and a fired binding write,
+    /// wired at boot (`KeyPressStampWiringTests`); unwired, no key
+    /// was pressed.
     var lastKeyPress: @MainActor () -> KeyPressStamp.Reading? = {
         nil
     }

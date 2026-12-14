@@ -212,14 +212,18 @@ editing here:
   ⌘/⌃/⌥ key-down or a Return or Enter, into the manager's one
   `KeyPressStamp`, on the tap's thread with no allocation, storing
   no key code or flags; boot reads that same stamp
-  (`KeyPressStampWiringTests`, `KeyPressStampTapTests`). A
+  (`KeyPressStampWiringTests`, `KeyPressStampTapTests`). Its second
+  writer is a fired binding (#3919): `firePress` notes the press
+  on the manager's `pressClock` BEFORE the binding runs, every new
+  binding fire path goes through `firePress`, and `execute` (Lua
+  timers, IPC) never stamps (`BindingPressStampTests`). A
   stamp-only tap must be on only while the placement ledger holds
   a live entry, opened at the stamp before the frame write, and
   every re-enable and rebuild honours that gate
   (`KeyStampGateTests`); the measured cost of an always-on tap is
-  the #2601 amendment's in `docs/design-decisions.md`. A rowless refusal holds only
-  until a row wants the tap. A new always-live consumer owes the
-  same ruling. The cases are
+  the #2601 amendment's in `docs/design-decisions.md`. A rowless
+  refusal holds only until a row wants the tap. A new always-live
+  consumer owes the same ruling. The cases are
   declared in precedence order and the callback asks each live
   one in turn: a swallowing consumer decides the event, and a
   listen-only one hears every event in its mask, swallowed or not

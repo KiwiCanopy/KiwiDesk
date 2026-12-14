@@ -2,7 +2,8 @@ import Foundation
 import os
 
 /// When a key was last pressed, on the tap's clock: the keyboard
-/// tap's `.pressStamp` consumer writes it on the tap thread, the
+/// tap's `.pressStamp` consumer writes it on the tap thread, and a
+/// fired binding on the main actor before it runs (#3919); the
 /// #1161 placement distrust reads it at an activation (#3914, owner
 /// ruling 2026-12-14). It keeps one time and never a key code.
 /// `KeybindingManager` owns the one live stamp, so a tap rebuilt
@@ -31,10 +32,13 @@ final class KeyPressStamp: Sendable {
         }
     }
 
-    /// Records a key-down at `at`, in seconds. No allocation: the
-    /// tap calls it for every key press on the Mac.
+    /// Records a key-down at `at`, in seconds, never moving the
+    /// stamp back: a ⌘ chord's binding notes its press on main after
+    /// the tap did. No allocation: the tap calls it for every key
+    /// press on the Mac. The two writes of one press are two stamps,
+    /// so one press can bind twice within those milliseconds.
     func note(_ at: TimeInterval) {
-        last.withLock { $0 = at }
+        last.withLock { $0 = max($0 ?? at, at) }
     }
 
     /// The last key-down as read at `now`, nil before one.

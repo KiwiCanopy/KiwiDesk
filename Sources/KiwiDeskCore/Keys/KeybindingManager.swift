@@ -141,8 +141,10 @@ public final class KeybindingManager {
             if sideTapStatus != oldValue { onSideTapStatusChange() }
         }
     }
-    /// The live tap's key-press stamp (#3914), kept across rebuilds.
+    /// The key-press stamp (#3914), kept across tap rebuilds, and
+    /// the tap's clock a fired binding notes on it (#3919).
     let keyPressStamp = KeyPressStamp()
+    var pressClock: KeyboardTap.Clock = KeyboardTap.liveClock
     /// Builds the keyboard tap: live here, inert in `makeTestCore`.
     lazy var makeKeyboardTap: KeyboardTap.Make = { [keyPressStamp] in
         KeyboardTap.live(
@@ -165,9 +167,7 @@ public final class KeybindingManager {
     var kiwiHubSideRefs: Set<Int32> = []
     let registrar: HotkeyRegistrar
 
-    public init(
-        registrar: HotkeyRegistrar = CarbonHotkeyCenter()
-    ) {
+    public init(registrar: HotkeyRegistrar = CarbonHotkeyCenter()) {
         self.registrar = registrar
         wireHoldGlideChannels(registrar: registrar)
     }

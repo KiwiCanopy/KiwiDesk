@@ -83,7 +83,7 @@ struct KeyPressStampWiringTests {
             matches(
                 sides,
                 #"func lastKeyPress\(\)[\s\S]{0,120}?"#
-                    + #"reading\(of:\s*keyPressStamp\)"#
+                    + #"keyPressStamp\.reading\(now:\s*pressClock\(\)\)"#
             ),
             Comment(rawValue: "lastKeyPress() no longer reads the stamp.")
         )
@@ -109,5 +109,31 @@ struct KeyPressStampWiringTests {
         #expect(body.contains("reenableAfterTimeout {"))
         // No bare re-enable beside the gate's.
         #expect(!body.contains("enable: true"))
+    }
+
+    @Test("a fired binding stamps in firePress alone (#3919)")
+    func oneBindingWriter() throws {
+        let core = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDeskCore")
+        var writers: [String] = []
+        for file in try SourceScan.swiftSources(under: core) {
+            let text = try SourceScan.strippedSource(at: file)
+            let count =
+                text.components(separatedBy: "keyPressStamp.note(")
+                .count - 1
+            writers += Array(repeating: file.lastPathComponent, count: count)
+        }
+        #expect(writers == ["KeybindingManager+HoldGlide.swift"])
+        let glide = try source(
+            "Sources/KiwiDeskCore/Keys/KeybindingManager+HoldGlide.swift"
+        )
+        #expect(
+            matches(
+                glide,
+                #"func firePress\([^{]*\{\s*"#
+                    + #"keyPressStamp\.note\(pressClock\(\)\)"#
+            ),
+            Comment(rawValue: "firePress no longer stamps first.")
+        )
     }
 }

@@ -47,6 +47,22 @@ struct ScrollTapSeamTests {
         }
     }
 
+    /// Whether `site`'s line spells `name` as a whole identifier.
+    private static func namesWhole(
+        _ name: String,
+        at site: MachineTouchSite
+    ) throws -> Bool {
+        let lines = try SourceScan.strippedSource(at: site.file)
+            .components(separatedBy: "\n")
+        let pattern =
+            NSRegularExpression.escapedPattern(for: name)
+            + #"(?![A-Za-z0-9_])"#
+        return lines[site.line - 1].range(
+            of: pattern,
+            options: .regularExpression
+        ) != nil
+    }
+
     @Test("three event taps in the app, one per tap file")
     func oneTapPerFile() throws {
         // `tapCreate` without its `(` also catches `tapCreateForPid(`
@@ -153,8 +169,11 @@ struct ScrollTapSeamTests {
         ]
         for (factory, home, pin) in factories {
             // The bare name, not the call: a factory handed on as
-            // a function reference spells no `(` after it.
-            let live = try Self.sites(of: factory)
+            // a function reference spells no `(` after it. Whole
+            // identifier: `KeyboardTap.liveClock` is no factory.
+            let live = try Self.sites(of: factory).filter {
+                try Self.namesWhole(factory, at: $0)
+            }
             #expect(live.count == 1, "\(factory)")
             #expect(live.first?.file.lastPathComponent == home)
             for target in ["KiwiDeskCoreTests", "KiwiDeskGuiTests"] {
