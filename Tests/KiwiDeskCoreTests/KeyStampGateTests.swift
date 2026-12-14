@@ -72,6 +72,20 @@ struct KeyStampGateTests {
         #expect(!core.keys.keyPressStamp.gateOpen)
     }
 
+    @Test("A renewal holds the gate open to the renewed lapse")
+    func renewalExtends() {
+        let (core, rig) = makeRig()
+        core.tiler.placements.stamp(WindowID(1), target: frame)
+        rig.now += 1.5
+        core.tiler.placements.renew(WindowID(1))
+        rig.now -= 1.5
+        _ = runNext(rig)  // the first lapse: renewed, still live
+        #expect(core.keys.keyPressStamp.gateOpen)
+        let wait = runNext(rig)
+        #expect(abs((wait ?? 0) - 1.5) < 1e-9)
+        #expect(!core.keys.keyPressStamp.gateOpen)
+    }
+
     @Test("A focus step off a window opens it too")
     func displacementOpens() {
         let (core, _) = makeRig()

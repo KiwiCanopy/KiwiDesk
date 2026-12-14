@@ -107,4 +107,17 @@ struct KeyPressStampTapTests {
         sided.applyStampGate()
         #expect(sided.enabledForTesting)
     }
+
+    @Test("A timeout re-enables only a tap the gate wants on")
+    func timeoutHonoursTheGate() {
+        let closed = tap(at: 5)
+        closed.applyStampGate()
+        var calls: [Bool] = []
+        closed.reenableAfterTimeout { calls.append($0) }
+        #expect(calls.isEmpty)
+        _ = closed.pressStamp.setGate(true)
+        closed.applyStampGate()
+        closed.reenableAfterTimeout { calls.append($0) }
+        #expect(calls == [true])
+    }
 }

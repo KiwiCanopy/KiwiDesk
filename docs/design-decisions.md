@@ -15089,8 +15089,11 @@ after a timeout honours the gate, and a tap rebuilt for new
 consumers starts in the gate's state. A tap that also serves a
 sided shortcut, a modifier tap or a key sequence stays on as
 before. The tap is listen-only unless one of those swallows. On
-its own thread it stores one number behind a lock: no key code, no
-main-actor hop and no allocation per event. Mouse presses are not
+its own thread it stores one number behind a lock, never a key code
+or flags, with no main-actor hop and no allocation per event. A
+launcher hotkey with no modifier, such as a bare F13, stamps
+nothing, so the app it brings forward right after a placement is
+still bounced. Mouse presses are not
 stamped there: `stampLeftClick` already feeds the bounce, and a
 press one of KiwiDesk's bars absorbed binds nothing (#3905). A
 held key's repeats stamp nothing. The tap still asks for

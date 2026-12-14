@@ -210,8 +210,8 @@ editing here:
   (`KeyboardTapConsumer.alwaysLive`), so the tap runs with no row
   (#3914, owner 2026-12-14): it stamps only the time of a fresh
   ⌘/⌃/⌥ key-down or a Return or Enter, into the manager's one
-  `KeyPressStamp`, on the tap's thread with no allocation and no
-  key code; boot reads that same stamp
+  `KeyPressStamp`, on the tap's thread with no allocation, storing
+  no key code or flags; boot reads that same stamp
   (`KeyPressStampWiringTests`, `KeyPressStampTapTests`). A
   stamp-only tap is switched on only while the placement ledger
   holds a live entry, opened at the stamp before the frame write,

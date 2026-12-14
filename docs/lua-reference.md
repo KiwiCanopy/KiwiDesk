@@ -1890,8 +1890,9 @@ press but macOS's own shortcuts, and acts on nothing else.
 
 :::unreleased
 For a moment after it moves a window, KiwiDesk also notes when a
-shortcut key was last pressed, never which one, so that a ⌘Tab right after it moved a window is not
-taken for the app focusing itself
+shortcut or Return was last pressed, never which one, so that a
+⌘Tab right after it moved a window is not taken for the app
+focusing itself
 ([accepted limitations](accepted-limitations.md)). It needs
 Accessibility alone.
 :::

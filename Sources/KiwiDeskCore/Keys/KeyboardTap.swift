@@ -73,13 +73,12 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     private let report: Report
     // Tap-thread state; `installed` is written before the start
     // semaphore signals and read after it waits.
-    private var port: CFMachPort?
+    private(set) var port: CFMachPort?
     private var runLoop: CFRunLoop?
     private var installed = false
     /// Whether the tap should be on: false only for a stamp-only
-    /// tap with its gate closed (#3914).
-    private let enabled = OSAllocatedUnfairLock(initialState: true)
-    private var wantsEnabled: Bool { enabled.withLock { $0 } }
+    /// tap with its gate closed (#3914, `KeyboardTap+Gate.swift`).
+    let enabled = OSAllocatedUnfairLock(initialState: true)
 
     private init(
         consumers: Set<KeyboardTapConsumer>,
@@ -141,22 +140,6 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
         )
         return tap.start() ? tap : nil
     }
-
-    func applyStampGate() {
-        let on =
-            consumers != KeyboardTapConsumer.alwaysLive
-            || pressStamp.gateOpen
-        let changed = enabled.withLock {
-            defer { $0 = on }
-            return $0 != on
-        }
-        if changed, let port { CGEvent.tapEnable(tap: port, enable: on) }
-    }
-
-    #if DEBUG
-        /// Tests only: whether the tap would be on.
-        var enabledForTesting: Bool { wantsEnabled }
-    #endif
 
     func holdTaps(_ hold: ModifierTapHold) {
         tapHold.withLock { $0 = hold }
@@ -231,8 +214,10 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     ) -> Unmanaged<CGEvent>? {
         let pass = Unmanaged.passUnretained(event)
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if let port, wantsEnabled {
-                CGEvent.tapEnable(tap: port, enable: true)
+            if let port {
+                reenableAfterTimeout {
+                    CGEvent.tapEnable(tap: port, enable: $0)
+                }
             }
             // A count half-heard across the gap is no tap.
             route(.key)

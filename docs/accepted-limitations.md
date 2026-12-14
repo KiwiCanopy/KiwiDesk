@@ -135,7 +135,8 @@ takes the focus within half a second of such a shortcut or a Return
 pressed after its window moved is honored, and a ⌘Tab whose app
 switcher you hold open longer than half a second after the last Tab
 is still bounced, as is a ⌘Tab out of a password field, whose keys
-macOS hides from every app.
+macOS hides from every app, and an app a launcher brings forward
+from a key with no ⌘, ⌃ or ⌥, such as F13.
 :::
 
 Each BSP split keeps its own ratio
