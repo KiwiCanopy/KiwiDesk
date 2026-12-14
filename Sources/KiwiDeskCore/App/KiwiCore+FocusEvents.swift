@@ -103,13 +103,13 @@ extension KiwiCore {
         // And never when the re-assert itself would switch
         // Desktops (#1345): the report is honored instead.
         // A window macOS reported since keeps the key (#3857).
-        let siblingTarget = effects.focusBefore.map {
-            restoreTarget($0, undoing: id)
-        }
         if state.windows[id]?.isSticky != true,
             siblingRaiseOutranks(id, now: now),
             distrustsSiblingSpace(of: id),
             !recentClickInside(id, now: now),
+            case let siblingTarget = effects.focusBefore.map({
+                restoreTarget($0, undoing: id)
+            }),
             !reassertCrossesDesktops(siblingTarget, against: id)
         {
             onLog(

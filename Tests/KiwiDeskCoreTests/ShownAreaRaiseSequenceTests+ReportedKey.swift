@@ -242,3 +242,39 @@ extension ShownAreaRaiseSequenceTests {
         #expect(steps.contains("front") == !reported)
     }
 }
+
+/// The two edges of the newer key's reach (#3857).
+extension ShownAreaRaiseSequenceTests {
+    /// A record a counted key write outdated is no report, so a
+    /// hand-over begun on it still stands.
+    @Test("A record gone stale keeps the hand-over standing")
+    func staleKeyKeepsTheHandOver() throws {
+        let core = try makeTabbed(true)
+        let anchor = core.focusedWindowID
+        let key = core.newerKey
+        core.state.workspaces.activate(SpaceID(1))
+        try #require(core.newerKey == nil)
+        try #require(core.focusedWindowID == anchor)
+        #expect(core.desktopYieldStands(anchor: anchor, key: key))
+    }
+
+    /// A newer key off every shown Desktop is never re-asserted, so
+    /// the anchor stands in for it.
+    @Test(
+        "A newer key whose raise switches Desktops yields the anchor",
+        arguments: [false, true]
+    )
+    func crossingKeyYieldsTheAnchor(offScreen: Bool) throws {
+        let core = try makeTabbed(true)
+        core.windowIsOnScreen = { $0 == Self.picked ? !offScreen : true }
+        #expect(
+            core.restoreTarget(Self.tile, undoing: WindowID(11))
+                == (offScreen ? Self.tile : Self.picked)
+        )
+        // The activation door names no report it undoes.
+        #expect(
+            core.restoreTarget(Self.tile)
+                == (offScreen ? Self.tile : Self.picked)
+        )
+    }
+}

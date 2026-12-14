@@ -14,7 +14,7 @@ extension KiwiCore {
         undoing id: WindowID? = nil
     ) -> WindowID {
         guard intended != id, let key = newerKey, key != id,
-            !(id.map { reassertCrossesDesktops(key, against: $0) } ?? false)
+            !raiseCrossesDesktops(key)
         else { return intended }
         return key
     }
