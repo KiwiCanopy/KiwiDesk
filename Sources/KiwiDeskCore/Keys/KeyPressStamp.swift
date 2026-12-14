@@ -2,7 +2,8 @@ import Foundation
 import os
 
 /// When a key was last pressed, on the tap's clock: the keyboard
-/// tap's `.pressStamp` consumer writes it on the tap thread, the
+/// tap's `.pressStamp` consumer writes it on the tap thread, and a
+/// fired binding on the main actor before it runs (#3919); the
 /// #1161 placement distrust reads it at an activation (#3914, owner
 /// ruling 2026-12-14). It keeps one time and never a key code.
 /// `KeybindingManager` owns the one live stamp, so a tap rebuilt

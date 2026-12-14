@@ -3248,9 +3248,17 @@ falls on a 0.5 s grid, so a ⌘Tab's key read as seconds old.
 The trade: an app that grabs the focus within 0.5 s of a shortcut
 or a Return typed after its window moved is honored, and a ⌘Tab
 whose switcher is held open more than 0.5 s after the last Tab is
-still bounced. (`KeyPressActivationBounceTests`,
-`PressedActivationKeyTests`, `KeyPressStampTapTests`,
-`KeyStampGateTests`)
+still bounced. A KiwiDesk shortcut stamps too (#3919): Hyper is no
+event flag and a key sequence's end key is often a bare letter, so
+the tap's filter misses both, and `firePress`, which every Carbon,
+Hyper, sided, modifier-tap and end-key fire reaches, notes the press
+on the same stamp before the binding runs. Noted after, a binding
+that pans would read as a press younger than its own placement and
+excuse the self-focus that answers it. A Lua timer or an IPC
+command runs through `execute` and stamps nothing.
+(`KeyPressActivationBounceTests`, `PressedActivationKeyTests`,
+`KeyPressStampTapTests`, `KeyStampGateTests`,
+`BindingPressStampTests`, `BindingPressBounceTests`)
 :::
 
 State stays on the intended window and it is re-asserted with a
@@ -15091,9 +15099,10 @@ sided shortcut, a modifier tap or a key sequence stays on as
 before. The tap is listen-only unless one of those swallows. On
 its own thread it stores one number behind a lock, never a key code
 or flags, with no main-actor hop and no allocation per event. A
-launcher hotkey with no modifier, such as a bare F13, stamps
-nothing, so the app it brings forward right after a placement is
-still bounced. Mouse presses are not
+launcher hotkey of another app with no modifier, such as a bare
+F13, stamps nothing, so the app it brings forward right after a
+placement is still bounced; a KiwiDesk shortcut stamps from its
+own fire (#3919). Mouse presses are not
 stamped there: `stampLeftClick` already feeds the bounce, and a
 press one of KiwiDesk's bars absorbed binds nothing (#3905). A
 held key's repeats stamp nothing. The tap still asks for

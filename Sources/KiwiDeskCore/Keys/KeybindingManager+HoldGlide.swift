@@ -83,10 +83,14 @@ extension KeybindingManager {
         }
     }
 
-    /// A press's fire scope for the hold engine: the tally begun,
-    /// `run`, then the glide armed for a Carbon `id` that survived
-    /// it, else cancelled — a tap reports no release.
+    /// A press's fire scope for the hold engine: the press stamped,
+    /// the tally begun, `run`, then the glide armed for a Carbon `id`
+    /// that survived it, else cancelled — a tap reports no release.
+    /// The stamp precedes `run`, so a placement the binding makes is
+    /// newer than its press and a self-focus after it is still
+    /// bounced (#3919); `execute` (Lua timers, IPC) never stamps.
     func firePress(id: UInt32?, label: String, _ run: () -> Void) {
+        keyPressStamp.note(pressClock())
         let outer = holdGlide.beginFire()
         fireScope(label, run)
         if let id, activeBindings[id] != nil {
