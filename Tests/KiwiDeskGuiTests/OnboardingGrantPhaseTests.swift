@@ -97,10 +97,13 @@ struct OnboardingGrantPhaseTests {
     func endStatesCarryNoCount() {
         #expect(view(trusted: true, phase: .ready).grantHintForPhase == nil)
         #expect(!view(trusted: true, phase: .ready).isArranging)
-        // Ungranted keeps the SIP/keystrokes promise in the slot —
-        // the sentence that earns the button beside it.
+        // Ungranted keeps the SIP promise in the slot — the sentence
+        // that earns the button beside it.
         let waiting = view(trusted: false, phase: .idle)
-        #expect(waiting.grantHintForPhase?.contains("keystrokes") == true)
+        #expect(
+            waiting.grantHintForPhase?.contains("Integrity Protection")
+                == true
+        )
     }
 
     @Test("the arranged claim lands when boot is ready")

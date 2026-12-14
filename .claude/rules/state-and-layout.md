@@ -2006,7 +2006,7 @@ editing here:
   `PressedActivationBarTests`); the activation's pid names the app
   through `EventLoop.names(_:appOf:)`, never a bare compare. A key
   press binds the same way within `keyGrace`, read through its
-  `keyPressAge` seam over the keyboard tap's `KeyPressStamp`, and
+  `lastKeyPress` seam over the keyboard tap's `KeyPressStamp`, and
   is honored only where it came after the window's placement
   (`placedAge`), so the key that panned the row never excuses a
   self-focus (#3914, `KeyPressActivationBounceTests`). Feed

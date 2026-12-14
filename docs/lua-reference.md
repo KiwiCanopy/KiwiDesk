@@ -1889,11 +1889,11 @@ clicks, takes its leader and, while a sequence is open, every key
 press but macOS's own shortcuts, and acts on nothing else.
 
 :::unreleased
-KiwiDesk also notes the time of the last key press, always, so that
-a ⌘Tab right after it moved a window is not taken for the app
-focusing itself ([accepted limitations](accepted-limitations.md)).
-It keeps that one time, never which key, and needs Accessibility
-alone.
+Otherwise KiwiDesk notes only when a key was last pressed, never
+which one, so that a ⌘Tab right after it moved a window is not
+taken for the app focusing itself
+([accepted limitations](accepted-limitations.md)). It needs
+Accessibility alone.
 :::
 
 The GUI twin is **Tell left and right modifiers apart** in

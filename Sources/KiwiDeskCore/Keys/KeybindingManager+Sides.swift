@@ -60,7 +60,9 @@ extension KeybindingManager {
         // so the tap runs with no row (#3914, owner 2026-12-14).
         let rowConsumers = rows.consumers
         let wanted = rowConsumers.union(KeyboardTapConsumer.alwaysLive)
-        guard !keyboardTapRefused else {
+        guard tapRefusal != .rows,
+            !(rowConsumers.isEmpty && tapRefusal == .stamp)
+        else {
             tapBindings = [:]
             dropKeyboardTap()
             sideTapStatus = rowConsumers.isEmpty ? .off : .refused
@@ -89,8 +91,8 @@ extension KeybindingManager {
             )
         }
         guard let keyboardTap else {
-            // A rowless refusal latches nothing: the next row asks.
-            if !rowConsumers.isEmpty { keyboardTapRefused = true }
+            // A rowless refusal holds only while no row wants the tap.
+            tapRefusal = rowConsumers.isEmpty ? .stamp : .rows
             tapBindings = [:]
             sideTapStatus = rowConsumers.isEmpty ? .off : .refused
             return rowConsumers.isEmpty
@@ -139,8 +141,8 @@ extension KeybindingManager {
     /// Asks macOS for the tap again — at `KiwiCore.start()`, the
     /// door a granted Accessibility comes through.
     func retryKeyboardTap() {
-        guard keyboardTapRefused else { return }
-        keyboardTapRefused = false
+        guard tapRefusal != nil else { return }
+        tapRefusal = nil
         activate(currentLayer)
     }
 
@@ -168,4 +170,13 @@ extension KeybindingManager {
         lua?.release(ref: ref)
         kiwiHubSideRefs.remove(ref)
     }
+}
+
+/// What a refused keyboard tap holds back until the grant's door or
+/// the sides switch asks again (#3914).
+enum KeyboardTapRefusal {
+    /// The rows' tap: nothing asks until then.
+    case rows
+    /// The rowless stamp tap: a row still asks.
+    case stamp
 }

@@ -239,12 +239,11 @@ extension OnboardingView {
         .accessibilityElement(children: .combine)
     }
 
-    /// Privacy and SIP reassurance note shown in the footer.
+    /// SIP reassurance note shown in the footer.
     private var grantHint: String {
         L(
             "onboarding.grant.trust",
-            "KiwiDesk never reads your keystrokes, and never "
-                + "asks you to disable System Integrity "
+            "KiwiDesk never asks you to disable System Integrity "
                 + "Protection."
         )
     }

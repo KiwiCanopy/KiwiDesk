@@ -213,7 +213,7 @@ editing here:
   `KeyPressStamp`, on the tap's thread with no allocation and no
   key code; boot reads that same stamp
   (`KeyPressStampWiringTests`, `KeyPressStampTapTests`). A
-  rowless refusal latches nothing, so a later row asks again. A
+  rowless refusal holds only until a row wants the tap. A
   new always-live consumer owes the same ruling. The cases are
   declared in precedence order and the callback asks each live
   one in turn: a swallowing consumer decides the event, and a

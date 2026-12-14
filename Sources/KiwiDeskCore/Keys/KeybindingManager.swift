@@ -116,13 +116,13 @@ public final class KeybindingManager {
     public internal(set) var modifierSides = false {
         didSet {
             guard modifierSides != oldValue else { return }
-            keyboardTapRefused = false
+            tapRefusal = nil
             activate(currentLayer)
         }
     }
     /// macOS refused the tap; asked again only once the switch
     /// moves, or every `bind` of a load would spawn and refuse.
-    var keyboardTapRefused = false
+    var tapRefusal: KeyboardTapRefusal?
     /// A `com.apple.symbolichotkeys` read for #3173's pass-through.
     var readSymbolicHotkey: (Int) -> SymbolicHotkeyEntry? =
         SymbolicHotkeys.liveRead

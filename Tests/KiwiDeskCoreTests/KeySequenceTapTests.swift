@@ -61,7 +61,7 @@ struct KeySequenceTapTests {
     }
 
     @Test("a rowless refusal still lets a later sequence ask")
-    func rowlessRefusalLatchesNothing() throws {
+    func rowlessRefusalYieldsToRows() throws {
         let (manager, _) = rig()
         var asked: [Set<KeyboardTapConsumer>] = []
         manager.makeKeyboardTap = { consumers, _, _ in
@@ -69,12 +69,16 @@ struct KeySequenceTapTests {
             return nil
         }
         manager.bind(try #require(KeyCombo.parse("cmd+h")), ref: 1)
-        #expect(asked.last == [.pressStamp])
-        // No row wanted it, so the refusal shows nothing and fails
-        // no shortcut.
+        #expect(asked == [[.pressStamp]])
+        // No row wanted it, so the refusal shows nothing, fails no
+        // shortcut, and holds for the next rowless arming.
         #expect(manager.sideTapStatus == .off)
         #expect(manager.activationFailures.isEmpty)
+        manager.bind(try #require(KeyCombo.parse("cmd+j")), ref: 2)
+        #expect(asked.count == 1)
+        // The grant's door asks again.
         manager.retryKeyboardTap()
+        #expect(asked.count == 2)
         #expect(manager.sideTapStatus == .off)
         #expect(manager.activationFailures.isEmpty)
         manager.defineSequence(try sequence("ctrl+alt+space"), in: "default")

@@ -141,8 +141,8 @@ struct ModifierSideRoutingTests {
         manager.bind(try combo("rcmd+h"), ref: 2)
         manager.bind(try combo("cmd+j"), ref: 3)
         #expect(manager.sideTapStatus == .refused)
-        // Each rowless arming asks and latches nothing (#3914): the
-        // bind, then the switch; the sided row asks, and that
+        // The rowless stamp tap asks at the bind and again when the
+        // switch moves (#3914); the sided row still asks, and that
         // refusal holds.
         #expect(asked == 3)
         #expect(changes >= 1)

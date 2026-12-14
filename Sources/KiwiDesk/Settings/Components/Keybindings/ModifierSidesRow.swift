@@ -87,11 +87,12 @@ enum ModifierSidesWords {
                 + "work from either side, choose %5$@ in the menu "
                 + "before it, or write %4$@ in Lua. To tell the "
                 + "sides apart, and to "
-                + "hear a modifier tapped alone, KiwiDesk reads key "
-                + "presses, but only while at least one shortcut keeps "
-                + "a side or is a tap, and it acts only on those "
+                + "hear a modifier tapped alone, KiwiDesk reads which "
+                + "keys you press while at least one shortcut keeps "
+                + "a side or is a tap, and acts only on those "
                 + "shortcuts. For a tap it also reads modifier changes "
-                + "and clicks; it records and stores none of them.",
+                + "and clicks. Otherwise it notes only when a key was "
+                + "last pressed, never which one.",
             HyperKeyWords.name(.rightCommand),
             drawn(.right) + "H",
             drawn(.left) + "H",
