@@ -11945,9 +11945,11 @@ the screen narrating that wait rather than claiming a finished job
 demonstration than tiling the tour could ever be — the user's own
 windows, at the moment it means something, at no cost — so the
 tour points at it rather than announcing "Permission granted!",
-and says once that setup windows are left alone because they go
-away. Said once, the exception stops reading as an inconsistency
-and starts reading as a rule. (#678 Phase 4 pass 11)
+and says nothing about its own window: a setup window that floats
+and then goes away needs no explaining, and a sentence about it is
+one more the reader of a first screen has to get past before the
+step they came to act on (owner, 2026-12-14). (#678 Phase 4
+pass 11)
 
 ### Settings tiles — discriminated per window, never per process
 

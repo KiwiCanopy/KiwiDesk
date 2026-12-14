@@ -28,11 +28,8 @@ struct OnboardingLooksStep: View {
             ),
             body1: L(
                 "onboarding.looks.body",
-                "Pick a look and KiwiDesk changes as you click: "
-                    + "the bars that show your Spaces and windows, "
-                    + "the border around the focused window, and "
-                    + "the colors of both. A palette below repaints "
-                    + "the look you pick."
+                "Pick a look and KiwiDesk changes as you click. "
+                    + "A palette below recolors it."
             ),
             footnote: blocked ? blockedCaption : nil,
             hint: laterHint,

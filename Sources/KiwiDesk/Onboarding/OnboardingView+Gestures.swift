@@ -30,7 +30,7 @@ extension OnboardingView {
                 ),
             hint: L(
                 "onboarding.gestures.hint",
-                "Try one now — nothing will break."
+                "Try one now."
             ),
             back: model.back
         ) {

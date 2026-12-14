@@ -45,7 +45,7 @@ struct OnboardingGrantPhaseTests {
         // The permission is the only subject until it is granted:
         // a boot count on this screen would narrate a scan that
         // has not started.
-        #expect(waiting.grantBody.hasPrefix("macOS only lets an app"))
+        #expect(waiting.grantBody.hasPrefix("macOS lets an app"))
     }
 
     @Test("the arranging state does not claim a finished job")
@@ -56,18 +56,11 @@ struct OnboardingGrantPhaseTests {
         )
 
         #expect(arranging.grantTitle == "Arranging your windows")
-        #expect(
-            arranging.grantBody.hasPrefix("KiwiDesk is going through")
-        )
+        #expect(arranging.grantBody.hasPrefix("On a busy Mac"))
         // The one sentence that must NOT appear yet — it tells the
         // user to look behind a window at an arrangement that is
         // still being computed.
         #expect(!arranging.grantBody.contains("have been arranged"))
-        // The exception for the tour's own window is stated in
-        // both states, from ONE key: a second copy would be
-        // translated twice and could then be rewritten under the
-        // reader's eyes at `.ready`.
-        #expect(arranging.grantBody.contains("never tiled"))
         #expect(arranging.isArranging)
     }
 
