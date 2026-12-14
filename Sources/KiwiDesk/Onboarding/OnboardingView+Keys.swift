@@ -11,7 +11,7 @@ extension OnboardingView {
             footnote: OnboardingKeys.tierAnchor(rows),
             hint: L(
                 "onboarding.keys.hint",
-                "Try one now — nothing will break."
+                "Try one now."
             ),
             back: model.back
         ) {
@@ -41,9 +41,8 @@ extension OnboardingView {
             Text(
                 L(
                     "onboarding.keys.none",
-                    "Your shortcuts are yours to set, and none "
-                        + "are bound yet. Settings has the full "
-                        + "list whenever you want it."
+                    "No shortcuts are set yet. Add them in "
+                        + "Settings whenever you like."
                 )
             )
             .font(.system(size: 13.5))
