@@ -252,8 +252,8 @@ extension KiwiCore {
     /// Whether a raise of KiwiDesk's from before `moment` brought
     /// `front` forward: for the focus, for the stacking order, with no
     /// window, or lent by a sequence that ended since. Such an app can
-    /// land late; a raise behind `moment` is a newer move. A raise
-    /// for `sparing`, the focus the caller judges, was asked for.
+    /// land late; a raise behind `moment` is a newer move. An
+    /// activation for `sparing`, the focus judged, was asked for.
     func raisedAhead(
         _ front: pid_t,
         of moment: Date,
@@ -275,8 +275,7 @@ extension KiwiCore {
                 } ?? false
             }
         let focused = selfRaiseStamps.filter {
-            $0.key != anchor && $0.value <= moment
-                && freshSelfRaise($0.key, now: now)
+            $0.value <= moment && freshSelfRaise($0.key, now: now)
         }
         let stacked = zOrderRaiseEchoes.filter { recent($0.value) }
         return lent || activated
