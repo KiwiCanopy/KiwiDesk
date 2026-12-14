@@ -1889,8 +1889,8 @@ clicks, takes its leader and, while a sequence is open, every key
 press but macOS's own shortcuts, and acts on nothing else.
 
 :::unreleased
-Otherwise KiwiDesk notes only when a key was last pressed, never
-which one, so that a ⌘Tab right after it moved a window is not
+For a moment after it moves a window, KiwiDesk also notes when a
+shortcut key was last pressed, never which one, so that a ⌘Tab right after it moved a window is not
 taken for the app focusing itself
 ([accepted limitations](accepted-limitations.md)). It needs
 Accessibility alone.

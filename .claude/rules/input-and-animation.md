@@ -208,13 +208,18 @@ editing here:
   listen-only otherwise, and rebuilt when the set of live
   consumers changes. `.pressStamp` is always live
   (`KeyboardTapConsumer.alwaysLive`), so the tap runs with no row
-  (#3914, owner 2026-12-14): it stamps only the last fresh
-  key-down's time, no repeat, into the manager's one
+  (#3914, owner 2026-12-14): it stamps only the time of a fresh
+  ⌘/⌃/⌥ key-down or a Return or Enter, into the manager's one
   `KeyPressStamp`, on the tap's thread with no allocation and no
   key code; boot reads that same stamp
   (`KeyPressStampWiringTests`, `KeyPressStampTapTests`). A
-  rowless refusal holds only until a row wants the tap. A
-  new always-live consumer owes the same ruling. The cases are
+  stamp-only tap is switched on only while the placement ledger
+  holds a live entry, opened at the stamp before the frame write,
+  and a re-enable or rebuild honours that gate
+  (`KeyStampGateTests`), because an always-on tap measured about
+  4 ms of CPU per second of typing. A rowless refusal holds only
+  until a row wants the tap. A new always-live consumer owes the
+  same ruling. The cases are
   declared in precedence order and the callback asks each live
   one in turn: a swallowing consumer decides the event, and a
   listen-only one hears every event in its mask, swallowed or not

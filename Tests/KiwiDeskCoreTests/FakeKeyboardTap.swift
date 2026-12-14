@@ -43,6 +43,9 @@ final class FakeKeyboardTap: KeyboardTapHandle {
     /// The scroll keys handed through their own door (#3175).
     var scrollKeys: KiwiHubKeys?
     func setSequenceScrollKeys(_ keys: KiwiHubKeys) { scrollKeys = keys }
+    /// How many times the manager asked it to follow the gate.
+    var gateApplied = 0
+    func applyStampGate() { gateApplied += 1 }
     func drainSequenceDecisions() -> [KeySequenceDecision] {
         defer { decisions = [] }
         return decisions

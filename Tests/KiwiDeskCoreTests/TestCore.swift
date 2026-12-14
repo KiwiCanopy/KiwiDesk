@@ -292,8 +292,7 @@ func makeTestCore(
     // drop-target cursor read live and a run reaches it, yet no
     // assertion today depends on the value, so no hostile cursor
     // flips a verdict (guard-prover, 2026-09-06). Kept for the
-    // next drag test that forgets its own pin, which the two
-    // pinning it per file are the precedent for.
+    // next drag test that forgets its own pin.
     core.drag.cursorLocation = { .zero }
     // The host's CLOCK, not its state: frozen, so the applier's
     // echo grace cannot age a stamp out under a starved runner
@@ -302,9 +301,10 @@ func makeTestCore(
     // A Desktop move's frame write reaches the AX element of a
     // real app (#3048); a suite that crosses answers it itself.
     core.awayFrameWrite = { _, _, _, _, landed in landed(false) }
-    // Same clock class (#1161): the placement ledger's echo window
-    // is its own seam; a test wanting the expiry moves this clock.
+    // Same clock class (#1161): the ledger's echo window is its
+    // own seam; a test wanting the expiry moves this clock.
     core.tiler.placements.clock = { 0 }
+    core.keyStampGate.schedule = { _, _ in }  // no lapse, #3914
     // And the focus-report ledgers' (#1852): a stamp read across
     // a starved runner's second aged out of its echo window.
     let frozen = Date()

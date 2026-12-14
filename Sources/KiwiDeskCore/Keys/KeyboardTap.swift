@@ -23,6 +23,9 @@ protocol KeyboardTapHandle: AnyObject {
     /// KiwiHub's scroll chords alone (#3175): an open sequence stays
     /// open, where new rows would close it.
     func setSequenceScrollKeys(_ keys: KiwiHubKeys)
+    /// Follows the stamp's gate where `.pressStamp` is its only
+    /// consumer (#3914): off, macOS delivers it no event.
+    func applyStampGate()
 }
 
 /// The one keyboard event tap (#2601, #1872, #1871, #3914).
@@ -73,6 +76,10 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     private var port: CFMachPort?
     private var runLoop: CFRunLoop?
     private var installed = false
+    /// Whether the tap should be on: false only for a stamp-only
+    /// tap with its gate closed (#3914).
+    private let enabled = OSAllocatedUnfairLock(initialState: true)
+    private var wantsEnabled: Bool { enabled.withLock { $0 } }
 
     private init(
         consumers: Set<KeyboardTapConsumer>,
@@ -134,6 +141,22 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
         )
         return tap.start() ? tap : nil
     }
+
+    func applyStampGate() {
+        let on =
+            consumers != KeyboardTapConsumer.alwaysLive
+            || pressStamp.gateOpen
+        let changed = enabled.withLock {
+            defer { $0 = on }
+            return $0 != on
+        }
+        if changed, let port { CGEvent.tapEnable(tap: port, enable: on) }
+    }
+
+    #if DEBUG
+        /// Tests only: whether the tap would be on.
+        var enabledForTesting: Bool { wantsEnabled }
+    #endif
 
     func holdTaps(_ hold: ModifierTapHold) {
         tapHold.withLock { $0 = hold }
@@ -208,7 +231,9 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     ) -> Unmanaged<CGEvent>? {
         let pass = Unmanaged.passUnretained(event)
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if let port { CGEvent.tapEnable(tap: port, enable: true) }
+            if let port, wantsEnabled {
+                CGEvent.tapEnable(tap: port, enable: true)
+            }
             // A count half-heard across the gap is no tap.
             route(.key)
             // Keys passed while it was off: an open sequence lost them.
@@ -229,11 +254,7 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
             case .modifierTaps:
                 if let input = tapInput(type, event) { route(input) }
             case .pressStamp:
-                // A held key's repeats are no new press.
-                if type == .keyDown,
-                    event.getIntegerValueField(.keyboardEventAutorepeat)
-                        == 0
-                {
+                if KeyboardTapConsumer.stamps(type, event) {
                     pressStamp.note(clock())
                 }
             }

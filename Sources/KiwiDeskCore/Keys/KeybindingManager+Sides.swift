@@ -84,6 +84,7 @@ extension KeybindingManager {
                 }
             )
             keyboardTap?.holdTaps(modifierTapHold)
+            keyboardTap?.applyStampGate()
             onLog(
                 keyboardTap == nil
                     ? "keyboard tap: refused by macOS (Accessibility?)"
@@ -131,6 +132,13 @@ extension KeybindingManager {
         if nextTapID >= KeyboardTap.leaderBase { nextTapID = 1 }
         tapBindings[nextTapID] = LiveBinding(ref: ref, combo: combo)
         return nextTapID
+    }
+
+    /// Opens or closes the stamp's gate (`KeyStampGate`); the tap
+    /// follows only a change.
+    func setKeyStampGate(open: Bool) {
+        guard keyPressStamp.setGate(open) else { return }
+        keyboardTap?.applyStampGate()
     }
 
     /// The last key press the tap stamped, nil before one (#3914).

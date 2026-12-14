@@ -33,6 +33,11 @@ struct PlacementLedger {
     /// (#1456, tests.md ▸ age-bounded ledgers).
     var clock: () -> TimeInterval
 
+    /// Called at each stamp, before the frame is written: the
+    /// keyboard tap's stamp gate opens on it (#3914). It must not
+    /// read the ledger, which is mid-write.
+    var onStamp: () -> Void = {}
+
     init(clock: @escaping () -> TimeInterval) {
         self.clock = clock
     }
@@ -73,6 +78,7 @@ struct PlacementLedger {
             stamped: now,
             displaced: entries[id]?.displaced
         )
+        onStamp()
     }
 
     /// Records that a focus command moved focus off `id`, which
@@ -90,6 +96,7 @@ struct PlacementLedger {
             stamped: now,
             displaced: now
         )
+        onStamp()
     }
 
     private mutating func prune(at now: TimeInterval) {
@@ -146,6 +153,14 @@ struct PlacementLedger {
             now - entry.stamped < Self.echoWindow
         else { return nil }
         return now - entry.placed
+    }
+
+    /// The newest stamp or renewal among live entries, nil when
+    /// none is live: the keyboard tap stamps until it lapses.
+    func latestLiveStamp() -> TimeInterval? {
+        let now = clock()
+        return entries.values.map(\.stamped)
+            .filter { now - $0 < Self.echoWindow }.max()
     }
 
     /// Empties the ledger and keeps its clock — a test's reset,

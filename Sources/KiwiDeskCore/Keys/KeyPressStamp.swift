@@ -17,6 +17,19 @@ final class KeyPressStamp: Sendable {
     private let last = OSAllocatedUnfairLock<TimeInterval?>(
         initialState: nil
     )
+    private let gate = OSAllocatedUnfairLock(initialState: false)
+
+    /// Whether a stamp-only tap listens: open from a placement
+    /// until its echo window lapses (`KeyStampGate`).
+    var gateOpen: Bool { gate.withLock { $0 } }
+
+    /// Sets the gate; true where that changed it.
+    func setGate(_ open: Bool) -> Bool {
+        gate.withLock {
+            defer { $0 = open }
+            return $0 != open
+        }
+    }
 
     /// Records a key-down at `at`, in seconds. No allocation: the
     /// tap calls it for every key press on the Mac.

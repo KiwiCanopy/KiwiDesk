@@ -32,6 +32,10 @@ extension KiwiCore {
         pressedActivation.lastKeyPress = { [weak self] in
             self?.keys.lastKeyPress()
         }
+        // The tap stamps only inside a placement's echo window.
+        tiler.placements.onStamp = { [weak self] in
+            self?.placementWillWrite()
+        }
         // The unowed arm's process age (#2478).
         launchFollow.processAge = { [weak self] pid in
             self.flatMap {

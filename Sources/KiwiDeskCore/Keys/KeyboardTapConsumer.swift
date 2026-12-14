@@ -32,6 +32,20 @@ enum KeyboardTapConsumer: CaseIterable, Hashable, Sendable {
     /// Live with no row (#3914, owner 2026-12-14).
     static let alwaysLive: Set<Self> = [.pressStamp]
 
+    /// What `.pressStamp` stamps: a fresh key-down that carries ⌘,
+    /// ⌃ or ⌥, or Return or Enter — an app switch or a launcher's
+    /// pick, never plain typing (#3914).
+    static func stamps(_ type: CGEventType, _ event: CGEvent) -> Bool {
+        guard type == .keyDown,
+            event.getIntegerValueField(.keyboardEventAutorepeat) == 0
+        else { return false }
+        let code = event.getIntegerValueField(.keyboardEventKeycode)
+        return code == 36 || code == 76
+            || !event.flags.isDisjoint(
+                with: [.maskCommand, .maskControl, .maskAlternate]
+            )
+    }
+
     static let sequencesMask =
         bit(.keyDown) | bit(.leftMouseDown) | bit(.rightMouseDown)
         | bit(.otherMouseDown)

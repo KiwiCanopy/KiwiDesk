@@ -50,6 +50,17 @@ struct KeyPressStampWiringTests {
             )
         )
         #expect(boot.components(separatedBy: "lastKeyPress =").count == 2)
+        // The ledger opens the stamp's gate at each placement.
+        #expect(
+            matches(
+                body,
+                #"tiler\.placements\.onStamp\s*=\s*\{\s*"#
+                    + #"\[weak self\]\s*in\s*self\?\.placementWillWrite\(\)"#
+                    + #"\s*\}"#
+            ),
+            Comment(rawValue: "armMachineSeams no longer opens the gate.")
+        )
+        #expect(boot.components(separatedBy: "onStamp =").count == 2)
     }
 
     @Test("the live tap writes the stamp the manager reads")
