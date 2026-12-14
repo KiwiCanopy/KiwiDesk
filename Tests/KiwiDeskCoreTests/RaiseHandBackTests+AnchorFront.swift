@@ -88,8 +88,7 @@ extension RaiseHandBackTests {
         rig.core.raiseHandBack.anchorFront = .init(
             anchor: Desk.laneTile,
             front: noted.front,
-            at: noted.at,
-            ours: []
+            at: noted.at
         )
         rig.front = Self.otherApp
         begin(.floats, rig)
@@ -123,7 +122,7 @@ extension RaiseHandBackTests {
             Desk.laneTile: start.addingTimeInterval(-0.6 * window)
         ]
         rig.core.wallClock = { start }
-        rig.core.noteCommandedFocus(Desk.tile)
+        rig.core.noteCommandedFocus(Desk.tile, leaving: nil)
         rig.core.wallClock = { start.addingTimeInterval(0.6 * window) }
         rig.front = Self.laneApp
         begin(.floats, rig)
@@ -142,7 +141,28 @@ extension RaiseHandBackTests {
             at: start.addingTimeInterval(-0.6 * window)
         )
         rig.core.wallClock = { start }
-        rig.core.noteCommandedFocus(Desk.tile)
+        rig.core.noteCommandedFocus(Desk.tile, leaving: nil)
+        rig.core.wallClock = { start.addingTimeInterval(0.6 * window) }
+        rig.front = Self.otherApp
+        begin(.floats, rig)
+        try await rig.finish()
+        #expect(rig.handedBack.contains(Desk.tile))
+    }
+
+    /// A desktop hand-over's replaced activation can land late too.
+    @Test("A late landing of an outrun activation is no switch")
+    func lateOutrunIsNoSwitch() async throws {
+        let rig = try await focused(.command)
+        let start = Date()
+        let window = KiwiCore.selfRaiseEchoWindow
+        rig.core.raiseHandBack.activation = nil
+        rig.core.raiseHandBack.outrun = .init(
+            pid: Self.otherApp,
+            anchor: Desk.laneTile,
+            at: start.addingTimeInterval(-0.6 * window)
+        )
+        rig.core.wallClock = { start }
+        rig.core.noteCommandedFocus(Desk.tile, leaving: nil)
         rig.core.wallClock = { start.addingTimeInterval(0.6 * window) }
         rig.front = Self.otherApp
         begin(.floats, rig)
@@ -174,8 +194,7 @@ extension RaiseHandBackTests {
         records.anchorFront = .init(
             anchor: old,
             front: nil,
-            at: .now,
-            ours: []
+            at: .now
         )
         records.rekey(old: old, new: new)
         #expect(records.newerKey?.window == new)
@@ -183,5 +202,21 @@ extension RaiseHandBackTests {
         #expect(records.outrun?.anchor == new)
         #expect(records.baseline?.anchor == new)
         #expect(records.anchorFront?.anchor == new)
+        // A record added later reds here until the fixture fills it
+        // and the re-key moves it.
+        for child in Mirror(reflecting: records).children {
+            let value = Mirror(reflecting: child.value)
+            if value.displayStyle == .optional {
+                #expect(!value.children.isEmpty, "\(child.label ?? "")")
+            }
+        }
+        #expect(!Self.windowIDs(in: records).contains(old))
+    }
+
+    private static func windowIDs(in value: Any) -> [WindowID] {
+        if let id = value as? WindowID { return [id] }
+        return Mirror(reflecting: value).children.flatMap {
+            windowIDs(in: $0.value)
+        }
     }
 }

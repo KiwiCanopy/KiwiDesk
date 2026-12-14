@@ -100,14 +100,7 @@ extension KiwiCore {
             )
             return false
         }
-        // A report of the OS state this command supersedes may
-        // still be in its read's flight (#1088). A same-target
-        // command — the z-order closing re-asserts — supersedes
-        // nothing, so a click landing inside that flight stands.
-        if (leaving ?? activeSpace?.focused) != id {
-            eventLoop.lastCommandedFocus = .now
-        }
-        noteCommandedFocus(id)
+        noteCommandedFocus(id, leaving: leaving)
         // The anchor, not `activeSpace?.focused`: stepping off a
         // tiled-sticky traveler must classify the scroll pan
         // direction from the traveler's slot, not from the stale

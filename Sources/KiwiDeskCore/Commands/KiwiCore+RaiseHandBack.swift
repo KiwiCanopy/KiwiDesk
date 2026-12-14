@@ -26,18 +26,6 @@ final class RaiseHandBack {
         let front: pid_t?
     }
 
-    /// The app in front as the anchor took the focus, ahead of any
-    /// sequence for it: an app switched to in between is in front by
-    /// the time a sequence begins, and a slow one has not reported.
-    struct AnchorFront {
-        var anchor: WindowID
-        let front: pid_t?
-        let at: Date
-        /// The apps KiwiDesk was still bringing forward for an earlier
-        /// focus, whose landing can outlive their own raise stamps.
-        let ours: Set<pid_t>
-    }
-
     enum Verdict: Equatable {
         case reassert
         case yield(to: WindowID)
@@ -56,14 +44,6 @@ final class RaiseHandBack {
     /// the z-order stamp of a window an earlier one raised.
     var lent: [pid_t: Date] = [:]
 
-    /// Follows a native-tab re-key.
-    func rekey(old: WindowID, new: WindowID) {
-        if newerKey?.window == old { newerKey?.window = new }
-        if activation?.anchor == old { activation?.anchor = new }
-        if baseline?.anchor == old { baseline?.anchor = new }
-        if outrun?.anchor == old { outrun?.anchor = new }
-        if anchorFront?.anchor == old { anchorFront?.anchor = new }
-    }
 }
 
 /// A ⌘Tab during a running raise wins over the sequence's closing
@@ -272,8 +252,14 @@ extension KiwiCore {
     /// Whether a raise of KiwiDesk's from before `moment` brought
     /// `front` forward: for the focus, for the stacking order, with no
     /// window, or lent by a sequence that ended since. Such an app can
-    /// land late; a raise behind `moment` is a newer move.
-    func raisedAhead(_ front: pid_t, of moment: Date, now: Date) -> Bool {
+    /// land late; a raise behind `moment` is a newer move. A raise
+    /// for `sparing`, the focus the caller judges, was asked for.
+    func raisedAhead(
+        _ front: pid_t,
+        of moment: Date,
+        now: Date,
+        sparing anchor: WindowID? = nil
+    ) -> Bool {
         func recent(_ at: Date) -> Bool {
             at <= moment
                 && now.timeIntervalSince(at) < Self.zOrderRaiseEchoWindow
@@ -283,11 +269,14 @@ extension KiwiCore {
         }
         let activated = [raiseHandBack.activation, raiseHandBack.outrun]
             .contains {
-                $0.map { recent($0.at) && owns(front: front, pid: $0.pid) }
-                    ?? false
+                $0.map {
+                    recent($0.at) && owns(front: front, pid: $0.pid)
+                        && (anchor == nil || $0.anchor != anchor)
+                } ?? false
             }
         let focused = selfRaiseStamps.filter {
-            $0.value <= moment && freshSelfRaise($0.key, now: now)
+            $0.key != anchor && $0.value <= moment
+                && freshSelfRaise($0.key, now: now)
         }
         let stacked = zOrderRaiseEchoes.filter { recent($0.value) }
         return lent || activated

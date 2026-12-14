@@ -159,7 +159,7 @@ struct RaiseHandBackTests {
 
     /// An activation of ours still on its way shows the app left. With
     /// no reading from the focus itself, the sequence's start decides.
-    @Test("An app in front since before the raise is no switch")
+    @Test("With no reading from the focus, the start decides")
     func frontSinceTheStartIsNoSwitch() async throws {
         let rig = try start(.floats)
         try await rig.finish()
