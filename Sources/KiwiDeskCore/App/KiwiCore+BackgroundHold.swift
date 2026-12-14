@@ -44,8 +44,9 @@ extension KiwiCore {
     /// The `noteAppActivation` door: a held app coming forward while
     /// another app's window holds the focus, handed back to the
     /// window macOS reported last. A click within
-    /// `pressGrace` that did not land in that window (the Dock, the
-    /// app's own window) or a raise of ours is a choice of the app,
+    /// `pressGrace` that landed in neither the focused window nor the
+    /// one handed back to (the Dock, the app's own window) or a raise
+    /// of ours is a choice of the app,
     /// and spends the hold unpaid.
     func handBackBackgroundActivation(
         _ activation: AppActivation,
@@ -54,18 +55,18 @@ extension KiwiCore {
         guard let app = activation.bundleID?.lowercased() else { return }
         launchFollow.holds.noteActivation(app)
         let focus = focusedWindowID
+        let target = focus.map { restoreTarget($0) }
         let clicked =
             lastLeftClick.map {
                 now.timeIntervalSince($0.at) < LaunchFollowIntent.pressGrace
-                    && $0.reached != focus
+                    && $0.reached != focus && $0.reached != target
             } ?? false
         let ours = state.windows.all.contains {
             $0.appRef.listKey == app && freshSelfRaise($0.id, now: now)
         }
         // The user took the app, whatever the hold (#3152).
         if clicked || ours { launchFollow.liftQuietSpace(app) }
-        guard let focus,
-            case let target = restoreTarget(focus),
+        guard let target,
             let left = state.windows[target]?.appRef.listKey, left != app,
             launchFollow.holds.claim(app, at: now)
         else { return }

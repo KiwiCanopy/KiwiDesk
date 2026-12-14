@@ -61,10 +61,14 @@ extension ShownAreaRaiseSequenceTests {
             core.deferred.cancel(.focusFollow)
             try #require(core.newerKey == Self.picked)
         }
+        let spaceFocus = core.state.workspaces[SpaceID(2)]?.focused
         core.handle(.windowFocused(WindowID(12)))
         #expect(core.focusedWindowID == Self.tile)
         let key = tabbed ? Self.picked : Self.tile
         #expect(core.state.workspaces.lastFocused == key)
+        if tabbed {
+            #expect(core.state.workspaces[SpaceID(2)]?.focused == spaceFocus)
+        }
     }
 
     /// The window of an app `open_in_background` opened, left area.
@@ -127,6 +131,29 @@ extension ShownAreaRaiseSequenceTests {
         #expect(log().contains(handedBack(to: target)))
     }
 
+    /// A click on the reported window is no pick of the held app, so
+    /// the hand-back still runs.
+    @Test(
+        "A click on the reported window still hands back",
+        arguments: [false, true]
+    )
+    func clickOnTheReportHandsBack(tabbed: Bool) throws {
+        let core = try makeTabbed(tabbed)
+        addBackground(core)
+        let log = capture(core)
+        let target = tabbed ? Self.picked : Self.tile
+        core.lastLeftClick = (core.wallClock(), .zero, target)
+        core.noteAppActivation(
+            AppActivation(
+                pid: 900_014,
+                bundleID: Self.background,
+                launchedAt: nil
+            ),
+            now: core.wallClock()
+        )
+        #expect(log().contains(handedBack(to: target)))
+    }
+
     /// The ⌘Tab back to the app the switch left reports its window,
     /// whose app is the one in front at the hand-off as well.
     @Test(
@@ -172,5 +199,46 @@ extension ShownAreaRaiseSequenceTests {
         }
         let stands = core.desktopYieldStands(anchor: anchor, key: key)
         #expect(stands == !reported)
+    }
+}
+
+/// The live hooks, run through the hand-over itself, with the ⌘Tab
+/// back reported in the gap after Finder's window let go (#3857).
+extension ShownAreaRaiseSequenceTests {
+    @Test(
+        "The live hand-over stops at a report in its gap",
+        arguments: [false, true]
+    )
+    func liveHandOverStopsAtTheReport(reported: Bool) async throws {
+        let (core, _) = try makeCore(stacking: [3, 30, 1])
+        core.desktopYield.focus = { nil }
+        core.execute("focus_space", args: [.string("2")])
+        let finder: pid_t = 900_102
+        var steps: [String] = []
+        var key = DesktopKeyHandOver.Key.window(7)
+        let machine = DesktopKeyHandOver.Machine(
+            key: { _ in key },
+            release: { steps.append("release \($0)") },
+            take: { steps.append($0.map { "back \($0)" } ?? "take") },
+            bringForward: {
+                steps.append("front")
+                key = .desktop
+            },
+            activate: { true },
+            front: { 900_101 },
+            sleep: { _ in
+                guard reported, steps == ["release 7"] else { return }
+                core.handle(.windowFocused(Self.tile))
+                core.deferred.cancel(.focusFollow)
+            }
+        )
+        let handOver = DesktopKeyHandOver()
+        handOver.run(
+            app: finder,
+            machine: machine,
+            hooks: core.desktopHandOverHooks(app: finder)
+        )
+        await handOver.task?.value
+        #expect(steps.contains("front") == !reported)
     }
 }

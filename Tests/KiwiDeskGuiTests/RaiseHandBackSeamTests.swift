@@ -57,7 +57,11 @@ struct RaiseHandBackSeamTests {
             ]
         )
         #expect(
-            try files(spelling: "workspaces.restore(") == [Self.home: 2]
+            try files(spelling: "workspaces.restore(") == [
+                Self.home: 2,
+                // A newer key named over an undone report (#3857).
+                "KiwiCore+RaiseHandBack+Restore.swift": 1,
+            ]
         )
         #expect(
             try files(spelling: "restoreFocusTrackers(") == [
