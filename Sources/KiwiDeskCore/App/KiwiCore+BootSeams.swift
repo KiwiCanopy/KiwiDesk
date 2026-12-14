@@ -27,6 +27,15 @@ extension KiwiCore {
         eventLoop.frontmostPID = frontmost
         // The launch follow's press read (#1599).
         launchFollow.pressAge = { KiwiCore.secondsSinceUserPress() }
+        // The keyboard tap's last key press, for the #1161 escape
+        // (#3914).
+        pressedActivation.lastKeyPress = { [weak self] in
+            self?.keys.lastKeyPress()
+        }
+        // The tap stamps only inside a placement's echo window.
+        tiler.placements.onStamp = { [weak self] in
+            self?.placementWillWrite()
+        }
         // The unowed arm's process age (#2478).
         launchFollow.processAge = { [weak self] pid in
             self.flatMap {

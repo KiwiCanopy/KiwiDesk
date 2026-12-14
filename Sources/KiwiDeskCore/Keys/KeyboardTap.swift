@@ -1,57 +1,6 @@
 import AppKit
 import os
 
-/// A system-wide reader of key events joining the one keyboard tap
-/// (input-and-animation.md), each with its own mask. Declared in
-/// precedence order: the tap asks each live consumer in turn, a
-/// swallowing one first, and a listen-only one hears every event
-/// in its mask, swallowed or not.
-enum KeyboardTapConsumer: CaseIterable, Hashable, Sendable {
-    /// Key sequences (#1871): key-down, swallowing a leader and every
-    /// key while one is open, which outranks a sided chord; a
-    /// mouse-down closes an open one.
-    case sequences
-    /// Sided chords (#2601): key-down, swallowing a match.
-    case sides
-    /// Modifier taps (#1872): modifier changes, key-down and
-    /// mouse-down, so a key or ⌘-click ends a count; swallows
-    /// nothing.
-    case modifierTaps
-
-    var mask: CGEventMask {
-        switch self {
-        case .sequences: Self.sequencesMask
-        case .sides: Self.sidesMask
-        case .modifierTaps: Self.modifierTapsMask
-        }
-    }
-
-    var swallows: Bool { self != .modifierTaps }
-
-    static let sequencesMask =
-        bit(.keyDown) | bit(.leftMouseDown) | bit(.rightMouseDown)
-        | bit(.otherMouseDown)
-    static let sidesMask = bit(.keyDown)
-    static let modifierTapsMask =
-        bit(.flagsChanged) | bit(.keyDown) | bit(.leftMouseDown)
-        | bit(.rightMouseDown) | bit(.otherMouseDown)
-
-    /// The tap's option for `consumers`: active only while one
-    /// swallows, listen-only otherwise.
-    static func options(_ consumers: Set<Self>) -> CGEventTapOptions {
-        consumers.contains { $0.swallows } ? .defaultTap : .listenOnly
-    }
-
-    /// The mask a tap serving `consumers` is created with.
-    static func union(_ consumers: Set<Self>) -> CGEventMask {
-        consumers.reduce(0) { $0 | $1.mask }
-    }
-
-    private static func bit(_ type: CGEventType) -> CGEventMask {
-        CGEventMask(1) << type.rawValue
-    }
-}
-
 /// What the keybinding manager holds of the keyboard tap — the
 /// seam a test replaces (#565).
 protocol KeyboardTapHandle: AnyObject {
@@ -74,10 +23,12 @@ protocol KeyboardTapHandle: AnyObject {
     /// KiwiHub's scroll chords alone (#3175): an open sequence stays
     /// open, where new rows would close it.
     func setSequenceScrollKeys(_ keys: KiwiHubKeys)
+    /// Follows the stamp's gate where `.pressStamp` is its only
+    /// consumer (#3914): off, macOS delivers it no event.
+    func applyStampGate()
 }
 
-/// The one keyboard event tap (#2601, #1872, #1871), run only
-/// while a consumer has rows.
+/// The one keyboard event tap (#2601, #1872, #1871, #3914).
 ///
 /// ACTIVE while a swallowing consumer is live — `.sequences` or
 /// `.sides` — so a press one answers is swallowed rather than
@@ -91,6 +42,10 @@ protocol KeyboardTapHandle: AnyObject {
 final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     typealias Fire = @Sendable (UInt32) -> Void
     typealias Report = @Sendable (String) -> Void
+    /// Builds a tap for its consumers; nil where macOS refuses.
+    typealias Make = (
+        Set<KeyboardTapConsumer>, @escaping Fire, @escaping Report
+    ) -> KeyboardTapHandle?
 
     let consumers: Set<KeyboardTapConsumer>
     /// What every event is stamped on: the detector's flags and an
@@ -98,6 +53,8 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     let clock: Clock
     /// Schedules a single tap's lapse (#3593).
     private let scheduleLapse: Lapse
+    /// Where `.pressStamp` writes: the manager's, or a test's own.
+    let pressStamp: KeyPressStamp
     private let sideRows = OSAllocatedUnfairLock<[SideTapRow]>(
         initialState: []
     )
@@ -116,22 +73,27 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     private let report: Report
     // Tap-thread state; `installed` is written before the start
     // semaphore signals and read after it waits.
-    private var port: CFMachPort?
+    private(set) var port: CFMachPort?
     private var runLoop: CFRunLoop?
     private var installed = false
+    /// Whether the tap should be on: false only for a stamp-only
+    /// tap with its gate closed (#3914, `KeyboardTap+Gate.swift`).
+    let enabled = OSAllocatedUnfairLock(initialState: true)
 
     private init(
         consumers: Set<KeyboardTapConsumer>,
         fire: @escaping Fire,
         report: @escaping Report,
         clock: @escaping Clock,
-        scheduleLapse: @escaping Lapse
+        scheduleLapse: @escaping Lapse,
+        pressStamp: KeyPressStamp
     ) {
         self.consumers = consumers
         self.fire = fire
         self.report = report
         self.clock = clock
         self.scheduleLapse = scheduleLapse
+        self.pressStamp = pressStamp
     }
 
     #if DEBUG
@@ -149,7 +111,8 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
                 fire: fire,
                 report: { _ in },
                 clock: clock,
-                scheduleLapse: scheduleLapse
+                scheduleLapse: scheduleLapse,
+                pressStamp: KeyPressStamp()
             )
         }
         /// Tests only: the callback's body, true where it swallowed
@@ -164,14 +127,16 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     static func live(
         consumers: Set<KeyboardTapConsumer>,
         fire: @escaping Fire,
-        report: @escaping Report
+        report: @escaping Report,
+        pressStamp: KeyPressStamp
     ) -> KeyboardTapHandle? {
         let tap = KeyboardTap(
             consumers: consumers,
             fire: fire,
             report: report,
             clock: liveClock,
-            scheduleLapse: liveLapse
+            scheduleLapse: liveLapse,
+            pressStamp: pressStamp
         )
         return tap.start() ? tap : nil
     }
@@ -249,12 +214,18 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     ) -> Unmanaged<CGEvent>? {
         let pass = Unmanaged.passUnretained(event)
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if let port { CGEvent.tapEnable(tap: port, enable: true) }
+            // The gate's own disable arrives here too: stay quiet.
+            let back =
+                port.map { port in
+                    reenableAfterTimeout {
+                        CGEvent.tapEnable(tap: port, enable: $0)
+                    }
+                } ?? false
             // A count half-heard across the gap is no tap.
             route(.key)
             // Keys passed while it was off: an open sequence lost them.
             closeSequenceAfterGap()
-            report("keyboard tap: re-enabled after \(type)")
+            if back { report("keyboard tap: re-enabled after \(type)") }
             return pass
         }
         var swallowed = false
@@ -269,6 +240,10 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
                 }
             case .modifierTaps:
                 if let input = tapInput(type, event) { route(input) }
+            case .pressStamp:
+                if KeyboardTapConsumer.stamps(type, event) {
+                    pressStamp.note(clock())
+                }
             }
         }
         return swallowed ? nil : pass

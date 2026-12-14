@@ -116,13 +116,13 @@ public final class KeybindingManager {
     public internal(set) var modifierSides = false {
         didSet {
             guard modifierSides != oldValue else { return }
-            keyboardTapRefused = false
+            tapRefusal = nil
             activate(currentLayer)
         }
     }
     /// macOS refused the tap; asked again only once the switch
     /// moves, or every `bind` of a load would spawn and refuse.
-    var keyboardTapRefused = false
+    var tapRefusal: KeyboardTapRefusal?
     /// A `com.apple.symbolichotkeys` read for #3173's pass-through.
     var readSymbolicHotkey: (Int) -> SymbolicHotkeyEntry? =
         SymbolicHotkeys.liveRead
@@ -141,16 +141,17 @@ public final class KeybindingManager {
             if sideTapStatus != oldValue { onSideTapStatusChange() }
         }
     }
-    /// Builds the keyboard tap for its consumers. Live in
-    /// production; `makeTestCore` pins one that touches nothing.
-    var makeKeyboardTap:
-        (
-            Set<KeyboardTapConsumer>,
-            @escaping KeyboardTap.Fire,
-            @escaping KeyboardTap.Report
-        ) -> KeyboardTapHandle? = {
-            KeyboardTap.live(consumers: $0, fire: $1, report: $2)
-        }
+    /// The live tap's key-press stamp (#3914), kept across rebuilds.
+    let keyPressStamp = KeyPressStamp()
+    /// Builds the keyboard tap: live here, inert in `makeTestCore`.
+    lazy var makeKeyboardTap: KeyboardTap.Make = { [keyPressStamp] in
+        KeyboardTap.live(
+            consumers: $0,
+            fire: $1,
+            report: $2,
+            pressStamp: keyPressStamp
+        )
+    }
     private var suspended = false
     /// The taps the keyboard tap holds (#1229);
     /// `KiwiCore.ownKeyWindowDidChange` is its one writer.

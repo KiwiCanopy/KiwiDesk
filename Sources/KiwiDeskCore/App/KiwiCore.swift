@@ -110,9 +110,9 @@ public final class KiwiCore {
     /// `stampLeftClick`, which both press arms take
     /// (`ClickProvenanceWiringTests`, `OwnPressProvenanceSeamTests`).
     var lastLeftClick: (at: Date, point: CGPoint, reached: WindowID?)?
-    /// The app a left press activated (#3905); its feeders are
-    /// state-and-layout.md's.
+    /// The app a press activated (#3905); state-and-layout.md's.
     var pressedActivation = PressedActivation()
+    var keyStampGate = KeyStampGate()  // the tap's stamp window
 
     /// The WindowServer's front-to-back stacking, resolving
     /// which window a left press reached (#687) — overlapping

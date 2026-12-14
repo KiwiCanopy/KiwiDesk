@@ -276,8 +276,8 @@ extension KiwiCore {
 
     /// The lesser of the seconds since the last left click and
     /// since the last key-down, from the HID system state — one
-    /// permission-free read for both, since no key-down stamp
-    /// exists beside `lastLeftClick`.
+    /// permission-free read for both. Its 0.5 s grid fits the 1 s
+    /// launch grace; the #3914 tap stamp is the bounce's reader.
     static func secondsSinceUserPress() -> TimeInterval {
         min(
             CGEventSource.secondsSinceLastEventType(

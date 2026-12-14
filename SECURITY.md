@@ -24,8 +24,11 @@ Facts that matter when assessing KiwiDesk's attack surface:
   to disable System Integrity Protection.
 - The only required permission is **Accessibility** (to move
   and resize windows). KiwiDesk never requests Input
-  Monitoring; global hotkeys use the Carbon API, which does
-  not observe keystrokes.
+  Monitoring; global hotkeys use the Carbon API. Its one
+  keyboard event tap runs on Accessibility alone and notes
+  when a key was last pressed, never which one; a sided
+  shortcut, a modifier tap or a key sequence, once bound, is
+  matched in that tap, which then may swallow a key it answers.
 - The **IPC socket**
   (`~/Library/Application Support/KiwiDesk/KiwiDesk.sock`;
   `~/.config/KiwiDesk/` before 3.2) is a

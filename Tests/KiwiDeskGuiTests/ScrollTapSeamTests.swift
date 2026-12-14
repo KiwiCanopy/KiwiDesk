@@ -185,7 +185,16 @@ struct ScrollTapSeamTests {
             )
         )
         #expect(source.components(separatedBy: "eventsOfInterest:").count == 2)
-        #expect(source.components(separatedBy: "CGEventMask(1)").count == 2)
+        #expect(!source.contains("CGEventMask(1)"))
+        // The consumers' own file spells the one bit builder.
+        let consumers = try SourceScan.strippedSource(
+            at: Self.root.appendingPathComponent(
+                "Sources/KiwiDeskCore/Keys/KeyboardTapConsumer.swift"
+            )
+        )
+        #expect(
+            consumers.components(separatedBy: "CGEventMask(1)").count == 2
+        )
         // The values: `.sides` key-down alone, `.modifierTaps` the
         // flag changes, key-down and mouse-down #1229 rules, and the
         // union of none is no mask.
@@ -207,6 +216,9 @@ struct ScrollTapSeamTests {
             KeyboardTapConsumer.allCases.filter(\.swallows)
                 == [.sequences, .sides]
         )
+        // `.pressStamp` (#3914): key-down alone, always live.
+        #expect(KeyboardTapConsumer.pressStamp.mask == bit(.keyDown))
+        #expect(KeyboardTapConsumer.alwaysLive == [.pressStamp])
         #expect(
             KeyboardTapConsumer.sequences.mask
                 == bit(.keyDown) | bit(.leftMouseDown)

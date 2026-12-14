@@ -57,7 +57,7 @@ struct KeyboardTapRoutingTests {
             registrar.codes.values.sorted() == [try combo("cmd+h").keyCode]
         )
         let tap = try #require(taps().last)
-        #expect(tap.consumers == [.modifierTaps])
+        #expect(tap.consumers == [.modifierTaps, .pressStamp])
         #expect(
             Set(tap.tapRows.map(\.combo))
                 == [try combo("cmd+cmd"), try combo("rcmd")]
@@ -65,17 +65,19 @@ struct KeyboardTapRoutingTests {
         #expect(manager.activationFailures.isEmpty)
     }
 
-    @Test("no tap row, no consumer; the last row stops the tap")
+    /// The press stamp rides with no row (#3914), so the tap stays.
+    @Test("no tap row, no consumer; the last row leaves the stamp")
     func noTapRowNoConsumer() throws {
         let (manager, _, taps) = rig()
         manager.bind(try combo("cmd+h"), ref: 1)
-        #expect(taps().isEmpty)
+        #expect(taps().last?.consumers == [.pressStamp])
         manager.bind(try combo("cmd+cmd"), ref: 2)
         let tap = try #require(taps().last)
+        #expect(tap.consumers == [.modifierTaps, .pressStamp])
         manager.reset()
         manager.bind(try combo("cmd+h"), ref: 3)
         #expect(tap.stopped)
-        #expect(taps().count == 1)
+        #expect(taps().last?.consumers == [.pressStamp])
         #expect(manager.sideTapStatus == .off)
     }
 
@@ -88,7 +90,9 @@ struct KeyboardTapRoutingTests {
         manager.modifierSides = true
         let second = try #require(taps().last)
         #expect(first.stopped)
-        #expect(second.consumers == [.sides, .modifierTaps])
+        #expect(
+            second.consumers == [.sides, .modifierTaps, .pressStamp]
+        )
         #expect(second.rows.count == 1)
         #expect(second.tapRows.count == 1)
         // The same set again keeps the tap.

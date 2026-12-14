@@ -33,6 +33,11 @@ struct PlacementLedger {
     /// (#1456, tests.md ▸ age-bounded ledgers).
     var clock: () -> TimeInterval
 
+    /// Called at each stamp, before the frame is written: the
+    /// keyboard tap's stamp gate opens on it (#3914). It must not
+    /// read the ledger, which is mid-write.
+    var onStamp: () -> Void = {}
+
     init(clock: @escaping () -> TimeInterval) {
         self.clock = clock
     }
@@ -73,6 +78,7 @@ struct PlacementLedger {
             stamped: now,
             displaced: entries[id]?.displaced
         )
+        onStamp()
     }
 
     /// Records that a focus command moved focus off `id`, which
@@ -90,6 +96,7 @@ struct PlacementLedger {
             stamped: now,
             displaced: now
         )
+        onStamp()
     }
 
     private mutating func prune(at now: TimeInterval) {
@@ -135,6 +142,25 @@ struct PlacementLedger {
             now - entry.stamped < Self.echoWindow
         else { return nil }
         return entry.target
+    }
+
+    /// Seconds since KiwiDesk placed `id` or stepped off it, while
+    /// its entry is live: a key press younger than this came after
+    /// the placement (#3914). A renewal does not restart it.
+    func placedAge(_ id: WindowID) -> TimeInterval? {
+        let now = clock()
+        guard let entry = entries[id],
+            now - entry.stamped < Self.echoWindow
+        else { return nil }
+        return now - entry.placed
+    }
+
+    /// Seconds until the last live entry lapses, nil when none is
+    /// live: the keyboard tap stamps until then (#3914).
+    func liveFor() -> TimeInterval? {
+        let now = clock()
+        return entries.values.map { $0.stamped + Self.echoWindow - now }
+            .filter { $0 > 0 }.max()
     }
 
     /// Empties the ledger and keeps its clock — a test's reset,

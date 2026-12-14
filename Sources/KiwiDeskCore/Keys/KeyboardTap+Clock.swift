@@ -21,4 +21,10 @@ extension KeyboardTap {
             execute: work
         )
     }
+
+    /// `stamp`'s last key-down, read on the live tap's clock
+    /// (#3914).
+    static func reading(of stamp: KeyPressStamp) -> KeyPressStamp.Reading? {
+        stamp.reading(now: liveClock())
+    }
 }

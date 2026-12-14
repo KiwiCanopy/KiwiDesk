@@ -60,12 +60,38 @@ struct KeySequenceTapTests {
         )
     }
 
+    @Test("a rowless refusal still lets a later sequence ask")
+    func rowlessRefusalYieldsToRows() throws {
+        let (manager, _) = rig()
+        var asked: [Set<KeyboardTapConsumer>] = []
+        manager.makeKeyboardTap = { consumers, _, _ in
+            asked.append(consumers)
+            return nil
+        }
+        manager.bind(try #require(KeyCombo.parse("cmd+h")), ref: 1)
+        #expect(asked == [[.pressStamp]])
+        // No row wanted it, so the refusal shows nothing, fails no
+        // shortcut, and holds for the next rowless arming.
+        #expect(manager.sideTapStatus == .off)
+        #expect(manager.activationFailures.isEmpty)
+        manager.bind(try #require(KeyCombo.parse("cmd+j")), ref: 2)
+        #expect(manager.sideTapStatus == .off)
+        #expect(asked.count == 1)
+        // The grant's door asks again.
+        manager.retryKeyboardTap()
+        #expect(asked.count == 2)
+        #expect(manager.sideTapStatus == .off)
+        #expect(manager.activationFailures.isEmpty)
+        manager.defineSequence(try sequence("ctrl+alt+space"), in: "default")
+        #expect(asked.last == [.sequences, .pressStamp])
+    }
+
     @Test("a defined sequence reaches the tap, its leader not Carbon")
     func reachesTheTap() throws {
         let (manager, taps) = rig()
         manager.defineSequence(try sequence("ctrl+alt+space"), in: "default")
         let tap = try #require(taps().last)
-        #expect(tap.consumers == [.sequences])
+        #expect(tap.consumers == [.sequences, .pressStamp])
         #expect(tap.sequences.map(\.stored) == ["ctrl+alt+space"])
         #expect(manager.activeBindings.isEmpty)
     }
@@ -111,7 +137,9 @@ struct KeySequenceTapTests {
         let (manager, taps) = rig()
         manager.defineSequence(try sequence("cmd+cmd"), in: "default")
         let tap = try #require(taps().last)
-        #expect(tap.consumers == [.sequences, .modifierTaps])
+        #expect(
+            tap.consumers == [.sequences, .modifierTaps, .pressStamp]
+        )
         #expect(tap.tapRows.map(\.id) == [KeyboardTap.leaderID(0)])
     }
 

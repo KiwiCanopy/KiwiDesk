@@ -3228,6 +3228,31 @@ so an app that grabs the focus within it is honored; the commonest
 such press is a click inside the app already in front.
 (`PressedActivationBounceTests`, `PressedActivationBarTests`)
 
+:::unreleased
+**A key press after the placement is provenance too (#3914).** A
+⌘Tab right after a focus move in a scrolling Space was bounced: the
+pan had just moved the window ⌘Tab chose, and its report carries no
+click. The keyboard tap therefore stamps the time of each ⌘, ⌃ or
+⌥ chord and each Return or Enter while a placement is live (the
+#2601 amendment), and an activation within `keyGrace`
+(0.5 s) of a key press binds that press as a click binds a Dock
+press, once, for the first app to come forward. The measured ⌘Tab
+put the Tab key-down 82–214 ms before the release that activates.
+The press counts only where it came after the window's placement
+(`PlacementLedger.placedAge`): the focus key that panned the row is
+older than the pan, so the Android Emulator's self-focus 0.7–1.5 s
+after a pan finds no press younger than its placement and is still
+bounced. A left press outranks a key press. Reading the key time
+from `CGEventSource` instead was measured and rejected: its reading
+falls on a 0.5 s grid, so a ⌘Tab's key read as seconds old.
+The trade: an app that grabs the focus within 0.5 s of a shortcut
+or a Return typed after its window moved is honored, and a ⌘Tab
+whose switcher is held open more than 0.5 s after the last Tab is
+still bounced. (`KeyPressActivationBounceTests`,
+`PressedActivationKeyTests`, `KeyPressStampTapTests`,
+`KeyStampGateTests`)
+:::
+
 State stays on the intended window and it is re-asserted with a
 direct, unstamped raise — the #465 sibling-distrust shape. The
 state-only ruling of the raise-echo revert above does not reach
@@ -15044,6 +15069,51 @@ different ground:
   trade, accepted over asking a user to turn macOS's own gestures
   off. The callback reads that count as a lock-guarded number the
   reader writes, never a main-actor value.
+
+:::unreleased
+**Amended (#3914, owner 2026-12-14): the keyboard tap stamps the
+last app-switch key while a placement is live.** "No binding, no
+reader" is retired for one reading: the time of the last key-down
+that carries ⌘, ⌃ or ⌥, or is Return or Enter, which the placement
+bounce needs to tell a ⌘Tab or a launcher's pick from an app
+focusing itself (the #1161 entry's #3914 paragraph). Plain typing
+stamps nothing, so it never excuses a self-focus. The owner's
+condition is that it costs nothing measurable, and an always-on
+tap did cost: 30 keys/s raised KiwiDesk's CPU from 15 ms to about
+130 ms per 30 s, all of it macOS delivering each event to the
+process. So a tap whose one consumer is the stamp, `.pressStamp`,
+is switched on at each placement's ledger stamp, before the frame
+is written, and off once the ledger holds no live entry
+(`KeyStampGate`); only a change calls `tapEnable`, a re-enable
+after a timeout honours the gate, and a tap rebuilt for new
+consumers is set to the gate's state as it is built. A tap that also serves a
+sided shortcut, a modifier tap or a key sequence stays on as
+before. The tap is listen-only unless one of those swallows. On
+its own thread it stores one number behind a lock, never a key code
+or flags, with no main-actor hop and no allocation per event. A
+launcher hotkey with no modifier, such as a bare F13, stamps
+nothing, so the app it brings forward right after a placement is
+still bounced. Mouse presses are not
+stamped there: `stampLeftClick` already feeds the bounce, and a
+press one of KiwiDesk's bars absorbed binds nothing (#3905). A
+held key's repeats stamp nothing. The tap still asks for
+Accessibility alone; a refused tap is asked again where it always
+was, and one refused while no shortcut needs it is asked again by
+the first that does. While macOS's Secure Event Input is on, as in
+a password field, no tap hears a key, so a ⌘Tab out of such a
+field is still bounced. `HIDIdleTime` was measured as a free
+alternative and rejected: it is fresh to the read, but any HID
+input resets it, a pointer move included, so it cannot tell an app
+switch from typing or a mouse nudge. It retires with it #2601's "a
+default install … sees no keystroke", #3167's "a default install
+runs no keyboard tap", and "clearing every tap stops it" above. The
+copy that promised otherwise drops the promise rather than
+explaining it (owner, 2026-12-14): the onboarding and site copy
+keep "Accessibility only, no Input Monitoring", and only the
+technical pages say that KiwiDesk notes when a key was last
+pressed, never which one. The measured cost is in #3914's pull
+request.
+:::
 
 Because the reader cannot keep macOS from answering a gesture too, a
 gesture macOS owns and the tap cannot take does not fire: KiwiDesk

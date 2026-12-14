@@ -78,6 +78,9 @@ struct KeyboardTapArming<Row, Leader> {
         case .modifierTaps:
             return taps.map { ($0.0, .row($0.1)) }
                 + leading.filter(\.0.isTap)
+        // Rowless (#3914): the manager arms it beside the rows.
+        case .pressStamp:
+            return []
         }
     }
 

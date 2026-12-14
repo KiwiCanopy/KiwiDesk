@@ -32,7 +32,7 @@ extension KeybindingManager {
     func holdChanged(from old: ModifierTapHold) {
         keyboardTap?.holdTaps(modifierTapHold)
         guard old.takesFollowChord != modifierTapHold.takesFollowChord,
-            !isSuspended, !keyboardTapRefused
+            !isSuspended, tapRefusal != .rows
         else { return }
         // A tap refused now re-arms through `activate`, whose Carbon
         // fallback the side rows need.

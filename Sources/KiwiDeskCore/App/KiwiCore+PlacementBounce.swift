@@ -12,7 +12,8 @@ extension KiwiCore {
     /// The placement a clickless report for `id` is its app's
     /// reaction to, nil where it is not: an entry of ours within
     /// `PlacementLedger.echoWindow`, no click reached the window,
-    /// no press brought its app forward (a Dock click, #3905), and
+    /// no press brought its app forward (a Dock click, #3905, or a
+    /// key press after the placement, #3914), and
     /// one of two arms. In the ACTIVE scrolling Space the live
     /// entry IS the verdict — a pan that moved the window, on
     /// screen or off, or a focus command that left it: the app
@@ -25,7 +26,7 @@ extension KiwiCore {
         guard let placed = tiler.placements.recent(id),
             !recentClickReached(id, now: now),
             let window = state.windows[id],
-            !pressPicked(window.pid, now: now),
+            !pressPicked(window.pid, id, now: now),
             // A show's first focus is its app starting it, never
             // an answer to our write — judged on both frames, the
             // echo of a restore of the show may trail its focus
@@ -49,12 +50,19 @@ extension KiwiCore {
 
     /// Whether a press brought `pid`'s app forward inside the echo
     /// window (#3905): the announced pid names the app, a sibling
-    /// process included (#1785).
-    func pressPicked(_ pid: pid_t, now: Date) -> Bool {
+    /// process included (#1785). A key press counts only where it
+    /// came after `id`'s placement (#3914): the key that moved
+    /// focus and panned the row is no answer to the pan.
+    func pressPicked(_ pid: pid_t, _ id: WindowID, now: Date) -> Bool {
         guard let picked = pressedActivation.pick(now: now) else {
             return false
         }
-        return eventLoop.names(picked, appOf: pid, lookingUp: false)
+        if picked.byKey {
+            guard let placedAge = tiler.placements.placedAge(id),
+                now.timeIntervalSince(picked.at) < placedAge
+            else { return false }
+        }
+        return eventLoop.names(picked.pid, appOf: pid, lookingUp: false)
     }
 
     /// The GUI's raise of an own window (#1281): the focus command

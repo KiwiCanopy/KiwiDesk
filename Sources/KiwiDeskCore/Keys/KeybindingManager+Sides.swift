@@ -21,10 +21,10 @@ public enum SideTapStatus: Equatable, Sendable {
 /// or leader names move to the tap while the switch is on (#2601),
 /// and every modifier tap rides it (#1872).
 extension KeybindingManager {
-    /// Hands the keyboard tap its rows per consumer, building it for
-    /// the first consumer, rebuilding it when the set of consumers
-    /// changes and stopping it with the last, so no row means no
-    /// tap. False where rows wanted a tap macOS refused.
+    /// Hands the keyboard tap its rows per consumer, building it
+    /// with `.pressStamp` and rebuilding it when the set of
+    /// consumers changes. False where rows wanted a tap macOS
+    /// refused.
     func armKeyboardTap(
         _ arming: KeyboardTapArming<Int32, KeySequence>
     ) -> Bool {
@@ -56,17 +56,17 @@ extension KeybindingManager {
             sequenceScrollKeys: sequenceScrollKeys,
             sequenceGeneration: sequenceGeneration
         )
-        let wanted = rows.consumers
-        guard !wanted.isEmpty else {
-            dropKeyboardTap()
-            sideTapStatus = .off
-            return true
-        }
-        guard !keyboardTapRefused else {
+        // Rows decide the status; `.pressStamp` always rides along,
+        // so the tap runs with no row (#3914, owner 2026-12-14).
+        let rowConsumers = rows.consumers
+        let wanted = rowConsumers.union(KeyboardTapConsumer.alwaysLive)
+        guard tapRefusal != .rows,
+            !(rowConsumers.isEmpty && tapRefusal == .stamp)
+        else {
             tapBindings = [:]
             dropKeyboardTap()
-            sideTapStatus = .refused
-            return false
+            sideTapStatus = rowConsumers.isEmpty ? .off : .refused
+            return rowConsumers.isEmpty
         }
         if keyboardTap?.consumers != wanted {
             dropKeyboardTap()
@@ -84,6 +84,7 @@ extension KeybindingManager {
                 }
             )
             keyboardTap?.holdTaps(modifierTapHold)
+            keyboardTap?.applyStampGate()
             onLog(
                 keyboardTap == nil
                     ? "keyboard tap: refused by macOS (Accessibility?)"
@@ -91,13 +92,14 @@ extension KeybindingManager {
             )
         }
         guard let keyboardTap else {
-            keyboardTapRefused = true
+            // A rowless refusal holds only while no row wants the tap.
+            tapRefusal = rowConsumers.isEmpty ? .stamp : .rows
             tapBindings = [:]
-            sideTapStatus = .refused
-            return false
+            sideTapStatus = rowConsumers.isEmpty ? .off : .refused
+            return rowConsumers.isEmpty
         }
         keyboardTap.setRows(rows)
-        sideTapStatus = .running
+        sideTapStatus = rowConsumers.isEmpty ? .off : .running
         return true
     }
 
@@ -132,11 +134,23 @@ extension KeybindingManager {
         return nextTapID
     }
 
+    /// Opens or closes the stamp's gate (`KeyStampGate`); the tap
+    /// follows only a change.
+    func setKeyStampGate(open: Bool) {
+        guard keyPressStamp.setGate(open) else { return }
+        keyboardTap?.applyStampGate()
+    }
+
+    /// The last key press the tap stamped, nil before one (#3914).
+    func lastKeyPress() -> KeyPressStamp.Reading? {
+        KeyboardTap.reading(of: keyPressStamp)
+    }
+
     /// Asks macOS for the tap again — at `KiwiCore.start()`, the
     /// door a granted Accessibility comes through.
     func retryKeyboardTap() {
-        guard keyboardTapRefused else { return }
-        keyboardTapRefused = false
+        guard tapRefusal != nil else { return }
+        tapRefusal = nil
         activate(currentLayer)
     }
 
@@ -164,4 +178,13 @@ extension KeybindingManager {
         lua?.release(ref: ref)
         kiwiHubSideRefs.remove(ref)
     }
+}
+
+/// What a refused keyboard tap holds back until the grant's door or
+/// the sides switch asks again (#3914).
+enum KeyboardTapRefusal {
+    /// The rows' tap: nothing asks until then.
+    case rows
+    /// The rowless stamp tap: a row still asks.
+    case stamp
 }

@@ -1989,7 +1989,13 @@ editing here:
   RENEWS the placement through the ledger's one `renew` door —
   never a stamp — whose chain ends at a ceiling measured from the
   placement itself, so a user's own retries cannot extend their
-  lockout past twice the window (`PlacementLedgerTests`). These
+  lockout past twice the window (`PlacementLedgerTests`). The
+  ledger's liveness also decides when a stamp-only keyboard tap
+  runs (#3914): every write that makes an entry live goes through
+  `stamp` or `noteDisplaced`, whose `onStamp` hook opens the gate
+  and never reads or writes the ledger, since it runs inside the
+  ledger's mutation, and the gate closes on the ledger's own
+  `liveFor()` (`KeyStampGateTests`). These
   discriminators are FORGEABLE, unlike #465's ordering, and the
   trade is priced in `docs/accepted-limitations.md`. Its forget
   and rekey pair with the other ledgers' by hand, which review
@@ -2004,8 +2010,14 @@ editing here:
   FIRST activation within `LaunchFollowIntent.pressGrace`, and a
   press a bar absorbed binds nothing (`PressedActivationBounceTests`,
   `PressedActivationBarTests`); the activation's pid names the app
-  through `EventLoop.names(_:appOf:)`, never a bare compare. Feed
-  it from `stampLeftClick` and `noteAppActivation` alone: a new
+  through `EventLoop.names(_:appOf:)`, never a bare compare. A key
+  press binds the same way within `keyGrace`, read through its
+  `lastKeyPress` seam over the keyboard tap's `KeyPressStamp`, and
+  is honored only where it came after the window's placement
+  (`placedAge`), so the key that panned the row never excuses a
+  self-focus (#3914, `KeyPressActivationBounceTests`). Feed
+  it from `stampLeftClick`, `noteAppActivation` and that seam
+  alone: a new
   press or activation door feeds that record rather than a second
   one, which is review's, since nothing counts its writers. A
   report the focus command already INTENDED is never bounced —
