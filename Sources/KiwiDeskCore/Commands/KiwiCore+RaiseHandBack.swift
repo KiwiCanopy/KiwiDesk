@@ -38,12 +38,11 @@ final class RaiseHandBack {
     /// land behind it (#3861).
     var outrun: Activation?
     var baseline: Baseline?
-    var anchorFront: AnchorFront?
+    var anchorFocus: AnchorFocus?
     /// The apps whose windows a sequence raised, so lent the front, by
     /// the sequence's end. Kept here since a later sequence releases
     /// the z-order stamp of a window an earlier one raised.
     var lent: [pid_t: Date] = [:]
-
 }
 
 /// A ⌘Tab during a running raise wins over the sequence's closing
@@ -69,8 +68,8 @@ extension KiwiCore {
     func noteNewerKey(_ id: WindowID) {
         if id == focusedWindowID {
             raiseHandBack.newerKey = nil
-            // A command's own reading is the earlier one.
-            if freshAnchorFront(of: id) == nil { noteAnchorFront(id) }
+            // A command's own moment is the earlier one.
+            if freshAnchorFocus(of: id) == nil { noteAnchorFocus(id) }
             return
         }
         let now = wallClock()
@@ -252,14 +251,8 @@ extension KiwiCore {
     /// Whether a raise of KiwiDesk's from before `moment` brought
     /// `front` forward: for the focus, for the stacking order, with no
     /// window, or lent by a sequence that ended since. Such an app can
-    /// land late; a raise behind `moment` is a newer move. An
-    /// activation for `sparing`, the focus judged, was asked for.
-    func raisedAhead(
-        _ front: pid_t,
-        of moment: Date,
-        now: Date,
-        sparing anchor: WindowID? = nil
-    ) -> Bool {
+    /// land late; a raise behind `moment` is a newer move.
+    func raisedAhead(_ front: pid_t, of moment: Date, now: Date) -> Bool {
         func recent(_ at: Date) -> Bool {
             at <= moment
                 && now.timeIntervalSince(at) < Self.zOrderRaiseEchoWindow
@@ -269,10 +262,8 @@ extension KiwiCore {
         }
         let activated = [raiseHandBack.activation, raiseHandBack.outrun]
             .contains {
-                $0.map {
-                    recent($0.at) && owns(front: front, pid: $0.pid)
-                        && (anchor == nil || $0.anchor != anchor)
-                } ?? false
+                $0.map { recent($0.at) && owns(front: front, pid: $0.pid) }
+                    ?? false
             }
         let focused = selfRaiseStamps.filter {
             $0.value <= moment && freshSelfRaise($0.key, now: now)

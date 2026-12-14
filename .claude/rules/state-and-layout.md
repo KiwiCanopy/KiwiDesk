@@ -1771,15 +1771,16 @@ editing here:
   can hold the raises longer (`ShownAreaRaiseSequenceTests` ▸
   `leftKeyEnds`, `newerKeyOutlastsAnAnimation`). Never derive it from the
   `.focusFollow` slot, which a sticky or latched window never fills.
-  A door that puts the focus on the anchor records the app in front
-  then, a command through `noteCommandedFocus` and always, a report
-  only where no fresh command did, since a slow app taken before the
-  sequence began has reported nothing (`RaiseHandBackTests` ▸
-  `earlySwitchStands`, `lateReportKeepsTheReading`,
-  `repeatedCommandReadsAgain`). That reading never outranks a landing
-  of KiwiDesk's own or macOS's pick after an app's last window goes
-  (`RaiseHandBackTests` ▸ `lateLandingIsNoSwitch`,
-  `successorOfAGoneAppIsNoSwitch`).
+  A door that puts the focus on the anchor records the moment, a
+  command through `noteCommandedFocus` and always, a report only where
+  no fresh command did, and an app a press after that moment brought
+  forward is the user's switch, read through `pressedForward` from the
+  one `PressedActivation` pick, never a front-app reading (#3859,
+  `RaiseHandBackTests` ▸ `earlySwitchStands`, `keyPressStands`,
+  `pressBeforeFocusIsNoSwitch`, `lateReportKeepsTheMoment`,
+  `repeatedCommandRestarts`). An app that came forward with no such
+  press is no switch (`RaiseHandBackTests` ▸
+  `unpressedSwitchIsNoSwitch`).
   A settle that re-raises the anchor asks it too
   (`RaiseHandBackTests` ▸ `switchSettleStandsDown`). A placement
   bounce, a sibling distrust or an `open_in_background` hand-back puts

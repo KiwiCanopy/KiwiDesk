@@ -845,9 +845,9 @@ from its own raise:
   focused or brought forward within the last second.
 
 :::unreleased
-An app that came forward between your focus and the raises keeps the
-front where the two are under a second apart, so a ⌘Tab just before
-the raises begin stands even for an app slow to report its window
+An app you bring forward with a key press or a click after your focus
+keeps the front, so a ⌘Tab just before the raises begin stands even
+for an app slow to report its window
 ([#3859](https://github.com/KiwiCanopy/KiwiDesk/issues/3859)).
 :::
 

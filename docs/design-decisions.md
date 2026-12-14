@@ -2907,9 +2907,11 @@ the current focus was asked for and keeps the front.
 :::unreleased
 The raises can begin some 70 ms after the focus that schedules them,
 and a ⌘Tab in between to an app slow to report would read as in front
-since they began. So a focus under a second old is compared as well
-with the app in front as it moved, unless that app's last window has
-gone since, where macOS picks the next app and the user did not
+since they began. So an app a key press or click brought forward after
+a focus under a second old is a switch too, read from the press the
+placement bounce reads (#3914). An app that came forward with no press
+since is not: one that takes the focus by itself, a late landing of
+KiwiDesk's own, or macOS's pick after an app's last window goes
 (#3859). The switches this still loses are in the
 [accepted limitations](accepted-limitations.md).
 :::
