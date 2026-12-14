@@ -28,6 +28,21 @@ struct DesktopYieldSeamTests {
         #expect(body.contains("raisedAhead(front, of: began"))
     }
 
+    /// A ⌘Tab back to the app in front moves no state focus, so the
+    /// hand-over must ask the report record too (#3857).
+    @Test("The live hand-over stands down for a newer report")
+    func handOverAsksTheReport() throws {
+        let body = try SourceScan.functionBody(
+            of: "focusDesktop",
+            in: Self.home,
+            under: "Commands"
+        )
+        #expect(body.contains("let key = newerKey"))
+        #expect(
+            body.contains("desktopYieldStands(anchor: anchor, key: key)")
+        )
+    }
+
     /// A hand-over unrecorded reads as the user's own ⌘Tab (#3847),
     /// so it is noted ahead of the front switch.
     @Test("A hand-over is noted as KiwiDesk's own activation")

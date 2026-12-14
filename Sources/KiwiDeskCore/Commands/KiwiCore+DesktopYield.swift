@@ -108,12 +108,16 @@ extension KiwiCore {
             return activateGated(finder) ? pid : nil
         }
         let anchor = focusedWindowID
+        let key = newerKey
         let began = wallClock()
         desktopYield.handOver.run(
             app: pid,
             machine: machine,
             hooks: .init(
-                standing: { [weak self] in self?.focusedWindowID == anchor },
+                standing: { [weak self] in
+                    self?.desktopYieldStands(anchor: anchor, key: key)
+                        ?? false
+                },
                 raised: { [weak self] front in
                     guard let self else { return false }
                     return raisedAhead(front, of: began, now: wallClock())

@@ -150,3 +150,27 @@ extension ShownAreaRaiseSequenceTests {
         #expect(yields == (reported ? 0 : 1))
     }
 }
+
+/// The ⌘Tab back can land after the hand-off was paid, while the
+/// desktop's hand-over is still under way (#3857).
+extension ShownAreaRaiseSequenceTests {
+    @Test(
+        "A report during the desktop hand-over stands it down",
+        arguments: [false, true]
+    )
+    func handOverYieldsToTheReport(reported: Bool) throws {
+        let (core, _) = try makeCore(stacking: [3, 30, 1])
+        core.desktopYield.focus = { nil }
+        core.execute("focus_space", args: [.string("2")])
+        let anchor = core.focusedWindowID
+        let key = core.newerKey
+        try #require(key == nil)
+        if reported {
+            core.handle(.windowFocused(Self.tile))
+            core.deferred.cancel(.focusFollow)
+            try #require(core.newerKey == Self.tile)
+        }
+        let stands = core.desktopYieldStands(anchor: anchor, key: key)
+        #expect(stands == !reported)
+    }
+}

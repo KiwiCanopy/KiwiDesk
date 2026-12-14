@@ -36,3 +36,15 @@ extension KiwiCore {
         }
     }
 }
+
+extension KiwiCore {
+    /// Whether a desktop hand-over begun with `anchor` focused and
+    /// `key` recorded still stands. A report macOS sent since, even
+    /// for the app already in front, is the user's pick (#3857).
+    func desktopYieldStands(
+        anchor: WindowID?,
+        key: WindowID?
+    ) -> Bool {
+        focusedWindowID == anchor && newerKey == key
+    }
+}
