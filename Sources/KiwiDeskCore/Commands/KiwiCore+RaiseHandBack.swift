@@ -16,14 +16,26 @@ final class RaiseHandBack {
     /// `selfRaiseStamps` cannot name.
     struct Activation {
         let pid: pid_t
-        let anchor: WindowID?
+        var anchor: WindowID?
         let at: Date
     }
 
     /// The anchor and the app in front as a sequence began.
     struct Baseline {
-        let anchor: WindowID?
+        var anchor: WindowID?
         let front: pid_t?
+    }
+
+    /// The app in front as the anchor took the focus, ahead of any
+    /// sequence for it: an app switched to in between is in front by
+    /// the time a sequence begins, and a slow one has not reported.
+    struct AnchorFront {
+        var anchor: WindowID
+        let front: pid_t?
+        let at: Date
+        /// The apps KiwiDesk was still bringing forward for an earlier
+        /// focus, whose landing can outlive their own raise stamps.
+        let ours: Set<pid_t>
     }
 
     enum Verdict: Equatable {
@@ -38,10 +50,20 @@ final class RaiseHandBack {
     /// land behind it (#3861).
     var outrun: Activation?
     var baseline: Baseline?
+    var anchorFront: AnchorFront?
     /// The apps whose windows a sequence raised, so lent the front, by
     /// the sequence's end. Kept here since a later sequence releases
     /// the z-order stamp of a window an earlier one raised.
     var lent: [pid_t: Date] = [:]
+
+    /// Follows a native-tab re-key.
+    func rekey(old: WindowID, new: WindowID) {
+        if newerKey?.window == old { newerKey?.window = new }
+        if activation?.anchor == old { activation?.anchor = new }
+        if baseline?.anchor == old { baseline?.anchor = new }
+        if outrun?.anchor == old { outrun?.anchor = new }
+        if anchorFront?.anchor == old { anchorFront?.anchor = new }
+    }
 }
 
 /// A ⌘Tab during a running raise wins over the sequence's closing
@@ -67,6 +89,8 @@ extension KiwiCore {
     func noteNewerKey(_ id: WindowID) {
         if id == focusedWindowID {
             raiseHandBack.newerKey = nil
+            // A command's own reading is the earlier one.
+            if freshAnchorFront(of: id) == nil { noteAnchorFront(id) }
             return
         }
         let now = wallClock()
@@ -207,8 +231,7 @@ extension KiwiCore {
             return raiseCrossesDesktops(key) ? .standDown : .yield(to: key)
         }
         guard !owns(front: front, pid: pid),
-            let before = raiseHandBack.baseline?.front,
-            !owns(front: front, pid: before),
+            cameForward(front, over: anchor),
             !raiseLentFront(to: front),
             !broughtForward(front, before: anchor)
         else { return .reassert }
@@ -233,8 +256,7 @@ extension KiwiCore {
         -> Bool
     {
         let now = wallClock()
-        if let activation = raiseHandBack.activation,
-            now.timeIntervalSince(activation.at) < Self.selfRaiseEchoWindow,
+        if let activation = freshActivation(now: now),
             owns(front: front, pid: activation.pid)
         {
             return activation.anchor != anchor

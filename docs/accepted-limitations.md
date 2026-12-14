@@ -841,9 +841,15 @@ from its own raise:
   focused within the last second;
 - another app's window arrives in an empty Space as the raises run;
 - macOS has not reported your window when the raises end, and its app
-  is the one in front as they began, or one KiwiDesk raised, focused
-  or brought forward within the last second. A ⌘Tab just before the
-  raises begin, to an app slow to report its window, is such a case.
+  was already in front as the raises began, or is one KiwiDesk raised,
+  focused or brought forward within the last second.
+
+:::unreleased
+An app that came forward between your focus and the raises keeps the
+front where the two are under a second apart, so a ⌘Tab just before
+the raises begin stands even for an app slow to report its window
+([#3859](https://github.com/KiwiCanopy/KiwiDesk/issues/3859)).
+:::
 
 Press ⌘Tab again, or click the window. The other way round, an app
 that reports an old window late, as KiwiDesk raises another of its

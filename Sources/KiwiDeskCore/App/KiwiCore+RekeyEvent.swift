@@ -38,9 +38,7 @@ extension KiwiCore {
             pendingFocusRaise = new
         }
         raiseFlight?.rekey(old: old, new: new)
-        if raiseHandBack.newerKey?.window == old {
-            raiseHandBack.newerKey?.window = new
-        }
+        raiseHandBack.rekey(old: old, new: new)
         if desktopYield.handOver.owed?.window == old {
             desktopYield.handOver.owed?.window = new
         }

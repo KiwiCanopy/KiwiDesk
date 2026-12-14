@@ -2902,9 +2902,17 @@ activation KiwiDesk asked for lands late too, so three kinds of app
 are not read as a switch: one in front since the raises began, one a
 raise lifted, and one KiwiDesk focused or brought forward within the
 echo window's ~1 s for an earlier focus. One it brought forward for
-the current focus was asked for and keeps the front. The switches
-this still loses are in the
+the current focus was asked for and keeps the front.
+
+:::unreleased
+The raises can begin some 70 ms after the focus that schedules them,
+and a ⌘Tab in between to an app slow to report would read as in front
+since they began. So a focus under a second old is compared as well
+with the app in front as it moved, unless that app's last window has
+gone since, where macOS picks the next app and the user did not
+(#3859). The switches this still loses are in the
 [accepted limitations](accepted-limitations.md).
+:::
 
 :::unreleased
 The same question binds every focus KiwiDesk puts back, not only a
