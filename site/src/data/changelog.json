@@ -2,6 +2,32 @@
   "generated_by": "scripts/changelog-sync",
   "releases": [
     {
+      "version": "6.2.1",
+      "tag": "v6.2.1",
+      "date": "2026-12-14",
+      "prerelease": false,
+      "url": "https://github.com/KiwiCanopy/KiwiDesk/releases/tag/v6.2.1",
+      "download": "https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.2.1/KiwiDesk-6.2.1.dmg",
+      "summary": "I fixed two ways KiwiDesk could pull you away from where you were working.",
+      "sections": [
+        {
+          "title": "Improved",
+          "items": [
+            "**When an update check fails, for example right after waking your Mac, KiwiDesk now says so in its own update window, with OK and Try Again instead of a Cancel Update button with nothing to cancel.**"
+          ],
+          "type": "improved"
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "**In a scrolling Space, clicking an app in the Dock right after switching Spaces no longer gets undone; the app you clicked now stays in front.**",
+            "**Restarting KiwiDesk no longer pulls you to your first Space when you opened a window while it was off; you stay in the Space you left, with the new window there.**"
+          ],
+          "type": "fixed"
+        }
+      ]
+    },
+    {
       "version": "6.2.0",
       "tag": "v6.2.0",
       "date": "2026-12-13",

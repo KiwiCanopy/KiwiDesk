@@ -14,6 +14,20 @@
     <description>Updates for KiwiDesk, a tiling window manager for macOS.</description>
     <language>en</language>
     <item>
+      <title>6.2.1</title>
+      <pubDate>Mon, 14 Dec 2026 01:55:14 +0000</pubDate>
+      <sparkle:version>6.2.1</sparkle:version>
+      <sparkle:shortVersionString>6.2.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<style>:root{color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;}body{margin:0;padding:2px 4px 16px 4px;}h3{font-size:13px;font-weight:600;margin:12px 0 6px 0;}p{margin:0 0 8px 0;}ul{margin:0 0 10px 0;padding-left:18px;}li{margin-bottom:5px;}code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,monospace;font-size:11.5px;padding:1px 4px;border-radius:4px;background:rgba(128,128,128,0.15);}::-webkit-scrollbar{width:6px;height:6px;}::-webkit-scrollbar-thumb{background:rgba(128,128,128,0.35);border-radius:3px;}::-webkit-scrollbar-thumb:hover{background:rgba(128,128,128,0.65);}</style><p>I fixed two ways KiwiDesk could pull you away from where you were working.</p><h3>Improved</h3><ul><li><strong>When an update check fails, for example right after waking your Mac, KiwiDesk now says so in its own update window, with OK and Try Again instead of a Cancel Update button with nothing to cancel.</strong></li></ul><h3>Fixed</h3><ul><li><strong>In a scrolling Space, clicking an app in the Dock right after switching Spaces no longer gets undone; the app you clicked now stays in front.</strong></li><li><strong>Restarting KiwiDesk no longer pulls you to your first Space when you opened a window while it was off; you stay in the Space you left, with the new window there.</strong></li></ul>]]></description>
+      <kiwidesk:notes><![CDATA[{"format":1,"summary":"I fixed two ways KiwiDesk could pull you away from where you were working.","sections":[{"type":"improved","title":"Improved","items":["**When an update check fails, for example right after waking your Mac, KiwiDesk now says so in its own update window, with OK and Try Again instead of a Cancel Update button with nothing to cancel.**"]},{"type":"fixed","title":"Fixed","items":["**In a scrolling Space, clicking an app in the Dock right after switching Spaces no longer gets undone; the app you clicked now stays in front.**","**Restarting KiwiDesk no longer pulls you to your first Space when you opened a window while it was off; you stay in the Space you left, with the new window there.**"]}]}]]></kiwidesk:notes>
+      <enclosure
+        url="https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.2.1/KiwiDesk-6.2.1.zip"
+        length="21214957"
+        type="application/octet-stream"
+        sparkle:edSignature="Wybk6NKcptsVh6NbTFZVuJW5I4AGKsgnNx8fwakm+1/f20QExcJ4Y0T26Mg4KSMMFduKyuZvrAxE1G3ne8LJAg==" />
+    </item>
+    <item>
       <title>6.2.0</title>
       <pubDate>Sun, 13 Dec 2026 09:58:58 +0000</pubDate>
       <sparkle:version>6.2.0</sparkle:version>
