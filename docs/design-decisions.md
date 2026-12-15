@@ -15140,11 +15140,12 @@ pressed, never which one. The measured cost is in #3914's pull
 request.
 
 The raise hand-back reads the same stamp (#3859), so the tap is
-also on for the second after a focus lands on the window the raises
-hand back to, a click on a tile included, which places nothing. A
-focus command already opened it through the ledger's displacement
-note; a focus report adds about a second of stamping per honored
-focus, the same per-key cost the placement measured.
+also on after a focus lands on the window the raises hand back
+to, a click on a tile included, which places nothing. A focus
+command already opened it through the ledger's displacement note;
+a focus report adds up to about two seconds of stamping per
+honored focus, since the gate's first lapse check waits a whole
+ledger window, at the same per-key cost the placement measured.
 :::
 
 Because the reader cannot keep macOS from answering a gesture too, a
