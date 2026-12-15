@@ -60,7 +60,11 @@ struct OnboardingLookRow: View {
                 captionLines: 3,
                 rises: false
             ) {
-                LookPlate(settings: preview(look), spaceLabels: spaceLabels)
+                LookPlate(
+                    settings: preview(look),
+                    spaceLabels: spaceLabels,
+                    pattern: LookPattern(bundled: look)
+                )
             }
             .contentShape(Rectangle())
         }

@@ -1,58 +1,105 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// A look's ground (#1740): its own shelf colour over a night,
-/// darkened a step, a faint haze of the focus colour from the top.
-/// The look tile draws it, and the look picker draws it as the
-/// backdrop of a look with no picture (#3038).
+/// A look's ground (#3927): its shelf colour sinking toward the
+/// night, lit in its focus colour from the top left and at half
+/// strength from the lower right, and over that a shipped look's
+/// own pattern. The look tile draws it, and the look picker draws
+/// it as the backdrop of a look with no picture (#3038).
 struct LookGround: View {
     let settings: TilingSettings
-    /// How far down the focus haze reaches.
-    let reach: CGFloat
+    /// The shipped look's pattern; nil draws the light alone.
+    let pattern: LookPattern?
     var stage: Stage = .plate
 
-    /// Where the ground draws: a tile or card, or the look picker's
-    /// full-screen backdrop, which takes no veil and a stronger haze
-    /// (owner, prototype 2026-11-26).
+    /// Where the ground draws: a tile or card, whose windows stand
+    /// in the middle, or the look picker's full-screen backdrop.
     enum Stage {
         case plate, backdrop
+        /// The look picker's card, whose pattern stands behind it:
+        /// the light alone, on the pattern's own light or dark ground.
+        case card
     }
 
     var body: some View {
-        ZStack {
-            SettingsTheme.lookGround
-            Color(kiwiHex: settings.kiwishelf.fillColor)
-                .opacity(Self.share(settings))
-            if stage == .plate {
-                SettingsTheme.lookGround.opacity(0.15)
+        let inks = LookGroundInks(settings)
+        Canvas(opaque: true) { context, size in
+            Self.light(
+                context,
+                size,
+                inks,
+                share: lightShare
+            )
+            let pen = LookPatternPen(
+                context: context,
+                size: size,
+                inks: inks
+            )
+            if stage == .card {
+                pattern?.plain(with: pen)
+            } else {
+                pattern?.draw(with: pen)
             }
-            RadialGradient(
-                colors: [
-                    Color(kiwiHex: settings.borderStyle.focusedColor)
-                        .opacity(stage == .plate ? 0.3 : Self.backdropHaze),
-                    .clear,
-                ],
-                center: .top,
-                startRadius: 0,
-                endRadius: reach
+        }
+        .clipped()
+    }
+
+    /// The main light's share at its centre. A picture's windows
+    /// stand in a quiet tone of their own; the card's are the desk's
+    /// and may stand right under the light, so it is weaker; a saved
+    /// look's backdrop is the light alone.
+    private var lightShare: Double {
+        switch stage {
+        case .plate: 0.5
+        case .card: 0.3
+        case .backdrop: pattern == nil ? 0.8 : 0.5
+        }
+    }
+
+    private static func light(
+        _ context: GraphicsContext,
+        _ size: CGSize,
+        _ inks: LookGroundInks,
+        share light: Double
+    ) {
+        let whole = Path(CGRect(origin: .zero, size: size))
+        let far = CGPoint(x: size.width, y: size.height)
+        let accent = Color(kiwiHex: inks.accent)
+        context.fill(
+            whole,
+            with: .linearGradient(
+                Gradient(colors: [
+                    Color(kiwiHex: inks.base), Color(kiwiHex: inks.deep),
+                ]),
+                startPoint: .zero,
+                endPoint: far
+            )
+        )
+        for (centre, share, reach) in [
+            (CGPoint(x: size.width * 0.12, y: 0), light, 0.62),
+            (far, light / 2, 0.5),
+        ] {
+            context.fill(
+                whole,
+                with: .radialGradient(
+                    Gradient(colors: [
+                        accent.opacity(share), accent.opacity(0),
+                    ]),
+                    center: centre,
+                    startRadius: 0,
+                    endRadius: size.width * reach
+                )
             )
         }
     }
 
-    /// How much of the shelf colour the ground takes: whole, save a
-    /// light colour, which only tints the night — laid whole it greys
-    /// the desk into the windows and the light bar no longer stands
-    /// out (Classic, #3494).
-    static func share(_ settings: TilingSettings) -> Double {
-        let luminance = ColorVision.luminance(settings.kiwishelf.fillColor)
-        return (luminance ?? 0) > lightGround ? lightTint : 1
+    /// The tone the ground fades to where the focused window stands,
+    /// which keeps the ring 3:1 (`LookDesk`).
+    static func quiet(
+        _ settings: TilingSettings,
+        _ pattern: LookPattern?
+    ) -> Color {
+        let inks = LookGroundInks(settings)
+        return Color(kiwiHex: pattern?.quiet(inks) ?? inks.base)
     }
-
-    /// The backdrop's haze, the focus colour's share at the top.
-    static let backdropHaze = 0.9
-
-    /// The WCAG luminance above which a shelf colour is light.
-    static let lightGround = 0.5
-    /// The share of a light shelf colour the ground takes.
-    static let lightTint = 0.25
 }

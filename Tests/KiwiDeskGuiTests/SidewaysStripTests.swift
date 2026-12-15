@@ -282,7 +282,7 @@ struct SidewaysStripTests {
         #expect(card.occurrences(of: ".frame(width:Self.tileWidth)") == 2)
         #expect(card.contains(".focused($focusedTile,equals:id)"))
         #expect(card.contains(".focused($focusedTile,equals:Entry.browse.id)"))
-        #expect(card.occurrences(of: "tile(look,id:entry.id)") == 2)
+        #expect(card.occurrences(of: "tile(look,id:entry.id,pattern:") == 2)
         // The card reads the bundled looks once per render (the catalog
         // decodes from disk); `looks(in:)` is the hover preview's door.
         #expect(card.occurrences(of: "bundledLooks") == 2)

@@ -1254,7 +1254,9 @@ must keep:
   `SchematicPalette.unresolved`, and a value the light plate
   needs is an accessor on the paint. Every desk picture takes
   it, KiwiVision's scene included; only the look tiles
-  (`LookPlate`, #1740) keep their own ground, and only Home's cards
+  (`LookPlate`, #1740) keep their own ground, whose overlay takes its
+  light or dark ink from the one answer, `LookPattern.isLight`
+  (#3927), and only Home's cards
   keep the dark plate (`PlateGroundWiringTests` ▸ `oneDarkHost`).
   **No view forces an appearance where the plate paint could read it** — a
   `colorScheme` write, `preferredColorScheme`, an AppKit

@@ -11,6 +11,8 @@ import SwiftUI
 /// card's element speaks for it.
 struct LookCardScene: View {
     let settings: TilingSettings
+    /// The shipped look's pattern, for its ground alone (#3927).
+    let pattern: LookPattern?
     let spaceLabels: [SpaceGlyph]
     /// The focused Space's place among `spaceLabels`.
     let activeSpace: Int
@@ -21,12 +23,14 @@ struct LookCardScene: View {
     /// The live rings wearing the look (#3777); nil draws none.
     var rings: LookCardRingsView?
     let scale: CGFloat
-    /// The card's size; its height is also the ground's haze reach.
+    /// The card's size.
     let size: CGSize
 
     var body: some View {
         ZStack {
-            LookGround(settings: settings, reach: size.height * 0.9)
+            // Plain even for a shipped look (owner 2026-12-15): its
+            // pattern stands behind the card, never twice.
+            LookGround(settings: settings, pattern: pattern, stage: .card)
             // No focused Space: no desk to measure a shelf on.
             if desk == nil {
                 schematicBars

@@ -3,13 +3,16 @@ import SwiftUI
 
 /// A look's picture (#1740): a desk in the look — its bars with
 /// Finder, Safari and Mail, three windows at its gaps, the focused
-/// one in its ring — on its own shelf colour. The look tile,
+/// one in its ring — on its own ground (`LookGround`). The look tile,
 /// Simple's Look line, onboarding and `kiwidesk preview` draw it;
 /// headless, per gui.md ▸ The CLI's local verbs.
 struct LookPlate: View {
     /// The draft with the look painted on.
     let settings: TilingSettings
     let spaceLabels: [SpaceGlyph]
+    /// The shipped look's drawn ground (#3927); nil draws the light.
+    /// No default, so every host decides.
+    let pattern: LookPattern?
     /// Where the picture is shown: a tile, or the gallery's PNG.
     var size = Size.tile
     /// The look's own wallpaper, drawn as the ground (#3478).
@@ -34,7 +37,7 @@ struct LookPlate: View {
         ZStack {
             ground
             HomeCardBarsTile(
-                settings: settings,
+                settings: barSettings,
                 pocketStands: pocketRest == .section,
                 spaceCount: spaceLabels.count,
                 scale: Self.barScale,
@@ -80,13 +83,23 @@ struct LookPlate: View {
                 .frame(maxWidth: .infinity)
                 .clipped()
         } else {
-            LookGround(settings: settings, reach: size.height * 0.9)
+            LookGround(settings: settings, pattern: pattern)
         }
     }
 
-    /// How much of the shelf colour the ground takes
-    /// (`LookGround.share`).
-    var groundShare: Double { LookGround.share(settings) }
+    /// The settings the bars draw from: the shelf colour nearly
+    /// opaque, since a picture cannot blur the ground behind it as
+    /// the live shelf does, and a pattern would run through the items.
+    /// A Fill with no colour stays none (#2569).
+    var barSettings: TilingSettings {
+        let fill = settings.kiwishelf.fillColor
+        guard settings.kiwishelf.hasFill,
+            let alpha = HexColor.parse(fill)?.alpha, alpha < 0.92
+        else { return settings }
+        var solid = settings
+        solid.kiwishelf.fillColor = LookGroundInks.opaque(fill) + "EB"
+        return solid
+    }
 
     /// The focused window's ring: the look's colour and sheen at
     /// its width through the shared remap (#786) and its corners;

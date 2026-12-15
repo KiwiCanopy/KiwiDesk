@@ -72,7 +72,7 @@ struct SimpleLookCard: View {
     ) -> some View {
         switch entry {
         case .mine(let look):
-            tile(look, id: entry.id)
+            tile(look, id: entry.id, pattern: nil)
                 .popover(item: renameBinding(look.name)) {
                     renamePopover($0).settingsPopoverChrome()
                 }
@@ -82,7 +82,7 @@ struct SimpleLookCard: View {
             Divider()
                 .frame(height: PaletteTile<EmptyView>.plateHeight)
         case .bundled(let look):
-            tile(look, id: entry.id)
+            tile(look, id: entry.id, pattern: LookPattern(bundled: look))
         case .browse:
             browseTile
         }
@@ -142,10 +142,15 @@ struct SimpleLookCard: View {
         mine(in: model) + model.core.bundledLooks
     }
 
-    private func tile(_ look: ShelfLook, id: String) -> some View {
+    private func tile(
+        _ look: ShelfLook,
+        id: String,
+        pattern: LookPattern?
+    ) -> some View {
         LookTile(
             model: model,
             look: look,
+            pattern: pattern,
             caption: nil,
             help: LookDescriptions.caption(for: look.name)
                 ?? look.author.map(LookTile.byline),

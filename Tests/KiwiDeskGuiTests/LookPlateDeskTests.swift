@@ -138,6 +138,7 @@ struct LookPlateDeskTests {
             let picture = LookPlate(
                 settings: settings,
                 spaceLabels: [],
+                pattern: nil,
                 size: .gallery
             )
             #expect(picture.pocketRest == .mark)
@@ -148,7 +149,8 @@ struct LookPlateDeskTests {
             #expect(x >= side / 2 && x <= plate.width - side / 2)
         }
         #expect(
-            LookPlate(settings: settings, spaceLabels: []).pocketRest == nil
+            LookPlate(settings: settings, spaceLabels: [], pattern: nil)
+                .pocketRest == nil
         )
     }
 
@@ -164,6 +166,7 @@ struct LookPlateDeskTests {
         let picture = LookPlate(
             settings: settings,
             spaceLabels: [],
+            pattern: nil,
             size: .gallery
         )
         #expect(picture.pocketRest == .section)
@@ -188,16 +191,29 @@ struct LookPlateDeskTests {
     /// desk greys into its windows (Classic's pale card); a dark one
     /// lays whole.
     @Test("a light shelf colour only tints the ground")
-    @MainActor
     func lightShelfTints() {
-        func share(_ fill: String) -> Double {
+        #expect(LookGroundInks.share(of: "#F2F2F7B3") < 1)
+        #expect(LookGroundInks.share(of: "#1C1C1EB3") == 1)
+    }
+
+    /// The bars' Fill draws nearly opaque on the picture, and a Fill
+    /// with no colour draws none (#2569 ▸ "No Colour").
+    @Test("a Fill with no colour stays none on the picture")
+    @MainActor
+    func noFillStaysNone() {
+        func drawn(_ fill: String) -> String {
             var settings = TilingSettings()
             settings.kiwishelf.fillColor = fill
-            return LookPlate(settings: settings, spaceLabels: [])
-                .groundShare
+            return LookPlate(
+                settings: settings,
+                spaceLabels: [],
+                pattern: nil
+            )
+            .barSettings.kiwishelf.fillColor
         }
-        #expect(share("#F2F2F7B3") < 1)
-        #expect(share("#1C1C1EB3") == 1)
+        #expect(drawn("#2E5A8800") == "#2E5A8800")
+        #expect(drawn("#2E5A88B3") == "#2E5A88EB")
+        #expect(drawn("#2E5A88") == "#2E5A88")
     }
 
     /// An image's pixels at a fixed 64 px square.

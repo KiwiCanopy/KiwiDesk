@@ -127,6 +127,7 @@ private struct LookPickerRowItem: View {
             ? 0 : LookPickerGeometry.stripeShade(abs(distance) - 1)
         LookCardScene(
             settings: entry.painted(over: settings),
+            pattern: entry.pattern,
             spaceLabels: spaceLabels,
             activeSpace: activeSpace,
             desk: desk,
