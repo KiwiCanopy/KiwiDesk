@@ -97,11 +97,16 @@ private final class FakeCopyManagedDisplaySpaces: NSObject {
 
 /// The availability probe with its delegate ABSENT — the
 /// AppKit-not-loaded shape: the class resolves, the operation
-/// initialises, and `perform…` answers nil.
+/// initialises, and `perform…` answers nil. `invokeFallback`
+/// answers, as on macOS 27.3, where it is no substitute (#3931).
 private final class FakeDeafCopyManagedDisplaySpaces: NSObject {
     @objc override init() {}
 
     @objc func performWithWMBridgeDelegate() -> AnyObject? { nil }
+
+    @objc func invokeFallback() -> AnyObject? {
+        FakeCopyManagedDisplaySpaces().performWithWMBridgeDelegate()
+    }
 }
 
 private final class FakeCopySpacesForWindows: NSObject {

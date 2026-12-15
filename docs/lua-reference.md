@@ -799,8 +799,9 @@ with a `note` saying so. Either way the command succeeds; read
 Needs macOS's own window-management bridge, looked up at
 runtime: present on macOS 26.6.1, and no earlier build has been
 checked. It works on stock settings with SIP on. Where the
-bridge is absent the command does nothing and logs why; from
-the CLI it prints the error instead.
+bridge is absent, or refuses KiwiDesk as on [macOS
+27.3](accepted-limitations.md), the command does nothing and
+logs why; from the CLI it prints the error instead.
 
 **Example:**
 

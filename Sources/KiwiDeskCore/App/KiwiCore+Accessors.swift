@@ -82,9 +82,10 @@ extension KiwiCore {
     /// The ONE reader of the bridge's availability outside the
     /// verbs themselves, and the structure a GUI gate consumes:
     /// Core answers the fact, the GUI writes the sentence (#96).
-    /// False has exactly one cause — this macOS does not expose
-    /// the window-management bridge — so a Bool carries the
-    /// whole verdict and needs no reason enum beside it.
+    /// False has one meaning — this macOS does not let KiwiDesk
+    /// use the window-management bridge, absent or refused
+    /// (#3931) — so a Bool carries the whole verdict and needs
+    /// no reason enum beside it.
     ///
     /// **A false HIDES rather than greys, and that is a third
     /// case gui.md does not cover.** Its two are a control that

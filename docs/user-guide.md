@@ -1451,7 +1451,8 @@ Where macOS exposes its window-management bridge (present on
 macOS 26.6.1, checked 2026-08-18), KiwiDesk can also **drive**
 Desktops: `focus_desktop(n)`, `move_to_desktop(n)` and
 `move_to_desktop_and_follow(n)` ([Lua
-reference](lua-reference.md#focus_desktop)). Where it is absent
+reference](lua-reference.md#focus_desktop)). Where it is absent,
+or refuses KiwiDesk as on [macOS 27.3](accepted-limitations.md),
 the commands do nothing and log why; KiwiDesk never asks you to
 turn SIP off.
 

@@ -87,6 +87,19 @@ Every one of the following binds whoever touches them:
   across both source trees; a full class name anywhere else is
   a hit, because the wrapper joins the prefix to short
   operation names at lookup.
+- **macOS 27.3 closed the bridge; never route around it through
+  `invokeFallback` (#3931).** WindowManager rejects every bridged
+  operation (`Rejecting bridged window management operation` in its
+  log), so `performWithWMBridgeDelegate` answers nil.
+  `invokeFallback` sends the request to the WindowServer directly.
+  Probed 2026-12-15 on 26C62, and read back: the reads answer and
+  the caller's own window moves, but another app's window stays
+  (also from a signed, Accessibility-trusted caller), a Desktop's
+  values are not written, and a switch moves the pointer while the
+  hide does nothing, which is #1023's half-switch. So an answering
+  fallback read must not make `isAvailable` true
+  (`WMBridgeTests` ▸ `availabilityNeedsAnAnsweringDelegate`). Re-probe the
+  foreign move and the hide on a later macOS before adopting it.
 - **Performed is not applied.** An asynchronous operation
   returns void; a synchronous one returns a result object even
   when the WindowServer silently declined — edge reservation

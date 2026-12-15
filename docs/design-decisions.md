@@ -264,6 +264,15 @@ a versioned, `NSCoding`-encoded dispatch surface Apple built for
 cross-process use, reached through the same runtime resolution
 every other private path here uses.
 
+**When macOS closes the bridge, the Desktop verbs go with it.**
+macOS 27.3 rejects every bridged operation
+([#3931](https://github.com/KiwiCanopy/KiwiDesk/issues/3931)). The
+same operations can still be sent straight to the WindowServer,
+and that is no substitute: it moves only KiwiDesk's own windows,
+and a switch leaves the old Desktop's windows drawn over the new
+one. A verb that reports success and half-works is worse than one
+that refuses, so KiwiDesk refuses until the bridge answers again.
+
 Where a Desktop lives on another screen, the verbs act on THAT
 screen — `focus_desktop 3` switches the screen holding Desktop 3,
 whichever it is.
