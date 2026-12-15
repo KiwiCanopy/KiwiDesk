@@ -74,7 +74,7 @@ struct StatusMenuProviderWiringTests {
         #expect(ViewPickText.held(.notStarted) == "Tiling hasn't started")
         #expect(
             ViewPickText.held(.permissionMissing)
-                == "Needs Accessibility permission"
+                == "Needs your permission"
         )
     }
 }
