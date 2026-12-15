@@ -129,6 +129,24 @@ struct LookChangeEventTests {
         #expect(core.wornLibraryLook?.name == bundled.name)
     }
 
+    /// A settle before the start, as a reset makes, must not use up
+    /// the launch event. The start stops at its latch, short of the
+    /// machine.
+    @Test("a start announces a look already announced while idle")
+    func startAnnouncesAgain() async throws {
+        let core = makeTestCore()
+        core.scheduleLookSettle()
+        await settle(core)
+        let heard = listen(core)
+        core.boot.admitsStart = { false }
+        core.start()
+        core.boot.publish(.scanning(scanned: 1, total: 9))
+        core.boot.publish(.ready)
+        core.scheduleLookSettle()
+        await settle(core)
+        #expect(heard.events.count == 1)
+    }
+
     @Test("a recoloured look keeps its name over its shape's twin")
     func wallpaperBreaksTheRecolouredTie() throws {
         let core = makeTestCore()

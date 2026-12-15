@@ -68,6 +68,7 @@ extension KiwiCore {
     /// leaves one on record.
     public func start() {
         boot.begin()
+        announcedLook = nil  // each boot announces its look (#3924)
         guard boot.admitsStart() else { return }
         let signposter = BootSignpost.signposter
         boot.interval = signposter.beginInterval("boot")
