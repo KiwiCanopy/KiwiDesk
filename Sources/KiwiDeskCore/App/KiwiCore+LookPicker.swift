@@ -16,17 +16,21 @@ extension KiwiCore {
         focusedScreen.flatMap(screen(for:))
     }
 
-    /// The first bundled or saved look the live settings wear
-    /// whole, colours included; nil when none does or the library
-    /// cannot be read.
+    /// The bundled or saved look the live settings wear whole,
+    /// colours included; nil when none does or the library cannot be
+    /// read. Two looks may paint alike and differ in their picture
+    /// alone, so the one holding the worn picture wins (#3924), else
+    /// the first.
     public var wornLibraryLook: ShelfLook? {
         guard let saved = try? lookLibrary.libraryLooks() else {
             return nil
         }
         let settings = tiler.settings
-        return (bundledLooks + saved.map(\.admitted)).first {
+        let worn = (bundledLooks + saved.map(\.admitted)).filter {
             $0.match(settings) == .applied
         }
+        return worn.first { $0.wallpaper == settings.lookWallpaper }
+            ?? worn.first
     }
 
     /// The worn look when no library look matches it — the picker's

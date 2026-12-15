@@ -2232,6 +2232,10 @@ fact about its command*. The obligations:
   as the tour's paint does, never a grown `wearLook`, and a verb
   that changes `looks.json` tells an open Settings through
   `onLookLibraryChanged` (`LookCommandsTests`).
+- **The look announces itself through one settle (#3924).** A door
+  that paints the desk writes `tiler.settings` and stops there;
+  never emit `look_change` from a setter or a wear door
+  (`LookChangeEventTests`).
 
 ## Resolve before layout, and merge per-field first
 

@@ -67,6 +67,7 @@ any of them to keep sketchybar in sync:
 | `window_destroyed` | `window_id`, `app`, `space`, `reason`, `bundle_id`, `desktop` | A managed window disappears (`closed`/`minimized`/`hidden`/`vanished`); `desktop` names the Desktop holding a `vanished` window, else `nil` |
 | `window_moved_to_space` | `window_id`, `app`, `from`, `to`, `bundle_id` | See caveats |
 | `layer_change` | `from`, `to` | The active keyboard layer changes (layer names, `default` included) |
+| `look_change` | `name`, `worn`, `colors`, `style` | The look on the desk changes ([Follow KiwiDesk's look](#follow-kiwidesks-look)) |
 
 **Caveats:**
 
@@ -770,3 +771,49 @@ What to know:
   style name: Charter's regular face is `Roman` and Apple
   Chancery's only style is `Chancery`, and sketchybar falls back to
   the system font without a word on a style the family lacks.
+
+:::unreleased
+
+## Follow KiwiDesk's look
+
+The other way round: the bar repaints when KiwiDesk's look changes.
+[`look_change`](../lua-reference.md#events) hands your `init.lua`
+every color, and the hook passes on the ones the bar needs.
+KiwiDesk writes `#RRGGBB` or `#RRGGBBAA`, SketchyBar takes
+`0xAARRGGBB`:
+
+```lua
+local function argb(hex)
+    local rgb, alpha = (hex or ""):match("^#(%x%x%x%x%x%x)(%x*)$")
+    if not rgb then return nil end -- "" is Automatic
+    return "0x" .. (#alpha == 2 and alpha or "ff") .. rgb
+end
+
+KiwiDesk.on("look_change", function(name, worn, colors)
+    local fill = argb(colors["kiwishelf.fill_color"])
+    local accent = argb(colors["kiwishelf.active_item_color"])
+    if not (fill and accent) then return end
+    KiwiDesk.exec("sketchybar --trigger kiwi_look FILL="
+        .. fill .. " ACCENT=" .. accent)
+end)
+```
+
+In your `sketchybarrc`:
+
+```sh
+sketchybar --add event kiwi_look
+sketchybar --add item kiwi_look left
+sketchybar --set kiwi_look drawing=off updates=on \
+    script='[ "$SENDER" = kiwi_look ] && sketchybar \
+      --bar color=$FILL --set "/.*/" icon.color=$ACCENT' \
+    --subscribe kiwi_look kiwi_look
+```
+
+A bar that starts after KiwiDesk missed the launch event: read
+[`look.current`](../lua-reference.md#lookcurrent) once when it loads.
+
+With a theme picker as well, the handler only paints the bar. If it
+ran the picker's script, it would set KiwiDesk's colors again and
+could go round without end.
+
+:::

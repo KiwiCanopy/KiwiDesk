@@ -124,6 +124,9 @@ final class DeferredTasks {
         /// asks are answered (#2785). Ambient: it coalesces every
         /// apply, whoever made it.
         case applySettlePass
+        /// Announces the look once its settings writes stop (#3924);
+        /// cancel-and-replace makes a burst of setters one event.
+        case lookSettle
 
         /// Whether a body in this slot runs as its scheduler's
         /// motion, late (#804 ▸ Ruling 2), or always as ambient
@@ -147,7 +150,7 @@ final class DeferredTasks {
                 .monitorSettle, .crossSessionSettle, .crossSessionClose,
                 .menuBarRevealReturn, .hyperRemap, .visionMask,
                 .visionHold, .pocketHold, .pocketLight,
-                .applySettlePass:
+                .applySettlePass, .lookSettle:
                 return false
             }
         }

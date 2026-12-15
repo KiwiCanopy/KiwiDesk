@@ -12850,6 +12850,18 @@ change the picture visibly after each arrival. The gallery stays
 link-only; a look file carries its picture only where its export was
 asked to.
 
+:::unreleased
+`look_change` announces paint, not library edits (#3924). It is sent
+from one settle on the live settings, never from a setter or a wear
+door, so no way of changing the look can be missed. The settle
+compares the styling and the parsed colours with the last ones
+announced and waits until the writes stop, without a cap: a cap would
+announce a theme half applied. Renaming a worn look therefore sends
+nothing, since the desk looks the same. The event carries the whole
+paint rather than a hint to read it, since a listener that had to
+call back would race the next change.
+:::
+
 ### Open at login
 
 **[Principle]**
