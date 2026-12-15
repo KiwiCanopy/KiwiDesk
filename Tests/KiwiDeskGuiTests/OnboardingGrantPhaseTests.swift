@@ -27,7 +27,7 @@ struct OnboardingGrantPhaseTests {
     ) -> OnboardingView {
         LocalizationManager.shared.select("en")
         let model = OnboardingModel()
-        model.isTrusted = trusted
+        model.accessibilityAccess = trusted ? .full : .none
         // These states narrate an arrangement the user started;
         // the not-started page is `StartTilingGateTests`'.
         model.hasStartedTiling = trusted

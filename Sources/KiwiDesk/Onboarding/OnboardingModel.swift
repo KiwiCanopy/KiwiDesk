@@ -48,7 +48,9 @@ final class OnboardingModel {
             holdBarsRevealed(step == .looks)
         }
     }
-    var isTrusted = false
+    /// What macOS grants; tiling waits for `.full` (#3930).
+    var accessibilityAccess: AccessibilityAccess = .none
+    var isTrusted: Bool { accessibilityAccess == .full }
     /// Whether the user has asked tiling to start; a granted
     /// permission alone moves no window (#2050, `TilingConsent`).
     var hasStartedTiling = false

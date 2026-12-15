@@ -165,7 +165,7 @@ struct StartTilingWiringTests {
             "setWarning(": ["AppDelegate+Permissions.swift": 1],
             "setTilingIdle(": ["AppDelegate+Permissions.swift": 1],
             ".hasStartedTiling =": ["AppDelegate+Permissions.swift": 1],
-            ".isTrusted =": ["AppDelegate+Permissions.swift": 1],
+            ".accessibilityAccess =": ["AppDelegate+Permissions.swift": 1],
             "setCoreHold(": [
                 "AppDelegate+Permissions.swift": 1,
                 "AppDelegate.swift": 1,

@@ -182,12 +182,16 @@ extension KiwiCore {
     /// across all windows.
     ///
     /// Called on quit and restart, at the top of `stop()` while
-    /// the event loop and AX subsystem are still live. When
-    /// called due to AX permission revocation, `setFrame` calls
-    /// return `kAXErrorAPIDisabled` and are silent no-ops —
-    /// windows stay wherever the WM left them.
+    /// the event loop and AX subsystem are still live. Without
+    /// full Accessibility access it sends nothing, and windows
+    /// stay wherever the WM left them: under a per-app grant a
+    /// message to a refused app could make macOS ask (#3930).
     func gatherWindows() {
         guard eventLoop.isRunning else { return }
+        guard AXHelper.isTrusted() else {
+            onLog("gatherWindows: no full Accessibility access")
+            return
+        }
         // A slide's held landing must not undo the gather (#1956).
         tiler.applier.held.dropAll()
         let primaryH = GeometryUtils.primaryHeight

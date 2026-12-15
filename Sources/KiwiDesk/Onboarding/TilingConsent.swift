@@ -46,7 +46,7 @@ enum TilingConsent {
 /// value every surface narrating it reads (#2050).
 enum CoreHold: Equatable {
     case running
-    /// Accessibility is missing.
+    /// Accessibility is missing, or reaches only some apps.
     case permissionMissing
     /// Granted, but Start Tiling was never pressed.
     case notStarted

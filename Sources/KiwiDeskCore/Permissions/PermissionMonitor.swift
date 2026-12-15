@@ -1,19 +1,26 @@
 import AppKit
-import ApplicationServices
 
-/// Polls Accessibility permission status and fires on state transitions.
+/// Polls the Accessibility grant and fires on every change of it.
 @MainActor
 public final class PermissionMonitor {
-    /// Fired on every transition (granted <-> revoked).
-    public var onChange: @MainActor (Bool) -> Void = { _ in }
+    public typealias Access = AccessibilityAccess
 
-    public private(set) var isTrusted: Bool
+    /// Fired with the old access and the new one.
+    public var onChange: @MainActor (Access, Access) -> Void = { _, _ in }
+
+    public private(set) var access: Access
+    public var isTrusted: Bool { access == .full }
     private var timer: Timer?
     private let interval: TimeInterval
+    private let read: () -> Access
 
-    public init(interval: TimeInterval = 2.0) {
+    public init(
+        interval: TimeInterval = 2.0,
+        read: @escaping () -> Access = { Access.current() }
+    ) {
         self.interval = interval
-        self.isTrusted = AXHelper.isTrusted()
+        self.read = read
+        self.access = read()
     }
 
     /// Starts polling. Safe to call repeatedly.
@@ -36,8 +43,8 @@ public final class PermissionMonitor {
         timer = nil
     }
 
-    /// Opens System Settings at Privacy & Security >
-    /// Accessibility.
+    /// Opens System Settings at the Accessibility pane, which
+    /// macOS 27.3 answers with System & App Protection Override.
     public static func openSystemSettings() {
         let url =
             "x-apple.systempreferences:"
@@ -47,10 +54,11 @@ public final class PermissionMonitor {
         NSWorkspace.shared.open(target)
     }
 
-    private func poll() {
-        let trusted = AXHelper.isTrusted()
-        guard trusted != isTrusted else { return }
-        isTrusted = trusted
-        onChange(trusted)
+    func poll() {
+        let now = read()
+        guard now != access else { return }
+        let old = access
+        access = now
+        onChange(old, now)
     }
 }

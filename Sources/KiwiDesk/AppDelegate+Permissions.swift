@@ -6,17 +6,27 @@ import KiwiDeskCore
 /// `TilingConsent`, and `startManaging()` is the one door to
 /// `core.start()`.
 extension AppDelegate {
-    func permissionChanged(_ trusted: Bool) {
-        if !trusted {
-            // Revoked mid-session: pause management and reopen at
-            // the grant step.
+    func permissionChanged(
+        from old: AccessibilityAccess,
+        to new: AccessibilityAccess
+    ) {
+        core.onLog("accessibility access: \(old), now \(new)")
+        switch PermissionTransition.of(from: old, to: new) {
+        case .lost:
+            // Revoked or narrowed mid-session: pause management
+            // and reopen at the grant step.
             core.stop()
             syncCoreHold()
-            notifyPermissionLost()
+            notifyPermissionLost(new)
             showOnboarding(at: .grant)
             return
+        case .stillMissing:
+            // Management never ran; only the words change.
+            syncCoreHold()
+            return
+        case .granted:
+            syncCoreHold()
         }
-        syncCoreHold()
         // A grant alone is not a request to tile (#2050); the door
         // refuses until Start Tiling was pressed.
         guard hasStartedTiling else { return }
@@ -56,7 +66,7 @@ extension AppDelegate {
     /// Pushes the one `coreHold` reading to every surface.
     func syncCoreHold() {
         let hold = coreHold
-        onboardingModel.isTrusted = hold != .permissionMissing
+        onboardingModel.accessibilityAccess = permissions.access
         onboardingModel.hasStartedTiling = hold == .running
         statusItem?.setWarning(hold == .permissionMissing)
         statusItem?.setTilingIdle(hold == .notStarted)

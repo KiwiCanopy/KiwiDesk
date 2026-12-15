@@ -2070,6 +2070,8 @@
   "new_screen_setup.use.caption.first": "Where you put its Spaces here is where %1$@ puts them whenever you connect this many screens.",
   "new_screen_setup.use.caption.known": "Its Spaces go where %1$@ already puts them on this many screens.",
   "notification.permission_lost.body": "Accessibility permission was revoked. Re-enable it in System Settings > Privacy & Security > Accessibility.",
+  "notification.permission_lost.removed": "Its permission was removed. Open KiwiDesk's menu to allow it again.",
+  "notification.permission_lost.some_apps": "It may now control only some apps. Open KiwiDesk's menu to fix it.",
   "notification.permission_lost.title": "KiwiDesk stopped managing windows",
   "onboarding.back": "Back",
   "onboarding.bars.always": "Always on screen. Your windows fit beside them.",

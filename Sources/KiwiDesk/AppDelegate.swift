@@ -297,8 +297,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         sigtermSource = QuitSignal.install()
         wirePowerOffSheets()
 
-        permissions.onChange = { [weak self] trusted in
-            self?.permissionChanged(trusted)
+        permissions.onChange = { [weak self] old, new in
+            self?.permissionChanged(from: old, to: new)
         }
         permissions.start()
 
