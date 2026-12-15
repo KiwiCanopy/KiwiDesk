@@ -45,7 +45,7 @@ extension ShownAreaRaiseSequenceTests {
     /// lane's float stands above every tile of its own and is left.
     @Test("Gathering with the key at home leaves the lane alone")
     func gatherWithTheKeyHomeLeavesTheLane() async throws {
-        let (core, server) = try makeCore(stacking: [30, 3, 1])
+        let (core, server) = try makeCore(stacking: [1, 30, 3])
         addApp(5, bundle: "app.gathered", to: 2, in: core)
         core.execute("gather", args: [.string("app.gathered")])
         try await settle(core)
@@ -155,6 +155,19 @@ extension ShownAreaRaiseSequenceTests {
         )
         point(core, at: GeometryUtils.axPoint(center), over: lane)
         drop(core)
+        try await settle(core)
+        #expect(server.raised.contains(WindowID(11)))
+    }
+
+    /// Made sticky mid-drag, so the drop refuses the move home.
+    @Test("A crossed drop refused as sticky lifts the float the key left")
+    func crossedDropRefusedAsStickyLifts() async throws {
+        let (core, server) = try crossIntoTheLane()
+        core.state.setSticky(WindowID(12), .global)
+        let home = try #require(areas(of: core).first)
+        point(core, at: CGPoint(x: 400, y: 400), over: home)
+        drop(core)
+        try #require(core.state.workspaces.space(of: WindowID(12)) == "3")
         try await settle(core)
         #expect(server.raised.contains(WindowID(11)))
     }
