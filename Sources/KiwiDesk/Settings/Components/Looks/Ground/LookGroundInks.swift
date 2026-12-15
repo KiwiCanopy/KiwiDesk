@@ -76,11 +76,9 @@ struct LookGroundInks: Equatable {
 
     /// A colour without the alpha it may carry.
     static func opaque(_ hex: String) -> String {
-        guard let c = HexColor.parse(hex) else { return night }
-        let bytes = [c.red, c.green, c.blue].map {
-            Int(($0 * 255).rounded())
-        }
-        return "#" + bytes.map { String(format: "%02X", $0) }.joined()
+        guard HexColor.parse(hex) != nil else { return night }
+        // `cleared` keeps the hue and zeroes the alpha's two digits.
+        return String(KiwiShelf.cleared(hex).dropLast(2))
     }
 
     /// `SettingsTheme.lookGround`, as the hex the mixes take

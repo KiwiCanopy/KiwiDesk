@@ -117,7 +117,7 @@ struct LookLinkWearTests {
         )
         #expect(source.contains("bundled:model.core.bundledLooks"))
         #expect(
-            source.contains("case.bundled(letlook):tile(look,id:entry.id)")
+            source.contains("case.bundled(letlook):tile(look,id:entry.id,")
         )
         #expect(source.contains("case.hairline:Divider()"))
         #expect(source.contains("case.browse:browseTile"))
