@@ -6,8 +6,10 @@ import Foundation
 /// bridge. macOS performs the whole switch, its slide included, so a
 /// caller hides no origin and owes no Desktop cue.
 ///
-/// A shortcut the user left off is on only while its press is in
-/// flight; one the user turned on is never turned off.
+/// One press at a time: macOS drops a switch pressed before the last
+/// one arrived, so a later press waits for the landing, the newest
+/// for its screen alone. A shortcut the user left off is on only while
+/// its press is in flight; one the user turned on is never turned off.
 @MainActor
 final class DesktopKeyPress {
     /// One "Switch to Desktop N" row of System Settings.
@@ -34,13 +36,14 @@ final class DesktopKeyPress {
     /// Desktop 16's belong to other shortcuts.
     static let lastNumber = 16
 
-    /// How long a press stays in flight. A switch arrived 271–332 ms
-    /// after its press (2026-12-15, macOS 27.3).
+    /// How long a press stays in flight. A switch arrived 267–376 ms
+    /// after its press, and a press before the arrival was dropped
+    /// (2026-12-15, macOS 27.3).
     static let flight: TimeInterval = 0.5
 
-    /// When anything timed on the switch may read it: the arrival
-    /// above, its slide and a margin.
-    static let settle: Duration = .milliseconds(1200)
+    /// When anything timed on the switch may read it: a held press's
+    /// wait, the arrival above, its slide and a margin.
+    static let settle: Duration = .milliseconds(1700)
 
     /// Marks a posted event as KiwiDesk's, for the keyboard tap.
     nonisolated static let eventTag: Int64 = 0x4B69_7769_4465_736B
@@ -87,61 +90,94 @@ final class DesktopKeyPress {
     /// it on (2026-12-15, macOS 27.3).
     nonisolated static let owedKey = "desktopKeyPress.owed"
 
-    /// Each number in flight, with the press it last took.
-    private var flights: [Int: Int] = [:]
-    private var presses = 0
-    /// The Desktop the last press asked for.
-    private var latest: Int?
+    /// A press and the screen its Desktop is on.
+    private struct Press: Equatable {
+        var number: Int
+        var screen: String
+    }
+
+    private var flying: Press?
+    /// Presses waiting for the landing, one a screen, oldest first.
+    private var held: [Press] = []
+    /// Counts the posts, so a late landing is told from this one's.
+    private var posts = 0
     /// The shortcuts KiwiDesk turned on and owes turning off, stored
     /// ahead of the turn-on.
     private var turnedOn: Set<Int> = [] {
         didSet { if turnedOn != oldValue { writeOwed(turnedOn) } }
     }
 
-    /// The Desktop a press is on its way to.
-    var heading: Int? {
-        latest.flatMap { flights[$0] == nil ? nil : $0 }
+    /// The Desktop `screen` is on its way to, by a press in flight or
+    /// one held behind it.
+    func heading(on screen: String) -> Int? {
+        let press = held.first { $0.screen == screen } ?? flying
+        return press?.screen == screen ? press?.number : nil
     }
 
     /// Presses the shortcut of Desktop `number`, a Mission Control
-    /// number. A repeat of the last press while it is in flight posts
-    /// nothing: macOS is already on its way there.
-    func press(_ number: Int) -> Outcome {
+    /// number, on `screen`, or holds it behind the press in flight. A
+    /// Desktop the screen is already on its way to posts nothing.
+    func press(_ number: Int, on screen: String) -> Outcome {
         guard isAvailable() else { return .unavailable }
         guard (1...Self.lastNumber).contains(number) else {
             return .outOfRange
         }
-        guard heading != number else { return .pressed }
-        let id = Self.hotkeyID(number)
-        guard let shortcut = read(id) else { return .unavailable }
+        guard heading(on: screen) != number else { return .pressed }
+        guard let shortcut = read(Self.hotkeyID(number)) else {
+            return .unavailable
+        }
         guard shortcut.key != Shortcut.noKey else { return .noKeys }
+        let press = Press(number: number, screen: screen)
+        guard flying != nil else { return send(press, shortcut) }
+        held.removeAll { $0.screen == screen }
+        if press != flying { held.append(press) }
+        return .pressed
+    }
+
+    private func send(_ press: Press, _ shortcut: Shortcut) -> Outcome {
+        let number = press.number
         if !shortcut.isOn {
             turnedOn.insert(number)
-            guard setOn(id, true) else {
+            guard setOn(Self.hotkeyID(number), true) else {
                 turnedOn.remove(number)
                 return .unavailable
             }
         }
-        presses += 1
-        let flight = presses
-        flights[number] = flight
-        latest = number
         guard post(shortcut) else {
-            land(number)
+            turnOff(number)
             return .unavailable
         }
-        // A later press of the same Desktop keeps the shortcut on
-        // for its own flight.
+        flying = press
+        posts += 1
+        let sent = posts
         after(Self.flight) { [weak self] in
-            guard self?.flights[number] == flight else { return }
-            self?.land(number)
+            guard let self, self.flying != nil, self.posts == sent
+            else { return }
+            self.land(press)
         }
         return .pressed
     }
 
+    private func land(_ press: Press) {
+        flying = nil
+        turnOff(press.number)
+        while flying == nil, !held.isEmpty {
+            let next = held.removeFirst()
+            guard let shortcut = read(Self.hotkeyID(next.number)),
+                shortcut.key != Shortcut.noKey,
+                send(next, shortcut) == .pressed
+            else {
+                onLog("the held switch to Desktop \(next.number) failed")
+                continue
+            }
+        }
+    }
+
     /// Ends every press at once, for a stop.
     func landAll() {
-        turnedOn.union(flights.keys).forEach(land)
+        flying = nil
+        held = []
+        turnedOn.forEach(turnOff)
     }
 
     /// Turns off what a run that never stopped left on.
@@ -152,8 +188,7 @@ final class DesktopKeyPress {
 
     /// A refused turn-off stays owed, for the next landing of that
     /// number, the stop or the next launch.
-    private func land(_ number: Int) {
-        flights[number] = nil
+    private func turnOff(_ number: Int) {
         guard turnedOn.contains(number) else { return }
         guard setOn(Self.hotkeyID(number), false) else {
             onLog("macOS kept its Switch to Desktop \(number) shortcut on")

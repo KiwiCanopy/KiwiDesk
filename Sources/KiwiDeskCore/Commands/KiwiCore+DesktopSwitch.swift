@@ -111,15 +111,12 @@ extension KiwiCore {
     /// macOS names the old Desktop current until the switch arrives,
     /// so a way back inside that time is a switch too.
     private func isLeavingByKey(_ target: DesktopTarget) -> Bool {
-        guard let heading = desktopMemory.keyPress.heading else {
-            return false
-        }
-        return target.spaces.contains {
-            $0.id != target.space
-                && $0.displayUUID == target.displayIdentifier
-                && NativeSpaces.number(of: $0.id, in: target.spaces)
-                    == heading
-        }
+        let heading = desktopMemory.keyPress.heading(
+            on: target.displayIdentifier
+        )
+        guard let heading else { return false }
+        return heading
+            != NativeSpaces.number(of: target.space, in: target.spaces)
     }
 
     static let noDesktopRoute =
@@ -134,8 +131,11 @@ extension KiwiCore {
         verb: String
     ) -> DesktopSwitchOutcome {
         let number = NativeSpaces.number(of: target.space, in: target.spaces)
+        let outcome = number.map {
+            desktopMemory.keyPress.press($0, on: target.displayIdentifier)
+        }
         let reason: String
-        switch number.map(desktopMemory.keyPress.press) {
+        switch outcome {
         case .pressed:
             lastDesktopSwitch = Date()
             scheduleDesktopSwitchVerify(

@@ -116,7 +116,9 @@ Every one of the following binds whoever touches them:
   (`DesktopKeySwitchTests` ▸ `deafBridgeIsNotAsked`). On the key
   route hide no origin, owe no Desktop cue (`DesktopKeySwitchTests`
   ▸ `owesNoCue`), and give anything timed on the switch
-  `DesktopKeyPress.settle`, since macOS slides first. Turn off only
+  `DesktopKeyPress.settle`, since macOS slides first. Send one press
+  at a time: macOS drops a switch pressed before the last one arrived
+  (`DesktopKeyPressTests` ▸ `laterPressIsHeld`). Turn off only
   a shortcut KiwiDesk turned on, land every press at a stop
   (`DesktopKeyPressTests` ▸ `coreStopRestores`), and record the
   shortcut as owed BEFORE turning it on, clearing it only on a

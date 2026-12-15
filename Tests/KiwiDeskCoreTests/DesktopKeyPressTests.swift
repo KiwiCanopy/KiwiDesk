@@ -72,7 +72,7 @@ struct DesktopKeyPressTests {
     @Test("a shortcut left off is on only around its one press")
     func restoresAfterThePress() {
         let (press, machine) = make()
-        #expect(press.press(3) == .pressed)
+        #expect(press.press(3, on: "A") == .pressed)
         #expect(machine.acts == ["on 120", "post"])
         machine.land()
         #expect(machine.acts == ["on 120", "post", "off 120"])
@@ -81,7 +81,7 @@ struct DesktopKeyPressTests {
     @Test("a shortcut the user turned on stays on")
     func usersShortcutIsKept() {
         let (press, machine) = make(isOn: true)
-        #expect(press.press(3) == .pressed)
+        #expect(press.press(3, on: "A") == .pressed)
         machine.land()
         press.landAll()
         #expect(machine.acts == ["post"])
@@ -92,46 +92,110 @@ struct DesktopKeyPressTests {
     @Test("a repeat in flight posts nothing and still restores")
     func repeatInFlight() {
         let (press, machine) = make()
-        #expect(press.press(3) == .pressed)
-        #expect(press.press(3) == .pressed)
+        #expect(press.press(3, on: "A") == .pressed)
+        #expect(press.press(3, on: "A") == .pressed)
         #expect(machine.acts == ["on 120", "post"])
         machine.land()
         #expect(machine.rows[120]?.isOn == false)
-        #expect(press.press(3) == .pressed)
+        #expect(press.press(3, on: "A") == .pressed)
         #expect(machine.acts.filter { $0 == "post" }.count == 2)
     }
 
-    @Test("two Desktops in flight each restore their own shortcut")
-    func overlappingPresses() {
+    /// macOS drops a switch pressed before the last one arrived
+    /// (measured 2026-12-15, macOS 27.3).
+    @Test("a later press waits for the landing")
+    func laterPressIsHeld() {
         let (press, machine) = make()
-        #expect(press.press(3) == .pressed)
-        #expect(press.press(4) == .pressed)
+        #expect(press.press(3, on: "A") == .pressed)
+        #expect(press.press(4, on: "A") == .pressed)
+        #expect(press.heading(on: "A") == 4)
+        #expect(machine.acts == ["on 120", "post"])
         machine.land()
-        #expect(machine.rows[120]?.isOn == false)
+        #expect(
+            machine.acts
+                == ["on 120", "post", "off 120", "on 121", "post"]
+        )
+        machine.land()
         #expect(machine.rows[121]?.isOn == false)
+        #expect(machine.landings.isEmpty)
+        #expect(press.heading(on: "A") == nil)
     }
 
-    /// 3, 4, 3 inside one flight: the last press is the user's, and
-    /// the first one's landing must not turn its shortcut off.
-    @Test("going back in flight presses again")
+    @Test("only the newest held press of a screen is sent")
+    func newestHeldWins() {
+        let (press, machine) = make()
+        for number in [3, 4, 5, 6] {
+            #expect(press.press(number, on: "A") == .pressed)
+        }
+        machine.land()
+        machine.land()
+        #expect(machine.landings.isEmpty)
+        #expect(
+            machine.acts.filter { $0.hasPrefix("on") }
+                == ["on 120", "on 123"]
+        )
+    }
+
+    /// 3, 4, 3 inside one flight: the press in flight is already the
+    /// one the user ended on.
+    @Test("going back to the press in flight sends nothing more")
     func backInFlight() {
         let (press, machine) = make()
         for number in [3, 4, 3] {
-            #expect(press.press(number) == .pressed)
+            #expect(press.press(number, on: "A") == .pressed)
         }
-        #expect(machine.acts.filter { $0 == "post" }.count == 3)
+        #expect(press.heading(on: "A") == 3)
+        machine.land()
+        #expect(machine.acts == ["on 120", "post", "off 120"])
+        #expect(machine.landings.isEmpty)
+        #expect(machine.owed.isEmpty)
+    }
+
+    @Test("each screen keeps its own held press, oldest first")
+    func heldPerScreen() {
+        let (press, machine) = make()
+        #expect(press.press(2, on: "A") == .pressed)
+        #expect(press.press(4, on: "B") == .pressed)
+        #expect(press.press(1, on: "A") == .pressed)
+        #expect(press.heading(on: "A") == 1)
+        #expect(press.heading(on: "B") == 4)
+        for _ in 0..<3 { machine.land() }
+        #expect(
+            machine.acts.filter { $0.hasPrefix("on") }
+                == ["on 119", "on 121", "on 118"]
+        )
+        #expect(machine.landings.isEmpty)
+    }
+
+    @Test("a held press macOS refuses is logged, and the next is sent")
+    func refusedHeldPress() {
+        let (press, machine) = make()
+        #expect(press.press(2, on: "A") == .pressed)
+        #expect(press.press(4, on: "B") == .pressed)
+        #expect(press.press(1, on: "A") == .pressed)
+        machine.rows[121]?.key = DesktopKeyPress.Shortcut.noKey
+        machine.land()
+        #expect(machine.logged.count == 1)
+        #expect(machine.rows[118]?.isOn == true)
+    }
+
+    /// The old landing would end the new press early.
+    @Test("a landing from before a stop leaves a new press alone")
+    func staleLanding() {
+        let (press, machine) = make()
+        #expect(press.press(3, on: "A") == .pressed)
+        press.landAll()
+        #expect(press.press(3, on: "A") == .pressed)
         machine.landFirst()
         #expect(machine.rows[120]?.isOn == true)
         machine.land()
         #expect(machine.rows[120]?.isOn == false)
-        #expect(machine.rows[121]?.isOn == false)
-        #expect(machine.owed.isEmpty)
     }
 
     @Test("a refused turn-off stays owed until one is taken")
     func refusedTurnOffIsOwed() {
         let (press, machine) = make()
-        #expect(press.press(3) == .pressed)
+        #expect(press.press(3, on: "A") == .pressed)
         machine.takesChange = false
         machine.land()
         #expect(machine.owed == [3])
@@ -147,7 +211,7 @@ struct DesktopKeyPressTests {
     @Test("a launch turns off what a killed run left on")
     func paysAKilledRun() {
         let (press, machine) = make()
-        #expect(press.press(3) == .pressed)
+        #expect(press.press(3, on: "A") == .pressed)
         let next = DesktopKeyPress()
         next.readOwed = { machine.owed }
         next.writeOwed = { machine.owed = $0 }
@@ -162,17 +226,17 @@ struct DesktopKeyPressTests {
     @Test("a Desktop past 16 is refused, 16 itself is not")
     func range() {
         let (press, machine) = make()
-        #expect(press.press(17) == .outOfRange)
-        #expect(press.press(0) == .outOfRange)
+        #expect(press.press(17, on: "A") == .outOfRange)
+        #expect(press.press(0, on: "A") == .outOfRange)
         #expect(machine.acts.isEmpty)
-        #expect(press.press(16) == .pressed)
+        #expect(press.press(16, on: "A") == .pressed)
         #expect(machine.acts == ["on 133", "post"])
     }
 
     @Test("a shortcut with no keys is refused untouched")
     func clearedKeys() {
         let (press, machine) = make(key: DesktopKeyPress.Shortcut.noKey)
-        #expect(press.press(3) == .noKeys)
+        #expect(press.press(3, on: "A") == .noKeys)
         #expect(machine.acts.isEmpty)
     }
 
@@ -180,23 +244,24 @@ struct DesktopKeyPressTests {
     func refusals() {
         let (press, machine) = make()
         machine.takesPress = false
-        #expect(press.press(3) == .unavailable)
+        #expect(press.press(3, on: "A") == .unavailable)
         #expect(machine.acts == ["on 120", "post", "off 120"])
         machine.takesPress = true
         machine.takesChange = false
-        #expect(press.press(3) == .unavailable)
+        #expect(press.press(3, on: "A") == .unavailable)
         #expect(machine.acts.count == 3)
         #expect(machine.owed.isEmpty)
         press.isAvailable = { false }
         machine.takesChange = true
-        #expect(press.press(3) == .unavailable)
+        #expect(press.press(3, on: "A") == .unavailable)
         #expect(machine.acts.count == 3)
     }
 
     @Test("a stop restores at once, and the late landing is inert")
     func stopRestores() {
         let (press, machine) = make()
-        #expect(press.press(3) == .pressed)
+        #expect(press.press(3, on: "A") == .pressed)
+        #expect(press.press(4, on: "A") == .pressed)
         press.landAll()
         #expect(machine.acts == ["on 120", "post", "off 120"])
         machine.land()
@@ -217,7 +282,7 @@ struct DesktopKeyPressTests {
         }
         press.post = { _ in true }
         press.after = { _, _ in }
-        #expect(press.press(3) == .pressed)
+        #expect(press.press(3, on: "A") == .pressed)
         #expect(machine.rows[120]?.isOn == true)
         core.stop()
         #expect(machine.rows[120]?.isOn == false)

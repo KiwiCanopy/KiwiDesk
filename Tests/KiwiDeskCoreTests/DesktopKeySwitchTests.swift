@@ -62,6 +62,12 @@ struct DesktopKeySwitchTests {
         var key: UInt16 = 18
         /// The shortcut the next post belongs to.
         var lastRead: Int32 = 0
+        var landings: [@MainActor () -> Void] = []
+
+        /// Ends the press in flight, and every one held behind it.
+        func landAll() {
+            while !landings.isEmpty { landings.removeFirst()() }
+        }
     }
 
     private func makeCore(available: Bool = true) -> (KiwiCore, Keys) {
@@ -88,7 +94,7 @@ struct DesktopKeySwitchTests {
             keys.pressed.append(keys.lastRead)
             return true
         }
-        press.after = { _, _ in }
+        press.after = { _, work in keys.landings.append(work) }
         return (core, keys)
     }
 
@@ -163,11 +169,14 @@ struct DesktopKeySwitchTests {
         #expect(keys.pressed.isEmpty)
         go(4)
         go(1)
+        keys.landAll()
         #expect(keys.pressed == [DesktopKeyPress.hotkeyID(4)])
         go(2)
+        go(4)
         go(1)
+        keys.landAll()
         #expect(
-            keys.pressed == [4, 2, 1].map(DesktopKeyPress.hotkeyID)
+            keys.pressed == [4, 2, 4, 1].map(DesktopKeyPress.hotkeyID)
         )
     }
 
