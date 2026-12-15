@@ -44,15 +44,15 @@ struct MacOSDesktopsSectionTests {
         #expect(source.contains("ifSelf.movesHaveRows(expander){moves}"))
         // The section is the search anchor and carries the help;
         // the switch cue leads it (#2142).
-        #expect(
-            source.contains(
-                "SettingsSection(SettingsCatalog.shortcuts"
-                    + ".desktopsSection,help:helpText)"
-                    + "{DesktopCueRow(model:model)"
-                    + "ForEach(ShortcutsRowOrder.macosDesktopsAtRest,"
-                    + "id:\\.id){family($0)}"
-            )
-        )
+        let section = [
+            "SettingsSection(SettingsCatalog.shortcuts",
+            ".desktopsSection,help:helpText)",
+            "{ifmodel.canDriveDesktops",
+            "{DesktopCueRow(model:model)}",
+            "ForEach(ShortcutsRowOrder.macosDesktopsAtRest,",
+            "id:\\.id){family($0)}",
+        ].joined()
+        #expect(source.contains(section))
         // ONE drawer, mounted in both states, seeded open once a
         // move is bound and never forced shut.
         #expect(source.occurrences(of: "SettingsDisclosure(") == 1)

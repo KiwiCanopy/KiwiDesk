@@ -49,6 +49,7 @@ struct PrivatePathCensusTests {
         "SLSGetAppearanceThemeLegacy", "MTDeviceCreateList",
         "MTDeviceGetSensorSurfaceDimensions",
         "SLSManagedDisplaysCopyRoleWindows", "GetProcessForPID",
+        "SLSIsSymbolicHotKeyEnabled", "SLSGetSymbolicHotKeyValue",
     ]
 
     /// The resolver spellings: the three named resolvers, a bare

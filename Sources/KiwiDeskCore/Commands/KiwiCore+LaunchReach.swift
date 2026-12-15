@@ -2,10 +2,10 @@ import Foundation
 
 /// The away arm of Open or Focus (#1146): an app with nothing up
 /// on any shown Desktop but a window up on an away one is REACHED
-/// — the Desktop is switched over the bridge and the window is
+/// — the Desktop is switched and the window is
 /// owed its focus, paid at its arrival (`followFocus`, the #1007
 /// shape) — rather than un-parking a local window or launching a
-/// duplicate. Without the bridge the branch stands down and the
+/// duplicate. Where KiwiDesk cannot switch, the branch stands down and the
 /// pre-#1146 path runs.
 extension KiwiCore {
     /// An app's away windows that are UP, each with its Desktop,
@@ -52,7 +52,7 @@ extension KiwiCore {
     }
 
     /// Switches to `desktop` for `window` and owes it the focus.
-    /// False when the bridge is absent or refused the switch —
+    /// False when KiwiDesk cannot switch or macOS refused it —
     /// the caller then takes its ordinary path.
     @discardableResult
     func reachAwayWindow(
@@ -61,7 +61,7 @@ extension KiwiCore {
         snapshot: DesktopSnapshot,
         verb: String
     ) -> Bool {
-        guard canDriveDesktops,
+        guard canSwitchDesktops,
             let target = Self.desktopTarget(
                 number: desktop,
                 in: snapshot
@@ -83,11 +83,13 @@ extension KiwiCore {
     }
 
     /// The follow's own 700 ms reap (`departEagerly`), for the
-    /// window that composites after the settle's arrival sweep.
+    /// window that composites after the settle's arrival sweep. A
+    /// pressed shortcut lands later, behind macOS's slide (#3931).
     private func scheduleReachReap(pid: pid_t) {
         deferred.schedule(
             .awayReachReap,
-            after: .milliseconds(700)
+            after: canDriveDesktops
+                ? .milliseconds(700) : DesktopKeyPress.settle
         ) { [weak self] in
             guard let self, self.eventLoop.isRunning else { return }
             self.eventLoop.reconcile(pid: pid, app: AppRef(pid: pid))

@@ -42,6 +42,14 @@ enum SettingsSearchIndex {
         }
     }
 
+    /// Whether KiwiDesk can switch Desktops, mirrored the same way
+    /// (#3931).
+    static var canSwitchDesktops = false {
+        didSet {
+            if oldValue != canSwitchDesktops { cache = [:] }
+        }
+    }
+
     #if DEBUG
         /// Census rows `indexes` refuses on top of its own
         /// predicate — a test's door for refusing a labelled row
@@ -154,18 +162,28 @@ enum SettingsSearchIndex {
     /// one joins it with its reason, and its entry is what says
     /// the row would land on a page drawing nothing.
     ///
-    /// The macOS Desktops section's title and drawer are the ONLY
-    /// search-reachable names their families have (the rows are
-    /// `.dynamic`, #2655), so an unfiltered entry is not a stray
-    /// hit: it is the door to a capability, offered on a Mac that
-    /// has none. A control a census row NAMES needs no entry
-    /// here: `build()` claims it for that row whether or not the
-    /// row is indexed.
+    /// The moves drawer's title is the ONLY search-reachable name
+    /// its families have (the rows are `.dynamic`, #2655), so an
+    /// unfiltered entry is not a stray hit: it is the door to a
+    /// capability, offered on a Mac that has none. A control a
+    /// census row NAMES needs no entry here: `build()` claims it
+    /// for that row whether or not the row is indexed.
     static var bridgeGatedControls: Set<String> {
-        [
-            SettingsCatalog.shortcuts.desktopsSection.id,
-            SettingsCatalog.shortcuts.desktopMoves.control.id,
-        ]
+        [SettingsCatalog.shortcuts.desktopMoves.control.id]
+    }
+
+    /// The same for the section's title, which draws wherever a
+    /// Desktop switch works, by the bridge or by macOS's own
+    /// shortcut (#3931).
+    static var switchGatedControls: Set<String> {
+        [SettingsCatalog.shortcuts.desktopsSection.id]
+    }
+
+    /// Whether this Mac draws the catalog control `id`.
+    private static func offers(_ id: String) -> Bool {
+        if bridgeGatedControls.contains(id) { return canDriveDesktops }
+        if switchGatedControls.contains(id) { return canSwitchDesktops }
+        return true
     }
 
     /// Catalog controls no census row landed on, derived from the
@@ -177,12 +195,7 @@ enum SettingsSearchIndex {
         claimed: Set<String>
     ) -> [SettingsSearchIndexRow] {
         entries.filter { !claimed.contains($0.control.id) }
-            .filter {
-                canDriveDesktops
-                    || !bridgeGatedControls.contains(
-                        $0.control.id
-                    )
-            }
+            .filter { offers($0.control.id) }
             .map { entry in
                 var path = [destination.title]
                 if let surface =

@@ -18,6 +18,7 @@ struct AppDefaultsRoutingTests {
         "GeometryUtils.swift": "reads NSGlobalDomain's menu bar key",
         "ToolTipDelay.swift": "AppKit reads the delay from .standard",
         "HyperKeyRemap.swift": "records the hidutil remap it owns",
+        "DesktopKeyPress.swift": "records the macOS shortcuts it owes",
         "VisionAppearance.swift": "records the system appearance debt",
     ]
 

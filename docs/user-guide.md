@@ -1295,9 +1295,10 @@ A combo can also be a modifier tapped alone, `cmd+cmd` or `rcmd`
 - **macOS Desktop rows** sit in their own **macOS Desktops**
   section, one per Desktop you have, on every screen: Go to
   Desktop ships bound, and the moves, under **Move windows to a
-  macOS Desktop**, ship unbound. They appear only where macOS
+  macOS Desktop**, ship unbound. The moves appear only where macOS
   exposes the window-management bridge
-  ([macOS Desktops](#macos-desktops-mission-control)). A bound
+  ([macOS Desktops](#macos-desktops-mission-control)); one you have
+  bound stays, dimmed. A bound
   row whose Desktop leaves with its screen stays in place,
   dimmed, and works again when the screen is back; a Desktop
   shortcut for an absent Desktop does nothing, while a Space
@@ -1451,9 +1452,16 @@ Where macOS exposes its window-management bridge (present on
 macOS 26.6.1, checked 2026-08-18), KiwiDesk can also **drive**
 Desktops: `focus_desktop(n)`, `move_to_desktop(n)` and
 `move_to_desktop_and_follow(n)` ([Lua
-reference](lua-reference.md#focus_desktop)). Where it is absent
-the commands do nothing and log why; KiwiDesk never asks you to
+reference](lua-reference.md#focus_desktop)). Where it is absent,
+or refuses KiwiDesk as on [macOS 27.3](accepted-limitations.md),
+the two moves do nothing and log why; KiwiDesk never asks you to
 turn SIP off.
+
+:::unreleased
+There `focus_desktop(n)` still switches: KiwiDesk presses macOS's
+own **Switch to Desktop** shortcut, which you need not turn on. The
+Go to Desktop rows appear there too.
+:::
 
 ## Getting Help
 

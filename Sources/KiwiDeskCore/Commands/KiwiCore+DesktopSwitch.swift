@@ -43,7 +43,7 @@ extension KiwiCore {
 
     /// The one copy of the switch dispatch, for both verbs that
     /// switch. Stamps the switch at INTENT time — but only once
-    /// the bridge has accepted it, so a refusal does not
+    /// the bridge or the key press took it, so a refusal does not
     /// suppress a second of focus-follow that no switch earned.
     ///
     /// **Set, then hide the origin (#1023).** The pointer write
@@ -71,9 +71,14 @@ extension KiwiCore {
         to target: DesktopTarget,
         verb: String
     ) -> DesktopSwitchOutcome {
-        guard !target.isCurrent else {
+        guard !target.isCurrent || isLeavingByKey(target) else {
             onLog("\(verb): \(DesktopSwitchOutcome.alreadyShownNote)")
             return .alreadyShown
+        }
+        // Asked first: on 27.3 the refused set still reports that it
+        // performed (#3931).
+        guard canDriveDesktops else {
+            return pressDesktopKeys(to: target, verb: verb)
         }
         guard
             WMBridge.setCurrentSpace(
@@ -81,10 +86,8 @@ extension KiwiCore {
                 displayIdentifier: target.displayIdentifier
             )
         else {
-            onLog("\(verb): the Desktop bridge is unavailable on this macOS")
-            return .refused(
-                .fail("the Desktop bridge is unavailable on this macOS")
-            )
+            onLog("\(verb): \(Self.noDesktopRoute)")
+            return .refused(.fail(Self.noDesktopRoute))
         }
         // origin == space would mean isCurrent, which the guard
         // above already stood down on.
@@ -104,18 +107,73 @@ extension KiwiCore {
         return .switched
     }
 
+    /// Whether a press in flight is taking `target`'s screen off it:
+    /// macOS names the old Desktop current until the switch arrives,
+    /// so a way back inside that time is a switch too.
+    private func isLeavingByKey(_ target: DesktopTarget) -> Bool {
+        let heading = desktopMemory.keyPress.heading(
+            on: target.displayIdentifier
+        )
+        guard let heading else { return false }
+        return heading
+            != NativeSpaces.number(of: target.space, in: target.spaces)
+    }
+
+    static let noDesktopRoute =
+        "the Desktop bridge is unavailable on this macOS"
+
+    /// The switch where the bridge does not answer (#3931): macOS's own
+    /// shortcut, pressed once. macOS swaps both Desktops and slides
+    /// itself, so nothing is hidden and no cue is owed; the sticky
+    /// carry needs the bridge, so no stamp is either.
+    private func pressDesktopKeys(
+        to target: DesktopTarget,
+        verb: String
+    ) -> DesktopSwitchOutcome {
+        let number = NativeSpaces.number(of: target.space, in: target.spaces)
+        let outcome = number.map {
+            desktopMemory.keyPress.press($0, on: target.displayIdentifier)
+        }
+        let reason: String
+        switch outcome {
+        case .pressed:
+            lastDesktopSwitch = Date()
+            scheduleDesktopSwitchVerify(
+                target,
+                verb: verb,
+                after: DesktopKeyPress.settle
+            )
+            return .switched
+        case .outOfRange:
+            reason =
+                "macOS has no shortcut for a Desktop past "
+                + "\(DesktopKeyPress.lastNumber)"
+        case .noKeys:
+            reason =
+                "Switch to Desktop \(number ?? 0) has no keys in System "
+                + "Settings > Keyboard > Keyboard Shortcuts > Mission "
+                + "Control"
+        case .unavailable, nil:
+            reason = Self.noDesktopRoute
+        }
+        onLog("\(verb): \(reason)")
+        return .refused(.fail(reason))
+    }
+
     /// 600 ms: a wide margin over the ~120 ms a dispatched set
     /// needs before every pointer read answers the new space
     /// (device-measured 2026-08-26) — late enough that a landed
     /// switch can never read as dropped, early enough that the
-    /// log still sits beside the command in a capture.
+    /// log still sits beside the command in a capture. A pressed
+    /// shortcut waits longer, since macOS slides first.
     private func scheduleDesktopSwitchVerify(
         _ target: DesktopTarget,
-        verb: String
+        verb: String,
+        after delay: Duration = .milliseconds(600)
     ) {
         deferred.schedule(
             .desktopSwitchVerify,
-            after: .milliseconds(600)
+            after: delay
         ) { [weak self] in
             guard let self, self.eventLoop.isRunning else { return }
             self.verifyDesktopSwitch(to: target, verb: verb)

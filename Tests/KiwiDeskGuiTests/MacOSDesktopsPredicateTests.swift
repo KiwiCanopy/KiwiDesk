@@ -146,14 +146,25 @@ struct MacOSDesktopsSearchTests {
     func doorsFollowTheBridge() {
         LocalizationManager.shared.select("en")
         let before = SettingsSearchIndex.canDriveDesktops
-        defer { SettingsSearchIndex.canDriveDesktops = before }
+        let switched = SettingsSearchIndex.canSwitchDesktops
+        defer {
+            SettingsSearchIndex.canDriveDesktops = before
+            SettingsSearchIndex.canSwitchDesktops = switched
+        }
 
         SettingsSearchIndex.canDriveDesktops = true
+        SettingsSearchIndex.canSwitchDesktops = true
         #expect(
             indexedDoors() == doorIDs(),
             "both names are search rows where the bridge exists"
         )
+        // Switching by key alone (#3931) draws the section and no
+        // moves drawer.
         SettingsSearchIndex.canDriveDesktops = false
+        #expect(
+            indexedDoors() == [SettingsCatalog.shortcuts.desktopsSection.id]
+        )
+        SettingsSearchIndex.canSwitchDesktops = false
         #expect(
             indexedDoors().isEmpty,
             Comment(
@@ -164,7 +175,9 @@ struct MacOSDesktopsSearchTests {
         // The register is what the filter reads, so an emptied
         // one is the same defect wearing a different shape.
         #expect(
-            SettingsSearchIndex.bridgeGatedControls == doorIDs()
+            SettingsSearchIndex.bridgeGatedControls
+                .union(SettingsSearchIndex.switchGatedControls)
+                == doorIDs()
         )
     }
 

@@ -11,7 +11,7 @@ extension SkyLight {
         _ context: PrivatePathContext
     ) -> [PrivatePathProbe] {
         spaceProbes() + writeProbes() + windowProbes(context)
-            + desktopKeyProbes()
+            + desktopKeyProbes() + hotkeyProbes()
     }
 
     @MainActor
@@ -63,6 +63,27 @@ extension SkyLight {
         ]
     }
 
+    /// Liveness only: nothing public reads a shortcut's live state.
+    @MainActor
+    private static func hotkeyProbes() -> [PrivatePathProbe] {
+        let home = "SkyLight"
+        let id = DesktopKeyPress.hotkeyID(1)
+        return [
+            .read(isSymbolicHotkeyEnabledSymbol.resolution, home: home) {
+                PrivatePathVerify.answered(
+                    symbolicHotkeyEnabled(id),
+                    "whether Switch to Desktop 1 is on"
+                )
+            },
+            .read(getSymbolicHotkeyValueSymbol.resolution, home: home) {
+                PrivatePathVerify.answered(
+                    symbolicHotkeyChord(id),
+                    "the keys of Switch to Desktop 1"
+                )
+            },
+        ]
+    }
+
     /// Writes the read-only run looks up and never calls.
     @MainActor
     private static func writeProbes() -> [PrivatePathProbe] {
@@ -75,6 +96,7 @@ extension SkyLight {
             transactionMoveSymbol.resolution,
             setFrontProcessSymbol.resolution,
             postEventRecordSymbol.resolution,
+            setSymbolicHotkeyEnabledSymbol.resolution,
         ].map { PrivatePathProbe.write($0, home: "SkyLight") }
     }
 

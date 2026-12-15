@@ -13,8 +13,9 @@ copies are the desk's own. It also keeps the defaults in the
 service, the login item and the updater. It writes nothing of the
 owner's config and settings. What it shares is machine-wide by
 nature: the instance lock, so a test desk and a normal instance
-never run together, and the records of the `hidutil` remap and the
-KiwiVision appearance debt, which only one instance owns at a time.
+never run together, and the records of the `hidutil` remap, the
+KiwiVision appearance debt and the Desktop shortcuts owed turning
+off, which only one instance owns at a time.
 
 ## What the desk holds
 

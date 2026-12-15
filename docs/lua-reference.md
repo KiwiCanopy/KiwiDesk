@@ -209,11 +209,11 @@ no screen shows. The order is the one a repeat press of
 [`focus_or_spawn`](#focus_or_spawn) walks — Spaces in the order
 the Space Bar lists them, then each window's slot, wrapping around
 — and `"prev"` walks it backwards. Minimized windows are skipped
-and stay minimized. A window on a Desktop no screen shows needs the
-Desktop bridge, as `focus_or_spawn`'s does. It is refused with no
-other window of the app, with another app in front, or when the
-Desktop holding the next window cannot be switched to. It has no
-shortcut until you bind one.
+and stay minimized. A window on a Desktop no screen shows is
+reached by switching, as [`focus_desktop`](#focus_desktop) does. It
+is refused with no other window of the app, with another app in
+front, or when the Desktop holding the next window cannot be
+switched to. It has no shortcut until you bind one.
 
 macOS has its own **Move focus to next window** (System Settings ▸
 Keyboard ▸ Keyboard Shortcuts… ▸ Keyboard), whose key depends on
@@ -796,11 +796,20 @@ moved, `false` when that Desktop was already the one it showed,
 with a `note` saying so. Either way the command succeeds; read
 `switched` to tell the two apart.
 
-Needs macOS's own window-management bridge, looked up at
+Uses macOS's own window-management bridge, looked up at
 runtime: present on macOS 26.6.1, and no earlier build has been
-checked. It works on stock settings with SIP on. Where the
-bridge is absent the command does nothing and logs why; from
-the CLI it prints the error instead.
+checked. It works on stock settings with SIP on.
+
+:::unreleased
+Where the bridge is absent, or refuses KiwiDesk as on [macOS
+27.3](accepted-limitations.md), KiwiDesk presses macOS's own
+**Switch to Desktop** shortcut for that number once. macOS plays
+its slide, and KiwiDesk draws no Desktop plate. The shortcut may be
+off in System Settings: KiwiDesk turns it on for the press and off
+again. The command is refused for a Desktop past 16, and for one
+whose shortcut has no keys; from a shortcut the reason is logged,
+from the CLI it is printed.
+:::
 
 **Example:**
 
@@ -842,7 +851,8 @@ leaves the window's Space unchanged, and a **floating** or
 window's move holds only until your screen next switches
 Desktop, when it is carried back onto its own screen's current
 Desktop; `override_sticky_reach("off")` first if you mean it to
-stay. Same requirement as `focus_desktop`.
+stay. Needs macOS's window-management bridge, and is refused
+without it, as on [macOS 27.3](accepted-limitations.md).
 
 **Naming the Space**: `move_to_desktop(3, "mail")` sends the
 window to Desktop 3 and files it into the `mail` Space, created
@@ -922,7 +932,8 @@ the switch alone.
 
 The window is placed as `move_to_desktop` places it, a named
 Space included, and the focus you are handed is in that Space.
-Same requirement as `focus_desktop`.
+Needs macOS's window-management bridge, and is refused without it,
+as on [macOS 27.3](accepted-limitations.md).
 
 **Example:**
 
@@ -1787,6 +1798,12 @@ loaded, if one did (#2142). It takes no focus or click, fades
 after about a second, and stays away from a screen showing a
 full-screen app or a presentation. A swipe or Mission Control
 switch shows nothing; macOS animates those itself.
+
+:::unreleased
+Where KiwiDesk switches by macOS's own shortcut
+([`focus_desktop`](#focus_desktop)), no plate shows and the Settings
+row is absent.
+:::
 
 On a second screen the plate's number continues the count from
 the first screen, as Mission Control's does: the second screen's
@@ -7447,8 +7464,8 @@ visible everywhere": an ignored window loses tracking, focus
 navigation, borders, and its bar tile; a sticky window stays
 fully managed.
 
-Where macOS exposes the window-management bridge, sticky also
-reaches across **macOS Desktops** (`sticky.set_desktop_reach`,
+Where macOS lets KiwiDesk use the window-management bridge (not on
+[27.3](accepted-limitations.md)), sticky also reaches across **macOS Desktops** (`sticky.set_desktop_reach`,
 default on; `override_sticky_reach` pins one window against it).
 Mission Control shows a carried window on one Desktop at a
 time: the one you are on.
@@ -8311,7 +8328,8 @@ order within a space, wrapping around. With a single window a
 repeat press changes nothing. The ring includes the app's
 windows on other macOS Desktops, each at the rank it holds in
 its Space's row; cycling onto one switches to that Desktop and
-focuses it. That switch needs the Desktop bridge — without it
+focuses it. It switches as [`focus_desktop`](#focus_desktop)
+does; on a Mac where KiwiDesk cannot switch Desktops
 the ring is the windows KiwiDesk currently tracks, see
 [Accepted limitations](accepted-limitations.md).
 
@@ -8323,8 +8341,8 @@ the app's own window order decides. While any window is still
 visible, minimized windows are left alone. A window up on
 another macOS Desktop counts: the shortcut switches to that
 Desktop and focuses it instead of un-parking anything, and the
-restore runs only when nothing is up anywhere. Without the
-Desktop bridge, or where the per-Desktop window list cannot be
+restore runs only when nothing is up anywhere. Where KiwiDesk
+cannot switch Desktops, or where the per-Desktop window list cannot be
 read, other Desktops are not consulted — see
 [Accepted limitations](accepted-limitations.md).
 

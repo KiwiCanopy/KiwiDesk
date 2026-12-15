@@ -75,7 +75,7 @@ struct ShortcutsUnavailableBandTests {
         #expect(
             source.contains(
                 "rows:reference.desktopAway,"
-                    + "caption:KeybindingCatalog.desktopAwayCaption"
+                    + "caption:DesktopGap.caption("
             )
         )
     }

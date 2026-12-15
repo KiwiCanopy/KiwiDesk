@@ -29,6 +29,7 @@ enum SeamRegister {
         "AnimationEngine",
         "BorderManager",
         "CrashRecovery",
+        "DesktopKeyPress",
         "EventBus",
         "EventLoop",
         "ExecLauncher",

@@ -77,6 +77,7 @@ extension KiwiCore {
         // A switch a crash left unpaid (#2103 ruling 7), before a
         // config can turn KiwiVision on again.
         retargetVisionAppearance(nil)
+        desktopMemory.keyPress.payOwed()
         let config = signposter.beginInterval("loadConfig")
         loadConfig()
         // A launch is no wear: a look's picture is set from here on.

@@ -228,6 +228,8 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
             if back { report("keyboard tap: re-enabled after \(type)") }
             return pass
         }
+        // KiwiDesk's own Desktop press is no press of the user's.
+        if DesktopKeyPress.posted(event) { return pass }
         var swallowed = false
         for consumer in KeyboardTapConsumer.allCases
         where consumers.contains(consumer) {

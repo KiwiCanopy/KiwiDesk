@@ -39,10 +39,16 @@ extension DesktopsText {
         case .unreachable:
             refusal(DesktopsRefusal.unreachable)
         case .noDesktopBridge:
-            L(
-                "desktop_overview.refusal.no_bridge",
-                "This macOS can’t move windows between Desktops"
-            )
+            noDesktopBridge
         }
+    }
+
+    /// Settings and the Shortcuts sheet say it too
+    /// (`DesktopGap.noMoves`).
+    static var noDesktopBridge: String {
+        L(
+            "desktop_overview.refusal.no_bridge",
+            "This macOS can’t move windows between Desktops"
+        )
     }
 }

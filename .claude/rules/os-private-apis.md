@@ -18,6 +18,9 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopKeyReturn.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopYield.swift"
   - "Sources/KiwiDeskCore/AX/AXHelper+DesktopKey.swift"
+  # The switch picks the bridge or the key press here (#3931).
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopSwitch.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+LaunchReach.swift"
 ---
 
 # OS layer — private SkyLight/CGS APIs
@@ -45,10 +48,11 @@ editing here:
   carve-out, which is not a loophole: where macOS exposes a
   capability ONLY through the private surface, there is no
   fallback to write, and the code **refuses** rather than
-  synthesizing a substitute (`KiwiCore+DesktopCommands.swift`
-  refuses when `canDriveDesktops` is false; faking Mission
-  Control keystrokes was the rejected substitute). Absent is
-  allowed; faked is not. `docs/design-decisions.md` ▸ *The
+  synthesizing a substitute (the Desktop moves refuse when
+  `canDriveDesktops` is false). Absent is allowed; faked is not.
+  The one ruled exception is the Desktop switch's press of macOS's
+  own shortcut (#3931, below); a second is a ruling of its own.
+  `docs/design-decisions.md` ▸ *The
   window-management bridge is not a SIP escape hatch* argues
   which private surfaces may be adopted at all.
 - Never disable SIP, and never ask the user to.
@@ -67,7 +71,9 @@ SkyLight's `SLSBridged*Operation` classes are an ObjC surface,
 not C symbols, so the `dlsym` discipline extends to them as
 class lookup. Present on macOS 26.6.1 (25G76, observed
 2026-08-18); no earlier build has been probed, so no doc names a
-cutoff — the nil lookup IS the version gate (#889 item 8).
+first version. Gate on `WMBridge.isAvailable`, which needs a
+bridged read to ANSWER, never on a class resolving: 27.3 resolves
+every class and refuses every operation (#3931, below).
 Every one of the following binds whoever touches them:
 
 - Resolve a class by name at runtime, `NSClassFromString`
@@ -87,6 +93,46 @@ Every one of the following binds whoever touches them:
   across both source trees; a full class name anywhere else is
   a hit, because the wrapper joins the prefix to short
   operation names at lookup.
+- **macOS 27.3 closed the bridge; never route around it through
+  `invokeFallback` (#3931).** WindowManager rejects every bridged
+  operation (`Rejecting bridged window management operation` in its
+  log), so `performWithWMBridgeDelegate` answers nil.
+  `invokeFallback` sends the request to the WindowServer directly.
+  Probed 2026-12-15 on 26C62, and read back: the reads answer and
+  the caller's own window moves, but another app's window stays
+  (also from a signed, Accessibility-trusted caller), a Desktop's
+  values are not written, and a switch moves the pointer while the
+  hide does nothing, which is #1023's half-switch. So an answering
+  fallback read must not make `isAvailable` true
+  (`WMBridgeTests` ▸ `availabilityNeedsAnAnsweringDelegate`). Re-probe the
+  foreign move and the hide on a later macOS before adopting it.
+- **Where the bridge refuses a switch, press macOS's own "Switch
+  to Desktop N" through the one `DesktopKeyPress`, never a key of
+  your own (#3931, owner 2026-12-15).** Ask `canSwitchDesktops`
+  before a switch and `canDriveDesktops` before a move, a carry or
+  a stamp: the second is the bridge alone. Pick the route by
+  `canDriveDesktops`, never by what `setCurrentSpace` returns: an
+  async operation macOS refused still reports that it performed
+  (`DesktopKeySwitchTests` ▸ `deafBridgeIsNotAsked`). On the key
+  route hide no origin, owe no Desktop cue (`DesktopKeySwitchTests`
+  ▸ `owesNoCue`), and give anything timed on the switch
+  `DesktopKeyPress.settle`, since macOS slides first. Send one press
+  at a time: macOS drops a switch pressed before the last one arrived
+  (`DesktopKeyPressTests` ▸ `laterPressIsHeld`). Turn off only
+  a shortcut KiwiDesk turned on, land every press at a stop
+  (`DesktopKeyPressTests` ▸ `coreStopRestores`), and record the
+  shortcut as owed BEFORE turning it on, clearing it only on a
+  turn-off macOS took: macOS keeps a shortcut on past the death of
+  the process that turned it on (measured 2026-12-15, macOS 27.3;
+  `DesktopKeyPressTests` ▸ `paysAKilledRun`,
+  `DesktopKeyPressSeamTests` ▸ `startPays`). Mark a
+  posted event with `DesktopKeyPress.eventTag`, which the keyboard
+  tap passes untouched (`DesktopKeyPressTests` ▸
+  `tapLetsThePressThrough`). Construct the press in `DesktopMemory`
+  alone and set a symbolic hotkey nowhere else
+  (`DesktopKeyPressSeamTests` ▸ `onePressOneSetter`). Keep the press
+  pinned unavailable in both `makeTestCore` twins: a live one
+  switches the developer's Desktop.
 - **Performed is not applied.** An asynchronous operation
   returns void; a synchronous one returns a result object even
   when the WindowServer silently declined — edge reservation
