@@ -28,7 +28,8 @@ extension KiwiCore {
     }
 
     /// Opens the gate until no placement and no focus moment of the
-    /// raise hand-back is live (#3859). Reads no ledger.
+    /// raise hand-back is live (#3859). Reads no ledger, so the first
+    /// lapse check waits a whole ledger window whoever opened it.
     func holdKeyStampGate() {
         keys.setKeyStampGate(open: true)
         guard !keyStampGate.armed else { return }

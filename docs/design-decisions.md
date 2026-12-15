@@ -15138,6 +15138,13 @@ keep "Accessibility only, no Input Monitoring", and only the
 technical pages say that KiwiDesk notes when a key was last
 pressed, never which one. The measured cost is in #3914's pull
 request.
+
+The raise hand-back reads the same stamp (#3859), so the tap is
+also on for the second after a focus lands on the window the raises
+hand back to, a click on a tile included, which places nothing. A
+focus command already opened it through the ledger's displacement
+note; a focus report adds about a second of stamping per honored
+focus, the same per-key cost the placement measured.
 :::
 
 Because the reader cannot keep macOS from answering a gesture too, a

@@ -218,7 +218,9 @@ editing here:
   binding fire path goes through `firePress`, and `execute` (Lua
   timers, IPC) never stamps (`BindingPressStampTests`). A
   stamp-only tap must be on only while the placement ledger holds
-  a live entry, opened at the stamp before the frame write, and
+  a live entry or the raise hand-back's focus moment is live
+  (`anchorFocusLiveFor`, #3859), opened at the stamp before the
+  frame write or at the moment, and
   every re-enable and rebuild honours that gate
   (`KeyStampGateTests`); the measured cost of an always-on tap is
   the #2601 amendment's in `docs/design-decisions.md`. A rowless

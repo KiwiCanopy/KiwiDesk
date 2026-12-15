@@ -46,3 +46,18 @@ extension RaiseHandBackTests {
         #expect(rig.core.keys.keyPressStamp.gateOpen)
     }
 }
+
+extension RaiseHandBackTests {
+    /// A sequence begun under one anchor and closed on another: the
+    /// press read at the start belongs to the first.
+    @Test("A press read for another anchor decides nothing")
+    func startPressForAnotherAnchor() async throws {
+        let rig = try await focused(.command)
+        press(Self.otherApp, rig)
+        rig.front = Self.otherApp
+        begin(.floats, rig)
+        rig.core.raiseHandBack.baseline?.anchor = Desk.laneTile
+        try await rig.finish()
+        #expect(rig.handedBack == [Desk.tile])
+    }
+}

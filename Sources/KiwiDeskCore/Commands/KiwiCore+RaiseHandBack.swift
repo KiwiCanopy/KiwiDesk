@@ -24,7 +24,9 @@ final class RaiseHandBack {
     struct Baseline {
         var anchor: WindowID?
         let front: pid_t?
-        /// The app a press after the anchor's focus brought forward.
+        /// The app a press after the anchor's focus brought forward,
+        /// read with `front`: both assume macOS reports the
+        /// activation as the front app changes.
         let pressed: pid_t?
     }
 
