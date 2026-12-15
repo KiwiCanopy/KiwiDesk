@@ -24,6 +24,8 @@ struct TestCoreStartSeamTests {
         "TestCoreTripwires.swift",
         // Drives the real reset with a silent refusal.
         "CrossSessionRestorePhaseTests.swift",
+        // Drives the start's own reset, refused just as silently.
+        "LookChangeEventTests.swift",
     ]
 
     @Test("only a refusing closure is written to the gate")
@@ -35,7 +37,7 @@ struct TestCoreStartSeamTests {
                 under: $0
             )
         }
-        // Non-vacuity: both twins and the restore test write it.
+        // Non-vacuity: every allowed file writes it.
         let files = Set(sites.map(\.file.lastPathComponent))
         #expect(files == Set(Self.allowed))
         #expect(sites.count >= 3)

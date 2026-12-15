@@ -37,7 +37,10 @@ public final class TilingEngine {
             if settings.lookWallpaper != oldValue.lookWallpaper {
                 onLookWallpaper?(settings.lookWallpaper)
             }
-            if settings != oldValue { onSettingsChange(settings) }
+            if settings != oldValue {
+                onSettingsMoved?()
+                onSettingsChange(settings)
+            }
         }
     }
 
@@ -53,6 +56,9 @@ public final class TilingEngine {
     /// Told when `settings.lookWallpaper` changes, by whichever
     /// install (#3478): the one trigger of a look's wallpaper set.
     var onLookWallpaper: (@MainActor (LookWallpaper?) -> Void)?
+    /// Core's own ear on the same change (#3924): `onSettingsChange`
+    /// is one slot, and the app's.
+    var onSettingsMoved: (@MainActor () -> Void)?
     /// Told when the settings change, by whichever write (#2604).
     var onSettingsChange: @MainActor (TilingSettings) -> Void = { _ in }
 
@@ -312,17 +318,6 @@ public final class TilingEngine {
     /// `KiwiCore.sessionRatios(of:)`, the one door.
     var sessionRatios: @MainActor (SpaceID) -> SessionRatios = { _ in
         SessionRatios()
-    }
-
-    /// The key `screen`'s bar values resolve under in `settings`
-    /// (the live ones unless a draft is handed in) — nil while no
-    /// bar has a screen of its own, skipping the read.
-    func gatedScreenSlot(
-        of screen: NSScreen,
-        in settings: TilingSettings? = nil
-    ) -> String? {
-        (settings ?? self.settings).hasScreenEntries
-            ? screenSlot(screen) : nil
     }
 
     public init() {

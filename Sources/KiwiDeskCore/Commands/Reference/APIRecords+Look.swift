@@ -7,7 +7,7 @@ extension APIReference {
             "Lists the bundled and saved looks and which one is worn."
         ),
         "current": APIRecord(
-            "Returns the worn look's styling, colours and each "
+            "Returns the worn look's name, styling, colours and each "
                 + "path's setter."
         ),
         "apply": APIRecord(

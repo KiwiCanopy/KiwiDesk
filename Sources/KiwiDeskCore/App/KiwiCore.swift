@@ -290,8 +290,8 @@ public final class KiwiCore {
     /// Log line consumer — the sink every Core seam forwards into.
     public var onLog: @MainActor (String) -> Void = CoreLog.write
 
-    /// Problems from the last config load (#68), empty when it
-    /// loaded cleanly; the error badge and Config Issues read it.
+    var announcedLook: LookBody?  // `look_change`'s last paint, #3924
+    /// Problems from the last config load (#68); empty when clean.
     public internal(set) var configIssues: [ConfigIssue] = []
     /// The load-scoped half of `configIssues` (init.lua /
     /// gui.json) — kept so profile mutations can refresh the

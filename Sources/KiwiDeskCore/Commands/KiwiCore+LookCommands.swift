@@ -48,10 +48,8 @@ extension KiwiCore {
                 "name": .string(look.name),
                 "bundled": .bool(isBundled),
             ]
-            switch look.match(settings) {
-            case .applied: row["worn"] = .string("applied")
-            case .otherColors: row["worn"] = .string("other_colors")
-            case .none: break
+            if let worn = look.match(settings).wireName {
+                row["worn"] = .string(worn)
             }
             return .object(row)
         }
@@ -74,14 +72,13 @@ extension KiwiCore {
             follows
             ? followingProfiles().map { JSONValue.string($0.name) }
             : []
-        return .object([
-            "style": .object(body.style),
-            "colors": .object(body.colors.mapValues { .string($0) }),
+        let standing: [String: JSONValue] = [
             "setters": .object(setters),
             "profile": profiles.currentName.map { .string($0) } ?? .null,
             "follows_shared_look": .bool(follows),
             "followers": .array(followers),
-        ])
+        ]
+        return .object(lookPayload(body).merging(standing) { $1 })
     }
 
     /// A bundled look, else a saved one, by exact name; a library

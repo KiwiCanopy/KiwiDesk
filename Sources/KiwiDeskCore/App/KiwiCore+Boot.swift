@@ -68,6 +68,7 @@ extension KiwiCore {
     /// leaves one on record.
     public func start() {
         boot.begin()
+        announcedLook = nil  // each boot announces its look (#3924)
         guard boot.admitsStart() else { return }
         let signposter = BootSignpost.signposter
         boot.interval = signposter.beginInterval("boot")
@@ -213,6 +214,7 @@ extension KiwiCore {
         logBootSummary()
         boot.reachedReady = true
         boot.publish(.ready)
+        scheduleLookSettle()  // held through the scan (#3924)
     }
 
     /// The apps a per-app budget cut short (#803), completed

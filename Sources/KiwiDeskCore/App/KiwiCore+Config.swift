@@ -8,6 +8,7 @@ extension KiwiCore {
     public func loadConfig() {
         recordingLayoutStep("config", undoable: false) { loadConfigBody() }
         settleLineup()  // #3821: once, on all the run declared
+        scheduleLookSettle()  // #3924: a launch on defaults writes none
     }
 
     private func loadConfigBody() {

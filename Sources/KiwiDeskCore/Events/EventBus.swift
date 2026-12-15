@@ -12,6 +12,8 @@ public enum KiwiNotification: String, CaseIterable, Sendable,
     case layerChange = "layer_change"
     /// The current lineup changed, to none included (#3821).
     case lineupChange = "lineup_change"
+    /// The look on the desk changed, by any door (#3924).
+    case lookChange = "look_change"
     // Lifecycle events carry a `reason` (#40), spelled by
     // `WindowAppearReason` / `WindowGoneReason` — the one copy of
     // that vocabulary, so a value added there (#913) owes no edit

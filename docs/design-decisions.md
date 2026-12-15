@@ -12850,6 +12850,24 @@ change the picture visibly after each arrival. The gallery stays
 link-only; a look file carries its picture only where its export was
 asked to.
 
+:::unreleased
+
+### `look_change` announces paint, not library edits (#3924)
+
+**[Rationale]**
+
+One settle on the live settings sends it, never a setter or a wear
+door, so a new way of changing the look needs no line of its own. The
+settle waits until the writes stop, without a cap, since a cap would
+announce a theme half applied. It compares the styling and the parsed
+colours with the last ones announced, so renaming a worn look sends
+nothing: the screen looks the same. A launch holds it until the scan
+ends, since the profile loads only then and an earlier event would
+carry another look. The event carries the whole paint, since a
+listener that had to call back would race the next change.
+
+:::
+
 ### Open at login
 
 **[Principle]**
