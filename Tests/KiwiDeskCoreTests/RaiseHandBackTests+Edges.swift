@@ -118,6 +118,7 @@ extension RaiseHandBackTests {
         rig.front = Self.laneApp
         rig.core.reassertSwitchFocus(
             priorFrontmost: Self.laneApp,
+            since: rig.core.wallClock(),
             context: "test"
         )
         try #require(rig.handedBack == [Desk.tile])
@@ -125,6 +126,7 @@ extension RaiseHandBackTests {
         rig.core.handle(.windowFocused(Desk.laneTile))
         rig.core.reassertSwitchFocus(
             priorFrontmost: Self.laneApp,
+            since: rig.core.wallClock(),
             context: "test"
         )
         #expect(rig.handedBack.isEmpty)

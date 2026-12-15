@@ -1791,7 +1791,10 @@ editing here:
   `lateReportKeepsTheMoment`, `repeatedCommandRestarts`,
   `longSequenceKeepsThePress`, `unpressedSwitchIsNoSwitch`).
   A settle that re-raises the anchor asks it too
-  (`RaiseHandBackTests` ▸ `switchSettleStandsDown`). A placement
+  (`RaiseHandBackTests` ▸ `switchSettleStandsDown`), and stands
+  down for a press since it was scheduled, the moment captured
+  outside its closure (`SpaceSwitchSettlePressTests` ▸
+  `schedulersCaptureTheMoment`, #3913). A placement
   bounce, a sibling distrust or an `open_in_background` hand-back puts
   the focus back on `restoreTarget`, never on the anchor it read, so a
   newer key wins, and an empty switch's payment and the desktop
@@ -2042,9 +2045,12 @@ editing here:
   alone: a new
   press or activation door feeds that record rather than a second
   one, which is review's, since nothing counts its writers. The
-  raise hand-back's `pressedForward` reads the same pick (#3859), so
-  a change to how it binds or spends a press, or to `pick`'s life,
-  decides both readers. A
+  raise hand-back's `pressedForward` reads the same pick (#3859), and
+  the switch and move settles read it through `pressedForward(after:)`
+  (#3913), so a change to how it binds or spends a press, or to
+  `pick`'s life, decides every reader of `pick`, and a new reader
+  compares a press with its moment through `pressedForward(after:)`
+  rather than a comparison of its own. A
   report the focus command already INTENDED is never bounced —
   `intended != id` is the consult's first clause
   — and `focusOwnWindow(number:)`, beside the arm, is the door a

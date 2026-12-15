@@ -53,6 +53,9 @@ extension KiwiCore {
         _ target: SpaceID,
         priorFrontmost: pid_t?
     ) {
+        // Outside the closure: a press after the switch, not after
+        // the settle, is the user's (#3913).
+        let since = wallClock()
         deferred.schedule(
             .spaceSettle,
             after: .milliseconds(300)
@@ -74,6 +77,7 @@ extension KiwiCore {
             }
             self.reassertSwitchFocus(
                 priorFrontmost: priorFrontmost,
+                since: since,
                 context: "space settle"
             )
         }
@@ -98,6 +102,7 @@ extension KiwiCore {
         origin: SpaceID?,
         priorFrontmost: pid_t?
     ) {
+        let since = wallClock()  // as `scheduleSpaceSettle` (#3913)
         deferred.schedule(
             .moveSettle,
             after: .milliseconds(300)
@@ -109,6 +114,7 @@ extension KiwiCore {
             else { return }
             self.reassertSwitchFocus(
                 priorFrontmost: priorFrontmost,
+                since: since,
                 context: "move settle"
             )
         }
@@ -135,13 +141,18 @@ extension KiwiCore {
     /// be "corrected" back to the local slot (#431). Internal
     /// (not private) for direct guard coverage.
     ///
+    /// A key press or click after `since` (the settle's scheduling,
+    /// past the triggering command's own press) that brought the
+    /// front app forward is the user's switch, so the settle stands
+    /// down (#3913), as it does for a window macOS reported since
+    /// (`newerKey`, #3847).
+    ///
     /// Known edges of the deliberately narrow detection:
-    /// - A cmd-tab BACK to the pre-switch app inside the 300 ms
-    ///   settle reads as "activate never landed" and is
-    ///   re-raised over once (macOS MRU puts exactly that app
-    ///   first), unless macOS already reported its window
-    ///   (`newerKey`, #3847). Single-shot and recoverable — accepted, see
-    ///   the design-decisions limitations row.
+    /// - A cmd-tab BACK to the pre-switch app with no press bound
+    ///   to its activation, and no report yet, reads as "activate
+    ///   never landed" and is re-raised over once (macOS MRU puts
+    ///   exactly that app first). Single-shot and recoverable —
+    ///   accepted, see the limitations row.
     /// - App-granular by choice: a dropped WINDOW raise inside
     ///   an already-frontmost app is invisible here; #463's
     ///   hazard is the dropped app activation.
@@ -170,6 +181,7 @@ extension KiwiCore {
     ///   an accident.
     func reassertSwitchFocus(
         priorFrontmost: pid_t?,
+        since: Date,
         context: String
     ) {
         guard
@@ -180,12 +192,21 @@ extension KiwiCore {
             let focused = state.focusAnchor(of: space),
             let pid = state.windows[focused]?.pid,
             pid != frontmost,
-            newerKey == nil
+            newerKey == nil,
+            !pressedToFront(frontmost, after: since)
         else { return }
         onLog(
             "\(context): keyboard focus stayed with pid "
                 + "\(frontmost); re-raising window \(focused.raw)"
         )
         focusWindow(focused, refocusRetile: false, warp: false)
+    }
+
+    /// Whether a press after `moment` brought `front`'s app forward;
+    /// the announced pid may be a sibling process's (#1785).
+    func pressedToFront(_ front: pid_t, after moment: Date) -> Bool {
+        pressedForward(after: moment).map {
+            owns(front: front, pid: $0)
+        } ?? false
     }
 }

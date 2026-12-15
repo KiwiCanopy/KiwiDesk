@@ -213,6 +213,7 @@ struct SpaceSwitchFocusHandoffTests {
         core.frontmostPIDProvider = { 6 }
         core.reassertSwitchFocus(
             priorFrontmost: 6,
+            since: core.wallClock(),
             context: "space settle"
         )
         #expect(logs.isEmpty)
@@ -278,6 +279,7 @@ struct SpaceSwitchFocusHandoffTests {
         core.frontmostPIDProvider = { 7 }
         core.reassertSwitchFocus(
             priorFrontmost: 5,
+            since: core.wallClock(),
             context: "space settle"
         )
         #expect(logs.isEmpty)
@@ -286,12 +288,14 @@ struct SpaceSwitchFocusHandoffTests {
         core.frontmostPIDProvider = { 6 }
         core.reassertSwitchFocus(
             priorFrontmost: 6,
+            since: core.wallClock(),
             context: "space settle"
         )
         #expect(logs.isEmpty)
         // No capture (seam unwired at switch time): inert.
         core.reassertSwitchFocus(
             priorFrontmost: nil,
+            since: core.wallClock(),
             context: "space settle"
         )
         #expect(logs.isEmpty)
@@ -299,6 +303,7 @@ struct SpaceSwitchFocusHandoffTests {
         core.frontmostPIDProvider = { 5 }
         core.reassertSwitchFocus(
             priorFrontmost: 5,
+            since: core.wallClock(),
             context: "space settle"
         )
         #expect(logs.count == 1)
