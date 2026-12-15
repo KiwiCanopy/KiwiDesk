@@ -65,7 +65,7 @@ struct PrivatePathCensusTests {
             + #"\(\s*"([^"]+)"\s*,\s*as:"#,
         #"\bdlsym\(\s*[^"()]*(?:\([^()]*\))?\s*,\s*"([^"]+)"\s*\)"#,
         #"\bprivateSelector\s*=\s*"([^"]+)""#,
-        #"\bconstant\(\s*"([^"]+)"\s*,\s*fallback:"#,
+        #"\bPublicConstant\(\s*"([^"]+)"\s*,\s*fallback:"#,
     ]
     private static let operationPattern = #"=\s*"([A-Za-z]+Operation)""#
 

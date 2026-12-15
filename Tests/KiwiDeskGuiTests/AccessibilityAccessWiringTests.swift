@@ -50,17 +50,16 @@ struct AccessibilityAccessWiringTests {
                 in: source
             )
         )
-        let halves = body.components(separatedBy: "reachesAnyApp:")
-        try #require(halves.count == 2)
-        #expect(halves[0].contains("reachesEveryApp:"))
+        // Whole, so a plain answer joined to the every-app one shows.
         #expect(
-            halves[0].contains(
-                "[targetOption: everyApp] as CFDictionary"
+            body.filter { !$0.isWhitespace }.contains(
+                "resolve(offersPerApp:offersPerApp,reachesEveryApp:{"
+                    + "AXIsProcessTrustedWithOptions("
+                    + "[targetOption.value:everyApp.value]"
+                    + "asCFDictionary)},"
+                    + "reachesAnyApp:{AXIsProcessTrusted()})"
             )
         )
-        #expect(halves[0].contains("AXIsProcessTrustedWithOptions("))
-        #expect(halves[0].contains("offersPerApp: offersPerApp,"))
-        #expect(halves[1].contains("{ AXIsProcessTrusted() }"))
         let helper = try SourceScan.functionBody(
             of: "isTrusted",
             in: "AXHelper.swift",
@@ -172,8 +171,17 @@ struct AccessibilityAccessWiringTests {
     }
 
     @Test("the notification says what the grant became")
-    func notificationText() {
+    func notificationText() throws {
         LocalizationManager.shared.select("en")
+        let notify = try SourceScan.functionBody(
+            of: "notifyPermissionLost",
+            in: "AppDelegate+Notifications.swift",
+            under: "KiwiDesk",
+            root: "Sources"
+        )
+        #expect(
+            notify.contains("offersPerApp: AccessibilityAccess.offersPerApp")
+        )
         let removed = PermissionLostText.body(.none, offersPerApp: true)
         let narrowed = PermissionLostText.body(
             .someApps,

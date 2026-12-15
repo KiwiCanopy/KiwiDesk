@@ -31,8 +31,9 @@ struct KeySequenceTraceTests {
     /// Any spelling of a log call, whatever the logger is named. A
     /// helper that logs under another name is not seen.
     private static let logCall =
-        #"(?i)(log|print|dump)\w*\(|onLog|"#
-        + #"\.(debug|info|notice|warning|error|fault|critical)\("#
+        #"(?i)(log|print|dump)\w*\(|onLog|sequenceLog|"#
+        + #"\.(debug|info|notice|warning|error|fault|critical)\(|"#
+        + #"(?<!Self)\.trace\("#
 
     /// Every log call of the tap's event path is one of the two
     /// known ones; another, or one spelling its own text, could

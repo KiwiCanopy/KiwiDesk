@@ -26,32 +26,41 @@ public enum AccessibilityAccess: Equatable, Sendable {
             offersPerApp: offersPerApp,
             reachesEveryApp: {
                 AXIsProcessTrustedWithOptions(
-                    [targetOption: everyApp] as CFDictionary
+                    [targetOption.value: everyApp.value]
+                        as CFDictionary
                 )
             },
             reachesAnyApp: { AXIsProcessTrusted() }
         )
     }
 
-    /// Public 27.3 constants, looked up at run time because the
-    /// build's SDK may predate them; Apple's header asks for the
-    /// constant, not its value. The fallbacks are the values read
-    /// on 27.3, 2026-12-15.
-    static let targetOption = constant(
+    static let targetOption = PublicConstant(
         "kAXTrustedCheckOptionTargetBundleIdentifier",
         fallback: "AXTrustedCheckOptionTargetBundleIdentifier"
     )
-    static let everyApp = constant(
+    static let everyApp = PublicConstant(
         "kAXTrustedCheckTargetAllApplications",
         fallback: "*"
     )
 
-    static func constant(_ name: String, fallback: String) -> String {
-        guard let symbol = dlsym(dlopen(nil, RTLD_LAZY), name) else {
-            return fallback
+    /// A public 27.3 string constant, looked up at run time because
+    /// the build's SDK may predate it; Apple's header asks for the
+    /// constant, not its value. `fallback` is the value read on
+    /// 27.3, 2026-12-15.
+    struct PublicConstant {
+        let fallback: String
+        /// What this macOS holds, nil where it has no such constant.
+        let exported: String?
+
+        var value: String { exported ?? fallback }
+
+        init(_ name: String, fallback: String) {
+            self.fallback = fallback
+            exported = dlsym(dlopen(nil, RTLD_LAZY), name).map {
+                $0.assumingMemoryBound(to: CFString.self)
+                    .pointee as String
+            }
         }
-        return symbol.assumingMemoryBound(to: CFString.self)
-            .pointee as String
     }
 
     /// `AXIsProcessTrusted()` answers true for a per-app grant, so

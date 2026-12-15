@@ -57,25 +57,21 @@ struct AccessibilityAccessTests {
     /// full. Where macOS has the constants, they are what is sent.
     @Test("the every-app question uses macOS's own constants")
     func constants() {
+        let target = AccessibilityAccess.targetOption
+        let everyApp = AccessibilityAccess.everyApp
         #expect(
-            AccessibilityAccess.targetOption
-                == "AXTrustedCheckOptionTargetBundleIdentifier"
+            target.fallback == "AXTrustedCheckOptionTargetBundleIdentifier"
         )
-        #expect(AccessibilityAccess.everyApp == "*")
-        #expect(
-            AccessibilityAccess.constant("kNoSuchConstant", fallback: "f")
-                == "f"
+        #expect(everyApp.fallback == "*")
+        let unknown = AccessibilityAccess.PublicConstant(
+            "kNoSuchConstant",
+            fallback: "f"
         )
+        #expect(unknown.exported == nil)
+        #expect(unknown.value == "f")
         guard AccessibilityAccess.offersPerApp else { return }
-        for name in [
-            "kAXTrustedCheckOptionTargetBundleIdentifier",
-            "kAXTrustedCheckTargetAllApplications",
-        ] {
-            #expect(
-                AccessibilityAccess.constant(name, fallback: "f") != "f",
-                "macOS no longer exports \(name)"
-            )
-        }
+        #expect(target.exported == target.fallback)
+        #expect(everyApp.exported == everyApp.fallback)
     }
 
     /// An older macOS ignores the unknown option today; nothing
