@@ -316,7 +316,7 @@ enum SettingsTheme {
     // MARK: - Construction
 
     /// Dynamic colour from light/dark pair using `bestMatch` for appearance.
-    private static func token(
+    static func token(
         light: UInt32,
         dark: UInt32,
         lightAlpha: CGFloat = 1,

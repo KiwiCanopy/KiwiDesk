@@ -1318,7 +1318,9 @@ affordance.** A bordered action button (`settingsActionButton()`,
 KiwiHub's footer buttons) is a button chip: `chipRest`, `chipHover`
 under the pointer, `chipPressed` while pressed, under a constant
 `chipEdge`, no animation, a disabled one not reacting, in the
-system bezel's rounded rectangle (#2377). Nothing a click would
+system bezel's rounded rectangle (#2377). The update check's two
+alerts alone take `UpdateAlertButtonStyle`, a full-width capsule
+with no edge on a fill of its own (#3937). Nothing a click would
 leave alone lifts. A
 prominent (accent-filled) button, a menu picker, a stepper, a
 checkbox, a toggle, a slider, a field and a sidebar keep system

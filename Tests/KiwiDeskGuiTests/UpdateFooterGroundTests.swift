@@ -7,7 +7,7 @@ import Testing
 
 /// Every update window's footer sits on the window's ground: it
 /// paints no ground of its own, only its hairline (#3111).
-/// `@MainActor` for `ImageRenderer`: six footer renders of a few
+/// `@MainActor` for `ImageRenderer`: four footer renders of a few
 /// hundred points and one scan of the Updates folder's ~35 files.
 @MainActor
 @Suite("Update footer on the window ground (#3111)")
@@ -23,7 +23,6 @@ struct UpdateFooterGroundTests {
                 "offer",
                 AnyView(UpdateWindowFooter(session: UpdateSession { _ in }))
             ),
-            ("checking", AnyView(UpdateCheckingFooter {})),
         ]
     }
 

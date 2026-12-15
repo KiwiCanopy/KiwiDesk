@@ -1921,6 +1921,11 @@ Every surface, border and ink in the Settings tree comes from
   (`PopUpTriggerTests`); it counts as naming a style in
   `SettingsButtonStyleConventionTests` and is banned on fixed-dark
   grounds with the others (`SettingsFixedGroundTests`).
+- **`UpdateAlertButtonStyle` is the two update alerts' alone**
+  (#3937): a full-width capsule with no edge, against the action
+  button's ruled rounded rectangle. A further surface wanting it
+  asks for its own ruling (`UpdateAlertLayoutTests` ▸
+  `styleStaysInTheAlerts`).
 - **A state on the accent seal is a FILL swap, never an opacity
   over the ground.** A translucent state composites against
   whatever the button sits on, so one modifier pressed darker on

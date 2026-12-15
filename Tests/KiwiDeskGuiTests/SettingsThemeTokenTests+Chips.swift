@@ -44,6 +44,15 @@ extension SettingsThemeTokenTests {
             SettingsTheme.chipEdge,
             lightAlpha: 0.18
         ),
+        // An update alert's plain button (#3937).
+        Pin(
+            "alertButton",
+            0x12_25_1A,
+            0xE6_EC_E6,
+            SettingsTheme.alertButton,
+            lightAlpha: 0.13,
+            darkAlpha: 0.19
+        ),
         // The marked jump chip's and icon cell's accent washes
         // (#1520, 5.0.0): each its own value, colour-vision
         // checked in `ChipMarkSeparationTests`.
