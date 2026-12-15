@@ -26,13 +26,11 @@ struct DesktopSwitchVerifyWiringTests {
         // ONE contiguous needle from the key through the call
         // (the KeyboardConflictWiringTests idiom): two disjoint
         // needles pass with the call moved OUT of the closure,
-        // which is the exact gap this suite names. The delay
-        // value inside it is glue holding the needle contiguous,
-        // not an assertion — a retune edits this test knowingly.
+        // which is the exact gap this suite names.
         let needle = """
             deferred.schedule(
                         .desktopSwitchVerify,
-                        after: .milliseconds(600)
+                        after: delay
                     ) { [weak self] in
                         guard let self, self.eventLoop.isRunning else {
                             return

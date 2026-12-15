@@ -264,6 +264,37 @@ a versioned, `NSCoding`-encoded dispatch surface Apple built for
 cross-process use, reached through the same runtime resolution
 every other private path here uses.
 
+**When macOS closes the bridge, a move refuses and a switch
+presses macOS's own shortcut (owner ruling 2026-12-15).** macOS
+27.3 rejects every bridged operation
+([#3931](https://github.com/KiwiCanopy/KiwiDesk/issues/3931)). The
+same operations can still be sent straight to the WindowServer,
+and that is no substitute: it moves only KiwiDesk's own windows,
+and a switch leaves the old Desktop's windows drawn over the new
+one. A verb that reports success and half-works is worse than one
+that refuses, so a move refuses until the bridge answers again.
+
+:::unreleased
+A switch has a substitute that does the whole job. macOS lists a
+"Switch to Desktop N" shortcut for Desktops 1 to 16, off by
+default; KiwiDesk turns the one it needs on, presses its keys once
+and turns it off again. macOS then performs a real switch, however
+far away the Desktop is. A pressed shortcut is normally a faked
+substitute, because the user may have changed it or turned it off.
+Here neither matters: KiwiDesk reads the keys each time and turns
+the shortcut on itself; only one with its keys cleared is refused.
+What was weighed against it:
+
+- **`⌃→` pressed until the Desktop arrives** plays one slide per
+  Desktop on the way, six for a Desktop six away. Rejected.
+- **Asking the user to turn the shortcuts on** is setup for a
+  feature that worked before the update. Rejected.
+
+The cost is macOS's slide, about 0.3 s. Nothing is drawn over it:
+the Desktop plate exists because the bridge's switch is instant
+and shows nothing.
+:::
+
 Where a Desktop lives on another screen, the verbs act on THAT
 screen — `focus_desktop 3` switches the screen holding Desktop 3,
 whichever it is.
@@ -349,12 +380,13 @@ screen under the pointer, hover focus is made by the pointer, an
 unlock restores focus without moving it, and a held button is a
 gesture in progress.
 
-What that admission costs, accepted deliberately: **there is no
-fallback to write.** The public API for these operations does not
-exist, so where the bridge is absent the verbs refuse and say so
-— never a synthesized substitute (keystroke-faking Mission
-Control shortcuts, which depend on shortcuts the user may have
-changed or turned off). A capability that only the private
+What that admission costs, accepted deliberately: **a window
+move has no fallback.** The public API for it does not exist, so
+where the bridge is absent the move verbs refuse and say so —
+never a synthesized substitute. The Desktop switch is the one
+ruled exception (2026-12-15, above), because macOS's own shortcut
+performs all of it, whether the user has it on or off; only a
+shortcut with its keys cleared is refused. Any other capability that only the private
 surface can deliver is allowed to be absent; it is not allowed to
 be faked. `.claude/rules/os-private-apis.md` carries that as an
 obligation on the code.
@@ -9804,17 +9836,17 @@ and the choices, each argued against its alternative:
   place to *see* everything is an overview panel summoned
   deliberately, not a strip that is always there
   ([#1228](https://github.com/KiwiCanopy/KiwiDesk/issues/1228)).
-- **Open or Focus reaches an away window over the bridge, and
-  owes it the focus the way a follow does.** Nothing up on a
+- **Open or Focus reaches an away window by switching to its
+  Desktop, and owes it the focus the way a follow does.** Nothing up on a
   shown Desktop but a window up on an away one is a Desktop
   switch plus a debt paid at the window's arrival
   ([#1007](https://github.com/KiwiCanopy/KiwiDesk/issues/1007)'s
   shape, the same `FollowFocusIntent`), never an un-park and
   never a duplicate launch; the cycle ring holds each Space's
   row with its away windows in rank order, so the key walks what
-  the bar shows. Without the bridge the branch stands down and
-  `activate()` runs, as before — a faked switch was refused
-  under [the bridge is not a SIP escape hatch](#the-window-management-bridge-is-not-a-sip-escape-hatch).
+  the bar shows. Where KiwiDesk can switch by neither route
+  ([the bridge is not a SIP escape hatch](#the-window-management-bridge-is-not-a-sip-escape-hatch))
+  the branch stands down and `activate()` runs, as before.
 - **Boot records what it can attribute, unfiled where it must.**
   A window UP on an away Desktop at boot is filed under the
   session snapshot's space, else the Desktop's remembered Space,
@@ -10020,10 +10052,11 @@ every screen: the tick then changes nothing.
 
 **[Principle]**
 
-A Desktop switch KiwiDesk performs shows a plate on the screen
+A Desktop switch KiwiDesk performs over the bridge shows a plate on the screen
 that switched: the Desktop's Mission Control number, a dot per
 Desktop on that screen, and the profile a binding loaded where one
-did. A swipe or Mission Control switch shows nothing.
+did. A swipe, a Mission Control switch or KiwiDesk's press of macOS's
+own shortcut (#3931) shows nothing.
 
 The instant switch (#1023) removed macOS's slide, and the slide
 was the only thing that said which Desktop came up; on a desk with
@@ -15378,13 +15411,14 @@ Desktop is.** Two states look alike from a distance and get
 opposite treatments, so the line is drawn here rather than
 re-argued at each surface.
 
-Where macOS does not expose the window-management bridge, the
-three Desktop rows are **not drawn at all**. Grey-don't-hide
+Where KiwiDesk cannot switch Desktops the Go to Desktop rows are
+**not drawn at all**, and where it cannot move a window between them
+neither are the move rows — save a bound one, dimmed with that
+reason so its key can be cleared (#3931). Grey-don't-hide
 exists for a control that *would* work — switch that setting on
 and I act — and for that promise to be honest there has to be a
-switch. Here there is none: no setting, no mode and no future
-release of KiwiDesk reaches the capability, because it is the
-OS's to expose. A dimmed "Go to Desktop 3" on such a Mac invites
+switch. Here there is none: no setting and no mode reaches the
+capability, because it is the OS's to expose. A dimmed "Go to Desktop 3" on such a Mac invites
 an action with no path at all, and the sentence explaining it
 could only say *your Mac cannot do this*, which is a fact about
 the machine rather than a state of the control. Absent is right;
@@ -15480,10 +15514,11 @@ nothing in search could reach. The disclosure IS the door, which
 is why it is a catalog declaration — that makes the offer itself
 a search result even though its rows can never be. Which also
 means the door must not be offered where it leads nowhere: on a
-Mac whose window-management bridge is absent the families draw
-nothing, so the two declarations are refused by the search index
-on that same capability, the way a bridge-gated census row
-already is.
+Mac that cannot switch Desktops the families draw nothing, and on
+one that switches but moves no window (#3931) the moves drawer
+draws nothing, so each declaration is refused by the search index
+on its own capability, the way a bridge-gated census row already
+is.
 
 The second instance (#1440, owner ruling 2026-09-14) is the
 Track shortcut families, a drawer in Move windows, and it
@@ -15542,10 +15577,10 @@ What #1125 argued for the door still holds and is kept. The
 drawer is permanent and never swaps for a bare list, so recording
 the first move inside it does not tear the recorder down. Nothing
 gates on how many Desktops the Mac has. And where the families
-expand to nothing — no window-management bridge, no reachable
-Desktop — the section is removed rather than greyed, and search
-refuses its two names on the bridge question, since a grey would
-invite an action with no path. What is retired is the door per
+expand to nothing — no way to switch, no reachable Desktop — the
+section is removed rather than greyed. Search refuses the section's
+name on the switch question and the drawer's on the bridge question,
+since a grey would invite an action with no path. What is retired is the door per
 card and the unlock shared across them: one section has one door,
 and a Go-to row no longer answers for the moves.
 

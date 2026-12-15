@@ -20,7 +20,8 @@ extension ShortcutsFamilyRows {
             desktops: KeybindingCatalog.desktopOffer(
                 live: model.bindableDesktops,
                 bindings: bindings,
-                landings: model.desktopLandings
+                landings: model.desktopLandings,
+                movable: model.canDriveDesktops
             ),
             resizeStep: Int(model.config.settings.resizeStep),
             layerNames: model.config.layers.map(\.name),

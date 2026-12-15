@@ -53,7 +53,7 @@ struct DesktopAwayRowTests {
                 Comment(rawValue: "\(key.id) marked \(marked.count)")
             )
             #expect(marked.first?.lua.contains("(5)") == true)
-            #expect(marked.first?.unavailable?().isEmpty == false)
+            #expect(marked.first?.unavailable == .away)
         }
     }
 

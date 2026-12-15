@@ -30,10 +30,10 @@ struct KeybindingFamilyRows: View {
                     .foregroundStyle(.secondary)
                     .padding(.top, 4)
             }
-            if commands.contains(where: {
-                $0.unavailable != nil
-            }) {
-                Text(unavailableNote)
+            if let note = DesktopGap.caption(
+                for: commands.compactMap(\.unavailable)
+            ) {
+                Text(note)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -86,11 +86,6 @@ struct KeybindingFamilyRows: View {
 
     private var renderedRows: [NavCommand] {
         expander.renderedRows(for: key)
-    }
-
-    /// Caption for actions targeting temporarily disconnected displays.
-    private var unavailableNote: String {
-        KeybindingCatalog.desktopAwayCaption
     }
 }
 

@@ -160,7 +160,8 @@ extension ShortcutsKey {
         case .desktopCue:
             // Written at once; greys where init.lua owns the
             // config, as the layout plate's switch does (#2142),
-            // and hides with its section without the bridge.
+            // and hides without the bridge, its section staying
+            // where KiwiDesk can still switch (#3931).
             return .row(
                 .shortcuts,
                 .macosDesktops,

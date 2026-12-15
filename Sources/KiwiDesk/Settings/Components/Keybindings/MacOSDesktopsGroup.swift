@@ -7,9 +7,10 @@ import SwiftUI
 /// the section's drawer, which opens on arrival once one is bound.
 ///
 /// The section is removed, never greyed, where the families
-/// expand to nothing — no window-management bridge, no reachable
-/// Desktop — and search refuses its two names on the same bridge
-/// question (`SettingsSearchIndex.bridgeGatedControls`).
+/// expand to nothing — no way to switch, no reachable Desktop —
+/// and the cue and the moves where only the bridge would serve
+/// them (#3931). Search refuses its names on the same two
+/// questions (`SettingsSearchIndex.offers`).
 struct MacOSDesktopsGroup: View {
     @ObservedObject var model: SettingsModel
     @Binding var bindings: [KeyBinding]
@@ -55,7 +56,9 @@ struct MacOSDesktopsGroup: View {
             ) {
                 // `ShortcutsRowOrder.macosDesktopsList`, drawn by
                 // its own view.
-                DesktopCueRow(model: model)
+                if model.canDriveDesktops {
+                    DesktopCueRow(model: model)
+                }
                 ForEach(ShortcutsRowOrder.macosDesktopsAtRest, id: \.id) {
                     family($0)
                 }

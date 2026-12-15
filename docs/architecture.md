@@ -86,7 +86,8 @@ flowchart TD
    private symbols, never disable SIP (`os-private-apis.md`). SkyLight's ObjC
    window-management operation classes resolve by name at runtime
    under the same discipline, through one wrapper, `WMBridge`: a
-   class that does not resolve reads as the capability absent.
+   class that does not resolve, or an operation macOS refuses,
+   reads as the capability absent.
 
 Event-driven retiles run **un-forced**: the engine's ±2 pt
 "already there" tolerance absorbs AX-echo lag (contrast pipeline
@@ -152,7 +153,7 @@ wherever the WindowServer answers (#3052). A
 (`StateCoordinator.awayWindows`, #1146). The ledger is reach and
 bookkeeping, never a bar row — the Space Bar draws the Desktop in
 front of the user (#1228). Open-or-Focus reaches a ledger window
-over the bridge, and a census at the Desktop settle — and every
+by a Desktop switch (the bridge, else macOS's own shortcut, #3931), and a census at the Desktop settle — and every
 five seconds while the ledger is non-empty — prunes a window
 closed while away with a corrective `closed`.
 

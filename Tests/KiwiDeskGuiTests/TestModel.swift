@@ -71,5 +71,6 @@ func makeTestModel(
     // the gated surfaces sets both true and resets.
     model.canDriveDesktops = false
     SettingsSearchIndex.canDriveDesktops = false
+    SettingsSearchIndex.canSwitchDesktops = false
     return model
 }

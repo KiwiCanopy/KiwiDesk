@@ -198,7 +198,7 @@ struct EchoClockSeamTests {
         "MouseTracker.swift": 3,  // stamp: the press record
         "EventLoop+Apps.swift": 1,  // debt
         "KiwiCore+DesktopMove.swift": 1,  // debt: lastDesktopSwitch
-        "KiwiCore+DesktopSwitch.swift": 1,  // debt: lastDesktopSwitch
+        "KiwiCore+DesktopSwitch.swift": 2,  // debt: lastDesktopSwitch
         "KiwiCore+Desktops.swift": 1,  // debt: lastDesktopSwitch
         "KiwiCore+DisplayFocus.swift": 1,  // debt: lastDesktopSwitch
         "KiwiCore+HealStandDown.swift": 1,  // debt: lastDesktopSwitch

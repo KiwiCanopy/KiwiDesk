@@ -69,6 +69,12 @@ func pinDesktopReads(_ core: KiwiCore) {
     // stamping suite takes the live writer back explicitly, with
     // the bridge itself faked.
     core.desktopMemory.writeStamp = { _, _ in false }
+    // Same class (#3931): a press of macOS's own shortcut would
+    // switch the developer's Desktop. A suite stating its seams
+    // turns it on.
+    core.desktopMemory.keyPress.isAvailable = { false }
+    core.desktopMemory.keyPress.readOwed = { [] }
+    core.desktopMemory.keyPress.writeOwed = { _ in }
     // A look's picture set (#3478) is a write macOS keeps.
     core.lookWallpaperSeams.desk = .refused
     core.lookWallpaperSeams.trash = {

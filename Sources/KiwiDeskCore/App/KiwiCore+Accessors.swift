@@ -76,15 +76,16 @@ extension KiwiCore {
     }
 
     /// Whether this macOS can drive native Desktops — the
-    /// capability behind `focus_desktop` and
-    /// `move_to_desktop(_and_follow)` (#884).
+    /// capability behind `move_to_desktop(_and_follow)` and every
+    /// carry (#884). A switch asks `canSwitchDesktops`.
     ///
     /// The ONE reader of the bridge's availability outside the
     /// verbs themselves, and the structure a GUI gate consumes:
     /// Core answers the fact, the GUI writes the sentence (#96).
-    /// False has exactly one cause — this macOS does not expose
-    /// the window-management bridge — so a Bool carries the
-    /// whole verdict and needs no reason enum beside it.
+    /// False has one meaning — this macOS does not let KiwiDesk
+    /// use the window-management bridge, absent or refused
+    /// (#3931) — so a Bool carries the whole verdict and needs
+    /// no reason enum beside it.
     ///
     /// **A false HIDES rather than greys, and that is a third
     /// case gui.md does not cover.** Its two are a control that
@@ -92,7 +93,7 @@ extension KiwiCore {
     /// act) and an affordance for a channel that does not exist
     /// yet (remove — the shape makes a promise dimming cannot
     /// revoke). This is neither: the capability is absent on
-    /// THIS Mac and no setting, mode or future release reaches
+    /// THIS Mac and no setting or mode reaches
     /// it, so a greyed row would invite an action that has no
     /// path at all. Do not read this as licence to grey the
     /// Desktop surfaces — a row DIMS for a different reason one
@@ -102,10 +103,18 @@ extension KiwiCore {
     /// absent capability is not a greyed one* owns the ruling.
     public var canDriveDesktops: Bool { WMBridge.isAvailable }
 
-    /// The Desktops a keybinding may target, in one reading:
+    /// Whether KiwiDesk can switch Desktops: over the bridge, else
+    /// by pressing macOS's own shortcut (#3931). Whether it can
+    /// move a window between them stays `canDriveDesktops`.
+    public var canSwitchDesktops: Bool {
+        canDriveDesktops || desktopMemory.keyPress.isAvailable()
+    }
+
+    /// The Desktops a keybinding may switch to, in one reading:
     /// every user Desktop's Mission Control number, or NONE
-    /// when this macOS does not expose the bridge that drives
-    /// them.
+    /// where KiwiDesk cannot switch Desktops. By key, macOS's own
+    /// shortcuts bound the list. A surface offering a
+    /// MOVE to one asks `canDriveDesktops` too.
     ///
     /// One accessor rather than a capability Bool and a list
     /// beside it, because two surfaces render Desktop rows (the
@@ -127,7 +136,11 @@ extension KiwiCore {
     public func bindableDesktops(
         in snapshot: DesktopSnapshot
     ) -> [Int] {
-        canDriveDesktops ? snapshot.userDesktops : []
+        guard canSwitchDesktops else { return [] }
+        guard !canDriveDesktops else { return snapshot.userDesktops }
+        return snapshot.userDesktops.filter {
+            $0 <= DesktopKeyPress.lastNumber
+        }
     }
 
     /// Every attached display by the SkyLight UUID a topology

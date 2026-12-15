@@ -42,7 +42,8 @@ public enum WMBridge {
         public static var classResolverOverride: ((String) -> AnyClass?)?
     #endif
 
-    /// True if framework is loaded and operation classes resolve (#884, #889).
+    /// True only when a bridged read answers: macOS 27.3 resolves
+    /// the classes and rejects every operation (#3931).
     public static var isAvailable: Bool {
         #if DEBUG
             if classResolverOverride != nil {

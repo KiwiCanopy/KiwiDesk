@@ -215,6 +215,7 @@ extension KiwiCore {
         // re-adopts them where they are. A failed relaunch leaves
         // the desk as a crash does, and its snapshot restores it.
         let inPlace = takeInPlaceRestart()
+        desktopMemory.keyPress.landAll()
         tiler.motionGate.dropAll()  // the gather owns the motion (#804)
         dropRestoreDebt()
         // Retire focus rings first: the gather below moves windows

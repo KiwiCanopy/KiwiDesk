@@ -127,7 +127,7 @@ extension KiwiCore {
         }
     }
 
-    /// False where the bridge, the census or the switch refused.
+    /// False where the census or the switch refused.
     private func reachJumpTarget(_ away: AwayWindow) -> Bool {
         guard let bundleID = away.appBundleID?.lowercased(),
             let reach = awayReach(bundleID: bundleID),

@@ -1,3 +1,4 @@
+import Foundation
 import KiwiDeskCore
 import Testing
 
@@ -58,7 +59,8 @@ struct DesktopShortcutOfferTests {
         )
         let offer = KeybindingCatalog.desktopOffer(
             live: [1, 2],
-            bindings: [focusBinding]
+            bindings: [focusBinding],
+            movable: true
         )
         #expect(offer.desktops == [1, 2, 5])
         #expect(offer.absent == [5])
@@ -69,14 +71,16 @@ struct DesktopShortcutOfferTests {
         #expect(
             KeybindingCatalog.desktopOffer(
                 live: [],
-                bindings: [focusBinding]
+                bindings: [focusBinding],
+                movable: true
             ).desktops == [5]
         )
         // A live Desktop the bindings also name is offered once,
         // and is not away.
         let live = KeybindingCatalog.desktopOffer(
             live: [1, 5],
-            bindings: [focusBinding]
+            bindings: [focusBinding],
+            movable: true
         )
         #expect(live.desktops == [1, 5])
         #expect(live.absent.isEmpty)
@@ -111,7 +115,8 @@ struct DesktopShortcutOfferTests {
                         lua: lua,
                         kind: .navigation
                     )
-                ]
+                ],
+                movable: true
             )
             #expect(
                 offer.desktops == [1, 2, 5],
@@ -153,7 +158,8 @@ struct DesktopShortcutOfferTests {
                         lua: lua,
                         kind: .navigation
                     )
-                ]
+                ],
+                movable: true
             )
             let expander = ShortcutsFamilyRows(
                 spaces: ["1"],
@@ -180,6 +186,111 @@ struct DesktopShortcutOfferTests {
             )
         }
     }
+
+    /// Where KiwiDesk switches Desktops and moves no window (#3931),
+    /// a move row is drawn only to show and clear a bound one.
+    @Test("with no moves, only bound move rows remain, dimmed")
+    func movesUnavailable() {
+        func offer(_ luas: [String]) -> KeybindingCatalog.DesktopOffer {
+            KeybindingCatalog.desktopOffer(
+                live: [1, 2],
+                bindings: luas.map {
+                    KeyBinding(
+                        combo: "ctrl+alt+cmd+5",
+                        lua: $0,
+                        kind: .navigation
+                    )
+                },
+                movable: false
+            )
+        }
+        func rows(
+            _ offer: KeybindingCatalog.DesktopOffer,
+            _ key: SettingKey
+        ) -> [String] {
+            let expander = ShortcutsFamilyRows(
+                spaces: ["1"],
+                icons: [:],
+                desktops: offer,
+                resizeStep: 42,
+                layerNames: [KeyLayer.defaultName],
+                currentLayer: KeyLayer.defaultName
+            )
+            return (expander.rows(for: key) ?? []).map(\.lua)
+        }
+        let plain = offer(["KiwiDesk.focus_desktop(1)"])
+        #expect(rows(plain, .shortcuts(.focusDesktop)).count == 2)
+        #expect(rows(plain, .shortcuts(.moveToDesktop)).isEmpty)
+        #expect(rows(plain, .shortcuts(.moveToDesktopFollow)).isEmpty)
+        let bound = offer(["KiwiDesk.move_to_desktop(2)"])
+        #expect(
+            rows(bound, .shortcuts(.moveToDesktop))
+                == ["KiwiDesk.move_to_desktop(2)"]
+        )
+        #expect(rows(bound, .shortcuts(.moveToDesktopFollow)).count == 1)
+        #expect(bound.absent.isEmpty)
+    }
+
+    /// A Desktop on screen is never "not connected": the row says
+    /// what this macOS cannot do, in Settings and the sheet alike.
+    @Test("a move row this macOS refuses says so")
+    func movesUnavailableSaysWhy() throws {
+        LocalizationManager.shared.select("en")
+        let binding = KeyBinding(
+            combo: "ctrl+alt+cmd+2",
+            lua: "KiwiDesk.move_to_desktop(2)",
+            kind: .navigation
+        )
+        let expander = ShortcutsFamilyRows(
+            spaces: ["1"],
+            icons: [:],
+            desktops: KeybindingCatalog.desktopOffer(
+                live: [1, 2],
+                bindings: [binding],
+                movable: false
+            ),
+            resizeStep: 42,
+            layerNames: [KeyLayer.defaultName],
+            currentLayer: KeyLayer.defaultName
+        )
+        for key in [
+            SettingKey.shortcuts(.moveToDesktop),
+            .shortcuts(.moveToDesktopFollow),
+        ] {
+            let rows = try #require(expander.rows(for: key))
+            #expect(rows.map(\.unavailable) == [.noMoves])
+        }
+        let reference = ShortcutsReferenceBuilder.build(
+            layer: KeyLayer(name: KeyLayer.defaultName, bindings: [binding]),
+            spaces: ["1"],
+            spaceIcons: [:],
+            desktops: [1, 2],
+            movesToDesktops: false,
+            resizeStep: 50,
+            layerNames: [KeyLayer.defaultName]
+        )
+        #expect(reference.desktopAway.map(\.gap) == [.noMoves])
+        let caption = try #require(DesktopGap.caption(for: [.noMoves]))
+        #expect(caption == DesktopGap.noMoves.hint)
+        #expect(caption != DesktopGap.caption(for: [.away]))
+        #expect(DesktopGap.caption(for: []) == nil)
+    }
+
+    /// The builder defaults to a Mac that moves windows, so its one
+    /// caller is read in source.
+    @Test("KiwiHub's shortcuts read whether this macOS moves windows")
+    func sheetReadsTheCapability() throws {
+        let path = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent(
+                "Sources/KiwiDesk/Jump/"
+                    + "JumpPanelController+Shortcuts.swift"
+            )
+        let source = SourceScan.stripComments(
+            try String(contentsOf: path, encoding: .utf8)
+        )
+        #expect(source.contains("movesToDesktops: core.canDriveDesktops"))
+    }
+
     private static let desktopFamilies: [SettingKey] = [
         .shortcuts(.focusDesktop),
         .shortcuts(.moveToDesktop),

@@ -75,6 +75,7 @@ extension KiwiCore {
         // QA lever (#596), read once: `KIWIDESK_NO_WS_TRACKING`
         // pins every overlay to the AX-fallback path.
         windowServer.onLog = log
+        desktopMemory.keyPress.onLog = log
         windowServer.configureFromEnvironment()
         windowServer.atTurnEnd = MainRunLoopTurnEnd.schedule
         connectWindowServerConsumers()

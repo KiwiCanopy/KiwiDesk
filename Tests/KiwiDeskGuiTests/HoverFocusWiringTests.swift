@@ -97,7 +97,13 @@ struct HoverFocusWiringTests {
         let warp = try NSRegularExpression(
             pattern: #"CGWarpMouseCursorPosition\s*\("#
         )
+        // The one event KiwiDesk posts is a key, macOS's own Desktop
+        // shortcut (#3931, `DesktopKeyPressSeamTests`).
+        let mouse = try NSRegularExpression(
+            pattern: #"mouseEventSource|CGEventType\s*\.mouse"#
+        )
         var posts: [String] = []
+        var mice: [String] = []
         var warps = 0
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
             let files = try SourceScan.swiftSources(
@@ -110,10 +116,17 @@ struct HoverFocusWiringTests {
                 if post.numberOfMatches(in: source, range: range) > 0 {
                     posts.append(file.lastPathComponent)
                 }
+                if mouse.numberOfMatches(in: source, range: range) > 0 {
+                    mice.append(file.lastPathComponent)
+                }
                 warps += warp.numberOfMatches(in: source, range: range)
             }
         }
-        #expect(posts.isEmpty, "a synthesized mouse event: \(posts)")
+        #expect(mice.isEmpty, "a synthesized mouse event: \(mice)")
+        #expect(
+            posts == ["DesktopKeyPress.swift"],
+            "a posted event: \(posts)"
+        )
         #expect(warps == 1, "the warp is one call, found \(warps)")
     }
 
