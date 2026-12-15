@@ -45,15 +45,21 @@ extension KiwiCore {
     static let emptiedSpaceWindow: TimeInterval = 3.0
 
     /// How far a report can run ahead of the removal it follows from:
-    /// the focus follow's dwell, past which the Space has switched.
-    /// Measured up to 0.06 s on a ⌘Q (2026-12-16).
-    static let emptiedSpaceLead: TimeInterval = 0.25
+    /// up to 0.06 s measured on a ⌘Q (2026-12-16). Short, since a
+    /// ⌘Tab off an app that is slow to quit has the same shape.
+    static let emptiedSpaceLead: TimeInterval = 0.15
 
     /// Arms the record for a removal whose return has nothing to
-    /// raise; `pid` owned the window.
+    /// raise; `pid` owned the window. A focus reported ahead of the
+    /// removal is macOS's pick, taken back here, or it stands and
+    /// nothing is armed: its app may report it again.
     func noteEmptiedSpace(closing pid: pid_t?) {
         guard let space = activeSpace, focusedWindowID == nil,
             state.maximizedWindow(of: space) == nil
+        else { return }
+        let early = newerKey == nil ? nil : desktopYield.followed
+        desktopYield.followed = nil
+        guard newerKey == nil || ranAhead(early, ofClosing: pid)
         else { return }
         desktopYield.emptied = EmptiedSpace(
             at: wallClock(),
@@ -61,7 +67,7 @@ extension KiwiCore {
             known: Set(state.windows.all.map(\.id))
         )
         holdKeyStampGate()
-        takeBackEarlyReport(closing: pid)
+        if let early { takeBack(early) }
     }
 
     /// An app exit folded ahead of its windows' removals, which then
@@ -86,10 +92,32 @@ extension KiwiCore {
     /// from is still on its way.
     func noteHonoredReport(_ id: WindowID, _ effects: AppliedEffects) {
         desktopYield.emptied = nil
-        desktopYield.followed = effects.trackersBefore.flatMap {
-            isHiddenWindow(id)
-                ? .init(window: id, before: $0, at: wallClock()) : nil
+        let last = desktopYield.followed
+        desktopYield.followed = nil
+        guard let before = effects.trackersBefore, isHiddenWindow(id)
+        else { return }
+        let now = wallClock()
+        // A second report finds the first one's trackers; the undo
+        // needs those ahead of both.
+        let first = last.flatMap {
+            now.timeIntervalSince($0.at) < Self.emptiedSpaceLead
+                ? $0 : nil
         }
+        desktopYield.followed = .init(
+            window: id,
+            before: FocusTrackers(
+                space: before.space,
+                focused: first?.window == id
+                    ? first?.before.focused : before.focused,
+                lastFocused: first == nil
+                    ? before.lastFocused : first?.before.lastFocused,
+                candidate: first == nil
+                    ? before.candidate : first?.before.candidate
+            ),
+            at: now
+        )
+        // A press between this report and the removal must be seen.
+        holdKeyStampGate()
     }
 
     /// Drops the report of a window hidden in another Space behind
@@ -120,8 +148,7 @@ extension KiwiCore {
         return true
     }
 
-    /// How long the record can still decide, nil once over; holds the
-    /// key stamp gate, or a ⌘Tab in it would go unseen.
+    /// How long the record can still decide, nil once over.
     func emptiedSpaceLiveFor() -> TimeInterval? {
         guard let record = desktopYield.emptied else { return nil }
         let left =
@@ -130,23 +157,40 @@ extension KiwiCore {
         return left > 0 ? left : nil
     }
 
-    /// Undoes a report that came AHEAD of the removal (a ⌘Q: the app
-    /// is gone before its window is). Only the closing app's own
-    /// window, or any once that app has exited: an app that merely
-    /// closed a window as the user left it was left by the user. The
-    /// closing press is older than the report, so it never counts.
-    private func takeBackEarlyReport(closing pid: pid_t?) {
-        guard let report = desktopYield.followed else { return }
-        desktopYield.followed = nil
+    /// The gate's wait for this file: the record, or a report whose
+    /// removal may still come.
+    func emptiedSpaceGateFor() -> TimeInterval? {
+        let lead = desktopYield.followed.map {
+            Self.emptiedSpaceLead - wallClock().timeIntervalSince($0.at)
+        }
+        let wait = max(emptiedSpaceLiveFor() ?? 0, lead ?? 0)
+        return wait > 0 ? wait : nil
+    }
+
+    /// Whether an honored report was macOS's pick ahead of the removal
+    /// (a ⌘Q: the app is gone before its window is). Only the closing
+    /// app's own window, or any once that app has exited: an app that
+    /// merely closed a window as the user left it was left by the
+    /// user. The closing press is older than the report, so a press
+    /// that old proves nothing.
+    private func ranAhead(
+        _ report: EmptiedSpace.Followed?,
+        ofClosing pid: pid_t?
+    ) -> Bool {
+        guard let report, let pid else { return false }
         let now = wallClock()
-        guard let pid,
-            now.timeIntervalSince(report.at) < Self.emptiedSpaceLead,
-            newerKey == report.window, isHiddenWindow(report.window),
-            state.windows[report.window]?.pid == pid
-                || !eventLoop.processIdentity.runs(pid),
-            !userPressed(since: report.at, now: now),
-            !recentClickReached(report.window, now: now)
-        else { return }
+        return newerKey == report.window
+            && now.timeIntervalSince(report.at) < Self.emptiedSpaceLead
+            && isHiddenWindow(report.window)
+            && (state.windows[report.window]?.pid == pid
+                || !eventLoop.processIdentity.runs(pid))
+            && !userPressed(since: report.at, now: now)
+            && !recentClickReached(report.window, now: now)
+    }
+
+    /// Undoes such a report: the follow and the trackers. The focus
+    /// recency, the Desktop memory and the sent `focus_change` stand.
+    private func takeBack(_ report: EmptiedSpace.Followed) {
         onLog(
             "focus: w\(report.window.raw) ran ahead of the last "
                 + "window's close, taken back"
@@ -177,12 +221,8 @@ extension KiwiCore {
         updateMarks()
     }
 
-    /// Whether no Space on any screen or area shows the window.
     private func isHiddenWindow(_ id: WindowID) -> Bool {
-        guard let window = state.windows[id],
-            let space = state.renderSpace(of: window)
-        else { return false }
-        return !state.workspaces.visibleSpaces.contains(space)
+        state.windows[id] != nil && !isOnShownSpace(id)
     }
 
     /// Whether the user clicked or pressed a stamped key after

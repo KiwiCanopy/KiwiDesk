@@ -20,8 +20,8 @@ final class KeyPressStamp: Sendable {
     )
     private let gate = OSAllocatedUnfairLock(initialState: false)
 
-    /// Whether a stamp-only tap listens: open from a placement
-    /// until its echo window lapses (`KeyStampGate`).
+    /// Whether a stamp-only tap listens: open while `KeyStampGate`
+    /// holds it.
     var gateOpen: Bool { gate.withLock { $0 } }
 
     /// Sets the gate; true where that changed it.

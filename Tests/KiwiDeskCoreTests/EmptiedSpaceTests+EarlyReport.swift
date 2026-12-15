@@ -39,6 +39,10 @@ extension EmptiedSpaceTests {
         box.now += 0.03
         close(in: core)
         expectFollowed(core, box)
+        // A lazy app's duplicate must not undo the switch either.
+        box.now += 0.12
+        report(in: core, box)
+        expectFollowed(core, box)
     }
 
     @Test(
@@ -58,6 +62,43 @@ extension EmptiedSpaceTests {
         box.now += 0.02
         close(in: core)
         expectFollowed(core, box)
+        box.now += 0.12
+        report(in: core, box)
+        expectFollowed(core, box)
+    }
+
+    /// Both reports undone: the second found the first one's trackers.
+    @Test("Two reports ahead of the close are both undone")
+    func earlyDuplicateIsUndone() throws {
+        let (core, box) = try makeCore()
+        add(WindowID(7), pid: Fallback.finder.pid, to: 3, in: core)
+        core.state.workspaces.focus(WindowID(7), in: SpaceID(3))
+        core.state.workspaces.focus(Self.tile, in: SpaceID(1))
+        core.eventLoop.processIdentity.runs = { $0 != Self.closer }
+        report(in: core, box)
+        box.now += 0.05
+        report(in: core, box)
+        box.now += 0.01
+        close(in: core)
+        expectStayed(core, box)
+        #expect(core.state.workspaces[SpaceID(3)]?.focused == WindowID(7))
+    }
+
+    /// The press `pressSinceStands` injects reaches the live tap only
+    /// through an open gate.
+    @Test("An honored hidden report opens the key stamp gate")
+    func earlyReportOpensTheGate() throws {
+        let (core, box) = try makeCore()
+        core.keyStampGate.schedule = { _, _ in }
+        core.tiler.placements.forgetAll()
+        core.keys.setKeyStampGate(open: false)
+        report(in: core, box)
+        #expect(core.keys.keyPressStamp.gateOpen)
+        core.keyStampLapseCheck()
+        #expect(core.keys.keyPressStamp.gateOpen)
+        box.now += KiwiCore.selfRaiseEchoWindow
+        core.keyStampLapseCheck()
+        #expect(!core.keys.keyPressStamp.gateOpen)
     }
 
     @Test("A report too old to be this close's stands")

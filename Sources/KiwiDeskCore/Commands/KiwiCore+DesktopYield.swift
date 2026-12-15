@@ -26,7 +26,9 @@ final class DesktopYield {
     /// note of `exitingFocus`.
     var emptied: EmptiedSpace?
     var followed: EmptiedSpace.Followed?
-    /// The exiting app where it owns the focused window.
+    /// The exiting app where it owns the focused window, read ahead
+    /// of the fold and spent in the same pass; here as `handle` is at
+    /// its ceiling.
     var exitingFocus: pid_t?
 }
 

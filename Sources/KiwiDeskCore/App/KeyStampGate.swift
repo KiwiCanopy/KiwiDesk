@@ -45,7 +45,7 @@ extension KiwiCore {
     func keyStampLapseCheck() {
         let waits = [
             tiler.placements.liveFor(), anchorFocusLiveFor(),
-            emptiedSpaceLiveFor(),
+            emptiedSpaceGateFor(),
         ]
         guard let wait = waits.compactMap({ $0 }).max() else {
             keyStampGate.armed = false

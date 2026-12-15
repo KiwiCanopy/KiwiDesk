@@ -3046,13 +3046,15 @@ to the app the user left could go unnoticed.
 :::unreleased
 **Closing the last window of a Space keeps you there** (owner,
 2026-12-16, [#3932](https://github.com/KiwiCanopy/KiwiDesk/issues/3932)).
-When an app quits or hides with its last window, macOS brings another
-app forward by itself, and that app's window may sit on a hidden Space.
-Following it left the Space the user had only emptied. So for three
+When a Space's last window closes or is minimized, or its app quits,
+macOS may bring another app forward by itself, and that app's window
+may sit on a hidden Space. Following it left the Space the user had
+only emptied. So for three
 seconds after such a close a focus report for a hidden window is
 dropped, and the desktop takes the keyboard. Any app's window counts,
 not only Finder's, and so does another window of the closing app. The
 three seconds cover the slowest case reported, 1.96 s after the close.
+An app that hides instead of closing is left to macOS's pick, as before.
 
 KiwiDesk does not focus the desktop at the close itself. Until macOS
 acts, the closing app keeps the front and its menu bar, so ⌘N opens a
@@ -3065,8 +3067,11 @@ A click, a shortcut, ⌘Tab or Return after the close is the user's own
 switch and is followed. On a ⌘Q macOS names the next window a few
 hundredths of a second before KiwiDesk sees the closed one gone. That
 report is taken back at the close, but only where the app has really
-exited or the window is its own: an app that closes a panel because
-the user left it must not pull them back.
+exited or the window is its own, so a switch away from an app that then
+closes its window stands. Two such switches cannot be told from macOS's
+pick, since the press comes before the close: one off an app that is
+slow to quit, and one whose new app reports only after the old one's
+window closed.
 :::
 
 ### Windows KiwiDesk moves on its own wait for your hand to rest (#804)
@@ -15254,6 +15259,9 @@ command already opened it through the ledger's displacement note;
 a focus report adds up to about two seconds of stamping per
 honored focus, since the gate's first lapse check waits a whole
 ledger window, at the same per-key cost the placement measured.
+A close that empties the Space opens it too, for the three seconds in
+which a ⌘Tab must be told from macOS's own pick (#3932), and so does a
+focus report for a window on a hidden Space.
 :::
 
 Because the reader cannot keep macOS from answering a gesture too, a
@@ -18855,8 +18863,8 @@ app itself when an app hides, so a raise racing that choice
 lands the user somewhere neither of them chose — and, for
 anyone running `mouse.follows_focus`, drags the pointer after
 it on a keystroke that never moved the mouse. State still
-names the survivor; it simply is not forced there. A close has
-no such competing chooser, which is why it keeps the raise.
+names the survivor; it simply is not forced there. A close that leaves a window on
+the Space keeps the raise, since that window is the one to focus.
 (#913) The raise stands down too when KiwiDesk's own process
 currently holds an active own DIALOG (#929): when an own
 transient progress window closes to yield to an update alert

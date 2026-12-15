@@ -896,13 +896,26 @@ Finder instead, with the limits in the table above. Why:
 [design decisions](design-decisions.md#raise-echo-revert-state-only-and-a-click-is-provenance).
 
 :::unreleased
-Closing the last window of a Space keeps you there, whatever app macOS
-brings forward
-([#3932](https://github.com/KiwiCanopy/KiwiDesk/issues/3932)). You can
-still land on another Space where you press a shortcut or click between
-the close and macOS bringing that app forward, where it does so more
-than three seconds later, or where you hide the app with ⌘H instead of
-closing its window. The other way round, an app that a script or
-another program brings forward within those three seconds, without a
-press of yours, is not followed to its Space.
+Closing the last window of a Space keeps you there when macOS brings
+forward an app whose window is on a hidden Space
+([#3932](https://github.com/KiwiCanopy/KiwiDesk/issues/3932)). Until
+macOS does so, the app you closed the window of stays in front. A
+window still visible on another screen or area takes the focus. You
+can still land on another Space where:
+
+- you click, or press Return or a ⌘, ⌃ or ⌥ shortcut, between the
+  close and macOS bringing the app forward;
+- macOS brings the app forward more than three seconds after the close;
+- the app hides instead of closing: with ⌘H, or by itself as its last
+  window closes, as Discord does;
+- the app is slow to let go of its closed window and has another one
+  on a hidden Space.
+
+The other way round, KiwiDesk can take a switch of yours for macOS's
+own. That happens where you switch away from an app just before it
+finishes quitting, or where it closes its last window because you left
+it and the app you chose is slow to answer. Click the window, or go to
+its Space. An app that a script or another program brings forward
+within those three seconds is not followed either, unless it opens a
+new window.
 :::

@@ -88,7 +88,8 @@ extension KiwiCore {
         )
     }
 
-    private func isOnShownSpace(_ id: WindowID) -> Bool {
+    /// Whether a Space some screen or area shows draws the window.
+    func isOnShownSpace(_ id: WindowID) -> Bool {
         guard let window = state.windows[id],
             let space = state.renderSpace(of: window)
         else { return false }
