@@ -78,7 +78,7 @@ enum PermissionLostText {
         }
         return L(
             "notification.permission_lost.some_apps",
-            "It may now control only some apps. Open KiwiDesk's "
+            "It can now control only some apps. Open KiwiDesk's "
                 + "menu to fix it."
         )
     }

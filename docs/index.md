@@ -69,7 +69,8 @@ The [User Guide](user-guide.md) covers the starter setup,
 **Start at login**, and the Accessibility permission under
 [Troubleshooting](user-guide.md#troubleshooting). If windows stop
 being managed after an upgrade, re-approve KiwiDesk in **System
-Settings › Privacy & Security › Accessibility**.
+Settings › Privacy & Security › Accessibility**, or **System & App
+Protection Override** on macOS 27.3 and later.
 
 To build it yourself, `swift build -c release` produces
 `.build/release/KiwiDesk`, which takes the same commands.
@@ -117,7 +118,8 @@ With Nix, run step 1, then remove `programs.kiwidesk` and run
 `init.lua`; then run step 4.
 
 However you installed it, remove KiwiDesk from **System Settings ›
-Privacy & Security › Accessibility** with the − button; macOS
-keeps that entry until you do. If you added KiwiDesk to Claude
+Privacy & Security › Accessibility**, or **System & App Protection
+Override** on macOS 27.3 and later, with the − button; macOS keeps
+that entry until you do. If you added KiwiDesk to Claude
 Desktop, remove it from Claude Desktop's extensions. A folder
 chosen under **Sync across Macs** keeps its copy of your configuration.

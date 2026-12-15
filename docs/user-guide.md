@@ -1489,6 +1489,15 @@ reopens the permission tour. Add KiwiDesk under System Settings ›
 Privacy & Security › Accessibility; management resumes on its
 own.
 
+On macOS 27.3 and later the pane is **System & App Protection
+Override**. Click +, pick KiwiDesk and choose **Override System
+Protections**, not **Choose Apps**.
+
+:::unreleased
+With only some apps allowed, KiwiDesk stays paused and the
+permission tour shows how to allow it fully.
+:::
+
 **Permission granted, but nothing is tiled?**  
 Granting Accessibility does not start tiling on its own: the
 first time, press **Start Tiling** — in the permission tour, the

@@ -13,9 +13,9 @@ extension SettingsModel {
         case .permissionMissing:
             return L(
                 "profiles.save_blocked_paused",
-                "Window management is paused because Accessibility "
-                    + "access is off, so no screens are detected. "
-                    + "Grant access first — a profile saved now would "
+                "Window management is paused because KiwiDesk needs "
+                    + "your permission, so no screens are detected. "
+                    + "Give it first — a profile saved now would "
                     + "capture no screens and never resolve."
             )
         case .notStarted:

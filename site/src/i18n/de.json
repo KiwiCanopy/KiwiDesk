@@ -330,7 +330,7 @@
   "guide_gs_install_lead": "Wenn du stattdessen Homebrew nutzt: Öffne das Terminal — ⌘Leertaste drücken, „Terminal“ tippen, Enter drücken — füge dann diese Zeile ein und drücke Enter:",
   "guide_gs_install_updates": "KiwiDesk hält sich ab jetzt selbst aktuell — es sagt dir Bescheid, wenn eine neue Version da ist, und installiert sie für dich.",
   "guide_gs_p1": "Die Installation von KiwiDesk dauert etwa eine Minute.",
-  "guide_gs_perm_p": "Beim ersten Start von KiwiDesk bittet macOS dich, den Zugriff auf die <strong>Bedienungshilfen</strong> freizugeben, damit KiwiDesk deine Fenster bewegen und in der Größe anpassen kann. Das Fenster „KiwiDesk Einrichtung“ führt dich zu <strong>Systemeinstellungen › Datenschutz &amp; Sicherheit › Bedienungshilfen</strong>.",
+  "guide_gs_perm_p": "Beim ersten Start von KiwiDesk bittet macOS dich, den Zugriff auf die <strong>Bedienungshilfen</strong> freizugeben, damit KiwiDesk deine Fenster bewegen und in der Größe anpassen kann. Das Fenster „KiwiDesk Einrichtung“ führt dich zu <strong>Systemeinstellungen › Datenschutz &amp; Sicherheit › Bedienungshilfen</strong>. Ab macOS 27.3 heißt diese Seite <strong>Umgehen von Schutzfunktionen für System und Apps</strong>; wähle dort <strong>Schutzfunktionen des Systems umgehen</strong>, nicht „Apps“.",
   "guide_gs_perm_sub": "Die einzige Berechtigung, die es braucht",
   "guide_gs_store_note": "Erfordert macOS 14 oder neuer, auf Apple Silicon.",
   "guide_gs_title": "Erste Schritte",

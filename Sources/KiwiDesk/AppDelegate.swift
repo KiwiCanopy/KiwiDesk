@@ -34,9 +34,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
     var dashboard: SettingsWindowController {
         if let existing = dashboardIfCreated { return existing }
         let created = SettingsWindowController(core: core)
-        // Opens System Settings pane directly from banner (#678).
-        created.setResolvePermission {
-            PermissionMonitor.openSystemSettings()
+        created.setResolvePermission { [weak self] in
+            self?.resolvePermission()
         }
         // Shared profile reveal handler (#246).
         created.setRevealProfile(revealProfile)

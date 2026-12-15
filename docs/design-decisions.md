@@ -12160,6 +12160,19 @@ An undo of the first arrangement is not owed by this ruling:
 once nothing moves unasked, the surprise it would undo is gone,
 and a restore is weighed on demand rather than as a safety net.
 
+### Access to some apps counts as no access (#3930)
+
+**[Trade-off]**
+
+**On macOS 27.3 and later, KiwiDesk stays paused until it may
+control every app.** A user can allow it some apps only, and
+tiling just those would be possible. But a layout is a claim about
+the whole screen: a refused window cannot be moved aside, so it
+covers the tiles or leaves a hole that nothing on screen explains,
+and each app installed later arrives refused. One honest pause with
+the steps beats a desk that half works. The cost is that a user who
+wants the narrower grant cannot use KiwiDesk with it.
+
 ### The tour's progress row is derived, never a fixed counter
 
 **[Principle]**

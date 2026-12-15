@@ -27,6 +27,8 @@ struct OnboardingGrantPhaseTests {
     ) -> OnboardingView {
         LocalizationManager.shared.select("en")
         let model = OnboardingModel()
+        // macOS before 27.3; the newer steps are `GrantRouteTests`'.
+        model.offersPerApp = false
         model.accessibilityAccess = trusted ? .full : .none
         // These states narrate an arrangement the user started;
         // the not-started page is `StartTilingGateTests`'.

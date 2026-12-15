@@ -42,8 +42,7 @@ extension StatusItemController {
             paused.image = symbol("exclamationmark.triangle.fill")
             paused.toolTip = L(
                 "menu.accessibility_paused.tooltip",
-                "Click to grant Accessibility permission and "
-                    + "resume tiling."
+                "Click to see how to resume tiling."
             )
             warnings.append(paused)
         }

@@ -16,7 +16,7 @@ extension OnboardingView {
             if model.isTrusted {
                 grantedMark
             } else {
-                grantSteps
+                GrantStepsCard(route: grantRoute)
             }
         } action: {
             grantActions
@@ -55,6 +55,10 @@ extension OnboardingView {
         }
     }
 
+    var grantRoute: GrantRoute {
+        .of(model.accessibilityAccess, offersPerApp: model.offersPerApp)
+    }
+
     private var startTilingLabel: String {
         L("common.start_tiling", "Start Tiling")
     }
@@ -62,10 +66,7 @@ extension OnboardingView {
     /// Title string for current grant state (OnboardingGrantPhaseTests, #801).
     var grantTitle: String {
         guard model.isTrusted else {
-            return L(
-                "onboarding.grant.title",
-                "KiwiDesk needs Accessibility"
-            )
+            return GrantText.title(grantRoute)
         }
         guard model.hasStartedTiling else {
             return L("onboarding.grant.ready.title", "KiwiDesk is ready")
@@ -82,7 +83,7 @@ extension OnboardingView {
     }
 
     var grantBody: String {
-        guard model.isTrusted else { return grantLead }
+        guard model.isTrusted else { return GrantText.lead(grantRoute) }
         guard model.hasStartedTiling else {
             return L(
                 "onboarding.grant.ready.body",
@@ -130,7 +131,11 @@ extension OnboardingView {
                 Image(nsImage: image)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 180)
+                    // The four-step card needs the room (#3929).
+                    .frame(
+                        width: model.offersPerApp && !model.isTrusted
+                            ? 72 : 180
+                    )
             } else {
                 Image(systemName: "rectangle.3.group")
                     .font(.system(size: 40))
@@ -144,30 +149,6 @@ extension OnboardingView {
         colorScheme == .dark
             ? (BrandAssets.wordmarkDark ?? BrandAssets.wordmark)
             : BrandAssets.wordmark
-    }
-
-    /// Steps card explaining how to grant Accessibility permissions.
-    private var grantSteps: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            grantStep(
-                1,
-                L(
-                    "onboarding.grant.step.open",
-                    "Open Privacy & Security ▸ Accessibility"
-                )
-            )
-            grantStep(
-                2,
-                L(
-                    "onboarding.grant.step.enable",
-                    "Switch KiwiDesk on"
-                )
-            )
-            waitingLine
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.top, 4)
-        }
-        .onboardingCard()
     }
 
     /// Centered confirmation shown once Accessibility is granted (#828).
@@ -187,57 +168,12 @@ extension OnboardingView {
         .accessibilityElement(children: .combine)
     }
 
-    private func grantStep(
-        _ number: Int,
-        _ text: String
-    ) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text("\(number)")
-                .font(.system(size: 12))
-                .foregroundStyle(SettingsTheme.groupHeading)
-                .frame(width: 26, height: 26)
-                .background(
-                    RoundedRectangle(cornerRadius: 7)
-                        .fill(SettingsTheme.sunken)
-                )
-            Text(text)
-                .font(.system(size: 13.5))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Status line while waiting for system permission grant (#828).
-    private var waitingLine: some View {
-        HStack(spacing: 9) {
-            WaitingDot()
-            Text(
-                L(
-                    "onboarding.grant.waiting",
-                    "Waiting — this page continues by itself"
-                )
-            )
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .font(.system(size: 12.5))
-        .foregroundStyle(SettingsTheme.ink3)
-        .accessibilityElement(children: .combine)
-    }
-
     /// SIP reassurance note shown in the footer.
     private var grantHint: String {
         L(
             "onboarding.grant.trust",
             "KiwiDesk never asks you to disable System Integrity "
                 + "Protection."
-        )
-    }
-
-    private var grantLead: String {
-        L(
-            "onboarding.grant.lead",
-            "macOS lets an app move windows only once you allow "
-                + "it."
         )
     }
 

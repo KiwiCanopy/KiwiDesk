@@ -137,7 +137,7 @@ enum ViewPickText {
         case .permissionMissing:
             return L(
                 "view_picker.no_permission",
-                "Needs Accessibility permission"
+                "Needs your permission"
             )
         }
     }

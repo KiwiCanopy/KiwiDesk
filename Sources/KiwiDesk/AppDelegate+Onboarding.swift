@@ -12,6 +12,16 @@ extension AppDelegate {
         showOnboarding(at: .grant)
     }
 
+    /// The Settings banner's button: straight to the pane, or to
+    /// the setup page where macOS offers a wrong choice (#3929).
+    func resolvePermission() {
+        if AccessibilityAccess.offersPerApp {
+            showAccessibilityHelp()
+        } else {
+            PermissionMonitor.openSystemSettings()
+        }
+    }
+
     /// Shows a profile's file in the Finder (#246).
     func revealProfile(_ name: String) {
         guard let url = try? core.profiles.fileURL(name: name)
