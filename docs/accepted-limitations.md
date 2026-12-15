@@ -821,6 +821,17 @@ focus a tiled window. A ⌘Tab back to the app you left, within 300 ms
 of a Space switch, stands too once macOS has reported its window.
 
 :::unreleased
+A ⌘Tab back to the app you left after a Space switch, or after a move
+without follow, stands before macOS reports its window too, since
+KiwiDesk notes the key press
+([#3913](https://github.com/KiwiCanopy/KiwiDesk/issues/3913)). It is
+still taken back where the press counts for the app KiwiDesk itself
+brings forward, which arrives just after your press, where you hold ⌘
+in the app switcher for more than half a second before you choose, or
+where you press while a window you put in the Pocket is still moving.
+:::
+
+:::unreleased
 A ⌘Tab to a window in another area or on another screen also stands
 when another app takes the focus before KiwiDesk has followed you
 there: an app answering a move by focusing itself, an app

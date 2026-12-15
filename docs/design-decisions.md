@@ -2934,6 +2934,20 @@ switch Desktops. A desktop hand-over on an empty Space stands down
 the same way once such a report is recorded.
 :::
 
+:::unreleased
+The settles after a Space switch and a move without follow ask it
+too ([#3913](https://github.com/KiwiCanopy/KiwiDesk/issues/3913)).
+They re-raise the anchor where the app in front before the command
+still is, which is also what a ⌘Tab back to that app looks like
+until macOS reports its window. A key press or click after the
+settle was scheduled that brought the front app forward makes it the
+user's switch, read through the same `pressedForward` comparison
+from the same pick, so the command's own press, older than that
+moment, never counts. With no such press the front app proves
+nothing, and the dropped activation #463 guards is re-raised as
+before.
+:::
+
 **The focus Finder reports behind a desktop hand-over is KiwiDesk's
 own doing** ([#3861](https://github.com/KiwiCanopy/KiwiDesk/issues/3861)).
 On a Space with nothing to focus KiwiDesk hands the keyboard to the

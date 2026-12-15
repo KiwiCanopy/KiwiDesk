@@ -95,9 +95,18 @@ extension KiwiCore {
     /// forward, nil for none. The press that moved the focus is older
     /// than the focus, so it never counts.
     func pressedForward(since anchor: WindowID?) -> pid_t? {
-        guard let anchor, let noted = freshAnchorFocus(of: anchor),
-            let picked = pressedActivation.pick(now: wallClock()),
-            picked.at > noted.at
+        guard let anchor, let noted = freshAnchorFocus(of: anchor)
+        else { return nil }
+        return pressedForward(after: noted.at)
+    }
+
+    /// The app a key press or click after `moment` brought forward,
+    /// nil for none: the one reading of "the user pressed since"
+    /// over the `PressedActivation` pick. A press at or before the
+    /// moment is the one that caused it, so it never counts.
+    func pressedForward(after moment: Date) -> pid_t? {
+        guard let picked = pressedActivation.pick(now: wallClock()),
+            picked.at > moment
         else { return nil }
         return picked.pid
     }
