@@ -29,8 +29,32 @@ extension EmptiedSpaceTests {
     @Test("A close on another Space arms nothing")
     func otherSpaceArmsNothing() throws {
         let (core, _) = try makeCore()
+        // From an empty Space, where no focus stops the arm first.
+        close(in: core)
+        core.desktopYield.emptied = nil
         close(Self.hidden, in: core)
         #expect(core.desktopYield.emptied == nil)
+    }
+
+    @Test("An honored report ends the record")
+    func honoredReportEndsIt() throws {
+        let (core, box) = try makeCore()
+        close(in: core)
+        add(WindowID(8), pid: 900_004, to: 4, in: core)
+        report(WindowID(8), in: core, box)
+        report(in: core, box)
+        expectFollowed(core, box)
+    }
+
+    @Test("A raise of KiwiDesk's from before the close spares nothing")
+    func olderRaiseSparesNothing() throws {
+        let (core, box) = try makeCore()
+        core.stampSelfRaise(Self.hidden, now: box.now)
+        box.now += 0.1
+        close(in: core)
+        box.now += 0.1
+        report(in: core, box)
+        expectStayed(core, box)
     }
 
     // MARK: the key gate

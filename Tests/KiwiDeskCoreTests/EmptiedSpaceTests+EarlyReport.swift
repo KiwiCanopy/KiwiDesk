@@ -99,6 +99,39 @@ extension EmptiedSpaceTests {
         close(in: core)
         expectStayed(core, box)
         #expect(core.state.workspaces[SpaceID(3)]?.focused == WindowID(7))
+        #expect(core.state.workspaces.focusReturnCandidate == WindowID(7))
+    }
+
+    @Test("Two windows of two hidden Spaces leave the second's focus")
+    func earlyPairAcrossSpaces() throws {
+        let (core, box) = try makeCore()
+        for id in [WindowID(6), WindowID(7)] {
+            add(id, pid: 900_006, to: 4, in: core)
+        }
+        core.state.workspaces.focus(WindowID(7), in: SpaceID(4))
+        core.state.workspaces.focus(Self.tile, in: SpaceID(1))
+        core.eventLoop.processIdentity.runs = { $0 != Self.closer }
+        report(in: core, box)
+        report(WindowID(6), in: core, box)
+        box.now += 0.01
+        close(in: core)
+        expectStayed(core, box)
+        #expect(core.state.workspaces[SpaceID(4)]?.focused == WindowID(7))
+    }
+
+    /// A focus of KiwiDesk's between the two makes the second report
+    /// a new one, however old the first.
+    @Test("A later quit falling back to the same window is taken back")
+    func laterQuitIsItsOwn() throws {
+        let (core, box) = try makeCore()
+        core.eventLoop.processIdentity.runs = { $0 != Self.closer }
+        report(in: core, box)
+        core.state.workspaces.focus(Self.tile, in: SpaceID(1))
+        box.now += 1
+        report(in: core, box)
+        box.now += 0.02
+        close(in: core)
+        expectStayed(core, box)
     }
 
     /// The first report's age decides, or a duplicate would make the
@@ -185,6 +218,8 @@ extension EmptiedSpaceTests {
     @Test("Another app's exit arms nothing")
     func otherExitArmsNothing() throws {
         let (core, _) = try makeCore()
+        close(in: core)
+        core.desktopYield.emptied = nil
         core.handle(.appTerminated(pid: Fallback.finder.pid))
         #expect(core.desktopYield.emptied == nil)
     }
