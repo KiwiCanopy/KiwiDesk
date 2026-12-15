@@ -15,7 +15,8 @@ public struct AppliedEffects: Sendable {
     /// The trackers ahead of a focus report for a window outside the
     /// active Space, which a raise echo's revert restores (#3826).
     var trackersBefore: FocusTrackers?
-    /// The last focus ahead of a focus report (#3826).
+    /// The last focus ahead of a focus report (#3826), and ahead of
+    /// the focus a new window's grant took (#3850).
     var keyBefore: WindowID?
     /// The close-return candidate ahead of a focus report (#3847).
     var candidateBefore: WindowID?

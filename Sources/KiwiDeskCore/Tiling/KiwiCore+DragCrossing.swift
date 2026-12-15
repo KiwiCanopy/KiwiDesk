@@ -105,7 +105,8 @@ extension KiwiCore {
         dragCrossing.recordOriginIfNeeded(
             id,
             space: originID,
-            index: origin.windows.firstIndex(of: id) ?? 0
+            index: origin.windows.firstIndex(of: id) ?? 0,
+            keyLeft: state.workspaces.lastFocused
         )
         // Re-pin against stashInactive across the membership
         // move, exactly like the spring (#372).
@@ -148,6 +149,14 @@ extension KiwiCore {
         // the drop-commit relocate honors.
         scheduleZOrderRestore()
         emitSpaceChange()
+    }
+
+    /// The key a live crossing took the focus off, for the focus
+    /// command of the layout drop ending the gesture; nil once a newer
+    /// focus moved the key on, or with no crossing (#3850).
+    func keyLeftByCrossing(_ id: WindowID) -> WindowID? {
+        guard state.workspaces.lastFocused == id else { return nil }
+        return dragCrossing.keyLeft(id)
     }
 
     /// Abnormal drag end (window closed / rekeyed mid-drag) after

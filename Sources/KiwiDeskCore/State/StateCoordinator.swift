@@ -238,6 +238,7 @@ public struct StateCoordinator: Sendable {
             }
 
         case .windowCreated(let window):
+            effects.keyBefore = workspaces.lastFocused
             applyWindowCreated(window, effects: &effects)
 
         case .windowDestroyed(let id, let wasMinimized):
