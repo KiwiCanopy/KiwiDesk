@@ -264,6 +264,7 @@ struct DesktopKeyPressTests {
         #expect(press.press(4, on: "A") == .pressed)
         press.landAll()
         #expect(machine.acts == ["on 120", "post", "off 120"])
+        #expect(press.heading(on: "A") == nil)
         machine.land()
         #expect(machine.acts.count == 3)
     }
