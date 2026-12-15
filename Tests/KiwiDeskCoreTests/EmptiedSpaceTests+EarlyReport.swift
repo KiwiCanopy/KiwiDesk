@@ -166,6 +166,25 @@ extension EmptiedSpaceTests {
         expectStayed(core, box)
     }
 
+    /// The same two closes by an app that runs on: the switch off it
+    /// stands, and its duplicate report is honored.
+    @Test("A left app closing two windows arms nothing")
+    func leftTwoWindowAppArmsNothing() throws {
+        let (core, box) = try makeCore()
+        add(WindowID(9), pid: Self.closer, to: 1, in: core)
+        core.state.workspaces.focus(Self.tile, in: SpaceID(1))
+        report(in: core, box)
+        box.now += 0.03
+        close(in: core)
+        try #require(core.newerKey == nil)
+        box.now += 0.03
+        close(WindowID(9), in: core)
+        #expect(core.desktopYield.emptied == nil)
+        box.now += 0.09
+        report(in: core, box)
+        expectFollowed(core, box)
+    }
+
     /// The press `pressSinceStands` injects reaches the live tap only
     /// through an open gate.
     @Test("An honored hidden report opens the key stamp gate")

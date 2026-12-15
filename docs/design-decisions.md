@@ -3049,9 +3049,8 @@ to the app the user left could go unnoticed.
 When a Space's last window closes or is minimized, or its app quits,
 macOS may bring another app forward by itself, and that app's window
 may sit on a hidden Space. Following it left the Space the user had
-only emptied. So for three
-seconds after such a close a focus report for a hidden window is
-dropped, and the desktop takes the keyboard. Any app's window counts,
+only emptied. So for three seconds after such a close a focus report
+for a hidden window is dropped, and the desktop takes the keyboard. Any app's window counts,
 not only Finder's, and so does another window of the closing app. The
 three seconds cover the slowest case reported, 1.96 s after the close.
 An app that hides instead of closing is left to macOS's pick, as before.
@@ -18863,8 +18862,9 @@ app itself when an app hides, so a raise racing that choice
 lands the user somewhere neither of them chose — and, for
 anyone running `mouse.follows_focus`, drags the pointer after
 it on a keystroke that never moved the mouse. State still
-names the survivor; it simply is not forced there. A close that leaves a window on
-the Space keeps the raise, since that window is the one to focus.
+names the survivor; it simply is not forced there. A close
+that leaves a window on the Space keeps the raise, since that
+window is the one to focus.
 (#913) The raise stands down too when KiwiDesk's own process
 currently holds an active own DIALOG (#929): when an own
 transient progress window closes to yield to an update alert

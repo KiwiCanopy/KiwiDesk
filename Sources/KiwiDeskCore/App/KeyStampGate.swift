@@ -2,9 +2,10 @@ import Foundation
 
 /// When the keyboard tap stamps key presses (#3914, owner
 /// 2026-12-14): from a placement's stamp, before its frame is
-/// written, a focus moment (#3859) or a close that emptied the
-/// Space (#3932), until none is live, so typing at any other time
-/// costs nothing. A tap that also serves a row stays on.
+/// written, a focus moment (#3859), a close that emptied the Space
+/// or a hidden window's report that may run ahead of one (#3932),
+/// until none is live, so typing at any other time costs nothing.
+/// A tap that also serves a row stays on.
 @MainActor
 struct KeyStampGate {
     /// Runs `body` on the main actor after `delay` seconds; inert
@@ -28,7 +29,7 @@ extension KiwiCore {
     }
 
     /// Opens the gate until no placement, no focus moment of the
-    /// raise hand-back (#3859) and no emptied Space (#3932) is live.
+    /// raise hand-back (#3859) and no `emptiedSpaceGateFor` is live.
     /// Reads no ledger, so the first lapse check waits a whole ledger
     /// window whoever opened it.
     func holdKeyStampGate() {
@@ -40,8 +41,8 @@ extension KiwiCore {
         }
     }
 
-    /// Closes the gate once no ledger entry, focus moment or emptied
-    /// Space is live, else waits for the newest one to lapse.
+    /// Closes the gate once no ledger entry, focus moment or
+    /// `emptiedSpaceGateFor` is live, else waits for the newest one to lapse.
     func keyStampLapseCheck() {
         let waits = [
             tiler.placements.liveFor(), anchorFocusLiveFor(),

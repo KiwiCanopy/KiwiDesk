@@ -1773,9 +1773,10 @@ editing here:
   removal takes an honored one back, only for the closing app's own
   window or once that app has exited: an app that closes a panel as
   the user leaves it runs on. A report that stands arms no record,
-  since its app may report it again (`EmptiedSpaceTests` ▸
+  since its app may report it again, and it stands with no newer key
+  too while its follow is pending (`EmptiedSpaceTests` ▸
   `earlyReportIsTakenBack`, `leftAppTakesNothingBack`,
-  `pressSinceStands`).
+  `pressSinceStands`, `leftTwoWindowAppArmsNothing`).
 - **A raise sequence's closing re-assert asks
   `raiseHandsBack(to:)` first, after its own staleness guards
   (#3847)**, so a focus the user took during the raises wins; a new
@@ -2049,8 +2050,8 @@ editing here:
   ledger's mutation, and the gate closes on the ledger's own
   `liveFor()`, the raise hand-back's focus moment
   (`anchorFocusLiveFor`, #3859; `KeyStampGateTests`) and the emptied
-  Space's record (`emptiedSpaceGateFor`, #3932, `EmptiedSpaceTests` ▸
-  `gateStaysOpen`). These
+  Space's record or early report (`emptiedSpaceGateFor`, #3932,
+  `EmptiedSpaceTests` ▸ `gateStaysOpen`). These
   discriminators are FORGEABLE, unlike #465's ordering, and the
   trade is priced in `docs/accepted-limitations.md`. Its forget
   and rekey pair with the other ledgers' by hand, which review

@@ -219,10 +219,12 @@ editing here:
   timers, IPC) never stamps (`BindingPressStampTests`). A
   stamp-only tap must be on only while the placement ledger holds
   a live entry, the raise hand-back's focus moment is live
-  (`anchorFocusLiveFor`, #3859) or a close emptied the Space
+  (`anchorFocusLiveFor`, #3859), or a close emptied the Space or a
+  report for a hidden window may run ahead of one
   (`emptiedSpaceGateFor`, #3932, `EmptiedSpaceTests` ▸
-  `gateStaysOpen`), opened at the stamp before the
-  frame write, at the moment or at the close, and
+  `gateStaysOpen`, `EmptiedSpaceTests` ▸ `earlyReportOpensTheGate`),
+  opened at the stamp before the frame write, at the moment, at the
+  close or at that report, and
   every re-enable and rebuild honours that gate
   (`KeyStampGateTests`); the measured cost of an always-on tap is
   the #2601 amendment's in `docs/design-decisions.md`. A rowless

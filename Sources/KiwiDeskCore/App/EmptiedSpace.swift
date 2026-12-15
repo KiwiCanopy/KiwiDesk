@@ -18,7 +18,7 @@ struct EmptiedSpace {
     /// the trackers it overwrote.
     struct Followed {
         var window: WindowID
-        let before: FocusTrackers
+        var before: FocusTrackers
         let at: Date
         /// As the record's: whether KiwiDesk set the focus since.
         let keyWrites: Int
@@ -33,6 +33,7 @@ extension DesktopYield {
             emptied?.known.insert(new)
         }
         if followed?.window == old { followed?.window = new }
+        followed?.before.rekey(old: old, new: new)
     }
 }
 
@@ -51,6 +52,10 @@ extension KiwiCore {
     /// ⌘Tab off an app that is slow to quit has the same shape.
     static let emptiedSpaceLead: TimeInterval = 0.15
 
+    /// The dwell before a focus on a hidden Space's window switches
+    /// to it (`scheduleFocusFollow`).
+    static let focusFollowDwell: TimeInterval = 0.25
+
     /// Arms the record for a removal whose return has nothing to
     /// raise; `pid` owned the window. A focus reported ahead of the
     /// removal is macOS's pick, taken back here, or it stands and
@@ -60,7 +65,8 @@ extension KiwiCore {
         let report = desktopYield.followed
         desktopYield.followed = nil
         let early = ranAhead(report, ofClosing: pid) ? report : nil
-        guard newerKey == nil || early != nil else { return }
+        guard early != nil || (newerKey == nil && !followPending(report))
+        else { return }
         desktopYield.emptied = EmptiedSpace(
             at: wallClock(),
             keyWrites: state.workspaces.keyWrites,
@@ -170,6 +176,15 @@ extension KiwiCore {
         }
         let wait = max(emptiedSpaceLiveFor() ?? 0, lead ?? 0)
         return wait > 0 ? wait : nil
+    }
+
+    /// Whether a report's follow may still fire. It stands then even
+    /// with no newer key, which a close-return in between retires.
+    private func followPending(_ report: EmptiedSpace.Followed?) -> Bool {
+        guard let report else { return false }
+        return isHiddenWindow(report.window)
+            && wallClock().timeIntervalSince(report.at)
+                < Self.focusFollowDwell
     }
 
     /// Whether an honored report was macOS's pick ahead of the removal

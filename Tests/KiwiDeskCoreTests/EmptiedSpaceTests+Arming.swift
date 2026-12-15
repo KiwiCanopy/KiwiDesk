@@ -117,6 +117,7 @@ extension EmptiedSpaceTests {
         box.now += 0.02
         close(in: core)
         expectStayed(core, box)
+        #expect(core.state.workspaces[SpaceID(3)]?.focused == WindowID(30))
     }
 
     /// A report no newer key was noted for (a latched move) is not
