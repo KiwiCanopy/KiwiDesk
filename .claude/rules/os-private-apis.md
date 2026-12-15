@@ -122,12 +122,13 @@ Every one of the following binds whoever touches them:
   shortcut as owed BEFORE turning it on, clearing it only on a
   turn-off macOS took: macOS keeps a shortcut on past the death of
   the process that turned it on (measured 2026-12-15, macOS 27.3;
-  `DesktopKeyPressTests` ▸ `paysAKilledRun`, `startPays`). Mark a
+  `DesktopKeyPressTests` ▸ `paysAKilledRun`,
+  `DesktopKeyPressSeamTests` ▸ `startPays`). Mark a
   posted event with `DesktopKeyPress.eventTag`, which the keyboard
   tap passes untouched (`DesktopKeyPressTests` ▸
   `tapLetsThePressThrough`). Construct the press in `DesktopMemory`
   alone and set a symbolic hotkey nowhere else
-  (`DesktopKeyPressTests` ▸ `onePressOneSetter`). Keep the press
+  (`DesktopKeyPressSeamTests` ▸ `onePressOneSetter`). Keep the press
   pinned unavailable in both `makeTestCore` twins: a live one
   switches the developer's Desktop.
 - **Performed is not applied.** An asynchronous operation

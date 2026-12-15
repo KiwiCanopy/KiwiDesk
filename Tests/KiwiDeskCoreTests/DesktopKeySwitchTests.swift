@@ -149,6 +149,28 @@ struct DesktopKeySwitchTests {
         #expect(keys.pressed == [DesktopKeyPress.hotkeyID(2)])
     }
 
+    /// macOS still names Desktop 1 current until the switch to 2
+    /// arrives; Desktop 4's press is on the other screen.
+    @Test("a way back while the switch is in flight presses")
+    func backInFlight() {
+        let (core, keys) = makeCore()
+        defer { teardown() }
+        func go(_ number: Int) {
+            let args: [JSONValue] = [.number(Double(number))]
+            #expect(core.execute("focus_desktop", args: args).isSuccess)
+        }
+        go(1)
+        #expect(keys.pressed.isEmpty)
+        go(4)
+        go(1)
+        #expect(keys.pressed == [DesktopKeyPress.hotkeyID(4)])
+        go(2)
+        go(1)
+        #expect(
+            keys.pressed == [4, 2, 1].map(DesktopKeyPress.hotkeyID)
+        )
+    }
+
     @Test("a macOS without the bridge's classes presses too")
     func absentClassesPress() {
         let (core, keys) = makeCore()

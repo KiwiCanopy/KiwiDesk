@@ -98,7 +98,7 @@ struct HoverFocusWiringTests {
             pattern: #"CGWarpMouseCursorPosition\s*\("#
         )
         // The one event KiwiDesk posts is a key, macOS's own Desktop
-        // shortcut (#3931); no file may build a mouse event.
+        // shortcut (#3931, `DesktopKeyPressSeamTests`).
         let mouse = try NSRegularExpression(
             pattern: #"mouseEventSource|CGEventType\s*\.mouse"#
         )

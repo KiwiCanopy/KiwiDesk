@@ -98,6 +98,11 @@ final class DesktopKeyPress {
         didSet { if turnedOn != oldValue { writeOwed(turnedOn) } }
     }
 
+    /// The Desktop a press is on its way to.
+    var heading: Int? {
+        latest.flatMap { flights[$0] == nil ? nil : $0 }
+    }
+
     /// Presses the shortcut of Desktop `number`, a Mission Control
     /// number. A repeat of the last press while it is in flight posts
     /// nothing: macOS is already on its way there.
@@ -106,9 +111,7 @@ final class DesktopKeyPress {
         guard (1...Self.lastNumber).contains(number) else {
             return .outOfRange
         }
-        guard latest != number || flights[number] == nil else {
-            return .pressed
-        }
+        guard heading != number else { return .pressed }
         let id = Self.hotkeyID(number)
         guard let shortcut = read(id) else { return .unavailable }
         guard shortcut.key != Shortcut.noKey else { return .noKeys }

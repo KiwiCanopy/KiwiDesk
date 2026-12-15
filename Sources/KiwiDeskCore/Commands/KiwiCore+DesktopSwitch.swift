@@ -71,7 +71,7 @@ extension KiwiCore {
         to target: DesktopTarget,
         verb: String
     ) -> DesktopSwitchOutcome {
-        guard !target.isCurrent else {
+        guard !target.isCurrent || isLeavingByKey(target) else {
             onLog("\(verb): \(DesktopSwitchOutcome.alreadyShownNote)")
             return .alreadyShown
         }
@@ -105,6 +105,21 @@ extension KiwiCore {
         )
         scheduleDesktopSwitchVerify(target, verb: verb)
         return .switched
+    }
+
+    /// Whether a press in flight is taking `target`'s screen off it:
+    /// macOS names the old Desktop current until the switch arrives,
+    /// so a way back inside that time is a switch too.
+    private func isLeavingByKey(_ target: DesktopTarget) -> Bool {
+        guard let heading = desktopMemory.keyPress.heading else {
+            return false
+        }
+        return target.spaces.contains {
+            $0.id != target.space
+                && $0.displayUUID == target.displayIdentifier
+                && NativeSpaces.number(of: $0.id, in: target.spaces)
+                    == heading
+        }
     }
 
     static let noDesktopRoute =

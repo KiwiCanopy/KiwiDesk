@@ -159,57 +159,6 @@ struct DesktopKeyPressTests {
         #expect(machine.owed.isEmpty)
     }
 
-    /// No test core starts, so the launch's call is read in source,
-    /// ahead of the config that could press.
-    @Test("start pays it before the config loads")
-    func startPays() throws {
-        let source = try String(
-            contentsOf: URL(fileURLWithPath: #filePath)
-                .deletingLastPathComponent()
-                .appendingPathComponent(
-                    "../../Sources/KiwiDeskCore/App/KiwiCore+Boot.swift"
-                ),
-            encoding: .utf8
-        )
-        let start = try #require(source.range(of: "public func start()"))
-        let body = source[start.upperBound...]
-        let pay = try #require(
-            body.range(of: "\n        desktopMemory.keyPress.payOwed()\n")
-        )
-        let load = try #require(body.range(of: "\n        loadConfig()\n"))
-        #expect(pay.lowerBound < load.lowerBound)
-    }
-
-    /// A second press object keeps its own record of what it owes,
-    /// and a second setter keeps none.
-    @Test("one press is built, and one file sets a shortcut")
-    func onePressOneSetter() throws {
-        let core = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .appendingPathComponent("../../Sources/KiwiDeskCore")
-            .standardizedFileURL
-        let files = try #require(
-            FileManager.default.enumerator(
-                at: core,
-                includingPropertiesForKeys: nil
-            )
-        )
-        .compactMap { $0 as? URL }
-        .filter { $0.pathExtension == "swift" }
-        func holding(_ needle: String) throws -> [String] {
-            try files.filter {
-                try String(contentsOf: $0, encoding: .utf8)
-                    .contains(needle)
-            }
-            .map(\.lastPathComponent)
-        }
-        #expect(try holding("DesktopKeyPress()") == ["DesktopMemory.swift"])
-        #expect(
-            try holding("SkyLight.setSymbolicHotkey(")
-                == ["DesktopKeyPress.swift"]
-        )
-    }
-
     @Test("a Desktop past 16 is refused, 16 itself is not")
     func range() {
         let (press, machine) = make()
