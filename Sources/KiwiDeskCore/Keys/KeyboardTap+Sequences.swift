@@ -6,6 +6,7 @@ import os
 /// redacts every line (#951). It logs a key the router answers
 /// with more than `.pass`, which it does only while a sequence is
 /// open or opening, never ordinary typing, and never a repeat.
+/// A line says what was decided, never which key (#3936).
 let sequenceLog = Logger(subsystem: KiwiLog.subsystem, category: "keys")
 
 /// The `.sequences` consumer's tap-thread state (#1871): the router
@@ -124,16 +125,20 @@ extension KeyboardTap {
             return (swallow, !state.waiting.isEmpty, decided, kept)
         }
         if let decided {
-            let line =
-                "key sequence: key \(code) held \(held.rawValue) "
-                + "\(decided) -> \(swallow ? "swallow" : "pass")"
-            sequenceLog.log("\(line, privacy: .public)")
+            sequenceLog.log("\(Self.trace(decided), privacy: .public)")
         }
         if kept {
             sequenceLog.log("key sequence: click kept by a capture")
         }
         if heard { fire(Self.sequenceFireID) }
         return swallow
+    }
+
+    /// The trace line for a decided key. Takes the outcome alone, so
+    /// the line cannot say which key was pressed (#3936).
+    static func trace(_ outcome: KeySequenceRouter.Outcome) -> String {
+        "key sequence: \(outcome) -> "
+            + (outcome.swallows ? "swallow" : "pass")
     }
 
     /// `.modifierTaps` fires `id`, or opens the sequence a tap leader
