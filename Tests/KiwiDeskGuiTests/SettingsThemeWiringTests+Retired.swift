@@ -41,7 +41,7 @@ extension SettingsThemeWiringTests {
         var offenders: [String] = []
         var scanned = 0
         for file in try chromeSources()
-        where file.lastPathComponent != declaration {
+        where !SettingsThemeSource.declares(file) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

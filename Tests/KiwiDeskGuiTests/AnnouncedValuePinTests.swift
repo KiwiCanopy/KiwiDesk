@@ -125,11 +125,11 @@ struct AnnouncedValuePinTests {
         // one heading level since the bands went.
         "ShortcutsSheetView.swift": 1,
         // The update window's title, the Highlights and Before you
-        // update labels (#1542), and each kind card's heading and
-        // the checking state's title (#1849).
+        // update labels (#1542), each kind card's heading (#1849)
+        // and the two update alerts' title (#3937).
         "UpdateWindowView.swift": 1,
         "UpdateNotesGroups.swift": 3,
-        "UpdateCheckingWindowController.swift": 1,
+        "UpdateAlertLayout.swift": 1,
         // The New Screen Setup window's headline (#3648).
         "NewScreenSetupView.swift": 1,
         // What's new's "Next on my list" label (#1813).

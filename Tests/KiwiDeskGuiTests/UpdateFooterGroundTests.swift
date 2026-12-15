@@ -66,7 +66,7 @@ struct UpdateFooterGroundTests {
             try String(contentsOf: $0, encoding: .utf8)
         }
         let mounts = texts.filter { $0.contains(".updateFooterBar()") }
-        #expect(mounts.count >= 2, "scan lost the footers: \(mounts.count)")
+        #expect(mounts.count >= 1, "scan lost the footers: \(mounts.count)")
         let panel = /SettingsTheme\.panel\b/
         let hits = zip(files, texts)
             .filter { $0.1.contains(panel) }
