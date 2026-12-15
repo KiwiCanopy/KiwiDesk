@@ -122,7 +122,6 @@ final class DesktopKeyPress {
         guard (1...Self.lastNumber).contains(number) else {
             return .outOfRange
         }
-        guard heading(on: screen) != number else { return .pressed }
         guard let shortcut = read(Self.hotkeyID(number)) else {
             return .unavailable
         }
