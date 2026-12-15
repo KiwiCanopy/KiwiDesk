@@ -104,9 +104,10 @@ struct RaiseHandBackSeamTests {
         )
         let ask = try #require(body.range(of: "raiseHandsBack(to: focused)"))
         let focus = try #require(body.range(of: "focusWindow("))
-        let marked = try #require(body.range(of: "reasserting: true"))
         #expect(ask.lowerBound < focus.lowerBound)
-        #expect(focus.lowerBound < marked.lowerBound)
+        // The flag inside that call, not a later one.
+        let call = body[focus.upperBound...].prefix { $0 != ")" }
+        #expect(call.contains("reasserting: true"))
     }
 
     private func files(spelling needle: String) throws -> [String: Int] {

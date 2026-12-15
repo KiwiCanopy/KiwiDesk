@@ -1775,7 +1775,9 @@ editing here:
   through `noteCommandedFocus` or `noteNewerKey`'s report fallback,
   never a write to `anchorFocus` beside them, and a closing re-assert
   passes `reasserting`, which keeps a fresh moment (#3859,
-  `RaiseHandBackTests` ▸ `reassertKeepsTheMoment`). The moment holds
+  `RaiseHandBackTests` ▸ `reassertKeepsTheMoment`); any other focus
+  command restarts it, being a focus of its own, and a distrust's
+  re-assert takes `reassertOverReport`, which commands none. The moment holds
   the key stamp gate open as a live placement does
   (`KeyStampGateTests` ▸ `focusMomentHolds`, `RaiseHandBackTests` ▸
   `reportOpensTheGate`). The sequence's start splits the time: an app
