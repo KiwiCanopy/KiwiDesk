@@ -72,6 +72,11 @@ struct AccessibilityAccessTests {
         guard AccessibilityAccess.offersPerApp else { return }
         #expect(target.exported == target.fallback)
         #expect(everyApp.exported == everyApp.fallback)
+        let live = AccessibilityAccess.PublicConstant(
+            "kAXTrustedCheckTargetAllApplications",
+            fallback: "f"
+        )
+        #expect(live.value == "*")
     }
 
     /// An older macOS ignores the unknown option today; nothing
