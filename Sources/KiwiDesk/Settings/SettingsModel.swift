@@ -337,8 +337,8 @@ final class SettingsModel: ObservableObject {
         self.canDriveDesktops = core.canDriveDesktops
         // The search filter cannot reach the core, and the fact
         // is process-constant — mirror it once (#1145).
-        SettingsSearchIndex.canDriveDesktops =
-            core.canDriveDesktops
+        SettingsSearchIndex.canDriveDesktops = core.canDriveDesktops
+        SettingsSearchIndex.canSwitchDesktops = core.canSwitchDesktops
         self.macChecklistTicks = Self.storedTicks(in: preferences)
         self.appearance = AppearancePreference.read(from: preferences)
         self.settingsRoot = SettingsRootPreference.read(from: preferences)

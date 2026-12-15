@@ -152,6 +152,20 @@ extension KeybindingCatalog {
         var absent: Set<Int> = []
         /// Where each number lands now, with more than one screen.
         var landings: [Int: ScreenLabel] = [:]
+        /// The numbers a move is bound to, where KiwiDesk switches
+        /// Desktops but moves no window between them (#3931); nil
+        /// where it does both.
+        var boundMoves: Set<Int>?
+
+        /// What the move rows draw: every Desktop, else the bound
+        /// moves alone, dimmed.
+        var forMoves: DesktopOffer {
+            guard let boundMoves else { return self }
+            return DesktopOffer(
+                desktops: boundMoves.sorted(),
+                absent: boundMoves
+            )
+        }
 
         static let none = DesktopOffer()
     }
@@ -181,7 +195,8 @@ extension KeybindingCatalog {
     static func desktopOffer(
         live: [Int],
         bindings: [KeyBinding],
-        landings: [Int: ScreenLabel] = [:]
+        landings: [Int: ScreenLabel] = [:],
+        movable: Bool = true
     ) -> DesktopOffer {
         let bound = Set(
             bindings.filter(recordsDesktop)
@@ -191,7 +206,13 @@ extension KeybindingCatalog {
         return DesktopOffer(
             desktops: liveSet.union(bound).sorted(),
             absent: bound.subtracting(liveSet),
-            landings: landings
+            landings: landings,
+            boundMoves: movable
+                ? nil
+                : Set(
+                    bindings.filter(recordsDesktopMove)
+                        .compactMap { desktopNumber(from: $0.lua) }
+                )
         )
     }
 

@@ -56,7 +56,7 @@ extension KiwiCore {
         guard frontmostOwns(pid: window.pid) else {
             return .notFrontmost
         }
-        let reach = canDriveDesktops ? awayReach(bundleID: bundleID) : nil
+        let reach = canSwitchDesktops ? awayReach(bundleID: bundleID) : nil
         let ring = cycleRing(
             bundleID: bundleID,
             away: Set(reach?.windows.map(\.window.id) ?? [])

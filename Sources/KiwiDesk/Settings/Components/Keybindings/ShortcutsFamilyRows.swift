@@ -85,15 +85,15 @@ struct ShortcutsFamilyRows {
             )
         case .moveToDesktop:
             return KeybindingCatalog.moveToDesktopRows(
-                desktops.desktops,
-                absent: desktops.absent,
-                landings: desktops.landings
+                desktops.forMoves.desktops,
+                absent: desktops.forMoves.absent,
+                landings: desktops.forMoves.landings
             )
         case .moveToDesktopFollow:
             return KeybindingCatalog.moveToDesktopFollowRows(
-                desktops.desktops,
-                absent: desktops.absent,
-                landings: desktops.landings
+                desktops.forMoves.desktops,
+                absent: desktops.forMoves.absent,
+                landings: desktops.forMoves.landings
             )
         case .layoutCycle:
             return KeybindingCatalog.layoutCycleRows

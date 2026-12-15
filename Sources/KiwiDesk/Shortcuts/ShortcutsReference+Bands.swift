@@ -48,9 +48,9 @@ extension ShortcutsReferenceBuilder {
                 icons: spaceIcons
             )
             + KeybindingCatalog.moveToDesktop(
-                desktops.desktops,
-                absent: desktops.absent,
-                landings: desktops.landings
+                desktops.forMoves.desktops,
+                absent: desktops.forMoves.absent,
+                landings: desktops.forMoves.landings
             )
         let switchLayers =
             layerNames

@@ -13,6 +13,7 @@ enum ShortcutsReferenceBuilder {
         spaceIcons: [SpaceID: String],
         desktops: [Int],
         landings: [Int: ScreenLabel] = [:],
+        movesToDesktops: Bool = true,
         resizeStep: Int,
         layerNames: [String],
         layerIcons: [String: String] = [:],
@@ -62,7 +63,8 @@ enum ShortcutsReferenceBuilder {
         let offer = KeybindingCatalog.desktopOffer(
             live: desktops,
             bindings: layer.bindings,
-            landings: landings
+            landings: landings,
+            movable: movesToDesktops
         )
         let places = ShortcutFold.places(
             spaces: spaces,

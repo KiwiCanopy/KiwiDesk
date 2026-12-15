@@ -180,6 +180,52 @@ struct DesktopShortcutOfferTests {
             )
         }
     }
+
+    /// Where KiwiDesk switches Desktops and moves no window (#3931),
+    /// a move row is drawn only to show and clear a bound one.
+    @Test("with no moves, only bound move rows remain, dimmed")
+    func movesUnavailable() {
+        func offer(_ luas: [String]) -> KeybindingCatalog.DesktopOffer {
+            KeybindingCatalog.desktopOffer(
+                live: [1, 2],
+                bindings: luas.map {
+                    KeyBinding(
+                        combo: "ctrl+alt+cmd+5",
+                        lua: $0,
+                        kind: .navigation
+                    )
+                },
+                movable: false
+            )
+        }
+        func rows(
+            _ offer: KeybindingCatalog.DesktopOffer,
+            _ key: SettingKey
+        ) -> [String] {
+            let expander = ShortcutsFamilyRows(
+                spaces: ["1"],
+                icons: [:],
+                desktops: offer,
+                resizeStep: 42,
+                layerNames: [KeyLayer.defaultName],
+                currentLayer: KeyLayer.defaultName
+            )
+            return (expander.rows(for: key) ?? []).map(\.lua)
+        }
+        let plain = offer(["KiwiDesk.focus_desktop(1)"])
+        #expect(rows(plain, .shortcuts(.focusDesktop)).count == 2)
+        #expect(rows(plain, .shortcuts(.moveToDesktop)).isEmpty)
+        #expect(rows(plain, .shortcuts(.moveToDesktopFollow)).isEmpty)
+        let bound = offer(["KiwiDesk.move_to_desktop(2)"])
+        #expect(
+            rows(bound, .shortcuts(.moveToDesktop))
+                == ["KiwiDesk.move_to_desktop(2)"]
+        )
+        #expect(rows(bound, .shortcuts(.moveToDesktopFollow)).count == 1)
+        #expect(bound.forMoves.absent == [2])
+        #expect(bound.absent.isEmpty)
+    }
+
     private static let desktopFamilies: [SettingKey] = [
         .shortcuts(.focusDesktop),
         .shortcuts(.moveToDesktop),

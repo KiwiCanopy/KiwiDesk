@@ -1,0 +1,138 @@
+import CoreGraphics
+import Foundation
+
+/// Switches Desktops by pressing macOS's own "Switch to Desktop N"
+/// shortcut once (#3931) — the route where macOS refuses the Desktop
+/// bridge. macOS performs the whole switch, its slide included, so a
+/// caller hides no origin and owes no Desktop cue.
+///
+/// A shortcut the user left off is on only while its press is in
+/// flight; one the user turned on is never turned off.
+@MainActor
+final class DesktopKeyPress {
+    /// One "Switch to Desktop N" row of System Settings.
+    struct Shortcut: Equatable {
+        var isOn: Bool
+        var key: UInt16
+        var flags: UInt32
+
+        /// macOS's key code for a row with no key.
+        static let noKey: UInt16 = 0xFFFF
+    }
+
+    enum Outcome: Equatable {
+        case pressed
+        /// macOS has no shortcut for a Desktop past `lastNumber`.
+        case outOfRange
+        /// The user cleared the row's keys.
+        case noKeys
+        /// A call was refused, or the symbols are absent.
+        case unavailable
+    }
+
+    /// macOS names shortcuts for Desktops 1 to 16; the ids behind
+    /// Desktop 16's belong to other shortcuts.
+    static let lastNumber = 16
+
+    /// How long a press stays in flight. A switch arrived 271–332 ms
+    /// after its press (2026-12-15, macOS 27.3).
+    static let flight: TimeInterval = 0.5
+
+    /// Marks a posted event as KiwiDesk's, for the keyboard tap.
+    nonisolated static let eventTag: Int64 = 0x4B69_7769_4465_736B
+
+    var isAvailable: () -> Bool = { SkyLight.drivesSymbolicHotkeys }
+    var read: (Int32) -> Shortcut? = { id in
+        guard let isOn = SkyLight.symbolicHotkeyEnabled(id),
+            let chord = SkyLight.symbolicHotkeyChord(id)
+        else { return nil }
+        return Shortcut(isOn: isOn, key: chord.key, flags: chord.flags)
+    }
+    var setOn: (Int32, Bool) -> Bool = {
+        SkyLight.setSymbolicHotkey($0, enabled: $1)
+    }
+    var post: (Shortcut) -> Bool = { shortcut in
+        let events = DesktopKeyPress.events(for: shortcut)
+        events.forEach { $0.post(tap: .cghidEventTap) }
+        return !events.isEmpty
+    }
+    var after: (TimeInterval, @escaping @MainActor () -> Void) -> Void =
+        { delay, work in
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                MainActor.assumeIsolated { work() }
+            }
+        }
+
+    private var inFlight: Set<Int> = []
+    /// The shortcuts KiwiDesk turned on and owes turning off.
+    private var turnedOn: Set<Int> = []
+
+    /// Presses the shortcut of Desktop `number`, a Mission Control
+    /// number. A repeat while that press is in flight posts nothing:
+    /// a KiwiDesk shortcut on the same keys would answer its own
+    /// press.
+    func press(_ number: Int) -> Outcome {
+        guard isAvailable() else { return .unavailable }
+        guard (1...Self.lastNumber).contains(number) else {
+            return .outOfRange
+        }
+        guard !inFlight.contains(number) else { return .pressed }
+        let id = Self.hotkeyID(number)
+        guard let shortcut = read(id) else { return .unavailable }
+        guard shortcut.key != Shortcut.noKey else { return .noKeys }
+        if !shortcut.isOn {
+            guard setOn(id, true) else { return .unavailable }
+            turnedOn.insert(number)
+        }
+        inFlight.insert(number)
+        guard post(shortcut) else {
+            land(number)
+            return .unavailable
+        }
+        after(Self.flight) { [weak self] in self?.land(number) }
+        return .pressed
+    }
+
+    /// Ends every press at once, for a stop.
+    func landAll() {
+        inFlight.forEach(land)
+    }
+
+    private func land(_ number: Int) {
+        inFlight.remove(number)
+        guard turnedOn.remove(number) != nil else { return }
+        _ = setOn(Self.hotkeyID(number), false)
+    }
+
+    /// "Switch to Desktop 1" is symbolic hotkey 118.
+    static func hotkeyID(_ number: Int) -> Int32 {
+        Int32(117 + number)
+    }
+
+    /// Whether `event` is a press this type posted.
+    nonisolated static func posted(_ event: CGEvent) -> Bool {
+        event.getIntegerValueField(.eventSourceUserData) == eventTag
+    }
+
+    /// The key down and up of one press, empty where macOS makes no
+    /// event. A private source, so modifiers the user still holds
+    /// from their own shortcut do not join the press.
+    static func events(for shortcut: Shortcut) -> [CGEvent] {
+        let source = CGEventSource(stateID: .privateState)
+        let events = [true, false].compactMap {
+            CGEvent(
+                keyboardEventSource: source,
+                virtualKey: shortcut.key,
+                keyDown: $0
+            )
+        }
+        guard events.count == 2 else { return [] }
+        for event in events {
+            event.flags = CGEventFlags(
+                rawValue: UInt64(shortcut.flags & 0xFF_0000)
+            )
+            event.setIntegerValueField(.eventSourceUserData, value: eventTag)
+        }
+        return events
+    }
+}

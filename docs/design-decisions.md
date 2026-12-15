@@ -264,14 +264,33 @@ a versioned, `NSCoding`-encoded dispatch surface Apple built for
 cross-process use, reached through the same runtime resolution
 every other private path here uses.
 
-**When macOS closes the bridge, the Desktop verbs go with it.**
-macOS 27.3 rejects every bridged operation
+**When macOS closes the bridge, a move refuses and a switch
+presses macOS's own shortcut (owner ruling 2026-12-15).** macOS
+27.3 rejects every bridged operation
 ([#3931](https://github.com/KiwiCanopy/KiwiDesk/issues/3931)). The
 same operations can still be sent straight to the WindowServer,
 and that is no substitute: it moves only KiwiDesk's own windows,
 and a switch leaves the old Desktop's windows drawn over the new
 one. A verb that reports success and half-works is worse than one
-that refuses, so KiwiDesk refuses until the bridge answers again.
+that refuses, so a move refuses until the bridge answers again.
+
+A switch has a substitute that does the whole job. macOS lists a
+"Switch to Desktop N" shortcut for Desktops 1 to 16, off by
+default; KiwiDesk turns the one it needs on, presses its keys once
+and turns it off again. macOS then performs a real switch, however
+far away the Desktop is. This amends the ruling below that no
+keystroke is faked, whose reason was that the shortcuts may be
+changed or off: KiwiDesk reads the keys each time, and the user
+turns nothing on. What was weighed against it:
+
+- **`⌃→` pressed until the Desktop arrives** plays one slide per
+  Desktop on the way, six for a Desktop six away. Rejected.
+- **Asking the user to turn the shortcuts on** is setup for a
+  feature that worked before the update. Rejected.
+
+The cost is macOS's slide, about 0.3 s. Nothing is drawn over it:
+the Desktop plate exists because the bridge's switch is instant
+and shows nothing.
 
 Where a Desktop lives on another screen, the verbs act on THAT
 screen — `focus_desktop 3` switches the screen holding Desktop 3,
@@ -358,12 +377,13 @@ screen under the pointer, hover focus is made by the pointer, an
 unlock restores focus without moving it, and a held button is a
 gesture in progress.
 
-What that admission costs, accepted deliberately: **there is no
-fallback to write.** The public API for these operations does not
-exist, so where the bridge is absent the verbs refuse and say so
-— never a synthesized substitute (keystroke-faking Mission
-Control shortcuts, which depend on shortcuts the user may have
-changed or turned off). A capability that only the private
+What that admission costs, accepted deliberately: **a window
+move has no fallback.** The public API for it does not exist, so
+where the bridge is absent the move verbs refuse and say so —
+never a synthesized substitute. The Desktop switch is the one
+ruled exception (2026-12-15, above), because macOS's own shortcut
+performs all of it and KiwiDesk depends on no setting of the
+user's to press it. Any other capability that only the private
 surface can deliver is allowed to be absent; it is not allowed to
 be faked. `.claude/rules/os-private-apis.md` carries that as an
 obligation on the code.
@@ -15472,10 +15492,11 @@ nothing in search could reach. The disclosure IS the door, which
 is why it is a catalog declaration — that makes the offer itself
 a search result even though its rows can never be. Which also
 means the door must not be offered where it leads nowhere: on a
-Mac whose window-management bridge is absent the families draw
-nothing, so the two declarations are refused by the search index
-on that same capability, the way a bridge-gated census row
-already is.
+Mac that cannot switch Desktops the families draw nothing, and on
+one that switches but moves no window (#3931) the moves drawer
+draws nothing, so each declaration is refused by the search index
+on its own capability, the way a bridge-gated census row already
+is.
 
 The second instance (#1440, owner ruling 2026-09-14) is the
 Track shortcut families, a drawer in Move windows, and it

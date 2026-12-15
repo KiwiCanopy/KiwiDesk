@@ -42,6 +42,14 @@ enum SettingsSearchIndex {
         }
     }
 
+    /// Whether KiwiDesk can switch Desktops, mirrored the same way
+    /// (#3931).
+    static var canSwitchDesktops = false {
+        didSet {
+            if oldValue != canSwitchDesktops { cache = [:] }
+        }
+    }
+
     #if DEBUG
         /// Census rows `indexes` refuses on top of its own
         /// predicate — a test's door for refusing a labelled row
@@ -162,10 +170,20 @@ enum SettingsSearchIndex {
     /// here: `build()` claims it for that row whether or not the
     /// row is indexed.
     static var bridgeGatedControls: Set<String> {
-        [
-            SettingsCatalog.shortcuts.desktopsSection.id,
-            SettingsCatalog.shortcuts.desktopMoves.control.id,
-        ]
+        [SettingsCatalog.shortcuts.desktopMoves.control.id]
+    }
+
+    /// The same for a surface any Desktop switch draws, the bridge's
+    /// or macOS's shortcut's (#3931).
+    static var switchGatedControls: Set<String> {
+        [SettingsCatalog.shortcuts.desktopsSection.id]
+    }
+
+    /// Whether this Mac draws the catalog control `id`.
+    private static func offers(_ id: String) -> Bool {
+        if bridgeGatedControls.contains(id) { return canDriveDesktops }
+        if switchGatedControls.contains(id) { return canSwitchDesktops }
+        return true
     }
 
     /// Catalog controls no census row landed on, derived from the
@@ -177,12 +195,7 @@ enum SettingsSearchIndex {
         claimed: Set<String>
     ) -> [SettingsSearchIndexRow] {
         entries.filter { !claimed.contains($0.control.id) }
-            .filter {
-                canDriveDesktops
-                    || !bridgeGatedControls.contains(
-                        $0.control.id
-                    )
-            }
+            .filter { offers($0.control.id) }
             .map { entry in
                 var path = [destination.title]
                 if let surface =

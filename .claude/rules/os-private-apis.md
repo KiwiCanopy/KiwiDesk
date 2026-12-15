@@ -45,10 +45,11 @@ editing here:
   carve-out, which is not a loophole: where macOS exposes a
   capability ONLY through the private surface, there is no
   fallback to write, and the code **refuses** rather than
-  synthesizing a substitute (`KiwiCore+DesktopCommands.swift`
-  refuses when `canDriveDesktops` is false; faking Mission
-  Control keystrokes was the rejected substitute). Absent is
-  allowed; faked is not. `docs/design-decisions.md` ▸ *The
+  synthesizing a substitute (the Desktop moves refuse when
+  `canDriveDesktops` is false). Absent is allowed; faked is not.
+  The one ruled exception is the Desktop switch's press of macOS's
+  own shortcut (#3931, below); a second is a ruling of its own.
+  `docs/design-decisions.md` ▸ *The
   window-management bridge is not a SIP escape hatch* argues
   which private surfaces may be adopted at all.
 - Never disable SIP, and never ask the user to.
@@ -100,6 +101,20 @@ Every one of the following binds whoever touches them:
   fallback read must not make `isAvailable` true
   (`WMBridgeTests` ▸ `availabilityNeedsAnAnsweringDelegate`). Re-probe the
   foreign move and the hide on a later macOS before adopting it.
+- **Where the bridge refuses a switch, press macOS's own "Switch
+  to Desktop N" through the one `DesktopKeyPress`, never a key of
+  your own (#3931, owner 2026-12-15).** Ask `canSwitchDesktops`
+  before a switch and `canDriveDesktops` before a move, a carry or
+  a stamp: the second is the bridge alone. `switchDesktop` tries
+  the bridge first; on the key route it hides no origin, owes no
+  Desktop cue, and anything timed on the switch waits out macOS's
+  slide (271–332 ms measured on 27.3, 2026-12-15). Turn off only a
+  shortcut KiwiDesk turned on, and land every press at a stop, or
+  it stays on in the user's System Settings. Mark a posted event
+  with `DesktopKeyPress.eventTag`, which the keyboard tap passes
+  untouched (`DesktopKeyPressTests`, `DesktopKeySwitchTests`).
+  Both `makeTestCore` twins pin the press unavailable: a live one
+  switches the developer's Desktop.
 - **Performed is not applied.** An asynchronous operation
   returns void; a synchronous one returns a result object even
   when the WindowServer silently declined — edge reservation

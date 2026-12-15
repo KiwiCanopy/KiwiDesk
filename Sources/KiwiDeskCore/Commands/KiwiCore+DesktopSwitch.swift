@@ -80,12 +80,7 @@ extension KiwiCore {
                 target.space,
                 displayIdentifier: target.displayIdentifier
             )
-        else {
-            onLog("\(verb): the Desktop bridge is unavailable on this macOS")
-            return .refused(
-                .fail("the Desktop bridge is unavailable on this macOS")
-            )
-        }
+        else { return pressDesktopKeys(to: target, verb: verb) }
         // origin == space would mean isCurrent, which the guard
         // above already stood down on.
         if let origin = target.originSpace {
@@ -104,18 +99,55 @@ extension KiwiCore {
         return .switched
     }
 
+    /// The switch where the bridge refused (#3931): macOS's own
+    /// shortcut, pressed once. macOS swaps both Desktops and slides
+    /// itself, so nothing is hidden and no cue is owed; the sticky
+    /// carry needs the bridge, so no stamp is either.
+    private func pressDesktopKeys(
+        to target: DesktopTarget,
+        verb: String
+    ) -> DesktopSwitchOutcome {
+        let number = NativeSpaces.number(of: target.space, in: target.spaces)
+        let reason: String
+        switch number.map(desktopMemory.keyPress.press) {
+        case .pressed:
+            lastDesktopSwitch = Date()
+            scheduleDesktopSwitchVerify(
+                target,
+                verb: verb,
+                after: .milliseconds(1200)
+            )
+            return .switched
+        case .outOfRange:
+            reason =
+                "macOS has no shortcut for a Desktop past "
+                + "\(DesktopKeyPress.lastNumber)"
+        case .noKeys:
+            reason =
+                "Switch to Desktop \(number ?? 0) has no keys in System "
+                + "Settings > Keyboard > Keyboard Shortcuts > Mission "
+                + "Control"
+        case .unavailable, nil:
+            reason = "the Desktop bridge is unavailable on this macOS"
+        }
+        onLog("\(verb): \(reason)")
+        return .refused(.fail(reason))
+    }
+
     /// 600 ms: a wide margin over the ~120 ms a dispatched set
     /// needs before every pointer read answers the new space
     /// (device-measured 2026-08-26) — late enough that a landed
     /// switch can never read as dropped, early enough that the
-    /// log still sits beside the command in a capture.
+    /// log still sits beside the command in a capture. A pressed
+    /// shortcut waits longer, since macOS slides first.
     private func scheduleDesktopSwitchVerify(
         _ target: DesktopTarget,
-        verb: String
+        verb: String,
+        after delay: Duration = .milliseconds(600)
     ) {
         deferred.schedule(
             .desktopSwitchVerify,
-            after: .milliseconds(600)
+            after: delay
         ) { [weak self] in
             guard let self, self.eventLoop.isRunning else { return }
             self.verifyDesktopSwitch(to: target, verb: verb)
