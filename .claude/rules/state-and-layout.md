@@ -1753,6 +1753,26 @@ editing here:
   following it is the defect again (`DesktopYieldEchoTests` ▸
   `pickAfterTheLandingIsHonored`, `returnIsHonored`,
   `ownLandingKeepsTheEcho`, `laterRaiseEndsTheEcho`).
+  **A removal that leaves the active Space nothing to focus arms
+  `noteEmptiedSpace(closing:)`, behind the close-return's one
+  stand-down, and hands nothing over by itself (#3932).** The app
+  macOS brings forward behind it is no switch of the user's:
+  `consumeEmptiedSpaceReport` drops a report for a window no Space
+  shows, every one until the record ends, and yields to the desktop
+  once. A window shown on another screen or area keeps the key
+  (owner, 2026-12-16), and one made since the removal is an app
+  opening it. An honored report, a counted key write, a Desktop
+  switch or any press since the removal ends the record
+  (`EmptiedSpaceTests`). Ask "pressed since" through `userPressed`,
+  never `pressedForward(after:)`: a switch between windows of one app
+  brings no app forward, and the pick is spent before the record ends
+  (`EmptiedSpaceTests` ▸ `longHeldPressIsHonored`). A longer record
+  keeps the key stamp gate open with it (`gateStaysOpen`), or a ⌘Tab
+  inside it is dropped for good. On a ⌘Q the report comes first, so
+  the removal takes an honored one back, only for the closing app's
+  own window or once that app has exited: an app that closes a panel
+  as the user leaves it runs on (`EmptiedSpaceTests` ▸
+  `earlyReportIsTakenBack`, `leftAppTakesNothingBack`, `exitFirst`).
 - **A raise sequence's closing re-assert asks
   `raiseHandsBack(to:)` first, after its own staleness guards
   (#3847)**, so a focus the user took during the raises wins; a new
@@ -2024,8 +2044,9 @@ editing here:
   `stamp` or `noteDisplaced`, whose `onStamp` hook opens the gate
   and never reads or writes the ledger, since it runs inside the
   ledger's mutation, and the gate closes on the ledger's own
-  `liveFor()` and the raise hand-back's focus moment
-  (`anchorFocusLiveFor`, #3859; `KeyStampGateTests`). These
+  `liveFor()`, the raise hand-back's focus moment
+  (`anchorFocusLiveFor`, #3859; `KeyStampGateTests`) and the emptied
+  Space's record (`emptiedSpaceLiveFor`, #3932). These
   discriminators are FORGEABLE, unlike #465's ordering, and the
   trade is priced in `docs/accepted-limitations.md`. Its forget
   and rekey pair with the other ledgers' by hand, which review
@@ -2057,7 +2078,8 @@ editing here:
   (#3913), so a change to how it binds or spends a press, or to
   `pick`'s life, decides every reader of `pick`, and a new reader
   compares a press with its moment through `pressedForward(after:)`
-  rather than a comparison of its own. A
+  rather than a comparison of its own; `keyPressed(after:now:)` is
+  the emptied Space's alone, for a press no activation bound (#3932). A
   report the focus command already INTENDED is never bounced —
   `intended != id` is the consult's first clause
   — and `focusOwnWindow(number:)`, beside the arm, is the door a

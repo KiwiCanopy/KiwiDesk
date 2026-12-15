@@ -76,6 +76,8 @@ struct RaiseHandBackSeamTests {
                 Self.home: 2,
                 // A newer key named over an undone report (#3857).
                 "KiwiCore+RaiseHandBack+Restore.swift": 1,
+                // A report ahead of the close undone (#3932).
+                "EmptiedSpace.swift": 1,
             ]
         )
         #expect(

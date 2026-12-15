@@ -78,6 +78,13 @@ struct PressedActivation {
         return now.addingTimeInterval(-key.age)
     }
 
+    /// Whether a stamped key was pressed after `moment`, whatever it
+    /// brought forward (#3932); spends nothing.
+    func keyPressed(after moment: Date, now: Date) -> Bool {
+        guard let key = lastKeyPress() else { return false }
+        return now.addingTimeInterval(-key.age) > moment
+    }
+
     /// The press's pick, while `now` is inside the placement echo
     /// window after that press: a report of its app there answers
     /// the press, not a placement. Its pid is the one the

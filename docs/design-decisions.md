@@ -3043,6 +3043,32 @@ An invisible window of KiwiDesk's own, one for all or one per area,
 was ruled out: only one window can hold the keyboard, and a ⌘Tab back
 to the app the user left could go unnoticed.
 
+:::unreleased
+**Closing the last window of a Space keeps you there** (owner,
+2026-12-16, [#3932](https://github.com/KiwiCanopy/KiwiDesk/issues/3932)).
+When an app quits or hides with its last window, macOS brings another
+app forward by itself, and that app's window may sit on a hidden Space.
+Following it left the Space the user had only emptied. So for three
+seconds after such a close a focus report for a hidden window is
+dropped, and the desktop takes the keyboard. Any app's window counts,
+not only Finder's, and so does another window of the closing app. The
+three seconds cover the slowest case reported, 1.96 s after the close.
+
+KiwiDesk does not focus the desktop at the close itself. Until macOS
+acts, the closing app keeps the front and its menu bar, so ⌘N opens a
+new window there. A window still visible on another screen or area
+keeps the keyboard, as it does on a switch to an empty Space; the
+desktop taking it there would leave no window with the keyboard while
+one is in view.
+
+A click, a shortcut, ⌘Tab or Return after the close is the user's own
+switch and is followed. On a ⌘Q macOS names the next window a few
+hundredths of a second before KiwiDesk sees the closed one gone. That
+report is taken back at the close, but only where the app has really
+exited or the window is its own: an app that closes a panel because
+the user left it must not pull them back.
+:::
+
 ### Windows KiwiDesk moves on its own wait for your hand to rest (#804)
 
 **[Rationale]**

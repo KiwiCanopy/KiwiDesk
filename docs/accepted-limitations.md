@@ -894,3 +894,15 @@ choosing Finder with ⌘Tab still does nothing while Finder is in front.
 Where the desktop does not take the keyboard, KiwiDesk activates
 Finder instead, with the limits in the table above. Why:
 [design decisions](design-decisions.md#raise-echo-revert-state-only-and-a-click-is-provenance).
+
+:::unreleased
+Closing the last window of a Space keeps you there, whatever app macOS
+brings forward
+([#3932](https://github.com/KiwiCanopy/KiwiDesk/issues/3932)). You can
+still land on another Space where you press a shortcut or click between
+the close and macOS bringing that app forward, where it does so more
+than three seconds later, or where you hide the app with ⌘H instead of
+closing its window. The other way round, an app that a script or
+another program brings forward within those three seconds, without a
+press of yours, is not followed to its Space.
+:::

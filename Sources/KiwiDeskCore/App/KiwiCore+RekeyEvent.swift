@@ -39,9 +39,7 @@ extension KiwiCore {
         }
         raiseFlight?.rekey(old: old, new: new)
         raiseHandBack.rekey(old: old, new: new)
-        if desktopYield.handOver.owed?.window == old {
-            desktopYield.handOver.owed?.window = new
-        }
+        desktopYield.rekey(old: old, new: new)
         // The re-key releases the episode, so its debt goes too.
         retireDelayedClose(touching: [old, new], why: "re-keyed")
         // The move-intent latch is id-keyed bookkeeping too

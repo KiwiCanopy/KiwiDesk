@@ -18,6 +18,11 @@ extension KiwiCore {
             return
         }
         if consumeDesktopYieldEcho(id, effects: effects, now: now) { return }
+        // macOS falling back to a hidden window behind a close that
+        // emptied the Space (#3932).
+        if consumeEmptiedSpaceReport(id, effects: effects, now: now) {
+            return
+        }
         // A focus echo from our own z-order raise (#418/#425):
         // AX couples the raise with app activation, so raising a
         // float above the tiled plane, or a pile member during a
@@ -238,6 +243,7 @@ extension KiwiCore {
             noteNewerKey(id)
         }
         noteDesktopKeyPicked(id)
+        noteHonoredReport(id, effects)  // #3932
         let filedHere = payHiddenAppMove(focused: id)
         rememberHonoredFocus(id)
         // Ends a maximize, drawn by the one pass below (#2448).
