@@ -3,9 +3,9 @@ import KiwiDeskCore
 import SwiftUI
 
 /// "Checking for updates…" in the update window rather than
-/// Sparkle's panel (#1849): the header with a bar and one Cancel,
-/// replaced by the offer or the up-to-date answer. Escape and the
-/// close button cancel the check.
+/// Sparkle's panel (#1849): an alert with a bar and one Cancel,
+/// replaced by the offer or the up-to-date answer. Escape and ⌘W
+/// cancel the check.
 @MainActor
 final class UpdateCheckingWindowController: NSObject, NSWindowDelegate {
     private let cancel: () -> Void
@@ -55,65 +55,21 @@ final class UpdateCheckingWindowController: NSObject, NSWindowDelegate {
     }
 }
 
-/// The checking state's content: the update header with a bar
-/// where the version line will be, and Cancel.
+/// The checking state's content: the alert layout with a bar under
+/// the title, and Cancel.
 struct UpdateCheckingView: View {
     let cancel: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            UpdateAlertHeader(
-                title: L("update.window.checking", "Checking for updates…")
-            ) {
-                ProgressView()
-                    .progressViewStyle(.linear)
-            }
-            UpdateCheckingFooter(cancel: cancel)
-        }
-        .frame(width: UpdateWindowMetrics.alertWidth)
-        .updateWindowGround()
-    }
-}
-
-/// An alert-sized state's header (#1849, #3903): the app icon, the
-/// title, and what sits under it where the version line would be.
-struct UpdateAlertHeader<Below: View>: View {
-    let title: String
-    @ViewBuilder let below: () -> Below
-
-    var body: some View {
-        HStack(spacing: 16) {
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable()
-                .frame(width: 48, height: 48)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(title)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(SettingsTheme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                below()
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.top, 4)
-        .padding(.horizontal, UpdateWindowMetrics.inset)
-        .padding(.bottom, 22)
-    }
-}
-
-/// The checking window's footer: one Cancel.
-struct UpdateCheckingFooter: View {
-    let cancel: () -> Void
-
-    var body: some View {
-        HStack {
-            Spacer(minLength: 0)
+        UpdateAlertLayout(
+            title: L("update.window.checking", "Checking for updates…")
+        ) {
+            ProgressView()
+                .progressViewStyle(.linear)
+        } buttons: {
             Button(L("update.window.cancel", "Cancel"), action: cancel)
-                .settingsActionButton()
+                .buttonStyle(UpdateAlertButtonStyle(prominent: false))
                 .keyboardShortcut(.cancelAction)
         }
-        .updateFooterBar()
     }
 }

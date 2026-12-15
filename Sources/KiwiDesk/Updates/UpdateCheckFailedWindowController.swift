@@ -5,7 +5,7 @@ import SwiftUI
 /// The update window's answer to a user's check that failed before
 /// any update was offered (#3903): one plain line, OK and Try
 /// Again. Sparkle waits on the acknowledgement until it closes;
-/// Escape and the close button answer OK. Only a fetch failure
+/// Escape and ⌘W answer OK. Only a fetch failure
 /// names the connection; any other cause draws the headline alone.
 @MainActor
 final class UpdateCheckFailedWindowController: NSObject,
@@ -73,48 +73,37 @@ final class UpdateCheckFailedWindowController: NSObject,
     }
 }
 
-/// The failed check's content: the update header with the failure
-/// where the version line would be, then OK and Try Again.
+/// The failed check's content: the alert layout with the failure
+/// under the title, then Try Again and OK.
 struct UpdateCheckFailedView: View {
     let offline: Bool
     let ok: () -> Void
     let tryAgain: () -> Void
     @FocusState private var primaryFocused: Bool
 
+    /// Try Again on Return over OK on Escape, stacked the way a
+    /// macOS alert stacks them (#3937).
     var body: some View {
-        VStack(spacing: 0) {
-            UpdateAlertHeader(title: Self.title) {
-                if let detailText {
-                    Text(detailText)
-                        .font(.system(size: 13))
-                        .foregroundStyle(SettingsTheme.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        UpdateAlertLayout(title: Self.title) {
+            if let detailText {
+                Text(detailText)
+                    .font(.system(size: 13))
+                    .foregroundStyle(SettingsTheme.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            footer
-        }
-        .frame(width: UpdateWindowMetrics.alertWidth)
-        .updateWindowGround()
-        .onAppear { primaryFocused = true }
-    }
-
-    /// Later and Try Again's order on the offer's failed footer:
-    /// the acknowledgement on Escape, the retry on Return.
-    private var footer: some View {
-        HStack(spacing: 8) {
-            Spacer(minLength: 0)
-            Button(L("update.window.ok", "OK"), action: ok)
-                .settingsActionButton()
-                .keyboardShortcut(.cancelAction)
+        } buttons: {
             Button(
                 L("update.window.try_again", "Try Again"),
                 action: tryAgain
             )
-            .kiwiProminentButton()
+            .buttonStyle(UpdateAlertButtonStyle(prominent: true))
             .keyboardShortcut(.defaultAction)
             .focused($primaryFocused)
+            Button(L("update.window.ok", "OK"), action: ok)
+                .buttonStyle(UpdateAlertButtonStyle(prominent: false))
+                .keyboardShortcut(.cancelAction)
         }
-        .updateFooterBar()
+        .onAppear { primaryFocused = true }
     }
 
     /// The line under the headline: the connection only for a fetch

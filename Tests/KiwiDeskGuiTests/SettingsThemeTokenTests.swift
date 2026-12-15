@@ -292,9 +292,7 @@ struct SettingsThemeTokenTests {
     /// reds — which is the failure mode, a token nothing pins.
     @Test("the table covers every shipped token")
     func tableCoversEveryToken() throws {
-        let source = SourceScan.stripComments(
-            try String(contentsOf: themeFile, encoding: .utf8)
-        )
+        let source = try SettingsThemeSource.text(from: #filePath)
         let constructed = source.occurrences(of: "= token(")
         // A scan that matched nothing would pass having looked at
         // nothing (#635).
@@ -308,13 +306,6 @@ struct SettingsThemeTokenTests {
                 Comment(rawValue: "no token named \(pin.name)")
             )
         }
-    }
-
-    private var themeFile: URL {
-        SourceScan.repoRoot(from: #filePath)
-            .appendingPathComponent(
-                "Sources/KiwiDesk/Settings/SettingsTheme.swift"
-            )
     }
 
     /// The token's sRGB under one appearance, packed `0xRRGGBB`,

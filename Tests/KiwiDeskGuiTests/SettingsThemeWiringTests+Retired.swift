@@ -40,8 +40,7 @@ extension SettingsThemeWiringTests {
         ]
         var offenders: [String] = []
         var scanned = 0
-        for file in try chromeSources()
-        where file.lastPathComponent != declaration {
+        for file in try chromeSources() {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -65,6 +64,28 @@ extension SettingsThemeWiringTests {
                     + "(and Color.accentColor does not follow "
                     + "`.tint` either). Use the token."
             )
+        )
+    }
+
+    /// `token(light:dark:)` is open to the theme's own extension
+    /// files, so this holds what `private` held: no other file mints
+    /// a colour from hexes (#3937). It reads two spellings, the
+    /// qualified call and a declaration; a call through an alias of
+    /// the type is review's.
+    @Test("only the theme's files construct a token")
+    func tokensAreMintedInTheTheme() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk")
+        let call = /SettingsTheme\s*\.\s*token\s*\(|=\s*token\s*\(/
+        let minting = try SourceScan.swiftSources(under: root).filter {
+            try SourceScan.blankedSource(at: $0).contains(call)
+        }
+        let outside = minting.filter { !SettingsThemeSource.declares($0) }
+        // The theme's own file mints, or the needle went blind.
+        #expect(minting.count > outside.count)
+        #expect(
+            outside.isEmpty,
+            "tokens minted in \(outside.map(\.lastPathComponent))"
         )
     }
 }

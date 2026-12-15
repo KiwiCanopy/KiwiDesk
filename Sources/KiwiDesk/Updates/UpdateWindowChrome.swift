@@ -110,17 +110,25 @@ enum UpdateWindowChrome {
     }
 
     /// An alert-sized state (#1849, #3903): `root` measured once at
-    /// its own fitting height, under the title bar.
+    /// its own fitting height, with no title-bar button drawn
+    /// (#3937). Still `.closable`, so ⌘W reaches the delegate.
     static func alertWindow<Root: View>(root: Root) -> NSWindow {
         let probe = NSHostingView(
             rootView: LocaleScopedRoot { root }
                 .environmentObject(LocalizationManager.shared)
         )
-        return window(
-            root: root,
-            height: probe.fittingSize.height + UpdateWindowMetrics.titleBar,
+        // No title bar is drawn, so the content starts at the top.
+        let window = window(
+            root: root.ignoresSafeArea(.container, edges: .top),
+            height: probe.fittingSize.height,
             width: UpdateWindowMetrics.alertWidth
         )
+        for button in [
+            NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton,
+        ] {
+            window.standardWindowButton(button)?.isHidden = true
+        }
+        return window
     }
 
     /// The notes' natural height at the window's width, measured

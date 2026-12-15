@@ -96,7 +96,7 @@ struct UpdateCheckingTests {
         let (driver, log) = driver()
         check(driver, log)
         let window = try #require(driver.checking).makeWindow()
-        _ = window.delegate?.windowShouldClose?(window)
+        window.performClose(nil)
         #expect(log.cancelled == 1)
     }
 

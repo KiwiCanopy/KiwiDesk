@@ -106,9 +106,8 @@ struct UpdateCheckFailedTests {
         #expect(offline.detailText == UpdateCheckFailedView.detail)
         #expect(other.detailText == nil)
         // The body draws the line only when it is there: the two
-        // windows differ in pixels by it. Not by height, which the
-        // 48 pt icon holds when the title fits one line. The header
-        // draws the app icon, which needs the shared application.
+        // windows differ in pixels by it. The layout draws the app
+        // icon, which needs the shared application.
         _ = NSApplication.shared
         let drawn = try [offline, other].map { view in
             let renderer = ImageRenderer(content: view)
@@ -164,11 +163,11 @@ struct UpdateCheckFailedTests {
         #expect(log.checks == 0)
     }
 
-    @Test("the close button and Escape answer OK")
+    @Test("⌘W answers OK")
     func closeIsOK() throws {
         let (driver, log) = driver()
         let window = try failCheck(driver, log).makeWindow()
-        _ = window.delegate?.windowShouldClose?(window)
+        window.performClose(nil)
         #expect(log.acknowledged == 1)
         #expect(driver.current == nil)
         driver.updateCycleFinished()

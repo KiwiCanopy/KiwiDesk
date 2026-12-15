@@ -163,7 +163,7 @@ enum UpdateWindowMetrics {
     static let titleBar: CGFloat = 28
     /// An alert-sized state (#1849, #3903): a line and its buttons
     /// need none of the notes' width.
-    static let alertWidth: CGFloat = 400
+    static let alertWidth: CGFloat = 290
 
     /// The window opens at its content, between the ruled bounds.
     static func height(fitting: CGFloat) -> CGFloat {

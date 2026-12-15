@@ -171,6 +171,21 @@ extension SettingsThemeContrastTests {
         ),
     ]
 
+    /// An update alert's plain button, held down — its deepest fill
+    /// (#3937).
+    private static let alertButtons: [Pairing] = [
+        Pairing(
+            "ink on a pressed update-alert button on card",
+            SettingsTheme.ink,
+            on: SettingsTheme.card,
+            layers: UpdateAlertButtonStyle.fills(
+                prominent: false,
+                pressed: true,
+                hovered: true
+            )
+        )
+    ]
+
     private static func icon(
         _ inkName: String,
         _ ink: Color,
@@ -227,6 +242,7 @@ extension SettingsThemeContrastTests {
 
     static let chips: [Pairing] =
         segments + buttonChips + iconChips + triggerChips + choiceChips
+        + alertButtons
         + emptyLensChips
 
     /// The opacity of the retired `primary` track, which read as a

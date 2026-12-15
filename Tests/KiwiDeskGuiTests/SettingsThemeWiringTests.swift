@@ -17,7 +17,8 @@ import Testing
 /// neither list and reds.
 ///
 /// The needles are keyed on the USE site, not on the declaration
-/// (`SettingsTheme.swift` is excluded from every scan): a needle
+/// (`SettingsThemeSource.declares` names the files the use scans
+/// leave out): a needle
 /// satisfied by the `static let` line would be satisfied by a
 /// token nothing consumes, which is the exact defect.
 @Suite("Settings theme wiring")
@@ -69,6 +70,7 @@ struct SettingsThemeWiringTests {
         "hairlineSubtle": "GestureEntry.swift",
         "planeRing": "SettingsFooter.swift",
         "chipRest": "ButtonChipStyle.swift",
+        "alertButton": "UpdateAlertButtonStyle.swift",
         "chipMarked": "ButtonChipStyle.swift",
         "iconCellMarked": "IconCellStyle.swift",
         "chipHover": "ButtonChipStyle.swift",
@@ -118,16 +120,6 @@ struct SettingsThemeWiringTests {
     func chromeSources() throws -> [URL] {
         try ChromeScanRoots.sources(from: #filePath)
     }
-
-    /// The declaration itself, which every scan excludes and
-    /// the completeness arm reads instead.
-    private var declarationFile: URL {
-        SourceScan.repoRoot(from: #filePath)
-            .appendingPathComponent("Sources/KiwiDesk/Settings")
-            .appendingPathComponent(declaration)
-    }
-
-    let declaration = "SettingsTheme.swift"
 
     @Test("every wired token is drawn by the file that claims it")
     func wiredTokensAreDrawn() throws {
@@ -184,7 +176,7 @@ struct SettingsThemeWiringTests {
         var drawn: [String] = []
         var scanned = 0
         for file in try chromeSources()
-        where file.lastPathComponent != declaration {
+        where file.lastPathComponent != "SettingsTheme.swift" {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -224,12 +216,7 @@ struct SettingsThemeWiringTests {
     /// to exactly one of them.
     @Test("the two lists cover every declared token")
     func listsCoverEveryToken() throws {
-        let source = SourceScan.stripComments(
-            try String(
-                contentsOf: declarationFile,
-                encoding: .utf8
-            )
-        )
+        let source = try SettingsThemeSource.text(from: #filePath)
         var declared: Set<String> = []
         for line in source.split(separator: "\n") {
             guard
