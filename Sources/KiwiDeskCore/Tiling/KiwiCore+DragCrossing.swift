@@ -151,6 +151,14 @@ extension KiwiCore {
         emitSpaceChange()
     }
 
+    /// The key a live crossing took the focus off, for whichever
+    /// focus command ends the gesture; nil once a newer focus moved
+    /// the key on, or with no crossing (#3850).
+    func keyLeftByCrossing(_ id: WindowID) -> WindowID? {
+        guard state.workspaces.lastFocused == id else { return nil }
+        return dragCrossing.keyLeft(id)
+    }
+
     /// Abnormal drag end (window closed / rekeyed mid-drag) after
     /// a live crossing: puts the membership back where the gesture
     /// started, at its old index. A drop back on the origin

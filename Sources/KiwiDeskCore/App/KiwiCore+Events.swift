@@ -154,7 +154,7 @@ extension KiwiCore {
             payReturningFocus(arrived: window.id, effects: effects)
             // #1875: Move here's focus, a plain one, into the Space
             // the window was moved into.
-            payMoveHereFocus(arrived: window.id)
+            payMoveHereFocus(arrived: window.id, effects: effects)
             // #1599: a launch follows its window into the Space
             // its app rule chose — claimed here, switched after
             // the arrival retile below has filed the window.

@@ -95,7 +95,7 @@ extension KiwiCore {
         // Whether this gesture live-crossed placements (#504);
         // ends the crossing bookkeeping either way. A crossed
         // gesture is a MOVE for the resize gate below.
-        let keyLeft = dragCrossing.keyLeft(id)  // #3850
+        let keyLeft = keyLeftByCrossing(id)
         let crossed = dragCrossing.endGesture(id)
         // For the crossed drop's #463 settle below — captured
         // before the retile/focus can change it, mirroring the
@@ -212,7 +212,12 @@ extension KiwiCore {
         // gesture ending on another display is always a move, never
         // a resize. Same-display drops fall through (relocate
         // returns false when the destination is the origin space).
-        if relocateAcrossDisplay(id, onto: target, from: space) {
+        if relocateAcrossDisplay(
+            id,
+            onto: target,
+            from: space,
+            keyLeft: keyLeft
+        ) {
             return
         }
         // A same-display gesture that started maximized measured
@@ -289,7 +294,7 @@ extension KiwiCore {
         // dragged traveler already returned early above.)
         if let target, refuseSwapOntoTraveler(target, in: space) {
             retile()
-            focusWindow(id, warp: false)
+            focusWindow(id, warp: false, leaving: keyLeft)
             return
         }
 

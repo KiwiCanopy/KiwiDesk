@@ -133,6 +133,9 @@ public final class DragCrossingCoordinator {
     /// Retargets gesture bookkeeping across native-tab rekeys (#308).
     func rekey(old: WindowID, new: WindowID) {
         cancelPending(for: old)
+        for (id, gesture) in gestures where gesture.keyLeft == old {
+            gestures[id]?.keyLeft = new
+        }
         guard let gesture = gestures.removeValue(forKey: old)
         else { return }
         gestures[new] = gesture

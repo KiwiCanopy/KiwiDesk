@@ -1620,11 +1620,13 @@ editing here:
   door adds no raise of its own (`hoverPaysTheAreaLeft`); one that
   moved `lastFocused` ahead of its focus command hands `focusWindow`
   the window it left as `leaving` (`moveIntoAShownAreaLifts`), read
-  before the filing that moves it — Gather, a cross-area drop, a
-  late Move here — and, where the write and the focus are a turn
-  apart as a live crossing's are, carried to the focus on the
-  gesture (#3850, `ShownAreaRaiseSequenceTests` ▸
-  `gatherOneWindowLifts`, `liveCrossingDropLifts`);
+  before the first write that moves it, an arrival fold's focus
+  grant included (#3850, `ShownAreaRaiseSequenceTests` ▸
+  `gatherOneWindowLifts`, `lateMoveHereLifts`); where a drag's
+  crossing writes a turn ahead of the drop, the gesture carries the
+  key to every focus command that can end it
+  (`keyLeftByCrossing`, `ShownAreaRaiseSequenceTests` ▸
+  `crossedDropElsewhereLifts`, `crossedDropOnATravelerLifts`);
   a move that empties the active Space yields to the desktop and
   lifts nothing, so that float waits for the next focus. Where
   the focus moved ahead of the raise, the shown passes name it as
