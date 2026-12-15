@@ -1,11 +1,11 @@
 # Vendored: sketchybar-app-font
 
 - Upstream: https://github.com/kvndrsslr/sketchybar-app-font
-- Release: v3.0.43
-- Vendored: 2026-12-07
+- Release: v3.0.50
+- Vendored: 2026-12-15
 - License: CC0-1.0 (see upstream)
 - SHA-256:
-  - a63d1d7aabace2a0e19d54bf501da006302169c90a3c6f46de1ad5736eefe443  sketchybar-app-font.ttf
+  - 3974dc46c8d999fbc6993234ef920defbdd06bd99fdf531af09af3460ebe11d2  sketchybar-app-font.ttf
 
 Snapshot of the release asset `sketchybar-app-font.ttf`; the
 app name table is read from its `meta` table (`APPM`). Do not
