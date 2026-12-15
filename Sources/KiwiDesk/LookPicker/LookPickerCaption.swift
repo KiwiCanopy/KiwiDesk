@@ -20,7 +20,6 @@ struct LookPickerCaption: View {
                     if let entry = model.selected {
                         Text(LookPickerText.subtitle(entry, worn: worn))
                             .font(.system(size: 15, weight: .medium))
-                            .opacity(0.75)
                             .accessibilityHidden(true)
                     }
                 }
@@ -35,12 +34,19 @@ struct LookPickerCaption: View {
                 )
             )
             .font(.system(size: 15, weight: .medium))
-            .opacity(0.8)
             .padding(.top, 6)
             .accessibilityHidden(true)
         }
-        .foregroundStyle(SettingsTheme.plateInk)
-        .shadow(color: SettingsTheme.visionVeil.opacity(0.7), radius: 14, y: 2)
+        .foregroundStyle(
+            onLight ? SettingsTheme.lookGround : SettingsTheme.plateInk
+        )
+        .shadow(
+            color: onLight
+                ? SettingsTheme.lookWindow.opacity(0.9)
+                : SettingsTheme.visionVeil.opacity(0.7),
+            radius: 14,
+            y: onLight ? 0 : 2
+        )
         .frame(width: geometry.screen.width)
         .offset(y: geometry.nameTop)
     }
@@ -55,6 +61,8 @@ struct LookPickerCaption: View {
             )
         )
     }
+
+    private var onLight: Bool { model.selected?.standsOnLight == true }
 
     private var worn: Bool { model.selection == model.wornIndex }
 

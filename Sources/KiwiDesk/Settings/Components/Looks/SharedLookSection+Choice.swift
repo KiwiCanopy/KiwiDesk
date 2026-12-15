@@ -51,10 +51,14 @@ extension SharedLookSection {
 
     private func request(for profile: String) -> LookShareRequest {
         let draft = model.config.settings
+        let shared = model.core.sharedLook?.worn(over: draft) ?? draft
+        let bundled = model.core.bundledLooks
         return LookShareRequest(
             profile: profile,
             own: draft,
-            shared: model.core.sharedLook?.worn(over: draft) ?? draft,
+            shared: shared,
+            ownPattern: LookPattern(wornBy: draft, among: bundled),
+            sharedPattern: LookPattern(wornBy: shared, among: bundled),
             spaceLabels: BarsPanelPreview.spaceLabels(of: model.config),
             users: model.sharedLookUsers(besides: profile),
             savedAs: model.userLooks.first { $0.isApplied(to: draft) }?

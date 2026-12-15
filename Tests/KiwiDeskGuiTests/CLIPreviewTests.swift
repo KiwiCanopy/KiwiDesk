@@ -21,14 +21,14 @@ struct CLIPreviewTests {
         #expect(Self.pixels(near: (0x56, 0x4A, 0xB6), in: amber) == 0)
     }
 
-    /// The ground is the look's own shelf colour a step darker
-    /// over `SettingsTheme.lookGround` (#1740): 0x2E5A88 at 85 %
-    /// over 0x0D0D12, read in a corner the focus haze misses. The
-    /// retired neutral plate, `sunken`, draws nowhere.
+    /// The ground is the look's own shelf colour sinking toward
+    /// `SettingsTheme.lookGround` (#3927): 0x2E5A88 halfway down that
+    /// slope, read in the corner both lights miss. The retired
+    /// neutral plate, `sunken`, draws nowhere.
     @Test("the ground is the look's own shelf colour")
     func groundIsTheShelf() throws {
         let image = try drawn(focused: "#564AB6", fill: "#2E5A88")
-        #expect(Self.pixels(near: (0x29, 0x4E, 0x76), in: image) > 500)
+        #expect(Self.pixels(near: (0x27, 0x49, 0x6D), in: image) > 500)
         #expect(Self.pixels(near: (0x23, 0x2B, 0x26), in: image) == 0)
     }
 

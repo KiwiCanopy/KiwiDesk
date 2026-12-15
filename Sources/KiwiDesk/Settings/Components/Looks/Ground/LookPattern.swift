@@ -1,0 +1,100 @@
+import KiwiDeskCore
+import SwiftUI
+
+/// The drawn ground of a shipped look (#3927): one pattern each,
+/// showing what the look is like. Decoration only: nothing on it
+/// carries meaning, and its colours are the look's own.
+enum LookPattern: String, CaseIterable {
+    case glass = "Glass"
+    case taskbar = "Taskbar"
+    case classic = "Classic"
+    case tiler = "Tiler"
+    case pill = "Pill"
+    case sakura = "Sakura"
+
+    /// A bundled look's pattern. Ask only for a look taken from the
+    /// bundled ones: a hand-edited library may hold a saved look of
+    /// the same name.
+    init?(bundled look: ShelfLook) {
+        self.init(rawValue: look.name)
+    }
+
+    /// The pattern of the bundled look `settings` wears unchanged.
+    init?(wornBy settings: TilingSettings, among bundled: [ShelfLook]) {
+        guard let look = bundled.first(where: { $0.isApplied(to: settings) })
+        else { return nil }
+        self.init(bundled: look)
+    }
+
+    /// Whether the pattern stands on a light ground, so what lies
+    /// over it takes dark ink (Classic, owner 2026-12-15).
+    var isLight: Bool { self == .classic }
+
+    /// The pattern's own ground with nothing drawn on it.
+    func quiet(_ inks: LookGroundInks) -> String {
+        switch self {
+        case .classic: inks.day
+        case .sakura: inks.litHex(0.28)
+        case .taskbar: inks.litHex(0.18)
+        case .glass: inks.litHex(0.16)
+        case .tiler, .pill: inks.base
+        }
+    }
+
+    func draw(with pen: LookPatternPen) {
+        switch self {
+        case .glass: pen.glass()
+        case .taskbar: pen.taskbar()
+        case .classic: pen.classic()
+        case .tiler: pen.tiler()
+        case .pill: pen.pill()
+        case .sakura: pen.sakura()
+        }
+    }
+}
+
+extension LookPattern {
+    /// The pattern's ground without its drawing, where that is not
+    /// the plain light.
+    func plain(with pen: LookPatternPen) {
+        if self == .classic { pen.daylight() }
+    }
+}
+
+/// What a pattern draws with: the canvas, its size and the look's
+/// inks. Each pattern is an extension in its own file.
+struct LookPatternPen {
+    let context: GraphicsContext
+    let size: CGSize
+    let inks: LookGroundInks
+
+    var w: CGFloat { size.width }
+    var h: CGFloat { size.height }
+    /// The patterns' one unit: a hundredth of the height, so a tile
+    /// and a full screen draw the same picture, less on a portrait
+    /// screen, where the width bounds it.
+    var u: CGFloat { min(size.height, size.width * 0.9) / 100 }
+
+    var accent: Color { Color(kiwiHex: inks.accent) }
+    var second: Color { Color(kiwiHex: inks.second) }
+
+    func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+        CGPoint(x: x * w, y: y * h)
+    }
+}
+
+/// A fixed sequence, so a pattern draws the same picture every time
+/// (`LookGroundTests` ▸ `patternsDraw`).
+struct LookPatternDice {
+    private var state: UInt64
+
+    init(_ seed: UInt64) { state = seed }
+
+    mutating func roll(_ range: ClosedRange<Double>) -> Double {
+        state = state &* 6_364_136_223_846_793_005
+        state = state &+ 1_442_695_040_888_963_407
+        let unit = Double(state >> 33) / Double(UInt64(1) << 31)
+        let span = range.upperBound - range.lowerBound
+        return range.lowerBound + unit * span
+    }
+}

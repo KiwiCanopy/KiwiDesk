@@ -193,14 +193,19 @@ struct HomeCardBarsTile: View {
         ).first?.edge.isHorizontal ?? false
     }
 
+    /// The desk lies beneath every bar, as on the screen, so a
+    /// window's shadow never washes over one.
+    private static let underTheBars: Double = -1
+
     private var columnsOuter: some View {
         HStack(spacing: 3) {
             columnBars(.left)
             VStack(spacing: 3) {
                 rowBars(.top)
-                well
+                well.zIndex(Self.underTheBars)
                 rowBars(.bottom)
             }
+            .zIndex(Self.underTheBars)
             columnBars(.right)
         }
     }
@@ -210,9 +215,10 @@ struct HomeCardBarsTile: View {
             rowBars(.top)
             HStack(spacing: 3) {
                 columnBars(.left)
-                well
+                well.zIndex(Self.underTheBars)
                 columnBars(.right)
             }
+            .zIndex(Self.underTheBars)
             rowBars(.bottom)
         }
     }

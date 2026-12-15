@@ -23673,18 +23673,79 @@ tour, Glass's included (`LookDescriptionsTests`).
 **[Principle] A look's picture is a desk in the look, on the
 look's own ground (#1740, owner 2026-10-30).** The look tile,
 Simple's Look line, the tour and the gallery's `preview.png` draw
-one picture, `LookPlate`. Its ground is the look's own shelf colour
-darkened, with a faint haze of its focus colour, not the fixed
-plate a profile card or a Simple Space card sits on: a look is
-chosen by its mood, which a neutral plate hides, and the ground is
-the look's own colour, so it teaches nothing the look does not set
-(#702). Two things on it no look sets: the windows carry
-placeholder lines, and the App Bar shows Finder, Safari and Mail —
-their own icons, or their App Font glyphs for a look drawing
-symbols — because a desk of blank boxes reads as nobody's Mac. The
-icons are the drawing Mac's, so a gallery PNG can differ with its
-macOS version. Only the gallery picture stands the pocket; a tile
-has no room for it.
+one picture, `LookPlate`. Its ground is drawn from the look's own
+colours (how: the next entry), not the fixed plate a profile card
+or a Simple Space card sits on: a look is chosen by its mood, which
+a neutral plate hides. Two things on its desk no look sets: the
+windows carry placeholder lines, and the App Bar shows Finder,
+Safari and Mail — their own icons, or their App Font glyphs for a
+look drawing symbols — because a desk of blank boxes reads as
+nobody's Mac. The icons are the drawing Mac's, so a gallery PNG can
+differ with its macOS version. Only the gallery picture stands the
+pocket; a tile has no room for it.
+
+:::unreleased
+**[Principle] A shipped look draws a background of its own; every
+other look draws a light (#3927, owner 2026-12-15, replacing #1740's
+darkened shelf colour with a faint haze).** On that ground the shelf
+sank into its own colour, and Taskbar and Sakura, whose palettes
+share a shelf colour, stood on the same grey. Nothing behind the
+windows said what a look was like.
+
+- **Shipped looks** each draw a pattern in code (`LookPattern`),
+  made from the look's name or what it refers to
+  (`LookDescriptions`): folded glass for Glass, light trails running
+  along the bar for Taskbar, pale layered discs for Classic, a
+  screen halved into panes for Tiler, floating capsules for Pill, a
+  branch in blossom for Sakura.
+- **Every other look** draws one light in its focus colour from the
+  top left and a weaker one at the lower right, unless it carries a
+  wallpaper, which is then its ground (#3478). A pattern is authored
+  for its look, so a saved look has none, even one saved from a
+  shipped look, and neither has a file drawn by `kiwidesk preview`.
+  The Shared look prompt draws settings, so it takes the pattern of
+  the shipped look they wear unchanged. Choosing a built-in pattern
+  for a saved look is open for later.
+- **No picture ships and wearing a shipped look sets no wallpaper,**
+  since KiwiDesk cannot bring back the one it replaces. The user's
+  own wallpaper stays out of the previews: to read it can raise a
+  macOS permission prompt, and every tile would look alike.
+
+A background is decoration: nothing on it carries meaning, and its
+colours derive from the look, so a palette change reaches it and
+#702 holds. The windows stand smaller than the look's gaps alone
+would place them, so the background shows, and the side windows are
+darkened glass, or paler paper on Classic's light ground, so the
+focused one stands out by lightness and not by hue. The bars' fill
+draws nearly opaque, since a picture cannot blur what lies behind it
+as the live shelf does.
+
+**Classic is light, the others dark to middling.** #3494 kept a
+light shelf's ground dark so the light bar stands out. That still
+holds for a saved look, whose ground is computed; Classic's is
+drawn, with blue behind the bar. Square pixels were drawn for it
+first, as early Macs shaded, and refused: at full screen they read
+as a picture of poor quality (owner, 2026-12-15).
+
+**The ground gives way to the focus ring, at 3:1**
+(`LookGroundTests` ▸ `ringReadsOnTheGround`): on a look's picture it
+fades to a quiet tone round the focused window. The test reads the
+pixels drawn above and below that window for each shipped look and
+for a saved look in each bundled palette; a look with colours of its
+own can still fall short where its focus colour sits close to its
+shelf colour. The ring's own glow is no part of the measure, since
+it is the ring's colour by design. Two pictures stand outside the
+promise: one on a look's own wallpaper, which draws as it is, and
+the picker's card, whose windows stand where the desk's do, under a
+weaker light.
+
+**In the look picker the pattern fills the screen and the card stays
+plain** (owner, 2026-12-15): it draws the light alone, or Classic's
+light ground without its discs. Drawn in both, the card's copy
+repeats the one around it and competes with the windows the card is
+there to show; and the card shows the desk ↩ gives, which a shipped
+look leaves on the user's own wallpaper.
+:::
 
 **[Principle] The look picker's card is my desk wearing the look
 (#3719, owner 2026-11-29, amending #3038's 2026-11-23 "Card

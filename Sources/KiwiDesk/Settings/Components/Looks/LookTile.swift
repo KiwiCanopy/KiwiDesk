@@ -9,6 +9,8 @@ import SwiftUI
 struct LookTile: View {
     @ObservedObject var model: SettingsModel
     let look: ShelfLook
+    /// A bundled look's drawn ground (#3927); nil for My looks.
+    let pattern: LookPattern?
     /// Drawn under the name; nil draws the name alone.
     let caption: String?
     /// Caption room reserved, so a line of tiles ends level; nil
@@ -54,6 +56,7 @@ struct LookTile: View {
                     LookPlate(
                         settings: preview,
                         spaceLabels: spaceLabels,
+                        pattern: pattern,
                         picture: picture
                     )
                     if dropping { LookWallpaperDropCue() }

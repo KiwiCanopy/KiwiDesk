@@ -56,7 +56,7 @@ struct SettingsThemeWiringTests {
         "lightAccent": "SchematicPalette.swift",
         "keyGlyph": "KeyboardBoard.swift",
         "visionVeil": "KiwiVisionScene.swift",
-        "lookGround": "LookGround.swift",
+        "lookGround": "LookCardScene.swift",
         "lookWindow": "LookPlate+Desk.swift",
         "dropBody": "LookPickerDropView+Paint.swift",
         "dropEdge": "LookPickerDropView+Paint.swift",

@@ -66,6 +66,7 @@ struct LooksShelf: View {
                 ForEach(model.core.bundledLooks, id: \.name) { look in
                     card(
                         look,
+                        pattern: LookPattern(bundled: look),
                         caption: LookDescriptions.caption(for: look.name)
                     )
                 }
@@ -95,6 +96,7 @@ struct LooksShelf: View {
                 ForEach(model.userLooks, id: \.name) { look in
                     card(
                         look,
+                        pattern: nil,
                         caption: look.author.map(LookTile.byline),
                         captionLines: userCaptionLines,
                         badge: AnyView(wallpaperBadge(look)),
@@ -146,6 +148,7 @@ struct LooksShelf: View {
 
     private func card(
         _ look: ShelfLook,
+        pattern: LookPattern?,
         caption: String?,
         captionLines: Int? = nil,
         badge: AnyView? = nil,
@@ -154,6 +157,7 @@ struct LooksShelf: View {
         LookTile(
             model: model,
             look: look,
+            pattern: pattern,
             caption: caption,
             captionLines: captionLines,
             badge: badge,

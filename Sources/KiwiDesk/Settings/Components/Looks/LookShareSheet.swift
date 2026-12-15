@@ -9,6 +9,9 @@ struct LookShareRequest: Identifiable {
     /// The draft as it is, and the draft wearing the shared look.
     let own: TilingSettings
     let shared: TilingSettings
+    /// The drawn ground of each, where it is a bundled look.
+    let ownPattern: LookPattern?
+    let sharedPattern: LookPattern?
     let spaceLabels: [SpaceGlyph]
     /// The other profiles wearing the shared look.
     let users: [String]
@@ -79,6 +82,7 @@ struct LookShareSheet: View {
         HStack(alignment: .top, spacing: 12) {
             picture(
                 request.own,
+                pattern: request.ownPattern,
                 caption: L(
                     "looks.reach.prompt.own_picture",
                     "This profile's look"
@@ -86,6 +90,7 @@ struct LookShareSheet: View {
             )
             picture(
                 request.shared,
+                pattern: request.sharedPattern,
                 caption: L(
                     "looks.reach.prompt.shared_picture",
                     "Shared look"
@@ -97,10 +102,15 @@ struct LookShareSheet: View {
 
     private func picture(
         _ settings: TilingSettings,
+        pattern: LookPattern?,
         caption: String
     ) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            LookPlate(settings: settings, spaceLabels: request.spaceLabels)
+            LookPlate(
+                settings: settings,
+                spaceLabels: request.spaceLabels,
+                pattern: pattern
+            )
             Text(caption)
                 .font(.caption)
                 .foregroundStyle(SettingsTheme.ink2)

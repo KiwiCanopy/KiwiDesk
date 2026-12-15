@@ -92,21 +92,54 @@ struct LookPickerBackdropLayer: View {
         ZStack {
             LookGround(
                 settings: entry?.painted(over: settings) ?? settings,
-                reach: geometry.screen.height * 2,
+                pattern: entry?.pattern,
                 stage: .backdrop
             )
-            RadialGradient(
-                colors: [
-                    .clear,
-                    SettingsTheme.visionVeil.opacity(Self.vignette),
-                ],
-                center: .center,
-                startRadius: geometry.screen.width * 0.2,
-                endRadius: geometry.screen.width * 0.6
-            )
+            // Both would only grey a light ground.
+            if !onLight {
+                vignette
+                captionShade
+            }
         }
     }
 
+    private var vignette: some View {
+        RadialGradient(
+            colors: [
+                .clear,
+                SettingsTheme.visionVeil.opacity(Self.vignetteShare),
+            ],
+            center: .center,
+            startRadius: geometry.screen.width * 0.2,
+            endRadius: geometry.screen.width * 0.6
+        )
+    }
+
+    private var onLight: Bool { entry?.standsOnLight == true }
+
+    /// A soft shade where the caption stands, so its small lines
+    /// read over any pattern.
+    private var captionShade: some View {
+        EllipticalGradient(
+            stops: [
+                .init(
+                    color: SettingsTheme.visionVeil.opacity(Self.captionShare),
+                    location: 0
+                ),
+                .init(
+                    color: SettingsTheme.visionVeil
+                        .opacity(Self.captionShare * 0.8),
+                    location: 0.5
+                ),
+                .init(color: .clear, location: 1),
+            ]
+        )
+        .frame(width: geometry.screen.width * 0.6, height: 260)
+        .position(x: geometry.screen.width / 2, y: geometry.nameTop + 52)
+    }
+
+    /// The caption's shade at its middle.
+    static let captionShare = 0.34
     /// The vignette's darkest share at the screen's edge.
-    static let vignette = 0.25
+    static let vignetteShare = 0.25
 }

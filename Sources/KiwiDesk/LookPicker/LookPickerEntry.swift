@@ -35,6 +35,15 @@ struct LookPickerEntry: Identifiable, Equatable {
             + saved.map { LookPickerEntry(look: $0, kind: .saved) }
     }
 
+    /// A bundled look's drawn ground; the rest take the light.
+    var pattern: LookPattern? {
+        kind == .bundled ? LookPattern(bundled: look) : nil
+    }
+
+    /// Whether the backdrop is light, so what stands over it takes
+    /// dark ink.
+    var standsOnLight: Bool { pattern?.isLight == true }
+
     /// `settings` with this card's look on: what ↩ gives. The
     /// Current card is the settings themselves.
     func painted(over settings: TilingSettings) -> TilingSettings {
