@@ -153,11 +153,12 @@ struct LookChangeEventTests {
         #expect(heard.events.map { $0["name"] } == [.string(look.name)])
     }
 
-    /// A launch on the shipped defaults writes no setting, so only
-    /// `loadConfig`'s own line announces it.
+    /// A launch that writes no setting is announced by `loadConfig`'s
+    /// own line alone, so the settings hook is cut here.
     @Test("a launch announces once, an unchanged reload nothing")
     func launchAndReload() async throws {
         let core = makeTestCore()
+        core.tiler.onSettingsMoved = nil
         core.deferred.cancel(.lookSettle)
         core.announcedLook = nil
         let heard = listen(core)
