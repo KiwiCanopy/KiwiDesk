@@ -2907,6 +2907,20 @@ this still loses are in the
 [accepted limitations](accepted-limitations.md).
 
 :::unreleased
+The raises can begin some 70 ms after the focus that schedules them,
+and a ⌘Tab in between to an app slow to report would read as in front
+since they began. So an app already in front as the raises began is a
+switch where a key press or click after a focus under a second old
+brought it forward, read from the press the placement bounce reads
+(#3914). It is read as the raises begin, so a long sequence does not
+outlast it, and the sequence's own closing re-assert does not restart
+the focus's moment. With no such press, an app in front since the
+raises began is still not a switch: one that takes the focus by
+itself, a late landing of KiwiDesk's own, or macOS's pick after an
+app's last window goes (#3859).
+:::
+
+:::unreleased
 The same question binds every focus KiwiDesk puts back, not only a
 sequence's closing re-assert
 ([#3857](https://github.com/KiwiCanopy/KiwiDesk/issues/3857)): the
@@ -15124,6 +15138,14 @@ keep "Accessibility only, no Input Monitoring", and only the
 technical pages say that KiwiDesk notes when a key was last
 pressed, never which one. The measured cost is in #3914's pull
 request.
+
+The raise hand-back reads the same stamp (#3859), so the tap is
+also on after a focus lands on the window the raises hand back
+to, a click on a tile included, which places nothing. A focus
+command already opened it through the ledger's displacement note;
+a focus report adds up to about two seconds of stamping per
+honored focus, since the gate's first lapse check waits a whole
+ledger window, at the same per-key cost the placement measured.
 :::
 
 Because the reader cannot keep macOS from answering a gesture too, a

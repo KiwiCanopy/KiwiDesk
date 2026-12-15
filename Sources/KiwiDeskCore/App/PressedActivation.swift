@@ -8,7 +8,9 @@ import Foundation
 /// focus report from the app the user's press activated is their
 /// pick, never a bounce. A press is bound to the FIRST app that
 /// comes forward within its grace, once, so an app grabbing the
-/// focus after it is still bounced.
+/// focus after it is still bounced. The raise hand-back reads the
+/// same pick (`pressedForward`, #3859): an app pressed to after the
+/// anchor's focus keeps the front.
 @MainActor
 struct PressedActivation {
     /// A pick: the app the press activated and the press time.

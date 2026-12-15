@@ -87,6 +87,8 @@ struct RaiseHandBackSeamTests {
         #expect(try files(spelling: "lastFocused = ")[manager] == 6)
     }
 
+    /// The re-assert names itself, so it keeps the anchor's focus
+    /// moment rather than restarting it (#3859).
     @Test(
         "Each closing re-assert asks before it focuses",
         arguments: [
@@ -101,8 +103,11 @@ struct RaiseHandBackSeamTests {
             under: "Commands"
         )
         let ask = try #require(body.range(of: "raiseHandsBack(to: focused)"))
-        let focus = try #require(body.range(of: "focusWindow(focused,"))
+        let focus = try #require(body.range(of: "focusWindow("))
         #expect(ask.lowerBound < focus.lowerBound)
+        // The flag inside that call, not a later one.
+        let call = body[focus.upperBound...].prefix { $0 != ")" }
+        #expect(call.contains("reasserting: true"))
     }
 
     private func files(spelling needle: String) throws -> [String: Int] {

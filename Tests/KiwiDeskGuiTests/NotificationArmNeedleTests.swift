@@ -171,16 +171,23 @@ struct NotificationArmNeedleTests {
         let refusal = try #require(
             body.range(of: "raiseCrossesDesktops(id)")
         )
+        let note = try #require(body.range(of: "noteCommandedFocus("))
+        #expect(refusal.lowerBound < note.lowerBound)
+        // The stamp lives in the one door every command takes (#3859).
+        let door = try SourceScan.functionBody(
+            of: "noteCommandedFocus",
+            in: "KiwiCore+RaiseHandBack+AnchorFocus.swift",
+            under: "Commands"
+        )
         let predicate = try #require(
-            body.range(of: "if (leaving ?? activeSpace?.focused) != id {")
+            door.range(of: "if (leaving ?? activeSpace?.focused) != id {")
         )
         let stamp = try #require(
-            body.range(of: "eventLoop.lastCommandedFocus = .now")
+            door.range(of: "eventLoop.lastCommandedFocus = .now")
         )
-        #expect(refusal.lowerBound < predicate.lowerBound)
         #expect(predicate.lowerBound < stamp.lowerBound)
         #expect(
-            body.distance(
+            door.distance(
                 from: predicate.upperBound,
                 to: stamp.lowerBound
             ) < 20
