@@ -23,7 +23,7 @@ extension KeybindingCatalog {
                         String(number)
                     )
                 },
-                unavailable: awayMark(number, in: absent),
+                unavailable: absent.contains(number) ? .away : nil,
                 detail: landing(number, in: landings, absent: absent)
             )
         }
@@ -33,18 +33,21 @@ extension KeybindingCatalog {
     static func moveToDesktop(
         _ desktops: [Int],
         absent: Set<Int> = [],
-        landings: [Int: ScreenLabel] = [:]
+        landings: [Int: ScreenLabel] = [:],
+        movable: Bool = true
     ) -> [NavCommand] {
         zip(
             moveToDesktopRows(
                 desktops,
                 absent: absent,
-                landings: landings
+                landings: landings,
+                movable: movable
             ),
             moveToDesktopFollowRows(
                 desktops,
                 absent: absent,
-                landings: landings
+                landings: landings,
+                movable: movable
             )
         )
         .flatMap { [$0, $1] }
@@ -54,7 +57,8 @@ extension KeybindingCatalog {
     static func moveToDesktopRows(
         _ desktops: [Int],
         absent: Set<Int> = [],
-        landings: [Int: ScreenLabel] = [:]
+        landings: [Int: ScreenLabel] = [:],
+        movable: Bool = true
     ) -> [NavCommand] {
         desktops.map { number in
             NavCommand(
@@ -69,7 +73,7 @@ extension KeybindingCatalog {
                         String(number)
                     )
                 },
-                unavailable: awayMark(number, in: absent),
+                unavailable: gap(number, absent: absent, movable: movable),
                 detail: landing(number, in: landings, absent: absent)
             )
         }
@@ -79,7 +83,8 @@ extension KeybindingCatalog {
     static func moveToDesktopFollowRows(
         _ desktops: [Int],
         absent: Set<Int> = [],
-        landings: [Int: ScreenLabel] = [:]
+        landings: [Int: ScreenLabel] = [:],
+        movable: Bool = true
     ) -> [NavCommand] {
         desktops.map { number in
             NavCommand(
@@ -95,24 +100,19 @@ extension KeybindingCatalog {
                         String(number)
                     )
                 },
-                unavailable: awayMark(number, in: absent),
+                unavailable: gap(number, absent: absent, movable: movable),
                 detail: landing(number, in: landings, absent: absent)
             )
         }
     }
 
-    /// Accessibility hint for disconnected desktop row.
-    private static func awayMark(
+    private static func gap(
         _ number: Int,
-        in absent: Set<Int>
-    ) -> (@MainActor () -> String)? {
-        guard absent.contains(number) else { return nil }
-        return {
-            L(
-                "keybinding.desktop_away.axhint",
-                "Not connected right now."
-            )
-        }
+        absent: Set<Int>,
+        movable: Bool
+    ) -> DesktopGap? {
+        guard movable else { return .noMoves }
+        return absent.contains(number) ? .away : nil
     }
 
     /// The screen a row's Desktop number lands on now (#2792), or
@@ -135,17 +135,6 @@ extension KeybindingCatalog {
         }
     }
 
-    /// The caption over Desktop rows whose Desktop is away, in
-    /// Settings and the Shortcuts sheet alike.
-    @MainActor static var desktopAwayCaption: String {
-        L(
-            "shortcuts.desktop_away",
-            "Dimmed rows target a Desktop that isn't on any "
-                + "screen right now. Their shortcuts stay "
-                + "recorded and work again when it comes back."
-        )
-    }
-
     /// Desktops offered in keybinding UI and disconnected status (#92).
     struct DesktopOffer: Equatable {
         var desktops: [Int] = []
@@ -157,15 +146,11 @@ extension KeybindingCatalog {
         /// where it does both.
         var boundMoves: Set<Int>?
 
-        /// What the move rows draw: every Desktop, else the bound
-        /// moves alone, dimmed.
-        var forMoves: DesktopOffer {
-            guard let boundMoves else { return self }
-            return DesktopOffer(
-                desktops: boundMoves.sorted(),
-                absent: boundMoves
-            )
-        }
+        var canMove: Bool { boundMoves == nil }
+
+        /// The Desktops the move rows draw: every one, else those
+        /// with a bound move, each dimmed with its reason.
+        var moveDesktops: [Int] { boundMoves?.sorted() ?? desktops }
 
         static let none = DesktopOffer()
     }
@@ -196,7 +181,7 @@ extension KeybindingCatalog {
         live: [Int],
         bindings: [KeyBinding],
         landings: [Int: ScreenLabel] = [:],
-        movable: Bool = true
+        movable: Bool
     ) -> DesktopOffer {
         let bound = Set(
             bindings.filter(recordsDesktop)

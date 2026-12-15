@@ -64,7 +64,7 @@ struct NavRow: View, Equatable {
             title: command.resolvedLabel,
             help: command.help?(),
             icon: ShortcutsReferenceBuilder.icon(for: command),
-            unavailable: command.unavailable?(),
+            unavailable: command.unavailable?.hint,
             detail: command.detail?(),
             also: SequencePathWords.also(running: command, in: rows),
             alsoSpoken: SequencePathWords.also(

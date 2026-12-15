@@ -47,7 +47,9 @@ extension SystemShortcut {
         case .switchToDesktop1, .switchToDesktop2, .switchToDesktop3,
             .switchToDesktop4, .switchToDesktop5, .switchToDesktop6,
             .switchToDesktop7, .switchToDesktop8, .switchToDesktop9:
-            return desktopNumber.map { (117 + $0, false) }
+            return desktopNumber.map {
+                (Int(DesktopKeyPress.hotkeyID($0)), false)
+            }
         }
     }
 

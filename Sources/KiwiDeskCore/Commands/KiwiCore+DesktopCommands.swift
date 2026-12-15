@@ -4,7 +4,8 @@ import Foundation
 /// `focus_desktop`, `move_to_desktop` and
 /// `move_to_desktop_and_follow` — the Desktop-side twins of
 /// `focus_space` / `move_to_space(_and_follow)`, driven through
-/// `WMBridge` on stock macOS with SIP on.
+/// `WMBridge` on stock macOS with SIP on; where the bridge does
+/// not answer, a switch takes `DesktopKeyPress` (#3931).
 ///
 /// **A Desktop number is its Mission Control number** — the
 /// GLOBAL one, counted across every screen, which is what

@@ -105,7 +105,7 @@ enum ShortcutsReferenceBuilder {
                     names: pathNames(of: end, in: sequences),
                     label: cmd.resolvedLabel,
                     icon: icon(for: cmd),
-                    unavailable: cmd.unavailable != nil
+                    gap: cmd.unavailable
                 )
             }
             return (own.map { [$0] } ?? []) + paths
@@ -129,7 +129,7 @@ enum ShortcutsReferenceBuilder {
                 combo: combo,
                 icon: binding.meta.usableSymbol.map(ShortcutGlyph.symbol)
                     ?? icon(for: cmd),
-                unavailable: cmd.unavailable != nil,
+                gap: cmd.unavailable,
                 detail: cmd.detail?(),
                 fold: ShortcutFold.tag(
                     for: cmd,
@@ -208,7 +208,7 @@ enum ShortcutsReferenceBuilder {
             apps: apps
         )
 
-        // A key that does nothing until its Desktop returns leaves
+        // A key that does nothing on this Mac right now leaves
         // its group, so the groups list only keys that work.
         let desktopAway = filed.controls.flatMap(\.rows)
             .filter(\.unavailable)

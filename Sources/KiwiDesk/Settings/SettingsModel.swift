@@ -206,11 +206,11 @@ final class SettingsModel: ObservableObject {
     /// Where each Desktop number a shortcut takes lands (#2792).
     @Published var desktopLandings: [Int: ScreenLabel] = [:]
 
-    /// Whether this macOS drives native Desktops (#1145) — read
-    /// once from the core (process-constant, so not published);
-    /// gates the sticky-reach row's SURFACING (hide, never grey
-    /// — `canDriveDesktops`' own ruling). A test flips it to
-    /// surface the gated row.
+    /// Whether KiwiDesk can move windows between Desktops (#1145),
+    /// read once from the core; gates the SURFACING of the
+    /// sticky-reach row, the Desktop cue's and the Desktop moves
+    /// (hide, never grey — `canDriveDesktops`' own ruling). A test
+    /// flips it to surface the gated rows.
     var canDriveDesktops: Bool
 
     /// Transient warning for newly introduced keybinding conflicts.

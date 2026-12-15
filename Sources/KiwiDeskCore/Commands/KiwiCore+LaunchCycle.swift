@@ -10,9 +10,9 @@ import Foundation
 ///
 /// Since #1146 the ring also holds the app's windows UP on
 /// Desktops nobody shows, by the rank they will return in, and
-/// cycling onto one REACHES it over the bridge
-/// (`KiwiCore+LaunchReach`). Without the bridge the ring is the
-/// tracked windows alone.
+/// cycling onto one REACHES it by a Desktop switch
+/// (`KiwiCore+LaunchReach`). Where KiwiDesk cannot switch
+/// Desktops the ring is the tracked windows alone.
 extension KiwiCore {
     /// One step through the focused app's ring
     /// (`focus_app_window`, #3131).
@@ -198,7 +198,7 @@ enum AppCycleStep: Equatable {
     case outsideRing
     /// The ring holds no other window.
     case loneWindow
-    /// The next window is on a Desktop the bridge did not
+    /// The next window is on a Desktop KiwiDesk did not
     /// switch to (#1146).
     case reachRefused
 }

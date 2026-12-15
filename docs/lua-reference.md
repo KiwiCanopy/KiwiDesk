@@ -851,7 +851,8 @@ leaves the window's Space unchanged, and a **floating** or
 window's move holds only until your screen next switches
 Desktop, when it is carried back onto its own screen's current
 Desktop; `override_sticky_reach("off")` first if you mean it to
-stay. Same requirement as `focus_desktop`.
+stay. Needs macOS's window-management bridge, and is refused
+without it, as on [macOS 27.3](accepted-limitations.md).
 
 **Naming the Space**: `move_to_desktop(3, "mail")` sends the
 window to Desktop 3 and files it into the `mail` Space, created
@@ -931,7 +932,8 @@ the switch alone.
 
 The window is placed as `move_to_desktop` places it, a named
 Space included, and the focus you are handed is in that Space.
-Same requirement as `focus_desktop`.
+Needs macOS's window-management bridge, and is refused without it,
+as on [macOS 27.3](accepted-limitations.md).
 
 **Example:**
 
@@ -1796,6 +1798,12 @@ loaded, if one did (#2142). It takes no focus or click, fades
 after about a second, and stays away from a screen showing a
 full-screen app or a presentation. A swipe or Mission Control
 switch shows nothing; macOS animates those itself.
+
+:::unreleased
+Where KiwiDesk switches by macOS's own shortcut
+([`focus_desktop`](#focus_desktop)), no plate shows and the Settings
+row is absent.
+:::
 
 On a second screen the plate's number continues the count from
 the first screen, as Mission Control's does: the second screen's
@@ -7456,8 +7464,8 @@ visible everywhere": an ignored window loses tracking, focus
 navigation, borders, and its bar tile; a sticky window stays
 fully managed.
 
-Where macOS exposes the window-management bridge, sticky also
-reaches across **macOS Desktops** (`sticky.set_desktop_reach`,
+Where macOS lets KiwiDesk use the window-management bridge (not on
+[27.3](accepted-limitations.md)), sticky also reaches across **macOS Desktops** (`sticky.set_desktop_reach`,
 default on; `override_sticky_reach` pins one window against it).
 Mission Control shows a carried window on one Desktop at a
 time: the one you are on.

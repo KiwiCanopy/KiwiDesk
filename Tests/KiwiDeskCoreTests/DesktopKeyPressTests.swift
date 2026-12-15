@@ -17,6 +17,8 @@ struct DesktopKeyPressTests {
         var rows: [Int32: DesktopKeyPress.Shortcut] = [:]
         var acts: [String] = []
         var landings: [@MainActor () -> Void] = []
+        var owed: Set<Int> = []
+        var logged: [String] = []
         var takesChange = true
         var takesPress = true
 
@@ -25,6 +27,8 @@ struct DesktopKeyPressTests {
             landings = []
             due.forEach { $0() }
         }
+
+        func landFirst() { landings.removeFirst()() }
     }
 
     private func make(
@@ -44,10 +48,16 @@ struct DesktopKeyPressTests {
         press.read = { machine.rows[$0] }
         press.setOn = { id, on in
             guard machine.takesChange else { return false }
+            if on {
+                #expect(machine.owed.contains(Int(id) - 117))
+            }
             machine.rows[id]?.isOn = on
             machine.acts.append("\(on ? "on" : "off") \(id)")
             return true
         }
+        press.readOwed = { machine.owed }
+        press.writeOwed = { machine.owed = $0 }
+        press.onLog = { machine.logged.append($0) }
         press.post = { _ in
             machine.acts.append("post")
             return machine.takesPress
@@ -101,6 +111,105 @@ struct DesktopKeyPressTests {
         #expect(machine.rows[121]?.isOn == false)
     }
 
+    /// 3, 4, 3 inside one flight: the last press is the user's, and
+    /// the first one's landing must not turn its shortcut off.
+    @Test("going back in flight presses again")
+    func backInFlight() {
+        let (press, machine) = make()
+        for number in [3, 4, 3] {
+            #expect(press.press(number) == .pressed)
+        }
+        #expect(machine.acts.filter { $0 == "post" }.count == 3)
+        machine.landFirst()
+        #expect(machine.rows[120]?.isOn == true)
+        machine.land()
+        #expect(machine.rows[120]?.isOn == false)
+        #expect(machine.rows[121]?.isOn == false)
+        #expect(machine.owed.isEmpty)
+    }
+
+    @Test("a refused turn-off stays owed until one is taken")
+    func refusedTurnOffIsOwed() {
+        let (press, machine) = make()
+        #expect(press.press(3) == .pressed)
+        machine.takesChange = false
+        machine.land()
+        #expect(machine.owed == [3])
+        #expect(machine.logged.count == 1)
+        machine.takesChange = true
+        press.landAll()
+        #expect(machine.rows[120]?.isOn == false)
+        #expect(machine.owed.isEmpty)
+    }
+
+    /// The next launch reads the shortcut as on, so only the record
+    /// says it was never the user's.
+    @Test("a launch turns off what a killed run left on")
+    func paysAKilledRun() {
+        let (press, machine) = make()
+        #expect(press.press(3) == .pressed)
+        let next = DesktopKeyPress()
+        next.readOwed = { machine.owed }
+        next.writeOwed = { machine.owed = $0 }
+        next.setOn = press.setOn
+        next.payOwed()
+        #expect(machine.rows[120]?.isOn == false)
+        #expect(machine.rows[121]?.isOn == false)
+        #expect(machine.acts == ["on 120", "post", "off 120"])
+        #expect(machine.owed.isEmpty)
+    }
+
+    /// No test core starts, so the launch's call is read in source,
+    /// ahead of the config that could press.
+    @Test("start pays it before the config loads")
+    func startPays() throws {
+        let source = try String(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .appendingPathComponent(
+                    "../../Sources/KiwiDeskCore/App/KiwiCore+Boot.swift"
+                ),
+            encoding: .utf8
+        )
+        let start = try #require(source.range(of: "public func start()"))
+        let body = source[start.upperBound...]
+        let pay = try #require(
+            body.range(of: "\n        desktopMemory.keyPress.payOwed()\n")
+        )
+        let load = try #require(body.range(of: "\n        loadConfig()\n"))
+        #expect(pay.lowerBound < load.lowerBound)
+    }
+
+    /// A second press object keeps its own record of what it owes,
+    /// and a second setter keeps none.
+    @Test("one press is built, and one file sets a shortcut")
+    func onePressOneSetter() throws {
+        let core = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .appendingPathComponent("../../Sources/KiwiDeskCore")
+            .standardizedFileURL
+        let files = try #require(
+            FileManager.default.enumerator(
+                at: core,
+                includingPropertiesForKeys: nil
+            )
+        )
+        .compactMap { $0 as? URL }
+        .filter { $0.pathExtension == "swift" }
+        func holding(_ needle: String) throws -> [String] {
+            try files.filter {
+                try String(contentsOf: $0, encoding: .utf8)
+                    .contains(needle)
+            }
+            .map(\.lastPathComponent)
+        }
+        #expect(try holding("DesktopKeyPress()") == ["DesktopMemory.swift"])
+        #expect(
+            try holding("SkyLight.setSymbolicHotkey(")
+                == ["DesktopKeyPress.swift"]
+        )
+    }
+
     @Test("a Desktop past 16 is refused, 16 itself is not")
     func range() {
         let (press, machine) = make()
@@ -128,6 +237,7 @@ struct DesktopKeyPressTests {
         machine.takesChange = false
         #expect(press.press(3) == .unavailable)
         #expect(machine.acts.count == 3)
+        #expect(machine.owed.isEmpty)
         press.isAvailable = { false }
         machine.takesChange = true
         #expect(press.press(3) == .unavailable)

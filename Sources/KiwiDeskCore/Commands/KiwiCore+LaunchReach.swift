@@ -88,7 +88,8 @@ extension KiwiCore {
     private func scheduleReachReap(pid: pid_t) {
         deferred.schedule(
             .awayReachReap,
-            after: .milliseconds(canDriveDesktops ? 700 : 1200)
+            after: canDriveDesktops
+                ? .milliseconds(700) : DesktopKeyPress.settle
         ) { [weak self] in
             guard let self, self.eventLoop.isRunning else { return }
             self.eventLoop.reconcile(pid: pid, app: AppRef(pid: pid))

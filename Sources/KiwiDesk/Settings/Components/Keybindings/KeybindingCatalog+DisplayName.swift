@@ -113,7 +113,11 @@ extension KeybindingCatalog {
             commands += resizeAndFloat(step: step)
         }
         commands += stepFreeCommands
-        let desktops = desktopOffer(live: [], bindings: bindings)
+        let desktops = desktopOffer(
+            live: [],
+            bindings: bindings,
+            movable: true
+        )
         commands += goToDesktop(desktops.desktops)
         commands += moveToDesktop(desktops.desktops)
         // Lens rows read the bindings too: a lens's row keeps its

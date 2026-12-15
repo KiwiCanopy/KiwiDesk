@@ -43,7 +43,7 @@ extension KiwiCore {
 
     /// The one copy of the switch dispatch, for both verbs that
     /// switch. Stamps the switch at INTENT time — but only once
-    /// the bridge has accepted it, so a refusal does not
+    /// the bridge or the key press took it, so a refusal does not
     /// suppress a second of focus-follow that no switch earned.
     ///
     /// **Set, then hide the origin (#1023).** The pointer write
@@ -75,12 +75,20 @@ extension KiwiCore {
             onLog("\(verb): \(DesktopSwitchOutcome.alreadyShownNote)")
             return .alreadyShown
         }
+        // Asked first: on 27.3 the refused set still reports that it
+        // performed (#3931).
+        guard canDriveDesktops else {
+            return pressDesktopKeys(to: target, verb: verb)
+        }
         guard
             WMBridge.setCurrentSpace(
                 target.space,
                 displayIdentifier: target.displayIdentifier
             )
-        else { return pressDesktopKeys(to: target, verb: verb) }
+        else {
+            onLog("\(verb): \(Self.noDesktopRoute)")
+            return .refused(.fail(Self.noDesktopRoute))
+        }
         // origin == space would mean isCurrent, which the guard
         // above already stood down on.
         if let origin = target.originSpace {
@@ -99,7 +107,10 @@ extension KiwiCore {
         return .switched
     }
 
-    /// The switch where the bridge refused (#3931): macOS's own
+    static let noDesktopRoute =
+        "the Desktop bridge is unavailable on this macOS"
+
+    /// The switch where the bridge does not answer (#3931): macOS's own
     /// shortcut, pressed once. macOS swaps both Desktops and slides
     /// itself, so nothing is hidden and no cue is owed; the sticky
     /// carry needs the bridge, so no stamp is either.
@@ -115,7 +126,7 @@ extension KiwiCore {
             scheduleDesktopSwitchVerify(
                 target,
                 verb: verb,
-                after: .milliseconds(1200)
+                after: DesktopKeyPress.settle
             )
             return .switched
         case .outOfRange:
@@ -128,7 +139,7 @@ extension KiwiCore {
                 + "Settings > Keyboard > Keyboard Shortcuts > Mission "
                 + "Control"
         case .unavailable, nil:
-            reason = "the Desktop bridge is unavailable on this macOS"
+            reason = Self.noDesktopRoute
         }
         onLog("\(verb): \(reason)")
         return .refused(.fail(reason))

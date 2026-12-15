@@ -48,9 +48,10 @@ extension ShortcutsReferenceBuilder {
                 icons: spaceIcons
             )
             + KeybindingCatalog.moveToDesktop(
-                desktops.forMoves.desktops,
-                absent: desktops.forMoves.absent,
-                landings: desktops.forMoves.landings
+                desktops.moveDesktops,
+                absent: desktops.absent,
+                landings: desktops.landings,
+                movable: desktops.canMove
             )
         let switchLayers =
             layerNames
@@ -249,7 +250,7 @@ extension ShortcutsReferenceBuilder {
         names: [String],
         label: String,
         icon: ShortcutGlyph?,
-        unavailable: Bool = false,
+        gap: DesktopGap? = nil,
         monospaced: Bool = false
     ) -> ShortcutRow {
         var row = ShortcutRow(
@@ -258,7 +259,7 @@ extension ShortcutsReferenceBuilder {
             combo: SequencePathWords.shortened(end.path),
             icon: icon,
             monospaced: monospaced,
-            unavailable: unavailable
+            gap: gap
         )
         row.spokenCombo = SequencePathWords.spoken(end.path)
         row.pathNames = names.filter { !$0.trimmed.isEmpty }

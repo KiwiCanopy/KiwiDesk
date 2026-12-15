@@ -784,7 +784,10 @@ a single-screen machine cannot tell the two lists apart.
 `DesktopAuthorityTests` ▸ `userDesktopsSpanEveryScreen` holds
 them against one two-screen arrangement where they differ, and
 `KiwiCore.bindableDesktops(in:)` is where the list meets the
-capability.
+capability, which is the SWITCH's: a surface offering a move also
+asks `canDriveDesktops` and draws a bound move it cannot make
+`DesktopGap.noMoves` (#3931, `DesktopShortcutOfferTests` ▸
+`movesUnavailableSaysWhy`).
 
 **A Desktop has ONE number, and a label and a verb read it
 through `DesktopSnapshot.number(of:)` (#3103).** Mission Control

@@ -3,9 +3,48 @@ import Testing
 
 @testable import KiwiDeskCore
 
+/// The bridge as macOS 27.3 leaves it: every class resolves, the
+/// read answers nothing, and a switch or hide reports nothing back,
+/// so both count as performed.
+private enum Deaf {
+    nonisolated(unsafe) static var performed: [String] = []
+
+    static func resolve(_ name: String) -> AnyClass? {
+        switch name {
+        case WMBridge.Operation.copyManagedDisplaySpaces.rawValue:
+            DeafRead.self
+        case WMBridge.Operation.managedDisplaySetCurrentSpace.rawValue:
+            DeafSet.self
+        case WMBridge.Operation.hideSpaces.rawValue: DeafHide.self
+        default: nil
+        }
+    }
+}
+
+private final class DeafRead: NSObject {
+    @objc override init() {}
+    @objc func performWithWMBridgeDelegate() -> AnyObject? { nil }
+}
+
+private final class DeafSet: NSObject {
+    @objc(initWithDisplayIdentifier:spaceID:)
+    init(displayIdentifier: NSString, spaceID: UInt64) {}
+    @objc func performWithWMBridgeDelegate() {
+        Deaf.performed.append("set")
+    }
+}
+
+private final class DeafHide: NSObject {
+    @objc(initWithSpaces:)
+    init(spaces: NSArray) {}
+    @objc func performWithWMBridgeDelegate() {
+        Deaf.performed.append("hide")
+    }
+}
+
 /// Where macOS refuses the Desktop bridge, every switch presses
 /// macOS's own shortcut instead, and a window move still refuses
-/// (#3931). The bridge is absent throughout, so a recorded press is
+/// (#3931). The bridge refuses throughout, so a recorded press is
 /// the only way any of these can succeed.
 ///
 /// `WMBridge.classResolverOverride` is process-global, so the bodies
@@ -32,7 +71,8 @@ struct DesktopKeySwitchTests {
         )
         NativeSpaces.activeSpaceIDOverride = 10
         pinTwoDisplays()
-        WMBridge.classResolverOverride = { _ in nil }
+        Deaf.performed = []
+        WMBridge.classResolverOverride = { Deaf.resolve($0) }
         let core = makeTestCore()
         core.state.workspaces.ensureSpace("1")
         core.state.workspaces.activate("1")
@@ -93,6 +133,31 @@ struct DesktopKeySwitchTests {
         #expect(core.deferred.isScheduled(.desktopSwitchVerify))
     }
 
+    /// The refused switch reports that it performed, so a route
+    /// picked by that report never presses.
+    @Test("a bridge that resolves and refuses is never asked to switch")
+    func deafBridgeIsNotAsked() {
+        let (core, keys) = makeCore()
+        defer { teardown() }
+        #expect(
+            WMBridge.setCurrentSpace(11, displayIdentifier: "UUID-A")
+        )
+        #expect(Deaf.performed == ["set"])
+        Deaf.performed = []
+        #expect(core.execute("focus_desktop", args: [.number(2)]).isSuccess)
+        #expect(Deaf.performed.isEmpty)
+        #expect(keys.pressed == [DesktopKeyPress.hotkeyID(2)])
+    }
+
+    @Test("a macOS without the bridge's classes presses too")
+    func absentClassesPress() {
+        let (core, keys) = makeCore()
+        defer { teardown() }
+        WMBridge.classResolverOverride = { _ in nil }
+        #expect(core.execute("focus_desktop", args: [.number(2)]).isSuccess)
+        #expect(keys.pressed == [DesktopKeyPress.hotkeyID(2)])
+    }
+
     @Test("macOS slides itself, so no Desktop cue is owed")
     func owesNoCue() {
         let (core, _) = makeCore()
@@ -147,6 +212,17 @@ struct DesktopKeySwitchTests {
         defer { teardown() }
         let snapshot = NativeSpaces.desktopSnapshot()
         #expect(core.bindableDesktops(in: snapshot) == [1, 2, 3, 4])
+        let many = DesktopSnapshot(
+            authority: 1,
+            mainUUID: "UUID-A",
+            mainCurrentSpace: 100,
+            currentSpaces: ["UUID-A": 100],
+            spaces: (0..<18).map {
+                authoritySpace(100 + $0, display: "UUID-A")
+            }
+        )
+        #expect(many.userDesktops.count == 18)
+        #expect(core.bindableDesktops(in: many) == Array(1...16))
         core.desktopMemory.keyPress.isAvailable = { false }
         #expect(core.bindableDesktops(in: snapshot).isEmpty)
     }

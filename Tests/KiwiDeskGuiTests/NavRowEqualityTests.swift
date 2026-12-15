@@ -113,7 +113,7 @@ struct NavRowEqualityTests {
     func unavailableMovesIt() throws {
         let model = try makeModel()
         var away = command
-        away.unavailable = { "Not connected right now." }
+        away.unavailable = .away
         #expect(row(model, away) != row(model))
     }
 

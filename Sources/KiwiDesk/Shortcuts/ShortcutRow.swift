@@ -25,15 +25,17 @@ struct ShortcutRow: Identifiable {
     /// launch key or a Pocket key — which it sorts and finds its App
     /// Font glyph by (#3448); nil on other rows, which use `label`.
     var appName: String? = nil
-    /// Whether the action cannot run for a reason the user's
-    /// HARDWARE owns (a Desktop whose screen is detached). The
+    /// Why the action cannot run for a reason the user's Mac owns:
+    /// a Desktop whose screen is detached, a macOS that moves no
+    /// window between Desktops (#3931); nil where it can. The
     /// panel DIMS such a row rather than dropping it — the combo
     /// is still registered and blocks that chord, and hiding it
     /// breaks "no bound shortcut is ever invisible". NOT the
     /// Inactive band's case: an inactive Space shortcut still
     /// fires and recreates its Space; only Mission Control makes
     /// a Desktop (`NavCommand.unavailable`).
-    var unavailable: Bool = false
+    var gap: DesktopGap? = nil
+    var unavailable: Bool { gap != nil }
     /// Where the row acts right now, drawn after its name
     /// (`NavCommand.detail`, #2792).
     var detail: String? = nil
@@ -87,7 +89,7 @@ struct ShortcutsReference {
     var controls: [ShortcutSubgroup]
     /// Inactive space bindings shown under real names (#820).
     var inactive: [ShortcutRow] = []
-    /// Rows whose Desktop no screen shows (`ShortcutRow.unavailable`),
+    /// Rows that cannot run on this Mac now (`ShortcutRow.gap`),
     /// lifted out of their groups to the column's end; Settings
     /// dims the same rows in place, where they stay rebindable.
     var desktopAway: [ShortcutRow] = []

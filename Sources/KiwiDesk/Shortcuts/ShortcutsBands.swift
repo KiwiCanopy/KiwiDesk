@@ -40,14 +40,7 @@ struct ShortcutRowView: View {
         }
         .help(row.monospaced ? row.label : "")
         .opacity(row.unavailable ? 0.55 : 1)
-        .accessibilityHint(
-            row.unavailable
-                ? L(
-                    "keybinding.desktop_away.axhint",
-                    "Not connected right now."
-                )
-                : ""
-        )
+        .accessibilityHint(row.gap?.hint ?? "")
     }
 
     /// The badge, then the divider where the row has a gesture; in
