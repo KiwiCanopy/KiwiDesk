@@ -129,6 +129,45 @@ struct LookChangeEventTests {
         #expect(core.wornLibraryLook?.name == bundled.name)
     }
 
+    @Test("a recoloured look keeps its name over its shape's twin")
+    func wallpaperBreaksTheRecolouredTie() throws {
+        let core = makeTestCore()
+        set(core, "look.apply", try otherBundled(core).name)
+        set(core, "look.save", "Pictured")
+        let picture = LookWallpaper.all(
+            String(repeating: "a", count: 64) + ".png"
+        )
+        try core.setLookWallpaper(picture, of: "Pictured")
+        core.tiler.settings.lookWallpaper = picture
+        set(core, "border.set_focused_color", "#123456")
+        let worn = try #require(core.wornLibraryMatch)
+        #expect(worn.look.name == "Pictured")
+        #expect(worn.match == .otherColors)
+        #expect(core.wornLibraryLook == nil)
+    }
+
+    /// The profile loads only when the scan ends, so a settle that
+    /// fires mid-scan would announce the look before it.
+    @Test("a boot still scanning announces nothing")
+    func bootHoldsTheSettle() async throws {
+        let core = makeTestCore()
+        core.announcedLook = nil
+        let heard = listen(core)
+        core.boot.publish(.scanning(scanned: 1, total: 9))
+        core.scheduleLookSettle()
+        await settle(core)
+        #expect(heard.events.isEmpty)
+        core.tiler.settings.borderStyle.focusedColor = "#ABCDEF"
+        core.boot.publish(.ready)
+        core.scheduleLookSettle()
+        await settle(core)
+        #expect(heard.events.count == 1)
+        #expect(
+            color(heard.events.first, "border.focused_color")
+                == .string("#ABCDEF")
+        )
+    }
+
     @Test("a profile load announces its own look")
     func profileLoad() async throws {
         let (core, heard) = try await settledCore()

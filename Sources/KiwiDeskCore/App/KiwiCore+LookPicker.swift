@@ -18,19 +18,33 @@ extension KiwiCore {
 
     /// The bundled or saved look the live settings wear whole,
     /// colours included; nil when none does or the library cannot be
-    /// read. Two looks may paint alike and differ in their picture
-    /// alone, so the one holding the worn picture wins (#3924), else
-    /// the first.
+    /// read.
     public var wornLibraryLook: ShelfLook? {
+        guard let worn = wornLibraryMatch, worn.match == .applied
+        else { return nil }
+        return worn.look
+    }
+
+    /// The library look worn and how far (#3924): one worn whole
+    /// before one in other colours. Several may match alike, so the
+    /// one holding the worn picture wins, else the first as
+    /// `look.list` orders. Nil for no match or an unreadable library.
+    var wornLibraryMatch: (look: ShelfLook, match: LookMatch)? {
         guard let saved = try? lookLibrary.libraryLooks() else {
             return nil
         }
         let settings = tiler.settings
-        let worn = (bundledLooks + saved.map(\.admitted)).filter {
-            $0.match(settings) == .applied
+        let looks = (bundledLooks + saved.map(\.admitted)).map {
+            (look: $0, match: $0.match(settings))
         }
-        return worn.first { $0.wallpaper == settings.lookWallpaper }
-            ?? worn.first
+        for match in [LookMatch.applied, .otherColors] {
+            let worn = looks.filter { $0.match == match }
+            let pictured = worn.first {
+                $0.look.wallpaper == settings.lookWallpaper
+            }
+            if let found = pictured ?? worn.first { return found }
+        }
+        return nil
     }
 
     /// The worn look when no library look matches it — the picker's

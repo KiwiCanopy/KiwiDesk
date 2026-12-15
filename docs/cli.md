@@ -1321,14 +1321,12 @@ Events: `space_change`, `layout_change`, `focus_change`,
 `monitor_change`, `desktop_change`, `window_created`,
 `window_destroyed`, `window_moved_to_space`, `layer_change`.
 
-`lineup_change` joins them.
+`lineup_change` joins them. Switching to what is already shown
+fires no `space_change` ([Events](lua-reference.md#events)).
 
 :::unreleased
-`look_change` joins them too.
+`look_change` is an event too.
 :::
-
-Switching to what is already shown
-fires no `space_change` ([Events](lua-reference.md#events)).
 
 Give no arguments and you get every event; give arguments and
 the filter is honoured exactly. An argument that names no event
@@ -1567,11 +1565,11 @@ fires none; see
 on screen.
 
 :::unreleased
-`look_change` fires when the look on the desk changes: by a look or
+`look_change` fires when the look on screen changes: by a look or
 palette pick, a Save in Settings, a setter, a profile switch or a
-reset. It carries what [`look.current`](lua-reference.md#lookcurrent)
-returns under the same keys, so a listener can paint itself from
-the event alone:
+reset. It carries the `name`, `worn`, `style` and `colors` of
+[`look.current`](lua-reference.md#lookcurrent), so a listener can
+paint itself from the event alone:
 
 ```json
 {"event": "look_change",

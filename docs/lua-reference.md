@@ -5819,10 +5819,11 @@ differently from the stored `gap.global`, and a bar's `set_edge`
 clears its per-screen edges, which a look keeps.
 
 :::unreleased
-It also returns the worn look's `name`, and `worn`: `applied` where
-the screen wears that look whole, `other_colors` where it wears the
-look's shape in other colors. Both are null where no bundled or
-saved look matches.
+It also returns the worn look's `name`, and `worn` as
+[`look.list`](#looklist) gives it. A look worn whole wins over one
+worn in other colors; where several match alike, the one with the
+wallpaper set now wins, then the first in the list. Both are null
+where no bundled or saved look matches.
 :::
 
 ### look.apply
@@ -9749,7 +9750,7 @@ fires none, so a `space_change` callback that wants every Space
 on screen reads [get_state](#get_state)'s per-Space `shown`.
 
 :::unreleased
-`look_change` fires when the look on the desk changes, whichever way
+`look_change` fires when the look on screen changes, whichever way
 it changed. Its Lua arguments are `name`, `worn`, `colors` and
 `style`, as [`look.current`](#lookcurrent) returns them; `name` and
 `worn` are `nil` where no look matches. `colors` and `style` are
@@ -9763,9 +9764,11 @@ end)
 
 It fires about a quarter of a second after the last change, so a
 script that sets a theme color by color sends one event, and a
-change undone within that time sends none. It fires once at launch. A
+change undone within that time sends none. It fires once at launch,
+when KiwiDesk has finished starting. A
 `reload_config` that leaves the look as it was sends none, and so do
-saving, renaming or deleting a look and changing only its wallpaper.
+saving, renaming or deleting a look and changing only its wallpaper,
+so `name` is the look's name when its colors or style last changed.
 
 A color is the stored value, before glass and dimming. An empty one
 is Automatic: KiwiDesk picks it. `style` includes the look's

@@ -213,6 +213,7 @@ extension KiwiCore {
         logBootSummary()
         boot.reachedReady = true
         boot.publish(.ready)
+        scheduleLookSettle()  // held through the scan (#3924)
     }
 
     /// The apps a per-app budget cut short (#803), completed

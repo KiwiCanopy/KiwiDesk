@@ -27,8 +27,11 @@ extension KiwiCore {
     }
 
     /// Fires `look_change` where the paint differs from the one last
-    /// announced. The library is read only then.
+    /// announced. The library is read only then. A boot's profile
+    /// loads only once its scan ends, so the settle waits for
+    /// `finishBoot`, which schedules it again.
     func settleLook() {
+        guard !boot.phase.isStarting else { return }
         let body = LookBody(of: tiler.settings)
         if let last = announcedLook, last.paintsAlike(body) { return }
         announcedLook = body
@@ -38,23 +41,13 @@ extension KiwiCore {
     /// The four fields `look_change` and `look.current` share:
     /// `body`'s paint and the library look the desk wears.
     func lookPayload(_ body: LookBody) -> [String: JSONValue] {
-        let named = namedLook()
+        let named = wornLibraryMatch
         return [
             "name": named.map { .string($0.look.name) } ?? .null,
             "worn": named?.match.wireName.map { .string($0) } ?? .null,
             "style": .object(body.style),
             "colors": .object(body.colors.mapValues { .string($0) }),
         ]
-    }
-
-    /// The library look worn and how far: `wornLibraryLook`, else
-    /// the first worn in other colours, as `look.list` orders.
-    private func namedLook() -> (look: ShelfLook, match: LookMatch)? {
-        if let look = wornLibraryLook { return (look, .applied) }
-        let settings = tiler.settings
-        return (bundledLooks + userLooks)
-            .first { $0.match(settings) == .otherColors }
-            .map { ($0, .otherColors) }
     }
 
     private func emitLookChange(_ body: LookBody) {

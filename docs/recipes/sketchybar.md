@@ -67,7 +67,11 @@ any of them to keep sketchybar in sync:
 | `window_destroyed` | `window_id`, `app`, `space`, `reason`, `bundle_id`, `desktop` | A managed window disappears (`closed`/`minimized`/`hidden`/`vanished`); `desktop` names the Desktop holding a `vanished` window, else `nil` |
 | `window_moved_to_space` | `window_id`, `app`, `from`, `to`, `bundle_id` | See caveats |
 | `layer_change` | `from`, `to` | The active keyboard layer changes (layer names, `default` included) |
-| `look_change` | `name`, `worn`, `colors`, `style` | The look on the desk changes ([Follow KiwiDesk's look](#follow-kiwidesks-look)) |
+
+:::unreleased
+`look_change` (`name`, `worn`, `colors`, `style`) fires when the look
+on screen changes: [Follow KiwiDesk's look](#follow-kiwidesks-look).
+:::
 
 **Caveats:**
 
@@ -779,12 +783,12 @@ What to know:
 The other way round: the bar repaints when KiwiDesk's look changes.
 [`look_change`](../lua-reference.md#events) hands your `init.lua`
 every color, and the hook passes on the ones the bar needs.
-KiwiDesk writes `#RRGGBB` or `#RRGGBBAA`, SketchyBar takes
-`0xAARRGGBB`:
+A KiwiDesk color is `#RRGGBB` or `#RRGGBBAA`, its `#` missing where
+a setter was given none; SketchyBar takes `0xAARRGGBB`:
 
 ```lua
 local function argb(hex)
-    local rgb, alpha = (hex or ""):match("^#(%x%x%x%x%x%x)(%x*)$")
+    local rgb, alpha = (hex or ""):match("^#?(%x%x%x%x%x%x)(%x*)$")
     if not rgb then return nil end -- "" is Automatic
     return "0x" .. (#alpha == 2 and alpha or "ff") .. rgb
 end
@@ -812,8 +816,8 @@ sketchybar --set kiwi_look drawing=off updates=on \
 A bar that starts after KiwiDesk missed the launch event: read
 [`look.current`](../lua-reference.md#lookcurrent) once when it loads.
 
-With a theme picker as well, the handler only paints the bar. If it
-ran the picker's script, it would set KiwiDesk's colors again and
-could go round without end.
+If you also use the theme picker above, let this handler paint only
+the bar. Running the picker's script from it would replace the look
+you just picked.
 
 :::
