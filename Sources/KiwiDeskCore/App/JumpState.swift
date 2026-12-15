@@ -192,6 +192,8 @@ extension KiwiCore {
             )
             return
         }
+        // The filing moves the key; the focus is told what it left.
+        let held = state.workspaces.lastFocused
         fileMoveHere(window, owed)
         // The trade is the filing, paid whatever the focus does,
         // after it (#2884).
@@ -217,7 +219,12 @@ extension KiwiCore {
             onLog("move here: w\(window.raw) arrived — focus stood down")
             return
         }
-        focusWindow(window, refocusRetile: false, warp: true)
+        focusWindow(
+            window,
+            refocusRetile: false,
+            warp: true,
+            leaving: held
+        )
         onLog("move here: focus handed to w\(window.raw)")
     }
 

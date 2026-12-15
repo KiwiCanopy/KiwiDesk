@@ -26,6 +26,9 @@ extension KiwiCore {
             cueNothingToGather(bundleID: bundleID)
             return .fail("no \(bundleID) window outside this Space")
         }
+        // The filing moves the key; the focus below is told what it
+        // left, or a shown area's floats stay under it (#3850).
+        let held = state.workspaces.lastFocused
         for id in local {
             fileMembership(
                 id,
@@ -43,7 +46,12 @@ extension KiwiCore {
         // state trackers alone would leave the ring on a window
         // macOS never focused (#292's anchor).
         if let first = local.first {
-            focusWindow(first, refocusRetile: false, warp: true)
+            focusWindow(
+                first,
+                refocusRetile: false,
+                warp: true,
+                leaving: held
+            )
             retile(animated: true)
         }
         return .ok()

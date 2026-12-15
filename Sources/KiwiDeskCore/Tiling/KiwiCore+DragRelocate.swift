@@ -127,6 +127,8 @@ extension KiwiCore {
         // captured before the retile/focus below for the #463
         // dropped-activate settle.
         let priorFrontmost = frontmostPIDProvider?()
+        // The focus below is told the key it leaves (#3850).
+        let held = state.workspaces.lastFocused
         // Placement. Dropping onto a WINDOW in a geometric /
         // array-order layout lands on that slot (the target and its
         // followers shift one), honoring the drop-zone the user saw.
@@ -161,7 +163,7 @@ extension KiwiCore {
         // each display.
         retile(animated: tiler.settings.animations.onWindowSwap)
         // Mouse-made focus, no warp — matches the same-space drop.
-        focusWindow(id, warp: false)
+        focusWindow(id, warp: false, leaving: held)
         // The destination may be an overflowing stack / track /
         // scrolling pile; inserting a window scrambles its stacking
         // exactly as a swap does, so restore it once the retile
