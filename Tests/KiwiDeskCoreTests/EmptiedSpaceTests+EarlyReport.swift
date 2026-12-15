@@ -84,6 +84,55 @@ extension EmptiedSpaceTests {
         #expect(core.state.workspaces[SpaceID(3)]?.focused == WindowID(7))
     }
 
+    @Test("Two windows of one hidden Space are both undone")
+    func earlyPairIsUndone() throws {
+        let (core, box) = try makeCore()
+        for id in [WindowID(6), WindowID(7)] {
+            add(id, pid: Fallback.finder.pid, to: 3, in: core)
+        }
+        core.state.workspaces.focus(WindowID(7), in: SpaceID(3))
+        core.state.workspaces.focus(Self.tile, in: SpaceID(1))
+        core.eventLoop.processIdentity.runs = { $0 != Self.closer }
+        report(in: core, box)
+        report(WindowID(6), in: core, box)
+        box.now += 0.01
+        close(in: core)
+        expectStayed(core, box)
+        #expect(core.state.workspaces[SpaceID(3)]?.focused == WindowID(7))
+    }
+
+    /// The first report's age decides, or a duplicate would make the
+    /// user's switch off a slow quit look like macOS's pick.
+    @Test("A duplicate makes the switch no younger")
+    func duplicateKeepsTheAge() throws {
+        let (core, box) = try makeCore()
+        core.eventLoop.processIdentity.runs = { $0 != Self.closer }
+        report(in: core, box)
+        box.now += 0.14
+        report(in: core, box)
+        box.now += 0.05
+        close(in: core)
+        expectFollowed(core, box)
+    }
+
+    /// The first window's close-return focuses the second, which
+    /// retires the newer key while the follow is still pending.
+    @Test("A quit with two windows here is taken back at the last")
+    func twoWindowQuit() throws {
+        let (core, box) = try makeCore()
+        add(WindowID(9), pid: Self.closer, to: 1, in: core)
+        core.state.workspaces.focus(Self.tile, in: SpaceID(1))
+        core.eventLoop.processIdentity.runs = { $0 != Self.closer }
+        report(in: core, box)
+        box.now += 0.03
+        close(in: core)
+        try #require(core.newerKey == nil)
+        try #require(core.focusedWindowID == WindowID(9))
+        box.now += 0.01
+        close(WindowID(9), in: core)
+        expectStayed(core, box)
+    }
+
     /// The press `pressSinceStands` injects reaches the live tap only
     /// through an open gate.
     @Test("An honored hidden report opens the key stamp gate")

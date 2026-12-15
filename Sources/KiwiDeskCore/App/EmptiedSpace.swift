@@ -20,6 +20,8 @@ struct EmptiedSpace {
         var window: WindowID
         let before: FocusTrackers
         let at: Date
+        /// As the record's: whether KiwiDesk set the focus since.
+        let keyWrites: Int
     }
 }
 
@@ -55,10 +57,10 @@ extension KiwiCore {
     /// nothing is armed: its app may report it again.
     func noteEmptiedSpace(closing pid: pid_t?) {
         guard activeSpace != nil, focusedWindowID == nil else { return }
-        let early = newerKey == nil ? nil : desktopYield.followed
+        let report = desktopYield.followed
         desktopYield.followed = nil
-        guard newerKey == nil || ranAhead(early, ofClosing: pid)
-        else { return }
+        let early = ranAhead(report, ofClosing: pid) ? report : nil
+        guard newerKey == nil || early != nil else { return }
         desktopYield.emptied = EmptiedSpace(
             at: wallClock(),
             keyWrites: state.workspaces.keyWrites,
@@ -95,24 +97,29 @@ extension KiwiCore {
         guard let before = effects.trackersBefore, isHiddenWindow(id)
         else { return }
         let now = wallClock()
-        // A second report finds the first one's trackers; the undo
-        // needs those ahead of both.
-        let first = last.flatMap {
-            now.timeIntervalSince($0.at) < Self.emptiedSpaceLead
-                ? $0 : nil
+        let writes = state.workspaces.keyWrites
+        // A later report finds the trackers an earlier one wrote; the
+        // undo needs those ahead of both, and a duplicate is no newer.
+        let first = last.flatMap { $0.keyWrites == writes ? $0 : nil }
+        if let first, first.window == id {
+            desktopYield.followed = first
+            return
         }
+        // Of two windows in two hidden Spaces, the first one's Space
+        // keeps it as its focus: it decides only the next visit.
         desktopYield.followed = .init(
             window: id,
             before: FocusTrackers(
                 space: before.space,
-                focused: first?.window == id
+                focused: first?.before.space == before.space
                     ? first?.before.focused : before.focused,
                 lastFocused: first == nil
                     ? before.lastFocused : first?.before.lastFocused,
                 candidate: first == nil
                     ? before.candidate : first?.before.candidate
             ),
-            at: now
+            at: now,
+            keyWrites: writes
         )
         // A press between this report and the removal must be seen.
         holdKeyStampGate()
@@ -170,14 +177,15 @@ extension KiwiCore {
     /// app's own window, or any once that app has exited: an app that
     /// merely closed a window as the user left it was left by the
     /// user. The closing press is older than the report, so a press
-    /// that old proves nothing.
+    /// that old proves nothing. No newer key stands where the app's
+    /// first window went ahead and its close-return took the focus.
     private func ranAhead(
         _ report: EmptiedSpace.Followed?,
         ofClosing pid: pid_t?
     ) -> Bool {
         guard let report, let pid else { return false }
         let now = wallClock()
-        return newerKey == report.window
+        return (newerKey == nil || newerKey == report.window)
             && now.timeIntervalSince(report.at) < Self.emptiedSpaceLead
             && isHiddenWindow(report.window)
             && (state.windows[report.window]?.pid == pid
