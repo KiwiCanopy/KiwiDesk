@@ -77,6 +77,33 @@ extension ShownAreaRaiseSequenceTests {
         #expect(server.raised.contains(WindowID(11)))
     }
 
+    /// The crossing writes the focus mid-drag, a turn ahead of the
+    /// drop's focus command, which is told the key it left.
+    @Test("A live crossing's drop lifts the float the key left")
+    func liveCrossingDropLifts() async throws {
+        let (core, server) = try makeCore(stacking: [1, 11, 12, 3, 30])
+        add(11, floating: true, to: 1, in: core)
+        add(12, to: 1, in: core)
+        core.state.workspaces.focus(Self.tile, in: SpaceID(1))
+        let lane = try #require(
+            core.state.workspaces.placements(of: DisplayID(7)).last?.id
+        )
+        let cursor = CGPoint(x: 2500, y: 400)
+        core.drag.isMousePressed = { true }
+        core.drag.cursorLocation = { cursor }
+        core.dragCrossing.placementAt = { _ in lane }
+        core.dragCrossing.onCross(WindowID(12), lane)
+        try #require(core.state.workspaces.space(of: WindowID(12)) == "3")
+        try #require(core.state.workspaces.lastFocused == WindowID(12))
+        core.handleDragEnd(
+            WindowID(12),
+            start: CGRect(x: 100, y: 100, width: 400, height: 300),
+            frame: CGRect(x: 2300, y: 250, width: 400, height: 300)
+        )
+        try await settle(core)
+        #expect(server.raised.contains(WindowID(11)))
+    }
+
     /// The arrival comes after the press, filed through the one
     /// `fileMembership` that also writes its focus (#1875).
     @Test("A late Move here arrival lifts the float the key left")

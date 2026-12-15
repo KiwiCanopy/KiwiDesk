@@ -95,6 +95,7 @@ extension KiwiCore {
         // Whether this gesture live-crossed placements (#504);
         // ends the crossing bookkeeping either way. A crossed
         // gesture is a MOVE for the resize gate below.
+        let keyLeft = dragCrossing.keyLeft(id)  // #3850
         let crossed = dragCrossing.endGesture(id)
         // For the crossed drop's #463 settle below — captured
         // before the retile/focus can change it, mirroring the
@@ -315,7 +316,7 @@ extension KiwiCore {
         // this focus is mouse-made (#186), and a no-target
         // drop snaps the window back to a slot the pointer
         // may sit outside of.
-        focusWindow(id, warp: false)
+        focusWindow(id, warp: false, leaving: keyLeft)
         // A live-crossed gesture activated the destination at
         // crossing time with NO settle (mid-drag, the spring
         // model); its drop is where the #463 re-assert belongs —

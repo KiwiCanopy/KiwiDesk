@@ -105,7 +105,8 @@ extension KiwiCore {
         dragCrossing.recordOriginIfNeeded(
             id,
             space: originID,
-            index: origin.windows.firstIndex(of: id) ?? 0
+            index: origin.windows.firstIndex(of: id) ?? 0,
+            keyLeft: state.workspaces.lastFocused
         )
         // Re-pin against stashInactive across the membership
         // move, exactly like the spring (#372).
