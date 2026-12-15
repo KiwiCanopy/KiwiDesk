@@ -176,7 +176,7 @@ struct SettingsThemeWiringTests {
         var drawn: [String] = []
         var scanned = 0
         for file in try chromeSources()
-        where !SettingsThemeSource.declares(file) {
+        where file.lastPathComponent != "SettingsTheme.swift" {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

@@ -93,19 +93,24 @@ struct UpdateAlertLayoutTests {
         }
     }
 
-    /// The capsule is an exception ruled for these two windows.
+    /// The capsule is an exception ruled for these two windows: one
+    /// button in the check, two in the failed one, by the bare name
+    /// so an `.init(` spelling counts too.
     @Test("only the two alerts take the alert button")
     func styleStaysInTheAlerts() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let users = try SourceScan.swiftSources(under: root).filter {
-            try SourceScan.blankedSource(at: $0)
-                .contains("UpdateAlertButtonStyle(")
+        var uses: [String: Int] = [:]
+        for file in try SourceScan.swiftSources(under: root)
+        where file.lastPathComponent != "UpdateAlertButtonStyle.swift" {
+            let count = try SourceScan.blankedSource(at: file)
+                .matches(of: /\bUpdateAlertButtonStyle\b/).count
+            if count > 0 { uses[file.lastPathComponent] = count }
         }
         #expect(
-            Set(users.map(\.lastPathComponent)) == [
-                "UpdateCheckingWindowController.swift",
-                "UpdateCheckFailedWindowController.swift",
+            uses == [
+                "UpdateCheckingWindowController.swift": 1,
+                "UpdateCheckFailedWindowController.swift": 2,
             ]
         )
     }
@@ -125,6 +130,7 @@ struct UpdateAlertLayoutTests {
         #expect(fills(false, false, false) == [rest])
         #expect(fills(false, false, true) == [rest, SettingsTheme.chipRest])
         #expect(fills(false, true, true) == [rest, SettingsTheme.chipHover])
+        #expect(fills(false, true, false) == [rest, SettingsTheme.chipHover])
         #expect(fills(true, false, true) == [SettingsTheme.accent])
         #expect(fills(true, true, true) == [SettingsTheme.accentPressed])
     }

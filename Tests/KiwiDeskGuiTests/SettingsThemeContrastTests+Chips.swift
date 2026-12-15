@@ -178,7 +178,11 @@ extension SettingsThemeContrastTests {
             "ink on a pressed update-alert button on card",
             SettingsTheme.ink,
             on: SettingsTheme.card,
-            layers: [SettingsTheme.alertButton, SettingsTheme.chipHover]
+            layers: UpdateAlertButtonStyle.fills(
+                prominent: false,
+                pressed: true,
+                hovered: true
+            )
         )
     ]
 
