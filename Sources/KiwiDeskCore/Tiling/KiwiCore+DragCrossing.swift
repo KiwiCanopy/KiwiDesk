@@ -151,9 +151,9 @@ extension KiwiCore {
         emitSpaceChange()
     }
 
-    /// The key a live crossing took the focus off, for whichever
-    /// focus command ends the gesture; nil once a newer focus moved
-    /// the key on, or with no crossing (#3850).
+    /// The key a live crossing took the focus off, for the focus
+    /// command of the layout drop ending the gesture; nil once a newer
+    /// focus moved the key on, or with no crossing (#3850).
     func keyLeftByCrossing(_ id: WindowID) -> WindowID? {
         guard state.workspaces.lastFocused == id else { return nil }
         return dragCrossing.keyLeft(id)

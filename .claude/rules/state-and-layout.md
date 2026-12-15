@@ -1624,7 +1624,7 @@ editing here:
   grant included (#3850, `ShownAreaRaiseSequenceTests` ▸
   `gatherOneWindowLifts`, `lateMoveHereLifts`); where a drag's
   crossing writes a turn ahead of the drop, the gesture carries the
-  key to every focus command that can end it
+  key to every layout drop's focus command
   (`keyLeftByCrossing`, `ShownAreaRaiseSequenceTests` ▸
   `crossedDropElsewhereLifts`, `crossedDropOnATravelerLifts`);
   a move that empties the active Space yields to the desktop and

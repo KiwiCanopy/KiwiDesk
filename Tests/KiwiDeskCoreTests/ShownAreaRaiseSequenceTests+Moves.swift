@@ -145,11 +145,15 @@ extension ShownAreaRaiseSequenceTests {
         core.state.workspaces.focus(WindowID(12), in: SpaceID(3))
         let slot = try #require(core.shownSlots()[WindowID(40)])
         let lane = try #require(areas(of: core).last)
-        point(
-            core,
-            at: GeometryUtils.axPoint(CGPoint(x: slot.midX, y: slot.midY)),
-            over: lane
+        let center = CGPoint(x: slot.midX, y: slot.midY)
+        try #require(
+            DragTarget.swapTarget(
+                of: WindowID(12),
+                at: center,
+                slots: core.shownSlots()
+            ) == WindowID(40)
         )
+        point(core, at: GeometryUtils.axPoint(center), over: lane)
         drop(core)
         try await settle(core)
         #expect(server.raised.contains(WindowID(11)))
@@ -174,6 +178,9 @@ extension ShownAreaRaiseSequenceTests {
         let (core, server) = try makeCore(stacking: [3, 30, 1])
         try keyOnTheLane(core)
         if remembered {
+            // Its Space holds a focus, so the fold grants it none.
+            add(6, to: 2, in: core)
+            core.state.workspaces.stampFocus(WindowID(6), in: SpaceID(2))
             core.state.rememberedSpaces[WindowID(5)] = .departed("2")
         }
         core.jump.owe(
