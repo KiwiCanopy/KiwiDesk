@@ -50,7 +50,7 @@ final class OnboardingModel {
     }
     /// What macOS grants; tiling waits for `.full` (#3930).
     var accessibilityAccess: AccessibilityAccess = .none
-    var isTrusted: Bool { accessibilityAccess == .full }
+    var isTrusted: Bool { accessibilityAccess.allowsManaging }
     /// Whether the grant page teaches macOS 27.3's steps (#3929).
     var offersPerApp = AccessibilityAccess.offersPerApp
     /// Whether the user has asked tiling to start; a granted

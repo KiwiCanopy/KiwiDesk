@@ -18,7 +18,8 @@ extension AppDelegate {
         guard Bundle.main.bundleIdentifier != nil else {
             notificationLog.log(
                 """
-                KiwiDesk: Accessibility permission revoked; \
+                KiwiDesk: full Accessibility access lost, now \
+                \(String(describing: access), privacy: .public); \
                 window management paused.
                 """
             )
@@ -61,25 +62,26 @@ enum PermissionLostText {
         _ access: AccessibilityAccess,
         offersPerApp: Bool
     ) -> String {
-        guard offersPerApp else {
-            return L(
+        switch GrantRoute.of(access, offersPerApp: offersPerApp) {
+        case .accessibility:
+            L(
                 "notification.permission_lost.body",
                 "Accessibility permission was revoked. "
                     + "Re-enable it in System Settings > "
                     + "Privacy & Security > Accessibility."
             )
-        }
-        guard access == .someApps else {
-            return L(
+        case .override:
+            L(
                 "notification.permission_lost.removed",
                 "Its permission was removed. Open KiwiDesk's menu "
                     + "to allow it again."
             )
+        case .someApps:
+            L(
+                "notification.permission_lost.some_apps",
+                "It can now control only some apps. Open KiwiDesk's "
+                    + "menu to fix it."
+            )
         }
-        return L(
-            "notification.permission_lost.some_apps",
-            "It can now control only some apps. Open KiwiDesk's "
-                + "menu to fix it."
-        )
     }
 }

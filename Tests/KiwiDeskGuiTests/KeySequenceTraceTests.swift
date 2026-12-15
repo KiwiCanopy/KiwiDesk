@@ -17,6 +17,15 @@ struct KeySequenceTraceTests {
             KeyboardTap.trace(.passed(closing: true))
                 == "key sequence: passed(closing: true) -> pass"
         )
+        // A row's ref and a scroll's direction each name the key.
+        #expect(
+            KeyboardTap.trace(.fired(ref: 7))
+                == "key sequence: fired -> swallow"
+        )
+        #expect(
+            KeyboardTap.trace(.scroll(.step(-1)))
+                == "key sequence: scroll -> swallow"
+        )
     }
 
     /// Every log call of the tap's event path is one of the two
@@ -46,6 +55,23 @@ struct KeySequenceTraceTests {
                     + #"privacy: .public)")"#,
                 #"sequenceLog.log("key sequence: click kept "#
                     + #"by a capture")"#,
+            ]
+        )
+        // The key and its modifiers go to the router alone, so no
+        // other logger can take them either.
+        let uses = body.components(separatedBy: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter {
+                $0.contains(/\b(code|held)\b/)
+                    || $0.contains("keyboardEventKeycode")
+            }
+        #expect(
+            uses == [
+                "let code = UInt32(event.getIntegerValueField("
+                    + ".keyboardEventKeycode))",
+                "let held = HotkeyModifiers.held(by: event.flags)",
+                "keyCode: code,",
+                "held: held,",
             ]
         )
         #expect(

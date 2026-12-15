@@ -11363,10 +11363,9 @@ through `6×T` windows, 4×2 through `8×T`, 4×3 through `12×T`,
 quit.set_grid_target_depth(10)  -- denser piles, later growth
 ```
 
-When AX permission is revoked mid-session, KiwiDesk pauses
-window management but cannot spread windows into the grid —
-`setFrame` calls return `kAXErrorAPIDisabled` and are silent no-ops. Windows stay wherever
-the WM left them; re-enabling Accessibility in System Settings
+When the permission is revoked mid-session, KiwiDesk pauses window
+management and does not spread windows into the grid: they stay
+where they are. [Granting it again](user-guide.md#troubleshooting)
 resumes management.
 
 ## Debugging

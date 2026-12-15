@@ -13,7 +13,7 @@ enum PermissionTransition: Equatable {
         from old: AccessibilityAccess,
         to new: AccessibilityAccess
     ) -> PermissionTransition {
-        if new == .full { return .granted }
-        return old == .full ? .lost : .stillMissing
+        if new.allowsManaging { return .granted }
+        return old.allowsManaging ? .lost : .stillMissing
     }
 }

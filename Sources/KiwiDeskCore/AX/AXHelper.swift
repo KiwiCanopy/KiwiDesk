@@ -13,7 +13,7 @@ public enum AXHelper {
     /// Whether the process may control every app; a per-app grant
     /// is not enough (#3930).
     public static func isTrusted() -> Bool {
-        AccessibilityAccess.current() == .full
+        AccessibilityAccess.current().allowsManaging
     }
 
     /// The AX element representing an application.

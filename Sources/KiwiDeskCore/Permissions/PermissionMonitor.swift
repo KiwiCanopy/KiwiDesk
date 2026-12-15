@@ -9,7 +9,7 @@ public final class PermissionMonitor {
     public var onChange: @MainActor (Access, Access) -> Void = { _, _ in }
 
     public private(set) var access: Access
-    public var isTrusted: Bool { access == .full }
+    public var isTrusted: Bool { access.allowsManaging }
     private var timer: Timer?
     private let interval: TimeInterval
     private let read: () -> Access

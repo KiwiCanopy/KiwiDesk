@@ -9,6 +9,9 @@ public enum AccessibilityAccess: Equatable, Sendable {
     case someApps
     case full
 
+    /// Whether window management may run: full access alone.
+    public var allowsManaging: Bool { self == .full }
+
     /// Whether this macOS can grant access to some apps only. The
     /// one predicate for the detection and the words about it.
     public static var offersPerApp: Bool {
@@ -22,18 +25,33 @@ public enum AccessibilityAccess: Equatable, Sendable {
         resolve(
             offersPerApp: offersPerApp,
             reachesEveryApp: {
-                // The literal values of the 27.3 constants
-                // `kAXTrustedCheckOptionTargetBundleIdentifier` and
-                // `kAXTrustedCheckTargetAllApplications`. A macOS
-                // that drops the key ignores it and answers as the
-                // plain call does (measured 27.3, 2026-12-15).
-                let key = "AXTrustedCheckOptionTargetBundleIdentifier"
-                return AXIsProcessTrustedWithOptions(
-                    [key: "*"] as CFDictionary
+                AXIsProcessTrustedWithOptions(
+                    [targetOption: everyApp] as CFDictionary
                 )
             },
             reachesAnyApp: { AXIsProcessTrusted() }
         )
+    }
+
+    /// Public 27.3 constants, looked up at run time because the
+    /// build's SDK may predate them; Apple's header asks for the
+    /// constant, not its value. The fallbacks are the values read
+    /// on 27.3, 2026-12-15.
+    static let targetOption = constant(
+        "kAXTrustedCheckOptionTargetBundleIdentifier",
+        fallback: "AXTrustedCheckOptionTargetBundleIdentifier"
+    )
+    static let everyApp = constant(
+        "kAXTrustedCheckTargetAllApplications",
+        fallback: "*"
+    )
+
+    static func constant(_ name: String, fallback: String) -> String {
+        guard let symbol = dlsym(dlopen(nil, RTLD_LAZY), name) else {
+            return fallback
+        }
+        return symbol.assumingMemoryBound(to: CFString.self)
+            .pointee as String
     }
 
     /// `AXIsProcessTrusted()` answers true for a per-app grant, so

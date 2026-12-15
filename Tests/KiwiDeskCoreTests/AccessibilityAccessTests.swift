@@ -52,6 +52,32 @@ struct AccessibilityAccessTests {
         )
     }
 
+    /// macOS ignores an option it does not know and answers the
+    /// plain question, so a wrong name reads a per-app grant as
+    /// full. Where macOS has the constants, they are what is sent.
+    @Test("the every-app question uses macOS's own constants")
+    func constants() {
+        #expect(
+            AccessibilityAccess.targetOption
+                == "AXTrustedCheckOptionTargetBundleIdentifier"
+        )
+        #expect(AccessibilityAccess.everyApp == "*")
+        #expect(
+            AccessibilityAccess.constant("kNoSuchConstant", fallback: "f")
+                == "f"
+        )
+        guard AccessibilityAccess.offersPerApp else { return }
+        for name in [
+            "kAXTrustedCheckOptionTargetBundleIdentifier",
+            "kAXTrustedCheckTargetAllApplications",
+        ] {
+            #expect(
+                AccessibilityAccess.constant(name, fallback: "f") != "f",
+                "macOS no longer exports \(name)"
+            )
+        }
+    }
+
     /// An older macOS ignores the unknown option today; nothing
     /// may rest on that.
     @Test("an older macOS is asked the plain question alone")

@@ -1485,12 +1485,13 @@ kiwidesk reload_config
 **Accessibility permission missing?**  
 Window management pauses: the menu bar icon shows a warning
 triangle and the quick menu's **Window Management Paused…** row
-reopens the permission tour. Add KiwiDesk under System Settings ›
-Privacy & Security › Accessibility; management resumes on its
-own.
+reopens the permission tour. Before macOS 27.3, switch KiwiDesk
+on under System Settings › Privacy & Security › Accessibility;
+management resumes on its own.
 
-On macOS 27.3 and later the pane is **System & App Protection
-Override**. Click +, pick KiwiDesk and choose **Override System
+On macOS 27.3 and later, use **System & App Protection Override**
+there instead. If KiwiDesk is already listed, select it and click −.
+Then click +, pick KiwiDesk and choose **Override System
 Protections**, not **Choose Apps**.
 
 :::unreleased

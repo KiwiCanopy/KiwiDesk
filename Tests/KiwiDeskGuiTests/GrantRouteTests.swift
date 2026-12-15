@@ -132,13 +132,21 @@ struct GrantRouteTests {
                     height <= budget,
                     "\(locale), \(access): \(height) of \(budget)"
                 )
-                // Markdown that fails to close draws its stars.
-                let drawn = GrantText.steps(page.grantRoute).map {
-                    String(onboardingEmphasis($0).characters)
+                // Markdown that fails to close draws its stars, and
+                // a translation without them draws no bold.
+                let drawn = GrantText.steps(page.grantRoute)
+                    .map(onboardingEmphasis)
+                let starred = drawn.contains { $0.characters.contains("*") }
+                #expect(!starred, "\(locale), \(access): \(drawn)")
+                let bold = drawn.flatMap { step in
+                    step.runs.filter {
+                        $0.inlinePresentationIntent == .stronglyEmphasized
+                    }
+                    .map { String(step[$0.range].characters) }
                 }
                 #expect(
-                    !drawn.contains { $0.contains("*") },
-                    "\(locale), \(access): \(drawn)"
+                    bold == [GrantText.overrideButton],
+                    "\(locale), \(access): \(bold)"
                 )
             }
         }

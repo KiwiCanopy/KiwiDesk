@@ -637,13 +637,14 @@ writing every surface; the argument is
 `docs/design-decisions.md` ▸ Granting Accessibility is not a
 request to tile.
 
-**Granted means full access** (#3930): macOS 27.3 can allow some
-apps only, and the plain trust call answers true for that. Ask
-`AccessibilityAccess.current()` alone, treat `.someApps` as no
-permission, and pick words about the grant by
-`AccessibilityAccess.offersPerApp`, the predicate the detection
-uses (`AccessibilityAccessWiringTests` ▸ `oneReader`,
-`GrantRouteTests`).
+**Granted means full access** (#3930). macOS 27.3 can allow some
+apps only: treat `.someApps` as no permission
+(`AccessibilityAccessWiringTests` ▸ `transitions`), and pick words
+about the grant by `AccessibilityAccess.offersPerApp`, the
+predicate the detection uses (`GrantRouteTests`). Reading the grant
+is [core-boundaries.md](core-boundaries.md)'s; the argument is
+`docs/design-decisions.md` ▸ Access to some apps counts as no
+access.
 
 ## A window that must clear the bars derives its level
 

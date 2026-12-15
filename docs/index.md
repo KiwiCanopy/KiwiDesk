@@ -68,9 +68,8 @@ with the CLI on your `PATH`. That copy updates with
 The [User Guide](user-guide.md) covers the starter setup,
 **Start at login**, and the Accessibility permission under
 [Troubleshooting](user-guide.md#troubleshooting). If windows stop
-being managed after an upgrade, re-approve KiwiDesk in **System
-Settings › Privacy & Security › Accessibility**, or **System & App
-Protection Override** on macOS 27.3 and later.
+being managed after an upgrade, re-approve KiwiDesk as described
+there.
 
 To build it yourself, `swift build -c release` produces
 `.build/release/KiwiDesk`, which takes the same commands.

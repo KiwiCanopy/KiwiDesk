@@ -83,6 +83,11 @@ struct SpaceSlideSeamTests {
             under: "App"
         )
         #expect(body.occurrences(of: "held.dropAll()") == 1)
+        // Ahead of the access check: a stop without access gathers
+        // nothing and still owes the drop (#3930).
+        let drop = try #require(body.range(of: "held.dropAll()"))
+        let ask = try #require(body.range(of: "AXHelper.isTrusted()"))
+        #expect(drop.lowerBound < ask.lowerBound)
     }
 
     /// The hold's release writes the frame it staged; `writeAway`

@@ -34,8 +34,47 @@ struct AccessibilityAccessWiringTests {
         #expect(files == ["AccessibilityAccess.swift"])
     }
 
-    /// The gather sends AX messages to every managed app, so it
-    /// asks first: a refused app could make macOS prompt.
+    /// The live answer is per macOS grant, so no test can call it:
+    /// the every-app question carries the target, the other none.
+    @Test("the every-app question names every app")
+    func liveReads() throws {
+        let source = try SourceScan.strippedSource(
+            at: Self.root.appendingPathComponent(
+                "Sources/KiwiDeskCore/Permissions/"
+                    + "AccessibilityAccess.swift"
+            )
+        )
+        let body = try #require(
+            SourceScan.declarationBody(
+                after: "static func current()",
+                in: source
+            )
+        )
+        let halves = body.components(separatedBy: "reachesAnyApp:")
+        try #require(halves.count == 2)
+        #expect(halves[0].contains("reachesEveryApp:"))
+        #expect(
+            halves[0].contains(
+                "[targetOption: everyApp] as CFDictionary"
+            )
+        )
+        #expect(halves[0].contains("AXIsProcessTrustedWithOptions("))
+        #expect(halves[0].contains("offersPerApp: offersPerApp,"))
+        #expect(halves[1].contains("{ AXIsProcessTrusted() }"))
+        let helper = try SourceScan.functionBody(
+            of: "isTrusted",
+            in: "AXHelper.swift",
+            under: "AX"
+        )
+        #expect(
+            helper.contains(
+                "AccessibilityAccess.current().allowsManaging"
+            )
+        )
+    }
+
+    /// Only full access reaches every managed window, so the
+    /// gather asks before it lays a grid out.
     @Test("the gather asks for full access before anything else")
     func gatherAsksFirst() throws {
         let source = try SourceScan.strippedSource(
@@ -92,7 +131,44 @@ struct AccessibilityAccessWiringTests {
                 "onboardingModel.accessibilityAccess = permissions.access"
             )
         )
-        #expect(source.contains("notifyPermissionLost(new)"))
+        let change = try #require(
+            SourceScan.declarationBody(
+                after: "func permissionChanged(",
+                in: source
+            )
+        )
+        let halves = change.components(separatedBy: "case .stillMissing:")
+        try #require(halves.count == 2)
+        let lost = halves[0]
+        #expect(lost.contains("PermissionTransition.of(from: old, to: new)"))
+        for step in [
+            "core.stop()", "syncCoreHold()", "notifyPermissionLost(new)",
+            "showOnboarding(at: .grant)",
+        ] {
+            #expect(lost.contains(step), "a lost grant skips \(step)")
+        }
+        let rest = halves[1].components(separatedBy: "case .granted:")
+        try #require(rest.count == 2)
+        #expect(rest[0].contains("syncCoreHold()"))
+        #expect(!rest[0].contains("core.st"))
+        #expect(rest[1].contains("syncCoreHold()"))
+        #expect(rest[1].contains("startManaging()"))
+        let delegate = try SourceScan.strippedSource(
+            at: Self.root.appendingPathComponent(
+                "Sources/KiwiDesk/AppDelegate.swift"
+            )
+        )
+        #expect(
+            delegate.contains(
+                "self?.permissionChanged(from: old, to: new)"
+            )
+        )
+        #expect(
+            delegate.contains(
+                "permissions.onChange = { [weak self] old, new in"
+            )
+        )
+        #expect(delegate.contains("self?.resolvePermission()"))
     }
 
     @Test("the notification says what the grant became")

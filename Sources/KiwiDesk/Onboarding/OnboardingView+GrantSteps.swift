@@ -127,7 +127,7 @@ enum GrantText {
         )
     }
 
-    private static var overrideButton: String {
+    static var overrideButton: String {
         L(
             "macos.protection_override.button",
             "Override System Protections"
