@@ -60,4 +60,56 @@ extension EmptiedSpaceTests {
         }
         #expect(pending.isEmpty)
     }
+
+    // MARK: rarer readings of a report
+
+    @Test("A window KiwiDesk's own GUI just fronted is honored")
+    func ownFrontIsHonored() throws {
+        let (core, box) = try makeCore()
+        close(in: core)
+        box.now += 0.1
+        core.noteOwnFront(number: Int(Self.hidden.raw))
+        report(in: core, box)
+        expectFollowed(core, box)
+    }
+
+    /// macOS picks nothing over KiwiDesk's own dialog (#935).
+    @Test("An exit beneath KiwiDesk's own dialog arms nothing")
+    func exitBeneathADialog() throws {
+        let (core, _) = try makeCore()
+        core.eventLoop.ownKeyWindow = {
+            OwnKeyWindowReading(number: 1, isDialog: true)
+        }
+        core.handle(.appTerminated(pid: Self.closer))
+        #expect(core.desktopYield.emptied == nil)
+    }
+
+    @Test("A tab re-key between the early report and the close")
+    func earlyReportFollowsARekey() throws {
+        let (core, box) = try makeCore()
+        core.eventLoop.processIdentity.runs = { $0 != Self.closer }
+        report(in: core, box)
+        core.handle(.windowRekeyed(Self.hidden, WindowID(30)))
+        box.now += 0.02
+        close(in: core)
+        expectStayed(core, box)
+    }
+
+    /// A report no newer key was noted for (a latched move) is not
+    /// the one standing, so the one standing is left alone.
+    @Test("An early report that is not the standing key stays")
+    func otherStandingKeyStays() throws {
+        let (core, box) = try makeCore()
+        add(WindowID(7), pid: 900_006, to: 4, in: core)
+        core.eventLoop.processIdentity.runs = { $0 != Self.closer }
+        core.state.workspaces.focus(Self.tile, in: SpaceID(1))
+        report(in: core, box)
+        core.moveLatch.stamp(WindowID(7), at: Date())
+        report(WindowID(7), in: core, box)
+        try #require(core.newerKey == Self.hidden)
+        box.now += 0.02
+        close(in: core)
+        #expect(core.newerKey == Self.hidden)
+        #expect(box.yields == 0)
+    }
 }

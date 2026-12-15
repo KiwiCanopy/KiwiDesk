@@ -54,9 +54,7 @@ extension KiwiCore {
     /// removal is macOS's pick, taken back here, or it stands and
     /// nothing is armed: its app may report it again.
     func noteEmptiedSpace(closing pid: pid_t?) {
-        guard let space = activeSpace, focusedWindowID == nil,
-            state.maximizedWindow(of: space) == nil
-        else { return }
+        guard activeSpace != nil, focusedWindowID == nil else { return }
         let early = newerKey == nil ? nil : desktopYield.followed
         desktopYield.followed = nil
         guard newerKey == nil || ranAhead(early, ofClosing: pid)
@@ -185,7 +183,6 @@ extension KiwiCore {
             && (state.windows[report.window]?.pid == pid
                 || !eventLoop.processIdentity.runs(pid))
             && !userPressed(since: report.at, now: now)
-            && !recentClickReached(report.window, now: now)
     }
 
     /// Undoes such a report: the follow and the trackers. The focus
