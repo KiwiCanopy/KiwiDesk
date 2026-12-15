@@ -28,6 +28,12 @@ struct KeySequenceTraceTests {
         )
     }
 
+    /// Any spelling of a log call, whatever the logger is named. A
+    /// helper that logs under another name is not seen.
+    private static let logCall =
+        #"(?i)(log|print|dump)\w*\(|onLog|"#
+        + #"\.(debug|info|notice|warning|error|fault|critical)\("#
+
     /// Every log call of the tap's event path is one of the two
     /// known ones; another, or one spelling its own text, could
     /// carry the key in scope there.
@@ -48,7 +54,10 @@ struct KeySequenceTraceTests {
         )
         let logs = body.components(separatedBy: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { $0.contains("sequenceLog") || $0.contains("onLog") }
+            .filter {
+                $0.range(of: Self.logCall, options: .regularExpression)
+                    != nil
+            }
         #expect(
             logs == [
                 #"sequenceLog.log("\(Self.trace(decided), "#
@@ -57,8 +66,7 @@ struct KeySequenceTraceTests {
                     + #"by a capture")"#,
             ]
         )
-        // The key and its modifiers go to the router alone, so no
-        // other logger can take them either.
+        // The decoded key and its modifiers go to the router alone.
         let uses = body.components(separatedBy: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter {

@@ -330,7 +330,7 @@
   "guide_gs_install_lead": "Homebrew を使う場合は、ターミナルを開いて（⌘スペースを押し、「Terminal」と入力してエンター）、この 1 行を貼り付けてエンターを押してください:",
   "guide_gs_install_updates": "KiwiDesk はこのあと自分で最新に保ちます。新しいバージョンが出たら知らせて、インストールまで済ませます。",
   "guide_gs_p1": "KiwiDesk のインストールは 1 分ほどで終わります。",
-  "guide_gs_perm_p": "KiwiDesk を初めて開くと、「KiwiDeskの設定」ウインドウが<strong>アクセシビリティ</strong>の許可を求めます。KiwiDesk がウインドウを移動・サイズ変更できるようにするためです。<strong>システム設定 › プライバシーとセキュリティ › アクセシビリティ</strong>まで案内します。macOS 27.3 以降では、代わりに<strong>システムとアプリの保護の上書き</strong>を開きます。そこでは「アプリを選択」ではなく、<strong>システム保護を上書き</strong>を選んでください。",
+  "guide_gs_perm_p": "KiwiDesk を初めて開くと、「KiwiDesk セットアップ」ウインドウが<strong>アクセシビリティ</strong>の許可を求めます。KiwiDesk がウインドウを移動・サイズ変更できるようにするためです。<strong>システム設定 › プライバシーとセキュリティ › アクセシビリティ</strong>まで案内します。macOS 27.3 以降では、代わりに<strong>システムとアプリの保護の上書き</strong>を開きます。そこでは「アプリを選択」ではなく、<strong>システム保護を上書き</strong>を選んでください。",
   "guide_gs_perm_sub": "求める許可は、たった一つ",
   "guide_gs_store_note": "Apple シリコン搭載の macOS 14 以降が必要です。",
   "guide_gs_title": "はじめかた",

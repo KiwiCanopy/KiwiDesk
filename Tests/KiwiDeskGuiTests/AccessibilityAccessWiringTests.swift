@@ -75,7 +75,7 @@ struct AccessibilityAccessWiringTests {
 
     /// Only full access reaches every managed window, so the
     /// gather asks before it lays a grid out.
-    @Test("the gather asks for full access before anything else")
+    @Test("the gather asks for full access before it reads a window")
     func gatherAsksFirst() throws {
         let source = try SourceScan.strippedSource(
             at: Self.root.appendingPathComponent(
