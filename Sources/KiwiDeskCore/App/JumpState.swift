@@ -182,7 +182,12 @@ extension KiwiCore {
     /// only the focus stands down: off the Space it was owed for,
     /// or after a press or a commanded focus since. Past the
     /// follow's bound nothing is paid.
-    func payMoveHereFocus(arrived window: WindowID) {
+    /// `effects` names the key ahead of the arrival fold, whose own
+    /// grant may have moved it already (#3850).
+    func payMoveHereFocus(
+        arrived window: WindowID,
+        effects: AppliedEffects
+    ) {
         guard let owed = jump.take(arrived: window) else { return }
         let age = wallClock().timeIntervalSince(owed.at)
         guard age < FollowFocusIntent.drainWindow else {
@@ -217,7 +222,12 @@ extension KiwiCore {
             onLog("move here: w\(window.raw) arrived — focus stood down")
             return
         }
-        focusWindow(window, refocusRetile: false, warp: true)
+        focusWindow(
+            window,
+            refocusRetile: false,
+            warp: true,
+            leaving: effects.keyBefore
+        )
         onLog("move here: focus handed to w\(window.raw)")
     }
 

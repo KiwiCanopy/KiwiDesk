@@ -166,6 +166,23 @@ struct DragCrossingCoordinatorTests {
         #expect(fired == 0)
     }
 
+    @Test("The key left is the first crossing's, followed and cleared")
+    func keyLeftLifetime() {
+        let crossing = makeCoordinator()
+        let id = WindowID(1)
+        let key = WindowID(2)
+        crossing.recordOriginIfNeeded(id, space: "A", index: 0, keyLeft: key)
+        crossing.recordOriginIfNeeded(id, space: "B", index: 0, keyLeft: id)
+        #expect(crossing.keyLeft(id) == key)
+        // The key window's own tab switch (#308).
+        crossing.rekey(old: key, new: WindowID(8))
+        #expect(crossing.keyLeft(id) == WindowID(8))
+        crossing.rekey(old: id, new: WindowID(9))
+        #expect(crossing.keyLeft(WindowID(9)) == WindowID(8))
+        crossing.endGesture(WindowID(9))
+        #expect(crossing.keyLeft(WindowID(9)) == nil)
+    }
+
     @Test("A sticky refusal is remembered for the gesture")
     func stickyRefusalOnce() {
         let crossing = makeCoordinator()

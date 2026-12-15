@@ -30,6 +30,7 @@ public final class DragCrossingCoordinator {
     private struct Gesture {
         var originSpace: SpaceID?
         var originIndex = 0
+        var keyLeft: WindowID?
         var crossed = false
         var stickyRefused = false
     }
@@ -78,17 +79,26 @@ public final class DragCrossingCoordinator {
         self.pending = nil
     }
 
-    /// Records pre-crossing origin space and slot for abnormal revert (#504).
+    /// Records pre-crossing origin space and slot for abnormal revert
+    /// (#504), and the key the crossing's focus write left (#3850).
     func recordOriginIfNeeded(
         _ id: WindowID,
         space: SpaceID,
-        index: Int
+        index: Int,
+        keyLeft: WindowID? = nil
     ) {
         var gesture = gestures[id] ?? Gesture()
         guard gesture.originSpace == nil else { return }
         gesture.originSpace = space
         gesture.originIndex = index
+        gesture.keyLeft = keyLeft
         gestures[id] = gesture
+    }
+
+    /// The key the first crossing of this gesture took the focus off,
+    /// for the drop's focus command (#3850). Read before `endGesture`.
+    func keyLeft(_ id: WindowID) -> WindowID? {
+        gestures[id]?.keyLeft
     }
 
     /// Returns pre-crossing home space and index.
@@ -123,6 +133,9 @@ public final class DragCrossingCoordinator {
     /// Retargets gesture bookkeeping across native-tab rekeys (#308).
     func rekey(old: WindowID, new: WindowID) {
         cancelPending(for: old)
+        for (id, gesture) in gestures where gesture.keyLeft == old {
+            gestures[id]?.keyLeft = new
+        }
         guard let gesture = gestures.removeValue(forKey: old)
         else { return }
         gestures[new] = gesture

@@ -93,10 +93,12 @@ extension KiwiCore {
     /// `target` when it is a real member there) keeps a traveler
     /// from teleporting the window to wherever its home happens to
     /// show — a non-member target is treated as an empty drop.
+    /// `keyLeft` is the key an earlier crossing of the gesture took.
     func relocateAcrossDisplay(
         _ id: WindowID,
         onto target: WindowID?,
-        from origin: Space
+        from origin: Space,
+        keyLeft: WindowID? = nil
     ) -> Bool {
         guard let destID = crossDropDestination(from: origin)
         else { return false }
@@ -105,10 +107,16 @@ extension KiwiCore {
         // honors (#445).
         if stickyMoveRefused(id, to: destID) {
             retile()
-            focusWindow(id, warp: false)
+            focusWindow(id, warp: false, leaving: keyLeft)
             return true
         }
-        commitCrossDisplayDrop(id, onto: target, from: origin, into: destID)
+        commitCrossDisplayDrop(
+            id,
+            onto: target,
+            from: origin,
+            into: destID,
+            keyLeft: keyLeft
+        )
         return true
     }
 
@@ -120,13 +128,16 @@ extension KiwiCore {
         _ id: WindowID,
         onto target: WindowID?,
         from origin: Space,
-        into destID: SpaceID
+        into destID: SpaceID,
+        keyLeft: WindowID? = nil
     ) {
         // The drop lands on the destination display, so the
         // dropped window keeps OS focus there once we follow;
         // captured before the retile/focus below for the #463
         // dropped-activate settle.
         let priorFrontmost = frontmostPIDProvider?()
+        // The focus below is told the key it leaves (#3850).
+        let held = keyLeft ?? state.workspaces.lastFocused
         // Placement. Dropping onto a WINDOW in a geometric /
         // array-order layout lands on that slot (the target and its
         // followers shift one), honoring the drop-zone the user saw.
@@ -161,7 +172,7 @@ extension KiwiCore {
         // each display.
         retile(animated: tiler.settings.animations.onWindowSwap)
         // Mouse-made focus, no warp — matches the same-space drop.
-        focusWindow(id, warp: false)
+        focusWindow(id, warp: false, leaving: held)
         // The destination may be an overflowing stack / track /
         // scrolling pile; inserting a window scrambles its stacking
         // exactly as a swap does, so restore it once the retile
