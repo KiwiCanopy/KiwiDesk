@@ -1318,10 +1318,7 @@ affordance.** A bordered action button (`settingsActionButton()`,
 KiwiHub's footer buttons) is a button chip: `chipRest`, `chipHover`
 under the pointer, `chipPressed` while pressed, under a constant
 `chipEdge`, no animation, a disabled one not reacting, in the
-system bezel's rounded rectangle (#2377). The update check's two
-alerts alone take `UpdateAlertButtonStyle`, a full-width capsule
-with no edge on a fill of its own (#3937). Nothing a click would
-leave alone lifts. A
+system bezel's rounded rectangle (#2377). Nothing a click would leave alone lifts. A
 prominent (accent-filled) button, a menu picker, a stepper, a
 checkbox, a toggle, a slider, a field and a sidebar keep system
 behaviour: their shape already says "control". Ambiguous
@@ -1351,6 +1348,13 @@ Every such control also needs an explicit accessibility label
 keyboard-focus state, and a recognizable rest treatment or list
 context — `.help()` and hover alone do not make a control
 discoverable.
+
+:::unreleased
+The update check's two alerts alone take `UpdateAlertButtonStyle`,
+standing in for both the chip and `kiwiProminentButton()`: a
+full-width capsule with no edge, the plain one on a fill of its
+own (`alertButton`), the prominent one on the accent (#3937).
+:::
 
 On KiwiHub's tinted Fill a button chip's fills fade with the
 panel's other fills (#2725).

@@ -760,6 +760,7 @@ ink of its own; one ground the controls are designed for lets each
 of them stay the native control, with no per-control patch to keep
 in step.
 
+:::unreleased
 **The check and the failed check are laid out as a macOS alert
 (#3937).** Each holds one line and one or two buttons, and the big
 window's title bar, hairline and footer were heavy around so
@@ -768,19 +769,21 @@ buttons fill the width and stack, as the system's own alerts do,
 with no close button: Escape gives the answer it would have. Their
 buttons are borderless capsules, the one exception to the action
 button's rounded rectangle
-([the chip ladder](#a-bordered-action-button-lifts-grey-under-the-pointer-2377)), and they rest on a darker fill than a chip
-because without an edge the chip's is lost on the white card. The
-ground stays the card rather than the alert's glass: text on clear
+([the chip ladder](#a-bordered-action-button-lifts-grey-under-the-pointer-2377)).
+OK and Cancel rest on a stronger fill than a chip, because without
+an edge the chip's is lost on the white card. The
+ground stays the card rather than the alert's glass: text on
 glass was hardest to read in light mode over a dark window, and the
 check would change ground the moment the offer replaced it. The
 download stays in the offer's window, where the notes are.
+:::
 
 **What stays Sparkle's:** the check, the download and the install
 themselves — the window only draws them. A check the user started
 shows as the window's own "Checking for updates…" with one Cancel,
-which the answer then replaces. The window takes over at the offer and holds it
-through downloading, preparing and installing — one window per
-offer rather than an alert followed by a status window — because
+which the answer then replaces. The window takes over at the
+offer and holds it through downloading, preparing and installing —
+one window per offer rather than an alert followed by a status window — because
 the notes stay readable while the download runs. A scheduled
 offer still never takes the screen
 ([the reminder](#scheduled-update-reminders-are-a-mark-not-a-notification-1013)

@@ -17,7 +17,8 @@ import Testing
 /// neither list and reds.
 ///
 /// The needles are keyed on the USE site, not on the declaration
-/// (`SettingsTheme.swift` is excluded from every scan): a needle
+/// (`SettingsThemeSource.declares` names the files the use scans
+/// leave out): a needle
 /// satisfied by the `static let` line would be satisfied by a
 /// token nothing consumes, which is the exact defect.
 @Suite("Settings theme wiring")

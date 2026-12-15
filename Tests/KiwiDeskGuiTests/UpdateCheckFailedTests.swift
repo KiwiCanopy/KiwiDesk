@@ -167,7 +167,7 @@ struct UpdateCheckFailedTests {
     func closeIsOK() throws {
         let (driver, log) = driver()
         let window = try failCheck(driver, log).makeWindow()
-        _ = window.delegate?.windowShouldClose?(window)
+        window.performClose(nil)
         #expect(log.acknowledged == 1)
         #expect(driver.current == nil)
         driver.updateCycleFinished()

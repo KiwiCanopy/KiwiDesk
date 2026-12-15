@@ -117,8 +117,9 @@ enum UpdateWindowChrome {
             rootView: LocaleScopedRoot { root }
                 .environmentObject(LocalizationManager.shared)
         )
+        // No title bar is drawn, so the content starts at the top.
         let window = window(
-            root: root,
+            root: root.ignoresSafeArea(.container, edges: .top),
             height: probe.fittingSize.height,
             width: UpdateWindowMetrics.alertWidth
         )

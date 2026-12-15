@@ -66,6 +66,33 @@ struct UpdateAlertLayoutTests {
         }
     }
 
+    /// The hidden title bar still insets the content unless the
+    /// window opts out, which pushes the last button off the bottom:
+    /// the button's fill ends above a bare margin.
+    @Test("an alert's last button clears the window's bottom")
+    func lastButtonClearsTheBottom() throws {
+        for (name, window) in Self.windows() {
+            let view = try #require(window.contentView)
+            view.layoutSubtreeIfNeeded()
+            let rep = try #require(
+                view.bitmapImageRepForCachingDisplay(in: view.bounds)
+            )
+            view.cacheDisplay(in: view.bounds, to: rep)
+            let scale = CGFloat(rep.pixelsHigh) / view.bounds.height
+            let x = rep.pixelsWide / 4
+            let ground = try #require(rep.colorAt(x: x, y: 2))
+            let last = (0..<rep.pixelsHigh).last {
+                guard let pixel = rep.colorAt(x: x, y: $0) else {
+                    return false
+                }
+                return abs(pixel.greenComponent - ground.greenComponent)
+                    > 0.04
+            }
+            let bottom = CGFloat(rep.pixelsHigh - 1 - (try #require(last)))
+            #expect(bottom / scale > 8, "\(name): \(bottom / scale) pt")
+        }
+    }
+
     /// The capsule is an exception ruled for these two windows.
     @Test("only the two alerts take the alert button")
     func styleStaysInTheAlerts() throws {

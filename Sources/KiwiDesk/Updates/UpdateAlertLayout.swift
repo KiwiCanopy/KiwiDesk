@@ -33,7 +33,5 @@ struct UpdateAlertLayout<Below: View, Buttons: View>: View {
         .padding(.bottom, 16)
         .frame(width: UpdateWindowMetrics.alertWidth)
         .updateWindowGround()
-        // No title bar is drawn, so the content starts at the top.
-        .ignoresSafeArea(.container, edges: .top)
     }
 }
