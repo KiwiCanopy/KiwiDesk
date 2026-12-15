@@ -24,6 +24,8 @@ final class RaiseHandBack {
     struct Baseline {
         var anchor: WindowID?
         let front: pid_t?
+        /// The app a press after the anchor's focus brought forward.
+        let pressed: pid_t?
     }
 
     enum Verdict: Equatable {
@@ -164,7 +166,8 @@ extension KiwiCore {
         }
         raiseHandBack.baseline = .init(
             anchor: anchor,
-            front: frontmostPIDProvider?()
+            front: frontmostPIDProvider?(),
+            pressed: pressedForward(since: anchor)
         )
     }
 

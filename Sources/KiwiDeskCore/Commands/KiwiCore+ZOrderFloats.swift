@@ -101,7 +101,12 @@ extension KiwiCore {
         // traveler homed elsewhere is never that slot (#1727).
         guard let focused, focused == focusedWindowID else { return }
         if raiseHandsBack(to: focused) {
-            focusWindow(focused, refocusRetile: false, warp: false)
+            focusWindow(
+                focused,
+                refocusRetile: false,
+                warp: false,
+                reasserting: true
+            )
         }
         windowServer.restack(focused)
     }

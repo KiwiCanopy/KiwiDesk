@@ -93,6 +93,24 @@ struct KeyStampGateTests {
         #expect(core.keys.keyPressStamp.gateOpen)
     }
 
+    /// A ⌘Tab right after a focus no placement accompanied is the
+    /// press the raise hand-back reads (#3859).
+    @Test("A focus moment holds the gate to its own lapse")
+    func focusMomentHolds() {
+        let (core, rig) = makeRig()
+        let at = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        core.wallClock = { at }
+        core.noteAnchorFocus(WindowID(1))
+        #expect(core.keys.keyPressStamp.gateOpen)
+        core.wallClock = { at.addingTimeInterval(0.4) }
+        _ = runNext(rig)
+        #expect(core.keys.keyPressStamp.gateOpen)
+        core.wallClock = { at.addingTimeInterval(2) }
+        let wait = runNext(rig)
+        #expect(abs((wait ?? 0) - 0.6) < 1e-6)  // a Date's precision
+        #expect(!core.keys.keyPressStamp.gateOpen)
+    }
+
     @Test("The ledger's time until its last live entry lapses")
     func liveFor() {
         let (core, rig) = makeRig()

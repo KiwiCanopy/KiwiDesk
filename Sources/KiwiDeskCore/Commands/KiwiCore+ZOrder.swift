@@ -311,7 +311,11 @@ extension KiwiCore {
             else { return }
             if let focused, focused == self.activeSpace?.focused {
                 if self.raiseHandsBack(to: focused) {
-                    self.focusWindow(focused, warp: false)
+                    self.focusWindow(
+                        focused,
+                        warp: false,
+                        reasserting: true
+                    )
                 } else if focused == self.focusedWindowID {
                     return
                 }

@@ -11,7 +11,7 @@ extension RaiseHandBackTests {
 
     /// A rig at rest whose anchor just took the focus through `door`,
     /// its own follow-up raise dropped.
-    private func focused(
+    func focused(
         _ door: Door,
         closer: Closer = .floats
     ) async throws -> Rig {
@@ -23,7 +23,7 @@ extension RaiseHandBackTests {
         return rig
     }
 
-    private func focusAnchor(_ door: Door, _ rig: Rig) {
+    func focusAnchor(_ door: Door, _ rig: Rig) {
         switch door {
         case .command:
             rig.core.focusWindow(Desk.tile, warp: false)
@@ -42,7 +42,7 @@ extension RaiseHandBackTests {
     /// The user brings `pid` forward with a click, or a key press,
     /// `after` seconds past the focus; the activation lands `lag`
     /// seconds after the press, through the activation door.
-    private func press(
+    func press(
         _ pid: pid_t,
         after: TimeInterval = 0.05,
         byKey: Bool = false,
@@ -244,7 +244,7 @@ extension RaiseHandBackTests {
         records.newerKey = .init(window: old, keyWrites: 0)
         records.activation = .init(pid: 1, anchor: old, at: .now)
         records.outrun = .init(pid: 1, anchor: old, at: .now)
-        records.baseline = .init(anchor: old, front: nil)
+        records.baseline = .init(anchor: old, front: nil, pressed: nil)
         records.anchorFocus = .init(anchor: old, at: .now)
         records.rekey(old: old, new: new)
         #expect(records.newerKey?.window == new)

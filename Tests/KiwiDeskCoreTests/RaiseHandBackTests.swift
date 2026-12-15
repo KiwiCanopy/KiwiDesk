@@ -157,14 +157,12 @@ struct RaiseHandBackTests {
         #expect(rig.handedBack.isEmpty)
     }
 
-    /// An activation of ours still on its way shows the app left. With
-    /// no moment from the focus itself, the sequence's start decides.
-    @Test("With no moment from the focus, the start decides")
+    /// An activation of ours still on its way shows the app left.
+    @Test("An app in front since before the raise is no switch")
     func frontSinceTheStartIsNoSwitch() async throws {
         let rig = try start(.floats)
         try await rig.finish()
         rig.core.selfRaiseStamps = [:]
-        rig.core.raiseHandBack.anchorFocus = nil
         rig.server.land(Desk.laneTile, after: 0)
         rig.front = Self.otherApp
         rig.core.raiseFloatsAndSticky(thenFocus: Desk.tile)

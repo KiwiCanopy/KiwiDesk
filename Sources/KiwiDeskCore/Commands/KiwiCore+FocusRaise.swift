@@ -81,13 +81,15 @@ extension KiwiCore {
     /// False where the #1345 gate refused it, which changed nothing.
     /// `leaving` names the focus and the key it moves off, for a
     /// caller that already moved state focus (#2703, #3826); nil
-    /// reads the anchor and `lastFocused`.
+    /// reads the anchor and `lastFocused`. `reasserting` marks a
+    /// raise sequence's closing re-assert (#3859).
     @discardableResult
     public func focusWindow(
         _ id: WindowID,
         refocusRetile: Bool = true,
         warp: Bool,
-        leaving: WindowID? = nil
+        leaving: WindowID? = nil,
+        reasserting: Bool = false
     ) -> Bool {
         // Refused WHOLE, ahead of the state write, the warp and
         // the pan (#1345): moving state focus onto a window the
@@ -100,7 +102,11 @@ extension KiwiCore {
             )
             return false
         }
-        noteCommandedFocus(id, leaving: leaving)
+        noteCommandedFocus(
+            id,
+            leaving: leaving,
+            reasserting: reasserting
+        )
         // The anchor, not `activeSpace?.focused`: stepping off a
         // tiled-sticky traveler must classify the scroll pan
         // direction from the traveler's slot, not from the stale

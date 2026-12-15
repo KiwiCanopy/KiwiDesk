@@ -2,7 +2,7 @@ import Foundation
 
 /// When the keyboard tap stamps key presses (#3914, owner
 /// 2026-12-14): from a placement's stamp, before its frame is
-/// written, until the placement ledger holds no live entry, so
+/// written, or a focus moment (#3859), until neither is live, so
 /// typing at any other time costs nothing. A tap that also serves
 /// a row stays on.
 @MainActor
@@ -24,6 +24,12 @@ extension KiwiCore {
     /// written: the tap stamps from now. Reads no ledger, which is
     /// mid-write here.
     func placementWillWrite() {
+        holdKeyStampGate()
+    }
+
+    /// Opens the gate until no placement and no focus moment of the
+    /// raise hand-back is live (#3859). Reads no ledger.
+    func holdKeyStampGate() {
         keys.setKeyStampGate(open: true)
         guard !keyStampGate.armed else { return }
         keyStampGate.armed = true
@@ -32,10 +38,11 @@ extension KiwiCore {
         }
     }
 
-    /// Closes the gate once no ledger entry is live, else waits
-    /// for the newest one to lapse.
+    /// Closes the gate once no ledger entry and no focus moment is
+    /// live, else waits for the newest one to lapse.
     func keyStampLapseCheck() {
-        guard let wait = tiler.placements.liveFor() else {
+        let waits = [tiler.placements.liveFor(), anchorFocusLiveFor()]
+        guard let wait = waits.compactMap({ $0 }).max() else {
             keyStampGate.armed = false
             keys.setKeyStampGate(open: false)
             return

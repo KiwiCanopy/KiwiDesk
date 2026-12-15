@@ -1771,16 +1771,23 @@ editing here:
   can hold the raises longer (`ShownAreaRaiseSequenceTests` ▸
   `leftKeyEnds`, `newerKeyOutlastsAnAnimation`). Never derive it from the
   `.focusFollow` slot, which a sticky or latched window never fills.
-  A door that puts the focus on the anchor records the moment, a
-  command through `noteCommandedFocus` and always, a report only where
-  no fresh command did, and an app a press after that moment brought
-  forward is the user's switch, read through `pressedForward` from the
-  one `PressedActivation` pick, never a front-app reading (#3859,
-  `RaiseHandBackTests` ▸ `earlySwitchStands`, `keyPressStands`,
-  `pressBeforeFocusIsNoSwitch`, `lateReportKeepsTheMoment`,
-  `repeatedCommandRestarts`). An app that came forward with no such
-  press is no switch (`RaiseHandBackTests` ▸
-  `unpressedSwitchIsNoSwitch`).
+  A new door that gives the anchor the focus records the moment
+  through `noteCommandedFocus` or `noteNewerKey`'s report fallback,
+  never a write to `anchorFocus` beside them, and a closing re-assert
+  passes `reasserting`, which keeps a fresh moment (#3859,
+  `RaiseHandBackTests` ▸ `reassertKeepsTheMoment`). The moment holds
+  the key stamp gate open as a live placement does
+  (`KeyStampGateTests` ▸ `focusMomentHolds`, `RaiseHandBackTests` ▸
+  `reportOpensTheGate`). The sequence's start splits the time: an app
+  newly in front after it counts by the baseline compare, and one
+  already in front as it began is the user's switch only where a
+  press after the moment brought it, read once at the start through
+  `pressedForward` from the one `PressedActivation` pick, never a
+  front-app reading and never at the close, which a long sequence
+  reaches past the moment (`RaiseHandBackTests` ▸
+  `earlySwitchStands`, `keyPressStands`, `pressBeforeFocusIsNoSwitch`,
+  `lateReportKeepsTheMoment`, `repeatedCommandRestarts`,
+  `longSequenceKeepsThePress`, `unpressedSwitchIsNoSwitch`).
   A settle that re-raises the anchor asks it too
   (`RaiseHandBackTests` ▸ `switchSettleStandsDown`). A placement
   bounce, a sibling distrust or an `open_in_background` hand-back puts
@@ -2005,7 +2012,8 @@ editing here:
   `stamp` or `noteDisplaced`, whose `onStamp` hook opens the gate
   and never reads or writes the ledger, since it runs inside the
   ledger's mutation, and the gate closes on the ledger's own
-  `liveFor()` (`KeyStampGateTests`). These
+  `liveFor()` and the raise hand-back's focus moment
+  (`anchorFocusLiveFor`, #3859; `KeyStampGateTests`). These
   discriminators are FORGEABLE, unlike #465's ordering, and the
   trade is priced in `docs/accepted-limitations.md`. Its forget
   and rekey pair with the other ledgers' by hand, which review
@@ -2031,7 +2039,10 @@ editing here:
   it from `stampLeftClick`, `noteAppActivation` and that seam
   alone: a new
   press or activation door feeds that record rather than a second
-  one, which is review's, since nothing counts its writers. A
+  one, which is review's, since nothing counts its writers. The
+  raise hand-back's `pressedForward` reads the same pick (#3859), so
+  a change to how it binds or spends a press, or to `pick`'s life,
+  decides both readers. A
   report the focus command already INTENDED is never bounced —
   `intended != id` is the consult's first clause
   — and `focusOwnWindow(number:)`, beside the arm, is the door a

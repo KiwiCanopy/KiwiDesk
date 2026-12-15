@@ -127,7 +127,9 @@ struct ZOrderScrollingRestoreWiringTests {
             in: "KiwiCore+ZOrder.swift"
         )
         let reassert = try #require(
-            sequence.range(of: "self.focusWindow(focused,warp:false)")
+            sequence.range(
+                of: "self.focusWindow(focused,warp:false,reasserting:true)"
+            )
         )
         let owes = try #require(
             sequence.range(

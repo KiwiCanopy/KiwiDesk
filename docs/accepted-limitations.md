@@ -841,14 +841,18 @@ from its own raise:
   focused within the last second;
 - another app's window arrives in an empty Space as the raises run;
 - macOS has not reported your window when the raises end, and its app
-  was already in front as the raises began, or is one KiwiDesk raised,
-  focused or brought forward within the last second.
+  is the one in front as they began, or one KiwiDesk raised, focused
+  or brought forward within the last second. A ⌘Tab just before the
+  raises begin, to an app slow to report its window, is such a case.
 
 :::unreleased
 An app you bring forward with a key press or a click after your focus
 keeps the front, so a ⌘Tab just before the raises begin stands even
 for an app slow to report its window
-([#3859](https://github.com/KiwiCanopy/KiwiDesk/issues/3859)).
+([#3859](https://github.com/KiwiCanopy/KiwiDesk/issues/3859)). The
+press is still lost where it lands before macOS reports the app
+KiwiDesk itself just brought forward for that focus: the press then
+counts for KiwiDesk's app, not yours.
 :::
 
 Press ⌘Tab again, or click the window. The other way round, an app

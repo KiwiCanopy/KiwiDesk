@@ -2902,18 +2902,22 @@ activation KiwiDesk asked for lands late too, so three kinds of app
 are not read as a switch: one in front since the raises began, one a
 raise lifted, and one KiwiDesk focused or brought forward within the
 echo window's ~1 s for an earlier focus. One it brought forward for
-the current focus was asked for and keeps the front.
+the current focus was asked for and keeps the front. The switches
+this still loses are in the
+[accepted limitations](accepted-limitations.md).
 
 :::unreleased
 The raises can begin some 70 ms after the focus that schedules them,
 and a ⌘Tab in between to an app slow to report would read as in front
-since they began. So an app a key press or click brought forward after
-a focus under a second old is a switch too, read from the press the
-placement bounce reads (#3914). An app that came forward with no press
-since is not: one that takes the focus by itself, a late landing of
-KiwiDesk's own, or macOS's pick after an app's last window goes
-(#3859). The switches this still loses are in the
-[accepted limitations](accepted-limitations.md).
+since they began. So an app already in front as the raises began is a
+switch where a key press or click after a focus under a second old
+brought it forward, read from the press the placement bounce reads
+(#3914). It is read as the raises begin, so a long sequence does not
+outlast it, and the sequence's own closing re-assert does not restart
+the focus's moment. With no such press, an app in front since the
+raises began is still not a switch: one that takes the focus by
+itself, a late landing of KiwiDesk's own, or macOS's pick after an
+app's last window goes (#3859).
 :::
 
 :::unreleased
