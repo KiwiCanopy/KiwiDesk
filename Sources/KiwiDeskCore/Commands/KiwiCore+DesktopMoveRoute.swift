@@ -52,7 +52,8 @@ extension KiwiCore {
     /// minimized and hidden ones included. KiwiDesk itself always
     /// does: its bars are windows. A window minimized on a hidden
     /// Desktop before KiwiDesk started is missed, since the compositor
-    /// lists it like an app's background tabs.
+    /// lists it like an app's background tabs; so is one no record
+    /// names while the app answers no AX read.
     func appHasOtherWindows(_ pid: pid_t, than window: WindowID) -> Bool {
         if pid == ProcessInfo.processInfo.processIdentifier { return true }
         let shadows = eventLoop.shadows

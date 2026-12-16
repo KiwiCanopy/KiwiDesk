@@ -113,7 +113,12 @@ extension JumpPanelController {
             guard desktop.number != nil else {
                 return DesktopsText.refusal(.unreachable)
             }
-            return moveRefusal(overview.yours, to: desktop, follow: false)
+            return moveRefusal(
+                overview.yours,
+                to: desktop,
+                naming: false,
+                follow: false
+            )
         // A hidden Desktop's Space is reached by its last-focused
         // window, which needs no number.
         case .jump(let target):
@@ -147,12 +152,14 @@ extension JumpPanelController {
     private func moveRefusal(
         _ window: WindowID?,
         to desktop: DesktopOverview.Desktop,
+        naming space: Bool = true,
         follow: Bool
     ) -> String? {
         window.flatMap {
             core.awayMoveRefusal(
                 $0,
                 toDesktop: desktop.native,
+                naming: space,
                 follow: follow
             )
         }.map(DesktopsText.awayRefusal)

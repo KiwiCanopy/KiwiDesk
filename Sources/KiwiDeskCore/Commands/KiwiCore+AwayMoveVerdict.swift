@@ -63,18 +63,21 @@ extension KiwiCore {
         return nil
     }
 
-    /// What `move_to_desktop` naming `window` and a Space would
-    /// refuse onto the Desktop `native` now. A tracked window answers
-    /// only for its app's other windows; its verb cues the rest.
+    /// What `move_to_desktop` naming `window`, and a Space where
+    /// `naming`, would refuse onto the Desktop `native` now. A
+    /// tracked window answers only for its app's other windows; its
+    /// verb cues the rest.
     public func awayMoveRefusal(
         _ window: WindowID,
         toDesktop native: SkyLight.SpaceID,
+        naming space: Bool = true,
         follow: Bool
     ) -> AwayMoveRefusal? {
         if state.windows[window] != nil {
             let snapshot = desktopMemory.readDesktops()
             guard canMoveToDesktops,
-                movesByDesktopVerb(window, to: native, in: snapshot),
+                !space
+                    || movesByDesktopVerb(window, to: native, in: snapshot),
                 desktopMoveVerdict(window) == .severalWindows
             else { return nil }
             return .severalWindows
@@ -90,7 +93,7 @@ extension KiwiCore {
         if let refusal = awayMoveVerdict(away, to: target, follow: follow) {
             return refusal
         }
-        return awayLateRefusal(away, naming: true)
+        return awayLateRefusal(away, naming: space)
     }
 
     /// The half after the Space parse: a sticky window refuses a

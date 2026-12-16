@@ -153,6 +153,10 @@ struct DesktopAppMoveSeamTests {
         )
         for action in [
             DesktopsAction.moveYoursToDesktop(desktop),
+            // A shown Desktop with no Space named is the same verb.
+            .moveYoursToDesktop(
+                DesktopsStateTests.desktop(1, shown: true, [])
+            ),
             .moveYours(line, follow: false), .moveYours(line, follow: true),
         ] {
             let model = JumpModel(
