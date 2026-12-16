@@ -124,6 +124,28 @@ struct LookDrawingConnectTests {
         #expect(desk.sets == [tall])
     }
 
+    /// A screen that wore the drawing and then changed shape: another
+    /// screen's arrival draws for that one alone.
+    @Test("another screen's arrival leaves a reshaped screen alone")
+    func reshapedScreenIsLeftAlone() async throws {
+        let desk = try await worn()
+        let first = try #require(desk.core.state.workspaces.allDisplays.first)
+        desk.core.state.workspaces.upsertDisplay(
+            Display(
+                id: first.id,
+                name: first.name,
+                frame: CGRect(x: 0, y: 0, width: 200, height: 100)
+            )
+        )
+        let hand = URL(fileURLWithPath: "/hand.png")
+        desk.shown[first.id] = hand
+        let tall = desk.connect(Fixture.tall)
+        await desk.report()
+        #expect(desk.draws.map(\.size) == [Fixture.tall])
+        #expect(desk.sets == [tall])
+        #expect(desk.shown[first.id] == hand)
+    }
+
     /// Launched docked, the drawing picked on the road, docked again.
     @Test("a screen away as the drawing was picked gets it on return")
     func awayAtThePickIsDrawn() async throws {

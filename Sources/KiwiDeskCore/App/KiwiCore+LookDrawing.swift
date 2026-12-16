@@ -33,9 +33,10 @@ extension KiwiCore {
     }
 
     /// Draws the worn look's own background for each connected screen
-    /// it holds none for, keeps it on the look and everything wearing
-    /// it, and sets it on those screens. A later call replaces a
-    /// running one, whose screens it finds still without a picture.
+    /// that has not worn it and that it holds none for, keeps it on the
+    /// look and everything wearing it, and sets it on those screens. A
+    /// later call replaces a running one, whose screens it finds still
+    /// without a picture.
     func drawMissingScreens() {
         lookWallpaperSeams.drawing?.cancel()
         lookWallpaperSeams.drawing = nil
@@ -44,8 +45,11 @@ extension KiwiCore {
         else { return }
         let worn = extended(live)
         guard !awaitsSync(worn) else { return }
+        let dressed = lookWallpaperSeams.dressed ?? []
         let missing = connectedCanvases().filter {
-            fitting(worn, canvas: $0.canvas, number: $0.number) == nil
+            !dressed.contains(wallpaperIdentity($0.display))
+                && fitting(worn, canvas: $0.canvas, number: $0.number)
+                    == nil
         }
         guard !missing.isEmpty else { return }
         let settings = colours(of: worn)
