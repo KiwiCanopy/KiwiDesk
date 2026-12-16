@@ -152,7 +152,7 @@ public typealias LookDrawer =
 
 /// A look's picture's machine touches (#3478), in one home: the
 /// wallpaper reads and sets, whether a set is armed yet, the
-/// drawing under way and the screens seen (#3925), and the Trash.
+/// drawing under way and the screens wearing it (#3925), and the Trash.
 /// Both `makeTestCore` twins pin `desk` to `refused` and `trash` to
 /// a plain delete, since a set outlives this process and a suite
 /// must never fill the developer's Trash.
@@ -174,9 +174,9 @@ final class LookWallpaperSeams {
     var drawing: Task<Void, Never>?
     /// The worn drawing is gaining a screen, which is no wear.
     var extending = false
-    /// What tells each screen seen since launch from another;
-    /// nil before the first report.
-    var seenScreens: Set<String>?
+    /// The screens connected at any time since the live drawing was
+    /// worn, by `wallpaperIdentity`; nil before the first report.
+    var dressed: Set<String>?
     var trash: (URL) throws -> Void = {
         try FileManager.default.trashItem(at: $0, resultingItemURL: nil)
     }

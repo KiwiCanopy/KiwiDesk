@@ -55,12 +55,16 @@ extension KiwiCore {
     func setWallpaper(
         _ wallpaper: LookWallpaper
     ) -> [Int: WallpaperSetOutcome] {
-        let waits = awaitsSync(wallpaper)
+        let worn = extended(wallpaper)
+        let waits = awaitsSync(worn)
+        lookWallpaperSeams.dressed = Set(
+            state.workspaces.allDisplays.map(wallpaperIdentity)
+        )
         var wanted: [ScreenPicture] = []
         var outcomes: [Int: WallpaperSetOutcome] = [:]
         for display in state.workspaces.allDisplays {
             guard let number = screenNumber(of: display.id) else { continue }
-            if let name = wallpaperName(wallpaper, on: display.id) {
+            if let name = wallpaperName(worn, on: display.id) {
                 wanted.append((display.id, number, name))
             } else {
                 outcomes[number] = waits ? .notInLibrary : .drawing
@@ -143,10 +147,10 @@ extension KiwiCore {
     /// The caller caps the wait.
     func awaitWallpaperShown(ready: @escaping @MainActor () -> Void) {
         guard lookWallpaperSeams.armed,
-            let wallpaper = tiler.settings.lookWallpaper,
-            wallpaperShown(wallpaper) == false
+            let worn = tiler.settings.lookWallpaper.map(extended),
+            wallpaperShown(worn) == false
         else { return ready() }
-        pollWallpaper(wallpaper, left: 12, ready: ready)
+        pollWallpaper(worn, left: 12, ready: ready)
     }
 
     private func pollWallpaper(
@@ -165,12 +169,13 @@ extension KiwiCore {
     }
 
     /// Whether every user-Desktop screen shows its picture of
-    /// `wallpaper`, read from the URLs alone.
-    func wallpaperShown(_ wallpaper: LookWallpaper) -> Bool {
+    /// `worn`, an `extended(_:)` wallpaper, read from the URLs and
+    /// the pictures' headers.
+    func wallpaperShown(_ worn: LookWallpaper) -> Bool {
         let desk = lookWallpaperSeams.desk
         return state.workspaces.allDisplays.allSatisfy { display in
             guard screenShowsUserSpace(on: display.id),
-                let name = wallpaperName(wallpaper, on: display.id),
+                let name = wallpaperName(worn, on: display.id),
                 wallpaperLibrary.has(name)
             else { return true }
             return desk.current(display.id)
@@ -184,7 +189,9 @@ extension KiwiCore {
         _ wallpaper: LookWallpaper,
         on screen: NSScreen
     ) -> String? {
-        screen.kiwiDisplayID.flatMap { wallpaperName(wallpaper, on: $0) }
+        screen.kiwiDisplayID.flatMap {
+            wallpaperName(extended(wallpaper), on: $0)
+        }
             ?? wallpaper.name(forScreen: 1)
     }
 }

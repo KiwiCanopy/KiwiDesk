@@ -75,10 +75,8 @@ extension LooksShelf {
                 ),
                 on: look.name
             )
-        } catch is WallpaperLibrary.Refusal {
-            noteWallpaper(unreadableWallpaper, on: look.name)
         } catch {
-            noteWallpaper(libraryFailure, on: look.name)
+            noteWallpaper(copyFailure(error), on: look.name)
         }
         reload()
     }

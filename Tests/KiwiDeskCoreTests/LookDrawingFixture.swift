@@ -17,6 +17,8 @@ final class LookDrawingFixture {
     var shown: [DisplayID: URL] = [:]
     var sets: [DisplayID] = []
     var draws: [Draw] = []
+    /// A screen's hardware identity, its id's own where unstated.
+    var uuids: [DisplayID: String] = [:]
 
     init(_ sizes: CGSize...) {
         for size in sizes { connect(size) }
@@ -33,6 +35,9 @@ final class LookDrawingFixture {
             core.state.workspaces.allDisplays.first { $0.id == id }.map {
                 ScreenCanvas(points: $0.frame.size, scale: 1)
             }
+        }
+        core.desktopMemory.readDisplayUUID = { [unowned self] in
+            uuids[$0] ?? "uuid-\($0.raw)"
         }
         seams.draw = { [unowned self] look, settings, canvas in
             let accent = settings.borderStyle.focusedColor

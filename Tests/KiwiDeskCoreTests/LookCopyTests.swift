@@ -32,6 +32,28 @@ struct LookCopyTests {
         #expect(first.colors == shipped.colors)
     }
 
+    @Test("look.list marks the copy alone, not its twin in paint")
+    func listMarksTheCopyAlone() throws {
+        let desk = Fixture(Fixture.wide)
+        _ = try desk.core.copyLook(
+            desk.glass,
+            choosing: WallpaperLibraryTests.png()
+        )
+        let reply = desk.core.execute("look.list")
+        guard case .object(let fields)? = reply.data,
+            case .array(let rows)? = fields["looks"]
+        else {
+            Issue.record("no look list")
+            return
+        }
+        let worn = rows.compactMap { row -> JSONValue? in
+            guard case .object(let look) = row, look["worn"] != nil
+            else { return nil }
+            return look["name"]
+        }
+        #expect(worn == [.string("Glass 2")])
+    }
+
     @Test("the copy is worn where the shipped look is worn")
     func wornWhereShippedIs() throws {
         let desk = Fixture(Fixture.wide)

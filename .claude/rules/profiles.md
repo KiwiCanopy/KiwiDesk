@@ -1416,7 +1416,8 @@ look's name, so renaming a shipped look owes a `ConfigMigration`
 step reaching it in every home of the wallpaper, or its copies stop
 drawing in silence. Read a screen's picture through
 `KiwiCore.wallpaperName(_:on:)`, never a drawing's map by number,
-whose keys are slots. A
+whose keys are slots; a Settings tile alone shows entry 1, as a
+thumbnail that says nothing about a screen. A
 user's pick goes through `ShelfLook.pick`, never `apply` beside
 it, or the credit Share and Save read goes stale
 (`LookOriginTests`, `LookOriginSaveTests`); a new pick door is

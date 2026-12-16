@@ -77,10 +77,10 @@ struct LookDrawingConnectTests {
         #expect(desk.sets.isEmpty)
     }
 
-    /// Another monitor of one shape on a number the drawing holds, and
-    /// under the id the first one freed: neither names the screen.
-    @Test("a screen never seen gets the drawing, whatever its number")
-    func strangerOnAHeldNumberIsSet() async throws {
+    /// A monitor of the same model, on the number and under the id the
+    /// first one freed: its identity alone tells the two apart.
+    @Test("another monitor of one model gets the drawing")
+    func strangerOfOneModelIsSet() async throws {
         let desk = try await worn()
         let home = desk.connect(Fixture.tall)
         await desk.report()
@@ -88,19 +88,41 @@ struct LookDrawingConnectTests {
         await desk.report()
         desk.sets = []
         desk.draws = []
-        desk.core.state.workspaces.upsertDisplay(
-            Display(
-                id: home,
-                name: "Office",
-                frame: CGRect(
-                    origin: CGPoint(x: 160, y: 0),
-                    size: Fixture.tall
-                )
-            )
-        )
+        desk.connect(Fixture.tall)
+        desk.uuids[home] = "office"
         await desk.report()
         #expect(desk.draws.isEmpty)
         #expect(desk.sets == [home])
+    }
+
+    /// macOS numbers two screens of one model, which renames the first.
+    @Test("a screen renamed as its twin connects is left alone")
+    func renamedScreenIsLeftAlone() async throws {
+        let desk = try await worn()
+        let first = try #require(desk.core.state.workspaces.allDisplays.first)
+        desk.core.state.workspaces.upsertDisplay(
+            Display(id: first.id, name: "S0 (1)", frame: first.frame)
+        )
+        let twin = desk.connect(Fixture.wide)
+        await desk.report()
+        #expect(desk.sets == [twin])
+    }
+
+    /// Launched docked, the drawing picked on the road, docked again.
+    @Test("a screen away as the drawing was picked gets it on return")
+    func awayAtThePickIsDrawn() async throws {
+        let desk = Fixture(Fixture.wide)
+        let tall = desk.connect(Fixture.tall)
+        await desk.report()
+        desk.core.state.workspaces.removeDisplay(tall)
+        await desk.report()
+        _ = try await desk.core.copyLookWithOwnWallpaper(desk.glass)
+        desk.sets = []
+        desk.draws = []
+        desk.connect(Fixture.tall)
+        await desk.report()
+        #expect(desk.draws.map(\.size) == [Fixture.tall])
+        #expect(desk.sets == [tall])
     }
 
     /// A screen macOS gave a new id is the same screen.
@@ -114,6 +136,7 @@ struct LookDrawingConnectTests {
         desk.core.state.workspaces.upsertDisplay(
             Display(id: DisplayID(9), name: screen.name, frame: screen.frame)
         )
+        desk.uuids[DisplayID(9)] = "uuid-1"
         await desk.report()
         #expect(desk.sets.isEmpty)
     }
@@ -146,6 +169,25 @@ struct LookDrawingConnectTests {
             )
         }
         #expect(desk.core.setWallpaper(held) == [1: .notInLibrary])
+        await desk.drawn()
+        #expect(desk.draws.isEmpty)
+    }
+
+    @Test("a look's picture still syncing holds a lagging profile's draw")
+    func lookAheadOfSyncIsNotRedrawn() async throws {
+        let desk = try await worn()
+        let before = try #require(desk.live)
+        desk.connect(Fixture.tall)
+        await desk.report()
+        let ahead = try #require(desk.live)
+        for name in ahead.names.subtracting(before.names) {
+            try FileManager.default.removeItem(
+                at: desk.core.wallpaperLibrary.url(of: name)
+            )
+        }
+        desk.draws = []
+        desk.core.tiler.settings.lookWallpaper = nil
+        desk.core.tiler.settings.lookWallpaper = before
         await desk.drawn()
         #expect(desk.draws.isEmpty)
     }
@@ -199,7 +241,7 @@ struct LookDrawingConnectTests {
     @Test("a launch draws and sets nothing")
     func launchIsNoConnect() async throws {
         let desk = try await worn()
-        desk.core.lookWallpaperSeams.seenScreens = nil
+        desk.core.lookWallpaperSeams.dressed = nil
         desk.connect(Fixture.tall)
         await desk.report()
         #expect(desk.draws.isEmpty)

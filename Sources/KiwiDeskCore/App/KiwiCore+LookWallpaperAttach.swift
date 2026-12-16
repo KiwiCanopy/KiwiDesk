@@ -115,7 +115,7 @@ extension KiwiCore {
             guard screenShowsUserSpace(on: display.id) else {
                 outcomes[number] = .fullScreenSpace
                 if let kept = held.flatMap({
-                    wallpaperName($0, on: display.id)
+                    wallpaperName(extended($0), on: display.id)
                 }) {
                     picks[number] = kept
                 }

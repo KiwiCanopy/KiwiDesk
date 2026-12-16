@@ -13,8 +13,10 @@ import KiwiDeskCore
 final class LookPickerPictures: ObservableObject {
     private let library: WallpaperLibrary?
     private let maxPixels: Int
-    /// The picture a look puts on the picker's screen, Core's answer.
+    /// The picture a look puts on the picker's screen, Core's answer,
+    /// which reads files: asked once per wallpaper (`names`).
     private let pick: (LookWallpaper) -> String?
+    private var names: [(wallpaper: LookWallpaper, name: String?)] = []
     /// The screen's width by its height, which a picture fills.
     private let aspect: CGFloat
     @Published private(set) var decoded: [String: LookPicture] = [:]
@@ -45,7 +47,13 @@ final class LookPickerPictures: ObservableObject {
         let wallpaper =
             entry.kind == .current
             ? settings.lookWallpaper : entry.look.admitted.wallpaper
-        return wallpaper.flatMap(pick)
+        guard let wallpaper else { return nil }
+        if let known = names.first(where: { $0.wallpaper == wallpaper }) {
+            return known.name
+        }
+        let name = pick(wallpaper)
+        names.append((wallpaper, name))
+        return name
     }
 
     /// The decoded picture `entry` draws, nil until it is ready or

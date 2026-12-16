@@ -20,7 +20,7 @@ extension LooksShelf {
                 noteWallpaper(copy == nil ? note : nil, on: look.name)
                 if let copy { showCopy(copy, of: look, note: note) }
             } catch {
-                noteWallpaper(libraryFailure, on: look.name)
+                noteWallpaper(copyFailure(error), on: look.name)
             }
             reload()
         }
@@ -37,10 +37,17 @@ extension LooksShelf {
                 )
                 if let copy { showCopy(copy, of: look) }
             } catch {
-                noteWallpaper(libraryFailure, on: look.name)
+                noteWallpaper(copyFailure(error), on: look.name)
             }
             reload()
         }
+    }
+
+    /// What a failed copy says: a picture that could not be read, or a
+    /// library that could not be written.
+    func copyFailure(_ error: any Error) -> String {
+        error is WallpaperLibrary.Refusal
+            ? unreadableWallpaper : libraryFailure
     }
 
     /// Picks `copy` in the draft where the shipped look is picked
