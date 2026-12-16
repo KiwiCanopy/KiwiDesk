@@ -205,12 +205,11 @@ final class SettingsModel: ObservableObject {
     /// Where each Desktop number a shortcut takes lands (#2792).
     @Published var desktopLandings: [Int: ScreenLabel] = [:]
 
-    /// Whether KiwiDesk can move windows between Desktops (#1145),
-    /// read once from the core; gates the SURFACING of the
-    /// sticky-reach row, the Desktop cue's and the Desktop moves
-    /// (hide, never grey — `canDriveDesktops`' own ruling). A test
-    /// flips it to surface the gated rows.
+    /// The Desktop bridge (#1145), read once from the core; gates the
+    /// sticky-reach and Desktop cue rows (hide, never grey —
+    /// `KiwiCore.canDriveDesktops`' ruling). A test flips it.
     var canDriveDesktops: Bool
+    var canMoveToDesktops: Bool  // its move rows (#3943)
 
     /// Transient warning for newly introduced keybinding conflicts.
     @Published var keybindingWarning: String?
@@ -334,9 +333,10 @@ final class SettingsModel: ObservableObject {
         self.config = GuiConfig()
         self.preferences = preferences
         self.canDriveDesktops = core.canDriveDesktops
-        // The search filter cannot reach the core, and the fact
-        // is process-constant — mirror it once (#1145).
+        self.canMoveToDesktops = core.canMoveToDesktops
+        // Process-constant, mirrored for the search filter (#1145).
         SettingsSearchIndex.canDriveDesktops = core.canDriveDesktops
+        SettingsSearchIndex.canMoveToDesktops = core.canMoveToDesktops
         SettingsSearchIndex.canSwitchDesktops = core.canSwitchDesktops
         self.macChecklistTicks = Self.storedTicks(in: preferences)
         self.appearance = AppearancePreference.read(from: preferences)

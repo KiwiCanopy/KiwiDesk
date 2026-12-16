@@ -272,7 +272,8 @@ same operations can still be sent straight to the WindowServer,
 and that is no substitute: it moves only KiwiDesk's own windows,
 and a switch leaves the old Desktop's windows drawn over the new
 one. A verb that reports success and half-works is worse than one
-that refuses, so a move refuses until the bridge answers again.
+that refuses, so a move of one window among several refuses until
+the bridge answers again.
 
 :::unreleased
 A switch has a substitute that does the whole job. macOS lists a
@@ -293,6 +294,19 @@ What was weighed against it:
 The cost is macOS's slide, about 0.3 s. Nothing is drawn over it:
 the Desktop plate exists because the bridge's switch is instant
 and shows nothing.
+
+**A move then takes whole apps, so only an app's one window moves
+(owner ruling 2026-12-16,
+[#3943](https://github.com/KiwiCanopy/KiwiDesk/issues/3943)).**
+*Amends the ruling above.* macOS still accepts assigning an app to a
+Desktop, and takes every window the app has. KiwiDesk assigns, then
+ends the assignment at once, so the app's next window opens where you
+are. An
+app with more windows is refused with a pill rather than moved whole:
+a window command that takes windows you did not name is worse than one
+that says no. Sticky carries, `gather`, KiwiHub's swap and
+`open_in_background` stay on the bridge, since they send windows of
+any app without asking.
 :::
 
 Where a Desktop lives on another screen, the verbs act on THAT
@@ -381,12 +395,13 @@ unlock restores focus without moving it, and a held button is a
 gesture in progress.
 
 What that admission costs, accepted deliberately: **a window
-move has no fallback.** The public API for it does not exist, so
-where the bridge is absent the move verbs refuse and say so —
-never a synthesized substitute. The Desktop switch is the one
-ruled exception (2026-12-15, above), because macOS's own shortcut
-performs all of it, whether the user has it on or off; only a
-shortcut with its keys cleared is refused. Any other capability that only the private
+move has no full fallback.** The public API for it does not exist,
+so where the bridge is absent the move verbs refuse and say so —
+never a synthesized substitute. Two exceptions are ruled above, each
+because macOS performs the whole act: the Desktop switch by macOS's
+own shortcut (2026-12-15), whether the user has it on or off, with
+only cleared keys refused, and the move of an app's only window
+(2026-12-16). Any other capability that only the private
 surface can deliver is allowed to be absent; it is not allowed to
 be faked. `.claude/rules/os-private-apis.md` carries that as an
 obligation on the code.
@@ -15676,7 +15691,7 @@ the first move inside it does not tear the recorder down. Nothing
 gates on how many Desktops the Mac has. And where the families
 expand to nothing — no way to switch, no reachable Desktop — the
 section is removed rather than greyed. Search refuses the section's
-name on the switch question and the drawer's on the bridge question,
+name on the switch question and the drawer's on the move question,
 since a grey would invite an action with no path. What is retired is the door per
 card and the unlock shared across them: one section has one door,
 and a Go-to row no longer answers for the moves.
@@ -18260,8 +18275,9 @@ drop is `move_to_desktop`'s, onto a shown Desktop too, since
 here's hop, whose filing would be a second payer beside the Desktop
 move's (#2883). What that verb refuses — pocketed, full screen,
 sticky with a named Space, still landing, a follow of a minimized
-or hidden window, no Desktop bridge — is asked of it before the
-move and shown in the panel.
+or hidden window, an app with more windows where macOS moves whole
+apps (#3943), no Desktop bridge — is asked of it before the move and
+shown in the panel.
 
 A refusal is shown in the footer, its hints replaced by ⛔ and the
 reason until the next key, click or selection change, and the

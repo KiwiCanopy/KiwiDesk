@@ -364,6 +364,7 @@
   "colors.unfocused_off.xref": "El color «%1$@» no se dibuja mientras «%2$@» esté desactivado — actívalo en %3$@.",
   "colors.window_marks.caption": "El contorno de las ventanas sin foco y las marcas de las ventanas Sticky y flotantes.",
   "colors.window_marks.title": "Marcas de ventana",
+  "common.desktop_move.single_window_apps": "Solo las apps con una única ventana pueden moverse a otro Escritorio",
   "common.done": "OK",
   "common.error.write_failed": "KiwiDesk no pudo escribir «%1$@». Prueba en otro sitio, como tu escritorio.",
   "common.guide_hint": "¿Quieres sacarle más partido? Lee %1$@.",

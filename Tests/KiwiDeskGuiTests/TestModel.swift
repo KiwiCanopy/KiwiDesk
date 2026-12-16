@@ -70,6 +70,8 @@ func makeTestModel(
     // own read is order-dependent in a full run. A suite testing
     // the gated surfaces sets both true and resets.
     model.canDriveDesktops = false
+    model.canMoveToDesktops = false
+    SettingsSearchIndex.canMoveToDesktops = false
     SettingsSearchIndex.canDriveDesktops = false
     SettingsSearchIndex.canSwitchDesktops = false
     return model

@@ -48,10 +48,11 @@ editing here:
   carve-out, which is not a loophole: where macOS exposes a
   capability ONLY through the private surface, there is no
   fallback to write, and the code **refuses** rather than
-  synthesizing a substitute (the Desktop moves refuse when
-  `canDriveDesktops` is false). Absent is allowed; faked is not.
-  The one ruled exception is the Desktop switch's press of macOS's
-  own shortcut (#3931, below); a second is a ruling of its own.
+  synthesizing a substitute (a Desktop move refuses when
+  `canMoveToDesktops` is false). Absent is allowed; faked is not.
+  The ruled exceptions are below: the Desktop switch's press of
+  macOS's own shortcut (#3931) and the move of an app's one window
+  (#3943); a further one is a ruling of its own.
   `docs/design-decisions.md` ▸ *The
   window-management bridge is not a SIP escape hatch* argues
   which private surfaces may be adopted at all.
@@ -109,8 +110,9 @@ Every one of the following binds whoever touches them:
 - **Where the bridge refuses a switch, press macOS's own "Switch
   to Desktop N" through the one `DesktopKeyPress`, never a key of
   your own (#3931, owner 2026-12-15).** Ask `canSwitchDesktops`
-  before a switch and `canDriveDesktops` before a move, a carry or
-  a stamp: the second is the bridge alone. Pick the route by
+  before a switch, `canMoveToDesktops` before a window move, and
+  `canDriveDesktops` before a carry, a hop or a stamp: the last is
+  the bridge alone. Pick the route by
   `canDriveDesktops`, never by what `setCurrentSpace` returns: an
   async operation macOS refused still reports that it performed
   (`DesktopKeySwitchTests` ▸ `deafBridgeIsNotAsked`). On the key
@@ -133,6 +135,19 @@ Every one of the following binds whoever touches them:
   (`DesktopKeyPressSeamTests` ▸ `onePressOneSetter`). Keep the press
   pinned unavailable in both `makeTestCore` twins: a live one
   switches the developer's Desktop.
+- **Where the bridge refuses a move, assign the app through the one
+  `AppDesktopMove`, and only for an app's one window (#3943, owner
+  2026-12-16).** `SLSProcessAssignToSpace` takes every window of the
+  process (measured 2026-12-16, macOS 27.3), so ask
+  `moveTakesOtherWindows` before `sendToDesktop` and refuse a busy
+  app (`DesktopAppMoveTests` ▸ `secondWindowRefuses`; its callers
+  are `DesktopAppMoveSeamTests`'s). Follow each
+  assignment with one to Space 0, or the app's later windows open on
+  the Desktop it was sent to (`DesktopAppMoveTests` ▸
+  `movesAndReleases`). Never read its status as proof that a window
+  moved (measured 2026-12-16). Never send KiwiDesk's own process,
+  whose bars would go along (`DesktopAppMoveTests` ▸
+  `strangersDoNotCount`). Keep it pinned unavailable in both `makeTestCore` twins.
 - **Performed is not applied.** An asynchronous operation
   returns void; a synchronous one returns a result object even
   when the WindowServer silently declined — edge reservation

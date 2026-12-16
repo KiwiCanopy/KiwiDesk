@@ -119,7 +119,7 @@ extension KiwiCore {
             != NativeSpaces.number(of: target.space, in: target.spaces)
     }
 
-    static let noDesktopRoute =
+    nonisolated static let noDesktopRoute =
         "the Desktop bridge is unavailable on this macOS"
 
     /// The switch where the bridge does not answer (#3931): macOS's own
@@ -261,7 +261,7 @@ extension KiwiCore {
         guard let pid else { return }
         deferred.schedule(
             .desktopFollowReap,
-            after: .milliseconds(700)
+            after: followReapDelay
         ) { [weak self] in
             guard let self, self.eventLoop.isRunning else { return }
             self.eventLoop.reconcile(pid: pid, app: AppRef(pid: pid))

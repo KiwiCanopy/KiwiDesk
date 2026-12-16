@@ -364,6 +364,7 @@
   "colors.unfocused_off.xref": "La couleur « %1$@ » n'est pas dessinée tant que « %2$@ » est désactivé — activez-le dans %3$@.",
   "colors.window_marks.caption": "La bordure des fenêtres inactives et les marques sur les fenêtres Sticky et flottantes.",
   "colors.window_marks.title": "Marques des fenêtres",
+  "common.desktop_move.single_window_apps": "Seules les apps n'ayant qu'une fenêtre peuvent changer de Bureau",
   "common.done": "OK",
   "common.error.write_failed": "KiwiDesk n'a pas pu écrire « %1$@ ». Essayez un autre emplacement, comme votre bureau.",
   "common.guide_hint": "Envie d'en tirer plus ? Lisez %1$@.",

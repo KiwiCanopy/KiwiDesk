@@ -42,6 +42,14 @@ enum SettingsSearchIndex {
         }
     }
 
+    /// Whether it can move a window to another Desktop, mirrored the
+    /// same way (#3943).
+    static var canMoveToDesktops = false {
+        didSet {
+            if oldValue != canMoveToDesktops { cache = [:] }
+        }
+    }
+
     /// Whether KiwiDesk can switch Desktops, mirrored the same way
     /// (#3931).
     static var canSwitchDesktops = false {
@@ -168,7 +176,7 @@ enum SettingsSearchIndex {
     /// capability, offered on a Mac that has none. A control a
     /// census row NAMES needs no entry here: `build()` claims it
     /// for that row whether or not the row is indexed.
-    static var bridgeGatedControls: Set<String> {
+    static var moveGatedControls: Set<String> {
         [SettingsCatalog.shortcuts.desktopMoves.control.id]
     }
 
@@ -181,7 +189,7 @@ enum SettingsSearchIndex {
 
     /// Whether this Mac draws the catalog control `id`.
     private static func offers(_ id: String) -> Bool {
-        if bridgeGatedControls.contains(id) { return canDriveDesktops }
+        if moveGatedControls.contains(id) { return canMoveToDesktops }
         if switchGatedControls.contains(id) { return canSwitchDesktops }
         return true
     }

@@ -26,6 +26,11 @@ extension DesktopsText {
                 "desktop_overview.refusal.follow_hidden",
                 "Can’t follow a minimized or hidden window"
             )
+        case .severalWindows:
+            L(
+                "common.desktop_move.single_window_apps",
+                "Only apps with one window can move to another Desktop"
+            )
         case .sticky:
             L(
                 "desktop_overview.refusal.sticky",

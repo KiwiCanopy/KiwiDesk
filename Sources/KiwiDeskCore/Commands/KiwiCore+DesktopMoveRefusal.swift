@@ -14,10 +14,9 @@ extension KiwiCore {
     /// by `stickyReachCarried` whatever the move does, and a
     /// full-screen one has its own macOS Space (#670).
     func desktopMoveRefusal(_ window: WindowID) -> CommandResponse? {
-        switch state.pocketPhase(of: window) {
-        case .pocketed:
-            return .fail(Self.pocketedMoveRefusal)
-        case .out:
+        guard let verdict = desktopMoveVerdict(window) else { return nil }
+        switch verdict {
+        case .pocketWindow:
             soundIfDrawn(
                 flashRefusalPill(
                     window,
@@ -26,18 +25,31 @@ extension KiwiCore {
                     announce: true
                 )
             )
-            return .fail(Self.outPocketMoveRefusal)
-        case nil:
+        case .fullScreen:
+            cueWindowAction(
+                .cannotMoveFullScreen(window: windowTitle(window)),
+                on: window
+            )
+        case .severalWindows:
+            cueWindowAction(.onlySingleWindowApps, on: window)
+        default:
             break
         }
-        guard state.windows[window]?.isFullscreen == true else {
-            return nil
+        return .fail(verdict.message)
+    }
+
+    /// `desktopMoveRefusal`'s decision for a tracked window, cueing
+    /// nothing, so KiwiHub reads it ahead of the verb (#3943).
+    func desktopMoveVerdict(_ window: WindowID) -> AwayMoveRefusal? {
+        switch state.pocketPhase(of: window) {
+        case .pocketed: return .pocketed
+        case .out: return .pocketWindow
+        case nil: break
         }
-        cueWindowAction(
-            .cannotMoveFullScreen(window: windowTitle(window)),
-            on: window
-        )
-        return .fail("a full-screen window cannot change Desktop")
+        guard let managed = state.windows[window] else { return nil }
+        if managed.isFullscreen { return .fullScreen }
+        return moveTakesOtherWindows(window, pid: managed.pid)
+            ? .severalWindows : nil
     }
 
     /// Takes focus for a window a shown Desktop's move filed into

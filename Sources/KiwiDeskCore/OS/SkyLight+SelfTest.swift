@@ -97,6 +97,7 @@ extension SkyLight {
             setFrontProcessSymbol.resolution,
             postEventRecordSymbol.resolution,
             setSymbolicHotkeyEnabledSymbol.resolution,
+            processAssignToSpaceSymbol.resolution,
         ].map { PrivatePathProbe.write($0, home: "SkyLight") }
     }
 

@@ -364,6 +364,7 @@
   "colors.unfocused_off.xref": "A cor “%1$@” não é desenhada enquanto “%2$@” estiver desativado — ative-o em %3$@.",
   "colors.window_marks.caption": "O contorno das janelas fora de foco e as marcas nas janelas Sticky e flutuantes.",
   "colors.window_marks.title": "Marcas das janelas",
+  "common.desktop_move.single_window_apps": "Somente apps com uma única janela podem ser movidos para outra Mesa",
   "common.done": "OK",
   "common.error.write_failed": "O KiwiDesk não conseguiu gravar “%1$@”. Tente outro lugar, como a sua Mesa.",
   "common.guide_hint": "Quer aproveitar melhor? Leia %1$@.",

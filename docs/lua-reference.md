@@ -854,6 +854,13 @@ Desktop; `override_sticky_reach("off")` first if you mean it to
 stay. Needs macOS's window-management bridge, and is refused
 without it, as on [macOS 27.3](accepted-limitations.md).
 
+:::unreleased
+One case needs no bridge: on macOS 27.3, the only window of an app
+still moves. With more, nothing moves and the command answers `Only apps with
+one window can move to another Desktop`
+([#3943](https://github.com/KiwiCanopy/KiwiDesk/issues/3943)).
+:::
+
 **Naming the Space**: `move_to_desktop(3, "mail")` sends the
 window to Desktop 3 and files it into the `mail` Space, created
 if it does not exist. When Desktop 3 is hidden, the window
@@ -934,6 +941,11 @@ The window is placed as `move_to_desktop` places it, a named
 Space included, and the focus you are handed is in that Space.
 Needs macOS's window-management bridge, and is refused without it,
 as on [macOS 27.3](accepted-limitations.md).
+
+:::unreleased
+The only window of an app still moves on macOS 27.3, as with
+[move_to_desktop](#move_to_desktop).
+:::
 
 **Example:**
 
@@ -8412,7 +8424,7 @@ With a Desktop named, each window the app opens is sent to that
 Desktop as soon as it appears, as
 [`move_to_desktop`](#move_to_desktop) would send it, and a Space
 named with it is the Space it joins there. You stay on the Desktop
-you are on. Like `move_to_desktop`, this needs the Desktop bridge.
+you are on. This needs the Desktop bridge.
 Without it, for a Desktop that does not exist or one a screen is
 already showing (name its Space instead), or for a Space that lays
 out on another screen, the call is refused before anything opens.
