@@ -245,6 +245,21 @@ struct KeyboardCensusTests {
         )
     }
 
+    /// The app switcher's backward step is no row of
+    /// `SystemShortcuts.map`, yet a row on it reads as a conflict
+    /// (#3136), so the board marks it too.
+    @Test("⇧⌘⇥ is drawn as macOS's, as its row says")
+    func backwardStepIsReserved() {
+        let scope = KeyboardCensus.Scope.one(
+            KeyboardCensus.ModifierLayer(modifiers: [.command, .shift])
+        )
+        #expect(KeyboardCensus.reservedKeys(scope: scope).contains(48))
+        #expect(
+            KeyboardCensus.reservedOwner(of: 48, scope: scope)
+                == .appSwitcher
+        )
+    }
+
     /// Under `.all` a key is never "can't bind": macOS reserves
     /// a key UNDER a modifier, so the answer has no meaning until
     /// one is chosen, and blacking keys out there would claim

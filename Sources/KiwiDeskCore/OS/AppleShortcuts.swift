@@ -33,37 +33,19 @@ public final class AppleShortcuts {
     public var onNamesChanged: @MainActor ([String]) -> Void = { _ in }
     /// Callers waiting on the list read in flight.
     private var waiting: [@MainActor ([String]?) -> Void] = []
-    private var observer: NSObjectProtocol?
+    private var watcher: AppLeftFrontWatch?
 
     init(exec: ExecLauncher) {
         self.exec = exec
-    }
-
-    isolated deinit {
-        if let observer {
-            NSWorkspace.shared.notificationCenter.removeObserver(observer)
-        }
     }
 
     /// Reads the list now and again each time the Shortcuts app
     /// leaves the front, where a shortcut may have been renamed,
     /// added or deleted.
     func watch() {
-        guard observer == nil else { return }
-        observer = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didDeactivateApplicationNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] note in
-            let app =
-                note.userInfo?[NSWorkspace.applicationUserInfoKey]
-                as? NSRunningApplication
-            let id = app?.bundleIdentifier
-            MainActor.assumeIsolated {
-                if id?.lowercased() == Self.appBundleID {
-                    self?.refresh()
-                }
-            }
+        guard watcher == nil else { return }
+        watcher = AppLeftFrontWatch(bundleID: Self.appBundleID) {
+            [weak self] in self?.refresh()
         }
         refresh()
     }

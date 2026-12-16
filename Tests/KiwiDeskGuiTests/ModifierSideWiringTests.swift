@@ -15,5 +15,7 @@ struct ModifierSideWiringTests {
             under: "App"
         )
         #expect(body.contains("keys.retryKeyboardTap()"))
+        // Spotlight's shortcut changed in System Settings (#3136).
+        #expect(body.contains("keys.watchSystemSettings()"))
     }
 }

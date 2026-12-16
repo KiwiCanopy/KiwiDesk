@@ -146,4 +146,12 @@ extension KiwiCore {
     public func resumeHotkeysForRecording() {
         keys.resume()
     }
+
+    /// Hands the armed recorder the chords macOS would answer first
+    /// (`MacOSChords`, #3136); nil lets go, as resuming does.
+    public func takeMacOSChordsForRecording(
+        _ recorder: (@MainActor (KeyCombo) -> Void)?
+    ) {
+        keys.recordMacOSChords(recorder)
+    }
 }

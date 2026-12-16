@@ -85,7 +85,7 @@ struct KiwiVisionLensWiringTests {
     func pageProvidesTheCoordinator() throws {
         let page = try Self.squashed(Self.dir + "KiwiVisionLensPage.swift")
         #expect(page.contains(".environmentObject(coordinator)"))
-        #expect(page.contains("model.setRecorderArmed(armed)"))
+        #expect(page.contains("coordinator.holdHotkeys(of:model)"))
     }
 
     /// New Lens… is offered where Settings can save a lens.

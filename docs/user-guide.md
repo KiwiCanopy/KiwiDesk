@@ -1228,6 +1228,12 @@ way:
   menu behind it (`⌥⌘` arrows are next/previous tab in most
   browsers and terminals) costs the capability outright.
 
+:::unreleased
+**⌘⇥**, **⇧⌘⇥** and **⌘Space** are the exception: a shortcut on one
+fires, and macOS loses the chord while it is bound
+([Modifiers and Keys](lua-reference.md#modifiers-and-keys)).
+:::
+
 `⌃⌥` is the quiet corner macOS and most apps leave alone. `⌥`
 alone types characters that vary by layout (`⌥L` is `¬` on a US
 keyboard, `@` on a German one); adding `⌃` or `⌘` stops that.

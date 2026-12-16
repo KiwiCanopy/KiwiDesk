@@ -1324,7 +1324,12 @@ must keep:
   answers the press first — measured, `docs/design-decisions.md`
   ▸ Shortcuts), save one KiwiDesk wins or shares on the row's
   press path, asked of the one `SystemShortcut.answer(on:)` with
-  the path the target carries, ahead of the plist bit — a step
+  the path the target carries, or Carbon's while
+  `SystemShortcutState.tapRefused` (#3136; `PressPathSeverityTests` ▸
+  `refusedTapIsDead`), ahead of the plist bit, save a ⌘Space row
+  the tap can take, which says nothing while Spotlight does not
+  answer it: a row asks `ConflictText.severity`, never `of` alone
+  (`PressPathSeverityTests` ▸ `spotlightOff`) — a step
   key asks it through `ConflictSeverity.ofStep`, never a reading
   of its own (#3239, #3311, #3504; `PressPathSeverityTests` ▸
   `leaderAndStepAgree`) — a shared chord reading
@@ -2523,7 +2528,11 @@ chord with ⇧ — and passed at both of `JumpPanel`'s key doors,
 never a chord spelled in `JumpKey` and never a binding row of its
 own** (owner, 2026-11-09; `JumpStripTests`, `JumpStripModelTests` ▸
 `stripWiring`). It is matched ahead of ⇥ and the Lua alternatives,
-so neither can shadow it.
+so neither can shadow it. Report it as `kiwiHubBack` whatever the
+chord, and let `KeybindingManager.takeBackChord` alone decide whether
+the keyboard tap takes it ahead of macOS; a taken press returns
+through `deliverBackChord` (#3136, `KiwiHubFollowWiringTests`,
+`MacOSChordHoldTests` ▸ `backKey`).
 
 ## A KiwiHub pick asks Core at the press (#2885)
 

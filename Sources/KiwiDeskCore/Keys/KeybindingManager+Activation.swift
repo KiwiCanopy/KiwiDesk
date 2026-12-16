@@ -28,6 +28,7 @@ extension KeybindingManager {
             _ = armKeyboardTap(.empty)
             return
         }
+        macOSChords.spotlightAnswers = spotlightAnswers
         let rows = orderedRows(layer)
         let arming = arming(rows, layer: layer)
         // A sequence's leader takes its chord (#1871).
@@ -35,6 +36,7 @@ extension KeybindingManager {
             activationFailures.insert(combo)
             onLog("keybinding: a key sequence's leader holds a chord")
         }
+        activationFailures.formUnion(arming.collapsed.map(\.0))
         for (combo, ref) in arming.carbon {
             guard
                 registerPhysical(
@@ -141,7 +143,9 @@ extension KeybindingManager {
         KeyboardTapArming(
             rows: rows.map { ($0.key, $0.value) },
             leaders: sequences(for: layer).map { ($0.leader, $0) },
-            distinguishingSides: modifierSides
+            distinguishingSides: modifierSides,
+            macOSChords: takenMacOSChords,
+            yielding: macOSChords.yielded
         )
     }
 }

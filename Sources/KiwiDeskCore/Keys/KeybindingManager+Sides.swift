@@ -4,8 +4,7 @@ import Foundation
 /// row, which narrates it while the switch is on (#96). A refused
 /// tap's modifier-tap rows are told through `activationFailures`.
 public enum SideTapStatus: Equatable, Sendable {
-    /// No row needs it: no sided chord with the switch on, and no
-    /// modifier tap.
+    /// No row needs the tap.
     case off
     case running
     /// macOS refused the tap, which a missing Accessibility grant
@@ -28,12 +27,16 @@ extension KeybindingManager {
     func armKeyboardTap(
         _ arming: KeyboardTapArming<Int32, KeySequence>
     ) -> Bool {
+        // A press already on its way keeps its id over a re-arm.
+        reusableTapIDs = tapBindings
+        defer { reusableTapIDs = [:] }
         tapBindings = [:]
         sequenceGeneration &+= 1
         answeredChords = nil
         let sequences = arming.leaders.map(\.1)
         let rows = KeyboardTapRows(
-            sides: sideTapRows(arming.sides) + followRows(),
+            sides: sideTapRows(arming.sides) + followRows()
+                + backRows() + recordRows(),
             taps: arming.rows(for: .modifierTaps).map { combo, armed in
                 switch armed {
                 case .row(let ref):
@@ -98,6 +101,7 @@ extension KeybindingManager {
             sideTapStatus = rowConsumers.isEmpty ? .off : .refused
             return rowConsumers.isEmpty
         }
+        tapRefusal = nil
         keyboardTap.setRows(rows)
         sideTapStatus = rowConsumers.isEmpty ? .off : .running
         return true
@@ -109,7 +113,8 @@ extension KeybindingManager {
     }
 
     /// The side rows, a keypad digit with its number-row twin
-    /// (#1074).
+    /// (#1074). With sides not told apart, a sided row on a
+    /// `MacOSChords` chord answers either side, as Carbon would.
     private func sideTapRows(_ rows: [(KeyCombo, Int32)]) -> [SideTapRow] {
         rows.flatMap { combo, ref in
             var codes = [combo.keyCode]
@@ -119,7 +124,8 @@ extension KeybindingManager {
             return codes.map {
                 SideTapRow(
                     keyCode: $0,
-                    modifiers: combo.modifiers,
+                    modifiers: modifierSides
+                        ? combo.modifiers : combo.modifiers.unsided,
                     id: liveTapID(combo, ref)
                 )
             }
@@ -127,11 +133,34 @@ extension KeybindingManager {
     }
 
     private func liveTapID(_ combo: KeyCombo, _ ref: Int32) -> UInt32 {
+        let held = reusableTapIDs.first {
+            $0.value.ref == ref && $0.value.combo == combo
+        }
+        let id = held?.key ?? freshTapID()
+        tapBindings[id] = LiveBinding(ref: ref, combo: combo)
+        return id
+    }
+
+    func freshTapID() -> UInt32 {
         nextTapID &+= 1
         // Ids from `KeyboardTap.leaderBase` up are the sequences'.
         if nextTapID >= KeyboardTap.leaderBase { nextTapID = 1 }
-        tapBindings[nextTapID] = LiveBinding(ref: ref, combo: combo)
         return nextTapID
+    }
+
+    /// Arms the tap again over the current layer, its Carbon rows
+    /// left alone. A tap refused now goes through `activate`, whose
+    /// Carbon fallback the side rows need.
+    func rearmKeyboardTap() {
+        guard !isSuspended, tapRefusal != .rows else { return }
+        let layer = currentLayer
+        // New rows close the tap's open sequence; the panel follows.
+        noteSequenceClosed()
+        if spotlightMoved
+            || !armKeyboardTap(arming(orderedRows(layer), layer: layer))
+        {
+            activate(layer)
+        }
     }
 
     /// Opens or closes the stamp's gate (`KeyStampGate`); the tap
@@ -148,9 +177,13 @@ extension KeybindingManager {
     }
 
     /// Asks macOS for the tap again — at `KiwiCore.start()`, the
-    /// door a granted Accessibility comes through.
+    /// door a granted Accessibility comes through — and takes back
+    /// what `yieldMacOSChords` handed over, on a new tap, since a
+    /// lost grant may have ended the old one.
     func retryKeyboardTap() {
-        guard tapRefusal != nil else { return }
+        guard tapRefusal != nil || macOSChords.yielded else { return }
+        if macOSChords.yielded { dropKeyboardTap() }
+        macOSChords.yielded = false
         tapRefusal = nil
         activate(currentLayer)
     }
@@ -167,12 +200,25 @@ extension KeybindingManager {
             if modifierTapHold.takesFollowChord { onKiwiHubFollow() }
             return
         }
+        let repeated = id == KeyboardTap.kiwiHubBackRepeatID
+        if repeated || id == KeyboardTap.kiwiHubBackID {
+            if macOSChords.back != nil { onKiwiHubBack(repeated) }
+            return
+        }
+        if let chord = macOSChords.recording[id] {
+            macOSChords.recorder?(chord)
+            return
+        }
         guard !isSuspended, let live = tapBindings[id] else { return }
         pressFire(ref: live.ref, combo: live.combo, id: nil)
     }
 }
 
 extension KeybindingManager {
+    /// Whether macOS refused the tap, for rows or for the stamp
+    /// alone: a row the tap would answer is Carbon's (#3136).
+    public var tapIsRefused: Bool { tapRefusal != nil }
+
     /// Releases one binding's ref and its KiwiHub side mark, since
     /// Lua reuses a freed ref for the next binding (#1229).
     func releaseBinding(_ ref: Int32) {

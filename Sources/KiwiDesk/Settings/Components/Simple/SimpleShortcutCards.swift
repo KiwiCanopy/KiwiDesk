@@ -46,9 +46,7 @@ struct SimpleShortcutCards: View {
         .environmentObject(coordinator)
         .onAppear {
             // Suspend hotkeys while capturing (#213).
-            coordinator.onArmedChange = { [model] armed in
-                model.setRecorderArmed(armed)
-            }
+            coordinator.holdHotkeys(of: model)
         }
         .onChange(of: model.target) { _, _ in
             coordinator.invalidate()

@@ -30,6 +30,8 @@ extension SettingsModel {
     func systemShortcutState() -> SystemShortcutState {
         var state = SystemShortcutState.live(reading: readSymbolicHotkey)
         state.sides = appWide.modifierSides
+        state.tapRefused =
+            coreHold != .running || core.keys.tapIsRefused
         return state
     }
 
@@ -84,12 +86,12 @@ extension SettingsModel {
         // machine state, and a read per conflict is both N+1
         // preference copies and a chance for two lines of one
         // banner to disagree.
-        let disabled = disabledSystemShortcuts()
+        let system = systemShortcutState()
         guard conflicts.count > 1 else {
-            return sentence(only, disabled: disabled)
+            return sentence(only, system: system)
         }
         let lines = conflicts.map {
-            "– \(bulletLine($0, disabled: disabled))"
+            "– \(bulletLine($0, system: system))"
         }
         // The separator lives HERE, not on the translatable
         // string: it was a trailing \n inside the English, and
@@ -107,7 +109,7 @@ extension SettingsModel {
     /// Formats single conflict explanation sentence (#9).
     private func sentence(
         _ conflict: Conflict,
-        disabled: Set<SystemShortcut>
+        system: SystemShortcutState
     ) -> String {
         switch conflict.target {
         case .unrecognized:
@@ -150,7 +152,8 @@ extension SettingsModel {
             // (#1126, #1275).
             switch ConflictSeverity.of(
                 conflict,
-                disabled: disabled
+                disabled: system.disabled,
+                tapRefused: system.tapRefused
             ) {
             case .dead:
                 return L(
@@ -207,7 +210,7 @@ extension SettingsModel {
     /// Formats bullet point text for individual conflict in list.
     private func bulletLine(
         _ conflict: Conflict,
-        disabled: Set<SystemShortcut>
+        system: SystemShortcutState
     ) -> String {
         switch conflict.target {
         case .unrecognized:
@@ -245,7 +248,8 @@ extension SettingsModel {
         case .systemShortcut(let shortcut, _):
             switch ConflictSeverity.of(
                 conflict,
-                disabled: disabled
+                disabled: system.disabled,
+                tapRefused: system.tapRefused
             ) {
             case .dead:
                 return L(

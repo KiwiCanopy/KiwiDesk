@@ -87,6 +87,17 @@ public enum SystemShortcuts {
         map.first { $0.value == shortcut }?.key
     }
 
+    /// The shortcut macOS answers on `combo`: `map`'s, and the app
+    /// switcher for its own backward step, which `map` leaves out
+    /// because it holds one chord per shortcut (#3136).
+    public static func holding(_ combo: KeyCombo) -> SystemShortcut? {
+        combo == MacOSChords.switcherBack ? .appSwitcher : map[combo]
+    }
+
+    /// Every chord `holding` answers.
+    public static let heldChords: Set<KeyCombo> =
+        Set(map.keys).union([MacOSChords.switcherBack])
+
     /// Known system shortcuts keyed by parsed key combination.
     public static let map: [KeyCombo: SystemShortcut] = build(
         [

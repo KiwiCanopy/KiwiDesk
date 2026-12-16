@@ -13,12 +13,15 @@ struct KeyboardTapArmingTests {
     private func arm(
         _ rows: [String],
         leaders: [String] = [],
-        sides: Bool = true
+        sides: Bool = true,
+        yielding: Bool = false
     ) throws -> KeyboardTapArming<String, String> {
         KeyboardTapArming(
             rows: try rows.map { (try combo($0), $0) },
             leaders: try leaders.map { (try combo($0), $0) },
-            distinguishingSides: sides
+            distinguishingSides: sides,
+            macOSChords: MacOSChords.all,
+            yielding: yielding
         )
     }
 
@@ -34,6 +37,17 @@ struct KeyboardTapArmingTests {
             case .leader(let index, let name): "\(name)@\(index)"
             }
         }
+    }
+
+    @Test("yielding drops a leader on a macOS chord, never its row's hold")
+    func yieldingDropsLeaders() throws {
+        let leaders = ["cmd+tab", "ctrl+k", "rcmd+space"]
+        let held = try arm(["cmd+tab"], leaders: leaders)
+        #expect(held.leaders.map(\.1) == leaders)
+        let yielded = try arm(["cmd+tab"], leaders: leaders, yielding: true)
+        #expect(yielded.leaders.map(\.1) == ["ctrl+k"])
+        #expect(yielded.heldByLeader.map(\.1) == ["cmd+tab"])
+        #expect(yielded.carbon.isEmpty)
     }
 
     @Test("each row goes to one consumer, in its order")

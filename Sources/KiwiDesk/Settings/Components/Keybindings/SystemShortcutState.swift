@@ -13,6 +13,10 @@ struct SystemShortcutState: Equatable {
     /// Whether this Mac tells modifier sides apart (#2601), which
     /// decides whether a row's press is the keyboard tap's.
     var sides = false
+    /// Whether macOS keeps the keyboard tap from KiwiDesk, so no row
+    /// takes a chord macOS answers (#3136): while management is not
+    /// running, or where the tap was refused.
+    var tapRefused = false
 
     /// macOS's two input-source shortcuts (#3319, #3331).
     static let inputSourceShortcuts: [SystemShortcut] = [

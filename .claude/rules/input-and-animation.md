@@ -248,7 +248,9 @@ editing here:
     manager builds `.modifierTaps` from the same accessor; a
     new path that routes rows to a consumer goes through it, never
     a row list of its own, save the overview's ⌃↩ (`followRows`,
-    #3761), which the conflict readers therefore do not see; no
+    #3761), KiwiHub's back key (`backRows`) and an open recorder
+    (`recordRows`, #3136), which the conflict readers therefore do
+    not see; no
     scan holds that, so it is
     review's (#3278; `KeyboardTapArmingTests` ▸ `sortsRows`,
     `ModifierSideRoutingTests` ▸ `onWithoutSidesStampsOnly`,
@@ -302,17 +304,32 @@ editing here:
   - **`.sides` answers only the chords a sided row or a sided
     chord leader names**, the either-side row on such a chord
     included, and only while
-    `modifierSides` is on, save the Desktop overview's ⌃↩, armed
+    `modifierSides` is on, save the `MacOSChords` below and the
+    Desktop overview's ⌃↩, armed
     by `followRows` while `ModifierTapHold` reads the overview key
     and no layer row or leader binds ⌃↩ either-side, or sided while
     `modifierSides` is off, and fired to the panel, since macOS
     answers ⌃↩ first (#3761, `KiwiHubFollowChordTests`,
-    `KiwiHubFollowWiringTests`); its id, `kiwiHubFollowID`, sits in
-    the leaders' range, so a side row fires through `fire`, never
-    `fireOrOpen`; every other chord stays a Carbon
+    `KiwiHubFollowWiringTests`); its id and the back key's
+    sit in the leaders' range, declared beside `sequenceFireID`, so
+    a side row fires through `fire`, never `fireOrOpen`; every other chord stays a Carbon
     hotkey (`ModifierSideRoutingTests` ▸ `onRoutes`,
     `KeyboardTapArmingTests` ▸ `sidedLeaderTaps`,
     `managerArmsTheSort`).
+  - **A `MacOSChords` chord (⌘⇥, ⇧⌘⇥, ⌘Space) rides `.sides` for
+    any row, and is taken only while a row, KiwiHub's back key or an
+    armed recorder asks (#3136).** A chord joins that set only from
+    a measurement with real presses, with the version dated in
+    design-decisions, and ⌘Space rides it only while Spotlight
+    answers the chord, re-read by `recheckSpotlight`.
+    Hold them only while management runs, rows and leaders alike:
+    the manager starts yielded, `KiwiCore.stop()` hands them back
+    and `retryKeyboardTap` alone takes them, on a new tap. End the
+    recorder's hold at `resume`, whether or not it let go, and
+    record a chord only once ⌘ is released, or a held key's repeat
+    reaches macOS. Keep each row's id over a re-arm, or a press
+    already on its way to the main actor is dropped (`MacOSChordTests`, `MacOSChordHoldTests`,
+    `RecorderMacOSChordTests`).
   - **A modifier tap is decided by the one pure
     `ModifierTapDetector`**, which the recorder calls too, so what
     records is what fires; its timings are its constants and no
@@ -334,7 +351,8 @@ editing here:
     switch moves or
     at `KiwiCore.start()`, the grant's door
     (`ModifierSideRoutingTests` ▸ `refusedTapFallsBack`).
-  - **A suspended manager answers nothing** — `deactivate` hands
+  - **A suspended manager answers nothing, save the `MacOSChords`
+    it hands an open recorder (#3136)** — `deactivate` hands
     the tap `KeyboardTapRows.empty`, or the tap swallows the sided
     press the recorder reads and fires a tap the recorder is
     recording
@@ -532,8 +550,8 @@ editing here:
   enabled symbolic hotkey is then answered by macOS before the
   binding hears the press, with nothing said (#1126, measured
   2026-09-03) — save what `SystemShortcut.answer(on:)`
-  answers for the row's press path, a leader, a step key and a
-  sided row being the keyboard tap's ([gui.md](gui.md) ▸ the tier
+  answers for the row's press path, a leader, a step key, a
+  sided row and a `MacOSChords` row being the keyboard tap's ([gui.md](gui.md) ▸ the tier
   bullet, #3239, #3311). **Judge a row and a step key by that one
   rule, through the path `KeybindingConflicts` stamps from
   `KeyboardTapArming`, never a second verdict**, and move a case

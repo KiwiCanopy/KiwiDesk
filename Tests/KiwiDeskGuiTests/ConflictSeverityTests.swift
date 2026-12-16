@@ -23,7 +23,7 @@ struct ConflictSeverityTests {
         )
     }
 
-    /// ⌘Space is Spotlight, a symbolic hotkey that ships ON; ⌘W
+    /// ⌃↑ is Mission Control, a symbolic hotkey that ships ON; ⌘W
     /// is Close Window, a register chord with no symbolic id;
     /// ⌃⌥⌘8 is Invert Colors, one of the chords that ships OFF.
     private func conflict(
@@ -42,9 +42,13 @@ struct ConflictSeverityTests {
     /// symbolic hotkey before the binding hears the press.
     @Test("a live symbolic hotkey reads dead")
     func liveSymbolicHotkeyIsDead() throws {
-        let spotlight = try #require(conflict("command+space"))
-        let severity = ConflictSeverity.of(spotlight, disabled: [])
-        #expect(severity == .dead(.spotlight))
+        let found = try #require(conflict("control+up"))
+        let severity = ConflictSeverity.of(
+            found,
+            disabled: [],
+            tapRefused: false
+        )
+        #expect(severity == .dead(.missionControl))
         #expect(severity.isDead)
     }
 
@@ -53,25 +57,28 @@ struct ConflictSeverityTests {
     @Test("an app accelerator shadows apps, never dead")
     func appAcceleratorShadowsApps() throws {
         let closeWindow = try #require(conflict("command+w"))
-        let severity = ConflictSeverity.of(closeWindow, disabled: [])
+        let severity = ConflictSeverity.of(
+            closeWindow,
+            disabled: [],
+            tapRefused: false
+        )
         #expect(severity == .shadowsApps(.closeWindow))
         #expect(!severity.isDead)
     }
 
-    /// ⌘Tab and ⌥⌘Esc are system-level and outside the symbolic
-    /// table; the press test found macOS answers both ahead of a
-    /// Carbon row (#1275).
+    /// ⌥⌘Esc is system-level and outside the symbolic table; the
+    /// press test found macOS answers it ahead of a Carbon row
+    /// (#1275). ⌘Tab, its twin there, rides the tap (#3136).
     @Test("a system-level chord outside the table is dead")
     func systemLevelChordIsDead() throws {
-        for (chord, shortcut) in [
-            ("command+tab", SystemShortcut.appSwitcher),
-            ("command+option+escape", .forceQuit),
-        ] {
-            let found = try #require(conflict(chord))
-            let severity = ConflictSeverity.of(found, disabled: [])
-            #expect(severity == .dead(shortcut))
-            #expect(severity.isDead)
-        }
+        let found = try #require(conflict("command+option+escape"))
+        let severity = ConflictSeverity.of(
+            found,
+            disabled: [],
+            tapRefused: false
+        )
+        #expect(severity == .dead(.forceQuit))
+        #expect(severity.isDead)
     }
 
     /// Measured 2026-11-14 (#3239), macOS 27.2: a posted ⌃⌥Space
@@ -94,7 +101,11 @@ struct ConflictSeverityTests {
         let carbon = try #require(conflict("ctrl+alt+space"))
         for found in [onLeader, carbon] {
             for disabled: Set<SystemShortcut> in [[], [.inputSourceNext]] {
-                let severity = ConflictSeverity.of(found, disabled: disabled)
+                let severity = ConflictSeverity.of(
+                    found,
+                    disabled: disabled,
+                    tapRefused: false
+                )
                 #expect(severity == .winsFromMacOS(.inputSourceNext))
                 #expect(!severity.isDead)
             }
@@ -121,11 +132,12 @@ struct ConflictSeverityTests {
         )
         let off = ConflictSeverity.of(
             invert,
-            disabled: [.invertColors]
+            disabled: [.invertColors],
+            tapRefused: false
         )
         #expect(off == .dormant(.invertColors))
         #expect(!off.isDead)
-        let on = ConflictSeverity.of(invert, disabled: [])
+        let on = ConflictSeverity.of(invert, disabled: [], tapRefused: false)
         #expect(on == .dead(.invertColors))
     }
 
@@ -133,12 +145,13 @@ struct ConflictSeverityTests {
     /// being off says nothing about this chord.
     @Test("another chord's disablement does not soften this one")
     func disablementIsPerShortcut() throws {
-        let spotlight = try #require(conflict("command+space"))
+        let found = try #require(conflict("control+up"))
         let severity = ConflictSeverity.of(
-            spotlight,
-            disabled: [.invertColors, .zoomToggle]
+            found,
+            disabled: [.invertColors, .zoomToggle],
+            tapRefused: false
         )
-        #expect(severity == .dead(.spotlight))
+        #expect(severity == .dead(.missionControl))
     }
 
     /// The door all three row surfaces take must THREAD the
@@ -154,7 +167,8 @@ struct ConflictSeverityTests {
                 for: row,
                 in: [row],
                 disabled: [.invertColors],
-                sides: false
+                sides: false,
+                tapRefused: false
             ) == .dormant(.invertColors)
         )
         #expect(
@@ -162,7 +176,8 @@ struct ConflictSeverityTests {
                 for: row,
                 in: [row],
                 disabled: [],
-                sides: false
+                sides: false,
+                tapRefused: false
             ) == .dead(.invertColors)
         )
     }
@@ -216,13 +231,15 @@ struct ConflictSeverityTests {
         )
         let duplicate = ConflictSeverity.of(
             try #require(conflict("alt+h", in: [twin])),
-            disabled: []
+            disabled: [],
+            tapRefused: false
         )
         #expect(duplicate == .duplicate(twin))
         #expect(!duplicate.isDead)
         let unrecognized = ConflictSeverity.of(
             try #require(conflict("not+a+key")),
-            disabled: []
+            disabled: [],
+            tapRefused: false
         )
         #expect(unrecognized == .unrecognized)
         #expect(!unrecognized.isDead)
@@ -250,7 +267,8 @@ struct ConflictSeverityTests {
                 for: left,
                 in: [left, right],
                 disabled: [],
-                sides: false
+                sides: false,
+                tapRefused: false
             ) == .duplicate(right)
         )
         #expect(
@@ -258,17 +276,19 @@ struct ConflictSeverityTests {
                 for: clean,
                 in: [left, right, clean],
                 disabled: [],
-                sides: false
+                sides: false,
+                tapRefused: false
             ) == nil
         )
-        let commandSpace = row("command+space", "Focus window left")
+        let controlUp = row("control+up", "Focus window left")
         #expect(
             ConflictText.severity(
-                for: commandSpace,
-                in: [commandSpace],
+                for: controlUp,
+                in: [controlUp],
                 disabled: [],
-                sides: false
-            ) == .dead(.spotlight)
+                sides: false,
+                tapRefused: false
+            ) == .dead(.missionControl)
         )
     }
 }
