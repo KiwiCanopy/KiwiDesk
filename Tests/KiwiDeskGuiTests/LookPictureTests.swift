@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import ImageIO
 import SwiftUI
 import Testing
 
@@ -134,15 +135,23 @@ struct LookPictureTests {
             guard let pattern = LookPattern(bundled: look) else { continue }
             var settings = TilingSettings()
             look.admitted.apply(to: &settings)
+            func file() throws -> Data {
+                let page = try #require(
+                    LookWallpaperDrawing.draw(look.name, settings, canvas)
+                )
+                return try #require(
+                    WallpaperLibrary.encoded(page: page, on: canvas)
+                )
+            }
+            let bytes = try file()
+            #expect(try file() == bytes, "\(look.name)")
+            let source = try #require(
+                CGImageSourceCreateWithData(bytes as CFData, nil)
+            )
             let image = try #require(
-                LookWallpaperDrawing.draw(look.name, settings, canvas)
+                CGImageSourceCreateImageAtIndex(source, 0, nil)
             )
             #expect(image.width == 640 && image.height == 400)
-            let again = try #require(
-                LookWallpaperDrawing.draw(look.name, settings, canvas)
-            )
-            let bytes = try #require(WallpaperLibrary.encoded(image))
-            #expect(bytes == WallpaperLibrary.encoded(again), "\(look.name)")
             #expect(
                 LookPicture(image, filling: 1.6).isLight == pattern.isLight,
                 "\(look.name)"

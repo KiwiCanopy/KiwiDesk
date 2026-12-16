@@ -1775,6 +1775,7 @@
   "looks.wallpaper.diff": "背景圖片",
   "looks.wallpaper.diff.none": "無",
   "looks.wallpaper.diff.set": "由造型設定",
+  "looks.wallpaper.drawing": "正在繪製背景圖片…",
   "looks.wallpaper.drop": "拖放以設為背景圖片",
   "looks.wallpaper.hint": "將圖片拖放到造型上即可為其設定背景圖片。",
   "looks.wallpaper.large.body": "KiwiDesk 會在其設定檔案夾中保留一份拷貝，該檔案夾可能會同步到你的其他電腦，或位於點檔案儲存庫中。",

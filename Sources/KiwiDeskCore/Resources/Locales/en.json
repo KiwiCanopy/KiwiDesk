@@ -1775,6 +1775,7 @@
   "looks.wallpaper.diff": "Wallpaper",
   "looks.wallpaper.diff.none": "None",
   "looks.wallpaper.diff.set": "Set by the look",
+  "looks.wallpaper.drawing": "Drawing Wallpaper…",
   "looks.wallpaper.drop": "Drop to Set Wallpaper",
   "looks.wallpaper.hint": "Drop a picture on a look to give it a wallpaper.",
   "looks.wallpaper.large.body": "KiwiDesk keeps a copy in its config folder, which may sync to your other Macs or sit in a dotfiles repository.",

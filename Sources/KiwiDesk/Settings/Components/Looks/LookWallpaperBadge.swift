@@ -93,3 +93,36 @@ struct LookWallpaperDropCue: View {
         .accessibilityHidden(true)
     }
 }
+
+/// What a shipped tile draws while its wallpaper is drawn (#3925),
+/// once that takes longer than a glance, so a quick one never
+/// flashes it.
+struct LookWallpaperDrawingCue: View {
+    /// How long a drawing runs before the cue shows.
+    static let patience = Duration.milliseconds(300)
+    @State private var shown = false
+
+    var body: some View {
+        HStack(spacing: 5) {
+            ProgressView().controlSize(.mini)
+            Text(Self.label).font(.caption2.weight(.semibold))
+                .foregroundStyle(SettingsTheme.ink)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(.regularMaterial, in: Capsule())
+        .opacity(shown ? 1 : 0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .task {
+            try? await Task.sleep(for: Self.patience)
+            guard !Task.isCancelled else { return }
+            shown = true
+            AccessibilityNotification.Announcement(Self.label).post()
+        }
+    }
+
+    @MainActor static var label: String {
+        L("looks.wallpaper.drawing", "Drawing Wallpaper…")
+    }
+}

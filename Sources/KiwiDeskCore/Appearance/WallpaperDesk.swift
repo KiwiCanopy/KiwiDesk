@@ -145,10 +145,12 @@ public struct ScreenCanvas: Sendable, Equatable {
     }
 }
 
-/// Draws a shipped look's background by the look's name, nil for a
-/// name it has no drawing for.
+/// Draws a shipped look's background by the look's name, as one PDF
+/// page in points; nil for a name it has no drawing for. A page
+/// records in milliseconds on the main actor, and Core turns it into
+/// pixels off it (`WallpaperLibrary.encoded(page:on:)`).
 public typealias LookDrawer =
-    @MainActor (String, TilingSettings, ScreenCanvas) -> CGImage?
+    @MainActor (String, TilingSettings, ScreenCanvas) -> Data?
 
 /// A look's picture's machine touches (#3478), in one home: the
 /// wallpaper reads and sets, whether a set is armed yet, the

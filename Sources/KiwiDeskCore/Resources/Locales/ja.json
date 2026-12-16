@@ -1775,6 +1775,7 @@
   "looks.wallpaper.diff": "壁紙",
   "looks.wallpaper.diff.none": "なし",
   "looks.wallpaper.diff.set": "デザインで設定",
+  "looks.wallpaper.drawing": "壁紙を描画中…",
   "looks.wallpaper.drop": "ドロップして壁紙に設定",
   "looks.wallpaper.hint": "デザインに画像をドロップすると、壁紙を設定できます。",
   "looks.wallpaper.large.body": "KiwiDeskは設定フォルダにコピーを保存します。このフォルダはほかのコンピュータと同期されたり、ドットファイルのリポジトリに置かれたりすることがあります。",

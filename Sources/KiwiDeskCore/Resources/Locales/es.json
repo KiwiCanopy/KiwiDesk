@@ -1775,6 +1775,7 @@
   "looks.wallpaper.diff": "Fondo de pantalla",
   "looks.wallpaper.diff.none": "Ninguno",
   "looks.wallpaper.diff.set": "Definido por el look",
+  "looks.wallpaper.drawing": "Dibujando el fondo de pantalla…",
   "looks.wallpaper.drop": "Suelta para definir el fondo de pantalla",
   "looks.wallpaper.hint": "Suelta una imagen sobre un look para darle un fondo de pantalla.",
   "looks.wallpaper.large.body": "KiwiDesk guarda una copia en su carpeta de configuración, que puede sincronizarse con tus otros Mac o estar en un repositorio de dotfiles.",

@@ -22,6 +22,8 @@ struct LooksShelf: View {
     @State var failure: String?
     /// Why a wallpaper action stored nothing, off its tile (#3699).
     @State var wallpaperNotice: WallpaperNotice?
+    /// The shipped looks whose own wallpaper is being drawn (#3925).
+    @State var drawing: Set<String> = []
     /// The look a picture file is dragged over (#3478).
     @State var dropTarget: String?
 
@@ -76,7 +78,8 @@ struct LooksShelf: View {
                         look,
                         pattern: LookPattern(bundled: look),
                         caption: LookDescriptions.caption(for: look.name),
-                        dropping: dropTarget == look.name
+                        dropping: dropTarget == look.name,
+                        drawing: drawing.contains(look.name)
                     )
                     .rowActions { bundledMenu(look) }
                     .dropDestination(for: URL.self) { urls, _ in
@@ -169,7 +172,8 @@ struct LooksShelf: View {
         caption: String?,
         captionLines: Int? = nil,
         badge: AnyView? = nil,
-        dropping: Bool = false
+        dropping: Bool = false,
+        drawing: Bool = false
     ) -> some View {
         LookTile(
             model: model,
@@ -178,7 +182,8 @@ struct LooksShelf: View {
             caption: caption,
             captionLines: captionLines,
             badge: badge,
-            dropping: dropping
+            dropping: dropping,
+            drawing: drawing
         ) {
             apply(look)
         }
@@ -264,6 +269,7 @@ struct LooksShelf: View {
             ) {
                 copyWithOwnWallpaper(look)
             }
+            .disabled(drawing.contains(look.name))
         case .colours(.lookRemoveWallpaper):
             Button(L("looks.wallpaper.remove", "Remove Wallpaper")) {
                 removeWallpaper(from: look)

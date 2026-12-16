@@ -1775,6 +1775,7 @@
   "looks.wallpaper.diff": "Обои",
   "looks.wallpaper.diff.none": "Нет",
   "looks.wallpaper.diff.set": "Задаются обликом",
+  "looks.wallpaper.drawing": "Рисование обоев…",
   "looks.wallpaper.drop": "Отпусти, чтобы задать обои",
   "looks.wallpaper.hint": "Перетащи картинку на облик, чтобы задать ему обои.",
   "looks.wallpaper.large.body": "KiwiDesk хранит копию в своей папке конфигурации, которая может синхронизироваться с другими твоими компьютерами или лежать в репозитории дотфайлов.",

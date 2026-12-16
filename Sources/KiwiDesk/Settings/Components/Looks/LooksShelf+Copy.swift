@@ -28,7 +28,9 @@ extension LooksShelf {
 
     /// Stores the background KiwiDesk draws for the look on a copy.
     func copyWithOwnWallpaper(_ look: ShelfLook) {
+        guard drawing.insert(look.name).inserted else { return }
         Task { @MainActor in
+            defer { drawing.remove(look.name) }
             do {
                 let copy = try await core.copyLookWithOwnWallpaper(look)
                 noteWallpaper(

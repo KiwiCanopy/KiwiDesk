@@ -27,6 +27,8 @@ struct LookTile: View {
     var badge: AnyView?
     /// A picture file is dragged over this tile (#3478).
     var dropping = false
+    /// The look's own wallpaper is being drawn (#3925).
+    var drawing = false
     let apply: () -> Void
     @ObservedObject var pictures = LookTilePictures.shared
     /// The pointer over the tile or its badge, so moving onto the
@@ -63,6 +65,7 @@ struct LookTile: View {
                         picture: picture
                     )
                     if dropping { LookWallpaperDropCue() }
+                    if drawing { LookWallpaperDrawingCue() }
                 }
             }
             .contentShape(Rectangle())

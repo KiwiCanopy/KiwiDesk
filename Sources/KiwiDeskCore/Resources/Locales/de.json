@@ -1775,6 +1775,7 @@
   "looks.wallpaper.diff": "Hintergrundbild",
   "looks.wallpaper.diff.none": "Keines",
   "looks.wallpaper.diff.set": "Vom Look gesetzt",
+  "looks.wallpaper.drawing": "Hintergrundbild wird gezeichnet…",
   "looks.wallpaper.drop": "Ablegen, um Hintergrundbild festzulegen",
   "looks.wallpaper.hint": "Ziehe ein Bild auf einen Look, um ihm ein Hintergrundbild zu geben.",
   "looks.wallpaper.large.body": "KiwiDesk legt eine Kopie in seinem Konfigurationsordner ab, der sich mit deinen anderen Macs synchronisieren oder in einem Dotfiles-Repository liegen kann.",
