@@ -105,9 +105,18 @@ struct DesktopAppMoveSeamTests {
     @Test("moving your window shows the refusal in the panel")
     func yoursRefusesInThePanel() {
         LocalizationManager.shared.select("en")
+        // The host may have the bridge, which refuses nothing here and
+        // would move its real windows.
+        WMBridge.classResolverOverride = { _ in nil }
+        defer { WMBridge.classResolverOverride = nil }
         let core = makeTestCore()
         let hidden: UInt64 = 2
+        var assigned = 0
         core.desktopMemory.appMove.isAvailable = { true }
+        core.desktopMemory.appMove.assign = { _, _ in
+            assigned += 1
+            return false
+        }
         core.desktopMemory.readDesktops = {
             DesktopSnapshot(
                 authority: 1,
@@ -176,5 +185,6 @@ struct DesktopAppMoveSeamTests {
                     == "Only apps with one window can move to another Desktop"
             )
         }
+        #expect(assigned == 0)
     }
 }
