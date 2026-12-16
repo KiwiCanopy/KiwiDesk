@@ -50,7 +50,7 @@
   "cli_title_bar": "zsh — kiwidesk",
   "compare_aerospace_diff": "AeroSpace はキーボード専用、TOML 専用です。設定画面もフォーカスリングもバーもなく、マウスの話もありません。ネイティブの macOS デスクトップにも意図的に触れず、ワークスペースがそれを置き換えるので、Mission Control やデスクトップに結びつけたプロファイルはモデルに含まれません。KiwiDesk は非アクティブなウインドウを AeroSpace とまったく同じ方法で隠し、その上にネイティブのデスクトップ層を重ねています。",
   "compare_aerospace_good": "高速で、SIP を切らず、気持ちよく割り切っています。i3 風のワークスペースモデルは macOS のスペースを完全に迂回するため、ネイティブのスペースにはめったにない予測しやすさがあります。ドキュメントも際立って良く、KiwiDesk のドキュメントが読者をそちらへ送るほどです。",
-  "compare_anchor_desktops_body": "KiwiDesk は、普段スワイプで行き来している macOS デスクトップを操作します。ウインドウをデスクトップ 3 に送り、そこへ切り替え、プロファイルをデスクトップに結びつけておけば、そこへ着いたときに読み込まれます。macOS 27.3 以降でウインドウを送れるのは、{limits}それが App の唯一のウインドウのとき{/limits}です。KiwiDesk 自身のスペースは、使っていないウインドウを画面の隅に寄せておく仕組みで、{aero}AeroSpace が説明している{/aero}のと同じ手法です。yabai も、デスクトップの切り替えは SIP 有効のままできますが、デスクトップの作成・削除・移動と Sticky ウインドウには SIP の部分的な無効化が必要です。KiwiDesk は{sip}SIP を切るよう求めることはありません{/sip}。",
+  "compare_anchor_desktops_body": "KiwiDesk は、普段スワイプで行き来している macOS デスクトップを操作します。ウインドウをデスクトップ 3 に送り、そこへ切り替え、プロファイルをデスクトップに結びつけておけば、そこへ着いたときに読み込まれます。macOS 27.3 以降、送れるのは{limits}ウインドウが 1 つだけの App{/limits} です。KiwiDesk 自身のスペースは、使っていないウインドウを画面の隅に寄せておく仕組みで、{aero}AeroSpace が説明している{/aero}のと同じ手法です。yabai も、デスクトップの切り替えは SIP 有効のままできますが、デスクトップの作成・削除・移動と Sticky ウインドウには SIP の部分的な無効化が必要です。KiwiDesk は{sip}SIP を切るよう求めることはありません{/sip}。",
   "compare_anchor_desktops_title": "SIP を切らずに、ネイティブの macOS デスクトップを扱う",
   "compare_anchor_gui_body": "yabai、AeroSpace、Rift は設定ファイルが先です。ファイルを書き、再読み込みし、また書く。OmniWM も設定 App を備えているので、GUI があること自体は KiwiDesk を際立たせるものではありません。違いはその下にあります。KiwiDesk は設定 App に Lua、コマンドライン、そしてお使いの AI App から操作できる接続を組み合わせ、OmniWM は TOML ファイルを組み合わせています。レイアウト、余白、App ごとのルール、ショートカット、プロファイルはどちらの側からも届くので、深さは必要なときにそこにあり、入場料ではありません。",
   "compare_anchor_gui_title": "設定 App の下にスクリプト機能があること",
