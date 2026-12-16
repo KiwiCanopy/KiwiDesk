@@ -78,6 +78,41 @@ struct BriefPocketPanelGlassTests {
         #expect(washes == 1)
     }
 
+    /// #3944: a panel left over the windows takes every click of
+    /// macOS's window picker. The play's first panel leaves, and the
+    /// next play orders it in again.
+    @Test("a play's end takes its panel off the screen")
+    func panelLeavesWithThePlay() throws {
+        let screen = try #require(NSScreen.screens.first)
+        let display = try #require(screen.kiwiDisplayID)
+        let overlay = BriefPocketOverlay()
+        var log: [String] = []
+        overlay.present = { _ in log.append("in") }
+        overlay.dismiss = { _ in log.append("out") }
+        overlay.makeFrames = { _, _ in nil }
+        overlay.icon = { _ in nil }
+        let request = BriefPocketOverlay.Request(
+            display: display,
+            screen: screen,
+            direction: .into,
+            window: CGRect(x: 100, y: 100, width: 400, height: 300),
+            pocket: CGRect(x: 20, y: 20, width: 32, height: 32),
+            iconPid: nil,
+            markHex: "",
+            plateGlass: false,
+            plateTint: nil,
+            plateFrost: nil,
+            flight: 0.3
+        )
+        overlay.play(request)
+        #expect(log == ["in"])
+        overlay.end()
+        #expect(log == ["in", "out"])
+        overlay.play(request)
+        overlay.end()
+        #expect(log == ["in", "out", "in", "out"])
+    }
+
     private static func materials(in view: NSView) -> [NSVisualEffectView] {
         var found: [NSVisualEffectView] = []
         if let material = view as? NSVisualEffectView {
