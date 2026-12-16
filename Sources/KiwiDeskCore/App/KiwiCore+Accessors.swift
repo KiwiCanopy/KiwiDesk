@@ -75,9 +75,9 @@ extension KiwiCore {
         activeSpace.flatMap { state.focusAnchor(of: $0) }
     }
 
-    /// Whether this macOS can drive native Desktops — the
-    /// capability behind `move_to_desktop(_and_follow)` and every
-    /// carry (#884). A switch asks `canSwitchDesktops`.
+    /// Whether this macOS lets KiwiDesk use the Desktop bridge — the
+    /// capability behind every carry, hop and stamp (#884). A switch
+    /// asks `canSwitchDesktops`, a move `canMoveToDesktops`.
     ///
     /// The ONE reader of the bridge's availability outside the
     /// verbs themselves, and the structure a GUI gate consumes:
@@ -105,7 +105,7 @@ extension KiwiCore {
 
     /// Whether KiwiDesk can switch Desktops: over the bridge, else
     /// by pressing macOS's own shortcut (#3931). Whether it can
-    /// move a window between them stays `canDriveDesktops`.
+    /// move a window between them is `canMoveToDesktops`.
     public var canSwitchDesktops: Bool {
         canDriveDesktops || desktopMemory.keyPress.isAvailable()
     }
@@ -114,7 +114,7 @@ extension KiwiCore {
     /// every user Desktop's Mission Control number, or NONE
     /// where KiwiDesk cannot switch Desktops. By key, macOS's own
     /// shortcuts bound the list. A surface offering a
-    /// MOVE to one asks `canDriveDesktops` too.
+    /// MOVE to one asks `canMoveToDesktops` too.
     ///
     /// One accessor rather than a capability Bool and a list
     /// beside it, because two surfaces render Desktop rows (the

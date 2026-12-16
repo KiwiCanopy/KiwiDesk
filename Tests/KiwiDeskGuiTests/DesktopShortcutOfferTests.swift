@@ -288,7 +288,7 @@ struct DesktopShortcutOfferTests {
         let source = SourceScan.stripComments(
             try String(contentsOf: path, encoding: .utf8)
         )
-        #expect(source.contains("movesToDesktops: core.canDriveDesktops"))
+        #expect(source.contains("movesToDesktops: core.canMoveToDesktops"))
     }
 
     private static let desktopFamilies: [SettingKey] = [

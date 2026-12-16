@@ -364,6 +364,7 @@
   "colors.unfocused_off.xref": "「%2$@」がオフの間、「%1$@」は描画されません。%3$@でオンにしてください。",
   "colors.window_marks.caption": "フォーカスされていないウインドウの枠と、Stickyウインドウやフローティングウインドウに付くマークです。",
   "colors.window_marks.title": "ウインドウのマーク",
+  "common.desktop_move.single_window_apps": "別のデスクトップに移動できるのは、ウインドウが1つだけのアプリです",
   "common.done": "完了",
   "common.error.write_failed": "KiwiDeskは「%1$@」を書き出せませんでした。デスクトップなど、別の場所を試してください。",
   "common.guide_hint": "もっと使いこなしたいときは%1$@をご覧ください。",

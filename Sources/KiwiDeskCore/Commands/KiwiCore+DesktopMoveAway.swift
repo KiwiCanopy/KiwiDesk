@@ -84,9 +84,8 @@ extension KiwiCore {
         _ explicit: SpaceID?,
         follow: Bool
     ) -> CommandResponse {
-        guard WMBridge.moveWindows([away.id], to: target.space) else {
-            return .fail("the Desktop bridge is unavailable on this macOS")
-        }
+        guard sendToDesktop(away.id, pid: away.pid, to: target.space)
+        else { return .fail(Self.noDesktopRoute) }
         if let explicit { state.workspaces.ensureSpace(explicit) }
         // Arriving now, an unfiled window takes the Space its screen
         // shows, or the fold would grant it a new window's focus. A

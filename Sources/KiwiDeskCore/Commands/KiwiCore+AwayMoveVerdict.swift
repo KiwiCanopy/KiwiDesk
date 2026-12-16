@@ -11,13 +11,16 @@ public enum AwayMoveRefusal: Sendable, Equatable {
     /// A follow ends with focus on the window, which a minimized or
     /// hidden one cannot take.
     case followHidden
+    /// macOS would take the app's other windows along (#3943).
+    case severalWindows
     /// A named Space is a membership write a sticky window refuses.
     case sticky
     /// Its last move's frame has not landed yet.
     case stillLanding
     /// macOS numbers no such Desktop.
     case unreachable
-    /// This macOS has no private Desktop bridge (os-private-apis.md).
+    /// This macOS lets KiwiDesk move no window between Desktops
+    /// (os-private-apis.md).
     case noDesktopBridge
 
     /// The failure text: the verb's own for the window's cases; the
@@ -28,11 +31,11 @@ public enum AwayMoveRefusal: Sendable, Equatable {
         case .pocketWindow: KiwiCore.outPocketMoveRefusal
         case .fullScreen: "a full-screen window cannot change Desktop"
         case .followHidden: "Can't follow a minimized or hidden window."
+        case .severalWindows: KiwiCore.singleWindowAppsOnly
         case .sticky: "a sticky window keeps its Space"
         case .stillLanding: "A window moves again once its last move lands."
         case .unreachable: "no such Desktop"
-        case .noDesktopBridge:
-            "the Desktop bridge is unavailable on this macOS"
+        case .noDesktopBridge: KiwiCore.noDesktopRoute
         }
     }
 }
@@ -54,21 +57,33 @@ extension KiwiCore {
             return .fullScreen
         }
         if follow, !away.isUp { return .followHidden }
+        if moveTakesOtherWindows(away.id, pid: away.pid) {
+            return .severalWindows
+        }
         return nil
     }
 
-    /// What `move_to_desktop` naming `window` and a Space would
-    /// refuse onto the Desktop `native` now; nil for a window that
-    /// is not away, whose route is `move_to_space`.
+    /// What `move_to_desktop` naming `window`, and a Space where
+    /// `naming`, would refuse onto the Desktop `native` now. A
+    /// tracked window answers only for its app's other windows; its
+    /// verb cues the rest.
     public func awayMoveRefusal(
         _ window: WindowID,
         toDesktop native: SkyLight.SpaceID,
+        naming space: Bool = true,
         follow: Bool
     ) -> AwayMoveRefusal? {
-        guard state.windows[window] == nil,
-            state.awayWindows[window] != nil
-        else { return nil }
-        guard canDriveDesktops else { return .noDesktopBridge }
+        if state.windows[window] != nil {
+            let snapshot = desktopMemory.readDesktops()
+            guard canMoveToDesktops,
+                !space
+                    || movesByDesktopVerb(window, to: native, in: snapshot),
+                desktopMoveVerdict(window) == .severalWindows
+            else { return nil }
+            return .severalWindows
+        }
+        guard state.awayWindows[window] != nil else { return nil }
+        guard canMoveToDesktops else { return .noDesktopBridge }
         let snapshot = desktopMemory.readDesktops()
         guard let number = snapshot.number(of: native),
             let target = Self.desktopTarget(number: number, in: snapshot)
@@ -78,7 +93,7 @@ extension KiwiCore {
         if let refusal = awayMoveVerdict(away, to: target, follow: follow) {
             return refusal
         }
-        return awayLateRefusal(away, naming: true)
+        return awayLateRefusal(away, naming: space)
     }
 
     /// The half after the Space parse: a sticky window refuses a

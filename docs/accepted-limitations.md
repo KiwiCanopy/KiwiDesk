@@ -14,7 +14,7 @@ class — see
 
 | Behavior | Why it's accepted | Architectural root | Escape hatch / planned fix |
 |---|---|---|---|
-| On **macOS 27.3** KiwiDesk cannot move a window to another macOS Desktop, or bring sticky windows and the pocket window along. `move_to_desktop` and `move_to_desktop_and_follow` are refused with `the Desktop bridge is unavailable on this macOS`; `gather`, `move_here`, a KiwiHub swap and `open_in_background` reach no window or Desktop you are not on. A Desktop KiwiDesk first sees on 27.3 keeps its profile binding by number ([why that matters](spaces-and-desktops.md#a-binding-follows-its-desktop-not-its-number)). | macOS refuses the request, and what it still accepts does half the job: another app's window stays where it is. macOS has no shortcut of its own that moves a window. | From 27.3, macOS's window manager rejects every operation on the window-management bridge, which is the only way to move a window that works with SIP on ([#3931](https://github.com/KiwiCanopy/KiwiDesk/issues/3931)). | Move a window in Mission Control. KiwiDesk tests the bridge at each launch, so moves return if a later macOS opens it again. |
+| On **macOS 27.3** KiwiDesk cannot move every window to another macOS Desktop, or bring sticky windows and the pocket window along. `move_to_desktop` and `move_to_desktop_and_follow` refuse; what still works there is below the table. `gather`, `move_here`, a KiwiHub swap and `open_in_background` reach no window or Desktop you are not on. A Desktop KiwiDesk first sees on 27.3 keeps its profile binding by number ([why that matters](spaces-and-desktops.md#a-binding-follows-its-desktop-not-its-number)). | macOS refuses the request, and what it still accepts for one window does half the job: another app's window stays where it is. macOS has no shortcut of its own that moves a window. | From 27.3, macOS's window manager rejects every operation on the window-management bridge, which is the only way to move one window on its own that works with SIP on ([#3931](https://github.com/KiwiCanopy/KiwiDesk/issues/3931)). | Move a window in Mission Control. KiwiDesk tests the bridge at each launch, so every move returns if a later macOS opens it again. |
 | A window [tiled over a float rule](lua-reference.md#make_tiled) floats by the rule again after an in-place restart (an update's Install and Relaunch, `kiwidesk service restart`) when its app lists it only after the restart's replay. | The Tile lives as long as the window, and the restart carries it only for windows already tracked when the replay runs; floating again is the safe direction, since the rule still names the window. | The Tile is session state carried on the in-place capture (`WindowSession.tiledOverRule`) and taken back by `adoptTilesOverRule` at the restore ([#2975](https://github.com/KiwiCanopy/KiwiDesk/issues/2975)). | Tile the window again. |
 | Swapping which bar a shared edge shows while the first is still leaving (four fifths of `animations.reveal_duration`) — hiding one bar and showing the other on the same edge in quick succession — makes the arriving bar join the leaving one — opening out of it, as a bar joining a shown shelf does — instead of sliding in from the screen edge. | The reveal slides the shelf's whole content as one layer inside one still panel, which is what keeps it smooth on the glass ([Design Decisions ▸ App Bar](design-decisions.md#app-bar), *A shelf can hide*); two bars on one edge therefore cannot travel separately. | `ShelfOverlay` plays one reveal motion on its content, and a show during a retract takes the shelf back as a join ([#2500](https://github.com/KiwiCanopy/KiwiDesk/issues/2500), closed as not planned; `ShelfRevealSwapTests` pins the end state). | None planned — a per-bar slide was weighed and not planned (#2500): on a Plain shelf both bars share one plate, so sliding them separately would split that plate in two mid-flight and fuse it again at the end, showing two separate bars for the swap — what the fused shelf exists to avoid — and a motion right under Boxed alone is no fix. The shelf ends on the arriving bar alone either way. |
 | On a synced config folder, a save can replace a file the sync client is still writing, if KiwiDesk reads it half-written; the broken copy is kept only on the Mac that saved. | One policy for a file no reader can decode: overwrite it after keeping a copy, rather than block every later save to it ([#2324](https://github.com/KiwiCanopy/KiwiDesk/issues/2324), ruling 13). | `CorruptFile.keepBeforeOverwrite`, which every store's write door takes after its newer-format refusal (`CorruptFilePolicyTests`); the copy lives in `~/Library/Application Support/KiwiDesk/migration-backups/`, which does not sync. | Restore from `migration-backups/<path>.corrupt` on the Mac that saved, or from the sync client's version history. |
@@ -125,6 +125,19 @@ Settings ▸ Keyboard ▸ Keyboard Shortcuts ▸ Mission Control; it may
 stay off. KiwiDesk turns it on for the press and off again; if
 KiwiDesk is killed in that half second, the shortcut stays on until
 KiwiDesk next starts.
+
+A window moves to another Desktop there too, if it is the only window
+of its app
+([#3943](https://github.com/KiwiCanopy/KiwiDesk/issues/3943)).
+macOS still lets KiwiDesk send a whole app to a Desktop, and takes
+every window the app has. So with more windows, minimized ones and
+ones on other Desktops included, nothing moves and KiwiDesk answers
+`Only apps with one window can move to another Desktop`: on the
+window, or in KiwiHub's Desktops side for a window on a hidden
+Desktop. A window the app minimized on a hidden Desktop before
+KiwiDesk started is not counted, and moves along; so can a hidden
+or minimized window while its app is not responding. Moves between
+KiwiDesk Spaces have no such limit.
 :::
 
 The placement bounce in the table above never takes a focus your
@@ -724,7 +737,7 @@ Where macOS does not let KiwiDesk use the window-management bridge,
 as on macOS 27.3, the pocket window is not carried across macOS Desktops: a window left
 in the pocket on another Desktop can be taken out only from that
 Desktop ([#2446](https://github.com/KiwiCanopy/KiwiDesk/issues/2446)).
-Moving a window between Desktops needs that bridge, the same one
+Carrying it needs that bridge, the same one
 sticky windows' Desktop reach needs; on a Mac that has it, the
 pocket window comes along with every switch.
 

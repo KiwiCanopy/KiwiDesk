@@ -103,7 +103,7 @@ extension JumpPanelController {
             spaceIcons: config.settings.spaceIcons,
             desktops: core.bindableDesktops(in: desktops),
             landings: core.desktopLandings(in: desktops),
-            movesToDesktops: core.canDriveDesktops,
+            movesToDesktops: core.canMoveToDesktops,
             resizeStep: Int(config.settings.resizeStep),
             layerNames: layers.map(\.name),
             layerIcons: KeyLayer.icons(of: layers),

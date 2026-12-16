@@ -27,6 +27,7 @@
 enum SeamRegister {
     static let reachable: Set<String> = [
         "AnimationEngine",
+        "AppDesktopMove",
         "BorderManager",
         "CrashRecovery",
         "DesktopKeyPress",

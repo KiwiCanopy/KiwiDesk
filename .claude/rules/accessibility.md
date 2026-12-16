@@ -538,7 +538,11 @@ editing AX code:
   mid-read was tracked for a third of a second that way (device,
   2026-09-30). **A record dies with its host**, pruned at that
   same door, so a window judged a shadow beside a sibling that
-  then closed is asked again. **A shadow is never a tab**: the
+  then closed is asked again. `ShadowWindows.judged` outlives that
+  prune on purpose, for a twin whose host is on another Desktop:
+  end it with every verdict that makes the window one, or a
+  Desktop move takes it along uncounted (#3943,
+  `DesktopAppMoveTests`). **A shadow is never a tab**: the
   re-key's `appeared` skips what the rule holds, or a carrier
   vanishing at the twin's frame is re-keyed onto it
   (`ShadowRuleTests`, `ShadowWindowTests`,

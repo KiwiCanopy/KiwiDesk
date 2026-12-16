@@ -364,6 +364,7 @@
   "colors.unfocused_off.xref": "Il colore «%1$@» non viene disegnato finché «%2$@» è disattivato — attivalo in %3$@.",
   "colors.window_marks.caption": "Il contorno delle finestre senza focus e i marcatori sulle finestre Sticky e fluttuanti.",
   "colors.window_marks.title": "Marcatori delle finestre",
+  "common.desktop_move.single_window_apps": "Solo le app con una sola finestra possono essere spostate su un'altra Scrivania",
   "common.done": "OK",
   "common.error.write_failed": "KiwiDesk non è riuscito a scrivere «%1$@». Prova in un'altra posizione, ad esempio la Scrivania.",
   "common.guide_hint": "Vuoi trarne di più? Leggi %1$@.",

@@ -364,6 +364,7 @@
   "colors.unfocused_off.xref": "“%1$@” isn't drawn while “%2$@” is off — turn it on in %3$@.",
   "colors.window_marks.caption": "The border on unfocused windows, and the marks on sticky and floating ones.",
   "colors.window_marks.title": "Window marks",
+  "common.desktop_move.single_window_apps": "Only apps with one window can move to another Desktop",
   "common.done": "Done",
   "common.error.write_failed": "KiwiDesk couldn't write “%1$@”. Try somewhere else, like your Desktop.",
   "common.guide_hint": "Want to get more out of it? Read %1$@.",

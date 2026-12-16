@@ -364,6 +364,7 @@
   "colors.unfocused_off.xref": "«%1$@» не рисуется, пока параметр «%2$@» выключен — включи его в разделе %3$@.",
   "colors.window_marks.caption": "Рамка окон вне фокуса и метки на окнах Sticky и на плавающих окнах.",
   "colors.window_marks.title": "Метки окон",
+  "common.desktop_move.single_window_apps": "На другой Рабочий стол можно переместить только приложение с одним окном",
   "common.done": "Готово",
   "common.error.write_failed": "KiwiDesk не смог записать «%1$@». Попробуй другое место, например Рабочий стол.",
   "common.guide_hint": "Хочешь выжать больше? Прочти %1$@.",
