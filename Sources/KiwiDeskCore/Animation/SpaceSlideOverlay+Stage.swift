@@ -4,8 +4,7 @@ import QuartzCore
 /// The plate slide's staging (#1956): a play's views, its sticky
 /// holes, its pages and its panel per screen.
 extension SpaceSlideOverlay {
-    /// A fresh play on `press.display`'s panel, ordering the panel
-    /// in the first time only.
+    /// A fresh play on `press.display`'s panel, ordered in for it.
     func start(_ press: Press) -> Play {
         retireGonePanels()
         let panel = panels[press.display] ?? Self.makePanel()
@@ -91,13 +90,11 @@ extension SpaceSlideOverlay {
         }
     }
 
-    /// Orders out the panel of a screen no longer connected.
+    /// Drops the panel of a screen no longer connected; its last
+    /// play's end took it off the screen.
     private func retireGonePanels() {
         let live = Set(ScreenList.all.compactMap(\.kiwiDisplayID))
-        for (display, panel) in panels where !live.contains(display) {
-            panel.orderOut(nil)
-            panels[display] = nil
-        }
+        panels = panels.filter { live.contains($0.key) }
     }
 
     private static func makePanel() -> NSPanel {
@@ -111,7 +108,7 @@ extension SpaceSlideOverlay {
         )
         panel.level = BarPanel.belowShelf
         panel.ignoresMouseEvents = true
-        // On every Desktop, since it is ordered in once and stays.
+        // On every Desktop: a play may cross a Desktop switch.
         panel.collectionBehavior = [
             .transient, .ignoresCycle, .canJoinAllSpaces, .stationary,
         ]

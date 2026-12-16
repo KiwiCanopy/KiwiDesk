@@ -1194,10 +1194,10 @@ editing here:
   instance (`SpaceSlideSeamTests` ▸ `gatherDropsTheHolds`).
   Move KiwiDesk's own window through AppKit inside the caller's
   turn, never on a later main-queue turn
-  (`FrameApplierOwnWindowTests`). Order the overlay's panel in
-  once per screen and never move it during a play — what moves
-  is a layer timed from the press, through `BarMotion`'s
-  censused members (`BarMotionSeamTests`); the panel half is
+  (`FrameApplierOwnWindowTests`). Never move the overlay's
+  panel during a play: what moves is a layer timed from the
+  press, through `BarMotion`'s censused members
+  (`BarMotionSeamTests`); the never-moved half is
   review's, since no fixture orders a panel in. On a split screen
   the slide is its target's area's (#3517 ruling 8): the Space it
   leaves is the one that area shows, its page is
@@ -1240,6 +1240,14 @@ editing here:
   `bothTwinsPinTheReads`). The product ruling is
   `docs/design-decisions.md` ▸ *A Space switch slides, shows the
   Space, or neither*.
+- **A screen-sized panel is on screen only while it draws
+  (#3944).** Order it in as its play starts and out as the play
+  ends, through the overlay's `present` and `dismiss`: macOS's
+  window-sharing picker picks an empty panel left over the windows
+  instead of the window below it (`SpaceSlideBurstTests` and
+  `BriefPocketPanelGlassTests` ▸ `panelLeavesWithThePlay`; a new
+  overlay's is review's). A ring is window-sized and goes dormant
+  instead, which is [borders.md](borders.md)'s.
 - **Pocketing's motion is DRAWN too, and its window moves once
   (#2680).** `BriefPocketOverlay` draws the brief pocket and the
   app-icon plate that flies to it over the windows; the window
