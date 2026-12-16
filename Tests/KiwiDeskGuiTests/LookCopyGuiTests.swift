@@ -1,0 +1,128 @@
+import Foundation
+import Testing
+
+@testable import KiwiDesk
+@testable import KiwiDeskCore
+
+/// A shipped look's wallpaper items (#3925): the menu and the drop
+/// save a copy, the tile draws no badge, and the app installs the
+/// drawing. The views' halves are needled, as no test clicks a menu.
+@Suite("Look copies in Settings (#3925)")
+@MainActor
+struct LookCopyGuiTests {
+    private static func source(_ path: String) throws -> String {
+        try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent("Sources/KiwiDesk/" + path)
+        ).filter { !$0.isWhitespace }
+    }
+
+    private static let looks = "Settings/Components/Looks/"
+
+    @Test("a shipped look offers no Remove, and its own drawing alone")
+    func menuItems() {
+        let shipped = ColorsRowOrder.bundledLooksContextMenu
+        #expect(
+            shipped == [
+                .colours(.lookChooseWallpaper),
+                .colours(.lookUseCurrentWallpaper),
+                .colours(.lookUseOwnWallpaper),
+            ]
+        )
+        #expect(
+            !ColorsRowOrder.looksContextMenu
+                .contains(.colours(.lookUseOwnWallpaper))
+        )
+    }
+
+    @Test("the shipped group's menu and drop save a copy")
+    func shippedTilesCopy() throws {
+        let shelf = try Self.source(Self.looks + "LooksShelf.swift")
+        let start = try #require(shelf.range(of: "varbundledGroup"))
+        let end = try #require(
+            shelf.range(
+                of: "varuserGroup",
+                range: start.upperBound..<shelf.endIndex
+            )
+        )
+        let group = shelf[start.upperBound..<end.lowerBound]
+        #expect(group.contains(".rowActions{bundledMenu(look)}"))
+        #expect(group.contains("attachWallpaper(at:url,to:look,onCopy:true)"))
+        #expect(
+            shelf.contains("menuItem(key,look,divides:false,onCopy:true)")
+        )
+        #expect(shelf.contains("chooseWallpaper(for:look,onCopy:onCopy)"))
+        #expect(
+            shelf.contains("ifonCopy{copyWithCurrentWallpaper(look)}else{")
+        )
+        #expect(shelf.contains("{copyWithOwnWallpaper(look)}"))
+    }
+
+    /// The panel's picture and a dropped file reach Core's copy door,
+    /// and a saved copy opens its rename.
+    @Test("a chosen picture goes onto the copy, whose rename opens")
+    func copyDoor() throws {
+        let wallpaper = try Self.source(
+            Self.looks + "LooksShelf+Wallpaper.swift"
+        )
+        #expect(
+            wallpaper.contains("attachWallpaper(at:url,to:look,onCopy:onCopy)")
+        )
+        #expect(
+            wallpaper.contains("attachWallpaper(data,to:look,onCopy:onCopy)")
+        )
+        #expect(
+            wallpaper.contains(
+                "ifonCopy{letcopy=trycore.copyLook(look,choosing:data)"
+                    + "noteWallpaper(nil,on:look.name)"
+                    + "showCopy(copy,of:look)}else{"
+            )
+        )
+        let copy = try Self.source(Self.looks + "LooksShelf+Copy.swift")
+        #expect(
+            copy.contains(
+                "ifcore.wears(look,in:model.config.settings)"
+                    + "{model.applyLook(copy)}"
+            )
+        )
+        #expect(
+            copy.contains("renameRequest=NameEditRequest(seed:copy.name,")
+        )
+    }
+
+    /// The hint teaches the drop with no saved look too.
+    @Test("the drop hint asks only whether a picture is kept")
+    func hintWithoutSavedLooks() throws {
+        let badge = try Self.source(Self.looks + "LooksShelf+Badge.swift")
+        #expect(
+            badge.contains(
+                "varwallpaperHint:someView{if!model.userLooks"
+                    + ".contains(where:{$0.wallpaper!=nil}){"
+            )
+        )
+    }
+
+    /// A new copy had no picture a skipped screen could keep.
+    @Test("a copy's full-screen line promises nothing kept")
+    func fullScreenOnACopy() {
+        LocalizationManager.shared.select("en")
+        let outcomes: [Int: CurrentWallpaperOutcome] = [
+            1: .stored, 2: .fullScreenSpace, 3: .notPictureFile,
+        ]
+        let copy = LooksShelf.narrate(outcomes, look: "Glass 2", onCopy: true)
+        let saved = LooksShelf.narrate(outcomes, look: "Glass 2")
+        #expect(saved?.contains("keeps what it had") == true)
+        #expect(copy?.contains("keeps what it had") == false)
+        #expect(copy?.contains("Screen 2") == true)
+        #expect(copy?.contains("Screen 3") == true)
+    }
+
+    @Test("the app installs the drawing on the core")
+    func drawingIsInstalled() throws {
+        #expect(
+            try Self.source("AppDelegate.swift").contains(
+                "core.drawLookWallpaper=LookWallpaperDrawing.draw"
+            )
+        )
+    }
+}

@@ -19,6 +19,7 @@ extension KiwiCore {
     func handleScreenChange(announcing: Bool) {
         let ask = handleMonitorChange(storingDefault: true)
         onNewScreenSetup(ask, announcing)
+        drawForConnectedScreens()  // #3925
     }
 
     /// Runs `profile` on a setup it does not hold, for the session:

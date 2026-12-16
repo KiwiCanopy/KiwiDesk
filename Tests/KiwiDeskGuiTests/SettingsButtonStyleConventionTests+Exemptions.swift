@@ -72,7 +72,7 @@ extension SettingsButtonStyleConventionTests {
                     + "seam feeds (#845)"
             ),
             "LooksShelf.swift": (
-                6, "menuItem",
+                7, "menuItem",
                 "Returned to the row-menu builder the rowActions "
                     + "seam feeds (#845, #1684, #3478)"
             ),

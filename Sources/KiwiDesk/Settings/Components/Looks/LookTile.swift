@@ -129,9 +129,9 @@ struct LookTile: View {
     }
 
     /// Screen 1's picture, or the one picture (#3478).
-    private var picture: CGImage? {
+    private var picture: LookPicture? {
         look.admitted.wallpaper?.name(forScreen: 1).flatMap {
-            pictures.image(named: $0, in: model.core.wallpaperLibrary)
+            pictures.picture(named: $0, in: model.core.wallpaperLibrary)
         }
     }
 

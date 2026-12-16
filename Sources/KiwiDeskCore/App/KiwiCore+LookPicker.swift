@@ -7,6 +7,13 @@ extension ShelfLook {
     /// The Lua the look picker's shortcut runs (#3038): the one
     /// spelling the seed and the Settings row share.
     public static let pickerLua = "look.show_picker()"
+
+    /// Whether this look's picture is the one `settings` carry, or a
+    /// drawing of it for other screens; true where neither has one.
+    func holdsPicture(of settings: TilingSettings) -> Bool {
+        wallpaper == settings.lookWallpaper
+            || wallpaper?.sharesDrawing(with: settings.lookWallpaper) == true
+    }
 }
 
 extension KiwiCore {
@@ -30,21 +37,41 @@ extension KiwiCore {
     /// one holding the worn picture wins, else the first as
     /// `look.list` orders. Nil for no match or an unreadable library.
     var wornLibraryMatch: (look: ShelfLook, match: LookMatch)? {
+        libraryMatch(of: tiler.settings)
+    }
+
+    /// `wornLibraryMatch` over any settings, so an open draft reads
+    /// the same verdict (#3925).
+    func libraryMatch(
+        of settings: TilingSettings
+    ) -> (look: ShelfLook, match: LookMatch)? {
         guard let saved = try? lookLibrary.libraryLooks() else {
             return nil
         }
-        let settings = tiler.settings
         let looks = (bundledLooks + saved.map(\.admitted)).map {
             (look: $0, match: $0.match(settings))
         }
         for match in [LookMatch.applied, .otherColors] {
             let worn = looks.filter { $0.match == match }
             let pictured = worn.first {
-                $0.look.wallpaper == settings.lookWallpaper
+                $0.look.holdsPicture(of: settings)
             }
             if let found = pictured ?? worn.first { return found }
         }
         return nil
+    }
+
+    /// Whether `settings` wear `look` whole and no other library look
+    /// holds the picture they carry: a copy shares its shipped look's
+    /// paint, so paint alone cannot tell the two apart (#3925).
+    public func wears(_ look: ShelfLook, in settings: TilingSettings) -> Bool {
+        let look = look.admitted
+        guard look.match(settings) == .applied else { return false }
+        if look.holdsPicture(of: settings) { return true }
+        let saved = (try? lookLibrary.libraryLooks()) ?? []
+        return !(bundledLooks + saved.map(\.admitted)).contains {
+            $0.holdsPicture(of: settings) && $0.match(settings) == .applied
+        }
     }
 
     /// The worn look when no library look matches it — the picker's

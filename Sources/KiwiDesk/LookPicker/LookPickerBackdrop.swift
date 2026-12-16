@@ -22,14 +22,14 @@ struct LookPickerBackdrop: View {
                 LookPickerBackdropLayer(
                     entry: under,
                     settings: model.settings,
-                    picture: pictures.image(of: under, over: model.settings),
+                    picture: pictures.picture(of: under, over: model.settings),
                     geometry: geometry
                 )
             }
             LookPickerBackdropLayer(
                 entry: model.selected,
                 settings: model.settings,
-                picture: pictures.image(
+                picture: pictures.picture(
                     of: model.selected,
                     over: model.settings
                 ),
@@ -70,12 +70,12 @@ struct LookPickerBackdropLayer: View {
     let entry: LookPickerEntry?
     let settings: TilingSettings
     /// The card's decoded picture; nil draws the colour ground.
-    var picture: CGImage?
+    var picture: LookPicture?
     let geometry: LookPickerGeometry
 
     var body: some View {
         if let picture {
-            Image(decorative: picture, scale: 1)
+            Image(decorative: picture.image, scale: 1)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(
@@ -115,7 +115,7 @@ struct LookPickerBackdropLayer: View {
         )
     }
 
-    private var onLight: Bool { entry?.standsOnLight == true }
+    private var onLight: Bool { entry?.standsOnLight(picture) == true }
 
     /// A soft shade where the caption stands, so its small lines
     /// read over any pattern.

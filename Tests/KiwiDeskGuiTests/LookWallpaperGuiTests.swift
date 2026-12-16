@@ -35,7 +35,7 @@ struct LookWallpaperGuiTests {
             kind: .current
         )
         #expect(pictures.name(of: current, over: worn) == Self.a)
-        #expect(pictures.image(of: saved, over: worn) == nil)
+        #expect(pictures.picture(of: saved, over: worn) == nil)
     }
 
     @Test("Use Current narrates each skipped screen and nothing else")

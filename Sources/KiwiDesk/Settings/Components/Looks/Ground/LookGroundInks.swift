@@ -8,7 +8,8 @@ struct LookGroundInks: Equatable {
     let base: String
     /// The base sunk toward the night, for the far corner.
     let deep: String
-    /// A light shelf's own daylight ground (Classic).
+    /// A daylight ground: a light shelf's own (Classic), or a dark
+    /// one's colour lifted as far, under a light wallpaper (#3925).
     let day: String
     /// The light shelf's own grey: its colour under a little of its
     /// ink, as Mac OS 9's Platinum.
@@ -33,7 +34,8 @@ struct LookGroundInks: Equatable {
         second = Self.opaque(
             settings.spaceBarStyle.focusedItemColor
         )
-        day = Self.mix("#FFFFFF", 0.5, over: fill)
+        let light = (ColorVision.luminance(fill) ?? 0) > Self.lightShelf
+        day = Self.mix("#FFFFFF", light ? 0.5 : Self.dayLift, over: fill)
         stone = Self.mix(
             Self.opaque(shelf.itemColor),
             0.05,
@@ -88,6 +90,8 @@ struct LookGroundInks: Equatable {
     static let sink = 0.45
     /// The WCAG luminance above which a shelf colour is light.
     static let lightShelf = 0.5
+    /// The white a dark shelf colour takes to stand in daylight.
+    static let dayLift = 0.85
     /// The share of a light shelf colour the ground takes.
     static let lightTint = 0.14
 }

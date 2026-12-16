@@ -247,6 +247,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         core.onLookLibraryChanged = { [weak self] in
             self?.dashboardIfCreated?.refreshLooks()
         }
+        core.drawLookWallpaper = LookWallpaperDrawing.draw
         core.onRulesKept = { [weak self] in
             self?.dashboardIfCreated?.adoptRuleKeep()
         }

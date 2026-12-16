@@ -1408,7 +1408,10 @@ whether a look reads applied (`LookWallpaperWearTests` ▸
 `appliedIgnoresIt`). A new place that names a picture in the config
 folder's `wallpapers/` joins the one `namedWallpapers()` walk, or
 cleanup trashes a picture something still wears; nothing scans for
-a home left out, so that is review's. A
+a home left out, so that is review's. A picture KiwiDesk drew is
+told apart by its stored mark alone (`LookWallpaper.drawn`, #3925):
+a path that draws or extends one matches that case, never a user's
+picture (`LookDrawingConnectTests`). A
 user's pick goes through `ShelfLook.pick`, never `apply` beside
 it, or the credit Share and Save read goes stale
 (`LookOriginTests`, `LookOriginSaveTests`); a new pick door is

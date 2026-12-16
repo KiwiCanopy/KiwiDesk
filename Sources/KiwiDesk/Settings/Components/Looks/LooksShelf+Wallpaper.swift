@@ -3,38 +3,48 @@ import KiwiDeskCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A saved look's picture (#3478 ▸ menu ruling): Choose Wallpaper…,
-/// Use Current Wallpaper and Remove Wallpaper, and a file dropped on
-/// a tile. Every write goes through Core's one door
-/// (`KiwiCore+LookWallpaperAttach`); this file narrates.
+/// A look's picture (#3478 ▸ menu ruling): Choose Wallpaper…, Use
+/// Current Wallpaper and Remove Wallpaper, and a file dropped on a
+/// tile; a shipped look's go onto a copy (`LooksShelf+Copy`). Every
+/// write goes through Core's one door (`KiwiCore+LookWallpaperAttach`);
+/// this file narrates.
 extension LooksShelf {
     /// The open panel for one picture on every screen.
-    func chooseWallpaper(for look: ShelfLook) {
+    func chooseWallpaper(for look: ShelfLook, onCopy: Bool) {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = WallpaperLibrary.pictureTypes.map(\.type)
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.prompt = L("looks.wallpaper.choose_button", "Choose")
-        panel.message = chooseMessage(for: look)
+        panel.message =
+            onCopy ? copyMessage(for: look) : chooseMessage(for: look)
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        attachWallpaper(at: url, to: look)
+        attachWallpaper(at: url, to: look, onCopy: onCopy)
     }
 
     /// Copies the picture at `url` onto `look`, asking first when it
     /// is large; a drop on a tile takes this door too. The file is
     /// read off the main actor, since it may be tens of megabytes.
-    func attachWallpaper(at url: URL, to look: ShelfLook) {
+    func attachWallpaper(
+        at url: URL,
+        to look: ShelfLook,
+        onCopy: Bool = false
+    ) {
         Task { @MainActor in
             let read = Task.detached { try? Data(contentsOf: url) }
             guard let data = await read.value else {
                 noteWallpaper(unreadableWallpaper, on: look.name)
                 return
             }
-            attachWallpaper(data, to: look)
+            attachWallpaper(data, to: look, onCopy: onCopy)
         }
     }
 
-    private func attachWallpaper(_ read: Data, to look: ShelfLook) {
+    private func attachWallpaper(
+        _ read: Data,
+        to look: ShelfLook,
+        onCopy: Bool
+    ) {
         var data = read
         if data.count > WallpaperLibrary.largeBytes {
             switch askLargeWallpaper(data) {
@@ -49,8 +59,14 @@ extension LooksShelf {
             }
         }
         do {
-            try core.chooseLookWallpaper(data, for: look.name)
-            noteWallpaper(nil, on: look.name)
+            if onCopy {
+                let copy = try core.copyLook(look, choosing: data)
+                noteWallpaper(nil, on: look.name)
+                showCopy(copy, of: look)
+            } else {
+                try core.chooseLookWallpaper(data, for: look.name)
+                noteWallpaper(nil, on: look.name)
+            }
         } catch WallpaperLibrary.Refusal.notAPicture {
             noteWallpaper(
                 L(
@@ -59,6 +75,8 @@ extension LooksShelf {
                 ),
                 on: look.name
             )
+        } catch is LookStore.StoreError {
+            noteWallpaper(libraryFailure, on: look.name)
         } catch {
             noteWallpaper(unreadableWallpaper, on: look.name)
         }
@@ -115,13 +133,17 @@ extension LooksShelf {
     }
 
     /// One line per screen Use Current Wallpaper skipped; nil where
-    /// every screen was stored.
+    /// every screen was stored. `onCopy` narrates a new copy, which
+    /// has no earlier picture a skipped screen could keep (#3925).
     static func narrate(
         _ outcomes: [Int: CurrentWallpaperOutcome],
-        look: String
+        look: String,
+        onCopy: Bool = false
     ) -> String? {
         let lines = outcomes.sorted { $0.key < $1.key }.compactMap {
-            line(for: $0.value, screen: $0.key, look: look)
+            onCopy && $0.value == .fullScreenSpace
+                ? copyFullScreenLine(screen: $0.key, look: look)
+                : line(for: $0.value, screen: $0.key, look: look)
         }
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
@@ -201,17 +223,19 @@ extension LooksShelf {
                 look.name
             )
         )
-        lines.append(
-            L(
-                "looks.wallpaper.reach",
-                "Whenever this look is applied — by you, or by "
-                    + "switching to a profile or Desktop that uses it "
-                    + "— it sets the wallpaper on each screen's "
-                    + "current Desktop. KiwiDesk can't bring back the "
-                    + "wallpaper it replaces."
-            )
-        )
+        lines.append(wallpaperReach)
         return lines.joined(separator: " ")
+    }
+
+    var wallpaperReach: String {
+        L(
+            "looks.wallpaper.reach",
+            "Whenever this look is applied — by you, or by "
+                + "switching to a profile or Desktop that uses it "
+                + "— it sets the wallpaper on each screen's "
+                + "current Desktop. KiwiDesk can't bring back the "
+                + "wallpaper it replaces."
+        )
     }
 
     private enum LargeAnswer { case copy, shrink, cancel }

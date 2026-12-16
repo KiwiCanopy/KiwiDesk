@@ -9,6 +9,7 @@ import SwiftUI
 /// it in (ui-designer, 2026-11-26).
 struct LookPickerRow: View {
     @ObservedObject var model: LookPickerModel
+    @ObservedObject var pictures: LookPickerPictures
     let geometry: LookPickerGeometry
     @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
     @State private var opacity: Double = 1
@@ -20,6 +21,7 @@ struct LookPickerRow: View {
                 let d = index - model.selection
                 LookPickerRowItem(
                     entry: model.cards[index],
+                    onLight: onLight(model.cards[index]),
                     settings: model.settings,
                     spaceLabels: model.spaceLabels,
                     activeSpace: model.activeSpace,
@@ -58,6 +60,10 @@ struct LookPickerRow: View {
                 opacity = 1
             }
         }
+    }
+
+    private func onLight(_ entry: LookPickerEntry) -> Bool {
+        entry.standsOnLight(pictures.picture(of: entry, over: model.settings))
     }
 
     /// The looks drawn: the card, the stripes each side shows, and one
@@ -106,6 +112,7 @@ struct LookPickerRow: View {
 /// so a step changes only the scale, the clip and the shade.
 private struct LookPickerRowItem: View {
     let entry: LookPickerEntry
+    let onLight: Bool
     let settings: TilingSettings
     let spaceLabels: [SpaceGlyph]
     let activeSpace: Int
@@ -127,7 +134,7 @@ private struct LookPickerRowItem: View {
             ? 0 : LookPickerGeometry.stripeShade(abs(distance) - 1)
         LookCardScene(
             settings: entry.painted(over: settings),
-            pattern: entry.pattern,
+            onLight: onLight,
             spaceLabels: spaceLabels,
             activeSpace: activeSpace,
             desk: desk,

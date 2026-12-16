@@ -20,7 +20,7 @@ struct LooksShelf: View {
     @State var failure: String?
     /// Why a wallpaper action stored nothing, off its tile (#3699).
     @State var wallpaperNotice: WallpaperNotice?
-    /// The saved look a picture file is dragged over (#3478).
+    /// The look a picture file is dragged over (#3478).
     @State var dropTarget: String?
 
     private let columns = [
@@ -67,8 +67,17 @@ struct LooksShelf: View {
                     card(
                         look,
                         pattern: LookPattern(bundled: look),
-                        caption: LookDescriptions.caption(for: look.name)
+                        caption: LookDescriptions.caption(for: look.name),
+                        dropping: dropTarget == look.name
                     )
+                    .rowActions { bundledMenu(look) }
+                    .dropDestination(for: URL.self) { urls, _ in
+                        guard let url = urls.first else { return false }
+                        attachWallpaper(at: url, to: look, onCopy: true)
+                        return true
+                    } isTargeted: { over in
+                        dropTargeted(over, look)
+                    }
                 }
             }
         }
@@ -200,11 +209,21 @@ struct LooksShelf: View {
         }
     }
 
+    /// A shipped look's menu: the wallpaper items, each saving a copy
+    /// that carries the picture (#3925).
+    @ViewBuilder
+    private func bundledMenu(_ look: ShelfLook) -> some View {
+        ForEach(ColorsRowOrder.bundledLooksContextMenu, id: \.id) { key in
+            menuItem(key, look, divides: false, onCopy: true)
+        }
+    }
+
     @ViewBuilder
     func menuItem(
         _ key: SettingKey,
         _ look: ShelfLook,
-        divides: Bool = true
+        divides: Bool = true,
+        onCopy: Bool = false
     ) -> some View {
         switch key {
         case .colours(.lookRename):
@@ -219,13 +238,23 @@ struct LooksShelf: View {
         case .colours(.lookChooseWallpaper):
             if divides { Divider() }
             Button(L("looks.wallpaper.choose", "Choose Wallpaper…")) {
-                chooseWallpaper(for: look)
+                chooseWallpaper(for: look, onCopy: onCopy)
             }
         case .colours(.lookUseCurrentWallpaper):
             Button(
                 L("looks.wallpaper.use_current", "Use Current Wallpaper")
             ) {
-                useCurrentWallpaper(for: look)
+                if onCopy {
+                    copyWithCurrentWallpaper(look)
+                } else {
+                    useCurrentWallpaper(for: look)
+                }
+            }
+        case .colours(.lookUseOwnWallpaper):
+            Button(
+                L("looks.wallpaper.use_own", "Use Look's Own Wallpaper")
+            ) {
+                copyWithOwnWallpaper(look)
             }
         case .colours(.lookRemoveWallpaper):
             Button(L("looks.wallpaper.remove", "Remove Wallpaper")) {

@@ -187,7 +187,8 @@ final class LookPickerController: NSObject {
                     max(screen.frame.width, screen.frame.height)
                         * screen.backingScaleFactor
                 ),
-                screen: core.screenNumber(of: screen)
+                screen: core.screenNumber(of: screen),
+                aspect: screen.frame.width / max(screen.frame.height, 1)
             )
         )
         model.shelves = shelves(for: entries, on: model.desks, settings)

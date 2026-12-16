@@ -16,7 +16,7 @@ struct LookPlate: View {
     /// Where the picture is shown: a tile, or the gallery's PNG.
     var size = Size.tile
     /// The look's own wallpaper, drawn as the ground (#3478).
-    var picture: CGImage?
+    var picture: LookPicture?
 
     /// The gallery draws on a taller canvas, so its bars take a
     /// desk's share at their font's own size, and alone stands the
@@ -76,7 +76,7 @@ struct LookPlate: View {
     /// (#3038).
     @ViewBuilder private var ground: some View {
         if let picture {
-            Image(decorative: picture, scale: 1)
+            Image(decorative: picture.image, scale: 1)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(height: size.height)

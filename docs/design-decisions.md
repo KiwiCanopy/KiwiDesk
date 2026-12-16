@@ -12938,7 +12938,7 @@ the URL macOS reports. A picture joins a look only through Choose
 Wallpaper…, Use Current Wallpaper or a file dropped on the tile. A
 saved tile draws a badge at rest that opens those items, since a row
 menu and a drop are invisible until known (owner, 2026-11-26); a
-bundled tile draws none, as it can never take one. Save never
+bundled tile draws none, as it carries none. Save never
 captures one, so a wallpaper changed in System Settings is
 never overwritten by a look without one. The picture is copied, never
 referenced: a stored path breaks on a move, differs per Mac and would
@@ -12960,6 +12960,36 @@ link-only; a look file carries its picture only where its export was
 asked to.
 
 :::unreleased
+
+**A picture for a shipped look goes onto a copy** (#3925). A shipped
+look never changes, so Choose Wallpaper…, Use Current Wallpaper and a
+dropped file on its tile save a copy that carries the picture, under
+the next free name, and open its rename. A second picture makes a
+second copy: overwriting the first would lose a look the user may
+have kept. The copy and its picture are saved together, so a
+cancelled panel, a refused file or a screen that cannot be read leaves
+no bare copy behind. It is worn where the shipped look is worn, since
+the user asked to see the picture there; a look nobody wears stays
+unworn. The shipped tile still draws no badge and offers no Remove
+Wallpaper, as it holds no picture.
+
+**Use Look's Own Wallpaper draws the look's background as a
+wallpaper**, on a click alone, so wearing a shipped look still sets
+none (#3927). It keeps the picture quiet: the pattern without windows
+or bars, in the colours the look had then, one per screen size. The
+copy records that the picture is the look's own drawing and which
+look's. That mark is what lets a screen connected later get a drawing
+of its own size and shape; a picture the user chose carries no mark and
+is never redrawn. Only the screen that joined is set, so a wallpaper
+changed by hand on another one stays. An older KiwiDesk reads the
+pictures as an ordinary one per screen and drops the mark when it
+saves.
+
+**What stands on a wallpaper takes its ink from the picture** (#3925):
+a light one gets dark text, a light card and paler side windows, as
+Classic's ground does. One answer is read once per picture, from the
+part the look picker's caption stands on, since its small text is
+what fails first.
 
 ### `look_change` announces paint, not library edits (#3924)
 

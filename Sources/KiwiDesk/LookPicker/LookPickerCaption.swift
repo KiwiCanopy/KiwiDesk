@@ -6,6 +6,7 @@ import SwiftUI
 /// renames through and Esc keeps (ui-designer consult 2026-11-26).
 struct LookPickerCaption: View {
     @ObservedObject var model: LookPickerModel
+    @ObservedObject var pictures: LookPickerPictures
     let geometry: LookPickerGeometry
     @FocusState private var nameFocused: Bool
     @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
@@ -62,7 +63,11 @@ struct LookPickerCaption: View {
         )
     }
 
-    private var onLight: Bool { model.selected?.standsOnLight == true }
+    private var onLight: Bool {
+        model.selected?.standsOnLight(
+            pictures.picture(of: model.selected, over: model.settings)
+        ) == true
+    }
 
     private var worn: Bool { model.selection == model.wornIndex }
 

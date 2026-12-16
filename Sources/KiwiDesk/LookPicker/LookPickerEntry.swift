@@ -40,9 +40,12 @@ struct LookPickerEntry: Identifiable, Equatable {
         kind == .bundled ? LookPattern(bundled: look) : nil
     }
 
-    /// Whether the backdrop is light, so what stands over it takes
-    /// dark ink.
-    var standsOnLight: Bool { pattern?.isLight == true }
+    /// Whether the backdrop is light — `picture`, this card's
+    /// wallpaper, else its pattern — so what stands over it takes dark
+    /// ink and its card a light ground (#3925).
+    func standsOnLight(_ picture: LookPicture?) -> Bool {
+        picture?.isLight ?? (pattern?.isLight == true)
+    }
 
     /// `settings` with this card's look on: what ↩ gives. The
     /// Current card is the settings themselves.
