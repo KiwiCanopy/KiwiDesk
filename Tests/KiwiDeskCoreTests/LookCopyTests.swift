@@ -211,12 +211,12 @@ struct LookCopyTests {
 
     @Test("the look's own wallpaper is drawn once per screen shape")
     func ownIsPerShape() async throws {
-        let desk = Fixture(Fixture.wide, Fixture.tall, Fixture.wide)
+        let desk = Fixture(Fixture.tall, Fixture.wide, Fixture.wide)
         let pill = desk.bundled("Pill")
         let copy = try #require(
             try await desk.core.copyLookWithOwnWallpaper(pill)
         )
-        #expect(desk.draws.map(\.size) == [Fixture.wide, Fixture.tall])
+        #expect(desk.draws.map(\.size) == [Fixture.tall, Fixture.wide])
         #expect(desk.draws.allSatisfy { $0.look == "Pill" })
         // The look's own colours, not the ones Glass has on now.
         var colours = TilingSettings()
@@ -227,7 +227,7 @@ struct LookCopyTests {
             return
         }
         #expect(Set(map.keys) == [1, 2, 3])
-        #expect(map[1] == map[3] && map[1] != map[2])
+        #expect(map[2] == map[3] && map[1] != map[2])
     }
 
     @Test("a look the app cannot draw saves no copy")
