@@ -43,7 +43,9 @@ struct DesktopAppMoveTests {
             calls.assigned.append("\(pid) \(space)")
             return true
         }
-        memory.appMove.listed = { [window] _ in [window] }
+        memory.appMove.listed = { [pid, window] in
+            $0 == pid ? [window] : []
+        }
         memory.keyPress.isAvailable = { true }
         memory.keyPress.read = { _ in .init(isOn: true, key: 18, flags: 0) }
         memory.keyPress.post = { _ in

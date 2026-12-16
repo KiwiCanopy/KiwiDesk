@@ -1,8 +1,8 @@
 import Foundation
-import KiwiDeskCore
 import Testing
 
 @testable import KiwiDesk
+@testable import KiwiDeskCore
 
 /// A whole app's move has one sender, whose callers ask first, and
 /// KiwiHub keeps its panel open to say why none runs (#3943,
