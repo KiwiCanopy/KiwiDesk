@@ -5,7 +5,7 @@ extension KeybindingManager {
 
     /// True while that recorder also hears the chords macOS would
     /// answer first (#3136).
-    public var recordsMacOSChords: Bool {
+    var recordsMacOSChords: Bool {
         suspended && macOSChords.recorder != nil
     }
 

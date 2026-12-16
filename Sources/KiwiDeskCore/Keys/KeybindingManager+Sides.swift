@@ -4,8 +4,7 @@ import Foundation
 /// row, which narrates it while the switch is on (#96). A refused
 /// tap's modifier-tap rows are told through `activationFailures`.
 public enum SideTapStatus: Equatable, Sendable {
-    /// No row needs it: no sided chord with the switch on, and no
-    /// modifier tap.
+    /// No row needs the tap.
     case off
     case running
     /// macOS refused the tap, which a missing Accessibility grant
@@ -154,6 +153,8 @@ extension KeybindingManager {
     func rearmKeyboardTap() {
         guard !isSuspended, tapRefusal != .rows else { return }
         let layer = currentLayer
+        // New rows close the tap's open sequence; the panel follows.
+        noteSequenceClosed()
         if spotlightMoved
             || !armKeyboardTap(arming(orderedRows(layer), layer: layer))
         {
@@ -212,6 +213,10 @@ extension KeybindingManager {
 }
 
 extension KeybindingManager {
+    /// Whether macOS refused the tap, for rows or for the stamp
+    /// alone: a row the tap would answer is Carbon's (#3136).
+    public var tapIsRefused: Bool { tapRefusal != nil }
+
     /// Releases one binding's ref and its KiwiHub side mark, since
     /// Lua reuses a freed ref for the next binding (#1229).
     func releaseBinding(_ ref: Int32) {

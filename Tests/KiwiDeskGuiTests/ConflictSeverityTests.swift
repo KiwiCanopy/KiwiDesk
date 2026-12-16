@@ -43,7 +43,11 @@ struct ConflictSeverityTests {
     @Test("a live symbolic hotkey reads dead")
     func liveSymbolicHotkeyIsDead() throws {
         let found = try #require(conflict("control+up"))
-        let severity = ConflictSeverity.of(found, disabled: [])
+        let severity = ConflictSeverity.of(
+            found,
+            disabled: [],
+            tapRefused: false
+        )
         #expect(severity == .dead(.missionControl))
         #expect(severity.isDead)
     }
@@ -53,7 +57,11 @@ struct ConflictSeverityTests {
     @Test("an app accelerator shadows apps, never dead")
     func appAcceleratorShadowsApps() throws {
         let closeWindow = try #require(conflict("command+w"))
-        let severity = ConflictSeverity.of(closeWindow, disabled: [])
+        let severity = ConflictSeverity.of(
+            closeWindow,
+            disabled: [],
+            tapRefused: false
+        )
         #expect(severity == .shadowsApps(.closeWindow))
         #expect(!severity.isDead)
     }
@@ -64,7 +72,11 @@ struct ConflictSeverityTests {
     @Test("a system-level chord outside the table is dead")
     func systemLevelChordIsDead() throws {
         let found = try #require(conflict("command+option+escape"))
-        let severity = ConflictSeverity.of(found, disabled: [])
+        let severity = ConflictSeverity.of(
+            found,
+            disabled: [],
+            tapRefused: false
+        )
         #expect(severity == .dead(.forceQuit))
         #expect(severity.isDead)
     }
@@ -89,7 +101,11 @@ struct ConflictSeverityTests {
         let carbon = try #require(conflict("ctrl+alt+space"))
         for found in [onLeader, carbon] {
             for disabled: Set<SystemShortcut> in [[], [.inputSourceNext]] {
-                let severity = ConflictSeverity.of(found, disabled: disabled)
+                let severity = ConflictSeverity.of(
+                    found,
+                    disabled: disabled,
+                    tapRefused: false
+                )
                 #expect(severity == .winsFromMacOS(.inputSourceNext))
                 #expect(!severity.isDead)
             }
@@ -116,11 +132,12 @@ struct ConflictSeverityTests {
         )
         let off = ConflictSeverity.of(
             invert,
-            disabled: [.invertColors]
+            disabled: [.invertColors],
+            tapRefused: false
         )
         #expect(off == .dormant(.invertColors))
         #expect(!off.isDead)
-        let on = ConflictSeverity.of(invert, disabled: [])
+        let on = ConflictSeverity.of(invert, disabled: [], tapRefused: false)
         #expect(on == .dead(.invertColors))
     }
 
@@ -131,7 +148,8 @@ struct ConflictSeverityTests {
         let found = try #require(conflict("control+up"))
         let severity = ConflictSeverity.of(
             found,
-            disabled: [.invertColors, .zoomToggle]
+            disabled: [.invertColors, .zoomToggle],
+            tapRefused: false
         )
         #expect(severity == .dead(.missionControl))
     }
@@ -149,7 +167,8 @@ struct ConflictSeverityTests {
                 for: row,
                 in: [row],
                 disabled: [.invertColors],
-                sides: false
+                sides: false,
+                tapRefused: false
             ) == .dormant(.invertColors)
         )
         #expect(
@@ -157,7 +176,8 @@ struct ConflictSeverityTests {
                 for: row,
                 in: [row],
                 disabled: [],
-                sides: false
+                sides: false,
+                tapRefused: false
             ) == .dead(.invertColors)
         )
     }
@@ -211,13 +231,15 @@ struct ConflictSeverityTests {
         )
         let duplicate = ConflictSeverity.of(
             try #require(conflict("alt+h", in: [twin])),
-            disabled: []
+            disabled: [],
+            tapRefused: false
         )
         #expect(duplicate == .duplicate(twin))
         #expect(!duplicate.isDead)
         let unrecognized = ConflictSeverity.of(
             try #require(conflict("not+a+key")),
-            disabled: []
+            disabled: [],
+            tapRefused: false
         )
         #expect(unrecognized == .unrecognized)
         #expect(!unrecognized.isDead)
@@ -245,7 +267,8 @@ struct ConflictSeverityTests {
                 for: left,
                 in: [left, right],
                 disabled: [],
-                sides: false
+                sides: false,
+                tapRefused: false
             ) == .duplicate(right)
         )
         #expect(
@@ -253,7 +276,8 @@ struct ConflictSeverityTests {
                 for: clean,
                 in: [left, right, clean],
                 disabled: [],
-                sides: false
+                sides: false,
+                tapRefused: false
             ) == nil
         )
         let controlUp = row("control+up", "Focus window left")
@@ -262,7 +286,8 @@ struct ConflictSeverityTests {
                 for: controlUp,
                 in: [controlUp],
                 disabled: [],
-                sides: false
+                sides: false,
+                tapRefused: false
             ) == .dead(.missionControl)
         )
     }

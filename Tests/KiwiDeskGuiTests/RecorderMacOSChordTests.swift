@@ -1,8 +1,8 @@
 import AppKit
-import KiwiDeskCore
 import Testing
 
 @testable import KiwiDesk
+@testable import KiwiDeskCore
 
 /// The recorder hears ⌘⇥, ⇧⌘⇥ and ⌘Space only through the keyboard
 /// tap, since macOS answers them before the app's own monitor
@@ -15,7 +15,12 @@ struct RecorderMacOSChordTests {
         var hand: (@MainActor (KeyCombo) -> Void)?
         var outcomes: [ChordRecorder.Outcome] = []
 
-        func start(_ recorder: ChordRecorder, sides: RecorderSides? = nil) {
+        func start(
+            _ recorder: ChordRecorder,
+            sides: RecorderSides? = nil,
+            held: Bool = false
+        ) {
+            recorder.commandHeld = { held }
             recorder.start(
                 sides: sides,
                 taps: true,
@@ -47,6 +52,24 @@ struct RecorderMacOSChordTests {
         let hand = try #require(taker.hand)
         hand(try combo(text))
         #expect(taker.recorded == (try combo(text)))
+        #expect(taker.hand == nil)
+    }
+
+    /// The chords stay taken until ⌘ is up, or the next repeat of a
+    /// held ⇥ would open macOS's switcher over Settings.
+    @Test("a held chord is recorded once ⌘ is let go")
+    func waitsForRelease() throws {
+        let recorder = ChordRecorder()
+        defer { recorder.stop() }
+        let taker = Taker()
+        taker.start(recorder, held: true)
+        let hand = try #require(taker.hand)
+        hand(try combo("cmd+shift+tab"))
+        recorder.handle(.flagsChanged, keyCode: 56, flags: .command)
+        #expect(taker.outcomes.isEmpty)
+        #expect(taker.hand != nil)
+        recorder.handle(.flagsChanged, keyCode: 55, flags: [])
+        #expect(taker.recorded == (try combo("cmd+shift+tab")))
         #expect(taker.hand == nil)
     }
 

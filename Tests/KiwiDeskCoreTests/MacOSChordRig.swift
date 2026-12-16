@@ -45,6 +45,8 @@ final class MacOSChordRig {
     init() {
         manager = KeybindingManager(registrar: registrar)
         manager.onLog = { _ in }
+        // As `KiwiCore.start()` leaves it.
+        manager.macOSChords.yielded = false
         manager.readSymbolicHotkey = { [unowned self] in
             $0 == 64 ? spotlight : nil
         }

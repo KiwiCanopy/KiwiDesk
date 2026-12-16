@@ -5,8 +5,8 @@ import KiwiDeskCore
 /// replacing #68's lock-on-full-release machine). Bare Escape
 /// cancels but Escape WITH modifiers records — ⌃Escape is a
 /// valid hotkey; any click cancels (the field absorbs it); app
-/// deactivation cancels too, since a system chord (⌘Tab) steals
-/// focus mid-recording (`ChordRecorderTests`). In `.modifiers`
+/// deactivation cancels too, since the keys then go to another app
+/// (`ChordRecorderTests`). In `.modifiers`
 /// mode (a scroll gesture's chord, #1656) keys are ignored and the
 /// largest modifier set held at once commits when all are released,
 /// Hyper among them while it is on (#3407).
@@ -53,6 +53,11 @@ final class ChordRecorder {
     private var deactivation: (any NSObjectProtocol)?
     /// Takes and lets go of the chords macOS answers first (#3136).
     private var takeMacOSChords: TakeMacOSChords = { _ in }
+    /// A chord the keyboard tap took, until ⌘ is let go (#3136).
+    var waitingChord: KeyCombo?
+    var commandHeld: () -> Bool = {
+        NSEvent.modifierFlags.contains(.command)
+    }
     private var suppressedKeyUps: Set<UInt16> = []
     private(set) var mode = Mode.combo
     /// `.modifiers` mode: the largest set held so far.
@@ -143,6 +148,7 @@ final class ChordRecorder {
 
     private func stopCapture() {
         endTaps()
+        waitingChord = nil
         takeMacOSChords(nil)
         takeMacOSChords = { _ in }
         if let keyMonitor {
@@ -241,6 +247,7 @@ final class ChordRecorder {
                 return true
             }
             guard mode == .modifiers else {
+                if recordsWaitingChord(flags) { return false }
                 onPreview(previewSymbols(flags))
                 feedTap(.flags(Self.held(flags), at: time))
                 return false

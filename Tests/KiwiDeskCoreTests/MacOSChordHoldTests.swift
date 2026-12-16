@@ -1,3 +1,4 @@
+import AppKit
 import Carbon.HIToolbox
 import Foundation
 import Testing
@@ -34,6 +35,51 @@ struct MacOSChordHoldTests {
         #expect(rig.taken == [MacOSChords.switcher])
         rig.manager.tapFire(KeyboardTap.kiwiHubBackID)
         #expect(heard == 1)
+    }
+
+    /// New rows close the tap's open sequence without a decision.
+    @Test("taking the back key closes an open sequence's panel")
+    func backKeyClosesASequence() {
+        let rig = MacOSChordRig()
+        var closed = 0
+        rig.manager.onSequenceProgress = { if $0 == nil { closed += 1 } }
+        rig.manager.sequenceOpen = true
+        rig.manager.takeBackChord(MacOSChords.switcherBack)
+        #expect(!rig.manager.sequenceOpen)
+        #expect(closed == 1)
+    }
+
+    @Test("System Settings leaving the front re-reads Spotlight, once")
+    func settingsWatch() throws {
+        let rig = MacOSChordRig()
+        rig.manager.bind(try combo("cmd+space"), ref: 1)
+        #expect(rig.taken == [MacOSChords.spotlight])
+        let center = NotificationCenter()
+        func watch(_ act: @escaping @MainActor () -> Void)
+            -> AppLeftFrontWatch
+        {
+            AppLeftFrontWatch(
+                bundleID: MacOSChords.systemSettings,
+                center: center,
+                left: { $0.userInfo?["id"] as? String },
+                then: act
+            )
+        }
+        rig.manager.watchSystemSettings(watch)
+        rig.spotlight = SymbolicHotkeyEntry(enabled: false)
+        let left = NSWorkspace.didDeactivateApplicationNotification
+        center.post(
+            name: left,
+            object: nil,
+            userInfo: ["id": "com.apple.finder"]
+        )
+        #expect(rig.taken == [MacOSChords.spotlight])
+        center.post(
+            name: left,
+            object: nil,
+            userInfo: ["id": "com.apple.systempreferences"]
+        )
+        #expect(rig.taken.isEmpty)
     }
 
     @Test("a layer binding ⇧⌘⇥ keeps it from KiwiHub")

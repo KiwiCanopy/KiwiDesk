@@ -46,13 +46,18 @@ struct PressPathSeverityTests {
         ] {
             let leader = KeyBinding(combo: combo, kind: .sequence)
             #expect(
-                ConflictSeverity.of(try conflict(leader), disabled: [])
+                ConflictSeverity.of(
+                    try conflict(leader),
+                    disabled: [],
+                    tapRefused: false
+                )
                     == .winsFromMacOS(shortcut)
             )
             // A plain row is Carbon's, save on the chords of #3136.
             let plain = ConflictSeverity.of(
                 try conflict(row(combo)),
-                disabled: []
+                disabled: [],
+                tapRefused: false
             )
             let taken = shortcut == .spotlight || shortcut == .appSwitcher
             #expect(plain.isDead == !taken, "\(combo)")
@@ -62,7 +67,11 @@ struct PressPathSeverityTests {
             kind: .sequence
         )
         #expect(
-            ConflictSeverity.of(try conflict(forceQuit), disabled: [])
+            ConflictSeverity.of(
+                try conflict(forceQuit),
+                disabled: [],
+                tapRefused: false
+            )
                 == .dead(.forceQuit)
         )
     }
@@ -82,7 +91,8 @@ struct PressPathSeverityTests {
             let leader = KeyBinding(combo: text, kind: .sequence)
             let asLeader = ConflictSeverity.of(
                 try conflict(leader),
-                disabled: []
+                disabled: [],
+                tapRefused: false
             )
             let asStep = ConflictSeverity.ofStep(on: shortcut)
             #expect(asLeader.isDead == asStep.isDead, "\(text)")
@@ -107,7 +117,8 @@ struct PressPathSeverityTests {
         for (sides, dead) in [(true, false), (false, true)] {
             let found = try conflict(sided, sides: sides)
             #expect(
-                ConflictSeverity.of(found, disabled: []).isDead == dead
+                ConflictSeverity.of(found, disabled: [], tapRefused: false)
+                    .isDead == dead
             )
         }
     }
@@ -161,6 +172,34 @@ struct PressPathSeverityTests {
         }
     }
 
+    /// Moved to another chord, Spotlight leaves ⌘Space to Carbon:
+    /// the GUI's reading and the manager's routing are one rule.
+    @Test("a moved Spotlight counts as off for a ⌘Space row")
+    func spotlightMoved() {
+        let moved = SymbolicHotkeyEntry(
+            enabled: true,
+            combo: KeyCombo.parse("option+space")
+        )
+        let state = SystemShortcutState.live { $0 == 64 ? moved : nil }
+        #expect(state.disabled.contains(.spotlight))
+        #expect(
+            !SystemShortcutState.live { _ in nil }.disabled
+                .contains(.spotlight)
+        )
+    }
+
+    /// A leader has no Carbon fallback: without the tap it is dead on
+    /// a chord a Carbon row would share or win.
+    @Test("a refused tap reads a leader as dead")
+    func refusedLeaderIsDead() throws {
+        let found = try conflict(
+            KeyBinding(combo: "control+space", kind: .sequence)
+        )
+        #expect(
+            ConflictSeverity.of(found, disabled: [], tapRefused: true).isDead
+        )
+    }
+
     /// The model's half: what the row's text is told of the grant.
     @Test("a lost grant reaches the rows' reading and the banner")
     @MainActor
@@ -170,6 +209,8 @@ struct PressPathSeverityTests {
         #expect(!model.systemShortcutState().tapRefused)
         model.warnIfAnyConflict()
         let held = try #require(model.keybindingWarning)
+        model.coreHold = .notStarted
+        #expect(model.systemShortcutState().tapRefused)
         model.coreHold = .permissionMissing
         #expect(model.systemShortcutState().tapRefused)
         model.warnIfAnyConflict()

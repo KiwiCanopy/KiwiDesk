@@ -22,7 +22,7 @@ enum ConflictText {
         in bindings: [KeyBinding],
         disabled: Set<SystemShortcut>,
         sides: Bool,
-        tapRefused: Bool = false
+        tapRefused: Bool
     ) -> ConflictSeverity? {
         severity(
             of: KeybindingConflicts.conflict(
@@ -41,7 +41,7 @@ enum ConflictText {
     static func severity(
         of conflict: Conflict?,
         disabled: Set<SystemShortcut>,
-        tapRefused: Bool = false
+        tapRefused: Bool
     ) -> ConflictSeverity? {
         if case .systemShortcut(.spotlight, .keyboardTap)? =
             conflict?.target, disabled.contains(.spotlight), !tapRefused

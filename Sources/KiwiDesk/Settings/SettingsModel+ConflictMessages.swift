@@ -31,7 +31,7 @@ extension SettingsModel {
         var state = SystemShortcutState.live(reading: readSymbolicHotkey)
         state.sides = appWide.modifierSides
         state.tapRefused =
-            coreHold == .permissionMissing || sideTapStatus == .refused
+            coreHold != .running || core.keys.tapIsRefused
         return state
     }
 

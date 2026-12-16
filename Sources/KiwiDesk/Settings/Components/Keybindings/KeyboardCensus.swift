@@ -227,7 +227,7 @@ enum KeyboardCensus {
     static func reservedKeys(scope: Scope) -> Set<UInt32> {
         guard case .one(let layer) = scope else { return [] }
         return Set(
-            SystemShortcuts.map.keys
+            SystemShortcuts.heldChords
                 .filter { $0.modifiers == layer.modifiers.unsided }
                 .map(\.keyCode)
         )
@@ -275,11 +275,11 @@ enum KeyboardCensus {
         guard case .one(let layer) = scope,
             reservedKeys(scope: scope).contains(code)
         else { return nil }
-        let combo = SystemShortcuts.map.keys.first {
+        let combo = SystemShortcuts.heldChords.first {
             $0.keyCode == code
                 && $0.modifiers == layer.modifiers.unsided
         }
-        return combo.flatMap { SystemShortcuts.map[$0] }
+        return combo.flatMap(SystemShortcuts.holding)
     }
 
     /// User bindings conflicting with macOS reservations.

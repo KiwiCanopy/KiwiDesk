@@ -248,7 +248,9 @@ editing here:
     manager builds `.modifierTaps` from the same accessor; a
     new path that routes rows to a consumer goes through it, never
     a row list of its own, save the overview's ⌃↩ (`followRows`,
-    #3761), which the conflict readers therefore do not see; no
+    #3761), KiwiHub's back key (`backRows`) and an open recorder
+    (`recordRows`, #3136), which the conflict readers therefore do
+    not see; no
     scan holds that, so it is
     review's (#3278; `KeyboardTapArmingTests` ▸ `sortsRows`,
     `ModifierSideRoutingTests` ▸ `onWithoutSidesStampsOnly`,
@@ -320,11 +322,13 @@ editing here:
     a measurement with real presses, with the version dated in
     design-decisions, and ⌘Space rides it only while Spotlight
     answers the chord, re-read by `recheckSpotlight`.
-    `KiwiCore.stop()` yields them and
-    `retryKeyboardTap` takes them back on a new tap; the recorder's
-    hold ends at `resume` whether or not it let go. A re-arm keeps
-    each row's id, or a press already on its way to the main actor
-    is dropped (`MacOSChordTests`, `MacOSChordHoldTests`,
+    Hold them only while management runs, rows and leaders alike:
+    the manager starts yielded, `KiwiCore.stop()` hands them back
+    and `retryKeyboardTap` alone takes them, on a new tap. End the
+    recorder's hold at `resume`, whether or not it let go, and
+    record a chord only once ⌘ is released, or a held key's repeat
+    reaches macOS. Keep each row's id over a re-arm, or a press
+    already on its way to the main actor is dropped (`MacOSChordTests`, `MacOSChordHoldTests`,
     `RecorderMacOSChordTests`).
   - **A modifier tap is decided by the one pure
     `ModifierTapDetector`**, which the recorder calls too, so what
@@ -347,7 +351,8 @@ editing here:
     switch moves or
     at `KiwiCore.start()`, the grant's door
     (`ModifierSideRoutingTests` ▸ `refusedTapFallsBack`).
-  - **A suspended manager answers nothing** — `deactivate` hands
+  - **A suspended manager answers nothing, save the `MacOSChords`
+    it hands an open recorder (#3136)** — `deactivate` hands
     the tap `KeyboardTapRows.empty`, or the tap swallows the sided
     press the recorder reads and fires a tap the recorder is
     recording

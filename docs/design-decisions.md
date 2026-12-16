@@ -15935,7 +15935,8 @@ dies when the hotkey comes back on, which here it does not, while the
 aggregate count still leaves a switched-off chord out. Read as dead,
 the row told the user a shortcut that works would not. Every other
 chord macOS answers first stays a dead row for a Carbon hotkey, save
-⌃Space, where the row and macOS both answer (#3504 below)
+⌃Space, where the row and macOS both answer (#3504 below), and the
+three chords of #3136 below
 (`SystemShortcut.answer(on:)`, `ConflictSeverityTests` ▸
 `rowsTakeTheInputSourceChord`).
 
@@ -15960,7 +15961,7 @@ cannot decide it (#1275 measured it dead for Carbon), and Zoom,
 Invert colours, contrast and the Desktop switches ship off and were
 not turned on to measure. A Carbon hotkey
 still loses every other chord macOS answers save the two input-source
-chords: it wins ⌃⌥Space and shares ⌃Space (#1126; #3239, #3504);
+chords (a row on the three chords of #3136 is the tap's): it wins ⌃⌥Space and shares ⌃Space (#1126; #3239, #3504);
 posted presses
 never fire Carbon, so this measurement says nothing about that path
 (`PressPathSeverityTests`, `PressPathConflictTests`).
@@ -16060,8 +16061,8 @@ hides the press from the tap, so macOS answers it there
 ([accepted limitations](accepted-limitations.md)). With
 Accessibility missing or the tap refused, the row falls back to
 Carbon and says that macOS answers the shortcut first. When KiwiDesk
-stops managing windows, these chords go back to macOS until it
-starts again.
+stops managing windows, or has not started yet, these chords are
+macOS's, a key sequence's leader on one included.
 
 ⌘Space rides the tap only while Spotlight answers it. Someone who
 switched Spotlight's shortcut off, or moved it, has a working Carbon
@@ -16080,8 +16081,10 @@ through the app's own event monitor, which hears neither ⌘⇥ nor
 ⌘Space (measured the same day, with another chord heard as the
 control), so while a shortcut is being recorded the tap hands it
 these three chords and lets go however the recording ends. The
-recorder therefore needs the tap for them alone, amending "needs no
-tap" in #2601's entry. Finder search, Mission Control and the other
+recorder therefore needs the tap for them alone, and records one
+once ⌘ is let go, or a held key's next repeat would reach macOS.
+This amends "needs no tap" and "every either-side shortcut stays a
+Carbon hotkey" in #2601's entry. Finder search, Mission Control and the other
 chords a tap wins stay Carbon's and read as dead: each is measured
 with posted presses only, and nobody asked for them
 (`MacOSChordTests`, `MacOSChordHoldTests`, `RecorderMacOSChordTests`,
@@ -18553,7 +18556,8 @@ read one set, so the hint always names what a press does. Moving the
 opener to ⌃⇥ was rejected, since it is every browser's and
 terminal's tab key, and so was a heavier swap chord, which would
 change #2885's chords for everyone to fix one path. Taking over ⌘⇥
-itself stays the opt-in #3136.
+itself was left to #3136, which makes it an ordinary shortcut row
+and never a default (▸ Shortcuts).
 
 *Amended (#3677, owner ruling 2026-11-27): each footer hint reads
 the set its own key reads.* The latch is a pick's, and the footer

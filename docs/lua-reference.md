@@ -8997,7 +8997,8 @@ Keyboard ▸ Keyboard Shortcuts ▸ Input Sources).
 :::unreleased
 **⌘⇥**, **⇧⌘⇥** and **⌘Space** work like any other shortcut: bind
 one and macOS's app switcher or Spotlight stops answering it while
-it is bound, and comes back when you clear it or quit KiwiDesk
+it is bound, and comes back when you clear it, quit KiwiDesk or it
+stops managing windows
 ([#3136](https://github.com/KiwiCanopy/KiwiDesk/issues/3136)):
 
 ```lua
@@ -9010,7 +9011,7 @@ end)
 ```
 
 KiwiDesk needs Accessibility for this; without it macOS answers
-first. In a password field macOS always does
+first, as it does in a password field
 ([accepted limitations](accepted-limitations.md)).
 :::
 
@@ -9279,6 +9280,11 @@ body) arms nothing.
 While [`set_modifier_sides`](#set_modifier_sides) is on, a
 shortcut whose keys a sided shortcut also uses — sided or not —
 fires once per press.
+
+:::unreleased
+A shortcut KiwiDesk takes from macOS — **⌘⇥**, **⇧⌘⇥** or
+**⌘Space** — fires once per press too.
+:::
 
 A limit (#933/#1055) ends the run; scrolling's wordless out-of-screen
 stop keeps gliding harmlessly until release.

@@ -28,6 +28,7 @@ extension KeybindingManager {
             _ = armKeyboardTap(.empty)
             return
         }
+        macOSChords.spotlightAnswers = spotlightAnswers
         let rows = orderedRows(layer)
         let arming = arming(rows, layer: layer)
         // A sequence's leader takes its chord (#1871).
@@ -143,7 +144,7 @@ extension KeybindingManager {
             rows: rows.map { ($0.key, $0.value) },
             leaders: sequences(for: layer).map { ($0.leader, $0) },
             distinguishingSides: modifierSides,
-            macOSChords: takenMacOSChords(),
+            macOSChords: takenMacOSChords,
             yielding: macOSChords.yielded
         )
     }

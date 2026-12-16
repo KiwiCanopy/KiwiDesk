@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 
 extension KeyboardTap {
     /// The id the tap fires for the app strip's back key (#3136),
@@ -12,17 +12,14 @@ extension KeybindingManager {
     /// The chords a plain row takes through the tap now: ⌘Space only
     /// while Spotlight answers it, since a Carbon row there works
     /// without it, in a password field too.
-    func takenMacOSChords() -> Set<KeyCombo> {
-        let answers = spotlightAnswers()
-        macOSChords.spotlightAnswers = answers
-        return answers
+    var takenMacOSChords: Set<KeyCombo> {
+        spotlightAnswers
             ? MacOSChords.all
             : MacOSChords.all.subtracting([MacOSChords.spotlight])
     }
 
-    private func spotlightAnswers() -> Bool {
-        SystemShortcut.spotlight.answeredChord(reading: readSymbolicHotkey)
-            == MacOSChords.spotlight
+    var spotlightAnswers: Bool {
+        SystemShortcut.spotlight.answersOwnChord(reading: readSymbolicHotkey)
     }
 
     /// Spotlight's shortcut may have been switched on, off or moved:
@@ -32,32 +29,22 @@ extension KeybindingManager {
     }
 
     /// Whether Spotlight answers ⌘Space otherwise than at the last
-    /// arming, so its row owes a Carbon registration or drops one.
+    /// `activate`, so its row owes a Carbon registration or drops one.
     var spotlightMoved: Bool {
-        macOSChords.spotlightAnswers.map { $0 != spotlightAnswers() }
-            ?? false
+        macOSChords.spotlightAnswers.map { $0 != spotlightAnswers } ?? false
     }
 
     /// Checks again each time System Settings, where the shortcut
     /// is changed, leaves the front.
-    func watchSystemSettings() {
+    func watchSystemSettings(
+        _ watch: (@escaping @MainActor () -> Void) -> AppLeftFrontWatch = {
+            AppLeftFrontWatch(bundleID: MacOSChords.systemSettings, then: $0)
+        }
+    ) {
         guard macOSChords.settingsWatch == nil else { return }
-        macOSChords.settingsWatch = NSWorkspace.shared.notificationCenter
-            .addObserver(
-                forName: NSWorkspace.didDeactivateApplicationNotification,
-                object: nil,
-                queue: .main
-            ) { [weak self] note in
-                let app =
-                    note.userInfo?[NSWorkspace.applicationUserInfoKey]
-                    as? NSRunningApplication
-                let id = app?.bundleIdentifier
-                MainActor.assumeIsolated {
-                    if id == MacOSChords.systemSettings {
-                        self?.recheckSpotlight()
-                    }
-                }
-            }
+        macOSChords.settingsWatch = watch { [weak self] in
+            self?.recheckSpotlight()
+        }
     }
 
     /// KiwiHub became key, switched sides or went: the tap takes or

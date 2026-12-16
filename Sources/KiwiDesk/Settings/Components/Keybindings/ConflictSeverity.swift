@@ -21,8 +21,9 @@ import SwiftUI
 /// still switches the input source (#3239, #3311, #3331, #3504;
 /// `SystemShortcut.answer(on:)`).
 enum ConflictSeverity: Equatable {
-    /// A chord macOS answers first — a symbolic hotkey it has
-    /// switched on, or ⌘Tab / ⌥⌘Esc: the row never fires.
+    /// A chord macOS answers first on the row's press path
+    /// (`SystemShortcut.answer(on:)`) while it has the shortcut on:
+    /// the row never fires.
     case dead(SystemShortcut)
     /// macOS holds the chord but has it switched off (the Zoom
     /// and Invert Colors families): the row works until the
@@ -75,7 +76,7 @@ enum ConflictSeverity: Equatable {
     static func of(
         _ conflict: Conflict,
         disabled: Set<SystemShortcut>,
-        tapRefused: Bool = false
+        tapRefused: Bool
     ) -> ConflictSeverity {
         switch conflict.target {
         case .systemShortcut(let shortcut, let path):
@@ -83,6 +84,10 @@ enum ConflictSeverity: Equatable {
                 return .shadowsApps(shortcut)
             }
             let off = disabled.contains(shortcut)
+            // A leader has no Carbon fallback (#1871).
+            if tapRefused, !off, conflict.binding.isSequence {
+                return .dead(shortcut)
+            }
             switch shortcut.answer(on: tapRefused ? .carbon : path) {
             case .kiwiDesk: return .winsFromMacOS(shortcut)
             case .both: return .firesWithMacOS(shortcut, macOSOn: !off)

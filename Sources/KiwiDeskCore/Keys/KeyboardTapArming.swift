@@ -30,20 +30,24 @@ struct KeyboardTapArming<Row, Leader> {
     private(set) var collapsed: [(KeyCombo, Row)] = []
     /// Every other row: a Carbon hotkey.
     private(set) var carbon: [(KeyCombo, Row)] = []
-    /// Every leader, in sequence order.
+    /// Every leader armed, in sequence order.
     let leaders: [(KeyCombo, Leader)]
 
     /// Sorts `rows`, in their order, beside `leaders`. A row
     /// on one of `macOSChords` is the tap's whatever its sides;
-    /// while `yielding`, none on a `MacOSChords` chord is (#3136).
+    /// while `yielding`, neither a row nor a leader on a
+    /// `MacOSChords` chord is (#3136).
     init(
         rows: [(KeyCombo, Row)],
         leaders: [(KeyCombo, Leader)],
         distinguishingSides: Bool,
-        macOSChords: Set<KeyCombo> = MacOSChords.all,
-        yielding: Bool = false
+        macOSChords: Set<KeyCombo>,
+        yielding: Bool
     ) {
-        self.leaders = leaders
+        self.leaders =
+            yielding
+            ? leaders.filter { !MacOSChords.all.contains($0.0.unsided) }
+            : leaders
         let held = Set(leaders.map(\.0))
         let sided = Self.tappedChords(
             rows.map(\.0) + leaders.map(\.0),
@@ -77,7 +81,13 @@ struct KeyboardTapArming<Row, Leader> {
 
     /// No rows: what a suspended manager arms.
     static var empty: Self {
-        Self(rows: [], leaders: [], distinguishingSides: false)
+        Self(
+            rows: [],
+            leaders: [],
+            distinguishingSides: false,
+            macOSChords: [],
+            yielding: false
+        )
     }
 
     /// The rows `consumer` is armed with, in the order the tap

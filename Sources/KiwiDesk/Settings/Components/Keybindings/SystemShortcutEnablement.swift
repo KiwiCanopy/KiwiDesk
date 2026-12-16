@@ -19,6 +19,8 @@ enum SystemShortcutEnablement {
     /// System shortcuts the machine currently has switched OFF —
     /// what `KeybindingConflicts.actionable` drops. A chord with
     /// no symbolic-hotkey id (⌘Q, ⌘Tab, …) cannot be disabled.
+    /// Spotlight counts as off once moved to another chord too, as
+    /// the manager routes a ⌘Space row by (#3136).
     static func disabled(
         reading read: (Int) -> SymbolicHotkeyEntry?
     ) -> Set<SystemShortcut> {
@@ -26,6 +28,9 @@ enum SystemShortcutEnablement {
             SystemShortcut.allCases.filter { shortcut in
                 guard let entry = shortcut.symbolicHotkey else {
                     return false
+                }
+                if shortcut == .spotlight {
+                    return !shortcut.answersOwnChord(reading: read)
                 }
                 return !shortcut.isAnswered(read(entry.id))
             }

@@ -49,12 +49,13 @@ enum MacOSChords {
 
 /// What the manager holds for `MacOSChords` beside the layer's rows.
 struct MacOSChordState {
-    /// Management stopped: macOS has its chords back.
-    var yielded = false
-    /// Whether Spotlight answered ⌘Space at the last arming.
+    /// Management is not running, before its first start too:
+    /// macOS has its chords.
+    var yielded = true
+    /// Whether Spotlight answered ⌘Space at the last `activate`.
     var spotlightAnswers: Bool?
     /// Told when System Settings leaves the front.
-    var settingsWatch: NSObjectProtocol?
+    var settingsWatch: AppLeftFrontWatch?
     /// KiwiHub's back key while its Windows side is key, where
     /// macOS would answer it first.
     var back: KeyCombo?

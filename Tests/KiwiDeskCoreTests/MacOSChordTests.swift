@@ -143,7 +143,10 @@ struct MacOSChordTests {
             tap = FakeKeyboardTap(consumers, fire)
             return tap
         }
+        // A load before Start Tiling takes nothing.
         core.keys.bind(MacOSChords.switcher, ref: 1)
+        #expect(tap?.rows.isEmpty != false)
+        core.keys.retryKeyboardTap()
         #expect(tap?.rows.count == 1)
         core.stop()
         #expect(tap?.rows.isEmpty == true || tap?.stopped == true)
