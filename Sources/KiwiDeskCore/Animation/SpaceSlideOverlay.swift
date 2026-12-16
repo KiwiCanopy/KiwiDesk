@@ -2,8 +2,8 @@ import AppKit
 import QuartzCore
 
 /// The Space-switch plate slide (#1956): one panel per screen,
-/// ordered in on first use and never moved, ordered out or resized
-/// while a switch plays. A play fades plates in over the windows
+/// on screen only while a switch plays, and never moved or resized
+/// during one. A play fades plates in over the windows
 /// shown now, slides them one page as a rigid strip while the
 /// windows move underneath, and fades them out over the landed
 /// ones. Every motion is `BarMotion`'s and runs in the render
@@ -23,11 +23,14 @@ final class SpaceSlideOverlay {
     /// `makeTestCore` pins it ON, so a suite's switch is instant
     /// unless it states otherwise.
     var reduceMotion: @MainActor () -> Bool = { BarMotion.isReduced }
-    /// Puts a panel on screen, once — live by default; a slide
-    /// suite pins it inert so no panel flashes on the runner.
+    /// Puts a panel on screen as a play starts — live by default;
+    /// a slide suite pins it inert so no panel flashes on the runner.
     var present: @MainActor (NSPanel) -> Void = {
         $0.orderFrontRegardless()
     }
+    /// Takes a panel off the screen as its play ends: macOS's window
+    /// picker picks a panel left over the windows (#3944).
+    var dismiss: @MainActor (NSPanel) -> Void = { $0.orderOut(nil) }
     /// The WindowServer stack, window number to its index front
     /// first — one read per press; pinned empty by `makeTestCore`.
     var stackOrder: @MainActor () -> [UInt32: Int] = {
@@ -233,7 +236,7 @@ final class SpaceSlideOverlay {
         play = current
     }
 
-    /// Drops the play at once and leaves the panel dormant.
+    /// Drops the play at once and takes its panel off the screen.
     func end() {
         teardown?.cancel()
         teardown = nil
@@ -250,6 +253,7 @@ final class SpaceSlideOverlay {
         for page in current.pages.values { page.removeFromSuperview() }
         current.holeHost.layer?.mask = nil
         CATransaction.commit()
+        dismiss(current.panel)
         play = nil
     }
 

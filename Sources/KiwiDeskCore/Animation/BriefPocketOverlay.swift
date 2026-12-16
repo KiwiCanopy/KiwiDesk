@@ -6,7 +6,7 @@ import QuartzCore
 /// flies between it and the window, it nods, and it fades out. A
 /// picture over the windows, never an animation of them: the window
 /// parks at once and comes back with one write. One panel per
-/// screen, ordered in on first use and never moved; each tick of
+/// screen, on screen only while a play runs; each tick of
 /// that screen's `DisplayLink` redraws the pocket and the plate at
 /// the size `BriefPocketPlan` gives for the moment.
 @MainActor
@@ -23,10 +23,13 @@ final class BriefPocketOverlay {
     /// The Reduce Motion read — live by default; pinned ON in both
     /// `makeTestCore` twins, so no suite plays unless it says so.
     var reduceMotion: @MainActor () -> Bool = { BarMotion.isReduced }
-    /// Puts a panel on screen, once.
+    /// Puts a panel on screen as a play starts.
     var present: @MainActor (NSPanel) -> Void = {
         $0.orderFrontRegardless()
     }
+    /// Takes a panel off the screen as its play ends: macOS's window
+    /// picker picks a panel left over the windows (#3944).
+    var dismiss: @MainActor (NSPanel) -> Void = { $0.orderOut(nil) }
     /// An app's icon by pid, from the one cache the bars share.
     var icon: @MainActor (pid_t) -> NSImage? = {
         BarIconCache.icon(pid: $0)
@@ -156,12 +159,13 @@ final class BriefPocketOverlay {
         }
     }
 
-    /// Drops the play at once and leaves the panel empty.
+    /// Drops the play at once and takes its panel off the screen.
     func end() {
         frames?.invalidate()
         frames = nil
         guard let current = play else { return }
         current.panel.contentView = nil
+        dismiss(current.panel)
         play = nil
     }
 
@@ -240,7 +244,7 @@ final class BriefPocketOverlay {
         )
         panel.level = BarPanel.level
         panel.ignoresMouseEvents = true
-        // On every Desktop, since it is ordered in once and stays.
+        // On every Desktop: a play may cross a Desktop switch.
         panel.collectionBehavior = [
             .transient, .ignoresCycle, .canJoinAllSpaces, .stationary,
         ]

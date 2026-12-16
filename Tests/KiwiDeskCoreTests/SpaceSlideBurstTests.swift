@@ -125,6 +125,34 @@ struct SpaceSlideBurstTests {
         #expect(overlay.play?.screen == right)
     }
 
+    /// #3944: a panel left over the windows takes every click of
+    /// macOS's window picker, so each play orders its own in and out.
+    @Test("a play's end takes its panel off the screen")
+    func panelLeavesWithThePlay() {
+        let clock = Clock()
+        let overlay = makeOverlay(clock)
+        var log: [String] = []
+        overlay.present = { _ in log.append("in") }
+        overlay.dismiss = { _ in log.append("out") }
+        _ = press(overlay)
+        overlay.run(incoming: [], holes: [])
+        // A press on the play running keeps its panel.
+        _ = press(overlay)
+        #expect(log == ["in"])
+        overlay.end()
+        #expect(log == ["in", "out"])
+        _ = press(overlay)
+        #expect(log == ["in", "out", "in"])
+        // Another screen's press drops the play, its panel too.
+        let first = overlay.play?.panel
+        var left: NSPanel?
+        overlay.dismiss = { left = $0 }
+        _ = press(overlay, display: DisplayID(2))
+        #expect(left != nil && left === first)
+        #expect(overlay.play?.panel !== first)
+        overlay.end()
+    }
+
     @Test("a long burst keeps a bounded strip")
     func pagesStayBounded() throws {
         let clock = Clock()

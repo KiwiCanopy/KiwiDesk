@@ -1195,9 +1195,12 @@ editing here:
   Move KiwiDesk's own window through AppKit inside the caller's
   turn, never on a later main-queue turn
   (`FrameApplierOwnWindowTests`). Order the overlay's panel in
-  once per screen and never move it during a play — what moves
-  is a layer timed from the press, through `BarMotion`'s
-  censused members (`BarMotionSeamTests`); the panel half is
+  as a play starts and out as it ends, the brief pocket's alike —
+  a panel left over the windows takes macOS's window picker
+  (#3944, `SpaceSlideBurstTests` and `BriefPocketPanelGlassTests` ▸
+  `panelLeavesWithThePlay`) — and never move it during a play: what
+  moves is a layer timed from the press, through `BarMotion`'s
+  censused members (`BarMotionSeamTests`); the never-moved half is
   review's, since no fixture orders a panel in. On a split screen
   the slide is its target's area's (#3517 ruling 8): the Space it
   leaves is the one that area shows, its page is
