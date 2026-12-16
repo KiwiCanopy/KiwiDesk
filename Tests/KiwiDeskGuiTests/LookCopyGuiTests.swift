@@ -94,6 +94,14 @@ struct LookCopyGuiTests {
         )
         let open = try #require(copy.range(of: "renameRequest=request"))
         #expect(scroll.lowerBound < open.lowerBound)
+        // A rename the user is typing in is never replaced.
+        let free = try #require(
+            copy.range(
+                of: "guardrenameRequest==nil,saveRequest==nil,"
+                    + "shareRequest==nilelse{returncopyRename=nil}"
+            )
+        )
+        #expect(free.lowerBound < scroll.lowerBound)
         #expect(
             try Self.source(Self.looks + "LooksShelf.swift").contains(
                 ".task(id:copyRename?.id){awaitopenCopyRename(proxy)}"
@@ -118,22 +126,29 @@ struct LookCopyGuiTests {
     }
 
     /// A 6K drawing takes seconds: its tile says so, and a second
-    /// click would save a second copy.
+    /// click would save a second copy, even from a page left and
+    /// opened again, so the model holds it, not the view.
     @Test("a look's tile says its wallpaper is being drawn")
     func drawingIsShown() throws {
         let copy = try Self.source(Self.looks + "LooksShelf+Copy.swift")
         #expect(
             copy.contains(
-                "guarddrawing.insert(look.name).insertedelse{return}"
-                    + "Task{@MainActorindefer{drawing.remove(look.name)}"
+                "guardmodel.lookCopies.drawing.insert(look.name)"
+                    + ".insertedelse{return}Task{@MainActorin"
+                    + "defer{model.lookCopies.drawing.remove(look.name)}"
             )
         )
         let shelf = try Self.source(Self.looks + "LooksShelf.swift")
-        #expect(shelf.contains("drawing:drawing.contains(look.name))"))
+        #expect(
+            shelf.contains(
+                "drawing:model.lookCopies.drawing.contains(look.name))"
+            )
+        )
         #expect(
             shelf.contains(
                 "{copyWithOwnWallpaper(look)}"
-                    + ".disabled(drawing.contains(look.name))"
+                    + ".disabled(model.lookCopies.drawing"
+                    + ".contains(look.name))"
             )
         )
         #expect(

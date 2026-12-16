@@ -161,6 +161,34 @@ struct LookPictureTests {
         #expect(stranger == nil)
     }
 
+    /// What the strips are for: a key's work runs between two, and a
+    /// look worn meanwhile stops the rest.
+    @Test("a drawing lets other work in and stops when cancelled")
+    func drawingYields() async {
+        let canvas = ScreenCanvas(
+            points: CGSize(width: 320, height: 200),
+            scale: 2
+        )
+        var done = false
+        let drawing = Task { @MainActor in
+            let image = await LookWallpaperDrawing.draw(
+                "Glass",
+                TilingSettings(),
+                canvas,
+                strip: 6_400
+            )
+            done = true
+            return image
+        }
+        let key = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(5))
+            return done
+        }
+        #expect(await key.value == false)
+        drawing.cancel()
+        #expect(await drawing.value == nil)
+    }
+
     private static func strips(
         _ look: String,
         _ settings: TilingSettings,

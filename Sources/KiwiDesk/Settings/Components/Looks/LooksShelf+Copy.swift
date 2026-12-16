@@ -6,6 +6,18 @@ import SwiftUI
 /// then opens the copy's rename. A failure is noted on the shipped
 /// tile, since no copy exists to carry it.
 extension LooksShelf {
+    /// The new copy whose rename opens once its tile is in view.
+    var copyRename: NameEditRequest? {
+        get { model.lookCopies.rename }
+        nonmutating set { model.lookCopies.rename = newValue }
+    }
+
+    /// Why a wallpaper action stored nothing, off its tile (#3699).
+    var wallpaperNotice: WallpaperNotice? {
+        get { model.lookCopies.notice }
+        nonmutating set { model.lookCopies.notice = newValue }
+    }
+
     /// Stores what each screen shows now on a copy.
     func copyWithCurrentWallpaper(_ look: ShelfLook) {
         Task { @MainActor in
@@ -28,9 +40,11 @@ extension LooksShelf {
 
     /// Stores the background KiwiDesk draws for the look on a copy.
     func copyWithOwnWallpaper(_ look: ShelfLook) {
-        guard drawing.insert(look.name).inserted else { return }
+        guard model.lookCopies.drawing.insert(look.name).inserted else {
+            return
+        }
         Task { @MainActor in
-            defer { drawing.remove(look.name) }
+            defer { model.lookCopies.drawing.remove(look.name) }
             do {
                 let copy = try await core.copyLookWithOwnWallpaper(look)
                 noteWallpaper(
@@ -74,8 +88,12 @@ extension LooksShelf {
 
     /// Scrolls to the new copy's tile, then opens its rename: a tile
     /// outside the window is not built, and no popover opens on it.
+    /// A drawing ends seconds after its click, so a popover opened
+    /// meanwhile keeps the user's typing and the copy its name.
     func openCopyRename(_ proxy: ScrollViewProxy) async {
         guard let request = copyRename else { return }
+        guard renameRequest == nil, saveRequest == nil, shareRequest == nil
+        else { return copyRename = nil }
         proxy.scrollTo(request.seed, anchor: .center)
         try? await Task.sleep(for: .milliseconds(50))
         guard !Task.isCancelled else { return }

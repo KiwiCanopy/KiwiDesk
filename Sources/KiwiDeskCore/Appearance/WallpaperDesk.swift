@@ -147,7 +147,8 @@ public struct ScreenCanvas: Sendable, Equatable {
 
 /// Draws a shipped look's background by the look's name, nil for a
 /// name it has no drawing for. It takes seconds on a 6K screen, so it
-/// leaves the main actor free in between.
+/// leaves the main actor free in between, and a cancelled task stops
+/// it with nil.
 public typealias LookDrawer =
     @MainActor (String, TilingSettings, ScreenCanvas) async -> CGImage?
 

@@ -7,8 +7,6 @@ struct LooksShelf: View {
     @ObservedObject var model: SettingsModel
     @State var saveRequest: NameEditRequest?
     @State var renameRequest: NameEditRequest?
-    /// A new copy's rename, opened once its tile is on screen.
-    @State var copyRename: NameEditRequest?
     @State var shareRequest: NameEditRequest?
     /// The colours a look click replaced — per mount, never a
     /// stored preference, so the row offers only what this visit
@@ -20,10 +18,6 @@ struct LooksShelf: View {
     /// Why the last save or import wrote nothing, until the next
     /// one succeeds.
     @State var failure: String?
-    /// Why a wallpaper action stored nothing, off its tile (#3699).
-    @State var wallpaperNotice: WallpaperNotice?
-    /// The shipped looks whose own wallpaper is being drawn (#3925).
-    @State var drawing: Set<String> = []
     /// The look a picture file is dragged over (#3478).
     @State var dropTarget: String?
 
@@ -79,7 +73,7 @@ struct LooksShelf: View {
                         pattern: LookPattern(bundled: look),
                         caption: LookDescriptions.caption(for: look.name),
                         dropping: dropTarget == look.name,
-                        drawing: drawing.contains(look.name)
+                        drawing: model.lookCopies.drawing.contains(look.name)
                     )
                     .rowActions { bundledMenu(look) }
                     .dropDestination(for: URL.self) { urls, _ in
@@ -269,7 +263,7 @@ struct LooksShelf: View {
             ) {
                 copyWithOwnWallpaper(look)
             }
-            .disabled(drawing.contains(look.name))
+            .disabled(model.lookCopies.drawing.contains(look.name))
         case .colours(.lookRemoveWallpaper):
             Button(L("looks.wallpaper.remove", "Remove Wallpaper")) {
                 removeWallpaper(from: look)

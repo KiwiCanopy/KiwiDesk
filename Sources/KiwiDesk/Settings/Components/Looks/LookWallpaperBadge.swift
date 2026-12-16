@@ -101,6 +101,7 @@ struct LookWallpaperDrawingCue: View {
     /// How long a drawing runs before the cue shows.
     static let patience = Duration.milliseconds(300)
     @State private var shown = false
+    @State private var announcement: DispatchWorkItem?
 
     var body: some View {
         HStack(spacing: 5) {
@@ -118,8 +119,11 @@ struct LookWallpaperDrawingCue: View {
             try? await Task.sleep(for: Self.patience)
             guard !Task.isCancelled else { return }
             shown = true
-            AccessibilityNotification.Announcement(Self.label).post()
         }
+        .onAppear {
+            announcement = DelayedAnnouncement.schedule(Self.label)
+        }
+        .onDisappear { announcement?.cancel() }
     }
 
     @MainActor static var label: String {

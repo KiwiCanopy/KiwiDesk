@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import Testing
 
 @testable import KiwiDeskCore
 
@@ -17,6 +18,8 @@ final class LookDrawingFixture {
     var shown: [DisplayID: URL] = [:]
     var sets: [DisplayID] = []
     var draws: [Draw] = []
+    /// Runs once while the next drawing is under way.
+    var midDraw: (() -> Void)?
     /// A screen's hardware identity, its id's own where unstated.
     var uuids: [DisplayID: String] = [:]
 
@@ -47,10 +50,24 @@ final class LookDrawingFixture {
             draws.append(
                 Draw(look: look, size: canvas.points, accent: accent)
             )
-            return Self.image(canvas.pixels)
+            await Task.yield()
+            midDraw?()
+            midDraw = nil
+            return Task.isCancelled ? nil : Self.image(canvas.pixels)
         }
         glass.pick(into: &core.tiler.settings)
         seams.armed = true
+    }
+
+    /// Glass 2 wearing Glass's drawing on one wide screen, reported.
+    static func worn() async throws -> LookDrawingFixture {
+        let desk = LookDrawingFixture(wide)
+        await desk.report()
+        _ = try await desk.core.copyLookWithOwnWallpaper(desk.glass)
+        #expect(desk.sets == [DisplayID(1)])
+        desk.sets = []
+        desk.draws = []
+        return desk
     }
 
     var glass: ShelfLook { bundled("Glass") }

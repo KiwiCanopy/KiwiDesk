@@ -12,15 +12,8 @@ import Testing
 struct LookDrawingConnectTests {
     typealias Fixture = LookDrawingFixture
 
-    /// Glass 2 wearing Glass's drawing on one wide screen, reported.
     private func worn() async throws -> Fixture {
-        let desk = Fixture(Fixture.wide)
-        await desk.report()
-        _ = try await desk.core.copyLookWithOwnWallpaper(desk.glass)
-        #expect(desk.sets == [DisplayID(1)])
-        desk.sets = []
-        desk.draws = []
-        return desk
+        try await Fixture.worn()
     }
 
     @Test("a new shape is drawn, stored and set on that screen alone")

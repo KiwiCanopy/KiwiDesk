@@ -40,8 +40,13 @@ extension KiwiCore {
     func wireLookWallpaper() {
         tiler.onLookWallpaper = { [weak self] wallpaper in
             guard let self, self.lookWallpaperSeams.armed,
-                !self.lookWallpaperSeams.extending, let wallpaper
+                !self.lookWallpaperSeams.extending
             else { return }
+            guard let wallpaper else {
+                // No look wants the running drawing any more.
+                self.lookWallpaperSeams.drawing?.cancel()
+                return
+            }
             self.setWallpaper(wallpaper)
         }
     }

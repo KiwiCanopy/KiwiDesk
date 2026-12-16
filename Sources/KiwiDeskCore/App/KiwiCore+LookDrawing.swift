@@ -45,9 +45,8 @@ extension KiwiCore {
         else { return }
         let worn = extended(live)
         guard !awaitsSync(worn) else { return }
-        let dressed = lookWallpaperSeams.dressed ?? []
         let missing = connectedCanvases().filter {
-            !dressed.contains(wallpaperIdentity($0.display))
+            !hasWornDrawing($0.display)
                 && fitting(worn, canvas: $0.canvas, number: $0.number)
                     == nil
         }
@@ -83,7 +82,7 @@ extension KiwiCore {
     func drawForConnectedScreens() {
         let seams = lookWallpaperSeams
         let displays = state.workspaces.allDisplays
-        guard let dressed = seams.dressed else {
+        guard seams.dressed != nil else {
             seams.dressed = Set(displays.map { wallpaperIdentity($0.id) })
             return
         }
@@ -91,9 +90,7 @@ extension KiwiCore {
             let live = tiler.settings.lookWallpaper,
             case .drawn = live
         else { return }
-        let joined = displays.filter {
-            !dressed.contains(wallpaperIdentity($0.id))
-        }
+        let joined = displays.filter { !hasWornDrawing($0.id) }
         guard !joined.isEmpty else { return }
         let worn = extended(live)
         let held = joined.compactMap { display -> ScreenPicture? in
@@ -104,6 +101,12 @@ extension KiwiCore {
         }
         if !held.isEmpty { setWallpapers(held) }
         drawMissingScreens()
+    }
+
+    /// Whether `display` took the live wallpaper since it was worn.
+    private func hasWornDrawing(_ display: DisplayID) -> Bool {
+        lookWallpaperSeams.dressed?.contains(wallpaperIdentity(display))
+            == true
     }
 
     /// The UUID macOS restores a screen's wallpaper by: it survives a
@@ -181,7 +184,8 @@ extension KiwiCore {
 
     /// The library picture of `drawing`'s look for one screen, drawn
     /// where it holds none of that shape and encoded off the main
-    /// actor; nil where the app has no drawing of that name.
+    /// actor; nil where the app has no drawing of that name or the
+    /// task was cancelled.
     private func drawn(
         _ drawing: LookWallpaper,
         for number: Int,
@@ -258,6 +262,17 @@ extension KiwiCore {
             .settings { $0.lookWallpaper = adding($0.lookWallpaper) }
         )
         lookWallpaperSeams.extending = false
-        setWallpapers(drawn + undrawn)
+        // A screen that changed shape while its picture was drawn
+        // would keep it cropped, as worn: it gets a new one instead.
+        let reshaped = drawn.filter {
+            guard let canvas = lookWallpaperSeams.canvas($0.display),
+                let size = wallpaperLibrary.pixelSize(of: $0.name)
+            else { return false }
+            return !canvas.isCovered(by: size)
+        }.map(\.display)
+        setWallpapers(
+            (drawn + undrawn).filter { !reshaped.contains($0.display) }
+        )
+        if !reshaped.isEmpty { drawMissingScreens() }
     }
 }

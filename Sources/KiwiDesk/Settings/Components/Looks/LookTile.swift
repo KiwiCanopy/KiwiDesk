@@ -73,7 +73,9 @@ struct LookTile: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(applied ? [.isSelected] : [])
         .accessibilityHint(help ?? "")
-        .accessibilityValue(wallpaperSpoken)
+        .accessibilityValue(
+            drawing ? LookWallpaperDrawingCue.label : wallpaperSpoken
+        )
         .help(other ? restoreColorsHelp : (help ?? ""))
         .overlay(alignment: .topTrailing) {
             let risen = pointerOver && isEnabled && !applied
