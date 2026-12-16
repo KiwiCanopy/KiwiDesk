@@ -26,7 +26,7 @@ extension KiwiCore {
         else { return }
         deferred.schedule(
             .focusFollow,
-            after: .milliseconds(250)
+            after: .seconds(Self.focusFollowDwell)
         ) { [weak self] in
             guard let self else { return }
             self.endLeftKey(id)

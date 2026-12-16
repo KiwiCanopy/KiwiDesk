@@ -4,9 +4,16 @@ import Foundation
 /// read ahead of it (#3826).
 struct FocusTrackers: Sendable {
     let space: SpaceID
-    let focused: WindowID?
-    let lastFocused: WindowID?
-    let candidate: WindowID?
+    private(set) var focused: WindowID?
+    private(set) var lastFocused: WindowID?
+    private(set) var candidate: WindowID?
+
+    /// Follows a native-tab re-key.
+    mutating func rekey(old: WindowID, new: WindowID) {
+        if focused == old { focused = new }
+        if lastFocused == old { lastFocused = new }
+        if candidate == old { candidate = new }
+    }
 }
 
 extension WorkspaceManager {

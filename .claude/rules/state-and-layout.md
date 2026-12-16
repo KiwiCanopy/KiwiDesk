@@ -1753,6 +1753,30 @@ editing here:
   following it is the defect again (`DesktopYieldEchoTests` ▸
   `pickAfterTheLandingIsHonored`, `returnIsHonored`,
   `ownLandingKeepsTheEcho`, `laterRaiseEndsTheEcho`).
+  **A removal that leaves the active Space nothing to focus arms
+  `noteEmptiedSpace(closing:)`, behind the close-return's one
+  stand-down, and hands nothing over by itself (#3932).** So a hide
+  arms nothing (`EmptiedSpaceTests` ▸ `hideArmsNothing`), and an app
+  exit, whose fold reports no focus loss, arms through
+  `noteEmptiedSpace(afterExit:)` (`EmptiedSpaceTests` ▸ `exitFirst`).
+  The app macOS brings forward behind it is no switch of the user's:
+  `consumeEmptiedSpaceReport` drops a report for a window whose Space
+  is not shown, every one until the record ends, and yields to the
+  desktop once. A window shown on another screen or area keeps the
+  key (owner, 2026-12-16), and one made since the removal is an app
+  opening it. The record ends at `emptiedSpaceWindow`, an honored
+  report, a counted key write, a Desktop switch, or a click or
+  stamped key since the removal (`EmptiedSpaceTests`). It keeps the
+  key stamp gate open (`EmptiedSpaceTests` ▸ `gateStaysOpen`,
+  `EmptiedSpaceTests` ▸ `earlyReportOpensTheGate`), or a ⌘Tab inside
+  it is dropped for good. On a ⌘Q the report comes first, so the
+  removal takes an honored one back, only for the closing app's own
+  window or once that app has exited: an app that closes a panel as
+  the user leaves it runs on. A report that stands arms no record,
+  since its app may report it again, and it stands with no newer key
+  too while its follow is pending (`EmptiedSpaceTests` ▸
+  `earlyReportIsTakenBack`, `leftAppTakesNothingBack`,
+  `pressSinceStands`, `leftTwoWindowAppArmsNothing`).
 - **A raise sequence's closing re-assert asks
   `raiseHandsBack(to:)` first, after its own staleness guards
   (#3847)**, so a focus the user took during the raises wins; a new
@@ -2024,8 +2048,10 @@ editing here:
   `stamp` or `noteDisplaced`, whose `onStamp` hook opens the gate
   and never reads or writes the ledger, since it runs inside the
   ledger's mutation, and the gate closes on the ledger's own
-  `liveFor()` and the raise hand-back's focus moment
-  (`anchorFocusLiveFor`, #3859; `KeyStampGateTests`). These
+  `liveFor()`, the raise hand-back's focus moment
+  (`anchorFocusLiveFor`, #3859; `KeyStampGateTests`) and the emptied
+  Space's record or early report (`emptiedSpaceGateFor`, #3932,
+  `EmptiedSpaceTests` ▸ `gateStaysOpen`). These
   discriminators are FORGEABLE, unlike #465's ordering, and the
   trade is priced in `docs/accepted-limitations.md`. Its forget
   and rekey pair with the other ledgers' by hand, which review
@@ -2057,7 +2083,10 @@ editing here:
   (#3913), so a change to how it binds or spends a press, or to
   `pick`'s life, decides every reader of `pick`, and a new reader
   compares a press with its moment through `pressedForward(after:)`
-  rather than a comparison of its own. A
+  rather than a comparison of its own. That answers WHICH app a press
+  brought forward; only where no activation may follow the press, or
+  the pick may be spent, ask `userPressed` whether there was one at
+  all (#3932, `EmptiedSpaceTests` ▸ `longHeldPressIsHonored`). A
   report the focus command already INTENDED is never bounced —
   `intended != id` is the consult's first clause
   — and `focusOwnWindow(number:)`, beside the arm, is the door a

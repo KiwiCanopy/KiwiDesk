@@ -84,7 +84,13 @@ extension KiwiCore {
                 }
                 armCloseReturnRestack(to: next, fromRemovedSlot: removedSlot)
             }
+        } else if effects.removedWindow?.focusLost == true,
+            !closeReturnRaiseStandsDown
+        {
+            // Nothing to raise: macOS picks (#3932).
+            noteEmptiedSpace(closing: effects.removedWindow?.pid)
         }
+        noteEmptiedSpace(afterExit: event)
         // A structural change in a track space (spawn, close) can
         // push a window into an overflow cascade; fix the pile's
         // z-order once it settles (#193, self-gated on track +

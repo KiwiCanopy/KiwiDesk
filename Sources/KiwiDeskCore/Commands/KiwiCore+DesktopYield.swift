@@ -21,6 +21,15 @@ final class DesktopYield {
     /// nil in unit tests; `start()` wires it.
     var giveBack: DesktopKeyHandOver.Return?
     let handOver = DesktopKeyHandOver()
+    /// A close that left the Space empty (#3932); `EmptiedSpace.swift`
+    /// is the one reader and writer of these three, save the pre-fold
+    /// note of `exitingFocus`.
+    var emptied: EmptiedSpace?
+    var followed: EmptiedSpace.Followed?
+    /// The exiting app where it owns the focused window, read ahead
+    /// of the fold and spent in the same pass; here as `handle` is at
+    /// its ceiling.
+    var exitingFocus: pid_t?
 }
 
 extension KiwiCore {
