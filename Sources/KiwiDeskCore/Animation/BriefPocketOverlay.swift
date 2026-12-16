@@ -221,10 +221,7 @@ final class BriefPocketOverlay {
 
     private func panel(for request: Request) -> NSPanel {
         let live = Set(ScreenList.all.compactMap(\.kiwiDisplayID))
-        for (display, panel) in panels where !live.contains(display) {
-            panel.orderOut(nil)
-            panels[display] = nil
-        }
+        panels = panels.filter { live.contains($0.key) }
         let panel = panels[request.display] ?? Self.makePanel()
         panels[request.display] = panel
         if panel.frame != request.screen.frame {

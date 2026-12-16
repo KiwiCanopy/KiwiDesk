@@ -4554,11 +4554,18 @@ default; the default is Medium's 400 ms (*Five evenly spaced
 speeds*). The saturated-GPU measurement stands for 300 ms, and 400
 ms was not measured there.
 
-*One panel per screen, ordered in once.* Moving or re-ordering a
-panel per switch queues behind the compositor exactly when the
-switch is busiest (#1960), so each screen's panel stays ordered
-in, dormant and empty between plays; everything that moves is a
-layer. KiwiDesk's own windows move through AppKit inside the
+*One panel per screen, on screen only while it plays (#3944).*
+Moving a panel during a switch queues behind the compositor
+exactly when the switch is busiest (#1960), so the panel never
+moves during a play; everything that moves is a layer. It first
+stayed ordered in between plays too, empty, to spare the order-in.
+But macOS's window-sharing picker picks a panel over the windows,
+empty or not, and then no window can be shared. So a play orders
+its panel in and out, the brief pocket's alike. Measured on macOS
+27.3 (2026-12-16), idle and under GPU load: the order-in costs
+about 1 ms, the panel is on screen 20–46 ms after it, ahead of the
+first parks, and the switch's main-thread turn does not change.
+KiwiDesk's own windows move through AppKit inside the
 switch's own turn, since the main queue would run their park only
 after it.
 

@@ -64,7 +64,7 @@ enum BriefPocketPlan {
         /// lands, under the plate's fade (#2845).
         var handOff: TimeInterval { handsOffAtLanding ? flightEnd : end }
 
-        /// When the play is over and its panel may go dormant.
+        /// When the play is over and its panel leaves the screen.
         var end: TimeInterval {
             max(liftBegin + BriefPocketPlan.fadeOut, flightEnd + plateFade)
         }
