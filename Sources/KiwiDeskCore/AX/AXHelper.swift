@@ -10,14 +10,10 @@ private func _AXUIElementGetWindow(
 
 /// Synchronous helpers around the public Accessibility API.
 public enum AXHelper {
-    /// Whether the process has Accessibility permission.
-    public static func isTrusted(prompt: Bool = false) -> Bool {
-        guard prompt else { return AXIsProcessTrusted() }
-        // Literal value of kAXTrustedCheckOptionPrompt; the SDK
-        // global is not concurrency-safe under Swift 6.
-        let key = "AXTrustedCheckOptionPrompt"
-        let options = [key: true] as CFDictionary
-        return AXIsProcessTrustedWithOptions(options)
+    /// Whether the process may control every app; a per-app grant
+    /// is not enough (#3930).
+    public static func isTrusted() -> Bool {
+        AccessibilityAccess.current().allowsManaging
     }
 
     /// The AX element representing an application.

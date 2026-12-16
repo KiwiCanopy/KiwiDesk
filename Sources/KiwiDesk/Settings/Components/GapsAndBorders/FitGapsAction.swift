@@ -203,8 +203,8 @@ struct FitGapsAction: View {
             // that won't carry it (#516).
             return L(
                 "border.fit_gaps.updated_paused",
-                "Draft updated — gaps persist once "
-                    + "Accessibility is on and you save the "
+                "Draft updated — gaps persist once you allow "
+                    + "KiwiDesk to manage windows and save the "
                     + "profile."
             )
         case .updateActiveProfile, .saveLua:

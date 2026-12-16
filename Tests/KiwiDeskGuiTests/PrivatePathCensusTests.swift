@@ -28,7 +28,11 @@ struct PrivatePathCensusTests {
     private static let exempt: [String: String] = [
         "objc_msgSend":
             "the ObjC runtime's dispatch, public; the bridge's "
-            + "operations it sends are probed by class"
+            + "operations it sends are probed by class",
+        "kAXTrustedCheckOptionTargetBundleIdentifier":
+            "a public 27.3 constant, with its value as fallback",
+        "kAXTrustedCheckTargetAllApplications":
+            "a public 27.3 constant, with its value as fallback",
     ]
 
     /// The C symbols the read-only run calls (or reads a past
@@ -61,6 +65,7 @@ struct PrivatePathCensusTests {
             + #"\(\s*"([^"]+)"\s*,\s*as:"#,
         #"\bdlsym\(\s*[^"()]*(?:\([^()]*\))?\s*,\s*"([^"]+)"\s*\)"#,
         #"\bprivateSelector\s*=\s*"([^"]+)""#,
+        #"\bPublicConstant\(\s*"([^"]+)"\s*,\s*fallback:"#,
     ]
     private static let operationPattern = #"=\s*"([A-Za-z]+Operation)""#
 

@@ -23,8 +23,9 @@ Facts that matter when assessing KiwiDesk's attack surface:
 - KiwiDesk runs entirely in **user-space** and never asks you
   to disable System Integrity Protection.
 - The only required permission is **Accessibility** (to move
-  and resize windows). KiwiDesk never requests Input
-  Monitoring; global hotkeys use the Carbon API. Its one
+  and resize windows), which macOS 27.3 and later grants under
+  **System & App Protection Override**. KiwiDesk never requests
+  Input Monitoring; global hotkeys use the Carbon API. Its one
   keyboard event tap runs on Accessibility alone and notes
   when a key was last pressed, never which one; a sided
   shortcut, a modifier tap or a key sequence, once bound, is

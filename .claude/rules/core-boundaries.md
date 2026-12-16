@@ -260,3 +260,9 @@ itself when an eighth is added.
   `orderOut`); `OverlayPanelReleaseTests` the behaviour for the
   shelf and the sticky mark. The deinit is the backstop, not the
   graceful path: a retire or a fade still hides first.
+- **Read the Accessibility grant through `AccessibilityAccess`**,
+  never `AXIsProcessTrusted` (#3930): macOS 27.3 can allow some
+  apps only, and the plain call answers true for that (measured
+  2026-12-15). Management needs `allowsManaging`, full access
+  alone (`AccessibilityAccessWiringTests` ▸ `oneReader`,
+  `liveReads`).

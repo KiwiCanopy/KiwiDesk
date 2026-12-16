@@ -637,6 +637,16 @@ writing every surface; the argument is
 `docs/design-decisions.md` ▸ Granting Accessibility is not a
 request to tile.
 
+**Granted means full access** (#3930). macOS 27.3 can allow some
+apps only: treat `.someApps` as no permission
+(`AccessibilityAccessWiringTests` ▸ `transitions`), and switch
+words about the grant on `GrantRoute.of(_:offersPerApp:)`
+(`GrantRouteTests`); `offersPerApp` alone decides only between
+opening the pane and showing the steps. Reading the grant is
+[core-boundaries.md](core-boundaries.md)'s; the argument is
+`docs/design-decisions.md` ▸ Access to some apps counts as no
+access.
+
 ## A window that must clear the bars derives its level
 
 The bars render at `BarPanel.level`. **A window that must not be

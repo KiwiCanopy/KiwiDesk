@@ -155,7 +155,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
                 ),
                 tooltip: L(
                     "menu.status.warning.tooltip",
-                    "KiwiDesk needs Accessibility permission. "
+                    "KiwiDesk needs your permission. "
                         + "Window management is paused."
                 )
             )
