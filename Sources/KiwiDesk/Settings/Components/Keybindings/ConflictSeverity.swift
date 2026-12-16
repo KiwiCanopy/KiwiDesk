@@ -84,7 +84,8 @@ enum ConflictSeverity: Equatable {
                 return .shadowsApps(shortcut)
             }
             let off = disabled.contains(shortcut)
-            // A leader has no Carbon fallback (#1871).
+            // A leader has no Carbon fallback (#1871), so macOS's
+            // shortcut alone answers.
             if tapRefused, !off, conflict.binding.isSequence {
                 return .dead(shortcut)
             }

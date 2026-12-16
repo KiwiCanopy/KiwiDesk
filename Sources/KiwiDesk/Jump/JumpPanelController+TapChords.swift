@@ -18,15 +18,17 @@ extension JumpPanelController {
         )
     }
 
-    /// The app strip's back key, where it is ⇧⌘⇥ (#3136).
-    func deliverBackChord() {
+    /// The app strip's back key, where it is ⇧⌘⇥ (#3136); held, it
+    /// steps on as ⇧⌥⇥ does.
+    func deliverBackChord(repeated: Bool) {
         guard let back = panel?.back() else { return }
-        deliver(back, characters: "\u{19}", on: .windows)
+        deliver(back, characters: "\u{19}", repeated: repeated, on: .windows)
     }
 
     private func deliver(
         _ chord: KeyCombo,
         characters: String,
+        repeated: Bool = false,
         on scope: JumpScope
     ) {
         guard isOpen, let panel, currentModel?.scope == scope,
@@ -41,7 +43,7 @@ extension JumpPanelController {
                 context: nil,
                 characters: characters,
                 charactersIgnoringModifiers: characters,
-                isARepeat: false,
+                isARepeat: repeated,
                 keyCode: UInt16(chord.keyCode)
             )
         else { return }

@@ -72,7 +72,7 @@ struct KiwiHubFollowWiringTests {
             in: gui
         )
         #expect(conformance.contains("scope()"))
-        #expect(conformance.contains("back()"))
+        #expect(conformance.contains("scope() == .windows ? back() : nil"))
         let reading = try source(
             "Sources/KiwiDeskCore/Events/EventLoop+RaiseStandDown.swift"
         )
@@ -106,7 +106,7 @@ struct KiwiHubFollowWiringTests {
         )
         #expect(hook.contains("deliverFollowChord()"))
         let back = try body(after: "core.keys.onKiwiHubBack =", in: app)
-        #expect(back.contains("deliverBackChord()"))
+        #expect(back.contains("deliverBackChord(repeated: $0)"))
         let gui = try source(
             "Sources/KiwiDesk/Jump/JumpPanelController+TapChords.swift"
         )
@@ -115,7 +115,14 @@ struct KiwiHubFollowWiringTests {
             in: gui
         )
         #expect(deliver.contains("modifiers: .control"))
+        let step = try body(
+            after: "func deliverBackChord(repeated: Bool)",
+            in: gui
+        )
+        #expect(step.contains("panel?.back()"))
+        #expect(step.contains("repeated: repeated, on: .windows"))
         let send = try body(after: "on scope: JumpScope\n    )", in: gui)
         #expect(send.contains("panel.sendEvent(event)"))
+        #expect(send.contains("isARepeat: repeated"))
     }
 }

@@ -18,10 +18,12 @@ struct RecorderMacOSChordTests {
         func start(
             _ recorder: ChordRecorder,
             sides: RecorderSides? = nil,
-            held: Bool = false
+            held: Bool = false,
+            hyper: Bool = false
         ) {
             recorder.commandHeld = { held }
             recorder.start(
+                hyper: hyper,
                 sides: sides,
                 taps: true,
                 macOSChords: { [weak self] in self?.hand = $0 },
@@ -71,6 +73,34 @@ struct RecorderMacOSChordTests {
         recorder.handle(.flagsChanged, keyCode: 55, flags: [])
         #expect(taker.recorded == (try combo("cmd+shift+tab")))
         #expect(taker.hand == nil)
+    }
+
+    /// Hyper counts as it was at the press, whichever key goes first.
+    @Test("a waiting chord keeps the Hyper key it was pressed with")
+    func hyperAtThePress() throws {
+        let hyper = ChordRecorder.hyperCode
+        for held in [true, false] {
+            let recorder = ChordRecorder()
+            defer { recorder.stop() }
+            let taker = Taker()
+            taker.start(recorder, held: true, hyper: true)
+            let hand = try #require(taker.hand)
+            let press = {
+                _ = recorder.handle(.keyDown, keyCode: hyper, flags: .command)
+            }
+            if held { press() }
+            hand(try combo("cmd+tab"))
+            if held {
+                recorder.handle(.keyUp, keyCode: hyper, flags: .command)
+            } else {
+                press()
+            }
+            recorder.handle(.flagsChanged, keyCode: 55, flags: [])
+            #expect(
+                taker.recorded
+                    == (try combo(held ? "hyper+cmd+tab" : "cmd+tab"))
+            )
+        }
     }
 
     @Test("its side is kept while sides are told apart, dropped else")
@@ -130,6 +160,37 @@ struct RecorderMacOSChordTests {
         #expect(heard.isEmpty)
         model.setRecorderArmed(false)
         #expect(!model.core.keys.recordsMacOSChords)
+    }
+
+    /// Every page with a recorder suspends the keys while it is
+    /// armed, and the closed window resumes them.
+    @Test("each recorder page holds the keys, and the window lets go")
+    func pagesHoldTheKeys() throws {
+        let settings = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk/Settings")
+        for page in [
+            "Sections/ShortcutsSection.swift",
+            "Components/Simple/SimpleShortcutCards.swift",
+            "Components/KiwiVision/KiwiVisionLensPage.swift",
+        ] {
+            let source = try SourceScan.strippedSource(
+                at: settings.appendingPathComponent(page)
+            )
+            #expect(
+                source.contains("coordinator.holdHotkeys(of: model)"),
+                "\(page)"
+            )
+        }
+        let window = try SourceScan.strippedSource(
+            at: settings.appendingPathComponent(
+                "SettingsWindowController.swift"
+            )
+        )
+        let close = try #require(
+            window.components(separatedBy: "func windowWillClose(").last?
+                .components(separatedBy: "\n    }").first
+        )
+        #expect(close.contains("model.setRecorderArmed(false)"))
     }
 
     /// The one recorder of key chords asks for them; the view's

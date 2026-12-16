@@ -16076,7 +16076,10 @@ either-side twin, stays the tap's.
 
 Two presses follow the row. KiwiHub's back key is the opener's chord
 with ⇧, and macOS would answer ⇧⌘⇥ before the panel, so the tap takes
-it while the Windows side is key. And the recorder hears a press
+it while the Windows side is key, and its repeats step on as ⇧⌥⇥'s
+do. The opener steps once per press on either chord: Carbon never
+repeats a hotkey, and ⌘⇥ follows ⌥⇥ rather than macOS's switcher,
+which steps on while ⇥ is held. And the recorder hears a press
 through the app's own event monitor, which hears neither ⌘⇥ nor
 ⌘Space (measured the same day, with another chord heard as the
 control), so while a shortcut is being recorded the tap hands it

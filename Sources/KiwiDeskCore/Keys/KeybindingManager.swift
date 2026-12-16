@@ -16,7 +16,7 @@ public final class KeybindingManager {
     /// The tap took ⌃↩ for the Desktop overview's follow (#3761).
     public var onKiwiHubFollow: @MainActor () -> Void = {}
     /// The tap took the app strip's back key from macOS (#3136).
-    public var onKiwiHubBack: @MainActor () -> Void = {}
+    public var onKiwiHubBack: @MainActor (_ repeated: Bool) -> Void = { _ in }
     var macOSChords = MacOSChordState()
 
     public private(set) var currentLayer = defaultLayer

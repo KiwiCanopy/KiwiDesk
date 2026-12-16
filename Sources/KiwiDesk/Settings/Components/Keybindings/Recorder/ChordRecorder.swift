@@ -54,18 +54,18 @@ final class ChordRecorder {
     /// Takes and lets go of the chords macOS answers first (#3136).
     private var takeMacOSChords: TakeMacOSChords = { _ in }
     /// A chord the keyboard tap took, until ⌘ is let go (#3136).
-    var waitingChord: KeyCombo?
+    var waitingChord: String?
     var commandHeld: () -> Bool = {
         NSEvent.modifierFlags.contains(.command)
     }
-    private var suppressedKeyUps: Set<UInt16> = []
+    var suppressedKeyUps: Set<UInt16> = []
     private(set) var mode = Mode.combo
     /// `.modifiers` mode: the largest set held so far.
     private var heldMost: ScrollChord = []
     /// `.combo` and `.modifiers` mode: whether F18 is the Hyper
     /// key, and held.
     private var hyperOn = false
-    private var hyperHeld = false
+    private(set) var hyperHeld = false
     /// `.combo` mode: what a press keeps of a side, nil for none.
     private(set) var sides: RecorderSides?
     /// `.combo` mode with taps on: the one tap rule (#1872), and
@@ -232,7 +232,7 @@ final class ChordRecorder {
                     _ = modifiersChanged(flags)
                     return swallow
                 }
-                onPreview(previewSymbols(flags))
+                if waitingChord == nil { onPreview(previewSymbols(flags)) }
             }
             return consumeSuppressedKeyUp(keyCode)
         case .flagsChanged:

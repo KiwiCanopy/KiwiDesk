@@ -167,6 +167,20 @@ struct MacOSChordTests {
         )
     }
 
+    /// Only the rowless stamp's refusal asks again for a row: the
+    /// tap that row gets clears it.
+    @Test("a tap granted to a row ends an earlier refusal")
+    func grantEndsTheRefusal() throws {
+        let rig = MacOSChordRig()
+        rig.grant = false
+        rig.manager.bind(try combo("alt+tab"), ref: 1)
+        #expect(rig.manager.tapIsRefused)
+        rig.grant = true
+        rig.manager.bind(try combo("cmd+tab"), ref: 2)
+        #expect(rig.taken == [MacOSChords.switcher])
+        #expect(!rig.manager.tapIsRefused)
+    }
+
     /// A Carbon row on ⌘Space works while Spotlight's shortcut is
     /// off, in a password field too, so it stays one until then.
     @Test("⌘Space follows Spotlight's own shortcut while KiwiDesk runs")
@@ -190,6 +204,13 @@ struct MacOSChordTests {
         rig.manager.recheckSpotlight()
         #expect(rig.taken == [MacOSChords.switcher])
         #expect(rig.registrar.live.count == 1)
+        // Moved to another chord, it no longer answers ⌘Space.
+        rig.spotlight = SymbolicHotkeyEntry(
+            enabled: true,
+            combo: try combo("alt+space")
+        )
+        rig.manager.recheckSpotlight()
+        #expect(rig.taken == [MacOSChords.switcher])
         // KiwiHub's back key re-arms the tap alone: a change since
         // the last arming still moves the row's Carbon half.
         rig.spotlight = nil

@@ -9283,7 +9283,8 @@ fires once per press.
 
 :::unreleased
 A shortcut KiwiDesk takes from macOS — **⌘⇥**, **⇧⌘⇥** or
-**⌘Space** — fires once per press too.
+**⌘Space** — fires once per press too. KiwiHub's own back key steps
+on while held, **⇧⌘⇥** included.
 :::
 
 A limit (#933/#1055) ends the run; scrolling's wordless out-of-screen

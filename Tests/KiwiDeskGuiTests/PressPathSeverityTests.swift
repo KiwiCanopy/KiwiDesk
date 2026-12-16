@@ -1,7 +1,7 @@
-import KiwiDeskCore
 import Testing
 
 @testable import KiwiDesk
+@testable import KiwiDeskCore
 
 /// One rule for a row on a macOS shortcut, whichever door hears its
 /// press (#3311): `SystemShortcut.answer(on:)`, read by a
@@ -204,6 +204,7 @@ struct PressPathSeverityTests {
     @Test("a lost grant reaches the rows' reading and the banner")
     @MainActor
     func lostGrantReachesTheReading() throws {
+        LocalizationManager.shared.select("en")
         let model = makeTestModel()
         model.config.layers[0].bindings = [row("command+tab")]
         #expect(!model.systemShortcutState().tapRefused)
@@ -217,5 +218,28 @@ struct PressPathSeverityTests {
         let lost = try #require(model.keybindingWarning)
         #expect(held != lost)
         #expect(lost.contains("macOS answers it first"))
+        // Two conflicts: each names its own in the list.
+        model.config.layers[0].bindings = [
+            row("command+tab"), row("command+space"),
+        ]
+        model.warnIfAnyConflict()
+        let both = try #require(model.keybindingWarning)
+        model.coreHold = .running
+        model.warnIfAnyConflict()
+        #expect(model.keybindingWarning != both)
+    }
+
+    /// Refused with management running, as an older macOS may.
+    @Test("a tap macOS refused reaches the rows' reading")
+    @MainActor
+    func refusalReachesTheReading() throws {
+        let model = makeTestModel()
+        model.coreHold = .running
+        #expect(!model.systemShortcutState().tapRefused)
+        model.core.keys.makeKeyboardTap = { _, _, _ in nil }
+        model.core.keys.retryKeyboardTap()
+        model.core.keys.bind(MacOSChords.switcher, ref: 1)
+        #expect(model.core.keys.tapIsRefused)
+        #expect(model.systemShortcutState().tapRefused)
     }
 }

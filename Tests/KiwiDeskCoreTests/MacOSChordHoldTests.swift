@@ -2,6 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 import Foundation
 import Testing
+import os
 
 @testable import KiwiDeskCore
 
@@ -19,8 +20,8 @@ struct MacOSChordHoldTests {
     @Test("KiwiHub's back key is taken while it shows, and only ⇧⌘⇥")
     func backKey() throws {
         let rig = MacOSChordRig()
-        var heard = 0
-        rig.manager.onKiwiHubBack = { heard += 1 }
+        var heard: [Bool] = []
+        rig.manager.onKiwiHubBack = { heard.append($0) }
         rig.manager.bind(try combo("cmd+tab"), ref: 1)
         let opener = try #require(rig.rows.first?.id)
         rig.manager.takeBackChord(try combo("alt+shift+tab"))
@@ -30,11 +31,56 @@ struct MacOSChordHoldTests {
         // A press already on its way to the main actor still counts.
         #expect(rig.rows.contains { $0.id == opener })
         rig.manager.tapFire(KeyboardTap.kiwiHubBackID)
-        #expect(heard == 1)
+        rig.manager.tapFire(KeyboardTap.kiwiHubBackRepeatID)
+        #expect(heard == [false, true])
         rig.manager.takeBackChord(nil)
         #expect(rig.taken == [MacOSChords.switcher])
         rig.manager.tapFire(KeyboardTap.kiwiHubBackID)
-        #expect(heard == 1)
+        rig.manager.tapFire(KeyboardTap.kiwiHubBackRepeatID)
+        #expect(heard.count == 2)
+    }
+
+    /// Held, ⇧⌘⇥ steps on as ⇧⌥⇥ does in the panel; the opener
+    /// keeps Carbon's one step per press.
+    @Test("only the back key's repeats fire, and every one is taken")
+    func backKeyRepeats() throws {
+        let rig = MacOSChordRig()
+        rig.manager.bind(try combo("cmd+tab"), ref: 1)
+        rig.manager.takeBackChord(MacOSChords.switcherBack)
+        let opener = try #require(
+            rig.rows.first { $0.id != KeyboardTap.kiwiHubBackID }?.id
+        )
+        let fired = OSAllocatedUnfairLock<[UInt32]>(initialState: [])
+        let tap = KeyboardTap.unstarted(
+            consumers: [.sides],
+            fire: { id in fired.withLock { $0.append(id) } },
+            clock: { 0 },
+            scheduleLapse: { _, _ in }
+        )
+        tap.setRows(KeyboardTapRows(sides: rig.rows))
+        for flags in [CGEventFlags.maskCommand, [.maskCommand, .maskShift]] {
+            for repeated in [false, true] {
+                let press = try #require(
+                    CGEvent(
+                        keyboardEventSource: nil,
+                        virtualKey: CGKeyCode(kVK_Tab),
+                        keyDown: true
+                    )
+                )
+                press.flags = flags
+                press.setIntegerValueField(
+                    .keyboardEventAutorepeat,
+                    value: repeated ? 1 : 0
+                )
+                #expect(tap.handledForTesting(.keyDown, press))
+            }
+        }
+        #expect(
+            fired.withLock { $0 } == [
+                opener, KeyboardTap.kiwiHubBackID,
+                KeyboardTap.kiwiHubBackRepeatID,
+            ]
+        )
     }
 
     /// New rows close the tap's open sequence without a decision.
@@ -89,6 +135,32 @@ struct MacOSChordHoldTests {
         rig.manager.takeBackChord(MacOSChords.switcherBack)
         #expect(rig.rows.count == 1)
         #expect(!rig.rows.contains { $0.id == KeyboardTap.kiwiHubBackID })
+    }
+
+    /// Sides told apart, a sided row wins its side alone, so KiwiHub
+    /// keeps the other; off, the row answers both.
+    @Test("a sided ⇧⌘⇥ leaves KiwiHub its other side")
+    func sidedBindingSharesTheBackKey() throws {
+        for sides in [true, false] {
+            let rig = MacOSChordRig()
+            rig.manager.modifierSides = sides
+            rig.manager.bind(try combo("rcmd+shift+tab"), ref: 1)
+            rig.manager.takeBackChord(MacOSChords.switcherBack)
+            #expect(
+                rig.rows.contains { $0.id == KeyboardTap.kiwiHubBackID }
+                    == sides
+            )
+        }
+    }
+
+    @Test("a suspended manager leaves the back key to macOS")
+    func suspendedLeavesTheBackKey() {
+        let rig = MacOSChordRig()
+        rig.manager.suspend()
+        rig.manager.takeBackChord(MacOSChords.switcherBack)
+        #expect(rig.rows.isEmpty)
+        rig.manager.resume()
+        #expect(rig.taken == [MacOSChords.switcherBack])
     }
 
     @Test("the key window's back key reaches the manager")
@@ -146,6 +218,23 @@ struct MacOSChordHoldTests {
         #expect(rig.rows.isEmpty)
         rig.manager.tapFire(row.id)
         #expect(heard.count == 1)
+    }
+
+    @Test("a stop takes them from an open recorder too")
+    func stopEndsTheRecorder() {
+        let rig = MacOSChordRig()
+        rig.manager.suspend()
+        rig.manager.recordMacOSChords { _ in }
+        rig.manager.yieldMacOSChords()
+        #expect(rig.rows.isEmpty)
+    }
+
+    @Test("a recorder asking while nothing is suspended drops no row")
+    func liveRowsSurvive() throws {
+        let rig = MacOSChordRig()
+        rig.manager.bind(try combo("cmd+tab"), ref: 1)
+        rig.manager.recordMacOSChords { _ in }
+        #expect(rig.taken == [MacOSChords.switcher])
     }
 
     @Test("resuming ends it without the recorder letting go")

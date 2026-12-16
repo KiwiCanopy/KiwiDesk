@@ -101,6 +101,7 @@ extension KeybindingManager {
             sideTapStatus = rowConsumers.isEmpty ? .off : .refused
             return rowConsumers.isEmpty
         }
+        tapRefusal = nil
         keyboardTap.setRows(rows)
         sideTapStatus = rowConsumers.isEmpty ? .off : .running
         return true
@@ -199,8 +200,9 @@ extension KeybindingManager {
             if modifierTapHold.takesFollowChord { onKiwiHubFollow() }
             return
         }
-        if id == KeyboardTap.kiwiHubBackID {
-            if macOSChords.back != nil { onKiwiHubBack() }
+        let repeated = id == KeyboardTap.kiwiHubBackRepeatID
+        if repeated || id == KeyboardTap.kiwiHubBackID {
+            if macOSChords.back != nil { onKiwiHubBack(repeated) }
             return
         }
         if let chord = macOSChords.recording[id] {
