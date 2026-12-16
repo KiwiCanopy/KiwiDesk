@@ -71,8 +71,13 @@ extension KiwiCore {
         toDesktop native: SkyLight.SpaceID,
         follow: Bool
     ) -> AwayMoveRefusal? {
-        if let tracked = state.windows[window] {
-            return trackedMoveRefusal(tracked, toDesktop: native)
+        if state.windows[window] != nil {
+            let snapshot = desktopMemory.readDesktops()
+            guard canMoveToDesktops,
+                movesByDesktopVerb(window, to: native, in: snapshot),
+                desktopMoveVerdict(window) == .severalWindows
+            else { return nil }
+            return .severalWindows
         }
         guard state.awayWindows[window] != nil else { return nil }
         guard canMoveToDesktops else { return .noDesktopBridge }
@@ -86,23 +91,6 @@ extension KiwiCore {
             return refusal
         }
         return awayLateRefusal(away, naming: true)
-    }
-
-    /// A tracked window's app-wide refusal, where the overview sends
-    /// it through the Desktop move at all (`overviewMove`).
-    private func trackedMoveRefusal(
-        _ window: ManagedWindow,
-        toDesktop native: SkyLight.SpaceID
-    ) -> AwayMoveRefusal? {
-        let snapshot = desktopMemory.readDesktops()
-        guard canMoveToDesktops,
-            !Self.isShown(native, in: snapshot),
-            !holdsLive(native, in: snapshot),
-            state.pocketPhase(of: window.id) == nil,
-            !window.isFullscreen,
-            moveTakesOtherWindows(window.id, pid: window.pid)
-        else { return nil }
-        return .severalWindows
     }
 
     /// The half after the Space parse: a sticky window refuses a

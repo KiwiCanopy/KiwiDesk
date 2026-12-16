@@ -364,7 +364,7 @@
   "colors.unfocused_off.xref": "„%1$@“ wird nicht gezeichnet, solange „%2$@“ aus ist — aktiviere es unter %3$@.",
   "colors.window_marks.caption": "Der Rahmen um nicht fokussierte Fenster und die Markierungen auf Sticky-Fenstern und schwebenden Fenstern.",
   "colors.window_marks.title": "Fenstermarkierungen",
-  "common.desktop_move.single_window_apps": "Nur Apps mit einem einzigen Fenster können auf einen anderen Schreibtisch verschoben werden",
+  "common.desktop_move.single_window_apps": "Nur Apps mit einem einzigen Fenster können den Schreibtisch wechseln",
   "common.done": "Fertig",
   "common.error.write_failed": "KiwiDesk konnte „%1$@“ nicht schreiben. Versuche einen anderen Ort, zum Beispiel deinen Schreibtisch.",
   "common.guide_hint": "Mehr rausholen? Lies %1$@.",

@@ -48,10 +48,11 @@ editing here:
   carve-out, which is not a loophole: where macOS exposes a
   capability ONLY through the private surface, there is no
   fallback to write, and the code **refuses** rather than
-  synthesizing a substitute (the Desktop moves refuse when
-  `canDriveDesktops` is false). Absent is allowed; faked is not.
-  The one ruled exception is the Desktop switch's press of macOS's
-  own shortcut (#3931, below); a second is a ruling of its own.
+  synthesizing a substitute (a Desktop move refuses when
+  `canMoveToDesktops` is false). Absent is allowed; faked is not.
+  The ruled exceptions are below: the Desktop switch's press of
+  macOS's own shortcut (#3931) and the move of an app's one window
+  (#3943); a further one is a ruling of its own.
   `docs/design-decisions.md` ▸ *The
   window-management bridge is not a SIP escape hatch* argues
   which private surfaces may be adopted at all.
@@ -139,12 +140,14 @@ Every one of the following binds whoever touches them:
   2026-12-16).** `SLSProcessAssignToSpace` takes every window of the
   process (measured 2026-12-16, macOS 27.3), so ask
   `moveTakesOtherWindows` before `sendToDesktop` and refuse a busy
-  app (`DesktopAppMoveTests` ▸ `secondWindowRefuses`). Follow each
+  app (`DesktopAppMoveTests` ▸ `secondWindowRefuses`; its callers
+  are `DesktopAppMoveSeamTests`'s). Follow each
   assignment with one to Space 0, or the app's later windows open on
   the Desktop it was sent to (`DesktopAppMoveTests` ▸
-  `movesAndReleases`). Its status says nothing about a window having
-  moved. Never send KiwiDesk's own process, whose bars would go
-  along. Keep it pinned unavailable in both `makeTestCore` twins.
+  `movesAndReleases`). Never read its status as proof that a window
+  moved (measured 2026-12-16). Never send KiwiDesk's own process,
+  whose bars would go along (`DesktopAppMoveTests` ▸
+  `strangersDoNotCount`). Keep it pinned unavailable in both `makeTestCore` twins.
 - **Performed is not applied.** An asynchronous operation
   returns void; a synchronous one returns a result object even
   when the WindowServer silently declined — edge reservation

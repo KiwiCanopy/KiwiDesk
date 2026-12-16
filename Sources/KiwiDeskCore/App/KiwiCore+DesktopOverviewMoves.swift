@@ -21,15 +21,7 @@ extension KiwiCore {
         let snapshot = desktopMemory.readDesktops()
         let id = JSONValue.number(Double(window.raw))
         let target = JSONValue.string(space.raw)
-        let away =
-            state.windows[window] == nil
-            && state.awayWindows[window] != nil
-        // A Desktop the live Spaces hold behind a full-screen Space
-        // takes its live windows as a shown one does (#3486).
-        if !away,
-            Self.isShown(native, in: snapshot)
-                || holdsLive(native, in: snapshot)
-        {
+        guard movesByDesktopVerb(window, to: native, in: snapshot) else {
             let verb = follow ? "move_to_space_and_follow" : "move_to_space"
             return overviewSend(verb, [target, id])
         }
@@ -37,6 +29,23 @@ extension KiwiCore {
         let verb =
             follow ? "move_to_desktop_and_follow" : "move_to_desktop"
         return overviewSend(verb, [.number(Double(number)), target, id])
+    }
+
+    /// Whether a Space on the Desktop `native` is reached by
+    /// `move_to_desktop`; `move_to_space` names only windows a screen
+    /// shows. A Desktop the live Spaces hold behind a full-screen
+    /// Space takes its live windows as a shown one does (#3486).
+    func movesByDesktopVerb(
+        _ window: WindowID,
+        to native: SkyLight.SpaceID,
+        in snapshot: DesktopSnapshot
+    ) -> Bool {
+        let away =
+            state.windows[window] == nil
+            && state.awayWindows[window] != nil
+        return away
+            || !(Self.isShown(native, in: snapshot)
+                || holdsLive(native, in: snapshot))
     }
 
     /// Moves `window` to the Desktop `native`, into no named Space.

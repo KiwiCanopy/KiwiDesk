@@ -236,7 +236,7 @@ extension KiwiCore {
     /// `isCurrent` the follow's `switchDesktop` stands down
     /// without switching, so nothing would reflow the
     /// destination screen until an unrelated structural event.
-    /// The no-follow reap retiles too, 400 ms later; retiling
+    /// The no-follow reap retiles too, a beat later; retiling
     /// here as well places the window at once, which is the
     /// visible half of #1010 (the beat where it sits untiled).
     ///
@@ -322,7 +322,7 @@ extension KiwiCore {
         desktopMemory.moveReapPIDs.insert(pid)
         deferred.schedule(
             .desktopMoveReap,
-            after: .milliseconds(400)
+            after: moveReapDelay
         ) { [weak self] in
             guard let self else { return }
             let pids = self.desktopMemory.moveReapPIDs

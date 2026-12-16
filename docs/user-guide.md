@@ -1454,8 +1454,8 @@ Desktops: `focus_desktop(n)`, `move_to_desktop(n)` and
 `move_to_desktop_and_follow(n)` ([Lua
 reference](lua-reference.md#focus_desktop)). Where it is absent,
 or refuses KiwiDesk as on [macOS 27.3](accepted-limitations.md),
-the two moves do nothing and log why; KiwiDesk never asks you to
-turn SIP off.
+the two moves can refuse a window and log why; KiwiDesk never asks
+you to turn SIP off.
 
 :::unreleased
 There `focus_desktop(n)` still switches: KiwiDesk presses macOS's

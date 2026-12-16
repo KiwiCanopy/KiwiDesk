@@ -75,6 +75,7 @@ func pinDesktopReads(_ core: KiwiCore) {
     core.desktopMemory.keyPress.isAvailable = { false }
     // And a whole app's move (#3943), which a fixture pid could name.
     core.desktopMemory.appMove.isAvailable = { false }
+    core.desktopMemory.appMove.listed = { _ in [] }
     core.desktopMemory.keyPress.readOwed = { [] }
     core.desktopMemory.keyPress.writeOwed = { _ in }
     // A look's picture set (#3478) is a write macOS keeps.

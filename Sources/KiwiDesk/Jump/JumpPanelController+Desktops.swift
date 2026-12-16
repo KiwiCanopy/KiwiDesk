@@ -37,7 +37,7 @@ extension JumpPanelController {
         in overview: DesktopOverview,
         model: JumpModel
     ) {
-        if let refusal = refusal(of: action) {
+        if let refusal = refusal(of: action, in: overview) {
             model.refuseDesktops(refusal)
             return
         }
@@ -93,7 +93,10 @@ extension JumpPanelController {
     }
 
     /// What Core refuses for `action` now, in the panel's words.
-    private func refusal(of action: DesktopsAction) -> String? {
+    private func refusal(
+        of action: DesktopsAction,
+        in overview: DesktopOverview
+    ) -> String? {
         // The panel's area, as the pick below reads it.
         let hub = hubArea
         switch action {
@@ -103,33 +106,56 @@ extension JumpPanelController {
         case .swapWindowHere(let id):
             return core.swapRefusal(.window(id), on: hub)
                 .map(JumpRowText.refusal)
-        case .jumpDesktop(let desktop), .moveYoursToDesktop(let desktop):
+        case .jumpDesktop(let desktop):
             return desktop.number == nil
                 ? DesktopsText.refusal(.unreachable) : nil
+        case .moveYoursToDesktop(let desktop):
+            guard desktop.number != nil else {
+                return DesktopsText.refusal(.unreachable)
+            }
+            return moveRefusal(overview.yours, to: desktop, follow: false)
         // A hidden Desktop's Space is reached by its last-focused
         // window, which needs no number.
         case .jump(let target):
             return !target.desktop.isShown && target.desktop.number == nil
                 && target.lastFocused == nil
                 ? DesktopsText.refusal(.unreachable) : nil
-        case .moveYours(let target, _):
-            return !target.desktop.isShown && target.desktop.number == nil
-                ? DesktopsText.refusal(.unreachable) : nil
+        case .moveYours(let target, let follow):
+            if !target.desktop.isShown, target.desktop.number == nil {
+                return DesktopsText.refusal(.unreachable)
+            }
+            return moveRefusal(
+                overview.yours,
+                to: target.desktop,
+                follow: follow
+            )
         case .drop(let ids, let target, let follow):
             if !target.desktop.isShown, target.desktop.number == nil {
                 return DesktopsText.refusal(.unreachable)
             }
             // A follow's window is asked before the switch, so its
             // refusal stays in the panel (#3171).
-            guard follow, let first = ids.first else { return nil }
-            return core.awayMoveRefusal(
-                first,
-                toDesktop: target.desktop.native,
-                follow: true
-            ).map(DesktopsText.awayRefusal)
+            guard follow else { return nil }
+            return moveRefusal(ids.first, to: target.desktop, follow: true)
         case .jumpWindow:
             return nil
         }
+    }
+
+    /// Core's reason against moving one window, asked while the panel
+    /// is still there to show it (#3943).
+    private func moveRefusal(
+        _ window: WindowID?,
+        to desktop: DesktopOverview.Desktop,
+        follow: Bool
+    ) -> String? {
+        window.flatMap {
+            core.awayMoveRefusal(
+                $0,
+                toDesktop: desktop.native,
+                follow: follow
+            )
+        }.map(DesktopsText.awayRefusal)
     }
 
     /// The app a pick leaves in front, where it names a window.
@@ -176,13 +202,6 @@ extension JumpPanelController {
             core.overviewJump(toDesktop: desktop.native)
         case .moveYoursToDesktop(let desktop):
             guard let yours = overview.yours else { return [] }
-            if let reason = core.awayMoveRefusal(
-                yours,
-                toDesktop: desktop.native,
-                follow: false
-            ) {
-                return [Failure(id: yours, reason: reason)]
-            }
             let moved = core.overviewMove(yours, toDesktop: desktop.native)
             return moved ? [] : [Failure(id: yours, reason: nil)]
         case .jumpWindow(let id):

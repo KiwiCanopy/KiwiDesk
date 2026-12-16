@@ -24,6 +24,9 @@ struct ShadowWindows {
     /// (device, 2026-09-30).
     private(set) var firstSeen: [pid_t: [WindowID: ContinuousClock.Instant]] =
         [:]
+    /// Per process: every window judged a shadow, kept past its host
+    /// leaving the list, as it does on another Desktop (#3943).
+    private var everJudged: [pid_t: Set<WindowID>] = [:]
     /// The wait is a launch's: only a process that shows nothing
     /// tracked yet pays it, so a decoration-less window opened
     /// beside another of its app tiles at once.
@@ -47,6 +50,11 @@ struct ShadowWindows {
         hosts[pid]?[id] != nil || firstSeen[pid]?[id] != nil
     }
 
+    /// Whether the window was last judged a shadow.
+    func judged(_ id: WindowID, pid: pid_t) -> Bool {
+        everJudged[pid]?.contains(id) == true
+    }
+
     /// A verdict ends the wait: only readings with none in
     /// between count toward `hostWait`.
     mutating func endWait(_ id: WindowID, pid: pid_t) {
@@ -55,12 +63,14 @@ struct ShadowWindows {
 
     /// A window with content is nobody's shadow.
     mutating func clear(_ id: WindowID, pid: pid_t) {
+        everJudged[pid]?.remove(id)
         hosts[pid]?[id] = nil
         firstSeen[pid]?[id] = nil
     }
 
     mutating func record(_ id: WindowID, host: WindowID, pid: pid_t) {
         hosts[pid, default: [:]][id] = host
+        everJudged[pid, default: []].insert(id)
         firstSeen[pid]?[id] = nil
     }
 
@@ -74,11 +84,13 @@ struct ShadowWindows {
 
     mutating func forget(pid: pid_t) {
         hosts[pid] = nil
+        everJudged[pid] = nil
         firstSeen[pid] = nil
     }
 
     mutating func forgetAll() {
         hosts = [:]
+        everJudged = [:]
         firstSeen = [:]
     }
 }

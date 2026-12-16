@@ -32,44 +32,53 @@ extension KiwiCore {
         return desktopMemory.appMove.move(pid, to: space)
     }
 
+    /// How long a moved window may still be listed where it was.
+    var moveReapDelay: Duration {
+        canDriveDesktops ? .milliseconds(400) : AppDesktopMove.settle
+    }
+
     /// Whether the route `window` would take moves other windows too.
     func moveTakesOtherWindows(_ window: WindowID, pid: pid_t) -> Bool {
         !canDriveDesktops && appHasOtherWindows(pid, than: window)
     }
 
     /// Whether `pid` has a window besides `window`, on any Desktop,
-    /// minimized ones included. KiwiDesk itself always does: its bars
-    /// are windows. A window minimized on a hidden Desktop before
-    /// KiwiDesk started is missed, since the compositor lists it like
-    /// an app's background tabs.
+    /// minimized and hidden ones included. KiwiDesk itself always
+    /// does: its bars are windows. A window minimized on a hidden
+    /// Desktop before KiwiDesk started is missed, since the compositor
+    /// lists it like an app's background tabs.
     func appHasOtherWindows(_ pid: pid_t, than window: WindowID) -> Bool {
         if pid == ProcessInfo.processInfo.processIdentifier { return true }
-        let tracked = state.windows.all.contains {
-            $0.pid == pid && $0.id != window && !$0.isTransientOverlay
+        let shadows = eventLoop.shadows
+        func counts(_ id: WindowID) -> Bool {
+            id != window && state.windows[id]?.isPopup != true
+                && !shadows.judged(id, pid: pid)
         }
-        if tracked { return true }
-        // A ledger entry outlives its window until a census prunes it.
-        let away = state.awayWindows.values.contains {
-            $0.pid == pid && $0.id != window
-                && desktopMemory.readWindowSpace($0.id) != .gone
+        if state.windows.all.contains(where: {
+            $0.pid == pid && counts($0.id)
+        }) {
+            return true
         }
-        if away { return true }
-        let known = jump.knownWindows()
-        let minimized = state.minimizeOrder.contains {
-            $0.pid == pid && $0.id != window
-                && known?.contains($0.id) != false
+        // The ledger and the minimize record outlive their windows.
+        let recorded =
+            state.awayWindows.values.filter { $0.pid == pid }.map(\.id)
+            + state.minimizeOrder.filter { $0.pid == pid }.map(\.id)
+        if recorded.contains(where: {
+            counts($0) && desktopMemory.readWindowSpace($0) != .gone
+        }) {
+            return true
         }
-        if minimized { return true }
         let spaces = desktopMemory.readDesktops().spaces
         if let census = desktopMemory.readCensus(spaces),
             census.hosts.contains(where: { id, host in
-                host.pid == pid && id != window && host.isUp
+                host.pid == pid && counts(id) && host.isUp
                     && census.isAway(id)
             })
         {
             return true
         }
-        // Minimized here before KiwiDesk started.
-        return openOrFocus.census(pid).minimized.contains { $0 != window }
+        // Hidden with its app, or minimized here before KiwiDesk
+        // started: AX still lists it, and no record names it.
+        return desktopMemory.appMove.listed(pid).contains(where: counts)
     }
 }

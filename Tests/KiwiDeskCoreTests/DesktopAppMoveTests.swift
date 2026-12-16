@@ -43,6 +43,7 @@ struct DesktopAppMoveTests {
             calls.assigned.append("\(pid) \(space)")
             return true
         }
+        memory.appMove.listed = { [window] _ in [window] }
         memory.keyPress.isAvailable = { true }
         memory.keyPress.read = { _ in .init(isOn: true, key: 18, flags: 0) }
         memory.keyPress.post = { _ in
@@ -50,9 +51,6 @@ struct DesktopAppMoveTests {
             return true
         }
         memory.keyPress.after = { _, _ in }
-        core.openOrFocus.census = { _ in
-            KiwiCore.AppWindowCensus(visible: 1, minimized: [])
-        }
         core.onLog = { calls.log.append($0) }
         core.state.workspaces.ensureSpace("1")
         core.state.workspaces.activate("1")
@@ -69,7 +67,8 @@ struct DesktopAppMoveTests {
         _ core: KiwiCore,
         _ id: WindowID,
         pid: pid_t? = nil,
-        overlay: Bool = false
+        overlay: Bool = false,
+        titled: Bool? = nil
     ) {
         core.state.apply(
             .windowCreated(
@@ -77,7 +76,8 @@ struct DesktopAppMoveTests {
                     id: id,
                     pid: pid ?? self.pid,
                     appName: "App",
-                    isTransientOverlay: overlay
+                    isTransientOverlay: overlay,
+                    hasTitlebarButton: titled
                 )
             )
         )
@@ -161,7 +161,7 @@ struct DesktopAppMoveTests {
     }
 
     enum Second: CaseIterable {
-        case tracked, away, minimized, unknownAway, minimizedBeforeStart
+        case tracked, accessory, away, minimized, unknownAway, unrecorded
     }
 
     @Test("a second window anywhere refuses", arguments: Second.allCases)
@@ -170,6 +170,8 @@ struct DesktopAppMoveTests {
         defer { teardown() }
         switch second {
         case .tracked: track(core, other)
+        // A Dock-less app's window is an overlay with a title bar.
+        case .accessory: track(core, other, overlay: true, titled: true)
         case .away: park(core, other)
         case .minimized:
             track(core, other)
@@ -177,10 +179,10 @@ struct DesktopAppMoveTests {
             core.state.apply(.windowDestroyed(other, wasMinimized: true))
             #expect(core.state.windows[other] == nil)
         case .unknownAway: census(core, other, isUp: true)
-        case .minimizedBeforeStart:
-            let other = other
-            core.openOrFocus.census = { _ in
-                KiwiCore.AppWindowCensus(visible: 1, minimized: [other])
+        // Hidden with its app, or minimized before KiwiDesk started.
+        case .unrecorded:
+            core.desktopMemory.appMove.listed = { [window, other] _ in
+                [window, other]
             }
         }
         for follow in [false, true] {
@@ -199,17 +201,46 @@ struct DesktopAppMoveTests {
         #expect(core.state.windows[window] != nil)
     }
 
+    /// The slower route's reap must not read the window before it
+    /// left (#3943); the bridge keeps its own beat.
+    @Test("the no-follow reap waits for the route", arguments: [false, true])
+    func reapWaits(bridge: Bool) {
+        let (core, _) = makeCore(bridge: bridge)
+        defer { teardown() }
+        #expect(
+            core.moveReapDelay
+                == (bridge ? .milliseconds(400) : AppDesktopMove.settle)
+        )
+        #expect(AppDesktopMove.settle > .milliseconds(500))
+    }
+
     @Test("what is no window of the app does not refuse")
     func strangersDoNotCount() {
         let (core, _) = makeCore()
         defer { teardown() }
         track(core, WindowID(20), pid: 900_300)
-        track(core, WindowID(21), overlay: true)
+        let popup = WindowID(21)
+        track(core, popup, overlay: true, titled: false)
+        core.desktopMemory.appMove.listed = { [window] _ in
+            [window, popup]
+        }
         // Closed on its hidden Desktop, not pruned yet.
         park(core, other)
+        // Closed while minimized, which fires no event.
+        let closed = WindowID(23)
+        track(core, closed)
+        core.state.rememberMinimized(closed)
+        core.state.apply(.windowDestroyed(closed, wasMinimized: true))
         core.desktopMemory.readWindowSpace = { _ in .gone }
         // An app's background tabs are listed, never up.
         census(core, WindowID(22), isUp: false)
+        #expect(!core.appHasOtherWindows(pid, than: window))
+        // A shadow of it on another Desktop (#1785), its host gone
+        // from the list.
+        census(core, WindowID(24), isUp: true)
+        #expect(core.appHasOtherWindows(pid, than: window))
+        core.eventLoop.shadows.record(WindowID(24), host: window, pid: pid)
+        core.eventLoop.shadows.prune(pid: pid, listed: [])
         #expect(!core.appHasOtherWindows(pid, than: window))
         let own = ProcessInfo.processInfo.processIdentifier
         #expect(core.appHasOtherWindows(own, than: window))
