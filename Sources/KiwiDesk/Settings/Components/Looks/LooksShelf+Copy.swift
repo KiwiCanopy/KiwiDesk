@@ -56,19 +56,31 @@ extension LooksShelf {
             model.applyLook(copy)
         }
         if let note { AccessibilityNotification.Announcement(note).post() }
-        renameRequest = NameEditRequest(
+        copyRename = NameEditRequest(
             seed: copy.name,
             subject: copy.name,
             note: note
         )
     }
 
+    /// Scrolls to the new copy's tile, then opens its rename: a tile
+    /// outside the window is not built, and no popover opens on it.
+    func openCopyRename(_ proxy: ScrollViewProxy) async {
+        guard let request = copyRename else { return }
+        proxy.scrollTo(request.seed, anchor: .center)
+        try? await Task.sleep(for: .milliseconds(50))
+        guard !Task.isCancelled else { return }
+        renameRequest = request
+        copyRename = nil
+    }
+
     func copyMessage(for look: ShelfLook) -> String {
         L(
             "looks.wallpaper.copy_message",
             "Choose the wallpaper for a copy of “%1$@”. KiwiDesk saves "
-                + "the copy in My looks; the look itself stays as it is.",
-            look.name
+                + "the copy in %2$@; the look itself stays as it is.",
+            look.name,
+            L("looks.mine", "My looks")
         ) + " " + wallpaperReach
     }
 

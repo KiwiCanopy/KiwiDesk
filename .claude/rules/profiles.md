@@ -1411,7 +1411,12 @@ cleanup trashes a picture something still wears; nothing scans for
 a home left out, so that is review's. A picture KiwiDesk drew is
 told apart by its stored mark alone (`LookWallpaper.drawn`, #3925):
 a path that draws or extends one matches that case, never a user's
-picture (`LookDrawingConnectTests`). A
+picture (`LookDrawingConnectTests`). The mark stores a shipped
+look's name, so renaming a shipped look owes a `ConfigMigration`
+step reaching it in every home of the wallpaper, or its copies stop
+drawing in silence. Read a screen's picture through
+`KiwiCore.wallpaperName(_:on:)`, never a drawing's map by number,
+whose keys are slots. A
 user's pick goes through `ShelfLook.pick`, never `apply` beside
 it, or the credit Share and Save read goes stale
 (`LookOriginTests`, `LookOriginSaveTests`); a new pick door is

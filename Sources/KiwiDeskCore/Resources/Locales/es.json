@@ -1766,7 +1766,7 @@
   "looks.wallpaper.choose_button": "Elegir",
   "looks.wallpaper.choose_message": "Elige el fondo de pantalla para «%1$@».",
   "looks.wallpaper.copy.full_screen": "La pantalla %1$d muestra una app a pantalla completa, así que «%2$@» no tiene fondo de pantalla para ella.",
-  "looks.wallpaper.copy_message": "Elige el fondo de pantalla para una copia de «%1$@». KiwiDesk guarda la copia en Mis looks; el look original no cambia.",
+  "looks.wallpaper.copy_message": "Elige el fondo de pantalla para una copia de «%1$@». KiwiDesk guarda la copia en «%2$@»; el look original no cambia.",
   "looks.wallpaper.current.full_screen": "La pantalla %1$d muestra una app a pantalla completa, así que «%2$@» conserva lo que tenía para ella.",
   "looks.wallpaper.current.missing": "El fondo de pantalla de la pantalla %1$d ya no está en la ubicación que macOS tiene registrada. Usa «%2$@» en su lugar.",
   "looks.wallpaper.current.not_picture": "El fondo de pantalla de la pantalla %1$d no es un archivo de imagen, así que «%2$@» no guarda ninguno para ella.",

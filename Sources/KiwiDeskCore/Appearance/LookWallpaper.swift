@@ -11,7 +11,9 @@ public enum LookWallpaper: Sendable, Equatable, Codable {
     case all(String)
     case perScreen([Int: String])
     /// KiwiDesk's drawing of the shipped look `look`, at the size of
-    /// each screen it was drawn for; a screen of another shape gets
+    /// each screen it was drawn for. Its keys are slots, not screen
+    /// numbers: `KiwiCore.wallpaperName(_:on:)` picks by shape, so
+    /// never read one by number. A screen of another shape gets
     /// its own (`KiwiCore.drawMissingScreens`).
     case drawn(look: String, [Int: String])
 

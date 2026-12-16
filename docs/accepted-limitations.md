@@ -228,6 +228,15 @@ screen's current Desktop, and re-applying the picture on every
 Desktop visit would overwrite a picture set by hand for that Desktop
 ([#3478](https://github.com/KiwiCanopy/KiwiDesk/issues/3478)).
 
+:::unreleased
+A look wearing its own drawn background draws one for a screen you
+connect while KiwiDesk runs. A screen connected while KiwiDesk was
+closed keeps its wallpaper until you apply the look again or connect
+another screen: a launch sets no wallpaper, since it would overwrite
+one you changed by hand
+([#3925](https://github.com/KiwiCanopy/KiwiDesk/issues/3925)).
+:::
+
 Two screens of one model that macOS left unnumbered share a
 fingerprint, so a Screen pin made on either is stored under the
 lower of their two numbers, and a Space pinned to the second twin

@@ -18,7 +18,7 @@ struct LookWallpaperGuiTests {
         let pictures = LookPickerPictures(
             library: nil,
             maxPixels: 100,
-            screen: 2
+            pick: { $0.name(forScreen: 2) }
         )
         let look = ShelfLook(
             name: "Dusk",

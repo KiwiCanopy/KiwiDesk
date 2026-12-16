@@ -151,10 +151,11 @@ public typealias LookDrawer =
     @MainActor (String, TilingSettings, ScreenCanvas) -> CGImage?
 
 /// A look's picture's machine touches (#3478), in one home: the
-/// wallpaper reads and sets, whether a set is armed yet, and the
-/// Trash. Both `makeTestCore` twins pin `desk` to `refused` and
-/// `trash` to a plain delete, since a set outlives this process and
-/// a suite must never fill the developer's Trash.
+/// wallpaper reads and sets, whether a set is armed yet, the
+/// drawing under way and the screens seen (#3925), and the Trash.
+/// Both `makeTestCore` twins pin `desk` to `refused` and `trash` to
+/// a plain delete, since a set outlives this process and a suite
+/// must never fill the developer's Trash.
 @MainActor
 final class LookWallpaperSeams {
     var desk = WallpaperDesk.live
@@ -173,8 +174,9 @@ final class LookWallpaperSeams {
     var drawing: Task<Void, Never>?
     /// The worn drawing is gaining a screen, which is no wear.
     var extending = false
-    /// The displays of the last screen report; nil before the first.
-    var knownDisplays: Set<DisplayID>?
+    /// What tells each screen seen since launch from another;
+    /// nil before the first report.
+    var seenScreens: Set<String>?
     var trash: (URL) throws -> Void = {
         try FileManager.default.trashItem(at: $0, resultingItemURL: nil)
     }

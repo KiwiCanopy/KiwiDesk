@@ -39,9 +39,10 @@ extension KiwiCore {
     func drawMissingScreens() {
         lookWallpaperSeams.drawing?.cancel()
         lookWallpaperSeams.drawing = nil
-        guard let worn = tiler.settings.lookWallpaper,
-            case .drawn = worn
+        guard let live = tiler.settings.lookWallpaper,
+            case .drawn = live, !awaitsSync(live)
         else { return }
+        let worn = extended(live)
         let missing = connectedCanvases().filter {
             fitting(worn, canvas: $0.canvas, number: $0.number) == nil
         }
@@ -70,27 +71,72 @@ extension KiwiCore {
         }
     }
 
-    /// The screens now connected, against the last report: a screen
-    /// that just arrived gets the worn look's own drawing. One macOS
-    /// already gave a picture of this look keeps what macOS restores.
+    /// Compares the screens now connected with every one seen since
+    /// launch. A new one wears the drawing that fits it, or gets one;
+    /// one that comes back keeps what macOS restores, or a wallpaper
+    /// changed by hand would be lost.
     func drawForConnectedScreens() {
-        let seams = lookWallpaperSeams
-        let now = Set(state.workspaces.allDisplays.map(\.id))
-        let before = seams.knownDisplays
-        seams.knownDisplays = now
-        guard seams.armed, let before, !now.subtracting(before).isEmpty,
-            let worn = tiler.settings.lookWallpaper,
-            case .drawn(_, let map) = worn
-        else { return }
-        // A second screen of a shape it holds takes that picture.
-        let twins = connectedCanvases().compactMap { screen in
-            before.contains(screen.display) || map[screen.number] != nil
-                ? nil
-                : fitting(worn, canvas: screen.canvas, number: screen.number)
-                    .map { (screen.display, screen.number, $0.name) }
+        // One screen keeps its id through a new resolution and its
+        // fingerprint through a new id; another may take a freed id.
+        func marks(_ display: Display) -> [String] {
+            [display.fingerprint, "\(display.id.raw) \(display.name)"]
         }
-        if !twins.isEmpty { keepDrawn(twins, beside: [], on: worn) }
+        let seams = lookWallpaperSeams
+        let displays = state.workspaces.allDisplays
+        let seen = seams.seenScreens
+        seams.seenScreens = (seen ?? []).union(displays.flatMap(marks))
+        guard seams.armed, let seen,
+            let worn = tiler.settings.lookWallpaper,
+            case .drawn = worn
+        else { return }
+        let joined = Set(
+            displays.filter { seen.isDisjoint(with: marks($0)) }.map(\.id)
+        )
+        guard !joined.isEmpty else { return }
+        let held = connectedCanvases().compactMap { screen in
+            joined.contains(screen.display)
+                ? wallpaperName(worn, on: screen.display)
+                    .map { (screen.display, screen.number, $0) }
+                : nil
+        }
+        if !held.isEmpty { setWallpapers(held) }
         drawMissingScreens()
+    }
+
+    /// The library picture `wallpaper` puts on `display`, the one
+    /// answer for a set, a read-back and a preview: by screen number,
+    /// or by shape for a look's own drawing, nil while none fits.
+    func wallpaperName(
+        _ wallpaper: LookWallpaper,
+        on display: DisplayID
+    ) -> String? {
+        guard let number = screenNumber(of: display) else { return nil }
+        guard case .drawn = wallpaper,
+            let canvas = lookWallpaperSeams.canvas(display)
+        else { return wallpaper.name(forScreen: number) }
+        return fitting(extended(wallpaper), canvas: canvas, number: number)?
+            .name
+    }
+
+    /// `wallpaper` with every picture the saved looks hold of the same
+    /// drawing: a profile picked before a screen joined lags behind
+    /// its look.
+    func extended(_ wallpaper: LookWallpaper) -> LookWallpaper {
+        guard case .drawn = wallpaper else { return wallpaper }
+        return userLooks.compactMap(\.wallpaper).reduce(wallpaper) {
+            guard case .drawn(_, let map) = $1, $1.sharesDrawing(with: $0)
+            else { return $0 }
+            return map.sorted { $0.key < $1.key }.reduce($0) {
+                $0.names.contains($1.value)
+                    ? $0 : $0.adding($1.value, forScreen: $1.key)
+            }
+        }
+    }
+
+    /// Whether a picture of `wallpaper` has not reached this Mac yet
+    /// (sync); drawing it anew would store it twice.
+    func awaitsSync(_ wallpaper: LookWallpaper) -> Bool {
+        !wallpaper.names.allSatisfy(wallpaperLibrary.has)
     }
 
     /// The library name `wallpaper` holds for a screen of `canvas`:
@@ -110,7 +156,8 @@ extension KiwiCore {
         }.map { ($0.key, $0.value) }
     }
 
-    /// The connected screens with the number each holds and its size.
+    /// The connected screens with the number each holds and its size,
+    /// by number.
     func connectedCanvases() -> [(
         display: DisplayID, number: Int, canvas: ScreenCanvas
     )] {
@@ -120,7 +167,7 @@ extension KiwiCore {
                 let canvas = lookWallpaperSeams.canvas(display.id)
             else { return nil }
             return (display.id, number, canvas)
-        }
+        }.sorted { $0.1 < $1.1 }
     }
 
     /// The library picture of `drawing`'s look for one screen, drawn
@@ -180,7 +227,8 @@ extension KiwiCore {
                 $0.adding($1.name, forScreen: $1.number)
             }
         }
-        for var look in userLooks {
+        // The raw looks, so a newer build's keys survive the rewrite.
+        for var look in (try? lookLibrary.libraryLooks()) ?? [] {
             let held = look.wallpaper
             look.wallpaper = adding(held)
             guard look.wallpaper != held else { continue }

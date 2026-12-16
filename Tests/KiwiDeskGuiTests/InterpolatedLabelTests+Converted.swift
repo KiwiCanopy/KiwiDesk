@@ -340,10 +340,10 @@ extension InterpolatedLabelTests {
         "layout_defaults.maximize.xref_link": 1,
         "shortcuts.maximize.xref_link": 1,
         "layout_defaults.maximize.caption.help": 1,
-        // The lens page's other-layer caption names Shortcuts (#2103).
-        "kiwivision.lens.chord_elsewhere": 1,
+        "kiwivision.lens.chord_elsewhere": 1,  // Shortcuts (#2103)
         "ai.setup.claude_desktop.failed": 1,  // Copy Setup Prompt
         "looks.link_library": 1,  // names My looks (#1740)
+        "looks.wallpaper.copy_message": 1,  // names My looks (#3925)
         "new_screen_setup.help.first_time": 2,  // Settings ▸ Screens
         "new_screen_setup.caption.known": 2,  // (#3648, #3644)
     ]

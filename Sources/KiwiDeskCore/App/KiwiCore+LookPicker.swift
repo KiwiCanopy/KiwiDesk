@@ -14,6 +14,20 @@ extension ShelfLook {
         wallpaper == settings.lookWallpaper
             || wallpaper?.sharesDrawing(with: settings.lookWallpaper) == true
     }
+
+    /// `match`, told apart from a look of `looks` in the same paint:
+    /// a copy shares its shipped look's, so where one of them holds
+    /// the picture `settings` carry, the others are not worn (#3925).
+    public func match(
+        _ settings: TilingSettings,
+        among looks: [ShelfLook]
+    ) -> LookMatch {
+        let own = match(settings)
+        guard own != .none, !holdsPicture(of: settings) else { return own }
+        return looks.contains {
+            $0.holdsPicture(of: settings) && $0.match(settings) == own
+        } ? .none : own
+    }
 }
 
 extension KiwiCore {
@@ -37,17 +51,10 @@ extension KiwiCore {
     /// one holding the worn picture wins, else the first as
     /// `look.list` orders. Nil for no match or an unreadable library.
     var wornLibraryMatch: (look: ShelfLook, match: LookMatch)? {
-        libraryMatch(of: tiler.settings)
-    }
-
-    /// `wornLibraryMatch` over any settings, so an open draft reads
-    /// the same verdict (#3925).
-    func libraryMatch(
-        of settings: TilingSettings
-    ) -> (look: ShelfLook, match: LookMatch)? {
         guard let saved = try? lookLibrary.libraryLooks() else {
             return nil
         }
+        let settings = tiler.settings
         let looks = (bundledLooks + saved.map(\.admitted)).map {
             (look: $0, match: $0.match(settings))
         }
@@ -61,17 +68,14 @@ extension KiwiCore {
         return nil
     }
 
-    /// Whether `settings` wear `look` whole and no other library look
-    /// holds the picture they carry: a copy shares its shipped look's
-    /// paint, so paint alone cannot tell the two apart (#3925).
+    /// Whether `settings` wear `look` whole, told apart from a copy in
+    /// the same paint (#3925).
     public func wears(_ look: ShelfLook, in settings: TilingSettings) -> Bool {
-        let look = look.admitted
-        guard look.match(settings) == .applied else { return false }
-        if look.holdsPicture(of: settings) { return true }
         let saved = (try? lookLibrary.libraryLooks()) ?? []
-        return !(bundledLooks + saved.map(\.admitted)).contains {
-            $0.holdsPicture(of: settings) && $0.match(settings) == .applied
-        }
+        return look.admitted.match(
+            settings,
+            among: bundledLooks + saved.map(\.admitted)
+        ) == .applied
     }
 
     /// The worn look when no library look matches it — the picker's

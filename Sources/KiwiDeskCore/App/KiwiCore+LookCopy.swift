@@ -43,6 +43,10 @@ extension KiwiCore {
         _ look: ShelfLook,
         carrying wallpaper: LookWallpaper
     ) throws -> ShelfLook {
+        // A look deleted while the pictures were read took them along.
+        guard wallpaper.names.allSatisfy(wallpaperLibrary.has) else {
+            throw WallpaperLibrary.Refusal.unreadable
+        }
         let worn = wears(look, in: tiler.settings)
         var copy = look
         copy.name = freeLookName(base: look.name)

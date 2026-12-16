@@ -114,7 +114,9 @@ extension KiwiCore {
             else { continue }
             guard screenShowsUserSpace(on: display.id) else {
                 outcomes[number] = .fullScreenSpace
-                if let kept = held?.name(forScreen: number) {
+                if let kept = held.flatMap({
+                    wallpaperName($0, on: display.id)
+                }) {
                     picks[number] = kept
                 }
                 continue
@@ -123,7 +125,9 @@ extension KiwiCore {
                 outcomes[number] = .notPictureFile
                 continue
             }
-            if let own = wallpaperCopies.libraryName(of: url) {
+            if let own = wallpaperCopies.libraryName(of: url),
+                wallpaperLibrary.has(own)
+            {
                 picks[number] = own
                 outcomes[number] = .stored
             } else {

@@ -75,10 +75,10 @@ extension LooksShelf {
                 ),
                 on: look.name
             )
-        } catch is LookStore.StoreError {
-            noteWallpaper(libraryFailure, on: look.name)
-        } catch {
+        } catch is WallpaperLibrary.Refusal {
             noteWallpaper(unreadableWallpaper, on: look.name)
+        } catch {
+            noteWallpaper(libraryFailure, on: look.name)
         }
         reload()
     }

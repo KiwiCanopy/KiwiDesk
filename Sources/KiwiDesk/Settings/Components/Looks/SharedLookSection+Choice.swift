@@ -61,8 +61,9 @@ extension SharedLookSection {
             sharedPattern: LookPattern(wornBy: shared, among: bundled),
             spaceLabels: BarsPanelPreview.spaceLabels(of: model.config),
             users: model.sharedLookUsers(besides: profile),
-            savedAs: model.userLooks.first { $0.isApplied(to: draft) }?
-                .name
+            savedAs: model.userLooks.first {
+                $0.match(draft, among: model.userLooks) == .applied
+            }?.name
         )
     }
 

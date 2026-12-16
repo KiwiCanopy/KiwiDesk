@@ -88,14 +88,14 @@ struct LookCopyTests {
         #expect(desk.live == nil)
     }
 
-    @Test("a refused save leaves no picture behind")
-    func refusedSaveCleansUp() throws {
+    /// A newer build's library may name the very picture, so a refused
+    /// save trashes nothing.
+    @Test("a library that cannot be read keeps every picture")
+    func unreadableLibraryKeepsPictures() throws {
         let desk = Fixture(Fixture.wide)
-        try FileManager.default.createDirectory(
-            at: desk.core.lookLibrary.url.deletingLastPathComponent(),
-            withIntermediateDirectories: true
+        let held = try desk.core.wallpaperLibrary.add(
+            WallpaperLibraryTests.png()
         )
-        // A newer build's library, which no save may replace.
         try Data(#"{"format": 999, "looks": []}"#.utf8)
             .write(to: desk.core.lookLibrary.url)
         #expect(throws: (any Error).self) {
@@ -104,8 +104,61 @@ struct LookCopyTests {
                 choosing: WallpaperLibraryTests.png()
             )
         }
-        #expect(desk.core.wallpaperLibrary.names().isEmpty)
+        #expect(desk.core.wallpaperLibrary.has(held))
         #expect(desk.live == nil)
+    }
+
+    @Test("a refused save leaves no picture behind")
+    func refusedSaveCleansUp() throws {
+        let desk = Fixture(Fixture.wide)
+        var trashed: [String] = []
+        desk.core.lookWallpaperSeams.trash = {
+            trashed.append($0.lastPathComponent)
+        }
+        let kept = try desk.core.wallpaperLibrary.add(
+            WallpaperLibraryTests.png(9)
+        )
+        let folder = desk.core.lookLibrary.url.deletingLastPathComponent()
+        let manager = FileManager.default
+        try manager.setAttributes(
+            [.posixPermissions: 0o555],
+            ofItemAtPath: folder.path
+        )
+        defer {
+            try? manager.setAttributes(
+                [.posixPermissions: 0o755],
+                ofItemAtPath: folder.path
+            )
+        }
+        #expect(throws: (any Error).self) {
+            try desk.core.copyLook(
+                desk.glass,
+                choosing: WallpaperLibraryTests.png(8)
+            )
+        }
+        #expect(trashed.count == 1)
+        #expect(!trashed.contains(kept))
+        #expect(desk.live == nil)
+    }
+
+    /// The screen still shows a deleted look's picture from this
+    /// Mac's copy, whose library file is gone.
+    @Test("Use Current Wallpaper brings a trashed picture back")
+    func currentRestoresATrashedPicture() async throws {
+        let desk = Fixture(Fixture.wide)
+        let first = try desk.core.copyLook(
+            desk.glass,
+            choosing: WallpaperLibraryTests.png()
+        )
+        let name = try #require(first.wallpaper?.names.first)
+        try FileManager.default.removeItem(
+            at: desk.core.wallpaperLibrary.url(of: name)
+        )
+        let (copy, _) = try await desk.core.copyLookWithCurrentWallpaper(
+            desk.bundled("Pill")
+        )
+        #expect(copy?.wallpaper?.names == [name])
+        #expect(desk.core.wallpaperLibrary.has(name))
     }
 
     @Test("no readable screen saves no copy")

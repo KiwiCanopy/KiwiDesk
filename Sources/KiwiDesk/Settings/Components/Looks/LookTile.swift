@@ -36,7 +36,10 @@ struct LookTile: View {
     @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
 
     var body: some View {
-        let match = look.match(model.config.settings)
+        let match = look.match(
+            model.config.settings,
+            among: model.core.bundledLooks + model.userLooks
+        )
         let applied = match != .none
         let other = match == .otherColors
         Button(action: apply) {

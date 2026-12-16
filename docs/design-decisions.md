@@ -12967,23 +12967,30 @@ dropped file on its tile save a copy that carries the picture, under
 the next free name, and open its rename. A second picture makes a
 second copy: overwriting the first would lose a look the user may
 have kept. The copy and its picture are saved together, so a
-cancelled panel, a refused file or a screen that cannot be read leaves
-no bare copy behind. It is worn where the shipped look is worn, since
+cancelled panel, a refused file or no readable screen leaves no bare
+copy behind; where only some screens could be read, the copy takes
+those and its rename says which are missing. It is worn where the shipped look is worn, since
 the user asked to see the picture there; a look nobody wears stays
 unworn. The shipped tile still draws no badge and offers no Remove
 Wallpaper, as it holds no picture.
 
 **Use Look's Own Wallpaper draws the look's background as a
 wallpaper**, on a click alone, so wearing a shipped look still sets
-none (#3927). It keeps the picture quiet: the pattern without windows
-or bars, in the colours the look had then, one per screen size. The
+none (#3927). It is a fourth way a picture joins a look, beside the
+three above, and the one that keeps a picture per screen although no
+screen showed one. It keeps the picture quiet: the pattern without
+windows or bars, in the colours the look had then, one per screen
+shape, and a second where a larger screen of that shape needs it. The
 copy records that the picture is the look's own drawing and which
 look's. That mark is what lets a screen connected later get a drawing
-of its own size and shape; a picture the user chose carries no mark and
-is never redrawn. Only the screen that joined is set, so a wallpaper
-changed by hand on another one stays. An older KiwiDesk reads the
-pictures as an ordinary one per screen and drops the mark when it
-saves.
+that fits it, in the copy's saved colours so it matches the others; a
+picture the user chose carries no mark and is never redrawn. A screen
+that already has its drawing is not set again, so a wallpaper changed
+there by hand stays. A launch draws nothing, as it is no wear: a
+screen connected while KiwiDesk was not running gets its drawing at
+the next wear or the next screen that connects. An older KiwiDesk
+reads the pictures as an ordinary one per screen and drops the mark
+when it saves.
 
 **What stands on a wallpaper takes its ink from the picture** (#3925):
 a light one gets dark text, a light card and paler side windows, as
@@ -23832,11 +23839,13 @@ windows said what a look was like.
 - **Every other look** draws one light in its focus colour from the
   top left and a weaker one at the lower right, unless it carries a
   wallpaper, which is then its ground (#3478). A pattern is authored
-  for its look, so a saved look has none, even one saved from a
-  shipped look, and neither has a file drawn by `kiwidesk preview`.
-  The Shared look prompt draws settings, so it takes the pattern of
-  the shipped look they wear unchanged. Choosing a built-in pattern
-  for a saved look is open for later.
+  for its look, so KiwiDesk draws none behind a saved look, even one
+  saved from a shipped look, nor behind a file drawn by `kiwidesk
+  preview`. A copy made with Use Look's Own Wallpaper shows the
+  pattern as the wallpaper it carries (#3925). The Shared look prompt
+  draws settings, so it takes the pattern of the shipped look they
+  wear unchanged. Choosing a built-in pattern for any other saved look
+  is open for later.
 - **No picture ships and wearing a shipped look sets no wallpaper,**
   since KiwiDesk cannot bring back the one it replaces. The user's
   own wallpaper stays out of the previews: to read it can raise a
@@ -23846,7 +23855,8 @@ A background is decoration: nothing on it carries meaning, and its
 colours derive from the look, so a palette change reaches it and
 #702 holds. The windows stand smaller than the look's gaps alone
 would place them, so the background shows, and the side windows are
-darkened glass, or paler paper on Classic's light ground, so the
+darkened glass, or paler paper on a light ground, Classic's or a light
+wallpaper's (#3925), so the
 focused one stands out by lightness and not by hue. The bars' fill
 draws nearly opaque, since a picture cannot blur what lies behind it
 as the live shelf does.
@@ -23866,13 +23876,14 @@ for a saved look in each bundled palette; a look with colours of its
 own can still fall short where its focus colour sits close to its
 shelf colour. The ring's own glow is no part of the measure, since
 it is the ring's colour by design. Two pictures stand outside the
-promise: one on a look's own wallpaper, which draws as it is, and
+promise: one on a wallpaper the look carries, which draws as it is, and
 the picker's card, whose windows stand where the desk's do, under a
 weaker light.
 
-**In the look picker the pattern fills the screen and the card stays
-plain** (owner, 2026-12-15): it draws the light alone, or Classic's
-light ground without its discs. Drawn in both, the card's copy
+**In the look picker the pattern or wallpaper fills the screen and the
+card stays plain** (owner, 2026-12-15): it draws the light alone, on
+a light ground where what stands behind it is light: Classic's
+pattern, without its discs, or a light wallpaper (#3925). Drawn in both, the card's copy
 repeats the one around it and competes with the windows the card is
 there to show; and the card shows the desk ↩ gives, which a shipped
 look leaves on the user's own wallpaper.

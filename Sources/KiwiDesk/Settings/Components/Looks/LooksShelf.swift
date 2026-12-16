@@ -7,6 +7,8 @@ struct LooksShelf: View {
     @ObservedObject var model: SettingsModel
     @State var saveRequest: NameEditRequest?
     @State var renameRequest: NameEditRequest?
+    /// A new copy's rename, opened once its tile is on screen.
+    @State var copyRename: NameEditRequest?
     @State var shareRequest: NameEditRequest?
     /// The colours a look click replaced — per mount, never a
     /// stored preference, so the row offers only what this visit
@@ -28,6 +30,12 @@ struct LooksShelf: View {
     ]
 
     var body: some View {
+        ScrollViewReader { proxy in
+            section.task(id: copyRename?.id) { await openCopyRename(proxy) }
+        }
+    }
+
+    private var section: some View {
         SettingsSection(
             SettingsCatalog.colors.looksShelf,
             caption: L(

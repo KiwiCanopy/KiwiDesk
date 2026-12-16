@@ -86,7 +86,34 @@ struct LookCopyGuiTests {
             )
         )
         #expect(
-            copy.contains("renameRequest=NameEditRequest(seed:copy.name,")
+            copy.contains("copyRename=NameEditRequest(seed:copy.name,")
+        )
+        // The scroll comes first: an unbuilt tile opens no popover.
+        let scroll = try #require(
+            copy.range(of: "proxy.scrollTo(request.seed")
+        )
+        let open = try #require(copy.range(of: "renameRequest=request"))
+        #expect(scroll.lowerBound < open.lowerBound)
+        #expect(
+            try Self.source(Self.looks + "LooksShelf.swift").contains(
+                ".task(id:copyRename?.id){awaitopenCopyRename(proxy)}"
+            )
+        )
+    }
+
+    /// A copy shares its shipped look's paint, so both tiles would
+    /// read applied: each surface asks Core among the library.
+    @Test("the worn mark tells a copy from its shipped look")
+    func wornMarkIsAmongTheLibrary() throws {
+        #expect(
+            try Self.source(Self.looks + "LookTile.swift").contains(
+                "look.match(model.config.settings,among:"
+                    + "model.core.bundledLooks+model.userLooks)"
+            )
+        )
+        #expect(
+            try Self.source(Self.looks + "SharedLookSection+Choice.swift")
+                .contains("$0.match(draft,among:model.userLooks)==.applied")
         )
     }
 
