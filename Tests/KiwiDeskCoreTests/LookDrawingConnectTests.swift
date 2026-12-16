@@ -212,7 +212,7 @@ struct LookDrawingConnectTests {
     @Test("an apply inside the settle still reaches the new screen")
     func supersededSettleStillDraws() async throws {
         let desk = try await worn()
-        desk.core.timings.monitorSettleDelay = 60
+        desk.core.timings.monitorSettleDelay = .seconds(60)
         let tall = desk.connect(Fixture.tall)
         desk.core.scheduleMonitorSettle()
         #expect(desk.core.monitorSettlePending)
