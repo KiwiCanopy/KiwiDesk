@@ -24,4 +24,21 @@ extension Color {
             opacity: c.alpha
         )
     }
+
+    /// `top` laid over `ground` at `share`, each taken opaque and the
+    /// mix left unrounded; `ColorVision.composite` gives 8-bit steps.
+    init(kiwiHex top: String, share: Double, over ground: String) {
+        guard let t = HexColor.parse(top),
+            let g = HexColor.parse(ground)
+        else {
+            self.init(kiwiHex: ground)
+            return
+        }
+        let part = min(max(share, 0), 1)
+        self.init(
+            red: g.red + (t.red - g.red) * part,
+            green: g.green + (t.green - g.green) * part,
+            blue: g.blue + (t.blue - g.blue) * part
+        )
+    }
 }

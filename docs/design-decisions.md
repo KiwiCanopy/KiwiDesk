@@ -13003,8 +13003,8 @@ three above, and the one that keeps a picture per screen although no
 screen showed one. It keeps the picture quiet: the pattern without
 windows or bars, in the colours the look had then, one per screen
 shape, and a second where a larger screen of that shape needs it. A
-6K screen takes a few seconds, drawn in strips with the main actor free
-between them, as a connect must not hold the desk up. The shipped tile
+6K screen takes a second or two, drawn in strips with the main actor
+free between them, as a connect must not hold the desk up. The shipped tile
 says so after a click; a screen that connects is drawn for silently. The
 copy records that the picture is the look's own drawing and which
 look's. That mark is what lets a screen connected later get a drawing
@@ -13018,6 +13018,17 @@ launch draws nothing, as it is no wear, so a screen connected while
 KiwiDesk was not running keeps its wallpaper until the next wear. An older KiwiDesk
 reads the pictures as an ordinary one per screen and drops the mark
 when it saves.
+
+**The wallpaper is the tile's picture, drawn finer** (owner,
+2026-12-17). Scaled up from a tile, Glass shows the steps its sheets
+are built from as stripes, and the lines of Glass, Tiler and Pill
+become bars. So a line grows far more slowly than the screen, in the
+look picker's backdrop too. A wallpaper alone also takes many more
+steps than SwiftUI can draw live, and is drawn in 16 bits and dithered
+to 8, since a dark gradient across a whole screen has fewer 8-bit
+levels than pixels. The dither is a fixed pattern: the library names a
+file by its content, so noise that changed from one drawing to the
+next would store the same picture again.
 
 **What stands on a wallpaper takes its ink from the picture** (#3925):
 a light one gets dark text, a light card and paler side windows, as

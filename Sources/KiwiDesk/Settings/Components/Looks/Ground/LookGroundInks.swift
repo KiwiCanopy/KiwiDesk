@@ -52,9 +52,11 @@ struct LookGroundInks: Equatable {
         (ColorVision.luminance(fill) ?? 0) > lightShelf ? lightTint : 1
     }
 
-    /// `accent` laid over the base at `share`.
+    /// `accent` laid over the base at `share`, unrounded, where
+    /// `litHex` is not: 8-bit steps between neighbouring slices of a
+    /// wallpaper show as stripes of other hues.
     func lit(_ share: Double) -> Color {
-        Color(kiwiHex: litHex(share))
+        Color(kiwiHex: accent, share: share, over: base)
     }
 
     func litHex(_ share: Double) -> String {

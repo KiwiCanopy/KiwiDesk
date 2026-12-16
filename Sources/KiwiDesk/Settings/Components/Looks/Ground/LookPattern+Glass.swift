@@ -21,24 +21,29 @@ extension LookPatternPen {
         }
     }
 
-    /// One sheet, painted as slices that each run to its far edge,
+    /// One sheet, painted as slices that each reach under the next,
     /// so no seam shows between them.
     private func sheet(from: CGFloat, to: CGFloat, gain: Double) {
-        for t in Self.slices {
-            let start = from + (to - from) * CGFloat(t) * 0.98
+        let slices = stage == .wallpaper ? Self.fineSlices : Self.slices
+        let starts = slices.map { from + (to - from) * CGFloat($0) * 0.98 }
+        for (index, t) in slices.enumerated() {
             let share = Self.glassShare(t) * gain
+            let next = index + 1 < starts.count ? starts[index + 1] : to
             context.fill(
-                band(from: start, to: to),
-                with: .linearGradient(
-                    Gradient(colors: [
-                        inks.lit(share),
-                        inks.lit(share * 0.7),
-                    ]),
-                    startPoint: .zero,
-                    endPoint: at(0.75, 1)
-                )
+                band(from: starts[index], to: min(to, next + Self.reach)),
+                with: .color(inks.lit(share))
             )
         }
+        // The light fades by three tenths toward the lower right.
+        let ground = Color(kiwiHex: inks.base)
+        context.fill(
+            band(from: from, to: to),
+            with: .linearGradient(
+                Gradient(colors: [ground.opacity(0), ground.opacity(0.3)]),
+                startPoint: .zero,
+                endPoint: at(0.75, 1)
+            )
+        )
         context.stroke(
             edge(at: to),
             with: .linearGradient(
@@ -49,17 +54,32 @@ extension LookPatternPen {
                 startPoint: .zero,
                 endPoint: at(0.8, 1)
             ),
-            lineWidth: max(0.6, u * 0.7)
+            lineWidth: line
         )
     }
 
-    /// Where a sheet's slices start: even steps of light, not of
-    /// width, so few are enough for no step to show as a stripe. Many
-    /// more break the drawing: at 160 a sheet, SwiftUI lost the
-    /// windows over the ground.
-    private static let slices: [Double] =
-        [0, 0.02, 0.04, 0.06, 0.08]
-        + (0...40).map { 0.1 + 0.9 * pow(Double($0) / 40, 1 / 2.4) }
+    /// Where a sheet's slices start on the Mac's own screen. Many more
+    /// break that drawing: at 160 a sheet, SwiftUI lost the windows
+    /// over the ground.
+    private static let slices = slices(rim: 5, body: 40)
+
+    /// Where they start in a wallpaper: at full size the few above are
+    /// each some 20 pixels wide and show as stripes, while these step
+    /// by under half a level of 8-bit colour.
+    private static let fineSlices = slices(rim: 40, body: 240)
+
+    /// How far a slice reaches under the next, in points: past the
+    /// softened edge on a 1x screen, where the finest slices are
+    /// thinner than a pixel and the ground would show through.
+    private static let reach: CGFloat = 3
+
+    /// Even steps of light, not of width, so the fewest are enough.
+    private static func slices(rim: Int, body: Int) -> [Double] {
+        (0..<rim).map { 0.1 * Double($0) / Double(rim) }
+            + (0...body).map {
+                0.1 + 0.9 * pow(Double($0) / Double(body), 1 / 2.4)
+            }
+    }
 
     /// How brightly a sheet shows at `t` across it: a thin lit rim,
     /// a clear body, and a wide glow building to the far edge.
