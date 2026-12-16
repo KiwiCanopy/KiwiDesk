@@ -1763,6 +1763,7 @@
   "looks.title": "Looks",
   "looks.wallpaper.badge.add": "Add a wallpaper to this look",
   "looks.wallpaper.badge.change": "Change or remove this look's wallpaper",
+  "looks.wallpaper.badge.copy": "Add a wallpaper to a copy of this look",
   "looks.wallpaper.choose": "Choose Wallpaper…",
   "looks.wallpaper.choose_button": "Choose",
   "looks.wallpaper.choose_message": "Choose the wallpaper for “%1$@”.",

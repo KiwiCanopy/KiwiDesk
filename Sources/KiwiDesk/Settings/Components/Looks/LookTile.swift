@@ -21,7 +21,7 @@ struct LookTile: View {
     /// Told when the pointer enters and leaves, for a surface that
     /// previews the look under it (Simple, #2737 ruling 9).
     var hover: ((Bool) -> Void)?
-    /// A saved look's wallpaper badge, over the plate's corner and
+    /// The shelf's wallpaper badge, over the plate's corner and
     /// outside the tile's button, whose label takes no clicks for a
     /// menu inside it (#3478).
     var badge: AnyView?

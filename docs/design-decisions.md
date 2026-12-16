@@ -12959,9 +12959,8 @@ accepts macOS's one-time folder prompt; every other check reads only
 the URL macOS reports. A picture joins a look only through Choose
 Wallpaper…, Use Current Wallpaper or a file dropped on the tile. A
 saved tile draws a badge at rest that opens those items, since a row
-menu and a drop are invisible until known (owner, 2026-11-26); a
-bundled tile draws none, as it carries none. Save never
-captures one, so a wallpaper changed in System Settings is
+menu and a drop are invisible until known (owner, 2026-11-26). Save
+never captures one, so a wallpaper changed in System Settings is
 never overwritten by a look without one. The picture is copied, never
 referenced: a stored path breaks on a move, differs per Mac and would
 prompt later. The copy lives in the config folder's `wallpapers/`,
@@ -12993,8 +12992,11 @@ cancelled panel, a refused file or no readable screen leaves no bare
 copy behind; where only some screens could be read, the copy takes
 those and its rename says which are missing. It is worn where the shipped look is worn, since
 the user asked to see the picture there; a look nobody wears stays
-unworn. The shipped tile still draws no badge and offers no Remove
-Wallpaper, as it holds no picture.
+unworn. The shipped tile draws the saved tiles' badge with its "add"
+symbol, so the items are found there too, and its hover text says that
+a copy gets the picture (owner, 2026-12-17, replacing "no badge" of
+2026-12-15). It offers no Remove Wallpaper, as it holds no picture.
+Simple's Look line and the look picker draw no badge.
 
 **Use Look's Own Wallpaper draws the look's background as a
 wallpaper**, on a click alone, so wearing a shipped look still sets

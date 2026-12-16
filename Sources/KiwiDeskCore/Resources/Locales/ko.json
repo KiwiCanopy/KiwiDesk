@@ -1763,6 +1763,7 @@
   "looks.title": "디자인",
   "looks.wallpaper.badge.add": "이 디자인에 배경화면 추가",
   "looks.wallpaper.badge.change": "이 디자인의 배경화면 변경 또는 제거",
+  "looks.wallpaper.badge.copy": "이 디자인의 사본에 배경화면 추가",
   "looks.wallpaper.choose": "배경화면 선택…",
   "looks.wallpaper.choose_button": "선택",
   "looks.wallpaper.choose_message": "‘%1$@’의 배경화면을 선택하십시오.",
