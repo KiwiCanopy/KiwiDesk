@@ -107,6 +107,20 @@ extension DesktopAppMoveTests {
         #expect(core.appHasOtherWindows(pid, than: window))
     }
 
+    /// Its host closed, a shell asked again is tracked as a tile and
+    /// counts as one.
+    @Test("a shadow tracked since counts again")
+    func trackedShadowCounts() {
+        let (core, _) = makeCore()
+        defer { teardown() }
+        core.eventLoop.shadows.record(other, host: window, pid: pid)
+        core.eventLoop.shadows.prune(pid: pid, listed: [])
+        track(core, other)
+        #expect(!core.appHasOtherWindows(pid, than: window))
+        core.eventLoop.shadows.endWait(other, pid: pid)
+        #expect(core.appHasOtherWindows(pid, than: window))
+    }
+
     private func minimize(_ core: KiwiCore, _ id: WindowID, pid: pid_t) {
         track(core, id, pid: pid)
         core.state.rememberMinimized(id)

@@ -57,7 +57,9 @@ struct ShadowWindows {
 
     /// A verdict ends the wait: only readings with none in
     /// between count toward `hostWait`.
+    /// The one it ends on is a window's, so it is no shadow now.
     mutating func endWait(_ id: WindowID, pid: pid_t) {
+        everJudged[pid]?.remove(id)
         firstSeen[pid]?[id] = nil
     }
 
