@@ -1,6 +1,5 @@
 import CoreGraphics
 import Foundation
-import ImageIO
 import SwiftUI
 import Testing
 
@@ -124,9 +123,10 @@ struct LookPictureTests {
     }
 
     /// The drawing is the screen's own size, the same bytes each time
-    /// — its library name is their hash — and as light as its pattern.
+    /// however it is cut into strips — its library name is their hash
+    /// — and as light as its pattern. 64,000 pixels is four strips.
     @Test("a shipped look's drawing fills its screen and repeats")
-    func drawingFillsTheScreen() throws {
+    func drawingFillsTheScreen() async throws {
         let canvas = ScreenCanvas(
             points: CGSize(width: 320, height: 200),
             scale: 2
@@ -135,30 +135,30 @@ struct LookPictureTests {
             guard let pattern = LookPattern(bundled: look) else { continue }
             var settings = TilingSettings()
             look.admitted.apply(to: &settings)
-            func file() throws -> Data {
-                let page = try #require(
-                    LookWallpaperDrawing.draw(look.name, settings, canvas)
-                )
-                return try #require(
-                    WallpaperLibrary.encoded(page: page, on: canvas)
-                )
-            }
-            let bytes = try file()
-            #expect(try file() == bytes, "\(look.name)")
-            let source = try #require(
-                CGImageSourceCreateWithData(bytes as CFData, nil)
-            )
             let image = try #require(
-                CGImageSourceCreateImageAtIndex(source, 0, nil)
+                await LookWallpaperDrawing.draw(look.name, settings, canvas)
             )
             #expect(image.width == 640 && image.height == 400)
+            let again = try #require(
+                await LookWallpaperDrawing.draw(
+                    look.name,
+                    settings,
+                    canvas,
+                    strip: 64_000
+                )
+            )
+            let bytes = try #require(WallpaperLibrary.encoded(image))
+            #expect(bytes == WallpaperLibrary.encoded(again), "\(look.name)")
             #expect(
                 LookPicture(image, filling: 1.6).isLight == pattern.isLight,
                 "\(look.name)"
             )
         }
-        #expect(
-            LookWallpaperDrawing.draw("Dusk", TilingSettings(), canvas) == nil
+        let stranger = await LookWallpaperDrawing.draw(
+            "Dusk",
+            TilingSettings(),
+            canvas
         )
+        #expect(stranger == nil)
     }
 }

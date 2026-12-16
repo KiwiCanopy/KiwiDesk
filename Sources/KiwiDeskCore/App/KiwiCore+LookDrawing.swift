@@ -180,8 +180,8 @@ extension KiwiCore {
     }
 
     /// The library picture of `drawing`'s look for one screen, drawn
-    /// where it holds none of that shape, its pixels and file made
-    /// off the main actor; nil where the app has no drawing of that name.
+    /// where it holds none of that shape and encoded off the main
+    /// actor; nil where the app has no drawing of that name.
     private func drawn(
         _ drawing: LookWallpaper,
         for number: Int,
@@ -192,12 +192,15 @@ extension KiwiCore {
             return held.name
         }
         guard case .drawn(let look, _) = drawing,
-            let page = lookWallpaperSeams.draw(look, settings, canvas)
+            let image = await lookWallpaperSeams.draw(
+                look,
+                settings,
+                canvas
+            )
         else { return nil }
         let library = wallpaperLibrary
-        return await Task.detached(priority: .userInitiated) {
-            WallpaperLibrary.encoded(page: page, on: canvas)
-                .flatMap { try? library.add($0) }
+        return await Task.detached {
+            WallpaperLibrary.encoded(image).flatMap { try? library.add($0) }
         }.value
     }
 

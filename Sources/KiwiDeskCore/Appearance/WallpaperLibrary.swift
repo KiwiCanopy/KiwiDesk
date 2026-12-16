@@ -92,30 +92,6 @@ public struct WallpaperLibrary: Sendable {
         return CGSize(width: width, height: height)
     }
 
-    /// A drawn background's one PDF `page` at the full resolution of
-    /// `canvas`, encoded. Takes seconds on a 6K screen, so call it off
-    /// the main actor. The bitmap is our own and opaque: one drawing
-    /// keeps one library name, and a wallpaper carries no alpha.
-    static func encoded(page: Data, on canvas: ScreenCanvas) -> Data? {
-        guard
-            let provider = CGDataProvider(data: page as CFData),
-            let first = CGPDFDocument(provider)?.page(at: 1),
-            let space = CGColorSpace(name: CGColorSpace.sRGB),
-            let context = CGContext(
-                data: nil,
-                width: Int(canvas.pixels.width),
-                height: Int(canvas.pixels.height),
-                bitsPerComponent: 8,
-                bytesPerRow: 0,
-                space: space,
-                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
-            )
-        else { return nil }
-        context.scaleBy(x: canvas.scale, y: canvas.scale)
-        context.drawPDFPage(first)
-        return context.makeImage().flatMap(encoded)
-    }
-
     /// `image` as a file a look can carry: PNG, whose bytes one
     /// drawing repeats, so a second draw is the same library file.
     static func encoded(_ image: CGImage) -> Data? {

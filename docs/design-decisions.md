@@ -12981,8 +12981,9 @@ three above, and the one that keeps a picture per screen although no
 screen showed one. It keeps the picture quiet: the pattern without
 windows or bars, in the colours the look had then, one per screen
 shape, and a second where a larger screen of that shape needs it. A
-6K screen takes a few seconds, off the main actor, as a connect must not
-hold the desk up; its tile says it is drawing. The
+6K screen takes a few seconds, drawn in strips with the main actor free
+between them, as a connect must not hold the desk up; the look's tile
+says it is drawing. The
 copy records that the picture is the look's own drawing and which
 look's. That mark is what lets a screen connected later get a drawing
 that fits it, in the copy's saved colours so it matches the others; a

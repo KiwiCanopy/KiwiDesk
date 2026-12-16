@@ -47,7 +47,7 @@ final class LookDrawingFixture {
             draws.append(
                 Draw(look: look, size: canvas.points, accent: accent)
             )
-            return Self.page(canvas.points)
+            return Self.image(canvas.pixels)
         }
         glass.pick(into: &core.tiler.settings)
         seams.armed = true
@@ -96,17 +96,18 @@ final class LookDrawingFixture {
         await core.lookWallpaperSeams.drawing?.value
     }
 
-    /// A flat page, small enough for a suite; one size is one file.
-    static func page(_ size: CGSize) -> Data? {
-        let data = NSMutableData()
-        var box = CGRect(origin: .zero, size: size)
-        guard let consumer = CGDataConsumer(data: data),
-            let context = CGContext(consumer: consumer, mediaBox: &box, nil)
-        else { return nil }
-        context.beginPDFPage(nil)
-        context.endPDFPage()
-        context.closePDF()
-        return data as Data
+    /// A flat picture, small enough for a suite; one size is one file.
+    static func image(_ size: CGSize) -> CGImage? {
+        let context = CGContext(
+            data: nil,
+            width: Int(size.width),
+            height: Int(size.height),
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        )
+        return context?.makeImage()
     }
 
     static let wide = CGSize(width: 160, height: 100)
