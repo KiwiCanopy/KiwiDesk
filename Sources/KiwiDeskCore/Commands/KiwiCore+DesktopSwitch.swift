@@ -261,9 +261,7 @@ extension KiwiCore {
         guard let pid else { return }
         deferred.schedule(
             .desktopFollowReap,
-            // A pressed shortcut lands later (#3931).
-            after: canDriveDesktops
-                ? .milliseconds(700) : DesktopKeyPress.settle
+            after: followReapDelay
         ) { [weak self] in
             guard let self, self.eventLoop.isRunning else { return }
             self.eventLoop.reconcile(pid: pid, app: AppRef(pid: pid))

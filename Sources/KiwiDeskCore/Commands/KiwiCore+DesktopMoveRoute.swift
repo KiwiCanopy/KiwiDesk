@@ -37,6 +37,12 @@ extension KiwiCore {
         canDriveDesktops ? .milliseconds(400) : AppDesktopMove.settle
     }
 
+    /// The same past a follow, whose pressed shortcut lands later
+    /// (#3931).
+    var followReapDelay: Duration {
+        canDriveDesktops ? .milliseconds(700) : DesktopKeyPress.settle
+    }
+
     /// Whether the route `window` would take moves other windows too.
     func moveTakesOtherWindows(_ window: WindowID, pid: pid_t) -> Bool {
         !canDriveDesktops && appHasOtherWindows(pid, than: window)

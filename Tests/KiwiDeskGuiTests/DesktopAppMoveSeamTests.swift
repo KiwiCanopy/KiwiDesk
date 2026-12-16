@@ -55,6 +55,52 @@ struct DesktopAppMoveSeamTests {
         )
     }
 
+    /// What no host can show: the version gate and the wiring.
+    @Test("the production defaults and wiring stand")
+    func productionWiring() throws {
+        func squeezed(_ path: String) throws -> String {
+            try SourceScan.strippedSource(
+                at: SourceScan.repoRoot(from: #filePath)
+                    .appendingPathComponent("Sources/" + path)
+            ).split(whereSeparator: \.isWhitespace).joined()
+        }
+        let move = try squeezed("KiwiDeskCore/OS/AppDesktopMove.swift")
+        #expect(move.contains("guard#available(macOS27.3,*)else{return"))
+        #expect(move.contains("SkyLight.assignProcess($0,to:$1)"))
+        #expect(
+            try squeezed("KiwiDeskCore/App/KiwiCore+Bootstrap.swift")
+                .contains("desktopMemory.appMove.onLog=log")
+        )
+        #expect(
+            try squeezed(
+                "KiwiDeskCore/Commands/KiwiCore+DesktopSwitch.swift"
+            ).contains("after:followReapDelay")
+        )
+        // `makeTestModel` pins both values, so only the source shows
+        // where they come from.
+        let model = try squeezed("KiwiDesk/Settings/SettingsModel.swift")
+        for owner in ["self", "SettingsSearchIndex"] {
+            #expect(
+                model.contains(
+                    owner + ".canMoveToDesktops=core.canMoveToDesktops"
+                )
+            )
+        }
+        #expect(SkyLight.assignsProcesses)
+    }
+
+    @Test("Settings offers the moves where only they are possible")
+    func settingsOffersMoves() {
+        let model = makeTestModel()
+        func offer() -> Set<Int>? {
+            ShortcutsFamilyRows.ofDraft(model, layer: KeyLayer.defaultName)
+                .desktops.boundMoves
+        }
+        #expect(offer() != nil)
+        model.canMoveToDesktops = true
+        #expect(offer() == nil)
+    }
+
     /// Past the close the reason is spoken only.
     @Test("moving your window shows the refusal in the panel")
     func yoursRefusesInThePanel() {

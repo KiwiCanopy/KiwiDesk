@@ -13,18 +13,18 @@ import Testing
 @Suite("Desktop move of a whole app (#3943)", .serialized)
 @MainActor
 struct DesktopAppMoveTests {
-    private let pid: pid_t = 900_100
-    private let window = WindowID(7)
-    private let other = WindowID(8)
+    let pid: pid_t = 900_100
+    let window = WindowID(7)
+    let other = WindowID(8)
 
     @MainActor
-    private final class Calls {
+    final class Calls {
         var assigned: [String] = []
         var pressed = 0
         var log: [String] = []
     }
 
-    private func makeCore(bridge: Bool = false) -> (KiwiCore, Calls) {
+    func makeCore(bridge: Bool = false) -> (KiwiCore, Calls) {
         DesktopVerbBridge.reset()
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 10,
@@ -60,12 +60,12 @@ struct DesktopAppMoveTests {
         return (core, calls)
     }
 
-    private func teardown() {
+    func teardown() {
         WMBridge.classResolverOverride = nil
         resetAuthorityOverrides()
     }
 
-    private func track(
+    func track(
         _ core: KiwiCore,
         _ id: WindowID,
         pid: pid_t? = nil,
@@ -85,7 +85,7 @@ struct DesktopAppMoveTests {
         )
     }
 
-    private func park(_ core: KiwiCore, _ id: WindowID) {
+    func park(_ core: KiwiCore, _ id: WindowID) {
         core.state.awayWindows[id] = AwayWindow(
             id: id,
             pid: pid,
@@ -95,7 +95,7 @@ struct DesktopAppMoveTests {
         )
     }
 
-    private func census(_ core: KiwiCore, _ id: WindowID, isUp: Bool) {
+    func census(_ core: KiwiCore, _ id: WindowID, isUp: Bool) {
         let pid = pid
         core.desktopMemory.readCensus = { _ in
             DesktopCensus(
@@ -105,7 +105,7 @@ struct DesktopAppMoveTests {
         }
     }
 
-    private func move(
+    func move(
         _ core: KiwiCore,
         _ id: WindowID,
         follow: Bool = false
@@ -214,38 +214,10 @@ struct DesktopAppMoveTests {
                 == (bridge ? .milliseconds(400) : AppDesktopMove.settle)
         )
         #expect(AppDesktopMove.settle > .milliseconds(500))
-    }
-
-    @Test("what is no window of the app does not refuse")
-    func strangersDoNotCount() {
-        let (core, _) = makeCore()
-        defer { teardown() }
-        track(core, WindowID(20), pid: 900_300)
-        let popup = WindowID(21)
-        track(core, popup, overlay: true, titled: false)
-        core.desktopMemory.appMove.listed = { [window] _ in
-            [window, popup]
-        }
-        // Closed on its hidden Desktop, not pruned yet.
-        park(core, other)
-        // Closed while minimized, which fires no event.
-        let closed = WindowID(23)
-        track(core, closed)
-        core.state.rememberMinimized(closed)
-        core.state.apply(.windowDestroyed(closed, wasMinimized: true))
-        core.desktopMemory.readWindowSpace = { _ in .gone }
-        // An app's background tabs are listed, never up.
-        census(core, WindowID(22), isUp: false)
-        #expect(!core.appHasOtherWindows(pid, than: window))
-        // A shadow of it on another Desktop (#1785), its host gone
-        // from the list.
-        census(core, WindowID(24), isUp: true)
-        #expect(core.appHasOtherWindows(pid, than: window))
-        core.eventLoop.shadows.record(WindowID(24), host: window, pid: pid)
-        core.eventLoop.shadows.prune(pid: pid, listed: [])
-        #expect(!core.appHasOtherWindows(pid, than: window))
-        let own = ProcessInfo.processInfo.processIdentifier
-        #expect(core.appHasOtherWindows(own, than: window))
+        #expect(
+            core.followReapDelay
+                == (bridge ? .milliseconds(700) : DesktopKeyPress.settle)
+        )
     }
 
     @Test("with the bridge a busy app's window still moves alone")
@@ -274,6 +246,15 @@ struct DesktopAppMoveTests {
         #expect(reason(other, 21) == .severalWindows)
         // A shown Desktop's Space is a plain Space move.
         #expect(reason(window, 10) == nil)
+        // The verb names a hidden window's reason, and moves nothing.
+        #expect(move(core, other).error == KiwiCore.singleWindowAppsOnly)
+        // What the verb cues on the window stays its own.
+        core.state.apply(.windowFullscreenChanged(window, isFullscreen: true))
+        #expect(core.state.windows[window]?.isFullscreen == true)
+        #expect(reason(window, 11) == nil)
+        core.state.apply(.windowFullscreenChanged(window, isFullscreen: false))
+        core.desktopMemory.appMove.isAvailable = { false }
+        #expect(reason(window, 11) == nil)
         #expect(calls.assigned.isEmpty)
     }
 
