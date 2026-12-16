@@ -6,10 +6,12 @@ import SwiftUI
 /// the ground the look picker fills a screen with, alone, at the
 /// screen's own size. Core stores and sets it.
 enum LookWallpaperDrawing {
-    /// The pixels filled in one main-actor turn, some 60 ms of the
+    /// The pixels filled in one main-actor turn, some 55 ms of the
     /// slowest pattern: a 6K screen in one turn would hold every
-    /// shortcut and retile for three seconds. A PDF page drawn off the
-    /// main actor is no way out, as it drops a gradient's alpha.
+    /// shortcut and retile for three seconds, while half the pixels
+    /// save 11 ms a turn and take half as long again in all. A PDF
+    /// page drawn off the main actor is no way out, as it drops a
+    /// gradient's alpha.
     static let strip = 400_000
 
     /// `look`'s pattern in `settings`' colours at `canvas`'s full

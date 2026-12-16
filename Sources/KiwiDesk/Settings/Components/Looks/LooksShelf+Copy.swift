@@ -89,10 +89,21 @@ extension LooksShelf {
     /// Scrolls to the new copy's tile, then opens its rename: a tile
     /// outside the window is not built, and no popover opens on it.
     /// A drawing ends seconds after its click, so a popover opened
-    /// meanwhile keeps the user's typing and the copy its name.
+    /// meanwhile keeps the user's typing and the copy its name; the
+    /// request's note then goes on the copy's tile. A copy renamed or
+    /// deleted before the page came back has no tile to open on.
     func openCopyRename(_ proxy: ScrollViewProxy) async {
         guard let request = copyRename else { return }
         guard renameRequest == nil, saveRequest == nil, shareRequest == nil
+        else {
+            copyRename = nil
+            wallpaperNotice =
+                request.note.map {
+                    WallpaperNotice(look: request.seed, text: $0)
+                } ?? wallpaperNotice
+            return
+        }
+        guard model.userLooks.contains(where: { $0.name == request.seed })
         else { return copyRename = nil }
         proxy.scrollTo(request.seed, anchor: .center)
         try? await Task.sleep(for: .milliseconds(50))

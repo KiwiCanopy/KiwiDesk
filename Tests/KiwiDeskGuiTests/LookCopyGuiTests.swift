@@ -98,10 +98,19 @@ struct LookCopyGuiTests {
         let free = try #require(
             copy.range(
                 of: "guardrenameRequest==nil,saveRequest==nil,"
-                    + "shareRequest==nilelse{returncopyRename=nil}"
+                    + "shareRequest==nilelse{copyRename=nil"
             )
         )
         #expect(free.lowerBound < scroll.lowerBound)
+        #expect(copy.contains("WallpaperNotice(look:request.seed,text:$0)"))
+        // A copy gone by now would leave a request nothing clears.
+        let gone = try #require(
+            copy.range(
+                of: "guardmodel.userLooks.contains(where:"
+                    + "{$0.name==request.seed})else{returncopyRename=nil}"
+            )
+        )
+        #expect(gone.lowerBound < scroll.lowerBound)
         #expect(
             try Self.source(Self.looks + "LooksShelf.swift").contains(
                 ".task(id:copyRename?.id){awaitopenCopyRename(proxy)}"
