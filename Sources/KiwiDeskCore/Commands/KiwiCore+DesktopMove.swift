@@ -44,7 +44,7 @@ extension KiwiCore {
         _ args: [JSONValue],
         follow: Bool
     ) -> CommandResponse {
-        switch resolveDesktopArgument(args) {
+        switch resolveDesktopArgument(args, for: .moving) {
         case .refused(let response):
             return response
         case .target(let target):
@@ -88,10 +88,13 @@ extension KiwiCore {
                 }
                 explicit = space
             }
-            guard WMBridge.moveWindows([window], to: target.space)
-            else {
-                return .fail("the Desktop bridge is unavailable on this macOS")
-            }
+            guard
+                sendToDesktop(
+                    window,
+                    pid: state.windows[window]?.pid,
+                    to: target.space
+                )
+            else { return .fail(Self.noDesktopRoute) }
             // An explicit Space outranks the screen-home rule:
             // the user named the destination (#1150).
             if let explicit {

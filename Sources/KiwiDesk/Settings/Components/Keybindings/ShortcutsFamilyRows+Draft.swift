@@ -21,7 +21,7 @@ extension ShortcutsFamilyRows {
                 live: model.bindableDesktops,
                 bindings: bindings,
                 landings: model.desktopLandings,
-                movable: model.canDriveDesktops
+                movable: model.canMoveToDesktops
             ),
             resizeStep: Int(model.config.settings.resizeStep),
             layerNames: model.config.layers.map(\.name),

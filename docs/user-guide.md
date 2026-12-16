@@ -1460,7 +1460,8 @@ turn SIP off.
 :::unreleased
 There `focus_desktop(n)` still switches: KiwiDesk presses macOS's
 own **Switch to Desktop** shortcut, which you need not turn on. The
-Go to Desktop rows appear there too.
+Go to Desktop rows appear there too. The two moves work there for the
+only window of an app; an app with more windows shows why it stays.
 :::
 
 ## Getting Help

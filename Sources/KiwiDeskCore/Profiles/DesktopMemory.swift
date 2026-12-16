@@ -9,6 +9,8 @@ import Foundation
 final class DesktopMemory {
     /// The Desktop switch where macOS refuses the bridge (#3931).
     let keyPress = DesktopKeyPress()
+    /// The window move there, a whole app at a time (#3943).
+    let appMove = AppDesktopMove()
     /// The Space each Desktop was last showing, keyed by the
     /// Desktop itself (#1147). It was keyed by (main display
     /// UUID, Mission Control number) until a `DesktopKey` could

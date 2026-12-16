@@ -1,0 +1,29 @@
+import Foundation
+
+/// Moves an app to another Desktop where macOS refuses the Desktop
+/// bridge (#3943). macOS takes every window the app has, so a caller
+/// asks `KiwiCore.appHasOtherWindows` first.
+@MainActor
+final class AppDesktopMove {
+    /// Only from 27.3, where it was measured (2026-12-16, 26C62).
+    var isAvailable: () -> Bool = {
+        guard #available(macOS 27.3, *) else { return false }
+        return SkyLight.assignsProcesses
+    }
+    var assign: (pid_t, SkyLight.SpaceID) -> Bool = {
+        SkyLight.assignProcess($0, to: $1)
+    }
+    /// Wired in `KiwiCore+Bootstrap`.
+    var onLog: @MainActor (String) -> Void = CoreLog.write
+
+    /// Sends `pid`'s windows to `space`, then ends the assignment:
+    /// the windows stay, and a window the app opens later does not
+    /// follow them there.
+    func move(_ pid: pid_t, to space: SkyLight.SpaceID) -> Bool {
+        guard isAvailable(), assign(pid, space) else { return false }
+        if !assign(pid, 0) {
+            onLog("macOS kept pid \(pid) assigned to its new Desktop")
+        }
+        return true
+    }
+}

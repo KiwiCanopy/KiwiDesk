@@ -109,8 +109,9 @@ Every one of the following binds whoever touches them:
 - **Where the bridge refuses a switch, press macOS's own "Switch
   to Desktop N" through the one `DesktopKeyPress`, never a key of
   your own (#3931, owner 2026-12-15).** Ask `canSwitchDesktops`
-  before a switch and `canDriveDesktops` before a move, a carry or
-  a stamp: the second is the bridge alone. Pick the route by
+  before a switch, `canMoveToDesktops` before a window move, and
+  `canDriveDesktops` before a carry, a hop or a stamp: the last is
+  the bridge alone. Pick the route by
   `canDriveDesktops`, never by what `setCurrentSpace` returns: an
   async operation macOS refused still reports that it performed
   (`DesktopKeySwitchTests` ▸ `deafBridgeIsNotAsked`). On the key
@@ -133,6 +134,17 @@ Every one of the following binds whoever touches them:
   (`DesktopKeyPressSeamTests` ▸ `onePressOneSetter`). Keep the press
   pinned unavailable in both `makeTestCore` twins: a live one
   switches the developer's Desktop.
+- **Where the bridge refuses a move, assign the app through the one
+  `AppDesktopMove`, and only for an app's one window (#3943, owner
+  2026-12-16).** `SLSProcessAssignToSpace` takes every window of the
+  process (measured 2026-12-16, macOS 27.3), so ask
+  `moveTakesOtherWindows` before `sendToDesktop` and refuse a busy
+  app (`DesktopAppMoveTests` ▸ `secondWindowRefuses`). Follow each
+  assignment with one to Space 0, or the app's later windows open on
+  the Desktop it was sent to (`DesktopAppMoveTests` ▸
+  `movesAndReleases`). Its status says nothing about a window having
+  moved. Never send KiwiDesk's own process, whose bars would go
+  along. Keep it pinned unavailable in both `makeTestCore` twins.
 - **Performed is not applied.** An asynchronous operation
   returns void; a synchronous one returns a result object even
   when the WindowServer silently declined — edge reservation

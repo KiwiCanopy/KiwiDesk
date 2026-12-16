@@ -854,6 +854,13 @@ Desktop; `override_sticky_reach("off")` first if you mean it to
 stay. Needs macOS's window-management bridge, and is refused
 without it, as on [macOS 27.3](accepted-limitations.md).
 
+:::unreleased
+On macOS 27.3 the window still moves if it is the only one its app
+has. With more, nothing moves and the command answers `Only apps with
+one window can move to another Desktop`
+([#3943](https://github.com/KiwiCanopy/KiwiDesk/issues/3943)).
+:::
+
 **Naming the Space**: `move_to_desktop(3, "mail")` sends the
 window to Desktop 3 and files it into the `mail` Space, created
 if it does not exist. When Desktop 3 is hidden, the window
@@ -934,6 +941,11 @@ The window is placed as `move_to_desktop` places it, a named
 Space included, and the focus you are handed is in that Space.
 Needs macOS's window-management bridge, and is refused without it,
 as on [macOS 27.3](accepted-limitations.md).
+
+:::unreleased
+On macOS 27.3 it moves the only window of an app, as
+[move_to_desktop](#move_to_desktop) does.
+:::
 
 **Example:**
 

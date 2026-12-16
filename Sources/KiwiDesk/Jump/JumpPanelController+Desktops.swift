@@ -176,6 +176,13 @@ extension JumpPanelController {
             core.overviewJump(toDesktop: desktop.native)
         case .moveYoursToDesktop(let desktop):
             guard let yours = overview.yours else { return [] }
+            if let reason = core.awayMoveRefusal(
+                yours,
+                toDesktop: desktop.native,
+                follow: false
+            ) {
+                return [Failure(id: yours, reason: reason)]
+            }
             let moved = core.overviewMove(yours, toDesktop: desktop.native)
             return moved ? [] : [Failure(id: yours, reason: nil)]
         case .jumpWindow(let id):

@@ -143,24 +143,28 @@ struct MacOSDesktopsSearchTests {
     }
 
     @Test("the section is offered only where it leads somewhere")
-    func doorsFollowTheBridge() {
+    func doorsFollowTheCapability() {
         LocalizationManager.shared.select("en")
         let before = SettingsSearchIndex.canDriveDesktops
+        let moved = SettingsSearchIndex.canMoveToDesktops
         let switched = SettingsSearchIndex.canSwitchDesktops
         defer {
+            SettingsSearchIndex.canMoveToDesktops = moved
             SettingsSearchIndex.canDriveDesktops = before
             SettingsSearchIndex.canSwitchDesktops = switched
         }
 
-        SettingsSearchIndex.canDriveDesktops = true
+        // No bridge: the moves drawer follows the move alone (#3943).
+        SettingsSearchIndex.canDriveDesktops = false
+        SettingsSearchIndex.canMoveToDesktops = true
         SettingsSearchIndex.canSwitchDesktops = true
         #expect(
             indexedDoors() == doorIDs(),
-            "both names are search rows where the bridge exists"
+            "both names are search rows where a window can move"
         )
         // Switching by key alone (#3931) draws the section and no
         // moves drawer.
-        SettingsSearchIndex.canDriveDesktops = false
+        SettingsSearchIndex.canMoveToDesktops = false
         #expect(
             indexedDoors() == [SettingsCatalog.shortcuts.desktopsSection.id]
         )
@@ -175,7 +179,7 @@ struct MacOSDesktopsSearchTests {
         // The register is what the filter reads, so an emptied
         // one is the same defect wearing a different shape.
         #expect(
-            SettingsSearchIndex.bridgeGatedControls
+            SettingsSearchIndex.moveGatedControls
                 .union(SettingsSearchIndex.switchGatedControls)
                 == doorIDs()
         )

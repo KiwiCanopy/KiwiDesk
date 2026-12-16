@@ -364,6 +364,7 @@
   "colors.unfocused_off.xref": "‘%2$@’이(가) 꺼져 있는 동안 ‘%1$@’은(는) 그려지지 않습니다. %3$@에서 켜십시오.",
   "colors.window_marks.caption": "포커스되지 않은 윈도우의 테두리와 Sticky 윈도우 및 플로팅 윈도우에 표시되는 마크입니다.",
   "colors.window_marks.title": "윈도우 마크",
+  "common.desktop_move.single_window_apps": "윈도우가 하나뿐인 앱만 다른 데스크탑으로 이동할 수 있습니다",
   "common.done": "완료",
   "common.error.write_failed": "KiwiDesk가 ‘%1$@’을(를) 기록하지 못했습니다. 데스크탑처럼 다른 위치를 시도해 보십시오.",
   "common.guide_hint": "더 잘 활용하고 싶다면 %1$@를 읽어 보십시오.",

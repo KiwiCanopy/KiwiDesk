@@ -364,6 +364,7 @@
   "colors.unfocused_off.xref": "“%2$@”关闭时，不会绘制“%1$@”，请在%3$@中打开它。",
   "colors.window_marks.caption": "非焦点窗口的边框，以及 Sticky 窗口和浮动窗口上的标记。",
   "colors.window_marks.title": "窗口标记",
+  "common.desktop_move.single_window_apps": "只有仅含一个窗口的 App 才能移到其他桌面",
   "common.done": "完成",
   "common.error.write_failed": "KiwiDesk 无法写入“%1$@”。请换个位置试试，比如你的桌面。",
   "common.guide_hint": "想更好地用起来？读一读%1$@。",

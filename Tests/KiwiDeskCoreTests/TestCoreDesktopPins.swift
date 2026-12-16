@@ -73,6 +73,8 @@ func pinDesktopReads(_ core: KiwiCore) {
     // switch the developer's Desktop. A suite stating its seams
     // turns it on.
     core.desktopMemory.keyPress.isAvailable = { false }
+    // And a whole app's move (#3943), which a fixture pid could name.
+    core.desktopMemory.appMove.isAvailable = { false }
     core.desktopMemory.keyPress.readOwed = { [] }
     core.desktopMemory.keyPress.writeOwed = { _ in }
     // A look's picture set (#3478) is a write macOS keeps.

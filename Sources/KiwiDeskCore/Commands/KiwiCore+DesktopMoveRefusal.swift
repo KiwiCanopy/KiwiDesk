@@ -30,14 +30,19 @@ extension KiwiCore {
         case nil:
             break
         }
-        guard state.windows[window]?.isFullscreen == true else {
+        guard let managed = state.windows[window] else { return nil }
+        if managed.isFullscreen {
+            cueWindowAction(
+                .cannotMoveFullScreen(window: windowTitle(window)),
+                on: window
+            )
+            return .fail("a full-screen window cannot change Desktop")
+        }
+        guard moveTakesOtherWindows(window, pid: managed.pid) else {
             return nil
         }
-        cueWindowAction(
-            .cannotMoveFullScreen(window: windowTitle(window)),
-            on: window
-        )
-        return .fail("a full-screen window cannot change Desktop")
+        cueWindowAction(.onlySingleWindowApps, on: window)
+        return .fail(Self.singleWindowAppsOnly)
     }
 
     /// Takes focus for a window a shown Desktop's move filed into

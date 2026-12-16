@@ -293,6 +293,18 @@ What was weighed against it:
 The cost is macOS's slide, about 0.3 s. Nothing is drawn over it:
 the Desktop plate exists because the bridge's switch is instant
 and shows nothing.
+
+**A move then takes whole apps, so only an app's one window moves
+(owner ruling 2026-12-16,
+[#3943](https://github.com/KiwiCanopy/KiwiDesk/issues/3943)).** macOS
+still accepts assigning an app to a Desktop, and takes every window
+the app has. KiwiDesk assigns, then ends the
+assignment at once, so the app's next window opens where you are. An
+app with more windows is refused with a pill rather than moved whole:
+a window command that takes windows you did not name is worse than one
+that says no. Sticky carries, `gather`, KiwiHub's swap and
+`open_in_background` stay on the bridge, since they send windows of
+any app without asking.
 :::
 
 Where a Desktop lives on another screen, the verbs act on THAT
