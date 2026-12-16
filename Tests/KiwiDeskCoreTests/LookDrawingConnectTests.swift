@@ -90,6 +90,7 @@ struct LookDrawingConnectTests {
         desk.draws = []
         desk.connect(Fixture.tall)
         desk.uuids[home] = "office"
+        desk.shown[home] = nil
         await desk.report()
         #expect(desk.draws.isEmpty)
         #expect(desk.sets == [home])
