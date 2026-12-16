@@ -94,8 +94,6 @@ const src = {
   yabai: "https://github.com/koekeishiya/yabai",
   yabaiSip:
     "https://github.com/koekeishiya/yabai/wiki/Disabling-System-Integrity-Protection",
-  // macOS 27.3 rejects the window move with SIP on (#3931).
-  yabaiMoves: "https://github.com/asmvik/yabai/issues/2853",
   // "Displays have separate Spaces" per tool (#2505).
   yabaiSeparate:
     "https://github.com/asmvik/yabai#requirements-and-caveats",
@@ -381,8 +379,6 @@ const jsonLd = [
           .replace("{/sip}", "</a>")
           .replace("{limits}", `<a href="${src.limitations}">`)
           .replace("{/limits}", "</a>")
-          .replace("{yabai}", `<a href="${src.yabaiMoves}" target="_blank" rel="noopener">`)
-          .replace("{/yabai}", `<span aria-hidden="true"> ↗</span></a>`)
           .replace("{aero}", `<a href="${src.aerospaceWorkspaces}" target="_blank" rel="noopener">`)
           .replace("{/aero}", `<span aria-hidden="true"> ↗</span></a>`)} />
       </p>
