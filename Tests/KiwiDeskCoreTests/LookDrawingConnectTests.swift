@@ -108,6 +108,21 @@ struct LookDrawingConnectTests {
         #expect(desk.sets == [twin])
     }
 
+    @Test("a screen unplugged while it is drawn for gets it on return")
+    func unpluggedWhileDrawnIsSet() async throws {
+        let desk = try await worn()
+        let tall = desk.connect(Fixture.tall)
+        desk.core.handleScreenChange(announcing: false)
+        desk.core.state.workspaces.removeDisplay(tall)
+        await desk.drawn()
+        #expect(desk.sets.isEmpty)
+        desk.draws = []
+        desk.connect(Fixture.tall)
+        await desk.report()
+        #expect(desk.draws.isEmpty)
+        #expect(desk.sets == [tall])
+    }
+
     /// Launched docked, the drawing picked on the road, docked again.
     @Test("a screen away as the drawing was picked gets it on return")
     func awayAtThePickIsDrawn() async throws {

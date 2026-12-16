@@ -72,23 +72,23 @@ extension KiwiCore {
         }
     }
 
-    /// Gives each screen that joined since the drawing was worn the
-    /// picture that fits it, or draws one; one that wore it before and
-    /// comes back keeps what macOS restores, or a wallpaper changed by
-    /// hand would be lost.
+    /// Gives each screen that has not worn the live drawing the picture
+    /// that fits it, or draws one; one that wore it and comes back
+    /// keeps what macOS restores, or a wallpaper changed by hand would
+    /// be lost. The first report after a launch only counts screens.
     func drawForConnectedScreens() {
         let seams = lookWallpaperSeams
         let displays = state.workspaces.allDisplays
-        let dressed = seams.dressed
-        seams.dressed = (dressed ?? []).union(
-            displays.map(wallpaperIdentity)
-        )
-        guard seams.armed, let dressed,
+        guard let dressed = seams.dressed else {
+            seams.dressed = Set(displays.map { wallpaperIdentity($0.id) })
+            return
+        }
+        guard seams.armed,
             let live = tiler.settings.lookWallpaper,
             case .drawn = live
         else { return }
         let joined = displays.filter {
-            !dressed.contains(wallpaperIdentity($0))
+            !dressed.contains(wallpaperIdentity($0.id))
         }
         guard !joined.isEmpty else { return }
         let worn = extended(live)
@@ -104,8 +104,8 @@ extension KiwiCore {
 
     /// The UUID macOS restores a screen's wallpaper by: it survives a
     /// new id, name or resolution, and no other monitor shares it.
-    func wallpaperIdentity(_ display: Display) -> String {
-        desktopMemory.readDisplayUUID(display.id) ?? display.fingerprint
+    func wallpaperIdentity(_ display: DisplayID) -> String {
+        desktopMemory.readDisplayUUID(display) ?? "\(display.raw)"
     }
 
     /// The library picture `worn`, an `extended(_:)` wallpaper, puts on

@@ -287,7 +287,7 @@ extension LooksShelf {
         return WallpaperShrink.shrunk(data, maxPixels: pixels)
     }
 
-    private var unreadableWallpaper: String {
+    var unreadableWallpaper: String {
         L(
             "looks.wallpaper.unreadable",
             "KiwiDesk couldn't keep that wallpaper."

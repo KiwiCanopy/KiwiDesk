@@ -174,8 +174,8 @@ final class LookWallpaperSeams {
     var drawing: Task<Void, Never>?
     /// The worn drawing is gaining a screen, which is no wear.
     var extending = false
-    /// The screens connected at any time since the live drawing was
-    /// worn, by `wallpaperIdentity`; nil before the first report.
+    /// The screens that took the live wallpaper since it was worn, by
+    /// `wallpaperIdentity`; nil before the first screen report.
     var dressed: Set<String>?
     var trash: (URL) throws -> Void = {
         try FileManager.default.trashItem(at: $0, resultingItemURL: nil)

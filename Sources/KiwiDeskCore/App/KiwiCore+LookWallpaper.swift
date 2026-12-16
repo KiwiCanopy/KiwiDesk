@@ -57,9 +57,7 @@ extension KiwiCore {
     ) -> [Int: WallpaperSetOutcome] {
         let worn = extended(wallpaper)
         let waits = awaitsSync(worn)
-        lookWallpaperSeams.dressed = Set(
-            state.workspaces.allDisplays.map(wallpaperIdentity)
-        )
+        lookWallpaperSeams.dressed = []
         var wanted: [ScreenPicture] = []
         var outcomes: [Int: WallpaperSetOutcome] = [:]
         for display in state.workspaces.allDisplays {
@@ -106,6 +104,11 @@ extension KiwiCore {
                 on: display,
                 available: here.contains(name)
             )
+            if [.set, .alreadyShown].contains(outcomes[number]) {
+                lookWallpaperSeams.dressed?.insert(
+                    wallpaperIdentity(display)
+                )
+            }
         }
         onLog("wallpaper: set \(outcomes.sorted { $0.key < $1.key })")
         return outcomes

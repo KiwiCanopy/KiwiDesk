@@ -26,6 +26,9 @@ final class LookDrawingFixture {
         seams.desk = WallpaperDesk(
             current: { [unowned self] in shown[$0] },
             set: { [unowned self] url, display in
+                let all = core.state.workspaces.allDisplays
+                guard all.contains(where: { $0.id == display })
+                else { return false }
                 sets.append(display)
                 shown[display] = url
                 return true
