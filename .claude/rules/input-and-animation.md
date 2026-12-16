@@ -310,9 +310,9 @@ editing here:
     and no layer row or leader binds ⌃↩ either-side, or sided while
     `modifierSides` is off, and fired to the panel, since macOS
     answers ⌃↩ first (#3761, `KiwiHubFollowChordTests`,
-    `KiwiHubFollowWiringTests`); its id, `kiwiHubFollowID`, sits in
-    the leaders' range, so a side row fires through `fire`, never
-    `fireOrOpen`; every other chord stays a Carbon
+    `KiwiHubFollowWiringTests`); its id and the back key's
+    sit in the leaders' range, declared beside `sequenceFireID`, so
+    a side row fires through `fire`, never `fireOrOpen`; every other chord stays a Carbon
     hotkey (`ModifierSideRoutingTests` ▸ `onRoutes`,
     `KeyboardTapArmingTests` ▸ `sidedLeaderTaps`,
     `managerArmsTheSort`).

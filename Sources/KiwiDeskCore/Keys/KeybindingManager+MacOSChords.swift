@@ -1,13 +1,5 @@
 import Foundation
 
-extension KeyboardTap {
-    /// The id the tap fires for the app strip's back key (#3136),
-    /// beside `kiwiHubFollowID` and safe for the same reason.
-    static let kiwiHubBackID: UInt32 = .max - 2
-    /// Its repeats, which step as ⇧⌥⇥'s do in the panel.
-    static let kiwiHubBackRepeatID: UInt32 = .max - 3
-}
-
 /// The chords taken from macOS (`MacOSChords`, #3136): KiwiHub's
 /// back key, the shortcut recorder, and handing them back.
 extension KeybindingManager {

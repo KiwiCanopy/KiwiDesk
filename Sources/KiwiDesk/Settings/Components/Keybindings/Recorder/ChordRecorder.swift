@@ -195,7 +195,7 @@ final class ChordRecorder {
                 hyperHeld = true
                 if mode == .modifiers {
                     _ = modifiersChanged(flags)
-                } else {
+                } else if waitingChord == nil {
                     onPreview(previewSymbols(flags))
                 }
                 return true

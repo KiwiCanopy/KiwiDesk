@@ -373,8 +373,8 @@ The same hiding reaches a shortcut on **⌘⇥**, **⇧⌘⇥** or
 **⌘Space**: macOS answers the press there, so its own app switcher
 or Spotlight opens instead. **⌘Space** with Spotlight's own shortcut
 switched off still works, unless the shortcut keeps a side. Held
-down, these shortcuts fire once as every other does, so a held
-**⇥** does not step on as in macOS's switcher.
+down, these shortcuts fire once, so a resize does not glide and a
+held **⇥** does not step on as in macOS's switcher.
 They are measured on macOS 27.3, and on 27.2 with simulated presses
 only; on another version the text beside the shortcut may be wrong.
 No fix is planned

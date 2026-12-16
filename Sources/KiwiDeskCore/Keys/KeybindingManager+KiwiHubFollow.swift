@@ -1,13 +1,6 @@
 import Carbon.HIToolbox
 import Foundation
 
-extension KeyboardTap {
-    /// The id the tap fires for the Desktop overview's ⌃↩ (#3761).
-    /// Inside the leaders' range by value: safe only because a side
-    /// row fires through `fire`, never `fireOrOpen`.
-    static let kiwiHubFollowID: UInt32 = .max - 1
-}
-
 /// The Desktop overview's ⌃↩, which macOS answers as "Show
 /// contextual menu" before the panel sees it (#3761).
 extension KeybindingManager {
