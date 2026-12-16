@@ -123,8 +123,11 @@ struct LookPictureTests {
     }
 
     /// The drawing is the screen's own size, the same bytes each time
-    /// however it is cut into strips — its library name is their hash
-    /// — and as light as its pattern. 64,000 pixels is four strips.
+    /// — its library name is their hash — and as light as its pattern.
+    /// In strips it is the picture one fill gives: Core Graphics
+    /// rounds a gradient by the area it fills, 25 levels at most on a
+    /// 6K Pill, while a row left out is black. 64,000 pixels is a
+    /// quarter of this canvas.
     @Test("a shipped look's drawing fills its screen and repeats")
     func drawingFillsTheScreen() async throws {
         let canvas = ScreenCanvas(
@@ -139,16 +142,12 @@ struct LookPictureTests {
                 await LookWallpaperDrawing.draw(look.name, settings, canvas)
             )
             #expect(image.width == 640 && image.height == 400)
-            let again = try #require(
-                await LookWallpaperDrawing.draw(
-                    look.name,
-                    settings,
-                    canvas,
-                    strip: 64_000
-                )
-            )
-            let bytes = try #require(WallpaperLibrary.encoded(image))
+            let strips = try await Self.strips(look.name, settings, canvas)
+            let again = try await Self.strips(look.name, settings, canvas)
+            let bytes = try #require(WallpaperLibrary.encoded(strips))
             #expect(bytes == WallpaperLibrary.encoded(again), "\(look.name)")
+            let worst = try Self.worstDifference(image, strips)
+            #expect(worst <= 32, "\(look.name)")
             #expect(
                 LookPicture(image, filling: 1.6).isLight == pattern.isLight,
                 "\(look.name)"
@@ -160,5 +159,30 @@ struct LookPictureTests {
             canvas
         )
         #expect(stranger == nil)
+    }
+
+    private static func strips(
+        _ look: String,
+        _ settings: TilingSettings,
+        _ canvas: ScreenCanvas
+    ) async throws -> CGImage {
+        try #require(
+            await LookWallpaperDrawing.draw(
+                look,
+                settings,
+                canvas,
+                strip: 64_000
+            )
+        )
+    }
+
+    private static func worstDifference(
+        _ one: CGImage,
+        _ other: CGImage
+    ) throws -> Int {
+        let a = try #require(one.dataProvider?.data as Data?)
+        let b = try #require(other.dataProvider?.data as Data?)
+        try #require(a.count == b.count)
+        return zip(a, b).map { abs(Int($0) - Int($1)) }.max() ?? 0
     }
 }
