@@ -138,7 +138,7 @@ public enum KeybindingConflicts {
                 return Conflict(binding: binding, target: .otherBinding(other))
             }
         }
-        if let system = SystemShortcuts.map[combo] {
+        if let system = SystemShortcuts.holding(combo) {
             let path = pressPath(
                 of: binding,
                 among: rivals,

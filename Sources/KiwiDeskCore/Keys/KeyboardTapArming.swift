@@ -25,23 +25,35 @@ struct KeyboardTapArming<Row, Leader> {
     private(set) var hyper: [(KeyCombo, Row)] = []
     /// The chords `.sides` answers (#2601).
     private(set) var sides: [(KeyCombo, Row)] = []
+    /// Rows whose chord an earlier row in `sides` already holds once
+    /// sides are not told apart, refused as Carbon refuses them.
+    private(set) var collapsed: [(KeyCombo, Row)] = []
     /// Every other row: a Carbon hotkey.
     private(set) var carbon: [(KeyCombo, Row)] = []
     /// Every leader, in sequence order.
     let leaders: [(KeyCombo, Leader)]
 
-    /// Sorts `rows`, in their order, beside `leaders`.
+    /// Sorts `rows`, in their order, beside `leaders`. A row
+    /// on one of `macOSChords` is the tap's whatever its sides;
+    /// while `yielding`, none on a `MacOSChords` chord is (#3136).
     init(
         rows: [(KeyCombo, Row)],
         leaders: [(KeyCombo, Leader)],
-        distinguishingSides: Bool
+        distinguishingSides: Bool,
+        macOSChords: Set<KeyCombo> = MacOSChords.all,
+        yielding: Bool = false
     ) {
         self.leaders = leaders
         let held = Set(leaders.map(\.0))
-        let tapped = Self.tappedChords(
+        let sided = Self.tappedChords(
             rows.map(\.0) + leaders.map(\.0),
             distinguishingSides: distinguishingSides
         )
+        let tapped =
+            yielding
+            ? sided.subtracting(MacOSChords.all)
+            : sided.union(macOSChords)
+        var taken: Set<KeyCombo> = []
         for row in rows {
             let combo = row.0
             if held.contains(combo) {
@@ -51,7 +63,12 @@ struct KeyboardTapArming<Row, Leader> {
             } else if combo.modifiers.contains(.hyper) {
                 hyper.append(row)
             } else if tapped.contains(combo.unsided) {
-                sides.append(row)
+                let first = taken.insert(combo.unsided).inserted
+                if first || distinguishingSides {
+                    sides.append(row)
+                } else {
+                    collapsed.append(row)
+                }
             } else {
                 carbon.append(row)
             }
@@ -84,7 +101,7 @@ struct KeyboardTapArming<Row, Leader> {
         }
     }
 
-    /// The either-side chords `.sides` answers: those a sided row or
+    /// The either-side chords sides move onto the tap: those a sided row or
     /// a sided chord leader names, while sides are told apart, so
     /// the either-side row on such a chord moves with it and its
     /// press on the other side never races Carbon.

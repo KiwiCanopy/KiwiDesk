@@ -43,6 +43,8 @@ extension KiwiHubSide {
 @MainActor
 public protocol KiwiHubSideReporting: AnyObject {
     var kiwiHubSide: KiwiHubSide? { get }
+    /// The app strip's back key while its side shows (#3136).
+    var kiwiHubBack: KeyCombo? { get }
 }
 
 extension KiwiCore {

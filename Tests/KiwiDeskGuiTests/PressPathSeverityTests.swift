@@ -49,8 +49,13 @@ struct PressPathSeverityTests {
                 ConflictSeverity.of(try conflict(leader), disabled: [])
                     == .winsFromMacOS(shortcut)
             )
-            let carbon = try conflict(row(combo))
-            #expect(ConflictSeverity.of(carbon, disabled: []).isDead)
+            // A plain row is Carbon's, save on the chords of #3136.
+            let plain = ConflictSeverity.of(
+                try conflict(row(combo)),
+                disabled: []
+            )
+            let taken = shortcut == .spotlight || shortcut == .appSwitcher
+            #expect(plain.isDead == !taken, "\(combo)")
         }
         let forceQuit = KeyBinding(
             combo: "command+option+escape",
@@ -98,12 +103,78 @@ struct PressPathSeverityTests {
     /// leader; with sides not told apart it is a Carbon hotkey.
     @Test("a sided row reads by the path that answers it")
     func sidedRowReadsItsPath() throws {
-        let sided = row("rcmd+space")
+        let sided = row("rctrl+up")
         for (sides, dead) in [(true, false), (false, true)] {
             let found = try conflict(sided, sides: sides)
             #expect(
                 ConflictSeverity.of(found, disabled: []).isDead == dead
             )
         }
+    }
+
+    /// #3136: with Accessibility lost or the tap refused, macOS
+    /// answers ⌘⇥ and ⌘Space again, and the row says so.
+    @Test("a refused tap reads every chord macOS answers as dead")
+    @MainActor
+    func refusedTapIsDead() throws {
+        for (combo, shortcut) in [
+            ("command+tab", SystemShortcut.appSwitcher),
+            ("command+shift+tab", .appSwitcher),
+            ("command+space", .spotlight),
+        ] {
+            let binding = row(combo)
+            for refused in [false, true] {
+                var system = SystemShortcutState.unread
+                system.tapRefused = refused
+                let reading = ConflictText.reading(
+                    for: binding,
+                    in: [binding],
+                    config: GuiConfig(),
+                    system: system,
+                    sides: false
+                )
+                #expect(
+                    reading?.severity
+                        == (refused
+                            ? .dead(shortcut) : .winsFromMacOS(shortcut)),
+                    "\(combo), refused \(refused)"
+                )
+            }
+        }
+    }
+
+    /// With Spotlight's shortcut off the row takes nothing, and
+    /// without the tap it lives only until that comes back on.
+    @Test("Spotlight switched off leaves a ⌘Space row nothing to say")
+    func spotlightOff() throws {
+        let found = try conflict(row("command+space"))
+        for (refused, expected) in [
+            (false, nil), (true, .dormant(.spotlight)),
+        ] as [(Bool, ConflictSeverity?)] {
+            #expect(
+                ConflictText.severity(
+                    of: found,
+                    disabled: [.spotlight],
+                    tapRefused: refused
+                ) == expected
+            )
+        }
+    }
+
+    /// The model's half: what the row's text is told of the grant.
+    @Test("a lost grant reaches the rows' reading and the banner")
+    @MainActor
+    func lostGrantReachesTheReading() throws {
+        let model = makeTestModel()
+        model.config.layers[0].bindings = [row("command+tab")]
+        #expect(!model.systemShortcutState().tapRefused)
+        model.warnIfAnyConflict()
+        let held = try #require(model.keybindingWarning)
+        model.coreHold = .permissionMissing
+        #expect(model.systemShortcutState().tapRefused)
+        model.warnIfAnyConflict()
+        let lost = try #require(model.keybindingWarning)
+        #expect(held != lost)
+        #expect(lost.contains("macOS answers it first"))
     }
 }

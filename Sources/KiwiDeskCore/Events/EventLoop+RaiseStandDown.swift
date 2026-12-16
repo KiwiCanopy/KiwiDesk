@@ -25,6 +25,8 @@ struct OwnKeyWindowReading: Equatable {
     var isKiwiHub = false
     /// The side KiwiHub shows, where the window reports one.
     var kiwiHubSide: KiwiHubSide?
+    /// The app strip's back key, where the window reports one.
+    var kiwiHubBack: KeyCombo?
 }
 
 /// The close-return raise stand-down (#913/#929/#935) and the
@@ -135,8 +137,9 @@ extension EventLoop {
                 == KiwiHubSide.panelIdentifier
         )
         if reading.isKiwiHub {
-            let side = (classified as? KiwiHubSideReporting)?.kiwiHubSide
-            reading.kiwiHubSide = side
+            let hub = classified as? KiwiHubSideReporting
+            reading.kiwiHubSide = hub?.kiwiHubSide
+            reading.kiwiHubBack = hub?.kiwiHubBack
         }
         return reading
     }

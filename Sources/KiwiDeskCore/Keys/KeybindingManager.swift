@@ -15,6 +15,9 @@ public final class KeybindingManager {
     var onLayerChange: @MainActor (String, String) -> Void = { _, _ in }
     /// The tap took ⌃↩ for the Desktop overview's follow (#3761).
     public var onKiwiHubFollow: @MainActor () -> Void = {}
+    /// The tap took the app strip's back key from macOS (#3136).
+    public var onKiwiHubBack: @MainActor () -> Void = {}
+    var macOSChords = MacOSChordState()
 
     public private(set) var currentLayer = defaultLayer
     /// True while a hotkey's Lua callback runs (#184): failure
@@ -133,6 +136,8 @@ public final class KeybindingManager {
     /// The keyboard tap's rows by id, side chords and modifier
     /// taps alike, beside `activeBindings`, which stays Carbon's.
     var tapBindings: [UInt32: LiveBinding] = [:]
+    /// The rows a re-arm is replacing, whose ids it keeps.
+    var reusableTapIDs: [UInt32: LiveBinding] = [:]
     var keyboardTap: KeyboardTapHandle?
     var nextTapID: UInt32 = 0
     /// What the keyboard tap did last, for the Settings row (#96).
@@ -154,7 +159,8 @@ public final class KeybindingManager {
             pressStamp: keyPressStamp
         )
     }
-    private var suspended = false
+    /// Set by `suspend` and `resume` alone (#213).
+    var suspended = false
     /// The taps the keyboard tap holds (#1229);
     /// `KiwiCore.ownKeyWindowDidChange` is its one writer.
     var modifierTapHold = ModifierTapHold.none {
@@ -316,23 +322,6 @@ public final class KeybindingManager {
         releaseSequences(oldSequences)
         activate(currentLayer)
         announce(from: oldCurrent, to: currentLayer)
-    }
-
-    /// True while hotkeys are suspended by Settings shortcut recorder (#213).
-    public var isSuspended: Bool { suspended }
-
-    /// Suspends hotkey registration during recorder capture (#213).
-    public func suspend() {
-        guard !suspended else { return }
-        suspended = true
-        deactivate()
-    }
-
-    /// Resumes hotkeys after recorder capture (#213).
-    public func resume() {
-        guard suspended else { return }
-        suspended = false
-        activate(currentLayer)
     }
 
     func fire(ref: Int32, combo: KeyCombo) {

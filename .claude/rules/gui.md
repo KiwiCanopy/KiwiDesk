@@ -1324,7 +1324,9 @@ must keep:
   answers the press first — measured, `docs/design-decisions.md`
   ▸ Shortcuts), save one KiwiDesk wins or shares on the row's
   press path, asked of the one `SystemShortcut.answer(on:)` with
-  the path the target carries, ahead of the plist bit — a step
+  the path the target carries, or Carbon's while
+  `SystemShortcutState.tapRefused` (#3136; `PressPathSeverityTests` ▸
+  `refusedTapIsDead`), ahead of the plist bit — a step
   key asks it through `ConflictSeverity.ofStep`, never a reading
   of its own (#3239, #3311, #3504; `PressPathSeverityTests` ▸
   `leaderAndStepAgree`) — a shared chord reading
@@ -2523,7 +2525,9 @@ chord with ⇧ — and passed at both of `JumpPanel`'s key doors,
 never a chord spelled in `JumpKey` and never a binding row of its
 own** (owner, 2026-11-09; `JumpStripTests`, `JumpStripModelTests` ▸
 `stripWiring`). It is matched ahead of ⇥ and the Lua alternatives,
-so neither can shadow it.
+so neither can shadow it. Where macOS would answer it first (⇧⌘⇥),
+the panel reports it as `kiwiHubBack` and the keyboard tap hands it
+back through `deliverBackChord` (#3136, `KiwiHubFollowWiringTests`).
 
 ## A KiwiHub pick asks Core at the press (#2885)
 

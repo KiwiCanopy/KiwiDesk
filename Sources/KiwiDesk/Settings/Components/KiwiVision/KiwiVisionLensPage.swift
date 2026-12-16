@@ -36,9 +36,7 @@ struct KiwiVisionLensPage: View {
         .environmentObject(coordinator)
         .onAppear {
             // Suspend hotkeys while a chord is captured (#213).
-            coordinator.onArmedChange = { [model] armed in
-                model.setRecorderArmed(armed)
-            }
+            coordinator.holdHotkeys(of: model)
         }
         .onChange(of: lens.name) { _, _ in coordinator.invalidate() }
         .onDisappear { coordinator.invalidate() }

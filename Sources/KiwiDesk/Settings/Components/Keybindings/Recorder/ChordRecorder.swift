@@ -51,6 +51,8 @@ final class ChordRecorder {
     private var releaseMonitor: Any?
     private var releaseTimeout: Task<Void, Never>?
     private var deactivation: (any NSObjectProtocol)?
+    /// Takes and lets go of the chords macOS answers first (#3136).
+    private var takeMacOSChords: TakeMacOSChords = { _ in }
     private var suppressedKeyUps: Set<UInt16> = []
     private(set) var mode = Mode.combo
     /// `.modifiers` mode: the largest set held so far.
@@ -77,6 +79,7 @@ final class ChordRecorder {
         hyper: Bool = false,
         sides: RecorderSides? = nil,
         taps: Bool = false,
+        macOSChords: @escaping TakeMacOSChords = { _ in },
         pendingTap: @escaping (KeyCombo?) -> Void = { _ in },
         preview: @escaping (String) -> Void,
         finish: @escaping (Outcome) -> Void
@@ -91,6 +94,8 @@ final class ChordRecorder {
         self.sides = sides
         onPreview = preview
         onFinish = finish
+        takeMacOSChords = macOSChords
+        takeMacOSChords { [weak self] in self?.heard($0) }
         keyMonitor = NSEvent.addLocalMonitorForEvents(
             matching: [.keyDown, .keyUp, .flagsChanged]
         ) { [weak self] event in
@@ -138,6 +143,8 @@ final class ChordRecorder {
 
     private func stopCapture() {
         endTaps()
+        takeMacOSChords(nil)
+        takeMacOSChords = { _ in }
         if let keyMonitor {
             NSEvent.removeMonitor(keyMonitor)
         }

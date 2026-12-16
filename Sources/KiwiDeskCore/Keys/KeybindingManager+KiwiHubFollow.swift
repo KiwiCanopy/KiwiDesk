@@ -16,7 +16,9 @@ extension KeybindingManager {
     /// binds ⌃↩ itself, since a shortcut on a KiwiHub key wins.
     func followRows() -> [SideTapRow] {
         guard modifierTapHold.takesFollowChord, !isSuspended,
-            !layerBindsFollowChord()
+            !layerBinds(
+                KeyCombo(keyCode: UInt32(kVK_Return), modifiers: .control)
+            )
         else { return [] }
         return [
             SideTapRow(
@@ -31,28 +33,8 @@ extension KeybindingManager {
     /// takes or drops ⌃↩ when the overview gains or loses the keys.
     func holdChanged(from old: ModifierTapHold) {
         keyboardTap?.holdTaps(modifierTapHold)
-        guard old.takesFollowChord != modifierTapHold.takesFollowChord,
-            !isSuspended, tapRefusal != .rows
-        else { return }
-        // A tap refused now re-arms through `activate`, whose Carbon
-        // fallback the side rows need.
-        let layer = currentLayer
-        if !armKeyboardTap(arming(orderedRows(layer), layer: layer)) {
-            activate(layer)
-        }
-    }
-
-    /// Whether the current layer answers ⌃↩ on both sides, as a row
-    /// or a leader: a sided one does so only while sides are off,
-    /// when Carbon reads it either-side; on, it wins its side alone.
-    private func layerBindsFollowChord() -> Bool {
-        let combos =
-            Array(bindings(for: currentLayer).keys)
-            + sequences(for: currentLayer).map(\.leader)
-        return combos.contains {
-            $0.keyCode == UInt32(kVK_Return)
-                && $0.modifiers.unsided == .control
-                && (!modifierSides || !$0.modifiers.isSided)
+        if old.takesFollowChord != modifierTapHold.takesFollowChord {
+            rearmKeyboardTap()
         }
     }
 }

@@ -13,12 +13,13 @@ import SwiftUI
 /// one `[KeyCombo: ref]` table, so of two rows on one chord
 /// exactly one fires; a chord every app's menus carry (⌘W) is
 /// WON by KiwiDesk, so the app loses it. ⌘Tab and ⌥⌘Esc, outside
-/// the symbolic table, are macOS's too (#1275, 2026-10-10): dead,
-/// and no setting switches them off. A row the keyboard tap
-/// decides — a leader, a step key, a sided row — wins them, save
-/// ⌥⌘Esc; `⌃⌥space` is KiwiDesk's on either path, and a Carbon row
-/// on `⌃space` fires while macOS still switches the input source
-/// (#3239, #3311, #3331, #3504; `SystemShortcut.answer(on:)`).
+/// the symbolic table, are macOS's too (#1275, 2026-10-10), and no
+/// setting switches them off. A row the keyboard tap decides — a
+/// leader, a step key, a sided row, any row on ⌘⇥, ⇧⌘⇥ or ⌘Space
+/// (#3136) — wins them, save ⌥⌘Esc; `⌃⌥space` is KiwiDesk's on
+/// either path, and a Carbon row on `⌃space` fires while macOS
+/// still switches the input source (#3239, #3311, #3331, #3504;
+/// `SystemShortcut.answer(on:)`).
 enum ConflictSeverity: Equatable {
     /// A chord macOS answers first — a symbolic hotkey it has
     /// switched on, or ⌘Tab / ⌥⌘Esc: the row never fires.
@@ -68,10 +69,13 @@ enum ConflictSeverity: Equatable {
 
     /// The reading of `conflict` on a machine whose switched-off
     /// system shortcuts are `disabled`
-    /// (`SettingsModel.disabledSystemShortcuts()`).
+    /// (`SettingsModel.disabledSystemShortcuts()`). With
+    /// `tapRefused` a row the tap would answer is Carbon's, as the
+    /// manager's fallback registers it.
     static func of(
         _ conflict: Conflict,
-        disabled: Set<SystemShortcut>
+        disabled: Set<SystemShortcut>,
+        tapRefused: Bool = false
     ) -> ConflictSeverity {
         switch conflict.target {
         case .systemShortcut(let shortcut, let path):
@@ -79,7 +83,7 @@ enum ConflictSeverity: Equatable {
                 return .shadowsApps(shortcut)
             }
             let off = disabled.contains(shortcut)
-            switch shortcut.answer(on: path) {
+            switch shortcut.answer(on: tapRefused ? .carbon : path) {
             case .kiwiDesk: return .winsFromMacOS(shortcut)
             case .both: return .firesWithMacOS(shortcut, macOSOn: !off)
             case .macOS: return off ? .dormant(shortcut) : .dead(shortcut)

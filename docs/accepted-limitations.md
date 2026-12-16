@@ -368,6 +368,17 @@ reach the front app, a sequence opened by a modifier-tap leader
 included. Leave the field first. No fix is planned
 ([#1871](https://github.com/KiwiCanopy/KiwiDesk/issues/1871)).
 
+:::unreleased
+And it reaches a shortcut on **⌘⇥**, **⇧⌘⇥** or **⌘Space**: in a
+password field macOS answers the press, so its own app switcher or
+Spotlight opens instead. **⌘Space** with Spotlight's own shortcut
+switched off still works there. These shortcuts also do nothing while held,
+where macOS's switcher steps on. They are measured on macOS 27.3,
+and on 27.2 with simulated presses only; on another version the
+text beside the shortcut may be wrong. No fix is planned
+([#3136](https://github.com/KiwiCanopy/KiwiDesk/issues/3136)).
+:::
+
 A menu row — the quick menu, the bars' menus — shows **no
 shortcut** for a chord on the ✦ (Hyper) base. A menu's shortcut
 column draws only ⌃⌥⇧⌘ and one key, and ✦ is KiwiDesk's own key,

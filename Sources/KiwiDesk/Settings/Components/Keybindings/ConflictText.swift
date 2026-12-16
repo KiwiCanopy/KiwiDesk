@@ -21,7 +21,8 @@ enum ConflictText {
         for binding: KeyBinding,
         in bindings: [KeyBinding],
         disabled: Set<SystemShortcut>,
-        sides: Bool
+        sides: Bool,
+        tapRefused: Bool = false
     ) -> ConflictSeverity? {
         severity(
             of: KeybindingConflicts.conflict(
@@ -29,16 +30,31 @@ enum ConflictText {
                 in: bindings,
                 distinguishingSides: sides
             ),
-            disabled: disabled
+            disabled: disabled,
+            tapRefused: tapRefused
         )
     }
 
-    /// The tier of a conflict already found.
+    /// The tier of a conflict already found. None for a row the tap
+    /// can take ⌘Space with while Spotlight's shortcut is off: it
+    /// works now and still would with the shortcut back on (#3136).
     static func severity(
         of conflict: Conflict?,
-        disabled: Set<SystemShortcut>
+        disabled: Set<SystemShortcut>,
+        tapRefused: Bool = false
     ) -> ConflictSeverity? {
-        conflict.map { ConflictSeverity.of($0, disabled: disabled) }
+        if case .systemShortcut(.spotlight, .keyboardTap)? =
+            conflict?.target, disabled.contains(.spotlight), !tapRefused
+        {
+            return nil
+        }
+        return conflict.map {
+            ConflictSeverity.of(
+                $0,
+                disabled: disabled,
+                tapRefused: tapRefused
+            )
+        }
     }
 
     /// The tier and its sentence in one value — what every row
@@ -58,7 +74,8 @@ enum ConflictText {
                     in: bindings,
                     sides: sides
                 ),
-                disabled: system.disabled
+                disabled: system.disabled,
+                tapRefused: system.tapRefused
             )
         else { return nil }
         return ConflictReading(

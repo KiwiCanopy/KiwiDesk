@@ -84,9 +84,7 @@ struct ShortcutsSection: View {
             model.core.recheckHyperKey()
             // Suspend hotkeys while capturing to avoid trigger during edit
             // (#213).
-            coordinator.onArmedChange = { [model] armed in
-                model.setRecorderArmed(armed)
-            }
+            coordinator.holdHotkeys(of: model)
             coordinator.segmentHolding = { [model] anchor in
                 model.shortcutsSegment(holding: anchor)
             }

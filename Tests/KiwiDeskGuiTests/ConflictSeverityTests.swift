@@ -23,7 +23,7 @@ struct ConflictSeverityTests {
         )
     }
 
-    /// ⌘Space is Spotlight, a symbolic hotkey that ships ON; ⌘W
+    /// ⌃↑ is Mission Control, a symbolic hotkey that ships ON; ⌘W
     /// is Close Window, a register chord with no symbolic id;
     /// ⌃⌥⌘8 is Invert Colors, one of the chords that ships OFF.
     private func conflict(
@@ -42,9 +42,9 @@ struct ConflictSeverityTests {
     /// symbolic hotkey before the binding hears the press.
     @Test("a live symbolic hotkey reads dead")
     func liveSymbolicHotkeyIsDead() throws {
-        let spotlight = try #require(conflict("command+space"))
-        let severity = ConflictSeverity.of(spotlight, disabled: [])
-        #expect(severity == .dead(.spotlight))
+        let found = try #require(conflict("control+up"))
+        let severity = ConflictSeverity.of(found, disabled: [])
+        #expect(severity == .dead(.missionControl))
         #expect(severity.isDead)
     }
 
@@ -58,20 +58,15 @@ struct ConflictSeverityTests {
         #expect(!severity.isDead)
     }
 
-    /// ⌘Tab and ⌥⌘Esc are system-level and outside the symbolic
-    /// table; the press test found macOS answers both ahead of a
-    /// Carbon row (#1275).
+    /// ⌥⌘Esc is system-level and outside the symbolic table; the
+    /// press test found macOS answers it ahead of a Carbon row
+    /// (#1275). ⌘Tab, its twin there, rides the tap (#3136).
     @Test("a system-level chord outside the table is dead")
     func systemLevelChordIsDead() throws {
-        for (chord, shortcut) in [
-            ("command+tab", SystemShortcut.appSwitcher),
-            ("command+option+escape", .forceQuit),
-        ] {
-            let found = try #require(conflict(chord))
-            let severity = ConflictSeverity.of(found, disabled: [])
-            #expect(severity == .dead(shortcut))
-            #expect(severity.isDead)
-        }
+        let found = try #require(conflict("command+option+escape"))
+        let severity = ConflictSeverity.of(found, disabled: [])
+        #expect(severity == .dead(.forceQuit))
+        #expect(severity.isDead)
     }
 
     /// Measured 2026-11-14 (#3239), macOS 27.2: a posted ⌃⌥Space
@@ -133,12 +128,12 @@ struct ConflictSeverityTests {
     /// being off says nothing about this chord.
     @Test("another chord's disablement does not soften this one")
     func disablementIsPerShortcut() throws {
-        let spotlight = try #require(conflict("command+space"))
+        let found = try #require(conflict("control+up"))
         let severity = ConflictSeverity.of(
-            spotlight,
+            found,
             disabled: [.invertColors, .zoomToggle]
         )
-        #expect(severity == .dead(.spotlight))
+        #expect(severity == .dead(.missionControl))
     }
 
     /// The door all three row surfaces take must THREAD the
@@ -261,14 +256,14 @@ struct ConflictSeverityTests {
                 sides: false
             ) == nil
         )
-        let commandSpace = row("command+space", "Focus window left")
+        let controlUp = row("control+up", "Focus window left")
         #expect(
             ConflictText.severity(
-                for: commandSpace,
-                in: [commandSpace],
+                for: controlUp,
+                in: [controlUp],
                 disabled: [],
                 sides: false
-            ) == .dead(.spotlight)
+            ) == .dead(.missionControl)
         )
     }
 }

@@ -58,19 +58,21 @@ struct KiwiHubFollowWiringTests {
     @Test("each hook has one writer in the GUI tree")
     func oneWriterEach() throws {
         #expect(try writers(of: "onKiwiHubFollow =") == 1)
+        #expect(try writers(of: "onKiwiHubBack =") == 1)
         #expect(try writers(of: "model.onScopeChange =") == 1)
     }
 
     @Test("the key window reports its side, read only for KiwiHub")
     func sideIsReported() throws {
         let gui = try source(
-            "Sources/KiwiDesk/Jump/JumpPanelController+Desktops.swift"
+            "Sources/KiwiDesk/Jump/JumpPanelController+TapChords.swift"
         )
         let conformance = try body(
             after: "extension JumpPanel: KiwiHubSideReporting",
             in: gui
         )
         #expect(conformance.contains("scope()"))
+        #expect(conformance.contains("back()"))
         let reading = try source(
             "Sources/KiwiDeskCore/Events/EventLoop+RaiseStandDown.swift"
         )
@@ -80,6 +82,7 @@ struct KiwiHubFollowWiringTests {
         )
         let gate = try body(after: "if reading.isKiwiHub", in: read)
         #expect(gate.contains("as? KiwiHubSideReporting"))
+        #expect(gate.contains("hub?.kiwiHubBack"))
     }
 
     @Test("a side switch re-reads the hold")
@@ -102,14 +105,17 @@ struct KiwiHubFollowWiringTests {
             in: app
         )
         #expect(hook.contains("deliverFollowChord()"))
+        let back = try body(after: "core.keys.onKiwiHubBack =", in: app)
+        #expect(back.contains("deliverBackChord()"))
         let gui = try source(
-            "Sources/KiwiDesk/Jump/JumpPanelController+Desktops.swift"
+            "Sources/KiwiDesk/Jump/JumpPanelController+TapChords.swift"
         )
         let deliver = try body(
             after: "func deliverFollowChord()",
             in: gui
         )
-        #expect(deliver.contains("modifierFlags: .control"))
-        #expect(deliver.contains("panel.sendEvent(event)"))
+        #expect(deliver.contains("modifiers: .control"))
+        let send = try body(after: "on scope: JumpScope\n    )", in: gui)
+        #expect(send.contains("panel.sendEvent(event)"))
     }
 }

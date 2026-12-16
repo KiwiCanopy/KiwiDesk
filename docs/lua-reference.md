@@ -1927,6 +1927,10 @@ shortcut or Return was last pressed, never which one, so that a
 focusing itself
 ([accepted limitations](accepted-limitations.md)). It needs
 Accessibility alone.
+
+A shortcut on **⌘⇥**, **⇧⌘⇥** or **⌘Space** is read the same way
+whatever this says: while one is bound, KiwiDesk reads key presses,
+and acts only on its own shortcuts.
 :::
 
 The GUI twin is **Tell left and right modifiers apart** in
@@ -8989,6 +8993,26 @@ only a leader, a step key or a sided row does the same: a plain
 row or a Hyper combo fires and macOS still switches the input
 source, so turn macOS's shortcut off first (System Settings ▸
 Keyboard ▸ Keyboard Shortcuts ▸ Input Sources).
+
+:::unreleased
+**⌘⇥**, **⇧⌘⇥** and **⌘Space** work like any other shortcut: bind
+one and macOS's app switcher or Spotlight stops answering it while
+it is bound, and comes back when you clear it or quit KiwiDesk
+([#3136](https://github.com/KiwiCanopy/KiwiDesk/issues/3136)):
+
+```lua
+KiwiDesk.bind("cmd+tab", function()
+  kiwihub.show_last_app()
+end)
+KiwiDesk.bind("cmd+space", function()
+  kiwihub.show("windows")
+end)
+```
+
+KiwiDesk needs Accessibility for this; without it macOS answers
+first. In a password field macOS always does
+([accepted limitations](accepted-limitations.md)).
+:::
 
 A side is `l` or `r` before a short name: `lcmd` / `rcmd`,
 `lopt` / `ropt`, `lalt` / `ralt`, `lshift` / `rshift`, `lctrl` /

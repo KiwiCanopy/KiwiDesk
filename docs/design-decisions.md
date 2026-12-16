@@ -16033,6 +16033,61 @@ a hand measurement of an input-source switch now logs the source
 `rowsTakeTheInputSourceChord`, `InputSourcePreviousTextTests` ▸
 `carbonRowFiresBoth`, `PressPathConflictTests` ▸ `verdicts`).
 
+:::unreleased
+*Amended (#3136, owner 2026-12-16): an ordinary shortcut on ⌘⇥, ⇧⌘⇥
+or ⌘Space works, and macOS loses the chord while it is bound.*
+People want KiwiHub's app switcher on ⌘⇥ and KiwiHub itself on
+⌘Space. A Carbon hotkey never gets either press, so a row on one of
+these three chords rides the keyboard tap, as a sided row does, with
+the sides switch on or off. It is an ordinary shortcut row: no
+switch of its own, no Lua option, and never a default, so a Mac
+where nobody binds one of them keeps macOS's app switcher and
+Spotlight. Measured on macOS 27.3 (2026-12-16) with posted presses
+and by hand: an active tap swallowed ⌘⇥, ⇧⌘⇥ and ⌘Space with no
+switcher and no Spotlight, and macOS answered again as soon as the
+tap ended, its process killed included. macOS 27.2 is measured with
+posted presses alone (#3311), and no other version is: there the
+row's words may be wrong.
+
+Turning macOS's own shortcuts off, through a private call, was the
+alternative and was not needed. It would outlive a crash, which the
+tap cannot.
+
+What it costs: the tap sees every key press while such a row exists,
+acts on its own chords alone and stores none, and the row does not
+glide, as a sided one does not. In a password field Secure Input
+hides the press from the tap, so macOS answers it there
+([accepted limitations](accepted-limitations.md)). With
+Accessibility missing or the tap refused, the row falls back to
+Carbon and says that macOS answers the shortcut first. When KiwiDesk
+stops managing windows, these chords go back to macOS until it
+starts again.
+
+⌘Space rides the tap only while Spotlight answers it. Someone who
+switched Spotlight's shortcut off, or moved it, has a working Carbon
+row there already, in a password field too, and keeps it. KiwiDesk
+reads Spotlight's shortcut when it registers a layer and again when
+System Settings leaves the front, so a shortcut switched back on
+moves the row to the tap. While it is off the row says nothing,
+since it takes nothing and would still work with it on. The sides
+switch is the exception it already was: a row with a side, and its
+either-side twin, stays the tap's.
+
+Two presses follow the row. KiwiHub's back key is the opener's chord
+with ⇧, and macOS would answer ⇧⌘⇥ before the panel, so the tap takes
+it while the Windows side is key. And the recorder hears a press
+through the app's own event monitor, which hears neither ⌘⇥ nor
+⌘Space (measured the same day, with another chord heard as the
+control), so while a shortcut is being recorded the tap hands it
+these three chords and lets go however the recording ends. The
+recorder therefore needs the tap for them alone, amending "needs no
+tap" in #2601's entry. Finder search, Mission Control and the other
+chords a tap wins stay Carbon's and read as dead: each is measured
+with posted presses only, and nobody asked for them
+(`MacOSChordTests`, `MacOSChordHoldTests`, `RecorderMacOSChordTests`,
+`PressPathSeverityTests` ▸ `refusedTapIsDead`).
+:::
+
 **One recorder at a time.** Starting a recording snaps any
 other recording field back instantly. (#33)
 

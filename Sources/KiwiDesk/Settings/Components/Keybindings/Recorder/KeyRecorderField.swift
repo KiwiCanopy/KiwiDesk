@@ -285,6 +285,7 @@ struct KeyRecorderField: View {
             hyper: !hyperKeyIsOff,
             sides: recorderSides,
             taps: true,
+            macOSChords: coordinator.takeMacOSChords,
             pendingTap: { tap in
                 pendingTap = tap
             },
