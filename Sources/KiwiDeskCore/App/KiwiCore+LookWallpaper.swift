@@ -13,6 +13,9 @@ enum WallpaperSetOutcome: Equatable, Sendable {
     case fullScreenSpace
     /// The picture has not reached this Mac's library yet (sync).
     case notInLibrary
+    /// The look's own background is drawn for this screen first
+    /// (#3925); the picture follows.
+    case drawing
     /// macOS refused the set.
     case refused
 }
@@ -37,31 +40,55 @@ extension KiwiCore {
     func wireLookWallpaper() {
         tiler.onLookWallpaper = { [weak self] wallpaper in
             guard let self, self.lookWallpaperSeams.armed,
-                let wallpaper
+                !self.lookWallpaperSeams.extending
             else { return }
+            guard let wallpaper else {
+                // No look wants the running drawing any more.
+                self.lookWallpaperSeams.drawing?.cancel()
+                return
+            }
             self.setWallpaper(wallpaper)
         }
     }
 
     /// Sets `wallpaper` on each connected screen's current Desktop:
     /// screen k wears its own entry, else the lowest-numbered one,
-    /// numbered by `liveScreenOrder` (#3647). Answers per screen
-    /// number.
+    /// numbered by `liveScreenOrder` (#3647). A look's own drawing
+    /// goes by the screen's shape instead, and a screen it has none
+    /// for is drawn one (#3925). Answers per screen number.
     @discardableResult
     func setWallpaper(
         _ wallpaper: LookWallpaper
     ) -> [Int: WallpaperSetOutcome] {
-        let library = wallpaperLibrary
-        let order = liveScreenOrder
-        let desk = lookWallpaperSeams.desk
-        var wanted: [(DisplayID, Int, String)] = []
+        let worn = extended(wallpaper)
+        let waits = awaitsSync(worn)
+        lookWallpaperSeams.dressed = []
+        var wanted: [ScreenPicture] = []
+        var outcomes: [Int: WallpaperSetOutcome] = [:]
         for display in state.workspaces.allDisplays {
-            guard
-                let number = order.number(of: display.fingerprint),
-                let name = wallpaper.name(forScreen: number)
-            else { continue }
-            wanted.append((display.id, number, name))
+            guard let number = screenNumber(of: display.id) else { continue }
+            if let name = wallpaperName(worn, on: display.id) {
+                wanted.append((display.id, number, name))
+            } else {
+                outcomes[number] = waits ? .notInLibrary : .drawing
+            }
         }
+        if !outcomes.isEmpty {
+            onLog("wallpaper: \(outcomes.sorted { $0.key < $1.key })")
+        }
+        outcomes.merge(setWallpapers(wanted)) { _, new in new }
+        drawMissingScreens()
+        return outcomes
+    }
+
+    /// Sets each named library picture on its display, keeping this
+    /// Mac's copies of it and of every picture still on a screen.
+    @discardableResult
+    func setWallpapers(
+        _ wanted: [ScreenPicture]
+    ) -> [Int: WallpaperSetOutcome] {
+        let library = wallpaperLibrary
+        let desk = lookWallpaperSeams.desk
         // Keep what a screen still shows and every copy the library
         // still holds, so a Desktop not shown now keeps the file under
         // it; a stat per copy, never a read of the look homes.
@@ -70,7 +97,7 @@ extension KiwiCore {
                 desk.current($0.id).flatMap(wallpaperCopies.libraryName)
             }
         )
-        let names = Set(wanted.map(\.2).filter(library.has))
+        let names = Set(wanted.map(\.name).filter(library.has))
         let here = wallpaperCopies.keep(
             names.union(shown),
             from: library
@@ -82,6 +109,11 @@ extension KiwiCore {
                 on: display,
                 available: here.contains(name)
             )
+            if [.set, .alreadyShown].contains(outcomes[number]) {
+                lookWallpaperSeams.dressed?.insert(
+                    wallpaperIdentity(display)
+                )
+            }
         }
         onLog("wallpaper: set \(outcomes.sorted { $0.key < $1.key })")
         return outcomes
@@ -123,10 +155,10 @@ extension KiwiCore {
     /// The caller caps the wait.
     func awaitWallpaperShown(ready: @escaping @MainActor () -> Void) {
         guard lookWallpaperSeams.armed,
-            let wallpaper = tiler.settings.lookWallpaper,
-            wallpaperShown(wallpaper) == false
+            let worn = tiler.settings.lookWallpaper.map(extended),
+            wallpaperShown(worn) == false
         else { return ready() }
-        pollWallpaper(wallpaper, left: 12, ready: ready)
+        pollWallpaper(worn, left: 12, ready: ready)
     }
 
     private func pollWallpaper(
@@ -145,14 +177,13 @@ extension KiwiCore {
     }
 
     /// Whether every user-Desktop screen shows its picture of
-    /// `wallpaper`, read from the URLs alone.
-    func wallpaperShown(_ wallpaper: LookWallpaper) -> Bool {
-        let order = liveScreenOrder
+    /// `worn`, an `extended(_:)` wallpaper, read from the URLs and
+    /// the pictures' headers.
+    func wallpaperShown(_ worn: LookWallpaper) -> Bool {
         let desk = lookWallpaperSeams.desk
         return state.workspaces.allDisplays.allSatisfy { display in
             guard screenShowsUserSpace(on: display.id),
-                let number = order.number(of: display.fingerprint),
-                let name = wallpaper.name(forScreen: number),
+                let name = wallpaperName(worn, on: display.id),
                 wallpaperLibrary.has(name)
             else { return true }
             return desk.current(display.id)
@@ -160,14 +191,15 @@ extension KiwiCore {
         }
     }
 
-    /// The number `screen` holds in `liveScreenOrder`, which picks
-    /// its picture of a per-screen look; 1 where it holds none.
-    public func screenNumber(of screen: NSScreen) -> Int {
-        guard let id = screen.kiwiDisplayID,
-            let display = state.workspaces.allDisplays.first(where: {
-                $0.id == id
-            })
-        else { return 1 }
-        return liveScreenOrder.number(of: display.fingerprint) ?? 1
+    /// The library picture `wallpaper` puts on `screen`, for a
+    /// preview; the closest one while its own drawing is to be made.
+    public func wallpaperName(
+        _ wallpaper: LookWallpaper,
+        on screen: NSScreen
+    ) -> String? {
+        screen.kiwiDisplayID.flatMap {
+            wallpaperName(extended(wallpaper), on: $0)
+        }
+            ?? wallpaper.name(forScreen: 1)
     }
 }

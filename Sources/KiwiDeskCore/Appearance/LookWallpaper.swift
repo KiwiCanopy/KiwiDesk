@@ -4,17 +4,25 @@ import Foundation
 /// screen, or one per screen number (#3647, "numbers, not
 /// hardware"). Each name is a library file, `<sha256>.<ext>`, never
 /// a path. Stored under one `wallpaper` key, a string or an object
-/// keyed by the number's decimal spelling.
+/// keyed by the number's decimal spelling. A look's own drawn
+/// background (#3925) is that object with one more key, `drawn`: an
+/// older build drops the key and wears the pictures as they stand.
 public enum LookWallpaper: Sendable, Equatable, Codable {
     case all(String)
     case perScreen([Int: String])
+    /// KiwiDesk's drawing of the shipped look `look`, at the size of
+    /// each screen it was drawn for. Its keys are slots, not screen
+    /// numbers: `KiwiCore.wallpaperName(_:on:)` picks by shape, so
+    /// never read one by number. A screen of another shape gets
+    /// its own (`KiwiCore.drawMissingScreens`).
+    case drawn(look: String, [Int: String])
 
     /// Every library file this names: what cleanup, the sweep, a
     /// backup and an export read (#3478 ▸ the one `names` accessor).
     public var names: Set<String> {
         switch self {
         case .all(let name): [name]
-        case .perScreen(let map): Set(map.values)
+        case .perScreen(let map), .drawn(_, let map): Set(map.values)
         }
     }
 
@@ -24,17 +32,19 @@ public enum LookWallpaper: Sendable, Equatable, Codable {
         switch self {
         case .all(let name):
             return name
-        case .perScreen(let map):
+        case .perScreen(let map), .drawn(_, let map):
             if let own = map[number] { return own }
             return map.min { $0.key < $1.key }?.value
         }
     }
 
-    /// How many pictures it holds; 1 for one on every screen.
+    /// How many pictures it holds; 1 for one on every screen. Two
+    /// screens of one shape share a drawing, which counts once.
     public var count: Int {
         switch self {
         case .all: 1
         case .perScreen(let map): map.count
+        case .drawn: names.count
         }
     }
 
@@ -46,11 +56,16 @@ public enum LookWallpaper: Sendable, Equatable, Codable {
         case .all(let name):
             return Self.isLibraryName(name) ? self : nil
         case .perScreen(let map):
-            let kept = map.filter {
-                $0.key >= 1 && Self.isLibraryName($0.value)
-            }
+            let kept = Self.admitted(map)
             return kept.isEmpty ? nil : .perScreen(kept)
+        case .drawn(let look, let map):
+            let kept = Self.admitted(map)
+            return kept.isEmpty ? nil : .drawn(look: look, kept)
         }
+    }
+
+    private static func admitted(_ map: [Int: String]) -> [Int: String] {
+        map.filter { $0.key >= 1 && isLibraryName($0.value) }
     }
 
     /// The extensions a library picture may carry (#3478 ▸ 2026-11-24,
@@ -89,7 +104,11 @@ public enum LookWallpaper: Sendable, Equatable, Codable {
             }
             map[number] = value
         }
-        self = .perScreen(map)
+        if let look = raw[Self.drawnKey] {
+            self = .drawn(look: look, map)
+        } else {
+            self = .perScreen(map)
+        }
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -98,13 +117,24 @@ public enum LookWallpaper: Sendable, Equatable, Codable {
         case .all(let name):
             try container.encode(name)
         case .perScreen(let map):
-            // `[Int: String]` encodes as a pair array; the stored
-            // shape is an object keyed by the number.
-            let raw = Dictionary(
-                uniqueKeysWithValues: map.map { (String($0.key), $0.value) }
-            )
+            try container.encode(Self.keyed(map))
+        case .drawn(let look, let map):
+            var raw = Self.keyed(map)
+            raw[Self.drawnKey] = look
             try container.encode(raw)
         }
+    }
+
+    /// The stored key naming the shipped look a picture draws. No
+    /// screen number, so a build before it drops it.
+    static let drawnKey = "drawn"
+
+    /// `[Int: String]` encodes as a pair array; the stored shape is
+    /// an object keyed by the number.
+    private static func keyed(_ map: [Int: String]) -> [String: String] {
+        Dictionary(
+            uniqueKeysWithValues: map.map { (String($0.key), $0.value) }
+        )
     }
 
     private static func isScreenKey(_ key: String) -> Bool {
@@ -113,5 +143,27 @@ public enum LookWallpaper: Sendable, Equatable, Codable {
         }
         return key.allSatisfy { ("0"..."9").contains($0) }
             && key.count <= 6
+    }
+}
+
+extension LookWallpaper {
+    /// Whether both hold one drawing, however many screens each has
+    /// it for: a profile may lag behind the look it was picked from
+    /// by the screens drawn since (#3925).
+    func sharesDrawing(with other: LookWallpaper?) -> Bool {
+        guard case .drawn(let look, _) = self,
+            case .drawn(let theirs, _)? = other
+        else { return false }
+        return look == theirs && !names.isDisjoint(with: other?.names ?? [])
+    }
+
+    /// This drawing with `name` for screen `number`, under the first
+    /// free number where that one holds another screen's picture.
+    func adding(_ name: String, forScreen number: Int) -> LookWallpaper {
+        guard case .drawn(let look, var map) = self else { return self }
+        var key = number
+        while let held = map[key], held != name { key += 1 }
+        map[key] = name
+        return .drawn(look: look, map)
     }
 }

@@ -55,6 +55,7 @@ enum ColoursKey: String, CaseIterable, Hashable {
     case lookDelete = "(action) look.delete"
     case lookChooseWallpaper = "(action) look.choose_wallpaper"
     case lookUseCurrentWallpaper = "(action) look.use_current_wallpaper"
+    case lookUseOwnWallpaper = "(action) look.use_own_wallpaper"
     case lookRemoveWallpaper = "(action) look.remove_wallpaper"
     /// The authored look the current one was picked from (#1740),
     /// which Share and Save credit; a pick writes it.
@@ -186,7 +187,7 @@ extension ColoursKey {
             )
         case .lookRename, .lookExport, .lookDelete,
             .lookChooseWallpaper, .lookUseCurrentWallpaper,
-            .lookRemoveWallpaper:
+            .lookUseOwnWallpaper, .lookRemoveWallpaper:
             return .row(.coloursAndMotion, .looks, .showMore)
         case .lookAppliesTo:
             return .row(.coloursAndMotion, .sharedLook, .atRest)
@@ -310,6 +311,8 @@ extension ColoursKey {
             return .text("looks.wallpaper.choose")
         case .lookUseCurrentWallpaper:
             return .text("looks.wallpaper.use_current")
+        case .lookUseOwnWallpaper:
+            return .text("looks.wallpaper.use_own")
         case .lookRemoveWallpaper:
             return .text("looks.wallpaper.remove")
         case .lookOrigin, .lookWallpaper:

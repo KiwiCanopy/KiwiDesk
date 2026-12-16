@@ -39,7 +39,8 @@ extension LooksShelf {
             placeholder: namePlaceholder,
             width: 160,
             confirmLabel: { _ in L("looks.rename_confirm", "Rename") },
-            isValid: { model.canRenameUserLook($0, from: old) }
+            isValid: { model.canRenameUserLook($0, from: old) },
+            notice: { _ in request.note }
         ) { name in
             rename(name, old)
         }

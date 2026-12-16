@@ -222,8 +222,9 @@ struct SettingsSearchIndexTests {
                 // 18 since #1740: the gallery's two header doors.
                 // 19: "Tint KiwiHub and plates" lost its Liquid
                 // Glass gate (#2569 ▸ amendment), so it counts.
-                // 22: #3478's three wallpaper actions.
-                .looks: 22,
+                // 22: #3478's three wallpaper actions; 23: #3925's
+                // Use Look's Own Wallpaper.
+                .looks: 23,
                 // 6: `(action) presets.layouts` joined anchor-less
                 // in #859 — the preset card's preview opener. This
                 // count RISING is the unusual direction the

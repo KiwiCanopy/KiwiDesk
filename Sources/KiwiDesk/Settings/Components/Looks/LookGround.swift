@@ -16,9 +16,10 @@ struct LookGround: View {
     /// in the middle, or the look picker's full-screen backdrop.
     enum Stage {
         case plate, backdrop
-        /// The look picker's card, whose pattern stands behind it:
-        /// the light alone, on the pattern's own light or dark ground.
-        case card
+        /// The look picker's card, whose pattern or picture stands
+        /// behind it: the light alone, on a ground as light or dark as
+        /// what it stands on.
+        case card(onLight: Bool)
     }
 
     var body: some View {
@@ -35,10 +36,9 @@ struct LookGround: View {
                 size: size,
                 inks: inks
             )
-            if stage == .card {
-                pattern?.plain(with: pen)
-            } else {
-                pattern?.draw(with: pen)
+            switch stage {
+            case .card(let onLight): if onLight { pen.daylight() }
+            case .plate, .backdrop: pattern?.draw(with: pen)
             }
         }
         .clipped()

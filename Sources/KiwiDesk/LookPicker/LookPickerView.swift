@@ -46,8 +46,16 @@ struct LookPickerView: View {
                 pictures: model.pictures,
                 geometry: geometry
             )
-            LookPickerRow(model: model, geometry: geometry)
-            LookPickerCaption(model: model, geometry: geometry)
+            LookPickerRow(
+                model: model,
+                pictures: model.pictures,
+                geometry: geometry
+            )
+            LookPickerCaption(
+                model: model,
+                pictures: model.pictures,
+                geometry: geometry
+            )
         }
         .frame(
             width: geometry.screen.width,

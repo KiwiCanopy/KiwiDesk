@@ -53,14 +53,6 @@ enum LookPattern: String, CaseIterable {
     }
 }
 
-extension LookPattern {
-    /// The pattern's ground without its drawing, where that is not
-    /// the plain light.
-    func plain(with pen: LookPatternPen) {
-        if self == .classic { pen.daylight() }
-    }
-}
-
 /// What a pattern draws with: the canvas, its size and the look's
 /// inks. Each pattern is an extension in its own file.
 struct LookPatternPen {

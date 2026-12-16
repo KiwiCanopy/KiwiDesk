@@ -95,4 +95,49 @@ struct LookWallpaperTests {
         )
         #expect(KiwiCore.collapsed([:]) == nil)
     }
+
+    /// 6.1 and 6.2 drop a key that is no screen number, so `drawn`
+    /// must sit beside the numbers with a string value (#3925).
+    @Test("a drawing is a per-screen object naming its look")
+    func drawnShape() throws {
+        let value = LookWallpaper.drawn(
+            look: "Glass",
+            [1: Self.a, 2: Self.b]
+        )
+        let encoded = try JSONEncoder().encode(value)
+        #expect(
+            try JSONDecoder().decode([String: String].self, from: encoded)
+                == ["drawn": "Glass", "1": Self.a, "2": Self.b]
+        )
+        #expect(
+            try JSONDecoder().decode(LookWallpaper.self, from: encoded)
+                == value
+        )
+        #expect(value.names == [Self.a, Self.b])
+        #expect(
+            LookWallpaper.drawn(look: "Glass", [0: Self.a, 2: Self.b])
+                .admitted == .drawn(look: "Glass", [2: Self.b])
+        )
+        #expect(LookWallpaper.drawn(look: "Glass", [:]).admitted == nil)
+    }
+
+    @Test("a taken screen number never loses its drawing")
+    func addingKeepsThem() {
+        let value = LookWallpaper.drawn(look: "Glass", [2: Self.a])
+        #expect(
+            value.adding(Self.b, forScreen: 2)
+                == .drawn(look: "Glass", [2: Self.a, 3: Self.b])
+        )
+        #expect(value.adding(Self.a, forScreen: 2) == value)
+    }
+
+    @Test("one drawing is recognised with more or fewer screens")
+    func sharing() {
+        let one = LookWallpaper.drawn(look: "Glass", [1: Self.a])
+        #expect(one.sharesDrawing(with: one.adding(Self.b, forScreen: 2)))
+        #expect(!one.sharesDrawing(with: .drawn(look: "Pill", [1: Self.a])))
+        #expect(!one.sharesDrawing(with: .drawn(look: "Glass", [1: Self.b])))
+        #expect(!one.sharesDrawing(with: .all(Self.a)))
+        #expect(!LookWallpaper.all(Self.a).sharesDrawing(with: .all(Self.a)))
+    }
 }

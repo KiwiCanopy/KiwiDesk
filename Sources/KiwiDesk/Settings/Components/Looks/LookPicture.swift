@@ -1,0 +1,85 @@
+import CoreGraphics
+import KiwiDeskCore
+
+/// A look's wallpaper decoded for drawing, with the one answer to
+/// whether it is light (#3925): what stands over it — the picker's
+/// caption and card, a tile's side windows — takes its ink from here.
+struct LookPicture: Equatable, Sendable {
+    let image: CGImage
+    let isLight: Bool
+
+    /// `aspect` is the shape the picture fills, width by height.
+    init(_ image: CGImage, filling aspect: CGFloat) {
+        self.image = image
+        isLight =
+            Self.luminance(image, filling: aspect)
+            .map { $0 > Self.lightest } ?? false
+    }
+
+    /// The luminance above which white ink falls under 3:1, WCAG's
+    /// floor for large text: 1.05 / 3 - 0.05.
+    static let lightest = 0.3
+
+    /// Where the picker's caption stands on a filled screen, its
+    /// smallest text on the bare picture.
+    static let band = CGRect(x: 0.25, y: 0.75, width: 0.5, height: 0.17)
+
+    /// The mean WCAG luminance of `band` once the picture fills
+    /// `aspect`, centred, as the views crop it.
+    static func luminance(
+        _ image: CGImage,
+        filling aspect: CGFloat
+    ) -> Double? {
+        let size = CGSize(width: image.width, height: image.height)
+        guard size.width > 0, size.height > 0, aspect > 0 else { return nil }
+        let shown = CGSize(
+            width: min(size.width, size.height * aspect),
+            height: min(size.height, size.width / aspect)
+        )
+        let rect = CGRect(
+            x: (size.width - shown.width) / 2 + shown.width * band.minX,
+            y: (size.height - shown.height) / 2 + shown.height * band.minY,
+            width: shown.width * band.width,
+            height: shown.height * band.height
+        )
+        guard let crop = image.cropping(to: rect),
+            let space = CGColorSpace(name: CGColorSpace.sRGB)
+        else { return nil }
+        var pixels = [UInt8](repeating: 0, count: Self.grid * Self.grid * 4)
+        let drew = pixels.withUnsafeMutableBytes { bytes in
+            guard
+                let context = CGContext(
+                    data: bytes.baseAddress,
+                    width: Self.grid,
+                    height: Self.grid,
+                    bitsPerComponent: 8,
+                    bytesPerRow: Self.grid * 4,
+                    space: space,
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                )
+            else { return false }
+            context.interpolationQuality = .medium
+            context.draw(
+                crop,
+                in: CGRect(x: 0, y: 0, width: Self.grid, height: Self.grid)
+            )
+            return true
+        }
+        guard drew else { return nil }
+        let sum = stride(from: 0, to: pixels.count, by: 4).reduce(0.0) {
+            $0 + 0.2126 * linear(pixels[$1])
+                + 0.7152 * linear(pixels[$1 + 1])
+                + 0.0722 * linear(pixels[$1 + 2])
+        }
+        return sum / Double(Self.grid * Self.grid)
+    }
+
+    /// The samples a side the band is averaged from.
+    private static let grid = 16
+
+    private static func linear(_ byte: UInt8) -> Double {
+        let value = Double(byte) / 255
+        return value <= 0.04045
+            ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+    }
+}

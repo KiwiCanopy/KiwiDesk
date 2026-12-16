@@ -155,6 +155,9 @@ extension KiwiCore {
         case .perScreen(let map):
             let kept = map.compactMapValues { renamed[$0] }
             return kept.isEmpty ? nil : .perScreen(kept)
+        case .drawn(let look, let map):
+            let kept = map.compactMapValues { renamed[$0] }
+            return kept.isEmpty ? nil : .drawn(look: look, kept)
         }
     }
 

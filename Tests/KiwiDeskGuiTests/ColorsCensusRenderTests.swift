@@ -110,10 +110,15 @@ struct ColorsCensusRenderTests {
         )
     }
 
-    @Test("the look context menu is the census's show-more set")
+    /// Saved and shipped tiles share the wallpaper items; Use Look's
+    /// Own Wallpaper is the shipped ones' alone (#3925).
+    @Test("the looks' context menus are the census's show-more set")
     func looksContextMenu() {
         pin(
-            ColorsRowOrder.looksContextMenu,
+            ColorsRowOrder.looksContextMenu
+                + ColorsRowOrder.bundledLooksContextMenu.filter {
+                    !ColorsRowOrder.looksContextMenu.contains($0)
+                },
             .coloursAndMotion,
             .looks,
             .showMore,

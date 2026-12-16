@@ -58,7 +58,7 @@ extension LooksShelf {
     }
 
     /// A write refused by an unreadable or newer library.
-    private var libraryFailure: String {
+    var libraryFailure: String {
         L(
             "looks.save_failed",
             "KiwiDesk can't write your saved looks — they may come "

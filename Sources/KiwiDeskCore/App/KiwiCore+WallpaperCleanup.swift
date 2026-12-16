@@ -91,7 +91,11 @@ extension KiwiCore {
         }
     }
 
+    /// Trashes nothing while the look library cannot be read: its
+    /// looks may name any of them.
     private func trashWallpapers(_ names: Set<String>) {
+        guard !names.isEmpty, (try? lookLibrary.libraryLooks()) != nil
+        else { return }
         let library = wallpaperLibrary
         for name in names where library.has(name) {
             do {

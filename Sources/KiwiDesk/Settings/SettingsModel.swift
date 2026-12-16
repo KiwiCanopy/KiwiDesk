@@ -141,18 +141,17 @@ final class SettingsModel: ObservableObject {
     @Published var connectedScreenCount = 0
     /// Every stored screen setup, Core's order (#3324).
     @Published var knownSetups: [KnownMonitorSet] = []
-    /// Un-decodable profiles shown greyed with reveal and delete
-    /// (#171, #246, #678).
+    /// Un-decodable profiles, greyed with reveal and delete (#171).
     @Published var brokenProfiles: [BrokenProfile] = []
     /// The user palettes, the ONE in-memory copy of
     /// `palettes.json` (#805): the shelf draws it and search
-    /// matches its names, so neither reads the store — a disk
-    /// read per keystroke — and `refreshPalettes` is its one
-    /// writer.
+    /// matches its names, so neither reads the disk per keystroke,
+    /// and `refreshPalettes` is its one writer.
     @Published var userPalettes: [ColorPalette] = []
     /// The user looks, the one in-memory copy of `looks.json`
     /// (#1684) — `refreshLooks` is its one writer.
     @Published var userLooks: [ShelfLook] = []
+    @Published var lookCopies = LookCopies()  // #3925
 
     /// Profile resolution summary snapshot refreshed by `refreshProfiles`
     /// (#678).

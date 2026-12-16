@@ -43,12 +43,13 @@ extension KiwiCore {
         let settings = tiler.settings
         let bundled = bundledLooks.map { ($0, true) }
         let saved = lookLibrary.userLooks().map { ($0, false) }
+        let looks = (bundled + saved).map(\.0)
         let rows: [JSONValue] = (bundled + saved).map { look, isBundled in
             var row: [String: JSONValue] = [
                 "name": .string(look.name),
                 "bundled": .bool(isBundled),
             ]
-            if let worn = look.match(settings).wireName {
+            if let worn = look.match(settings, among: looks).wireName {
                 row["worn"] = .string(worn)
             }
             return .object(row)

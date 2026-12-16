@@ -39,11 +39,10 @@ extension LooksShelf {
         }
     }
 
-    /// Teaches the drop while no saved look holds a picture.
+    /// Teaches the drop while no saved look holds a picture; with
+    /// none saved too, since a shipped look takes one (#3925).
     @ViewBuilder var wallpaperHint: some View {
-        if !model.userLooks.isEmpty,
-            !model.userLooks.contains(where: { $0.wallpaper != nil })
-        {
+        if !model.userLooks.contains(where: { $0.wallpaper != nil }) {
             Text(
                 L(
                     "looks.wallpaper.hint",

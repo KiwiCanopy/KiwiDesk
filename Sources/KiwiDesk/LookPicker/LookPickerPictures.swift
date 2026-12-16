@@ -13,18 +13,29 @@ import KiwiDeskCore
 final class LookPickerPictures: ObservableObject {
     private let library: WallpaperLibrary?
     private let maxPixels: Int
-    private let screen: Int
-    @Published private(set) var decoded: [String: CGImage] = [:]
+    /// The picture a look puts on the picker's screen, Core's answer,
+    /// which reads files: asked once per wallpaper (`names`).
+    private let pick: (LookWallpaper) -> String?
+    private var names: [(wallpaper: LookWallpaper, name: String?)] = []
+    /// The screen's width by its height, which a picture fills.
+    private let aspect: CGFloat
+    @Published private(set) var decoded: [String: LookPicture] = [:]
 
-    init(library: WallpaperLibrary?, maxPixels: Int, screen: Int) {
+    init(
+        library: WallpaperLibrary?,
+        maxPixels: Int,
+        aspect: CGFloat = LookTilePictures.aspect,
+        pick: @escaping (LookWallpaper) -> String?
+    ) {
+        self.aspect = aspect
         self.library = library
         self.maxPixels = maxPixels
-        self.screen = screen
+        self.pick = pick
     }
 
     /// A picker with no pictures, for a test and a host without one.
     static var none: LookPickerPictures {
-        LookPickerPictures(library: nil, maxPixels: 0, screen: 1)
+        LookPickerPictures(library: nil, maxPixels: 0) { _ in nil }
     }
 
     /// The library name `entry` sets on the picker's screen.
@@ -36,15 +47,21 @@ final class LookPickerPictures: ObservableObject {
         let wallpaper =
             entry.kind == .current
             ? settings.lookWallpaper : entry.look.admitted.wallpaper
-        return wallpaper?.name(forScreen: screen)
+        guard let wallpaper else { return nil }
+        if let known = names.first(where: { $0.wallpaper == wallpaper }) {
+            return known.name
+        }
+        let name = pick(wallpaper)
+        names.append((wallpaper, name))
+        return name
     }
 
     /// The decoded picture `entry` draws, nil until it is ready or
     /// where the card has none.
-    func image(
+    func picture(
         of entry: LookPickerEntry?,
         over settings: TilingSettings
-    ) -> CGImage? {
+    ) -> LookPicture? {
         name(of: entry, over: settings).flatMap { decoded[$0] }
     }
 
@@ -54,6 +71,7 @@ final class LookPickerPictures: ObservableObject {
         let names = Set(cards.compactMap { name(of: $0, over: settings) })
             .filter { decoded[$0] == nil }
         let pixels = maxPixels
+        let aspect = aspect
         for name in names {
             let url = library.url(of: name)
             Task.detached(priority: .userInitiated) { [weak self] in
@@ -63,7 +81,8 @@ final class LookPickerPictures: ObservableObject {
                         maxPixels: pixels
                     )
                 else { return }
-                await MainActor.run { self?.decoded[name] = image }
+                let picture = LookPicture(image, filling: aspect)
+                await MainActor.run { self?.decoded[name] = picture }
             }
         }
     }
