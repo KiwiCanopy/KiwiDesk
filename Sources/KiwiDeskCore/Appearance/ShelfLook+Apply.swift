@@ -34,8 +34,9 @@ extension ShelfLook {
             .isApplied(to: settings)
     }
 
-    /// How far this look is live in `settings` (#1752): the one
-    /// reading a look tile marks from, in Settings and the tour.
+    /// How far this look's paint is live in `settings` (#1752). A
+    /// surface listing saved looks asks `match(_:among:)`, which tells
+    /// a copy from its shipped look.
     public func match(_ settings: TilingSettings) -> LookMatch {
         guard isStyleApplied(to: settings) else { return .none }
         return isApplied(to: settings) ? .applied : .otherColors

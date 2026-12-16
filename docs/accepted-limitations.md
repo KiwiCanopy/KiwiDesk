@@ -231,9 +231,11 @@ Desktop visit would overwrite a picture set by hand for that Desktop
 :::unreleased
 A look wearing its own drawn background draws one for a screen you
 connect while KiwiDesk runs. A screen connected while KiwiDesk was
-closed keeps its wallpaper until you apply the look again or connect
-another screen: a launch sets no wallpaper, since it would overwrite
-one you changed by hand
+closed keeps its wallpaper until you apply the look again: a launch
+sets no wallpaper, since it would overwrite one you changed by hand.
+Which screens took the drawing is remembered until KiwiDesk quits, so
+a screen first connected again after a relaunch gets the drawing back
+even where you had changed its wallpaper by hand
 ([#3925](https://github.com/KiwiCanopy/KiwiDesk/issues/3925)).
 :::
 

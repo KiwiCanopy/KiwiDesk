@@ -12985,10 +12985,12 @@ copy records that the picture is the look's own drawing and which
 look's. That mark is what lets a screen connected later get a drawing
 that fits it, in the copy's saved colours so it matches the others; a
 picture the user chose carries no mark and is never redrawn. A screen
-that already has its drawing is not set again, so a wallpaper changed
-there by hand stays. A launch draws nothing, as it is no wear: a
-screen connected while KiwiDesk was not running gets its drawing at
-the next wear or the next screen that connects. An older KiwiDesk
+that already took its drawing is not set again when it comes back, so
+a wallpaper changed there by hand stays. KiwiDesk remembers which
+screens took it only until it quits: a stored record would be one more
+file to keep true, for a screen that comes back after a relaunch. A
+launch draws nothing, as it is no wear, so a screen connected while
+KiwiDesk was not running keeps its wallpaper until the next wear. An older KiwiDesk
 reads the pictures as an ordinary one per screen and drops the mark
 when it saves.
 
