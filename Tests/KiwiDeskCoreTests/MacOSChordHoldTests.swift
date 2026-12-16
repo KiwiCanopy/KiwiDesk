@@ -161,6 +161,10 @@ struct MacOSChordHoldTests {
         #expect(rig.rows.isEmpty)
         rig.manager.resume()
         #expect(rig.taken == [MacOSChords.switcherBack])
+        // A reload under an open recorder re-arms the tap.
+        rig.manager.suspend()
+        rig.manager.activate(rig.manager.currentLayer)
+        #expect(rig.rows.isEmpty)
     }
 
     @Test("the key window's back key reaches the manager")
