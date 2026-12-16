@@ -312,6 +312,7 @@ extension InterpolatedLabelTests {
         // layout is changed in, as a breadcrumb (#1534).
         "onboarding.starter_spaces.layouts_differ": 2,
         "onboarding.start_with.open_rules": 1,
+        "onboarding.grant.override.step.open": 1,  // the pane (#3929)
         // The looks step's draft caption names the save pill's
         // two buttons; its hint names Settings and the Looks
         // pane (#1720).
@@ -333,8 +334,7 @@ extension InterpolatedLabelTests {
         // reason the switch that draws the segment, both by key.
         "space_bar.color.focused_highlight.help": 1,
         "colors.front_app_off.help": 2,
-        // A layer's locked box points at Delete layer (#2022).
-        "shortcuts.layer_reach.locked_help": 1,
+        "shortcuts.layer_reach.locked_help": 1,  // Delete layer (#2022)
         "kiwivision.xref_link": 1,  // Shortcuts ▸ Focus (#2103)
         // Maximize's links and its `?` (#3062).
         "layout_defaults.maximize.xref_link": 1,

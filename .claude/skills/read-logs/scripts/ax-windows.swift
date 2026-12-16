@@ -5,6 +5,12 @@ import AppKit
 import ApplicationServices
 
 print("AX trusted:", AXIsProcessTrusted())
+// macOS 27.3 can grant some apps only; the line above is true then.
+let everyApp = ["AXTrustedCheckOptionTargetBundleIdentifier": "*"]
+print(
+    "AX for every app:",
+    AXIsProcessTrustedWithOptions(everyApp as CFDictionary)
+)
 guard let pid = CommandLine.arguments.dropFirst().first.flatMap(Int32.init)
 else { fatalError("usage: swift ax-windows.swift <pid>") }
 let app = AXUIElementCreateApplication(pid)
@@ -17,7 +23,16 @@ for window in (value as? [AXUIElement]) ?? [] {
         return out.map { "\($0)" } ?? "nil"
     }
     print(
-        read("AXTitle"), "|", read("AXRole"), read("AXSubrole"),
-        "| main", read("AXMain"), "| fullscreen", read("AXFullScreen"),
-        "|", read("AXPosition"), read("AXSize"))
+        read("AXTitle"),
+        "|",
+        read("AXRole"),
+        read("AXSubrole"),
+        "| main",
+        read("AXMain"),
+        "| fullscreen",
+        read("AXFullScreen"),
+        "|",
+        read("AXPosition"),
+        read("AXSize")
+    )
 }

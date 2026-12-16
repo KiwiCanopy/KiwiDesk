@@ -98,7 +98,7 @@ struct OnboardingProgressTests {
     @Test("steps before the entry door are not counted")
     func entryDoorTrimsThePlan() {
         let model = OnboardingModel()
-        model.isTrusted = true
+        model.accessibilityAccess = .full
         model.beginPresentation(at: .spaces)
 
         #expect(!model.plannedSteps.contains(.grant))
@@ -110,7 +110,7 @@ struct OnboardingProgressTests {
         )
     }
 
-    /// The permission LANDS mid-tour: `isTrusted` flips while the
+    /// The permission LANDS mid-tour: the access flips while the
     /// grant screen is still on display, and again while the user
     /// reads the screens after it. A plan re-deriving `.grant`
     /// from that flag would drop a step the user had just
@@ -122,7 +122,7 @@ struct OnboardingProgressTests {
         model.beginPresentation(at: .grant)
         let before = model.plannedSteps
 
-        model.isTrusted = true
+        model.accessibilityAccess = .full
         #expect(model.plannedSteps == before)
         #expect(model.progressIndex == 0)
 

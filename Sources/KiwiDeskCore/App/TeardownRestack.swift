@@ -25,13 +25,12 @@ struct TeardownRestack {
     /// Raises each display group's circle until groups or budget are
     /// exhausted.
     func run(_ circles: [(display: UInt32, order: [WindowID])]) {
-        // `stop()` also runs mid-session on an AX REVOKE, and
-        // that path must not reach the drain: every raise lands
-        // nothing while the WindowServer read keeps answering
-        // (CGWindowList needs no AX grant) — the drain is not
-        // blind, merely never satisfied, and would spend the
-        // whole budget sleeping for landings that cannot come
-        // (#688, code review 2026-08-03).
+        // The gather asks first; this covers a grant that drops
+        // while it runs. The drain must not start then: every
+        // raise lands nothing while the WindowServer read keeps
+        // answering (CGWindowList needs no AX grant), so it would
+        // spend the whole budget sleeping for landings that
+        // cannot come (#688).
         guard isTrusted() else {
             log(
                 "gatherWindows: no Accessibility permission — "

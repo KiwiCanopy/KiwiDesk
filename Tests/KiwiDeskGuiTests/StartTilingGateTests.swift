@@ -105,7 +105,7 @@ struct StartTilingGateTests {
     ) -> (OnboardingModel, OnboardingView) {
         LocalizationManager.shared.select("en")
         let model = OnboardingModel()
-        model.isTrusted = trusted
+        model.accessibilityAccess = trusted ? .full : .none
         model.hasStartedTiling = started
         model.bootPhase = phase
         return (model, OnboardingView(model: model))
@@ -152,7 +152,7 @@ struct StartTilingGateTests {
         model.startTiling()
         #expect(presses == 0)
 
-        model.isTrusted = true
+        model.accessibilityAccess = .full
         model.startTiling()
         #expect(presses == 1)
 

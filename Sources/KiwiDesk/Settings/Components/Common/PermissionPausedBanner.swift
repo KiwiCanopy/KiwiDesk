@@ -8,30 +8,30 @@ import SwiftUI
 /// dashboard, so a setup prepared before the grant is waiting the
 /// moment it lands.
 struct PermissionPausedBanner: View {
-    /// Action opening macOS System Settings (`AppDelegate`, #678 Phase 4).
+    /// Opens System Settings, or the setup page where the pane
+    /// alone does not say which choice to make (`AppDelegate`,
+    /// #3929).
     let onResolve: () -> Void
+    var offersPerApp = AccessibilityAccess.offersPerApp
 
     var body: some View {
         WarningBox(
             text: L(
                 "settings.permission_paused",
-                "Window management is paused — KiwiDesk "
-                    + "needs Accessibility permission."
+                "Window management is paused. KiwiDesk needs your "
+                    + "permission to control your windows."
             )
         ) {
-            // ONE key with the onboarding button, not a twin
-            // (l10n audit 2026-08-11): `onboarding.grant.body`
-            // QUOTES this label in its steps. Renamed out of
-            // `onboarding.` because this banner outlives it.
-            Button(
-                L(
-                    "common.open_system_settings",
-                    "Open System Settings"
-                )
-            ) {
+            Button(label) {
                 onResolve()
             }
             .settingsActionButton()
         }
+    }
+
+    var label: String {
+        offersPerApp
+            ? L("settings.permission_paused.steps", "Show Steps…")
+            : L("common.open_system_settings", "Open System Settings")
     }
 }
