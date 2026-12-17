@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reads one `<string>` value out of build-app.sh's Info.plist.
+"""Reads one string or boolean out of build-app.sh's Info.plist.
 
 `scripts/build-app.sh` is the ONE owner of what every shipped
 bundle declares — the feed URL, the public key, the deployment
@@ -38,19 +38,21 @@ BUILD_APP = ROOT / "scripts" / "build-app.sh"
 
 
 def plist_value(key: str) -> str | None:
-    """The `<string>` following `<key>` in the plist heredoc."""
+    """The `<string>` after `<key>` in the plist heredoc, or
+    `true` / `false` for a boolean."""
     try:
         text = BUILD_APP.read_text(encoding="utf-8")
     except OSError:
         return None
     match = re.search(
-        r"<key>" + re.escape(key) + r"</key>\s*<string>"
-        r"(?P<value>[^<]*)</string>",
+        r"<key>" + re.escape(key) + r"</key>\s*"
+        r"(?:<string>(?P<value>[^<]*)</string>"
+        r"|<(?P<flag>true|false)/>)",
         text,
     )
     if not match:
         return None
-    value = match.group("value")
+    value = match.group("value") or match.group("flag")
     return value if value else None
 
 
