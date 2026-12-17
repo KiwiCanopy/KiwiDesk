@@ -40,9 +40,18 @@ protocol VisionPlateBackend: AnyObject {
 /// whole screen, stacked below the focused window, so everything
 /// under it dims and the menu bar, the Dock and the shelf, which
 /// sit above the normal level, stay clear.
+///
+/// The panel is a child of `cornerPanel`, 2 clear points in the
+/// same screen's corner: macOS's window-sharing picker offers no
+/// window under a screen-sized panel at the normal level, but
+/// counts a child as part of its parent (macOS 27.3). So every
+/// order goes to the corner panel, and AppKit brings the child.
 @MainActor
 final class AppKitVisionPlate: VisionPlateBackend {
     private var panel: NSPanel?
+    /// The panel's parent; `makePanels` sets both.
+    private var cornerPanel: NSPanel?
+    static let cornerSize = CGSize(width: 2, height: 2)
     private let veil = VisionVeil()
     private(set) var isShown = false
     /// Bumped per show and hide, so a fade-out that lands after a
@@ -52,12 +61,17 @@ final class AppKitVisionPlate: VisionPlateBackend {
     /// AppKit keeps a visible panel alive after its owner is gone
     /// (#1868).
     isolated deinit {
+        cornerPanel?.orderOut(nil)
         panel?.orderOut(nil)
     }
 
     #if DEBUG
         /// The panel's window number, nil before the first update.
         var panelNumber: Int? { panel?.windowNumber }
+        /// The corner and the plate, nil before the first update.
+        func windows() -> (corner: NSPanel?, plate: NSPanel?) {
+            (cornerPanel, panel)
+        }
         /// The panel's Spaces and Exposé behaviour.
         var panelBehavior: NSWindow.CollectionBehavior? {
             panel?.collectionBehavior
@@ -71,8 +85,13 @@ final class AppKitVisionPlate: VisionPlateBackend {
     #endif
 
     func update(frame: CGRect, dim: CGFloat, blur: Bool) {
-        let panel = self.panel ?? makePanel()
-        self.panel = panel
+        if panel == nil { makePanels() }
+        guard let cornerPanel, let panel else { return }
+        // First: moving a parent carries its child along.
+        let corner = CGRect(origin: frame.origin, size: Self.cornerSize)
+        if cornerPanel.frame != corner {
+            cornerPanel.setFrame(corner, display: false)
+        }
         if panel.frame != frame {
             panel.setFrame(frame, display: false)
         }
@@ -102,11 +121,11 @@ final class AppKitVisionPlate: VisionPlateBackend {
     /// AppKit's order: WindowServer applies no SkyLight order to
     /// an AppKit panel (#1962).
     func order(below window: CGWindowID) {
-        panel?.order(.below, relativeTo: Int(window))
+        cornerPanel?.order(.below, relativeTo: Int(window))
     }
 
     func order(above window: CGWindowID) {
-        panel?.order(.above, relativeTo: Int(window))
+        cornerPanel?.order(.above, relativeTo: Int(window))
     }
 
     func show(reduceMotion: Bool) {
@@ -123,11 +142,12 @@ final class AppKitVisionPlate: VisionPlateBackend {
         let fadeOut = generation
         veil.fade(to: 0, reduceMotion: reduceMotion) { [weak self] in
             guard let self, self.generation == fadeOut else { return }
-            self.panel?.orderOut(nil)
+            // Takes the panel out with it, still its child.
+            self.cornerPanel?.orderOut(nil)
         }
     }
 
-    private func makePanel() -> NSPanel {
+    private func makePanels() {
         // Every Desktop: the dim stays put while a Desktop
         // switch slides the windows under it. `.transient` hides
         // it in Mission Control (#1917).
@@ -138,7 +158,11 @@ final class AppKitVisionPlate: VisionPlateBackend {
             .ignoresCycle,
         ]
         panel.contentView = veil.view
-        return panel
+        let corner = VisionVeil.makePanel()
+        corner.collectionBehavior = panel.collectionBehavior
+        corner.addChildWindow(panel, ordered: .above)
+        cornerPanel = corner
+        self.panel = panel
     }
 }
 

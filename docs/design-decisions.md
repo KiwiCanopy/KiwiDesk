@@ -10444,6 +10444,33 @@ surface owns up to. Should `hud` be wanted on macOS 26 after all,
 it comes as a separate Lua-only style verb, never by turning the
 stored boolean into an enum, which would owe a migration.
 
+### KiwiVision's plate is a child window, so a window under it can be shared
+
+**[Rationale]**
+
+:::unreleased
+macOS's window-sharing picker offers no window that a normal-level
+window of another app covers whole (macOS 27.3), so a plate over the
+whole screen left nothing to share but the focused window. The Space slide's panel had
+the same fault and is simply off the screen between plays (#3944); the
+plate draws all the time.
+
+The picker counts a child window as part of its parent. So the plate
+is the child of a 2-point clear panel in its screen's corner: the
+picker sees that corner and offers every window under the plate.
+Measured on macOS 27.3 (2026-12-17) with a copy of the plate and real
+clicks: 0 of 2 picks on its own, 4 of 4 as a child. Ordering the
+parent costs what ordering the plate did, about 0.2 ms.
+
+Rejected: any property of the plate itself. Collection behaviors,
+sharing type, mouse events, alpha, accessibility role and every
+window tag were tried, and the picker offered the plate with each;
+only a level below normal windows hides it, where it could dim
+nothing. Also rejected: hiding the plates while the picker is open.
+It needs a reliable sign that the picker opened and closed, and a
+picker whose app dies stays open until something is picked.
+:::
+
 ### Only the window focus leaves eases into KiwiVision (#2417)
 
 **[Rationale]**
