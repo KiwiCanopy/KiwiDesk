@@ -29,16 +29,23 @@ extension JumpReleasePanelTests {
     }
 
     @Test("kept open in that beat, it comes up after all")
-    func keptOpenWhileArriving() {
+    func keptOpenWhileArriving() throws {
         let rig = Rig()
         defer { rig.end() }
         rig.press("option+tab")
         rig.held = []
         rig.turn()
         rig.controller.currentModel?.stayOpen()
+        // A side switched in the beat leaves the old side's size.
+        let panel = try #require(rig.controller.panel)
+        let fitted = panel.frame.height
+        panel.setContentSize(
+            CGSize(width: panel.frame.width, height: fitted + 90)
+        )
         rig.settle()
         rig.turn()
         #expect(rig.picks.isEmpty && rig.controller.isOpen)
+        #expect(panel.frame.height == fitted)
     }
 
     /// Both Tabs were pressed before ⌥ came up, the second still on
