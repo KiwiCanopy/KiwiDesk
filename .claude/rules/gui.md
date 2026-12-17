@@ -2580,6 +2580,15 @@ opener as held, and any other stale modifier as let go (#3951,
 opener door or a new pick reader joins
 `JumpStaleModifierTests` ▸ `wiring`.
 
+**Letting go of the last-app shortcut picks through
+`JumpModel.noteRelease` alone, on the keys of `firingCombo`, and
+every step that changes something without closing KiwiHub calls
+`JumpModel.stayOpen`** (#3964, `JumpReleaseTests` ▸ `staysOpen`).
+Read the keys again wherever a release can go unheard: as the panel
+becomes key and as it draws (`JumpReleasePanelTests`). Hyper has no
+event flag, so take its release from `onHyperLetGo`, never from the
+end of its hold (`LetGoHooksTests`).
+
 ## A KiwiHub footer hint lights from the key map (#3667)
 
 **A footer hint lights where `JumpKey` reads the held keys as the

@@ -35,6 +35,7 @@ extension JumpModel {
     /// A held key acts once, or it would walk down the list quitting.
     func act(_ act: JumpAct, repeated: Bool) {
         guard !repeated else { return }
+        stayOpen()
         if scope == .desktops { endDesktopsRefusal() }
         guard let (target, app) = actTarget else { return onDeadKey() }
         if let block = actDoors.refusal(act, target) {

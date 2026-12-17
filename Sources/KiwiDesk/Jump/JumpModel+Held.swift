@@ -17,6 +17,9 @@ extension JumpModel {
         pressedModifiers.subtracting(staleModifiers)
     }
 
+    /// Whether the field names a profile rather than filtering.
+    var isNaming: Bool { scope == .view && naming != nil }
+
     /// Whether the selection is an Applications row: the footer's ↩
     /// opens and Move here and Swap here light for none (#3704).
     var selectionOpens: Bool { list.selectedApp != nil }

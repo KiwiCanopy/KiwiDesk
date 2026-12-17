@@ -954,6 +954,7 @@
   "jump.footer.quick_move_here": "%1$@ Schnell hierher holen",
   "jump.footer.quick_swap_here": "%1$@ Schnell hierher tauschen",
   "jump.footer.quit": "%1$@ Beenden",
+  "jump.footer.release": "%1$@ loslassen zum Wechseln",
   "jump.footer.scope": "%1$@ %2$@",
   "jump.footer.show": "%1$@ Einblenden",
   "jump.footer.swap_here": "%1$@ Hierher tauschen",

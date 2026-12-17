@@ -123,6 +123,7 @@ extension KeybindingManager {
     func routeRelease(id: UInt32) {
         if hyper.triggerIDs.contains(id) {
             hyperReleased()
+            onHyperLetGo()
         } else {
             holdGlide.released(id: id)
         }

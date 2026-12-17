@@ -954,6 +954,7 @@
   "jump.footer.quick_move_here": "%1$@ クイック移動",
   "jump.footer.quick_swap_here": "%1$@ クイック入れ替え",
   "jump.footer.quit": "%1$@ 終了",
+  "jump.footer.release": "%1$@を離して切り替え",
   "jump.footer.scope": "%1$@ %2$@",
   "jump.footer.show": "%1$@ 表示",
   "jump.footer.swap_here": "%1$@ ここと入れ替え",
