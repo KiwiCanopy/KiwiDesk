@@ -32,7 +32,7 @@ struct LookCatalogTests {
         #expect(
             bundled.map(\.name)
                 == [
-                    "Glass", "Taskbar", "Classic", "Tiler", "Pill",
+                    "Glass", "Kiwi 11", "KiwiOS 09", "Tiler", "Pill",
                     "Sakura",
                 ]
         )
@@ -60,8 +60,8 @@ struct LookCatalogTests {
     @Test("each look's bars sit where its reference's do")
     func barsFollowTheReference() throws {
         let edges: [String: (space: String, app: String)] = [
-            "Glass": ("top", "bottom"), "Taskbar": ("bottom", "bottom"),
-            "Classic": ("top", "top"), "Tiler": ("top", "top"),
+            "Glass": ("top", "bottom"), "Kiwi 11": ("bottom", "bottom"),
+            "KiwiOS 09": ("top", "top"), "Tiler": ("top", "top"),
             "Pill": ("top", "top"), "Sakura": ("top", "bottom"),
         ]
         for look in bundled {
@@ -139,7 +139,7 @@ struct LookCatalogTests {
     /// A pairing no palette answers would fall back to the shipped
     /// colours silently (`AuthoredLook.colors(in:)`), so each must resolve —
     /// and a bundled look wears exactly its palette's colours
-    /// (#1752).
+    /// (#1752), save Kiwi 11's solid bar (#3927).
     @Test("every bundled look wears a bundled palette's colours")
     func palettesExist() throws {
         let palettes = PaletteCatalog.bundled()
@@ -151,14 +151,19 @@ struct LookCatalogTests {
             let look = try #require(
                 bundled.first { $0.name == authored.name }
             )
-            #expect(look.colors == palette.paintedColors, "\(look.name)")
+            var wanted = palette.paintedColors
+            if look.name == "Kiwi 11" {
+                wanted["kiwishelf.fill_color"] = "#2C2C2E"
+                #expect(look.colors != palette.paintedColors)
+            }
+            #expect(look.colors == wanted, "\(look.name)")
         }
     }
 
     @Test("the Sheen column (ruling 2026-09-27)")
     func sheenColumn() throws {
         let column: [String: Double] = [
-            "Glass": 0.5, "Taskbar": 0, "Classic": 0.25,
+            "Glass": 0.5, "Kiwi 11": 0, "KiwiOS 09": 0.25,
             "Tiler": 0, "Pill": 0.5, "Sakura": 0.6,
         ]
         for (name, sheen) in column {

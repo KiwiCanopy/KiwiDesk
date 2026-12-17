@@ -51,18 +51,18 @@ struct LookPickerGroundQueueTests {
     func neighboursAreReady() async throws {
         let (model, drawn) = try model(Self.shipped, worn: 0)
         await model.grounds.work?.value
-        #expect(drawn.names == ["Glass", "Taskbar", "Sakura"])
-        #expect(ready(model) == ["Glass", "Taskbar", "Sakura"])
+        #expect(drawn.names == ["Glass", "Kiwi 11", "Sakura"])
+        #expect(ready(model) == ["Glass", "Kiwi 11", "Sakura"])
         model.handle(.step(1), repeated: false)
         await model.grounds.work?.value
         // Only the new neighbour is drawn; Sakura is let go.
-        #expect(drawn.names == ["Glass", "Taskbar", "Sakura", "Classic"])
-        #expect(ready(model) == ["Glass", "Taskbar", "Classic"])
+        #expect(drawn.names == ["Glass", "Kiwi 11", "Sakura", "KiwiOS 09"])
+        #expect(ready(model) == ["Glass", "Kiwi 11", "KiwiOS 09"])
         // A jump keeps the one it left, still under the wipe.
         model.select(4)
-        #expect(ready(model) == ["Taskbar"])
+        #expect(ready(model) == ["Kiwi 11"])
         await model.grounds.work?.value
-        #expect(ready(model) == ["Taskbar", "Tiler", "Pill", "Sakura"])
+        #expect(ready(model) == ["Kiwi 11", "Tiler", "Pill", "Sakura"])
     }
 
     /// The Current card wears the live settings, so a change there
@@ -103,8 +103,8 @@ struct LookPickerGroundQueueTests {
         let file = try core.wallpaperLibrary.add(Self.png())
         let missing = String(repeating: "a", count: 64) + ".png"
         for (name, names) in [
-            (file, ["Taskbar", "Sakura"]),
-            (missing, ["Glass", "Taskbar", "Sakura"]),
+            (file, ["Kiwi 11", "Sakura"]),
+            (missing, ["Glass", "Kiwi 11", "Sakura"]),
         ] {
             var looks = Self.shipped
             looks[0].wallpaper = .all(name)
@@ -206,17 +206,17 @@ struct LookPickerGroundQueueTests {
         let (model, held) = try held()
         await held.begins(1)
         held.release()
-        // Taskbar is being drawn as the step lands on it.
+        // Kiwi 11 is being drawn as the step lands on it.
         await held.begins(2)
         model.handle(.step(1), repeated: false)
         held.release()
         await held.begins(3)
-        #expect(ready(model) == ["Glass", "Taskbar"])
+        #expect(ready(model) == ["Glass", "Kiwi 11"])
         held.open()
         await model.grounds.work?.value
-        #expect(held.names == ["Glass", "Taskbar", "Classic"])
+        #expect(held.names == ["Glass", "Kiwi 11", "KiwiOS 09"])
         #expect(held.most == 1)
-        #expect(ready(model) == ["Glass", "Taskbar", "Classic"])
+        #expect(ready(model) == ["Glass", "Kiwi 11", "KiwiOS 09"])
     }
 
     @Test("a drawing a jump left behind is dropped, the next ones drawn")
@@ -229,10 +229,10 @@ struct LookPickerGroundQueueTests {
         held.open()
         await model.grounds.work?.value
         #expect(
-            held.names == ["Glass", "Taskbar", "Tiler", "Pill", "Classic"]
+            held.names == ["Glass", "Kiwi 11", "Tiler", "Pill", "KiwiOS 09"]
         )
         #expect(held.most == 1)
-        #expect(ready(model) == ["Glass", "Classic", "Tiler", "Pill"])
+        #expect(ready(model) == ["Glass", "KiwiOS 09", "Tiler", "Pill"])
     }
 
     @Test("a wear stops the drawings")
@@ -244,7 +244,7 @@ struct LookPickerGroundQueueTests {
         #expect(model.phase == .wearing)
         held.open()
         await model.grounds.work?.value
-        #expect(held.names == ["Taskbar"])
+        #expect(held.names == ["Kiwi 11"])
         #expect(ready(model).isEmpty)
     }
 
@@ -264,12 +264,12 @@ struct LookPickerGroundQueueTests {
         model.handle(.step(1), repeated: false)
         draws.release()
         await pauses.begins(3)
-        #expect(draws.names == ["Taskbar"])
+        #expect(draws.names == ["Kiwi 11"])
         pauses.open()
         draws.open()
         await model.grounds.work?.value
         #expect(pauses.names.count == 3)
-        #expect(draws.names == ["Taskbar", "Classic", "Tiler"])
+        #expect(draws.names == ["Kiwi 11", "KiwiOS 09", "Tiler"])
     }
 
     @Test("two cards of one paint are drawn once")

@@ -74,11 +74,13 @@ struct OnboardingLooksTests {
     @Test("a look paints its own colours")
     func lookCarriesItsColours() throws {
         let (model, recorder, core) = makeModel()
-        model.pickLook(try look("Taskbar"))
+        model.pickLook(try look("Tiler"))
         #expect(recorder.paints.count == 1)
-        #expect(recorder.paints.first?.0 == "Taskbar")
+        #expect(recorder.paints.first?.0 == "Tiler")
         #expect(recorder.paints.first?.1 == nil)
-        #expect(try palette(core, "Slate").isApplied(to: recorder.live))
+        #expect(
+            try palette(core, "Nightfall").isApplied(to: recorder.live)
+        )
     }
 
     @Test("a palette paints the colours alone")
@@ -93,7 +95,7 @@ struct OnboardingLooksTests {
     func baselineIsTheFirstPaints() throws {
         let (model, recorder, core) = makeModel()
         #expect(!model.hasLookChanges)
-        model.pickLook(try look("Taskbar"))
+        model.pickLook(try look("Kiwi 11"))
         model.pickPalette(try palette(core, "Sunset"))
         #expect(recorder.captures == 1)
         #expect(model.hasLookChanges)
@@ -126,7 +128,7 @@ struct OnboardingLooksTests {
     @Test("revert restores the baseline once and clears it")
     func revertRestores() throws {
         let (model, recorder, _) = makeModel()
-        model.pickLook(try look("Taskbar"))
+        model.pickLook(try look("Kiwi 11"))
         model.revertLooks()
         #expect(recorder.restores == 1)
         #expect(!model.hasLookChanges)
@@ -140,7 +142,7 @@ struct OnboardingLooksTests {
     @Test("a baseline of another profile is re-captured")
     func staleBaselineIsRecaptured() throws {
         let (model, recorder, core) = makeModel()
-        model.pickLook(try look("Taskbar"))
+        model.pickLook(try look("Kiwi 11"))
         recorder.restoreLands = false
         recorder.baselineLive = false
         model.revertLooks()
@@ -152,7 +154,7 @@ struct OnboardingLooksTests {
     @Test("a refused revert keeps its baseline")
     func refusedRevertKeepsBaseline() throws {
         let (model, recorder, _) = makeModel()
-        model.pickLook(try look("Taskbar"))
+        model.pickLook(try look("Kiwi 11"))
         recorder.restoreLands = false
         model.revertLooks()
         #expect(model.hasLookChanges)
@@ -171,7 +173,7 @@ struct OnboardingLooksTests {
     @Test("an unsaved Settings draft refuses every write")
     func draftBlocks() throws {
         let (model, recorder, core) = makeModel(draftPending: true)
-        model.pickLook(try look("Taskbar"))
+        model.pickLook(try look("Kiwi 11"))
         model.pickPalette(try palette(core, "Sunset"))
         #expect(recorder.paints.isEmpty)
         #expect(recorder.captures == 0)
@@ -181,7 +183,7 @@ struct OnboardingLooksTests {
     @Test("a draft opened after a pick refuses the revert")
     func draftBlocksRevert() throws {
         let (model, recorder, _) = makeModel()
-        model.pickLook(try look("Taskbar"))
+        model.pickLook(try look("Kiwi 11"))
         recorder.draftPending = true
         model.revertLooks()
         #expect(recorder.restores == 0)
@@ -191,7 +193,7 @@ struct OnboardingLooksTests {
     @Test("a new presentation starts without a baseline")
     func replayStartsClean() throws {
         let (model, _, _) = makeModel()
-        model.pickLook(try look("Taskbar"))
+        model.pickLook(try look("Kiwi 11"))
         model.beginPresentation(at: .spaces)
         #expect(!model.hasLookChanges)
     }

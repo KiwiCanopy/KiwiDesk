@@ -7906,7 +7906,7 @@ edge.** The Space Bar is the menu bar (▸ *The App Bar is the dock;
 the Space Bar is the menu bar*), and the pocket sits with it as a
 menu-bar extra does, not with the dock (owner, 2026-10-30). The
 type default stays `bottom`, so no stored profile moves. Every
-bundled look carries the edge, Taskbar its own and the rest
+bundled look carries the edge, Kiwi 11 its own and the rest
 Glass's, since a look applies only the keys it carries
 (`LookCatalogTests` ▸ `pocketRidesTheSpaceBar`). The rule is what a
 first run and a look seed, not a runtime link: the pocket edge is
@@ -12532,7 +12532,7 @@ KiwiDesk live and writes the same change into the live profile's
 file, and the step carries its own Revert** (#1720, owner rulings
 2026-09-28). Everywhere else in Settings an edit is a draft until
 Save. The tour has no save pill and nothing that narrates a
-draft, and a user who picks Taskbar, watches their windows retile
+draft, and a user who picks Kiwi 11, watches their windows retile
 above the new bottom bar and clicks Continue has chosen: a draft
 there would ask them to commit a choice they already watched take
 effect, or keep it only until the next reload.
@@ -13131,7 +13131,7 @@ when it saves.
 **The wallpaper is the tile's picture, drawn finer** (owner,
 2026-12-17). Scaled up from a tile, Glass shows the steps its sheets are
 built from as stripes, and the lines of Glass, Tiler and Pill and
-Taskbar's trails become bars. So a line grows far more slowly than the
+Kiwi 11's trails become bars. So a line grows far more slowly than the
 screen, a trail takes under half its share of a tile, and Glass takes
 more steps, in the look picker's backdrop too. While that backdrop is
 drawn live, its steps stop where a live drawing would show no finer one.
@@ -13156,7 +13156,7 @@ is no wider than its own soft edge.
 
 **What stands on a wallpaper takes its ink from the picture** (#3925):
 a light one gets dark text, a light card and paler side windows, as
-Classic's ground does. One answer is read once per picture, from the
+KiwiOS 09's ground does. One answer is read once per picture, from the
 part the look picker's caption stands on, since its small text is
 what fails first.
 
@@ -22305,7 +22305,7 @@ Dock stays shown for as long as the pointer stays there. So:
   vanish. Past 6 the handle nears the fixed 9-point hover band and
   covers more of the windows, since a handle reserves nothing. A
   look carries it, so every bundled look names it: Glass, Pill and
-  Sakura 3, Classic and Tiler 2, Taskbar 4. It is edited with a
+  Sakura 3, KiwiOS 09 and Tiler 2, Kiwi 11 4. It is edited with a
   pt slider in whole points (#3513), as every drawn line width is,
   in the KiwiShelf card's Show group, between Show and
   Reveal, greyed while nothing rests as a handle anywhere. The
@@ -22319,8 +22319,8 @@ Dock stays shown for as long as the pointer stays there. So:
 
 - *Thicker by default* (owner, 2026-11-23, #3586), amending the
   bullet above: **the default and every bundled look's pick rise
-  by 2 points** — Glass, Pill and Sakura 5, Classic and Tiler 4,
-  Taskbar 6, the range's ceiling, so the range stays. Tiler's
+  by 2 points** — Glass, Pill and Sakura 5, KiwiOS 09 and Tiler
+  4, Kiwi 11 6, the range's ceiling, so the range stays. Tiler's
   4-point handle now spans its whole 4-point outer gap; accepted,
   since a handle reserves nothing. **No crossing moves a stored
   thickness:** a stored value cannot tell a look's stamp from a
@@ -24016,7 +24016,8 @@ the shape reset (owner, 2026-09-28, #1739) — so each writes
 the whole register and nothing of the previous look leaks through
 (`LookCatalogTests`); a bundled look names its paired palette
 in the authored file and takes its colours at load, so a palette
-retune reaches the look (`LookCatalogTests` ▸ `palettesExist`).
+retune reaches the look (`LookCatalogTests` ▸ `palettesExist`), save
+the few a look authors itself, as Kiwi 11's solid bar (#3927).
 A click applies shape and colours to the draft. A tile whose
 shape is live in colours it does not own keeps its mark and says
 "Other colors" — re-colouring a look is a choice, not a fault, so
@@ -24033,12 +24034,25 @@ the sheen
 (owner, 2026-09-28) — a deliberate exception to the palette
 thumbnail's rule of leaving a fact it cannot render undrawn at tile
 scale, paid for with a ring wide enough for the ramp to read. The
-names are ours; the reference lives only in the description,
-which says what the look does before what it resembles — "Bottom
-bar, like Windows 11" — because a new user does not know the bar
-vocabulary and the thumbnail cannot carry it (owner, 2026-09-28).
+names are ours, and the description says what the look does before
+what it resembles — "Boxed and monospaced, like Hyprland" — because a
+new user does not know the bar vocabulary and the thumbnail cannot
+carry it (owner, 2026-09-28).
 Glass alone names itself KiwiDesk's own look instead, since the
 default has no reference to borrow (owner, 2026-09-29).
+:::unreleased
+**Two looks hint at their reference in the name** (#3927, owner
+2026-12-18): Taskbar is **Kiwi 11** and Classic is **KiwiOS 09**. A
+name that gives the hint needs none below it, so their lines end in a
+saying instead: "Solid dark bottom bar, rise and
+shine" and "Thin and flat, easy on the eye". A locale takes its own
+saying, never a word-for-word one.
+
+- **Kiwi 11's bar is solid**, as its reference's is, while its palette
+  Slate stays translucent: an authored look may set a few colours
+  over its palette's (`AuthoredLook.ownColors`).
+:::
+
 A look has one description, shared by the Settings card and the
 tour, Glass's included (`LookDescriptionsTests`).
 
@@ -24060,14 +24074,14 @@ pocket; a tile has no room for it.
 **[Principle] A shipped look draws a background of its own; every
 other look draws a light (#3927, owner 2026-12-15, replacing #1740's
 darkened shelf colour with a faint haze).** On that ground the shelf
-sank into its own colour, and Taskbar and Sakura, whose palettes
+sank into its own colour, and Kiwi 11 and Sakura, whose palettes
 share a shelf colour, stood on the same grey. Nothing behind the
 windows said what a look was like.
 
 - **Shipped looks** each draw a pattern in code (`LookPattern`),
   made from the look's name or what it refers to
   (`LookDescriptions`): folded glass for Glass, light trails running
-  along the bar for Taskbar, pale layered discs for Classic, a
+  along the bar for Kiwi 11, pale layered discs for KiwiOS 09, a
   screen halved into panes for Tiler, floating capsules for Pill, a
   branch in blossom for Sakura.
 - **Every other look** draws one light in its focus colour from the
@@ -24093,18 +24107,18 @@ the grey first takes a little of its hue, as a colour over plain grey
 turns to mud. Sakura's upper sky takes the focus colour turned toward
 violet, so the blossom stands apart from it. Glass's sheets take it
 turned toward blue-green, and the bright ones reach the focus colour
-itself where their edges catch the light. Taskbar's trails keep a gap
+itself where their edges catch the light. Kiwi 11's trails keep a gap
 between them, since a few that touch read as one striped block. The
 windows stand smaller than the look's gaps alone would place them, so
 the background shows, and the side windows are darkened glass, or
-paler paper on a light ground, Classic's or a light wallpaper's
+paler paper on a light ground, KiwiOS 09's or a light wallpaper's
 (#3925), so the focused one stands out by lightness and not by hue. The bars' fill
 draws nearly opaque, since a picture cannot blur what lies behind it
 as the live shelf does.
 
-**Classic is light, the others dark to middling.** #3494 kept a
+**KiwiOS 09 is light, the others dark to middling.** #3494 kept a
 light shelf's ground dark so the light bar stands out. That still
-holds for a saved look, whose ground is computed; Classic's is
+holds for a saved look, whose ground is computed; KiwiOS 09's is
 drawn, with blue behind the bar. Square pixels were drawn for it
 first, as early Macs shaded, and refused: at full screen they read
 as a picture of poor quality (owner, 2026-12-15).
@@ -24123,7 +24137,7 @@ weaker light.
 
 **In the look picker the pattern or wallpaper fills the screen and the
 card stays plain** (owner, 2026-12-15): it draws the light alone, on
-a light ground where what stands behind it is light: Classic's
+a light ground where what stands behind it is light: KiwiOS 09's
 pattern, without its discs, or a light wallpaper (#3925). Drawn in both, the card's copy
 repeats the one around it and competes with the windows the card is
 there to show; and the card shows the desk ↩ gives, which a shipped
@@ -24328,8 +24342,8 @@ the bars where a new user first meets them; it is no longer the
 pure defaults, so it no longer resets to the type's fused top
 shelf. Every other look places the bars as its reference
 does: split where the reference has a dock apart from its top bar,
-one bar where it has none — Taskbar's bottom bar (Windows 11),
-Classic's, Tiler's and Pill's top bar (Mac OS 9, Hyprland, Barik),
+one bar where it has none — Kiwi 11's bottom bar (Windows 11),
+KiwiOS 09's, Tiler's and Pill's top bar (Mac OS 9, Hyprland, Barik),
 Sakura's split (iPadOS), each stated in the look rather than
 inherited from Glass
 (`LookCatalogTests` ▸ `barsFollowTheReference`). The cost,
@@ -24443,7 +24457,7 @@ strip stops that margin short of both ends of its edge
 (`KiwiShelf.stripEndInset`), because a bar kept off its own edge
 but run into both sides read as two rules at once. At a margin of
 0 it stays edge to edge: a docked bar spanning the screen
-(Taskbar, Classic) is the intended look. The inset runs along
+(Kiwi 11, KiwiOS 09) is the intended look. The inset runs along
 the edge only, so the reservation and every window stay where
 they were.
 *Amended again (#3723 ▸ Ruling, owner 2026-11-30): whatever its
@@ -24889,7 +24903,7 @@ Fill fade is a look key, so a bundled look sets its own (owner,
 is an even dark capsule, and a boxed capsule that fades reads as
 unevenly lit. Sakura sets 50: its reference is an even frosted
 dock, and its 44 pt bar leaves room for a gentle gradient. Glass,
-the starter look, keeps the default 100. Taskbar, Classic and Tiler
+the starter look, keeps the default 100. Kiwi 11, KiwiOS 09 and Tiler
 draw no glass, so a fade there would change nothing and they set
 none. A lower fade only raises the far end's alpha toward the Fill
 the inks were chosen against, so the contrast suites' fade-100 case

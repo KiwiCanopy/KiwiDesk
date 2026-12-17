@@ -188,7 +188,7 @@ struct LookPlateDeskTests {
     }
 
     /// A light shelf colour only tints the picture's night, or the
-    /// desk greys into its windows (Classic's pale card); a dark one
+    /// desk greys into its windows (KiwiOS 09's pale card); a dark one
     /// lays whole.
     @Test("a light shelf colour only tints the ground")
     func lightShelfTints() {

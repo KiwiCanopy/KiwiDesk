@@ -76,12 +76,22 @@ struct AuthoredLook: Decodable {
     let name: String
     let palette: String
     let style: [String: JSONValue]
+    /// The few colours the look sets its own over the palette's
+    /// (#3927: Kiwi 11's solid bar); absent for the rest.
+    let ownColors: [String: String]?
 
-    /// The paired palette's colours over the shipped ones; a name
-    /// no bundled palette answers gives the shipped colours, which
-    /// `LookCatalogTests` ▸ `palettesExist` refuses to ship.
+    private enum CodingKeys: String, CodingKey {
+        case name, palette, style
+        case ownColors = "colors"
+    }
+
+    /// The paired palette's colours over the shipped ones, then the
+    /// look's own; a palette name no bundled palette answers gives
+    /// the shipped colours, which `LookCatalogTests` ▸
+    /// `palettesExist` refuses to ship.
     func colors(in palettes: [ColorPalette]) -> [String: String] {
         let paired = palettes.first { $0.name == palette }
         return (paired ?? PaletteCatalog.defaultPalette()).paintedColors
+            .merging(ownColors ?? [:]) { $1 }
     }
 }

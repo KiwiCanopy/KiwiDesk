@@ -1,9 +1,9 @@
 import SwiftUI
 
 extension LookPatternPen {
-    /// Taskbar: trails of light leaving the bar's centre both ways,
+    /// Kiwi 11: trails of light leaving the bar's centre both ways,
     /// closest together where the bar runs, and none over another.
-    func taskbar() {
+    func kiwi11() {
         sky()
         horizon()
         for trail in trails() { draw(trail) }

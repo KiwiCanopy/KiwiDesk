@@ -7,8 +7,8 @@ import Testing
 
 /// The shipped looks' backgrounds in clear colours (#3925): no accent
 /// over bare grey, Sakura's violet sky, Glass's cool sheets, and
-/// Taskbar's trails apart and fading into the sky. On the main actor
-/// it draws one full-size Taskbar and a few small pictures.
+/// Kiwi 11's trails apart and fading into the sky. On the main actor
+/// it draws one full-size Kiwi 11 and a few small pictures.
 @Suite("Look pattern colours")
 @MainActor
 struct LookPatternColorTests {
@@ -65,14 +65,14 @@ struct LookPatternColorTests {
             }
             if inks.litHex(0) != inks.base { tinted.insert(name) }
         }
-        #expect(tinted.isSuperset(of: ["Taskbar", "Sakura", "Pill"]))
+        #expect(tinted.isSuperset(of: ["Kiwi 11", "Sakura", "Pill"]))
         #expect(tinted.isDisjoint(with: ["Glass", "Tiler"]))
     }
 
-    @Test("no Taskbar trail touches another or leaves the top")
+    @Test("no Kiwi 11 trail touches another or leaves the top")
     func trailsStandApart() throws {
         for size in Self.canvases {
-            let trails = try Self.withPen("Taskbar", size) { $0.trails() }
+            let trails = try Self.withPen("Kiwi 11", size) { $0.trails() }
             #expect(trails.count >= 18)
             for (index, one) in trails.enumerated() {
                 #expect(one.tail.y > one.thick, "\(size)")
@@ -90,14 +90,14 @@ struct LookPatternColorTests {
 
     /// A fade to `.clear` is one to black: its middle drew darker
     /// than the sky it crosses.
-    @Test("no Taskbar trail darkens the sky it fades into")
+    @Test("no Kiwi 11 trail darkens the sky it fades into")
     func trailsFadeIntoTheSky() throws {
         let size = CGSize(width: 1728, height: 1117)
-        let trails = try Self.withPen("Taskbar", size) { $0.trails() }
-        let inks = try Self.inks("Taskbar")
+        let trails = try Self.withPen("Kiwi 11", size) { $0.trails() }
+        let inks = try Self.inks("Kiwi 11")
         let image = try LookRingProbe.bitmap(
             Canvas { context, size in
-                LookPattern.taskbar.draw(
+                LookPattern.kiwi11.draw(
                     with: LookPatternPen(
                         context: context,
                         size: size,

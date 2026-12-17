@@ -1,9 +1,9 @@
 import SwiftUI
 
 extension LookPatternPen {
-    /// Classic: pale discs laid over one another in daylight, each
+    /// KiwiOS 09: pale discs laid over one another in daylight, each
     /// with the lit rim of a Mac OS 9 control.
-    func classic() {
+    func kiwiOS09() {
         daylight()
         let centre = CGPoint(x: w + 4 * u, y: h + 14 * u)
         let span = hypot(w, h)

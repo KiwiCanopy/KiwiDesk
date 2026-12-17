@@ -39,7 +39,7 @@ struct LookGroundTests {
         #expect(of(.current) == nil)
         for look in Self.shipped {
             let entry = LookPickerEntry(look: look, kind: .bundled)
-            #expect(entry.standsOnLight(nil) == (look.name == "Classic"))
+            #expect(entry.standsOnLight(nil) == (look.name == "KiwiOS 09"))
         }
     }
 
