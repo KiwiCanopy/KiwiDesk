@@ -117,6 +117,13 @@ bite large test PRs:
     and a suite asserting over a release the others no longer
     produce stops guarding what its name claims while staying
     green.
+  - *the fake offer* in `AppcastItemFixture.swift` — one
+    `SUAppcastItem` read by Sparkle's own appcast reader from a
+    small XML, for the update-window suites (#3614). Admitted on
+    the divergence ground: the reader is private and reached
+    through the ObjC runtime, so a copy that missed a Sparkle
+    bump, or went back to the deprecated dictionary initializer,
+    would feed its suite an offer keyed as no real feed keys one.
   - *the workflow-source reader* in `WorkflowSource.swift` — a
     workflow's YAML with comments stripped and `\`-continuations
     joined. The STRIPPING is the load-bearing part: a suite
