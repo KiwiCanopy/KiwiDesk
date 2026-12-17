@@ -191,7 +191,7 @@ untestable without a signing identity:
   missing `@rpath`.
 - **A vendor framework's own signature is not something to
   preserve.** Sparkle ships ad-hoc signed with no Team ID
-  (checked against 2.10.1, both distributions), so ours is the
+  (checked against 2.11.0, the SwiftPM build), so ours is the
   only real signature the nest gets. A future dependency that
   arrives properly signed is a different case — weigh it then
   rather than inheriting this sentence.
@@ -206,6 +206,13 @@ wherever the Developer ID certificate belongs, and in the
 `SUEnableAutomaticChecks` set.** `docs/design-decisions.md` ▸
 *Background update checks are on, and there is no switch* is the
 ruling, and unsetting the key is what changes it.
+
+**Leave `SUAllowsPackageUpdates` off (#3614).** KiwiDesk ships no
+`.pkg`, and nothing signs the feed, so an installed copy refuses a
+package update whatever the feed claims (Sparkle 2.11.0 and later;
+an older copy ignores the key). The INSTALLED copy's key decides,
+so a move to `.pkg` first ships a `.zip` update that drops the key
+(`SparklePackagingTests` ▸ `packageUpdatesAreRefused`).
 
 **A build must not ship a feed URL that 404s.** The plist keys
 and the appcast that answers them are one shipping decision, so a

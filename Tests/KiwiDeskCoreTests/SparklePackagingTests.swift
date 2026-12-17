@@ -179,4 +179,20 @@ struct SparklePackagingTests {
         // modal, from an app with no Dock tile.
         #expect(text.contains("<key>SUEnableAutomaticChecks</key>"))
     }
+
+    /// The unsigned feed may not offer a package (#3614). The value
+    /// is read with the key: `<true/>` is what Sparkle assumes
+    /// anyway, so the key alone holds nothing.
+    @Test("a package update is refused by every bundle")
+    func packageUpdatesAreRefused() throws {
+        let text = try script()
+        let key = try index(
+            "<key>SUAllowsPackageUpdates</key>",
+            in: text,
+            "the package-update refusal is gone"
+        )
+        let lines = text.dropFirst(key).split(separator: "\n")
+        let value = try #require(lines.dropFirst().first)
+        #expect(value.trimmingCharacters(in: .whitespaces) == "<false/>")
+    }
 }

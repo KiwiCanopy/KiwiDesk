@@ -472,6 +472,10 @@ cat > "$PLIST" <<PLISTEOF
          stays off, which that entry leans on. -->
     <key>SUEnableAutomaticChecks</key>
     <true/>
+    <!-- No .pkg updates: KiwiDesk ships none, and the feed is
+         unsigned (#3614, packaging-and-release.md). -->
+    <key>SUAllowsPackageUpdates</key>
+    <false/>
     <key>SUPublicEDKey</key>
     <string>ROU/g1Y79H9TFrN8zIvD5Cl8yJKi8BrAicyFUBQ9l9A=</string>
 </dict>
@@ -519,8 +523,8 @@ fi
 # Sparkle is four nested signable pieces plus the framework, and
 # every one of them has to be sealed before the framework, which
 # has to be sealed before the app. Upstream ships ALL of it
-# ad-hoc signed with no Team ID (checked against 2.10.1, both
-# distributions), so this is not re-signing over a vendor
+# ad-hoc signed with no Team ID (checked against 2.11.0, the
+# SwiftPM build), so this is not re-signing over a vendor
 # identity — it is the only real signature the nest ever gets,
 # and notarization rejects the app if one piece is missed.
 #
