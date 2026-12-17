@@ -18,6 +18,12 @@ struct LookGroundInks: Equatable {
     let accent: String
     /// The Space Bar's focused colour, a sparing second ink.
     let second: String
+    /// The accent turned a little up the spectrum, for the body of a
+    /// sheet whose edge is lit in the accent (Glass).
+    let cool: String
+    /// The accent turned a little down it, for a sky at dawn
+    /// (Sakura).
+    let dusk: String
 
     init(_ settings: TilingSettings) {
         let shelf = settings.kiwishelf
@@ -34,6 +40,8 @@ struct LookGroundInks: Equatable {
         second = Self.opaque(
             settings.spaceBarStyle.focusedItemColor
         )
+        cool = HexColor.turned(accent, by: Self.coolTurn)
+        dusk = HexColor.turned(accent, by: Self.duskTurn)
         let light = (ColorVision.luminance(fill) ?? 0) > Self.lightShelf
         day = Self.mix("#FFFFFF", light ? 0.5 : Self.dayLift, over: fill)
         stone = Self.mix(
@@ -52,13 +60,35 @@ struct LookGroundInks: Equatable {
         (ColorVision.luminance(fill) ?? 0) > lightShelf ? lightTint : 1
     }
 
-    /// `accent` laid over the base at `share`.
+    /// `accent` laid over its soil at `share`.
     func lit(_ share: Double) -> Color {
         Color(kiwiHex: litHex(share))
     }
 
     func litHex(_ share: Double) -> String {
-        Self.mix(accent, share, over: base)
+        Self.mix(accent, share, over: soil(under: accent))
+    }
+
+    /// `cool` laid over its soil at `share`.
+    func coolHex(_ share: Double) -> String {
+        Self.mix(cool, share, over: soil(under: cool))
+    }
+
+    /// `dusk` laid over its soil at `share`.
+    func dusky(_ share: Double) -> Color {
+        Color(kiwiHex: duskHex(share))
+    }
+
+    func duskHex(_ share: Double) -> String {
+        Self.mix(dusk, share, over: soil(under: dusk))
+    }
+
+    /// What `ink` is laid over: the base, a grey one in a little of the
+    /// ink's hue, as a colour over plain grey turns to mud (#3925).
+    func soil(under ink: String) -> String {
+        guard let own = HexColor.saturation(base), own < Self.greyShelf
+        else { return base }
+        return HexColor.tinted(base, toward: ink, Self.soilTint)
     }
 
     /// `accent` lifted toward white, for a highlight's edge.
@@ -88,6 +118,14 @@ struct LookGroundInks: Equatable {
     static let night = "#0D0D12"
     /// How far the far corner sinks toward it.
     static let sink = 0.45
+    /// The saturation under which a ground is a grey.
+    static let greyShelf = 0.1
+    /// How much of the ink's hue a grey ground takes. More costs the
+    /// focus ring its contrast on Sakura first.
+    static let soilTint = 0.3
+    /// The turns in degrees: toward blue-green, and toward violet.
+    static let coolTurn = 42.0
+    static let duskTurn = -40.0
     /// The WCAG luminance above which a shelf colour is light.
     static let lightShelf = 0.5
     /// The white a dark shelf colour takes to stand in daylight.

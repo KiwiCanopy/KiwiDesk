@@ -299,7 +299,8 @@ struct LookGroundTests {
                     with: LookPatternPen(
                         context: context,
                         size: size,
-                        inks: inks
+                        inks: inks,
+                        stage: .plate
                     )
                 )
             }

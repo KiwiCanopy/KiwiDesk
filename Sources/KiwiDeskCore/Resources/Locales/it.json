@@ -1763,6 +1763,7 @@
   "looks.title": "Look",
   "looks.wallpaper.badge.add": "Aggiungi uno sfondo a questo look",
   "looks.wallpaper.badge.change": "Cambia o rimuovi lo sfondo di questo look",
+  "looks.wallpaper.badge.copy": "Aggiungi uno sfondo a una copia di questo look",
   "looks.wallpaper.choose": "Scegli sfondo…",
   "looks.wallpaper.choose_button": "Scegli",
   "looks.wallpaper.choose_message": "Scegli lo sfondo per «%1$@».",
