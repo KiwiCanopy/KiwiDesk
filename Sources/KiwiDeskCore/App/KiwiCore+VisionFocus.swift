@@ -15,9 +15,9 @@ extension KiwiCore {
     func lensKeySkip() -> ((WindowID) -> Bool)? {
         guard visionLook.lens?.keepFocus == true else { return nil }
         return { [self] id in
-            // The pocket's clear pair is never skipped (#2446).
+            // A pocket window is never skipped (#2446).
             guard let window = state.windows[id],
-                !visionPocketPair().contains(id)
+                !visionPocketClear(target: vision.target).contains(id)
             else { return false }
             return !visionLensClear(window.appRef)
                 .clears(title: window.title)
