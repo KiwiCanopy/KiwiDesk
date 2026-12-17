@@ -72,6 +72,7 @@ struct LooksShelf: View {
                         look,
                         pattern: LookPattern(bundled: look),
                         caption: LookDescriptions.caption(for: look.name),
+                        badge: AnyView(copyBadge(look)),
                         dropping: dropTarget == look.name,
                         drawing: model.lookCopies.drawing.contains(look.name)
                     )
@@ -219,7 +220,7 @@ struct LooksShelf: View {
     /// A shipped look's menu: the wallpaper items, each saving a copy
     /// that carries the picture (#3925).
     @ViewBuilder
-    private func bundledMenu(_ look: ShelfLook) -> some View {
+    func bundledMenu(_ look: ShelfLook) -> some View {
         ForEach(ColorsRowOrder.bundledLooksContextMenu, id: \.id) { key in
             menuItem(key, look, divides: false, onCopy: true)
         }

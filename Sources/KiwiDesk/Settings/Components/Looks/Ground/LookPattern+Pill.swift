@@ -79,7 +79,7 @@ extension LookPatternPen {
                 startPoint: CGPoint(x: rect.midX, y: rect.minY),
                 endPoint: CGPoint(x: rect.midX, y: rect.maxY)
             ),
-            lineWidth: max(0.5, u * 0.7)
+            lineWidth: line
         )
     }
 }

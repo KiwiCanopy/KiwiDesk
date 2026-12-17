@@ -5,8 +5,8 @@ import Testing
 @testable import KiwiDeskCore
 
 /// A shipped look's wallpaper items (#3925): the menu and the drop
-/// save a copy, the tile draws no badge, and the app installs the
-/// drawing. The views' halves are needled, as no test clicks a menu.
+/// save a copy, its badge opens the same menu, and the app installs
+/// the drawing. The views' halves are needled, as no test clicks a menu.
 @Suite("Look copies in Settings (#3925)")
 @MainActor
 struct LookCopyGuiTests {
@@ -47,6 +47,7 @@ struct LookCopyGuiTests {
         )
         let group = shelf[start.upperBound..<end.lowerBound]
         #expect(group.contains(".rowActions{bundledMenu(look)}"))
+        #expect(group.contains("badge:AnyView(copyBadge(look)),"))
         #expect(group.contains("attachWallpaper(at:url,to:look,onCopy:true)"))
         #expect(
             shelf.contains("menuItem(key,look,divides:false,onCopy:true)")

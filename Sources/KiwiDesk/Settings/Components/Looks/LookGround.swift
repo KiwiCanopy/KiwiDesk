@@ -13,9 +13,10 @@ struct LookGround: View {
     var stage: Stage = .plate
 
     /// Where the ground draws: a tile or card, whose windows stand
-    /// in the middle, or the look picker's full-screen backdrop.
-    enum Stage {
-        case plate, backdrop
+    /// in the middle, the look picker's full-screen backdrop, or the
+    /// same as a wallpaper file.
+    enum Stage: Equatable {
+        case plate, backdrop, wallpaper
         /// The look picker's card, whose pattern or picture stands
         /// behind it: the light alone, on a ground as light or dark as
         /// what it stands on.
@@ -34,11 +35,12 @@ struct LookGround: View {
             let pen = LookPatternPen(
                 context: context,
                 size: size,
-                inks: inks
+                inks: inks,
+                stage: stage
             )
             switch stage {
             case .card(let onLight): if onLight { pen.daylight() }
-            case .plate, .backdrop: pattern?.draw(with: pen)
+            case .plate, .backdrop, .wallpaper: pattern?.draw(with: pen)
             }
         }
         .clipped()
@@ -52,7 +54,7 @@ struct LookGround: View {
         switch stage {
         case .plate: 0.5
         case .card: 0.3
-        case .backdrop: pattern == nil ? 0.8 : 0.5
+        case .backdrop, .wallpaper: pattern == nil ? 0.8 : 0.5
         }
     }
 
