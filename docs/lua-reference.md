@@ -5544,6 +5544,11 @@ around it, the wallpaper included unless `set_clear_wallpaper`
 keeps it clear; the menu bar, the Dock and KiwiShelf stay clear.
 It is off at every launch.
 
+:::unreleased
+While macOS's window-sharing picker is open, KiwiVision steps aside,
+so its Share This Window buttons are readable.
+:::
+
 Its settings are app-wide: they are stored in `gui.json` as the
 `kiwivision` group (`dim`, `blur`, `appearance`,
 `clear_wallpaper`, `clear_app`, `never_dimmed`, `lenses`), no profile

@@ -31,6 +31,7 @@ paths:
   # KiwiVision's plate stacks with the ring and rides its triggers.
   - "Sources/KiwiDeskCore/Vision/**"
   - "Sources/KiwiDeskCore/App/KiwiCore+Vision*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+WindowServerWakeUp.swift"
 ---
 
 # Focus ring & sticky mark overlays
@@ -694,6 +695,18 @@ Obligations:
   plays is on screen only while it plays
   ([input-and-animation.md](input-and-animation.md)). That the
   picker still skips a child is a device check.
+- **The plates stand down while macOS's window-sharing picker is
+  open, and the window list alone says whether it is** (#3968). A
+  WindowServer create or destroy only owes a look at `listWindows`,
+  through the one `noteVisionPickerChange`, and a create's only
+  where a new window sits on the picker's layers: macOS repeats both
+  for a window that stays, so never count them. Nothing looks while
+  KiwiVision is off or no picker is open, and an open one is looked
+  for again on its own, or a lost destroy leaves the plates down for
+  good
+  (`KiwiVisionPickerTests`). The sign itself — Control Center's
+  windows on `pickerLayers` — is a device check on a new
+  macOS.
 - **Re-stack a plate only from the ring's triggers, through the
   ring's own `BorderManager.ordersOverlay` gate**: the sync at the
   tail of `updateBorders` (the focus moved, a settle pass, no
@@ -731,7 +744,7 @@ Obligations:
   (`WindowServerWatchTests` ▸ `phaseOrder`,
   `WindowServerWatchSeamTests`). A new consumer rules its
   position in the change that adds it.
-- **Read the stand-down from the shelf's**, filed once per pass by
+- **Read a screen's own stand-down from the shelf's**, filed once per pass by
   `updateBars()` through `noteVisionStandDown`, never a
   `shelfStandsDown` read of the plate's own: that read is a
   WindowServer round trip per screen on the switch path. It is a
@@ -739,7 +752,9 @@ Obligations:
   Maximize, which reads the bars Hidden (#3346): a screen showing a
   Maximize keeps its plate, so the menu-bar band beside the notch
   stays dimmed (#3061, `FullscreenStandDownTests` ▸
-  `maximizeKeepsThePlate`).
+  `maximizeKeepsThePlate`). The sharing picker (#3968) is the one
+  other source, for every screen; the two meet in `visionRequest`
+  alone.
 - **Stand the blur down under Reduce transparency at the one
   `KiwiCore.kiwiVisionDrawsBlur` door, keeping the dim, and read
   whether the blur draws through that door alone** — the plate's

@@ -130,6 +130,7 @@ extension KiwiCore {
             retargetVisionAppearance(
                 next.isOn ? visionLook.appearance : nil
             )
+            readVisionPicker()  // #3968
             updateVision(reassertOrder: true)
         }
         refillVision()  // #3064
@@ -279,7 +280,8 @@ extension KiwiCore {
             screens: screens,
             target: target,
             below: focus.ring,
-            standDown: vision.standDown,
+            standDown: vision.picker.isOpen
+                ? Set(screens.map(\.0)) : vision.standDown,
             tracked: windowServer.isActive,
             dim: CGFloat(visionLook.dim / 100),
             blur: kiwiVisionDrawsBlur,

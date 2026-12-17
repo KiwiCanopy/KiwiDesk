@@ -243,7 +243,11 @@ struct KiwiVisionClearWallpaperTests {
             $0.visionClearWallpaper = true
         }
         core.setKiwiVision(.plain)
-        #expect(reads == 1, "turning on is a re-stack: it reads")
+        #expect(
+            reads == 2,
+            "turning on looks for the sharing picker, then re-stacks"
+        )
+        reads = 1
         core.updateVision()
         core.updateVision()
         #expect(reads == 1, "a steady pass reads the cache")
@@ -276,6 +280,8 @@ struct KiwiVisionClearWallpaperTests {
         }
         core.setKiwiVision(.plain)
         try #require(core.vision.hasShownPlates)
+        // The re-stack's read; the picker's look is not counted.
+        reads = 1
         core.noteVisionMaskEvent(.windowMoved(w2, .zero))
         #expect(!core.vision.listOwed)
         // Through the event loop's own door, so the wiring is held.
