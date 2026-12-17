@@ -115,4 +115,53 @@ struct LookPickerWallpaperTextTests {
             )
         )
     }
+
+    /// Under the button alone a bright band: the shade must reach it.
+    @Test("the shade is measured under the button too")
+    func measuredUnderTheButton() throws {
+        let geometry = LookCaptionShadeTests.geometry
+        let seat = LookCaptionSeat(geometry, hasButton: true)
+        let band = seat.button.insetBy(dx: 20, dy: -6)
+        let image = try LookCaptionShadeTests.picture(
+            CGColor(srgbRed: 0.05, green: 0.1, blue: 0.3, alpha: 1),
+            [(band, LookCaptionShadeTests.grey(1))]
+        )
+        let plain = LookPicture(
+            image,
+            behind: LookCaptionSeat(geometry, hasButton: false)
+        )
+        let drawn = LookPicture(image, behind: seat)
+        let shade = try #require(drawn.caption)
+        #expect(shade.strength > (plain.caption?.strength ?? 0))
+        try LookCaptionShadeTests.expectReads(
+            drawn.image,
+            shade,
+            "band",
+            in: seat
+        )
+    }
+
+    /// The live drawing measures the seat with the button, as it is drawn.
+    @Test("a shipped look's shade is measured with its button")
+    func drawingKnowsTheButton() throws {
+        let geometry = LookCaptionShadeTests.geometry
+        let look = try #require(
+            LookPickerGroundTests.shipped.first { $0.name == "Kiwi 11" }
+        )
+        func strength(_ own: OwnWallpaperCopy?) throws -> Float {
+            let entry = LookPickerEntry(
+                look: look,
+                kind: .bundled,
+                ownWallpaper: own
+            )
+            return try #require(
+                LookPickerGroundDrawing.shade(
+                    entry,
+                    over: TilingSettings(),
+                    in: geometry
+                )()
+            ).strength
+        }
+        #expect(try strength(.saves(as: "Kiwi 11 2")) != strength(nil))
+    }
 }

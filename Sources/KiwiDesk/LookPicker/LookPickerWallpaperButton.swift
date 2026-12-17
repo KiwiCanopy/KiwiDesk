@@ -58,11 +58,11 @@ struct LookPickerWallpaperButton: View {
         )
     }
 
-    static let gap: CGFloat = 2
-    static let height: CGFloat = 26
-    static let lineGap: CGFloat = 2
-    static let lineHeight: CGFloat = 16
-    static let noteShrink: CGFloat = 0.8
+    nonisolated static let gap: CGFloat = 2
+    nonisolated static let height: CGFloat = 26
+    nonisolated static let lineGap: CGFloat = 2
+    nonisolated static let lineHeight: CGFloat = 16
+    nonisolated static let noteShrink: CGFloat = 0.8
     /// What it adds below the key hint.
-    static let depth = gap + height + lineGap + lineHeight
+    nonisolated static let depth = gap + height + lineGap + lineHeight
 }
