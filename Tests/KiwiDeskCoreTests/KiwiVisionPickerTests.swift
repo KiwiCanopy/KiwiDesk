@@ -67,45 +67,35 @@ struct KiwiVisionPickerTests {
 
     private func turnOn() { _ = core.execute("kiwivision.toggle") }
 
-    /// Runs every wait short, so an owed look lands at once.
-    private func stepWaits() {
-        core.deferred.sleep = { _ in
-            try? await Task.sleep(for: .milliseconds(5))
-        }
+    /// Lands the one look a create or a destroy owes, awaited by
+    /// its own task, so no clock decides (#344). Nothing owed is a
+    /// failure, never a wait.
+    private func landTheLook(_ core: KiwiCore) async {
+        #expect(core.vision.picker.checkOwed)
+        guard core.vision.picker.checkOwed else { return }
+        await core.deferred.task(for: .visionPicker)?.value
     }
 
-    /// Runs the burst's wait alone: an open picker is never looked
-    /// for again, so only an event can close it.
-    private func stepBurstsOnly() {
-        core.deferred.sleep = { delay in
-            guard delay == KiwiCore.pickerCheckDelay else {
-                try? await Task.sleep(for: .seconds(600))
-                return
-            }
-            try? await Task.sleep(for: .milliseconds(5))
-        }
-    }
-
-    private func until(_ done: () -> Bool) async {
-        let start = ContinuousClock.now
-        while !done(), ContinuousClock.now - start < .seconds(30) {
-            try? await Task.sleep(for: .milliseconds(5))
-        }
+    /// A burst's wait is over at once; an open picker's next look
+    /// is parked, so only an event can close it.
+    private static let burstsOnly: @Sendable (Duration) async -> Void = {
+        guard $0 != KiwiCore.pickerCheckDelay else { return }
+        try? await Task.sleep(for: .seconds(600))
     }
 
     @Test("the plates go while the picker is open and come back")
     func stepsAsideAndReturns() async {
-        stepBurstsOnly()
+        core.deferred.sleep = Self.burstsOnly
         turnOn()
         #expect(plate.isShown)
         reads.list = [listed(layer: 0)]
         core.windowServerChanged(.created, id: Self.overlay)
-        await until { !plate.isShown }
+        await landTheLook(core)
         #expect(!plate.isShown)
         #expect(core.kiwiVisionIsOn)
         reads.list = []
         core.windowServerChanged(.destroyed, id: Self.overlay)
-        await until { plate.isShown }
+        await landTheLook(core)
         #expect(plate.isShown)
     }
 
@@ -113,12 +103,12 @@ struct KiwiVisionPickerTests {
     /// again on its own.
     @Test("a picker that closes unheard still brings the plates back")
     func lostDestroy() async {
-        stepWaits()
+        core.deferred.sleep = { _ in }
         reads.list = [listed(layer: 0)]
         turnOn()
         #expect(!plate.isShown)
         reads.list = []
-        await until { plate.isShown }
+        await core.deferred.task(for: .visionPicker)?.value
         #expect(plate.isShown)
         #expect(core.deferred.isScheduled(.visionPicker) == false)
     }
@@ -127,13 +117,13 @@ struct KiwiVisionPickerTests {
     /// so a destroy alone closes nothing.
     @Test("a destroy while the picker's windows stay changes nothing")
     func destroyIsNoVerdict() async {
-        stepBurstsOnly()
+        core.deferred.sleep = Self.burstsOnly
         reads.list = [listed(layer: 0)]
         turnOn()
         let before = reads.count
         core.windowServerChanged(.destroyed, id: Self.overlay)
         #expect(core.vision.picker.isOpen)
-        await until { !core.vision.picker.checkOwed }
+        await landTheLook(core)
         #expect(reads.count == before + 1)
         #expect(plate.orders.isEmpty)
         #expect(core.vision.picker.isOpen)
@@ -180,7 +170,7 @@ struct KiwiVisionPickerTests {
     func cadence() async {
         core.windowServerChanged(.created, id: Self.overlay)
         #expect(!core.deferred.isScheduled(.visionPicker))
-        stepWaits()
+        core.deferred.sleep = { _ in }
         turnOn()
         let before = reads.count
         core.windowServerChanged(.destroyed, id: Self.overlay)
@@ -193,7 +183,7 @@ struct KiwiVisionPickerTests {
         // Never pushed back: a steady stream would put it off for
         // good.
         #expect(core.deferred.task(for: .visionPicker) == owed)
-        await until { !core.vision.picker.checkOwed }
+        await landTheLook(core)
         #expect(reads.count == before + 1)
         #expect(!core.deferred.isScheduled(.visionPicker))
     }
@@ -205,12 +195,12 @@ struct KiwiVisionPickerTests {
         arguments: [(101, 0), (25, 0), (0, 1), (-1, 1), (nil, 1)]
     )
     func levelSparesTheList(_ level: Int?, _ expected: Int) async {
-        stepBurstsOnly()
+        core.deferred.sleep = Self.burstsOnly
         turnOn()
         reads.level = level
         let before = reads.count
         core.windowServerChanged(.created, id: Self.overlay)
-        await until { !core.vision.picker.checkOwed }
+        await landTheLook(core)
         #expect(reads.count == before + expected)
         #expect(core.vision.picker.created.isEmpty)
     }
@@ -246,40 +236,30 @@ struct KiwiVisionPickerTests {
     @Test("an open picker is looked for again each second")
     func recheckPace() async {
         let (asked, asks) = AsyncStream.makeStream(of: Duration.self)
-        core.deferred.sleep = { delay in
-            asks.yield(delay)
-            try? await Task.sleep(for: .seconds(600))
-        }
+        core.deferred.sleep = { asks.yield($0) }
         reads.list = [listed(layer: 0)]
         turnOn()
-        // Nothing asked for ends the stream, never hangs the run.
-        let limit = Task {
-            try? await Task.sleep(for: .seconds(10))
-            asks.finish()
-        }
-        var first = asked.makeAsyncIterator()
-        #expect(await first.next() == .seconds(1))
-        limit.cancel()
-        core.deferred.cancelAll()
+        reads.list = []
+        await core.deferred.task(for: .visionPicker)?.value
+        asks.finish()
+        var waits: [Duration] = []
+        for await wait in asked { waits.append(wait) }
+        #expect(waits.contains(.seconds(1)))
     }
 
     /// A lens's reminder pill would lie over the button.
     @Test("a landing a lens holds ends as the picker opens")
     func endsTheHold() async {
         let (held, heldPlate) = VisionHoldFixture.core()
+        held.deferred.sleep = Self.burstsOnly
         VisionHoldFixture.focus(held, VisionHoldFixture.stranger)
         #expect(held.vision.hold != nil)
         held.eventLoop.processIdentity = core.eventLoop.processIdentity
         held.vision.windowLevel = { _ in 0 }
         held.vision.listWindows = { [listed(layer: 0)] }
-        held.deferred.sleep = { delay in
-            let short = delay == KiwiCore.pickerCheckDelay
-            try? await Task.sleep(
-                for: short ? .milliseconds(5) : .seconds(600)
-            )
-        }
         held.windowServerChanged(.created, id: Self.overlay)
-        await until { held.vision.picker.isOpen }
+        await landTheLook(held)
+        #expect(held.vision.picker.isOpen)
         #expect(held.vision.hold == nil)
         #expect(!heldPlate.isShown)
         held.deferred.cancelAll()
@@ -289,13 +269,13 @@ struct KiwiVisionPickerTests {
     /// picker (#2446).
     @Test("the plates return with the pocket window still clear")
     func pocketAcrossThePicker() async {
-        stepWaits()
+        core.deferred.sleep = { _ in }
         desk.takeOut(3)
         reads.list = [listed(layer: 0)]
         turnOn()
         #expect(!plate.isShown)
         reads.list = []
-        await until { plate.isShown }
+        await core.deferred.task(for: .visionPicker)?.value
         #expect(plate.isShown)
         #expect(desk.clear == [3])
     }
