@@ -115,7 +115,7 @@ struct OnboardingBackTests {
         model.beginPresentation(at: .spaces)
         model.advance()
         let taskbar = try #require(
-            LookCatalog.bundled(sizes: []).first { $0.name == "Taskbar" }
+            LookCatalog.bundled(sizes: []).first { $0.name == "Kiwi 11" }
         )
         model.pickLook(taskbar)
         #expect(model.hasLookChanges)

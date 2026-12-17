@@ -36,8 +36,9 @@ struct LookPickerGroundTests {
 
     /// The share of 8 by 8 blocks whose mean lies over a quarter of a
     /// level from the same drawing in 16 bits. Rounded to 8 bits, a
-    /// quarter to a half of them do; dithered, a few at the lines,
-    /// which two renderers soften differently.
+    /// quarter to a half of them do. A block with a line in it is left
+    /// out: two renderers soften one differently, and Kiwi 11 draws
+    /// many.
     @Test(
         "every look's backdrop keeps the steps between levels",
         .enabled(if: drawsWide)
@@ -77,7 +78,13 @@ struct LookPickerGroundTests {
             let off = try Self.off(smooth, from: truth)
             let before = try Self.off(live, from: truth)
             #expect(off < 0.12, "\(name): \(off)")
-            #expect(off < before * 0.7, "\(name): \(off) of \(before)")
+            // A flat picture has no steps to keep: none is off live.
+            if before > 0.01 || entry.pattern != .kiwiOS09 {
+                #expect(
+                    off < before * 0.7,
+                    "\(name): \(off) of \(before)"
+                )
+            }
         }
     }
 
@@ -98,23 +105,32 @@ struct LookPickerGroundTests {
             .assumingMemoryBound(to: UInt16.self)
         let b = try #require(truth.data)
             .assumingMemoryBound(to: UInt16.self)
-        var (blocks, far) = (0, 0)
+        var (all, blocks, far) = (0, 0, 0)
         for top in stride(from: 0, to: height - 7, by: 8) {
             for left in stride(from: 0, to: width - 7, by: 8) {
                 for channel in 0..<3 {
                     var sum = 0
+                    var (low, high) = (Int.max, 0)
                     for y in top..<top + 8 {
                         for x in left..<left + 8 {
                             let at = x * 4 + channel
                             sum += Int(a[y * wide.bytesPerRow / 2 + at])
-                            sum -= Int(b[y * truth.bytesPerRow / 2 + at])
+                            let true16 = Int(
+                                b[y * truth.bytesPerRow / 2 + at]
+                            )
+                            sum -= true16
+                            low = min(low, true16)
+                            high = max(high, true16)
                         }
                     }
+                    all += 1
+                    guard high - low < 12 * 257 else { continue }
                     blocks += 1
                     if abs(sum) > 64 * 257 / 4 { far += 1 }
                 }
             }
         }
+        try #require(blocks > all / 2, "\(blocks) of \(all) blocks read")
         return Double(far) / Double(blocks)
     }
 

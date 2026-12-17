@@ -1415,7 +1415,10 @@ a path that draws or extends one matches that case, never a user's
 picture (`LookDrawingConnectTests`). The mark stores a shipped
 look's name, so renaming a shipped look owes a `ConfigMigration`
 step reaching it in every home of the wallpaper, or its copies stop
-drawing in silence. Read a screen's picture through
+drawing in silence. A binding whose `lua` is exactly
+`look.apply("…")` stores one too, and a saved look may already hold a
+name that becomes bundled, by a rename or a new look: it takes a free
+one, and its shortcuts follow (`LookNamesMigrationTests`, #3927). Read a screen's picture through
 `KiwiCore.wallpaperName(_:on:)`, and hand its `DisplayID` form an
 `asWorn(_:)` value, never the stored one: a drawing's keys are
 slots, and a user's pictures are numbered for the screen count they

@@ -49,7 +49,7 @@ struct LookStoreTests {
         var foreign = look("A")
         foreign.style["app_bar.title_cap"] = .number(7)
         let refused = try store.replaceUserLooks(
-            with: [foreign, look("A"), look("Taskbar")]
+            with: [foreign, look("A"), look("Kiwi 11")]
         )
         #expect(refused == 2)
         #expect(store.userLooks().map(\.name) == ["A"])

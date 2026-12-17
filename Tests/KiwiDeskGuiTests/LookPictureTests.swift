@@ -93,16 +93,17 @@ struct LookPictureTests {
     /// the picture over the pattern, either way round.
     @Test("a picture's lightness wins over the pattern's")
     func pictureWins() throws {
+        let settings = TilingSettings()
         let light = LookPicture(try Self.picture(1), filling: 1.6)
         let dark = LookPicture(try Self.picture(0), filling: 1.6)
         for look in Self.shipped {
             let entry = LookPickerEntry(look: look, kind: .bundled)
-            #expect(entry.standsOnLight(light))
-            #expect(!entry.standsOnLight(dark))
+            #expect(entry.standsOnLight(light, over: settings))
+            #expect(!entry.standsOnLight(dark, over: settings))
         }
         let saved = LookPickerEntry(look: Self.shipped[0], kind: .saved)
-        #expect(saved.standsOnLight(light))
-        #expect(!saved.standsOnLight(nil))
+        #expect(saved.standsOnLight(light, over: settings))
+        #expect(!saved.standsOnLight(nil, over: settings))
     }
 
     @Test("a tile's side windows read its picture first")

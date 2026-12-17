@@ -67,11 +67,11 @@ struct SettingsRawColorTests {
             + "tuple member from a Color hue, and no Color is "
             + "drawn here",
         "ColorField.swift":
-            "same RGBA tuple accessors in the swatch's "
-            + "conversion plumbing",
+            "same RGBA tuple accessors, to convert the swatch",
         "ColorField+Commit.swift":
-            "same RGBA tuple accessors in the commit's hex "
-            + "normalisation",
+            "same RGBA tuple accessors, to normalise its hex",
+        "LookAccentTurn.swift":
+            "same RGBA tuple accessors, to turn a hue (#3927)",
         "LookQuickName.swift":
             "RGBA accessors reading a hue for the quick name's "
             + "fruit, and the Orange fruit's case (#3038) — names, "

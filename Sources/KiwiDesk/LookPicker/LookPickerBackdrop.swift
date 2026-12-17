@@ -94,6 +94,7 @@ struct LookPickerBackdropLayer: View {
                     height: geometry.screen.height
                 )
                 .clipped()
+                .overlay { if shadesPicture { captionShade } }
         } else {
             colourGround
         }
@@ -126,27 +127,35 @@ struct LookPickerBackdropLayer: View {
         )
     }
 
-    private var onLight: Bool { entry?.standsOnLight(picture) == true }
+    /// A shipped drawing worn as a wallpaper carries no shade yet;
+    /// the smooth ground has its own in it.
+    private var shadesPicture: Bool {
+        picture != nil && drawing?.shadesCaption == true
+    }
+
+    private var drawing: LookPattern? {
+        entry?.drawing(picture, over: settings)
+    }
+
+    private var onLight: Bool {
+        entry?.standsOnLight(picture, over: settings) == true
+    }
 
     /// A soft shade where the caption stands, so its small lines
     /// read over any pattern.
     private var captionShade: some View {
-        EllipticalGradient(
-            stops: [
-                .init(
-                    color: SettingsTheme.visionVeil.opacity(Self.captionShare),
-                    location: 0
-                ),
-                .init(
-                    color: SettingsTheme.visionVeil
-                        .opacity(Self.captionShare * 0.8),
-                    location: 0.5
-                ),
-                .init(color: .clear, location: 1),
-            ]
+        let inks = LookGroundInks(entry?.painted(over: settings) ?? settings)
+        let shade =
+            drawing?.captionShade(inks)
+            ?? .veil(SettingsTheme.visionVeil, share: Self.captionShare)
+        let width = min(
+            geometry.screen.width * 0.6,
+            shade.widest(geometry.screen)
         )
-        .frame(width: geometry.screen.width * 0.6, height: 260)
-        .position(x: geometry.screen.width / 2, y: geometry.nameTop + 52)
+        return EllipticalGradient(stops: shade.stops)
+            .frame(width: width, height: 260)
+            .position(x: geometry.screen.width / 2, y: geometry.nameTop + 52)
+            .blendMode(shade.blend)
     }
 
     /// The caption's shade at its middle.

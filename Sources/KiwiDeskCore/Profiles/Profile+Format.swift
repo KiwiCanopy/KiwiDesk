@@ -71,12 +71,14 @@ extension Profile {
     /// counts the numbered plan's crossing still owes (#3805,
     /// `migratingPlanOwed`), 49 what it still owed is crossed in
     /// the bytes and the debt dropped (#3810,
-    /// `migratingPlanCrossed`).
+    /// `migratingPlanCrossed`), 50 two bundled looks have new names
+    /// and Taskbar's bar is solid (#3927, `migratingLookNames`,
+    /// `migratingSolidTaskbar`).
     /// The bump is what RUNS a step: `needsMigration`
     /// short-circuits on it, so a step reaching this shape owes one
     /// whatever it rewrites — a retired key decodes to the default
     /// and an absent leaf to the NEW default, silently, without it.
-    public static let currentFormat = 49
+    public static let currentFormat = 50
 
     /// Throws where `container`'s `format` is newer than this build
     /// reads; an absent one is 0.

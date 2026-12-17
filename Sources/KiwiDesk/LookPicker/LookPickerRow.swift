@@ -63,7 +63,10 @@ struct LookPickerRow: View {
     }
 
     private func onLight(_ entry: LookPickerEntry) -> Bool {
-        entry.standsOnLight(pictures.picture(of: entry, over: model.settings))
+        entry.standsOnLight(
+            pictures.picture(of: entry, over: model.settings),
+            over: model.settings
+        )
     }
 
     /// The looks drawn: the card, the stripes each side shows, and one

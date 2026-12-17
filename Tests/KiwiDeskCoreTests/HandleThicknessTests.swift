@@ -68,8 +68,8 @@ struct HandleThicknessTests {
         let screen = CGSize(width: 1512, height: 982)
         let looks = LookCatalog.bundled(sizes: [screen])
         let picks: [String: Double] = [
-            "Glass": 5, "Classic": 4, "Tiler": 4, "Pill": 5,
-            "Taskbar": 6, "Sakura": 5,
+            "Glass": 5, "KiwiOS 09": 4, "Tiler": 4, "Pill": 5,
+            "Kiwi 11": 6, "Sakura": 5,
         ]
         for look in looks {
             let value = look.style["kiwishelf.handle_thickness"]
