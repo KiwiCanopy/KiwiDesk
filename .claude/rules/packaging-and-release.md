@@ -191,7 +191,7 @@ untestable without a signing identity:
   missing `@rpath`.
 - **A vendor framework's own signature is not something to
   preserve.** Sparkle ships ad-hoc signed with no Team ID
-  (checked against 2.10.1, both distributions), so ours is the
+  (checked against 2.11.0, the SwiftPM build), so ours is the
   only real signature the nest gets. A future dependency that
   arrives properly signed is a different case — weigh it then
   rather than inheriting this sentence.
@@ -206,6 +206,18 @@ wherever the Developer ID certificate belongs, and in the
 `SUEnableAutomaticChecks` set.** `docs/design-decisions.md` ▸
 *Background update checks are on, and there is no switch* is the
 ruling, and unsetting the key is what changes it.
+
+**Leave `SUAllowsPackageUpdates` off while the feed is unsigned
+(#3614).** `appcast-sync` offers only a `.zip`
+(`AppcastParserTests`), so an installed copy refuses a package
+update whatever the feed claims (`SparklePackagingTests` ▸
+`packageUpdatesAreRefused`; Sparkle 2.11.0 and later, an older copy
+ignores the key). The INSTALLED copy's key decides, and Sparkle
+picks the newest item before it refuses, so a `.pkg` at the top of
+the feed fails every check on a copy that still has the key. A move
+to `.pkg` therefore first ships a `.zip` update that drops the key,
+keeps that item in the feed, and gives each `.pkg` item a
+`sparkle:minimumUpdateVersion` at that release.
 
 **A build must not ship a feed URL that 404s.** The plist keys
 and the appcast that answers them are one shipping decision, so a
@@ -238,8 +250,7 @@ run, so they cannot describe different notes, and an entry whose
 sections are untyped (a release before 2.0.0, or a body
 `changelog-sync` could not parse) carries the HTML alone (the writer is held by
 `AppcastStructuredNotesTests`; Sparkle's keying and the window's
-reading are owed by the window's own end-to-end test against a
-local feed). That element's NAME is a permanent contract from the
+reading by `UpdateWindowRoutingTests`, over Sparkle's own reader). That element's NAME is a permanent contract from the
 first build that reads it, like `SUFeedURL`: Sparkle keys it by
 the prefixed name as written, so a renamed prefix empties every
 shipped window. The window's copy of the name and of the formats

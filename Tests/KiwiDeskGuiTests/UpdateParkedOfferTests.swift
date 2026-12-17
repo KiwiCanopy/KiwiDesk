@@ -32,27 +32,13 @@ struct UpdateParkedOfferTests {
         return (driver, log)
     }
 
-    private static func item(_ version: String) throws -> SUAppcastItem {
-        try #require(
-            SUAppcastItem(
-                dictionary: [
-                    "sparkle:version": version,
-                    "enclosure": [
-                        "url": "https://example.invalid/K.zip",
-                        "length": "1",
-                    ],
-                ]
-            )
-        )
-    }
-
     private func park(
         _ driver: UpdatePromptDriver,
         _ log: Log,
         stage: SPUUserUpdateStage = .notDownloaded
     ) throws {
         driver.showUpdateFound(
-            try Self.item("9999.1.0"),
+            try AppcastItemFixture.item("9999.1.0"),
             userInitiated: false,
             stage: stage
         ) { log.replies.append($0) }
@@ -89,7 +75,7 @@ struct UpdateParkedOfferTests {
         driver.showUserInitiatedUpdateCheck {}
         var again: [SPUUserUpdateChoice] = []
         driver.showUpdateFound(
-            try Self.item("9999.1.0"),
+            try AppcastItemFixture.item("9999.1.0"),
             userInitiated: true,
             stage: .notDownloaded
         ) { again.append($0) }

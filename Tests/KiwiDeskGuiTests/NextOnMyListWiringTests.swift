@@ -124,20 +124,6 @@ struct NextOnMyListWiringTests {
         #expect(relaunch.next == nil)
     }
 
-    private static func item(_ version: String) throws -> SUAppcastItem {
-        try #require(
-            SUAppcastItem(
-                dictionary: [
-                    "sparkle:version": version,
-                    "enclosure": [
-                        "url": "https://example.invalid/K.zip",
-                        "length": "1",
-                    ],
-                ]
-            )
-        )
-    }
-
     @Test("the offer's fetch rides the relaunch record")
     func offerFetchIsCarried() async throws {
         let driver = UpdatePromptDriver(
@@ -152,7 +138,7 @@ struct NextOnMyListWiringTests {
         driver.sparkleReadyToInstall = { .dismiss }
         driver.fetchNext = { Self.list }
         driver.showUpdateFound(
-            try Self.item("9999.1.0"),
+            try AppcastItemFixture.item("9999.1.0"),
             userInitiated: true,
             stage: .notDownloaded
         ) { _ in }

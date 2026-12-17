@@ -117,6 +117,13 @@ bite large test PRs:
     and a suite asserting over a release the others no longer
     produce stops guarding what its name claims while staying
     green.
+  - *the fake offer* in `AppcastItemFixture.swift` — one
+    `SUAppcastItem` read by Sparkle's own appcast reader from a
+    small XML, for the update-window suites (#3614). Admitted on
+    the divergence ground: a copy on the deprecated dictionary
+    initializer restates Sparkle's keying by hand, so a bump that
+    keyed `kiwidesk:notes` another way would empty every shipped
+    window while that suite stayed green.
   - *the workflow-source reader* in `WorkflowSource.swift` — a
     workflow's YAML with comments stripped and `\`-continuations
     joined. The STRIPPING is the load-bearing part: a suite

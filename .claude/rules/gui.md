@@ -467,7 +467,7 @@ take the screen.
 
 Take the seam that NAMES the moment the window appears; a
 callback that merely fires near it is a race, not a fix. #1011 is
-the worked case (Sparkle 2.10.1, the version `Package.resolved`
+the worked case (Sparkle 2.11.0, the version `Package.resolved`
 pins — a bump re-checks it): `UpdatePromptDriver` overrides
 `showReadyToInstallAndRelaunch`, and `UpdatePromptPolicy` refuses
 the status window's minimize button.
@@ -545,7 +545,7 @@ Try Again's `retry`, whose re-find installs without asking (#3139,
 bypasses the policy's delegate answers, so the own path asks the
 policy through its own doors (`offerArrived`,
 `offerGotAttention`) and never writes `updatePending` itself.
-Three orderings are Sparkle 2.10.1's and a bump re-checks them
+Three orderings are Sparkle 2.11.0's and a bump re-checks them
 beside #1011's: the ready-to-install prompt is answered
 `.install` because the window already had its Install; a parked
 offer dismissed before its download leaves Sparkle no resumable
