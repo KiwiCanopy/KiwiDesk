@@ -12177,13 +12177,23 @@ guess about where the item ended up.
 **The permission and the start are two decisions, and only the
 second moves a window.** The grant step asks for what macOS
 needs; nothing is arranged until the user presses **Start
-Tiling**, which the grant page offers greyed beside Open System
-Settings and then as its default once the grant lands. A user
+Tiling**, which the grant page offers once the grant lands. A user
 who met KiwiDesk rearranging every open window the moment they
 flipped the switch read it as a bug and uninstalled, and nothing
 on screen offered a way back. Zero configuration is kept — the
 press asks for no choice — so "works at once" survives while
 "acts without asking" goes.
+
+:::unreleased
+The grant page shows one button at a time: Open System Settings,
+then **Start Tiling**, then Continue (owner, 2026-12-17). A greyed
+Start Tiling used to stand beside Open System Settings, the one
+thing on the page shown out of turn, with the later step on the
+left. After a revoke it was also wrong, since a re-grant resumes
+with no press. *Grey, don't hide* does not apply: that rule keeps a
+control visible that has no effect in the current mode, and this is
+a later step.
+:::
 
 The press is remembered in three states, not two. A first run
 records "not started" before the grant page appears; an install
