@@ -53,14 +53,16 @@ extension KiwiCore {
 
     /// Sets `wallpaper` on each connected screen's current Desktop:
     /// screen k wears its own entry, else the lowest-numbered one,
-    /// numbered by `liveScreenOrder` (#3647). A look's own drawing
-    /// goes by the screen's shape instead, and a screen it has none
-    /// for is drawn one (#3925). Answers per screen number.
+    /// numbered by `liveScreenOrder` (#3647), or by a saved setup of
+    /// the size they were stored for (`renumbered(_:)`, #3954). A
+    /// look's own drawing goes by the screen's shape instead, and a
+    /// screen it has none for is drawn one (#3925). Answers per
+    /// screen number.
     @discardableResult
     func setWallpaper(
         _ wallpaper: LookWallpaper
     ) -> [Int: WallpaperSetOutcome] {
-        let worn = extended(wallpaper)
+        let worn = asWorn(wallpaper)
         let waits = awaitsSync(worn)
         lookWallpaperSeams.dressed = []
         var wanted: [ScreenPicture] = []
@@ -155,7 +157,7 @@ extension KiwiCore {
     /// The caller caps the wait.
     func awaitWallpaperShown(ready: @escaping @MainActor () -> Void) {
         guard lookWallpaperSeams.armed,
-            let worn = tiler.settings.lookWallpaper.map(extended),
+            let worn = tiler.settings.lookWallpaper.map(asWorn),
             wallpaperShown(worn) == false
         else { return ready() }
         pollWallpaper(worn, left: 12, ready: ready)
@@ -177,7 +179,7 @@ extension KiwiCore {
     }
 
     /// Whether every user-Desktop screen shows its picture of
-    /// `worn`, an `extended(_:)` wallpaper, read from the URLs and
+    /// `worn`, an `asWorn(_:)` wallpaper, read from the URLs and
     /// the pictures' headers.
     func wallpaperShown(_ worn: LookWallpaper) -> Bool {
         let desk = lookWallpaperSeams.desk
@@ -198,7 +200,7 @@ extension KiwiCore {
         on screen: NSScreen
     ) -> String? {
         screen.kiwiDisplayID.flatMap {
-            wallpaperName(extended(wallpaper), on: $0)
+            wallpaperName(asWorn(wallpaper), on: $0)
         }
             ?? wallpaper.name(forScreen: 1)
     }

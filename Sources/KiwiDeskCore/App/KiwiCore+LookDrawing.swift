@@ -43,7 +43,7 @@ extension KiwiCore {
         guard let live = tiler.settings.lookWallpaper,
             case .drawn = live
         else { return }
-        let worn = extended(live)
+        let worn = asWorn(live)
         guard !awaitsSync(worn) else { return }
         let missing = connectedCanvases().filter {
             !hasWornDrawing($0.display)
@@ -92,7 +92,7 @@ extension KiwiCore {
         else { return }
         let joined = displays.filter { !hasWornDrawing($0.id) }
         guard !joined.isEmpty else { return }
-        let worn = extended(live)
+        let worn = asWorn(live)
         let held = joined.compactMap { display -> ScreenPicture? in
             guard let number = screenNumber(of: display.id),
                 let name = wallpaperName(worn, on: display.id)
@@ -115,7 +115,7 @@ extension KiwiCore {
         desktopMemory.readDisplayUUID(display) ?? "\(display.raw)"
     }
 
-    /// The library picture `worn`, an `extended(_:)` wallpaper, puts on
+    /// The library picture `worn`, an `asWorn(_:)` wallpaper, puts on
     /// `display`, the one answer for a set, a read-back and a preview:
     /// by screen number, or by shape for a look's own drawing, nil
     /// while none fits.
@@ -130,11 +130,13 @@ extension KiwiCore {
         return fitting(worn, canvas: canvas, number: number)?.name
     }
 
-    /// `wallpaper` with every picture the saved looks hold of the same
-    /// drawing: a profile picked before a screen joined lags behind
-    /// its look. Reads the look library, so a caller asks once.
-    func extended(_ wallpaper: LookWallpaper) -> LookWallpaper {
-        guard case .drawn = wallpaper else { return wallpaper }
+    /// `wallpaper` as the connected screens wear it. A drawing gains
+    /// every picture the saved looks hold of it: a profile picked
+    /// before a screen joined lags behind its look. The user's own
+    /// pictures are `renumbered(_:)`. Reads files, so a caller asks
+    /// once.
+    func asWorn(_ wallpaper: LookWallpaper) -> LookWallpaper {
+        guard case .drawn = wallpaper else { return renumbered(wallpaper) }
         return userLooks.compactMap(\.wallpaper).reduce(wallpaper) {
             guard case .drawn(_, let map) = $1, $1.sharesDrawing(with: $0)
             else { return $0 }

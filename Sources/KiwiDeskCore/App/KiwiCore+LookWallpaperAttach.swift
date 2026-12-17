@@ -104,18 +104,18 @@ extension KiwiCore {
     ) async -> (
         wallpaper: LookWallpaper?, outcomes: [Int: CurrentWallpaperOutcome]
     ) {
-        let order = liveScreenOrder
         let desk = lookWallpaperSeams.desk
         var picks: [Int: String] = [:]
         var outcomes: [Int: CurrentWallpaperOutcome] = [:]
         var reads: [(Int, URL)] = []
-        for display in state.workspaces.allDisplays {
-            guard let number = order.number(of: display.fingerprint)
-            else { continue }
+        let worn = held.map(asWorn)
+        // Twins share a fingerprint, so never ask the order by it.
+        let screens = numberedScreens(state.workspaces.allDisplays)
+        for (number, display) in screens {
             guard screenShowsUserSpace(on: display.id) else {
                 outcomes[number] = .fullScreenSpace
-                if let kept = held.flatMap({
-                    wallpaperName(extended($0), on: display.id)
+                if let kept = worn.flatMap({
+                    wallpaperName($0, on: display.id)
                 }) {
                     picks[number] = kept
                 }
@@ -152,6 +152,7 @@ extension KiwiCore {
                 "use current wallpaper: \(name) screen \(number): \(outcome)"
             )
         }
+        picks = LookWallpaper.filled(picks, upTo: screens.last?.number)
         return (Self.collapsed(picks), outcomes)
     }
 
