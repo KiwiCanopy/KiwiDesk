@@ -27,6 +27,11 @@ struct WindowActionSeams {
     var closeUntracked: @MainActor (pid_t, WindowID, @escaping Done) -> Void =
         Self.pressCloseUntracked
 
+    /// Closes a window on a Desktop no screen shows through the
+    /// element kept of it, which must still name it (#3951).
+    var closeAway: @MainActor (AXUIElement, WindowID, @escaping Done) -> Void =
+        Self.pressCloseAway
+
     /// Closes one of KiwiDesk's own windows as its ⌘W does (#3951).
     var closeOwn: @MainActor (WindowID, @escaping Done) -> Void = {
         let window = NSApp.window(withWindowNumber: Int($0.raw))
@@ -66,6 +71,20 @@ struct WindowActionSeams {
             AXHelper.windows(pid: pid)
                 .first { AXHelper.windowID(of: $0) == id }
                 .map(AXWindowActions.pressClose) ?? false
+        }
+    }
+
+    /// The id is read beside the press, off the main actor, so no
+    /// other window can be closed in its place.
+    private static func pressCloseAway(
+        _ element: AXUIElement,
+        _ id: WindowID,
+        _ done: @escaping Done
+    ) {
+        nonisolated(unsafe) let window = element
+        offMain(done) {
+            AXHelper.windowID(of: window) == id
+                && AXWindowActions.pressClose(window)
         }
     }
 

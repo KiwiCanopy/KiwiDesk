@@ -18724,9 +18724,19 @@ they are the Mac's own chords, and a quit is never a pick.
 - **A refusal is said on the row**, as #2885's picks are: Finder
   stays open, KiwiDesk quits from the menu bar and cannot be
   hidden, a hidden app's window and an app with none cannot be
-  closed, a window on a Desktop no screen shows is closed from
-  there, and one without a close button says so after the press.
+  closed, and one without a close button says so after the press.
   On a strip tile with no row ⌘Q and ⌘H act on the tile's app.
+- **⌘W closes a window on a Desktop no screen shows, and goes
+  nowhere** (owner, 2026-12-17). AX lists no such window, but the
+  element KiwiDesk kept as it left still answers: measured on macOS
+  27.3, its close button closed each of nine windows, a full-screen
+  one included, the Desktop never switching, and once its window was
+  gone it named none of the thirty its app opened next. The window's
+  id is still read right before the press. A save question waits on
+  that Desktop, and ↩ goes to it. Where KiwiDesk kept none, the
+  window having been away since it started, the row says to close it
+  from there: the public way left, an app's main window, names one
+  window the user may not have picked.
 - **The footer at rest is unchanged.** While ⌘ alone is held, the
   three join ↩ and the ⌘ hints in words and the other hints fold to
   their keycaps, so the line fits in every shipped language; a hint

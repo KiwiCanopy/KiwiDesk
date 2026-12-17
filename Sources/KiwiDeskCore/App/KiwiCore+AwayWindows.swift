@@ -1,4 +1,4 @@
-import Foundation
+import ApplicationServices
 
 /// The away ledger's writers and readers (#1146):
 /// `StateCoordinator.awayWindows`, beside the visible-only state.
@@ -55,6 +55,15 @@ extension KiwiCore {
             }
             pruneAwayWindow(entry)
         }
+    }
+
+    /// The element KiwiDesk kept of an away window, nil for one away
+    /// since before KiwiDesk adopted it.
+    func awayElement(of id: WindowID) -> AXUIElement? {
+        eventLoop.awayElements.element(
+            of: id,
+            away: Set(state.awayWindows.keys)
+        )
     }
 
     /// Files `id` as away, from the facts the fold erased.

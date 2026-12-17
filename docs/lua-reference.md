@@ -8661,8 +8661,10 @@ under **Pocket**.
   seconds, often because it asks about unsaved work, is marked in
   the list, and **Return** goes to it; KiwiDesk never forces a
   quit. Finder cannot be quit, KiwiDesk can be neither quit nor
-  hidden here, a hidden app's windows cannot be closed, and a
-  window on a Desktop no screen shows is closed from that Desktop.
+  hidden here, and a hidden app's windows cannot be closed. **⌘W**
+  also closes a window on a Desktop no screen shows, without going
+  there; one KiwiDesk has not seen on screen since it started is
+  closed from its Desktop.
 :::
 
 A window in native full screen is listed, and **Return** shows it

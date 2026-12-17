@@ -25,7 +25,9 @@ extension KiwiCore {
             case .app, .process: return .noWindows
             case .hiddenApp: return .appHidden
             case .window(let id, _):
-                return state.awayWindows[id] == nil ? nil : .otherDesktop
+                guard let away = state.awayWindows[id] else { return nil }
+                return away.isUp && awayElement(of: id) != nil
+                    ? nil : .otherDesktop
             }
         }
     }
@@ -65,6 +67,9 @@ extension KiwiCore {
         // Our own AX tree deadlocks the walk, so AppKit closes it.
         if EventLoop.isOwnProcess(pid) {
             windowActions.closeOwn(id) { if !$0 { refused() } }
+        } else if state.awayWindows[id] != nil {
+            guard let element = awayElement(of: id) else { return }
+            windowActions.closeAway(element, id) { if !$0 { refused() } }
         } else if let element = eventLoop.element(for: id) {
             windowActions.close(element) { if !$0 { refused() } }
         } else {
@@ -83,7 +88,9 @@ extension KiwiCore {
         switch act {
         case .close:
             guard case .window(let id, _) = target else { return true }
+            retireClosedAway(id)
             return state.windows[id] == nil && minimizedRecord(id) == nil
+                && state.awayWindows[id] == nil
         case .quit:
             guard let pid = target.pid else {
                 return jumpActPID(target) == nil
@@ -96,6 +103,16 @@ extension KiwiCore {
             let hidden = eventLoop.appIsHidden(pid)
             return target.isHiddenApp ? !hidden && up : hidden && !up
         }
+    }
+
+    /// Ends an away window's entry once it is gone, ahead of the 5 s
+    /// census, so its row is not said to be still there. Asked from
+    /// the panel's watch, where no command is in flight (`fold`).
+    private func retireClosedAway(_ id: WindowID) {
+        guard state.awayWindows[id] != nil,
+            desktopMemory.readWindowSpace(id) == .gone
+        else { return }
+        refreshAwayWindows()
     }
 
     /// Whether a row of `pid` would still be drawn: each store the
@@ -169,7 +186,8 @@ public enum JumpActBlock: Sendable, Equatable, CaseIterable {
     case hideKiwiDesk
     case noWindows
     case appHidden
-    /// On a Desktop no screen shows, where AX reaches no window.
+    /// On a Desktop no screen shows, where AX lists no window and
+    /// KiwiDesk kept no element of this one.
     case otherDesktop
     /// The window has no close button to press.
     case noCloseButton

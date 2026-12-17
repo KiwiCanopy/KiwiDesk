@@ -76,11 +76,32 @@ struct WindowActionWiringTests {
                 "core.windowActions.close = { _, _ in }",
                 "core.windowActions.minimize = { _, _ in }",
                 "core.windowActions.closeUntracked = { _, _, _ in }",
+                "core.windowActions.closeAway = { _, _, _ in }",
                 "core.windowActions.closeOwn = { _, _ in }",
                 "core.windowActions.setHidden = { _, _ in }",
             ] {
                 #expect(source.occurrences(of: pin) == 1, "\(target): \(pin)")
             }
+        }
+    }
+
+    /// No fixture has a real window to misname, so the order is read.
+    @Test("an away window's element names it before its button is pressed")
+    func awayCloseChecksTheWindow() throws {
+        let source = try SourceScan.strippedSource(
+            at: Self.root.appendingPathComponent(
+                "Sources/KiwiDeskCore/Commands/KiwiCore+WindowActions.swift"
+            )
+        ).filter { !$0.isWhitespace }
+        for needle in [
+            "Void=Self.pressCloseAway",
+            "AXHelper.windowID(of:window)==id"
+                + "&&AXWindowActions.pressClose(window)",
+        ] {
+            #expect(
+                source.components(separatedBy: needle).count == 2,
+                "\(needle)"
+            )
         }
     }
 }
