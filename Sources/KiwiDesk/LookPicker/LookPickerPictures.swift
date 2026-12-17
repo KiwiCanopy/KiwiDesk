@@ -43,11 +43,8 @@ final class LookPickerPictures: ObservableObject {
         of entry: LookPickerEntry?,
         over settings: TilingSettings
     ) -> String? {
-        guard let entry else { return nil }
-        let wallpaper =
-            entry.kind == .current
-            ? settings.lookWallpaper : entry.look.admitted.wallpaper
-        guard let wallpaper else { return nil }
+        guard let wallpaper = entry?.wallpaper(over: settings)
+        else { return nil }
         if let known = names.first(where: { $0.wallpaper == wallpaper }) {
             return known.name
         }

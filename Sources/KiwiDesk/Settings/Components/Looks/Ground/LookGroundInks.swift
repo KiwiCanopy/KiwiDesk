@@ -47,7 +47,7 @@ struct LookGroundInks: Equatable {
     /// light colour, which only tints the night — laid whole it greys
     /// the desk into the windows, the light bar no longer stands out
     /// (#3494) and the ring fails on it. KiwiOS 09's own pattern is
-    /// drawn light instead, blue behind the bar.
+    /// drawn light instead.
     static func share(of fill: String) -> Double {
         (ColorVision.luminance(fill) ?? 0) > lightShelf ? lightTint : 1
     }

@@ -22304,7 +22304,7 @@ Dock stays shown for as long as the pointer stays there. So:
   vanish. Past 6 the handle nears the fixed 9-point hover band and
   covers more of the windows, since a handle reserves nothing. A
   look carries it, so every bundled look names it: Glass, Pill and
-  Sakura 3, KiwiOS 09 and Tiler 2, Kiwi 11 4. It is edited with a
+  Sakura 3, KiwiOS 09 and Tiler 2, and 4 for Kiwi 11. It is edited with a
   pt slider in whole points (#3513), as every drawn line width is,
   in the KiwiShelf card's Show group, between Show and
   Reveal, greyed while nothing rests as a handle anywhere. The
@@ -22319,7 +22319,7 @@ Dock stays shown for as long as the pointer stays there. So:
 - *Thicker by default* (owner, 2026-11-23, #3586), amending the
   bullet above: **the default and every bundled look's pick rise
   by 2 points** — Glass, Pill and Sakura 5, KiwiOS 09 and Tiler
-  4, Kiwi 11 6, the range's ceiling, so the range stays. Tiler's
+  4, and 6 for Kiwi 11, the range's ceiling, so the range stays. Tiler's
   4-point handle now spans its whole 4-point outer gap; accepted,
   since a handle reserves nothing. **No crossing moves a stored
   thickness:** a stored value cannot tell a look's stamp from a
@@ -24015,8 +24015,7 @@ the shape reset (owner, 2026-09-28, #1739) — so each writes
 the whole register and nothing of the previous look leaks through
 (`LookCatalogTests`); a bundled look names its paired palette
 in the authored file and takes its colours at load, so a palette
-retune reaches the look (`LookCatalogTests` ▸ `palettesExist`), save
-the few a look authors itself, as Kiwi 11's solid bar (#3927).
+retune reaches the look (`LookCatalogTests` ▸ `palettesExist`).
 A click applies shape and colours to the draft. A tile whose
 shape is live in colours it does not own keeps its mark and says
 "Other colors" — re-colouring a look is a choice, not a fault, so
@@ -24039,12 +24038,12 @@ new user does not know the bar vocabulary and the thumbnail cannot
 carry it (owner, 2026-09-28).
 Glass alone names itself KiwiDesk's own look instead, since the
 default has no reference to borrow (owner, 2026-09-29).
+
 :::unreleased
 **Two looks hint at their reference in the name** (#3927, owner
 2026-12-18): Taskbar is **Kiwi 11** and Classic is **KiwiOS 09**. A
-name that gives the hint needs none below it, so their lines end in a
-saying about the picture instead: "Solid dark bottom bar, rise and
-shine" and "Thin and flat, easy on the eye". A locale takes its own
+name that gives the hint needs none below it, so their descriptions
+end in a saying about the picture instead. A locale takes its own
 saying, never a word-for-word one.
 
 - **A stored name crosses** (`LookNamesMigrationTests`): a drawn
@@ -24052,9 +24051,9 @@ saying, never a word-for-word one.
   and a saved look already holding a new name, which takes the next
   free one. `init.lua` and longer scripts stay the user's, and the old
   names answer there as unknown looks.
-- **Kiwi 11's bar is solid**, as its reference's is, while its palette
-  Slate stays translucent: an authored look may set a few colours
-  over its palette's (`AuthoredLook.ownColors`).
+- **Kiwi 11's bar is solid** while its palette Slate stays
+  translucent: an authored look may set a few colours over its
+  palette's (`LookCatalogTests` ▸ `palettesExist`).
 - **Whoever wore Taskbar unchanged, in every colour and styling
   value, gets the solid bar with the update**, and so does a saved look
   that copies it exactly (`SolidTaskbarMigrationTests`). A deliberate
@@ -24090,8 +24089,8 @@ windows said what a look was like.
 - **Shipped looks** each draw a pattern in code (`LookPattern`),
   made from the look's name or what it refers to
   (`LookDescriptions`): folded glass for Glass, a glowing kiwi slice
-  rising behind the bar for Kiwi 11, a winking kiwi for
-  KiwiOS 09, a screen halved into panes for Tiler, floating capsules for Pill, a
+  rising behind the bar for Kiwi 11, a winking kiwi for KiwiOS 09, a
+  screen halved into panes for Tiler, floating capsules for Pill, a
   branch in blossom for Sakura.
 - **Every other look** draws one light in its focus colour from the
   top left and a weaker one at the lower right, unless it carries a
@@ -24116,35 +24115,36 @@ the grey first takes a little of its hue, as a colour over plain grey
 turns to mud. Sakura's upper sky takes the focus colour turned toward
 violet, so the blossom stands apart from it. Glass's sheets take it
 turned toward blue-green, and the bright ones reach the focus colour
-itself where their edges catch the light. The
-windows stand smaller than the look's gaps alone would place them, so
-the background shows, and the side windows are darkened glass, or
-paler paper on a light ground, KiwiOS 09's or a light wallpaper's
-(#3925), so the focused one stands out by lightness and not by hue. The bars' fill
-draws nearly opaque, since a picture cannot blur what lies behind it
-as the live shelf does.
+itself where their edges catch the light. The windows stand smaller
+than the look's gaps alone would place them, so the background shows,
+and the side windows are darkened glass, or paler paper on a light
+ground, KiwiOS 09's or a light wallpaper's (#3925), so the focused one
+stands out by lightness and not by hue. The bars' fill draws nearly
+opaque, since a picture cannot blur what lies behind it as the live
+shelf does.
 
 **Kiwi 11's slice stands at the bottom centre and is as tall on every
 screen** (owner, 2026-12-17): a wider one gains night sky at its sides,
 since a slice scaled to its width would climb behind the windows, and a
-portrait one takes its size from the width, so both sides stay on it.
-Its light is one falloff from the rim to the corners, as any step in it
-reads as a ring. The white core lies right behind the look picker's
-caption, so this look alone has a darker shade there, in its own deep
-blue, and a saved look wearing the drawing as its wallpaper has it too
-(`RisingKiwiTests`).
+portrait one takes its size from the width, so both sides stay on it
+(`RisingKiwiTests` ▸ `sliceFits`). Its light is one falloff from the
+rim to the corners, as any step in it reads as a ring
+(`RisingKiwiTests` ▸ `lightFalls`). The white core lies right behind
+the look picker's caption, so this look alone has a darker shade
+there, in its own deep blue, and a saved look wearing the drawing as
+its wallpaper has it too (`RisingKiwiTests` ▸ `captionReads`).
 
 **KiwiOS 09's slice is a smiling oval, flat in two pale blues** that
-swap on a slanted line (owner, 2026-12-18). Its size and half-axes are
-one value, `WinkingKiwi.shape`, and everything in it follows, since the
-owner may want it round and larger later: 1 for all three.
+swap on a slanted line (owner, 2026-12-18). Its ring of seeds is
+turned so that none meets the line (`WinkingKiwiTests` ▸
+`lineMeetsNoSeed`).
 
 **KiwiOS 09 is light, the others dark to middling.** #3494 kept a
 light shelf's ground dark so the light bar stands out. That still
 holds for a saved look, whose ground is computed; KiwiOS 09's is
-drawn, with blue behind the bar. Square pixels were drawn for it
-first, as early Macs shaded, and refused: at full screen they read
-as a picture of poor quality (owner, 2026-12-15).
+drawn pale, and its bar's border sets the bar apart. Square pixels
+were drawn for it first, as early Macs shaded, and refused: at full
+screen they read as a picture of poor quality (owner, 2026-12-15).
 
 **The ground gives way to the focus ring, at 3:1**
 (`LookGroundTests` ▸ `ringReadsOnTheGround`): on a look's picture it
@@ -24160,8 +24160,8 @@ weaker light.
 
 **In the look picker the pattern or wallpaper fills the screen and the
 card stays plain** (owner, 2026-12-15): it draws the light alone, on
-a light ground where what stands behind it is light: KiwiOS 09's
-pattern, without its kiwi, or a light wallpaper (#3925). Drawn in both, the card's copy
+a light ground where what stands behind it is light, KiwiOS 09's
+pattern or a light wallpaper (#3925). Drawn in both, the card's copy
 repeats the one around it and competes with the windows the card is
 there to show; and the card shows the desk ↩ gives, which a shipped
 look leaves on the user's own wallpaper.

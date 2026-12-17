@@ -69,11 +69,19 @@ struct RisingKiwiTests {
     }
 
     /// Seeds the bar hides whole are fine; one it cuts leaves a tip.
-    @Test("the bar cuts no seed on a laptop")
-    func barCutsNoSeed() throws {
-        let slice = try Self.slice(Self.laptop)
+    /// The bar is as thick on every screen, so a larger one may cut
+    /// one (#3927, owner's reference is 1440 by 900).
+    @Test(
+        "the bar cuts no seed on the smaller laptops",
+        arguments: [
+            CGSize(width: 1440, height: 900), CGSize(width: 1470, height: 956),
+            CGSize(width: 1512, height: 982),
+        ]
+    )
+    func barCutsNoSeed(_ screen: CGSize) throws {
+        let slice = try Self.slice(screen)
         let style = try Self.kiwi().painted(over: TilingSettings())
-        let top = Self.laptop.height - CGFloat(style.kiwishelf.thickness)
+        let top = screen.height - CGFloat(style.kiwishelf.thickness)
         var above = 0
         for seed in slice.seedPlaces {
             let turned = CGAffineTransform(
@@ -105,8 +113,9 @@ struct RisingKiwiTests {
         #expect(green.hex(90, 90, 90) == "#5A5A5A")
     }
 
-    /// The three lines stand over the white core, live and where a
-    /// saved look wears the drawing as its wallpaper.
+    /// The three lines stand over the white core: live, and where a
+    /// saved look or the unsaved worn one has the drawing as its
+    /// wallpaper.
     @Test("the picker's caption reads over the core, at 4.5:1")
     func captionReads() throws {
         let geometry = LookPickerGeometry(
@@ -116,7 +125,16 @@ struct RisingKiwiTests {
         let live = LookPickerEntry(look: try Self.kiwi(), kind: .bundled)
         var worn = live
         worn.kind = .saved
-        worn.look.wallpaper = .drawn(look: "Kiwi 11", [1: "x.png"])
+        worn.look.wallpaper = .drawn(
+            look: "Kiwi 11",
+            [1: String(repeating: "a", count: 64) + ".png"]
+        )
+        // Current's look carries no wallpaper, the settings do.
+        var current = live
+        current.kind = .current
+        var settings = TilingSettings()
+        current.look.apply(to: &settings)
+        settings.lookWallpaper = worn.look.wallpaper
         let picture = try #require(
             LookRingProbe.bitmap(
                 LookGround(
@@ -135,14 +153,18 @@ struct RisingKiwiTests {
             "#"
             + [ink.redComponent, ink.greenComponent, ink.blueComponent]
             .map(HexColor.byte).joined()
+        let filled = LookPicture(picture, filling: 1512 / 982)
         for (entry, picture) in [
-            (live, nil), (worn, LookPicture(picture, filling: 1512 / 982)),
+            (live, nil), (worn, filled), (current, filled),
         ] {
-            #expect(!entry.standsOnLight(picture), "\(entry.id)")
+            #expect(
+                !entry.standsOnLight(picture, over: settings),
+                "\(entry.id)"
+            )
             let image = try LookRingProbe.bitmap(
                 LookPickerBackdropLayer(
                     entry: entry,
-                    settings: TilingSettings(),
+                    settings: settings,
                     picture: picture,
                     geometry: geometry
                 )

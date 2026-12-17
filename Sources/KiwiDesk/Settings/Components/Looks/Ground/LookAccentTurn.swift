@@ -1,4 +1,5 @@
 import AppKit
+import KiwiDeskCore
 import SwiftUI
 
 /// Turns a picture's colours by as far as a look's focus colour
@@ -6,13 +7,10 @@ import SwiftUI
 /// the look. In doubles: a round trip through a hex would step a
 /// long dark fade.
 struct LookAccentTurn {
-    private let cosine: Double
-    private let sine: Double
+    private let radians: Double
 
     init(from reference: String, to accent: String) {
-        let angle = 2 * .pi * (Self.hue(accent) - Self.hue(reference))
-        cosine = cos(angle)
-        sine = sin(angle)
+        radians = 2 * .pi * (Self.hue(accent) - Self.hue(reference))
     }
 
     /// The channels run 0...255.
@@ -46,27 +44,11 @@ struct LookAccentTurn {
         _ green: Double,
         _ blue: Double
     ) -> (red: Double, green: Double, blue: Double) {
-        // `HexColor.turned`'s matrix: a grey of the colour's luma,
-        // its distance from that, and the distance a quarter turn on.
-        let grey = 0.2126 * red + 0.7152 * green + 0.0722 * blue
-        func channel(_ own: Double, _ ahead: Double) -> Double {
-            let value = grey + (own - grey) * cosine + ahead * sine
-            return min(max(value / 255, 0), 1)
+        let out = HexColor.turned(red, green, blue, by: radians)
+        func channel(_ value: Double) -> Double {
+            min(max(value / 255, 0), 1)
         }
-        return (
-            red: channel(
-                red,
-                -0.213 * red - 0.715 * green + 0.928 * blue
-            ),
-            green: channel(
-                green,
-                0.143 * red + 0.140 * green - 0.283 * blue
-            ),
-            blue: channel(
-                blue,
-                -0.787 * red + 0.715 * green + 0.072 * blue
-            )
-        )
+        return (channel(out.red), channel(out.green), channel(out.blue))
     }
 
     /// 0...1, as HSB has it.

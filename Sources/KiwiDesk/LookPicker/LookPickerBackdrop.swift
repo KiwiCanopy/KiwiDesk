@@ -130,17 +130,23 @@ struct LookPickerBackdropLayer: View {
     /// A shipped drawing worn as a wallpaper carries no shade yet;
     /// the smooth ground has its own in it.
     private var shadesPicture: Bool {
-        picture != nil && entry?.drawing(picture)?.shadesCaption == true
+        picture != nil && drawing?.shadesCaption == true
     }
 
-    private var onLight: Bool { entry?.standsOnLight(picture) == true }
+    private var drawing: LookPattern? {
+        entry?.drawing(picture, over: settings)
+    }
+
+    private var onLight: Bool {
+        entry?.standsOnLight(picture, over: settings) == true
+    }
 
     /// A soft shade where the caption stands, so its small lines
     /// read over any pattern.
     private var captionShade: some View {
         let inks = LookGroundInks(entry?.painted(over: settings) ?? settings)
         let shade =
-            entry?.drawing(picture)?.captionShade(inks)
+            drawing?.captionShade(inks)
             ?? .veil(SettingsTheme.visionVeil, share: Self.captionShare)
         let width = min(
             geometry.screen.width * 0.6,

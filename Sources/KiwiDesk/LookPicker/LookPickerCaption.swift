@@ -68,7 +68,8 @@ struct LookPickerCaption: View {
 
     private var onLight: Bool {
         model.selected?.standsOnLight(
-            pictures.picture(of: model.selected, over: model.settings)
+            pictures.picture(of: model.selected, over: model.settings),
+            over: model.settings
         ) == true
     }
 

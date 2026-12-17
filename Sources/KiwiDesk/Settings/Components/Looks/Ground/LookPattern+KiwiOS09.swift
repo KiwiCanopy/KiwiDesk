@@ -5,8 +5,8 @@ extension LookPatternPen {
         WinkingKiwi(pen: self).draw()
     }
 
-    /// The plain ground alone, which the look picker's card keeps:
-    /// blue at the top, where the light bar stands out on it.
+    /// The light ground of the look picker's card: blue at the top,
+    /// where a light bar stands out on it.
     func daylight() {
         let ground = Path(CGRect(origin: .zero, size: size))
         context.fill(ground, with: .color(Color(kiwiHex: inks.day)))
