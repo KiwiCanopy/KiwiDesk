@@ -5919,10 +5919,8 @@ are not wearing it.
 
 :::unreleased
 - **Option-Return**, or **Wear with Wallpaper** under a bundled look,
-  wears it with the look's own wallpaper as well. The first time it
-  saves a copy for that, and the copy is worn from then on. While it
-  is unchanged and keeps the name it was saved under, the bundled
-  look's card stands for both.
+  wears it and sets the look's own picture as your wallpaper, drawn
+  afresh on each press. No look is saved for it.
 :::
 
 - **Esc**, **⌘W**, `⌃⌥⇧L`, VoiceOver's escape, a click outside the

@@ -36,24 +36,15 @@ extension LookPickerController {
         after(Self.readyCap, resume)
     }
 
-    /// ⌥↩: the saved copy that carries `entry`'s own wallpaper, drawn
-    /// and saved first where there is none, then worn as any look.
+    /// ⌥↩: `entry`'s shipped look with its own wallpaper, drawn for
+    /// every screen, then worn as any look; nothing is saved (#3977).
     func wearWithWallpaper(_ entry: LookPickerEntry) {
         ownWallpaper?.cancel()
         ownWallpaper = Task { @MainActor [weak self, core] in
-            var failure = LookFailures.drawing
-            do {
-                if let copy = try await core.lookWithOwnWallpaper(entry.look) {
-                    guard !Task.isCancelled else { return }
-                    self?.model?.wearCopy(copy.look)
-                    return
-                }
-            } catch {
-                failure = LookFailures.copy(error)
-            }
-            guard !Task.isCancelled, let self else { return }
-            model?.failDrawing(failure)
-            settingsChanged(core.tiler.settings)
+            let look = await core.lookWithOwnWallpaper(entry.look)
+            guard !Task.isCancelled, let model = self?.model else { return }
+            if let look { return model.wearDrawn(look) }
+            model.failDrawing(LookFailures.drawing)
         }
     }
 

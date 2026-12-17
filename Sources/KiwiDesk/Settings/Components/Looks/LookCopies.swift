@@ -6,8 +6,6 @@ struct LookCopies {
     var drawing: Set<String> = []
     /// The new copy whose rename opens next.
     var rename: NameEditRequest?
-    /// The copy put on instead of saving another, to scroll to.
-    var worn: String?
     /// Why a wallpaper action stored nothing.
     var notice: WallpaperNotice?
 }

@@ -38,8 +38,7 @@ extension LooksShelf {
         }
     }
 
-    /// Wears the copy that carries the background KiwiDesk draws for the
-    /// look, or saves one, by the look picker's rule (#3977).
+    /// Stores the background KiwiDesk draws for the look on a copy.
     func copyWithOwnWallpaper(_ look: ShelfLook) {
         guard model.lookCopies.drawing.insert(look.name).inserted else {
             return
@@ -47,19 +46,12 @@ extension LooksShelf {
         Task { @MainActor in
             defer { model.lookCopies.drawing.remove(look.name) }
             do {
-                let found = try await core.lookWithOwnWallpaper(look)
+                let copy = try await core.copyLookWithOwnWallpaper(look)
                 noteWallpaper(
-                    found == nil ? LookFailures.drawing : nil,
+                    copy == nil ? LookFailures.drawing : nil,
                     on: look.name
                 )
-                if let found {
-                    if found.isNew {
-                        showCopy(found.look, of: look)
-                    } else {
-                        model.applyLook(found.look)
-                        model.lookCopies.worn = found.look.name
-                    }
-                }
+                if let copy { showCopy(copy, of: look) }
             } catch {
                 noteWallpaper(LookFailures.copy(error), on: look.name)
             }

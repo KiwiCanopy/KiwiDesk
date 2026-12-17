@@ -104,6 +104,7 @@ extension KiwiCore {
         let pick: SettingsEdit = { look.pick(into: &$0) }
         writeTourEditThrough(live: pick, stored: pick, animated: false)
         reassertWallpaper(ifUnchangedFrom: before)
+        trashReplacedDrawing(before)
         awaitWallpaperShown(ready: ready)
     }
 

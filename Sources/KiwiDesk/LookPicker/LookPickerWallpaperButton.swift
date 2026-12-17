@@ -2,11 +2,12 @@ import KiwiDeskCore
 import SwiftUI
 
 /// "Wear with Wallpaper" under a shipped look's key hint (#3977): what
-/// ⌥↩ does, since ↩ leaves the wallpaper alone, and below it which copy
-/// that is. It takes the caption's ink and stands in its shade.
+/// ⌥↩ does, since ↩ leaves the wallpaper alone, and below it what a
+/// press does to the wallpaper. It takes the caption's ink and stands in
+/// its shade.
 struct LookPickerWallpaperButton: View {
     @ObservedObject var model: LookPickerModel
-    let own: OwnWallpaperCopy
+    let own: LookOwnWallpaper
     @State private var hovered = false
 
     var body: some View {
@@ -15,8 +16,7 @@ struct LookPickerWallpaperButton: View {
                 model.handle(.wearWithWallpaper, repeated: false)
             } label: {
                 HStack(spacing: 8) {
-                    Text(LookPickerText.wearWithWallpaper)
-                        .fontWeight(.semibold)
+                    Text(label).fontWeight(.semibold)
                     Text(verbatim: "⌥↩").accessibilityHidden(true)
                 }
                 .font(.system(size: 15))
@@ -28,8 +28,11 @@ struct LookPickerWallpaperButton: View {
             }
             .buttonStyle(.plain)
             .focusable(false)
-            .disabled(model.phase != .browsing)
-            .onHover { hovered = $0 }
+            // A press while drawing does nothing, and the button dims
+            // only once the drawing runs long, so a quick one never
+            // flashes it (#3977 ▸ Ruling 2026-12-18).
+            .opacity(model.drawingShown ? Self.dimmed : 1)
+            .onHover { hovered = $0 && model.phase == .browsing }
             .accessibilityHint(LookPickerText.replacesWallpaper)
             .accessibilityValue(line)
             Text(line)
@@ -50,12 +53,13 @@ struct LookPickerWallpaperButton: View {
 
     private var shape: Capsule { Capsule() }
 
+    private var label: String {
+        model.drawingShown
+            ? LookWallpaperDrawingCue.label : LookPickerText.wearWithWallpaper
+    }
+
     private var line: String {
-        LookPickerText.ownWallpaper(
-            own,
-            drawing: model.phase == .drawing,
-            failure: model.drawingFailure
-        )
+        LookPickerText.ownWallpaper(own, failure: model.drawingFailure)
     }
 
     nonisolated static let gap: CGFloat = 2
@@ -63,6 +67,7 @@ struct LookPickerWallpaperButton: View {
     nonisolated static let lineGap: CGFloat = 2
     nonisolated static let lineHeight: CGFloat = 16
     nonisolated static let noteShrink: CGFloat = 0.8
+    nonisolated static let dimmed: Double = 0.5
     /// What it adds below the key hint.
     nonisolated static let depth = gap + height + lineGap + lineHeight
 }

@@ -25,7 +25,8 @@ enum LookPickerKey: Equatable {
 final class LookPickerModel: ObservableObject {
     enum Phase: Equatable {
         case browsing
-        /// ⌥↩ was pressed: the look's wallpaper is being drawn.
+        /// ⌥↩ was pressed: the look's wallpaper is being drawn, and a
+        /// second press does nothing.
         case drawing
         /// ↩ was pressed: the look is worn under the opaque overlay.
         case wearing
@@ -45,6 +46,10 @@ final class LookPickerModel: ObservableObject {
     @Published private(set) var phase = Phase.browsing
     /// Why the last ⌥↩ wore nothing, until the selection moves.
     @Published private(set) var drawingFailure: String?
+    /// The drawing has run past `drawingPatience`: the button dims and
+    /// says so. A quick one shows nothing.
+    @Published private(set) var drawingShown = false
+    private var drawingCue: Task<Void, Never>?
     /// The live settings each card paints its look over.
     @Published var settings: TilingSettings {
         didSet {
@@ -71,8 +76,8 @@ final class LookPickerModel: ObservableObject {
     let grounds: LookPickerGrounds
 
     var onWear: (LookPickerEntry) -> Void = { _ in }
-    /// Finds or saves the copy that carries a shipped look's own
-    /// wallpaper, then calls `wearCopy` or `failDrawing`.
+    /// Draws a shipped look's own wallpaper, then calls `wearDrawn` or
+    /// `failDrawing`.
     var onWearWithWallpaper: (LookPickerEntry) -> Void = { _ in }
     var onClose: () -> Void = {}
     /// Saves the worn look under its quick name; nil where refused.
@@ -213,34 +218,53 @@ final class LookPickerModel: ObservableObject {
         onWear(entry)
     }
 
-    /// ⌥↩ or its button: the shipped look with its own wallpaper, on a
-    /// worn card too, where it replaces the wallpaper alone.
+    /// ⌥↩ or its button: the shipped look with its own wallpaper, drawn
+    /// afresh, on a worn card too, where it sets the picture again.
     func wearWithWallpaper() {
         guard phase == .browsing, !isNaming, let entry = selected,
-            let own = entry.ownWallpaper
+            entry.ownWallpaper != nil
         else { return onDeadKey() }
         phase = .drawing
         drawingFailure = nil
-        if case .saves = own { onAnnounce(LookWallpaperDrawingCue.label) }
+        drawingCue = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: Self.drawingPatience)
+            guard !Task.isCancelled, let self, phase == .drawing else {
+                return
+            }
+            drawingShown = true
+            onAnnounce(LookWallpaperDrawingCue.label)
+        }
         onWearWithWallpaper(entry)
     }
 
-    /// The copy is there: worn as ↩ wears a look.
-    func wearCopy(_ copy: ShelfLook) {
+    /// The drawing is done: `look` carries it, worn as ↩ wears a look.
+    func wearDrawn(_ look: ShelfLook) {
         guard phase == .drawing else { return }
+        endDrawing()
         phase = .wearing
         grounds.stop()
-        onWear(LookPickerEntry(look: copy, kind: .saved))
+        onWear(LookPickerEntry(look: look, kind: .bundled))
     }
 
-    /// No copy was saved, and nothing else changed.
+    /// Nothing was drawn, and nothing changed.
     func failDrawing(_ reason: String) {
         guard phase == .drawing else { return }
+        endDrawing()
         phase = .browsing
         drawingFailure = reason
         onDeadKey()
         onAnnounce(reason)
     }
+
+    private func endDrawing() {
+        drawingCue?.cancel()
+        drawingCue = nil
+        drawingShown = false
+    }
+
+    /// How long a drawing runs before the button says so (#3977 ▸
+    /// Ruling 2026-12-18).
+    static let drawingPatience = Duration.milliseconds(400)
 
     private func quickSave() {
         guard !isNaming, selected?.kind == .current,

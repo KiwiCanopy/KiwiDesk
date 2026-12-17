@@ -209,7 +209,7 @@ extension KiwiCore {
     }
 
     /// `base`, then `base 2`, `base 3`, … skipping taken names.
-    nonisolated static func uniqueName(
+    static func uniqueName(
         base: String,
         taken: (String) -> Bool
     ) -> String {

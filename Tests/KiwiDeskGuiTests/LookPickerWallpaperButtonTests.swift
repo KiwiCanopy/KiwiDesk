@@ -5,9 +5,9 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// "Wear with Wallpaper" on a shipped look's card (#3977): ⌥↩ saves or
-/// finds the copy that carries the look's own drawing and wears it,
-/// while ↩ leaves the wallpaper alone; one card stands for both.
+/// "Wear with Wallpaper" on a shipped look's card (#3977 ▸ Ruling
+/// 2026-12-18): ⌥↩ draws the look's own wallpaper and wears the look
+/// with it, saving no copy, while ↩ leaves the wallpaper alone.
 @Suite("Look picker's wallpaper button (#3977)", .serialized)
 @MainActor
 struct LookPickerWallpaperButtonTests {
@@ -47,15 +47,6 @@ struct LookPickerWallpaperButtonTests {
                     )?.makeImage()
             }
         }
-
-        func copy(of name: String) async throws -> ShelfLook {
-            let look = try #require(
-                core.bundledLooks.first { $0.name == name }
-            )
-            return try #require(
-                try await core.lookWithOwnWallpaper(look)?.look
-            )
-        }
     }
 
     private func model(_ core: KiwiCore) -> LookPickerModel {
@@ -68,71 +59,44 @@ struct LookPickerWallpaperButtonTests {
         )
     }
 
-    @Test("an unchanged copy shares its shipped look's card")
-    func oneCardForBoth() async throws {
-        let desk = Desk()
-        let shipped = desk.core.bundledLooks.map(\.name)
-        let copy = try await desk.copy(of: "Pill")
-        var (cards, worn) = LookPickerController(core: desk.core).cards()
-        #expect(
-            cards.filter { $0.kind != .current }.map(\.look.name) == shipped
-        )
-        // While the copy is on, the picker opens on the shared card.
-        copy.pick(into: &desk.core.tiler.settings)
-        (cards, worn) = LookPickerController(core: desk.core).cards()
-        let open = try #require(worn)
-        #expect(
-            cards[open].kind == .bundled && cards[open].look.name == "Pill"
-        )
-        #expect(cards[open].ownWallpaper == .worn(copy))
-        // Renamed, it is the user's own look again.
-        _ = try desk.core.renameLook(from: copy.name, to: "Evening")
-        (cards, worn) = LookPickerController(core: desk.core).cards()
-        #expect(cards.first?.look.name == "Evening" && worn == 0)
-        #expect(cards.first?.ownWallpaper == nil)
-        let pill = try #require(cards.first { $0.look.name == "Pill" })
-        guard case .wears(let found)? = pill.ownWallpaper else {
-            Issue.record("\(String(describing: pill.ownWallpaper))")
-            return
-        }
-        #expect(found.name == "Evening")
-    }
-
-    /// ↩ there would take the copy off for the plain look and change
-    /// nothing on screen, so it closes, as on any worn card.
-    @Test("↩ on the shared card closes while the copy is worn")
-    func returnClosesOnTheWornCopy() async throws {
-        let desk = Desk()
-        let copy = try await desk.copy(of: "Pill")
-        // After the last await: another suite may select its own.
-        LocalizationManager.shared.select("en")
-        defer { LocalizationManager.shared.select(nil) }
-        copy.pick(into: &desk.core.tiler.settings)
-        let model = model(desk.core)
-        var (worn, closed) = (0, 0)
-        model.onWear = { _ in worn += 1 }
-        model.onClose = { closed += 1 }
-        model.handle(.wear, repeated: false)
-        #expect((worn, closed) == (0, 1))
-        let entry = try #require(model.selected)
-        #expect(
-            LookPickerText.subtitle(entry, worn: true).hasPrefix("Worn now")
-        )
-        let hint = LookPickerText.hint(entry, worn: true, naming: false)
-        #expect(hint == "← → Browse · Esc Close")
-        #expect(line(model) == "Worn as Pill 2")
-        // Plain Pill is worn on this card too, its wallpaper is not.
-        desk.core.bundledLooks.first { $0.name == "Pill" }?
-            .pick(into: &desk.core.tiler.settings)
-        let plain = self.model(desk.core)
-        #expect(plain.selected?.look.name == "Pill")
-        #expect(line(plain) == "Wears Pill 2")
-    }
-
     private func line(_ model: LookPickerModel) -> String? {
         model.selected?.ownWallpaper.map {
-            LookPickerText.ownWallpaper($0, drawing: false, failure: nil)
+            LookPickerText.ownWallpaper($0, failure: nil)
         }
+    }
+
+    @Test("every shipped card offers it, and says when its picture is on")
+    func linesSayWhatIsOn() async throws {
+        let desk = Desk()
+        LocalizationManager.shared.select("en")
+        defer { LocalizationManager.shared.select(nil) }
+        let pill = try #require(
+            desk.core.bundledLooks.first { $0.name == "Pill" }
+        )
+        pill.pick(into: &desk.core.tiler.settings)
+        var model = model(desk.core)
+        #expect(
+            model.cards.allSatisfy {
+                ($0.kind == .bundled) == ($0.ownWallpaper != nil)
+            }
+        )
+        #expect(model.selected?.look.name == "Pill")
+        #expect(line(model) == "Replaces your wallpaper")
+        let drawn = try #require(await desk.core.lookWithOwnWallpaper(pill))
+        drawn.pick(into: &desk.core.tiler.settings)
+        model = self.model(desk.core)
+        #expect(model.selected?.look.name == "Pill")
+        #expect(line(model) == "Its wallpaper is on")
+        #expect(desk.core.userLooks.isEmpty)
+        // The others still replace it, and ↩ closes on the worn card.
+        let others = model.cards.filter {
+            $0.kind == .bundled && $0.look.name != "Pill"
+        }
+        #expect(others.allSatisfy { $0.ownWallpaper == .replaces })
+        var closed = 0
+        model.onClose = { closed += 1 }
+        model.handle(.wear, repeated: false)
+        #expect(closed == 1)
     }
 
     @Test("⌥↩ is the button's key, and no rename's")
@@ -151,7 +115,7 @@ struct LookPickerWallpaperButtonTests {
         #expect(key(53, false) == nil)
     }
 
-    @Test("a press draws under its line; only Esc acts until it is done")
+    @Test("a press draws; only Esc acts until it is done")
     func modelFlow() throws {
         let desk = Desk()
         desk.core.bundledLooks[0].pick(into: &desk.core.tiler.settings)
@@ -161,7 +125,7 @@ struct LookPickerWallpaperButtonTests {
         model.onWear = { worn.append($0.look.name) }
         model.onClose = { closed += 1 }
         model.onDeadKey = { beeps += 1 }
-        // On the worn look too: it replaces the wallpaper alone.
+        // On the worn look too: it sets the picture again.
         #expect(model.selection == model.wornIndex)
         model.handle(.wearWithWallpaper, repeated: false)
         model.handle(.wearWithWallpaper, repeated: false)
@@ -173,14 +137,42 @@ struct LookPickerWallpaperButtonTests {
         #expect(closed == 1)
         model.failDrawing("why")
         #expect(model.phase == .browsing && model.drawingFailure == "why")
-        #expect(beeps == 1)
+        #expect(beeps == 1 && !model.drawingShown)
         model.handle(.step(1), repeated: false)
         #expect(model.drawingFailure == nil)
         model.handle(.wearWithWallpaper, repeated: false)
-        var copy = desk.core.bundledLooks[1]
-        copy.name = "Copy"
-        model.wearCopy(copy)
-        #expect(worn == ["Copy"] && model.phase == .wearing)
+        var drawn = desk.core.bundledLooks[1]
+        drawn.wallpaper = .drawn(look: drawn.name, [1: "x.png"])
+        model.wearDrawn(drawn)
+        #expect(worn == [drawn.name] && model.phase == .wearing)
+    }
+
+    /// A quick drawing shows nothing; a long one dims the button and
+    /// says so, once, and ends with the drawing.
+    @Test("the button says it draws only past its patience")
+    func drawingShowsLate() async throws {
+        let desk = Desk()
+        let model = model(desk.core)
+        model.select(
+            try #require(model.cards.firstIndex { $0.kind == .bundled })
+        )
+        var spoken = [String]()
+        model.onAnnounce = { spoken.append($0) }
+        model.handle(.wearWithWallpaper, repeated: false)
+        #expect(model.phase == .drawing && !model.drawingShown)
+        try await Task.sleep(for: LookPickerModel.drawingPatience * 3)
+        #expect(model.drawingShown)
+        #expect(spoken == [LookWallpaperDrawingCue.label])
+        model.failDrawing("why")
+        #expect(!model.drawingShown)
+        // A quick one: done before its patience, nothing shown.
+        model.handle(.wearWithWallpaper, repeated: false)
+        model.failDrawing("why")
+        try await Task.sleep(for: LookPickerModel.drawingPatience * 3)
+        #expect(!model.drawingShown)
+        #expect(
+            spoken.filter { $0 == LookWallpaperDrawingCue.label }.count == 1
+        )
     }
 
     @Test("a look without an own drawing answers ⌥↩ with a beep")
@@ -200,34 +192,35 @@ struct LookPickerWallpaperButtonTests {
         #expect(model.phase == .browsing)
     }
 
-    /// The whole way: the picker's press saves Glass 2 and wears it, the
-    /// next one draws and saves nothing.
-    @Test("the picker saves one copy and wears it again")
-    func savesOnceAndWears() async throws {
+    /// The whole way: each press draws afresh, wears the look with its
+    /// picture, and saves nothing.
+    @Test("the picker wears the drawing and saves no look")
+    func wearsWithoutSaving() async throws {
         let desk = Desk()
         desk.core.bundledLooks[0].pick(into: &desk.core.tiler.settings)
-        for _ in 0..<2 {
+        for press in 1...2 {
             let controller = try open(desk)
             controller.model?.handle(.wearWithWallpaper, repeated: false)
             await controller.ownWallpaper?.value
             #expect(controller.model?.phase == .wearing)
             controller.close()
-            #expect(desk.draws == 1)
-            #expect(desk.core.userLooks.map(\.name) == ["Glass 2"])
-            let live = desk.core.tiler.settings.lookWallpaper
-            #expect(live == desk.core.userLooks.first?.wallpaper)
+            #expect(desk.draws == press)
+            #expect(desk.core.userLooks.isEmpty)
+            let look = try #require(desk.core.wornLibraryLook)
+            #expect(desk.core.wearsOwnWallpaper(look))
         }
     }
 
-    @Test("closing while it draws saves nothing; a failure says so")
+    @Test("closing while it draws wears nothing; a failure says so")
     func closeAndFailure() async throws {
         let desk = Desk()
         let closing = try open(desk)
         closing.model?.handle(.wearWithWallpaper, repeated: false)
         let running = closing.ownWallpaper
+        let before = desk.core.tiler.settings.lookWallpaper
         closing.close()
         await running?.value
-        #expect(desk.core.userLooks.isEmpty)
+        #expect(desk.core.tiler.settings.lookWallpaper == before)
         desk.fails = true
         let controller = try open(desk)
         defer { controller.close() }
@@ -249,7 +242,7 @@ struct LookPickerWallpaperButtonTests {
                 return LookFailures.drawing == worded
             }
         )
-        #expect(desk.core.userLooks.isEmpty)
+        #expect(desk.core.tiler.settings.lookWallpaper == nil)
     }
 
     /// A controller whose panel orders in, its later steps held.

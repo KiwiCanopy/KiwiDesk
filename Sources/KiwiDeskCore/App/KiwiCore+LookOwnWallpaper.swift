@@ -1,150 +1,44 @@
 import Foundation
 
-/// What "Wear with Wallpaper" does for one shipped look (#3977).
-public enum OwnWallpaperCopy: Sendable, Equatable {
-    /// No unchanged copy yet: it saves one under this name.
-    case saves(as: String)
-    /// This saved copy carries the look's own drawing already.
-    case wears(ShelfLook)
-    /// That copy is on now, its wallpaper too. It shares the shipped
-    /// look's card.
-    case worn(ShelfLook)
-}
-
-/// The saved looks that are a shipped look plus its own drawing and
-/// nothing else (#3977): read once from saved values, so one press
-/// more saves no second copy and the look picker shows one card for
-/// both.
-public struct OwnWallpaperCopies: Sendable {
-    private var answers: [String: OwnWallpaperCopy] = [:]
-    /// The shipped look of each copy whose name is still the one it was
-    /// saved under, by that name: what the picker's one card covers.
-    public private(set) var covered: [String: String] = [:]
-
-    public init() {}
-
-    /// The answer for `look`, by name: ask only for a shipped look.
-    public subscript(look: ShelfLook) -> OwnWallpaperCopy? {
-        answers[look.name]
-    }
-
-    /// `saved` are admitted looks in stored order; `pictureIsOn` says
-    /// whether `worn`'s wallpaper is set, as a look can match by paint
-    /// alone; `has` says whether a
-    /// wallpaper's pictures are in the library.
-    init(
-        bundled: [ShelfLook],
-        saved: [ShelfLook],
-        worn: ShelfLook?,
-        pictureIsOn: Bool,
-        has: (LookWallpaper) -> Bool
-    ) {
-        let shipped = Dictionary(
-            bundled.map { ($0.name, $0.admitted) },
-            uniquingKeysWith: { first, _ in first }
-        )
-        var copies: [String: [ShelfLook]] = [:]
-        for copy in saved {
-            // The drawing names the one shipped look to compare with.
-            guard case .drawn(let name, _)? = copy.wallpaper,
-                let look = shipped[name], copy.isPainted(as: look),
-                copy.wallpaper.map(has) == true
-            else { continue }
-            copies[name, default: []].append(copy)
-            if Self.isNumbered(copy.name, from: name) {
-                covered[copy.name] = name
-            }
-        }
-        let taken = Set(saved.map(\.name) + bundled.map(\.name))
-        for look in bundled {
-            let own = copies[look.name] ?? []
-            let copy =
-                own.first { $0 == worn }
-                ?? own.first { covered[$0.name] != nil } ?? own.first
-            answers[look.name] =
-                copy.map {
-                    pictureIsOn && $0 == worn && covered[$0.name] != nil
-                        ? .worn($0) : .wears($0)
-                }
-                ?? .saves(as: Self.freeName(look.name, taken))
-        }
-    }
-
-    /// Whether `name` is `base N`, as `KiwiCore.uniqueName` counts.
-    static func isNumbered(_ name: String, from base: String) -> Bool {
-        guard name.hasPrefix(base + " "),
-            let number = Int(name.dropFirst(base.count + 1))
-        else { return false }
-        return number >= 2 && name == "\(base) \(number)"
-    }
-
-    private static func freeName(_ base: String, _ taken: Set<String>)
-        -> String
-    {
-        KiwiCore.uniqueName(base: base) { taken.contains($0) }
-    }
-}
-
-extension ShelfLook {
-    /// Whether both paint alike by their stored values. A shipped look
-    /// takes its bar thickness from the main screen's height
-    /// (`StarterSetup`), so a copy saved on another screen still counts.
-    func isPainted(as look: ShelfLook) -> Bool {
-        guard colors == look.colors else { return false }
-        guard style != look.style else { return true }
-        let key = "kiwishelf.thickness"
-        var (mine, theirs) = (style, look.style)
-        let sized = StarterSetup.thicknesses
-        guard let own = mine.removeValue(forKey: key), sized.contains(own),
-            let other = theirs.removeValue(forKey: key),
-            sized.contains(other)
-        else { return false }
-        return mine == theirs
-    }
-}
-
+/// The look picker's "Wear with Wallpaper" (#3977 ▸ Ruling 2026-12-18,
+/// no copy): a shipped look worn with its own drawing as the
+/// wallpaper, drawn on each press and saved on no look. This amends
+/// #3925's copy rule for that button alone; Settings still saves one.
 extension KiwiCore {
-    /// The one finding of copies that only add their shipped look's own
-    /// drawing, among `saved`, the library as `userLooks` reads it. It
-    /// opens no picture.
-    public func ownWallpaperCopies(
-        among saved: [ShelfLook],
-        worn: ShelfLook?
-    ) -> OwnWallpaperCopies {
-        OwnWallpaperCopies(
-            bundled: bundledLooks,
-            saved: saved,
-            worn: worn,
-            pictureIsOn: worn?.holdsPicture(of: tiler.settings) == true,
-            has: { !awaitsSync($0) }
-        )
+    /// Whether the live settings wear shipped `look` with its own
+    /// drawing, as recorded: a picture changed outside KiwiDesk since
+    /// is not seen.
+    public func wearsOwnWallpaper(_ look: ShelfLook) -> Bool {
+        guard case .drawn(let name, _)? = tiler.settings.lookWallpaper,
+            name == look.name
+        else { return false }
+        return wears(look, in: tiler.settings)
     }
 
-    /// Shipped `look` with its own drawing: the unchanged copy that
-    /// carries it, else a new one (#3977). Nil where none can be drawn
-    /// or the task was cancelled, which saves nothing.
-    public func lookWithOwnWallpaper(
-        _ look: ShelfLook
-    ) async throws -> (look: ShelfLook, isNew: Bool)? {
-        if let copy = ownWallpaperCopy(of: look) { return (copy, false) }
+    /// Shipped `look` carrying a fresh drawing of itself for every
+    /// connected screen, to wear through `wearPickedLook`; nil where
+    /// none could be drawn or the task was cancelled, which keeps no
+    /// picture. The caller wears it in the same main-actor turn, so no
+    /// cancel can land between this check and the wear.
+    public func lookWithOwnWallpaper(_ look: ShelfLook) async -> ShelfLook? {
         guard let drawing = await drawing(ofShipped: look) else { return nil }
-        // Settings and the picker may draw one look at the same time.
-        let copy = ownWallpaperCopy(of: look)
-        guard copy == nil, !Task.isCancelled else {
+        guard !Task.isCancelled else {
             trashUnnamedWallpapers(drawing.names)
-            return Task.isCancelled ? nil : copy.map { ($0, false) }
+            return nil
         }
-        return (try copyLook(look, carrying: drawing), true)
+        var worn = look.admitted
+        worn.wallpaper = drawing
+        return worn
     }
 
-    private func ownWallpaperCopy(of look: ShelfLook) -> ShelfLook? {
-        let copies = ownWallpaperCopies(
-            among: userLooks,
-            worn: wornLibraryLook
-        )
-        switch copies[look] {
-        case .wears(let copy), .worn(let copy): return copy
-        case .saves, nil: return nil
-        }
+    /// After a wear, the drawing `before` wore, where another picture now
+    /// shows in its place: a shipped look's drawing is drawn again on
+    /// demand, so one no home names is not kept (#3977). A wear that
+    /// sets no picture leaves it, since it still shows on the desk.
+    func trashReplacedDrawing(_ before: LookWallpaper?) {
+        guard let before, case .drawn = before,
+            let now = tiler.settings.lookWallpaper, now != before
+        else { return }
+        trashUnnamedWallpapers(before.names)
     }
 }

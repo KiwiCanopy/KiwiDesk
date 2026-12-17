@@ -22,7 +22,7 @@ struct LookPickerWallpaperTextTests {
             let entry = LookPickerEntry(
                 look: LookPickerGroundTests.shipped[0],
                 kind: .bundled,
-                ownWallpaper: .saves(as: "Glass 2")
+                ownWallpaper: .replaces
             )
             let plain = LookCaptionSeat(geometry, hasButton: false)
             let seat = LookCaptionSeat(geometry, hasButton: true)
@@ -66,19 +66,13 @@ struct LookPickerWallpaperTextTests {
             LocalizationManager.shared.select(language)
             let button = LookPickerText.wearWithWallpaper
             #expect(width(button, 15) < 340, "\(language): \(button)")
-            let everyday = LookPickerText.ownWallpaper(
-                .saves(as: "Hyprland 12"),
-                drawing: false,
-                failure: nil
-            )
-            let name = "Hyprland 12"
-            var copy = LookPickerGroundTests.shipped[0]
-            copy.name = name
-            let there = [OwnWallpaperCopy.wears(copy), .worn(copy)].map {
-                LookPickerText.ownWallpaper($0, drawing: false, failure: nil)
-            }
+            // Dimmed, the button's label is the drawing's.
             let drawing = LookWallpaperDrawingCue.label
-            for line in [everyday, drawing] + there {
+            #expect(width(drawing, 15) < 340, "\(language): \(drawing)")
+            let lines = [LookOwnWallpaper.replaces, .on].map {
+                LookPickerText.ownWallpaper($0, failure: nil)
+            }
+            for line in lines {
                 #expect(width(line, 13) < 340, "\(language): \(line)")
             }
             // A failure may shrink, and only its ends leave the rows.
@@ -148,7 +142,7 @@ struct LookPickerWallpaperTextTests {
         let look = try #require(
             LookPickerGroundTests.shipped.first { $0.name == "Kiwi 11" }
         )
-        func strength(_ own: OwnWallpaperCopy?) throws -> Float {
+        func strength(_ own: LookOwnWallpaper?) throws -> Float {
             let entry = LookPickerEntry(
                 look: look,
                 kind: .bundled,
@@ -162,6 +156,6 @@ struct LookPickerWallpaperTextTests {
                 )()
             ).strength
         }
-        #expect(try strength(.saves(as: "Kiwi 11 2")) != strength(nil))
+        #expect(try strength(.replaces) != strength(nil))
     }
 }

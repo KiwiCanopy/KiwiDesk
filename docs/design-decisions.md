@@ -13089,7 +13089,9 @@ unworn. The shipped tile draws the saved tiles' badge with its "add"
 symbol, so the items are found there too, and its hover text says that
 a copy gets the picture (owner, 2026-12-17, replacing "no badge" of
 2026-12-15). It offers no Remove Wallpaper, as it holds no picture.
-Simple's Look line and the look picker draw no badge.
+Simple's Look line and the look picker draw no badge. The look
+picker's Wear with Wallpaper is the one exception to the copy: it
+saves none (#3977, below).
 
 **The look picker shows a shipped look and its copy, the user's own
 looks first** (#3966, owner 2026-12-17). After Current come the saved
@@ -13097,7 +13099,6 @@ looks, newest first, then the shipped ones, as on Simple's Look line.
 A copy that only adds a wallpaper looks almost the same as the shipped
 look, yet neither is hidden or moved to the end: wearing the shipped
 look is the way to take the look and keep the wallpaper that is there.
-One copy is an exception, see Wear with Wallpaper below.
 So the copy's line says the difference, "Sets its wallpaper", as long
 as it is not worn and its pictures are in the library. Any other own
 look has no line until it is worn: its place and its name already say
@@ -13109,25 +13110,24 @@ screen while one browses and Return leaves the wallpaper alone
 further back with each saved look. Settings' looks shelf keeps the
 shipped looks first, as the palettes on that page do.
 
-**Wear with Wallpaper is the picker's one way to take the look's own
-picture too** (#3977, owner 2026-12-18). ⌥↩ or its button under the key
-hint saves a copy that carries the look's own drawing, as Settings'
-Use Look's Own Wallpaper does, and wears it; Return still never touches
-the wallpaper. A second press, in either place, puts on the copy that is
-there instead of saving another, even where it was renamed. Such a copy
-has the shipped look's stored styling and colours and its own drawing,
-and nothing is opened to tell; only the bar thickness a shipped look
-takes from the screen may differ, so a copy whose thickness was set to
-the other of those two values still counts. Under the name it was saved as, it has
-no card of its own in the picker, since two cards would look the same:
-the shipped one stands for both and reads "Worn now" for either. There
-Return closes, as on any worn card. Renamed or changed, the copy is the
-user's and keeps its card, and Settings always shows it. Closing while
-the picture is drawn saves nothing. No badge, no question and no new
-hint. The button sits below the key hint, so the hint stands still from
-card to card. The line under the button names the copy. While that copy
-and its wallpaper are on it says "Worn as Glass 2", since "Worn now"
-above reads the same for the plain look.
+**Wear with Wallpaper wears the shipped look with its own picture,
+and saves no copy** (#3977, owner 2026-12-18, after testing a copy).
+⌥↩ or its button under the key hint draws the look's own picture for
+every screen on each press, sets it as the wallpaper, and wears the
+shipped look; the card stays the shipped look's, and Return still never
+touches the wallpaper. This amends the copy rule above for this button
+alone: a copy looked the same as its shipped look, so it needed hiding,
+and the next press had to find it again. The previous drawing goes once
+no look names it, since a press draws it again. The line under the
+button says "Replaces your wallpaper", or "Its wallpaper is on" while
+that look and its own picture are worn as recorded; a picture changed
+outside KiwiDesk since is not seen. The button stays usable then, to set
+the picture again after a change by hand. A drawing under about 0.4
+seconds shows nothing; past that the button dims and reads "Drawing
+Wallpaper…", and a second press meanwhile does nothing. Closing while
+it draws wears nothing. The button sits below the key hint, so the hint
+stands still from card to card. Settings' Use Look's Own Wallpaper
+still saves a copy; whether it should match is for 6.4.0.
 
 **Use Look's Own Wallpaper draws the look's background as a
 wallpaper**, on a click alone, so wearing a shipped look still sets

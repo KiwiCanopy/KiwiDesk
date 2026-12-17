@@ -89,18 +89,6 @@ struct LookCopyGuiTests {
         #expect(
             copy.contains("copyRename=NameEditRequest(seed:copy.name,")
         )
-        // The look picker's rule: a copy that is there is put on (#3977).
-        #expect(
-            copy.contains(
-                "letfound=tryawaitcore.lookWithOwnWallpaper(look)"
-            )
-        )
-        #expect(
-            copy.contains(
-                "iffound.isNew{showCopy(found.look,of:look)}else{"
-                    + "model.applyLook(found.look)"
-            )
-        )
         // The scroll comes first: an unbuilt tile opens no popover.
         let scroll = try #require(
             copy.range(of: "proxy.scrollTo(request.seed")

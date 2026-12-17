@@ -19,8 +19,8 @@ final class LookPickerController: NSObject {
     var dropView: LookPickerDropView? {
         (panel?.contentView as? LookPickerContent)?.drop
     }
-    /// The running search for, or drawing of, a look's own wallpaper;
-    /// closing ends it and nothing is saved (#3977).
+    /// The running drawing of a look's own wallpaper; closing ends it
+    /// and keeps no picture (#3977).
     var ownWallpaper: Task<Void, Never>?
     /// This opening; a timer an earlier opening set finds another.
     var opening = 0

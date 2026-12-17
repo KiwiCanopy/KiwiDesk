@@ -122,22 +122,17 @@ enum LookPickerText {
         )
     }
 
-    /// The line under that button: the copy it saves or wears, or how
-    /// the last press went.
+    /// The line under that button: what a press does, or how the last
+    /// one went.
     static func ownWallpaper(
-        _ own: OwnWallpaperCopy,
-        drawing: Bool,
+        _ own: LookOwnWallpaper,
         failure: String?
     ) -> String {
         if let failure { return failure }
         switch own {
-        case .saves where drawing: return LookWallpaperDrawingCue.label
-        case .saves(let name):
-            return L("look_picker.own_saves", "Saves it as %1$@", name)
-        case .wears(let copy):
-            return L("look_picker.own_wears", "Wears %1$@", copy.name)
-        case .worn(let copy):
-            return L("look_picker.own_worn", "Worn as %1$@", copy.name)
+        case .replaces: return replacesWallpaper
+        case .on:
+            return L("look_picker.own_wallpaper_on", "Its wallpaper is on")
         }
     }
 

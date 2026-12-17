@@ -204,7 +204,7 @@ struct LookCaptionShadeTests {
             let entry = LookPickerEntry(
                 look: look,
                 kind: .bundled,
-                ownWallpaper: .saves(as: look.name + " 2")
+                ownWallpaper: .replaces
             )
             let seat = LookCaptionSeat(Self.geometry, hasButton: true)
             let shade = try #require(

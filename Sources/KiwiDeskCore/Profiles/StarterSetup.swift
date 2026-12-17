@@ -204,11 +204,6 @@ public enum StarterSetup {
     /// glyph and font sizes follow it while automatic.
     static let compactThickness: CGFloat = 32
 
-    /// Every shelf depth a look derived for some screen may carry, as a
-    /// look stores it (`OwnWallpaperCopyTests`).
-    static let thicknesses = [KiwiShelf().thickness, compactThickness]
-        .map { JSONValue.number(Double($0)) }
-
     /// A preset's shape tuning: `slots` is its plan on `sizes`,
     /// each layout hosted by its first slot (#1663). `sizes` is
     /// non-empty and covers every slot's screen; `main` indexes the
