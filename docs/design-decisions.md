@@ -18340,6 +18340,15 @@ or hidden window, an app with more windows where macOS moves whole
 apps (#3943), no Desktop bridge — is asked of it before the move and
 shown in the panel.
 
+:::unreleased
+A window a screen shows is asked before its move too, through the
+gates of the verb that move takes: `move_to_space` into a Space on a
+shown Desktop, `move_to_desktop` otherwise. Left to the verb, a
+refusal would draw its pill on the window, behind the panel. A Drop
+& follow whose first window stays moves the others and keeps the
+panel open with the reason, since there is nothing to follow.
+:::
+
 A refusal is shown in the footer, its hints replaced by ⛔ and the
 reason until the next key, click or selection change, and the
 refused icon or line swells once (#3170). The line is a fixed

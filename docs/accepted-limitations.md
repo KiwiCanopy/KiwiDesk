@@ -133,8 +133,7 @@ macOS still lets KiwiDesk send a whole app to a Desktop, and takes
 every window the app has. So with more windows, minimized ones and
 ones on other Desktops included, nothing moves and KiwiDesk answers
 `Only apps with one window can move to another Desktop`: on the
-window, or in KiwiHub's Desktops side for a window on a hidden
-Desktop. A window the app minimized on a hidden Desktop before
+window, or in KiwiHub's footer for a move made there. A window the app minimized on a hidden Desktop before
 KiwiDesk started is not counted, and moves along; so can a hidden
 or minimized window while its app is not responding. Moves between
 KiwiDesk Spaces have no such limit.

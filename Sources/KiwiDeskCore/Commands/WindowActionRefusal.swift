@@ -117,7 +117,7 @@ enum WindowActionRefusal: Equatable {
             )
         case .alreadyIn(let window):
             L(
-                "window_action.refusal.already_in",
+                "common.move.already_in_space",
                 "“%1$@” is already in that Space",
                 window
             )
@@ -156,7 +156,7 @@ enum WindowActionRefusal: Equatable {
             )
         case .cannotChangeSpaceFullScreen(let window):
             L(
-                "window_action.refusal.cannot_change_space_full_screen",
+                "common.move.full_screen_keeps_space",
                 "“%1$@” is full screen and can't change Space",
                 window
             )
