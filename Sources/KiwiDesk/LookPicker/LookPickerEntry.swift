@@ -52,18 +52,6 @@ struct LookPickerEntry: Identifiable, Equatable {
         kind == .bundled ? LookPattern(bundled: look) : nil
     }
 
-    /// The shipped pattern drawn behind the card: as its wallpaper
-    /// where `picture` is that drawing, else live.
-    func drawing(
-        _ picture: LookPicture?,
-        over settings: TilingSettings
-    ) -> LookPattern? {
-        guard picture != nil else { return pattern }
-        guard case .drawn(let name, _)? = wallpaper(over: settings)
-        else { return nil }
-        return LookPattern(rawValue: name)
-    }
-
     /// The wallpaper this card carries. The Current card's look has
     /// none of its own: the settings hold the worn one.
     func wallpaper(over settings: TilingSettings) -> LookWallpaper? {
@@ -73,15 +61,13 @@ struct LookPickerEntry: Identifiable, Equatable {
 
     /// Whether the backdrop is light — `picture`, this card's
     /// wallpaper, else its pattern — so what stands over it takes dark
-    /// ink and its card a light ground (#3925). A shaded caption
-    /// stands on its shade, not on the picture (#3927).
+    /// ink and its card a light ground (#3925). The caption has its
+    /// own answer, `LookCaptionShade`.
     func standsOnLight(
         _ picture: LookPicture?,
         over settings: TilingSettings
     ) -> Bool {
-        let drawing = drawing(picture, over: settings)
-        if drawing?.shadesCaption == true { return false }
-        return picture?.isLight ?? (drawing?.isLight == true)
+        picture?.isLight ?? (pattern?.isLight == true)
     }
 
     /// `settings` with this card's look on: what ↩ gives. The

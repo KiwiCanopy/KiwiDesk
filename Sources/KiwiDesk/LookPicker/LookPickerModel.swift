@@ -41,7 +41,10 @@ final class LookPickerModel: ObservableObject {
     @Published private(set) var phase = Phase.browsing
     /// The live settings each card paints its look over.
     @Published var settings: TilingSettings {
-        didSet { prepareGrounds() }
+        didSet {
+            measureShades()
+            prepareGrounds()
+        }
     }
     let spaceLabels: [SpaceGlyph]
     /// The focused Space's place among `spaceLabels`, which each
@@ -92,7 +95,19 @@ final class LookPickerModel: ObservableObject {
         self.pictures = pictures
         self.grounds = grounds
         pictures.prepare(cards, over: settings)
+        measureShades()
         prepareGrounds()
+    }
+
+    /// The selected card's first, then outward by place in the row; a
+    /// wallpaper brings its own shade.
+    private func measureShades() {
+        let near = cards.indices.sorted {
+            abs($0 - selection) < abs($1 - selection)
+        }
+        .map { cards[$0] }
+        .filter { !pictures.shows($0, over: settings) }
+        grounds.measure(near, over: settings)
     }
 
     /// The selected card's backdrop, then the next and the one before,

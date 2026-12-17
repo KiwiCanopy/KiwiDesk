@@ -11,7 +11,13 @@ import KiwiDeskCore
 @MainActor
 final class LookPickerGrounds: ObservableObject {
     typealias Draw =
-        @MainActor (LookPickerEntry, TilingSettings) async -> CGImage?
+        @MainActor (LookPickerEntry, TilingSettings, LookCaptionShade?)
+        async -> CGImage?
+    /// Draws a card's backdrop small, then reads its shade from it,
+    /// which any thread may.
+    typealias Measure =
+        @MainActor (LookPickerEntry, TilingSettings) ->
+        @Sendable () -> LookCaptionShade?
 
     /// What a backdrop is drawn from: a repaint asks for another.
     private struct Key: Equatable {
@@ -24,6 +30,7 @@ final class LookPickerGrounds: ObservableObject {
         }
     }
 
+    private let measure: Measure?
     private let draw: Draw?
     /// The wait for a step's motion to land, taken once more where a
     /// step came meanwhile.
@@ -35,6 +42,10 @@ final class LookPickerGrounds: ObservableObject {
     private var keys: [String: Known] = [:]
     private typealias Known =
         (entry: LookPickerEntry, settings: TilingSettings, key: Key)
+    /// What the caption needs over each card's backdrop (#3976).
+    @Published private var shades: [(key: Key, shade: LookCaptionShade)] = []
+    /// Measures the cards behind the first; for a test to await.
+    private(set) var measuring: Task<Void, Never>?
     @Published private var ready: [(key: Key, image: CGImage)] = []
     /// What is still to draw, in order; a step or a repaint replaces it.
     private var wanted:
@@ -50,8 +61,10 @@ final class LookPickerGrounds: ObservableObject {
         pause: @escaping @MainActor () async -> Void = {
             try? await Task.sleep(for: .milliseconds(500))
         },
+        measure: Measure? = nil,
         draw: Draw?
     ) {
+        self.measure = measure
         self.pause = pause
         self.draw = draw
     }
@@ -80,6 +93,56 @@ final class LookPickerGrounds: ObservableObject {
         return ready.first { $0.key == key }?.image
     }
 
+    /// `entry`'s caption shade, nil until it is measured.
+    func shade(
+        of entry: LookPickerEntry?,
+        over settings: TilingSettings
+    ) -> LookCaptionShade? {
+        guard let entry, !shades.isEmpty else { return nil }
+        let key = key(entry, settings)
+        return shades.first { $0.key == key }?.shade
+    }
+
+    /// Measures every card once, as the picker opens or its settings
+    /// change, so a step never does: `cards`' first now, the rest
+    /// between the main actor's other work.
+    func measure(
+        _ cards: [LookPickerEntry],
+        over settings: TilingSettings
+    ) {
+        measuring?.cancel()
+        guard let measure, let first = cards.first else { return }
+        if shade(of: first, over: settings) == nil {
+            keep(measure(first, settings)(), for: key(first, settings))
+        }
+        measuring = Task { [weak self] in
+            for card in cards.dropFirst() {
+                guard !Task.isCancelled else { return }
+                await self?.measured(card, settings)
+            }
+        }
+    }
+
+    @discardableResult
+    private func measured(
+        _ entry: LookPickerEntry,
+        _ settings: TilingSettings
+    ) async -> LookCaptionShade? {
+        if let known = shade(of: entry, over: settings) { return known }
+        guard let read = measure?(entry, settings) else { return nil }
+        let shade = await Task.detached(priority: .userInitiated) {
+            read()
+        }.value
+        keep(shade, for: key(entry, settings))
+        return self.shade(of: entry, over: settings)
+    }
+
+    private func keep(_ shade: LookCaptionShade?, for key: Key) {
+        guard let shade, !shades.contains(where: { $0.key == key })
+        else { return }
+        shades.append((key, shade))
+    }
+
     /// Draws each of `entries` not ready yet, in order and one at a
     /// time, and lets go of every other picture but `leaving`'s, which
     /// is still on screen under the next one. A drawing in flight
@@ -106,7 +169,8 @@ final class LookPickerGrounds: ObservableObject {
                     await self?.pause()
                 }
                 guard let next = self?.next() else { return }
-                let image = await draw(next.entry, next.settings)
+                let shade = await self?.measured(next.entry, next.settings)
+                let image = await draw(next.entry, next.settings, shade)
                 self?.finish(next.key, image)
             }
         }
@@ -115,6 +179,7 @@ final class LookPickerGrounds: ObservableObject {
     /// Draws nothing more and publishes nothing for a drawing still in
     /// flight; what is ready stays on screen.
     func stop() {
+        measuring?.cancel()
         wanted = []
         kept = []
     }

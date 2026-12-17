@@ -17,17 +17,17 @@ final class LookPickerPictures: ObservableObject {
     /// which reads files: asked once per wallpaper (`names`).
     private let pick: (LookWallpaper) -> String?
     private var names: [(wallpaper: LookWallpaper, name: String?)] = []
-    /// The screen's width by its height, which a picture fills.
-    private let aspect: CGFloat
+    /// Where the caption stands; nil shades no picture.
+    private let seat: LookCaptionSeat?
     @Published private(set) var decoded: [String: LookPicture] = [:]
 
     init(
         library: WallpaperLibrary?,
         maxPixels: Int,
-        aspect: CGFloat = LookTilePictures.aspect,
+        seat: LookCaptionSeat? = nil,
         pick: @escaping (LookWallpaper) -> String?
     ) {
-        self.aspect = aspect
+        self.seat = seat
         self.library = library
         self.maxPixels = maxPixels
         self.pick = pick
@@ -78,7 +78,7 @@ final class LookPickerPictures: ObservableObject {
         let names = Set(cards.compactMap { name(of: $0, over: settings) })
             .filter { decoded[$0] == nil }
         let pixels = maxPixels
-        let aspect = aspect
+        let seat = seat
         for name in names {
             let url = library.url(of: name)
             Task.detached(priority: .userInitiated) { [weak self] in
@@ -88,7 +88,9 @@ final class LookPickerPictures: ObservableObject {
                         maxPixels: pixels
                     )
                 else { return }
-                let picture = LookPicture(image, filling: aspect)
+                let picture =
+                    seat.map { LookPicture(image, behind: $0) }
+                    ?? LookPicture(image, filling: LookTilePictures.aspect)
                 await MainActor.run { self?.decoded[name] = picture }
             }
         }

@@ -55,6 +55,7 @@ struct LookPickerView: View {
             LookPickerCaption(
                 model: model,
                 pictures: model.pictures,
+                grounds: model.grounds,
                 geometry: geometry
             )
         }

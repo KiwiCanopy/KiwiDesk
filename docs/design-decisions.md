@@ -13159,6 +13159,21 @@ KiwiOS 09's ground does. One answer is read once per picture, from the
 part the look picker's caption stands on, since its small text is
 what fails first.
 
+**One shade stands behind the look picker's text, over every
+backdrop** (#3976, owner 2026-12-18): a shipped drawing, an own
+wallpaper and the Current card. No look carries its own, so a new
+drawing needs no check by hand. It is read from the spots behind the
+text, not from their mean, and is as weak as 4.5:1 for the small lines
+and 3:1 for the name allow; a backdrop that reads already gets none.
+One spot in two hundred may miss that, or a star would darken a night
+sky. It takes the area's own hue and multiplies, or screens under dark
+text, since a black veil over a bright colour reads as a grey patch
+(`LookCaptionShadeTests`). White or dark text follows the mean
+lightness, as the card does: the ink that needs the least shade turned
+the text dark on pink and deep blue, where white looks right. It is
+measured once, as the picker opens, and drawn into a decoded picture,
+since a live gradient over one shows bands.
+
 ### `look_change` announces paint, not library edits (#3924)
 
 **[Rationale]**
@@ -24129,10 +24144,7 @@ since a slice scaled to its width would climb behind the windows, and a
 portrait one takes its size from the width, so both sides stay on it
 (`RisingKiwiTests` ▸ `sliceFits`). Its light is one falloff from the
 rim to the corners, as any step in it reads as a ring
-(`RisingKiwiTests` ▸ `lightFalls`). The white core lies right behind
-the look picker's caption, so this look alone has a darker shade
-there, in its own deep blue, and a saved look wearing the drawing as
-its wallpaper has it too (`RisingKiwiTests` ▸ `captionReads`).
+(`RisingKiwiTests` ▸ `lightFalls`).
 
 **KiwiOS 09's slice is a smiling oval, flat in two pale blues** that
 swap on a slanted line (owner, 2026-12-18). Its ring of seeds is

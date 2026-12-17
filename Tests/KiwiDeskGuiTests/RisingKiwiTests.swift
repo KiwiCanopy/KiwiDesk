@@ -7,8 +7,7 @@ import Testing
 
 /// Kiwi 11's picture (#3927): one fade without rings, the slice
 /// whole on a tall screen, no seed cut by the bar, its colours the
-/// look's, and the look picker's caption readable over its core. On
-/// the main actor it draws two laptop-size backdrops.
+/// look's.
 @Suite("Rising kiwi (#3927)")
 @MainActor
 struct RisingKiwiTests {
@@ -111,76 +110,5 @@ struct RisingKiwiTests {
         #expect(c.green > c.blue && c.green > c.red)
         // A grey has no hue to turn.
         #expect(green.hex(90, 90, 90) == "#5A5A5A")
-    }
-
-    /// The three lines stand over the white core: live, and where a
-    /// saved look or the unsaved worn one has the drawing as its
-    /// wallpaper.
-    @Test("the picker's caption reads over the core, at 4.5:1")
-    func captionReads() throws {
-        let geometry = LookPickerGeometry(
-            screen: CGSize(width: 1512, height: 982),
-            menuBar: 33
-        )
-        let live = LookPickerEntry(look: try Self.kiwi(), kind: .bundled)
-        var worn = live
-        worn.kind = .saved
-        worn.look.wallpaper = .drawn(
-            look: "Kiwi 11",
-            [1: String(repeating: "a", count: 64) + ".png"]
-        )
-        // Current's look carries no wallpaper, the settings do.
-        var current = live
-        current.kind = .current
-        var settings = TilingSettings()
-        current.look.apply(to: &settings)
-        settings.lookWallpaper = worn.look.wallpaper
-        let picture = try #require(
-            LookRingProbe.bitmap(
-                LookGround(
-                    settings: live.painted(over: TilingSettings()),
-                    pattern: .kiwi11,
-                    stage: .wallpaper
-                )
-                .frame(width: 1512, height: 982),
-                scale: 1
-            ).cgImage
-        )
-        let ink = try #require(
-            NSColor(SettingsTheme.plateInk).usingColorSpace(.sRGB)
-        )
-        let text =
-            "#"
-            + [ink.redComponent, ink.greenComponent, ink.blueComponent]
-            .map(HexColor.byte).joined()
-        let filled = LookPicture(picture, filling: 1512 / 982)
-        for (entry, picture) in [
-            (live, nil), (worn, filled), (current, filled),
-        ] {
-            #expect(
-                !entry.standsOnLight(picture, over: settings),
-                "\(entry.id)"
-            )
-            let image = try LookRingProbe.bitmap(
-                LookPickerBackdropLayer(
-                    entry: entry,
-                    settings: settings,
-                    picture: picture,
-                    geometry: geometry
-                )
-                .frame(width: 1512, height: 982),
-                scale: 1
-            )
-            var low = 99.0
-            let top = Int(geometry.nameTop)
-            for y in stride(from: top, to: top + 104, by: 2) {
-                for x in stride(from: 566, to: 946, by: 2) {
-                    let behind = LookRingProbe.hex(image, x, y)
-                    let ratio = ColorVision.contrast(text, behind)
-                    low = min(low, try #require(ratio))
-                }
-            }
-            #expect(low >= 4.5, "\(entry.id): \(low)")
-        }
     }
 }

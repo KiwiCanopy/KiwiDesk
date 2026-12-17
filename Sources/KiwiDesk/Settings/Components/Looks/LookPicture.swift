@@ -7,6 +7,9 @@ import KiwiDeskCore
 struct LookPicture: Equatable, Sendable {
     let image: CGImage
     let isLight: Bool
+    /// The shade already in `image` for the look picker's caption
+    /// (#3976); nil for a tile's picture.
+    var caption: LookCaptionShade?
 
     /// `aspect` is the shape the picture fills, width by height.
     init(_ image: CGImage, filling aspect: CGFloat) {
@@ -14,6 +17,19 @@ struct LookPicture: Equatable, Sendable {
         isLight =
             Self.luminance(image, filling: aspect)
             .map { $0 > Self.lightest } ?? false
+    }
+
+    /// For the look picker: its caption's shade measured on `image` and
+    /// drawn into it.
+    init(_ image: CGImage, behind seat: LookCaptionSeat) {
+        let plain = LookPicture(
+            image,
+            filling: seat.screen.width / max(seat.screen.height, 1)
+        )
+        let shade = LookCaptionShade.measured(image, in: seat)
+        self.image = shade?.baked(into: image, in: seat) ?? image
+        isLight = shade?.onLight ?? plain.isLight
+        caption = shade
     }
 
     /// The luminance above which white ink falls under 3:1, WCAG's
