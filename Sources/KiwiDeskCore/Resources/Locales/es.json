@@ -1672,6 +1672,7 @@
   "look_picker.hint.current": "← → Explorar · ⌘S Guardar · Esc Cerrar",
   "look_picker.hint.naming": "↩ Renombrar · Esc Mantener nombre",
   "look_picker.hint.worn": "← → Explorar · Esc Cerrar",
+  "look_picker.keeps_wallpaper": "Mantiene tu fondo de pantalla · %1$@",
   "look_picker.panel.ax_label": "Selector de looks",
   "look_picker.quick_name": "%1$@ · %2$@",
   "look_picker.saved_as": "Guardado como %1$@",

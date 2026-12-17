@@ -39,24 +39,6 @@ struct RisingKiwi {
         turn = LookAccentTurn(from: Self.mixedFor, to: pen.inks.accent)
     }
 
-    /// The picker's caption stands on the picture multiplied by a
-    /// deep blue, so the white core thins through clear blue; a dark
-    /// colour laid over it turned grey.
-    static func captionShade(_ inks: LookGroundInks) -> LookCaptionShade {
-        let turn = LookAccentTurn(from: mixedFor, to: inks.accent)
-        return LookCaptionShade(
-            stops: [
-                .init(color: turn.color(26, 70, 122), location: 0),
-                .init(color: turn.color(36, 98, 160), location: 0.5),
-                .init(color: turn.color(110, 190, 250), location: 0.78),
-                .init(color: turn.color(255, 255, 255), location: 1),
-            ],
-            blend: .multiply,
-            // Past the slice it would draw a dark band in the glow.
-            widest: { 2 * radius(in: $0) }
-        )
-    }
-
     /// The tone round the focused window: the light a little way off
     /// the rim.
     static func quiet(_ inks: LookGroundInks) -> String {

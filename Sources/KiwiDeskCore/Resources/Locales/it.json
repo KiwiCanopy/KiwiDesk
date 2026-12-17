@@ -1672,6 +1672,7 @@
   "look_picker.hint.current": "← → Sfoglia · ⌘S Salva · Esc Chiudi",
   "look_picker.hint.naming": "↩ Rinomina · Esc Mantieni il nome",
   "look_picker.hint.worn": "← → Sfoglia · Esc Chiudi",
+  "look_picker.keeps_wallpaper": "Mantiene il tuo sfondo · %1$@",
   "look_picker.panel.ax_label": "Selettore dei look",
   "look_picker.quick_name": "%1$@ · %2$@",
   "look_picker.saved_as": "Salvato come %1$@",

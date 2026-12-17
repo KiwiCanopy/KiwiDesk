@@ -2,11 +2,15 @@ import CoreGraphics
 import KiwiDeskCore
 
 /// A look's wallpaper decoded for drawing, with the one answer to
-/// whether it is light (#3925): what stands over it — the picker's
-/// caption and card, a tile's side windows — takes its ink from here.
+/// whether it is light (#3925): what stands over it, the picker's card
+/// and a tile's side windows, takes its ink from here. The picker's
+/// caption has its own in `caption`.
 struct LookPicture: Equatable, Sendable {
     let image: CGImage
     let isLight: Bool
+    /// The shade already in `image` for the look picker's caption
+    /// (#3976); nil for a tile's picture.
+    var caption: LookCaptionShade?
 
     /// `aspect` is the shape the picture fills, width by height.
     init(_ image: CGImage, filling aspect: CGFloat) {
@@ -16,12 +20,33 @@ struct LookPicture: Equatable, Sendable {
             .map { $0 > Self.lightest } ?? false
     }
 
+    /// For the look picker: its caption's shade measured on `image` and
+    /// drawn into it. `onLight` is a shipped drawing's own answer.
+    init(
+        _ image: CGImage,
+        behind seat: LookCaptionSeat,
+        onLight: Bool? = nil
+    ) {
+        let plain = LookPicture(
+            image,
+            filling: seat.screen.width / max(seat.screen.height, 1)
+        )
+        let shade = LookCaptionShade.measured(
+            image,
+            in: seat,
+            onLight: onLight
+        )
+        self.image = shade?.baked(into: image, in: seat) ?? image
+        isLight = shade?.onLight ?? plain.isLight
+        caption = shade
+    }
+
     /// The luminance above which white ink falls under 3:1, WCAG's
     /// floor for large text: 1.05 / 3 - 0.05.
     static let lightest = 0.3
 
-    /// Where the picker's caption stands on a filled screen, its
-    /// smallest text on the bare picture.
+    /// The part a tile's answer is read from, about where the picker's
+    /// caption stands; the picker itself reads `LookCaptionSeat`.
     static let band = CGRect(x: 0.25, y: 0.75, width: 0.5, height: 0.17)
 
     /// The mean WCAG luminance of `band` once the picture fills
@@ -67,19 +92,16 @@ struct LookPicture: Equatable, Sendable {
         }
         guard drew else { return nil }
         let sum = stride(from: 0, to: pixels.count, by: 4).reduce(0.0) {
-            $0 + 0.2126 * linear(pixels[$1])
-                + 0.7152 * linear(pixels[$1 + 1])
-                + 0.0722 * linear(pixels[$1 + 2])
+            $0
+                + ColorVision.luminance(
+                    red: Double(pixels[$1]) / 255,
+                    green: Double(pixels[$1 + 1]) / 255,
+                    blue: Double(pixels[$1 + 2]) / 255
+                )
         }
         return sum / Double(Self.grid * Self.grid)
     }
 
     /// The samples a side the band is averaged from.
     private static let grid = 16
-
-    private static func linear(_ byte: UInt8) -> Double {
-        let value = Double(byte) / 255
-        return value <= 0.04045
-            ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
-    }
 }

@@ -1267,8 +1267,9 @@ must keep:
   (`LookPlate`, #1740) keep their own ground, whose overlay takes its
   light or dark ink from the one answer for what it stands on:
   `LookPicture.isLight` for a wallpaper (#3925), else
-  `LookPattern.isLight` (#3927), save over a drawing that shades its
-  caption (`shadesCaption`), which stands on dark; and only Home's cards
+  `LookPattern.isLight` (#3927); the look picker's caption takes its
+  ink and its shade from `LookCaptionShade`, and no drawing carries a
+  shade of its own (#3976); and only Home's cards
   keep the dark plate (`PlateGroundWiringTests` ▸ `oneDarkHost`).
   **No view forces an appearance where the plate paint could read it** — a
   `colorScheme` write, `preferredColorScheme`, an AppKit

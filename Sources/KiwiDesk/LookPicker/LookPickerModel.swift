@@ -41,7 +41,10 @@ final class LookPickerModel: ObservableObject {
     @Published private(set) var phase = Phase.browsing
     /// The live settings each card paints its look over.
     @Published var settings: TilingSettings {
-        didSet { prepareGrounds() }
+        didSet {
+            measureShades()
+            prepareGrounds()
+        }
     }
     let spaceLabels: [SpaceGlyph]
     /// The focused Space's place among `spaceLabels`, which each
@@ -92,7 +95,20 @@ final class LookPickerModel: ObservableObject {
         self.pictures = pictures
         self.grounds = grounds
         pictures.prepare(cards, over: settings)
+        measureShades()
         prepareGrounds()
+    }
+
+    /// The selected card's first, then outward by place in the row. A
+    /// decoded wallpaper brings its own shade; until then, or where it
+    /// cannot be read, the card's ground shows.
+    private func measureShades() {
+        let near = cards.indices.sorted {
+            abs($0 - selection) < abs($1 - selection)
+        }
+        .map { cards[$0] }
+        .filter { pictures.picture(of: $0, over: settings) == nil }
+        grounds.measure(near, over: settings)
     }
 
     /// The selected card's backdrop, then the next and the one before,
@@ -190,6 +206,7 @@ final class LookPickerModel: ObservableObject {
         else { return onDeadKey() }
         cards[selection] = LookPickerEntry(look: saved, kind: .saved)
         // A saved copy leaves the wallpaper behind.
+        measureShades()
         prepareGrounds()
         nameDraft = saved.name
         onAnnounce(LookPickerText.savedAs(saved.name))

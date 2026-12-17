@@ -32,7 +32,7 @@ struct LookPickerGroundQueueTests {
             pictures: LookPickerPictures(library: library, maxPixels: 8) {
                 $0.name(forScreen: 1)
             },
-            grounds: LookPickerGrounds(pause: {}) { entry, _ in
+            grounds: LookPickerGrounds(pause: {}) { entry, _, _ in
                 drawn.names.append(entry.look.name)
                 return pixel
             }
@@ -78,7 +78,7 @@ struct LookPickerGroundQueueTests {
             worn: 0,
             settings: TilingSettings(),
             spaceLabels: [],
-            grounds: LookPickerGrounds(pause: {}) { _, _ in
+            grounds: LookPickerGrounds(pause: {}) { _, _, _ in
                 draws += 1
                 return pixel
             }
@@ -193,7 +193,7 @@ struct LookPickerGroundQueueTests {
             worn: 0,
             settings: TilingSettings(),
             spaceLabels: [],
-            grounds: LookPickerGrounds(pause: pause) { entry, _ in
+            grounds: LookPickerGrounds(pause: pause) { entry, _, _ in
                 await held.draw(entry.look.name)
                 return pixel
             }
@@ -289,7 +289,7 @@ struct LookPickerGroundQueueTests {
             worn: 0,
             settings: TilingSettings(),
             spaceLabels: [],
-            grounds: LookPickerGrounds(pause: {}) { _, _ in
+            grounds: LookPickerGrounds(pause: {}) { _, _, _ in
                 draws += 1
                 return pixel
             }
@@ -318,7 +318,7 @@ struct LookPickerGroundQueueTests {
                 library: core.wallpaperLibrary,
                 maxPixels: 8
             ) { $0.name(forScreen: 1) },
-            grounds: LookPickerGrounds(pause: {}) { _, _ in
+            grounds: LookPickerGrounds(pause: {}) { _, _, _ in
                 draws += 1
                 return pixel
             }

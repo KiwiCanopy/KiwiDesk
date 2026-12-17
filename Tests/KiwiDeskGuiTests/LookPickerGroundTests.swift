@@ -30,7 +30,8 @@ struct LookPickerGroundTests {
             entry,
             over: TilingSettings(),
             in: geometry,
-            scale: 2
+            scale: 2,
+            shade: nil
         )
     }
 

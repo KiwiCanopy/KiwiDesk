@@ -7,6 +7,39 @@ import SwiftUI
 /// is rounded to 8 bits a channel, which shows as bands across a
 /// screen, so it is drawn in 16 and dithered.
 enum LookPickerGroundDrawing {
+    /// What the caption needs over `entry`'s backdrop (#3976), read
+    /// from a half-size drawing. The main actor draws; what it returns
+    /// reads the pixels.
+    @MainActor static func shade(
+        _ entry: LookPickerEntry,
+        over settings: TilingSettings,
+        in geometry: LookPickerGeometry
+    ) -> @Sendable () -> LookCaptionShade? {
+        let renderer = ImageRenderer(
+            content: LookPickerBackdropLayer(
+                entry: entry,
+                settings: settings,
+                geometry: geometry
+            )
+            .frame(
+                width: geometry.screen.width,
+                height: geometry.screen.height
+            )
+        )
+        renderer.scale = 0.5
+        renderer.isOpaque = true
+        let image = renderer.cgImage
+        let seat = LookCaptionSeat(geometry)
+        // Its colour, like its card's, is the drawing's own: Kiwi 11's
+        // mean lies so near the limit that it turned with the screen.
+        let onLight = entry.pattern?.isLight
+        return {
+            image.flatMap {
+                LookCaptionShade.measured($0, in: seat, onLight: onLight)
+            }
+        }
+    }
+
     /// `entry`'s backdrop, shades included, at the screen's pixels.
     /// The main actor only lays it out, 1-3 ms; the pixels are drawn
     /// and dithered off it, under 100 ms. Nil before macOS 26, or
@@ -15,7 +48,8 @@ enum LookPickerGroundDrawing {
         _ entry: LookPickerEntry,
         over settings: TilingSettings,
         in geometry: LookPickerGeometry,
-        scale: CGFloat
+        scale: CGFloat,
+        shade: LookCaptionShade?
     ) async -> CGImage? {
         guard #available(macOS 26, *) else { return nil }
         let renderer = ImageRenderer(
@@ -39,8 +73,9 @@ enum LookPickerGroundDrawing {
         // not black or white) turns the whole drawing to 8 bits.
         renderer.allowedDynamicRange = .constrainedHigh
         guard let wide = renderer.cgImage else { return nil }
+        let seat = LookCaptionSeat(geometry)
         return await Task.detached(priority: .userInitiated) {
-            dithered(wide)
+            dithered(wide).map { shade?.baked(into: $0, in: seat) ?? $0 }
         }.value
     }
 
