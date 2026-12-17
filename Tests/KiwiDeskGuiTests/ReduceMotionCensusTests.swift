@@ -155,6 +155,14 @@ struct ReduceMotionCensusTests {
             "gated in its own argument",
         "LookPickerDropView.swift: CATransaction":
             "a suppression: the model value set beside its animation",
+        // #3203: the key panels' scale. `PanelPresence`, its one
+        // caller, asks the gate (`ReduceMotionHomeTests`).
+        "PanelScale.swift: CASpringAnimation":
+            "gated in its caller",
+        "PanelScale.swift: CABasicAnimation":
+            "gated in its caller",
+        "PanelScale.swift: CATransaction":
+            "a completion block that refreshes the shadow",
     ]
 
     @Test("No uncensused way to start motion ships")

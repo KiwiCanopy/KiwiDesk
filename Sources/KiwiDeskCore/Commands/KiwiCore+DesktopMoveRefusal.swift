@@ -40,7 +40,7 @@ extension KiwiCore {
 
     /// `desktopMoveRefusal`'s decision for a tracked window, cueing
     /// nothing, so KiwiHub reads it ahead of the verb (#3943).
-    func desktopMoveVerdict(_ window: WindowID) -> AwayMoveRefusal? {
+    func desktopMoveVerdict(_ window: WindowID) -> OverviewMoveRefusal? {
         switch state.pocketPhase(of: window) {
         case .pocketed: return .pocketed
         case .out: return .pocketWindow

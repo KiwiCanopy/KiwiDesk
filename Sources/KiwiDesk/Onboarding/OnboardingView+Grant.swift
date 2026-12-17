@@ -23,13 +23,11 @@ extension OnboardingView {
         }
     }
 
-    /// Open System Settings leads until the grant lands; Start
-    /// Tiling waits greyed beside it, then leads (#2050).
+    /// One button at a time (owner, 2026-12-17): Open System
+    /// Settings, Start Tiling once the grant lands, then Continue.
+    /// Three buttons, never one relabelled.
     @ViewBuilder private var grantActions: some View {
         if !model.isTrusted {
-            Button(startTilingLabel) {}
-                .settingsActionButton()
-                .disabled(true)
             Button(
                 L(
                     "common.open_system_settings",
@@ -48,6 +46,10 @@ extension OnboardingView {
             .keyboardShortcut(.defaultAction)
         } else {
             Button(L("onboarding.continue", "Continue")) {
+                // It stands where Start Tiling stood, so the rest of
+                // that press lands here (#3959).
+                guard !continuedPress.refuses(NSApp.currentEvent)
+                else { return }
                 model.continueAfterAccessibility()
             }
             .kiwiProminentButton()

@@ -10471,6 +10471,33 @@ It needs a reliable sign that the picker opened and closed, and a
 picker whose app dies stays open until something is picked.
 :::
 
+### KiwiVision keeps a pocket window clear, and the window you work in behind it
+
+**[Rationale]**
+
+:::unreleased
+While a pocket window is out, it is clear whether or not it has the
+focus, and so is the focused window. While a pocket window itself has
+the focus, the window focused last outside the pocket is clear too.
+Everything else dims as usual (owner, 2026-12-17).
+
+This replaces #2446's pair, the pocket window and the window it came
+out over. That second window was fixed at the take-out: after moving
+on to another window it still stood clear, although nobody was working
+in it. The pair also showed only where another setting already asked
+for a mask, so with the default settings an out pocket window dimmed
+as soon as it lost the focus. An out pocket window now asks for the
+mask itself.
+
+Nothing stands in for a last window that was closed, hidden, pocketed
+or left on a Space that is not shown: a window picked by a rule would
+draw the eye to one nobody chose. Under a lens, the lens decides
+whether the last window is clear, since it names the windows to keep;
+the pocket window stays exempt. A window that stays clear does not
+fade when the focus moves between it and a pocket window; the window
+that stops being the last one fades like any window left (#2417).
+:::
+
 ### Only the window focus leaves eases into KiwiVision (#2417)
 
 **[Rationale]**
@@ -12204,13 +12231,23 @@ guess about where the item ended up.
 **The permission and the start are two decisions, and only the
 second moves a window.** The grant step asks for what macOS
 needs; nothing is arranged until the user presses **Start
-Tiling**, which the grant page offers greyed beside Open System
-Settings and then as its default once the grant lands. A user
+Tiling**, which the grant page offers once the grant lands. A user
 who met KiwiDesk rearranging every open window the moment they
 flipped the switch read it as a bug and uninstalled, and nothing
 on screen offered a way back. Zero configuration is kept — the
 press asks for no choice — so "works at once" survives while
 "acts without asking" goes.
+
+:::unreleased
+The grant page shows one button at a time: Open System Settings,
+then **Start Tiling**, then Continue (owner, 2026-12-17). A greyed
+Start Tiling used to stand beside Open System Settings, the one
+thing on the page shown out of turn, with the later step on the
+left. After a revoke it was also wrong, since a re-grant resumes
+with no press. *Grey, don't hide* does not apply: that rule keeps a
+control visible that has no effect in the current mode, and this is
+a later step.
+:::
 
 The press is remembered in three states, not two. A first run
 records "not started" before the grant page appears; an install
@@ -18381,6 +18418,15 @@ sticky with a named Space, still landing, a follow of a minimized
 or hidden window, an app with more windows where macOS moves whole
 apps (#3943), no Desktop bridge — is asked of it before the move and
 shown in the panel.
+
+:::unreleased
+A window a screen shows is asked before its move too, through the
+gates of the verb that move takes: `move_to_space` into a Space on a
+shown Desktop, `move_to_desktop` otherwise. Left to the verb, a
+refusal would draw its pill on the window, behind the panel. A Drop
+& follow whose first window stays moves the others and keeps the
+panel open with the reason, since there is nothing to follow.
+:::
 
 A refusal is shown in the footer, its hints replaced by ⛔ and the
 reason until the next key, click or selection change, and the
@@ -25063,9 +25109,7 @@ Decisions folded in (ui-designer consult and owner direction,
   style already covers the want for tinted app icons, and a
   luminance-ramp approximation misrepresents Apple's
   plate-regenerated styles. Dark / Clear / Tinted as true in-app
-  choices remain API-blocked — see [Accepted limitations](accepted-limitations.md);
-  [#362](https://github.com/KiwiCanopy/KiwiDesk/issues/362)
-  tracks the private-IconServices probe that could add them.
+  choices remain API-blocked — see [Accepted limitations](accepted-limitations.md).
 - **The glyph map is read from the font itself** — the `APPM`
   data map upstream embeds in the TTF's `meta` table, decoded
   directly in Swift and cached, which keeps bar rendering

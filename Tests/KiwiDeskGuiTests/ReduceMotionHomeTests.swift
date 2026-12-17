@@ -117,8 +117,12 @@ struct ReduceMotionHomeTests {
             ),
             (
                 "", "PanelEntrance.swift",
-                .declaration("structPanelEntrance:"),
-                "privatevarreduceMotion:Bool{presence.reduceMotion}"
+                .function("enter"),
+                "guard!reduceMotionelse{return}PanelScale.grow(view)"
+            ),
+            (
+                "", "PanelEntrance.swift", .function("fadeOut"),
+                "if!reduceMotion,letview=panel?.contentView"
             ),
             (
                 "", "PanelEntrance.swift",

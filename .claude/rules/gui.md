@@ -2491,18 +2491,18 @@ a side's rendered width and height stay inside its own limits
 estimates is read from `ShortcutsSheetView`'s statics the drawing
 uses, never a literal beside them (`ShortcutsSheetEstimateTests`).
 
-## A KiwiHub scroll settles after the entrance (#3203)
+## A key panel grows in on its layer (#3203)
 
-**A scroll under `.panelEntrance` whose edge fade spares it less
-than about 5 pt of margin settles on `\.panelSettled`, back to
-where it opened, unless a key has moved it since.** The
-entrance's scale leaves every SwiftUI scroll beneath it a few
-points off its rest (0.5–2.9 pt in a hosted render and 4.4 pt on
-a device, both 2026-11-11) and nothing moves it back, so a fade
-judged on that offset reads a line as cut. `FadingColumn` is the
-instance (`FadingColumnTests` ▸ `settlesAfterTheEntrance`); a
-change that trims another panel scroll's margin under that bound
-adds the settle with it.
+**Scale a key panel's content through `PanelScale`, on its host
+view's layer, never with a SwiftUI `scaleEffect` on a view that
+contains a scroll.** A SwiftUI scale re-rounds the scroll's clip on
+each frame, so a list drifts while the panel opens and ends off its
+rest (0.5–2.9 pt in a hosted render and 4.4 pt on a device, both
+2026-11-11), and a late scroll back shows as a jump. A new panel
+with an entrance calls `PanelPresence.enter(_:)` once its window has
+its opening size, ahead of ordering it in, and adds its own case:
+`PanelScaleTests` ▸ `listStandsStill` and `PanelScaleTests` ▸
+`controllerEnters` hold KiwiHub alone.
 
 ## The palette and look libraries are Core's (#2875, #2952)
 

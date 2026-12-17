@@ -8,7 +8,7 @@ import SwiftUI
 /// Native like the shortcuts panel — system font, untinted glass.
 struct JumpPanelView: View {
     @ObservedObject var model: JumpModel
-    /// This opening, which the entrance and the fade out read.
+    /// This opening, which the content's fade reads.
     let presence: PanelPresence
     /// The panel's least width on its screen, from the controller:
     /// a compact side's, and the field row's there (#3570).
@@ -61,7 +61,6 @@ struct JumpPanelView: View {
                 glass: panelGlass,
                 fallback: AnyShapeStyle(.regularMaterial)
             )
-            .panelEntrance(presence)
     }
 
     /// The live settings' panel glass (#2604).

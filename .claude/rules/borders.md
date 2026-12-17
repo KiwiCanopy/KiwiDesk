@@ -30,10 +30,7 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/DragVisual.swift"
   # KiwiVision's plate stacks with the ring and rides its triggers.
   - "Sources/KiwiDeskCore/Vision/**"
-  - "Sources/KiwiDeskCore/App/KiwiCore+Vision.swift"
-  - "Sources/KiwiDeskCore/App/KiwiCore+VisionFocus.swift"
-  - "Sources/KiwiDeskCore/App/KiwiCore+VisionHold.swift"
-  - "Sources/KiwiDeskCore/App/KiwiCore+VisionCurrent.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Vision*.swift"
 ---
 
 # Focus ring & sticky mark overlays
@@ -817,10 +814,17 @@ Obligations:
   than its app — a lens member, whose title rule may clear some
   windows and not others — is read per window in the walk through
   the one `visionLensClear`, keyed the same way, and the pocket's
-  clear pair (#2446) is the second per-window source, read through
-  the one `visionPocketPair` by both the walk and `lensKeySkip`, so
-  the plates and the lens's keys never disagree about it
-  (`PocketSurfaceTests` ▸ `visionPair`; `KiwiVisionClearAppTests` ▸
+  clear windows (#2446) are the second per-window source, read
+  through the one `visionPocketClear` by both the walk and
+  `lensKeySkip`, so the plates and the lens's keys never disagree
+  about them: every out pocket window, which asks for the mask
+  itself, and behind a focused one the last window that is no pocket
+  window, which a lens judges instead. `noteVisionLastWindow` files that
+  window ahead of `updateVision`'s off guard. Never read it from a
+  slot's `cameFrom`, which stays the put-back's, or from
+  `focusRecency`, which would let another window stand in for a
+  closed one
+  (`KiwiVisionPocketTests`; `KiwiVisionClearAppTests` ▸
   `siblingProcessIsClear`, `KiwiVisionNeverDimmedTests` ▸
   `neverDimmedAreHoles`, `bundleLookupsAreBounded`,
   `KiwiVisionLensActivationTests` ▸ `membersAreClear`). The mask
@@ -901,7 +905,7 @@ Obligations:
   navigation model takes `skip:` with no default, so a new model
   or caller threads it rather than inheriting "skip nothing" —
   review's, since nothing scans for a default. Membership is the
-  plates' per-window `visionLensClear` and `visionPocketPair`,
+  plates' per-window `visionLensClear` and `visionPocketClear`,
   never an app-set test,
   while the window switcher's split stays by app (`lensHolds`,
   ruling 36). A click, a bar item, hover focus and the window
@@ -931,14 +935,19 @@ Obligations:
   lifts it back (v3 probe P9), and the mask walks it hazed in front
   (`KiwiVisionHoldTests`, `KiwiVisionHoldExemptionTests`,
   `KiwiVisionHoldWiringTests`).
-- **Only the window focus leaves fades, and its fade starts and
+- **Only the window the focus stops keeping clear
+  (`visionFocusClear`) fades, and its fade starts and
   commits through the one `fadeLeaving` ahead of the plate's order
   in `sync`** (#2417). Whether a fade is owed is the one
   `KiwiCore.visionLeaving` — a tracked window on a shown Space, so
   a Space switch fades nothing (#2228), never a window a lens held
+  or an out pocket window, both ends read through
+  `visionFocusClear` so a focus moving onto a pocket window leaves
+  nothing (`KiwiVisionPocketFadeTests`)
   — and the plate never orders above the new focus for it. The
   fade's masks reach WindowServer before the order, or the window
-  left is covered whole for a frame (`VisionLeaveFadeSeamTests`,
+  left is covered whole for a frame, and so does any changed mask,
+  whether or not a fade is owed (`VisionLeaveFadeSeamTests`,
   `VisionLeaveFadeTests`, `KiwiVisionLeavingTests`).
 - **A change of KiwiVision's maximize fill owes the plates one
   re-mask at the late resync** (#3064): the window left is still

@@ -237,8 +237,13 @@ struct DesktopAppMoveTests {
     func overviewReason() {
         let (core, calls) = makeCore()
         defer { teardown() }
-        func reason(_ id: WindowID, _ native: UInt64) -> AwayMoveRefusal? {
-            core.awayMoveRefusal(id, toDesktop: native, follow: false)
+        func reason(_ id: WindowID, _ native: UInt64) -> OverviewMoveRefusal? {
+            core.overviewMoveRefusal(
+                id,
+                toDesktop: native,
+                into: "2",
+                follow: false
+            )
         }
         #expect(reason(window, 11) == nil)
         park(core, other)
@@ -248,13 +253,12 @@ struct DesktopAppMoveTests {
         #expect(reason(window, 10) == nil)
         // The verb names a hidden window's reason, and moves nothing.
         #expect(move(core, other).error == KiwiCore.singleWindowAppsOnly)
-        // What the verb cues on the window stays its own.
         core.state.apply(.windowFullscreenChanged(window, isFullscreen: true))
         #expect(core.state.windows[window]?.isFullscreen == true)
-        #expect(reason(window, 11) == nil)
+        #expect(reason(window, 11) == .fullScreen)
         core.state.apply(.windowFullscreenChanged(window, isFullscreen: false))
         core.desktopMemory.appMove.isAvailable = { false }
-        #expect(reason(window, 11) == nil)
+        #expect(reason(window, 11) == .noDesktopBridge)
         #expect(calls.assigned.isEmpty)
     }
 
