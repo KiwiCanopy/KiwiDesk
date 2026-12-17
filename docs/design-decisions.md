@@ -13130,9 +13130,8 @@ when it saves.
 
 **The wallpaper is the tile's picture, drawn finer** (owner,
 2026-12-17). Scaled up from a tile, Glass shows the steps its sheets are
-built from as stripes, and the lines of Glass, Tiler and Pill and
-Kiwi 11's trails become bars. So a line grows far more slowly than the
-screen, a trail takes under half its share of a tile, and Glass takes
+built from as stripes, and the lines of Glass, Tiler and Pill become
+bars. So a line grows far more slowly than the screen, and Glass takes
 more steps, in the look picker's backdrop too. While that backdrop is
 drawn live, its steps stop where a live drawing would show no finer one.
 A wallpaper takes finer ones still and is drawn in 16 bits and dithered
@@ -24044,7 +24043,7 @@ default has no reference to borrow (owner, 2026-09-29).
 **Two looks hint at their reference in the name** (#3927, owner
 2026-12-18): Taskbar is **Kiwi 11** and Classic is **KiwiOS 09**. A
 name that gives the hint needs none below it, so their lines end in a
-saying instead: "Solid dark bottom bar, rise and
+saying about the picture instead: "Solid dark bottom bar, rise and
 shine" and "Thin and flat, easy on the eye". A locale takes its own
 saying, never a word-for-word one.
 
@@ -24090,8 +24089,8 @@ windows said what a look was like.
 
 - **Shipped looks** each draw a pattern in code (`LookPattern`),
   made from the look's name or what it refers to
-  (`LookDescriptions`): folded glass for Glass, light trails running
-  along the bar for Kiwi 11, pale layered discs for KiwiOS 09, a
+  (`LookDescriptions`): folded glass for Glass, a glowing kiwi slice
+  rising behind the bar for Kiwi 11, pale layered discs for KiwiOS 09, a
   screen halved into panes for Tiler, floating capsules for Pill, a
   branch in blossom for Sakura.
 - **Every other look** draws one light in its focus colour from the
@@ -24117,14 +24116,23 @@ the grey first takes a little of its hue, as a colour over plain grey
 turns to mud. Sakura's upper sky takes the focus colour turned toward
 violet, so the blossom stands apart from it. Glass's sheets take it
 turned toward blue-green, and the bright ones reach the focus colour
-itself where their edges catch the light. Kiwi 11's trails keep a gap
-between them, since a few that touch read as one striped block. The
+itself where their edges catch the light. The
 windows stand smaller than the look's gaps alone would place them, so
 the background shows, and the side windows are darkened glass, or
 paler paper on a light ground, KiwiOS 09's or a light wallpaper's
 (#3925), so the focused one stands out by lightness and not by hue. The bars' fill
 draws nearly opaque, since a picture cannot blur what lies behind it
 as the live shelf does.
+
+**Kiwi 11's slice stands at the bottom centre and is as tall on every
+screen** (owner, 2026-12-17): a wider one gains night sky at its sides,
+since a slice scaled to its width would climb behind the windows, and a
+portrait one takes its size from the width, so both sides stay on it.
+Its light is one falloff from the rim to the corners, as any step in it
+reads as a ring. The white core lies right behind the look picker's
+caption, so this look alone has a darker shade there, in its own deep
+blue, and a saved look wearing the drawing as its wallpaper has it too
+(`RisingKiwiTests`).
 
 **KiwiOS 09 is light, the others dark to middling.** #3494 kept a
 light shelf's ground dark so the light bar stands out. That still

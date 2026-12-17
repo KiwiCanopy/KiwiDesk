@@ -52,11 +52,22 @@ struct LookPickerEntry: Identifiable, Equatable {
         kind == .bundled ? LookPattern(bundled: look) : nil
     }
 
+    /// The shipped pattern drawn behind the card: as its wallpaper
+    /// where `picture` is that drawing, else live.
+    func drawing(_ picture: LookPicture?) -> LookPattern? {
+        guard picture != nil else { return pattern }
+        guard case .drawn(let name, _)? = look.wallpaper else { return nil }
+        return LookPattern(rawValue: name)
+    }
+
     /// Whether the backdrop is light — `picture`, this card's
     /// wallpaper, else its pattern — so what stands over it takes dark
-    /// ink and its card a light ground (#3925).
+    /// ink and its card a light ground (#3925). A shaded caption
+    /// stands on its shade, not on the picture (#3927).
     func standsOnLight(_ picture: LookPicture?) -> Bool {
-        picture?.isLight ?? (pattern?.isLight == true)
+        let drawing = drawing(picture)
+        if drawing?.shadesCaption == true { return false }
+        return picture?.isLight ?? (drawing?.isLight == true)
     }
 
     /// `settings` with this card's look on: what ↩ gives. The

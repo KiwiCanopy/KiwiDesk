@@ -30,12 +30,21 @@ enum LookPattern: String, CaseIterable {
     /// over it takes dark ink (KiwiOS 09, owner 2026-12-15).
     var isLight: Bool { self == .kiwiOS09 }
 
+    /// Whether the look picker's caption needs a shade of its own:
+    /// Kiwi 11's white core stands right behind it.
+    var shadesCaption: Bool { self == .kiwi11 }
+
+    /// That shade, in the pattern's own colours.
+    func captionShade(_ inks: LookGroundInks) -> LookCaptionShade? {
+        shadesCaption ? RisingKiwi.captionShade(inks) : nil
+    }
+
     /// The pattern's own ground with nothing drawn on it.
     func quiet(_ inks: LookGroundInks) -> String {
         switch self {
         case .kiwiOS09: inks.day
         case .sakura: inks.duskHex(0.28)
-        case .kiwi11: inks.litHex(0.18)
+        case .kiwi11: RisingKiwi.quiet(inks)
         case .glass: inks.coolHex(0.16)
         case .tiler, .pill: inks.base
         }
@@ -50,6 +59,24 @@ enum LookPattern: String, CaseIterable {
         case .pill: pen.pill()
         case .sakura: pen.sakura()
         }
+    }
+}
+
+/// The look picker's shade behind its caption, from its middle
+/// outward.
+struct LookCaptionShade {
+    let stops: [Gradient.Stop]
+    var blend = BlendMode.normal
+    /// Its widest, on a screen of a size.
+    var widest: (CGSize) -> CGFloat = { _ in .infinity }
+
+    /// `ink` at `share`, thinning to nothing.
+    static func veil(_ ink: Color, share: Double) -> LookCaptionShade {
+        LookCaptionShade(stops: [
+            .init(color: ink.opacity(share), location: 0),
+            .init(color: ink.opacity(share * 0.8), location: 0.5),
+            .init(color: ink.opacity(0), location: 1),
+        ])
     }
 }
 
