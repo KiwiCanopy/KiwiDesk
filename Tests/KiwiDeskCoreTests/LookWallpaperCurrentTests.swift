@@ -15,6 +15,7 @@ struct LookWallpaperCurrentTests {
     /// for its display id.
     private func core(
         screens count: Int,
+        twins: Bool = false,
         shown: @escaping @MainActor (DisplayID) -> URL?
     ) -> (KiwiCore, Sets) {
         let core = makeTestCore()
@@ -22,7 +23,7 @@ struct LookWallpaperCurrentTests {
             core.state.workspaces.upsertDisplay(
                 Display(
                     id: DisplayID(UInt32(index + 1)),
-                    name: "S\(index)",
+                    name: twins ? "Twin" : "S\(index)",
                     frame: CGRect(
                         x: CGFloat(index) * 1440,
                         y: 0,
@@ -85,6 +86,41 @@ struct LookWallpaperCurrentTests {
             return
         }
         #expect(Set(map.keys) == [1, 2])
+        #expect(map[1] != map[2])
+    }
+
+    @Test("two monitors of one name keep a picture each")
+    func twinsKeepBoth() async throws {
+        let first = try foreignPicture(side: 8)
+        let second = try foreignPicture(side: 9)
+        let (core, _) = core(screens: 2, twins: true) {
+            $0 == DisplayID(1) ? first : second
+        }
+        _ = try core.saveLook(named: "Dusk", from: core.tiler.settings)
+        let outcomes = await core.useCurrentWallpaper(for: "Dusk")
+        #expect(outcomes == [1: .stored, 2: .stored])
+        #expect(core.userLooks.first?.wallpaper?.names.count == 2)
+    }
+
+    /// The highest number says how many screens the pictures are for
+    /// (#3954).
+    @Test("a last screen with no picture takes the one it would wear")
+    func lastScreenIsHeld() async throws {
+        let first = try foreignPicture(side: 8)
+        let second = try foreignPicture(side: 9)
+        let (core, _) = core(screens: 3) {
+            [DisplayID(1): first, DisplayID(2): second][$0]
+        }
+        _ = try core.saveLook(named: "Dusk", from: core.tiler.settings)
+        let outcomes = await core.useCurrentWallpaper(for: "Dusk")
+        #expect(outcomes[3] == .notPictureFile)
+        let held = try #require(core.userLooks.first?.wallpaper)
+        guard case .perScreen(let map) = held else {
+            Issue.record("expected a per-screen map, got \(held)")
+            return
+        }
+        #expect(Set(map.keys) == [1, 2, 3])
+        #expect(map[3] == map[1])
         #expect(map[1] != map[2])
     }
 
