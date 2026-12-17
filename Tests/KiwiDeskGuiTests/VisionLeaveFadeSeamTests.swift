@@ -21,6 +21,26 @@ struct VisionLeaveFadeSeamTests {
         #expect(fade.lowerBound < order.lowerBound)
     }
 
+    /// A window the order puts under the plate with its hole not yet
+    /// there is covered whole for a frame, fade or none (#2446).
+    @Test("sync commits a changed mask before it orders the plate")
+    func maskPrecedesTheOrder() throws {
+        let body = try SourceScan.functionBody(
+            of: "sync",
+            in: "VisionManager.swift",
+            under: "Vision"
+        )
+        let reshape = try #require(body.range(of: "reshape(plate,"))
+        let flush = try #require(
+            body.range(
+                of: "if reshaped, plate.isShown { CATransaction.flush() }"
+            )
+        )
+        let order = try #require(body.range(of: "order(plate,"))
+        #expect(reshape.lowerBound < flush.lowerBound)
+        #expect(flush.lowerBound < order.lowerBound)
+    }
+
     @Test("fadeLeaving commits the mask once, and only it starts one")
     func fadeLeavingFlushes() throws {
         let body = try SourceScan.functionBody(
