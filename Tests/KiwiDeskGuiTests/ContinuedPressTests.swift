@@ -156,6 +156,7 @@ struct ContinuedPressTests {
         #expect(
             mounts.sorted() == [
                 "OnboardingBarsStep.swift", "OnboardingLooksStep.swift",
+                "OnboardingSwitcherStep.swift",
                 "OnboardingView+Closing.swift",
                 "OnboardingView+Gestures.swift",
                 "OnboardingView+Grant.swift", "OnboardingView+Keys.swift",

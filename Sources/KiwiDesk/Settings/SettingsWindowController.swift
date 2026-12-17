@@ -218,6 +218,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         model.adoptShortcutAdd(rows)
     }
 
+    /// Setup moved the last-app opener to `chord` (#3952).
+    func adoptSwitcherMove(to chord: SwitcherChord) {
+        model.adoptSwitcherMove(to: chord)
+    }
+
     /// Shows dashboard navigated to destination (#326).
     func show(navigatingTo destination: SettingsDestination) {
         model.land(on: SettingsAnchor(destination: destination))

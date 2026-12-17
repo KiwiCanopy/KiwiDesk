@@ -16121,7 +16121,7 @@ People want KiwiHub's app switcher on ⌘⇥ and KiwiHub itself on
 these three chords rides the keyboard tap, as a sided row does, with
 the sides switch on or off. It is an ordinary shortcut row: no
 switch of its own, no Lua option, and never a default, so a Mac
-where nobody binds one of them keeps macOS's app switcher and
+where nobody binds one of them keeps the macOS App Switcher and
 Spotlight. Measured on macOS 27.3 (2026-12-16) with posted presses
 and by hand: an active tap swallowed ⌘⇥, ⇧⌘⇥ and ⌘Space with no
 switcher and no Spotlight, and macOS answered again as soon as the
@@ -18669,6 +18669,38 @@ key switches, as it does in macOS. A shortcut with no modifier keeps
 Secure Input spike was not measured again.
 :::
 
+:::unreleased
+**Setup asks once who answers ⌘⇥ (#3952, owner rulings
+2026-12-17).** [Rationale] KiwiHub on ⌘⇥ is a shortcut anyone can
+record since #3136, and a new user has no way to learn that. A
+default would take a macOS key nobody gave away, so the welcome tour
+asks, on a page of its own between the bars and the shortcuts, with
+Yes marked. "Never a default" (#3136) therefore still holds: nothing
+is written before Continue.
+
+- **Only a first run is asked.** A Mac that holds a setup, KiwiDesk's
+  or an `init.lua`, or that ran KiwiDesk before, keeps what it has
+  and hears nothing, a later replay of the tour included. A tour
+  closed early resumes at the question, and it is settled by its
+  answer or by the tour's end.
+- **Yes moves the last-app row, it adds none.** The seeded ⌥⇥ row
+  becomes the ⌘⇥ row, in place, so Settings ▸ Shortcuts shows one row
+  with the shortcut in force, and No puts ⌥⇥ back. Where the row was
+  moved or removed, or a profile or another row has either chord, the
+  shortcuts are the user's and the page is left out.
+- **A refused keyboard tap is said there.** ⌘⇥ needs the tap; where
+  macOS refuses it the row goes back to ⌥⇥, No is marked and Yes is
+  greyed with the reason, rather than a Yes that does nothing.
+- **The page claims only what the macOS App Switcher lacks**, each
+  line checked on macOS 27.3, in plain bullets: pictures and bold
+  headings were tried and said less. It calls the thing it replaces
+  the macOS App Switcher throughout, as Apple does, and so do the
+  other texts.
+
+(`SwitcherChordTests`, `OnboardingSwitcherTests`,
+`SwitcherMoveDraftTests`.)
+:::
+
 **KiwiHub shows the window you are in, greyed, and its app's tile
 first (#3168, owner rulings 2026-11-10, amending the 2026-10-12
 ruling that the focused window is left out of the list).**
@@ -18748,7 +18780,7 @@ counts for ⌘Q, ⌘H and ⌘W.
 side and inside a Desktops Space, ⌘Q quits the selected row's app,
 ⌘H hides it, or shows a hidden one without going there, and ⌘W
 closes the selected window. They are the keys every Mac user already
-has under the hand from ⌘⇥, and the app switcher answers ⌘Q and ⌘H
+has under the hand from ⌘⇥, and the macOS App Switcher answers ⌘Q and ⌘H
 the same way. Fixed keys, with no setting and no Lua or CLI verb:
 they are the Mac's own chords, and a quit is never a pick.
 

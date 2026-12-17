@@ -21,6 +21,8 @@ final class OnboardingModel {
         case spaces
         case looks
         case bars
+        /// A first run's ⌘⇥ question (#3952).
+        case switcher
         case keys
         /// Wherever a trackpad or a mouse has rows to teach (#3427).
         case gestures
@@ -30,7 +32,7 @@ final class OnboardingModel {
         /// asks `reachedEnd`, never a list of cases of its own.
         var isClosingBeat: Bool {
             switch self {
-            case .grant, .spaces, .looks, .bars: false
+            case .grant, .spaces, .looks, .bars, .switcher: false
             case .keys, .gestures, .done: true
             }
         }
@@ -85,10 +87,12 @@ final class OnboardingModel {
         looksBaseline = nil
         bars.reset()
         start.reset()
+        switcher.reset()
         planGestures()
         plannedSteps = OnboardingEntry.plannedSteps(
             from: step,
-            gestures: !gestureFamilies.isEmpty
+            gestures: !gestureFamilies.isEmpty,
+            switcher: switcher.owed()
         )
     }
 
@@ -150,6 +154,8 @@ final class OnboardingModel {
     var holdBarsRevealed: (Bool) -> Void = { _ in }
     /// The bars step's own state (#2515).
     let bars = OnboardingBarsModel()
+    /// The ⌘⇥ question's own state (#3952).
+    let switcher = OnboardingSwitcherModel()
     /// The Spaces step's "Start with" choice (#3294).
     let start = OnboardingStartModel()
 
@@ -265,9 +271,15 @@ final class OnboardingModel {
 
     /// Advances to the next step in `plannedSteps`.
     func advance() {
-        guard let index = progressIndex,
-            index + 1 < plannedSteps.count
-        else { return }
+        guard let index = progressIndex else { return }
+        // The plan precedes the first shortcuts, so whether there is
+        // one to move is asked here (#3952).
+        if plannedSteps.dropFirst(index + 1).first == .switcher,
+            !switcher.offered()
+        {
+            plannedSteps.remove(at: index + 1)
+        }
+        guard index + 1 < plannedSteps.count else { return }
         step = plannedSteps[index + 1]
     }
 
@@ -292,6 +304,10 @@ final class OnboardingModel {
     }
 
     func continueAfterBars() {
+        advance()
+    }
+
+    func continueAfterSwitcher() {
         advance()
     }
 

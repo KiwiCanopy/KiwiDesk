@@ -23,16 +23,17 @@ enum TilingConsent {
     /// Settles the state at launch. A granted permission, or the
     /// discovery beat already shown (`OnboardingDiscovery`), marks
     /// an install from before the gate; anything else is a first
-    /// run, which waits for Start Tiling.
+    /// run, which waits for Start Tiling and, where the Mac holds no
+    /// setup yet, owes the ⌘⇥ question (#3952).
     static func seedAtLaunch(
         isTrusted: Bool,
+        hasSetup: Bool,
         _ defaults: UserDefaults = AppDefaults.store
     ) {
         guard defaults.object(forKey: key) == nil else { return }
-        defaults.set(
-            isTrusted || OnboardingDiscovery.hasShown(defaults),
-            forKey: key
-        )
+        let before = isTrusted || OnboardingDiscovery.hasShown(defaults)
+        defaults.set(before, forKey: key)
+        if !before, !hasSetup { SwitcherQuestion.owe(defaults) }
     }
 
     /// Records the press; every later launch and re-grant starts

@@ -27,6 +27,8 @@ struct OnboardingView: View {
                 OnboardingLooksStep(model: model)
             case .bars:
                 OnboardingBarsStep(model: model)
+            case .switcher:
+                OnboardingSwitcherStep(model: model)
             case .keys:
                 keys
             case .gestures:

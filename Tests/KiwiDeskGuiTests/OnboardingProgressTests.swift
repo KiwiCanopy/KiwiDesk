@@ -41,6 +41,7 @@ struct OnboardingProgressTests {
             case .spaces: model.continueAfterSpaces()
             case .looks: model.continueAfterLooks()
             case .bars: model.continueAfterBars()
+            case .switcher: model.continueAfterSwitcher()
             case .keys: model.continueAfterKeys()
             case .gestures: model.continueAfterGestures()
             case .done: break
@@ -149,6 +150,7 @@ struct OnboardingProgressTests {
             case .spaces: model.continueAfterSpaces()
             case .looks: model.continueAfterLooks()
             case .bars: model.continueAfterBars()
+            case .switcher: model.continueAfterSwitcher()
             case .keys: model.continueAfterKeys()
             case .gestures: model.continueAfterGestures()
             case .done: break

@@ -96,6 +96,45 @@ extension SettingsModel {
         recomputeDirty()
     }
 
+    /// Setup moved the last-app opener in the base layer (#3952): a
+    /// clean draft re-reads, a dirty one takes the move on both
+    /// sides of its diff, save where the user changed that row here.
+    func adoptSwitcherMove(to chord: SwitcherChord) {
+        guard isDirty else {
+            reload()
+            return
+        }
+        suppressDirty = true
+        let old = Self.switcherCombo(in: cleanConfig.layers)
+        if Self.switcherCombo(in: config.layers) == old {
+            Self.moveSwitcher(to: chord, in: &config.layers)
+        }
+        Self.moveSwitcher(to: chord, in: &cleanConfig.layers)
+        if profileEditingBaseLayers != nil {
+            profileEditingBaseLayers = core.baseKeyLayers()
+        }
+        ruleReachStored = core.ruleReachSnapshot()
+        suppressDirty = false
+        recomputeDirty()
+    }
+
+    private static func switcherCombo(in layers: [KeyLayer]) -> String? {
+        layers.first(where: \.isDefault)?.bindings
+            .first { $0.lua == KiwiHubSide.lastAppLua }?.combo
+    }
+
+    private static func moveSwitcher(
+        to chord: SwitcherChord,
+        in layers: inout [KeyLayer]
+    ) {
+        guard let layer = layers.firstIndex(where: \.isDefault),
+            let row = layers[layer].bindings.firstIndex(where: {
+                $0.lua == KiwiHubSide.lastAppLua
+            })
+        else { return }
+        layers[layer].bindings[row].combo = chord.combo
+    }
+
     /// An AI app's keep wrote rules (#1685 ▸ Ruling 6c) — the
     /// shared base or a profile's own — so a draft of ANY target
     /// re-reads the stored tables its Save diffs against: a clean
