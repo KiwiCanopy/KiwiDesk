@@ -53,7 +53,7 @@ struct LookPickerWallpaperButtonTests {
                 core.bundledLooks.first { $0.name == name }
             )
             return try #require(
-                try await core.copyLookWithOwnWallpaper(look)
+                try await core.lookWithOwnWallpaper(look)?.look
             )
         }
     }
@@ -225,7 +225,7 @@ struct LookPickerWallpaperButtonTests {
         model.handle(.wearWithWallpaper, repeated: false)
         await controller.ownWallpaper?.value
         #expect(model.phase == .browsing)
-        #expect(model.drawingFailure == LooksShelf.drawingFailure)
+        #expect(model.drawingFailure == LookFailures.drawing)
         #expect(desk.core.userLooks.isEmpty)
     }
 
@@ -259,8 +259,8 @@ struct LookPickerWallpaperButtonTests {
                 kind: .bundled,
                 ownWallpaper: .saves(as: "Glass 2")
             )
-            let plain = LookCaptionSeat(geometry)
-            let seat = LookCaptionSeat(geometry, for: entry)
+            let plain = LookCaptionSeat(geometry, hasButton: false)
+            let seat = LookCaptionSeat(geometry, hasButton: true)
             #expect(seat.text.height > plain.text.height + 40)
             let model = LookPickerModel(
                 cards: [entry],
@@ -286,10 +286,14 @@ struct LookPickerWallpaperButtonTests {
     @Test("the button's words fit their shade in every language")
     func wordsFit() {
         defer { LocalizationManager.shared.select(nil) }
-        func width(_ text: String, _ size: CGFloat) -> CGFloat {
+        func width(
+            _ text: String,
+            _ size: CGFloat,
+            _ weight: NSFont.Weight = .semibold
+        ) -> CGFloat {
             (text as NSString).size(
                 withAttributes: [
-                    .font: NSFont.systemFont(ofSize: size, weight: .semibold)
+                    .font: NSFont.systemFont(ofSize: size, weight: weight)
                 ]
             ).width
         }
@@ -297,16 +301,47 @@ struct LookPickerWallpaperButtonTests {
             LocalizationManager.shared.select(language)
             let button = LookPickerText.wearWithWallpaper
             #expect(width(button, 15) < 340, "\(language): \(button)")
+            let everyday = LookPickerText.ownWallpaper(
+                .saves(as: "Hyprland 12"),
+                drawing: false,
+                failure: nil
+            )
+            let drawing = LookWallpaperDrawingCue.label
+            for line in [everyday, drawing] {
+                #expect(width(line, 13) < 340, "\(language): \(line)")
+            }
+            // A failure may shrink, and only its ends leave the rows.
+            let room =
+                LookCaptionSeat.lineWidth
+                / LookPickerWallpaperButton.noteShrink
             for line in [
-                LooksShelf.drawingFailure,
-                LookPickerText.ownWallpaper(
-                    .saves(as: "Hyprland 12"),
-                    drawing: false,
-                    failure: nil
-                ),
+                LookFailures.drawing, LookFailures.library,
+                LookFailures.wallpaper,
             ] {
-                #expect(width(line, 13) < 560, "\(language): \(line)")
+                #expect(width(line, 13, .medium) < room, "\(language)")
             }
         }
+    }
+
+    /// VoiceOver cannot be asked for a card's actions in a test.
+    @Test("the card carries the button's action for VoiceOver")
+    func spokenAction() throws {
+        let row = try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath).appendingPathComponent(
+                "Sources/KiwiDesk/LookPicker/LookPickerRow.swift"
+            )
+        ).filter { !$0.isWhitespace }
+        #expect(
+            row.contains(
+                "ifmodel.selected?.ownWallpaper!=nil{"
+                    + "Button(LookPickerText.wearAndReplace){"
+                    + "model.wearWithWallpaper()"
+            )
+        )
+        #expect(
+            LookPickerText.wearAndReplace.contains(
+                LookPickerText.replacesWallpaper
+            )
+        )
     }
 }

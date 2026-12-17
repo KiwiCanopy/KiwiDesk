@@ -72,6 +72,7 @@ struct LookPickerOrderTests {
             current: nil,
             bundled: [glass],
             saved: [other],
+            copies: OwnWallpaperCopies(),
             awaitsSync: { _ in false }
         )
         #expect(LookPickerController.wornIndex(of: glass, in: cards) == 1)

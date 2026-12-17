@@ -63,7 +63,7 @@ final class LookDrawingFixture {
     static func worn() async throws -> LookDrawingFixture {
         let desk = LookDrawingFixture(wide)
         await desk.report()
-        _ = try await desk.core.copyLookWithOwnWallpaper(desk.glass)
+        _ = try await desk.core.lookWithOwnWallpaper(desk.glass)?.look
         #expect(desk.sets == [DisplayID(1)])
         desk.sets = []
         desk.draws = []

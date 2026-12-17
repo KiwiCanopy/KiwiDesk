@@ -13117,7 +13117,8 @@ the wallpaper. A second press, in either place, puts on the copy that is
 there instead of saving another, even where it was renamed. Such a copy
 has the shipped look's stored styling and colours and its own drawing,
 and nothing is opened to tell; only the bar thickness a shipped look
-takes from the screen may differ. Under the name it was saved as, it has
+takes from the screen may differ, so a copy whose thickness was set to
+the other of those two values still counts. Under the name it was saved as, it has
 no card of its own in the picker, since two cards would look the same:
 the shipped one stands for both and reads "Worn now" for either. There
 Return closes, as on any worn card. Renamed or changed, the copy is the

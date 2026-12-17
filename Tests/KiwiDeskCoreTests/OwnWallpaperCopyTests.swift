@@ -136,6 +136,27 @@ struct OwnWallpaperCopyTests {
         #expect(desk.core.userLooks.count == 1)
     }
 
+    /// Settings and the picker, pressed while either still draws.
+    @Test("two presses at once save one copy")
+    func twoAtOnce() async throws {
+        let desk = Fixture(Fixture.wide)
+        let core = desk.core
+        let glass = desk.glass
+        let presses = (0..<2).map { _ in
+            Task { try await core.lookWithOwnWallpaper(glass)?.isNew }
+        }
+        var new: [Bool?] = []
+        for press in presses { new.append(try await press.value) }
+        #expect(desk.draws.count == 2)
+        #expect(new.filter { $0 == true }.count == 1)
+        #expect(new.filter { $0 == false }.count == 1)
+        #expect(core.userLooks.map(\.name) == ["Glass 2"])
+        let kept = core.userLooks.first?.wallpaper
+        #expect(
+            kept.map { $0.names.allSatisfy(core.wallpaperLibrary.has) } == true
+        )
+    }
+
     @Test("a cancelled drawing saves no look and leaves no picture")
     func cancelledSavesNothing() async throws {
         let desk = Fixture(Fixture.wide, Fixture.tall)

@@ -214,7 +214,7 @@ struct LookCopyTests {
         let desk = Fixture(Fixture.tall, Fixture.wide, Fixture.wide)
         let pill = desk.bundled("Pill")
         let copy = try #require(
-            try await desk.core.copyLookWithOwnWallpaper(pill)
+            try await desk.core.lookWithOwnWallpaper(pill)?.look
         )
         #expect(desk.draws.map(\.size) == [Fixture.tall, Fixture.wide])
         #expect(desk.draws.allSatisfy { $0.look == "Pill" })
@@ -234,7 +234,7 @@ struct LookCopyTests {
     func undrawableLeavesNone() async throws {
         let desk = Fixture(Fixture.wide)
         desk.core.lookWallpaperSeams.draw = { _, _, _ in nil }
-        let copy = try await desk.core.copyLookWithOwnWallpaper(desk.glass)
+        let copy = try await desk.core.lookWithOwnWallpaper(desk.glass)?.look
         #expect(copy == nil)
         #expect(desk.core.userLooks.isEmpty)
     }

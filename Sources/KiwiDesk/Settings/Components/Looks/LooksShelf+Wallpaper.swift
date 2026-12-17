@@ -33,7 +33,7 @@ extension LooksShelf {
         Task { @MainActor in
             let read = Task.detached { try? Data(contentsOf: url) }
             guard let data = await read.value else {
-                noteWallpaper(Self.unreadableWallpaper, on: look.name)
+                noteWallpaper(LookFailures.wallpaper, on: look.name)
                 return
             }
             attachWallpaper(data, to: look, onCopy: onCopy)
@@ -51,7 +51,7 @@ extension LooksShelf {
             case .copy: break
             case .shrink:
                 guard let shrunk = shrink(data) else {
-                    noteWallpaper(Self.unreadableWallpaper, on: look.name)
+                    noteWallpaper(LookFailures.wallpaper, on: look.name)
                     return
                 }
                 data = shrunk
@@ -76,7 +76,7 @@ extension LooksShelf {
                 on: look.name
             )
         } catch {
-            noteWallpaper(Self.copyFailure(error), on: look.name)
+            noteWallpaper(LookFailures.copy(error), on: look.name)
         }
         reload()
     }
@@ -285,13 +285,6 @@ extension LooksShelf {
                 )
             }.max() ?? 6016
         return WallpaperShrink.shrunk(data, maxPixels: pixels)
-    }
-
-    static var unreadableWallpaper: String {
-        L(
-            "looks.wallpaper.unreadable",
-            "KiwiDesk couldn't keep that wallpaper."
-        )
     }
 }
 

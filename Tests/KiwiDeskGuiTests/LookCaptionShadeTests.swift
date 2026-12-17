@@ -15,7 +15,7 @@ struct LookCaptionShadeTests {
         screen: CGSize(width: 1440, height: 900),
         menuBar: 33
     )
-    static let seat = LookCaptionSeat(geometry)
+    static let seat = LookCaptionSeat(geometry, hasButton: false)
 
     /// `LookRingProbe.hex` misreads a picture without an alpha channel.
     private struct Pixels {

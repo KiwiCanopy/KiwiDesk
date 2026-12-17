@@ -34,7 +34,15 @@ struct LookPickerWallpaperButton: View {
             .accessibilityValue(line)
             Text(line)
                 .font(.system(size: 13, weight: .medium))
-                .frame(height: Self.lineHeight)
+                // A long sentence or name shrinks, then loses its middle.
+                .lineLimit(1)
+                .minimumScaleFactor(Self.noteShrink)
+                .truncationMode(.middle)
+                .frame(
+                    maxWidth: LookCaptionSeat.lineWidth,
+                    minHeight: Self.lineHeight,
+                    maxHeight: Self.lineHeight
+                )
                 .accessibilityHidden(true)
         }
         .padding(.top, Self.gap)
@@ -54,6 +62,7 @@ struct LookPickerWallpaperButton: View {
     static let height: CGFloat = 26
     static let lineGap: CGFloat = 2
     static let lineHeight: CGFloat = 16
+    static let noteShrink: CGFloat = 0.8
     /// What it adds below the key hint.
     static let depth = gap + height + lineGap + lineHeight
 }

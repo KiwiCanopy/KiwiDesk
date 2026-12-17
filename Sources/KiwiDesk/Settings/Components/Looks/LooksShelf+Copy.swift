@@ -32,7 +32,7 @@ extension LooksShelf {
                 noteWallpaper(copy == nil ? note : nil, on: look.name)
                 if let copy { showCopy(copy, of: look, note: note) }
             } catch {
-                noteWallpaper(Self.copyFailure(error), on: look.name)
+                noteWallpaper(LookFailures.copy(error), on: look.name)
             }
             reload()
         }
@@ -49,7 +49,7 @@ extension LooksShelf {
             do {
                 let found = try await core.lookWithOwnWallpaper(look)
                 noteWallpaper(
-                    found == nil ? Self.drawingFailure : nil,
+                    found == nil ? LookFailures.drawing : nil,
                     on: look.name
                 )
                 if let found {
@@ -61,17 +61,10 @@ extension LooksShelf {
                     }
                 }
             } catch {
-                noteWallpaper(Self.copyFailure(error), on: look.name)
+                noteWallpaper(LookFailures.copy(error), on: look.name)
             }
             reload()
         }
-    }
-
-    /// What a failed copy says: a picture that could not be read, or a
-    /// library that could not be written.
-    static func copyFailure(_ error: any Error) -> String {
-        error is WallpaperLibrary.Refusal
-            ? unreadableWallpaper : libraryFailure
     }
 
     /// Picks `copy` in the draft where the shipped look is picked
@@ -137,13 +130,6 @@ extension LooksShelf {
                 + "wallpaper for it.",
             screen,
             look
-        )
-    }
-
-    static var drawingFailure: String {
-        L(
-            "looks.wallpaper.own_failed",
-            "KiwiDesk couldn't draw this look's wallpaper."
         )
     }
 }

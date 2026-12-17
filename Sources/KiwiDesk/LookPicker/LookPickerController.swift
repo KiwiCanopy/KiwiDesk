@@ -182,7 +182,10 @@ final class LookPickerController: NSObject {
                     max(screen.frame.width, screen.frame.height)
                         * screen.backingScaleFactor
                 ),
-                seat: LookCaptionSeat(Self.geometry(on: screen)),
+                seat: LookCaptionSeat(
+                    Self.geometry(on: screen),
+                    hasButton: false
+                ),
                 pick: { [core] in core.wallpaperName($0, on: screen) }
             ),
             grounds: grounds(on: screen)

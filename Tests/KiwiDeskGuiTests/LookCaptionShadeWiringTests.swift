@@ -322,7 +322,8 @@ struct LookCaptionShadeWiringTests {
         for (file, needle) in [
             (
                 "LookPickerController.swift",
-                "seat:LookCaptionSeat(Self.geometry(on:screen))"
+                "seat:LookCaptionSeat(Self.geometry(on:screen),"
+                    + "hasButton:false)"
             ),
             (
                 "LookPickerController+Cards.swift",

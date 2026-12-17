@@ -149,9 +149,11 @@ struct LookCaptionSeat: Equatable, Sendable {
     let line: CGRect
     let hint: CGRect
     /// The button under them and its line; empty where the card has none.
+    /// A rare failure runs wider, over the shade but unmeasured: room for
+    /// it would darken the area behind every card.
     let button: CGRect
 
-    init(_ geometry: LookPickerGeometry, for entry: LookPickerEntry? = nil) {
+    init(_ geometry: LookPickerGeometry, hasButton: Bool) {
         screen = geometry.screen
         func row(_ width: CGFloat, _ top: CGFloat, _ height: CGFloat)
             -> CGRect
@@ -171,10 +173,9 @@ struct LookCaptionSeat: Equatable, Sendable {
         )
         line = row(Self.lineWidth, name.maxY, 26)
         hint = row(Self.hintWidth, line.maxY, 32)
-        let depth =
-            entry?.ownWallpaper == nil ? 0 : LookPickerWallpaperButton.depth
-        button = row(Self.hintWidth, hint.maxY, depth)
-        text = name.union(line).union(hint).union(button)
+        typealias Button = LookPickerWallpaperButton
+        button = row(Self.hintWidth, hint.maxY, hasButton ? Button.depth : 0)
+        text = [line, hint, button].reduce(name) { $0.union($1) }
     }
 
     /// Some twenty letters of a name; a longer one ends in the fade.

@@ -27,21 +27,6 @@ extension KiwiCore {
         return (copy, read.outcomes)
     }
 
-    /// Saves a copy of shipped look `look` carrying its own drawn
-    /// background, one per screen shape; nil where it draws none or
-    /// the task was cancelled. `lookWithOwnWallpaper` asks for a copy
-    /// that is there first.
-    func copyLookWithOwnWallpaper(
-        _ look: ShelfLook
-    ) async throws -> ShelfLook? {
-        guard let drawing = await drawing(ofShipped: look) else { return nil }
-        guard !Task.isCancelled else {
-            trashUnnamedWallpapers(drawing.names)
-            return nil
-        }
-        return try copyLook(look, carrying: drawing)
-    }
-
     /// Saves the copy under the next free name and wears it where the
     /// live settings wear `look` itself. A refused save trashes the
     /// picture no look names.

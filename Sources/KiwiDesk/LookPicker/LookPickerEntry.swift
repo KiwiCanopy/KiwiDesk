@@ -35,7 +35,7 @@ struct LookPickerEntry: Identifiable, Equatable {
         current: ShelfLook?,
         bundled: [ShelfLook],
         saved: [ShelfLook],
-        copies: OwnWallpaperCopies = OwnWallpaperCopies(),
+        copies: OwnWallpaperCopies,
         awaitsSync: (LookWallpaper) -> Bool
     ) -> [LookPickerEntry] {
         let head = current.map { [LookPickerEntry(look: $0, kind: .current)] }

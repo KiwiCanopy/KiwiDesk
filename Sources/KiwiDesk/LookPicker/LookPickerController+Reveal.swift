@@ -41,7 +41,7 @@ extension LookPickerController {
     func wearWithWallpaper(_ entry: LookPickerEntry) {
         ownWallpaper?.cancel()
         ownWallpaper = Task { @MainActor [weak self, core] in
-            var failure = LooksShelf.drawingFailure
+            var failure = LookFailures.drawing
             do {
                 if let copy = try await core.lookWithOwnWallpaper(entry.look) {
                     guard !Task.isCancelled else { return }
@@ -49,7 +49,7 @@ extension LookPickerController {
                     return
                 }
             } catch {
-                failure = LooksShelf.copyFailure(error)
+                failure = LookFailures.copy(error)
             }
             guard !Task.isCancelled, let self else { return }
             model?.failDrawing(failure)

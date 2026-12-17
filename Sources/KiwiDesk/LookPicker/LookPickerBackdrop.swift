@@ -119,7 +119,10 @@ struct LookPickerBackdropLayer: View {
             if let shade {
                 LookCaptionShadeView(
                     shade: shade,
-                    seat: LookCaptionSeat(geometry, for: entry)
+                    seat: LookCaptionSeat(
+                        geometry,
+                        hasButton: entry?.ownWallpaper != nil
+                    )
                 )
             }
         }

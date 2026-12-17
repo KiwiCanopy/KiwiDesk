@@ -59,7 +59,7 @@ struct LookPickerLineTests {
                 )
             )
             let height = caption.fittingSize.height
-            let seat = LookCaptionSeat(geometry).text.height
+            let seat = LookCaptionSeat(geometry, hasButton: false).text.height
             #expect(height > seat * 0.7 && height <= seat, "\(screen)")
         }
     }
@@ -101,7 +101,8 @@ struct LookPickerLineTests {
             LookPickerGeometry(
                 screen: CGSize(width: 1024, height: 665),
                 menuBar: 24
-            )
+            ),
+            hasButton: false
         )
         for language in LocalizationManager.shared.available {
             LocalizationManager.shared.select(language)

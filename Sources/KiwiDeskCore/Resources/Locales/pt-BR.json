@@ -1673,7 +1673,7 @@
   "look_picker.hint.naming": "↩ Renomear · Esc Manter nome",
   "look_picker.hint.worn": "← → Explorar · Esc Fechar",
   "look_picker.keeps_wallpaper": "Mantém sua imagem de fundo · %1$@",
-  "look_picker.own_saves": "Salva como %1$@",
+  "look_picker.own_saves": "Salva o look como %1$@",
   "look_picker.own_wears": "Aplica %1$@",
   "look_picker.panel.ax_label": "Seletor de looks",
   "look_picker.quick_name": "%1$@ · %2$@",

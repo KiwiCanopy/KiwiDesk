@@ -20,7 +20,7 @@ public struct OwnWallpaperCopies: Sendable {
 
     public init() {}
 
-    /// The answer for shipped `look`; nil for any other look.
+    /// The answer for `look`, by name: ask only for a shipped look.
     public subscript(look: ShelfLook) -> OwnWallpaperCopy? {
         answers[look.name]
     }
@@ -116,11 +116,23 @@ extension KiwiCore {
     public func lookWithOwnWallpaper(
         _ look: ShelfLook
     ) async throws -> (look: ShelfLook, isNew: Bool)? {
+        if let copy = ownWallpaperCopy(of: look) { return (copy, false) }
+        guard let drawing = await drawing(ofShipped: look) else { return nil }
+        // Settings and the picker may draw one look at the same time.
+        let copy = ownWallpaperCopy(of: look)
+        guard copy == nil, !Task.isCancelled else {
+            trashUnnamedWallpapers(drawing.names)
+            return Task.isCancelled ? nil : copy.map { ($0, false) }
+        }
+        return (try copyLook(look, carrying: drawing), true)
+    }
+
+    private func ownWallpaperCopy(of look: ShelfLook) -> ShelfLook? {
         let copies = ownWallpaperCopies(
             among: userLooks,
             worn: wornLibraryLook
         )
-        if case .wears(let copy)? = copies[look] { return (copy, false) }
-        return try await copyLookWithOwnWallpaper(look).map { ($0, true) }
+        guard case .wears(let copy)? = copies[look] else { return nil }
+        return copy
     }
 }

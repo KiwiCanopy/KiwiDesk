@@ -147,7 +147,7 @@ struct LookDrawingConnectTests {
         await desk.report()
         desk.core.state.workspaces.removeDisplay(tall)
         await desk.report()
-        _ = try await desk.core.copyLookWithOwnWallpaper(desk.glass)
+        _ = try await desk.core.lookWithOwnWallpaper(desk.glass)?.look
         desk.sets = []
         desk.draws = []
         desk.connect(Fixture.tall)
