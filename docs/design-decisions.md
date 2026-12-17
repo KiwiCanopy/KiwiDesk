@@ -24090,8 +24090,8 @@ windows said what a look was like.
 - **Shipped looks** each draw a pattern in code (`LookPattern`),
   made from the look's name or what it refers to
   (`LookDescriptions`): folded glass for Glass, a glowing kiwi slice
-  rising behind the bar for Kiwi 11, pale layered discs for KiwiOS 09, a
-  screen halved into panes for Tiler, floating capsules for Pill, a
+  rising behind the bar for Kiwi 11, a winking kiwi for
+  KiwiOS 09, a screen halved into panes for Tiler, floating capsules for Pill, a
   branch in blossom for Sakura.
 - **Every other look** draws one light in its focus colour from the
   top left and a weaker one at the lower right, unless it carries a
@@ -24134,6 +24134,11 @@ caption, so this look alone has a darker shade there, in its own deep
 blue, and a saved look wearing the drawing as its wallpaper has it too
 (`RisingKiwiTests`).
 
+**KiwiOS 09's slice is a smiling oval, flat in two pale blues** that
+swap on a slanted line (owner, 2026-12-18). Its size and half-axes are
+one value, `WinkingKiwi.shape`, and everything in it follows, since the
+owner may want it round and larger later: 1 for all three.
+
 **KiwiOS 09 is light, the others dark to middling.** #3494 kept a
 light shelf's ground dark so the light bar stands out. That still
 holds for a saved look, whose ground is computed; KiwiOS 09's is
@@ -24156,7 +24161,7 @@ weaker light.
 **In the look picker the pattern or wallpaper fills the screen and the
 card stays plain** (owner, 2026-12-15): it draws the light alone, on
 a light ground where what stands behind it is light: KiwiOS 09's
-pattern, without its discs, or a light wallpaper (#3925). Drawn in both, the card's copy
+pattern, without its kiwi, or a light wallpaper (#3925). Drawn in both, the card's copy
 repeats the one around it and competes with the windows the card is
 there to show; and the card shows the desk ↩ gives, which a shipped
 look leaves on the user's own wallpaper.

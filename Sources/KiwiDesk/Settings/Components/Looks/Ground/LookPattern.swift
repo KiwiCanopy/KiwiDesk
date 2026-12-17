@@ -42,7 +42,7 @@ enum LookPattern: String, CaseIterable {
     /// The pattern's own ground with nothing drawn on it.
     func quiet(_ inks: LookGroundInks) -> String {
         switch self {
-        case .kiwiOS09: inks.day
+        case .kiwiOS09: WinkingKiwi.quiet(inks)
         case .sakura: inks.duskHex(0.28)
         case .kiwi11: RisingKiwi.quiet(inks)
         case .glass: inks.coolHex(0.16)
