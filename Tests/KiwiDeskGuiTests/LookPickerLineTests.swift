@@ -136,4 +136,22 @@ struct LookPickerLineTests {
             }
         }
     }
+
+    @Test("the inks are the caption's own")
+    func inksAreTheThemes() throws {
+        for (color, luminance) in [
+            (SettingsTheme.lookGround, LookCaptionShade.darkInk),
+            (SettingsTheme.plateInk, LookCaptionShade.lightInk),
+        ] {
+            let rgb = try #require(NSColor(color).usingColorSpace(.sRGB))
+            let own = LookCaptionShade.luminance(
+                SIMD3(
+                    Float(rgb.redComponent),
+                    Float(rgb.greenComponent),
+                    Float(rgb.blueComponent)
+                )
+            )
+            #expect(abs(own - luminance) < 0.001)
+        }
+    }
 }

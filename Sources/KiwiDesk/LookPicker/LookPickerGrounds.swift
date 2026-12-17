@@ -24,13 +24,10 @@ final class LookPickerGrounds: ObservableObject {
     private struct Key: Equatable {
         let inks: LookGroundInks
         let pattern: LookPattern?
-        /// Whether the shade reaches under the button (`LookCaptionSeat`).
-        let hasButton: Bool
 
         init(_ entry: LookPickerEntry, _ settings: TilingSettings) {
             inks = LookGroundInks(entry.painted(over: settings))
             pattern = entry.pattern
-            hasButton = entry.ownWallpaper != nil
         }
     }
 
