@@ -48,6 +48,14 @@ struct OwnWallpaperWearTests {
         #expect(desk.core.wornLibraryLook?.name == "Pill")
         #expect(desk.core.wearsOwnWallpaper(pill))
         #expect(!desk.core.wearsOwnWallpaper(desk.glass))
+        // Pill styling under another look's drawing is not its own.
+        let glassDrawing = try #require(
+            await desk.core.lookWithOwnWallpaper(desk.glass)
+        ).wallpaper
+        desk.core.tiler.settings.lookWallpaper = glassDrawing
+        #expect(desk.core.wears(pill, in: desk.core.tiler.settings))
+        #expect(!desk.core.wearsOwnWallpaper(pill))
+        desk.core.tiler.settings.lookWallpaper = drawing
         // Plain Pill by ↩ leaves the picture on screen, but it is no
         // longer Pill's own as recorded.
         desk.glass.pick(into: &desk.core.tiler.settings)
