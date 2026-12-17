@@ -384,7 +384,7 @@ that cannot reach the new path, a 404 that leaves the language
 out of its list. Find them mechanically:
 
 ```bash
-grep -rn '"ja"\|/ja/\|ja_JP\|(de|ja)' site/src
+grep -rn '"ja"\|/ja/\|ja_JP' site/src
 ```
 
 Every hit is a decision to extend. The shapes to expect:
