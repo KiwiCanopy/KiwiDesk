@@ -48,6 +48,11 @@ struct JumpActWiringTests {
                 "NSEvent.pressedMouseButtons==0,!Self.clickedJustNow,"
             )
         )
+        #expect(
+            act.contains(
+                "core.jumpActRefusal(.quit,on:$0.target)==.notOpen"
+            )
+        )
         // What was let go meanwhile is read afresh.
         #expect(
             delegate.contains("noteModifiers(NSEvent.modifierFlags)")

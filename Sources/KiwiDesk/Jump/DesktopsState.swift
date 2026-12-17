@@ -81,6 +81,25 @@ struct DesktopsState: Equatable {
         return desktop.spaces[place.line]
     }
 
+    /// Where `space` is now on the Desktop `place` names, else that
+    /// place's own line: a Space gone above it moved it up (#3951).
+    func place(
+        of space: SpaceID?,
+        near place: DesktopsPlace
+    ) -> DesktopsPlace? {
+        guard let desktop = desktop(place) else { return nil }
+        guard
+            let line = desktop.spaces.firstIndex(where: {
+                $0.space == space
+            })
+        else { return place }
+        return DesktopsPlace(
+            screen: place.screen,
+            desktop: place.desktop,
+            line: line
+        )
+    }
+
     var selectedLine: DesktopOverview.SpaceLine? { place.flatMap(line) }
 
     /// Whether `window` matches what is typed; everything does while

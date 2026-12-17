@@ -60,7 +60,12 @@ extension JumpPanelController {
     func takesKeysBack() -> Bool {
         guard isOpen, let panel, let model = currentModel,
             NSEvent.pressedMouseButtons == 0, !Self.clickedJustNow,
-            model.acts.takesKeys(at: DesktopsLanding.uptime())
+            model.acts.takesKeys(
+                at: DesktopsLanding.uptime(),
+                ended: {
+                    core.jumpActRefusal(.quit, on: $0.target) == .notOpen
+                }
+            )
         else { return false }
         jumpLog.log("KiwiDesk: jump takes the keys back")
         handBack.present(panel) { [weak self] in self?.isOpen == true }

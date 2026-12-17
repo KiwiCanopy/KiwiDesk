@@ -18713,8 +18713,8 @@ they are the Mac's own chords, and a quit is never a pick.
   still does, and Esc closes everywhere. A quitting or hiding front
   app hands macOS's keyboard to the next app at once (measured
   within 30 ms on macOS 27.3), so KiwiHub takes it back, at most
-  twice a press, while the press is under way and for half a second
-  after it lands. A click elsewhere still closes it.
+  twice a press, while the press is under way, for half a second
+  after it lands, and when an app slow to quit at last goes. A click elsewhere still closes it.
 - **KiwiDesk never forces a quit.** An app asking about unsaved
   work cannot be told from a slow one, so after about two seconds
   the row says "Hasn't quit yet" (every row of that app) or

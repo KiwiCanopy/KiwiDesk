@@ -45,32 +45,45 @@ struct JumpActs: Equatable {
 
     private var lastLanding: TimeInterval?
 
-    /// How often the last press has taken the keyboard back: macOS's
-    /// next app and KiwiDesk's own focus each cost it once, and a
-    /// third loss is the user going elsewhere.
+    /// How often a lost keyboard may still be taken back, two a
+    /// press: macOS's next app and KiwiDesk's own focus each cost it
+    /// once, and a further loss is the user going elsewhere.
     private var keyTakes = 0
-    var tookKeys: Bool { keyTakes > 0 }
+    private(set) var tookKeys = false
 
     /// Whether a keyboard lost now is a press's doing, to be taken
-    /// back; each yes spends one of the press's two.
-    mutating func takesKeys(at now: TimeInterval) -> Bool {
-        let landed = lastLanding.map { now - $0 < Self.afterbeat }
-        guard !pending.isEmpty || landed == true, keyTakes < 2
+    /// back; each yes spends one. `ended` tells a slow quit's process
+    /// is gone, which costs the keys before the watch files it.
+    mutating func takesKeys(
+        at now: TimeInterval,
+        ended: (Press) -> Bool
+    ) -> Bool {
+        guard keyTakes > 0,
+            isUnderWay(at: now)
+                || stuck.contains(where: { $0.act == .quit && ended($0) })
         else { return false }
-        keyTakes += 1
+        keyTakes -= 1
+        tookKeys = true
         return true
+    }
+
+    private func isUnderWay(at now: TimeInterval) -> Bool {
+        !pending.isEmpty
+            || lastLanding.map { now - $0 < Self.afterbeat } ?? false
     }
 
     var isIdle: Bool { pending.isEmpty && stuck.isEmpty && !owesRead }
 
     mutating func ask(_ press: Press) {
         var press = press
+        // Presses under way together each bring their own two.
+        let asked = press.deadline - Self.patience
+        keyTakes = (isUnderWay(at: asked) ? keyTakes : 0) + 2
         if let before = stuck.first(where: press.isSame) {
             press.times = before.times + 1
         }
         pending.removeAll(where: press.isSame)
         pending.append(press)
-        keyTakes = 0
     }
 
     mutating func drop(_ act: JumpAct, _ target: JumpActTarget) {

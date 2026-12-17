@@ -198,12 +198,15 @@ extension JumpModel {
         else { return }
         let overview = loadDesktops()
         var fresh = state(of: overview)
-        if let place = old.place, let line = fresh.line(place) {
-            let drawn = old.ordered(place).map(\.id)
+        if let was = old.place, let held = old.line(was),
+            let place = fresh.place(of: held.space, near: was),
+            let line = fresh.line(place)
+        {
+            let drawn = old.ordered(was).map(\.id)
             // A Space that went lets the next line slide into its
             // place, whose windows ⌘W must not reach unasked.
             if old.window != nil, !line.windows.isEmpty,
-                line.space == old.line(place)?.space,
+                line.space == held.space,
                 let at = JumpList.settled(
                     old.windowIndex,
                     from: drawn,

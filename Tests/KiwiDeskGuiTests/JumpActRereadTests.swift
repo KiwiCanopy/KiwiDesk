@@ -89,6 +89,27 @@ struct JumpActRereadTests {
         #expect(model.desktops?.place != nil)
     }
 
+    @Test("a Space that moved up a line stays selected")
+    func movedLine() throws {
+        let box = Box()
+        box.overview = Self.overview(["1", "2", "3"])
+        let model = model(box)
+        model.setScope(.desktops)
+        let first = try #require(model.desktops?.place)
+        model.desktops?.select(
+            window: WindowID(20),
+            in: DesktopsPlace(
+                screen: first.screen,
+                desktop: first.desktop,
+                line: 1
+            )
+        )
+        box.overview = Self.overview(["2", "3"])
+        model.refreshDesktops()
+        #expect(model.desktops?.window == WindowID(20))
+        #expect(model.desktops?.selectedLine?.space == "2")
+    }
+
     private static func overview(_ spaces: [String]) -> DesktopOverview {
         DesktopOverview(
             screens: [

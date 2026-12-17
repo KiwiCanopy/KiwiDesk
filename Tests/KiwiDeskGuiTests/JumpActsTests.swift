@@ -105,7 +105,30 @@ struct JumpActsTests {
         #expect(takes(&acts, [1]) == [true])
     }
 
+    /// Quitting one app after another is what the panel stays for.
+    @Test("presses under way together each bring their own two")
+    func takesPerPress() {
+        var acts = JumpActs()
+        acts.ask(press(.quit))
+        acts.ask(press(.quit, .window(WindowID(2), pid: 20)))
+        #expect(
+            takes(&acts, [1, 1, 1, 1, 1])
+                == [true, true, true, true, false]
+        )
+    }
+
+    @Test("a slow quit takes the keyboard back as it ends")
+    func slowQuit() {
+        var acts = JumpActs()
+        acts.ask(press(.quit))
+        _ = acts.settle(at: 2) { _ in false }
+        // Still there: the user left for its question.
+        #expect(takes(&acts, [3]) == [false])
+        let taken = acts.takesKeys(at: 3) { _ in true }
+        #expect(taken)
+    }
+
     private func takes(_ acts: inout JumpActs, _ times: [Double]) -> [Bool] {
-        times.map { acts.takesKeys(at: $0) }
+        times.map { acts.takesKeys(at: $0, ended: { _ in false }) }
     }
 }
