@@ -163,7 +163,7 @@ struct LookWallpaperNumberTests {
     @Test("the live profile's setup is asked first")
     func liveProfileFirst() throws {
         let desk = try Desk()
-        try desk.save("Early", "B", "A", "C")
+        try desk.save("Early", "B", "X", "Y")
         try desk.save("Work", "A", "B", "C")
         desk.connect(["A", "B", "C"])
         try desk.core.loadProfile(named: "Work")
