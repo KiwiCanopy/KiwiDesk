@@ -52,7 +52,7 @@ extension JumpModel {
         appRefusal = block
         let spoken = JumpAppText.refusedSpoken(name, block)
         guard let row else {
-            onRefuse(spoken)
+            noteRefusal(spoken)
             return
         }
         refuse(row, spoken: spoken)

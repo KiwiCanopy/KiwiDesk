@@ -25,6 +25,7 @@ struct JumpFooterReleaseTests {
             lastAppCombo: opener
         )
         footer.release = JumpRelease(opener)
+        footer.hyperHeld = footer.release?.hyper == true
         return footer
     }
 
@@ -57,12 +58,19 @@ struct JumpFooterReleaseTests {
         #expect(held.openerLit([]) && held.tabStep([]) == nil)
         #expect(held.openerHint([]) == "✦⇥ Next app")
         #expect(held.openerHint(.shift) == "✦⇧⇥ Previous app")
-        var up = held
-        up.release = nil
+        // Once KiwiHub stays open Hyper's keys still answer (#3964).
+        var stays = held
+        stays.release = nil
+        #expect(stays.openerLit([]) && stays.tabStep([]) == nil)
+        var up = stays
+        up.hyperHeld = false
         #expect(!up.openerLit([]) && up.tabStep([]) == true)
         #expect(up.openerHint(.shift) == "✦⇥ Next app")
         // Another key of Hyper's leaves ⇥ to the sides.
         #expect(footer("hyper+j").tabStep([]) == true)
+        var other = footer("option+tab")
+        other.hyperHeld = true
+        #expect(other.tabStep([]) == true)
     }
 
     @Test("a Hyper opener's back chord is read while Hyper is held")

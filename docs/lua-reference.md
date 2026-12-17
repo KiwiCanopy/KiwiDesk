@@ -8752,8 +8752,8 @@ from a step of `kiwihub.show_last_app`, counts for nothing until
 you let it go: **Return** under the **⌥** of **⌥⇥** jumps.
 
 :::unreleased
-After `kiwihub.show_last_app`, letting go of that modifier switches
-to the selected window.
+Letting go of the shortcut that ran `kiwihub.show_last_app`
+[switches](#kiwihubshow_last_app).
 :::
 
 The `"view"` side is the **view picker**, up to three lines in one
@@ -8937,12 +8937,17 @@ Over the CLI it is `kiwidesk kiwihub.show_last_app`.
 
 :::unreleased
 Letting go of the shortcut's modifiers switches to the selected
-window, as **⌘⇥** does; with several, once the last one is let go. A
-quick press switches without showing KiwiHub. KiwiHub stays open,
-and **Return** switches, after **⌘Q**, **⌘H**, **⌘W**, a switch to
-another side or a click that picks nothing, where the call holds no
-modifier (a bare key, a key sequence, the CLI), and where KiwiHub
-was already open.
+window, as macOS's **⌘⇥** does; with several, once the last one is
+let go. With nothing selected it closes KiwiHub. A quick press
+switches without showing KiwiHub.
+
+KiwiHub stays open, and **Return** switches:
+
+- after **⌘Q**, **⌘H**, **⌘W**, a refused pick, a switch to another
+  side or a click that picks no window;
+- where the call holds no modifier (a bare key, a modifier tap, a key
+  sequence, the CLI);
+- where KiwiHub was already open.
 :::
 
 ```lua

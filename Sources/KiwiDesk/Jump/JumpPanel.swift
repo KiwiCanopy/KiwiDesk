@@ -15,6 +15,9 @@ final class JumpPanel: NSPanel {
     var onModifiers: (NSEvent.ModifierFlags) -> Void = { _ in }
     /// A mouse button went down on the panel.
     var onMouseDown: () -> Void = {}
+    /// Whether a let-go is about to pick (#3964): what is typed
+    /// meanwhile was meant for the window it goes to.
+    var settling: () -> Bool = { false }
     /// The scope the keys are read for (#2229).
     var scope: () -> JumpScope = { .windows }
     /// Whether the field names a profile, so only ↩, Esc and ⇥
@@ -101,7 +104,9 @@ final class JumpPanel: NSPanel {
         case .flagsChanged:
             onModifiers(event.modifierFlags)
         case .keyDown:
-            if !composing, let key = key(for: event) {
+            let key = composing ? nil : key(for: event)
+            if settling(), key != .side(-1) { return }
+            if let key {
                 onKey(key, event.isARepeat)
                 return
             }

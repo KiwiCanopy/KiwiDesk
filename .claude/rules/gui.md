@@ -2564,8 +2564,9 @@ doors refuse through, never a combination of reads beside it
 ## The app strip's back key follows its opener (#3135)
 
 **The Windows side's back key is derived from the last-app opener's
-live binding through the one `JumpKey.back(of:)` — the opener's
-chord with ⇧ — and passed at both of `JumpPanel`'s key doors,
+live binding, or the chord that opened KiwiHub, through the one
+`JumpKey.back(of:hyperHeld:)` — the opener's chord with ⇧, a ✦
+opener's only while Hyper is held — and passed at both of `JumpPanel`'s key doors,
 never a chord spelled in `JumpKey` and never a binding row of its
 own** (owner, 2026-11-09; `JumpStripTests`, `JumpStripModelTests` ▸
 `stripWiring`). It is matched ahead of ⇥ and the Lua alternatives,
@@ -2619,13 +2620,18 @@ opener door or a new pick reader joins
 `JumpStaleModifierTests` ▸ `wiring`.
 
 **Letting go of the last-app shortcut picks through
-`JumpModel.noteRelease` alone, on the keys of `firingCombo`, and
-every step that changes something without closing KiwiHub calls
-`JumpModel.stayOpen`** (#3964, `JumpReleaseTests` ▸ `staysOpen`).
-Read the keys again wherever a release can go unheard: as the panel
-becomes key and as it draws (`JumpReleasePanelTests`). Hyper has no
-event flag, so take its release from `onHyperLetGo`, never from the
-end of its hold (`LetGoHooksTests`).
+`JumpModel.noteRelease` and `landRelease` alone, on the keys of
+`firingCombo`** (#3964). A step that leaves KiwiHub open and does
+more than move the selection or step the strip by key keeps it open:
+answer `JumpKey.keepsOpen` for a key, say a refusal through
+`noteRefusal`, and call `stayOpen` from any other door; a move never
+does (`JumpReleaseTests` ▸ `staysOpen`, `movesKeepWaiting`). Read the
+keys again wherever a release can go unheard: as the panel becomes
+key and as it draws (`JumpReleasePanelTests`). Hyper has no event
+flag, so take its release from `HyperPhase.letGo`, never from the end
+of its hold (`LetGoHooksTests`). The argument is
+`docs/design-decisions.md` ▸ *Letting go of the last-app shortcut
+switches*.
 
 ## A KiwiHub footer hint lights from the key map (#3667)
 
@@ -2636,7 +2642,7 @@ through `JumpPick`, the opener through `JumpKey.isOpener` and
 `isBack` — never a modifier test beside them; a bare key lights
 only as ↩'s pick. **A hint reads the set its key's press reads
 in `JumpPanel.key(for:)`** (#3677): the latched `modifiers` where
-the key is in `JumpKey.picks` or is a built-in ← →, the footer's
+the key is in `JumpKey.picks`, is Esc or is a built-in ← →, the footer's
 `now`, ⌃ counted, otherwise; both sets come from one
 `noteModifiers` call, and every footer mount passes both
 (`JumpFooterReadingTests` ▸ `readsAsThePanel`, `mountsPassBoth`).

@@ -954,7 +954,7 @@
   "jump.footer.quick_move_here": "%1$@ 빠르게 여기로 옮기기",
   "jump.footer.quick_swap_here": "%1$@ 빠르게 여기와 교체",
   "jump.footer.quit": "%1$@ 종료",
-  "jump.footer.release": "%1$@ 놓아서 전환",
+  "jump.footer.release": "%1$@ 놓으면 전환",
   "jump.footer.scope": "%1$@ %2$@",
   "jump.footer.show": "%1$@ 보기",
   "jump.footer.swap_here": "%1$@ 여기와 교체",

@@ -15,10 +15,10 @@ struct JumpReleasePanelTests {
     /// The controller with its turns, its draw delay and the keys
     /// down now in hand.
     @MainActor
-    private final class Rig {
+    final class Rig {
         let controller: JumpPanelController
         var turns: [@MainActor () -> Void] = []
-        var draws: [@MainActor () -> Void] = []
+        var waits: [(TimeInterval, @MainActor () -> Void)] = []
         var held: NSEvent.ModifierFlags = .option
         var picks: [JumpPick] = []
 
@@ -48,7 +48,7 @@ struct JumpReleasePanelTests {
             controller = JumpPanelController(core: core)
             controller.reduceMotion = { true }
             controller.heldFlags = { [unowned self] in held }
-            controller.afterDrawDelay = { [unowned self] in draws.append($0) }
+            controller.after = { [unowned self] in waits.append(($0, $1)) }
             controller.handBack.isAppActive = { false }
             controller.handBack.nextTurn = { [unowned self] in
                 turns.append($0)
@@ -75,11 +75,16 @@ struct JumpReleasePanelTests {
             work.forEach { $0() }
         }
 
-        func draw() {
-            let work = draws
-            draws = []
-            work.forEach { $0() }
+        private func pass(_ delay: TimeInterval) {
+            let due = waits.filter { $0.0 == delay }
+            waits.removeAll { $0.0 == delay }
+            due.forEach { $0.1() }
         }
+
+        /// The draw delay passes.
+        func draw() { pass(JumpPanelController.drawDelay) }
+        /// The beat after a let-go passes.
+        func settle() { pass(JumpPanelController.settleDelay) }
 
         func becomeKey() {
             controller.windowDidBecomeKey(
@@ -92,7 +97,7 @@ struct JumpReleasePanelTests {
         func end() { controller.panel?.orderOut(nil) }
     }
 
-    private func flagsChanged(_ flags: NSEvent.ModifierFlags) -> NSEvent {
+    func flagsChanged(_ flags: NSEvent.ModifierFlags) -> NSEvent {
         NSEvent.keyEvent(
             with: .flagsChanged,
             location: .zero,
@@ -107,6 +112,21 @@ struct JumpReleasePanelTests {
         )!
     }
 
+    func key(_ code: UInt16, _ characters: String) -> NSEvent {
+        NSEvent.keyEvent(
+            with: .keyDown,
+            location: .zero,
+            modifierFlags: [],
+            timestamp: 0,
+            windowNumber: 0,
+            context: nil,
+            characters: characters,
+            charactersIgnoringModifiers: characters,
+            isARepeat: false,
+            keyCode: code
+        )!
+    }
+
     @Test("a key let go before the panel had the keyboard still picks")
     func quickPress() {
         let rig = Rig()
@@ -115,6 +135,8 @@ struct JumpReleasePanelTests {
         rig.turn()
         rig.held = []
         rig.becomeKey()
+        #expect(rig.picks.isEmpty)
+        rig.settle()
         #expect(rig.picks == [.jump])
         // Never drawn, the late draw included.
         #expect(rig.alpha == PanelPresence.holdAlpha)
@@ -136,6 +158,7 @@ struct JumpReleasePanelTests {
         #expect(rig.alpha == 1 && rig.controller.presence.drawn)
         #expect(rig.picks.isEmpty)
         rig.controller.panel?.sendEvent(flagsChanged([]))
+        rig.settle()
         #expect(rig.picks == [.jump])
     }
 
@@ -148,7 +171,11 @@ struct JumpReleasePanelTests {
         rig.turn()
         rig.held = []
         rig.draw()
+        // Undrawn while the beat runs, whichever work comes first.
+        #expect(rig.alpha == PanelPresence.holdAlpha)
+        rig.settle()
         #expect(rig.picks == [.jump])
+        #expect(rig.alpha == PanelPresence.holdAlpha)
     }
 
     @Test("a second press before the panel is up steps, not reopens")
@@ -163,20 +190,59 @@ struct JumpReleasePanelTests {
         #expect(first.list.tile != tile)
     }
 
-    @Test("Hyper's own let-go picks")
-    func hyper() {
+    /// Nobody can aim at a panel they cannot see.
+    @Test("undrawn it lets clicks through, drawn it takes them")
+    func clicksWhileUndrawn() {
         let rig = Rig()
         defer { rig.end() }
-        rig.held = []
-        rig.controller.core.keys.hyperHold.isHeld = true
-        rig.press("hyper+tab")
+        rig.press("option+tab")
+        #expect(rig.controller.panel?.ignoresMouseEvents == true)
         rig.turn()
-        rig.becomeKey()
         rig.draw()
-        #expect(rig.picks.isEmpty && rig.alpha == 1)
-        rig.controller.core.keys.hyperHold.isHeld = false
-        rig.controller.checkRelease()
-        #expect(rig.picks == [.jump])
+        #expect(rig.controller.panel?.ignoresMouseEvents == false)
+        rig.controller.close()
+        rig.press("option+tab")
+        rig.controller.close()
+        rig.controller.show()
+        #expect(rig.controller.panel?.ignoresMouseEvents == false)
+    }
+
+    @Test("a close before the panel is up keeps it down")
+    func closedWhileArriving() {
+        let rig = Rig()
+        defer { rig.end() }
+        rig.controller.show()
+        rig.controller.toggle(.windows)
+        rig.turn()
+        #expect(!rig.controller.isOpen)
+    }
+
+    /// Bound twice, the chord that was pressed is the one named.
+    @Test("the footer and the back key read the chord pressed")
+    func pressedChord() {
+        let rig = Rig()
+        defer { rig.end() }
+        rig.press("ctrl+option+y")
+        let combo = KeyCombo.parse("ctrl+option+y")
+        #expect(rig.controller.currentModel?.lastAppCombo == combo)
+        #expect(rig.controller.panel?.back() == JumpKey.back(of: combo))
+    }
+
+    /// The chord reaches the panel only if the command runs its hook
+    /// inside the press.
+    @Test("the command opens it with the chord that ran it")
+    func throughTheCommand() {
+        let rig = Rig()
+        defer { rig.end() }
+        let core = rig.controller.core
+        core.uiBridge.onKiwihubShowLastApp = {
+            [weak controller = rig.controller]
+            in controller?.toggleLastApp()
+        }
+        core.keys.simulatingFire(of: KeyCombo.parse("option+tab")) {
+            _ = core.execute("kiwihub.show_last_app")
+        }
+        #expect(rig.controller.currentModel?.release?.keys == .option)
     }
 
     /// Nothing is held after F5, a key sequence or the CLI.
@@ -187,7 +253,7 @@ struct JumpReleasePanelTests {
             defer { rig.end() }
             rig.held = []
             rig.press(combo)
-            #expect(rig.alpha == 1 && rig.draws.isEmpty, "\(combo)")
+            #expect(rig.alpha == 1 && rig.waits.isEmpty, "\(combo)")
             rig.turn()
             rig.becomeKey()
             #expect(rig.picks.isEmpty && rig.controller.isOpen, "\(combo)")
@@ -203,6 +269,7 @@ struct JumpReleasePanelTests {
         rig.turn()
         rig.press("option+tab")
         rig.controller.panel?.sendEvent(flagsChanged([]))
+        rig.settle()
         #expect(rig.picks.isEmpty && rig.controller.isOpen)
     }
 
@@ -228,11 +295,12 @@ struct JumpReleasePanelTests {
         )
         panel.sendEvent(down)
         panel.sendEvent(flagsChanged([]))
+        rig.settle()
         #expect(rig.picks.isEmpty && rig.controller.isOpen)
     }
 
     /// The app's one line no behavior suite reaches.
-    @Test("Hyper's let-go reaches the panel")
+    @Test("Hyper's phases reach the panel")
     func wiring() throws {
         let app = try SourceScan.strippedSource(
             at: SourceScan.repoRoot(from: #filePath)
@@ -240,8 +308,8 @@ struct JumpReleasePanelTests {
         ).split(whereSeparator: \.isWhitespace).joined()
         #expect(
             app.contains(
-                "core.keys.onHyperLetGo={[weakjumpPanel]in"
-                    + "jumpPanel?.checkRelease()}"
+                "core.keys.onHyper={[weakjumpPanel]in"
+                    + "jumpPanel?.noteHyper($0)}"
             )
         )
     }

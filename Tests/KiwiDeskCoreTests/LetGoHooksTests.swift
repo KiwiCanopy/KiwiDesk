@@ -63,6 +63,9 @@ struct LetGoHooksTests {
         // A sequence's end key leaves nothing to let go of.
         keys.sequenceFire(ref: end)
         #expect(heard == [combo, nil])
+        // Nor does one fired while a chord's own callback runs.
+        keys.simulatingFire(of: combo) { keys.sequenceFire(ref: end) }
+        #expect(heard == [combo, nil, nil])
     }
 
     @Test("only the Hyper key's own release says it was let go")
@@ -83,16 +86,20 @@ struct LetGoHooksTests {
             kiwiHubSideRefs: []
         )
         keys.hyperEnabled = true
-        var heldAtLetGo: [Bool] = []
-        keys.onHyperLetGo = { heldAtLetGo.append(keys.hyperHold.isHeld) }
+        var heard: [HyperPhase] = []
+        keys.onHyper = { heard.append($0) }
         let f18 = HyperSourceKey.triggerKeyCode
         registrar.press(f18)
         registrar.release(hyperH.keyCode)
         let expire = try #require(watchdog)
         expire()
-        #expect(heldAtLetGo.isEmpty)
+        // The limit ends the hold with the key still down.
+        #expect(heard == [.held, .ended])
+        registrar.release(f18)
+        #expect(heard == [.held, .ended, .letGo])
+        heard = []
         registrar.press(f18)
         registrar.release(f18)
-        #expect(heldAtLetGo == [false])
+        #expect(heard == [.held, .ended, .letGo])
     }
 }

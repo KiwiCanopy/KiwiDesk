@@ -35,7 +35,6 @@ extension JumpModel {
     /// A held key acts once, or it would walk down the list quitting.
     func act(_ act: JumpAct, repeated: Bool) {
         guard !repeated else { return }
-        stayOpen()
         if scope == .desktops { endDesktopsRefusal() }
         guard let (target, app) = actTarget else { return onDeadKey() }
         if let block = actDoors.refusal(act, target) {
@@ -72,7 +71,7 @@ extension JumpModel {
         }
         appRefusal = nil
         acts.refusal = block
-        guard let row = row(of: target) else { return onRefuse(spoken) }
+        guard let row = row(of: target) else { return noteRefusal(spoken) }
         refuse(row, spoken: spoken)
     }
 

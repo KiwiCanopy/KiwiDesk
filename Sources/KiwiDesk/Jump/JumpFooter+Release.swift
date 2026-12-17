@@ -1,3 +1,4 @@
+import AppKit
 import KiwiDeskCore
 
 /// The Windows footer while letting go picks (#3964).
@@ -16,13 +17,11 @@ extension JumpFooter {
             : L("jump.footer.jump", "%1$@ Jump", "↩")
     }
 
-    /// Whether Hyper is down, as far as the panel is told: from the
-    /// opening until it is let go.
-    var hyperHeld: Bool { release?.hyper == true }
-
-    /// Whether ⇥ is the opener's own key now, so it steps no side.
-    var tabIsOpener: Bool {
-        hyperHeld && lastAppCombo?.keyCode == UInt32(JumpKey.tab)
+    /// Whether Tab under `held` presses the opener or its back form,
+    /// as under Hyper it may, so it steps no side.
+    func tabIsOpener(_ held: NSEvent.ModifierFlags) -> Bool {
+        scope == .windows && lastAppCombo?.keyCode == UInt32(JumpKey.tab)
+            && openerLit(held)
     }
 
     /// The back chord with the ✦ its opener holds.

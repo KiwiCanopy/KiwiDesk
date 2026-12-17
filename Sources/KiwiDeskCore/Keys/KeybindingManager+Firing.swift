@@ -5,12 +5,13 @@ import Foundation
 extension KeybindingManager {
     /// Runs `ref` inside a fire's scope (#184): the one place
     /// `isFiring` is raised for a press. The error a failing call
-    /// returns, nil for none.
-    func call(ref: Int32) -> LuaError? {
+    /// returns, nil for none. `combo` is the chord pressed, nil for
+    /// a sequence's end key.
+    func call(ref: Int32, combo: KeyCombo? = nil) -> LuaError? {
         guard let lua else { return nil }
-        let wasFiring = isFiring
-        isFiring = true
-        defer { isFiring = wasFiring }
+        let outer = (isFiring, firingCombo)
+        (isFiring, firingCombo) = (true, combo)
+        defer { (isFiring, firingCombo) = outer }
         if case .failure(let error) = lua.call(ref: ref) { return error }
         return nil
     }
@@ -22,14 +23,9 @@ extension KeybindingManager {
             of combo: KeyCombo? = nil,
             _ body: () -> Void
         ) {
-            let wasFiring = isFiring
-            let outer = firingCombo
-            isFiring = true
-            firingCombo = combo
-            defer {
-                isFiring = wasFiring
-                firingCombo = outer
-            }
+            let outer = (isFiring, firingCombo)
+            (isFiring, firingCombo) = (true, combo)
+            defer { (isFiring, firingCombo) = outer }
             body()
         }
     #endif

@@ -6,15 +6,35 @@ import KiwiDeskCore
 /// switches without showing it.
 extension JumpPanelController {
     static let drawDelay: TimeInterval = 0.15
+    /// How long a let-go waits for a press made before it: the keys
+    /// down now can run ahead of a hotkey still queued.
+    static let settleDelay: TimeInterval = 0.02
+
+    /// Open, or shown and waiting for its turn to come up: a second
+    /// press can beat that turn.
+    var isUp: Bool { isOpen || (arriving && !presence.leaving) }
+
+    func wireRelease(_ model: JumpModel, _ panel: JumpPanel) {
+        panel.onModifiers = { [weak self, weak model] in
+            model?.noteModifiers($0)
+            self?.checkRelease($0)
+        }
+        panel.onMouseDown = { [weak model] in model?.stayOpen() }
+        panel.settling = { [weak model] in model?.release?.letGo == true }
+    }
 
     /// Keeps `panel` unseen, then draws it where nothing was picked.
     func holdUndrawn(_ panel: JumpPanel, _ presence: PanelPresence) {
         presence.holdUndrawn(panel)
-        afterDrawDelay { [weak self, weak panel, presence] in
+        after(Self.drawDelay) { [weak self, weak panel, presence] in
             guard let self, let panel, self.presence === presence
             else { return }
             checkRelease()
-            presence.draw(panel)
+            // A let-go still settling draws only if it stays open.
+            guard currentModel?.release?.letGo == true else {
+                return presence.draw(panel)
+            }
+            after(Self.settleDelay) { presence.draw(panel) }
         }
     }
 
@@ -22,10 +42,20 @@ extension JumpPanelController {
     /// else what is down now, since a key let go before the panel had
     /// the keyboard sent it nothing.
     func checkRelease(_ flags: NSEvent.ModifierFlags? = nil) {
-        guard isOpen else { return }
-        currentModel?.noteRelease(
-            flags ?? heldFlags(),
-            hyperHeld: core.keys.hyperHold.isHeld
-        )
+        guard isOpen, let model = currentModel,
+            model.noteRelease(flags ?? heldFlags())
+        else { return }
+        after(Self.settleDelay) { [weak model] in model?.landRelease() }
+    }
+
+    /// Hyper's hold changed: the footer reads it, and the key coming
+    /// up may be the let-go. One before the panel is up is kept for
+    /// the check that follows.
+    func noteHyper(_ phase: HyperPhase) {
+        guard let model = currentModel else { return }
+        model.hold.hyperHeld = phase == .held
+        guard phase == .letGo else { return }
+        model.release?.hyperLetGo()
+        checkRelease()
     }
 }

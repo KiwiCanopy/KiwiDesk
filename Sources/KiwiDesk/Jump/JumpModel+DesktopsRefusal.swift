@@ -16,7 +16,7 @@ extension JumpModel {
     func refuseDesktops(_ text: String, swelling swell: DesktopsSwell?) {
         desktopsRefusal = text
         desktopsSwell = swell
-        onRefuse(text)
+        noteRefusal(text)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             [weak self] in
             if self?.desktopsSwell == swell { self?.desktopsSwell = nil }

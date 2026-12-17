@@ -18147,8 +18147,8 @@ in words, the other hints as keycaps, the side switch and Next app
 sharing one ⇥.
 
 *Amended (#3964, owner 2026-12-17):* while letting go of the
-shortcut switches, "Let go of ⌥ to switch" stands in ↩ Jump's
-place, naming the shortcut's own modifiers.
+shortcut switches, "Let go of ⌥ to switch" stands in the ↩ hint's
+place, on the ⌘ line too, naming the shortcut's own modifiers.
 :::
 
 **⌥ is Swap here, and ⇧ never means "there" (#2885, owner ruling
@@ -18644,6 +18644,12 @@ Input spike and picked early on a slipped key, it lost ⌥↩ Swap,
 and it was harder to follow with VoiceOver — and on the ruling's
 own line that a pick by recency is a deliberate press.
 
+:::unreleased
+*Superseded (#3964, owner 2026-12-17):* letting go of the last-app
+shortcut picks (▸ *Letting go of the last-app shortcut switches*).
+The strip's order stays as argued here.
+:::
+
 Narrowing to one app squares with #2103's "the switcher orders and
 never filters". That rule keeps a lens from hiding windows the user
 did not ask to hide: a filter the user did not set would make other
@@ -18714,25 +18720,29 @@ nothing, so the hold-and-release form stays ruled out.
 
 :::unreleased
 **Letting go of the last-app shortcut switches (#3964, owner ruling
-2026-12-17, reversing #3135's "hold-and-release was ruled out" and
-"nothing lands until ↩", and its "releasing ⌥ picks nothing").**
+2026-12-17, reversing #3135's ruling against hold-and-release).**
 [Rationale] The shortcut sits beside ⌘⇥, and everyone who presses it
 expects ⌘⇥'s ending: hold, step, let go. The line drawn in #3135
 still holds, since the order is on screen and a step moves a
 selection the user watches; only the key that confirms it changed.
 The rule belongs to `kiwihub.show_last_app`, not to a chord: the
 modifiers that count are those of the shortcut that ran it, so a
-rebound one needs nothing. Of several, the last one let go switches,
-because lifting three fingers is never one moment. A ⇧ held to step
-back is not one of them. KiwiDesk's own Hyper is no event flag, so
-its key's release is heard where the Hyper layer hears it, and the
-end of a hold by a layer change or its time limit is no let-go.
+rebound one needs nothing. The design review preferred ⌘⇥ alone, so
+that ⌥⇥ kept its search; it was refused because one action should
+end one way, and searching has "Show window switcher". Of several
+modifiers, the last one let go switches, because lifting three
+fingers is never one moment. A ⇧ held to step back is not one of
+them. KiwiDesk's own Hyper is no event flag, so its release is heard
+where the Hyper layer hears its key; a hold cut short by its 30 s
+limit is no let-go, the key being still down.
 
 A quick press switches without showing KiwiHub: the panel takes the
 keys at once, or the next letters typed would reach the app being
 left, and draws 150 ms later. The modifiers are often up before the
 panel has the keyboard, which then hears no release, so they are
-read again at that moment and once more as it draws.
+read again at that moment and once more as it draws. That reading
+can run ahead of a second press still queued, so the pick waits
+20 ms, in which a step counts and typing does not.
 
 KiwiHub stays open where there is nothing to hold (a bare key, a
 modifier tap, a key sequence, the CLI) and where it was open
@@ -18741,10 +18751,11 @@ changes nothing about how it ends. It also stays open from the
 moment the user does something in it that a let-go would undo or
 overtake: ⌘Q, ⌘H or ⌘W, another side, a mouse press, or a pick that
 was refused. From then on ↩ picks, and the footer's first hint says
-which of the two it is: "Let go of ⌥ to switch", or "↩ Jump". What
-#3135 feared it costs: ⌥↩ Swap here cannot be pressed under a
-shortcut that itself holds ⌥, which ⌃⌥J still offers, and a slipped
-key switches, as it does in macOS.
+so. What #3135 feared it costs: ⌥↩ Swap here cannot be pressed under
+a shortcut that itself holds ⌥, which ⌃⌥J still offers, and a slipped
+key switches, as it does in macOS. A shortcut with no modifier keeps
+↩, for anyone a hold does not suit, VoiceOver users included. The
+Secure Input spike was not measured again.
 :::
 
 **KiwiHub shows the window you are in, greyed, and its app's tile

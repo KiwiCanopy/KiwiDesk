@@ -37,6 +37,12 @@ struct JumpReleaseTests {
             model.openOnLastApp()
             model.release = JumpRelease(KeyCombo.parse(combo))
         }
+
+        /// The keys down are `flags` now, and the beat has passed.
+        @MainActor
+        func letGo(_ flags: NSEvent.ModifierFlags) {
+            if model.noteRelease(flags) { model.landRelease() }
+        }
     }
 
     @Test("the shortcut's own modifiers are the ones that count")
@@ -59,10 +65,10 @@ struct JumpReleaseTests {
     @Test("letting go picks the selected window once")
     func picksOnce() {
         let rig = Rig("option+tab")
-        rig.model.noteRelease(.option, hyperHeld: false)
+        rig.letGo(.option)
         #expect(rig.picks.isEmpty)
-        rig.model.noteRelease([], hyperHeld: false)
-        rig.model.noteRelease([], hyperHeld: false)
+        rig.letGo([])
+        rig.letGo([])
         #expect(rig.picks.map(\.0) == ["Draft"])
         #expect(rig.picks.map(\.1) == [.jump])
     }
@@ -70,28 +76,44 @@ struct JumpReleaseTests {
     @Test("of several modifiers the last one let go picks")
     func severalModifiers() {
         let rig = Rig("ctrl+option+cmd+tab")
-        rig.model.noteRelease([.option, .command], hyperHeld: false)
-        rig.model.noteRelease([.control, .command], hyperHeld: false)
-        rig.model.noteRelease(.command, hyperHeld: false)
+        rig.letGo([.option, .command])
+        rig.letGo([.control, .command])
+        rig.letGo(.command)
         #expect(rig.picks.isEmpty)
-        rig.model.noteRelease([], hyperHeld: false)
+        rig.letGo([])
         #expect(rig.picks.count == 1)
     }
 
     @Test("a ⇧ still down from a back step holds nothing open")
     func shiftNeverCounts() {
         let rig = Rig("option+tab")
-        rig.model.noteRelease(.shift, hyperHeld: false)
+        rig.letGo(.shift)
         #expect(rig.picks.map(\.1) == [.jump])
     }
 
-    @Test("a Hyper shortcut waits for Hyper, not for a flag")
+    @Test("a Hyper shortcut waits for its key, not for a flag")
     func hyper() {
         let rig = Rig("hyper+tab")
-        rig.model.noteRelease([], hyperHeld: true)
+        rig.letGo([])
         #expect(rig.picks.isEmpty)
-        rig.model.noteRelease([], hyperHeld: false)
+        rig.model.release?.hyperLetGo()
+        rig.letGo([])
         #expect(rig.picks.count == 1)
+    }
+
+    @Test("a step in the beat before the pick still counts")
+    func lateStep() {
+        let rig = Rig("option+tab")
+        #expect(rig.model.noteRelease([]))
+        #expect(!rig.model.noteRelease([]))
+        rig.model.handle(.step(1), repeated: false)
+        rig.model.landRelease()
+        #expect(rig.picks.map(\.0) == ["Inbox"])
+        let stays = Rig("option+tab")
+        #expect(stays.model.noteRelease([]))
+        stays.model.stayOpen()
+        stays.model.landRelease()
+        #expect(stays.picks.isEmpty && stays.closes == 0)
     }
 
     @Test("with nothing selected letting go closes")
@@ -100,7 +122,7 @@ struct JumpReleaseTests {
             "option+tab",
             snapshot: JumpSnapshot(entries: [], here: nil, hereIcon: nil)
         )
-        rig.model.noteRelease([], hyperHeld: false)
+        rig.letGo([])
         #expect(rig.picks.isEmpty && rig.closes == 1)
     }
 
@@ -126,12 +148,19 @@ struct JumpReleaseTests {
                     $0.handle(.pick(moveHere: true), repeated: false)
                 }
             ),
+            (
+                "refused, no row",
+                {
+                    $0.newWindowRefusal = { _ in .noNewWindow }
+                    $0.newWindow(tile: 1)
+                }
+            ),
         ]
         for (name, step) in steps {
             let rig = Rig("option+tab")
             step(rig.model)
             #expect(rig.model.scope == .windows)
-            rig.model.noteRelease([], hyperHeld: false)
+            rig.letGo([])
             #expect(rig.picks.isEmpty && rig.closes == 0, "\(name)")
             rig.model.handle(.pick(moveHere: false), repeated: false)
             #expect(rig.picks.count == 1, "\(name)")
@@ -142,12 +171,12 @@ struct JumpReleaseTests {
     func movesKeepWaiting() {
         let rig = Rig("option+tab")
         rig.model.handle(.step(1), repeated: false)
-        rig.model.noteRelease([], hyperHeld: false)
+        rig.letGo([])
         #expect(rig.picks.map(\.0) == ["Inbox"])
         let stepped = Rig("option+tab")
         stepped.model.handle(.side(1), repeated: false)
         stepped.model.handle(.side(-1), repeated: false)
-        stepped.model.noteRelease([], hyperHeld: false)
+        stepped.letGo([])
         #expect(stepped.picks.count == 1)
     }
 
@@ -155,7 +184,7 @@ struct JumpReleaseTests {
     func leaving() {
         let rig = Rig("option+tab")
         rig.model.leave()
-        rig.model.noteRelease([], hyperHeld: false)
+        rig.letGo([])
         #expect(rig.picks.isEmpty && rig.closes == 0)
     }
 }
