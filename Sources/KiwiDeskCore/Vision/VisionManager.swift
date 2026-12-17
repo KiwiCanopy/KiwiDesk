@@ -17,8 +17,8 @@ public final class VisionManager {
         /// where it sits behind the target, else the target.
         var below: CGWindowID?
         /// Screens standing the plate down: a native full-screen
-        /// Space or a presentation in front, as the shelf last
-        /// judged them (`noteStandDown`).
+        /// Space or a presentation in front (`noteStandDown`), or
+        /// every one under macOS's sharing picker (`picker`).
         var standDown: Set<DisplayID>
         /// Whether a WindowServer stream reports the target
         /// restacking; without one a sync re-stacks every time,
@@ -133,9 +133,13 @@ public final class VisionManager {
     /// The per-screen `overlaysStandDown`, filed by `updateBars`
     /// once per pass so the plate reads no WindowServer itself.
     private(set) var standDown: Set<DisplayID> = []
+    /// The sharing picker as last read, and its level read (#3968).
+    var picker = VisionPicker()
+    var windowLevel: @MainActor (CGWindowID) -> Int? = SkyLight.windowLevel
     /// The Reduce Motion read the fades name (borders.md).
     var reduceMotion: @MainActor () -> Bool = { BarMotion.isReduced }
-    /// The one WindowServer list read a mask takes; both
+    /// The one WindowServer list read a mask takes, and the look
+    /// for the sharing picker (`KiwiCore+VisionPicker`); both
     /// `makeTestCore` twins pin it empty.
     var listWindows: @MainActor () -> [FloatDetection.ListedWindow] = {
         KiwiCore.liveFrontWindows()
@@ -334,6 +338,7 @@ public final class VisionManager {
         below = nil
         holding = false
         drewOn = false
+        picker = VisionPicker()
     }
 
     private func makePlate() -> any VisionPlateBackend {

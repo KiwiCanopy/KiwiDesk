@@ -124,7 +124,9 @@ struct ScreenCoveringCallerCensusTests {
         // The CGWindowList read's own definition.
         "AX/FloatDetection.swift": 1,
         // KiwiVision's mask (#2103 ruling 21): its one list seam's
-        // live default, read at a settle or with nothing cached.
+        // live default, read at a settle or with nothing cached,
+        // and by the sharing picker's look where a new window sits
+        // on its layers (#3968).
         "Vision/VisionManager.swift": 1,
         // Hover focus's hit test at the resting pointer (#1869).
         "App/KiwiCore+HoverFocus.swift": 1,

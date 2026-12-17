@@ -10466,9 +10466,22 @@ Rejected: any property of the plate itself. Collection behaviors,
 sharing type, mouse events, alpha, accessibility role and every
 window tag were tried, and the picker offered the plate with each;
 only a level below normal windows hides it, where it could dim
-nothing. Also rejected: hiding the plates while the picker is open.
-It needs a reliable sign that the picker opened and closed, and a
-picker whose app dies stays open until something is picked.
+nothing.
+
+*It also steps aside while the picker is open (#3968).* The picker
+lays its Share This Window button on each window, below the plate,
+so the button was dimmed and blurred with the window. So the plates
+go while the picker is open and come back when it closes.
+
+Hiding alone would not have replaced the child window: the picker is
+recognized a moment after it opens, and stays a guess about macOS.
+The sign is a window of Control Center among the windows of apps: the
+picker draws them there, and the menu bar's items sit higher.
+KiwiDesk already hears every window open and close, so nothing is polled while no picker is open. While
+one is, KiwiDesk looks again every second, so a close it did not
+hear never leaves KiwiVision aside. A picker whose app quit stays on
+screen until something is picked or it is cancelled, and KiwiVision
+waits with it.
 :::
 
 ### KiwiVision keeps a pocket window clear, and the window you work in behind it
