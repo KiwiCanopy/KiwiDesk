@@ -10444,6 +10444,33 @@ surface owns up to. Should `hud` be wanted on macOS 26 after all,
 it comes as a separate Lua-only style verb, never by turning the
 stored boolean into an enum, which would owe a migration.
 
+### KiwiVision's plate is a child window, so a window under it can be shared
+
+**[Rationale]**
+
+:::unreleased
+macOS's window-sharing picker offers no window that a normal-level
+window of another app covers whole (macOS 27.3), so a plate over the
+whole screen left nothing to share but the focused window. The Space slide's panel had
+the same fault and is simply off the screen between plays (#3944); the
+plate draws all the time.
+
+The picker counts a child window as part of its parent. So the plate
+is the child of a 2-point clear panel in its screen's corner: the
+picker sees that corner and offers every window under the plate.
+Measured on macOS 27.3 (2026-12-17) with a copy of the plate and real
+clicks: 0 of 2 picks on its own, 4 of 4 as a child. Ordering the
+parent costs what ordering the plate did, about 0.2 ms.
+
+Rejected: any property of the plate itself. Collection behaviors,
+sharing type, mouse events, alpha, accessibility role and every
+window tag were tried, and the picker offered the plate with each;
+only a level below normal windows hides it, where it could dim
+nothing. Also rejected: hiding the plates while the picker is open.
+It needs a reliable sign that the picker opened and closed, and a
+picker whose app dies stays open until something is picked.
+:::
+
 ### Only the window focus leaves eases into KiwiVision (#2417)
 
 **[Rationale]**
@@ -12969,9 +12996,8 @@ accepts macOS's one-time folder prompt; every other check reads only
 the URL macOS reports. A picture joins a look only through Choose
 Wallpaper…, Use Current Wallpaper or a file dropped on the tile. A
 saved tile draws a badge at rest that opens those items, since a row
-menu and a drop are invisible until known (owner, 2026-11-26); a
-bundled tile draws none, as it carries none. Save never
-captures one, so a wallpaper changed in System Settings is
+menu and a drop are invisible until known (owner, 2026-11-26). Save
+never captures one, so a wallpaper changed in System Settings is
 never overwritten by a look without one. The picture is copied, never
 referenced: a stored path breaks on a move, differs per Mac and would
 prompt later. The copy lives in the config folder's `wallpapers/`,
@@ -13003,8 +13029,11 @@ cancelled panel, a refused file or no readable screen leaves no bare
 copy behind; where only some screens could be read, the copy takes
 those and its rename says which are missing. It is worn where the shipped look is worn, since
 the user asked to see the picture there; a look nobody wears stays
-unworn. The shipped tile still draws no badge and offers no Remove
-Wallpaper, as it holds no picture.
+unworn. The shipped tile draws the saved tiles' badge with its "add"
+symbol, so the items are found there too, and its hover text says that
+a copy gets the picture (owner, 2026-12-17, replacing "no badge" of
+2026-12-15). It offers no Remove Wallpaper, as it holds no picture.
+Simple's Look line and the look picker draw no badge.
 
 **Use Look's Own Wallpaper draws the look's background as a
 wallpaper**, on a click alone, so wearing a shipped look still sets
@@ -13013,8 +13042,8 @@ three above, and the one that keeps a picture per screen although no
 screen showed one. It keeps the picture quiet: the pattern without
 windows or bars, in the colours the look had then, one per screen
 shape, and a second where a larger screen of that shape needs it. A
-6K screen takes a few seconds, drawn in strips with the main actor free
-between them, as a connect must not hold the desk up. The shipped tile
+6K screen takes a second or two, drawn in strips with the main actor
+free between them, as a connect must not hold the desk up. The shipped tile
 says so after a click; a screen that connects is drawn for silently. The
 copy records that the picture is the look's own drawing and which
 look's. That mark is what lets a screen connected later get a drawing
@@ -13028,6 +13057,19 @@ launch draws nothing, as it is no wear, so a screen connected while
 KiwiDesk was not running keeps its wallpaper until the next wear. An older KiwiDesk
 reads the pictures as an ordinary one per screen and drops the mark
 when it saves.
+
+**The wallpaper is the tile's picture, drawn finer** (owner,
+2026-12-17). Scaled up from a tile, Glass shows the steps its sheets
+are built from as stripes, and the lines of Glass, Tiler and Pill and
+Taskbar's trails become bars. So a line grows far more slowly than the
+screen, a trail takes under half its share of a tile, and Glass takes
+more steps, in the look picker's backdrop too. The backdrop's stop
+where a live drawing would show no finer one. A wallpaper takes finer
+ones still and is drawn in 16 bits and dithered to 8, since a dark
+gradient across a whole screen has fewer 8-bit levels than pixels. The
+dither is a fixed pattern: the library names a file by its content, so
+noise that changed from one drawing to the next would store the same
+picture again.
 
 **What stands on a wallpaper takes its ink from the picture** (#3925):
 a light one gets dark text, a light card and paler side windows, as
@@ -23962,11 +24004,18 @@ windows said what a look was like.
 
 A background is decoration: nothing on it carries meaning, and its
 colours derive from the look, so a palette change reaches it and
-#702 holds. The windows stand smaller than the look's gaps alone
-would place them, so the background shows, and the side windows are
-darkened glass, or paler paper on a light ground, Classic's or a light
-wallpaper's (#3925), so the
-focused one stands out by lightness and not by hue. The bars' fill
+#702 holds. The shipped patterns are drawn in clear colours (owner,
+2026-12-17): where one lays the focus colour over a grey shelf colour,
+the grey first takes a little of its hue, as a colour over plain grey
+turns to mud. Sakura's upper sky takes the focus colour turned toward
+violet, so the blossom stands apart from it. Glass's sheets take it
+turned toward blue-green, and the bright ones reach the focus colour
+itself where their edges catch the light. Taskbar's trails keep a gap
+between them, since a few that touch read as one striped block. The
+windows stand smaller than the look's gaps alone would place them, so
+the background shows, and the side windows are darkened glass, or
+paler paper on a light ground, Classic's or a light wallpaper's
+(#3925), so the focused one stands out by lightness and not by hue. The bars' fill
 draws nearly opaque, since a picture cannot blur what lies behind it
 as the live shelf does.
 

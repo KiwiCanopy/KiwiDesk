@@ -1765,6 +1765,7 @@
   "looks.title": "デザイン",
   "looks.wallpaper.badge.add": "このデザインに壁紙を追加",
   "looks.wallpaper.badge.change": "このデザインの壁紙を変更または削除",
+  "looks.wallpaper.badge.copy": "このデザインのコピーに壁紙を追加",
   "looks.wallpaper.choose": "壁紙を選択…",
   "looks.wallpaper.choose_button": "選択",
   "looks.wallpaper.choose_message": "「%1$@」の壁紙を選択してください。",

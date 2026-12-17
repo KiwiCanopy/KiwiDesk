@@ -5,10 +5,11 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// The saved tiles' wallpaper badge (#3478): visible at rest on a
-/// saved tile and never on a bundled one, its glyph naming the
-/// state, its items the row menu's own. Main actor: the statics it
-/// reads live on views, and a scan of two files is its whole spend.
+/// The Looks shelf's wallpaper badge (#3478): visible at rest on a
+/// saved tile and a shipped one (#3925), its glyph naming the state,
+/// its items the row menu's own. Main actor: the statics it
+/// reads live on views; its spend is a scan of three files and of
+/// the look picker's folder.
 @Suite("Look wallpaper badge")
 @MainActor
 struct LookWallpaperBadgeTests {
@@ -38,20 +39,18 @@ struct LookWallpaperBadgeTests {
         #expect(symbols[0] == "photo.badge.plus")
     }
 
-    /// The badge rides the saved group's cards alone, and the tile
-    /// draws it outside its button, whose label takes no clicks for
-    /// a menu inside it.
-    @Test("only a saved tile mounts the badge, over its button")
-    func savedTilesMountIt() throws {
-        let dir = SourceScan.repoRoot(from: #filePath)
-            .appendingPathComponent(
-                "Sources/KiwiDesk/Settings/Components/Looks"
-            )
+    /// Each group mounts its own badge, and the tile draws it outside
+    /// its button, whose label takes no clicks for a menu inside it.
+    /// Simple's Look line and the look picker take none (#3925).
+    @Test("both groups mount their badge, over the tile's button")
+    func tilesMountIt() throws {
+        let components = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk/Settings/Components")
+        let dir = components.appendingPathComponent("Looks")
         let shelf = try SourceScan.strippedSource(
             at: dir.appendingPathComponent("LooksShelf.swift")
         ).filter { !$0.isWhitespace }
-        // The saved group's body alone: `card(` both groups call sits
-        // after it, so a mount moved there reds.
+        let shipped = try #require(shelf.range(of: "varbundledGroup"))
         let user = try #require(shelf.range(of: "varuserGroup"))
         let end = try #require(
             shelf.range(
@@ -59,12 +58,33 @@ struct LookWallpaperBadgeTests {
                 range: user.upperBound..<shelf.endIndex
             )
         )
-        // Any spelling of the mount, and `card(` hands its badge on
-        // unchanged, so no default there reaches a bundled tile.
-        let badge = "wallpaperBadge("
-        #expect(shelf.ranges(of: badge).count == 1)
-        #expect(shelf[user.upperBound..<end.lowerBound].contains(badge))
+        // `card(` both groups call hands its badge on unchanged.
+        for (badge, group) in [
+            ("copyBadge(", shelf[shipped.upperBound..<user.lowerBound]),
+            ("wallpaperBadge(", shelf[user.upperBound..<end.lowerBound]),
+        ] {
+            #expect(shelf.ranges(of: badge).count == 1, "\(badge)")
+            #expect(group.contains("badge:AnyView(\(badge)look))"))
+        }
         #expect(shelf.contains("badge:badge,"))
+        let simple = try SourceScan.strippedSource(
+            at: components.appendingPathComponent(
+                "Simple/SimpleLookCard.swift"
+            )
+        )
+        #expect(!simple.contains("adge"))
+        let picker = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk/LookPicker")
+        let files = try FileManager.default
+            .contentsOfDirectory(atPath: picker.path)
+            .filter { $0.hasSuffix(".swift") }
+        #expect(files.count > 5)
+        for file in files {
+            let source = try SourceScan.strippedSource(
+                at: picker.appendingPathComponent(file)
+            )
+            #expect(!source.contains("WallpaperBadge"), "\(file)")
+        }
         let tile = try SourceScan.strippedSource(
             at: dir.appendingPathComponent("LookTile.swift")
         ).filter { !$0.isWhitespace }
@@ -99,6 +119,10 @@ struct LookWallpaperBadgeTests {
                 "privatevarsymbol:String{Self.symbol(for:wallpaper)}"
             )
         )
+        // A shipped tile's says what its items do: save a copy.
+        #expect(
+            view.contains("ifonCopy{returnL(\"looks.wallpaper.badge.copy\"")
+        )
         let shelf = try SourceScan.strippedSource(
             at: dir.appendingPathComponent("LooksShelf+Badge.swift")
         ).filter { !$0.isWhitespace }
@@ -106,6 +130,12 @@ struct LookWallpaperBadgeTests {
             shelf.contains(
                 "ForEach(Self.wallpaperMenu,id:\\.id){keyin"
                     + "menuItem(key,look,divides:false)"
+            )
+        )
+        #expect(
+            shelf.contains(
+                "LookWallpaperBadge(wallpaper:nil,onCopy:true){"
+                    + "bundledMenu(look)}"
             )
         )
     }

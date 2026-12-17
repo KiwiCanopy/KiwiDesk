@@ -1765,6 +1765,7 @@
   "looks.title": "造型",
   "looks.wallpaper.badge.add": "为此造型添加墙纸",
   "looks.wallpaper.badge.change": "更改或移除此造型的墙纸",
+  "looks.wallpaper.badge.copy": "为此造型的副本添加墙纸",
   "looks.wallpaper.choose": "选择墙纸…",
   "looks.wallpaper.choose_button": "选择",
   "looks.wallpaper.choose_message": "请为“%1$@”选择墙纸。",

@@ -1765,6 +1765,7 @@
   "looks.title": "Looks",
   "looks.wallpaper.badge.add": "Diesem Look ein Hintergrundbild geben",
   "looks.wallpaper.badge.change": "Hintergrundbild dieses Looks ändern oder entfernen",
+  "looks.wallpaper.badge.copy": "Einer Kopie dieses Looks ein Hintergrundbild geben",
   "looks.wallpaper.choose": "Hintergrundbild auswählen…",
   "looks.wallpaper.choose_button": "Auswählen",
   "looks.wallpaper.choose_message": "Wähle das Hintergrundbild für „%1$@“.",

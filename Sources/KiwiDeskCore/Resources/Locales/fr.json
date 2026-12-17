@@ -1765,6 +1765,7 @@
   "looks.title": "Looks",
   "looks.wallpaper.badge.add": "Ajouter un fond d'écran à ce look",
   "looks.wallpaper.badge.change": "Modifier ou supprimer le fond d'écran de ce look",
+  "looks.wallpaper.badge.copy": "Ajouter un fond d'écran à une copie de ce look",
   "looks.wallpaper.choose": "Choisir un fond d'écran…",
   "looks.wallpaper.choose_button": "Choisir",
   "looks.wallpaper.choose_message": "Choisissez le fond d'écran de « %1$@ ».",

@@ -1264,7 +1264,8 @@ editing here:
   window-sharing picker picks an empty panel left over the windows
   instead of the window below it (`SpaceSlideBurstTests` and
   `BriefPocketPanelGlassTests` ▸ `panelLeavesWithThePlay`; a new
-  overlay's is review's). A ring is window-sized and goes dormant
+  overlay's is review's). One that must stand takes the plate's
+  child-window shape ([borders.md](borders.md)). A ring is window-sized and goes dormant
   instead, which is [borders.md](borders.md)'s.
 - **Pocketing's motion is DRAWN too, and its window moves once
   (#2680).** `BriefPocketOverlay` draws the brief pocket and the

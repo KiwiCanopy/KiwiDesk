@@ -687,6 +687,16 @@ Obligations:
   is the one `BorderManager.ringPanel(of:)` reading, taken by the
   sync and kept for the restack, never re-derived beside either
   (`KiwiVisionCoreTests`).
+- **The plate stays a child window of its `cornerPanel`, and every
+  order and the hide's order-out go to that parent**, or macOS's
+  window-sharing picker offers no window under the plate
+  (`VisionPlateCornerTests`; the measurement and the routes that
+  failed are in `docs/design-decisions.md` ▸ *KiwiVision's plate is a
+  child window, so a window under it can be shared*). A new
+  screen-sized panel that stands takes the same shape; one that only
+  plays is on screen only while it plays
+  ([input-and-animation.md](input-and-animation.md)). That the
+  picker still skips a child is a device check.
 - **Re-stack a plate only from the ring's triggers, through the
   ring's own `BorderManager.ordersOverlay` gate**: the sync at the
   tail of `updateBorders` (the focus moved, a settle pass, no

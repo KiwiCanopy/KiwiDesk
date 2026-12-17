@@ -1765,6 +1765,7 @@
   "looks.title": "Облики",
   "looks.wallpaper.badge.add": "Добавить обои к этому облику",
   "looks.wallpaper.badge.change": "Изменить или убрать обои этого облика",
+  "looks.wallpaper.badge.copy": "Добавить обои к копии этого облика",
   "looks.wallpaper.choose": "Выбрать обои…",
   "looks.wallpaper.choose_button": "Выбрать",
   "looks.wallpaper.choose_message": "Выбери обои для облика «%1$@».",
