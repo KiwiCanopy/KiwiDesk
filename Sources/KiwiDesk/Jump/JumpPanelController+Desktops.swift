@@ -30,8 +30,9 @@ extension JumpPanelController {
 
     /// Refuses in the panel what Core refuses at the press; else
     /// runs the pick. A plain drop keeps KiwiHub open on the target
-    /// line and shows a window that did not move (#3165); every
-    /// other pick closes it first and names one after the close.
+    /// line and shows a window that did not move (#3165), and so does
+    /// a follow whose own window stays; every other pick closes it
+    /// first and names one after the close.
     func perform(
         _ action: DesktopsAction,
         in overview: DesktopOverview,
@@ -41,8 +42,19 @@ extension JumpPanelController {
             model.refuseDesktops(refusal)
             return
         }
-        if case .drop(let ids, let target, follow: false) = action {
-            let failed = move(ids, to: target, follow: false)
+        if case .drop(let ids, let target, let follow) = action,
+            case let stays = follow ? followFailure(ids, to: target) : nil,
+            !follow || stays != nil
+        {
+            // Asked once: a reason that lifts meanwhile must not let
+            // the follow switch under the open panel.
+            let failed =
+                [stays].compactMap { $0 }
+                + move(
+                    stays == nil ? ids : Array(ids.dropFirst()),
+                    to: target,
+                    follow: false
+                )
             model.reloadDesktops(selecting: target)
             let gone = Set(failed.map(\.id))
             awaitLanding(
@@ -85,11 +97,14 @@ extension JumpPanelController {
     ) -> String? {
         let words = failed.compactMap { failure -> String? in
             if let reason = failure.reason {
-                return DesktopsText.awayRefusal(reason)
+                return DesktopsText.moveRefusal(reason)
             }
             return overview.window(failure.id).map(DesktopsText.notMoved)
         }
-        return words.isEmpty ? nil : words.joined(separator: ". ")
+        // Windows refused for one reason say it once.
+        var seen = Set<String>()
+        let once = words.filter { seen.insert($0).inserted }
+        return once.isEmpty ? nil : once.joined(separator: ". ")
     }
 
     /// What Core refuses for `action` now, in the panel's words.
@@ -116,7 +131,7 @@ extension JumpPanelController {
             return moveRefusal(
                 overview.yours,
                 to: desktop,
-                naming: false,
+                into: nil,
                 follow: false
             )
         // A hidden Desktop's Space is reached by its last-focused
@@ -132,6 +147,7 @@ extension JumpPanelController {
             return moveRefusal(
                 overview.yours,
                 to: target.desktop,
+                into: target.space,
                 follow: follow
             )
         case .drop(let ids, let target, let follow):
@@ -139,12 +155,30 @@ extension JumpPanelController {
                 return DesktopsText.refusal(.unreachable)
             }
             // A follow's window is asked before the switch, so its
-            // refusal stays in the panel (#3171).
-            guard follow else { return nil }
-            return moveRefusal(ids.first, to: target.desktop, follow: true)
+            // refusal stays in the panel (#3171); more windows still
+            // move beside it.
+            guard follow, ids.count == 1 else { return nil }
+            return followFailure(ids, to: target)?.reason
+                .map(DesktopsText.moveRefusal)
         case .jumpWindow:
             return nil
         }
+    }
+
+    /// Why the window a Drop & follow would travel with stays.
+    private func followFailure(
+        _ ids: [WindowID],
+        to target: DesktopsTarget
+    ) -> Failure? {
+        guard let first = ids.first,
+            let reason = core.overviewMoveRefusal(
+                first,
+                toDesktop: target.desktop.native,
+                into: target.space,
+                follow: true
+            )
+        else { return nil }
+        return Failure(id: first, reason: reason)
     }
 
     /// Core's reason against moving one window, asked while the panel
@@ -152,17 +186,17 @@ extension JumpPanelController {
     private func moveRefusal(
         _ window: WindowID?,
         to desktop: DesktopOverview.Desktop,
-        naming space: Bool = true,
+        into space: SpaceID?,
         follow: Bool
     ) -> String? {
         window.flatMap {
-            core.awayMoveRefusal(
+            core.overviewMoveRefusal(
                 $0,
                 toDesktop: desktop.native,
-                naming: space,
+                into: space,
                 follow: follow
             )
-        }.map(DesktopsText.awayRefusal)
+        }.map(DesktopsText.moveRefusal)
     }
 
     /// The app a pick leaves in front, where it names a window.
@@ -187,7 +221,7 @@ extension JumpPanelController {
     /// it gave one.
     struct Failure {
         let id: WindowID
-        let reason: AwayMoveRefusal?
+        let reason: OverviewMoveRefusal?
     }
 
     /// Runs `action`; the windows a move refused.
@@ -225,8 +259,9 @@ extension JumpPanelController {
 
     /// One move per window in pick order; a follow goes last, on
     /// the first-picked window, so the others leave before the
-    /// Desktop switches and focus lands on it. A window on a hidden
-    /// Desktop is asked first, so its refusal keeps Core's reason.
+    /// Desktop switches and focus lands on it. Each window is asked
+    /// first: the verb would cue its refusal on the window, behind
+    /// the panel.
     private func move(
         _ ids: [WindowID],
         to target: DesktopsTarget,
@@ -247,9 +282,10 @@ extension JumpPanelController {
         follow: Bool
     ) -> Failure? {
         let native = target.desktop.native
-        if let reason = core.awayMoveRefusal(
+        if let reason = core.overviewMoveRefusal(
             id,
             toDesktop: native,
+            into: target.space,
             follow: follow
         ) {
             return Failure(id: id, reason: reason)

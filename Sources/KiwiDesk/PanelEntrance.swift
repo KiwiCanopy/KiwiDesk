@@ -2,9 +2,8 @@ import AppKit
 import Combine
 import SwiftUI
 
-/// One opening of a KiwiDesk key panel — Jump to window or the
-/// shortcuts overview — and whether its close has begun (owner
-/// eyeball, 2026-10-12): both panels arrive and leave alike.
+/// One opening of a KiwiDesk key panel and whether its close has
+/// begun (owner eyeball, 2026-10-12).
 @MainActor
 final class PanelPresence: ObservableObject {
     @Published private(set) var leaving = false
@@ -23,6 +22,13 @@ final class PanelPresence: ObservableObject {
     /// (measured 2026-11-11, macOS 27.2), so it keeps a trace.
     nonisolated static let holdAlpha: CGFloat = 0.01
 
+    /// Grows `view`, the panel's whole content, in. Call it once the
+    /// panel has its opening size, ahead of ordering it in.
+    func enter(_ view: NSView) {
+        guard !reduceMotion else { return }
+        PanelScale.grow(view)
+    }
+
     /// Starts the fade, then orders `panel` out once it lands — at
     /// once under this opening's Reduce Motion — unless a later
     /// opening of the same panel took it over meanwhile. Where
@@ -35,6 +41,9 @@ final class PanelPresence: ObservableObject {
         stillCurrent: @escaping @MainActor (PanelPresence) -> Bool
     ) {
         leaving = true
+        if !reduceMotion, let view = panel?.contentView {
+            PanelScale.shrink(view, over: Self.leaveDuration)
+        }
         let delay = reduceMotion ? 0 : Self.leaveDuration
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             [weak self, weak panel] in
@@ -88,41 +97,10 @@ final class PanelPresence: ObservableObject {
     }
 }
 
-/// Spotlight's entrance: the panel grows in from slightly smaller,
-/// and shrinks as it leaves; under Reduce Motion it is simply
-/// there, and gone. Scale only — the glass never takes an
-/// opacity: a group opacity renders it offscreen over black, and
-/// the glass then adapts dark and keeps it (#1308's mechanism).
-private struct PanelEntrance: ViewModifier {
-    @ObservedObject var presence: PanelPresence
-    @State private var appeared = false
-    @State private var settled = false
-    private var reduceMotion: Bool { presence.reduceMotion }
-
-    func body(content: Content) -> some View {
-        content
-            .environment(\.panelSettled, settled || reduceMotion)
-            .scaleEffect(appeared && !presence.leaving ? 1 : 0.94)
-            .animation(
-                reduceMotion
-                    ? nil : .easeIn(duration: PanelPresence.leaveDuration),
-                value: presence.leaving
-            )
-            .onAppear {
-                withAnimation(
-                    reduceMotion ? nil : .spring(duration: 0.22, bounce: 0),
-                    completionCriteria: .removed
-                ) {
-                    appeared = true
-                } completion: {
-                    settled = true
-                }
-            }
-    }
-}
-
-/// The panel's CONTENT fading in and out with the entrance, inside
-/// the glass, which keeps its full opacity.
+/// The panel's CONTENT fading in and out with `PanelScale`, inside
+/// the glass, which keeps its full opacity: a group opacity renders
+/// glass offscreen over black, and it then adapts dark and keeps it
+/// (#1308's mechanism).
 private struct PanelContentFade: ViewModifier {
     @ObservedObject var presence: PanelPresence
     @State private var appeared = false
@@ -151,21 +129,10 @@ extension EnvironmentValues {
     /// rather than moving under Off; `ReduceMotionHomeTests` holds
     /// the hosts.
     @Entry var kiwiDeskReduceMotion = true
-
-    /// False while a key panel's entrance is still scaling it in
-    /// (#3203): the scale rounds a scroll inside a few points off
-    /// its rest, so a list settles back once this turns true. True
-    /// wherever no entrance runs, and under Reduce Motion.
-    @Entry var panelSettled = true
 }
 
 extension View {
-    /// The scale half, applied OUTSIDE the glass.
-    func panelEntrance(_ presence: PanelPresence) -> some View {
-        modifier(PanelEntrance(presence: presence))
-    }
-
-    /// The fade half, applied to the content INSIDE the glass.
+    /// The fade, applied to the content INSIDE the glass.
     func panelContentFade(_ presence: PanelPresence) -> some View {
         modifier(PanelContentFade(presence: presence))
     }
