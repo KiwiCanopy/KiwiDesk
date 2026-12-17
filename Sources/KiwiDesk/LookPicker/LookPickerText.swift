@@ -11,8 +11,9 @@ enum LookPickerText {
         L("look_picker.panel.ax_label", "Look picker")
     }
 
-    /// The line under a card's name: what the card cannot show. Empty
-    /// for an unworn own look that sets no wallpaper (#3966).
+    /// The line under a card's name: what the card cannot show, such as
+    /// what ↩ does to the wallpaper. Empty for an unworn own look that
+    /// sets none (#3966).
     static func subtitle(_ entry: LookPickerEntry, worn: Bool) -> String {
         var line = ""
         switch entry.kind {
@@ -24,6 +25,15 @@ enum LookPickerText {
             }
         case .bundled:
             line = LookDescriptions.caption(for: entry.look.name) ?? ""
+            if !worn, !line.isEmpty {
+                // ↩ leaves it alone, though the look's picture fills
+                // the screen (#3966).
+                return L(
+                    "look_picker.keeps_wallpaper",
+                    "Keeps your wallpaper · %1$@",
+                    line
+                )
+            }
         }
         guard worn else { return line }
         guard !line.isEmpty else {

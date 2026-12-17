@@ -1672,6 +1672,7 @@
   "look_picker.hint.current": "← → 浏览 · ⌘S 保存 · Esc 关闭",
   "look_picker.hint.naming": "↩ 重命名 · Esc 保留名称",
   "look_picker.hint.worn": "← → 浏览 · Esc 关闭",
+  "look_picker.keeps_wallpaper": "保留你的墙纸 · %1$@",
   "look_picker.panel.ax_label": "造型选择器",
   "look_picker.quick_name": "%1$@ · %2$@",
   "look_picker.saved_as": "已保存为“%1$@”",

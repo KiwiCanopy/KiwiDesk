@@ -13101,7 +13101,10 @@ So the copy's line says the difference, "Sets its wallpaper", as long
 as it is not worn and its pictures are in the library. Any other own
 look has no line until it is worn: its place and its name already say
 whose it is (owner's hands-on test, the same day, worded by the
-ui-designer). The price is that the shipped looks move one card
+ui-designer). An unworn shipped look's line starts with the
+other half, "Keeps your wallpaper", since its picture fills the
+screen while one browses and Return leaves the wallpaper alone
+(owner, 2026-12-18). The price is that the shipped looks move one card
 further back with each saved look. Settings' looks shelf keeps the
 shipped looks first, as the palettes on that page do.
 

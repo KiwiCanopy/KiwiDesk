@@ -1672,6 +1672,7 @@
   "look_picker.hint.current": "← → Листать · ⌘S Сохранить · Esc Закрыть",
   "look_picker.hint.naming": "↩ Переименовать · Esc Оставить имя",
   "look_picker.hint.worn": "← → Листать · Esc Закрыть",
+  "look_picker.keeps_wallpaper": "Оставляет твои обои · %1$@",
   "look_picker.panel.ax_label": "Выбор облика",
   "look_picker.quick_name": "%1$@ · %2$@",
   "look_picker.saved_as": "Сохранено как «%1$@»",

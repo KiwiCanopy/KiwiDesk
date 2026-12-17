@@ -1672,6 +1672,7 @@
   "look_picker.hint.current": "← → Browse · ⌘S Save · Esc Close",
   "look_picker.hint.naming": "↩ Rename · Esc Keep name",
   "look_picker.hint.worn": "← → Browse · Esc Close",
+  "look_picker.keeps_wallpaper": "Keeps your wallpaper · %1$@",
   "look_picker.panel.ax_label": "Look picker",
   "look_picker.quick_name": "%1$@ · %2$@",
   "look_picker.saved_as": "Saved as %1$@",

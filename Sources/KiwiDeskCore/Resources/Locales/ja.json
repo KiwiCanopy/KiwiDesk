@@ -1672,6 +1672,7 @@
   "look_picker.hint.current": "← → 切り替え · ⌘S 保存 · Esc 閉じる",
   "look_picker.hint.naming": "↩ 名前を変更 · Esc 名前を維持",
   "look_picker.hint.worn": "← → 切り替え · Esc 閉じる",
+  "look_picker.keeps_wallpaper": "壁紙はそのまま · %1$@",
   "look_picker.panel.ax_label": "デザインピッカー",
   "look_picker.quick_name": "%1$@ · %2$@",
   "look_picker.saved_as": "「%1$@」として保存しました",
