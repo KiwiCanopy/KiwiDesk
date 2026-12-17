@@ -40,7 +40,9 @@ final class LookPickerModel: ObservableObject {
     @Published var nameDraft: String?
     @Published private(set) var phase = Phase.browsing
     /// The live settings each card paints its look over.
-    @Published var settings: TilingSettings
+    @Published var settings: TilingSettings {
+        didSet { prepareGrounds() }
+    }
     let spaceLabels: [SpaceGlyph]
     /// The focused Space's place among `spaceLabels`, which each
     /// card's Space Bar marks; -1 marks none.
@@ -56,6 +58,8 @@ final class LookPickerModel: ObservableObject {
     @Published var rings: [LookCardRingsView?] = []
     /// Each card's picture, decoded once (#3478).
     let pictures: LookPickerPictures
+    /// The smooth backdrops near the selection (#3965).
+    let grounds: LookPickerGrounds
 
     var onWear: (LookPickerEntry) -> Void = { _ in }
     var onClose: () -> Void = {}
@@ -75,7 +79,8 @@ final class LookPickerModel: ObservableObject {
         spaceLabels: [SpaceGlyph],
         activeSpace: Int = -1,
         desks: [LookCardDesk?] = [],
-        pictures: LookPickerPictures = .none
+        pictures: LookPickerPictures = .none,
+        grounds: LookPickerGrounds = LookPickerGrounds(draw: nil)
     ) {
         self.cards = cards
         self.wornIndex = worn
@@ -85,7 +90,23 @@ final class LookPickerModel: ObservableObject {
         self.activeSpace = activeSpace
         self.desks = desks
         self.pictures = pictures
+        self.grounds = grounds
         pictures.prepare(cards, over: settings)
+        prepareGrounds()
+    }
+
+    /// The selected card's backdrop, then the next and the one before,
+    /// round the ends; a card showing a wallpaper needs none.
+    private func prepareGrounds(leaving: LookPickerEntry? = nil) {
+        let count = cards.count
+        guard count > 0 else { return }
+        var seen: Set<Int> = []
+        let near = [selection, selection + 1, selection - 1]
+            .map { ($0 + count) % count }
+            .filter { seen.insert($0).inserted }
+            .map { cards[$0] }
+            .filter { !pictures.shows($0, over: settings) }
+        grounds.prepare(near, leaving: leaving, over: settings)
     }
 
     var selected: LookPickerEntry? {
@@ -145,9 +166,11 @@ final class LookPickerModel: ObservableObject {
             phase == .browsing
         else { return }
         let moved = index != selection
+        let leaving = selected
         wrapped = wrapping
         stepSide = side ?? (index < selection ? -1 : 1)
         selection = index
+        if moved { prepareGrounds(leaving: leaving) }
         if moved, let spoken = spokenSelection { onAnnounce(spoken) }
     }
 
@@ -156,6 +179,8 @@ final class LookPickerModel: ObservableObject {
         guard phase == .browsing, let entry = selected else { return }
         guard selection != wornIndex else { return onClose() }
         phase = .wearing
+        // Nothing may redraw under the falling drop (#3700).
+        grounds.stop()
         onWear(entry)
     }
 
@@ -164,6 +189,8 @@ final class LookPickerModel: ObservableObject {
             let saved = onQuickSave()
         else { return onDeadKey() }
         cards[selection] = LookPickerEntry(look: saved, kind: .saved)
+        // A saved copy leaves the wallpaper behind.
+        prepareGrounds()
         nameDraft = saved.name
         onAnnounce(LookPickerText.savedAs(saved.name))
     }

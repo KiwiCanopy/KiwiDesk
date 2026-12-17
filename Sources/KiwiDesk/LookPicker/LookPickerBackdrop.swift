@@ -8,6 +8,7 @@ import SwiftUI
 struct LookPickerBackdrop: View {
     @ObservedObject var model: LookPickerModel
     @ObservedObject var pictures: LookPickerPictures
+    @ObservedObject var grounds: LookPickerGrounds
     let geometry: LookPickerGeometry
     @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
     /// The look the last step left, drawn under the incoming one.
@@ -23,6 +24,7 @@ struct LookPickerBackdrop: View {
                     entry: under,
                     settings: model.settings,
                     picture: pictures.picture(of: under, over: model.settings),
+                    ground: grounds.image(of: under, over: model.settings),
                     geometry: geometry
                 )
             }
@@ -30,6 +32,10 @@ struct LookPickerBackdrop: View {
                 entry: model.selected,
                 settings: model.settings,
                 picture: pictures.picture(
+                    of: model.selected,
+                    over: model.settings
+                ),
+                ground: grounds.image(
                     of: model.selected,
                     over: model.settings
                 ),
@@ -65,17 +71,22 @@ struct LookPickerBackdrop: View {
 /// carries one (#3478), decoded once at the screen's pixel size and
 /// never full size per frame (#3038 ▸ Ruling 2026-11-26); else its
 /// colour ground at the backdrop's strength under a soft vignette
-/// (owner, prototype 2026-11-26).
+/// (owner, prototype 2026-11-26), drawn live until its smooth picture
+/// is ready (#3965).
 struct LookPickerBackdropLayer: View {
     let entry: LookPickerEntry?
     let settings: TilingSettings
     /// The card's decoded picture; nil draws the colour ground.
     var picture: LookPicture?
+    /// The colour ground as a smooth picture, its shades included.
+    var ground: CGImage?
+    /// What the colour ground is drawn for: live, or as that picture.
+    var stage = LookGround.Stage.backdrop
     let geometry: LookPickerGeometry
 
     var body: some View {
-        if let picture {
-            Image(decorative: picture.image, scale: 1)
+        if let image = picture?.image ?? ground {
+            Image(decorative: image, scale: 1)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(
@@ -93,7 +104,7 @@ struct LookPickerBackdropLayer: View {
             LookGround(
                 settings: entry?.painted(over: settings) ?? settings,
                 pattern: entry?.pattern,
-                stage: .backdrop
+                stage: stage
             )
             // Both would only grey a light ground.
             if !onLight {

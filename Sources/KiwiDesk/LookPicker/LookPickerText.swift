@@ -16,6 +16,12 @@ enum LookPickerText {
         if entry.kind == .current {
             return L("look_picker.current", "Worn now · not saved")
         }
+        if entry.kind == .saved, entry.setsWallpaper, !worn {
+            return L(
+                "look_picker.saved_sets_wallpaper",
+                "Your saved look · Sets its wallpaper"
+            )
+        }
         let line =
             entry.kind == .bundled
             ? LookDescriptions.caption(for: entry.look.name) ?? ""

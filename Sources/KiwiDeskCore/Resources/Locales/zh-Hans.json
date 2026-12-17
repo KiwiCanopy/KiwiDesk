@@ -1676,6 +1676,7 @@
   "look_picker.quick_name": "%1$@ · %2$@",
   "look_picker.saved": "你保存的造型",
   "look_picker.saved_as": "已保存为“%1$@”",
+  "look_picker.saved_sets_wallpaper": "你保存的造型 · 会设置它的墙纸",
   "look_picker.spoken": "%1$@，%2$@，第 %3$d 个，共 %4$d 个",
   "look_picker.wearing": "正在应用“%1$@”",
   "look_picker.worn": "已应用 · %1$@",

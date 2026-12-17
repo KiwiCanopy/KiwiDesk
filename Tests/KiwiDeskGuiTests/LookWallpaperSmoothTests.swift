@@ -59,8 +59,9 @@ struct LookWallpaperSmoothTests {
         #expect(try #require(off.max()) < 1)
     }
 
-    /// The look picker draws live, with no dither, so no slice may
-    /// step by a whole level of the colour that runs furthest.
+    /// The look picker draws live, with no dither, until its smooth
+    /// picture is ready (#3965), so no slice may step by a whole level
+    /// of the colour that runs furthest.
     @Test("the picker's Glass steps by less than a level of colour")
     func backdropStepsStayFine() throws {
         let glass = LookCatalog.defaultLook(

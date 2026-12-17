@@ -22,7 +22,8 @@ struct LookPickerModelTests {
         let entries = LookPickerEntry.cards(
             current: current ? look("") : nil,
             bundled: [look("A"), look("B")],
-            saved: [look("Mine")]
+            saved: [look("Mine")],
+            awaitsSync: { _ in false }
         )
         return LookPickerModel(
             cards: entries,
@@ -37,7 +38,7 @@ struct LookPickerModelTests {
         let model = model(current: true)
         #expect(
             model.cards.map(\.kind) == [
-                .current, .bundled, .bundled, .saved,
+                .current, .saved, .bundled, .bundled,
             ]
         )
         #expect(model.selection == 0)
@@ -92,7 +93,7 @@ struct LookPickerModelTests {
         model.handle(.step(1), repeated: false)
         model.handle(.wear, repeated: false)
         model.handle(.wear, repeated: false)
-        #expect(worn == ["Mine"])
+        #expect(worn == ["B"])
         #expect(model.phase == .wearing)
     }
 

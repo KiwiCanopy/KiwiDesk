@@ -1676,6 +1676,7 @@
   "look_picker.quick_name": "%1$@ · %2$@",
   "look_picker.saved": "保存したデザイン",
   "look_picker.saved_as": "「%1$@」として保存しました",
+  "look_picker.saved_sets_wallpaper": "保存したデザイン · 専用の壁紙に変更",
   "look_picker.spoken": "%1$@、%2$@、%4$d件中%3$d件目",
   "look_picker.wearing": "「%1$@」を適用中",
   "look_picker.worn": "適用中 · %1$@",

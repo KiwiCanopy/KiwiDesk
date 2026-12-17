@@ -1676,6 +1676,7 @@
   "look_picker.quick_name": "%1$@ · %2$@",
   "look_picker.saved": "저장한 디자인",
   "look_picker.saved_as": "‘%1$@’(으)로 저장됨",
+  "look_picker.saved_sets_wallpaper": "저장한 디자인 · 자체 배경화면으로 변경",
   "look_picker.spoken": "%1$@, %2$@, %4$d개 중 %3$d번째",
   "look_picker.wearing": "‘%1$@’ 적용 중",
   "look_picker.worn": "적용 중 · %1$@",
