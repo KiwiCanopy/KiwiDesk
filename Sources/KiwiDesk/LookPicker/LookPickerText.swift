@@ -114,7 +114,12 @@ enum LookPickerText {
     /// The card's action for VoiceOver. An action takes no hint, so its
     /// name says what happens to the wallpaper.
     static var wearAndReplace: String {
-        wearWithWallpaper + " · " + replacesWallpaper
+        L(
+            "look_picker.wear_and_replace",
+            "%1$@ · %2$@",
+            wearWithWallpaper,
+            replacesWallpaper
+        )
     }
 
     /// The line under that button: the copy it saves or wears, or how

@@ -1682,6 +1682,7 @@
   "look_picker.sets_wallpaper": "Définit son fond d'écran",
   "look_picker.spoken": "%1$@, %2$@, %3$d sur %4$d",
   "look_picker.spoken_plain": "%1$@, %2$d sur %3$d",
+  "look_picker.wear_and_replace": "%1$@ · %2$@",
   "look_picker.wear_with_wallpaper": "Appliquer avec le fond d'écran",
   "look_picker.wearing": "Application du look %1$@",
   "look_picker.worn": "Appliqué · %1$@",
