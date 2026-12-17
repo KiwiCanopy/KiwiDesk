@@ -18,9 +18,9 @@ extension StateCoordinator {
     }
 
     /// The window stamps are written by `rememberHonoredFocus` and
-    /// for an opened window by `KiwiCore+ArrivalFocus` (#3971); the
-    /// app stamps by the activation report. A close ends a
-    /// window's, the app's exit both.
+    /// for an opened window by `stampArrivalFocus` and
+    /// `followLaunch` (#3971); the app stamps by the activation
+    /// report. A close ends a window's, the app's exit both.
     mutating func forgetRecency(of pid: pid_t) {
         focusRecency = focusRecency.filter { $0.value.pid != pid }
         appRecency[pid] = nil

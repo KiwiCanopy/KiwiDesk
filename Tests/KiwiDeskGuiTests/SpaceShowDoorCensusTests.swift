@@ -51,7 +51,7 @@ struct SpaceShowDoorCensusTests {
         // The delayed close's return.
         "App/KiwiCore+CloseReturn.swift": [1, 1],
         // An app the user opened, or its new window.
-        "App/KiwiCore+LaunchFollow.swift": [3, 0],
+        "App/KiwiCore+LaunchFollow.swift": [1, 0],
         "App/KiwiCore+SpaceBarClick.swift": [1, 0],
         "Commands/KiwiCore+DesktopMove.swift": [1, 0],
         // Its declaration.

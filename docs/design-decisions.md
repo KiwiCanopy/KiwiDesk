@@ -19063,10 +19063,11 @@ first — often one the user has not touched in hours.
 Recency is KiwiDesk's own, stamped at an honored focus and for a
 window an app opens in front (#3971: a launched app reports its
 first window before KiwiDesk listens, so KiwiDesk asks it which one
-has the focus), rather than the app's focused window alone: KiwiDesk's own raises — a
-z-order restore, a lazy app's re-report of a sibling (#496) —
-move the app's focused window without the user choosing it, and
-the common press then needs no synchronous AX read. The app's
+has the focus), rather than the app's focused window alone:
+KiwiDesk's own raises — a z-order restore, a lazy app's re-report
+of a sibling (#496) — move the app's focused window without the
+user choosing it, and the common press then needs no synchronous
+AX read. The app's
 answer is the fallback only while nothing is stamped. The stamp
 is the window's, not its Space's or Desktop's: a Desktop
 departure, a minimize and a hide keep it, and only a close or

@@ -955,6 +955,14 @@ editing here:
   either joins `AppWindowCycleSeamTests` ▸ `sitesArePinned` with its
   reason; the step's outcome names each refusal
   (`AppCycleStep`), so a new caller answers each case.
+- **A new writer of focus recency alone stamps a window its app has
+  focused (#3971).** A launched app reports its first window before
+  KiwiDesk observes it, so `stampArrivalFocus` asks the app which
+  window that is and `followLaunch` stamps the one it went to.
+  Neither stamps a background or returning arrival, nor the boot
+  scan's or a switch's first fold, and a stamp whose window is read
+  later takes the place it reserved, never a newer one
+  (`ArrivalFocusStampTests`; `LaunchFollowTests` ▸ `launchFollows`).
 - **A Desktop switch is not a close (#1207).** Leaving a Desktop
   folds its windows as destroys, and the close-return walk moves
   `Space.focused` down the departing windows to nil — or onto a
@@ -968,11 +976,7 @@ editing here:
   other than the report goes through `rememberHonoredFocus` and
   joins `ReturningFocusSeamTests`' register; the frontmost seed
   (`seedStartupFocus`: boot, the AX grant, the wake restore) is
-  that one other writer (an app's OPENING writes recency alone,
-  through `KiwiCore+ArrivalFocus`'s two stamps, and only the window
-  its app names focused or a launch follow went to, never a
-  background, returning, boot or switch-revealed arrival: #3971,
-  `ArrivalFocusStampTests`), OS truth about the window focused NOW,
+  that one other writer, OS truth about the window focused NOW,
   and so retires a standing return debt as a report does (#1345,
   `StartupFocusSeedTests` ▸ the seed's two cases) — never a fold,
   never the switch handler, and never under a cached

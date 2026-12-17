@@ -63,6 +63,22 @@ struct ArrivalFocusStampTests {
         #expect(core.state.focusRecencyRank(of: WindowID(8)) == 0)
     }
 
+    @Test("an app that does not answer counts its only window")
+    func noAnswer() {
+        let core = makeCore()
+        core.eventLoop.shadows.focusedWindow = { _ in nil }
+        open(core)
+        #expect(rank(core) > 0)
+        // With a second window nothing says which one it is.
+        Fixture.arrive(
+            8,
+            pid: 900_607,
+            bundleID: Fixture.other,
+            on: core
+        )
+        #expect(core.state.focusRecencyRank(of: WindowID(8)) == 0)
+    }
+
     @Test("an answer after you left keeps the place of the arrival")
     func lateAnswerKeepsItsPlace() {
         let core = makeCore()

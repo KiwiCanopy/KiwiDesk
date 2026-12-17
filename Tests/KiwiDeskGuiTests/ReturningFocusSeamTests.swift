@@ -64,6 +64,10 @@ struct ReturningFocusSeamTests {
             "KiwiCore+ArrivalFocus.swift"
         ),
         (
+            "state.stampFocusRecency(followed)",
+            "KiwiCore+LaunchFollow.swift"
+        ),
+        (
             "stampArrivalFocus(pid: window.pid, effects: effects)",
             "KiwiCore+Events.swift"
         ),
