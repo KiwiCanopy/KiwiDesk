@@ -34,14 +34,18 @@ struct LookCaptionShade: Equatable, Sendable {
     /// must not darken a whole night sky.
     static let specks = 0.005
 
-    /// What `cells` need. The ink follows their mean lightness, as the
-    /// card and its ink do; the shade is the weakest that reads.
-    static func fitting(_ cells: [LookCaptionCell]) -> LookCaptionShade {
+    /// What `cells` need: the weakest shade that reads. The ink is dark
+    /// where `known` says the ground is light, as a shipped drawing
+    /// does (`LookPattern.isLight`); else it follows their mean.
+    static func fitting(
+        _ cells: [LookCaptionCell],
+        onLight known: Bool? = nil
+    ) -> LookCaptionShade {
         let count = cells.reduce(0) { $0 + $1.count }
         let light = cells.reduce(0.0) {
             $0 + luminance($1.color) * Double($1.count)
         }
-        let onLight = light > LookPicture.lightest * Double(count)
+        let onLight = known ?? (light > LookPicture.lightest * Double(count))
         let tone = tone(of: cells, onLight: onLight)
         func shade(_ strength: Float) -> LookCaptionShade {
             LookCaptionShade(onLight: onLight, tone: tone, strength: strength)

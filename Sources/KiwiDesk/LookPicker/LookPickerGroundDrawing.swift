@@ -30,8 +30,13 @@ enum LookPickerGroundDrawing {
         renderer.isOpaque = true
         let image = renderer.cgImage
         let seat = LookCaptionSeat(geometry)
+        // Its colour, like its card's, is the drawing's own: Kiwi 11's
+        // mean lies so near the limit that it turned with the screen.
+        let onLight = entry.pattern?.isLight
         return {
-            image.flatMap { LookCaptionShade.measured($0, in: seat) }
+            image.flatMap {
+                LookCaptionShade.measured($0, in: seat, onLight: onLight)
+            }
         }
     }
 

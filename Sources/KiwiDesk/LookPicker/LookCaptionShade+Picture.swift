@@ -9,10 +9,11 @@ extension LookCaptionShade {
     /// backdrop crops it.
     static func measured(
         _ image: CGImage,
-        in seat: LookCaptionSeat
+        in seat: LookCaptionSeat,
+        onLight: Bool? = nil
     ) -> LookCaptionShade? {
         guard let cells = cells(image, in: seat) else { return nil }
-        return fitting(cells)
+        return fitting(cells, onLight: onLight)
     }
 
     /// A cell's side in points, a small letter's stroke.

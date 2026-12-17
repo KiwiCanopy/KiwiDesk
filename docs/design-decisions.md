@@ -13171,7 +13171,8 @@ and 3:1 for the name allow; a backdrop that reads already gets none.
 One spot in two hundred may miss that, or a star would darken a night
 sky. It takes the area's own hue and multiplies, or screens under dark
 text, since a black veil over a bright colour reads as a grey patch
-(`LookCaptionShadeTests`). White or dark text follows the mean
+(`LookCaptionShadeTests`). Over a shipped drawing the
+text is white or dark as the drawing's card is; else it follows the mean
 lightness behind it: the ink that needs the least shade turned
 the text dark on pink and deep blue, where white looks right. It is
 measured once, as the picker opens, and drawn into a decoded picture,

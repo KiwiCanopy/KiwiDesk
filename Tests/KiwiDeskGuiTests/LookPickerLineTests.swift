@@ -64,6 +64,33 @@ struct LookPickerLineTests {
         }
     }
 
+    /// Kiwi 11's mean lies at the limit, and on 1280 x 800 its text went
+    /// dark.
+    @Test("a shipped look's ink is the same on every screen")
+    func inkIsTheDrawings() throws {
+        for size in [
+            CGSize(width: 1024, height: 665), CGSize(width: 1280, height: 800),
+            CGSize(width: 1440, height: 900),
+            CGSize(width: 1080, height: 1920),
+        ] {
+            let geometry = LookPickerGeometry(screen: size, menuBar: 30)
+            for look in LookPickerGroundTests.shipped {
+                let entry = LookPickerEntry(look: look, kind: .bundled)
+                let shade = try #require(
+                    LookPickerGroundDrawing.shade(
+                        entry,
+                        over: TilingSettings(),
+                        in: geometry
+                    )()
+                )
+                #expect(
+                    shade.onLight == (look.name == "KiwiOS 09"),
+                    "\(look.name) \(size)"
+                )
+            }
+        }
+    }
+
     /// A wrapped line pushes the key hint down, and one past the seat
     /// stands beside the shade. 1024 points is the narrowest screen.
     @Test("the line fits one row and its shade in every language")
