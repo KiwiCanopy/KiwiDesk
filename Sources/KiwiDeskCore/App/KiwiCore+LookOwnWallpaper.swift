@@ -6,7 +6,8 @@ public enum OwnWallpaperCopy: Sendable, Equatable {
     case saves(as: String)
     /// This saved copy carries the look's own drawing already.
     case wears(ShelfLook)
-    /// That copy is on now, and shares the shipped look's card.
+    /// That copy is on now, its wallpaper too. It shares the shipped
+    /// look's card.
     case worn(ShelfLook)
 }
 
@@ -27,12 +28,15 @@ public struct OwnWallpaperCopies: Sendable {
         answers[look.name]
     }
 
-    /// `saved` are admitted looks in stored order; `has` says whether a
+    /// `saved` are admitted looks in stored order; `pictureIsOn` says
+    /// whether `worn`'s wallpaper is set, as a look can match by paint
+    /// alone; `has` says whether a
     /// wallpaper's pictures are in the library.
     init(
         bundled: [ShelfLook],
         saved: [ShelfLook],
         worn: ShelfLook?,
+        pictureIsOn: Bool,
         has: (LookWallpaper) -> Bool
     ) {
         let shipped = Dictionary(
@@ -59,7 +63,7 @@ public struct OwnWallpaperCopies: Sendable {
                 ?? own.first { covered[$0.name] != nil } ?? own.first
             answers[look.name] =
                 copy.map {
-                    $0 == worn && covered[$0.name] != nil
+                    pictureIsOn && $0 == worn && covered[$0.name] != nil
                         ? .worn($0) : .wears($0)
                 }
                 ?? .saves(as: Self.freeName(look.name, taken))
@@ -111,6 +115,7 @@ extension KiwiCore {
             bundled: bundledLooks,
             saved: saved,
             worn: worn,
+            pictureIsOn: worn?.holdsPicture(of: tiler.settings) == true,
             has: { !awaitsSync($0) }
         )
     }

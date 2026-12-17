@@ -24,6 +24,7 @@ struct OwnWallpaperCopyTests {
             bundled: desk.core.bundledLooks,
             saved: saved.map(\.admitted),
             worn: worn,
+            pictureIsOn: true,
             has: { _ in has }
         )
     }
@@ -116,6 +117,37 @@ struct OwnWallpaperCopyTests {
         var other = all[0][0]
         other.style["kiwishelf.thickness"] = .number(51)
         #expect(!other.isPainted(as: all[0][0]))
+    }
+
+    /// Glass put on at the laptop's thickness matches only its copy once
+    /// a large screen makes the bundled one thicker.
+    @Test("a copy that matches by paint alone is not said to be on")
+    func paintAloneIsNotOn() async throws {
+        let desk = Fixture(Fixture.wide)
+        let core = desk.core
+        let glass = desk.glass
+        var copy = try #require(
+            try await core.lookWithOwnWallpaper(glass)?.look
+        )
+        let key = "kiwishelf.thickness"
+        let other = try #require(
+            StarterSetup.thicknesses.first { $0 != glass.style[key] }
+        )
+        copy.style[key] = other
+        try core.lookLibrary.save(copy)
+        copy.pick(into: &core.tiler.settings)
+        func line() -> OwnWallpaperCopy? {
+            core.ownWallpaperCopies(
+                among: core.userLooks,
+                worn: core.wornLibraryLook
+            )[glass]
+        }
+        #expect(line() == .worn(copy))
+        var plain = copy
+        plain.wallpaper = nil
+        plain.pick(into: &core.tiler.settings)
+        #expect(core.wornLibraryLook?.name == copy.name)
+        #expect(line() == .wears(copy))
     }
 
     @Test("a second press wears the first copy and draws nothing")
