@@ -46,6 +46,7 @@ extension JumpPanelController {
                 arriving = false
                 // A step in the beat kept it open: up after all.
                 guard !presence.leaving, let panel else { return }
+                refit(arriving: true)
                 arrive(panel, model, presence)
             }
             return false
