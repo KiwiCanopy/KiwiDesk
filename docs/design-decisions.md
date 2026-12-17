@@ -13019,6 +13019,20 @@ asked to.
 
 :::unreleased
 
+**A look's own pictures are stored by screen number and found by
+setup** (#3954). A number is a monitor's only among as many screens:
+alone, every monitor is Screen 1. So with more or fewer screens than
+the pictures were stored for, a monitor takes the number a saved setup
+of that size gives it, the worn profile's first, and one no such setup
+knows gets the lowest-numbered picture. Where no setup of that size
+knows any connected screen, the live numbers decide. The highest
+number says how many screens the pictures are for, so Use Current
+Wallpaper gives the last screen an entry even where its picture could
+not be read. Storing by a monitor's fingerprint was refused: it changes
+with the resolution, is the same for two monitors of one name, means
+nothing on another Mac, and would put monitor names into a shared look
+file.
+
 **A picture for a shipped look goes onto a copy** (#3925). A shipped
 look never changes, so Choose Wallpaper…, Use Current Wallpaper and a
 dropped file on its tile save a copy that carries the picture, under
