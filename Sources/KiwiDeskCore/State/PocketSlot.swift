@@ -22,9 +22,8 @@ public struct PocketSlot: Sendable, Equatable, Codable {
     /// Where the window last sat out of the pocket, per screen,
     /// keyed by `Display.fingerprint`.
     public var frames: [String: CGRect]
-    /// The window focused before it came out: the put-back's focus
-    /// and KiwiVision's second clear window. Nil while pocketed and
-    /// before its first take-out.
+    /// The window focused before it came out: the put-back's focus.
+    /// Nil while pocketed and before its first take-out.
     public var cameFrom: WindowID?
     /// The app whose Pocket key owns the slot (#2612), lowercased;
     /// nil for the general list `pocket` works — the one answer to

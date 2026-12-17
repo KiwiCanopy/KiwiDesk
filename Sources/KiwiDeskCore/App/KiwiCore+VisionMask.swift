@@ -3,13 +3,14 @@ import AppKit
 /// KiwiVision's mask (#2103 ruling 21): which windows sit below
 /// the plates, front to back, and how the mask follows them. The
 /// plate draws over every window but the target unless a v2
-/// switch asks for a shape (`VisionMask`).
+/// switch or an out pocket window asks for a shape (`VisionMask`).
 extension KiwiCore {
     /// Whether the plates draw a mask rather than the whole screen.
     var visionMasks: Bool {
         visionClearsWallpaper
             || (vision.isOn && !visionLook.listedApps.isEmpty)
             || (vision.isOn && visionLook.clearApp)
+            || (vision.isOn && !outPocketWindows.isEmpty)
     }
 
     /// Whether the wallpaper stays clear now — the one reading the
@@ -91,7 +92,12 @@ extension KiwiCore {
         }
         let clear = visionClearPids(target: targetPid, among: apps)
         let lens = apps.mapValues(visionLensClear)
-        let pocket = visionPocketPair()
+        // A take-out's window is not there yet: no hole ahead of it.
+        let pocket = visionPocketClear(target: target)
+            .filter {
+                state.pocketPhase(of: $0) == nil
+                    || !tiler.applier.isHeld($0)
+            }
         let height = GeometryUtils.primaryHeight
         // A held target sits directly below the plates: hazed, in
         // front of every other window (#2103 ruling 12).

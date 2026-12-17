@@ -37,6 +37,7 @@ extension KiwiCore {
         if pendingFocusRaise == old {
             pendingFocusRaise = new
         }
+        vision.rekeyLastWindow(old, to: new)
         raiseFlight?.rekey(old: old, new: new)
         raiseHandBack.rekey(old: old, new: new)
         desktopYield.rekey(old: old, new: new)

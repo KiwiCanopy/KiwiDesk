@@ -17,6 +17,8 @@ extension KiwiCore {
         DispatchQueue.main.asyncAfter(deadline: .now() + lands) {
             [weak self] in
             self?.borders.stateChangeSettled(id)
+            // Its hole in the plates waited with it (#2446).
+            self?.oweVisionReshape(list: false)
         }
     }
 
