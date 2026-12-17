@@ -1675,7 +1675,7 @@
   "look_picker.panel.ax_label": "造型選擇器",
   "look_picker.quick_name": "%1$@ · %2$@",
   "look_picker.saved_as": "已儲存為「%1$@」",
-  "look_picker.sets_wallpaper": "會設定它的背景圖片",
+  "look_picker.sets_wallpaper": "會設定自己的背景圖片",
   "look_picker.spoken": "%1$@，%2$@，第 %3$d 個，共 %4$d 個",
   "look_picker.spoken_plain": "%1$@，第 %2$d 個，共 %3$d 個",
   "look_picker.wearing": "正在套用「%1$@」",

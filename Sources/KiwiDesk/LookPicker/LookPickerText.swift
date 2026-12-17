@@ -12,8 +12,7 @@ enum LookPickerText {
     }
 
     /// The line under a card's name: what the card cannot show. Empty
-    /// for an unworn own look that sets no wallpaper (ui-designer,
-    /// 2026-12-17).
+    /// for an unworn own look that sets no wallpaper (#3966).
     static func subtitle(_ entry: LookPickerEntry, worn: Bool) -> String {
         var line = ""
         switch entry.kind {

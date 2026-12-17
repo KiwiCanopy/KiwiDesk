@@ -13097,12 +13097,13 @@ looks, newest first, then the shipped ones, as on Simple's Look line.
 A copy that only adds a wallpaper looks almost the same as the shipped
 look, yet neither is hidden or moved to the end: wearing the shipped
 look is the way to take the look and keep the wallpaper that is there.
-So the copy's line says the difference, "Sets its wallpaper", as long as
-it is not worn and its pictures are in the library. Any other own look
-has no line until it is worn: its place and its name already say whose it
-is (owner's hands-on test, the same day). The price is that the shipped looks move one card further
-back with each saved look. Settings' looks shelf keeps the shipped
-looks first, as the palettes on that page do.
+So the copy's line says the difference, "Sets its wallpaper", as long
+as it is not worn and its pictures are in the library. Any other own
+look has no line until it is worn: its place and its name already say
+whose it is (owner's hands-on test, the same day, worded by the
+ui-designer). The price is that the shipped looks move one card
+further back with each saved look. Settings' looks shelf keeps the
+shipped looks first, as the palettes on that page do.
 
 **Use Look's Own Wallpaper draws the look's background as a
 wallpaper**, on a click alone, so wearing a shipped look still sets
