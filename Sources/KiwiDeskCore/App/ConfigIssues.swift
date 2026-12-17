@@ -91,8 +91,23 @@ extension KiwiCore {
     func refreshConfigIssues() {
         setConfigIssues(
             configLoadIssues + newerFormatIssues()
-                + profileConfigIssues()
+                + kiwiHubKeyIssues() + profileConfigIssues()
         )
+    }
+
+    /// One issue per KiwiHub key `gui.json` still holds that KiwiHub
+    /// has taken for itself (#3951); `init.lua`'s is recorded at the
+    /// call, which never stores it.
+    private func kiwiHubKeyIssues() -> [ConfigIssue] {
+        appWide.kiwiHubKeys.taken.map {
+            ConfigIssue(
+                source: "gui.json",
+                kind: .kiwiHubKeyTaken(
+                    chord: $0.chord,
+                    key: $0.key.rawValue
+                )
+            )
+        }
     }
 
     /// Re-derives the live-derived issues — `updateBars()`'s call,

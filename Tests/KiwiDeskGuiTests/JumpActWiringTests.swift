@@ -43,7 +43,15 @@ struct JumpActWiringTests {
         )
         #expect(delegate.contains("{iftakesKeysBack(){return}"))
         let act = try squashed("JumpPanelController+Act.swift")
-        #expect(act.contains("NSEvent.pressedMouseButtons==0"))
+        #expect(
+            act.contains(
+                "NSEvent.pressedMouseButtons==0,!Self.clickedJustNow,"
+            )
+        )
+        // What was let go meanwhile is read afresh.
+        #expect(
+            delegate.contains("noteModifiers(NSEvent.modifierFlags)")
+        )
         #expect(act.contains("handBack.present(panel)"))
     }
 

@@ -2,7 +2,8 @@ import KiwiDeskCore
 
 /// KiwiHub's list read again while it is open (#3951): what is gone
 /// leaves, what appeared joins its section, and nothing else moves,
-/// since a key pressed again acts on the order drawn (#3135).
+/// since a key pressed again acts on the order drawn (#3135). "Here"
+/// is the fresh reading's, which the fresh rows were judged against.
 extension JumpSnapshot {
     func refreshed(by fresh: JumpSnapshot) -> JumpSnapshot {
         // A row that meanwhile became the window you are in stays a
@@ -16,7 +17,8 @@ extension JumpSnapshot {
         let kept = entries.compactMap { byTarget[$0.target] }
         let known = Set((kept + [mine].compactMap { $0 }).map(\.target))
         let joined = fresh.entries.filter { !known.contains($0.target) }
-        let rows = Self.sectioned(kept + joined)
+        // `JumpSearch.matches` sorts the rows under their sections.
+        let rows = kept + joined
         let listed = JumpApp.listed(in: [mine].compactMap { $0 } + rows)
         let pids = Set(listed.map(\.pid))
         let stayed = apps.filter { pids.contains($0.pid) }
@@ -25,30 +27,14 @@ extension JumpSnapshot {
         }
         return JumpSnapshot(
             entries: rows,
-            here: here,
-            hereIcon: hereIcon,
-            swapsInHere: swapsInHere,
+            here: fresh.here,
+            hereIcon: fresh.hereIcon,
+            swapsInHere: fresh.swapsInHere,
             apps: stayed + new,
             lastUsed: lastUsed,
             yours: mine,
             running: fresh.running
         )
-    }
-
-    /// `rows` under the sections `JumpList` divides them by, each
-    /// keeping its order.
-    private static func sectioned(_ rows: [JumpEntry]) -> [JumpEntry] {
-        func rank(_ entry: JumpEntry) -> Int {
-            let section =
-                entry.isPocketed
-                ? 3 : entry.isHiddenApp ? 2 : entry.tier.rawValue
-            return section + (entry.isOtherApp ? 4 : 0)
-        }
-        return rows.enumerated().sorted {
-            let left = rank($0.element)
-            let right = rank($1.element)
-            return left != right ? left < right : $0.offset < $1.offset
-        }.map(\.element)
     }
 }
 

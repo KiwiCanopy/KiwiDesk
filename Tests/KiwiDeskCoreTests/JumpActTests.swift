@@ -133,6 +133,17 @@ struct JumpActTests {
         #expect(core.jumpActLanded(.quit, on: Self.window))
         #expect(core.jumpActLanded(.hide, on: Self.window))
         #expect(core.jumpActLanded(.close, on: Self.window))
+        // Its row on another Desktop outlives the process a beat.
+        core.state.awayWindows[WindowID(2)] = AwayWindow(
+            id: WindowID(2),
+            pid: Self.pid,
+            appName: "Notes",
+            appBundleID: nil,
+            title: "",
+            nativeSpace: 11
+        )
+        #expect(!core.jumpActLanded(.quit, on: Self.window))
+        core.state.awayWindows = [:]
         core.eventLoop.processIdentity.runs = { _ in true }
         core.eventLoop.appIsHidden = { _ in false }
         #expect(!core.jumpActLanded(.quit, on: Self.window))

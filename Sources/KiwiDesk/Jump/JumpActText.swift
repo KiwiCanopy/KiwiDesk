@@ -30,7 +30,11 @@ enum JumpActText {
     }
 
     static func refusedSpoken(_ app: String, _ block: JumpActBlock) -> String {
-        L("jump.act.ax.refused", "%1$@: %2$@", app, refused(block))
+        spoken(app, refused(block))
+    }
+
+    private static func spoken(_ app: String, _ says: String) -> String {
+        L("jump.act.ax.refused", "%1$@: %2$@", app, says)
     }
 
     /// A row whose app or window is still there.
@@ -38,6 +42,11 @@ enum JumpActText {
         press.act == .close
             ? L("jump.act.not_closed", "Hasn't closed yet")
             : L("jump.act.not_quit", "Hasn't quit yet")
+    }
+
+    /// What VoiceOver hears of it, without the footer's key glyphs.
+    static func staysSpoken(_ press: JumpActs.Press) -> String {
+        spoken(press.app, stays(press))
     }
 
     /// The footer's line: where to answer the app, then, once it was

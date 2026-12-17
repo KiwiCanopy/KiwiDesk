@@ -328,6 +328,8 @@ final class JumpModel: ObservableObject {
     /// The app strip's one door into the list (#3135): a tile slides
     /// rows under a still pointer, as a key does.
     func moveStrip(_ move: (inout JumpList) -> Void) {
+        // Read again under another side (#3951), it draws nothing.
+        guard scope == .windows else { return move(&list) }
         restPointer()
         let stripWas = list.stripShown
         move(&list)

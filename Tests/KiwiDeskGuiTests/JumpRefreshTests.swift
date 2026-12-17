@@ -34,11 +34,26 @@ struct JumpRefreshTests {
         let rows = [hidden, new] + [old.entries[2], old.entries[0]]
         let merged = old.refreshed(by: fresh(rows))
         #expect(
-            merged.entries.map(\.target)
+            JumpList(snapshot: merged).results.map(\.entry.target)
                 == [old.entries[0], old.entries[2], new, hidden].map(\.target)
         )
         // Xcode lists nothing, so its tile goes; Maps joins last.
         #expect(merged.apps.map(\.name) == ["Notes", "Mail", "Maps"])
+    }
+
+    /// The rows' blocks were judged against the fresh "here".
+    @Test("the Space you are in is the fresh reading's")
+    func freshHere() {
+        let merged = JumpStripTests.snapshot.refreshed(
+            by: JumpSnapshot(
+                entries: JumpStripTests.snapshot.entries,
+                here: "7",
+                hereIcon: nil,
+                swapsInHere: false
+            )
+        )
+        #expect(merged.here == "7")
+        #expect(!merged.swapsInHere)
     }
 
     @Test("a row that became the current window stays a row")

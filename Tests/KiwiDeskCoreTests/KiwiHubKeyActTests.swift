@@ -30,6 +30,14 @@ struct KiwiHubKeyActTests {
                 .kiwiHubKeyTaken(chord: "command+h", key: "left"),
             ]
         )
+        // KiwiHub does nothing with a further modifier.
+        #expect(
+            core.execute(
+                "kiwihub.set_key",
+                args: [.string("left"), .string("ctrl+cmd+q")]
+            ).isSuccess
+        )
+        #expect(core.typoIssues?.count == 2)
         // Outside a load nothing is recorded.
         core.typoIssues = nil
         #expect(
@@ -39,5 +47,25 @@ struct KiwiHubKeyActTests {
             ).isSuccess
         )
         #expect(core.typoIssues == nil)
+    }
+
+    @Test("a key gui.json still holds is named too")
+    func storedKey() {
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent("kiwihub-act-\(UUID().uuidString)")
+        )
+        core.setAppWide(persisting: false) {
+            $0.kiwiHubKeys.down = "command+h"
+            $0.kiwiHubKeys.up = "control+p"
+        }
+        core.refreshConfigIssues()
+        #expect(
+            core.configIssues.filter { $0.source == "gui.json" }
+                .map(\.kind) == [
+                    .kiwiHubKeyTaken(chord: "command+h", key: "down")
+                ]
+        )
     }
 }

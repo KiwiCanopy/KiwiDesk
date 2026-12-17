@@ -17821,6 +17821,12 @@ has the keyboard and a ⌘Q aimed there must not quit KiwiDesk.
 `JumpPanelControllerTests` pins the arms and
 `PanelHandBackTests` the non-activating show. (#952, #1875)
 
+:::unreleased
+*Amended (#3951, owner 2026-12-17):* on Windows and Desktops ⌘Q,
+⌘H and ⌘W are the panel's own and act on the selection; ⌘W closes
+KiwiHub on View and Shortcuts alone.
+:::
+
 **The shortcuts sheet is the key panel's middle side (#2246).**
 ⌃⌥J, ⌃⌥K and ⌃⌥L open one panel on its Windows, Shortcuts and
 Layouts sides, in the order of the keys under the right hand; ⇥
@@ -18039,6 +18045,13 @@ which is why keycaps at rest everywhere was refused (ui-designer,
 2026-11-12). `JumpFooterKeycapTests` ▸ `windowsKeycapsArePinned`
 pins each language's keycaps, so a catalog edit moving a language
 is a ruling.
+
+:::unreleased
+*Amended (#3951, owner 2026-12-17):* under ⌘ alone, Windows and an
+opened Desktops Space draw a line of their own: ↩ and the ⌘ hints
+in words, the other hints as keycaps, the side switch and Next app
+sharing one ⇥.
+:::
 
 **⌥ is Swap here, and ⇧ never means "there" (#2885, owner ruling
 2026-11-01).** ⌥↩ and ⇧⌥↩ both bring the selected window into your
@@ -18523,6 +18536,12 @@ a click names the row. A step along the strip moves a selection the
 user is watching; it does not focus anything. That is the line:
 recency may order what is shown, never what a blind repeated key
 acts on. So the strip and `focus_app_window` never share an order.
+
+:::unreleased
+*Amended (#3951):* after ⌘Q, ⌘H or ⌘W the list is read again. What
+is gone leaves, what appeared joins its section, and nothing else
+moves, so a key pressed again still acts on the order drawn.
+:::
 The hold-and-release form was ruled out on its costs — ⌘⇥ and
 ⌃⌥J ↩ already flip back in one tap, the release raised a Secure
 Input spike and picked early on a slipped key, it lost ⌥↩ Swap,
@@ -18667,10 +18686,12 @@ can draw, the latched set within the held one. The footer mirrors
 the panel's split rather than sharing it, so a test holds each hint
 to the press `JumpPanel.key(for:)` reads (`JumpFooterReadingTests`).
 
-
 :::unreleased
+*Amended (#3951, owner 2026-12-17):* a ⌘ still held from the opener
+counts for ⌘Q, ⌘H and ⌘W.
+
 **⌘Q, ⌘H and ⌘W act on the selection and KiwiHub stays open
-(#3951, owner rulings 2026-12-16 and 2026-12-17).** On the Windows
+(#3951, owner ruling 2026-12-17).** [Rationale] On the Windows
 side and inside a Desktops Space, ⌘Q quits the selected row's app,
 ⌘H hides it, or shows a hidden one without going there, and ⌘W
 closes the selected window. They are the keys every Mac user already
@@ -18691,8 +18712,9 @@ they are the Mac's own chords, and a quit is never a pick.
   closes KiwiHub on Windows or Desktops; on View and Shortcuts it
   still does, and Esc closes everywhere. A quitting or hiding front
   app hands macOS's keyboard to the next app at once (measured
-  within 30 ms on macOS 27.3), so KiwiHub takes it back while a
-  press is under way and no mouse button is down.
+  within 30 ms on macOS 27.3), so KiwiHub takes it back, at most
+  twice a press, while the press is under way and for half a second
+  after it lands. A click elsewhere still closes it.
 - **KiwiDesk never forces a quit.** An app asking about unsaved
   work cannot be told from a slow one, so after about two seconds
   the row says "Hasn't quit yet" (every row of that app) or
@@ -18706,13 +18728,15 @@ they are the Mac's own chords, and a quit is never a pick.
   there, and one without a close button says so after the press.
   On a strip tile with no row ⌘Q and ⌘H act on the tile's app.
 - **The footer at rest is unchanged.** While ⌘ alone is held, the
-  three join the ⌘ hints in words and every other hint folds to its
-  keycap, so the line fits in every shipped language; a hint lights
-  only where its key would act, and ⌘H reads Show on a hidden app.
-- **The two chords leave the swallow list** (#2246's ⌘Q and ⌘H):
-  on these sides they are the panel's own, so neither can reach
-  KiwiDesk's menu. `kiwihub.set_key` refuses ⌘Q and ⌘H as it
-  refuses ⌘W, and a config that set one gets a Config Issues entry,
+  three join ↩ and the ⌘ hints in words and the other hints fold to
+  their keycaps, so the line fits in every shipped language; a hint
+  lights only where its key would act, and ⌘H reads Show on a
+  hidden app.
+- **On these sides ⌘Q and ⌘H are no longer swallowed** (#2246):
+  they are the panel's own, so neither can reach KiwiDesk's menu.
+  View and Shortcuts still swallow them. `kiwihub.set_key` refuses
+  ⌘Q and ⌘H as it refuses ⌘W, and a config that set one, in
+  `init.lua` or adopted into `gui.json`, gets a Config Issues entry,
   since its key would otherwise stop working without a word.
 :::
 

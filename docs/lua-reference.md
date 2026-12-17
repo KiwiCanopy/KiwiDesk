@@ -8657,9 +8657,12 @@ under **Pocket**.
   KiwiHub stays open, and the selection moves to the next row once
   its own row goes. On a strip tile with no row, ⌘Q and ⌘H act on
   the tile's app. They act with ⌘ still held from ⌘⇥, and a held
-  key acts once. An app still there after about two seconds, often
-  because it asks about unsaved work, is marked on its rows, and
-  **Return** goes to it; KiwiDesk never forces a quit.
+  key acts once. An app or window still there after about two
+  seconds, often because it asks about unsaved work, is marked in
+  the list, and **Return** goes to it; KiwiDesk never forces a
+  quit. Finder cannot be quit, KiwiDesk can be neither quit nor
+  hidden here, a hidden app's windows cannot be closed, and a
+  window on a Desktop no screen shows is closed from that Desktop.
 :::
 
 A window in native full screen is listed, and **Return** shows it
@@ -8809,9 +8812,8 @@ panel has the keyboard.
 
 :::unreleased
 - Inside a Space, **⌘Q**, **⌘H** and **⌘W** quit, hide or close
-  as on the window switcher; a window on a Desktop no screen shows
-  is closed from that Desktop. They do nothing on the list of
-  Desktops or while windows ride along.
+  as on the window switcher. They do nothing while a Space is
+  selected, or while windows ride along.
 :::
 - **⌘Return** picks the window up, or puts it back; picked
   windows ride along while you choose another Space, and
@@ -8875,8 +8877,8 @@ On every side:
 
 :::unreleased
 On the window switcher and the Desktop overview **⌘W** closes a
-window instead, and KiwiHub stays open while an app it quit or hid
-hands the keyboard on.
+window instead, and KiwiHub stays open when a quit, hide or close
+hands the keyboard to another app.
 :::
 
 The switch at the end of the field shows each side's own key,
@@ -8944,7 +8946,7 @@ Refused, naming the reason: a combo it cannot read; one without
 **V**, **X** or **Z**; and a combo already set for another key.
 
 :::unreleased
-**cmd** with **Q** or **H** is refused too, since KiwiHub quits and
+**cmd+Q** and **cmd+H** are refused too, since KiwiHub quits and
 hides with them; a config that sets one gets a Config Issues entry
 naming the key.
 :::
@@ -11664,7 +11666,7 @@ sync folder's status. Each issue carries its `source` file, a
 
 :::unreleased
 - `kiwihub_key_taken`, with the `chord` and the `key`
-  `kiwihub.set_key` refused because KiwiHub uses that chord itself.
+  it was set for, because KiwiHub uses that chord itself.
 :::
 
 A shortcut whose `symbol` is no SF Symbol is

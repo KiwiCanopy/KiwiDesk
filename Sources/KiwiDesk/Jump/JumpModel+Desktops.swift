@@ -200,7 +200,10 @@ extension JumpModel {
         var fresh = state(of: overview)
         if let place = old.place, let line = fresh.line(place) {
             let drawn = old.ordered(place).map(\.id)
+            // A Space that went lets the next line slide into its
+            // place, whose windows ⌘W must not reach unasked.
             if old.window != nil, !line.windows.isEmpty,
+                line.space == old.line(place)?.space,
                 let at = JumpList.settled(
                     old.windowIndex,
                     from: drawn,

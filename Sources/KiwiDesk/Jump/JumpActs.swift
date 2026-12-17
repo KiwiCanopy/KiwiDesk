@@ -36,17 +36,32 @@ struct JumpActs: Equatable {
     /// Why the last press was refused, shown on the revealed row.
     var refusal: JumpActBlock?
 
-    /// Uptime of the last press, which may cost KiwiHub the keyboard.
-    private var lastPress: TimeInterval?
+    /// A landing whose re-read a carry on Desktops put off.
+    var owesRead = false
 
-    /// Whether a lost keyboard counts as a press's doing: KiwiDesk's
-    /// own focus after a closed window comes a beat after it is gone.
-    func holdsKeys(at now: TimeInterval) -> Bool {
-        !pending.isEmpty
-            || lastPress.map { now - $0 < Self.patience } ?? false
+    /// How long after a landing a lost keyboard is still its doing:
+    /// KiwiDesk's own focus comes a beat after the window is gone.
+    static let afterbeat: TimeInterval = 0.5
+
+    private var lastLanding: TimeInterval?
+
+    /// How often the last press has taken the keyboard back: macOS's
+    /// next app and KiwiDesk's own focus each cost it once, and a
+    /// third loss is the user going elsewhere.
+    private var keyTakes = 0
+    var tookKeys: Bool { keyTakes > 0 }
+
+    /// Whether a keyboard lost now is a press's doing, to be taken
+    /// back; each yes spends one of the press's two.
+    mutating func takesKeys(at now: TimeInterval) -> Bool {
+        let landed = lastLanding.map { now - $0 < Self.afterbeat }
+        guard !pending.isEmpty || landed == true, keyTakes < 2
+        else { return false }
+        keyTakes += 1
+        return true
     }
 
-    var isIdle: Bool { pending.isEmpty && stuck.isEmpty }
+    var isIdle: Bool { pending.isEmpty && stuck.isEmpty && !owesRead }
 
     mutating func ask(_ press: Press) {
         var press = press
@@ -55,7 +70,7 @@ struct JumpActs: Equatable {
         }
         pending.removeAll(where: press.isSame)
         pending.append(press)
-        lastPress = press.deadline - Self.patience
+        keyTakes = 0
     }
 
     mutating func drop(_ act: JumpAct, _ target: JumpActTarget) {
@@ -72,6 +87,7 @@ struct JumpActs: Equatable {
         pending.removeAll(where: landed)
         stuck.removeAll(where: landed)
         let gone = pending.count + stuck.count < before
+        if gone { lastLanding = now }
         let late = pending.filter { $0.deadline <= now }
         pending.removeAll { $0.deadline <= now }
         // A hide asks nothing: one that did not land is dropped.

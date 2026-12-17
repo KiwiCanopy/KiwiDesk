@@ -1,0 +1,134 @@
+import AppKit
+import KiwiDeskCore
+import Testing
+
+@testable import KiwiDesk
+
+/// The desk read again after ⌘Q, ⌘H or ⌘W while another side or a
+/// carry is up (#3951). Main-actor spend: one model per test.
+@Suite("KiwiHub rereads across sides (#3951)")
+@MainActor
+struct JumpActRereadTests {
+    private final class Box {
+        var gone = false
+        var overview = DesktopsStateTests.overview()
+        var reads = 0
+        var refused = 0
+    }
+
+    private func model(_ box: Box) -> JumpModel {
+        let old = JumpStripTests.snapshot
+        let model = JumpModel(
+            snapshot: old,
+            icons: [:],
+            rowCap: 9,
+            pointer: .zero
+        )
+        model.currentPointer = { .zero }
+        model.onRefuse = { _ in box.refused += 1 }
+        model.loadDesktops = {
+            box.reads += 1
+            return box.overview
+        }
+        model.actDoors.landed = { _, _ in box.gone }
+        model.actDoors.loadList = {
+            let rest = old.entries.filter { $0.app != "Mail" || !box.gone }
+            return (
+                JumpSnapshot(entries: rest, here: "1", hereIcon: nil),
+                []
+            )
+        }
+        return model
+    }
+
+    @Test("a quit landing on Desktops leaves the Windows list too")
+    func otherSide() {
+        let box = Box()
+        let model = model(box)
+        model.handle(.act(.quit), repeated: false)
+        model.setScope(.desktops)
+        box.gone = true
+        model.settleActs()
+        model.setScope(.windows)
+        #expect(model.list.results.map(\.entry.app) == ["Notes", "Notes"])
+    }
+
+    @Test("a landing under a carry is read once the carry ends")
+    func underACarry() {
+        let box = Box()
+        let model = model(box)
+        model.setScope(.desktops)
+        model.handle(.openSpace, repeated: false)
+        model.handle(.act(.close), repeated: false)
+        model.handle(.pickUp, repeated: false)
+        #expect(model.desktops?.isCarrying == true)
+        let before = box.reads
+        box.gone = true
+        model.settleActs()
+        #expect(box.reads == before)
+        // The watch goes on until the read is made.
+        #expect(!model.acts.isIdle)
+        model.desktops?.cancelCarry()
+        model.settleActs()
+        #expect(box.reads == before + 1)
+        #expect(model.acts.isIdle)
+    }
+
+    /// ⌘W pressed again must not reach a Space slid into the place.
+    @Test("a Space that went leaves no window of the next selected")
+    func slidLine() throws {
+        let box = Box()
+        box.overview = Self.overview(["1", "2"])
+        let model = model(box)
+        model.setScope(.desktops)
+        model.handle(.openSpace, repeated: false)
+        #expect(model.desktops?.window != nil)
+        box.overview = Self.overview(["2"])
+        model.refreshDesktops()
+        #expect(model.desktops?.window == nil)
+        #expect(model.desktops?.place != nil)
+    }
+
+    private static func overview(_ spaces: [String]) -> DesktopOverview {
+        DesktopOverview(
+            screens: [
+                DesktopOverview.Screen(
+                    display: DisplayID(1),
+                    name: "Built-in",
+                    isMain: true,
+                    isHere: true,
+                    desktops: [
+                        DesktopsStateTests.desktop(
+                            1,
+                            shown: true,
+                            spaces.map {
+                                DesktopsStateTests.line(
+                                    $0,
+                                    [
+                                        DesktopsStateTests.window(
+                                            UInt32($0)! * 10,
+                                            "App"
+                                        )
+                                    ]
+                                )
+                            }
+                        )
+                    ]
+                )
+            ],
+            yours: nil
+        )
+    }
+
+    @Test("a late answer after the close says nothing")
+    func lateAnswer() {
+        let box = Box()
+        let model = model(box)
+        var answer: (@MainActor () -> Void)?
+        model.actDoors.run = { _, _, refused in answer = refused }
+        model.handle(.act(.close), repeated: false)
+        model.leave()
+        answer?()
+        #expect(box.refused == 0)
+    }
+}

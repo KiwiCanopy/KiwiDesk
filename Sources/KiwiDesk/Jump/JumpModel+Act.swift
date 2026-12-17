@@ -49,8 +49,9 @@ extension JumpModel {
             )
         )
         actDoors.run(act, target) { [weak self] in
-            self?.acts.drop(act, target)
-            self?.refuseAct(.noCloseButton, on: target, app: app)
+            guard let self, !leaving else { return }
+            acts.drop(act, target)
+            refuseAct(.noCloseButton, on: target, app: app)
         }
     }
 
@@ -88,39 +89,42 @@ extension JumpModel {
         let (late, landed) = acts.settle(at: DesktopsLanding.uptime()) {
             actDoors.landed($0.act, $0.target)
         }
-        if landed || !late.isEmpty { reread() }
+        let owed = acts.owesRead && desktops?.isCarrying != true
+        if landed || !late.isEmpty || owed { reread() }
         guard let press = late.last else { return }
-        onAnnounce(JumpActText.notice(press))
+        onAnnounce(JumpActText.staysSpoken(press))
         if let now = actTarget?.target, acts.stuck(on: now) == press {
             acts.notice = press
         }
     }
 
-    /// Reads the open side again; the selection moves only where its
-    /// own row is gone.
+    /// Reads the desk again: the Windows list whatever side is up,
+    /// since ⇥ back to it draws what it holds, and the open Desktops
+    /// side, once a carry has ended. The selection moves only where
+    /// its own row is gone.
     func reread() {
-        switch scope {
-        case .windows:
-            guard let (snapshot, candidates) = actDoors.loadList() else {
-                return
-            }
-            let pids = Set(
-                (snapshot.entries + [snapshot.yours].compactMap { $0 })
-                    .map(\.pid)
-            ).subtracting(icons.keys)
-            if !pids.isEmpty { icons.merge(loadIcons(pids)) { $1 } }
-            let before = list.selectedID
-            // Both name a row by its place.
-            refusedRow = nil
-            revealedRow = nil
-            moveStrip { $0.refresh(snapshot, candidates: candidates) }
-            guard list.selectedID != before else { return }
-            onAnnounce(selectionSpoken)
-        case .desktops:
-            refreshDesktops()
-        case .shortcuts, .view:
-            break
+        rereadList()
+        acts.owesRead = desktops?.isCarrying == true
+        if !acts.owesRead { refreshDesktops() }
+    }
+
+    private func rereadList() {
+        guard let (snapshot, candidates) = actDoors.loadList() else {
+            return
         }
+        let pids = Set(
+            (snapshot.entries + [snapshot.yours].compactMap { $0 })
+                .map(\.pid)
+        ).subtracting(icons.keys)
+        if !pids.isEmpty { icons.merge(loadIcons(pids)) { $1 } }
+        let before = list.selectedID
+        // Both name a row by its place.
+        refusedRow = nil
+        revealedRow = nil
+        moveStrip { $0.refresh(snapshot, candidates: candidates) }
+        guard scope == .windows, list.selectedID != before
+        else { return }
+        onAnnounce(selectionSpoken)
     }
 
     private var selectionSpoken: String {
@@ -134,13 +138,9 @@ extension JumpModel {
     var footerActs: JumpFooterActs? {
         guard scope == .windows || (scope == .desktops && actTarget != nil)
         else { return nil }
-        let hidden = actTarget.map { (target, _) -> Bool in
-            if case .hiddenApp = target { return true }
-            return false
-        }
         return JumpFooterActs(
             live: Set(JumpAct.allCases.filter(acts(_:))),
-            shows: hidden ?? false
+            shows: actTarget?.target.isHiddenApp ?? false
         )
     }
 

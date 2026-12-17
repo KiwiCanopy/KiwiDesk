@@ -15,8 +15,7 @@ extension KiwiCore {
         case .quit:
             if own { return .quitKiwiDesk }
             let bundle = eventLoop.appRef(of: pid).bundleID
-            return bundle?.lowercased() == Self.finderBundleID
-                ? .finder : nil
+            return Self.mayQuit(pid, bundleID: bundle) ? nil : .finder
         case .hide:
             if own { return .hideKiwiDesk }
             if case .app = target { return .noWindows }
@@ -46,13 +45,15 @@ extension KiwiCore {
         guard jumpActRefusal(.hide, on: target) == nil,
             let pid = jumpActPID(target)
         else { return }
-        let hidden = jumpIsHidden(target)
+        let hidden = target.isHiddenApp
         onLog("kiwihub: \(hidden ? "show" : "hide") pid \(pid)")
         windowActions.setHidden(pid, !hidden)
     }
 
     /// Presses the window's close button; `refused` runs where the
-    /// app gave it none to press, which only the press can tell.
+    /// app gave it none to press, which only the press can tell. No
+    /// plate mark (#3876), unlike `pressClose`: opening the window
+    /// for its save sheet would leave KiwiHub, and ↩ goes there.
     public func jumpClose(
         _ target: JumpActTarget,
         refused: @escaping @MainActor () -> Void
@@ -72,12 +73,6 @@ extension KiwiCore {
         }
     }
 
-    /// Whether ⌘H would show the app again.
-    public func jumpIsHidden(_ target: JumpActTarget) -> Bool {
-        if case .hiddenApp = target { return true }
-        return false
-    }
-
     /// Whether `act` has ended what it should, the state the list is
     /// read from included: a quit app's or a hidden one's windows
     /// leave it a beat after the process does.
@@ -94,13 +89,22 @@ extension KiwiCore {
                 return jumpActPID(target) == nil
             }
             return !eventLoop.processIdentity.runs(pid)
-                && state.windows.windows(pid: pid).isEmpty
+                && !jumpStillLists(pid)
         case .hide:
             guard let pid = target.pid else { return true }
             let up = !state.windows.windows(pid: pid).isEmpty
             let hidden = eventLoop.appIsHidden(pid)
-            return jumpIsHidden(target) ? !hidden && up : hidden && !up
+            return target.isHiddenApp ? !hidden && up : hidden && !up
         }
+    }
+
+    /// Whether a row of `pid` would still be drawn: each store the
+    /// list is gathered from drops a gone app at its own moment.
+    private func jumpStillLists(_ pid: pid_t) -> Bool {
+        !state.windows.windows(pid: pid).isEmpty
+            || state.awayWindows.values.contains { $0.pid == pid }
+            || state.minimizeOrder.contains { $0.pid == pid }
+            || eventLoop.liveApps(owners: []).contains { $0.pid == pid }
     }
 
     /// The running process `target` names, nil where none runs.
@@ -138,6 +142,12 @@ public enum JumpActTarget: Sendable, Hashable {
             return pid
         case .app: return nil
         }
+    }
+
+    /// Whether ⌘H shows the app rather than hides it.
+    public var isHiddenApp: Bool {
+        if case .hiddenApp = self { return true }
+        return false
     }
 
     public init(_ entry: JumpEntry) {

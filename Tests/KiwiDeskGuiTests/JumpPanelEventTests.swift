@@ -233,9 +233,10 @@ struct JumpPanelEventTests {
     }
 
     /// The panel's own ⌘ chords never shadow a File or Edit chord
-    /// the field relies on (⌘W, ⌘A, ⌘C, ⌘V, ⌘X, ⌘Z): every
-    /// handed-on item is asked of `JumpKey` on every side, so a new panel
-    /// chord is checked without joining a list here.
+    /// the field relies on (⌘W, ⌘A, ⌘C, ⌘V, ⌘X, ⌘Z), save ⌘W on
+    /// Windows and Desktops: every handed-on item is asked of both
+    /// `JumpKey` readings on every side, so a new panel chord is
+    /// checked without joining a list here.
     @Test("the panel's chords and the handed-on menus do not overlap")
     func panelChordsLeaveEditAlone() {
         let bar = MainMenu.make(
@@ -265,6 +266,19 @@ struct JumpPanelEventTests {
                         naming: false
                     ) == nil,
                     "the panel claims \(item.title)'s chord on \(scope)"
+                )
+                // ⌘W closes the selected window there (#3951).
+                let act = JumpKey.act(
+                    letter: key,
+                    modifiers: item.keyEquivalentModifierMask,
+                    scope: scope,
+                    naming: false
+                )
+                let closes =
+                    key == "w" && (scope == .windows || scope == .desktops)
+                #expect(
+                    act == (closes ? .act(.close) : nil),
+                    "\(item.title) on \(scope)"
                 )
             }
         }

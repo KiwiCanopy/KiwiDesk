@@ -83,14 +83,29 @@ struct JumpActsTests {
 
     /// A quitting app hands macOS's keyboard on; a press long past
     /// does not hold it.
-    @Test("the keyboard is held only around a press")
+    @Test("the keyboard is taken back only around a press")
     func holdsTheKeyboard() {
         var acts = JumpActs()
-        #expect(!acts.holdsKeys(at: 0))
+        #expect(takes(&acts, [0]) == [false])
         acts.ask(press(.quit))
-        #expect(acts.holdsKeys(at: 1))
+        #expect(takes(&acts, [1]) == [true])
+        #expect(acts.tookKeys)
         _ = acts.settle(at: 1) { _ in true }
-        #expect(acts.holdsKeys(at: 1.9))
-        #expect(!acts.holdsKeys(at: 2))
+        var late = acts
+        #expect(takes(&acts, [1.4]) == [true])
+        #expect(takes(&late, [1.5]) == [false])
+    }
+
+    @Test("a third loss in one press is the user's own")
+    func takesTwiceAtMost() {
+        var acts = JumpActs()
+        acts.ask(press(.quit))
+        #expect(takes(&acts, [1, 1, 1]) == [true, true, false])
+        acts.ask(press(.close))
+        #expect(takes(&acts, [1]) == [true])
+    }
+
+    private func takes(_ acts: inout JumpActs, _ times: [Double]) -> [Bool] {
+        times.map { acts.takesKeys(at: $0) }
     }
 }

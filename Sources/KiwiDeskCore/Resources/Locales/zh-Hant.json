@@ -387,7 +387,7 @@
   "config_issues.empty.title": "沒有設定問題",
   "config_issues.gui_config_unreadable": "無法讀取，因此你的規則和快速鍵未生效。",
   "config_issues.header": "設定中有部分內容無法載入。",
-  "config_issues.kiwihub_key_taken": "KiwiHub 現在自己使用 %1$@，因此它不能作為「%2$@」的按鍵。請另選一個。",
+  "config_issues.kiwihub_key_taken": "%1$@ 現在由 KiwiHub 本身使用，因此不能作為「%2$@」的按鍵。請另選一個。",
   "config_issues.lua_error": "此檔案引發了錯誤：%1$@",
   "config_issues.lua_overridden": "每次載入設定時，都會取代 init.lua 為「%1$@」設定的值。",
   "config_issues.lua_vm_unavailable": "Lua 引擎無法啟動，因此你的設定均未生效。",

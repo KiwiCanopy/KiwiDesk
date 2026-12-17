@@ -8,6 +8,10 @@ extension JumpPanelController: NSWindowDelegate {
     /// The field takes the keys whenever the panel does.
     func windowDidBecomeKey(_ notification: Notification) {
         currentModel?.requestFieldFocus()
+        // A ⌘ let go while another app held the keys sent nothing.
+        if currentModel?.acts.tookKeys == true {
+            currentModel?.noteModifiers(NSEvent.modifierFlags)
+        }
     }
 
     func windowDidResignKey(_ notification: Notification) {

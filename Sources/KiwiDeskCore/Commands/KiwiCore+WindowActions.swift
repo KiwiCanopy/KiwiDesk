@@ -142,7 +142,8 @@ extension KiwiCore {
 
     /// Presses `window`'s close button — the one door
     /// `close_window` and a cell plate's close button share
-    /// (#3854). A press the app refuses is cued.
+    /// (#3854); KiwiHub's ⌘W is `jumpClose`. A press the app
+    /// refuses is cued.
     /// A press on a standing plate marks it, so the app's save
     /// sheet opens the window (#3876).
     func pressClose(_ window: ManagedWindow) -> CommandResponse {

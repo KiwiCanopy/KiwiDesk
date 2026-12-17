@@ -2495,7 +2495,9 @@ editing here:
   new door that opens a window under a sheet reads that mark,
   never a focus or a timer of its own (`PlateSheetOpenTests`,
   `PlateSheetMarkTests`, `SheetFocusWiringTests` ▸
-  `closeMarksBeforeThePress`).
+  `closeMarksBeforeThePress`). KiwiHub's ⌘W mints none: its
+  `jumpClose` leaves the window under its plate, since opening it
+  would leave KiwiHub, whose ↩ goes there (#3951).
   **BSP's one exception is the borrow (#3822)**: a plated cell
   takes spare room across the nearest cut on each side of its
   short axis, trailing first, through `BspPlateFit`, written as

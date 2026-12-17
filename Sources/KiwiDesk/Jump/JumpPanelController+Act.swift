@@ -39,7 +39,8 @@ extension JumpPanelController {
             while !Task.isCancelled {
                 guard let model, self?.isOpen == true, !model.acts.isIdle
                 else { return }
-                let waiting = !model.acts.pending.isEmpty
+                let waiting =
+                    !model.acts.pending.isEmpty || model.acts.owesRead
                 try? await Task.sleep(for: .milliseconds(waiting ? 100 : 1000))
                 guard !Task.isCancelled else { return }
                 model.settleActs()
@@ -54,14 +55,24 @@ extension JumpPanelController {
 
     /// Whether a lost keyboard is the act's doing, and taken back:
     /// the next app coming forward as the front one goes (measured
-    /// within 30 ms, macOS 27.3). A click elsewhere still closes.
+    /// within 30 ms, macOS 27.3). A click elsewhere still closes, a
+    /// trackpad tap too, whose button is up again by now.
     func takesKeysBack() -> Bool {
         guard isOpen, let panel, let model = currentModel,
-            model.acts.holdsKeys(at: DesktopsLanding.uptime()),
-            NSEvent.pressedMouseButtons == 0
+            NSEvent.pressedMouseButtons == 0, !Self.clickedJustNow,
+            model.acts.takesKeys(at: DesktopsLanding.uptime())
         else { return false }
         jumpLog.log("KiwiDesk: jump takes the keys back")
         handBack.present(panel) { [weak self] in self?.isOpen == true }
         return true
+    }
+
+    private static var clickedJustNow: Bool {
+        [CGEventType.leftMouseDown, .rightMouseDown].contains {
+            CGEventSource.secondsSinceLastEventType(
+                .combinedSessionState,
+                eventType: $0
+            ) < 0.3
+        }
     }
 }
