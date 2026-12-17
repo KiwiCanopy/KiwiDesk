@@ -1,3 +1,4 @@
+import AppKit
 import KiwiDeskCore
 import SwiftUI
 
@@ -249,6 +250,17 @@ final class OnboardingModel {
     /// The page's Back action, nil where Back is not drawn.
     var back: (() -> Void)? {
         backStep == nil ? nil : { [weak self] in self?.goBack() }
+    }
+
+    /// One record for every page: an accessibility press reads the
+    /// last click again, which the page before may have refused.
+    @ObservationIgnored private var continuedPress = ContinuedPress()
+
+    /// Runs `action` unless `event` is the rest of a press already
+    /// made (#3963).
+    func goOn(on event: NSEvent?, _ action: () -> Void) {
+        guard !continuedPress.refuses(event) else { return }
+        action()
     }
 
     /// Advances to the next step in `plannedSteps`.
