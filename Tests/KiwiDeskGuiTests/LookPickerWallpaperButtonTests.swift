@@ -238,7 +238,17 @@ struct LookPickerWallpaperButtonTests {
         model.handle(.wearWithWallpaper, repeated: false)
         await controller.ownWallpaper?.value
         #expect(model.phase == .browsing)
-        #expect(model.drawingFailure == LookFailures.drawing)
+        // Another suite may have picked the language the failure was
+        // worded in, so any language's sentence will do.
+        let worded = try #require(model.drawingFailure)
+        let manager = LocalizationManager.shared
+        defer { manager.select(nil) }
+        #expect(
+            (manager.available + ["en"]).contains {
+                manager.select($0)
+                return LookFailures.drawing == worded
+            }
+        )
         #expect(desk.core.userLooks.isEmpty)
     }
 

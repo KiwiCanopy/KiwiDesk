@@ -62,7 +62,7 @@ struct LookPickerWallpaperTextTests {
                 ]
             ).width
         }
-        for language in LocalizationManager.shared.available {
+        for language in LocalizationManager.shared.available + ["en"] {
             LocalizationManager.shared.select(language)
             let button = LookPickerText.wearWithWallpaper
             #expect(width(button, 15) < 340, "\(language): \(button)")
