@@ -149,7 +149,7 @@ extension KiwiCore {
 
     /// Whether a picture of `wallpaper` has not reached this Mac yet
     /// (sync); drawing it anew would store it twice.
-    func awaitsSync(_ wallpaper: LookWallpaper) -> Bool {
+    public func awaitsSync(_ wallpaper: LookWallpaper) -> Bool {
         !wallpaper.names.allSatisfy(wallpaperLibrary.has)
     }
 

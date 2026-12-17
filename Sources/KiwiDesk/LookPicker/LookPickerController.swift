@@ -159,16 +159,21 @@ final class LookPickerController: NSObject {
 
     // MARK: - Cards
 
-    private func makeModel(on screen: NSScreen) -> LookPickerModel {
+    /// The cards and the worn one's place, the picker opening on it.
+    func cards() -> (entries: [LookPickerEntry], worn: Int?) {
         let current = core.unsavedWornLook()
         let entries = LookPickerEntry.cards(
             current: current,
             bundled: core.bundledLooks,
-            saved: core.userLooks
+            saved: core.userLooks,
+            awaitsSync: core.awaitsSync
         )
-        let worn =
-            current != nil
-            ? 0 : Self.wornIndex(of: core.wornLibraryLook, in: entries)
+        guard current == nil else { return (entries, 0) }
+        return (entries, Self.wornIndex(of: core.wornLibraryLook, in: entries))
+    }
+
+    private func makeModel(on screen: NSScreen) -> LookPickerModel {
+        let (entries, worn) = cards()
         let settings = core.tiler.settings
         let config = core.loadGuiConfig()
         let model = LookPickerModel(
@@ -250,14 +255,15 @@ final class LookPickerController: NSObject {
         } ?? -1
     }
 
-    /// The card whose look the desk wears, by kind and name.
+    /// The card whose look the desk wears, whole: a hand-edited
+    /// library may hold a saved look of a bundled one's name.
     static func wornIndex(
         of worn: ShelfLook?,
         in entries: [LookPickerEntry]
     ) -> Int? {
         guard let worn else { return nil }
         return entries.firstIndex {
-            $0.kind != .current && $0.look.name == worn.name
+            $0.kind != .current && $0.look == worn
         }
     }
 
