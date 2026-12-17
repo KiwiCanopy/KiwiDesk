@@ -5,9 +5,10 @@ import KiwiDeskCore
 /// The look picker's smooth backdrops (#3965): the selected look's and
 /// its two neighbours', so a step finds its picture ready. None is
 /// begun while the steps still come, for the row's motion needs the
-/// main actor. Until one is ready, or where none can be drawn, the
-/// backdrop draws live. Only the backdrop observes it, so a finished
-/// picture redraws no card.
+/// main actor. Measuring alone goes on, since a step may show any card:
+/// a small drawing of some 2 ms each. Until a backdrop is ready, or
+/// where none can be drawn, it draws live. Only the backdrop and the
+/// caption observe it, so a finished picture redraws no card.
 @MainActor
 final class LookPickerGrounds: ObservableObject {
     typealias Draw =
@@ -52,6 +53,7 @@ final class LookPickerGrounds: ObservableObject {
         [(key: Key, entry: LookPickerEntry, settings: TilingSettings)] = []
     /// The pictures that may stay; one finished past its use is dropped.
     private var kept: [Key] = []
+    private var stopped = false
     /// The drawing loop. Only a test may read it from outside, to await
     /// it: nil means idle, never that a picture was drawn.
     private(set) var work: Task<Void, Never>?
@@ -111,6 +113,7 @@ final class LookPickerGrounds: ObservableObject {
         over settings: TilingSettings
     ) {
         measuring?.cancel()
+        stopped = false
         guard let measure, let first = cards.first else { return }
         if shade(of: first, over: settings) == nil {
             keep(measure(first, settings)(), for: key(first, settings))
@@ -138,7 +141,7 @@ final class LookPickerGrounds: ObservableObject {
     }
 
     private func keep(_ shade: LookCaptionShade?, for key: Key) {
-        guard let shade, !shades.contains(where: { $0.key == key })
+        guard !stopped, let shade, !shades.contains(where: { $0.key == key })
         else { return }
         shades.append((key, shade))
     }
@@ -154,6 +157,7 @@ final class LookPickerGrounds: ObservableObject {
     ) {
         guard let draw else { return }
         asked += 1
+        stopped = false
         let near = entries.map { (key($0, settings), $0, settings) }
         kept = near.map(\.0) + (leaving.map { [key($0, settings)] } ?? [])
         if ready.contains(where: { !kept.contains($0.key) }) {
@@ -170,15 +174,20 @@ final class LookPickerGrounds: ObservableObject {
                 }
                 guard let next = self?.next() else { return }
                 let shade = await self?.measured(next.entry, next.settings)
+                guard self?.stopped == false else {
+                    self?.work = nil
+                    return
+                }
                 let image = await draw(next.entry, next.settings, shade)
                 self?.finish(next.key, image)
             }
         }
     }
 
-    /// Draws nothing more and publishes nothing for a drawing still in
-    /// flight; what is ready stays on screen.
+    /// Draws nothing more and publishes nothing for a drawing or a
+    /// measurement still in flight; what is ready stays on screen.
     func stop() {
+        stopped = true
         measuring?.cancel()
         wanted = []
         kept = []

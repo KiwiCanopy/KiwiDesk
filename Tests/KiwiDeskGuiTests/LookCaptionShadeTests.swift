@@ -74,7 +74,7 @@ struct LookCaptionShadeTests {
 
     /// A spot over the small lines, `share` of their width.
     static func spot(_ share: CGFloat) -> CGRect {
-        let lines = seat.lines
+        let lines = seat.line.union(seat.hint)
         return CGRect(
             x: lines.midX - lines.width * share / 2,
             y: lines.midY - 30,
@@ -136,7 +136,10 @@ struct LookCaptionShadeTests {
             all.sort()
             return all[all.count / 50]
         }
-        return (try lowest(seat.name), try lowest(seat.lines))
+        return (
+            try lowest(seat.name),
+            min(try lowest(seat.line), try lowest(seat.hint))
+        )
     }
 
     static func expectReads(
@@ -229,6 +232,48 @@ struct LookCaptionShadeTests {
         }
     }
 
+    /// No letter stands there, though the shade's box reaches it.
+    @Test("bright spots beside the words darken nothing")
+    func cornersAskForNothing() throws {
+        let base = CGColor(srgbRed: 0.25, green: 0.38, blue: 0.5, alpha: 1)
+        let text = Self.seat.text
+        // Beside the hint, and above the line's ends.
+        let spots = [text.minX, text.maxX - 40].flatMap { x in
+            [text.minY, text.maxY - 24].map { y in
+                (CGRect(x: x, y: y, width: 40, height: 24), Self.grey(1))
+            }
+        }
+        let shade = try #require(
+            LookCaptionShade.measured(
+                try Self.picture(base, spots),
+                in: Self.seat
+            )
+        )
+        #expect(shade.strength == 0)
+        let middle = try #require(
+            LookCaptionShade.measured(
+                try Self.picture(base, [(Self.spot(0.1), Self.grey(1))]),
+                in: Self.seat
+            )
+        )
+        #expect(middle.strength > 0)
+        // Past saving at the shade's thin edge: left as it is.
+        let thin = LookCaptionShade.fitting([
+            LookCaptionCell(
+                color: SIMD3(0.1, 0.1, 0.1),
+                contrast: 4.5,
+                count: 90
+            ),
+            LookCaptionCell(
+                color: SIMD3(repeating: 1),
+                contrast: 4.5,
+                share: 0.2,
+                count: 10
+            ),
+        ])
+        #expect(thin.strength == 0)
+    }
+
     /// Outside its ellipse the picture is the user's own, untouched.
     @Test("the shade stays behind the text")
     func staysBehindTheText() throws {
@@ -263,6 +308,7 @@ struct LookCaptionShadeTests {
             + Array(repeating: cells(SIMD3(0, 0.02, 0.1))[0], count: 20)
         let shade = LookCaptionShade.fitting(mixed)
         #expect(!shade.onLight && shade.strength > 0)
+        #expect(shade.tone.z > shade.tone.x * 1.5, "\(shade.tone)")
         let under = shade.over(bright)
         #expect(under.z > under.y && under.y > under.x)
         let vivid = { (c: SIMD3<Float>) in 1 - c.min() / c.max() }

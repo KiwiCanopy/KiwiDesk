@@ -256,7 +256,8 @@ struct LookGroundTests {
             ],
             "LookPicker/LookPickerBackdrop.swift": [
                 "pattern:entry?.pattern",
-                "entry?.standsOnLight(picture,over:settings)==true",
+                "shade:grounds.shade(of:under,over:model.settings)",
+                "shade:grounds.shade(of:model.selected,over:model.settings)",
             ],
             "LookPicker/LookPickerRow.swift": [
                 "onLight:onLight(model.cards[index])",
@@ -267,7 +268,8 @@ struct LookGroundTests {
                 "pattern:nil,stage:.card(onLight:onLight)"
             ],
             "LookPicker/LookPickerCaption.swift": [
-                "standsOnLight(pictures.picture(of:model.selected,"
+                "picture?.caption??grounds.shade(of:entry,over:settings)",
+                "entry?.standsOnLight(picture,over:settings)==true",
             ],
         ]
         for (file, needles) in hosts {

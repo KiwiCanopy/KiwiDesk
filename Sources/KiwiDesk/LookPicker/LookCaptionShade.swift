@@ -43,10 +43,15 @@ struct LookCaptionShade: Equatable, Sendable {
         }
         let onLight = light > LookPicture.lightest * Double(count)
         let tone = tone(of: cells, onLight: onLight)
-        let spare = Int(Double(count) * specks)
         func shade(_ strength: Float) -> LookCaptionShade {
             LookCaptionShade(onLight: onLight, tone: tone, strength: strength)
         }
+        // What the whole shade cannot save, at its thin edge, would only
+        // darken the rest.
+        let cells = cells.filter { shade(1).contrast(on: $0) >= $0.contrast }
+        let spare = Int(
+            Double(cells.reduce(0) { $0 + $1.count }) * specks
+        )
         func reads(_ strength: Float) -> Bool {
             let shade = shade(strength)
             var missed = 0
@@ -109,14 +114,11 @@ struct LookCaptionShade: Equatable, Sendable {
     }
 
     static func luminance(_ color: SIMD3<Float>) -> Double {
-        0.2126 * linear(color.x) + 0.7152 * linear(color.y)
-            + 0.0722 * linear(color.z)
-    }
-
-    private static func linear(_ value: Float) -> Double {
-        let value = Double(value)
-        return value <= 0.04045
-            ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        ColorVision.luminance(
+            red: Double(color.x),
+            green: Double(color.y),
+            blue: Double(color.z)
+        )
     }
 }
 
@@ -134,35 +136,51 @@ struct LookCaptionCell: Equatable {
 /// the three lines, thinning to nothing past them.
 struct LookCaptionSeat: Equatable, Sendable {
     let screen: CGSize
-    /// The name's line, then the two small ones.
+    /// The whole text's place, which the shade is laid round.
+    let text: CGRect
+    /// The name, the line under it, and the shorter key hint: where
+    /// letters stand, and so all that is measured.
     let name: CGRect
-    let lines: CGRect
+    let line: CGRect
+    let hint: CGRect
 
     init(_ geometry: LookPickerGeometry) {
         screen = geometry.screen
-        let half = min(
-            max(Self.line, geometry.nameSize * 4),
-            screen.width / 2
+        func row(_ width: CGFloat, _ top: CGFloat, _ height: CGFloat)
+            -> CGRect
+        {
+            let width = min(width, geometry.screen.width)
+            return CGRect(
+                x: (geometry.screen.width - width) / 2,
+                y: top,
+                width: width,
+                height: height
+            )
+        }
+        name = row(
+            geometry.nameSize * Self.nameShare,
+            geometry.nameTop,
+            geometry.nameSize * 1.2
         )
-        name = CGRect(
-            x: screen.width / 2 - half,
-            y: geometry.nameTop,
-            width: half * 2,
-            height: geometry.nameSize * 1.2
-        )
-        lines = CGRect(
-            x: name.minX,
-            y: name.maxY,
-            width: name.width,
-            height: 58
-        )
+        line = row(Self.lineWidth, name.maxY, 26)
+        hint = row(Self.hintWidth, line.maxY, 32)
+        text = name.union(line).union(hint)
     }
 
-    /// Half the width of the longest line in any language
+    /// Some twenty letters of a name; a longer one ends in the fade.
+    static let nameShare: CGFloat = 11
+    /// The longest line and the longest hint in any language
     /// (`LookPickerLineTests`).
-    static let line: CGFloat = 300
+    static let lineWidth: CGFloat = 600
+    static let hintWidth: CGFloat = 360
 
-    var text: CGRect { name.union(lines) }
+    /// The contrast the letters at `point` need; nil where none stand,
+    /// so a bright spot there asks for nothing.
+    func need(at point: CGPoint) -> Double? {
+        if name.contains(point) { return LookCaptionShade.nameContrast }
+        return line.contains(point) || hint.contains(point)
+            ? LookCaptionShade.lineContrast : nil
+    }
 
     var ellipse: CGRect {
         text.insetBy(dx: -text.width * 0.5, dy: -text.height * 0.65)

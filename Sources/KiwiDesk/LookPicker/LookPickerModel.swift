@@ -99,14 +99,15 @@ final class LookPickerModel: ObservableObject {
         prepareGrounds()
     }
 
-    /// The selected card's first, then outward by place in the row; a
-    /// wallpaper brings its own shade.
+    /// The selected card's first, then outward by place in the row. A
+    /// decoded wallpaper brings its own shade; until then, or where it
+    /// cannot be read, the card's ground shows.
     private func measureShades() {
         let near = cards.indices.sorted {
             abs($0 - selection) < abs($1 - selection)
         }
         .map { cards[$0] }
-        .filter { !pictures.shows($0, over: settings) }
+        .filter { pictures.picture(of: $0, over: settings) == nil }
         grounds.measure(near, over: settings)
     }
 
@@ -205,6 +206,7 @@ final class LookPickerModel: ObservableObject {
         else { return onDeadKey() }
         cards[selection] = LookPickerEntry(look: saved, kind: .saved)
         // A saved copy leaves the wallpaper behind.
+        measureShades()
         prepareGrounds()
         nameDraft = saved.name
         onAnnounce(LookPickerText.savedAs(saved.name))

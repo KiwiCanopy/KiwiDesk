@@ -13158,9 +13158,9 @@ is no wider than its own soft edge.
 
 **What stands on a wallpaper takes its ink from the picture** (#3925):
 a light one gets dark text, a light card and paler side windows, as
-KiwiOS 09's ground does. One answer is read once per picture, from the
-part the look picker's caption stands on, since its small text is
-what fails first.
+KiwiOS 09's ground does. A tile reads one answer per picture, from the
+part the look picker's caption stands on, since its small text is what
+fails first. The picker reads the spots behind that text (#3976).
 
 **One shade stands behind the look picker's text, over every
 backdrop** (#3976, owner 2026-12-18): a shipped drawing, an own
@@ -13172,7 +13172,7 @@ One spot in two hundred may miss that, or a star would darken a night
 sky. It takes the area's own hue and multiplies, or screens under dark
 text, since a black veil over a bright colour reads as a grey patch
 (`LookCaptionShadeTests`). White or dark text follows the mean
-lightness, as the card does: the ink that needs the least shade turned
+lightness behind it: the ink that needs the least shade turned
 the text dark on pink and deep blue, where white looks right. It is
 measured once, as the picker opens, and drawn into a decoded picture,
 since a live gradient over one shows bands.

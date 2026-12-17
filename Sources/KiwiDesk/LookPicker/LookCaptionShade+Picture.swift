@@ -48,23 +48,20 @@ extension LookCaptionShade {
         )
         context.translateBy(x: -text.minX, y: -bottom)
         context.draw(image, in: placed)
-        let name = Int(
-            (seat.name.height / text.height * CGFloat(rows)).rounded(.down)
-        )
         // Near colours count as one: a picture has some hundred.
         var counts: [SIMD4<UInt8>: Int] = [:]
         for index in 0..<rows * columns {
             let at = index * 4
-            let share = seat.share(
-                at: CGPoint(
-                    x: text.minX + (CGFloat(index % columns) + 0.5) * cell,
-                    y: text.minY + (CGFloat(index / columns) + 0.5) * cell
-                )
+            let point = CGPoint(
+                x: text.minX + (CGFloat(index % columns) + 0.5) * cell,
+                y: text.minY + (CGFloat(index / columns) + 0.5) * cell
             )
+            guard let need = seat.need(at: point) else { continue }
+            let share = seat.share(at: point)
             // The share in sixteenths, and which of the two needs.
             let zone =
                 UInt8((share * 16).rounded(.down)) * 2
-                + (index / columns < name ? 1 : 0)
+                + (need == nameContrast ? 1 : 0)
             let key = SIMD4(
                 bytes[at] >> 3,
                 bytes[at + 1] >> 3,
@@ -73,7 +70,12 @@ extension LookCaptionShade {
             )
             counts[key, default: 0] += 1
         }
-        return counts.map { key, count in
+        // In one order, or the sums differ from run to run.
+        let sorted = counts.sorted {
+            ($0.key.w, $0.key.x, $0.key.y, $0.key.z)
+                < ($1.key.w, $1.key.x, $1.key.y, $1.key.z)
+        }
+        return sorted.map { key, count in
             LookCaptionCell(
                 color: SIMD3(Float(key.x), Float(key.y), Float(key.z)) / 31,
                 contrast: key.w & 1 == 1 ? nameContrast : lineContrast,
@@ -103,11 +105,13 @@ extension LookCaptionShade {
     /// none, nil where it cannot be drawn.
     func baked(into image: CGImage, in seat: LookCaptionSeat) -> CGImage? {
         guard strength > 0 else { return image }
-        // A photo keeps its own wide colours.
-        let own = image.colorSpace.flatMap {
-            $0.model == .rgb && $0.supportsOutput ? $0 : nil
-        }
-        guard let space = own ?? CGColorSpace(name: CGColorSpace.sRGB),
+        // A photo keeps its wide colours, in the one wide space whose
+        // curve is sRGB's, which the strength was measured on.
+        let wide = image.colorSpace?.isWideGamutRGB == true
+        guard
+            let space = CGColorSpace(
+                name: wide ? CGColorSpace.displayP3 : CGColorSpace.sRGB
+            ),
             let whole = CGContext(
                 data: nil,
                 width: image.width,

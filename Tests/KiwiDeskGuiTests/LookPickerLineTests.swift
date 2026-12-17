@@ -34,6 +34,36 @@ struct LookPickerLineTests {
         )
     }
 
+    /// The seat restates the caption's fonts and spacing, so a line
+    /// added below them would stand on the bare picture.
+    @Test("the laid-out caption stays inside its shade")
+    func captionFitsItsSeat() {
+        for screen in [
+            CGSize(width: 1024, height: 665),
+            CGSize(width: 1080, height: 1895),
+            CGSize(width: 3440, height: 1415),
+        ] {
+            let geometry = LookPickerGeometry(screen: screen, menuBar: 24)
+            let model = LookPickerModel(
+                cards: Self.shipped,
+                worn: nil,
+                settings: TilingSettings(),
+                spaceLabels: []
+            )
+            let caption = NSHostingView(
+                rootView: LookPickerCaption(
+                    model: model,
+                    pictures: model.pictures,
+                    grounds: model.grounds,
+                    geometry: geometry
+                )
+            )
+            let height = caption.fittingSize.height
+            let seat = LookCaptionSeat(geometry).text.height
+            #expect(height > seat * 0.7 && height <= seat, "\(screen)")
+        }
+    }
+
     /// A wrapped line pushes the key hint down, and one past the seat
     /// stands beside the shade. 1024 points is the narrowest screen.
     @Test("the line fits one row and its shade in every language")
@@ -54,10 +84,27 @@ struct LookPickerLineTests {
                     let width = (line as NSString)
                         .size(withAttributes: [.font: font]).width
                     #expect(
-                        width <= seat.lines.width,
+                        width <= seat.line.width,
                         "\(language): \(width) \(line)"
                     )
                 }
+            }
+            let current = LookPickerEntry(
+                look: Self.shipped[0].look,
+                kind: .current
+            )
+            for hint in [
+                LookPickerText.hint(nil, worn: false, naming: false),
+                LookPickerText.hint(nil, worn: true, naming: false),
+                LookPickerText.hint(nil, worn: false, naming: true),
+                LookPickerText.hint(current, worn: true, naming: false),
+            ] {
+                let width = (hint as NSString)
+                    .size(withAttributes: [.font: font]).width
+                #expect(
+                    width <= seat.hint.width,
+                    "\(language): \(width) \(hint)"
+                )
             }
         }
     }
