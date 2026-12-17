@@ -152,7 +152,7 @@ public enum KiwiHubKeyRefusal: Equatable, Sendable {
 
     /// The keys the panel answers itself: ↩ Esc ⇥ and the arrows
     /// and page keys under any modifier, the ⌘ digits, and the ⌘
-    /// chords it keeps (⌘S ⌘, ⌘W) or hands to the field's Edit
+    /// chords it keeps (⌘S ⌘, ⌘W ⌘Q ⌘H) or hands to the field's Edit
     /// menu. Matched by key code, as the panel's own ⌘S is;
     /// `KiwiHubKeyParityTests` holds it to the panel.
     static func panelKeeps(_ combo: KeyCombo) -> Bool {
@@ -173,5 +173,6 @@ public enum KiwiHubKeyRefusal: Equatable, Sendable {
     private static let commandKeeps: Set<Int> = [
         kVK_ANSI_S, kVK_ANSI_Comma, kVK_ANSI_W, kVK_ANSI_A,
         kVK_ANSI_C, kVK_ANSI_V, kVK_ANSI_X, kVK_ANSI_Z,
+        kVK_ANSI_Q, kVK_ANSI_H,
     ]
 }

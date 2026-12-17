@@ -86,6 +86,8 @@ struct JumpRowRefusal: Equatable {
     /// Why ⌘↩ refused, set on the row a refused press revealed
     /// (#3704); Core answers it only at the press.
     var newWindow: String?
+    /// Why ⌘Q, ⌘H or ⌘W refused, on the same row (#3951).
+    var act: String?
 
     init(
         swap: String? = nil,

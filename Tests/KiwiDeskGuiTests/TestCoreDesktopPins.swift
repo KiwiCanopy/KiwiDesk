@@ -57,6 +57,14 @@ func pinDesktopReads(_ core: KiwiCore) {
     core.tiler.writeArrangement = { _ in false }
     core.windowIsOnScreen = { _ in nil }
     core.openOrFocus.activationStaysHere = { _ in true }
+    // The window actions press another app's AX element (#1518), and
+    // KiwiHub's hide hides the real process (#3951).
+    core.windowActions.newWindow = { _, _ in }
+    core.windowActions.close = { _, _ in }
+    core.windowActions.minimize = { _, _ in }
+    core.windowActions.closeUntracked = { _, _, _ in }
+    core.windowActions.closeOwn = { _, _ in }
+    core.windowActions.setHidden = { _, _ in }
     core.windowIsOnShownDesktop = { _ in nil }
     core.vision.listWindows = { [] }
     core.desktopMemory.readCensus = { _ in nil }

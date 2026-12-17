@@ -9,6 +9,11 @@ extension JumpModel {
     func handle(_ key: JumpKey, repeated: Bool) {
         guard !leaving else { return }
         restPointer()
+        endActNotice()
+        if case .act(let act) = key {
+            self.act(act, repeated: repeated)
+            return
+        }
         if case .stepScope(let forward) = key {
             setScope(scope.stepped(forward: forward))
             return
@@ -59,7 +64,7 @@ extension JumpModel {
         case .newWindow:
             pickNewWindow()
         case .stepScope, .keep, .settings, .swallow, .openSpace,
-            .leaveSpace, .pickUp, .follow:
+            .leaveSpace, .pickUp, .follow, .act:
             break
         }
     }

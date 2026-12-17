@@ -1,4 +1,4 @@
-import ApplicationServices
+import AppKit
 import Foundation
 
 /// The AX presses behind `new_window` and `close_window` — the
@@ -22,6 +22,26 @@ struct WindowActionSeams {
     var minimize: @MainActor (AXUIElement, @escaping Done) -> Void =
         Self.pressMinimize
 
+    /// Closes a window no element is registered for, found by its
+    /// id among `pid`'s: a minimized one (#3951).
+    var closeUntracked: @MainActor (pid_t, WindowID, @escaping Done) -> Void =
+        Self.pressCloseUntracked
+
+    /// Closes one of KiwiDesk's own windows as its ⌘W does (#3951).
+    var closeOwn: @MainActor (WindowID, @escaping Done) -> Void = {
+        let window = NSApp.window(withWindowNumber: Int($0.raw))
+        window?.performClose(nil)
+        $1(window != nil)
+    }
+
+    /// Hides the app or shows it, never activating it (#3951).
+    /// `hide()` answers false for a hide that lands, so neither
+    /// answer is read.
+    var setHidden: @MainActor (pid_t, Bool) -> Void = { pid, hidden in
+        let app = NSRunningApplication(processIdentifier: pid)
+        _ = hidden ? app?.hide() : app?.unhide()
+    }
+
     private static func pressNewWindow(
         _ pid: pid_t,
         _ done: @escaping Done
@@ -35,6 +55,18 @@ struct WindowActionSeams {
     ) {
         nonisolated(unsafe) let window = element
         offMain(done) { AXWindowActions.pressClose(window) }
+    }
+
+    private static func pressCloseUntracked(
+        _ pid: pid_t,
+        _ id: WindowID,
+        _ done: @escaping Done
+    ) {
+        offMain(done) {
+            AXHelper.windows(pid: pid)
+                .first { AXHelper.windowID(of: $0) == id }
+                .map(AXWindowActions.pressClose) ?? false
+        }
     }
 
     private static func pressMinimize(

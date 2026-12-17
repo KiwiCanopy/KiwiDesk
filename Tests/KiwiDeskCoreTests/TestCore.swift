@@ -158,9 +158,6 @@ func makeTestCore(
     // Open or Focus's first press asks the app's AX-focused
     // window when nothing is stamped yet (#1840).
     core.eventLoop.shadows.focusedWindow = { _ in nil }
-    core.windowActions.newWindow = { _, _ in }
-    core.windowActions.close = { _, _ in }
-    core.windowActions.minimize = { _, _ in }
     // The event taps (#1656, #2601, #2447) are session-wide when live;
     // a suite that means one injects its own.
     core.mouse.scroll.makeTap = { _, _ in nil }

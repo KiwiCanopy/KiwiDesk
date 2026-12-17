@@ -107,6 +107,8 @@ extension JumpPanelView {
             waySwap: trades ? here : nil,
             refusal: refusal(index, entry),
             pulsing: model.refusedRow == index,
+            stays: model.acts.stuck(on: JumpActTarget(entry))
+                .map(JumpActText.stays),
             revealed: model.revealedRow == index,
             onActivate: { pick in
                 model.clickRow(index, pick: pick)
@@ -141,8 +143,11 @@ extension JumpPanelView {
             commandHeld: model.commandHeld,
             namesNewWindow: index == acted && model.namesNewWindow(nil),
             refusal: model.revealedRow == index
-                ? model.appRefusal.map(JumpAppText.refused) : nil,
+                ? model.acts.refusal.map(JumpActText.refused)
+                    ?? model.appRefusal.map(JumpAppText.refused) : nil,
             pulsing: model.refusedRow == index,
+            stays: model.acts.stuck(on: .app(app.app.bundleID))
+                .map(JumpActText.stays),
             onActivate: { pick in model.clickRow(index, pick: pick) },
             pickModifiers: { model.pickModifiers(NSEvent.modifierFlags) },
             onHover: {
@@ -158,6 +163,7 @@ extension JumpPanelView {
         var refusal = JumpRowRefusal(entry: entry)
         if model.revealedRow == index {
             refusal.newWindow = model.appRefusal.map(JumpAppText.refused)
+            refusal.act = model.acts.refusal.map(JumpActText.refused)
         }
         return refusal
     }

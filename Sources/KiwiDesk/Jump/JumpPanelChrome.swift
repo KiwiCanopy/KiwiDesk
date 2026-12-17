@@ -49,12 +49,26 @@ struct JumpFooter: View {
     /// Whether the Desktops overview draws ⌃↩'s hint as its keycap
     /// where the line runs short (#3769).
     var followFolded = false
+    /// What ⌘Q, ⌘H and ⌘W would do, where they act (#3951).
+    var acts: JumpFooterActs?
+    /// What is still there after one of them, in place of the hints.
+    var notice: String?
 
     @Environment(\.kiwiDeskReduceMotion) var reduceMotion
 
     var body: some View {
         if let refusal = desktops?.refusal {
             desktopsRefusal(refusal)
+        } else if let notice {
+            Text(notice)
+                .font(.caption)
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .accessibilityHidden(true)
+        } else if let line = commandLine {
+            commandFitted(line)
+                .font(.caption)
+                .lineLimit(1)
         } else if scope == .windows {
             windowsFitted
                 .font(.caption)

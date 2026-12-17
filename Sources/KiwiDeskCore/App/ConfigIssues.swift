@@ -27,6 +27,9 @@ public struct ConfigIssue: Sendable, Equatable, Identifiable {
         /// A verb a release retired, and what replaces it — nil
         /// where nothing does (#1517, `APIReference.retired`).
         case retiredCall(name: String, replacement: String?)
+        /// `kiwihub.set_key` was handed a chord KiwiHub keeps for
+        /// itself, so `key` got no alternative (#3951).
+        case kiwiHubKeyTaken(chord: String, key: String)
         /// The shelf's font family is not installed, so the bars
         /// draw System (#1681, `BarFont.isInstalled`).
         case missingFontFamily(name: String)

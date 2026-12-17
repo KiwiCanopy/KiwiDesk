@@ -4,6 +4,13 @@ import KiwiDeskCore
 /// What the footer and a pick read of the panel's state: the
 /// modifiers that count now, and whether anything is selected.
 extension JumpModel {
+    /// `flags` as a pick reads them: the stale ones left out.
+    func pickModifiers(_ flags: NSEvent.ModifierFlags)
+        -> NSEvent.ModifierFlags
+    {
+        flags.subtracting(staleModifiers)
+    }
+
     /// ⇧⌥⌘⌃ as a pick reads them, the stale ones left out: the
     /// footer's pick hints light from them (#3168, #3677).
     var heldModifiers: NSEvent.ModifierFlags {

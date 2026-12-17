@@ -59,6 +59,37 @@ struct JumpList {
         selection = rowCount == 0 ? nil : 0
     }
 
+    /// The list over a later reading (#3951): the query, the strip
+    /// and the selection stay, each moving to a neighbour only where
+    /// what it was on is gone.
+    mutating func refresh(
+        _ fresh: JumpSnapshot,
+        candidates: [JumpAppCandidate]
+    ) {
+        let before = self
+        self = JumpList(
+            snapshot: before.snapshot.refreshed(by: fresh),
+            candidates: candidates
+        )
+        setQuery(before.query)
+        let tiles = snapshot.apps.map(\.pid)
+        if before.tile > 0,
+            let app = Self.settled(
+                before.tile - 1,
+                from: before.snapshot.apps.map(\.pid),
+                to: tiles
+            ), tileMatches(app + 1)
+        {
+            pickTile(app + 1)
+        }
+        stripShown = before.stripShown
+        selection = Self.settled(
+            before.selection,
+            from: before.rowIDs,
+            to: rowIDs
+        )
+    }
+
     /// Moves the selection by `delta` rows, clamped at both ends;
     /// with `wrap`, one row past an end lands on the other (#2897).
     mutating func step(_ delta: Int, wrap: Bool = false) {

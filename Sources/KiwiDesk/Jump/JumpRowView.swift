@@ -33,6 +33,8 @@ struct JumpRowView: View {
     var refusal = JumpRowRefusal()
     /// A refused press on this row: its reason swells once.
     var pulsing = false
+    /// The app or the window is still there after ⌘Q or ⌘W (#3951).
+    var stays: String?
     /// A refused press showed this row's reason, which stays while
     /// the modifier is held, whichever row the pointer lifts.
     var revealed = false
@@ -100,7 +102,8 @@ struct JumpRowView: View {
         let speaks = digit || revealed
         if optionHeld { return ownsOption || speaks ? refusal.swap : nil }
         // ⌘↩'s refusal, on the row its press revealed (#3704).
-        if !shiftHeld, revealed, let reason = refusal.newWindow {
+        if !shiftHeld, revealed, let reason = refusal.act ?? refusal.newWindow
+        {
             return reason
         }
         guard shiftHeld, ownsShift || speaks else { return nil }
@@ -129,6 +132,7 @@ struct JumpRowView: View {
         // focus; a row taking it drew a focus ring on row 1.
         .focusable(false)
         .accessibilityLabel(JumpRowText.spoken(match.entry))
+        .accessibilityValue(stays ?? "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .modifier(MoveHereAction(entry: match.entry, run: onActivate))
         .onContinuousHover { phase in
@@ -170,7 +174,7 @@ struct JumpRowView: View {
             reduceMotion ? nil : .easeOut(duration: 0.15),
             value: [
                 showsNumber, showsRoute, shownRefusal != nil,
-                namesNewWindow,
+                namesNewWindow, stays != nil,
             ]
         )
         .padding(.horizontal, Self.padding)
@@ -196,6 +200,8 @@ struct JumpRowView: View {
                 text: reason,
                 pulsing: pulsing && !reduceMotion
             )
+        } else if let stays {
+            Text(stays).fixedSize()
         } else if namesNewWindow {
             Text(JumpAppText.rowNewWindow).fixedSize()
         } else {
