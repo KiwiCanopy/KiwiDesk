@@ -44,7 +44,6 @@ struct LookPickerCaption: View {
             // Below the hint, which so stands still from card to card.
             if let own = model.selected?.ownWallpaper {
                 LookPickerWallpaperButton(model: model, own: own)
-                    .id(model.selection)
                     .transition(nameSwap)
             }
         }

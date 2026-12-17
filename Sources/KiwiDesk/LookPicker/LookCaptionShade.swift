@@ -173,8 +173,8 @@ struct LookCaptionSeat: Equatable, Sendable {
         )
         line = row(Self.lineWidth, name.maxY, 26)
         hint = row(Self.hintWidth, line.maxY, 32)
-        typealias Button = LookPickerWallpaperButton
-        button = row(Self.hintWidth, hint.maxY, hasButton ? Button.depth : 0)
+        let depth = hasButton ? LookPickerWallpaperButton.depth : 0
+        button = row(Self.hintWidth, hint.maxY, depth)
         text = [line, hint, button].reduce(name) { $0.union($1) }
     }
 
