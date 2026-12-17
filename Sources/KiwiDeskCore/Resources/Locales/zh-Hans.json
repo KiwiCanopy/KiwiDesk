@@ -2250,7 +2250,7 @@
   "onboarding.starter_spaces.title.super_ultrawide": "你的空间已为你的超级超宽屏准备就绪",
   "onboarding.starter_spaces.title.ultrawide": "你的空间已为你的超宽屏准备就绪",
   "onboarding.starter_spaces.title.widescreen": "你的空间已为你的屏幕准备就绪",
-  "onboarding.switcher.away": "切换到已最小化、全屏幕或位于其他桌面的窗口。",
+  "onboarding.switcher.away": "切换到已最小化、全屏或位于其他桌面的窗口。",
   "onboarding.switcher.body": "它的用法与 macOS 应用切换器相同：按住 %1$@，按 %2$@，然后松开即可切换。%3$@ 和 %4$@ 也可以使用。",
   "onboarding.switcher.close": "用 %1$@ 关闭所选窗口。",
   "onboarding.switcher.gains": "使用 KiwiHub 还可以：",

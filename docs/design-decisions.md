@@ -18691,6 +18691,8 @@ is written before Continue.
 - **A refused keyboard tap is said there.** ⌘⇥ needs the tap; where
   macOS refuses it the row goes back to ⌥⇥, No is marked and Yes is
   greyed with the reason, rather than a Yes that does nothing.
+- **The answer wins over an unsaved edit of that row in Settings**,
+  as every other shortcut written outside Settings does.
 - **The page claims only what the macOS App Switcher lacks**, each
   line checked on macOS 27.3, in plain bullets: pictures and bold
   headings were tried and said less. It calls the thing it replaces

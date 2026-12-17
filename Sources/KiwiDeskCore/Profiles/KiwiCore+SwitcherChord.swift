@@ -23,12 +23,15 @@ public enum SwitcherChordMove: Equatable, Sendable {
     case refused
     /// The shortcuts are not setup's to move; nothing changed.
     case unavailable
+    /// `gui.json` took no write; `switcherChord` says what it holds.
+    case failed
 }
 
 extension KiwiCore {
     /// Whether this Mac holds a setup already, of either owner.
     public var hasSetup: Bool {
         guiConfigStore.exists || configHasForeignCode
+            || configHasCustomCode
     }
 
     /// Which of setup's two chords the last-app opener is on, or nil
@@ -43,15 +46,19 @@ extension KiwiCore {
     }
 
     /// Moves the opener's row to `chord`, in place, so a Yes is the
-    /// same row with another shortcut (owner, 2026-12-17).
+    /// same row with another shortcut (owner, 2026-12-17). An open
+    /// Settings draft hears of it from here, never from the caller,
+    /// or its Save would put the old shortcut back.
     public func moveSwitcher(to chord: SwitcherChord) -> SwitcherChordMove {
-        guard writeSwitcher(chord) else { return .unavailable }
+        guard let old = switcherChord else { return .unavailable }
+        defer { if switcherChord != old { onRulesKept() } }
+        guard writeSwitcher(chord) else { return .failed }
         guard chord == .commandTab, keys.tapIsRefused else { return .moved }
-        return writeSwitcher(.seeded) ? .refused : .unavailable
+        return writeSwitcher(.seeded) ? .refused : .failed
     }
 
     private func writeSwitcher(_ chord: SwitcherChord) -> Bool {
-        guard isGuiManaged, var config = guiConfigStore.load(),
+        guard var config = guiConfigStore.load(),
             let row = switcherRow(in: config)
         else { return false }
         guard row.chord != chord else { return true }

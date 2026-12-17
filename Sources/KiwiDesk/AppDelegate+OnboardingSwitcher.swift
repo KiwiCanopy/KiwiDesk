@@ -1,9 +1,7 @@
 import AppKit
 import KiwiDeskCore
 
-/// The tour's ⌘⇥ question wired to Core's one door (#3952). An open
-/// Settings draft follows the moved row, or its Save would put the
-/// old shortcut back.
+/// The tour's ⌘⇥ question wired to Core's one door (#3952).
 extension AppDelegate {
     func wireOnboardingSwitcher() {
         let switcher = onboardingModel.switcher
@@ -12,12 +10,7 @@ extension AppDelegate {
             self?.core.switcherChord != nil
         }
         switcher.answer = { [weak self] chord in
-            guard let self else { return .unavailable }
-            let move = core.moveSwitcher(to: chord)
-            if let landed = core.switcherChord {
-                dashboardIfCreated?.adoptSwitcherMove(to: landed)
-            }
-            return move
+            self?.core.moveSwitcher(to: chord) ?? .unavailable
         }
         switcher.onAnswered = { SwitcherQuestion.settle() }
     }

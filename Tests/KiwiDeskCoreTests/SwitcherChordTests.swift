@@ -9,6 +9,7 @@ import Testing
 @Suite("Setup moves KiwiHub to ⌘⇥ (#3952)", .serialized)
 @MainActor
 struct SwitcherChordTests {
+    @MainActor
     private final class Rig {
         let core: KiwiCore
         var grants = true
@@ -28,7 +29,8 @@ struct SwitcherChordTests {
             )
             config.layers[layer].bindings = DefaultKeybindings.bindings(
                 spaces: [SpaceID(1)],
-                resizeStep: 50
+                resizeStep: 50,
+                base: .standard
             )
             change(&config.layers[layer].bindings)
             try core.guiConfigStore.save(config)
@@ -109,6 +111,42 @@ struct SwitcherChordTests {
         #expect(rig.core.switcherChord == .seeded)
     }
 
+    /// Settings hears of the row that moved and of no other answer.
+    @Test("Core tells an open draft of a move")
+    func tellsTheDraft() throws {
+        let rig = try Rig()
+        var told = 0
+        rig.core.onRulesKept = { told += 1 }
+        _ = rig.core.moveSwitcher(to: .seeded)
+        #expect(told == 0)
+        _ = rig.core.moveSwitcher(to: .commandTab)
+        #expect(told == 1)
+        _ = rig.core.moveSwitcher(to: .seeded)
+        #expect(told == 2)
+        rig.grants = false
+        _ = rig.core.moveSwitcher(to: .commandTab)
+        #expect(told == 2)
+    }
+
+    @Test("a file that takes no write is a failure")
+    func failedWrite() throws {
+        let rig = try Rig()
+        let folder = rig.core.guiConfigStore.url.deletingLastPathComponent()
+        let files = FileManager.default
+        try files.setAttributes(
+            [.posixPermissions: 0o500],
+            ofItemAtPath: folder.path
+        )
+        defer {
+            try? files.setAttributes(
+                [.posixPermissions: 0o700],
+                ofItemAtPath: folder.path
+            )
+        }
+        #expect(rig.core.moveSwitcher(to: .commandTab) == .failed)
+        #expect(rig.opener == SwitcherChord.seeded.combo)
+    }
+
     @Test("a setup the user shaped is not asked about")
     func leavesOthersAlone() throws {
         let shaped: [(inout [KeyBinding]) -> Void] = [
@@ -160,5 +198,26 @@ struct SwitcherChordTests {
         )
         #expect(!empty.hasSetup)
         #expect(try Rig().core.hasSetup)
+        // `init.lua` alone: one that takes the shortcuts, and one
+        // that only listens.
+        for lua in ["KiwiDesk.bind('alt+x', function() end)", "print(1)"] {
+            let core = makeTestCore(
+                configDirectory:
+                    testTemporaryDirectory.appendingPathComponent(
+                        "kiwi-luasetup-\(UUID().uuidString)"
+                    )
+            )
+            try FileManager.default.createDirectory(
+                at: core.configURL.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
+            try lua.write(
+                to: core.configURL,
+                atomically: true,
+                encoding: .utf8
+            )
+            #expect(!core.guiConfigStore.exists)
+            #expect(core.hasSetup, "\(lua)")
+        }
     }
 }

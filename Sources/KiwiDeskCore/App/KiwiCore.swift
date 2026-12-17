@@ -317,7 +317,7 @@ public final class KiwiCore {
     public var onNewScreenSetup: NewScreenSetupAsked = { _, _ in }
     /// A verb saved or deleted a look (#1685): Settings re-reads.
     public var onLookLibraryChanged: @MainActor () -> Void = {}
-    /// An outside rule write landed (#1685): a draft adopts it.
+    /// An outside rule or shortcut write (#1685): a draft adopts it.
     public var onRulesKept: @MainActor () -> Void = {}
     /// `restore_setup` replaced the files (#2517): Settings re-reads.
     public var onSetupRestored: @MainActor () -> Void = {}

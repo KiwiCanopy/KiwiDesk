@@ -24,7 +24,8 @@ final class OnboardingSwitcherModel {
     var onAnswered: () -> Void = {}
 
     /// Continue: a refusal keeps the page up, No marked and Yes
-    /// greyed with its reason.
+    /// greyed with its reason. A file that took no write holds
+    /// nobody on the page: Settings shows the chord in force.
     func commit(then goOn: () -> Void) {
         guard answer(choice) != .refused else {
             refused = true

@@ -41,13 +41,28 @@ struct OnboardingSwitcherStep: View {
         ) {
             VStack(alignment: .leading, spacing: 24) {
                 gains.padding(.top, 8)
-                choices.onboardingCard()
+                VStack(alignment: .leading, spacing: 12) {
+                    if switcher.refused { refusal }
+                    choices
+                }
+                .onboardingCard()
             }
         } action: {
             OnboardingContinueButton(model: model) {
                 switcher.commit { model.continueAfterSwitcher() }
             }
         }
+        .onChange(of: switcher.refused) { _, refused in
+            if refused { _ = DelayedAnnouncement.schedule(refusedCaption) }
+        }
+    }
+
+    /// Beside the greyed answer, never inside it, so it stays read.
+    private var refusal: some View {
+        Text(refusedCaption)
+            .font(.system(size: 14))
+            .foregroundStyle(SettingsTheme.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var gains: some View {
@@ -105,7 +120,6 @@ struct OnboardingSwitcherStep: View {
                     "onboarding.switcher.yes",
                     "Yes, replace the macOS App Switcher"
                 ),
-                caption: switcher.refused ? refusedCaption : nil,
                 dimmed: switcher.refused
             )
             .padding(.bottom, 8)
@@ -130,7 +144,7 @@ struct OnboardingSwitcherStep: View {
 
     private func option(
         _ name: String,
-        caption: String?,
+        caption: String? = nil,
         dimmed: Bool = false
     ) -> some View {
         VStack(alignment: .leading, spacing: 2) {

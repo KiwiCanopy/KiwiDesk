@@ -104,15 +104,24 @@ struct OnboardingSwitcherTests {
         #expect(model.switcher.choice == .commandTab)
     }
 
+    @Test("a write that failed holds nobody on the page")
+    func failureGoesOn() {
+        let model = model()
+        model.switcher.answer = { _ in .failed }
+        model.beginPresentation(at: .switcher)
+        model.switcher.commit { model.continueAfterSwitcher() }
+        #expect(model.step == .keys)
+        #expect(!model.switcher.refused)
+    }
+
     @Test("only a first run without a setup owes the question")
-    func whoOwes() throws {
+    func whoOwes() {
         for (trusted, setup, owed) in [
             (false, false, true), (false, true, false),
             (true, false, false), (true, true, false),
         ] {
-            let name = "switcher-question-\(UUID().uuidString)"
-            let defaults = try #require(UserDefaults(suiteName: name))
-            defer { defaults.removePersistentDomain(forName: name) }
+            let (defaults, suite) = makeScratchDefaults()
+            defer { TestScratch.remove(suite) }
             TilingConsent.seedAtLaunch(
                 isTrusted: trusted,
                 hasSetup: setup,
@@ -146,7 +155,8 @@ struct OnboardingSwitcherTests {
                 "switcher.owed={SwitcherQuestion.isOwed()}",
                 "self?.core.switcherChord!=nil",
                 "core.moveSwitcher(to:chord)",
-                "dashboardIfCreated?.adoptSwitcherMove(to:landed)",
+                "resumeStep(asksSwitcher:SwitcherQuestion.isOwed()"
+                    + "&&core.switcherChord!=nil)",
                 "switcher.onAnswered={SwitcherQuestion.settle()}",
             ],
             "AppDelegate+Onboarding.swift": [
@@ -163,6 +173,8 @@ struct OnboardingSwitcherTests {
             "Onboarding/OnboardingSwitcherStep.swift": [
                 "switcher.commit{model.continueAfterSwitcher()}",
                 ".selectionDisabled(switcher.refused)",
+                "ifswitcher.refused{refusal}",
+                "ifrefused{_=DelayedAnnouncement.schedule(refusedCaption)}",
             ],
         ] {
             let source = try SourceScan.strippedSource(

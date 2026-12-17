@@ -132,7 +132,9 @@ struct ContinuedPressTests {
             let name = file.lastPathComponent
             let source = try SourceScan.strippedSource(at: file)
                 .filter { !$0.isWhitespace }
-            let count = { source.components(separatedBy: $0).count - 1 }
+            let count = { (needle: String) in
+                source.components(separatedBy: needle).count - 1
+            }
             #expect(
                 count("\"onboarding.continue\"") == (name == home ? 1 : 0),
                 "\(name)"

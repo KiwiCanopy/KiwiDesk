@@ -96,52 +96,13 @@ extension SettingsModel {
         recomputeDirty()
     }
 
-    /// Setup moved the last-app opener in the base layer (#3952): a
-    /// clean draft re-reads, a dirty one takes the move on both
-    /// sides of its diff, save where the user changed that row here.
-    func adoptSwitcherMove(to chord: SwitcherChord) {
-        guard isDirty else {
-            reload()
-            return
-        }
-        suppressDirty = true
-        let old = Self.switcherCombo(in: cleanConfig.layers)
-        if Self.switcherCombo(in: config.layers) == old {
-            Self.moveSwitcher(to: chord, in: &config.layers)
-        }
-        Self.moveSwitcher(to: chord, in: &cleanConfig.layers)
-        if profileEditingBaseLayers != nil {
-            profileEditingBaseLayers = core.baseKeyLayers()
-        }
-        ruleReachStored = core.ruleReachSnapshot()
-        suppressDirty = false
-        recomputeDirty()
-    }
-
-    private static func switcherCombo(in layers: [KeyLayer]) -> String? {
-        layers.first(where: \.isDefault)?.bindings
-            .first { $0.lua == KiwiHubSide.lastAppLua }?.combo
-    }
-
-    private static func moveSwitcher(
-        to chord: SwitcherChord,
-        in layers: inout [KeyLayer]
-    ) {
-        guard let layer = layers.firstIndex(where: \.isDefault),
-            let row = layers[layer].bindings.firstIndex(where: {
-                $0.lua == KiwiHubSide.lastAppLua
-            })
-        else { return }
-        layers[layer].bindings[row].combo = chord.combo
-    }
-
-    /// An AI app's keep wrote rules (#1685 ▸ Ruling 6c) — the
-    /// shared base or a profile's own — so a draft of ANY target
-    /// re-reads the stored tables its Save diffs against: a clean
-    /// draft re-reads whole, and a dirty one takes each rule the
-    /// keep changed on its page on both sides of its diff, the newer
-    /// act winning, as `adoptLiveWrite` does — or its Save would
-    /// encode the old rule back over the keep.
+    /// An AI app's keep wrote rules (#1685 ▸ Ruling 6c), or setup a
+    /// shortcut (#3952) — the shared base or a profile's own — so a
+    /// draft of ANY target re-reads the stored tables its Save diffs
+    /// against: a clean draft re-reads whole, and a dirty one takes
+    /// each rule the keep changed on its page on both sides of its
+    /// diff, the newer act winning, as `adoptLiveWrite` does — or its
+    /// Save would encode the old rule back over the keep.
     func adoptRuleKeep() {
         guard isDirty else {
             reload()
@@ -159,11 +120,20 @@ extension SettingsModel {
                 over: old,
                 into: &cleanConfig
             )
-            if let before {
-                let moved = Self.movedShortcuts(before, stored, page: page)
-                Self.takeShortcuts(moved, into: &config.layers)
-                Self.takeShortcuts(moved, into: &cleanConfig.layers)
-            }
+        }
+        if let before, let stored = ruleReachStored {
+            // With no profile loaded the page draws the base alone,
+            // which a name no profile has resolves to.
+            let moved = Self.movedShortcuts(
+                before,
+                stored,
+                page: reachPage ?? ""
+            )
+            Self.takeShortcuts(moved, into: &config.layers)
+            Self.takeShortcuts(moved, into: &cleanConfig.layers)
+        }
+        if profileEditingBaseLayers != nil {
+            profileEditingBaseLayers = core.baseKeyLayers()
         }
         suppressDirty = false
         recomputeDirty()
