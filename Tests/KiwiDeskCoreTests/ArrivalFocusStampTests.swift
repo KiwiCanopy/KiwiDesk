@@ -17,6 +17,11 @@ struct ArrivalFocusStampTests {
         let core = Fixture.makeCore()
         core.boot.reachedReady = true
         core.rememberHonoredFocus(WindowID(1))
+        core.eventLoop.axReads.dispatchOverride = { _, read in read() }
+        core.eventLoop.axReads.deliver = { answer in
+            MainActor.assumeIsolated { answer() }
+        }
+        core.eventLoop.shadows.focusedWindow = { _ in WindowID(7) }
         return core
     }
 
@@ -42,6 +47,51 @@ struct ArrivalFocusStampTests {
         #expect(rank(core) > core.state.focusRecencyRank(of: WindowID(1)))
         core.handle(.windowFocused(WindowID(1)))
         #expect(core.state.lastStep(before: WindowID(1)) == opened)
+    }
+
+    @Test("of several opened at once, only the one its app names")
+    func oneOfSeveral() {
+        let core = makeCore()
+        open(core)
+        Fixture.arrive(
+            8,
+            pid: 900_607,
+            bundleID: Fixture.other,
+            on: core
+        )
+        #expect(rank(core) > 0)
+        #expect(core.state.focusRecencyRank(of: WindowID(8)) == 0)
+    }
+
+    @Test("an answer after you left keeps the place of the arrival")
+    func lateAnswerKeepsItsPlace() {
+        let core = makeCore()
+        var waiting: [@MainActor () -> Void] = []
+        core.eventLoop.axReads.deliver = { answer in
+            MainActor.assumeIsolated { waiting.append(answer) }
+        }
+        let before = core.state.focusRecencyRank(of: WindowID(1))
+        open(core)
+        core.rememberHonoredFocus(WindowID(1))
+        #expect(rank(core) == 0)
+        waiting.forEach { $0() }
+        #expect(rank(core) > before)
+        #expect(rank(core) < core.state.focusRecencyRank(of: WindowID(1)))
+    }
+
+    @Test("an answer never moves a newer use back")
+    func newerUseStays() {
+        let core = makeCore()
+        var waiting: [@MainActor () -> Void] = []
+        core.eventLoop.axReads.deliver = { answer in
+            MainActor.assumeIsolated { waiting.append(answer) }
+        }
+        open(core)
+        core.rememberHonoredFocus(WindowID(1))
+        core.rememberHonoredFocus(opened)
+        let newest = rank(core)
+        waiting.forEach { $0() }
+        #expect(rank(core) == newest)
     }
 
     @Test("a window opened behind another app is not used")

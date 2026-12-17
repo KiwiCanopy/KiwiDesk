@@ -92,6 +92,7 @@ extension KiwiCore {
                         + "before its app's activation — following now"
                 )
                 followSwitch(to: placed.space, focusing: placed.window)
+                stampFollowedLaunch(placed.window)
             }
             return
         }
@@ -247,6 +248,7 @@ extension KiwiCore {
                 + "— following now"
         )
         followSwitch(to: spawn.space, focusing: id)
+        stampFollowedLaunch(id)
     }
 
     /// The switch itself, IN PLACE of the arrival's event retile,
@@ -271,6 +273,7 @@ extension KiwiCore {
                 + "rule's space \(space.raw)"
         )
         followSwitch(to: space, focusing: window, arriving: true)
+        stampFollowedLaunch(window)
         return true
     }
 

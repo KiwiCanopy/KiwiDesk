@@ -19,15 +19,31 @@ extension KiwiCore {
             ? .foreground : .background
     }
 
-    /// Stamps a new window that took the focus as it arrived (#3971):
-    /// a launched app reports its first window's focus before KiwiDesk
-    /// observes it, and no later report comes. Never for the boot
-    /// scan or a Desktop switch's batch, which find windows the user
-    /// did not just open.
-    func stampArrivalFocus(_ arrived: WindowID, effects: AppliedEffects) {
+    /// Counts a new window that took the focus as used (#3971): a
+    /// launched app reports its first window's focus before KiwiDesk
+    /// observes it, and no later report comes. An app can open
+    /// several at once, so the app names the focused one, and the
+    /// place in the order is the arrival's, not the answer's. Never
+    /// for the boot scan or a Desktop switch's batch. Recency alone:
+    /// the Desktop memory takes honored focus only (#1207).
+    func stampArrivalFocus(pid: pid_t, effects: AppliedEffects) {
         guard effects.arrivedFocused, boot.reachedReady,
             !eventLoop.switchReads.applying
         else { return }
-        state.stampFocusRecency(arrived)
+        let tick = state.reserveFocusTick()
+        eventLoop.requestFocusedWindowID(pid: pid, arriving: true) {
+            [weak self] focused in
+            guard let self, let focused,
+                self.state.windows[focused]?.pid == pid
+            else { return }
+            self.state.stampFocusRecency(focused, at: tick)
+        }
+    }
+
+    /// Counts the window a launch follow went to as used (#3971): its
+    /// app already had it focused, so the follow's raise may never
+    /// be reported.
+    func stampFollowedLaunch(_ followed: WindowID) {
+        state.stampFocusRecency(followed)
     }
 }

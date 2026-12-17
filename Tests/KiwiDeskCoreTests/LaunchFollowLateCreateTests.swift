@@ -36,6 +36,8 @@ struct LaunchFollowLateCreateTests {
         #expect(hop != nil)
         await hop?.value
         Spawn.expectFollowed(core)
+        // Its app had it focused already, so no report comes (#3971).
+        #expect(core.state.focusRecencyRank(of: WindowID(9)) > 0)
     }
 
     @Test("A create past the late bound pays nothing")

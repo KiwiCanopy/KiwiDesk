@@ -968,7 +968,11 @@ editing here:
   other than the report goes through `rememberHonoredFocus` and
   joins `ReturningFocusSeamTests`' register; the frontmost seed
   (`seedStartupFocus`: boot, the AX grant, the wake restore) is
-  that one other writer, OS truth about the window focused NOW,
+  that one other writer (an app's OPENING writes recency alone,
+  through `KiwiCore+ArrivalFocus`'s two stamps, and only the window
+  its app names focused or a launch follow went to, never a
+  background, returning, boot or switch-revealed arrival: #3971,
+  `ArrivalFocusStampTests`), OS truth about the window focused NOW,
   and so retires a standing return debt as a report does (#1345,
   `StartupFocusSeedTests` ▸ the seed's two cases) — never a fold,
   never the switch handler, and never under a cached
@@ -1350,8 +1354,8 @@ editing here:
     bindings that is no profile apply, judged against every saved
     profile's resolution, and after a restart's restore (#2612,
     `PocketAppTests`, `PocketAppKeyTests`). "Focused last" among
-    out windows is `focusRecencyRank`, stamped at an honored focus
-    and at a new window's focused arrival (#3971), never a pocket record of its own. Marking is the one
+    out windows is `focusRecencyRank`, never a pocket record of
+    its own. Marking is the one
     placement at the float size, and a window already floating
     skips it (`PocketWindowTests` ▸ `floatKeepsItsFrame`,
     `fallbackKeepsAFloatsFrame`); a take-out restores the frame

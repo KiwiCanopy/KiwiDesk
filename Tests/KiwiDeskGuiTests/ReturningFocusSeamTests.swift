@@ -60,11 +60,11 @@ struct ReturningFocusSeamTests {
         ("state.stampFocusRecency(id)", memoryFile),
         // A new window that arrives focused has no report (#3971).
         (
-            "state.stampFocusRecency(arrived)",
+            "state.stampFocusRecency(focused, at: tick)",
             "KiwiCore+ArrivalFocus.swift"
         ),
         (
-            "stampArrivalFocus(window.id, effects: effects)",
+            "stampArrivalFocus(pid: window.pid, effects: effects)",
             "KiwiCore+Events.swift"
         ),
         // The precedence: a standing follow (#1007) is read once,

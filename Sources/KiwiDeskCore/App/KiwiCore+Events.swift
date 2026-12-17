@@ -124,7 +124,7 @@ extension KiwiCore {
                 assertionFailure("an arrival's provenance is read first")
                 break
             }
-            stampArrivalFocus(window.id, effects: effects)
+            stampArrivalFocus(pid: window.pid, effects: effects)
             // The Pocket key's window, ahead of its event (#2612).
             if pocketClaim == .claimed(window.id) {
                 takePocketClaim(window.id, retiling: false)

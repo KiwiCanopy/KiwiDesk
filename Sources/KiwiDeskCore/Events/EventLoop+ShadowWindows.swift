@@ -243,10 +243,11 @@ extension EventLoop {
     /// focus lane (#1930), the host mapped at delivery.
     func requestFocusedWindowID(
         pid: pid_t,
+        arriving: Bool = false,
         then: @escaping @MainActor (WindowID?) -> Void
     ) {
         nonisolated(unsafe) let read = shadows.focusedWindow
-        axReads.requestFocusedWindow(pid: pid) {
+        axReads.requestFocusedWindow(pid: pid, arriving: arriving) {
             read(pid)
         } onID: { [weak self] raw in
             guard let self else { return }

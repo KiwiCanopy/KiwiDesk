@@ -17,10 +17,10 @@ extension StateCoordinator {
         let tick: UInt64
     }
 
-    /// The window stamps are written by `rememberHonoredFocus` and,
-    /// for a new window that arrives focused, `stampArrivalFocus`
-    /// (#3971); the app stamps by the activation report. A close
-    /// ends a window's, the app's exit both.
+    /// The window stamps are written by `rememberHonoredFocus` and
+    /// for an opened window by `KiwiCore+ArrivalFocus` (#3971); the
+    /// app stamps by the activation report. A close ends a
+    /// window's, the app's exit both.
     mutating func forgetRecency(of pid: pid_t) {
         focusRecency = focusRecency.filter { $0.value.pid != pid }
         appRecency[pid] = nil
@@ -28,9 +28,20 @@ extension StateCoordinator {
 
     /// Stamps `id` as the most recently focused window.
     mutating func stampFocusRecency(_ id: WindowID) {
-        guard let window = windows[id] else { return }
+        stampFocusRecency(id, at: reserveFocusTick())
+    }
+
+    /// A place in the order for a stamp whose window is read later.
+    mutating func reserveFocusTick() -> UInt64 {
         focusTick &+= 1
-        focusRecency[id] = FocusStamp(pid: window.pid, tick: focusTick)
+        return focusTick
+    }
+
+    /// Stamps `id` at a reserved place; a newer stamp stays.
+    mutating func stampFocusRecency(_ id: WindowID, at tick: UInt64) {
+        guard let window = windows[id], tick > focusRecencyRank(of: id)
+        else { return }
+        focusRecency[id] = FocusStamp(pid: window.pid, tick: tick)
     }
 
     /// Stamps `pid` as the most recently activated app; a pid

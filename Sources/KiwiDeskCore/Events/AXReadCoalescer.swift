@@ -53,11 +53,15 @@ final class AXReadCoalescer {
         /// One per app, newest-wins like `.focus`: an activation's
         /// focused-window read (#1930).
         case focusedWindow(pid_t)
+        /// One per app: the same read for a new window's arrival
+        /// (#3971), keyed apart so it never replaces an
+        /// activation's.
+        case arrivalFocus(pid_t)
 
         var lane: Lane {
             switch self {
             case .frame: .frames
-            case .focus, .focusedWindow: .focus
+            case .focus, .focusedWindow, .arrivalFocus: .focus
             case .title: .titles
             case .windowList, .switchList: .windowList
             }
@@ -196,13 +200,15 @@ final class AXReadCoalescer {
     /// Requests an app's focused window id for an activation
     /// (#1930); `read` is the caller's blocking read, run OFF
     /// the main actor. One in flight per app, the newest waiter
-    /// answered.
+    /// answered. `arriving` keys a new window's read (#3971).
     func requestFocusedWindow(
         pid: pid_t,
+        arriving: Bool = false,
         read: @escaping @Sendable () -> WindowID?,
         onID: @escaping @MainActor (WindowID?) -> Void
     ) {
-        enqueue(.focusedWindow(pid), pid: pid) {
+        let key: Key = arriving ? .arrivalFocus(pid) : .focusedWindow(pid)
+        enqueue(key, pid: pid) {
             .window(read())
         } onReading: {
             if case .window(let id) = $0 { onID(id) }
