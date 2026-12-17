@@ -7,6 +7,40 @@ import Testing
 
 /// The beat after a let-go, and Hyper's own (#3964).
 extension JumpReleasePanelTests {
+    /// A panel that took the keys would swallow what is typed next.
+    @Test("let go before it is up, it picks and never takes the keys")
+    func neverTakesTheKeys() {
+        let rig = Rig()
+        defer { rig.end() }
+        rig.press("option+tab")
+        rig.held = []
+        rig.turn()
+        #expect(rig.controller.panel?.isVisible == false)
+        // A second press in the beat still steps.
+        let tile = rig.controller.currentModel?.list.tile
+        rig.press("option+tab")
+        #expect(rig.controller.currentModel?.list.tile != tile)
+        #expect(rig.picks.isEmpty)
+        rig.settle()
+        rig.turn()
+        #expect(rig.picks == [.jump])
+        #expect(rig.controller.panel?.isVisible == false)
+        #expect(!rig.controller.isUp)
+    }
+
+    @Test("kept open in that beat, it comes up after all")
+    func keptOpenWhileArriving() {
+        let rig = Rig()
+        defer { rig.end() }
+        rig.press("option+tab")
+        rig.held = []
+        rig.turn()
+        rig.controller.currentModel?.stayOpen()
+        rig.settle()
+        rig.turn()
+        #expect(rig.picks.isEmpty && rig.controller.isOpen)
+    }
+
     /// Both Tabs were pressed before ⌥ came up, the second still on
     /// its way as the panel reads the keys.
     @Test("a press landing just after the let-go was read still steps")

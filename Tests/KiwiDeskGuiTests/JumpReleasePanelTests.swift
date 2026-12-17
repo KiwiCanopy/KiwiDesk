@@ -236,6 +236,9 @@ struct JumpReleasePanelTests {
         rig.controller.currentModel?.stayOpen()
         rig.controller.reloadShortcutsIfShown()
         #expect(rig.controller.currentModel?.lastAppCombo == combo)
+        // A tap has no back form: the bound chord keeps it.
+        let tap = KeyCombo.parse("option+option")
+        #expect(tap?.isTap == true && JumpHold(pressed: tap).pressed == nil)
     }
 
     /// The chord reaches the panel only if the command runs its hook

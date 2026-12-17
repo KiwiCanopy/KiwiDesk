@@ -2626,8 +2626,9 @@ more than move the selection or step the strip by key keeps it open:
 answer `JumpKey.keepsOpen` for a key, say a refusal through
 `noteRefusal`, and call `stayOpen` from any other door; a move never
 does (`JumpReleaseTests` ▸ `staysOpen`, `movesKeepWaiting`). Read the
-keys again wherever a release can go unheard: as the panel becomes
-key and as it draws (`JumpReleasePanelTests`). Hyper has no event
+keys again wherever a release can go unheard: before the panel takes
+the keyboard, which it then never does (`neverTakesTheKeys`), as it
+becomes key and as it draws (`JumpReleasePanelTests`). Hyper has no event
 flag, so take its release from `HyperPhase.letGo`, never from the end
 of its hold (`LetGoHooksTests`). Between
 `noteRelease` and `landRelease`, let through a press made before the

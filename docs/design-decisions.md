@@ -18740,7 +18740,9 @@ A quick press switches without showing KiwiHub: the panel takes the
 keys at once, or the next letters typed would reach the app being
 left, and draws 150 ms later. The modifiers are often up before the
 panel has the keyboard, which then hears no release, so they are
-read again at that moment and once more as it draws. That reading
+read again at that moment and once more as it draws. Where they are
+up before the panel comes up it never takes the keyboard, so what is
+typed next reaches an app. That reading
 can run ahead of a second press still queued, so the pick waits
 20 ms: what was pressed before the let-go still counts, and what is
 typed after it does not.

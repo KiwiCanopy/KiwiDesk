@@ -25,6 +25,33 @@ extension JumpPanelController {
         }
     }
 
+    /// Brings `panel` up a turn later, the keyboard with it. Where the
+    /// shortcut is let go by then it picks and never takes the keys,
+    /// so what is typed next reaches an app (#3964).
+    func arrive(
+        _ panel: JumpPanel,
+        _ model: JumpModel,
+        _ presence: PanelPresence
+    ) {
+        arriving = true
+        handBack.present(panel) { [weak self, weak panel, presence] in
+            guard let self, self.presence === presence else { return false }
+            guard !presence.leaving, model.noteRelease(heldFlags()) else {
+                arriving = false
+                return !presence.leaving
+            }
+            after(Self.settleDelay) { [weak self, presence] in
+                guard let self, self.presence === presence else { return }
+                model.landRelease()
+                arriving = false
+                // A step in the beat kept it open: up after all.
+                guard !presence.leaving, let panel else { return }
+                arrive(panel, model, presence)
+            }
+            return false
+        }
+    }
+
     /// Keeps `panel` unseen, then draws it where nothing was picked.
     func holdUndrawn(_ panel: JumpPanel, _ presence: PanelPresence) {
         presence.holdUndrawn(panel)
