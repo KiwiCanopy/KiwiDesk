@@ -25023,9 +25023,7 @@ Decisions folded in (ui-designer consult and owner direction,
   style already covers the want for tinted app icons, and a
   luminance-ramp approximation misrepresents Apple's
   plate-regenerated styles. Dark / Clear / Tinted as true in-app
-  choices remain API-blocked — see [Accepted limitations](accepted-limitations.md);
-  [#362](https://github.com/KiwiCanopy/KiwiDesk/issues/362)
-  tracks the private-IconServices probe that could add them.
+  choices remain API-blocked — see [Accepted limitations](accepted-limitations.md).
 - **The glyph map is read from the font itself** — the `APPM`
   data map upstream embeds in the TTF's `meta` table, decoded
   directly in Swift and cached, which keeps bar rendering
