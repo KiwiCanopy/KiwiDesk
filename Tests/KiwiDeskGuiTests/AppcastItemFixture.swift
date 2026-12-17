@@ -14,10 +14,12 @@ import Testing
 /// ObjC runtime; a Sparkle bump that renames it fails each test
 /// here by name rather than crashing the run.
 enum AppcastItemFixture {
+    /// The error slot is autoreleasing, as the ObjC method's is: a
+    /// plain pointer over-releases the error of a refused feed.
     private typealias Reader =
         @convention(c) (
             AnyObject, Selector, NSData, NSURL?, AnyObject?, Int,
-            UnsafeMutablePointer<NSError?>?
+            AutoreleasingUnsafeMutablePointer<NSError?>?
         ) -> Unmanaged<AnyObject>?
 
     static let reader = NSSelectorFromString(
@@ -35,6 +37,11 @@ enum AppcastItemFixture {
     }
 
     static func items(in xml: String) throws -> [SUAppcastItem] {
+        try read(xml).items
+    }
+
+    /// Throws Sparkle's own error for a feed it refuses.
+    static func read(_ xml: String) throws -> SUAppcast {
         let method = try #require(
             class_getInstanceMethod(SUAppcast.self, reader),
             "Sparkle's private appcast reader moved"
@@ -58,11 +65,11 @@ enum AppcastItemFixture {
             0,
             &error
         )
-        let appcast = try #require(
+        if let error { throw error }
+        return try #require(
             built?.takeRetainedValue() as? SUAppcast,
-            "Sparkle read no appcast: \(String(describing: error))"
+            "Sparkle read no appcast"
         )
-        return appcast.items
     }
 
     private static func xml(_ version: String, notes: String?) -> String {
@@ -83,5 +90,20 @@ enum AppcastItemFixture {
             </item></channel>
             </rss>
             """
+    }
+}
+
+@Suite("Appcast item fixture")
+struct AppcastItemFixtureTests {
+    /// A feed Sparkle refuses fails by name, its error intact once
+    /// the pool that held it has drained.
+    @Test func refusedFeedThrows() {
+        for _ in 0..<20 {
+            _ = autoreleasepool {
+                #expect(throws: (any Error).self) {
+                    _ = try AppcastItemFixture.read("<rss><channel>")
+                }
+            }
+        }
     }
 }
