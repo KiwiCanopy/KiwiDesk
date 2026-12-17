@@ -58,7 +58,8 @@ struct LookPictureTests {
     /// also as the wallpaper of its copy.
     @Test("a shipped look's drawing keeps its ink as a wallpaper")
     func drawnWallpaperKeepsItsInk() async throws {
-        let folder = FileManager.default.temporaryDirectory
+        let folder =
+            testTemporaryDirectory
             .appendingPathComponent("kiwi-shade-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let library = WallpaperLibrary(configDirectory: folder)

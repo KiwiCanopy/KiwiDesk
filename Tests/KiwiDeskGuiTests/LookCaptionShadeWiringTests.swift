@@ -242,7 +242,8 @@ struct LookCaptionShadeWiringTests {
             measure: { _, _ in { Self.shade } },
             draw: nil
         )
-        let folder = FileManager.default.temporaryDirectory
+        let folder =
+            testTemporaryDirectory
             .appendingPathComponent("kiwi-shade-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let library = WallpaperLibrary(configDirectory: folder)
@@ -274,7 +275,8 @@ struct LookCaptionShadeWiringTests {
     /// A saved look's wallpaper, and the worn one behind Current.
     @Test("a wallpaper in the library is shaded as it is decoded")
     func wallpapersAreShaded() async throws {
-        let folder = FileManager.default.temporaryDirectory
+        let folder =
+            testTemporaryDirectory
             .appendingPathComponent("kiwi-shade-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let library = WallpaperLibrary(configDirectory: folder)
