@@ -34,9 +34,9 @@ enum LookPattern: String, CaseIterable {
     func quiet(_ inks: LookGroundInks) -> String {
         switch self {
         case .classic: inks.day
-        case .sakura: inks.litHex(0.28)
+        case .sakura: inks.duskHex(0.28)
         case .taskbar: inks.litHex(0.18)
-        case .glass: inks.litHex(0.16)
+        case .glass: inks.coolHex(0.16)
         case .tiler, .pill: inks.base
         }
     }
@@ -59,6 +59,7 @@ struct LookPatternPen {
     let context: GraphicsContext
     let size: CGSize
     let inks: LookGroundInks
+    let stage: LookGround.Stage
 
     var w: CGFloat { size.width }
     var h: CGFloat { size.height }
@@ -66,6 +67,14 @@ struct LookPatternPen {
     /// and a full screen draw the same picture, less on a portrait
     /// screen, where the width bounds it.
     var u: CGFloat { min(size.height, size.width * 0.9) / 100 }
+
+    /// The stroke round a sheet, pane or capsule. A tile's share of the
+    /// height would draw a full screen's as a bar 15 pixels wide.
+    var line: CGFloat { Self.line(u: u) }
+
+    static func line(u: CGFloat) -> CGFloat {
+        min(max(0.6, u * 0.7), max(1, u * 0.2))
+    }
 
     var accent: Color { Color(kiwiHex: inks.accent) }
     var second: Color { Color(kiwiHex: inks.second) }

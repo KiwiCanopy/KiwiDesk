@@ -1763,6 +1763,7 @@
   "looks.title": "造型",
   "looks.wallpaper.badge.add": "為此造型加入背景圖片",
   "looks.wallpaper.badge.change": "更改或移除此造型的背景圖片",
+  "looks.wallpaper.badge.copy": "為此造型的副本加入背景圖片",
   "looks.wallpaper.choose": "選擇背景圖片…",
   "looks.wallpaper.choose_button": "選擇",
   "looks.wallpaper.choose_message": "請為「%1$@」選擇背景圖片。",
