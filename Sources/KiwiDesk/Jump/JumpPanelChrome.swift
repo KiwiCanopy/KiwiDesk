@@ -46,6 +46,9 @@ struct JumpFooter: View {
     /// leaves its hint out (#3159). Its ⇧ form steps the strip back
     /// (#3135).
     var lastAppCombo: KeyCombo?
+    /// The keys whose letting go picks, which the first hint then
+    /// names in ↩'s place (#3964).
+    var release: JumpRelease?
     /// Whether the Desktops overview draws ⌃↩'s hint as its keycap
     /// where the line runs short (#3769).
     var followFolded = false
@@ -172,6 +175,7 @@ extension JumpFooter {
     /// What Tab does under `held`, ⌃ counted: step a side, forward
     /// or back, or nothing (nil), as the panel itself reads it.
     func tabStep(_ held: NSEvent.ModifierFlags) -> Bool? {
+        if tabIsOpener { return nil }
         let key = JumpKey.of(
             keyCode: JumpKey.tab,
             modifiers: held,

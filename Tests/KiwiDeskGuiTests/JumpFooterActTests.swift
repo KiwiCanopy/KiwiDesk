@@ -84,14 +84,18 @@ struct JumpFooterActTests {
         #expect(hidden.contains("⌘H Show"))
     }
 
-    @Test("the three shed first where the line runs short")
+    @Test("⌘↩, then the three shed where the line runs short")
     func shedding() throws {
         LocalizationManager.shared.select("en")
         let line = try #require(footer(.windows).commandLine)
         let one = JumpFooter.shedding(line, 1).map(\.text)
-        #expect(!one.contains("⌘W Close") && one.last == "⇥")
-        let three = JumpFooter.shedding(line, 3).compactMap(\.act)
-        #expect(three.isEmpty)
+        #expect(!one.contains("⌘↩ New window"))
+        #expect(one.contains("⌘W Close") && one.last == "⇥")
+        let two = JumpFooter.shedding(line, 2).compactMap(\.act)
+        #expect(two == [.quit, .hide])
+        let four = JumpFooter.shedding(line, 4)
+        #expect(four.compactMap(\.act).isEmpty)
+        #expect(four.first?.text == "↩ Jump" && four.last?.text == "⇥")
         #expect(JumpFooter.shedding(line, line.count).isEmpty)
     }
 

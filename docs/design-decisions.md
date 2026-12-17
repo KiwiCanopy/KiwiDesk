@@ -18145,6 +18145,10 @@ is a ruling.
 opened Desktops Space draw a line of their own: ↩ and the ⌘ hints
 in words, the other hints as keycaps, the side switch and Next app
 sharing one ⇥.
+
+*Amended (#3964, owner 2026-12-17):* while letting go of the
+shortcut switches, "Let go of ⌥ to switch" stands in ↩ Jump's
+place, naming the shortcut's own modifiers.
 :::
 
 **⌥ is Swap here, and ⇧ never means "there" (#2885, owner ruling
@@ -18707,6 +18711,41 @@ would drift from a rebound opener, and claim a second chord from
 every app. That is no blind gesture: each press moves a selection
 drawn before it, and nothing lands until ↩ — releasing ⌥ picks
 nothing, so the hold-and-release form stays ruled out.
+
+:::unreleased
+**Letting go of the last-app shortcut switches (#3964, owner ruling
+2026-12-17, reversing #3135's "hold-and-release was ruled out" and
+"nothing lands until ↩", and its "releasing ⌥ picks nothing").**
+[Rationale] The shortcut sits beside ⌘⇥, and everyone who presses it
+expects ⌘⇥'s ending: hold, step, let go. The line drawn in #3135
+still holds, since the order is on screen and a step moves a
+selection the user watches; only the key that confirms it changed.
+The rule belongs to `kiwihub.show_last_app`, not to a chord: the
+modifiers that count are those of the shortcut that ran it, so a
+rebound one needs nothing. Of several, the last one let go switches,
+because lifting three fingers is never one moment. A ⇧ held to step
+back is not one of them. KiwiDesk's own Hyper is no event flag, so
+its key's release is heard where the Hyper layer hears it, and the
+end of a hold by a layer change or its time limit is no let-go.
+
+A quick press switches without showing KiwiHub: the panel takes the
+keys at once, or the next letters typed would reach the app being
+left, and draws 150 ms later. The modifiers are often up before the
+panel has the keyboard, which then hears no release, so they are
+read again at that moment and once more as it draws.
+
+KiwiHub stays open where there is nothing to hold (a bare key, a
+modifier tap, a key sequence, the CLI) and where it was open
+already: ⌃⌥J opens it for searching, and a step of the strip there
+changes nothing about how it ends. It also stays open from the
+moment the user does something in it that a let-go would undo or
+overtake: ⌘Q, ⌘H or ⌘W, another side, a mouse press, or a pick that
+was refused. From then on ↩ picks, and the footer's first hint says
+which of the two it is: "Let go of ⌥ to switch", or "↩ Jump". What
+#3135 feared it costs: ⌥↩ Swap here cannot be pressed under a
+shortcut that itself holds ⌥, which ⌃⌥J still offers, and a slipped
+key switches, as it does in macOS.
+:::
 
 **KiwiHub shows the window you are in, greyed, and its app's tile
 first (#3168, owner rulings 2026-11-10, amending the 2026-10-12

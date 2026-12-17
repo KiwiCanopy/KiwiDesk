@@ -13,6 +13,8 @@ final class JumpPanel: NSPanel {
     /// A key press, and whether it is the key held down (#2897).
     var onKey: (JumpKey, _ repeated: Bool) -> Void = { _, _ in }
     var onModifiers: (NSEvent.ModifierFlags) -> Void = { _ in }
+    /// A mouse button went down on the panel.
+    var onMouseDown: () -> Void = {}
     /// The scope the keys are read for (#2229).
     var scope: () -> JumpScope = { .windows }
     /// Whether the field names a profile, so only ↩, Esc and ⇥
@@ -111,6 +113,11 @@ final class JumpPanel: NSPanel {
                 }
                 return
             }
+            switch event.type {
+            case .leftMouseDown, .rightMouseDown, .otherMouseDown:
+                onMouseDown()
+            default: break
+            }
         default:
             break
         }
@@ -163,7 +170,8 @@ extension JumpPanel {
         let fresh = pickModifiers(flags)
         guard fresh != flags, let latched = key(event.keyCode, fresh)
         else { return full }
-        if latched.picks { return latched }
+        // Esc closes under the opener's keys too (#3964).
+        if latched.picks || latched == .escape { return latched }
         // The built-in ← → under the ⌥ still held from ⌥⇥ move as
         // ↑ ↓ do; a Lua side key is not latched.
         if JumpKey.isSideArrow(event.keyCode), case .side = latched {

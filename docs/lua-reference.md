@@ -8751,6 +8751,11 @@ A modifier still held from the shortcut that opened KiwiHub, or
 from a step of `kiwihub.show_last_app`, counts for nothing until
 you let it go: **Return** under the **⌥** of **⌥⇥** jumps.
 
+:::unreleased
+After `kiwihub.show_last_app`, letting go of that modifier switches
+to the selected window.
+:::
+
 The `"view"` side is the **view picker**, up to three lines in one
 panel, the current item on each marked ✓.
 
@@ -8929,6 +8934,16 @@ KiwiHub.
 It is bound to `⌥⇥` by default, listed under Shortcuts ▸ Built-in ▸
 Show & hide ▸ KiwiHub as **Show window switcher for last app**.
 Over the CLI it is `kiwidesk kiwihub.show_last_app`.
+
+:::unreleased
+Letting go of the shortcut's modifiers switches to the selected
+window, as **⌘⇥** does; with several, once the last one is let go. A
+quick press switches without showing KiwiHub. KiwiHub stays open,
+and **Return** switches, after **⌘Q**, **⌘H**, **⌘W**, a switch to
+another side or a click that picks nothing, where the call holds no
+modifier (a bare key, a key sequence, the CLI), and where KiwiHub
+was already open.
+:::
 
 ```lua
 KiwiDesk.bind("ctrl+alt+y", function()

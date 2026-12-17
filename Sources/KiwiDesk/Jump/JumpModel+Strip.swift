@@ -51,6 +51,7 @@ extension JumpModel {
         guard scope == .windows, list.tileMatches(index),
             index != list.tile
         else { return }
+        stayOpen()
         moveStrip { $0.pickTile(index) }
         announceTile()
     }

@@ -9,12 +9,20 @@ extension JumpPanelController {
     /// the last app, or switches there from another side; pressed
     /// again while Windows is up, it steps to the next app, as ⌘⇥
     /// does, and its chord with ⇧ steps back (`backKey`, #3135,
-    /// owner 2026-11-09). Esc closes.
+    /// owner 2026-11-09). Letting go of the keys that opened it
+    /// picks (#3964). Esc closes.
     func toggleLastApp() {
+        // A second press can beat the panel's turn to come up.
+        let up = isOpen || presence.arriving
         switch Self.lastAppAction(
-            showing: isOpen ? currentModel?.scope : nil
+            showing: up ? currentModel?.scope : nil
         ) {
-        case .open: show(.windows, lastApp: true)
+        case .open:
+            show(
+                .windows,
+                lastApp: true,
+                release: JumpRelease(core.keys.firingCombo)
+            )
         case .step:
             currentModel?.handle(.side(1), repeated: false)
             currentModel?.latchOpener(NSEvent.modifierFlags)
@@ -41,7 +49,8 @@ extension JumpPanelController {
             of: ShortcutsOpenBinding.combo(
                 core: core,
                 lua: KiwiHubSide.lastAppLua
-            )
+            ),
+            hyperHeld: core.keys.hyperHold.isHeld
         )
     }
 }

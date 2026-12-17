@@ -42,7 +42,10 @@ extension JumpFooter {
             return L(
                 "jump.footer.previous_app",
                 "%1$@ Previous app",
-                ChordGlyphs.render(back, layoutChar: LayoutKeyGlyph.char)
+                ChordGlyphs.render(
+                    drawn(back),
+                    layoutChar: LayoutKeyGlyph.char
+                )
             )
         }
         return L("jump.footer.next_app", "%1$@ Next app", openerChord)
@@ -51,7 +54,11 @@ extension JumpFooter {
     /// The opener's back chord, where `held` with its key presses it,
     /// read through the panel's own match.
     private func pressedBack(_ held: NSEvent.ModifierFlags) -> KeyCombo? {
-        guard let back = JumpKey.back(of: lastAppCombo),
+        guard
+            let back = JumpKey.back(
+                of: lastAppCombo,
+                hyperHeld: hyperHeld
+            ),
             let code = UInt16(exactly: back.keyCode),
             JumpKey.isBack(
                 keyCode: code,
@@ -69,7 +76,12 @@ extension JumpFooter {
         guard let opener = lastAppCombo,
             let code = UInt16(exactly: opener.keyCode)
         else { return false }
-        return JumpKey.isOpener(keyCode: code, modifiers: held, opener: opener)
+        return JumpKey.isOpener(
+            keyCode: code,
+            modifiers: held,
+            opener: opener,
+            hyperHeld: hyperHeld
+        )
     }
 
     /// The slots a line of `shown` keeps, in their order: the

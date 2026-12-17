@@ -16,11 +16,20 @@ extension KeybindingManager {
     }
 
     #if DEBUG
-        /// Test-only: runs `body` inside a fire's scope (#804).
-        func simulatingFire(_ body: () -> Void) {
+        /// Test-only: runs `body` inside a fire's scope (#804), as
+        /// a press of `combo` would.
+        func simulatingFire(
+            of combo: KeyCombo? = nil,
+            _ body: () -> Void
+        ) {
             let wasFiring = isFiring
+            let outer = firingCombo
             isFiring = true
-            defer { isFiring = wasFiring }
+            firingCombo = combo
+            defer {
+                isFiring = wasFiring
+                firingCombo = outer
+            }
             body()
         }
     #endif

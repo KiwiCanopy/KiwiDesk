@@ -35,6 +35,15 @@ final class JumpPanelController: NSObject {
     /// Seam for KiwiDesk's Reduce Motion (#565, #3252), read once
     /// per opening into its `PanelPresence`.
     var reduceMotion: () -> Bool = { ReduceMotion.isOn }
+    /// Seam for the modifiers down now, no event asked (#3964).
+    var heldFlags: () -> NSEvent.ModifierFlags = { NSEvent.modifierFlags }
+    /// Seam for the wait before a held opening draws (#3964).
+    var afterDrawDelay: (@escaping @MainActor () -> Void) -> Void = {
+        work in
+        DispatchQueue.main.asyncAfter(deadline: .now() + drawDelay) {
+            MainActor.assumeIsolated(work)
+        }
+    }
 
     init(core: KiwiCore) {
         self.core = core
@@ -59,35 +68,14 @@ final class JumpPanelController: NSObject {
     /// which every refit holds (#3570).
     private(set) var anchor = CGPoint.zero
 
-    /// A scope's own shortcut (#2229).
-    func toggle(_ scope: JumpScope = .windows) {
-        switch Self.toggleAction(
-            showing: isOpen ? currentModel?.scope : nil,
-            asked: scope
-        ) {
-        case .open: show(scope)
-        case .close: close()
-        case .switchScope:
-            currentModel?.setScope(scope)
-            currentModel?.latchOpener(NSEvent.modifierFlags)
-        }
-    }
-
-    enum ToggleAction: Equatable { case open, close, switchScope }
-
-    /// Closes the panel where it already shows the asked scope,
-    /// switches where it shows the other, else opens on it.
-    static func toggleAction(
-        showing: JumpScope?,
-        asked: JumpScope
-    ) -> ToggleAction {
-        guard let showing else { return .open }
-        return showing == asked ? .close : .switchScope
-    }
-
     /// `lastApp` puts the Windows side's strip on the app of the
-    /// window used last (#3135).
-    func show(_ scope: JumpScope = .windows, lastApp: Bool = false) {
+    /// window used last (#3135); letting go of `release` then
+    /// picks (#3964).
+    func show(
+        _ scope: JumpScope = .windows,
+        lastApp: Bool = false,
+        release: JumpRelease? = nil
+    ) {
         let screen = PanelHandBack.screenUnderPointer()
         hubArea = core.jumpArea()
         pickerSpace = core.layoutPickerSpace(in: hubArea)
@@ -123,6 +111,7 @@ final class JumpPanelController: NSObject {
         wire(model, panel)
         if scope != .windows { model.setScope(scope) }
         if lastApp { model.openOnLastApp() }
+        model.release = release
         let root = JumpPanelView(
             model: model,
             presence: presence,
@@ -147,13 +136,19 @@ final class JumpPanelController: NSObject {
             panel.center()
         }
         anchor = CGPoint(x: panel.frame.midX, y: panel.frame.maxY)
-        presence.enter(hosting)
+        if release == nil {
+            presence.enter(hosting)
+        } else {
+            holdUndrawn(panel, presence)
+        }
         let front = PanelHandBack.frontmostBundleID()
         let rows = snapshot.entries.count
         jumpLog.log("KiwiDesk: jump show; \(rows, privacy: .public) rows")
         jumpLog.log("KiwiDesk: jump front \(front, privacy: .public)")
+        presence.arriving = true
         handBack.present(panel) { [weak self, presence] in
-            self?.presence === presence && !presence.leaving
+            presence.arriving = false
+            return self?.presence === presence && !presence.leaving
         }
     }
 
@@ -277,9 +272,11 @@ final class JumpPanelController: NSObject {
         panel.onKey = { [weak model] in
             model?.handle($0, repeated: $1)
         }
-        panel.onModifiers = { [weak model] in
+        panel.onModifiers = { [weak self, weak model] in
             model?.noteModifiers($0)
+            self?.checkRelease($0)
         }
+        panel.onMouseDown = { [weak model] in model?.stayOpen() }
         panel.pickModifiers = { [weak model] in
             model?.pickModifiers($0) ?? $0
         }

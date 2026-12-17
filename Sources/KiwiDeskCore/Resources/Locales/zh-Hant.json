@@ -954,6 +954,7 @@
   "jump.footer.quick_move_here": "%1$@ 快速移到這裡",
   "jump.footer.quick_swap_here": "%1$@ 快速互換到這裡",
   "jump.footer.quit": "%1$@ 結束",
+  "jump.footer.release": "放開 %1$@ 即可切換",
   "jump.footer.scope": "%1$@ %2$@",
   "jump.footer.show": "%1$@ 顯示",
   "jump.footer.swap_here": "%1$@ 互換到這裡",

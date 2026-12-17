@@ -12,6 +12,9 @@ extension JumpPanelController: NSWindowDelegate {
         if currentModel?.acts.tookKeys == true {
             currentModel?.noteModifiers(NSEvent.modifierFlags)
         }
+        // A turn later: a pick orders the panel out, which its own
+        // order-in must not be cut short by.
+        handBack.nextTurn { [weak self] in self?.checkRelease() }
     }
 
     func windowDidResignKey(_ notification: Notification) {
