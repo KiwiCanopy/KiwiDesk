@@ -34,9 +34,9 @@ enum LookPattern: String, CaseIterable {
     func quiet(_ inks: LookGroundInks) -> String {
         switch self {
         case .classic: inks.day
-        case .sakura: inks.litHex(0.28)
+        case .sakura: inks.duskHex(0.28)
         case .taskbar: inks.litHex(0.18)
-        case .glass: inks.litHex(0.16)
+        case .glass: inks.coolHex(0.16)
         case .tiler, .pill: inks.base
         }
     }

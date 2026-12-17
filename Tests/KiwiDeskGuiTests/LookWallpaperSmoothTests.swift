@@ -58,6 +58,29 @@ struct LookWallpaperSmoothTests {
         #expect(try #require(off.max()) < 1)
     }
 
+    /// The look picker draws live, with no dither, so no slice may
+    /// step by a whole level of the colour that runs furthest.
+    @Test("the picker's Glass steps by less than a level of colour")
+    func backdropStepsStayFine() throws {
+        let glass = LookCatalog.defaultLook(
+            sizes: [CGSize(width: 1512, height: 982)]
+        )
+        var settings = TilingSettings()
+        glass.admitted.apply(to: &settings)
+        let inks = LookGroundInks(settings)
+        let top = try #require(HexColor.parse(inks.accent))
+        let base = try #require(HexColor.parse(inks.base))
+        let levels = 255 * abs(top.green - base.green)
+        let step = { (stage: LookGround.Stage) -> Double in
+            let shares = LookPatternPen.slices(for: stage)
+                .map(LookPatternPen.glassShare)
+            return zip(shares, shares.dropFirst())
+                .map { abs($1 - $0) * levels }.max() ?? .infinity
+        }
+        #expect(step(.backdrop) < 1)
+        #expect(step(.wallpaper) < 0.5)
+    }
+
     @MainActor private static func glass(
         _ points: CGSize,
         scale: CGFloat

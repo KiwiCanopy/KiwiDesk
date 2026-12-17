@@ -1,3 +1,4 @@
+import KiwiDeskCore
 import SwiftUI
 
 extension LookPatternPen {
@@ -24,14 +25,14 @@ extension LookPatternPen {
     /// One sheet, painted as slices that each reach under the next,
     /// so no seam shows between them.
     private func sheet(from: CGFloat, to: CGFloat, gain: Double) {
-        let slices = stage == .wallpaper ? Self.fineSlices : Self.slices
+        let slices = Self.slices(for: stage)
         let starts = slices.map { from + (to - from) * CGFloat($0) * 0.98 }
+        let ink = glassInk(gain)
         for (index, t) in slices.enumerated() {
-            let share = Self.glassShare(t) * gain
             let next = index + 1 < starts.count ? starts[index + 1] : to
             context.fill(
                 band(from: starts[index], to: min(to, next + Self.reach)),
-                with: .color(inks.lit(share))
+                with: .color(ink(t))
             )
         }
         // The light fades by three tenths toward the lower right.
@@ -58,26 +59,35 @@ extension LookPatternPen {
         )
     }
 
-    /// Where a sheet's slices start on the Mac's own screen. Many more
-    /// break that drawing: at 160 a sheet, SwiftUI lost the windows
-    /// over the ground.
-    private static let slices = slices(rim: 5, body: 40)
+    /// Where a sheet's slices start. The few of a tile are each some
+    /// 20 pixels wide at full size and show as stripes. The backdrop's
+    /// step by under one level of 8-bit colour, the finest a live
+    /// drawing shows; a wallpaper's by under half, as it is dithered.
+    static func slices(for stage: LookGround.Stage) -> [Double] {
+        switch stage {
+        case .plate, .card: tileSlices
+        case .backdrop: backdropSlices
+        case .wallpaper: wallpaperSlices
+        }
+    }
 
-    /// Where they start in a wallpaper: at full size the few above are
-    /// each some 20 pixels wide and show as stripes, while these step
-    /// by under half a level of 8-bit colour.
-    private static let fineSlices = slices(rim: 40, body: 240)
+    private static let tileSlices = slices(rim: 5, body: 40)
+    private static let backdropSlices = slices(rim: 15, body: 90)
+    private static let wallpaperSlices = slices(rim: 40, body: 240)
 
     /// How far a slice reaches under the next, in points: past the
     /// softened edge on a 1x screen, where the finest slices are
     /// thinner than a pixel and the ground would show through.
     private static let reach: CGFloat = 3
 
-    /// Even steps of light, not of width, so the fewest are enough.
+    /// Even steps of light, not of width, so the fewest are enough:
+    /// `pow(t, 2.4)` runs evenly from its value at 0.1 to 1.
     private static func slices(rim: Int, body: Int) -> [Double] {
         (0..<rim).map { 0.1 * Double($0) / Double(rim) }
             + (0...body).map {
-                0.1 + 0.9 * pow(Double($0) / Double(body), 1 / 2.4)
+                let share = Double($0) / Double(body)
+                let low = pow(0.1, 2.4)
+                return pow(low + (1 - low) * share, 1 / 2.4)
             }
     }
 
@@ -86,6 +96,34 @@ extension LookPatternPen {
     static func glassShare(_ t: Double) -> Double {
         let rim = max(0, 1 - t / 0.10) * 0.10
         return 0.32 + rim + pow(t, 2.4) * 0.64
+    }
+
+    /// A sheet's colour at `t` across it: a cool body turning to the
+    /// accent where the light gathers. A dim sheet's edge never grows
+    /// bright enough for all of that, where the accent would read as
+    /// olive, so it stays cooler, over a tinted ground.
+    func glassInk(_ gain: Double) -> (_ t: Double) -> Color {
+        let lit = min(max((gain - 0.6) / 0.25, 0), 1)
+        let ground = HexColor.tinted(
+            inks.base,
+            toward: inks.cool,
+            0.1 * (1 - lit)
+        )
+        // Parsed once for a sheet's hundreds of slices.
+        guard let accent = HexColor.parse(inks.accent),
+            let cool = HexColor.parse(inks.cool),
+            let under = HexColor.parse(ground)
+        else { return { _ in Color(kiwiHex: ground) } }
+        return { t in
+            let share = Self.glassShare(t) * gain
+            let warm = pow(t, 1.6) * max(0.35, lit)
+            // Unrounded: 8-bit steps between neighbouring slices show
+            // as stripes of other hues.
+            return Color(kiwiMix: [
+                (accent, share * warm), (cool, share * (1 - warm)),
+                (under, 1 - share),
+            ])
+        }
     }
 
     /// How far a fold swings either side of its place.

@@ -42,14 +42,14 @@ extension LookPatternPen {
         }
     }
 
-    /// Dawn, warmest along the horizon.
+    /// Dawn, dusky above and warmest along the horizon.
     private func sky() {
         context.fill(
             Path(CGRect(origin: .zero, size: size)),
             with: .linearGradient(
                 Gradient(stops: [
-                    .init(color: inks.lit(0.34), location: 0),
-                    .init(color: inks.lit(0.46), location: 0.5),
+                    .init(color: inks.dusky(0.34), location: 0),
+                    .init(color: inks.dusky(0.46), location: 0.5),
                     .init(color: inks.lit(0.86), location: 1),
                 ]),
                 startPoint: at(0.6, 0),

@@ -37,7 +37,7 @@ extension LookPatternPen {
         let reach = hypot(rect.midX / w, rect.midY / h)
         let light = max(0.15, 1 - reach * 0.75)
         let lit = dice.roll(0...1)
-        let share = lit > 0.72 ? 0.5 : lit > 0.4 ? 0.2 : 0.07
+        let share = lit > 0.72 ? 0.6 : lit > 0.4 ? 0.2 : 0.07
         let path = Path(rect)
         context.fill(
             path,

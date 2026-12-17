@@ -25,20 +25,15 @@ extension Color {
         )
     }
 
-    /// `top` laid over `ground` at `share`, each taken opaque and the
-    /// mix left unrounded; `ColorVision.composite` gives 8-bit steps.
-    init(kiwiHex top: String, share: Double, over ground: String) {
-        guard let t = HexColor.parse(top),
-            let g = HexColor.parse(ground)
-        else {
-            self.init(kiwiHex: ground)
-            return
+    /// Mixes `parts`, each taken opaque, by the share beside it, left
+    /// unrounded where `ColorVision.composite` gives 8-bit steps.
+    init(kiwiMix parts: [(color: HexColor.RGBA, share: Double)]) {
+        var (red, green, blue) = (0.0, 0.0, 0.0)
+        for part in parts {
+            red += part.color.red * part.share
+            green += part.color.green * part.share
+            blue += part.color.blue * part.share
         }
-        let part = min(max(share, 0), 1)
-        self.init(
-            red: g.red + (t.red - g.red) * part,
-            green: g.green + (t.green - g.green) * part,
-            blue: g.blue + (t.blue - g.blue) * part
-        )
+        self.init(red: red, green: green, blue: blue)
     }
 }
