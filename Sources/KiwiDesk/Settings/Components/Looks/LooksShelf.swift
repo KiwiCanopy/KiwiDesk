@@ -28,6 +28,11 @@ struct LooksShelf: View {
     var body: some View {
         ScrollViewReader { proxy in
             section.task(id: copyRename?.id) { await openCopyRename(proxy) }
+                .onChange(of: model.lookCopies.worn) { _, name in
+                    guard let name else { return }
+                    proxy.scrollTo(name, anchor: .center)
+                    model.lookCopies.worn = nil
+                }
         }
     }
 

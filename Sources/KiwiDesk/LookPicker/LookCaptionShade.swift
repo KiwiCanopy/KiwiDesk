@@ -137,7 +137,8 @@ struct LookCaptionCell: Equatable {
 }
 
 /// Where the shade lies on one screen, in its points: an ellipse round
-/// the three lines, thinning to nothing past them.
+/// the three lines, and the button where the card has one (#3977),
+/// thinning to nothing past them.
 struct LookCaptionSeat: Equatable, Sendable {
     let screen: CGSize
     /// The whole text's place, which the shade is laid round.
@@ -147,8 +148,10 @@ struct LookCaptionSeat: Equatable, Sendable {
     let name: CGRect
     let line: CGRect
     let hint: CGRect
+    /// The button under them and its line; empty where the card has none.
+    let button: CGRect
 
-    init(_ geometry: LookPickerGeometry) {
+    init(_ geometry: LookPickerGeometry, for entry: LookPickerEntry? = nil) {
         screen = geometry.screen
         func row(_ width: CGFloat, _ top: CGFloat, _ height: CGFloat)
             -> CGRect
@@ -168,7 +171,10 @@ struct LookCaptionSeat: Equatable, Sendable {
         )
         line = row(Self.lineWidth, name.maxY, 26)
         hint = row(Self.hintWidth, line.maxY, 32)
-        text = name.union(line).union(hint)
+        let depth =
+            entry?.ownWallpaper == nil ? 0 : LookPickerWallpaperButton.depth
+        button = row(Self.hintWidth, hint.maxY, depth)
+        text = name.union(line).union(hint).union(button)
     }
 
     /// Some twenty letters of a name; a longer one ends in the fade.
@@ -182,7 +188,7 @@ struct LookCaptionSeat: Equatable, Sendable {
     /// so a bright spot there asks for nothing.
     func need(at point: CGPoint) -> Double? {
         if name.contains(point) { return LookCaptionShade.nameContrast }
-        return line.contains(point) || hint.contains(point)
+        return [line, hint, button].contains { $0.contains(point) }
             ? LookCaptionShade.lineContrast : nil
     }
 

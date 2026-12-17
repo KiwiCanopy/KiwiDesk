@@ -1,0 +1,59 @@
+import KiwiDeskCore
+import SwiftUI
+
+/// "Wear with Wallpaper" under a shipped look's key hint (#3977): what
+/// ⌥↩ does, since ↩ leaves the wallpaper alone, and below it which copy
+/// that is. It takes the caption's ink and stands in its shade.
+struct LookPickerWallpaperButton: View {
+    @ObservedObject var model: LookPickerModel
+    let own: OwnWallpaperCopy
+    @State private var hovered = false
+
+    var body: some View {
+        VStack(spacing: Self.lineGap) {
+            Button {
+                model.handle(.wearWithWallpaper, repeated: false)
+            } label: {
+                HStack(spacing: 8) {
+                    Text(LookPickerText.wearWithWallpaper)
+                        .fontWeight(.semibold)
+                    Text(verbatim: "⌥↩").accessibilityHidden(true)
+                }
+                .font(.system(size: 15))
+                .padding(.horizontal, 14)
+                .frame(height: Self.height)
+                .background(.foreground.opacity(hovered ? 0.1 : 0), in: shape)
+                .overlay(shape.strokeBorder(.foreground.opacity(0.7)))
+                .contentShape(shape)
+            }
+            .buttonStyle(.plain)
+            .focusable(false)
+            .disabled(model.phase != .browsing)
+            .onHover { hovered = $0 }
+            .accessibilityHint(LookPickerText.replacesWallpaper)
+            .accessibilityValue(line)
+            Text(line)
+                .font(.system(size: 13, weight: .medium))
+                .frame(height: Self.lineHeight)
+                .accessibilityHidden(true)
+        }
+        .padding(.top, Self.gap)
+    }
+
+    private var shape: Capsule { Capsule() }
+
+    private var line: String {
+        LookPickerText.ownWallpaper(
+            own,
+            drawing: model.phase == .drawing,
+            failure: model.drawingFailure
+        )
+    }
+
+    static let gap: CGFloat = 2
+    static let height: CGFloat = 26
+    static let lineGap: CGFloat = 2
+    static let lineHeight: CGFloat = 16
+    /// What it adds below the key hint.
+    static let depth = gap + height + lineGap + lineHeight
+}

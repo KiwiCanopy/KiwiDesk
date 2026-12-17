@@ -8,6 +8,8 @@ enum LookPickerKey: Equatable {
     case step(Int)
     /// ↩: wear the selected look, or close on the worn one.
     case wear
+    /// ⌥↩: wear the shipped look with its own wallpaper (#3977).
+    case wearWithWallpaper
     /// Esc or ⌘W: close, never undo; ends a rename first.
     case escape
     /// ⌘S: quick-save the Current card (owner ruling Q5).
@@ -23,6 +25,8 @@ enum LookPickerKey: Equatable {
 final class LookPickerModel: ObservableObject {
     enum Phase: Equatable {
         case browsing
+        /// ⌥↩ was pressed: the look's wallpaper is being drawn.
+        case drawing
         /// ↩ was pressed: the look is worn under the opaque overlay.
         case wearing
     }
@@ -39,6 +43,8 @@ final class LookPickerModel: ObservableObject {
     /// The rename field's text while a quick-saved name is open.
     @Published var nameDraft: String?
     @Published private(set) var phase = Phase.browsing
+    /// Why the last ⌥↩ wore nothing, until the selection moves.
+    @Published private(set) var drawingFailure: String?
     /// The live settings each card paints its look over.
     @Published var settings: TilingSettings {
         didSet {
@@ -65,6 +71,9 @@ final class LookPickerModel: ObservableObject {
     let grounds: LookPickerGrounds
 
     var onWear: (LookPickerEntry) -> Void = { _ in }
+    /// Finds or saves the copy that carries a shipped look's own
+    /// wallpaper, then calls `wearCopy` or `failDrawing`.
+    var onWearWithWallpaper: (LookPickerEntry) -> Void = { _ in }
     var onClose: () -> Void = {}
     /// Saves the worn look under its quick name; nil where refused.
     var onQuickSave: () -> ShelfLook? = { nil }
@@ -147,8 +156,9 @@ final class LookPickerModel: ObservableObject {
     /// `repeated` is the key held down: a step wraps on a fresh
     /// press only (#2897).
     func handle(_ key: LookPickerKey, repeated: Bool) {
-        // Esc always closes, a wear waiting on the desk included.
-        if phase == .wearing, key == .escape { return onClose() }
+        // Esc always closes, a wear waiting on the desk or a drawing
+        // included.
+        if phase != .browsing, key == .escape { return onClose() }
         guard phase == .browsing else { return }
         switch key {
         case .step(let delta):
@@ -167,6 +177,8 @@ final class LookPickerModel: ObservableObject {
         case .wear:
             guard !isNaming else { return commitName() }
             wearSelected()
+        case .wearWithWallpaper:
+            wearWithWallpaper()
         case .commitName:
             commitName()
         case .escape:
@@ -183,6 +195,7 @@ final class LookPickerModel: ObservableObject {
         else { return }
         let moved = index != selection
         let leaving = selected
+        drawingFailure = nil
         wrapped = wrapping
         stepSide = side ?? (index < selection ? -1 : 1)
         selection = index
@@ -198,6 +211,35 @@ final class LookPickerModel: ObservableObject {
         // Nothing may redraw under the falling drop (#3700).
         grounds.stop()
         onWear(entry)
+    }
+
+    /// ⌥↩ or its button: the shipped look with its own wallpaper, on a
+    /// worn card too, where it replaces the wallpaper alone.
+    func wearWithWallpaper() {
+        guard phase == .browsing, !isNaming, let entry = selected,
+            let own = entry.ownWallpaper
+        else { return onDeadKey() }
+        phase = .drawing
+        drawingFailure = nil
+        if case .saves = own { onAnnounce(LookWallpaperDrawingCue.label) }
+        onWearWithWallpaper(entry)
+    }
+
+    /// The copy is there: worn as ↩ wears a look.
+    func wearCopy(_ copy: ShelfLook) {
+        guard phase == .drawing else { return }
+        phase = .wearing
+        grounds.stop()
+        onWear(LookPickerEntry(look: copy, kind: .saved))
+    }
+
+    /// No copy was saved, and nothing else changed.
+    func failDrawing(_ reason: String) {
+        guard phase == .drawing else { return }
+        phase = .browsing
+        drawingFailure = reason
+        onDeadKey()
+        onAnnounce(reason)
     }
 
     private func quickSave() {

@@ -15,6 +15,8 @@ struct LookPickerEntry: Identifiable, Equatable {
     var kind: Kind
     /// Whether wearing it sets a wallpaper (#3966).
     var setsWallpaper = false
+    /// What ⌥↩ does on a shipped look's card (#3977).
+    var ownWallpaper: OwnWallpaperCopy?
 
     var id: String {
         switch kind {
@@ -27,16 +29,18 @@ struct LookPickerEntry: Identifiable, Equatable {
     /// The cards in picker order (#3966): Current first where it
     /// exists, then the saved looks, newest first, then the bundled
     /// ones. `saved` is in stored order; `awaitsSync` says
-    /// whether a wallpaper's pictures have yet to reach this Mac.
+    /// whether a wallpaper's pictures have yet to reach this Mac. A copy
+    /// in `copies.covered` has no card but its shipped look's (#3977).
     static func cards(
         current: ShelfLook?,
         bundled: [ShelfLook],
         saved: [ShelfLook],
+        copies: OwnWallpaperCopies = OwnWallpaperCopies(),
         awaitsSync: (LookWallpaper) -> Bool
     ) -> [LookPickerEntry] {
         let head = current.map { [LookPickerEntry(look: $0, kind: .current)] }
         return (head ?? [])
-            + saved.newestFirst.map {
+            + saved.filter { copies.covered[$0.name] == nil }.newestFirst.map {
                 let wallpaper = $0.admitted.wallpaper
                 return LookPickerEntry(
                     look: $0,
@@ -44,7 +48,13 @@ struct LookPickerEntry: Identifiable, Equatable {
                     setsWallpaper: wallpaper.map { !awaitsSync($0) } ?? false
                 )
             }
-            + bundled.map { LookPickerEntry(look: $0, kind: .bundled) }
+            + bundled.map {
+                LookPickerEntry(
+                    look: $0,
+                    kind: .bundled,
+                    ownWallpaper: copies[$0]
+                )
+            }
     }
 
     /// A bundled look's drawn ground; the rest take the light.

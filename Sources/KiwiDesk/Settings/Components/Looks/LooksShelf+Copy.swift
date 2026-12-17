@@ -32,13 +32,14 @@ extension LooksShelf {
                 noteWallpaper(copy == nil ? note : nil, on: look.name)
                 if let copy { showCopy(copy, of: look, note: note) }
             } catch {
-                noteWallpaper(copyFailure(error), on: look.name)
+                noteWallpaper(Self.copyFailure(error), on: look.name)
             }
             reload()
         }
     }
 
-    /// Stores the background KiwiDesk draws for the look on a copy.
+    /// Wears the copy that carries the background KiwiDesk draws for the
+    /// look, or saves one, by the look picker's rule (#3977).
     func copyWithOwnWallpaper(_ look: ShelfLook) {
         guard model.lookCopies.drawing.insert(look.name).inserted else {
             return
@@ -46,14 +47,21 @@ extension LooksShelf {
         Task { @MainActor in
             defer { model.lookCopies.drawing.remove(look.name) }
             do {
-                let copy = try await core.copyLookWithOwnWallpaper(look)
+                let found = try await core.lookWithOwnWallpaper(look)
                 noteWallpaper(
-                    copy == nil ? drawingFailure : nil,
+                    found == nil ? Self.drawingFailure : nil,
                     on: look.name
                 )
-                if let copy { showCopy(copy, of: look) }
+                if let found {
+                    if found.isNew {
+                        showCopy(found.look, of: look)
+                    } else {
+                        model.applyLook(found.look)
+                        model.lookCopies.worn = found.look.name
+                    }
+                }
             } catch {
-                noteWallpaper(copyFailure(error), on: look.name)
+                noteWallpaper(Self.copyFailure(error), on: look.name)
             }
             reload()
         }
@@ -61,7 +69,7 @@ extension LooksShelf {
 
     /// What a failed copy says: a picture that could not be read, or a
     /// library that could not be written.
-    func copyFailure(_ error: any Error) -> String {
+    static func copyFailure(_ error: any Error) -> String {
         error is WallpaperLibrary.Refusal
             ? unreadableWallpaper : libraryFailure
     }
@@ -132,7 +140,7 @@ extension LooksShelf {
         )
     }
 
-    private var drawingFailure: String {
+    static var drawingFailure: String {
         L(
             "looks.wallpaper.own_failed",
             "KiwiDesk couldn't draw this look's wallpaper."

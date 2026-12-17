@@ -7,14 +7,25 @@ extension LookPickerController {
     /// The cards and the worn one's place, the picker opening on it.
     func cards() -> (entries: [LookPickerEntry], worn: Int?) {
         let current = core.unsavedWornLook()
+        let worn = core.wornLibraryLook
+        let saved = core.userLooks
+        let copies = core.ownWallpaperCopies(among: saved, worn: worn)
         let entries = LookPickerEntry.cards(
             current: current,
             bundled: core.bundledLooks,
-            saved: core.userLooks,
+            saved: saved,
+            copies: copies,
             awaitsSync: core.awaitsSync
         )
         guard current == nil else { return (entries, 0) }
-        return (entries, Self.wornIndex(of: core.wornLibraryLook, in: entries))
+        // A covered copy is worn on its shipped look's card (#3977).
+        if let name = worn.flatMap({ copies.covered[$0.name] }) {
+            let index = entries.firstIndex {
+                $0.kind == .bundled && $0.look.name == name
+            }
+            return (entries, index)
+        }
+        return (entries, Self.wornIndex(of: worn, in: entries))
     }
 
     static func geometry(on screen: NSScreen) -> LookPickerGeometry {

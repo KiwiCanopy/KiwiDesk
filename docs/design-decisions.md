@@ -13097,6 +13097,7 @@ looks, newest first, then the shipped ones, as on Simple's Look line.
 A copy that only adds a wallpaper looks almost the same as the shipped
 look, yet neither is hidden or moved to the end: wearing the shipped
 look is the way to take the look and keep the wallpaper that is there.
+One copy is an exception, see Wear with Wallpaper below.
 So the copy's line says the difference, "Sets its wallpaper", as long
 as it is not worn and its pictures are in the library. Any other own
 look has no line until it is worn: its place and its name already say
@@ -13107,6 +13108,23 @@ screen while one browses and Return leaves the wallpaper alone
 (owner, 2026-12-18). The price is that the shipped looks move one card
 further back with each saved look. Settings' looks shelf keeps the
 shipped looks first, as the palettes on that page do.
+
+**Wear with Wallpaper is the picker's one way to take the look's own
+picture too** (#3977, owner 2026-12-18). ⌥↩ or its button under the key
+hint saves a copy that carries the look's own drawing, as Settings'
+Use Look's Own Wallpaper does, and wears it; Return still never touches
+the wallpaper. A second press, in either place, puts on the copy that is
+there instead of saving another, even where it was renamed. Such a copy
+has the shipped look's stored styling and colours and its own drawing,
+and nothing is opened to tell; only the bar thickness a shipped look
+takes from the screen may differ. Under the name it was saved as, it has
+no card of its own in the picker, since two cards would look the same:
+the shipped one stands for both and reads "Worn now" for either. There
+Return closes, as on any worn card. Renamed or changed, the copy is the
+user's and keeps its card, and Settings always shows it. Closing while
+the picture is drawn saves nothing. No badge, no question and no new
+hint: the line under the button names the copy, and its place below the
+hint keeps that line still from card to card.
 
 **Use Look's Own Wallpaper draws the look's background as a
 wallpaper**, on a click alone, so wearing a shipped look still sets

@@ -41,6 +41,12 @@ struct LookPickerCaption: View {
             .font(.system(size: 15, weight: .medium))
             .padding(.top, 6)
             .accessibilityHidden(true)
+            // Below the hint, which so stands still from card to card.
+            if let own = model.selected?.ownWallpaper {
+                LookPickerWallpaperButton(model: model, own: own)
+                    .id(model.selection)
+                    .transition(nameSwap)
+            }
         }
         .foregroundStyle(
             onLight ? SettingsTheme.lookGround : SettingsTheme.plateInk

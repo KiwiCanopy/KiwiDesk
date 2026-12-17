@@ -48,7 +48,7 @@ extension LooksShelf {
             failure = nil
             saveRequest = nil
         } catch {
-            failure = libraryFailure
+            failure = Self.libraryFailure
         }
         reload()
     }
@@ -58,7 +58,7 @@ extension LooksShelf {
     }
 
     /// A write refused by an unreadable or newer library.
-    var libraryFailure: String {
+    static var libraryFailure: String {
         L(
             "looks.save_failed",
             "KiwiDesk can't write your saved looks — they may come "
@@ -162,7 +162,7 @@ extension LooksShelf {
                     + "Update KiwiDesk to import it."
             )
         } catch {
-            failure = libraryFailure
+            failure = Self.libraryFailure
         }
         reload()
     }
