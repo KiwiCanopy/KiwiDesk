@@ -241,6 +241,10 @@ Desktop visit would overwrite a picture set by hand for that Desktop
 ([#3478](https://github.com/KiwiCanopy/KiwiDesk/issues/3478)).
 
 :::unreleased
+Before macOS 26, color bands can show in the look picker's background
+behind a look without a wallpaper: the smooth drawing needs a macOS 26
+call ([#3965](https://github.com/KiwiCanopy/KiwiDesk/issues/3965)).
+
 A look wearing its own drawn background draws one for a screen you
 connect while KiwiDesk runs. A screen connected while KiwiDesk was
 closed keeps its wallpaper until you apply the look again: a launch

@@ -44,6 +44,7 @@ struct LookPickerView: View {
             LookPickerBackdrop(
                 model: model,
                 pictures: model.pictures,
+                grounds: model.grounds,
                 geometry: geometry
             )
             LookPickerRow(

@@ -56,6 +56,16 @@ final class LookPickerPictures: ObservableObject {
         return name
     }
 
+    /// Whether `entry` shows a picture: its file is in the library,
+    /// decoded yet or not.
+    func shows(
+        _ entry: LookPickerEntry,
+        over settings: TilingSettings
+    ) -> Bool {
+        name(of: entry, over: settings)
+            .map { library?.has($0) == true } ?? false
+    }
+
     /// The decoded picture `entry` draws, nil until it is ready or
     /// where the card has none.
     func picture(

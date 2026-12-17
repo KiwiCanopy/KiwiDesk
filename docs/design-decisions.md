@@ -13127,17 +13127,30 @@ reads the pictures as an ordinary one per screen and drops the mark
 when it saves.
 
 **The wallpaper is the tile's picture, drawn finer** (owner,
-2026-12-17). Scaled up from a tile, Glass shows the steps its sheets
-are built from as stripes, and the lines of Glass, Tiler and Pill and
+2026-12-17). Scaled up from a tile, Glass shows the steps its sheets are
+built from as stripes, and the lines of Glass, Tiler and Pill and
 Taskbar's trails become bars. So a line grows far more slowly than the
 screen, a trail takes under half its share of a tile, and Glass takes
-more steps, in the look picker's backdrop too. The backdrop's stop
-where a live drawing would show no finer one. A wallpaper takes finer
-ones still and is drawn in 16 bits and dithered to 8, since a dark
-gradient across a whole screen has fewer 8-bit levels than pixels. The
-dither is a fixed pattern: the library names a file by its content, so
-noise that changed from one drawing to the next would store the same
-picture again.
+more steps, in the look picker's backdrop too. While that backdrop is
+drawn live, its steps stop where a live drawing would show no finer one.
+A wallpaper takes finer ones still and is drawn in 16 bits and dithered
+to 8, since a dark gradient across a whole screen has fewer 8-bit levels
+than pixels. The dither is a fixed pattern: the library names a file by
+its content, so noise that changed from one drawing to the next would
+store the same picture again.
+
+**The look picker's backdrop is dithered the same way** (#3965). It is
+drawn live first, so the picker opens at once. For the selected look and
+its two neighbours, a picture is then drawn in 16 bits off the main
+actor and takes its place, with the wallpaper's fine steps and the
+shades over them; a look that shows its own wallpaper needs none. It
+waits at least half a second after the picker opens or a step lands,
+since a drawing begun during the row's motion cost it frames. Only these and the one a step is leaving are
+kept, since one fills a screen.
+The 16-bit drawing needs macOS 26; before it the live drawing stays, as
+strips on the main actor would cost a step its frames. A tile stays
+live: its gradients run from dark to light in so few pixels that a band
+is no wider than its own soft edge.
 
 **What stands on a wallpaper takes its ink from the picture** (#3925):
 a light one gets dark text, a light card and paler side windows, as
