@@ -88,7 +88,7 @@ extension KiwiCore {
         switch act {
         case .close:
             guard case .window(let id, _) = target else { return true }
-            retireClosedAway(id)
+            oweAwayCheck(id)
             return state.windows[id] == nil && minimizedRecord(id) == nil
                 && state.awayWindows[id] == nil
         case .quit:
@@ -103,16 +103,6 @@ extension KiwiCore {
             let hidden = eventLoop.appIsHidden(pid)
             return target.isHiddenApp ? !hidden && up : hidden && !up
         }
-    }
-
-    /// Ends an away window's entry once it is gone, ahead of the 5 s
-    /// census, so its row is not said to be still there. Asked from
-    /// the panel's watch, where no command is in flight (`fold`).
-    private func retireClosedAway(_ id: WindowID) {
-        guard state.awayWindows[id] != nil,
-            desktopMemory.readWindowSpace(id) == .gone
-        else { return }
-        refreshAwayWindows()
     }
 
     /// Whether a row of `pid` would still be drawn: each store the

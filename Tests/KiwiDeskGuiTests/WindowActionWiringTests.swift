@@ -95,8 +95,8 @@ struct WindowActionWiringTests {
         ).filter { !$0.isWhitespace }
         for needle in [
             "Void=Self.pressCloseAway",
-            "AXHelper.windowID(of:window)==id"
-                + "&&AXWindowActions.pressClose(window)",
+            "AXHelper.windowID(of:window)!=id"
+                + "||AXWindowActions.pressClose(window)",
         ] {
             #expect(
                 source.components(separatedBy: needle).count == 2,

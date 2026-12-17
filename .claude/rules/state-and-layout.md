@@ -2184,8 +2184,11 @@ editing here:
   the one `jumpToFullScreen`, which activates the app FIRST and then
   raises (`AXHelper.activateThenRaise`), never `AXHelper.raise`.
   No implicit raise calls the arm, its seam or its raise. An away
-  window's element comes from `AwayElements`, never a
-  remote-token scan, which is a ruling of its own; and a removal
+  window's element comes from `AwayElements`, read through
+  `KiwiCore.awayElement(of:)` alone and never a remote-token scan,
+  which is a ruling of its own; a press on it reads the window id
+  beside the act, so no other window takes it (#3951,
+  `WindowActionWiringTests` ▸ `awayCloseChecksTheWindow`); and a removal
   path that can vanish a window to any Space nobody shows releases its
   registration BEFORE it emits `.windowDestroyed`, in the same turn,
   since the gone handler claims the element there for Jump and for a

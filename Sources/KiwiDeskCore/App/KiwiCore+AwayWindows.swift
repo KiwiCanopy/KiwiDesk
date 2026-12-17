@@ -21,12 +21,13 @@ extension KiwiCore {
             ? Self.awayBackstopInterval : Self.awayCensusInterval
     }
 
-    /// A WindowServer destroy of an away window (#2660) owes it a
+    /// A WindowServer destroy of an away window (#2660), or KiwiHub's
+    /// ⌘W finding it on no Space (#3951), owes it a
     /// per-window check, run after the wake grace and never inside
     /// the event port's drain, which the border pump waits on.
     func noteAwayDestroyed(_ id: WindowID) {
         guard state.awayWindows[id] != nil else { return }
-        onLog("away: w\(id.raw) destroyed by WindowServer")
+        onLog("away: w\(id.raw) reported gone")
         desktopMemory.awayDestroyed.insert(id)
         // The set gathers a burst; the check is never pushed later.
         guard !deferred.isScheduled(.awayDestroyCheck) else { return }
@@ -37,6 +38,18 @@ extension KiwiCore {
             guard let self, self.eventLoop.isRunning else { return }
             self.pruneDestroyedAway()
         }
+    }
+
+    /// Owes a gone away window the check a WindowServer destroy does
+    /// (#2660): where destroys go unheard, the census would leave its
+    /// row up for 5 s. Never a prune here, which emits inside the
+    /// panel's own settling.
+    func oweAwayCheck(_ id: WindowID) {
+        guard state.awayWindows[id] != nil,
+            !desktopMemory.awayDestroyed.contains(id),
+            desktopMemory.readWindowSpace(id) == .gone
+        else { return }
+        noteAwayDestroyed(id)
     }
 
     /// Prunes each reported away window the compositor hosts on

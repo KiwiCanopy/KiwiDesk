@@ -75,7 +75,8 @@ struct WindowActionSeams {
     }
 
     /// The id is read beside the press, off the main actor, so no
-    /// other window can be closed in its place.
+    /// other window is closed in its place. An element naming none is
+    /// no missing button: the window has gone, or stays and is said to.
     private static func pressCloseAway(
         _ element: AXUIElement,
         _ id: WindowID,
@@ -83,8 +84,8 @@ struct WindowActionSeams {
     ) {
         nonisolated(unsafe) let window = element
         offMain(done) {
-            AXHelper.windowID(of: window) == id
-                && AXWindowActions.pressClose(window)
+            AXHelper.windowID(of: window) != id
+                || AXWindowActions.pressClose(window)
         }
     }
 

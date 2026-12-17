@@ -78,21 +78,30 @@ struct JumpActAwayTests {
         #expect(presses == 0)
     }
 
-    @Test("it lands once the WindowServer has no such window")
-    func landsWithTheWindow() {
+    /// The panel asks while it settles its presses, so the answer
+    /// itself emits nothing; the one check slot prunes (#2660).
+    @Test("a closed window's entry goes through the one check")
+    func landsThroughTheCheck() async {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
-        core.desktopMemory.readCensus = { _ in
-            DesktopCensus(hosts: [:], shown: [10, 20])
+        defer {
+            resetAuthorityOverrides()
+            core.deferred.cancelAll()
+            core.eventLoop.stop()
         }
+        #expect(core.eventLoop.beginScan())
+        core.eventLoop.scanChunk(budget: nil)
+        core.deferred.sleep = { _ in }
         // A save question keeps it: the app has not closed it.
-        core.desktopMemory.readWindowSpace = { _ in .hosted(11) }
-        #expect(!core.jumpActLanded(.close, on: Self.target))
-        core.desktopMemory.readWindowSpace = { _ in .unavailable }
+        for reading in [WindowSpaceReading.hosted(11), .unavailable] {
+            core.desktopMemory.readWindowSpace = { _ in reading }
+            #expect(!core.jumpActLanded(.close, on: Self.target))
+            #expect(!core.deferred.isScheduled(.awayDestroyCheck))
+        }
+        core.desktopMemory.readWindowSpace = { _ in .gone }
         #expect(!core.jumpActLanded(.close, on: Self.target))
         #expect(core.state.awayWindows[Self.id] != nil)
-        core.desktopMemory.readWindowSpace = { _ in .gone }
+        await core.deferred.task(for: .awayDestroyCheck)?.value
+        #expect(core.state.awayWindows[Self.id] == nil)
         #expect(core.jumpActLanded(.close, on: Self.target))
-        #expect(core.state.awayWindows.isEmpty)
     }
 }
