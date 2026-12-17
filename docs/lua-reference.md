@@ -8798,8 +8798,7 @@ panel has the keyboard.
   windows ride along while you choose another Space, and
   **Return** drops them there, **⌃Return** drops them and follows
   the first, **⌘1**–**⌘9** drop them on that Desktop's shown
-  Space. A window on a Desktop no screen shows, a pocketed one and
-  a full-screen one cannot be picked up.
+  Space. A full-screen window cannot be picked up.
 - A click does what **Return** does on what you clicked: on a
   Space it goes there, on a window's icon it jumps to the window,
   on a Desktop's title it goes to that Desktop, and while windows

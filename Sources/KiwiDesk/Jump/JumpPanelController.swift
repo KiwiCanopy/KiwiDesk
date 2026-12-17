@@ -146,11 +146,10 @@ final class JumpPanelController: NSObject {
             panel.center()
         }
         anchor = CGPoint(x: panel.frame.midX, y: panel.frame.maxY)
+        presence.enter(hosting)
         let front = PanelHandBack.frontmostBundleID()
         let rows = snapshot.entries.count
-        jumpLog.log(
-            "KiwiDesk: jump show; \(rows, privacy: .public) rows"
-        )
+        jumpLog.log("KiwiDesk: jump show; \(rows, privacy: .public) rows")
         jumpLog.log("KiwiDesk: jump front \(front, privacy: .public)")
         handBack.present(panel) { [weak self, presence] in
             self?.presence === presence && !presence.leaving

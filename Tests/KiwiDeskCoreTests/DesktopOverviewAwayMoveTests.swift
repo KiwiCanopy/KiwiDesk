@@ -47,6 +47,20 @@ struct DesktopOverviewAwayMoveTests {
         return core
     }
 
+    private func refusal(
+        _ core: KiwiCore,
+        _ window: WindowID,
+        _ native: UInt64,
+        follow: Bool
+    ) -> OverviewMoveRefusal? {
+        core.overviewMoveRefusal(
+            window,
+            toDesktop: native,
+            into: mail,
+            follow: follow
+        )
+    }
+
     private func teardown() {
         WMBridge.classResolverOverride = nil
         resetAuthorityOverrides()
@@ -59,7 +73,7 @@ struct DesktopOverviewAwayMoveTests {
         let core = makeCore()
         defer { teardown() }
         #expect(
-            core.awayMoveRefusal(away, toDesktop: 10, follow: false) == nil
+            refusal(core, away, 10, follow: false) == nil
         )
         #expect(
             core.overviewMove(away, into: mail, onDesktop: 10, follow: false)
@@ -81,12 +95,12 @@ struct DesktopOverviewAwayMoveTests {
         #expect(DesktopVerbBridge.moves.map(\.1) == [21])
     }
 
-    @Test("a tracked window is not the verdict's")
-    func trackedIsNotAsked() {
+    @Test("a tracked window that may move is refused nothing")
+    func trackedMayMove() {
         let core = makeCore()
         defer { teardown() }
         #expect(
-            core.awayMoveRefusal(tracked, toDesktop: 21, follow: true) == nil
+            refusal(core, tracked, 21, follow: true) == nil
         )
     }
 
@@ -96,11 +110,11 @@ struct DesktopOverviewAwayMoveTests {
         defer { teardown() }
         core.state.awayWindows[away]?.isUp = false
         #expect(
-            core.awayMoveRefusal(away, toDesktop: 21, follow: true)
+            refusal(core, away, 21, follow: true)
                 == .followHidden
         )
         #expect(
-            core.awayMoveRefusal(away, toDesktop: 21, follow: false) == nil
+            refusal(core, away, 21, follow: false) == nil
         )
         #expect(
             !core.overviewMove(away, into: mail, onDesktop: 21, follow: true)
@@ -113,7 +127,7 @@ struct DesktopOverviewAwayMoveTests {
         let core = makeCore(bridge: false)
         defer { teardown() }
         #expect(
-            core.awayMoveRefusal(away, toDesktop: 10, follow: false)
+            refusal(core, away, 10, follow: false)
                 == .noDesktopBridge
         )
         #expect(
@@ -126,7 +140,7 @@ struct DesktopOverviewAwayMoveTests {
         let core = makeCore()
         defer { teardown() }
         #expect(
-            core.awayMoveRefusal(away, toDesktop: 99, follow: false)
+            refusal(core, away, 99, follow: false)
                 == .unreachable
         )
     }
@@ -140,7 +154,7 @@ struct DesktopOverviewAwayMoveTests {
             "move_to_desktop_and_follow",
             args: [.number(2), .null, .number(Double(away.raw))]
         )
-        #expect(response.error == AwayMoveRefusal.followHidden.message)
+        #expect(response.error == OverviewMoveRefusal.followHidden.message)
     }
 
     /// The verb fails with the verdict's own words, so the panel's
@@ -154,14 +168,14 @@ struct DesktopOverviewAwayMoveTests {
             parked: .init(sticky: .global)
         )
         #expect(
-            core.awayMoveRefusal(away, toDesktop: 10, follow: false)
+            refusal(core, away, 10, follow: false)
                 == .sticky
         )
         let response = core.execute(
             "move_to_desktop",
             args: [.number(1), .string("mail"), .number(Double(away.raw))]
         )
-        #expect(response.error == AwayMoveRefusal.sticky.message)
+        #expect(response.error == OverviewMoveRefusal.sticky.message)
         #expect(DesktopVerbBridge.moves.isEmpty)
     }
 }

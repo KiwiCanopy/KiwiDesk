@@ -178,7 +178,6 @@ extension KiwiCore {
             return .refused(.fail("expected space id"))
         }
         let space = SpaceID(raw)
-        let screens = state.workspaces.allDisplays
         if let refusal = spaceLandingRefusal(raw, for: target) {
             return .refused(refusal)
         }
@@ -194,9 +193,15 @@ extension KiwiCore {
                     )
                 )
             }
-            return .space(space, landing: assigned)
         }
-        return .space(space, landing: screens.first?.id)
+        return .space(space, landing: desktopMoveLanding(of: space))
+    }
+
+    /// The screen a Desktop move's named Space lays out on; an
+    /// unassigned one passes the parse on a single screen alone.
+    func desktopMoveLanding(of space: SpaceID) -> DisplayID? {
+        state.workspaces.display(of: space)
+            ?? state.workspaces.allDisplays.first?.id
     }
 
     /// The half of the Space parse that needs no window, which
