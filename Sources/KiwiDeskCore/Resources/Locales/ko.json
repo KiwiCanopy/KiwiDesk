@@ -1675,6 +1675,7 @@
   "look_picker.keeps_wallpaper": "기존 배경화면 유지 · %1$@",
   "look_picker.own_saves": "‘%1$@’(으)로 저장",
   "look_picker.own_wears": "‘%1$@’ 적용",
+  "look_picker.own_worn": "‘%1$@’(으)로 적용 중",
   "look_picker.panel.ax_label": "디자인 선택기",
   "look_picker.quick_name": "%1$@ · %2$@",
   "look_picker.replaces_wallpaper": "기존 배경화면을 대체합니다",

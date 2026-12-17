@@ -6,6 +6,8 @@ public enum OwnWallpaperCopy: Sendable, Equatable {
     case saves(as: String)
     /// This saved copy carries the look's own drawing already.
     case wears(ShelfLook)
+    /// That copy is on now, and shares the shipped look's card.
+    case worn(ShelfLook)
 }
 
 /// The saved looks that are a shipped look plus its own drawing and
@@ -56,7 +58,10 @@ public struct OwnWallpaperCopies: Sendable {
                 own.first { $0 == worn }
                 ?? own.first { covered[$0.name] != nil } ?? own.first
             answers[look.name] =
-                copy.map { .wears($0) }
+                copy.map {
+                    $0 == worn && covered[$0.name] != nil
+                        ? .worn($0) : .wears($0)
+                }
                 ?? .saves(as: Self.freeName(look.name, taken))
         }
     }
@@ -132,7 +137,9 @@ extension KiwiCore {
             among: userLooks,
             worn: wornLibraryLook
         )
-        guard case .wears(let copy)? = copies[look] else { return nil }
-        return copy
+        switch copies[look] {
+        case .wears(let copy), .worn(let copy): return copy
+        case .saves, nil: return nil
+        }
     }
 }

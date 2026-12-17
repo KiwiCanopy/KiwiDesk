@@ -1675,6 +1675,7 @@
   "look_picker.keeps_wallpaper": "壁紙はそのまま · %1$@",
   "look_picker.own_saves": "「%1$@」として保存",
   "look_picker.own_wears": "「%1$@」を適用",
+  "look_picker.own_worn": "「%1$@」として適用中",
   "look_picker.panel.ax_label": "デザインピッカー",
   "look_picker.quick_name": "%1$@ · %2$@",
   "look_picker.replaces_wallpaper": "お使いの壁紙を置き換えます",

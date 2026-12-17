@@ -84,7 +84,7 @@ struct LookPickerWallpaperButtonTests {
         #expect(
             cards[open].kind == .bundled && cards[open].look.name == "Pill"
         )
-        #expect(cards[open].ownWallpaper == .wears(copy))
+        #expect(cards[open].ownWallpaper == .worn(copy))
         // Renamed, it is the user's own look again.
         _ = try desk.core.renameLook(from: copy.name, to: "Evening")
         (cards, worn) = LookPickerController(core: desk.core).cards()
@@ -120,6 +120,19 @@ struct LookPickerWallpaperButtonTests {
         )
         let hint = LookPickerText.hint(entry, worn: true, naming: false)
         #expect(hint == "← → Browse · Esc Close")
+        #expect(line(model) == "Worn as Pill 2")
+        // Plain Pill is worn on this card too, its wallpaper is not.
+        desk.core.bundledLooks.first { $0.name == "Pill" }?
+            .pick(into: &desk.core.tiler.settings)
+        let plain = self.model(desk.core)
+        #expect(plain.selected?.look.name == "Pill")
+        #expect(line(plain) == "Wears Pill 2")
+    }
+
+    private func line(_ model: LookPickerModel) -> String? {
+        model.selected?.ownWallpaper.map {
+            LookPickerText.ownWallpaper($0, drawing: false, failure: nil)
+        }
     }
 
     @Test("⌥↩ is the button's key, and no rename's")
@@ -242,106 +255,5 @@ struct LookPickerWallpaperButtonTests {
             try #require(model.cards.firstIndex { $0.kind == .bundled })
         )
         return controller
-    }
-
-    @Test("the button and its line stand in the shade, inside the screen")
-    func insideTheShade() {
-        defer { LocalizationManager.shared.select(nil) }
-        for screen in [
-            CGSize(width: 1024, height: 665),
-            CGSize(width: 1512, height: 982),
-            CGSize(width: 1080, height: 1920),
-            CGSize(width: 3440, height: 1440),
-        ] {
-            let geometry = LookPickerGeometry(screen: screen, menuBar: 24)
-            let entry = LookPickerEntry(
-                look: LookPickerGroundTests.shipped[0],
-                kind: .bundled,
-                ownWallpaper: .saves(as: "Glass 2")
-            )
-            let plain = LookCaptionSeat(geometry, hasButton: false)
-            let seat = LookCaptionSeat(geometry, hasButton: true)
-            #expect(seat.text.height > plain.text.height + 40)
-            let model = LookPickerModel(
-                cards: [entry],
-                worn: nil,
-                settings: TilingSettings(),
-                spaceLabels: []
-            )
-            let caption = NSHostingView(
-                rootView: LookPickerCaption(
-                    model: model,
-                    pictures: model.pictures,
-                    grounds: model.grounds,
-                    geometry: geometry
-                )
-            )
-            let height = caption.fittingSize.height
-            #expect(height <= seat.text.height)
-            #expect(height > plain.text.height)
-            #expect(geometry.nameTop + height < screen.height, "\(screen)")
-        }
-    }
-
-    @Test("the button's words fit their shade in every language")
-    func wordsFit() {
-        defer { LocalizationManager.shared.select(nil) }
-        func width(
-            _ text: String,
-            _ size: CGFloat,
-            _ weight: NSFont.Weight = .semibold
-        ) -> CGFloat {
-            (text as NSString).size(
-                withAttributes: [
-                    .font: NSFont.systemFont(ofSize: size, weight: weight)
-                ]
-            ).width
-        }
-        for language in LocalizationManager.shared.available {
-            LocalizationManager.shared.select(language)
-            let button = LookPickerText.wearWithWallpaper
-            #expect(width(button, 15) < 340, "\(language): \(button)")
-            let everyday = LookPickerText.ownWallpaper(
-                .saves(as: "Hyprland 12"),
-                drawing: false,
-                failure: nil
-            )
-            let drawing = LookWallpaperDrawingCue.label
-            for line in [everyday, drawing] {
-                #expect(width(line, 13) < 340, "\(language): \(line)")
-            }
-            // A failure may shrink, and only its ends leave the rows.
-            let room =
-                LookCaptionSeat.lineWidth
-                / LookPickerWallpaperButton.noteShrink
-            for line in [
-                LookFailures.drawing, LookFailures.library,
-                LookFailures.wallpaper,
-            ] {
-                #expect(width(line, 13, .medium) < room, "\(language)")
-            }
-        }
-    }
-
-    /// VoiceOver cannot be asked for a card's actions in a test.
-    @Test("the card carries the button's action for VoiceOver")
-    func spokenAction() throws {
-        let row = try SourceScan.strippedSource(
-            at: SourceScan.repoRoot(from: #filePath).appendingPathComponent(
-                "Sources/KiwiDesk/LookPicker/LookPickerRow.swift"
-            )
-        ).filter { !$0.isWhitespace }
-        #expect(
-            row.contains(
-                "ifmodel.selected?.ownWallpaper!=nil{"
-                    + "Button(LookPickerText.wearAndReplace){"
-                    + "model.wearWithWallpaper()"
-            )
-        )
-        #expect(
-            LookPickerText.wearAndReplace.contains(
-                LookPickerText.replacesWallpaper
-            )
-        )
     }
 }

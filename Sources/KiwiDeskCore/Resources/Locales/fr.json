@@ -1675,6 +1675,7 @@
   "look_picker.keeps_wallpaper": "Garde votre fond d'écran · %1$@",
   "look_picker.own_saves": "Enregistre le look sous %1$@",
   "look_picker.own_wears": "Applique %1$@",
+  "look_picker.own_worn": "Appliqué sous %1$@",
   "look_picker.panel.ax_label": "Sélecteur de look",
   "look_picker.quick_name": "%1$@ · %2$@",
   "look_picker.replaces_wallpaper": "Remplace votre fond d'écran",

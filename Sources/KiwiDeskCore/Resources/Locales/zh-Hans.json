@@ -1675,6 +1675,7 @@
   "look_picker.keeps_wallpaper": "保留你的墙纸 · %1$@",
   "look_picker.own_saves": "存储为“%1$@”",
   "look_picker.own_wears": "应用“%1$@”",
+  "look_picker.own_worn": "已应用为“%1$@”",
   "look_picker.panel.ax_label": "造型选择器",
   "look_picker.quick_name": "%1$@ · %2$@",
   "look_picker.replaces_wallpaper": "会替换你的墙纸",

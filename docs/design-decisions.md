@@ -13124,8 +13124,10 @@ the shipped one stands for both and reads "Worn now" for either. There
 Return closes, as on any worn card. Renamed or changed, the copy is the
 user's and keeps its card, and Settings always shows it. Closing while
 the picture is drawn saves nothing. No badge, no question and no new
-hint: the line under the button names the copy, and its place below the
-hint keeps that line still from card to card.
+hint, which stands still from card to card, as the button is below it.
+The line under the button names the copy. While that copy is on it says
+"Worn as Glass 2", since "Worn now" above reads the same for the plain
+look.
 
 **Use Look's Own Wallpaper draws the look's background as a
 wallpaper**, on a click alone, so wearing a shipped look still sets

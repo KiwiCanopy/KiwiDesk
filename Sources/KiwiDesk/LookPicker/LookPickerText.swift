@@ -136,6 +136,8 @@ enum LookPickerText {
             return L("look_picker.own_saves", "Saves it as %1$@", name)
         case .wears(let copy):
             return L("look_picker.own_wears", "Wears %1$@", copy.name)
+        case .worn(let copy):
+            return L("look_picker.own_worn", "Worn as %1$@", copy.name)
         }
     }
 
