@@ -47,7 +47,7 @@ extension ColorPalette {
     /// where it does not parse (#1857).
     public static func rgbHex(_ hex: String) -> String? {
         guard let c = HexColor.parse(hex) else { return nil }
-        return "#" + [c.red, c.green, c.blue].map(byteHex).joined()
+        return "#" + [c.red, c.green, c.blue].map(HexColor.byte).joined()
     }
 
     /// The `AA` a hex carries, or "" where it is opaque or does
@@ -56,11 +56,7 @@ extension ColorPalette {
         guard let c = HexColor.parse(hex), c.alpha < 1 else {
             return ""
         }
-        return byteHex(c.alpha)
-    }
-
-    private static func byteHex(_ value: Double) -> String {
-        String(format: "%02X", Int((min(max(value, 0), 1) * 255).rounded()))
+        return HexColor.byte(c.alpha)
     }
 }
 

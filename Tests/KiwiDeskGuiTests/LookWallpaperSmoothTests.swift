@@ -1,5 +1,6 @@
-import CoreGraphics
+import AppKit
 import Foundation
+import SwiftUI
 import Testing
 
 @testable import KiwiDesk
@@ -68,17 +69,18 @@ struct LookWallpaperSmoothTests {
         var settings = TilingSettings()
         glass.admitted.apply(to: &settings)
         let inks = LookGroundInks(settings)
-        let top = try #require(HexColor.parse(inks.accent))
-        let base = try #require(HexColor.parse(inks.base))
-        let levels = 255 * abs(top.green - base.green)
+        let ink = LookPatternPen.glassInk(inks, 1)
         let step = { (stage: LookGround.Stage) -> Double in
-            let shares = LookPatternPen.slices(for: stage)
-                .map(LookPatternPen.glassShare)
-            return zip(shares, shares.dropFirst())
-                .map { abs($1 - $0) * levels }.max() ?? .infinity
+            let greens = LookPatternPen.slices(for: stage).compactMap {
+                NSColor(ink($0)).usingColorSpace(.sRGB)?.greenComponent
+            }
+            return zip(greens, greens.dropFirst())
+                .map { abs($1 - $0) * 255 }.max() ?? .infinity
         }
         #expect(step(.backdrop) < 1)
         #expect(step(.wallpaper) < 0.5)
+        // Where SwiftUI was seen to lose the windows in front.
+        #expect(LookPatternPen.slices(for: .backdrop).count < 160)
     }
 
     @MainActor private static func glass(

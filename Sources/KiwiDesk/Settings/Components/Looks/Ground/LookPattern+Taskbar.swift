@@ -64,8 +64,8 @@ extension LookPatternPen {
         }
     }
 
-    /// A trail's thickness before its weight. Like `line`, it grows
-    /// slowly with the screen: a tile's share drew bars 28 points thick.
+    /// A trail's thickness before its weight. A full screen takes under
+    /// half a tile's share, which drew bars 28 points thick.
     static func trail(u: CGFloat) -> CGFloat {
         min(u * 1.3, max(1, u * 0.55))
     }

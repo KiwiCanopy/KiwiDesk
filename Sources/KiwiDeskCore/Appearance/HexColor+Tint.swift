@@ -11,8 +11,9 @@ extension HexColor {
         let cosine = cos(degrees * .pi / 180)
         let sine = sin(degrees * .pi / 180)
         // SVG's `hueRotate`: a grey that keeps the luma, the colour's
-        // distance from it, and that distance a quarter turn on.
-        let grey = 0.213 * c.red + 0.715 * c.green + 0.072 * c.blue
+        // distance from it, and that distance a quarter turn on, by
+        // SVG's own rounded coefficients.
+        let grey = ColorVision.luma(c.red, c.green, c.blue)
         let ahead = (
             red: -0.213 * c.red - 0.715 * c.green + 0.928 * c.blue,
             green: 0.143 * c.red + 0.140 * c.green - 0.283 * c.blue,
@@ -49,18 +50,16 @@ extension HexColor {
         return top == 0 ? 0 : (top - low) / top
     }
 
+    /// One channel, 0...1, as its two hex digits.
+    static func byte(_ value: Double) -> String {
+        String(format: "%02X", Int((min(max(value, 0), 1) * 255).rounded()))
+    }
+
     private static func string(
         _ red: Double,
         _ green: Double,
         _ blue: Double
     ) -> String {
-        "#"
-            + [red, green, blue].map {
-                String(
-                    format: "%02X",
-                    Int((min(max($0, 0), 1) * 255).rounded())
-                )
-            }
-            .joined()
+        "#" + [red, green, blue].map(byte).joined()
     }
 }

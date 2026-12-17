@@ -6,9 +6,6 @@ import SwiftUI
 struct LookGroundInks: Equatable {
     /// The shelf colour over the night.
     let base: String
-    /// What the accent is laid over: the base, and a grey one tinted
-    /// toward it, as a colour over grey turns to mud (#3925).
-    let soil: String
     /// The base sunk toward the night, for the far corner.
     let deep: String
     /// A daylight ground: a light shelf's own (Classic), or a dark
@@ -24,10 +21,9 @@ struct LookGroundInks: Equatable {
     /// The accent turned a little up the spectrum, for the body of a
     /// sheet whose edge is lit in the accent (Glass).
     let cool: String
-    /// The accent turned a little down it, for a sky at dawn, and the
-    /// soil under it (Sakura).
+    /// The accent turned a little down it, for a sky at dawn
+    /// (Sakura).
     let dusk: String
-    let duskSoil: String
 
     init(_ settings: TilingSettings) {
         let shelf = settings.kiwishelf
@@ -46,8 +42,6 @@ struct LookGroundInks: Equatable {
         )
         cool = HexColor.turned(accent, by: Self.coolTurn)
         dusk = HexColor.turned(accent, by: Self.duskTurn)
-        soil = Self.soil(under: accent, over: ground)
-        duskSoil = Self.soil(under: dusk, over: ground)
         let light = (ColorVision.luminance(fill) ?? 0) > Self.lightShelf
         day = Self.mix("#FFFFFF", light ? 0.5 : Self.dayLift, over: fill)
         stone = Self.mix(
@@ -66,18 +60,18 @@ struct LookGroundInks: Equatable {
         (ColorVision.luminance(fill) ?? 0) > lightShelf ? lightTint : 1
     }
 
-    /// `accent` laid over the soil at `share`.
+    /// `accent` laid over its soil at `share`.
     func lit(_ share: Double) -> Color {
         Color(kiwiHex: litHex(share))
     }
 
     func litHex(_ share: Double) -> String {
-        Self.mix(accent, share, over: soil)
+        Self.mix(accent, share, over: soil(under: accent))
     }
 
-    /// `cool` laid over the base at `share`.
+    /// `cool` laid over its soil at `share`.
     func coolHex(_ share: Double) -> String {
-        Self.mix(cool, share, over: base)
+        Self.mix(cool, share, over: soil(under: cool))
     }
 
     /// `dusk` laid over its soil at `share`.
@@ -86,18 +80,15 @@ struct LookGroundInks: Equatable {
     }
 
     func duskHex(_ share: Double) -> String {
-        Self.mix(dusk, share, over: duskSoil)
+        Self.mix(dusk, share, over: soil(under: dusk))
     }
 
-    /// A grey `ground` in a little of `ink`'s hue; a ground with a
-    /// colour of its own stays.
-    private static func soil(
-        under ink: String,
-        over ground: String
-    ) -> String {
-        guard let own = HexColor.saturation(ground), own < greyShelf
-        else { return ground }
-        return HexColor.tinted(ground, toward: ink, soilTint)
+    /// What `ink` is laid over: the base, a grey one in a little of the
+    /// ink's hue, as a colour over plain grey turns to mud (#3925).
+    func soil(under ink: String) -> String {
+        guard let own = HexColor.saturation(base), own < Self.greyShelf
+        else { return base }
+        return HexColor.tinted(base, toward: ink, Self.soilTint)
     }
 
     /// `accent` lifted toward white, for a highlight's edge.

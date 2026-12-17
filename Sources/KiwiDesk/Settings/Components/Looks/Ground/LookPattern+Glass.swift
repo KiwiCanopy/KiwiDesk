@@ -27,7 +27,7 @@ extension LookPatternPen {
     private func sheet(from: CGFloat, to: CGFloat, gain: Double) {
         let slices = Self.slices(for: stage)
         let starts = slices.map { from + (to - from) * CGFloat($0) * 0.98 }
-        let ink = glassInk(gain)
+        let ink = Self.glassInk(inks, gain)
         for (index, t) in slices.enumerated() {
             let next = index + 1 < starts.count ? starts[index + 1] : to
             context.fill(
@@ -63,6 +63,8 @@ extension LookPatternPen {
     /// 20 pixels wide at full size and show as stripes. The backdrop's
     /// step by under one level of 8-bit colour, the finest a live
     /// drawing shows; a wallpaper's by under half, as it is dithered.
+    /// A live stage stays under 160: SwiftUI was seen to lose the
+    /// windows over the ground there (2026-12-16).
     static func slices(for stage: LookGround.Stage) -> [Double] {
         switch stage {
         case .plate, .card: tileSlices
@@ -102,7 +104,10 @@ extension LookPatternPen {
     /// accent where the light gathers. A dim sheet's edge never grows
     /// bright enough for all of that, where the accent would read as
     /// olive, so it stays cooler, over a tinted ground.
-    func glassInk(_ gain: Double) -> (_ t: Double) -> Color {
+    static func glassInk(
+        _ inks: LookGroundInks,
+        _ gain: Double
+    ) -> (_ t: Double) -> Color {
         let lit = min(max((gain - 0.6) / 0.25, 0), 1)
         let ground = HexColor.tinted(
             inks.base,
@@ -115,8 +120,8 @@ extension LookPatternPen {
             let under = HexColor.parse(ground)
         else { return { _ in Color(kiwiHex: ground) } }
         return { t in
-            let share = Self.glassShare(t) * gain
-            let warm = pow(t, 1.6) * max(0.35, lit)
+            let share = glassShare(t) * gain
+            let warm = pow(t, 1.6) * max(0.35, min((gain - 0.75) / 0.1, 1))
             // Unrounded: 8-bit steps between neighbouring slices show
             // as stripes of other hues.
             return Color(kiwiMix: [

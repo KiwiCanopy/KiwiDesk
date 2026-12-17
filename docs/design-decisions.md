@@ -13023,15 +13023,16 @@ when it saves.
 
 **The wallpaper is the tile's picture, drawn finer** (owner,
 2026-12-17). Scaled up from a tile, Glass shows the steps its sheets
-are built from as stripes, and the lines of Glass, Tiler and Pill
-become bars. So a line grows far more slowly than the screen, and
-Glass takes more steps, in the look picker's backdrop too. The
-backdrop's are as fine as a live drawing can show. A wallpaper takes
-finer ones still and is drawn in 16 bits and dithered to 8, since a
-dark gradient across a whole screen has fewer 8-bit levels than
-pixels. The dither is a fixed pattern: the library names a file by its
-content, so noise that changed from one drawing to the next would
-store the same picture again.
+are built from as stripes, and the lines of Glass, Tiler and Pill and
+Taskbar's trails become bars. So a line grows far more slowly than the
+screen, a trail takes under half its share of a tile, and Glass takes
+more steps, in the look picker's backdrop too. The backdrop's stop
+where a live drawing would show no finer one. A wallpaper takes finer
+ones still and is drawn in 16 bits and dithered to 8, since a dark
+gradient across a whole screen has fewer 8-bit levels than pixels. The
+dither is a fixed pattern: the library names a file by its content, so
+noise that changed from one drawing to the next would store the same
+picture again.
 
 **What stands on a wallpaper takes its ink from the picture** (#3925):
 a light one gets dark text, a light card and paler side windows, as
@@ -23957,18 +23958,18 @@ windows said what a look was like.
 
 A background is decoration: nothing on it carries meaning, and its
 colours derive from the look, so a palette change reaches it and
-#702 holds. They are clear ones (owner, 2026-12-17): a grey shelf
-colour takes a little of the focus colour's hue before that is laid
-over it, as a colour over grey turns to mud. Sakura's sky takes the
-focus colour turned toward violet, so the blossom stands apart from it,
-and Glass's sheets one turned toward blue-green, with the focus colour
-itself where their edges catch the light. Taskbar's trails never cross.
-How much hue a ground takes is bound by the focus ring, which must stay
-readable beside it (`LookGroundTests`). The windows stand smaller than
-the look's gaps alone would place them, so the background shows, and the side windows are
-darkened glass, or paler paper on a light ground, Classic's or a light
-wallpaper's (#3925), so the
-focused one stands out by lightness and not by hue. The bars' fill
+#702 holds. The shipped patterns are drawn in clear colours (owner,
+2026-12-17): where one lays the focus colour over a grey shelf colour,
+the grey first takes a little of its hue, as a colour over plain grey
+turns to mud. Sakura's upper sky takes the focus colour turned toward
+violet, so the blossom stands apart from it. Glass's sheets take it
+turned toward blue-green, and the bright ones reach the focus colour
+itself where their edges catch the light. Taskbar's trails keep a gap
+between them, since a few that touch read as one striped block. The
+windows stand smaller than the look's gaps alone would place them, so
+the background shows, and the side windows are darkened glass, or
+paler paper on a light ground, Classic's or a light wallpaper's
+(#3925), so the focused one stands out by lightness and not by hue. The bars' fill
 draws nearly opaque, since a picture cannot blur what lies behind it
 as the live shelf does.
 
