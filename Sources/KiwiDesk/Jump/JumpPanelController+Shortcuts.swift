@@ -20,7 +20,7 @@ extension JumpPanelController {
     func reloadShortcutsIfShown() {
         guard isOpen, let model = currentModel else { return }
         model.chords = liveChords()
-        model.lastAppCombo = lastAppCombo()
+        model.lastAppCombo = lastAppCombo(model)
         if model.scope == .shortcuts { model.reloadShortcuts() }
     }
 
@@ -169,9 +169,15 @@ extension JumpPanelController {
 
 /// The chords KiwiHub names, read from the live bindings.
 extension JumpPanelController {
-    /// The last-app opener from the live bindings (#3159, #3667).
-    func lastAppCombo() -> KeyCombo? {
-        ShortcutsOpenBinding.combo(core: core, lua: KiwiHubSide.lastAppLua)
+    /// The last-app opener: the chord that opened `model`, which may
+    /// be one of several (#3964), else the live binding's (#3159,
+    /// #3667).
+    func lastAppCombo(_ model: JumpModel) -> KeyCombo? {
+        model.hold.pressed
+            ?? ShortcutsOpenBinding.combo(
+                core: core,
+                lua: KiwiHubSide.lastAppLua
+            )
     }
 
     /// Each side's chord from the live bindings.

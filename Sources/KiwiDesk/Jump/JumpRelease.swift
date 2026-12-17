@@ -39,15 +39,35 @@ struct JumpRelease: Equatable {
         hyper || !flags.isDisjoint(with: keys)
     }
 
-    mutating func hyperLetGo() { hyper = false }
+    /// Hyper's key went down again or came up, the pick not yet due.
+    mutating func noteHyper(down: Bool) {
+        guard !letGo else { return }
+        hyper = down && combo.modifiers.unsided.contains(.hyper)
+    }
+
+    /// Whether a key under `flags` came after the let-go, so it was
+    /// meant for the window KiwiHub goes to. A key pressed before it
+    /// carries its modifiers still; under Hyper, which no flag shows,
+    /// KiwiHub's own keys count as before it.
+    func isLate(_ flags: NSEvent.ModifierFlags, isKey: Bool) -> Bool {
+        guard letGo, flags.isDisjoint(with: keys) else { return false }
+        return !(isKey && combo.modifiers.unsided.contains(.hyper))
+    }
 }
 
 /// What KiwiHub knows of the keys held since it opened (#3964).
 struct JumpHold: Equatable {
+    /// The chord that opened it, kept after `release` is gone.
+    private(set) var pressed: KeyCombo?
     /// The keys that pick as they are let go; nil: stays open.
     var release: JumpRelease?
     /// Whether Hyper's own keys answer now, which the footer reads.
     var hyperHeld = false
+
+    init(pressed: KeyCombo? = nil, hyperHeld: Bool = false) {
+        self.pressed = pressed
+        self.hyperHeld = hyperHeld
+    }
 }
 
 extension JumpModel {

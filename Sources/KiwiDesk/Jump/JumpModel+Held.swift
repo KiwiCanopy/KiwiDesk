@@ -4,17 +4,24 @@ import KiwiDeskCore
 /// What the footer and a pick read of the panel's state: the
 /// modifiers that count now, and whether anything is selected.
 extension JumpModel {
+    /// The opener's modifiers, none of which a pick reads: those
+    /// still held from it, and all of the shortcut's while letting go
+    /// picks, since a quick let-go leaves none to latch (#3964).
+    private var openerModifiers: NSEvent.ModifierFlags {
+        staleModifiers.union(release?.keys ?? [])
+    }
+
     /// `flags` as a pick reads them: the stale ones left out.
     func pickModifiers(_ flags: NSEvent.ModifierFlags)
         -> NSEvent.ModifierFlags
     {
-        flags.subtracting(staleModifiers)
+        flags.subtracting(openerModifiers)
     }
 
     /// ⇧⌥⌘⌃ as a pick reads them, the stale ones left out: the
     /// footer's pick hints light from them (#3168, #3677).
     var heldModifiers: NSEvent.ModifierFlags {
-        pressedModifiers.subtracting(staleModifiers)
+        pressedModifiers.subtracting(openerModifiers)
     }
 
     /// Whether the field names a profile rather than filtering.

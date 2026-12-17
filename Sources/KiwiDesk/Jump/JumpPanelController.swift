@@ -72,12 +72,12 @@ final class JumpPanelController: NSObject {
     private(set) var anchor = CGPoint.zero
 
     /// `lastApp` puts the Windows side's strip on the app of the
-    /// window used last (#3135); letting go of `release` then
-    /// picks (#3964).
+    /// window used last (#3135); letting go of `pressed`, the chord
+    /// that opened it, then picks (#3964).
     func show(
         _ scope: JumpScope = .windows,
         lastApp: Bool = false,
-        release: JumpRelease? = nil
+        pressed: KeyCombo? = nil
     ) {
         let screen = PanelHandBack.screenUnderPointer()
         hubArea = core.jumpArea()
@@ -104,8 +104,11 @@ final class JumpPanelController: NSObject {
         // The chord that opened the panel is still held (#3168).
         model.latchOpener(NSEvent.modifierFlags)
         model.chords = liveChords()
-        model.lastAppCombo = release?.combo ?? lastAppCombo()
-        model.hold.hyperHeld = core.keys.hyperHold.isHeld
+        model.hold = JumpHold(
+            pressed: pressed,
+            hyperHeld: core.keys.hyperHold.isHeld
+        )
+        model.lastAppCombo = lastAppCombo(model)
         model.settings = core.tiler.settings
         let panel = self.panel ?? makePanel()
         self.panel = panel
@@ -115,7 +118,7 @@ final class JumpPanelController: NSObject {
         wire(model, panel)
         if scope != .windows { model.setScope(scope) }
         if lastApp { model.openOnLastApp() }
-        model.release = release
+        model.release = JumpRelease(pressed)
         let root = JumpPanelView(
             model: model,
             presence: presence,
@@ -141,7 +144,7 @@ final class JumpPanelController: NSObject {
             panel.center()
         }
         anchor = CGPoint(x: panel.frame.midX, y: panel.frame.maxY)
-        if release == nil {
+        if model.release == nil {
             presence.enter(hosting)
         } else {
             holdUndrawn(panel, presence)
