@@ -1409,7 +1409,14 @@ whether a look reads applied (`LookWallpaperWearTests` ▸
 `appliedIgnoresIt`). A new place that names a picture in the config
 folder's `wallpapers/` joins the one `namedWallpapers()` walk, or
 cleanup trashes a picture something still wears; nothing scans for
-a home left out, so that is review's. A picture KiwiDesk drew is
+a home left out, so that is review's. A picture worn with no saved
+look naming it — the look picker's own-wallpaper wear (#3977) — is
+kept by the screens the walk also reads, and by its grace from the
+last press, which that door restarts because a hash-named file is
+never rewritten; a door that clears or replaces the live
+`lookWallpaper` leaves its old picture to the sweep and never
+trashes it eagerly, since another Desktop may still show it
+(`OwnWallpaperWearTests`). A picture KiwiDesk drew is
 told apart by its stored mark alone (`LookWallpaper.drawn`, #3925):
 a path that draws or extends one matches that case, never a user's
 picture (`LookDrawingConnectTests`). The mark stores a shipped

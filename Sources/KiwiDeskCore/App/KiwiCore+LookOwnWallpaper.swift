@@ -17,28 +17,23 @@ extension KiwiCore {
 
     /// Shipped `look` carrying a fresh drawing of itself for every
     /// connected screen, to wear through `wearPickedLook`; nil where
-    /// none could be drawn or the task was cancelled, which keeps no
-    /// picture. The caller wears it in the same main-actor turn, so no
-    /// cancel can land between this check and the wear.
+    /// none could be drawn or the task was cancelled. No saved look
+    /// names the drawing, so the launch sweep spares it only while a
+    /// home or a screen shows it, or for its grace after this press,
+    /// which restarts it: a hash-named file is never rewritten.
     public func lookWithOwnWallpaper(_ look: ShelfLook) async -> ShelfLook? {
-        guard let drawing = await drawing(ofShipped: look) else { return nil }
-        guard !Task.isCancelled else {
-            trashUnnamedWallpapers(drawing.names)
-            return nil
+        guard let drawing = await drawing(ofShipped: look),
+            !Task.isCancelled
+        else { return nil }
+        let library = wallpaperLibrary
+        for name in drawing.names {
+            try? FileManager.default.setAttributes(
+                [.modificationDate: wallClock()],
+                ofItemAtPath: library.url(of: name).path
+            )
         }
         var worn = look.admitted
         worn.wallpaper = drawing
         return worn
-    }
-
-    /// After a wear, the drawing `before` wore, where another picture now
-    /// shows in its place: a shipped look's drawing is drawn again on
-    /// demand, so one no home names is not kept (#3977). A wear that
-    /// sets no picture leaves it, since it still shows on the desk.
-    func trashReplacedDrawing(_ before: LookWallpaper?) {
-        guard let before, case .drawn = before,
-            let now = tiler.settings.lookWallpaper, now != before
-        else { return }
-        trashUnnamedWallpapers(before.names)
     }
 }

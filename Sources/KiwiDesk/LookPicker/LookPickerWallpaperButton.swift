@@ -33,6 +33,7 @@ struct LookPickerWallpaperButton: View {
             // flashes it (#3977 ▸ Ruling 2026-12-18).
             .opacity(model.drawingShown ? Self.dimmed : 1)
             .onHover { hovered = $0 && model.phase == .browsing }
+            .accessibilityRespondsToUserInteraction(model.phase != .drawing)
             .accessibilityHint(LookPickerText.replacesWallpaper)
             .accessibilityValue(line)
             Text(line)

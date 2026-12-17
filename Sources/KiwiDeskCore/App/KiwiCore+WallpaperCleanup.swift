@@ -21,8 +21,10 @@ extension KiwiCore {
         return names
     }
 
-    /// Every library picture a look home names, the live one included.
-    /// Reads the files, so it stays off the switch path.
+    /// Every library picture a look home names, the live one included,
+    /// and every one a screen shows now: a look's own drawing worn from
+    /// the picker is named by no saved look (#3977). Reads the files,
+    /// so it stays off the switch path.
     func namedWallpapers() -> Set<String> {
         var names = Self.wallpaperNames(
             looks: (try? lookLibrary.libraryLooks()) ?? [],
@@ -31,6 +33,14 @@ extension KiwiCore {
         )
         names.formUnion(sharedLook?.wallpaper?.names ?? [])
         names.formUnion(tiler.settings.lookWallpaper?.names ?? [])
+        let desk = lookWallpaperSeams.desk
+        for display in state.workspaces.allDisplays {
+            if let shown = desk.current(display.id)
+                .flatMap(wallpaperCopies.libraryName)
+            {
+                names.insert(shown)
+            }
+        }
         return names
     }
 

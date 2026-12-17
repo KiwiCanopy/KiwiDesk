@@ -13117,15 +13117,17 @@ every screen on each press, sets it as the wallpaper, and wears the
 shipped look; the card stays the shipped look's, and Return still never
 touches the wallpaper. This amends the copy rule above for this button
 alone: a copy looked the same as its shipped look, so it needed hiding,
-and the next press had to find it again. The previous drawing goes once
-no look names it, since a press draws it again. The line under the
+and the next press had to find it again. No look names the drawing, so
+the library keeps it while a screen shows it or a home names it, and
+for the sweep's grace after each press. Where a Settings copy holds
+the same drawing, the copy is the look worn, as above. The line under the
 button says "Replaces your wallpaper", or "Its wallpaper is on" while
 that look and its own picture are worn as recorded; a picture changed
 outside KiwiDesk since is not seen. The button stays usable then, to set
 the picture again after a change by hand. A drawing under about 0.4
 seconds shows nothing; past that the button dims and reads "Drawing
-Wallpaper…", and a second press meanwhile does nothing. Closing while
-it draws wears nothing. The button sits below the key hint, so the hint
+Wallpaper…", and a second press meanwhile does nothing, with no beep.
+Closing while it draws wears nothing. The button sits below the key hint, so the hint
 stands still from card to card. Settings' Use Look's Own Wallpaper
 still saves a copy; whether it should match is for 6.4.0.
 

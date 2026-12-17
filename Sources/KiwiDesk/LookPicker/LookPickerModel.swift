@@ -50,6 +50,10 @@ final class LookPickerModel: ObservableObject {
     /// says so. A quick one shows nothing.
     @Published private(set) var drawingShown = false
     private var drawingCue: Task<Void, Never>?
+    /// Waits out `drawingPatience`; a test holds it instead.
+    var patience: () async -> Void = {
+        try? await Task.sleep(for: LookPickerModel.drawingPatience)
+    }
     /// The live settings each card paints its look over.
     @Published var settings: TilingSettings {
         didSet {
@@ -221,13 +225,15 @@ final class LookPickerModel: ObservableObject {
     /// ⌥↩ or its button: the shipped look with its own wallpaper, drawn
     /// afresh, on a worn card too, where it sets the picture again.
     func wearWithWallpaper() {
+        // A press while it draws does nothing, beep included.
+        guard phase != .drawing else { return }
         guard phase == .browsing, !isNaming, let entry = selected,
             entry.ownWallpaper != nil
         else { return onDeadKey() }
         phase = .drawing
         drawingFailure = nil
         drawingCue = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: Self.drawingPatience)
+            await self?.patience()
             guard !Task.isCancelled, let self, phase == .drawing else {
                 return
             }

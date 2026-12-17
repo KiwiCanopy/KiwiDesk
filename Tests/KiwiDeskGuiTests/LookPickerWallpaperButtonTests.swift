@@ -135,6 +135,9 @@ struct LookPickerWallpaperButtonTests {
         #expect(model.selection == model.wornIndex && worn.isEmpty)
         model.handle(.escape, repeated: false)
         #expect(closed == 1)
+        // The button's press while it draws does nothing, no beep.
+        model.wearWithWallpaper()
+        #expect(asked == 1 && beeps == 0)
         model.failDrawing("why")
         #expect(model.phase == .browsing && model.drawingFailure == "why")
         #expect(beeps == 1 && !model.drawingShown)
@@ -148,19 +151,24 @@ struct LookPickerWallpaperButtonTests {
     }
 
     /// A quick drawing shows nothing; a long one dims the button and
-    /// says so, once, and ends with the drawing.
+    /// says so, once, and ends with the drawing. The wait is held, so
+    /// "not yet" is read before it ends, not after a guessed sleep.
     @Test("the button says it draws only past its patience")
     func drawingShowsLate() async throws {
         let desk = Desk()
         let model = model(desk.core)
+        let hold = Hold()
+        model.patience = { await hold.wait() }
         model.select(
             try #require(model.cards.firstIndex { $0.kind == .bundled })
         )
         var spoken = [String]()
         model.onAnnounce = { spoken.append($0) }
         model.handle(.wearWithWallpaper, repeated: false)
+        for _ in 0..<20 { await Task.yield() }
         #expect(model.phase == .drawing && !model.drawingShown)
-        try await Task.sleep(for: LookPickerModel.drawingPatience * 3)
+        hold.release()
+        for _ in 0..<20 where !model.drawingShown { await Task.yield() }
         #expect(model.drawingShown)
         #expect(spoken == [LookWallpaperDrawingCue.label])
         model.failDrawing("why")
@@ -168,7 +176,8 @@ struct LookPickerWallpaperButtonTests {
         // A quick one: done before its patience, nothing shown.
         model.handle(.wearWithWallpaper, repeated: false)
         model.failDrawing("why")
-        try await Task.sleep(for: LookPickerModel.drawingPatience * 3)
+        hold.release()
+        for _ in 0..<20 { await Task.yield() }
         #expect(!model.drawingShown)
         #expect(
             spoken.filter { $0 == LookWallpaperDrawingCue.label }.count == 1
@@ -243,6 +252,20 @@ struct LookPickerWallpaperButtonTests {
             }
         )
         #expect(desk.core.tiler.settings.lookWallpaper == nil)
+    }
+
+    /// The patience a test ends by hand.
+    @MainActor private final class Hold {
+        private var waiting: [CheckedContinuation<Void, Never>] = []
+
+        func wait() async {
+            await withCheckedContinuation { waiting.append($0) }
+        }
+
+        func release() {
+            waiting.forEach { $0.resume() }
+            waiting = []
+        }
     }
 
     /// A controller whose panel orders in, its later steps held.

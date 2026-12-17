@@ -54,27 +54,58 @@ struct OwnWallpaperWearTests {
         #expect(!desk.core.wearsOwnWallpaper(pill))
     }
 
-    @Test("a second press replaces the first drawing's files")
-    func replacesTheLastDrawing() async throws {
-        let desk = desk()
-        let library = desk.core.wallpaperLibrary
-        let first = try await wear(desk.bundled("Pill"), on: desk)
-        #expect(first.names.isSubset(of: Set(library.names())))
-        let second = try await wear(desk.bundled("Pill"), on: desk)
-        #expect(second.names.isDisjoint(with: first.names))
-        let kept = Set(library.names())
-        #expect(second.names.isSubset(of: kept))
-        #expect(kept.isDisjoint(with: first.names))
-    }
-
-    @Test("a look with no picture keeps the drawing still on screen")
-    func plainWearKeepsTheFile() async throws {
+    /// The sweep spares a drawing no home names while a screen shows
+    /// it, though the press was long ago (#3977): a plain wear after
+    /// ⌥↩ leaves the picture on the desk.
+    @Test("the sweep keeps a drawing a screen shows")
+    func sweepKeepsWhatShows() async throws {
         let desk = desk()
         let drawing = try await wear(desk.bundled("Pill"), on: desk)
         desk.core.wearPickedLook(desk.glass) {}
+        #expect(desk.live == nil)
+        Self.age(desk.core)
+        desk.core.sweepWallpapers()
+        let kept = Set(desk.core.wallpaperLibrary.names())
+        #expect(drawing.names.isSubset(of: kept))
+        // Control: once no screen shows it, the aged drawing goes.
+        desk.shown = [:]
+        desk.core.sweepWallpapers()
+        let left = Set(desk.core.wallpaperLibrary.names())
+        #expect(left.isDisjoint(with: drawing.names))
+    }
+
+    /// The same look drawn again keeps its file name, so the press
+    /// restarts the sweep's grace rather than keeping the first draw's.
+    @Test("a press restarts the drawing's grace")
+    func pressRefreshesTheDate() async throws {
+        let desk = LookDrawingFixture(LookDrawingFixture.wide)
+        let pill = desk.bundled("Pill")
+        let first = try await wear(pill, on: desk)
+        Self.age(desk.core)
+        let again = try await wear(pill, on: desk)
+        #expect(again == first)
+        desk.shown = [:]
+        desk.core.wearPickedLook(desk.glass) {}
+        desk.core.sweepWallpapers()
         #expect(
-            drawing.names.isSubset(of: Set(desk.core.wallpaperLibrary.names()))
+            first.names.isSubset(of: Set(desk.core.wallpaperLibrary.names()))
         )
+    }
+
+    /// A Settings copy carrying the same drawing holds the picture, so
+    /// it is the look worn (#3925), and the shipped card's line says
+    /// the press would replace it.
+    @Test("a saved copy of the same drawing is the look worn")
+    func copyHoldsTheSameDrawing() async throws {
+        let desk = LookDrawingFixture(LookDrawingFixture.wide)
+        let pill = desk.bundled("Pill")
+        let copy = try #require(
+            try await desk.core.copyLookWithOwnWallpaper(pill)
+        )
+        let drawing = try await wear(pill, on: desk)
+        #expect(drawing == copy.wallpaper)
+        #expect(desk.core.wornLibraryLook?.name == copy.name)
+        #expect(!desk.core.wearsOwnWallpaper(pill))
     }
 
     @Test("a drawing a saved look names is kept")
@@ -85,19 +116,30 @@ struct OwnWallpaperWearTests {
         )
         let named = try #require(copy.wallpaper)
         _ = try await wear(desk.bundled("Pill"), on: desk)
+        desk.shown = [:]
+        Self.age(desk.core)
+        desk.core.sweepWallpapers()
         #expect(
             named.names.isSubset(of: Set(desk.core.wallpaperLibrary.names()))
         )
     }
 
-    @Test("a cancelled press keeps no picture")
-    func cancelledKeepsNothing() async throws {
+    @Test("a cancelled press wears nothing")
+    func cancelledWearsNothing() async throws {
         let desk = desk()
         let pill = desk.bundled("Pill")
         let task = Task { await desk.core.lookWithOwnWallpaper(pill) }
         task.cancel()
         #expect(await task.value == nil)
-        #expect(desk.core.wallpaperLibrary.names().isEmpty)
+        #expect(desk.live == nil)
+    }
+
+    /// Moves `core`'s clock past the sweep's grace: a file's arrival
+    /// is its latest change, so dating the file back is undone by
+    /// the attribute change it makes.
+    private static func age(_ core: KiwiCore) {
+        let later = core.wallClock().addingTimeInterval(30 * 24 * 3600)
+        core.wallClock = { later }
     }
 
     private static func image(_ size: CGSize, shade: CGFloat) -> CGImage? {
