@@ -54,6 +54,46 @@ struct LookPictureTests {
         return try #require(context.makeImage())
     }
 
+    /// Kiwi 11's drawing lies at the limit and went dark when measured,
+    /// also as the wallpaper of its copy.
+    @Test("a shipped look's drawing keeps its ink as a wallpaper")
+    func drawnWallpaperKeepsItsInk() async throws {
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("kiwi-shade-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let library = WallpaperLibrary(configDirectory: folder)
+        var cards: [LookPickerEntry] = []
+        // The measured mean would answer the other way round.
+        for (look, level) in [("Kiwi 11", 0.9), ("KiwiOS 09", 0.2)] {
+            let image = try LookCaptionShadeTests.picture(
+                LookCaptionShadeTests.grey(level)
+            )
+            let data = try #require(WallpaperLibrary.encoded(image))
+            var copy = LookPickerGroundTests.shipped[0]
+            copy.name = look + " 2"
+            copy.wallpaper = .drawn(look: look, [1: try library.add(data)])
+            cards.append(LookPickerEntry(look: copy, kind: .saved))
+        }
+        let pictures = LookPickerPictures(
+            library: library,
+            maxPixels: 1440,
+            seat: LookCaptionShadeTests.seat,
+            pick: { $0.name(forScreen: 1) }
+        )
+        let settings = TilingSettings()
+        pictures.prepare(cards, over: settings)
+        for card in cards {
+            for _ in 0..<500
+            where pictures.picture(of: card, over: settings) == nil {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+        }
+        let light = cards.map {
+            pictures.picture(of: $0, over: settings)?.caption?.onLight
+        }
+        #expect(light == [false, true])
+    }
+
     @Test("a picture is light by where the caption stands on it")
     func lightness() throws {
         #expect(LookPicture(try Self.picture(1), filling: 1.6).isLight)

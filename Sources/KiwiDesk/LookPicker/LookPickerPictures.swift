@@ -77,10 +77,19 @@ final class LookPickerPictures: ObservableObject {
         guard let library else { return }
         let names = Set(cards.compactMap { name(of: $0, over: settings) })
             .filter { decoded[$0] == nil }
+        // A shipped look's drawing knows its ink, worn or not (#3976).
+        var light: [String: Bool] = [:]
+        for card in cards {
+            guard case .drawn(let look, _)? = card.wallpaper(over: settings),
+                let name = name(of: card, over: settings)
+            else { continue }
+            light[name] = LookPattern(rawValue: look)?.isLight
+        }
         let pixels = maxPixels
         let seat = seat
         for name in names {
             let url = library.url(of: name)
+            let onLight = light[name]
             Task.detached(priority: .userInitiated) { [weak self] in
                 guard
                     let image = WallpaperShrink.thumbnail(
@@ -89,7 +98,9 @@ final class LookPickerPictures: ObservableObject {
                     )
                 else { return }
                 let picture =
-                    seat.map { LookPicture(image, behind: $0) }
+                    seat.map {
+                        LookPicture(image, behind: $0, onLight: onLight)
+                    }
                     ?? LookPicture(image, filling: LookTilePictures.aspect)
                 await MainActor.run { self?.decoded[name] = picture }
             }

@@ -21,13 +21,21 @@ struct LookPicture: Equatable, Sendable {
     }
 
     /// For the look picker: its caption's shade measured on `image` and
-    /// drawn into it.
-    init(_ image: CGImage, behind seat: LookCaptionSeat) {
+    /// drawn into it. `onLight` is a shipped drawing's own answer.
+    init(
+        _ image: CGImage,
+        behind seat: LookCaptionSeat,
+        onLight: Bool? = nil
+    ) {
         let plain = LookPicture(
             image,
             filling: seat.screen.width / max(seat.screen.height, 1)
         )
-        let shade = LookCaptionShade.measured(image, in: seat)
+        let shade = LookCaptionShade.measured(
+            image,
+            in: seat,
+            onLight: onLight
+        )
         self.image = shade?.baked(into: image, in: seat) ?? image
         isLight = shade?.onLight ?? plain.isLight
         caption = shade
