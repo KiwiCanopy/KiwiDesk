@@ -44,10 +44,9 @@ struct JumpActAwayTests {
         let core = makeCore()
         defer { resetAuthorityOverrides() }
         var closed: [(AXUIElement, WindowID)] = []
-        var answer = true
         core.windowActions.closeAway = {
             closed.append(($0, $1))
-            $2(answer)
+            $2(true)
         }
         var refused = 0
         #expect(core.jumpActRefusal(.close, on: Self.target) == nil)
@@ -58,7 +57,7 @@ struct JumpActAwayTests {
                 === core.awayElement(of: Self.id) as AnyObject?
         )
         #expect(refused == 0)
-        answer = false
+        core.windowActions.closeAway = { $2(false) }
         core.jumpClose(Self.target) { refused += 1 }
         #expect(refused == 1)
     }
