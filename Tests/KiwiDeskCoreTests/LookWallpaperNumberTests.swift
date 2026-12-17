@@ -184,9 +184,10 @@ struct LookWallpaperNumberTests {
     )
     func previewAgrees() throws {
         let screen = try #require(ScreenList.all.first)
+        let id = try #require(screen.kiwiDisplayID)
         let desk = try Desk()
         try desk.save("Work", "A", "B", "C")
-        desk.connect(["B"], firstID: try #require(screen.kiwiDisplayID))
+        desk.connect(["B"], firstID: id)
         #expect(
             desk.core.wallpaperName(desk.wallpaper, on: screen)
                 == desk.pictures[1]
