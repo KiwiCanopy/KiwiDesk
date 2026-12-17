@@ -466,6 +466,14 @@ set, so a new locale must be added there or its 404 omits itself.
 gives a grep for finding them rather than an enumeration to keep in
 step.
 
+## Only the bare root looks for a language
+
+On every other URL the path decides. Never redirect another page by
+`navigator.language` or the stored `kiwidesk-site-lang`, and keep
+`/` English for a click from kiwicanopy.com or from this site:
+English lives only at the unprefixed URL, so a link has no other
+way to ask for it.
+
 ## Template comments ship to visitors (#557)
 
 An `.astro` **template** comment written `<!-- ... -->` is emitted
