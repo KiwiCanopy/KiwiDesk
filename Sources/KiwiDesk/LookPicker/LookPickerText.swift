@@ -11,21 +11,20 @@ enum LookPickerText {
         L("look_picker.panel.ax_label", "Look picker")
     }
 
-    /// The line under a card's name.
+    /// The line under a card's name: what the card cannot show. Empty
+    /// for an unworn own look that sets no wallpaper (#3966).
     static func subtitle(_ entry: LookPickerEntry, worn: Bool) -> String {
-        if entry.kind == .current {
+        var line = ""
+        switch entry.kind {
+        case .current:
             return L("look_picker.current", "Worn now · not saved")
+        case .saved:
+            if !worn, entry.setsWallpaper {
+                return L("look_picker.sets_wallpaper", "Sets its wallpaper")
+            }
+        case .bundled:
+            line = LookDescriptions.caption(for: entry.look.name) ?? ""
         }
-        if entry.kind == .saved, entry.setsWallpaper, !worn {
-            return L(
-                "look_picker.saved_sets_wallpaper",
-                "Your saved look · Sets its wallpaper"
-            )
-        }
-        let line =
-            entry.kind == .bundled
-            ? LookDescriptions.caption(for: entry.look.name) ?? ""
-            : L("look_picker.saved", "Your saved look")
         guard worn else { return line }
         guard !line.isEmpty else {
             return L("look_picker.worn_alone", "Worn now")
@@ -54,18 +53,28 @@ enum LookPickerText {
         return L("look_picker.hint", "← → Browse · ↩ Wear · Esc Close")
     }
 
-    /// "Name, line, 3 of 12".
+    /// "Name, line, 3 of 12", or "Name, 3 of 12" with no line.
     static func spoken(
         _ entry: LookPickerEntry,
         worn: Bool,
         position: Int,
         count: Int
     ) -> String {
-        L(
+        let line = subtitle(entry, worn: worn)
+        guard !line.isEmpty else {
+            return L(
+                "look_picker.spoken_plain",
+                "%1$@, %2$d of %3$d",
+                name(entry),
+                position,
+                count
+            )
+        }
+        return L(
             "look_picker.spoken",
             "%1$@, %2$@, %3$d of %4$d",
             name(entry),
-            subtitle(entry, worn: worn),
+            line,
             position,
             count
         )

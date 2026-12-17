@@ -19,7 +19,10 @@ struct LookPickerCaption: View {
                 VStack(spacing: 4) {
                     name
                     if let entry = model.selected {
-                        Text(LookPickerText.subtitle(entry, worn: worn))
+                        let line = LookPickerText.subtitle(entry, worn: worn)
+                        // A blank line keeps its height, or the hint
+                        // would jump from card to card.
+                        Text(line.isEmpty ? " " : line)
                             .font(.system(size: 15, weight: .medium))
                             .accessibilityHidden(true)
                     }

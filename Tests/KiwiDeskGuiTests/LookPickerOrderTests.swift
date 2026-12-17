@@ -1,4 +1,5 @@
-import Foundation
+import AppKit
+import SwiftUI
 import Testing
 
 @testable import KiwiDesk
@@ -95,27 +96,64 @@ struct LookPickerOrderTests {
                 cards.first { $0.look.name == "Glass 2" }
             )
             let mine = try #require(cards.first { $0.look.name == "Mine" })
-            let line =
-                sets
-                ? "Your saved look · Sets its wallpaper"
-                : "Your saved look"
+            let line = sets ? "Sets its wallpaper" : ""
             #expect(LookPickerText.subtitle(copy, worn: false) == line)
+            #expect(LookPickerText.subtitle(mine, worn: false).isEmpty)
             #expect(
-                LookPickerText.subtitle(copy, worn: true)
-                    == "Worn now · Your saved look"
+                Self.spoken(copy)
+                    == (sets
+                        ? "Glass 2, Sets its wallpaper, 2 of 8"
+                        : "Glass 2, 2 of 8")
             )
-            #expect(
-                LookPickerText.subtitle(mine, worn: false)
-                    == "Your saved look"
-            )
-            let spoken = LookPickerText.spoken(
-                copy,
-                worn: false,
-                position: 2,
-                count: 8
-            )
-            #expect(spoken == "Glass 2, \(line), 2 of 8")
+            #expect(Self.spoken(mine) == "Mine, 2 of 8")
+            for own in [copy, mine] {
+                #expect(LookPickerText.subtitle(own, worn: true) == "Worn now")
+                #expect(
+                    Self.spoken(own, worn: true)
+                        == "\(own.look.name), Worn now, 2 of 8"
+                )
+            }
         }
+    }
+
+    private static func spoken(
+        _ entry: LookPickerEntry,
+        worn: Bool = false
+    ) -> String {
+        LookPickerText.spoken(entry, worn: worn, position: 2, count: 8)
+    }
+
+    /// Else the key hint jumps as the selection passes an own look.
+    @Test("a card with no line keeps the caption's height")
+    func blankLineKeepsItsHeight() throws {
+        LocalizationManager.shared.select("en")
+        let glass = try #require(makeTestCore().bundledLooks.first)
+        let heights = [false, true].map { sets in
+            let model = LookPickerModel(
+                cards: [
+                    LookPickerEntry(
+                        look: glass,
+                        kind: .saved,
+                        setsWallpaper: sets
+                    )
+                ],
+                worn: nil,
+                settings: TilingSettings(),
+                spaceLabels: []
+            )
+            return NSHostingView(
+                rootView: LookPickerCaption(
+                    model: model,
+                    pictures: model.pictures,
+                    geometry: LookPickerGeometry(
+                        screen: CGSize(width: 1512, height: 982),
+                        menuBar: 30
+                    )
+                )
+            ).fittingSize.height
+        }
+        #expect(heights[0] == heights[1])
+        #expect(heights[0] > 0)
     }
 
     @Test("a fresh step wraps from the last shipped look to the newest own")
