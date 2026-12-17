@@ -368,7 +368,10 @@ aimed at it must never quit KiwiDesk (owner ruling 2026-10-13,
 ⌘ chords before any menu, hands only the File and Edit chords on,
 and swallows any other chord a KiwiDesk menu holds**
 (`JumpPanelEventTests` ▸ `appMenuChordsAreSwallowed`,
-`JumpPanelEventTests` ▸ `panelChordsLeaveEditAlone`). AppKit's own
+`JumpPanelEventTests` ▸ `panelChordsLeaveEditAlone`). KiwiHub's
+Windows and Desktops sides claim ⌘Q, ⌘H and ⌘W as their own, read
+by the typed letter through `JumpKey.act`, so none of the three
+reaches a menu there (#3951, `JumpActKeyTests`). AppKit's own
 validation greys that item for a window whose style mask lacks
 `.closable` (measured: a borderless `NSPanel` fails
 `validateUserInterfaceItem` for `performClose(_:)`), so a

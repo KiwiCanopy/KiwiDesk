@@ -209,7 +209,7 @@ struct JumpPanelEventTests {
         )
         let (panel, _) = panel()
         panel.keyedForTesting = true
-        panel.scope = { .windows }
+        panel.scope = { .view }
         var keys: [JumpKey] = []
         panel.onKey = { key, _ in keys.append(key) }
         let old = NSApplication.shared.mainMenu
@@ -218,6 +218,13 @@ struct JumpPanelEventTests {
         #expect(panel.performKeyEquivalent(with: chord("q", 12)))
         #expect(panel.performKeyEquivalent(with: chord("h", 4)))
         #expect(keys.isEmpty)
+        // On Windows the two are the selection's, claimed ahead of
+        // the same menu (#3951).
+        panel.scope = { .windows }
+        #expect(panel.performKeyEquivalent(with: chord("q", 12)))
+        #expect(panel.performKeyEquivalent(with: chord("h", 4)))
+        #expect(keys == [.act(.quit), .act(.hide)])
+        keys = []
         // Not key, the panel claims nothing.
         panel.keyedForTesting = false
         panel.scope = { .shortcuts }

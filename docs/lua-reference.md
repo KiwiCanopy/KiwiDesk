@@ -8650,6 +8650,18 @@ under **Pocket**.
   row's app, or of the strip's app on its tile, in that app's App
   Rule Space, else in the Space you are on.
 
+:::unreleased
+- **⌘Q** quits the selected row's app, **⌘H** hides it, or shows a
+  hidden app without going to it, and **⌘W** closes the selected
+  window ([#3951](https://github.com/KiwiCanopy/KiwiDesk/issues/3951)).
+  KiwiHub stays open, and the selection moves to the next row once
+  its own row goes. On a strip tile with no row, ⌘Q and ⌘H act on
+  the tile's app. They act with ⌘ still held from ⌘⇥, and a held
+  key acts once. An app still there after about two seconds, often
+  because it asks about unsaved work, is marked on its rows, and
+  **Return** goes to it; KiwiDesk never forces a quit.
+:::
+
 A window in native full screen is listed, and **Return** shows it
 on its own full-screen Space
 ([#2939](https://github.com/KiwiCanopy/KiwiDesk/issues/2939)).
@@ -8794,6 +8806,13 @@ panel has the keyboard.
   Inside, **Return** jumps to the window, **⇧Return** moves it to
   the Space KiwiHub's screen shows and **⌥Return** swaps it with
   yours there.
+
+:::unreleased
+- Inside a Space, **⌘Q**, **⌘H** and **⌘W** quit, hide or close
+  as on the window switcher; a window on a Desktop no screen shows
+  is closed from that Desktop. They do nothing on the list of
+  Desktops or while windows ride along.
+:::
 - **⌘Return** picks the window up, or puts it back; picked
   windows ride along while you choose another Space, and
   **Return** drops them there, **⌃Return** drops them and follows
@@ -8853,6 +8872,12 @@ On every side:
   in the switch's order and wrapping — clearing the typing.
 - **Escape** clears the typing, then closes KiwiHub; **⌘W**, a
   click elsewhere or another app taking the keyboard close it too.
+
+:::unreleased
+On the window switcher and the Desktop overview **⌘W** closes a
+window instead, and KiwiHub stays open while an app it quit or hid
+hands the keyboard on.
+:::
 
 The switch at the end of the field shows each side's own key,
 read from your shortcuts.
@@ -8917,6 +8942,12 @@ Refused, naming the reason: a combo it cannot read; one without
 **Escape**, **Tab**, an arrow or a page key under any modifier;
 **cmd** with a digit or with **S**, **,**, **W**, **A**, **C**,
 **V**, **X** or **Z**; and a combo already set for another key.
+
+:::unreleased
+**cmd** with **Q** or **H** is refused too, since KiwiHub quits and
+hides with them; a config that sets one gets a Config Issues entry
+naming the key.
+:::
 
 The combos for `"up"`, `"down"`, `"page_up"` and `"page_down"`
 also scroll an open [key sequence](#define_sequence)'s panel, as
@@ -11630,6 +11661,11 @@ sync folder's status. Each issue carries its `source` file, a
 
 - `lua_overridden`, with the `setting` `init.lua` set that the
   `source` file replaced at the config load.
+
+:::unreleased
+- `kiwihub_key_taken`, with the `chord` and the `key`
+  `kiwihub.set_key` refused because KiwiHub uses that chord itself.
+:::
 
 A shortcut whose `symbol` is no SF Symbol is
 `unknown_shortcut_symbol`, with its `layer`, `chord` and `symbol`.

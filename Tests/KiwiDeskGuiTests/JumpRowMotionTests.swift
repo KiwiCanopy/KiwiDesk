@@ -28,7 +28,7 @@ struct JumpRowMotionTests {
         #expect(
             row.contains(
                 "value:[showsNumber,showsRoute,shownRefusal!=nil,"
-                    + "namesNewWindow,])"
+                    + "namesNewWindow,stays!=nil,])"
             )
         )
     }

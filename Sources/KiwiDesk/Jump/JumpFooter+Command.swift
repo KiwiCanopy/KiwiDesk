@@ -58,17 +58,27 @@ extension JumpFooter {
         }
     }
 
-    /// ⇧↩ folds; ↩, ⌘↩ and ⌘↑ stay in words.
+    /// ↩ and the ⌘ chords stay in words; ⇧↩, ⌥↩ and ⌃↩ fold.
     private var desktopsCommand: [CommandHint] {
         desktopsEntries.enumerated().compactMap { index, entry in
             guard entry.key != nil else { return nil }
-            let folds = entry.chord == .shift
+            let cap = Self.keycap(entry.chord)
+            let folds = cap != nil
             return CommandHint(
-                text: folds ? "⇧" : entry.text,
+                text: cap ?? entry.text,
                 keycap: folds,
                 lit: lit.contains(index)
             )
         }
+    }
+
+    /// The keycap a chord without ⌘ folds to, nil where it stays.
+    private static func keycap(_ chord: NSEvent.ModifierFlags) -> String? {
+        if chord.contains(.command) { return nil }
+        if chord.contains(.shift) { return "⇧" }
+        if chord.contains(.option) { return "⌥" }
+        if chord.contains(.control) { return "⌃" }
+        return nil
     }
 
     /// The line with its last `shed` hints gone: ⌘W, ⌘H and ⌘Q

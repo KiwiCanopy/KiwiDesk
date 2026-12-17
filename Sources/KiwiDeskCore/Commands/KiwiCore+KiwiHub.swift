@@ -108,7 +108,7 @@ extension KiwiCore {
         ) {
             // A key a later KiwiDesk took for itself would stop
             // answering without a word (#3951).
-            if refusal == .panelKey {
+            if refusal == .panelKey, KiwiHubKeyRefusal.actsOn(combo) {
                 recordLoadIssue(
                     .kiwiHubKeyTaken(chord: canonical, key: key.rawValue)
                 )

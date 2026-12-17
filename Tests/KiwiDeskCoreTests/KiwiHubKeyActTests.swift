@@ -1,0 +1,43 @@
+import Foundation
+import Testing
+
+@testable import KiwiDeskCore
+
+/// `kiwihub.set_key` and the keys KiwiHub took for quit and hide
+/// (#3951): ⌘Q and ⌘H are refused, and a config load that sets one
+/// is told why in Config Issues; an always-refused chord is not.
+@Suite("KiwiHub keys and ⌘Q ⌘H (#3951)")
+@MainActor
+struct KiwiHubKeyActTests {
+    @Test("⌘Q and ⌘H are refused and named in Config Issues")
+    func refusedAndNamed() {
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent("kiwihub-act-\(UUID().uuidString)")
+        )
+        core.typoIssues = []
+        for combo in ["cmd+q", "cmd+h", "ctrl+return", "cmd+w"] {
+            _ = core.execute(
+                "kiwihub.set_key",
+                args: [.string("left"), .string(combo)]
+            )
+        }
+        #expect(core.appWide.kiwiHubKeys.left == nil)
+        #expect(
+            core.typoIssues?.map(\.kind) == [
+                .kiwiHubKeyTaken(chord: "command+q", key: "left"),
+                .kiwiHubKeyTaken(chord: "command+h", key: "left"),
+            ]
+        )
+        // Outside a load nothing is recorded.
+        core.typoIssues = nil
+        #expect(
+            !core.execute(
+                "kiwihub.set_key",
+                args: [.string("left"), .string("cmd+q")]
+            ).isSuccess
+        )
+        #expect(core.typoIssues == nil)
+    }
+}

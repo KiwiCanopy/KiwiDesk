@@ -26,13 +26,9 @@ extension JumpKey {
         }
     }
 
-    /// The letter `event` types with ⌘ set aside, on the Latin
-    /// layout macOS matches ⌘ chords on where the active one types
-    /// no Latin letter.
+    /// The letter `event` names as a ⌘ chord: read with ⌘ down, so a
+    /// Cyrillic layout answers the Latin letter its menus show.
     static func letter(of event: NSEvent) -> String? {
-        let typed = event.charactersIgnoringModifiers?.lowercased()
-        if let typed, typed.allSatisfy(\.isASCII) { return typed }
-        return event.characters(byApplyingModifiers: .command)?
-            .lowercased()
+        event.characters?.lowercased()
     }
 }

@@ -18667,6 +18667,55 @@ can draw, the latched set within the held one. The footer mirrors
 the panel's split rather than sharing it, so a test holds each hint
 to the press `JumpPanel.key(for:)` reads (`JumpFooterReadingTests`).
 
+
+:::unreleased
+**⌘Q, ⌘H and ⌘W act on the selection and KiwiHub stays open
+(#3951, owner rulings 2026-12-16 and 2026-12-17).** On the Windows
+side and inside a Desktops Space, ⌘Q quits the selected row's app,
+⌘H hides it, or shows a hidden one without going there, and ⌘W
+closes the selected window. They are the keys every Mac user already
+has under the hand from ⌘⇥, and the app switcher answers ⌘Q and ⌘H
+the same way. Fixed keys, with no setting and no Lua or CLI verb:
+they are the Mac's own chords, and a quit is never a pick.
+
+- **They act at once, ⌘ still held from ⌘⇥ included.** This
+  amends #3168's latch for these three alone: a ⌘ held from the
+  opener counts, since letting go of ⌘ to press ⌘Q again is no
+  safety the user asked for, and a guard delay was dropped as one
+  more thing to learn. A held key acts once; repeating would walk
+  down the list quitting.
+- **KiwiHub stays open**, so a second app follows without
+  reopening it. The selection moves to the next row only when its
+  own row goes, and a strip tile left empty hands on to the next
+  tile, then the one before, then All. ⌘W therefore no longer
+  closes KiwiHub on Windows or Desktops; on View and Shortcuts it
+  still does, and Esc closes everywhere. A quitting or hiding front
+  app hands macOS's keyboard to the next app at once (measured
+  within 30 ms on macOS 27.3), so KiwiHub takes it back while a
+  press is under way and no mouse button is down.
+- **KiwiDesk never forces a quit.** An app asking about unsaved
+  work cannot be told from a slow one, so after about two seconds
+  the row says "Hasn't quit yet" (every row of that app) or
+  "Hasn't closed yet" (that window), and the footer says where to
+  answer it; pressed again, it names macOS's own Force Quit, ⌥⌘Esc,
+  or for a window ⌘Q. ↩ stays Jump, which is where the question is.
+- **A refusal is said on the row**, as #2885's picks are: Finder
+  stays open, KiwiDesk quits from the menu bar and cannot be
+  hidden, a hidden app's window and an app with none cannot be
+  closed, a window on a Desktop no screen shows is closed from
+  there, and one without a close button says so after the press.
+  On a strip tile with no row ⌘Q and ⌘H act on the tile's app.
+- **The footer at rest is unchanged.** While ⌘ alone is held, the
+  three join the ⌘ hints in words and every other hint folds to its
+  keycap, so the line fits in every shipped language; a hint lights
+  only where its key would act, and ⌘H reads Show on a hidden app.
+- **The two chords leave the swallow list** (#2246's ⌘Q and ⌘H):
+  on these sides they are the panel's own, so neither can reach
+  KiwiDesk's menu. `kiwihub.set_key` refuses ⌘Q and ⌘H as it
+  refuses ⌘W, and a config that set one gets a Config Issues entry,
+  since its key would otherwise stop working without a word.
+:::
+
 **A query never brings the strip in (#3704, owner ruling
 2026-11-27, amending #3168).** [Trade-off] A strip shown on All by
 a query would answer "which apps hold a match" with its dimmed

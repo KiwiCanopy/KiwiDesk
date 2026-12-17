@@ -164,6 +164,13 @@ public enum KiwiHubKeyRefusal: Equatable, Sendable {
         return digit || commandKeeps.contains(code)
     }
 
+    /// A ⌘ chord on Q or H, which earlier releases accepted until
+    /// KiwiHub took the two for quit and hide (#3951).
+    static func actsOn(_ combo: KeyCombo) -> Bool {
+        combo.modifiers.contains(.command)
+            && [kVK_ANSI_Q, kVK_ANSI_H].contains(Int(combo.keyCode))
+    }
+
     private static let anyModifier: Set<Int> = [
         kVK_Return, kVK_ANSI_KeypadEnter, kVK_Escape, kVK_Tab,
         kVK_UpArrow, kVK_DownArrow, kVK_LeftArrow, kVK_RightArrow,

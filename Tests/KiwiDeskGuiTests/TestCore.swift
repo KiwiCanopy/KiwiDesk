@@ -136,8 +136,7 @@ func makeTestCore(
     // The layout picker's pointer (#762, #2229): live, it would
     // pick the Space under the developer's mouse.
     core.shelves.contextMenus.pointer = { .zero }
-    // New Window and Jump's full-screen raise activate an app (#2939),
-    // and both window actions press another app's AX element (#1518).
+    // New Window and Jump's full-screen raise activate an app (#2939).
     core.openOrFocus.activate = { _ in }
     core.openOrFocus.raiseFullScreen = { _, _, _ in false }
     // Open or Focus's first press asks the app's AX-focused

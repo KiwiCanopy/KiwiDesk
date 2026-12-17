@@ -105,6 +105,7 @@ struct ConfigIssueTextTests {
                 reason: .invalidChord
             ),
             .luaOverridden(setting: "kiwishelf.dim_factor"),
+            .kiwiHubKeyTaken(chord: "command+q", key: "left"),
         ]
     }
 
@@ -113,12 +114,12 @@ struct ConfigIssueTextTests {
         pinEnglish()
         defer { reset() }
         // The fixture count is the causes plus the
-        // sixteen hand-listed entries (`unknownCall` and
+        // seventeen hand-listed entries (`unknownCall` and
         // `retiredCall` twice each). The cause half derives, so
-        // only the hand-listed half is pinned — bump the 16
+        // only the hand-listed half is pinned — bump the 17
         // deliberately when a `Kind` is added, which is the
         // reminder the compiler cannot give.
-        #expect(kinds.count == ProfileBrokenCause.allCases.count + 16)
+        #expect(kinds.count == ProfileBrokenCause.allCases.count + 17)
         var seen: Set<String> = []
         for kind in kinds {
             let text = ConfigIssueText.message(for: kind)
@@ -147,6 +148,10 @@ struct ConfigIssueTextTests {
             // The setting is named by its key (#3615).
             if case .luaOverridden(let setting) = kind {
                 #expect(text.contains(setting))
+            }
+            // The chord drawn and the key named (#3951).
+            if case .kiwiHubKeyTaken(_, let key) = kind {
+                #expect(text.contains("⌘Q") && text.contains(key))
             }
         }
     }
