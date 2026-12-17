@@ -27,6 +27,7 @@ extension JumpPanelView {
                 stripSteps: model.list.snapshot.apps.count > 1,
                 lastAppCombo: model.lastAppCombo,
                 release: model.release,
+                hyperHeld: model.hold.hyperHeld,
                 acts: model.footerActs,
                 notice: model.acts.notice.map(JumpActText.notice)
             ),

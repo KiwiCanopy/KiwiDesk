@@ -12,10 +12,8 @@ extension JumpPanelController {
     /// owner 2026-11-09). Letting go of the keys that opened it
     /// picks (#3964). Esc closes.
     func toggleLastApp() {
-        // A second press can beat the panel's turn to come up.
-        let up = isOpen || presence.arriving
         switch Self.lastAppAction(
-            showing: up ? currentModel?.scope : nil
+            showing: isUp ? currentModel?.scope : nil
         ) {
         case .open:
             show(
@@ -42,14 +40,19 @@ extension JumpPanelController {
         return showing == .windows ? .step : .switchScope
     }
 
-    /// The strip's back key from the live bindings: the last-app
-    /// opener's chord with ⇧ (#3135, owner 2026-11-09).
-    static func backKey(_ core: KiwiCore) -> KeyCombo? {
+    /// The strip's back key: with ⇧, the chord that opened it, else
+    /// the last-app opener's from the live bindings (#3135, owner
+    /// 2026-11-09).
+    static func backKey(
+        _ core: KiwiCore,
+        opener: KeyCombo? = nil
+    ) -> KeyCombo? {
         JumpKey.back(
-            of: ShortcutsOpenBinding.combo(
-                core: core,
-                lua: KiwiHubSide.lastAppLua
-            ),
+            of: opener
+                ?? ShortcutsOpenBinding.combo(
+                    core: core,
+                    lua: KiwiHubSide.lastAppLua
+                ),
             hyperHeld: core.keys.hyperHold.isHeld
         )
     }

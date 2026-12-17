@@ -6,7 +6,7 @@ extension JumpPanelController {
     /// A scope's own shortcut (#2229).
     func toggle(_ scope: JumpScope = .windows) {
         switch Self.toggleAction(
-            showing: isOpen ? currentModel?.scope : nil,
+            showing: isUp ? currentModel?.scope : nil,
             asked: scope
         ) {
         case .open: show(scope)

@@ -37,13 +37,16 @@ final class JumpPanelController: NSObject {
     var reduceMotion: () -> Bool = { ReduceMotion.isOn }
     /// Seam for the modifiers down now, no event asked (#3964).
     var heldFlags: () -> NSEvent.ModifierFlags = { NSEvent.modifierFlags }
-    /// Seam for the wait before a held opening draws (#3964).
-    var afterDrawDelay: (@escaping @MainActor () -> Void) -> Void = {
+    /// Seam for the waits of a held opening (#3964).
+    var after: (TimeInterval, @escaping @MainActor () -> Void) -> Void = {
+        delay,
         work in
-        DispatchQueue.main.asyncAfter(deadline: .now() + drawDelay) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             MainActor.assumeIsolated(work)
         }
     }
+    /// From a show until the panel's own turn to come up.
+    var arriving = false
 
     init(core: KiwiCore) {
         self.core = core
@@ -101,7 +104,8 @@ final class JumpPanelController: NSObject {
         // The chord that opened the panel is still held (#3168).
         model.latchOpener(NSEvent.modifierFlags)
         model.chords = liveChords()
-        model.lastAppCombo = lastAppCombo()
+        model.lastAppCombo = release?.combo ?? lastAppCombo()
+        model.hold.hyperHeld = core.keys.hyperHold.isHeld
         model.settings = core.tiler.settings
         let panel = self.panel ?? makePanel()
         self.panel = panel
@@ -128,6 +132,7 @@ final class JumpPanelController: NSObject {
         panel.makeFirstResponder(nil)
         // A close's unseen hold may still be under way (#3209).
         panel.alphaValue = 1
+        panel.ignoresMouseEvents = false
         panel.contentView = hosting
         panel.setContentSize(hosting.fittingSize)
         if screen != nil {
@@ -145,10 +150,11 @@ final class JumpPanelController: NSObject {
         let rows = snapshot.entries.count
         jumpLog.log("KiwiDesk: jump show; \(rows, privacy: .public) rows")
         jumpLog.log("KiwiDesk: jump front \(front, privacy: .public)")
-        presence.arriving = true
+        arriving = true
         handBack.present(panel) { [weak self, presence] in
-            presence.arriving = false
-            return self?.presence === presence && !presence.leaving
+            guard let self, self.presence === presence else { return false }
+            arriving = false
+            return !presence.leaving
         }
     }
 
@@ -195,18 +201,13 @@ final class JumpPanelController: NSObject {
         }
     }
 
-    /// Whether a pick arms the own-window handoff distrust: never
-    /// for our own window, whose focus report the distrust eats.
-    static func distrustsHandoff(pick pid: pid_t, own: pid_t) -> Bool {
-        pid != own
-    }
-
     /// The one close; false where there is nothing to close. A
     /// close already fading refuses the resign-key it fires, and a
     /// panel already hidden has no blip to distrust.
     @discardableResult
     func dismiss(distrusting: Bool) -> Bool {
-        guard panel?.isVisible != false, !presence.leaving else {
+        guard arriving || panel?.isVisible != false, !presence.leaving
+        else {
             return false
         }
         let hold = PanelPresence.clickHoldNow(on: panel)
@@ -260,7 +261,9 @@ final class JumpPanelController: NSObject {
         panel.delegate = self
         panel.keys = { [core] in core.appWide.kiwiHubKeys }
         // Back follows the opener's live chord, never a fixed one.
-        panel.back = { [core] in Self.backKey(core) }
+        panel.back = { [weak self, core] in
+            Self.backKey(core, opener: self?.currentModel?.lastAppCombo)
+        }
         panel.onCancel = { [weak self] in
             self?.close()
         }
@@ -272,11 +275,7 @@ final class JumpPanelController: NSObject {
         panel.onKey = { [weak model] in
             model?.handle($0, repeated: $1)
         }
-        panel.onModifiers = { [weak self, weak model] in
-            model?.noteModifiers($0)
-            self?.checkRelease($0)
-        }
-        panel.onMouseDown = { [weak model] in model?.stayOpen() }
+        wireRelease(model, panel)
         panel.pickModifiers = { [weak model] in
             model?.pickModifiers($0) ?? $0
         }

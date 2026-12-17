@@ -51,12 +51,11 @@ extension JumpModel {
     /// Shows and swells the refused row's reason, the panel kept
     /// open (Ruling 4, 7).
     func refuse(_ index: Int, spoken: String) {
-        stayOpen()
         refusedRow = index
         // A key acts on the selection while the pointer may lift
         // another row: the refused row says why until let go.
         revealedRow = index
-        onRefuse(spoken)
+        noteRefusal(spoken)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             [weak self] in
             if self?.refusedRow == index { self?.refusedRow = nil }

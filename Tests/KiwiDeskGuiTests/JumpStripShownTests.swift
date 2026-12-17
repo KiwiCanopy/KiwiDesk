@@ -261,7 +261,11 @@ struct JumpStripShownTests {
                     + ".async{self?.refit(animated:true)}}"
             )
         )
-        #expect(controller.contains("model.lastAppCombo=lastAppCombo()"))
+        #expect(
+            controller.contains(
+                "model.lastAppCombo=release?.combo??lastAppCombo()"
+            )
+        )
         #expect(
             try squash("JumpPanelController+Shortcuts.swift")
                 .contains("model.lastAppCombo=lastAppCombo()")

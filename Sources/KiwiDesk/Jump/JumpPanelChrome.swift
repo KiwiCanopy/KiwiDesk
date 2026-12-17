@@ -49,6 +49,8 @@ struct JumpFooter: View {
     /// The keys whose letting go picks, which the first hint then
     /// names in ↩'s place (#3964).
     var release: JumpRelease?
+    /// Whether Hyper is held, so its chords are the bare keys.
+    var hyperHeld = false
     /// Whether the Desktops overview draws ⌃↩'s hint as its keycap
     /// where the line runs short (#3769).
     var followFolded = false
@@ -175,7 +177,7 @@ extension JumpFooter {
     /// What Tab does under `held`, ⌃ counted: step a side, forward
     /// or back, or nothing (nil), as the panel itself reads it.
     func tabStep(_ held: NSEvent.ModifierFlags) -> Bool? {
-        if tabIsOpener { return nil }
+        if tabIsOpener(held) { return nil }
         let key = JumpKey.of(
             keyCode: JumpKey.tab,
             modifiers: held,

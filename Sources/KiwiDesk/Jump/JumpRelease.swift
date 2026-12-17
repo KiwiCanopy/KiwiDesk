@@ -4,14 +4,16 @@ import KiwiDeskCore
 /// The modifiers the last-app shortcut was pressed with, which pick
 /// once all of them are let go (#3964).
 struct JumpRelease: Equatable {
+    /// The shortcut as it was pressed.
+    let combo: KeyCombo
     /// ⌃⌥⇧⌘ of the shortcut, as a key event names them.
     let keys: NSEvent.ModifierFlags
-    /// Whether the shortcut holds KiwiDesk's own Hyper, which no
-    /// event flag spells (#1870).
-    let hyper: Bool
-    private let modifiers: HotkeyModifiers
-    /// The same keys as the footer draws them.
-    @MainActor var glyphs: String { ChordGlyphs.modifiers(modifiers) }
+    /// Whether the shortcut waits for KiwiDesk's own Hyper, which no
+    /// event flag spells (#1870): until the key is let go, not until
+    /// its hold ends.
+    private(set) var hyper: Bool
+    /// All of them have been let go; the pick lands a beat later.
+    var letGo = false
 
     /// nil where nothing stays held: a bare key, a modifier tap, or
     /// no chord at all.
@@ -19,34 +21,81 @@ struct JumpRelease: Equatable {
         guard let combo, !combo.isTap else { return nil }
         let modifiers = combo.modifiers.unsided
         guard !modifiers.isEmpty else { return nil }
+        self.combo = combo
         keys = NSEvent.ModifierFlags(
             rawValue: UInt(modifiers.eventFlags.rawValue)
         )
         hyper = modifiers.contains(.hyper)
-        self.modifiers = modifiers
+    }
+
+    /// The same keys as the footer draws them.
+    @MainActor var glyphs: String {
+        ChordGlyphs.modifiers(combo.modifiers.unsided)
     }
 
     /// Whether any of them is still down. A ⇧ added to step back is
     /// none of them.
-    func isHeld(_ flags: NSEvent.ModifierFlags, hyperHeld: Bool) -> Bool {
-        !flags.isDisjoint(with: keys) || (hyper && hyperHeld)
+    func isHeld(_ flags: NSEvent.ModifierFlags) -> Bool {
+        hyper || !flags.isDisjoint(with: keys)
     }
+
+    mutating func hyperLetGo() { hyper = false }
+}
+
+/// What KiwiHub knows of the keys held since it opened (#3964).
+struct JumpHold: Equatable {
+    /// The keys that pick as they are let go; nil: stays open.
+    var release: JumpRelease?
+    /// Whether Hyper's own keys answer now, which the footer reads.
+    var hyperHeld = false
 }
 
 extension JumpModel {
-    /// Letting go of the last of the shortcut's keys does what ↩ does,
-    /// whatever else is held; with nothing selected KiwiHub closes.
-    func noteRelease(_ flags: NSEvent.ModifierFlags, hyperHeld: Bool) {
-        guard !leaving, let release,
-            !release.isHeld(flags, hyperHeld: hyperHeld)
-        else { return }
+    var release: JumpRelease? {
+        get { hold.release }
+        set { if hold.release != newValue { hold.release = newValue } }
+    }
+
+    /// Whether `flags` let go of the last of the shortcut's keys: true
+    /// once, and `landRelease` then picks.
+    func noteRelease(_ flags: NSEvent.ModifierFlags) -> Bool {
+        guard !leaving, let release, !release.letGo,
+            !release.isHeld(flags)
+        else { return false }
+        self.release?.letGo = true
+        return true
+    }
+
+    /// Does what ↩ does, whatever else is held; with nothing selected
+    /// KiwiHub closes. A step that kept it open meanwhile wins.
+    func landRelease() {
+        guard !leaving, release?.letGo == true else { return }
         stayOpen()
         guard let index = list.selection else { return onClose() }
         pick(index, .jump)
     }
 
     /// From here on letting go does nothing and ↩ picks.
-    func stayOpen() {
-        if release != nil { release = nil }
+    func stayOpen() { release = nil }
+
+    /// Says a refusal. The panel stays for the user to read it.
+    func noteRefusal(_ spoken: String) {
+        stayOpen()
+        onRefuse(spoken)
+    }
+}
+
+extension JumpKey {
+    /// Whether the key does something a let-go would undo or overtake,
+    /// KiwiHub left open. Moving the selection is not that; a side
+    /// switch and a refusal say so at their own doors.
+    var keepsOpen: Bool {
+        switch self {
+        case .act, .keep, .openSpace, .leaveSpace, .pickUp: true
+        case .step, .page, .side, .pick, .swapHere, .quick, .quickSwap,
+            .dead, .escape, .stepScope, .settings, .swallow, .newWindow,
+            .follow:
+            false
+        }
     }
 }

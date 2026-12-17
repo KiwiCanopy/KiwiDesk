@@ -128,8 +128,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         core.uiBridge.onKiwihubShowLastApp = { [weak jumpPanel] in
             jumpPanel?.toggleLastApp()
         }
-        core.keys.onHyperLetGo = { [weak jumpPanel] in
-            jumpPanel?.checkRelease()
+        core.keys.onHyper = { [weak jumpPanel] in
+            jumpPanel?.noteHyper($0)
         }
         // The overview's ⌃↩, taken ahead of macOS (#3761).
         core.keys.onKiwiHubFollow = { [weak jumpPanel] in

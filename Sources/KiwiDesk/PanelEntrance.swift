@@ -19,8 +19,6 @@ final class PanelPresence: ObservableObject {
     /// False while the panel has the keys and is not drawn yet
     /// (#3964).
     @Published private(set) var drawn = true
-    /// From the show until the panel's own turn to come up.
-    var arriving = false
 
     /// How long the fade out takes.
     static let leaveDuration: TimeInterval = 0.15
@@ -35,10 +33,12 @@ final class PanelPresence: ObservableObject {
         PanelScale.grow(view)
     }
 
-    /// Leaves `panel` unseen until `draw`, its entrance waiting.
+    /// Leaves `panel` unseen until `draw`, its entrance waiting; a
+    /// click meant for what shows through it goes there.
     func holdUndrawn(_ panel: NSWindow) {
         drawn = false
         panel.alphaValue = Self.holdAlpha
+        panel.ignoresMouseEvents = true
     }
 
     /// Draws a held panel, entrance and all, unless it is leaving.
@@ -47,6 +47,7 @@ final class PanelPresence: ObservableObject {
         drawn = true
         if let view = panel.contentView { enter(view) }
         panel.alphaValue = 1
+        panel.ignoresMouseEvents = false
     }
 
     /// Starts the fade, then orders `panel` out once it lands — at

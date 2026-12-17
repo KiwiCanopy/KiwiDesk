@@ -291,8 +291,8 @@ struct JumpStaleModifierTests {
         let panel = try squash("JumpPanel.swift")
         // Both key doors read through the one reader.
         #expect(
-            panel.components(separatedBy: "letkey=key(for:event)").count
-                == 3
+            panel.contains("if!composing,letkey=key(for:event){")
+                && panel.contains("letkey=composing?nil:key(for:event)")
         )
     }
 }

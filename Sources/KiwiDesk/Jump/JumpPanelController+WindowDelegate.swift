@@ -22,4 +22,10 @@ extension JumpPanelController: NSWindowDelegate {
         jumpLog.log("KiwiDesk: jump resign key; open \(self.isOpen)")
         close()
     }
+
+    /// Whether a pick arms the own-window handoff distrust: never
+    /// for our own window, whose focus report the distrust eats.
+    static func distrustsHandoff(pick pid: pid_t, own: pid_t) -> Bool {
+        pid != own
+    }
 }

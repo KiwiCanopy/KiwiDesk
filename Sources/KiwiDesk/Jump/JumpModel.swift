@@ -154,8 +154,8 @@ final class JumpModel: ObservableObject {
     /// ⌘Q, ⌘H and ⌘W (#3951), and the controller's side of them.
     @Published var acts = JumpActs()
     var actDoors = JumpActDoors()
-    /// The keys that pick as they are let go; nil: stays open (#3964).
-    @Published var release: JumpRelease?
+    /// What letting go does, and whether Hyper is down (#3964).
+    @Published var hold = JumpHold()
     /// The row whose refused press swells its reason, for a beat.
     @Published var refusedRow: Int?
     /// The row a refused press showed its reason on, until the

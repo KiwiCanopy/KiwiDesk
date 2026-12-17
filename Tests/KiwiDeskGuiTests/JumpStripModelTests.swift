@@ -143,7 +143,10 @@ struct JumpStripModelTests {
         // match (`JumpStaleModifierTests` ▸ `wiring` counts the doors).
         #expect(
             try squash("JumpPanelController.swift")
-                .contains("panel.back={[core]inSelf.backKey(core)}")
+                .contains(
+                    "panel.back={[weakself,core]inSelf.backKey(core,"
+                        + "opener:self?.currentModel?.lastAppCombo)}"
+                )
         )
         #expect(
             try squash("JumpPanel.swift")
