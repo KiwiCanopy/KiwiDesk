@@ -100,4 +100,27 @@ struct LookWallpaperImportTests {
         #expect(core.wallpaperLibrary.has(name))
         #expect(!core.wallpaperLibrary.has(wrong))
     }
+
+    /// The highest number says how many screens the pictures are for
+    /// (#3954).
+    @Test("an import missing its last picture keeps that number")
+    func importKeepsTheLastNumber() throws {
+        let core = makeTestCore()
+        let bytes = WallpaperLibraryTests.png()
+        let name = WallpaperLibrary.name(of: bytes, extension: "png")
+        let lost = String(repeating: "c", count: 64) + ".png"
+        let look = ShelfLook(
+            name: "Dusk",
+            style: [:],
+            colors: [:],
+            wallpaper: .perScreen([1: name, 3: lost])
+        )
+        let file = LookExport(look: look, wallpapers: [name: bytes])
+        let url =
+            testTemporaryDirectory
+            .appendingPathComponent(UUID().uuidString + ".json")
+        try JSONEncoder().encode(file).write(to: url)
+        let imported = try core.importLook(from: url, fallbackName: "X")
+        #expect(imported.wallpaper == .perScreen([1: name, 3: name]))
+    }
 }

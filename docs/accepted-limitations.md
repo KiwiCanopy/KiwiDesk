@@ -249,6 +249,18 @@ Which screens took the drawing is remembered until KiwiDesk quits, so
 a screen first connected again after a relaunch gets the drawing back
 even where you had changed its wallpaper by hand
 ([#3925](https://github.com/KiwiCanopy/KiwiDesk/issues/3925)).
+
+Where a look holds a picture per screen and you connect more or fewer
+screens than it was made for, each screen is found by its name and
+resolution in a saved setup of that size. Two screens of one model
+cannot be told apart that way: with only one of them connected, either
+gets the same picture. Where two profiles number the same screens
+differently, the profile in use decides, so a screen's picture can
+change with the profile. Where the screens had other numbers than the
+saved ones when you chose Use Current Wallpaper, because you renumbered
+them without saving or KiwiDesk reordered them to fit a split, a screen
+can get another one's picture until you use it again
+([#3954](https://github.com/KiwiCanopy/KiwiDesk/issues/3954)).
 :::
 
 Two screens of one model that macOS left unnumbered share a

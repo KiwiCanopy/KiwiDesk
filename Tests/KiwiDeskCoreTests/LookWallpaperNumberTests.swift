@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import Testing
@@ -45,7 +46,7 @@ struct LookWallpaperNumberTests {
         }
 
         /// Connects exactly the named monitors, left to right.
-        func connect(_ names: [String]) {
+        func connect(_ names: [String], firstID: DisplayID? = nil) {
             for display in core.state.workspaces.allDisplays {
                 core.state.workspaces.removeDisplay(display.id)
             }
@@ -53,7 +54,8 @@ struct LookWallpaperNumberTests {
             for (index, name) in names.enumerated() {
                 core.state.workspaces.upsertDisplay(
                     Display(
-                        id: DisplayID(UInt32(index + 1)),
+                        id: index == 0 && firstID != nil
+                            ? firstID! : DisplayID(UInt32(index + 1)),
                         name: name,
                         frame: CGRect(
                             x: CGFloat(index) * 1440,
@@ -156,5 +158,63 @@ struct LookWallpaperNumberTests {
         desk.core.tiler.settings.lookWallpaper = nil
         try desk.core.loadProfile(named: "Work")
         #expect(desk.worn == [2])
+    }
+
+    @Test("the live profile's setup is asked first")
+    func liveProfileFirst() throws {
+        let desk = try Desk()
+        try desk.save("Early", "B", "A", "C")
+        try desk.save("Work", "A", "B", "C")
+        desk.connect(["A", "B", "C"])
+        try desk.core.loadProfile(named: "Work")
+        #expect(desk.wear("B") == [2])
+    }
+
+    @Test("the setup holding the most of the screens is asked first")
+    func mostSharedFirst() throws {
+        let desk = try Desk()
+        try desk.save("Early", "B", "X", "Y")
+        try desk.save("Work", "A", "B", "C")
+        #expect(desk.wear("B", "C") == [2, 3])
+    }
+
+    @Test(
+        "the look picker's preview shows what a wear sets",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func previewAgrees() throws {
+        let screen = try #require(ScreenList.all.first)
+        let desk = try Desk()
+        try desk.save("Work", "A", "B", "C")
+        desk.connect(["B"], firstID: try #require(screen.kiwiDisplayID))
+        #expect(
+            desk.core.wallpaperName(desk.wallpaper, on: screen)
+                == desk.pictures[1]
+        )
+    }
+
+    @Test("a screen showing a full-screen app keeps its own picture")
+    func fullScreenKeepsItsOwn() async throws {
+        let desk = try Desk()
+        try desk.save("Work", "A", "B", "C")
+        desk.connect(["B"])
+        desk.core.desktopMemory.readDisplayUUID = { _ in "S" }
+        desk.core.desktopMemory.liveSpaceIsUser = { _ in false }
+        let read = await desk.core.readCurrentWallpaper(
+            keeping: desk.wallpaper,
+            for: "Dusk"
+        )
+        #expect(read.outcomes == [1: .fullScreenSpace])
+        #expect(read.wallpaper == .all(desk.pictures[1]))
+    }
+
+    @Test("a dropped last picture keeps its number")
+    func lastNumberIsKept() {
+        #expect(
+            LookWallpaper.filled([1: "a", 2: "b"], upTo: 3)
+                == [1: "a", 2: "b", 3: "a"]
+        )
+        #expect(LookWallpaper.filled([2: "b"], upTo: 2) == [2: "b"])
+        #expect(LookWallpaper.filled([:], upTo: 3).isEmpty)
     }
 }

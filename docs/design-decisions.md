@@ -13028,10 +13028,12 @@ knows gets the lowest-numbered picture. Where no setup of that size
 knows any connected screen, the live numbers decide. The highest
 number says how many screens the pictures are for, so Use Current
 Wallpaper gives the last screen an entry even where its picture could
-not be read. Storing by a monitor's fingerprint was refused: it changes
-with the resolution, is the same for two monitors of one name, means
-nothing on another Mac, and would put monitor names into a shared look
-file.
+not be read. A look stored before that rule with its last picture
+missing reads as made for fewer screens, which nothing can tell from a
+real one, so it needs Use Current Wallpaper once more. Storing by a
+monitor's fingerprint was refused: it changes with the resolution, is
+the same for two monitors of one name and resolution, means nothing on
+another Mac, and would put monitor names into a shared look file.
 
 **A picture for a shipped look goes onto a copy** (#3925). A shipped
 look never changes, so Choose Wallpaper…, Use Current Wallpaper and a

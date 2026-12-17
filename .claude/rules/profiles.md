@@ -1170,9 +1170,10 @@ The obligations below bind this directory:
   a mirror.** `DesktopMemory.installing` is set by the two apply
   doors alone, once their switch verdict is in, cleared on their
   exit, and read in `KiwiCore+SessionRatioWrite.swift` alone
-  (`sizingOwner(of:)` and the drop's switch check), so the apply's own
-  pass draws the incoming arrangement's session sizes while the
-  name still moves last (#2921, `SessionRatioSeamTests` ▸
+  (`incomingArrangement` and the drop's switch check), so the apply's
+  own pass draws the incoming arrangement's session sizes, and looks
+  its wallpapers up in the incoming profile (#3954), while the name
+  still moves last (#2921, `SessionRatioSeamTests` ▸
   `installingScopeHasItsHomes`). A new apply door that installs an
   arrangement sets it; a new reader is a ruling here.
 - **Move the name only where the Spaces move with it.** The two
@@ -1415,9 +1416,13 @@ picture (`LookDrawingConnectTests`). The mark stores a shipped
 look's name, so renaming a shipped look owes a `ConfigMigration`
 step reaching it in every home of the wallpaper, or its copies stop
 drawing in silence. Read a screen's picture through
-`KiwiCore.wallpaperName(_:on:)`, never a drawing's map by number,
-whose keys are slots; a Settings tile alone shows entry 1, as a
-thumbnail that says nothing about a screen. A
+`KiwiCore.wallpaperName(_:on:)`, and hand its `DisplayID` form an
+`asWorn(_:)` value, never the stored one: a drawing's keys are
+slots, and a user's pictures are numbered for the screen count they
+were stored at (#3954, `LookWallpaperNumberTests`). That count is the
+highest number held, so a writer that may drop the last entry keeps it
+through `LookWallpaper.filled(_:upTo:)`. A Settings tile alone shows
+entry 1, as a thumbnail that says nothing about a screen. A
 user's pick goes through `ShelfLook.pick`, never `apply` beside
 it, or the credit Share and Save read goes stale
 (`LookOriginTests`, `LookOriginSaveTests`); a new pick door is

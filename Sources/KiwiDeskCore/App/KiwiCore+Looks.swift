@@ -154,7 +154,11 @@ extension KiwiCore {
             return renamed[name].map(LookWallpaper.all)
         case .perScreen(let map):
             let kept = map.compactMapValues { renamed[$0] }
-            return kept.isEmpty ? nil : .perScreen(kept)
+            return kept.isEmpty
+                ? nil
+                : .perScreen(
+                    LookWallpaper.filled(kept, upTo: map.keys.max())
+                )
         case .drawn(let look, let map):
             let kept = map.compactMapValues { renamed[$0] }
             return kept.isEmpty ? nil : .drawn(look: look, kept)
