@@ -110,7 +110,7 @@ struct PanelHandBackTests {
     func panelsPresentThroughTheDoor() throws {
         let root = SourceScan.repoRoot(from: #filePath)
         for path in [
-            "Sources/KiwiDesk/Jump/JumpPanelController.swift",
+            "Sources/KiwiDesk/Jump/JumpPanelController+Release.swift",
             "Sources/KiwiDesk/LookPicker/LookPickerController.swift",
         ] {
             let raw = try String(
@@ -123,6 +123,17 @@ struct PanelHandBackTests {
             #expect(!source.contains(".activate("), "\(path)")
             #expect(!source.contains("makeKeyAndOrderFront"), "\(path)")
         }
+        let show = SourceScan.stripComments(
+            try String(
+                contentsOf: root.appendingPathComponent(
+                    "Sources/KiwiDesk/Jump/JumpPanelController.swift"
+                ),
+                encoding: .utf8
+            )
+        )
+        #expect(show.contains("arrive(panel, model, presence)"))
+        #expect(!show.contains(".activate("))
+        #expect(!show.contains("makeKeyAndOrderFront"))
     }
 }
 

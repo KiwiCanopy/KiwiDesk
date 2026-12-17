@@ -153,12 +153,7 @@ final class JumpPanelController: NSObject {
         let rows = snapshot.entries.count
         jumpLog.log("KiwiDesk: jump show; \(rows, privacy: .public) rows")
         jumpLog.log("KiwiDesk: jump front \(front, privacy: .public)")
-        arriving = true
-        handBack.present(panel) { [weak self, presence] in
-            guard let self, self.presence === presence else { return false }
-            arriving = false
-            return !presence.leaving
-        }
+        arrive(panel, model, presence)
     }
 
     /// Repaints the shown panel on a settings change by any door,

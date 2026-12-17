@@ -57,7 +57,8 @@ struct JumpRelease: Equatable {
 
 /// What KiwiHub knows of the keys held since it opened (#3964).
 struct JumpHold: Equatable {
-    /// The chord that opened it, kept after `release` is gone.
+    /// The chord that opened it, kept after `release` is gone; nil
+    /// for a modifier tap, which has no back form.
     private(set) var pressed: KeyCombo?
     /// The keys that pick as they are let go; nil: stays open.
     var release: JumpRelease?
@@ -65,7 +66,7 @@ struct JumpHold: Equatable {
     var hyperHeld = false
 
     init(pressed: KeyCombo? = nil, hyperHeld: Bool = false) {
-        self.pressed = pressed
+        self.pressed = pressed?.isTap == true ? nil : pressed
         self.hyperHeld = hyperHeld
     }
 }
