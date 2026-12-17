@@ -15,24 +15,19 @@ struct LookPickerGroundTests {
         menuBar: 10
     )
 
-    /// Whether macOS draws 16 bits here, asked without the code under
-    /// test, so a drawing that fails reds rather than skips.
-    private static func drawsWide() -> Bool {
-        guard #available(macOS 26, *) else { return false }
-        let renderer = ImageRenderer(
-            content: Color.red.frame(width: 8, height: 8)
-        )
-        renderer.allowedDynamicRange = .constrainedHigh
-        return renderer.cgImage?.bitsPerComponent == 16
+    /// From macOS 26 the picture must come, whatever the screen: a
+    /// drawing that fails reds here rather than skips.
+    private nonisolated static var drawsWide: Bool {
+        if #available(macOS 26, *) { true } else { false }
     }
 
     static let shipped = LookCatalog.bundled(
         sizes: [CGSize(width: 1512, height: 982)]
     )
 
-    private static func drawn(_ look: ShelfLook) async -> CGImage? {
+    private static func drawn(_ entry: LookPickerEntry) async -> CGImage? {
         await LookPickerGroundDrawing.draw(
-            LookPickerEntry(look: look, kind: .bundled),
+            entry,
             over: TilingSettings(),
             in: geometry,
             scale: 2
@@ -44,14 +39,19 @@ struct LookPickerGroundTests {
     /// quarter to a half of them do; dithered, a few at the lines,
     /// which two renderers soften differently.
     @Test(
-        "every shipped look's backdrop keeps the steps between levels",
-        .enabled { await MainActor.run { drawsWide() } }
+        "every look's backdrop keeps the steps between levels",
+        .enabled(if: drawsWide)
     )
     func backdropsAreSmooth() async throws {
-        for look in Self.shipped {
+        // A saved look has no pattern: its plain colours and the light.
+        let entries =
+            Self.shipped.map { LookPickerEntry(look: $0, kind: .bundled) }
+            + [LookPickerEntry(look: Self.shipped[0], kind: .saved)]
+        for entry in entries {
+            let name = entry.id
             let renderer = ImageRenderer(
                 content: LookPickerBackdropLayer(
-                    entry: LookPickerEntry(look: look, kind: .bundled),
+                    entry: entry,
                     settings: TilingSettings(),
                     stage: .wallpaper,
                     geometry: Self.geometry
@@ -71,13 +71,13 @@ struct LookPickerGroundTests {
                 truth.scaleBy(x: 2, y: 2)
                 draw(truth)
             }
-            let smooth = try #require(await Self.drawn(look))
+            let smooth = try #require(await Self.drawn(entry))
             let live = try #require(renderer.cgImage)
             #expect(smooth.width == 864 && smooth.height == 560)
             let off = try Self.off(smooth, from: truth)
             let before = try Self.off(live, from: truth)
-            #expect(off < 0.12, "\(look.name): \(off)")
-            #expect(off < before * 0.7, "\(look.name): \(off) of \(before)")
+            #expect(off < 0.12, "\(name): \(off)")
+            #expect(off < before * 0.7, "\(name): \(off) of \(before)")
         }
     }
 

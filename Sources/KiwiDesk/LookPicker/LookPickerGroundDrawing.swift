@@ -35,6 +35,8 @@ enum LookPickerGroundDrawing {
         renderer.isOpaque = true
         // The one way to 16 bits that blends as the screen does: the
         // linear colour modes blend in linear light, other colours.
+        // One opaque speck of a named colour (`Color.red`, `.primary`;
+        // not black or white) turns the whole drawing to 8 bits.
         renderer.allowedDynamicRange = .constrainedHigh
         guard let wide = renderer.cgImage else { return nil }
         return await Task.detached(priority: .userInitiated) {

@@ -39,7 +39,6 @@ final class LookPickerGrounds: ObservableObject {
     /// What is still to draw, in order; a step or a repaint replaces it.
     private var wanted:
         [(key: Key, entry: LookPickerEntry, settings: TilingSettings)] = []
-    private var drawing: Key?
     /// The pictures that may stay; one finished past its use is dropped.
     private var kept: [Key] = []
     /// The drawing loop. Only a test may read it from outside, to await
@@ -97,7 +96,7 @@ final class LookPickerGrounds: ObservableObject {
         if ready.contains(where: { !kept.contains($0.key) }) {
             ready.removeAll { !kept.contains($0.key) }
         }
-        wanted = near.filter { $0.0 != drawing }
+        wanted = near
         guard work == nil, !wanted.isEmpty else { return }
         work = Task { [weak self] in
             var settled = 0
@@ -123,19 +122,17 @@ final class LookPickerGrounds: ObservableObject {
     private func next()
         -> (key: Key, entry: LookPickerEntry, settings: TilingSettings)?
     {
-        // Two cards may share one paint, drawn by now.
+        // Drawn by now: in flight as it was asked for, or another
+        // card's of the same paint.
         wanted.removeAll { next in ready.contains { $0.key == next.key } }
         guard !wanted.isEmpty else {
             work = nil
             return nil
         }
-        let next = wanted.removeFirst()
-        drawing = next.key
-        return next
+        return wanted.removeFirst()
     }
 
     private func finish(_ key: Key, _ image: CGImage?) {
-        drawing = nil
         guard let image, kept.contains(key) else { return }
         ready.append((key, image))
     }
