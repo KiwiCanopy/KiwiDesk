@@ -24048,9 +24048,19 @@ saying instead: "Solid dark bottom bar, rise and
 shine" and "Thin and flat, easy on the eye". A locale takes its own
 saying, never a word-for-word one.
 
+- **A stored name crosses** (`LookNamesMigrationTests`): a drawn
+  wallpaper's look, a binding whose Lua is exactly `look.apply("…")`,
+  and a saved look already holding a new name, which takes the next
+  free one. `init.lua` and longer scripts stay the user's, and the old
+  names answer there as unknown looks.
 - **Kiwi 11's bar is solid**, as its reference's is, while its palette
   Slate stays translucent: an authored look may set a few colours
   over its palette's (`AuthoredLook.ownColors`).
+- **Whoever wore Taskbar unchanged, in every colour and styling
+  value, gets the solid bar with the update**, and so does a saved look
+  that copies it exactly (`SolidTaskbarMigrationTests`). A deliberate
+  Taskbar and one nobody looked at store the same, so both move; any
+  bar the user touched stays.
 :::
 
 A look has one description, shared by the Settings card and the

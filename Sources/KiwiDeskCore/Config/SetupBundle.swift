@@ -145,7 +145,9 @@ public struct SetupBundle: Codable, Sendable, Equatable {
     /// plan's crossing owes (#3805).
     /// 62 = a bundle's `[Profile]` has what that crossing owed
     /// crossed in its pins and carries no debt (#3810).
-    public static let currentFormat = 62
+    /// 63 = two bundled looks have new names and Taskbar's bar is
+    /// solid (#3927), in a bundle's `config`, `[Profile]` and looks.
+    public static let currentFormat = 63
 
     public let format: Int
 

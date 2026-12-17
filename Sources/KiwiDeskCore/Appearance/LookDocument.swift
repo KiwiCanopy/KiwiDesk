@@ -12,8 +12,10 @@ struct LookDocument: Codable {
     /// since a 0 reveal or expand duration is its toggle off (#3236),
     /// 5 since a look carries no animation length (#3237), 6 since
     /// a look wearing a bundled palette with an Automatic handle
-    /// takes that palette's handle colour (#3409).
-    static let currentFormat = 6
+    /// takes that palette's handle colour (#3409), 7 since two
+    /// bundled looks have new names and Taskbar's bar is solid
+    /// (#3927).
+    static let currentFormat = 7
 
     static var encoder: JSONEncoder {
         let encoder = JSONEncoder()
