@@ -1351,7 +1351,7 @@ editing here:
     profile's resolution, and after a restart's restore (#2612,
     `PocketAppTests`, `PocketAppKeyTests`). "Focused last" among
     out windows is `focusRecencyRank`, stamped at an honored focus
-    alone, never a pocket record of its own. Marking is the one
+    and at a new window's focused arrival (#3971), never a pocket record of its own. Marking is the one
     placement at the float size, and a window already floating
     skips it (`PocketWindowTests` ▸ `floatKeepsItsFrame`,
     `fallbackKeepsAFloatsFrame`); a take-out restores the frame

@@ -104,8 +104,7 @@ extension KiwiCore {
         case .windowFocused(let id):
             handleWindowFocused(id, effects: effects)
         case .windowCreated(let window):
-            // A brand-new window supersedes a pending follow
-            // of a hidden window (see above).
+            // A new window supersedes a hidden one's pending follow.
             deferred.cancel(.focusFollow)
             newlyCreatedWindow = window.id
             // A flapped window's parked size bounds come back
@@ -125,6 +124,7 @@ extension KiwiCore {
                 assertionFailure("an arrival's provenance is read first")
                 break
             }
+            stampArrivalFocus(window.id, effects: effects)
             // The Pocket key's window, ahead of its event (#2612).
             if pocketClaim == .claimed(window.id) {
                 takePocketClaim(window.id, retiling: false)

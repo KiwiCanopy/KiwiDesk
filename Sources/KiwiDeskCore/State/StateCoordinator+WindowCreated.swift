@@ -220,6 +220,8 @@ extension StateCoordinator {
             // The focus it took is its restore's ask (#3024).
             if target == workspaces.activeSpace {
                 effects.focusBefore = workspaces[target]?.focused
+                effects.arrivedFocused =
+                    !effects.hadRememberedSpace && focus == .foreground
             }
             workspaces.focus(window.id, in: target)
         }

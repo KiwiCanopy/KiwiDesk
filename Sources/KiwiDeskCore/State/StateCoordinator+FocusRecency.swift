@@ -17,8 +17,9 @@ extension StateCoordinator {
         let tick: UInt64
     }
 
-    /// The window stamps are written by `rememberHonoredFocus`
-    /// alone, the app stamps by the activation report; a close
+    /// The window stamps are written by `rememberHonoredFocus` and,
+    /// for a new window that arrives focused, `stampArrivalFocus`
+    /// (#3971); the app stamps by the activation report. A close
     /// ends a window's, the app's exit both.
     mutating func forgetRecency(of pid: pid_t) {
         focusRecency = focusRecency.filter { $0.value.pid != pid }

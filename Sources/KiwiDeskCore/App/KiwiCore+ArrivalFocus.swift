@@ -18,4 +18,16 @@ extension KiwiCore {
             || eventLoop.reportsFromActiveApp(window.pid)
             ? .foreground : .background
     }
+
+    /// Stamps a new window that took the focus as it arrived (#3971):
+    /// a launched app reports its first window's focus before KiwiDesk
+    /// observes it, and no later report comes. Never for the boot
+    /// scan or a Desktop switch's batch, which find windows the user
+    /// did not just open.
+    func stampArrivalFocus(_ arrived: WindowID, effects: AppliedEffects) {
+        guard effects.arrivedFocused, boot.reachedReady,
+            !eventLoop.switchReads.applying
+        else { return }
+        state.stampFocusRecency(arrived)
+    }
 }
