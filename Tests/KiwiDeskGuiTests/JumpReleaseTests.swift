@@ -96,7 +96,7 @@ struct JumpReleaseTests {
         let rig = Rig("hyper+tab")
         rig.letGo([])
         #expect(rig.picks.isEmpty)
-        rig.model.release?.hyperLetGo()
+        rig.model.release?.noteHyper(down: false)
         rig.letGo([])
         #expect(rig.picks.count == 1)
     }

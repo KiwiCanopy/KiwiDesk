@@ -20,7 +20,9 @@ extension JumpPanelController {
             self?.checkRelease($0)
         }
         panel.onMouseDown = { [weak model] in model?.stayOpen() }
-        panel.settling = { [weak model] in model?.release?.letGo == true }
+        panel.isLate = { [weak model] in
+            model?.release?.isLate($0, isKey: $1) == true
+        }
     }
 
     /// Keeps `panel` unseen, then draws it where nothing was picked.
@@ -52,10 +54,10 @@ extension JumpPanelController {
     /// up may be the let-go. One before the panel is up is kept for
     /// the check that follows.
     func noteHyper(_ phase: HyperPhase) {
-        guard let model = currentModel else { return }
+        guard isUp, let model = currentModel else { return }
         model.hold.hyperHeld = phase == .held
-        guard phase == .letGo else { return }
-        model.release?.hyperLetGo()
+        guard phase != .ended else { return }
+        model.release?.noteHyper(down: phase == .held)
         checkRelease()
     }
 }

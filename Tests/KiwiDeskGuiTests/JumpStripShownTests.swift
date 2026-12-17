@@ -263,12 +263,12 @@ struct JumpStripShownTests {
         )
         #expect(
             controller.contains(
-                "model.lastAppCombo=release?.combo??lastAppCombo()"
+                "model.lastAppCombo=lastAppCombo(model)"
             )
         )
         #expect(
             try squash("JumpPanelController+Shortcuts.swift")
-                .contains("model.lastAppCombo=lastAppCombo()")
+                .contains("model.lastAppCombo=lastAppCombo(model)")
         )
         let view = try squash("JumpPanelView.swift")
         #expect(view.contains("ifmodel.list.stripShown{JumpStripView("))

@@ -19,7 +19,7 @@ extension JumpPanelController {
             show(
                 .windows,
                 lastApp: true,
-                release: JumpRelease(core.keys.firingCombo)
+                pressed: core.keys.firingCombo
             )
         case .step:
             currentModel?.handle(.side(1), repeated: false)

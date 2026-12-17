@@ -112,11 +112,15 @@ struct JumpReleasePanelTests {
         )!
     }
 
-    func key(_ code: UInt16, _ characters: String) -> NSEvent {
+    func key(
+        _ code: UInt16,
+        _ characters: String,
+        _ flags: NSEvent.ModifierFlags = []
+    ) -> NSEvent {
         NSEvent.keyEvent(
             with: .keyDown,
             location: .zero,
-            modifierFlags: [],
+            modifierFlags: flags,
             timestamp: 0,
             windowNumber: 0,
             context: nil,
@@ -226,6 +230,12 @@ struct JumpReleasePanelTests {
         let combo = KeyCombo.parse("ctrl+option+y")
         #expect(rig.controller.currentModel?.lastAppCombo == combo)
         #expect(rig.controller.panel?.back() == JumpKey.back(of: combo))
+        // A layer switch re-reads the bindings, not the press.
+        rig.turn()
+        rig.controller.reloadShortcutsIfShown()
+        rig.controller.currentModel?.stayOpen()
+        rig.controller.reloadShortcutsIfShown()
+        #expect(rig.controller.currentModel?.lastAppCombo == combo)
     }
 
     /// The chord reaches the panel only if the command runs its hook

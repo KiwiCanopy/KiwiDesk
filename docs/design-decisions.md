@@ -18742,7 +18742,8 @@ left, and draws 150 ms later. The modifiers are often up before the
 panel has the keyboard, which then hears no release, so they are
 read again at that moment and once more as it draws. That reading
 can run ahead of a second press still queued, so the pick waits
-20 ms, in which a step counts and typing does not.
+20 ms: what was pressed before the let-go still counts, and what is
+typed after it does not.
 
 KiwiHub stays open where there is nothing to hold (a bare key, a
 modifier tap, a key sequence, the CLI) and where it was open

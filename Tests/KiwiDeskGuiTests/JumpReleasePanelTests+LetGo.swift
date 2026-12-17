@@ -38,10 +38,58 @@ extension JumpReleasePanelTests {
         var keys: [JumpKey] = []
         panel.onKey = { key, _ in keys.append(key) }
         panel.sendEvent(key(125, "\u{F701}"))
+        panel.keyedForTesting = true
+        #expect(panel.performKeyEquivalent(with: key(12, "q", .command)))
         #expect(keys.isEmpty)
         rig.controller.currentModel?.stayOpen()
         panel.sendEvent(key(125, "\u{F701}"))
         #expect(keys == [.step(1)])
+    }
+
+    /// Pressed before ⌥ came up, still in the queue as the keys are
+    /// read.
+    @Test("a key pressed before the let-go still counts")
+    func keysBehindTheLetGo() throws {
+        let rig = Rig()
+        defer { rig.end() }
+        rig.press("option+tab")
+        rig.turn()
+        rig.held = []
+        rig.becomeKey()
+        let panel = try #require(rig.controller.panel)
+        let late = try #require(
+            JumpRelease(KeyCombo.parse("hyper+tab")).map {
+                var release = $0
+                release.letGo = true
+                return release
+            }
+        )
+        #expect(!late.isLate([], isKey: true))
+        #expect(late.isLate([], isKey: false))
+        panel.sendEvent(key(53, "\u{1B}", .option))
+        rig.settle()
+        #expect(rig.picks.isEmpty && !rig.controller.isOpen)
+    }
+
+    @Test("Hyper pressed again before the panel is up holds it")
+    func hyperAgain() {
+        let rig = Rig()
+        defer { rig.end() }
+        rig.held = []
+        rig.press("hyper+tab")
+        rig.controller.noteHyper(.letGo)
+        rig.controller.noteHyper(.held)
+        rig.press("hyper+tab")
+        rig.turn()
+        rig.becomeKey()
+        rig.settle()
+        #expect(rig.picks.isEmpty && rig.controller.isOpen)
+        rig.controller.close()
+        rig.controller.noteHyper(.held)
+        #expect(rig.controller.currentModel?.hold.hyperHeld == true)
+        rig.controller.noteHyper(.ended)
+        // A closed panel hears no Hyper.
+        #expect(rig.controller.currentModel?.hold.hyperHeld == true)
     }
 
     @Test("Hyper's own let-go picks, the end of its hold does not")

@@ -2629,7 +2629,11 @@ does (`JumpReleaseTests` ▸ `staysOpen`, `movesKeepWaiting`). Read the
 keys again wherever a release can go unheard: as the panel becomes
 key and as it draws (`JumpReleasePanelTests`). Hyper has no event
 flag, so take its release from `HyperPhase.letGo`, never from the end
-of its hold (`LetGoHooksTests`). The argument is
+of its hold (`LetGoHooksTests`). Between
+`noteRelease` and `landRelease`, let through a press made before the
+let-go and drop one made after it, at both key doors
+(`JumpRelease.isLate`, `JumpReleasePanelTests` ▸
+`keysBehindTheLetGo`, `typingBehindTheLetGo`). The argument is
 `docs/design-decisions.md` ▸ *Letting go of the last-app shortcut
 switches*.
 

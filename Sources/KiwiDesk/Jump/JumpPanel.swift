@@ -15,9 +15,9 @@ final class JumpPanel: NSPanel {
     var onModifiers: (NSEvent.ModifierFlags) -> Void = { _ in }
     /// A mouse button went down on the panel.
     var onMouseDown: () -> Void = {}
-    /// Whether a let-go is about to pick (#3964): what is typed
-    /// meanwhile was meant for the window it goes to.
-    var settling: () -> Bool = { false }
+    /// Whether a press under these modifiers came after the let-go
+    /// that is about to pick (`JumpRelease.isLate`, #3964).
+    var isLate: (NSEvent.ModifierFlags, Bool) -> Bool = { _, _ in false }
     /// The scope the keys are read for (#2229).
     var scope: () -> JumpScope = { .windows }
     /// Whether the field names a profile, so only ↩, Esc and ⇥
@@ -72,6 +72,7 @@ final class JumpPanel: NSPanel {
         guard holdsKeys, event.type == .keyDown,
             event.modifierFlags.contains(.command)
         else { return super.performKeyEquivalent(with: event) }
+        if isLate(event.modifierFlags, true) { return true }
         if !composing, let key = key(for: event) {
             onKey(key, event.isARepeat)
             return true
@@ -105,7 +106,7 @@ final class JumpPanel: NSPanel {
             onModifiers(event.modifierFlags)
         case .keyDown:
             let key = composing ? nil : key(for: event)
-            if settling(), key != .side(-1) { return }
+            if isLate(event.modifierFlags, key != nil) { return }
             if let key {
                 onKey(key, event.isARepeat)
                 return
