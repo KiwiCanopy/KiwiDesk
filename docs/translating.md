@@ -388,8 +388,8 @@ grep -rn '"ja"\|/ja/\|ja_JP\|(de|ja)' site/src
 ```
 
 Every hit is a decision to extend. The shapes to expect:
-display-name maps, `en|de|ja` predicates and route regexes in the
-inline scripts, per-locale banner and quotation-mark choices, the
+display-name maps, `en|de|ja` predicates in the inline scripts,
+per-locale banner and quotation-mark choices, the
 language-switcher markup in `Landing.astro` and `Guide.astro`,
 and the `alts` array in `site/src/pages/404.astro` — static
 hosting serves one 404 for every unmatched path, so that page

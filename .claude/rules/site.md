@@ -459,6 +459,13 @@ redirects a stored-locale visitor to `/de/` or `/ja/`, which on a
 404 URL swallows the broken link and lands them on a homepage with
 nothing to explain why.
 
+**Only the bare root `/` looks for a language; on every other URL
+the path decides.** Never redirect another page by
+`navigator.language` or the stored `kiwidesk-site-lang`, and keep
+`/` English for a click from kiwicanopy.com or from this site: the
+hub links each visitor to a page in their language, and English
+lives only at the unprefixed URL.
+
 Consequence for **adding a locale**: `404.astro`'s `alts` array is
 one of a dozen places in `site/src` that hand-enumerate the locale
 set, so a new locale must be added there or its 404 omits itself.

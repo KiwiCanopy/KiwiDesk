@@ -7,7 +7,6 @@
 //
 // Encapsulates:
 // - Head metadata (title, description, canonical, robots noindex, og/twitter tags, hreflang, ThemeHead, favicon)
-// - Sub-path-preserving language redirect script (anti-redirect loop)
 // - Skip-to-content accessibility link
 // - Navigation header (.lnav) with brand, language switcher, and theme toggle
 // - Footer (.lfoot) with tagline, links, copyright
@@ -122,32 +121,6 @@ const makerProfile = "https://github.com/hajiboy95";
       <link rel="alternate" hreflang={l} href={`${site}${localePath(l, slug)}`} />
     ))}
     <link rel="alternate" hreflang="x-default" href={`${site}${localePath("en", slug)}`} />
-
-    {/* Language resolve (anti-redirect-loop). Preserves the sub-path
-        so a stored language never bounces a subpage to the home page. */}
-    <script is:inline>
-      (function () {
-        var p = location.pathname;
-        var m = p.match(/^\/(de|ja)(?=\/|$)/);
-        var cur = m ? m[1] : "en";
-        var rest = (m ? p.slice(m[0].length) : p) || "/";
-        function go(to) {
-          if (to === cur) return;
-          location.replace((to === "en" ? "" : "/" + to) + rest + location.hash);
-        }
-        var stored;
-        try {
-          stored = localStorage.getItem("kiwidesk-site-lang");
-        } catch (e) {
-          stored = null;
-        }
-        if (stored === "en" || stored === "de" || stored === "ja") return go(stored);
-        if (cur !== "en") return;
-        var nav = (navigator.language || "").toLowerCase();
-        if (nav.indexOf("de") === 0) return go("de");
-        if (nav.indexOf("ja") === 0) return go("ja");
-      })();
-    </script>
   </head>
   <body>
     <a href="#main-content" class="skip-link">{t("skip_to_content")}</a>
@@ -296,7 +269,7 @@ const makerProfile = "https://github.com/hajiboy95";
     </style>
 
     <script>
-      // Persist an explicit language choice (the head redirect reads it back).
+      // Persist an explicit language choice (the bare root reads it back).
       document.querySelectorAll<HTMLElement>("[data-lang]").forEach((el) => {
         el.addEventListener("click", () => {
           try {
