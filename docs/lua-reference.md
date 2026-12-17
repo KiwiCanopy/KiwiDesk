@@ -5729,6 +5729,11 @@ instant, as Reduce Motion in macOS does. A Space switch is always
 instant. Stored as `fade_duration` in the `kiwivision` group, and a
 lens table takes it too.
 
+:::unreleased
+A window that stays clear around a [pocket window](#pocket) fades
+only once it stops being clear.
+:::
+
 No Settings row sets it alone: the speed preset writes it with the
 other lengths ([Animation Cascade](#animation-cascade)), and
 **Fade curve** stays in Settings.
@@ -8017,10 +8022,18 @@ or out of it, `make_tiled`, `toggle_floating`, every
 `make_*sticky` and `toggle_*sticky` verb and
 `override_sticky_reach` are refused, with a pill: "Pocket windows
 always float" or "Pocket windows are always sticky";
-`make_floating` succeeds and changes nothing. While it is out,
-KiwiVision keeps it and the window it came out over clear, and a
-lens's focus keys skip neither. [`get_state`](#get_state) names
-the window's state in its `pocket` field.
+`make_floating` succeeds and changes nothing.
+A lens's focus keys never skip a window that is out.
+[`get_state`](#get_state) names the window's state in its `pocket`
+field.
+
+:::unreleased
+While a pocket window is out, KiwiVision keeps it clear, focused or
+not. While it has the focus, the window you focused last outside the
+pocket stays clear too; under a lens, the lens decides that one. Once
+that window is closed, hidden or on a Space not shown, only the
+pocket window is clear.
+:::
 
 Quitting KiwiDesk files a pocketed window into the active Space as
 a float, laid out with the others, and leaves a window that is out

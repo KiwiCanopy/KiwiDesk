@@ -3,7 +3,8 @@ import Testing
 
 /// The tour's grant page shows one button at a time (owner,
 /// 2026-12-17): no later step stands greyed beside the one to press,
-/// and no button takes over another's action.
+/// no button takes over another's action, and Continue ignores the
+/// rest of the press that started tiling (#3959).
 @Suite("Onboarding grant page: one button at a time")
 struct OnboardingGrantActionTests {
     @Test("each state draws exactly its own button")
@@ -36,7 +37,8 @@ struct OnboardingGrantActionTests {
         let acts = [
             "model.onOpenSettings()",
             "model.startTiling()",
-            "model.continueAfterAccessibility()",
+            "guard!continuedPress.refuses(NSApp.currentEvent)else{return}"
+                + "model.continueAfterAccessibility()",
         ]
         #expect(body.hasPrefix(heads[0]))
         var rest = body.dropFirst(heads[0].count)

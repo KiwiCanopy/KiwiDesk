@@ -10471,6 +10471,33 @@ It needs a reliable sign that the picker opened and closed, and a
 picker whose app dies stays open until something is picked.
 :::
 
+### KiwiVision keeps a pocket window clear, and the window you work in behind it
+
+**[Rationale]**
+
+:::unreleased
+While a pocket window is out, it is clear whether or not it has the
+focus, and so is the focused window. While a pocket window itself has
+the focus, the window focused last outside the pocket is clear too.
+Everything else dims as usual (owner, 2026-12-17).
+
+This replaces #2446's pair, the pocket window and the window it came
+out over. That second window was fixed at the take-out: after moving
+on to another window it still stood clear, although nobody was working
+in it. The pair also showed only where another setting already asked
+for a mask, so with the default settings an out pocket window dimmed
+as soon as it lost the focus. An out pocket window now asks for the
+mask itself.
+
+Nothing stands in for a last window that was closed, hidden, pocketed
+or left on a Space that is not shown: a window picked by a rule would
+draw the eye to one nobody chose. Under a lens, the lens decides
+whether the last window is clear, since it names the windows to keep;
+the pocket window stays exempt. A window that stays clear does not
+fade when the focus moves between it and a pocket window; the window
+that stops being the last one fades like any window left (#2417).
+:::
+
 ### Only the window focus leaves eases into KiwiVision (#2417)
 
 **[Rationale]**

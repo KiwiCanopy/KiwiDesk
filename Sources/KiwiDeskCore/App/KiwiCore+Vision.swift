@@ -149,12 +149,15 @@ extension KiwiCore {
         if new.listedApps != old.listedApps {
             vision.forgetListedWindows()
         }
+        // A look clears or dims at once: no focus left.
+        vision.focusClear = visionFocusClear(target: vision.target)
         updateVision()
     }
 
     /// Re-draws the plates from the live focus. Costs nothing
     /// while the mode is off and every plate has faded.
     func updateVision(reassertOrder: Bool = false) {
+        noteVisionLastWindow()
         guard
             vision.isOn || vision.hasShownPlates
                 || !windowServer.requested(by: .vision).isEmpty
@@ -170,11 +173,13 @@ extension KiwiCore {
         if !visionMasks { vision.forgetListedWindows() }
         requestVisionWindows(target: request.target)
         request.tracked = windowServer.isActive
+        let focusClear = visionFocusClear(target: request.target)
         request.leaving = visionLeaving(
-            from: vision.target,
-            to: request.target,
+            from: vision.focusClear,
+            to: focusClear,
             heldBefore: heldBefore
         )
+        vision.focusClear = focusClear
         vision.sync(request, reassert: reassertOrder)
     }
 

@@ -322,15 +322,3 @@ extension KiwiCore {
         return true
     }
 }
-
-extension KiwiCore {
-    /// The windows KiwiVision keeps clear for the pocket (#2446):
-    /// each out pocket window and the one it came out over.
-    func visionPocketPair() -> Set<WindowID> {
-        Set(
-            state.pocket.filter { $0.phase == .out }.flatMap {
-                [$0.window] + ($0.cameFrom.map { [$0] } ?? [])
-            }
-        )
-    }
-}

@@ -25,8 +25,7 @@ extension OnboardingView {
 
     /// One button at a time (owner, 2026-12-17): Open System
     /// Settings, Start Tiling once the grant lands, then Continue.
-    /// Three buttons, never one relabelled, so a press cannot fire
-    /// the next one's action.
+    /// Three buttons, never one relabelled.
     @ViewBuilder private var grantActions: some View {
         if !model.isTrusted {
             Button(
@@ -47,6 +46,10 @@ extension OnboardingView {
             .keyboardShortcut(.defaultAction)
         } else {
             Button(L("onboarding.continue", "Continue")) {
+                // It stands where Start Tiling stood, so the rest of
+                // that press lands here (#3959).
+                guard !continuedPress.refuses(NSApp.currentEvent)
+                else { return }
                 model.continueAfterAccessibility()
             }
             .kiwiProminentButton()
