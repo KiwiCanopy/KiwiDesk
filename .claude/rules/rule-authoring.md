@@ -137,6 +137,17 @@ on, name the class; where it is a shape the guard can no longer
 see, name the shape. A refinement whose trade you cannot state
 is one you have not finished working out.
 
+## A rule file's `paths:`
+
+A rule file loads only for the files its `paths:` entries match,
+so an entry that matches nothing loads it nowhere, silently. Move
+the entry with the file in the same change as any rename or split,
+and prefer `Name*.swift` to `Name.swift` where a §2.1 split would
+add `Name+Part.swift`; `InstructionPinTests` ▸ `pathEntriesMatch`
+reds an entry that matches no file. It cannot see a file no entry
+covers: a new file outside its subsystem's directory owes its
+owning rule file an entry, by hand (#4007).
+
 ## State a fact once
 
 A count or a list copied into a second file rots in both on one

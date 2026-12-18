@@ -10,6 +10,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+Settle.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+StickyMarks.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+OverflowMarks.swift"
+  - "Sources/KiwiDeskCore/Layouts/OverflowMark.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Pocket*.swift"
   - "Sources/KiwiDeskCore/Borders/Pocket*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Marks.swift"

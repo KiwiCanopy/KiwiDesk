@@ -40,6 +40,13 @@ paths:
   - "Sources/KiwiDeskCore/Layouts/SpaceBarStyle*.swift"
   - "Sources/KiwiDeskCore/Layouts/AppBarStyle*.swift"
   - "Sources/KiwiDeskCore/Layouts/LayoutAppBar*.swift"
+  # The bars' pure models live in Layouts/ (#4007).
+  - "Sources/KiwiDeskCore/Layouts/SpaceBarStrip*.swift"
+  - "Sources/KiwiDeskCore/Layouts/BarLooks*.swift"
+  - "Sources/KiwiDeskCore/Layouts/AppBarGeometry*.swift"
+  - "Sources/KiwiDeskCore/Layouts/ScreenEdged*.swift"
+  - "Sources/KiwiDeskCore/Layouts/ScreenVisibility*.swift"
+  - "Sources/KiwiDeskCore/Layouts/BarStyleKeys*.swift"
   - "Sources/KiwiDeskCore/Commands/Reference/APIReference+Retired.swift"
   # The edge folds (reserve, hide) and the bars' visibility door
   # (#1524, #761).
@@ -55,6 +62,7 @@ paths:
   # rim and bar font — and feeds the hover peek; its driver reads
   # the gate.
   - "Sources/KiwiDeskCore/Borders/OverflowMark*.swift"
+  - "Sources/KiwiDeskCore/Layouts/OverflowMark.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+OverflowMarks.swift"
   # The pocket stands on KiwiShelf and feeds the peek (#2678).
   - "Sources/KiwiDeskCore/Borders/Pocket*.swift"
