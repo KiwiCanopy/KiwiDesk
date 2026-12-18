@@ -6,7 +6,7 @@ import Testing
 /// `placementMode`, the gather keeps the stored `mode` so a toggle
 /// never gathers, and the stand-downs, the store's rekey and
 /// forget and the mirror each sit at their one site.
-@Suite("Tiling-off placement seam (#3008)")
+@Suite("Tiling-off placement seam (#3008)", .tags(.census))
 struct TilingOffPlacementSeamTests {
     private static let core = "Sources/KiwiDeskCore"
 
@@ -14,13 +14,10 @@ struct TilingOffPlacementSeamTests {
     private static func coreSources() throws -> [(String, String)] {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(core)
-        let walker = FileManager.default.enumerator(
-            at: root,
-            includingPropertiesForKeys: nil
-        )
         var out: [(String, String)] = []
-        while let url = walker?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        for url in try SourceScan.censusSources(
+            under: root
+        ) {
             let marker = core + "/"
             guard let cut = url.path.range(of: marker) else { continue }
             let relative = String(url.path[cut.upperBound...])

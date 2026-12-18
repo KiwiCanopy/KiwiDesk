@@ -151,7 +151,7 @@ struct SlotCountRowTests {
 /// One percent formatter (#1382): the wire's spelling, shared by
 /// the readouts, the pill and the inherited-value pill — so the
 /// card never shows a number the count row or a chip refuses.
-@Suite("Percent formatter (#1382)", .tags(.census))
+@Suite("Percent formatter (#1382)")
 @MainActor
 struct PercentFormatterTests {
     @Test("the readout is the wire spelling")
@@ -217,7 +217,7 @@ struct PercentFormatterTests {
 
 /// The split rows' fraction chips (#1382): pressed exactly where
 /// the stored share IS the chip's at the wire's precision.
-@Suite("Fraction chips (#1382)", .tags(.census))
+@Suite("Fraction chips (#1382)")
 struct FractionChipsTests {
     @Test("each share's glyph is its value, ascending")
     @MainActor func shares() {

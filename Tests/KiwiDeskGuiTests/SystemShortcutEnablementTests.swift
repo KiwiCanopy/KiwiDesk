@@ -8,7 +8,7 @@ import Testing
 /// defaults, the plist-entry override and the hard-wired chords,
 /// all through injected readers — no test reads the host's
 /// `com.apple.symbolichotkeys`.
-@Suite("System shortcut enablement", .tags(.census))
+@Suite("System shortcut enablement")
 struct SystemShortcutEnablementTests {
     /// The set-equality census of what macOS ships OFF: the Zoom
     /// trio and the Accessibility display trio (#1094's six,

@@ -124,12 +124,9 @@ struct PlacementBounceSeamTests {
             + #"updateValue|removeAll|merge|filter\b.*\)\s*$)|:)"#
         let writes = try NSRegularExpression(pattern: pattern)
         var found: [String: Int] = [:]
-        let walker = FileManager.default.enumerator(
-            at: Self.core,
-            includingPropertiesForKeys: nil
-        )
-        while let url = walker?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        for url in try SourceScan.censusSources(
+            under: Self.core
+        ) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: url, encoding: .utf8)
             )

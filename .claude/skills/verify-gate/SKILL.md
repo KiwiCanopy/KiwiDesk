@@ -49,19 +49,20 @@ suite a change runs locally:
   share the one machine-wide gate slot, and the local whole-suite
   run was the longest wait in it. Run step 1, step 3 (its catalog
   checks included) and, in place of step 2, `swift test --filter`
-  over the suites the diff touches plus
-  `--filter "$(scripts/census-filter)"` (filters add up). The
+  over the suites the diff touches plus `--filter "$census"`
+  (filters add up), after `census=$(scripts/census-filter)`
+  succeeds: an empty pattern runs every test. The
   census suites (a symbol lookup, a button style, a seam's
   `allowed` map) read files no filter names, so they carry
   `.tags(.census)` and that script lists them (#4013); the
-  toolchain takes no tag filter. The set (364 suites) took 103 s
-  under the gate slot on 2026-12-18, with the instruction suites;
-  a much longer run means it grew. When the lane is done and
-  reviewed, push, open the PR and arm the merge. A scan the tag
-  misses can still red only in CI: read the failing test's name
-  out of CI's log, fix it locally, rerun the filtered suites plus
-  the suite that went red, and push again. Mutation proving
-  (`scripts/mutate`) stays local: CI does not run it.
+  toolchain takes no tag filter. The set (377 suites) took 112 s
+  under the gate slot on 2026-12-18; a much longer run means it
+  grew. When the lane is done and reviewed, push, open the PR and
+  arm the merge. A scan the tag misses can still red only in CI:
+  read the failing test's name out of CI's log, fix it locally,
+  rerun the filtered suites plus the suite that went red, and push
+  again. Mutation proving (`scripts/mutate`) stays local: CI does
+  not run it.
 - **A CI red is a flake candidate only** when the failing suite is
   one the diff does not touch and it passes `--filter`ed locally.
   A red in a touched suite is the change's own: fix it, no rerun.

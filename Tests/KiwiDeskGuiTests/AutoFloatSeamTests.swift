@@ -37,7 +37,7 @@ struct AutoFloatSeamTests {
 
 /// The card's grey-don't-hide branches (#2173): each is an `if` or
 /// a modifier no other guard sees, so each is needled at its site.
-@Suite("Automatic floating card branches (#2173)", .tags(.census))
+@Suite("Automatic floating card branches (#2173)")
 struct AutoFloatCardBranchTests {
     @Test("the card draws its greys, its notes and its live controls")
     func branchesAreDrawn() throws {

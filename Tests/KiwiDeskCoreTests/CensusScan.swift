@@ -22,7 +22,8 @@ enum CensusScan {
 
     /// Every `.swift` file under `tree` — `"Sources"`, `"Tests"`
     /// or a directory in either, relative to the repo root — as
-    /// its path relative to `tree` and its URL.
+    /// its path relative to `tree` and its URL: the files the Gui
+    /// twin's `SourceScan.swiftSources(under:)` lists, in no order.
     static func sources(
         under tree: String
     ) throws -> [(path: String, url: URL)] {

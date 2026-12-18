@@ -5,7 +5,7 @@ import Testing
 /// the one `commitsOnSave`, so a Save or a leave hears it (#2584),
 /// and every reader of the draft that a typed value must reach asks
 /// for the commit first.
-@Suite("Commit-on-save census (#2584)")
+@Suite("Commit-on-save census (#2584)", .tags(.census))
 struct CommitsOnSaveCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let home = "CommitsOnSave.swift"
@@ -35,11 +35,7 @@ struct CommitsOnSaveCensusTests {
 
     private func guiFiles() throws -> [(name: String, text: String)] {
         let dir = Self.root.appendingPathComponent("Sources/KiwiDesk")
-        let urls = FileManager.default.enumerator(
-            at: dir,
-            includingPropertiesForKeys: nil
-        )?.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
-        let files = try (urls ?? []).map {
+        let files = try SourceScan.censusSources(under: dir).map {
             (
                 name: $0.lastPathComponent,
                 text: try SourceScan.strippedSource(at: $0)

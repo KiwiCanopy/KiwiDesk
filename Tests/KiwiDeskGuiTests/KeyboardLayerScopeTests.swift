@@ -8,7 +8,7 @@ import Testing
 /// exists to answer "is this key free HERE", and a census folded
 /// over every layer answers "is it bound anywhere" instead — a
 /// different question, and the one the user never asked.
-@Suite("Keyboard preview layer scope", .tags(.census))
+@Suite("Keyboard preview layer scope")
 struct KeyboardLayerScopeTests {
     private func layer(
         _ name: String,
@@ -260,7 +260,7 @@ struct KeyboardLayerWiringTests {
 /// measurement — it is `@MainActor` only because the properties
 /// it reads are `View` properties.
 @MainActor
-@Suite("Keyboard preview layer naming", .tags(.census))
+@Suite("Keyboard preview layer naming")
 struct KeyboardLayerNamingTests {
     private func model(_ names: [String]) -> SettingsModel {
         let model = makeTestModel()

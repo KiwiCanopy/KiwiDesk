@@ -3,21 +3,25 @@ import Testing
 
 /// The local gate filters to the suites a diff names, plus every
 /// `.census` suite (#4013, the `verify-gate` skill). A suite that
-/// reads a source tree reds on files no filter names, so it
-/// carries the tag; one that does not would only slow the gate.
-/// The door decides which is which, per suite file and the files
-/// that extend its type (`X+Y.swift`, `extension XTests {`).
-@Suite("Whole-tree suites carry the census tag", .tags(.census))
+/// reads a source tree reds on files no filter names, so it carries
+/// the tag; one that does not would only slow the gate. A door call
+/// belongs to the top-level declaration it sits in: a `…Tests` type
+/// or its extension, else the file's own suite (its name before
+/// `+`). A helper type outside `homes` that calls a door is its own
+/// group with no tag, so a new wrapper reds until it is homed and
+/// named a door. Nested suites are not told apart from their parent.
+@Suite("Tree-scanning suites carry the census tag", .tags(.census))
 struct CensusTagTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
-    /// The doors: one per target, the trees lister, and the
-    /// `SourceScan` helpers that walk a tree themselves.
+    /// The doors: one per target, the trees lister, and the helpers
+    /// in `homes` that walk a tree themselves.
     private static let doors = [
         "SourceScan.censusSources(", "SourceScan.targetTrees(",
         "CensusScan.sources(", "SourceScan.interpolatingFrames(",
         "SourceScan.logSeamDeclarations(", "SourceScan.identifierSites(",
-        "ChromeScanRoots.sources(",
+        "ChromeScanRoots.sources(", "SettingsThemeSource.text(",
+        "SettingsThemeSource.files(",
     ]
 
     /// Where a door or the tag is declared rather than called.
@@ -25,19 +29,29 @@ struct CensusTagTests {
         "SourceScan+Census.swift", "SourceScan+Sources.swift",
         "SourceScan+InterpolatedLabels.swift",
         "SourceScan+LogSeams.swift", "SourceScan+MachineTouch.swift",
-        "SourceScan+ChromeRoots.swift",
+        "SourceScan+ChromeRoots.swift", "SettingsThemeSource.swift",
         "CensusScan.swift",
     ]
 
-    /// The suite a file belongs to: the `…Tests` type it extends
-    /// at top level, else its name before `+`.
-    private static func suite(of file: URL, source: String) -> String {
-        let name = file.deletingPathExtension().lastPathComponent
-        let owner = source.firstMatch(
-            of: /(?:^|\n)extension (\w+Tests) \{/
-        )
-        return owner.map { String($0.1) }
-            ?? String(name.prefix { $0 != "+" })
+    /// Files that walk a directory by hand, each with what it walks:
+    /// none is a source tree, which goes through a door instead.
+    private static let walkers: [String: String] = [
+        "MigrationBackupTests.swift": "a fixture's backup folder",
+        "LicensePackagingTests.swift": "fetched packages in .build",
+        "TestDeskFixtureTests.swift": "the test desk's fixture files",
+        "InstructionPinTests.swift": "the whole checkout",
+        "AXDumpCorpusTests.swift": "the AX dump corpus",
+        "ResourceBundleNameTests.swift": "the bundles in .build",
+        "SourceScanSourcesTests.swift": "the primitive it tests",
+    ]
+
+    /// A top-level declaration, after any attributes on its line.
+    private static var declaration: Regex<(Substring, Substring)> {
+        #/
+        ^ (?: @\w+ (?: \( .* \) )? \s+ )*
+        (?: (?: private | fileprivate | final ) \s+ )*
+        (?: struct | enum | class | actor | extension ) \s+ (\w+)
+        /#
     }
 
     @Test("a suite calls a tree door exactly when it is tagged")
@@ -46,17 +60,33 @@ struct CensusTagTests {
             under: Self.root.appendingPathComponent("Tests")
         )
         .filter { !Self.homes.contains($0.lastPathComponent) }
+        let declaration = Self.declaration
         var scans: Set<String> = []
         var tags: Set<String> = []
         for file in files {
+            let base = String(
+                file.deletingPathExtension().lastPathComponent
+                    .prefix { $0 != "+" }
+            )
+            var owner = base
+            var tagPending = false
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
-            let suite = Self.suite(of: file, source: source)
-            if Self.doors.contains(where: source.contains) {
-                scans.insert(suite)
+            for line in source.split(separator: "\n") {
+                let tagged = line.contains(".tags(.census)")
+                if let decl = line.firstMatch(of: declaration) {
+                    let name = String(decl.1)
+                    owner = name.hasSuffix("Tests") ? name : base
+                    if tagPending || tagged { tags.insert(owner) }
+                    tagPending = false
+                    continue
+                }
+                if tagged { tagPending = true }
+                if Self.doors.contains(where: line.contains) {
+                    scans.insert(owner)
+                }
             }
-            if source.contains(".tags(.census)") { tags.insert(suite) }
         }
         #expect(
             scans.subtracting(tags).isEmpty,
@@ -68,5 +98,24 @@ struct CensusTagTests {
         )
         // An empty walk passes both checks having read nothing.
         #expect(tags.count > 100, "\(tags.count) census suites")
+    }
+
+    /// A walk built by hand escapes the door and so the tag, which
+    /// is the #4013 red; a bare `swiftSources` call does too.
+    @Test("no file walks a directory outside the doors")
+    func noBareWalker() throws {
+        var found: Set<String> = []
+        for file in try SourceScan.censusSources(
+            under: Self.root.appendingPathComponent("Tests")
+        ) where !Self.homes.contains(file.lastPathComponent) {
+            let source = try SourceScan.strippedSource(at: file)
+            if source.contains(".enumerator(")
+                || source.contains("swiftSources(")
+            {
+                found.insert(file.lastPathComponent)
+            }
+        }
+        found.remove("CensusTagTests.swift")
+        #expect(found == Set(Self.walkers.keys))
     }
 }

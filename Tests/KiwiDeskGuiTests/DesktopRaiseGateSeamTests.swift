@@ -49,12 +49,9 @@ struct DesktopRaiseGateSeamTests {
     func raiseSitesAskTheGate() throws {
         var found: Set<String> = []
         var ungated: [String] = []
-        let walker = FileManager.default.enumerator(
-            at: Self.core,
-            includingPropertiesForKeys: nil
-        )
-        while let url = walker?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        for url in try SourceScan.censusSources(
+            under: Self.core
+        ) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: url, encoding: .utf8)
             )

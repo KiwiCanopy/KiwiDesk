@@ -10,21 +10,29 @@ struct CensusFilterScriptTests {
     var repoRoot: URL { scriptFixtureRepoRoot() }
 
     /// The type each `@Suite` carrying `.census` declares: the first
-    /// `struct` after the tag.
+    /// declaration after the tag. The script reads only a top-level
+    /// `struct`, so any other shape is recorded as an issue.
     private func taggedSuites() throws -> Set<String> {
         var names: Set<String> = []
-        for (_, url) in try CensusScan.sources(under: "Tests") {
+        let declaration = #/(struct|class|enum|actor|extension)\s+(\w+)/#
+        for (path, url) in try CensusScan.sources(under: "Tests") {
             let text = try String(contentsOf: url, encoding: .utf8)
             var rest = Substring(text)
             while let tag = rest.range(of: "@Suite") {
+                let atLineStart =
+                    tag.lowerBound == text.startIndex
+                    || text[text.index(before: tag.lowerBound)] == "\n"
                 rest = rest[tag.upperBound...]
                 guard
-                    let close = rest.range(of: "struct "),
-                    rest[..<close.lowerBound].contains(".tags(.census)")
+                    let decl = rest.firstMatch(of: declaration),
+                    rest[..<decl.range.lowerBound]
+                        .contains(".tags(.census)")
                 else { continue }
-                let name = rest[close.upperBound...]
-                    .prefix { $0.isLetter || $0.isNumber || $0 == "_" }
-                names.insert(String(name))
+                #expect(
+                    decl.1 == "struct" && atLineStart,
+                    "\(path): a .census suite is a top-level struct"
+                )
+                names.insert(String(decl.2))
             }
         }
         return names

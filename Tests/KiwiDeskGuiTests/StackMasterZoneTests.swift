@@ -8,7 +8,7 @@ import Testing
 /// zone (#2891): the desk never hides a master, and the chip is the
 /// overflow mark's glyph alone. Main-actor spend: building a few
 /// `StackSchematic` values, no rendering.
-@Suite("Stack preview master zone", .tags(.census))
+@Suite("Stack preview master zone")
 @MainActor
 struct StackMasterZoneTests {
     private func stack(masters: Int, windows: Int) -> StackSchematic {
