@@ -74,9 +74,10 @@ extension KiwiCore {
     }
 
     /// Stores what each connected screen shows now on look `name`
-    /// (Use Current Wallpaper): one picture when every screen shows
-    /// the same file, one per screen number otherwise. Answers per
-    /// screen number.
+    /// (Use Current Wallpaper): a look's drawing where every screen
+    /// shows it (#4048), else one picture when every screen shows the
+    /// same file, one per screen number otherwise. Answers per screen
+    /// number.
     public func useCurrentWallpaper(
         for name: String
     ) async -> [Int: CurrentWallpaperOutcome] {
@@ -152,8 +153,41 @@ extension KiwiCore {
                 "use current wallpaper: \(name) screen \(number): \(outcome)"
             )
         }
+        if let drawing = drawingShown(on: picks, outcomes) {
+            return (drawing, outcomes)
+        }
         picks = LookWallpaper.filled(picks, upTo: screens.last?.number)
         return (Self.collapsed(picks), outcomes)
+    }
+
+    /// The look drawing every normal Desktop shows a picture of
+    /// (#4048), kept whole so a screen of a new shape is drawn for:
+    /// the live one, else a saved look's. Names are content hashes,
+    /// so holding the name is showing the drawing. Nil where a
+    /// screen shows anything else.
+    private func drawingShown(
+        on picks: [Int: String],
+        _ outcomes: [Int: CurrentWallpaperOutcome]
+    ) -> LookWallpaper? {
+        let shown = Set(
+            outcomes.filter { $0.value == .stored }.compactMap {
+                picks[$0.key]
+            }
+        )
+        guard !shown.isEmpty,
+            outcomes.values.allSatisfy({
+                $0 == .stored || $0 == .fullScreenSpace
+            })
+        else { return nil }
+        let held =
+            [tiler.settings.lookWallpaper]
+            + userLooks.map(\.wallpaper)
+        for case .drawn(let look, let map)? in held
+        where !shown.isDisjoint(with: map.values) {
+            let worn = asWorn(.drawn(look: look, map))
+            if shown.isSubset(of: worn.names) { return worn }
+        }
+        return nil
     }
 
     /// One picture where every entry names the same file, else the

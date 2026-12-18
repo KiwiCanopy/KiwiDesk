@@ -21,8 +21,7 @@ extension KiwiCore {
     /// The drawing of shipped `look` for every connected screen, in
     /// its own colours; nil where it draws none or none was kept.
     func drawing(ofShipped look: ShelfLook) async -> LookWallpaper? {
-        var settings = TilingSettings()
-        look.admitted.apply(to: &settings)
+        let settings = Self.paint(of: look)
         var drawing = LookWallpaper.drawn(look: look.name, [:])
         for (_, number, canvas) in connectedCanvases() {
             let name = await drawn(drawing, for: number, canvas, in: settings)
@@ -210,15 +209,29 @@ extension KiwiCore {
         }.value
     }
 
-    /// The colours the drawing `worn` was made in: those of the saved
-    /// look holding it, else the live ones where none does.
+    /// The colours the drawing `worn` was made in: its shipped look's,
+    /// so an own look holding it draws no new screen in its own paint
+    /// (#4048); else those of the saved look holding it, else the live
+    /// ones.
     private func colours(of worn: LookWallpaper) -> TilingSettings {
+        if case .drawn(let name, _) = worn,
+            let shipped = bundledLooks.first(where: { $0.name == name })
+        {
+            return Self.paint(of: shipped)
+        }
         let holder = userLooks.first {
             $0.wallpaper?.sharesDrawing(with: worn) == true
         }
         guard let holder else { return tiler.settings }
+        return Self.paint(of: holder)
+    }
+
+    /// Default settings wearing `look`'s paint.
+    private static func paint(
+        of look: ShelfLook
+    ) -> TilingSettings {
         var settings = TilingSettings()
-        holder.admitted.apply(to: &settings)
+        look.admitted.apply(to: &settings)
         return settings
     }
 
