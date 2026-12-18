@@ -75,12 +75,34 @@ by hand whenever you remove an agent.
 | `roadmap-planner` | A release's issue order, lanes and fit (private plan) | drafts |
 | `test-profiler` | The test run's time, waits and windows | measures and reports |
 | `work-profiler` | The engine's work per Space switch, on the desk | measures and reports |
+| `auditor` | One area of the tree, for a QA period | judges |
+| `verifier` | Findings it did not write | judges |
 
 The column is the agent's territory, deliberately not its trigger.
 **When** to reach for one is the `description` field, which is what
 actually routes and therefore the only copy that can be wrong
 without anyone noticing; inside a review round it is the
 `review-change` lane gate. Do not add a third statement of it here.
+
+## Model
+
+An agent stays on `model: inherit`; pin one to a smaller model
+only on an owner ruling, recorded here. The owner pinned
+`test-profiler` and `work-profiler` to `sonnet` on 2026-12-18
+(#4020); their frontmatter is the authority for the pin.
+
+- **A pinned agent says when it is out of its depth.** Its report
+  ends `Mechanism: not found` when it measured the numbers but
+  cannot name their cause, and it does not guess one.
+- **The caller re-asks on Opus.** Spawn the same agent again with
+  the Agent tool's `model: "opus"`, which as of 2026-12-18
+  overrides the frontmatter, and the first report in the brief.
+  That run reads the numbers and the code; measuring stays with
+  the pinned run, and a missing number goes back to it.
+- **A second, Opus-only agent file only if that re-ask keeps
+  repeating** — one agent per profiler stays the shape until then.
+- `model:` does not cross into the Codex mirror, as `tools:` does
+  not (below).
 
 ## Writing an agent file
 
@@ -136,6 +158,30 @@ without anyone noticing; inside a review round it is the
 - **Keep it a procedure, not a persona.** An agent file earns its
   length with steps, calibration and routing. If a section would
   read the same in any repo, delete it.
+
+## Briefing a read-only agent
+
+Every brief that sends an agent to read, audit, verify or review
+carries these limits (#4022). A skill or an agent file that spawns
+one links this section rather than restating it.
+
+- **Say it is read-only, in words.** No edit, build, test, app run,
+  profiler, push, comment or issue. `tools:` does not cross into
+  the Codex mirror (above), so the prose is the limit that holds.
+- **Keep the heavy command words out of its shell lines.**
+  `scripts/gate-hook` queues any `swift build` or `swift test` that
+  follows a shell separator, a separator inside quotes included, so
+  a search that chains one stalls behind the gate slot. The hook's
+  header states that trade.
+- **Use the system path for listings** (`/bin/ls`, `test -e`): a
+  developer's shell may alias `ls` to a tool with other flags.
+- **Name what is out of scope** — paths still in flight, findings
+  already reported — so the agent builds on them instead of
+  repeating them.
+- **Name where the report goes**: written to the session's
+  scratchpad and returned as the final message, in the output
+  contract above, with a "checked and sound" list so a clean area
+  reads as checked rather than skipped.
 
 ## Changing the roster
 

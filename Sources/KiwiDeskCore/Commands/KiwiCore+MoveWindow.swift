@@ -55,18 +55,21 @@ extension KiwiCore {
         _ target: SpaceID,
         follow: Bool
     ) -> CommandResponse {
-        if follow, target != state.workspaces.activeSpace {
+        guard ownSpaceRefuses(target, follow: follow) else {
             followSwitch(to: target, focusing: window)
             return .ok()
         }
-        let name = state.windows[window].map {
-            $0.title.isEmpty ? $0.appName : $0.title
-        }
-        cueWindowAction(
-            .alreadyIn(window: name ?? ""),
-            on: window
+        let refusal = WindowActionRefusal.alreadyIn(
+            window: windowTitle(window)
         )
-        return .fail("the window is already in that Space")
+        cueWindowAction(refusal, on: window)
+        return .fail(refusal.logReason)
+    }
+
+    /// Whether a move into `target`, the window's own Space,
+    /// refuses: a follow into one nobody is on switches there.
+    func ownSpaceRefuses(_ target: SpaceID, follow: Bool) -> Bool {
+        !follow || target == state.workspaces.activeSpace
     }
 
     /// Relocates an explicit `window` into `target`. `follow`

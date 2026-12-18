@@ -11,7 +11,7 @@ import Testing
 /// moved behind a helper of another name reds here though it still
 /// runs; and the delivery clause reads that the event reaches the
 /// panel's door, never which flags it carries beyond `.control`.
-@Suite("KiwiHub's follow chord is wired (#3761)")
+@Suite("KiwiHub's follow chord is wired (#3761)", .tags(.census))
 struct KiwiHubFollowWiringTests {
     private func source(_ path: String) throws -> String {
         try SourceScan.strippedSource(
@@ -48,7 +48,7 @@ struct KiwiHubFollowWiringTests {
     private func writers(of needle: String) throws -> Int {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        return try SourceScan.swiftSources(under: root).reduce(0) {
+        return try SourceScan.censusSources(under: root).reduce(0) {
             $0
                 + (try SourceScan.strippedSource(at: $1))
                 .components(separatedBy: needle).count - 1
@@ -58,19 +58,21 @@ struct KiwiHubFollowWiringTests {
     @Test("each hook has one writer in the GUI tree")
     func oneWriterEach() throws {
         #expect(try writers(of: "onKiwiHubFollow =") == 1)
+        #expect(try writers(of: "onKiwiHubBack =") == 1)
         #expect(try writers(of: "model.onScopeChange =") == 1)
     }
 
     @Test("the key window reports its side, read only for KiwiHub")
     func sideIsReported() throws {
         let gui = try source(
-            "Sources/KiwiDesk/Jump/JumpPanelController+Desktops.swift"
+            "Sources/KiwiDesk/Jump/JumpPanelController+TapChords.swift"
         )
         let conformance = try body(
             after: "extension JumpPanel: KiwiHubSideReporting",
             in: gui
         )
         #expect(conformance.contains("scope()"))
+        #expect(conformance.contains("scope() == .windows ? back() : nil"))
         let reading = try source(
             "Sources/KiwiDeskCore/Events/EventLoop+RaiseStandDown.swift"
         )
@@ -80,6 +82,7 @@ struct KiwiHubFollowWiringTests {
         )
         let gate = try body(after: "if reading.isKiwiHub", in: read)
         #expect(gate.contains("as? KiwiHubSideReporting"))
+        #expect(gate.contains("hub?.kiwiHubBack"))
     }
 
     @Test("a side switch re-reads the hold")
@@ -102,14 +105,24 @@ struct KiwiHubFollowWiringTests {
             in: app
         )
         #expect(hook.contains("deliverFollowChord()"))
+        let back = try body(after: "core.keys.onKiwiHubBack =", in: app)
+        #expect(back.contains("deliverBackChord(repeated: $0)"))
         let gui = try source(
-            "Sources/KiwiDesk/Jump/JumpPanelController+Desktops.swift"
+            "Sources/KiwiDesk/Jump/JumpPanelController+TapChords.swift"
         )
         let deliver = try body(
             after: "func deliverFollowChord()",
             in: gui
         )
-        #expect(deliver.contains("modifierFlags: .control"))
-        #expect(deliver.contains("panel.sendEvent(event)"))
+        #expect(deliver.contains("modifiers: .control"))
+        let step = try body(
+            after: "func deliverBackChord(repeated: Bool)",
+            in: gui
+        )
+        #expect(step.contains("panel?.back()"))
+        #expect(step.contains("repeated: repeated, on: .windows"))
+        let send = try body(after: "on scope: JumpScope\n    )", in: gui)
+        #expect(send.contains("panel.sendEvent(event)"))
+        #expect(send.contains("isARepeat: repeated"))
     }
 }

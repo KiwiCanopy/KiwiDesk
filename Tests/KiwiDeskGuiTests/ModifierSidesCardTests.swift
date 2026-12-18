@@ -112,7 +112,8 @@ struct ModifierSidesCardTests {
             for: left,
             in: [left, right],
             disabled: [],
-            sides: false
+            sides: false,
+            tapRefused: false
         )
         #expect(severity == .sideCollapse(right))
         #expect(severity?.isDead == false)
@@ -126,7 +127,8 @@ struct ModifierSidesCardTests {
             for: left,
             in: [left, right],
             disabled: [],
-            sides: true
+            sides: true,
+            tapRefused: false
         )
         // On, the two are two shortcuts; ⌘H may still meet Hide.
         #expect(on != .sideCollapse(right))

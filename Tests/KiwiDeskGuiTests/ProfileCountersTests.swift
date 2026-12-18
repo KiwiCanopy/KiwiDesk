@@ -10,7 +10,7 @@ import Testing
 /// name's value, on both surfaces. Locale pinned per body (#740);
 /// the scan clauses read four files once each.
 @MainActor
-@Suite("Profile counters (#1624)")
+@Suite("Profile counters (#1624)", .tags(.census))
 struct ProfileCountersTests {
     private func pinEnglish() {
         LocalizationManager.shared.select("en")
@@ -71,7 +71,7 @@ struct ProfileCountersTests {
             #"\.accessibilityValue\([A-Za-z]+(\([A-Za-z]+\))?\.sentence\)"#
         )
         var surfaces = 0
-        for file in try SourceScan.swiftSources(under: Self.settings)
+        for file in try SourceScan.censusSources(under: Self.settings)
         where file.lastPathComponent != "ProfileCounters.swift" {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)

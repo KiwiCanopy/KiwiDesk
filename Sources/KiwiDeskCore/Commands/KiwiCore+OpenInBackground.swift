@@ -66,7 +66,7 @@ extension KiwiCore {
             }
             return .place(.space(SpaceID(raw)))
         }
-        switch resolveDesktopArgument([args[2]]) {
+        switch resolveDesktopArgument([args[2]], for: .carrying) {
         case .refused(let response):
             return .refused(response)
         case .target(let target):

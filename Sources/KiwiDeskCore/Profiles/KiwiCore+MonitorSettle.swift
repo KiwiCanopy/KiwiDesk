@@ -70,12 +70,14 @@ extension KiwiCore {
 
     /// Any profile apply outranks a pending settle — a user's
     /// `load_profile` inside the wait must not be undone when it
-    /// fires — while the `monitor_change` it owed still fires.
+    /// fires — while the `monitor_change` it owed still fires, and
+    /// the new screen's drawn wallpaper once the apply is in (#3925).
     func supersedeMonitorSettle() {
         guard monitorSettlePending else { return }
         deferred.cancel(.monitorSettle)
         state.settling = SettlingReading()
         desktopMemory.returnedScreens = nil
         emitMonitorChange()
+        Task { @MainActor [weak self] in self?.drawForConnectedScreens() }
     }
 }

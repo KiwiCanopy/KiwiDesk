@@ -19,7 +19,7 @@ import Testing
 /// two surfaces mount the ONE view, and that nothing reaches the
 /// URL around it. What the sentence says is the catalog's, and
 /// retuning it must not red this suite.
-@Suite("Guide link surfaces")
+@Suite("Guide link surfaces", .tags(.census))
 struct GuideLinkSurfaceTests {
     private var tree: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -69,7 +69,7 @@ struct GuideLinkSurfaceTests {
     @Test("nothing else mounts the guide link")
     func noThirdMount() throws {
         var mounts: [String] = []
-        for file in try SourceScan.swiftSources(under: tree)
+        for file in try SourceScan.censusSources(under: tree)
         where file.lastPathComponent != "GuideLink.swift" {
             let text = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
@@ -225,7 +225,7 @@ struct GuideLinkSurfaceTests {
     /// surfaces draw (About's bare `Link` went with #1470).
     @Test("only the declared readers reach the guide URL")
     func theUrlHasOneReader() throws {
-        let readers = try SourceScan.swiftSources(under: tree)
+        let readers = try SourceScan.censusSources(under: tree)
             .filter { file in
                 let text = SourceScan.stripComments(
                     try String(contentsOf: file, encoding: .utf8)

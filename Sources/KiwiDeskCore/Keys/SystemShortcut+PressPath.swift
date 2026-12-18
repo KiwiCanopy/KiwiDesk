@@ -24,8 +24,8 @@ extension SystemShortcut {
     /// rule a row, a leader and a step key are read by (#3311). A case
     /// leaves `.macOS` only on a path measured to; ⌘⇧3 and ⌃← are
     /// mirrors of their measured twins. The measurements are
-    /// `docs/design-decisions.md` ▸ the #3239, #3311, #3331 and #3504
-    /// amendments.
+    /// `docs/design-decisions.md` ▸ the #3136, #3239, #3311, #3331 and
+    /// #3504 amendments.
     public func answer(on path: PressPath) -> PressAnswer {
         switch self {
         case .inputSourceNext:
@@ -59,7 +59,9 @@ extension SystemShortcut {
 extension KeybindingConflicts {
     /// The sort the manager arms from (`KeyboardTapArming`), over a
     /// layer's parsed rows: a sequence row is a leader, every other
-    /// row a press row. The one adapter the conflict readers share.
+    /// row a press row. The one adapter the conflict readers share. It
+    /// reads a running manager with every macOS shortcut on; what the
+    /// Mac has off or refused, the caller applies (#3136).
     static func tapArming(
         over rivals: [(KeyBinding, KeyCombo)],
         distinguishingSides: Bool
@@ -67,14 +69,16 @@ extension KeybindingConflicts {
         KeyboardTapArming(
             rows: rivals.filter { !$0.0.isSequence }.map { ($0.1, $0.0) },
             leaders: rivals.filter(\.0.isSequence).map { ($0.1, $0.0) },
-            distinguishingSides: distinguishingSides
+            distinguishingSides: distinguishingSides,
+            macOSChords: MacOSChords.all,
+            yielding: false
         )
     }
 
     /// The door `binding`'s press comes through while the tap is
     /// armed: a leader or a row `.sides` answers is the tap's, every
-    /// other row Carbon's. A refused tap hands sided rows back to
-    /// Carbon; that case is `activationFailures`' to narrate.
+    /// other row Carbon's. A refused tap hands those rows back to
+    /// Carbon, which the GUI's `SystemShortcutState.tapRefused` reads.
     static func pressPath(
         of binding: KeyBinding,
         among rivals: [(KeyBinding, KeyCombo)],

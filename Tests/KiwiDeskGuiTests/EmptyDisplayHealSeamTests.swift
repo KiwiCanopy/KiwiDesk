@@ -15,7 +15,7 @@ import Testing
 /// arrival. Fails OPEN for a write through a helper the needles
 /// do not spell (a `withHealedSpaces { }` closure), which is the
 /// residue review carries.
-@Suite("Empty-display heal seam")
+@Suite("Empty-display heal seam", .tags(.census))
 struct EmptyDisplayHealSeamTests {
     /// Every file that may spell `healEmptyDisplays(` — the
     /// declaration counts as a site (one-line `func x(`).
@@ -65,7 +65,7 @@ struct EmptyDisplayHealSeamTests {
             .appendingPathComponent("Sources/KiwiDeskCore")
         let prefix = root.path + "/"
         var counts: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let key = String(file.path.dropFirst(prefix.count))
             let hits = measure(try SourceScan.strippedSource(at: file))
             if hits > 0 { counts[key] = hits }

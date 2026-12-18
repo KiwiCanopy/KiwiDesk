@@ -12,7 +12,7 @@ import Testing
 /// token; only the resolver, `LookPlate` (#1740) and KiwiHub's
 /// `JumpLayoutTile` write the palette environment; and only
 /// `appearanceWriters` force an appearance anywhere in the trees.
-@Suite("Plate ground wiring")
+@Suite("Plate ground wiring", .tags(.census))
 struct PlateGroundWiringTests {
     /// Surface file → the squashed consult it must carry.
     private let surfaces: [String: String] = [

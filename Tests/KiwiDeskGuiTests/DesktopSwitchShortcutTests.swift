@@ -43,11 +43,12 @@ struct DesktopSwitchShortcutTests {
                     conflict,
                     disabled: SystemShortcutEnablement.disabled(
                         reading: { _ in nil }
-                    )
+                    ),
+                    tapRefused: false
                 ) == .dormant(shortcut)
             )
             #expect(
-                ConflictSeverity.of(conflict, disabled: [])
+                ConflictSeverity.of(conflict, disabled: [], tapRefused: false)
                     == .dead(shortcut)
             )
         }

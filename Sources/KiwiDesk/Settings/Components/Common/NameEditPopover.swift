@@ -88,10 +88,14 @@ struct NameEditRequest: Identifiable, Equatable {
     let id: UUID
     let seed: String
     let subject: String?
+    /// Said under the field: what the act before the edit could not
+    /// do (#3925).
+    let note: String?
 
-    init(seed: String, subject: String? = nil) {
+    init(seed: String, subject: String? = nil, note: String? = nil) {
         self.id = UUID()
         self.seed = seed
         self.subject = subject
+        self.note = note
     }
 }

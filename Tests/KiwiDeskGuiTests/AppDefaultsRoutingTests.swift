@@ -8,7 +8,7 @@ import Testing
 /// key, a key AppKit reads from the app's domain, or the record of
 /// machine-wide state one instance at a time owns, which the
 /// owner's instance must still find after a test desk.
-@Suite("Settings defaults go through AppDefaults (#3121)")
+@Suite("Settings defaults go through AppDefaults (#3121)", .tags(.census))
 struct AppDefaultsRoutingTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -44,7 +44,7 @@ struct AppDefaultsRoutingTests {
         #expect(trees.count >= 2, "both source targets are walked")
         var found: [String] = []
         for tree in trees {
-            for file in try SourceScan.swiftSources(under: tree) {
+            for file in try SourceScan.censusSources(under: tree) {
                 let lines = try SourceScan.strippedSource(at: file)
                     .split(separator: "\n", omittingEmptySubsequences: false)
                 for (index, line) in lines.enumerated()

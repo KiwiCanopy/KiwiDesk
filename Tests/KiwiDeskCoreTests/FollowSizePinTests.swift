@@ -113,14 +113,17 @@ struct FollowSizePinTests {
         #expect(border.lastFrame(WindowID(1)) == echo)
     }
 
-    @Test("The production tee threads the pin to the ring")
+    @Test(
+        "The production tee threads the pin to the ring",
+        .enabled(if: NSScreen.main != nil)
+    )
     func productionTeeThreadsThePin() throws {
         // The wire the hand-built-pin tests cannot see
         // (guard-prover, 2026-08-18): `KiwiCore+Bootstrap`'s
         // `onFrameApplied` tee must COMPUTE the pin and pass
         // it — a tee passing nil ships green through every
         // other test in this suite.
-        guard let screen = NSScreen.main else { return }
+        let screen = try #require(NSScreen.main)
         let core = makeTestCore()
         let w = WindowID(1)
         core.borders.sync([
@@ -166,9 +169,12 @@ struct FollowSizePinTests {
         core.tiler.animation.cancelAll(snapToTargets: false)
     }
 
-    @Test("The engine pins only a matching in-flight target")
+    @Test(
+        "The engine pins only a matching in-flight target",
+        .enabled(if: NSScreen.main != nil)
+    )
     func enginePinsMatchingTarget() throws {
-        guard let screen = NSScreen.main else { return }
+        let screen = try #require(NSScreen.main)
         let core = makeTestCore()
         let w = WindowID(1)
         let asked = CGSize(width: 900, height: 800)
@@ -215,7 +221,10 @@ struct FollowSizePinTests {
         core.tiler.animation.cancelAll(snapToTargets: false)
     }
 
-    @Test("A single refusal already pins the second probe")
+    @Test(
+        "A single refusal already pins the second probe",
+        .enabled(if: NSScreen.main != nil)
+    )
     func candidatePinsSecondProbe() throws {
         // Rendering may trust an unconfirmed candidate (#677
         // device QA): the second probe's animation re-asks the
@@ -223,7 +232,7 @@ struct FollowSizePinTests {
         // on it too — the eye saw two dances where one is the
         // floor. Geometry stays confirmed-only; only the pin
         // takes the fallback.
-        guard let screen = NSScreen.main else { return }
+        let screen = try #require(NSScreen.main)
         let core = makeTestCore()
         let w = WindowID(1)
         let asked = CGSize(width: 900, height: 800)

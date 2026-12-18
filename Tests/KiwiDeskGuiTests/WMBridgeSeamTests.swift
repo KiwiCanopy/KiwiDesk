@@ -42,7 +42,7 @@ import Testing
 /// file name, which carries the needle — and the exclusion is
 /// asserted, so a checkout where the path comparison stopped
 /// matching reds rather than counting this file as compliant.
-@Suite("WMBridge seam")
+@Suite("WMBridge seam", .tags(.census))
 struct WMBridgeSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let testTrees = SourceScan.targetTrees(
@@ -71,8 +71,7 @@ struct WMBridgeSeamTests {
         // operations it dispatches.
         "WMBridge.": [
             "KiwiDeskCore/App/KiwiCore+Accessors.swift": 1,
-            "KiwiDeskCore/Commands/KiwiCore+DesktopMove.swift": 1,
-            "KiwiDeskCore/Commands/KiwiCore+DesktopMoveAway.swift": 1,
+            "KiwiDeskCore/Commands/KiwiCore+DesktopMoveRoute.swift": 1,
             "KiwiDeskCore/Commands/KiwiCore+DesktopSwitch.swift": 2,
             // #1145 sticky reach: the one carry MOVE.
             "KiwiDeskCore/App/KiwiCore+StickyReach.swift": 1,
@@ -108,7 +107,7 @@ struct WMBridgeSeamTests {
         var counts: [String: Int] = [:]
         for root in sourceRoots {
             let prefix = root.deletingLastPathComponent().path + "/"
-            for file in try SourceScan.swiftSources(under: root) {
+            for file in try SourceScan.censusSources(under: root) {
                 let source = SourceScan.stripComments(
                     try String(contentsOf: file, encoding: .utf8)
                 )
@@ -163,7 +162,7 @@ struct WMBridgeSeamTests {
         for name in Self.scanExempt {
             var found = false
             for tree in Self.testTrees {
-                for file in try SourceScan.swiftSources(
+                for file in try SourceScan.censusSources(
                     under: tree
                 )
                 where file.lastPathComponent == name {
@@ -198,7 +197,7 @@ struct WMBridgeSeamTests {
         var reached: [String] = []
         var strays: [String] = []
         for tree in Self.testTrees {
-            for file in try SourceScan.swiftSources(under: tree)
+            for file in try SourceScan.censusSources(under: tree)
             where !Self.scanExempt.contains(file.lastPathComponent) {
                 let source = SourceScan.stripComments(
                     try String(contentsOf: file, encoding: .utf8)

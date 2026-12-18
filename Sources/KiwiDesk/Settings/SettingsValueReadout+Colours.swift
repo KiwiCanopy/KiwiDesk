@@ -124,7 +124,8 @@ extension SettingsValueReadout {
             .lookSave, .lookBrowse, .lookImport, .lookShare,
             .lookRename, .lookExport,
             .lookDelete, .lookChooseWallpaper, .lookUseCurrentWallpaper,
-            .lookRemoveWallpaper, .accentPaint, .secondAccentPaint:
+            .lookUseOwnWallpaper, .lookRemoveWallpaper,
+            .accentPaint, .secondAccentPaint:
             // Actions and a link: no stored model path, so no
             // value pair to narrate — a group colour's writes are
             // booked to the rows it painted (#1857).

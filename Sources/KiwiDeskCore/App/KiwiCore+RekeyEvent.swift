@@ -33,10 +33,12 @@ extension KiwiCore {
         }
         tiler.placements.rekey(old: old, new: new)
         rekeyBspSplits(old, to: new)  // #3672
+        rekeyLayoutHistory(old, to: new)  // #3996
         tiler.unsolicitedCorrections.rekey(old, to: new)
         if pendingFocusRaise == old {
             pendingFocusRaise = new
         }
+        vision.rekeyLastWindow(old, to: new)
         raiseFlight?.rekey(old: old, new: new)
         raiseHandBack.rekey(old: old, new: new)
         desktopYield.rekey(old: old, new: new)

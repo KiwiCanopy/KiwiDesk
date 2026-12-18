@@ -6,7 +6,8 @@ import Foundation
 /// (#3878) or hidden (#3882) leaves every step; one placed by
 /// `new_window_placement`, an un-minimize included, joins every
 /// step of its Space the way it was placed, and a hide's return
-/// joins each at its rank. Any other membership change — a return
+/// joins each at its rank, and a native tab's rekey renames it in
+/// every step (#3996). Any other membership change — a return
 /// from another Desktop, a track spawn, a move between Spaces —
 /// still clears lazily, as #3515 ruled.
 extension KiwiCore {
@@ -134,6 +135,18 @@ extension KiwiCore {
                     ?? false
         }
         layoutHistory.history = history
+    }
+
+    /// A native tab's rekey renames the window in every stored step
+    /// and an open act's before (#3996): no membership changed.
+    func rekeyLayoutHistory(_ old: WindowID, to new: WindowID) {
+        layoutHistory.history.rekey(old: old, new: new)
+        if var pending = layoutHistory.pending {
+            for (space, side) in pending.before {
+                pending.before[space] = side.rekeyed(old, to: new)
+            }
+            layoutHistory.pending = pending
+        }
     }
 
     /// The one carrier of a plate fit into the undo history (#3822):

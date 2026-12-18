@@ -137,17 +137,7 @@ struct UpdateCheckingTests {
         let (driver, log) = driver()
         let box = Self.events(driver)
         check(driver, log)
-        let item = try #require(
-            SUAppcastItem(
-                dictionary: [
-                    "sparkle:version": "9999.1.0",
-                    "enclosure": [
-                        "url": "https://example.invalid/K.zip",
-                        "length": "1",
-                    ],
-                ]
-            )
-        )
+        let item = try AppcastItemFixture.item("9999.1.0")
         driver.showUpdateFound(
             item,
             userInitiated: true,

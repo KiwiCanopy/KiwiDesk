@@ -110,11 +110,6 @@ struct AppPlistLocalizationTests {
         return String(script[open.upperBound..<close.lowerBound])
     }
 
-    @Test("The plist declares the languages the app speaks")
-    func declaresLocalizations() throws {
-        _ = try localizationsArray()
-    }
-
     /// The array holds the expansion and nothing else.
     ///
     /// Both halves are asserted, and the first is not decoration:

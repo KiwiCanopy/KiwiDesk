@@ -6,50 +6,36 @@ extension LookPatternPen {
         sky()
         moon()
         branch()
-        let blossoms: [(x: CGFloat, y: CGFloat, r: CGFloat)] = [
-            (30, 42, 11), (55, 25, 8), (14, 18, 12.5), (39, 13, 5.5),
-            (9, 58, 8.5), (20, 80, 6),
-        ]
-        var dice = LookPatternDice(3)
-        for blossom in blossoms {
-            flower(
-                at: CGPoint(x: w - blossom.x * u, y: blossom.y * u),
-                radius: blossom.r * u,
-                turn: dice.roll(0...72)
-            )
+        let layout = SakuraBranch(pen: self)
+        for (index, spot) in layout.blossoms.enumerated() {
+            flower(at: spot.centre, radius: spot.radius, turn: spot.turn)
+            if eggs, index == Self.eggBlossom,
+                spot.radius >= Self.stamenRadius
+            {
+                windowHeart(at: spot.centre, radius: spot.radius)
+            }
         }
-        for bud in [
-            (72.0, 31.0, 6.0, -155.0), (91, 25, 4.5, -70), (7, 43, 5, 105),
-        ] {
-            side(
-                at: CGPoint(x: w - bud.0 * u, y: bud.1 * u),
-                radius: bud.2 * u,
-                turn: bud.3
-            )
+        for spot in layout.sides {
+            side(at: spot.centre, radius: spot.radius, turn: spot.turn)
         }
-        let petals = Int(20 * max(1, w * h / (u * u * 18_000)))
-        for _ in 0..<petals {
-            let x = dice.roll(0...1)
-            let y = 0.25 + dice.roll(0...0.75)
-            // The picker's name and hints stand here.
-            guard y < 0.74 || abs(x - 0.5) > 0.2 else { continue }
-            petal(
-                at: at(x, y),
-                radius: dice.roll(2.4...5) * u,
-                turn: dice.roll(0...360),
-                strength: dice.roll(0.4...0.9)
+        for petal in layout.petals {
+            self.petal(
+                at: petal.spot.centre,
+                radius: petal.spot.radius,
+                turn: petal.spot.turn,
+                strength: petal.strength
             )
         }
     }
 
-    /// Dawn, warmest along the horizon.
+    /// Dawn, dusky above and warmest along the horizon.
     private func sky() {
         context.fill(
             Path(CGRect(origin: .zero, size: size)),
             with: .linearGradient(
                 Gradient(stops: [
-                    .init(color: inks.lit(0.34), location: 0),
-                    .init(color: inks.lit(0.46), location: 0.5),
+                    .init(color: inks.dusky(0.34), location: 0),
+                    .init(color: inks.dusky(0.46), location: 0.5),
                     .init(color: inks.lit(0.86), location: 1),
                 ]),
                 startPoint: at(0.6, 0),
@@ -147,6 +133,33 @@ extension LookPatternPen {
     /// The smallest blossom, in points, whose stamens read as such.
     private static let stamenRadius: CGFloat = 24
 
+    /// The blossom whose heart is the hidden window: the middle large
+    /// one.
+    private static let eggBlossom = 0
+
+    /// The egg: the blossom's heart is the app icon's window in the
+    /// stamens' ink, on a disc of the petals' own pink.
+    private func windowHeart(at centre: CGPoint, radius: CGFloat) {
+        context.fill(
+            disc(centre, radius * 0.102),
+            with: .color(inks.bright(0.27))
+        )
+        let wide = radius * 0.195
+        let high = radius * 0.179
+        LookEgg.panes(
+            CGRect(
+                x: centre.x - wide / 2,
+                y: centre.y - high / 2,
+                width: wide,
+                height: high
+            ),
+            corner: radius * 0.037,
+            gap: radius * 0.016,
+            in: context,
+            with: .color(inks.lit(0.72))
+        )
+    }
+
     /// A blossom seen from the side, half open, in its calyx.
     private func side(at foot: CGPoint, radius: CGFloat, turn: Double) {
         for lean in [-34.0, 34, 0] {
@@ -154,18 +167,17 @@ extension LookPatternPen {
             turned.translateBy(x: foot.x, y: foot.y)
             turned.rotate(by: .degrees(turn + lean))
             turned.fill(
-                Self.notched(radius * 1.25),
+                Self.notched(radius * SakuraBranch.sideReach),
                 with: .linearGradient(
                     Gradient(colors: [accent, inks.bright(0.75)]),
                     startPoint: .zero,
-                    endPoint: CGPoint(x: 0, y: -radius * 1.25)
+                    endPoint: CGPoint(
+                        x: 0,
+                        y: -radius * SakuraBranch.sideReach
+                    )
                 )
             )
         }
-        context.fill(
-            disc(foot, radius * 0.24),
-            with: .color(Color(kiwiHex: inks.deep))
-        )
     }
 
     private func petal(

@@ -1,10 +1,10 @@
 import KiwiDeskCore
 
-/// Core's reasons a window on a hidden Desktop did not move (#3171),
+/// Core's reasons a window did not move (#3171),
 /// in the panel's words: each states the rule that forbids the act
 /// (core-boundaries.md ▸ #3033).
 extension DesktopsText {
-    static func awayRefusal(_ reason: AwayMoveRefusal) -> String {
+    static func moveRefusal(_ reason: OverviewMoveRefusal) -> String {
         switch reason {
         case .pocketed:
             L(
@@ -21,10 +21,27 @@ extension DesktopsText {
                 "desktop_overview.refusal.full_screen_move",
                 "Full-screen windows can’t change Desktop"
             )
+        case .fullScreenKeepsSpace(let window):
+            L(
+                "common.move.full_screen_keeps_space",
+                "“%1$@” is full screen and can't change Space",
+                window
+            )
+        case .alreadyIn(let window):
+            L(
+                "common.move.already_in_space",
+                "“%1$@” is already in that Space",
+                window
+            )
         case .followHidden:
             L(
                 "desktop_overview.refusal.follow_hidden",
                 "Can’t follow a minimized or hidden window"
+            )
+        case .severalWindows:
+            L(
+                "common.desktop_move.single_window_apps",
+                "Only apps with one window can move to another Desktop"
             )
         case .sticky:
             L(

@@ -34,7 +34,7 @@ import Testing
 /// - Needles are whitespace-exact, so a §2.2 hard wrap between
 ///   `model.showLuaEditor =` and `true` would hide that site.
 ///   The per-token count assertions below are what catch it.
-@Suite("Discard gate call-site parity")
+@Suite("Discard gate call-site parity", .tags(.census))
 struct DiscardGateParityTests {
     /// The model calls whose tail is `reload()` — each drops
     /// staged edits and clears `isDirty` — with the exact number
@@ -82,7 +82,7 @@ struct DiscardGateParityTests {
     @Test("every destructive call sits inside the gate")
     func destructiveCallsAreGated() throws {
         var counts: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(
+        for file in try SourceScan.censusSources(
             under: settingsDir
         ) {
             let name = file.lastPathComponent
@@ -144,7 +144,7 @@ struct DiscardGateParityTests {
         let call = deleteCall
         var total = 0
         var confirmed = 0
-        for file in try SourceScan.swiftSources(
+        for file in try SourceScan.censusSources(
             under: settingsDir
         ) {
             let source = SourceScan.stripComments(

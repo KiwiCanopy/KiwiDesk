@@ -7,6 +7,27 @@ extension ShelfLook {
     /// The Lua the look picker's shortcut runs (#3038): the one
     /// spelling the seed and the Settings row share.
     public static let pickerLua = "look.show_picker()"
+
+    /// Whether this look's picture is the one `settings` carry, or a
+    /// drawing of it for other screens; true where neither has one.
+    func holdsPicture(of settings: TilingSettings) -> Bool {
+        wallpaper == settings.lookWallpaper
+            || wallpaper?.sharesDrawing(with: settings.lookWallpaper) == true
+    }
+
+    /// `match`, told apart from a look of `looks` in the same paint:
+    /// a copy shares its shipped look's, so where one of them holds
+    /// the picture `settings` carry, the others are not worn (#3925).
+    public func match(
+        _ settings: TilingSettings,
+        among looks: [ShelfLook]
+    ) -> LookMatch {
+        let own = match(settings)
+        guard own != .none, !holdsPicture(of: settings) else { return own }
+        return looks.contains {
+            $0.holdsPicture(of: settings) && $0.match(settings) == own
+        } ? .none : own
+    }
 }
 
 extension KiwiCore {
@@ -40,11 +61,21 @@ extension KiwiCore {
         for match in [LookMatch.applied, .otherColors] {
             let worn = looks.filter { $0.match == match }
             let pictured = worn.first {
-                $0.look.wallpaper == settings.lookWallpaper
+                $0.look.holdsPicture(of: settings)
             }
             if let found = pictured ?? worn.first { return found }
         }
         return nil
+    }
+
+    /// Whether `settings` wear `look` whole, told apart from a copy in
+    /// the same paint (#3925).
+    public func wears(_ look: ShelfLook, in settings: TilingSettings) -> Bool {
+        let saved = (try? lookLibrary.libraryLooks()) ?? []
+        return look.admitted.match(
+            settings,
+            among: bundledLooks + saved.map(\.admitted)
+        ) == .applied
     }
 
     /// The worn look when no library look matches it — the picker's

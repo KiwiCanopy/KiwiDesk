@@ -15,7 +15,10 @@ import Testing
 /// by #1414's rule. What a fixture cannot see is the wiring: a
 /// `show()` that dropped the call, or reordered it after the
 /// order-front, would go dead with every unit test green.
-@Suite("The Settings raise goes through the focus command (#1281)")
+@Suite(
+    "The Settings raise goes through the focus command (#1281)",
+    .tags(.census)
+)
 struct SettingsOpenFocusSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let gui = root.appendingPathComponent(

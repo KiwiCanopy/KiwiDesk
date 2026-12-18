@@ -156,6 +156,11 @@ extension FrameApplier {
         held.hold(ids, until: now + max(wait, 0), now: now)
     }
 
+    /// Whether writes to `id` are held now.
+    func isHeld(_ id: WindowID) -> Bool {
+        held.isHeld(id, now: heldNow())
+    }
+
     /// Ends every hold — the plate slide's play was dropped — and
     /// sends what they kept, a take-out's early with them.
     func releaseAllHolds() {

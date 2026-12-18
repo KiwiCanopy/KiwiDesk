@@ -9,7 +9,7 @@ import Testing
 /// the row rather than scanned: what it shows, where ▲ and ▼
 /// land, and where ▲ greys. `@MainActor` — the quantities are
 /// `View` properties.
-@Suite("Slot count row (#1382)")
+@Suite("Slot count row (#1382)", .tags(.census))
 @MainActor
 struct SlotCountRowTests {
     private func row(
@@ -136,7 +136,7 @@ struct SlotCountRowTests {
                 == 1
         )
         // No host spells the no-screen edge for itself.
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let text = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

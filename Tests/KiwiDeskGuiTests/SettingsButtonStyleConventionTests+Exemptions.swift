@@ -72,7 +72,7 @@ extension SettingsButtonStyleConventionTests {
                     + "seam feeds (#845)"
             ),
             "LooksShelf.swift": (
-                6, "menuItem",
+                7, "menuItem",
                 "Returned to the row-menu builder the rowActions "
                     + "seam feeds (#845, #1684, #3478)"
             ),
@@ -114,6 +114,12 @@ extension SettingsButtonStyleConventionTests {
                 2, "temporarySpaces",
                 "Items of the Space menu, built in a property the "
                     + "menu places"
+            ),
+            // VoiceOver's action on the look picker's card (#3977).
+            "LookPickerRow.swift": (
+                1, "accessibilityActions",
+                "A VoiceOver action, drawn nowhere; its sighted face "
+                    + "is LookPickerWallpaperButton"
             ),
             "HeaderSearch.swift": (
                 1, "focusShortcut", "Invisible zero-size shortcut sink"

@@ -9,7 +9,7 @@ import Testing
 /// notice and the tour take `\.kiwiDeskReduceMotion` or a value
 /// their host read at show, and only the Settings window keeps
 /// macOS's setting.
-@Suite("Reduce Motion home (#3238)")
+@Suite("Reduce Motion home (#3238)", .tags(.census))
 struct ReduceMotionHomeTests {
     private static let needle = "accessibilityDisplayShouldReduceMotion"
     private static let home = "ReduceMotion.swift"
@@ -19,7 +19,7 @@ struct ReduceMotionHomeTests {
         let root = SourceScan.repoRoot(from: #filePath)
         var found: [String: Int] = [:]
         for tree in ["Sources/KiwiDeskCore"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: root.appendingPathComponent(tree)
             )
             #expect(!files.isEmpty, "\(tree)")
@@ -44,7 +44,7 @@ struct ReduceMotionHomeTests {
     func guiReadsTheHome() throws {
         let root = SourceScan.repoRoot(from: #filePath)
         let tree = root.appendingPathComponent("Sources/KiwiDesk")
-        let files = try SourceScan.swiftSources(under: tree)
+        let files = try SourceScan.censusSources(under: tree)
         #expect(!files.isEmpty)
         let needles = [
             "accessibilityReduceMotion",
@@ -117,8 +117,12 @@ struct ReduceMotionHomeTests {
             ),
             (
                 "", "PanelEntrance.swift",
-                .declaration("structPanelEntrance:"),
-                "privatevarreduceMotion:Bool{presence.reduceMotion}"
+                .function("enter"),
+                "guard!reduceMotionelse{return}PanelScale.grow(view)"
+            ),
+            (
+                "", "PanelEntrance.swift", .function("fadeOut"),
+                "if!reduceMotion,letview=panel?.contentView"
             ),
             (
                 "", "PanelEntrance.swift",
@@ -225,7 +229,7 @@ struct ReduceMotionHomeTests {
         let root = SourceScan.repoRoot(from: #filePath)
         var found: [String] = []
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: root.appendingPathComponent(tree)
             )
             #expect(!files.isEmpty, "\(tree)")

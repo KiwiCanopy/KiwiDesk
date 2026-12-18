@@ -132,6 +132,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         core.keys.onKiwiHubFollow = { [weak jumpPanel] in
             jumpPanel?.deliverFollowChord()
         }
+        // The app strip's ⇧⌘⇥, taken ahead of macOS (#3136).
+        core.keys.onKiwiHubBack = { [weak jumpPanel] in
+            jumpPanel?.deliverBackChord(repeated: $0)
+        }
         // ⌃⌥⇧L opens or closes the look picker (#3038).
         let lookPicker = LookPickerController(core: core)
         self.lookPicker = lookPicker
@@ -247,6 +251,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         core.onLookLibraryChanged = { [weak self] in
             self?.dashboardIfCreated?.refreshLooks()
         }
+        core.drawLookWallpaper = LookWallpaperDrawing.draw
         core.onRulesKept = { [weak self] in
             self?.dashboardIfCreated?.adoptRuleKeep()
         }

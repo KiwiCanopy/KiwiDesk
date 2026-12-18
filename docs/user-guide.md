@@ -1228,6 +1228,10 @@ way:
   menu behind it (`⌥⌘` arrows are next/previous tab in most
   browsers and terminals) costs the capability outright.
 
+**⌘⇥**, **⇧⌘⇥** and **⌘Space** are the exception: a shortcut on one
+fires, and macOS loses the chord while it is bound
+([Modifiers and Keys](lua-reference.md#modifiers-and-keys)).
+
 `⌃⌥` is the quiet corner macOS and most apps leave alone. `⌥`
 alone types characters that vary by layout (`⌥L` is `¬` on a US
 keyboard, `@` on a German one); adding `⌃` or `⌘` stops that.
@@ -1454,14 +1458,13 @@ Desktops: `focus_desktop(n)`, `move_to_desktop(n)` and
 `move_to_desktop_and_follow(n)` ([Lua
 reference](lua-reference.md#focus_desktop)). Where it is absent,
 or refuses KiwiDesk as on [macOS 27.3](accepted-limitations.md),
-the two moves do nothing and log why; KiwiDesk never asks you to
-turn SIP off.
+the two moves can refuse a window and log why; KiwiDesk never asks
+you to turn SIP off.
 
-:::unreleased
 There `focus_desktop(n)` still switches: KiwiDesk presses macOS's
 own **Switch to Desktop** shortcut, which you need not turn on. The
-Go to Desktop rows appear there too.
-:::
+Go to Desktop rows appear there too. The two moves work there for the
+only window of an app; an app with more windows shows why it stays.
 
 ## Getting Help
 
@@ -1494,10 +1497,8 @@ there instead. If KiwiDesk is already listed, select it and click −.
 Then click +, pick KiwiDesk and choose **Override System
 Protections**, not **Choose Apps**.
 
-:::unreleased
 With only some apps allowed, KiwiDesk stays paused and the
 permission tour shows how to allow it fully.
-:::
 
 **Permission granted, but nothing is tiled?**  
 Granting Accessibility does not start tiling on its own: the

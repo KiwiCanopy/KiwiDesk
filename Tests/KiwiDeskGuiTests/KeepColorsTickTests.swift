@@ -37,7 +37,7 @@ struct KeepColorsTickTests {
         let model = makeTestModel()
         let saved = ColorPaletteKeys.extract(from: model.config.settings)
         let taskbar = try #require(
-            LookCatalog.bundled(sizes: []).first { $0.name == "Taskbar" }
+            LookCatalog.bundled(sizes: []).first { $0.name == "Kiwi 11" }
         )
         model.applyLook(taskbar)
         #expect(!model.paintColors(saved))

@@ -7,7 +7,7 @@ import Testing
 /// screen moves to main at the next reconnect. Two sites had
 /// missed it before this guard; the exemptions are listed with
 /// their reason.
-@Suite("Temporary pin seam (#1790)")
+@Suite("Temporary pin seam (#1790)", .tags(.census))
 struct TemporaryPinSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
@@ -29,7 +29,7 @@ struct TemporaryPinSeamTests {
     func pinWritesKeepTemporaries() throws {
         var bare: [String: Int] = [:]
         var routed = 0
-        for file in try SourceScan.swiftSources(under: Self.root) {
+        for file in try SourceScan.censusSources(under: Self.root) {
             let text = try SourceScan.strippedSource(at: file)
             let writes =
                 text.occurrences(of: "spacePins = ")

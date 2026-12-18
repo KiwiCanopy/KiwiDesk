@@ -4,7 +4,7 @@ import Testing
 /// The wirings no behaviour suite sees go missing (#3847): an app
 /// brought forward past the recording door reads as the user's ⌘Tab,
 /// and a new closing re-assert that asks nothing takes it back.
-@Suite("Raise hand-back wiring (#3847)")
+@Suite("Raise hand-back wiring (#3847)", .tags(.census))
 struct RaiseHandBackSeamTests {
     private static let home = "KiwiCore+RaiseHandBack.swift"
 
@@ -116,7 +116,7 @@ struct RaiseHandBackSeamTests {
         let core = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
         var found: [String: Int] = [:]
-        for url in try SourceScan.swiftSources(under: core) {
+        for url in try SourceScan.censusSources(under: core) {
             let source = try SourceScan.strippedSource(at: url)
             let hits = source.components(separatedBy: needle).count - 1
             if hits > 0 { found[url.lastPathComponent] = hits }

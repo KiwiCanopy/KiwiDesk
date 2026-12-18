@@ -12,6 +12,11 @@ import Testing
 @Suite("Desktop overview moves", .serialized)
 @MainActor
 struct DesktopOverviewMoveTests {
+    /// The process-global seam as this test found it (tests.md).
+    private let savedMainID: (() -> DisplayID)?
+
+    init() { savedMainID = PositionalDisplays.mainIDOverride }
+
     private func makeCore(shared: Bool = false) -> KiwiCore {
         NativeSpaces.spacesOverride =
             shared
@@ -42,7 +47,7 @@ struct DesktopOverviewMoveTests {
 
     private func reset() {
         resetAuthorityOverrides()
-        PositionalDisplays.mainIDOverride = nil
+        PositionalDisplays.mainIDOverride = savedMainID
     }
 
     @Test("a Desktop is shown where its screen shows it, now")

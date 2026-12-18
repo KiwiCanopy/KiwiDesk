@@ -59,6 +59,7 @@ func pinDesktopReads(_ core: KiwiCore) {
     core.openOrFocus.activationStaysHere = { _ in true }
     core.windowIsOnShownDesktop = { _ in nil }
     core.vision.listWindows = { [] }
+    core.vision.windowLevel = { _ in nil }
     core.desktopMemory.readCensus = { _ in nil }
     // Same class, seventh time (#1147): the Desktop stamp write
     // defaults LIVE, and a fixture space id is a real Desktop id
@@ -73,6 +74,9 @@ func pinDesktopReads(_ core: KiwiCore) {
     // switch the developer's Desktop. A suite stating its seams
     // turns it on.
     core.desktopMemory.keyPress.isAvailable = { false }
+    // And a whole app's move (#3943), which a fixture pid could name.
+    core.desktopMemory.appMove.isAvailable = { false }
+    core.desktopMemory.appMove.listed = { _ in [] }
     core.desktopMemory.keyPress.readOwed = { [] }
     core.desktopMemory.keyPress.writeOwed = { _ in }
     // A look's picture set (#3478) is a write macOS keeps.

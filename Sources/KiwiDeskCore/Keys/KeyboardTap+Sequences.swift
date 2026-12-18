@@ -76,6 +76,13 @@ struct SequenceTapState: Sendable {
 extension KeyboardTap {
     /// The id that asks the main actor to drain the decisions.
     static let sequenceFireID: UInt32 = .max
+    /// KiwiHub's chords, side rows in the leaders' range: they go
+    /// through `fire`, never `fireOrOpen`. A further reserved id
+    /// joins here, counting down.
+    static let kiwiHubFollowID: UInt32 = .max - 1
+    static let kiwiHubBackID: UInt32 = .max - 2
+    /// Its repeats, which step as ⇧⌥⇥'s do in the panel.
+    static let kiwiHubBackRepeatID: UInt32 = .max - 3
     /// Tap-leader rows ride `.modifierTaps` under ids from here up,
     /// the sequence's index added.
     static let leaderBase: UInt32 = 0xF000_0000

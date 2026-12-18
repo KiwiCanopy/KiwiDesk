@@ -7,7 +7,7 @@ import Testing
 /// §1.1): the panel offer is ONE data set, every offering
 /// destination draws a real preview, and the panel's diff list
 /// and Home's popover render through the one rows renderer.
-@Suite("Detail panel")
+@Suite("Detail panel", .tags(.census))
 struct DetailPanelTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath
@@ -316,7 +316,7 @@ struct DetailPanelTests {
         )
         var callers: [String] = []
         var scanned = 0
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

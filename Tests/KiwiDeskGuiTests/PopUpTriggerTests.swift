@@ -8,7 +8,7 @@ import Testing
 /// column. And the dropdowns those triggers open share one cursor
 /// corner and keep a long family name apart by its ends. Shapes,
 /// never values (tests.md ▸ #1021).
-@Suite("Pop-up triggers")
+@Suite("Pop-up triggers", .tags(.census))
 struct PopUpTriggerTests {
     private static let settings = "Sources/KiwiDesk/Settings/"
 
@@ -70,7 +70,7 @@ struct PopUpTriggerTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var sites: [String: Int] = [:]
-        for url in try SourceScan.swiftSources(under: root) {
+        for url in try SourceScan.censusSources(under: root) {
             let count = try SourceScan.strippedSource(at: url)
                 .occurrences(of: "PopUpTriggerStyle()")
             if count > 0 { sites[url.lastPathComponent] = count }

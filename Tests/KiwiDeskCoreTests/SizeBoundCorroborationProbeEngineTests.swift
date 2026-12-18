@@ -10,8 +10,14 @@ import Testing
 /// place of the ask the entry already answers, narrates it, and
 /// the next settled read corroborates. The pure bookkeeping is
 /// `SizeBoundCorroborationProbeTests`; this suite is the wiring —
-/// the loop's substitution, the log, and the overlay pin.
-@Suite("Size-bound corroboration probe, engine (#1439)", .serialized)
+/// the loop's substitution, the log, and the overlay pin. Every
+/// clause drives the engine on a screen, so a host without one
+/// skips the suite.
+@Suite(
+    "Size-bound corroboration probe, engine (#1439)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct SizeBoundCorroborationProbeEngineTests {
     private let w = WindowID(1)
@@ -81,7 +87,6 @@ struct SizeBoundCorroborationProbeEngineTests {
 
     @Test("The confirmation's placement pass issues the probe")
     func placementPassIssuesTheProbe() throws {
-        guard NSScreen.main != nil else { return }
         let captured = Captured()
         let core = makeCore(captured: captured)
         let target = try #require(
@@ -133,7 +138,6 @@ struct SizeBoundCorroborationProbeEngineTests {
         // Track sitting is this shape; bsp draws it at this
         // fixture's bounds (two windows, two slots), the answer
         // inside `refusalMargin` so nothing plates (#3808).
-        guard NSScreen.main != nil else { return }
         let captured = Captured()
         let core = makeCore(captured: captured, mode: .bsp, count: 2)
         let frames = core.tiler.calculatedFrames(state: core.state)
@@ -166,7 +170,6 @@ struct SizeBoundCorroborationProbeEngineTests {
         // and the flag is clear afterwards; a stale flag paid a
         // placement on the next unrelated retile. The drain is
         // belt.
-        guard NSScreen.main != nil else { return }
         let captured = Captured()
         let core = makeCore(captured: captured)
         let target = try #require(
@@ -202,7 +205,6 @@ struct SizeBoundCorroborationProbeEngineTests {
         // corroborated bounds itself (#1055); the corroboration
         // probe stands down there and waits for the next
         // ordinary pass.
-        guard NSScreen.main != nil else { return }
         let captured = Captured()
         let core = makeCore(captured: captured)
         let target = try #require(
@@ -244,7 +246,6 @@ struct SizeBoundCorroborationProbeEngineTests {
         // holds a size no layout drew, and the compliance sweep
         // would leave it there until an unrelated retile. The raw
         // echo alone re-asks nothing and keeps the read wanted.
-        guard NSScreen.main != nil else { return }
         let captured = Captured()
         let core = makeCore(captured: captured)
         let target = try #require(
@@ -284,7 +285,6 @@ struct SizeBoundCorroborationProbeEngineTests {
         // probe's ask, sweeps the anchor, and must place from
         // frames recomputed after the sweep — the confirmation
         // edge's flag — not the pre-sweep residue frame.
-        guard NSScreen.main != nil else { return }
         let captured = Captured()
         let core = makeCore(captured: captured)
         let target = try #require(
@@ -313,7 +313,7 @@ struct SizeBoundCorroborationProbeEngineTests {
 
     @Test("A probe in flight pins the ring at the anchor's answer")
     func probeInFlightPinsTheRing() throws {
-        guard let screen = NSScreen.main else { return }
+        let screen = try #require(NSScreen.main)
         let core = makeTestCore()
         let asked = CGSize(width: 1000, height: 800)
         let answered = CGSize(width: 715, height: 800)

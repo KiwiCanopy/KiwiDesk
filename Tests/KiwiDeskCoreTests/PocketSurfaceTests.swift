@@ -6,8 +6,7 @@ import Testing
 
 /// What the pocket shows and carries (#2446): its own mark while
 /// out, nothing while pocketed, a Pocket row in the window switcher
-/// that takes it out, KiwiVision's clear pair, and the in-place
-/// restart's slot.
+/// that takes it out, and the in-place restart's slot.
 @Suite("Pocket surfaces", .serialized)
 @MainActor
 struct PocketSurfaceTests {
@@ -74,16 +73,6 @@ struct PocketSurfaceTests {
         core.execute("pocket")
         core.jump(to: .window(one))
         #expect(core.state.pocketPhase(of: one) == .out)
-    }
-
-    @Test("KiwiVision keeps the pocket and its window clear")
-    func visionPair() {
-        let core = makeCore()
-        core.execute("pocket")
-        #expect(core.visionPocketPair().isEmpty)
-        core.state.apply(.windowFocused(two))
-        core.execute("pocket")
-        #expect(core.visionPocketPair() == [one, two])
     }
 
     @Test("an in-place restart keeps the window pocketed")

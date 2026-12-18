@@ -5,7 +5,7 @@ import Testing
 /// reading is taken and read where the shelf decides (#2667): no
 /// Core suite drives the live switch handler or the host's
 /// screens, so the three wirings are needled.
-@Suite("Shown user-Space seam")
+@Suite("Shown user-Space seam", .tags(.census))
 struct ShownUserSpaceSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
@@ -13,7 +13,7 @@ struct ShownUserSpaceSeamTests {
     /// Files under Core spelling `needle`, with their counts.
     private func sites(of needle: String) throws -> [String: Int] {
         var found: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let text = try SourceScan.strippedSource(at: file)
             let count = text.occurrences(of: needle)
             if count > 0 { found[file.lastPathComponent] = count }

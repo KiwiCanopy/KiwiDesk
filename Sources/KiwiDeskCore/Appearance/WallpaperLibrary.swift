@@ -76,6 +76,39 @@ public struct WallpaperLibrary: Sendable {
         return try add(data)
     }
 
+    /// The pixel size of picture `name`, read from its header; nil
+    /// while it is not here.
+    func pixelSize(of name: String) -> CGSize? {
+        guard
+            let source = CGImageSourceCreateWithURL(
+                url(of: name) as CFURL,
+                nil
+            ),
+            let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil)
+                as? [CFString: Any],
+            let width = props[kCGImagePropertyPixelWidth] as? Int,
+            let height = props[kCGImagePropertyPixelHeight] as? Int
+        else { return nil }
+        return CGSize(width: width, height: height)
+    }
+
+    /// `image` as a file a look can carry: PNG, whose bytes one
+    /// drawing repeats, so a second draw is the same library file.
+    static func encoded(_ image: CGImage) -> Data? {
+        let out = NSMutableData()
+        guard
+            let destination = CGImageDestinationCreateWithData(
+                out,
+                UTType.png.identifier as CFString,
+                1,
+                nil
+            )
+        else { return nil }
+        CGImageDestinationAddImage(destination, image, nil)
+        guard CGImageDestinationFinalize(destination) else { return nil }
+        return out as Data
+    }
+
     /// Every picture here, by name.
     public func names() -> [String] {
         let files = try? FileManager.default.contentsOfDirectory(

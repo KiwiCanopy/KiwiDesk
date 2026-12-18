@@ -38,6 +38,18 @@ final class RecorderCoordinator: ObservableObject {
     /// registration.
     var onArmedChange: (Bool) -> Void = { _ in }
 
+    /// Hands the recorder the chords macOS answers first (#3136),
+    /// nil once it lets go.
+    var takeMacOSChords: ChordRecorder.TakeMacOSChords = { _ in }
+
+    /// Points both hooks at the model the page edits.
+    func holdHotkeys(of model: SettingsModel) {
+        onArmedChange = { [weak model] in model?.setRecorderArmed($0) }
+        takeMacOSChords = { [weak model] in
+            model?.core.takeMacOSChordsForRecording($0)
+        }
+    }
+
     /// The Shortcuts page's part drawing a row, by the id a Go to
     /// scrolls to; nil off that page (#3184). The page sets it to
     /// `SettingsModel.shortcutsSegment(holding:)`, the answer a

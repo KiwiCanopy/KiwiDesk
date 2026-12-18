@@ -19,7 +19,7 @@ import Testing
 /// another window and forgetting the wrapper is exactly the shape
 /// of mistake that produced the bug, and nothing else would catch
 /// it.
-@Suite("hosting roots are locale-scoped")
+@Suite("hosting roots are locale-scoped", .tags(.census))
 struct HostingRootLocaleScopeTests {
     /// `NSHostingView(rootView:` / `NSHostingController(rootView:`
     /// call sites, with the ~6 lines that follow each — enough to
@@ -55,14 +55,7 @@ struct HostingRootLocaleScopeTests {
             .deletingLastPathComponent()  // Tests
             .deletingLastPathComponent()  // repo root
             .appendingPathComponent(path)
-        guard
-            let walker = FileManager.default.enumerator(
-                at: root,
-                includingPropertiesForKeys: nil
-            )
-        else { return [] }
-        return walker.compactMap { $0 as? URL }
-            .filter { $0.pathExtension == "swift" }
+        return try SourceScan.censusSources(under: root)
             .sorted { $0.path < $1.path }
     }
 

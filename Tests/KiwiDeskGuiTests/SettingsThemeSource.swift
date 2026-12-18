@@ -9,7 +9,7 @@ enum SettingsThemeSource {
     static func files(from path: String) throws -> [URL] {
         let root = SourceScan.repoRoot(from: path)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
             .filter { declares($0) }
         try #require(
             files.contains {

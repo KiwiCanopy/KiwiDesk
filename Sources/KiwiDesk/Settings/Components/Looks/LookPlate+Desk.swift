@@ -52,7 +52,7 @@ struct LookDesk: View {
     }
 
     private var onLight: Bool {
-        plate.picture == nil && plate.pattern?.isLight == true
+        plate.picture?.isLight ?? (plate.pattern?.isLight == true)
     }
 
     /// Room the windows leave round them, beyond the look's own

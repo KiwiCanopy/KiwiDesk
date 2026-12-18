@@ -8,7 +8,7 @@ import Testing
 /// removals never reads it — the on-screen census may REFUSE a
 /// removal, never cause one (#1157), and the per-Desktop one is
 /// downstream of that decision.
-@Suite("The Desktop census stays behind its seams (#1146)")
+@Suite("The Desktop census stays behind its seams (#1146)", .tags(.census))
 struct DesktopCensusSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let sources = root.appendingPathComponent("Sources")
@@ -56,9 +56,11 @@ struct DesktopCensusSeamTests {
         )
         let files = Set(readers.map(\.file.lastPathComponent))
         #expect(
-            readers.count == 5
+            readers.count == 6
                 && files == [
                     "KiwiCore+AwayWindows.swift",
+                    // Another window of a moved app (#3943).
+                    "KiwiCore+DesktopMoveRoute.swift",
                     "KiwiCore+LaunchReach.swift",
                     // The `self_test` probe (#1889): a nil reads
                     // as `failed`, never as a census.
@@ -66,7 +68,8 @@ struct DesktopCensusSeamTests {
                 ],
             .init(
                 rawValue: "expected the refresh, an away command's read, "
-                    + "the boot seed, the reach and the self-test, found "
+                    + "the boot seed, the app move, the reach and "
+                    + "the self-test, found "
                     + readers.map(\.site).joined(separator: ", ")
             )
         )
@@ -93,7 +96,7 @@ struct DesktopCensusSeamTests {
         )
         let files = Set(readers.map(\.file.lastPathComponent))
         #expect(
-            readers.count == 7
+            readers.count == 8
                 && files == [
                     // An away window WindowServer reported
                     // destroyed (#2660), and a census miss on a
@@ -103,6 +106,8 @@ struct DesktopCensusSeamTests {
                     // first beat (#2935).
                     "KiwiCore+GoneReason.swift",
                     "KiwiCore+DesktopFocusMemory.swift",
+                    // A recorded window that closed (#3943).
+                    "KiwiCore+DesktopMoveRoute.swift",
                     // Boot's judge of a restored hold (#1646).
                     "KiwiCore+HeldSpaceBoot.swift",
                     // The `self_test` probe of our own window
@@ -112,7 +117,7 @@ struct DesktopCensusSeamTests {
             .init(
                 rawValue: "expected the classifier, the focus "
                     + "memory, the held judge, the away destroy "
-                    + "check and the self-test, "
+                    + "check, the app move and the self-test, "
                     + "found "
                     + readers.map(\.site).joined(separator: ", ")
             )

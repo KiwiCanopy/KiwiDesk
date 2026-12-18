@@ -78,6 +78,14 @@ extension SystemShortcut {
         )
     }
 
+    /// Whether macOS answers this shortcut on the chord
+    /// `SystemShortcuts.map` holds: false while it is off or moved.
+    public func answersOwnChord(
+        reading read: (Int) -> SymbolicHotkeyEntry?
+    ) -> Bool {
+        answeredChord(reading: read) == SystemShortcuts.chord(of: self)
+    }
+
     /// What an open key sequence does with this shortcut (#3173 ▸
     /// Ruling). A `switch`, so a new case cannot ship without an
     /// answer.

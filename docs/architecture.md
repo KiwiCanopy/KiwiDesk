@@ -170,8 +170,9 @@ flowchart TD
 ```
 
 1. **`Keys`** (Carbon `RegisterEventHotKey` — no Input Monitoring
-   permission — or, for a shortcut that keeps a modifier's side,
-   a modifier tap or a key sequence, one keyboard tap;
+   permission — or, for a shortcut that keeps a modifier's side or
+   sits on a chord macOS answers first (`MacOSChords`), a modifier
+   tap or a key sequence, one keyboard tap;
    `input-and-animation.md`), **`IPC`** (CLI /
    external) or **`Lua`** (VM bridge) originates the intent.
 2. **`Commands`** — dispatches the `set_*` verb. The verb

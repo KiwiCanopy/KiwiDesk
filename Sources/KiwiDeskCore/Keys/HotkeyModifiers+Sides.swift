@@ -64,29 +64,49 @@ extension HotkeyModifiers {
     /// The modifiers a key event holds, sides included, read from
     /// its device flags (⌘ 0x08/0x10 and ⌥ 0x20/0x40 measured on
     /// macOS 27, #2601; ⌃ 0x01/0x2000 and ⇧ 0x02/0x04 IOKit's
-    /// `NX_DEVICE*` masks). The one reader of those bits.
+    /// `NX_DEVICE*` masks). `deviceBits` is their one home.
     public static func held(by flags: CGEventFlags) -> HotkeyModifiers {
         let raw = flags.rawValue
         var held: HotkeyModifiers = []
-        let device: [(ModifierKind, UInt64, UInt64)] = [
-            (.control, 0x01, 0x2000),
-            (.shift, 0x02, 0x04),
-            (.command, 0x08, 0x10),
-            (.option, 0x20, 0x40),
-        ]
-        let plain: [(ModifierKind, CGEventFlags)] = [
-            (.control, .maskControl), (.shift, .maskShift),
-            (.command, .maskCommand), (.option, .maskAlternate),
-        ]
-        for (kind, mask) in plain where flags.contains(mask) {
+        for (kind, mask) in plainFlags where flags.contains(mask) {
             held.insert(kind.plain)
         }
-        for (kind, left, right) in device {
+        for (kind, left, right) in deviceBits {
             if raw & left != 0 { held.insert(.side(.left, of: kind)) }
             if raw & right != 0 { held.insert(.side(.right, of: kind)) }
         }
         return held
     }
+
+    /// The event flags a press of these modifiers carries, each
+    /// named side's device bit included: `held(by:)` the other way.
+    public var eventFlags: CGEventFlags {
+        var flags: CGEventFlags = []
+        for (kind, mask) in Self.plainFlags where contains(kind.plain) {
+            flags.insert(mask)
+        }
+        for (kind, left, right) in Self.deviceBits {
+            if contains(.side(.left, of: kind)) {
+                flags.insert(CGEventFlags(rawValue: left))
+            }
+            if contains(.side(.right, of: kind)) {
+                flags.insert(CGEventFlags(rawValue: right))
+            }
+        }
+        return flags
+    }
+
+    private static let deviceBits: [(ModifierKind, UInt64, UInt64)] = [
+        (.control, 0x01, 0x2000),
+        (.shift, 0x02, 0x04),
+        (.command, 0x08, 0x10),
+        (.option, 0x20, 0x40),
+    ]
+
+    private static let plainFlags: [(ModifierKind, CGEventFlags)] = [
+        (.control, .maskControl), (.shift, .maskShift),
+        (.command, .maskCommand), (.option, .maskAlternate),
+    ]
 
     /// Whether a press holding `held` (from `held(by:)`) answers a
     /// chord with these modifiers: the same modifiers, and each

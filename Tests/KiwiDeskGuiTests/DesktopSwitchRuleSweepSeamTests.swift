@@ -9,7 +9,10 @@ import Testing
 /// the deferral wraps the binding apply in the handler alone. The
 /// trade: a second path into the handler spelled through a
 /// closure, not a call, is invisible here — review's.
-@Suite("A bound switch's skipped sweep is the switch's (#2347)")
+@Suite(
+    "A bound switch's skipped sweep is the switch's (#2347)",
+    .tags(.census)
+)
 struct DesktopSwitchRuleSweepSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")

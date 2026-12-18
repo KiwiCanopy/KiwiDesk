@@ -17,8 +17,8 @@ public final class VisionManager {
         /// where it sits behind the target, else the target.
         var below: CGWindowID?
         /// Screens standing the plate down: a native full-screen
-        /// Space or a presentation in front, as the shelf last
-        /// judged them (`noteStandDown`).
+        /// Space or a presentation in front (`noteStandDown`), or
+        /// every one under macOS's sharing picker (`picker`).
         var standDown: Set<DisplayID>
         /// Whether a WindowServer stream reports the target
         /// restacking; without one a sync re-stacks every time,
@@ -117,6 +117,13 @@ public final class VisionManager {
     }
     /// The window the plates keep clear, as the last sync read it.
     private(set) var target: CGWindowID?
+    /// The windows focused last, newest first, as filed by
+    /// `KiwiCore.noteVisionLastWindow`; any may have left since.
+    var lastWindows: [WindowID] = []
+    /// The window the focus kept clear at the last sync
+    /// (`KiwiCore.visionFocusClear`): the target, or the window
+    /// behind a focused pocket window.
+    var focusClear: CGWindowID?
     /// What the plates stack under, as the last sync read it: the
     /// target's behind ring, else the target.
     private var below: CGWindowID?
@@ -126,9 +133,13 @@ public final class VisionManager {
     /// The per-screen `overlaysStandDown`, filed by `updateBars`
     /// once per pass so the plate reads no WindowServer itself.
     private(set) var standDown: Set<DisplayID> = []
+    /// The sharing picker as last read, and its level read (#3968).
+    var picker = VisionPicker()
+    var windowLevel: @MainActor (CGWindowID) -> Int? = SkyLight.windowLevel
     /// The Reduce Motion read the fades name (borders.md).
     var reduceMotion: @MainActor () -> Bool = { BarMotion.isReduced }
-    /// The one WindowServer list read a mask takes; both
+    /// The one WindowServer list read a mask takes, and the look
+    /// for the sharing picker (`KiwiCore+VisionPicker`); both
     /// `makeTestCore` twins pin it empty.
     var listWindows: @MainActor () -> [FloatDetection.ListedWindow] = {
         KiwiCore.liveFrontWindows()
@@ -223,7 +234,7 @@ public final class VisionManager {
                 dim: request.dim,
                 blur: request.blur
             )
-            reshape(plate, on: screen, request)
+            let reshaped = reshape(plate, on: screen, request)
             if plate.isShown, !motion, !holding {
                 fadeLeaving(request.leaving, on: plate, screen: screen.frame)
             }
@@ -233,6 +244,9 @@ public final class VisionManager {
                 needsOrder: stacked[display] != stack,
                 tracked: request.tracked
             ) {
+                // A window the order puts under the plate needs its
+                // hole there first, or it is covered for a frame.
+                if reshaped, plate.isShown { CATransaction.flush() }
                 order(plate, stack, below: below)
                 stacked[display] = stack
             }
@@ -241,18 +255,20 @@ public final class VisionManager {
     }
 
     /// Masks `plate` to what `request` shows on `screen`, only
-    /// where that changed. Never orders (ruling 21).
+    /// where that changed, and says whether it did. Never orders
+    /// (ruling 21).
+    @discardableResult
     private func reshape(
         _ plate: any VisionPlateBackend,
         on screen: (display: DisplayID, frame: CGRect),
         _ request: Request
-    ) {
+    ) -> Bool {
         let input = ShapeInput(
             screen: screen.frame,
             clearWallpaper: request.clearWallpaper,
             windows: request.windows
         )
-        guard shapeInputs[screen.display] != input else { return }
+        guard shapeInputs[screen.display] != input else { return false }
         shapeInputs[screen.display] = input
         #if DEBUG
             shapeBuilds += 1
@@ -262,9 +278,10 @@ public final class VisionManager {
             clearWallpaper: input.clearWallpaper,
             windows: input.windows
         )
-        guard shapes[screen.display] != .some(shape) else { return }
+        guard shapes[screen.display] != .some(shape) else { return false }
         shapes[screen.display] = .some(shape)
         plate.reshape(shape)
+        return true
     }
 
     /// Re-masks every shown plate to `request`, ordering nothing:
@@ -317,9 +334,11 @@ public final class VisionManager {
         shapeInputs = [:]
         forgetListedWindows()
         target = nil
+        focusClear = nil
         below = nil
         holding = false
         drewOn = false
+        picker = VisionPicker()
     }
 
     private func makePlate() -> any VisionPlateBackend {

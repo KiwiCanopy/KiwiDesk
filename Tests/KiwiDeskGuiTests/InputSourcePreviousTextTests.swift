@@ -154,11 +154,15 @@ struct InputSourcePreviousTextTests {
                 distinguishingSides: false
             )
         )
-        let on = ConflictSeverity.of(found, disabled: [])
+        let on = ConflictSeverity.of(found, disabled: [], tapRefused: false)
         #expect(on == .firesWithMacOS(.inputSourcePrevious, macOSOn: true))
         #expect(!on.isDead)
         #expect(
-            ConflictSeverity.of(found, disabled: [.inputSourcePrevious])
+            ConflictSeverity.of(
+                found,
+                disabled: [.inputSourcePrevious],
+                tapRefused: false
+            )
                 == .firesWithMacOS(.inputSourcePrevious, macOSOn: false)
         )
     }

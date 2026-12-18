@@ -76,6 +76,7 @@ extension KiwiCore {
         // pins every overlay to the AX-fallback path.
         windowServer.onLog = log
         desktopMemory.keyPress.onLog = log
+        desktopMemory.appMove.onLog = log
         windowServer.configureFromEnvironment()
         windowServer.atTurnEnd = MainRunLoopTurnEnd.schedule
         connectWindowServerConsumers()

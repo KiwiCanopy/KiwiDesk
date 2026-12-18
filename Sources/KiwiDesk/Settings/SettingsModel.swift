@@ -141,18 +141,17 @@ final class SettingsModel: ObservableObject {
     @Published var connectedScreenCount = 0
     /// Every stored screen setup, Core's order (#3324).
     @Published var knownSetups: [KnownMonitorSet] = []
-    /// Un-decodable profiles shown greyed with reveal and delete
-    /// (#171, #246, #678).
+    /// Un-decodable profiles, greyed with reveal and delete (#171).
     @Published var brokenProfiles: [BrokenProfile] = []
     /// The user palettes, the ONE in-memory copy of
     /// `palettes.json` (#805): the shelf draws it and search
-    /// matches its names, so neither reads the store — a disk
-    /// read per keystroke — and `refreshPalettes` is its one
-    /// writer.
+    /// matches its names, so neither reads the disk per keystroke,
+    /// and `refreshPalettes` is its one writer.
     @Published var userPalettes: [ColorPalette] = []
     /// The user looks, the one in-memory copy of `looks.json`
     /// (#1684) — `refreshLooks` is its one writer.
     @Published var userLooks: [ShelfLook] = []
+    @Published var lookCopies = LookCopies()  // #3925
 
     /// Profile resolution summary snapshot refreshed by `refreshProfiles`
     /// (#678).
@@ -206,12 +205,11 @@ final class SettingsModel: ObservableObject {
     /// Where each Desktop number a shortcut takes lands (#2792).
     @Published var desktopLandings: [Int: ScreenLabel] = [:]
 
-    /// Whether KiwiDesk can move windows between Desktops (#1145),
-    /// read once from the core; gates the SURFACING of the
-    /// sticky-reach row, the Desktop cue's and the Desktop moves
-    /// (hide, never grey — `canDriveDesktops`' own ruling). A test
-    /// flips it to surface the gated rows.
+    /// The Desktop bridge (#1145), read once from the core; gates the
+    /// sticky-reach and Desktop cue rows (hide, never grey —
+    /// `KiwiCore.canDriveDesktops`' ruling). A test flips it.
     var canDriveDesktops: Bool
+    var canMoveToDesktops: Bool  // its move rows (#3943)
 
     /// Transient warning for newly introduced keybinding conflicts.
     @Published var keybindingWarning: String?
@@ -335,9 +333,10 @@ final class SettingsModel: ObservableObject {
         self.config = GuiConfig()
         self.preferences = preferences
         self.canDriveDesktops = core.canDriveDesktops
-        // The search filter cannot reach the core, and the fact
-        // is process-constant — mirror it once (#1145).
+        self.canMoveToDesktops = core.canMoveToDesktops
+        // Process-constant, mirrored for the search filter (#1145).
         SettingsSearchIndex.canDriveDesktops = core.canDriveDesktops
+        SettingsSearchIndex.canMoveToDesktops = core.canMoveToDesktops
         SettingsSearchIndex.canSwitchDesktops = core.canSwitchDesktops
         self.macChecklistTicks = Self.storedTicks(in: preferences)
         self.appearance = AppearancePreference.read(from: preferences)

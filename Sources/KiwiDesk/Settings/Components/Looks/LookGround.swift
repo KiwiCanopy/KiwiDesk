@@ -7,22 +7,36 @@ import SwiftUI
 /// own pattern. The look tile draws it, and the look picker draws
 /// it as the backdrop of a look with no picture (#3038).
 struct LookGround: View {
-    let settings: TilingSettings
+    /// All it reads of the settings, so a drawing kept for these and
+    /// the pattern never goes stale (`LookPickerGrounds`).
+    let inks: LookGroundInks
     /// The shipped look's pattern; nil draws the light alone.
     let pattern: LookPattern?
     var stage: Stage = .plate
 
+    init(
+        settings: TilingSettings,
+        pattern: LookPattern?,
+        stage: Stage = .plate
+    ) {
+        inks = LookGroundInks(settings)
+        self.pattern = pattern
+        self.stage = stage
+    }
+
     /// Where the ground draws: a tile or card, whose windows stand
-    /// in the middle, or the look picker's full-screen backdrop.
-    enum Stage {
-        case plate, backdrop
-        /// The look picker's card, whose pattern stands behind it:
-        /// the light alone, on the pattern's own light or dark ground.
-        case card
+    /// in the middle, the look picker's live full-screen backdrop, or
+    /// the same as a picture: a wallpaper file or that backdrop's
+    /// smooth one.
+    enum Stage: Equatable {
+        case plate, backdrop, wallpaper
+        /// The look picker's card, whose pattern or picture stands
+        /// behind it: the light alone, on a ground as light or dark as
+        /// what it stands on.
+        case card(onLight: Bool)
     }
 
     var body: some View {
-        let inks = LookGroundInks(settings)
         Canvas(opaque: true) { context, size in
             Self.light(
                 context,
@@ -33,12 +47,12 @@ struct LookGround: View {
             let pen = LookPatternPen(
                 context: context,
                 size: size,
-                inks: inks
+                inks: inks,
+                stage: stage
             )
-            if stage == .card {
-                pattern?.plain(with: pen)
-            } else {
-                pattern?.draw(with: pen)
+            switch stage {
+            case .card(let onLight): if onLight { pen.daylight() }
+            case .plate, .backdrop, .wallpaper: pattern?.draw(with: pen)
             }
         }
         .clipped()
@@ -52,7 +66,7 @@ struct LookGround: View {
         switch stage {
         case .plate: 0.5
         case .card: 0.3
-        case .backdrop: pattern == nil ? 0.8 : 0.5
+        case .backdrop, .wallpaper: pattern == nil ? 0.8 : 0.5
         }
     }
 

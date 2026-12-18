@@ -270,8 +270,8 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
     }
 
     /// `.sides`: whether a row answers the press, which is then
-    /// swallowed. A repeat is swallowed and fires nothing, as
-    /// Carbon's hotkeys never repeat.
+    /// swallowed. A repeat is swallowed and fires only a row's
+    /// `repeatID`, as Carbon's hotkeys never repeat.
     private func sideKey(_ event: CGEvent) -> Bool {
         let code = UInt32(event.getIntegerValueField(.keyboardEventKeycode))
         let held = HotkeyModifiers.held(by: event.flags)
@@ -282,9 +282,9 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
                 held: held
             )
         else { return false }
-        if event.getIntegerValueField(.keyboardEventAutorepeat) == 0 {
-            fire(row.id)
-        }
+        let repeats =
+            event.getIntegerValueField(.keyboardEventAutorepeat) != 0
+        if let id = repeats ? row.repeatID : row.id { fire(id) }
         return true
     }
 

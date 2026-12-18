@@ -179,4 +179,13 @@ struct SparklePackagingTests {
         // modal, from an app with no Dock tile.
         #expect(text.contains("<key>SUEnableAutomaticChecks</key>"))
     }
+
+    /// The unsigned feed may not offer a package (#3614). The value
+    /// is the guard: `<true/>` is what Sparkle assumes anyway.
+    @Test("a package update is refused by every bundle")
+    func packageUpdatesAreRefused() throws {
+        #expect(
+            try buildAppPlistValue("SUAllowsPackageUpdates") == "false"
+        )
+    }
 }

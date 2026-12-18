@@ -37,7 +37,7 @@ import Testing
 /// argument above does not support. The ink those three put on
 /// their plates is review's (gui.md states it as the obligation
 /// it is).
-@Suite("Settings fixed-ground inks")
+@Suite("Settings fixed-ground inks", .tags(.census))
 struct SettingsFixedGroundTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 

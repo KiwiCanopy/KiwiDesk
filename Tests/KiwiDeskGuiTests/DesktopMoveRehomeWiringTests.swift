@@ -62,7 +62,7 @@ struct DesktopMoveRehomeWiringTests {
     func theMoveRehomesAfterTheBridge() throws {
         let text = try desktopCommandsSource()
         let bridge = try #require(
-            text.range(of: "moveWindows([window], to: target.space)")
+            text.range(of: "sendToDesktop(")
         )
         let call = try #require(
             text.range(
@@ -110,7 +110,7 @@ struct DesktopMoveRehomeWiringTests {
             text.range(of: "let anchor = focusedWindowID")
         )
         let bridge = try #require(
-            text.range(of: "moveWindows([window], to: target.space)")
+            text.range(of: "sendToDesktop(")
         )
         #expect(anchor.upperBound < bridge.lowerBound)
         _ = try #require(

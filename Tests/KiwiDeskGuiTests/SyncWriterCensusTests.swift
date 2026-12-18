@@ -12,7 +12,7 @@ import Testing
 /// Counted per file over the store doors' spellings; a raw write
 /// is `ConfigWriterCensusTests`' and a palette or look write is
 /// the user's own act in Settings.
-@Suite("Synced-file writer census (#2324)")
+@Suite("Synced-file writer census (#2324)", .tags(.census))
 struct SyncWriterCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -64,7 +64,7 @@ struct SyncWriterCensusTests {
     )
 
     private func counts() throws -> [String: Int] {
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent("Sources/KiwiDeskCore")
         )
         #expect(!files.isEmpty)
@@ -97,7 +97,7 @@ struct SyncWriterCensusTests {
     @Test("every writer ruled to stand down reads the door")
     func standDownsReadTheDoor() throws {
         let core = Self.root.appendingPathComponent("Sources/KiwiDeskCore")
-        let files = try SourceScan.swiftSources(under: core)
+        let files = try SourceScan.censusSources(under: core)
         for (name, (_, rule)) in Self.ruled where rule == .standsDown {
             let file = try #require(
                 files.first { $0.lastPathComponent == name }

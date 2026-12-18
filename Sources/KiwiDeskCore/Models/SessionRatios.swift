@@ -22,7 +22,9 @@ public struct SessionRatios: Sendable, Equatable {
     /// Grid row weights (#763), the whole list.
     public var gridRowWeights: [Double]?
     /// BSP's per-split ratios by owning window (#3672); they
-    /// outrank `splitRatioH` / `splitRatioV` for their split.
+    /// outrank `splitRatioH` / `splitRatioV` for their split. A
+    /// new window-keyed ratio joins `rekeyBspSplits` and
+    /// `SpaceArrangement.rekeyed` (#3996).
     public var bspSplits: BspSplitRatios?
 
     public init() {}

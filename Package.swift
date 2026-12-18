@@ -31,14 +31,14 @@ let package = Package(
     // without AppKit-adjacent vendor code (AGENTS.md §1).
     //
     // Upstream ships `Sparkle.framework` AD-HOC signed with no
-    // Team ID (checked against 2.10.1, both distributions), so
+    // Team ID (checked against 2.11.0, the SwiftPM build), so
     // there is no vendor signature to preserve and
     // scripts/build-app.sh signs the whole nest with our
     // Developer ID. See packaging-and-release.md.
     dependencies: [
         .package(
             url: "https://github.com/sparkle-project/Sparkle",
-            from: "2.10.0"
+            from: "2.11.0"
         )
     ],
     targets: [

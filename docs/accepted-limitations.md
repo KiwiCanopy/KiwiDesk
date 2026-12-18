@@ -14,7 +14,7 @@ class — see
 
 | Behavior | Why it's accepted | Architectural root | Escape hatch / planned fix |
 |---|---|---|---|
-| On **macOS 27.3** KiwiDesk cannot move a window to another macOS Desktop, or bring sticky windows and the pocket window along. `move_to_desktop` and `move_to_desktop_and_follow` are refused with `the Desktop bridge is unavailable on this macOS`; `gather`, `move_here`, a KiwiHub swap and `open_in_background` reach no window or Desktop you are not on. A Desktop KiwiDesk first sees on 27.3 keeps its profile binding by number ([why that matters](spaces-and-desktops.md#a-binding-follows-its-desktop-not-its-number)). | macOS refuses the request, and what it still accepts does half the job: another app's window stays where it is. macOS has no shortcut of its own that moves a window. | From 27.3, macOS's window manager rejects every operation on the window-management bridge, which is the only way to move a window that works with SIP on ([#3931](https://github.com/KiwiCanopy/KiwiDesk/issues/3931)). | Move a window in Mission Control. KiwiDesk tests the bridge at each launch, so moves return if a later macOS opens it again. |
+| On **macOS 27.3** KiwiDesk cannot move every window to another macOS Desktop, or bring sticky windows and the pocket window along. `move_to_desktop` and `move_to_desktop_and_follow` refuse; what still works there is below the table. `gather`, `move_here`, a KiwiHub swap and `open_in_background` reach no window or Desktop you are not on. A Desktop KiwiDesk first sees on 27.3 keeps its profile binding by number ([why that matters](spaces-and-desktops.md#a-binding-follows-its-desktop-not-its-number)). | macOS refuses the request, and what it still accepts for one window does half the job: another app's window stays where it is. macOS has no shortcut of its own that moves a window. | From 27.3, macOS's window manager rejects every operation on the window-management bridge, which is the only way to move one window on its own that works with SIP on ([#3931](https://github.com/KiwiCanopy/KiwiDesk/issues/3931)). | Move a window in Mission Control. KiwiDesk tests the bridge at each launch, so every move returns if a later macOS opens it again. |
 | A window [tiled over a float rule](lua-reference.md#make_tiled) floats by the rule again after an in-place restart (an update's Install and Relaunch, `kiwidesk service restart`) when its app lists it only after the restart's replay. | The Tile lives as long as the window, and the restart carries it only for windows already tracked when the replay runs; floating again is the safe direction, since the rule still names the window. | The Tile is session state carried on the in-place capture (`WindowSession.tiledOverRule`) and taken back by `adoptTilesOverRule` at the restore ([#2975](https://github.com/KiwiCanopy/KiwiDesk/issues/2975)). | Tile the window again. |
 | Swapping which bar a shared edge shows while the first is still leaving (four fifths of `animations.reveal_duration`) — hiding one bar and showing the other on the same edge in quick succession — makes the arriving bar join the leaving one — opening out of it, as a bar joining a shown shelf does — instead of sliding in from the screen edge. | The reveal slides the shelf's whole content as one layer inside one still panel, which is what keeps it smooth on the glass ([Design Decisions ▸ App Bar](design-decisions.md#app-bar), *A shelf can hide*); two bars on one edge therefore cannot travel separately. | `ShelfOverlay` plays one reveal motion on its content, and a show during a retract takes the shelf back as a join ([#2500](https://github.com/KiwiCanopy/KiwiDesk/issues/2500), closed as not planned; `ShelfRevealSwapTests` pins the end state). | None planned — a per-bar slide was weighed and not planned (#2500): on a Plain shelf both bars share one plate, so sliding them separately would split that plate in two mid-flight and fuse it again at the end, showing two separate bars for the swap — what the fused shelf exists to avoid — and a motion right under Boxed alone is no fix. The shelf ends on the arriving bar alone either way. |
 | On a synced config folder, a save can replace a file the sync client is still writing, if KiwiDesk reads it half-written; the broken copy is kept only on the Mac that saved. | One policy for a file no reader can decode: overwrite it after keeping a copy, rather than block every later save to it ([#2324](https://github.com/KiwiCanopy/KiwiDesk/issues/2324), ruling 13). | `CorruptFile.keepBeforeOverwrite`, which every store's write door takes after its newer-format refusal (`CorruptFilePolicyTests`); the copy lives in `~/Library/Application Support/KiwiDesk/migration-backups/`, which does not sync. | Restore from `migration-backups/<path>.corrupt` on the Mac that saved, or from the sync client's version history. |
@@ -45,7 +45,7 @@ class — see
 | A learned bound can go **stale in one narrow case**: an app whose size constraint *lifts* without the window resizing (no pane change, no user resize) keeps its learned bound until something re-asks past it, so the window can rest smaller than the app would now allow; an un-forced retile answers asks beyond a *corroborated* bound from the ledger ([#1055](https://github.com/KiwiCanopy/KiwiDesk/issues/1055)), so the lift is discovered only by an explicit apply (which probes past corroborated bounds) or a genuine resize of the window. | AX has no notification for a constraint change, re-probing on a timer would reintroduce the visible dance the row above bounds, and every real observed case (System Settings switching panes) resizes the window, which invalidates the ledger. | The ledger invalidates on any genuine (non-echo) resize and migrates on rekey; a gone window (destroy, hide) parks its believed entry in a pid-checked 30 s tombstone, revived on the same window's re-add ([#1049](https://github.com/KiwiCanopy/KiwiDesk/issues/1049), `SizeBoundReviveTests`); a **settled** compliance with a contradicting ask also clears the axis — only a settled read may, since a raw echo's compliance can be the transient half of a comply-then-snap-back (`SizeBoundLearnerTests`, `SizeBoundTransientComplianceTests`). | Resize the window by hand (any genuine resize re-probes), or re-apply the layout — an explicit apply forces a re-issue, and since [#1055](https://github.com/KiwiCanopy/KiwiDesk/issues/1055) it also probes past a corroborated bound, so it is a reliable clear. |
 | In stack, when the master zone lines up *along* the split axis (e.g. horizontal masters beside a right stack), the masters' individual shares can't be resized: that axis always moves the split, and the other axis beeps. | The split ratio owns its whole axis — giving the same keypress two meanings (split vs weight) by focus zone would make "grow" unpredictable at the boundary. | One knob per axis per arrangement ([#222](https://github.com/KiwiCanopy/KiwiDesk/issues/222)); weights live on a zone's own orientation axis by construction. | Pick the orthogonal (vertical) master orientation — since the 2026-07-16 default flip the standard side-by-side arrangement sits *inside* this limitation once `master_count` exceeds one — or put the windows that need individual shares in the stack zone. |
 | With a leading stack and parallel master orientation, a master zone's overflow takes the array-earliest masters, at the slot farthest from the stack seam, instead of the latest. | Mirroring the master render order keeps the promote/demote boundary beside the stack seam; which seniority subset overflows matters less than keeping that boundary in place. | `StackLayout.mirrorsMasterZone` reverses the master render order before the zone's overflow is taken ([#313](https://github.com/KiwiCanopy/KiwiDesk/issues/313)). | Use a trailing stack (`right`/`bottom`) or an orthogonal master orientation if the subset distinction matters. See [The master zone fills from the stack seam](design-decisions.md#layout-and-resize-behavior). |
-| The app glyph style offers the app's own icon or a monochrome symbol — never the system's **Dark**, **Clear**, or **Tinted** icon looks as distinct in-app choices. | A synthesized tinted mode (a luminance ramp over the flattened bitmap) cannot match Apple's plate-plus-glyph regeneration, and the system-wide Icon & widget style already tints the app icons KiwiDesk shows. | macOS exposes no public API that hands an app another app's (or even its own) styled icon rendering or its icon layers — Apple DTS calls it unsupported ([#294](https://github.com/KiwiCanopy/KiwiDesk/issues/294)). | A private-IconServices probe with public fallback, the SkyLight `dlsym` pattern ([#362](https://github.com/KiwiCanopy/KiwiDesk/issues/362)); if viable the picker grows the true system styles. |
+| The app glyph style offers the app's own icon or a monochrome symbol — never the system's **Dark**, **Clear**, or **Tinted** icon looks as distinct in-app choices. | A synthesized tinted mode (a luminance ramp over the flattened bitmap) cannot match Apple's plate-plus-glyph regeneration, and the system-wide Icon & widget style already tints the app icons KiwiDesk shows. | macOS exposes no public API that hands an app another app's (or even its own) styled icon rendering or its icon layers — Apple DTS calls it unsupported ([#294](https://github.com/KiwiCanopy/KiwiDesk/issues/294)). | None planned: set the look in System Settings' Icon & widget style, which the app's own icon follows. |
 | While window management is paused (no Accessibility permission), the read-only shortcuts panel shows base `gui.json` bindings *without* the active profile's sparse keybinding override applied. | The panel is a "defined, not live right now" glance while paused, a profile that overrides `layers` and not only tiling is rare, and reading the authored base avoids the empty-live-space-list that would otherwise misfile every space shortcut into Custom. | Without AX the live resolved snapshot (`liveKeybindingSnapshot`) is nil, so the paused path reads `persistedGuiConfig()` (authored `gui.json`) directly instead of resolving base⊕profile ([#326](https://github.com/KiwiCanopy/KiwiDesk/issues/326)). | Grant Accessibility — the live resolved snapshot then drives the panel. The divergence exists only while paused *and* only for a profile carrying a keybinding override. |
 | The open shortcuts panel re-reads its sheet when you *switch layers*, but not when a config **reload** or profile **apply** rebinds the *currently-active* layer without changing which layer is active — the open sheet keeps its now-stale bindings until the next layer switch or reopen. | The sheet is read on open and on each layer switch; re-binding an open glance surface to every live config change would re-flow its layout under the reader's eyes. | The re-read hangs off the `layer_change` event, which `KeybindingManager.onLayerChange` fires only when the active layer *changes*, not when the active layer's *bindings* change ([#603](https://github.com/KiwiCanopy/KiwiDesk/issues/603)). | Reopen the panel (⌃⌥K) to see the current bindings; the divergence exists only while it was left open *across* a reload/apply that touched the active layer. |
 | A shortcut on a keypad key that prints a character shows the **same glyph** as the main-block key printing it — `⌃⌥` + keypad `.` and `⌃⌥.` both read `⌃⌥.` in the recorder, the Shortcuts panel and the menu. | The two are different bindings and only their drawn glyph collides — macOS offers no keypad-distinguishing glyph to borrow, and an English `Num` prefix inside Core would be neither localizable nor Apple-native (#1074). Keypad **Clear** prints nothing, so it takes a fixed `⌧`. | `ComboSymbols.keyGlyph` resolves a printing key through the active layout, which answers with the character and not with which physical key produced it. | Bind the keypad key you want and read the row you created; conflict detection treats the two as distinct, so neither shadows the other. |
@@ -114,7 +114,6 @@ class — see
 | In a Stack, Track, Grid or BSP line where windows wait behind a `+n` [overflow mark](lua-reference.md#when-windows-no-longer-fit), a shrink with two or more windows shown gives the room to the shown windows and brings no waiting window back; only a shrink of the one window shown pulls the next one in. | Pulling a window back on every shrink would bring one back whenever something waits, so a shrink would no longer shrink what it was pressed on (owner ruling on [#3672](https://github.com/KiwiCanopy/KiwiDesk/issues/3672)). | A shrink inside a run is the one pure `RunZone.press`, whose pull reads `RunZone.shrinkTaker`: while two or more windows show, the shown mates take the room ([#2709](https://github.com/KiwiCanopy/KiwiDesk/issues/2709)). | Bring a waiting window back with a focus step onto it, with `undo_layout` after the grow that pushed it out, or, where one window is shown, by shrinking that window. A command that pulls one waiting window back is [#3673](https://github.com/KiwiCanopy/KiwiDesk/issues/3673). |
 | A keyboard resize of a floating window whose app holds its aspect ratio is instant: it never springs, whatever `animations.set_on_window_resize` says. | An app like mpv fits each spring step inside the asked box and lands short of the final ask, then keeps that size against a correction, so the held ratio would drift on every press. Measured on mpv 0.42.0 (2026-12-14): a sprung press landed 816 pt wide for 828 asked, and the ratio fell from 1.751 to 1.688 over ten presses; writing the exact target again 150 ms after the spring settled left 387 × 224 of 399 × 224 asked and only moved the window 5–15 pt, while ten instant presses kept it at 1.777 to 1.775 ([#2980](https://github.com/KiwiCanopy/KiwiDesk/issues/2980), [Layout and resize behavior](design-decisions.md#layout-and-resize-behavior)). | `resizeFloating` (`KiwiCore+ResizeFloating.swift`) and `KiwiCore+FloatSize.swift` animate only while no ratio is locked (`lockedRatio == nil`); `FloatAspectJudgementTests` ▸ `lockedPressIsInstant` pins it. | None planned; a free floating window still animates its resize. |
 
-:::unreleased
 On macOS 27.3 KiwiDesk still switches Desktops, by pressing macOS's
 own **Switch to Desktop** shortcut
 ([#3931](https://github.com/KiwiCanopy/KiwiDesk/issues/3931)). macOS
@@ -125,7 +124,18 @@ Settings ▸ Keyboard ▸ Keyboard Shortcuts ▸ Mission Control; it may
 stay off. KiwiDesk turns it on for the press and off again; if
 KiwiDesk is killed in that half second, the shortcut stays on until
 KiwiDesk next starts.
-:::
+
+A window moves to another Desktop there too, if it is the only window
+of its app
+([#3943](https://github.com/KiwiCanopy/KiwiDesk/issues/3943)).
+macOS still lets KiwiDesk send a whole app to a Desktop, and takes
+every window the app has. So with more windows, minimized ones and
+ones on other Desktops included, nothing moves and KiwiDesk answers
+`Only apps with one window can move to another Desktop`: on the
+window, or in KiwiHub's footer for a move made there. A window the app minimized on a hidden Desktop before
+KiwiDesk started is not counted, and moves along; so can a hidden
+or minimized window while its app is not responding. Moves between
+KiwiDesk Spaces have no such limit.
 
 The placement bounce in the table above never takes a focus your
 own press caused
@@ -138,7 +148,6 @@ press, is still bounced. The cost: a press that brings no app
 forward, such as a click inside the app already in front, leaves the
 next app to come forward within a second honored.
 
-:::unreleased
 A shortcut counts the same way
 ([#3914](https://github.com/KiwiCanopy/KiwiDesk/issues/3914)): when
 you press ⌘Tab, or any ⌘, ⌃ or ⌥ shortcut or Return that brings an
@@ -154,7 +163,6 @@ macOS hides from every app, and an app another launcher brings
 forward from a key with no ⌘, ⌃ or ⌥, such as F13. A KiwiDesk
 shortcut always counts, Hyper and key sequences included
 ([#3919](https://github.com/KiwiCanopy/KiwiDesk/issues/3919)).
-:::
 
 Each BSP split keeps its own ratio
 ([#3672](https://github.com/KiwiCanopy/KiwiDesk/issues/3672)): the
@@ -227,6 +235,31 @@ showing a full-screen app keeps its own: the public call reaches one
 screen's current Desktop, and re-applying the picture on every
 Desktop visit would overwrite a picture set by hand for that Desktop
 ([#3478](https://github.com/KiwiCanopy/KiwiDesk/issues/3478)).
+
+Before macOS 26, color bands can show in the look picker's background
+behind a look without a wallpaper: the smooth drawing needs a macOS 26
+call ([#3965](https://github.com/KiwiCanopy/KiwiDesk/issues/3965)).
+
+A look wearing its own drawn background draws one for a screen you
+connect while KiwiDesk runs. A screen connected while KiwiDesk was
+closed keeps its wallpaper until you apply the look again: a launch
+sets no wallpaper, since it would overwrite one you changed by hand.
+Which screens took the drawing is remembered until KiwiDesk quits, so
+a screen first connected again after a relaunch gets the drawing back
+even where you had changed its wallpaper by hand
+([#3925](https://github.com/KiwiCanopy/KiwiDesk/issues/3925)).
+
+Where a look holds a picture per screen and you connect more or fewer
+screens than it was made for, each screen is found by its name and
+resolution in a saved setup of that size. Two screens of one model
+cannot be told apart that way: with only one of them connected, either
+gets the same picture. Where two profiles number the same screens
+differently, the profile in use decides, so a screen's picture can
+change with the profile. Where the screens had other numbers than the
+saved ones when you chose Use Current Wallpaper, because you renumbered
+them without saving or KiwiDesk reordered them to fit a split, a screen
+can get another one's picture until you use it again
+([#3954](https://github.com/KiwiCanopy/KiwiDesk/issues/3954)).
 
 Two screens of one model that macOS left unnumbered share a
 fingerprint, so a Screen pin made on either is stored under the
@@ -343,6 +376,17 @@ as a combo does nothing, and keys typed while a sequence is open
 reach the front app, a sequence opened by a modifier-tap leader
 included. Leave the field first. No fix is planned
 ([#1871](https://github.com/KiwiCanopy/KiwiDesk/issues/1871)).
+
+The same hiding reaches a shortcut on **⌘⇥**, **⇧⌘⇥** or
+**⌘Space**: macOS answers the press there, so its own app switcher
+or Spotlight opens instead. **⌘Space** with Spotlight's own shortcut
+switched off still works, unless the shortcut keeps a side. Held
+down, these shortcuts fire once, so a resize does not glide and a
+held **⇥** does not step on as in macOS's switcher.
+They are measured on macOS 27.3, and on 27.2 with simulated presses
+only; on another version the text beside the shortcut may be wrong.
+No fix is planned
+([#3136](https://github.com/KiwiCanopy/KiwiDesk/issues/3136)).
 
 A menu row — the quick menu, the bars' menus — shows **no
 shortcut** for a chord on the ✦ (Hyper) base. A menu's shortcut
@@ -724,7 +768,7 @@ Where macOS does not let KiwiDesk use the window-management bridge,
 as on macOS 27.3, the pocket window is not carried across macOS Desktops: a window left
 in the pocket on another Desktop can be taken out only from that
 Desktop ([#2446](https://github.com/KiwiCanopy/KiwiDesk/issues/2446)).
-Moving a window between Desktops needs that bridge, the same one
+Carrying it needs that bridge, the same one
 sticky windows' Desktop reach needs; on a Mac that has it, the
 pocket window comes along with every switch.
 
@@ -834,7 +878,6 @@ back, and floating windows can stay under tiled ones until you next
 focus a tiled window. A ⌘Tab back to the app you left, within 300 ms
 of a Space switch, stands too once macOS has reported its window.
 
-:::unreleased
 A ⌘Tab back to the app you left after a Space switch, or after a move
 without follow, stands before macOS reports its window too, since
 KiwiDesk notes the key press
@@ -843,9 +886,7 @@ still taken back where the press counts for the app KiwiDesk itself
 brings forward, which arrives just after your press, where you hold ⌘
 in the app switcher for more than half a second before you choose, or
 where you press while a window you put in the Pocket is still moving.
-:::
 
-:::unreleased
 A ⌘Tab to a window in another area or on another screen also stands
 when another app takes the focus before KiwiDesk has followed you
 there: an app answering a move by focusing itself, an app
@@ -854,7 +895,6 @@ coming forward
 ([#3857](https://github.com/KiwiCanopy/KiwiDesk/issues/3857)). So
 does a ⌘Tab back to the app you left while KiwiDesk gives an empty
 Space's keyboard to the desktop.
-:::
 
 KiwiDesk still takes the focus back where it cannot tell your switch
 from its own raise:
@@ -870,7 +910,6 @@ from its own raise:
   or brought forward within the last second. A ⌘Tab just before the
   raises begin, to an app slow to report its window, is such a case.
 
-:::unreleased
 An app you bring forward with a key press or a click after your focus
 keeps the front, so a ⌘Tab just before the raises begin stands even
 for an app slow to report its window
@@ -878,7 +917,6 @@ for an app slow to report its window
 press is still lost where it lands before macOS reports the app
 KiwiDesk itself just brought forward for that focus: the press then
 counts for KiwiDesk's app, not yours.
-:::
 
 Press ⌘Tab again, or click the window. The other way round, an app
 that reports an old window late, as KiwiDesk raises another of its
@@ -895,7 +933,6 @@ Where the desktop does not take the keyboard, KiwiDesk activates
 Finder instead, with the limits in the table above. Why:
 [design decisions](design-decisions.md#raise-echo-revert-state-only-and-a-click-is-provenance).
 
-:::unreleased
 Closing the last window of a Space keeps you there when macOS brings
 forward an app whose window is on a hidden Space
 ([#3932](https://github.com/KiwiCanopy/KiwiDesk/issues/3932)). Until
@@ -918,4 +955,3 @@ it and the app you chose is slow to answer. Click the window, or go to
 its Space. An app that a script or another program brings forward
 within those three seconds is not followed either, unless it opens a
 new window.
-:::

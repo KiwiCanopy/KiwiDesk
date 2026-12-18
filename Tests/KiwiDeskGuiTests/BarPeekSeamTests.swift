@@ -7,7 +7,7 @@ import Testing
 /// from state alone, each anchor answering a press as its click
 /// rules, its rows picking through the window menu's one door, and
 /// no bar view left registering the system tooltip it replaces.
-@Suite("Bar hover peek seams (#1946)")
+@Suite("Bar hover peek seams (#1946)", .tags(.census))
 struct BarPeekSeamTests {
     private static var bar: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -78,7 +78,7 @@ struct BarPeekSeamTests {
     func noBarTooltip() throws {
         var found: [String] = []
         var exemptSeen: Set<String> = []
-        for file in try SourceScan.swiftSources(under: Self.bar) {
+        for file in try SourceScan.censusSources(under: Self.bar) {
             let name = file.lastPathComponent
             let text = try SourceScan.strippedSource(at: file)
             for needle in ["addToolTip(", "NSViewToolTipOwner"]
@@ -149,7 +149,7 @@ struct BarPeekSeamTests {
         }
         // A level down: the rows' one call out of state, the icon.
         #expect(rows.contains("BarIconCache.icon("))
-        for file in try SourceScan.swiftSources(under: Self.bar)
+        for file in try SourceScan.censusSources(under: Self.bar)
         where file.lastPathComponent.hasPrefix("BarPeek")
             || file.lastPathComponent == "BarIconCache.swift"
         {
@@ -224,7 +224,7 @@ struct BarPeekSeamTests {
         ]
         var spelled: [String] = []
         var seen = 0
-        for file in try SourceScan.swiftSources(under: Self.bar) {
+        for file in try SourceScan.censusSources(under: Self.bar) {
             let text = try SourceScan.strippedSource(at: file)
             for handler in handlers {
                 guard
@@ -322,7 +322,7 @@ struct BarPeekSeamTests {
             .appendingPathComponent("Sources")
         var builders = 0
         var focuses: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let text = try SourceScan.strippedSource(at: file)
             builders += text.occurrences(of: "SpaceBarWindowMenu.make(")
             let calls =

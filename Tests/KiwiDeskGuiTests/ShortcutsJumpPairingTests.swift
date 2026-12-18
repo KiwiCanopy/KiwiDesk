@@ -12,7 +12,7 @@ import Testing
 /// SPELLED in that view's declaration, not that it is mounted: a
 /// helper member that names the rows but is never drawn stays
 /// green, so a green here reads "names", never "draws".
-@Suite("Shortcuts jump group pairing")
+@Suite("Shortcuts jump group pairing", .tags(.census))
 @MainActor
 struct ShortcutsJumpPairingTests {
     /// A spelling a card's view uses to draw its rows, and the
@@ -90,7 +90,7 @@ struct ShortcutsJumpPairingTests {
         let opener = try NSRegularExpression(
             pattern: #"\b(?:struct|extension|enum|class) (?=[A-Z])"#
         )
-        return try SourceScan.swiftSources(under: root).flatMap {
+        return try SourceScan.censusSources(under: root).flatMap {
             url -> [String] in
             let text = SourceScan.stripComments(
                 try String(contentsOf: url, encoding: .utf8)

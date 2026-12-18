@@ -49,20 +49,10 @@ struct UpdateWindowRoutingTests {
         """
     }
 
-    /// Built as Sparkle's appcast reader builds one: a dictionary
-    /// keyed by element name, the notes under the qualified one.
-    private static func item(_ version: String) throws -> SUAppcastItem {
-        try #require(
-            SUAppcastItem(
-                dictionary: [
-                    "sparkle:version": version,
-                    "enclosure": [
-                        "url": "https://example.invalid/K.zip",
-                        "length": "1",
-                    ],
-                    ReleaseNotes.element: notes("in \(version)"),
-                ]
-            )
+    private static func offer(_ version: String) throws -> SUAppcastItem {
+        try AppcastItemFixture.item(
+            version,
+            notes: notes("in \(version)")
         )
     }
 
@@ -70,7 +60,7 @@ struct UpdateWindowRoutingTests {
     func scheduledWaits() throws {
         let (driver, log) = driver()
         driver.showUpdateFound(
-            try Self.item("9999.1.0"),
+            try Self.offer("9999.1.0"),
             userInitiated: false,
             stage: .notDownloaded
         ) { log.replies.append($0) }
@@ -87,7 +77,7 @@ struct UpdateWindowRoutingTests {
     func userCheckPresents() throws {
         let (driver, log) = driver()
         driver.showUpdateFound(
-            try Self.item("9999.1.0"),
+            try Self.offer("9999.1.0"),
             userInitiated: true,
             stage: .notDownloaded
         ) { log.replies.append($0) }
@@ -101,10 +91,10 @@ struct UpdateWindowRoutingTests {
     func offerMergesTheAppcast() throws {
         let (driver, log) = driver()
         driver.loadedItems = [
-            try Self.item("9999.0.5"), try Self.item("9999.1.0"),
+            try Self.offer("9999.0.5"), try Self.offer("9999.1.0"),
         ]
         driver.showUpdateFound(
-            try Self.item("9999.1.0"),
+            try Self.offer("9999.1.0"),
             userInitiated: true,
             stage: .notDownloaded
         ) { log.replies.append($0) }
@@ -122,7 +112,7 @@ struct UpdateWindowRoutingTests {
     func phasesRoute() throws {
         let (driver, log) = driver()
         driver.showUpdateFound(
-            try Self.item("9999.1.0"),
+            try Self.offer("9999.1.0"),
             userInitiated: true,
             stage: .notDownloaded
         ) { log.replies.append($0) }
@@ -150,7 +140,7 @@ struct UpdateWindowRoutingTests {
     func windowShape() throws {
         let (driver, log) = driver()
         driver.showUpdateFound(
-            try Self.item("9999.1.0"),
+            try Self.offer("9999.1.0"),
             userInitiated: false,
             stage: .notDownloaded
         ) { log.replies.append($0) }
@@ -173,7 +163,7 @@ struct UpdateWindowRoutingTests {
     func overridesRoute() async throws {
         let (driver, log) = driver()
         driver.showUpdateFound(
-            try Self.item("9999.1.0"),
+            try Self.offer("9999.1.0"),
             userInitiated: true,
             stage: .notDownloaded
         ) { log.replies.append($0) }
@@ -193,7 +183,7 @@ struct UpdateWindowRoutingTests {
     func installRecordsSeen() throws {
         let (driver, log) = driver()
         driver.showUpdateFound(
-            try Self.item("9999.1.0"),
+            try Self.offer("9999.1.0"),
             userInitiated: true,
             stage: .notDownloaded
         ) { log.replies.append($0) }
@@ -218,7 +208,7 @@ struct UpdateWindowRoutingTests {
     func resumedStageReachesTheWindow() throws {
         let (driver, log) = driver()
         driver.showUpdateFound(
-            try Self.item("9999.1.0"),
+            try Self.offer("9999.1.0"),
             userInitiated: true,
             stage: .downloaded
         ) { log.replies.append($0) }
@@ -235,7 +225,7 @@ struct UpdateWindowRoutingTests {
         let (driver, log) = driver()
         driver.startCheck = {}
         driver.showUpdateFound(
-            try Self.item("9999.1.0"),
+            try Self.offer("9999.1.0"),
             userInitiated: true,
             stage: .notDownloaded
         ) { log.replies.append($0) }
@@ -253,7 +243,7 @@ struct UpdateWindowRoutingTests {
         #expect(first.session.canCancel)
         var again: [SPUUserUpdateChoice] = []
         driver.showUpdateFound(
-            try Self.item("9999.2.0"),
+            try Self.offer("9999.2.0"),
             userInitiated: true,
             stage: .notDownloaded
         ) { again.append($0) }
@@ -268,7 +258,7 @@ struct UpdateWindowRoutingTests {
     func failureBeforeInstallIsSparkles() throws {
         let (driver, log) = driver()
         driver.showUpdateFound(
-            try Self.item("9999.1.0"),
+            try Self.offer("9999.1.0"),
             userInitiated: true,
             stage: .notDownloaded
         ) { log.replies.append($0) }
@@ -285,7 +275,7 @@ struct UpdateWindowRoutingTests {
     func failureIsTheWindows() throws {
         let (driver, log) = driver()
         driver.showUpdateFound(
-            try Self.item("9999.1.0"),
+            try Self.offer("9999.1.0"),
             userInitiated: true,
             stage: .notDownloaded
         ) { log.replies.append($0) }

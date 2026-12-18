@@ -169,10 +169,15 @@ struct DesktopsRefusalFooterTests {
                         + "JumpPanelController+Desktops.swift"
                 )
         ).split(whereSeparator: \.isWhitespace).joined()
-        let drop = "ifcase.drop(letids,lettarget,follow:false)=action{"
+        let drop =
+            "ifcase.drop(letids,lettarget,letfollow)=action,"
+            + "caseletstays=follow?followFailure(ids,to:target):nil,"
+            + "!follow||stays!=nil{"
         let keep =
             drop
-            + "letfailed=move(ids,to:target,follow:false)"
+            + "letfailed=[stays].compactMap{$0}+move("
+            + "stays==nil?ids:Array(ids.dropFirst()),"
+            + "to:target,follow:false)"
             + "model.reloadDesktops(selecting:target)"
         let perform = try #require(source.range(of: "funcperform("))
         let body = source[perform.upperBound...]

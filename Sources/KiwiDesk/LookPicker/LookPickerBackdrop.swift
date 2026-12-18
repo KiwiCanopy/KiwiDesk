@@ -8,6 +8,7 @@ import SwiftUI
 struct LookPickerBackdrop: View {
     @ObservedObject var model: LookPickerModel
     @ObservedObject var pictures: LookPickerPictures
+    @ObservedObject var grounds: LookPickerGrounds
     let geometry: LookPickerGeometry
     @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
     /// The look the last step left, drawn under the incoming one.
@@ -22,14 +23,24 @@ struct LookPickerBackdrop: View {
                 LookPickerBackdropLayer(
                     entry: under,
                     settings: model.settings,
-                    picture: pictures.image(of: under, over: model.settings),
+                    picture: pictures.picture(of: under, over: model.settings),
+                    ground: grounds.image(of: under, over: model.settings),
+                    shade: grounds.shade(of: under, over: model.settings),
                     geometry: geometry
                 )
             }
             LookPickerBackdropLayer(
                 entry: model.selected,
                 settings: model.settings,
-                picture: pictures.image(
+                picture: pictures.picture(
+                    of: model.selected,
+                    over: model.settings
+                ),
+                ground: grounds.image(
+                    of: model.selected,
+                    over: model.settings
+                ),
+                shade: grounds.shade(
                     of: model.selected,
                     over: model.settings
                 ),
@@ -65,17 +76,25 @@ struct LookPickerBackdrop: View {
 /// carries one (#3478), decoded once at the screen's pixel size and
 /// never full size per frame (#3038 ▸ Ruling 2026-11-26); else its
 /// colour ground at the backdrop's strength under a soft vignette
-/// (owner, prototype 2026-11-26).
+/// (owner, prototype 2026-11-26), drawn live until its smooth picture
+/// is ready (#3965).
 struct LookPickerBackdropLayer: View {
     let entry: LookPickerEntry?
     let settings: TilingSettings
-    /// The card's decoded picture; nil draws the colour ground.
-    var picture: CGImage?
+    /// The card's decoded picture, its caption's shade in it; nil
+    /// draws the colour ground.
+    var picture: LookPicture?
+    /// The colour ground as a smooth picture, its shades included.
+    var ground: CGImage?
+    /// The caption's shade over the live ground (#3976).
+    var shade: LookCaptionShade?
+    /// What the colour ground is drawn for: live, or as that picture.
+    var stage = LookGround.Stage.backdrop
     let geometry: LookPickerGeometry
 
     var body: some View {
-        if let picture {
-            Image(decorative: picture, scale: 1)
+        if let image = picture?.image ?? ground {
+            Image(decorative: image, scale: 1)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(
@@ -93,12 +112,18 @@ struct LookPickerBackdropLayer: View {
             LookGround(
                 settings: entry?.painted(over: settings) ?? settings,
                 pattern: entry?.pattern,
-                stage: .backdrop
+                stage: stage
             )
-            // Both would only grey a light ground.
-            if !onLight {
-                vignette
-                captionShade
+            // It would only grey a light ground.
+            if entry?.pattern?.isLight != true { vignette }
+            if let shade {
+                LookCaptionShadeView(
+                    shade: shade,
+                    seat: LookCaptionSeat(
+                        geometry,
+                        hasButton: entry?.ownWallpaper != nil
+                    )
+                )
             }
         }
     }
@@ -115,31 +140,6 @@ struct LookPickerBackdropLayer: View {
         )
     }
 
-    private var onLight: Bool { entry?.standsOnLight == true }
-
-    /// A soft shade where the caption stands, so its small lines
-    /// read over any pattern.
-    private var captionShade: some View {
-        EllipticalGradient(
-            stops: [
-                .init(
-                    color: SettingsTheme.visionVeil.opacity(Self.captionShare),
-                    location: 0
-                ),
-                .init(
-                    color: SettingsTheme.visionVeil
-                        .opacity(Self.captionShare * 0.8),
-                    location: 0.5
-                ),
-                .init(color: .clear, location: 1),
-            ]
-        )
-        .frame(width: geometry.screen.width * 0.6, height: 260)
-        .position(x: geometry.screen.width / 2, y: geometry.nameTop + 52)
-    }
-
-    /// The caption's shade at its middle.
-    static let captionShare = 0.34
     /// The vignette's darkest share at the screen's edge.
     static let vignetteShare = 0.25
 }

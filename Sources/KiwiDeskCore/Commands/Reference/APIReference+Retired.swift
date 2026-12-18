@@ -7,8 +7,8 @@ import Foundation
 /// #2228's slide, #2099's Monocle flip and #2265's panel verbs.
 /// No aliases (AGENTS.md §5): a retired name fails, and the
 /// failure names what replaces it — in Lua as a
-/// `ConfigIssue.Kind.retiredCall`, over IPC through
-/// `layoutCommand`.
+/// `ConfigIssue.Kind.retiredCall`, over IPC at the head of
+/// `dispatchCommand`.
 extension APIReference {
     /// Retired verb → its replacement, or nil where nothing
     /// replaces it — `retiredReasons` then says why.

@@ -130,6 +130,7 @@ extension KiwiCore {
             retargetVisionAppearance(
                 next.isOn ? visionLook.appearance : nil
             )
+            readVisionPicker()  // #3968
             updateVision(reassertOrder: true)
         }
         refillVision()  // #3064
@@ -149,12 +150,15 @@ extension KiwiCore {
         if new.listedApps != old.listedApps {
             vision.forgetListedWindows()
         }
+        // A look clears or dims at once: no focus left.
+        vision.focusClear = visionFocusClear(target: vision.target)
         updateVision()
     }
 
     /// Re-draws the plates from the live focus. Costs nothing
     /// while the mode is off and every plate has faded.
     func updateVision(reassertOrder: Bool = false) {
+        noteVisionLastWindow()
         guard
             vision.isOn || vision.hasShownPlates
                 || !windowServer.requested(by: .vision).isEmpty
@@ -170,11 +174,13 @@ extension KiwiCore {
         if !visionMasks { vision.forgetListedWindows() }
         requestVisionWindows(target: request.target)
         request.tracked = windowServer.isActive
+        let focusClear = visionFocusClear(target: request.target)
         request.leaving = visionLeaving(
-            from: vision.target,
-            to: request.target,
+            from: vision.focusClear,
+            to: focusClear,
             heldBefore: heldBefore
         )
+        vision.focusClear = focusClear
         vision.sync(request, reassert: reassertOrder)
     }
 
@@ -274,7 +280,8 @@ extension KiwiCore {
             screens: screens,
             target: target,
             below: focus.ring,
-            standDown: vision.standDown,
+            standDown: vision.picker.isOpen
+                ? Set(screens.map(\.0)) : vision.standDown,
             tracked: windowServer.isActive,
             dim: CGFloat(visionLook.dim / 100),
             blur: kiwiVisionDrawsBlur,

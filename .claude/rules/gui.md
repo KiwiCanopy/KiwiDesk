@@ -7,6 +7,42 @@ paths:
 
 Canonical for this subsystem (AGENTS.md §2.7 and §5 index it).
 
+Contents — one line per `##` section; a new section adds its line:
+
+- North star — simplicity, intuitiveness, Apple-native, in that order
+- Settled conventions — extend, don't relitigate
+- No window controller changes the activation policy
+- A key window without `.closable` answers Close itself (#1533)
+- Unsaved edits ask at the window; a quit closes every dialog (#2049)
+- The Settings raise tells Core first (#1281)
+- A window that finishes something already begun comes forward
+- Window management starts through one door (#2050)
+- A window that must clear the bars derives its level
+- File layout
+- The settings census (#678, redesign coexistence)
+- Home, the shell (#678 turn 9)
+- A diff row's ↺ (#792)
+- Responsive width (#678 turn 17a)
+- The keyboard path (#678 turn 20a)
+- Colour (#678 turn 16b)
+- Source-scanning guards have scan ROOTS, and a new tree joins them
+- This tree draws glass through one modifier
+- The Reduce Motion gate
+- The Shortcuts side's row glyphs (#2529)
+- A KiwiHub list wraps on a fresh press only (#2897)
+- KiwiHub sizes in the rect it fits (#3570)
+- A key panel grows in on its layer (#3203)
+- The palette and look libraries are Core's (#2875, #2952)
+- The app strip's back key follows its opener (#3135)
+- A KiwiHub pick asks Core at the press (#2885)
+- A KiwiHub footer hint lights from the key map (#3667)
+- A sideways strip fades, follows and keeps its scroller (#2901)
+- A sided chord is drawn once and spoken in words (#2601)
+- A screen is named through one door (#3502)
+- SwiftUI traps
+- The CLI's local verbs (#1685)
+- Strings
+
 ## North star — simplicity, intuitiveness, Apple-native, in that order
 
 **"Apple-native" binds behavior, not the Settings GUI's visual
@@ -467,7 +503,7 @@ take the screen.
 
 Take the seam that NAMES the moment the window appears; a
 callback that merely fires near it is a race, not a fix. #1011 is
-the worked case (Sparkle 2.10.1, the version `Package.resolved`
+the worked case (Sparkle 2.11.0, the version `Package.resolved`
 pins — a bump re-checks it): `UpdatePromptDriver` overrides
 `showReadyToInstallAndRelaunch`, and `UpdatePromptPolicy` refuses
 the status window's minimize button.
@@ -545,7 +581,7 @@ Try Again's `retry`, whose re-find installs without asking (#3139,
 bypasses the policy's delegate answers, so the own path asks the
 policy through its own doors (`offerArrived`,
 `offerGotAttention`) and never writes `updatePending` itself.
-Three orderings are Sparkle 2.10.1's and a bump re-checks them
+Three orderings are Sparkle 2.11.0's and a bump re-checks them
 beside #1011's: the ready-to-install prompt is answered
 `.install` because the window already had its Install; a parked
 offer dismissed before its download leaves Sparkle no resumable
@@ -1265,8 +1301,11 @@ must keep:
   needs is an accessor on the paint. Every desk picture takes
   it, KiwiVision's scene included; only the look tiles
   (`LookPlate`, #1740) keep their own ground, whose overlay takes its
-  light or dark ink from the one answer, `LookPattern.isLight`
-  (#3927), and only Home's cards
+  light or dark ink from the one answer for what it stands on:
+  `LookPicture.isLight` for a wallpaper (#3925), else
+  `LookPattern.isLight` (#3927); the look picker's caption takes its
+  ink and its shade from `LookCaptionShade`, and no drawing carries a
+  shade of its own (#3976); and only Home's cards
   keep the dark plate (`PlateGroundWiringTests` ▸ `oneDarkHost`).
   **No view forces an appearance where the plate paint could read it** — a
   `colorScheme` write, `preferredColorScheme`, an AppKit
@@ -1323,7 +1362,12 @@ must keep:
   answers the press first — measured, `docs/design-decisions.md`
   ▸ Shortcuts), save one KiwiDesk wins or shares on the row's
   press path, asked of the one `SystemShortcut.answer(on:)` with
-  the path the target carries, ahead of the plist bit — a step
+  the path the target carries, or Carbon's while
+  `SystemShortcutState.tapRefused` (#3136; `PressPathSeverityTests` ▸
+  `refusedTapIsDead`), ahead of the plist bit, save a ⌘Space row
+  the tap can take, which says nothing while Spotlight does not
+  answer it: a row asks `ConflictText.severity`, never `of` alone
+  (`PressPathSeverityTests` ▸ `spotlightOff`) — a step
   key asks it through `ConflictSeverity.ofStep`, never a reading
   of its own (#3239, #3311, #3504; `PressPathSeverityTests` ▸
   `leaderAndStepAgree`) — a shared chord reading
@@ -2485,18 +2529,18 @@ a side's rendered width and height stay inside its own limits
 estimates is read from `ShortcutsSheetView`'s statics the drawing
 uses, never a literal beside them (`ShortcutsSheetEstimateTests`).
 
-## A KiwiHub scroll settles after the entrance (#3203)
+## A key panel grows in on its layer (#3203)
 
-**A scroll under `.panelEntrance` whose edge fade spares it less
-than about 5 pt of margin settles on `\.panelSettled`, back to
-where it opened, unless a key has moved it since.** The
-entrance's scale leaves every SwiftUI scroll beneath it a few
-points off its rest (0.5–2.9 pt in a hosted render and 4.4 pt on
-a device, both 2026-11-11) and nothing moves it back, so a fade
-judged on that offset reads a line as cut. `FadingColumn` is the
-instance (`FadingColumnTests` ▸ `settlesAfterTheEntrance`); a
-change that trims another panel scroll's margin under that bound
-adds the settle with it.
+**Scale a key panel's content through `PanelScale`, on its host
+view's layer, never with a SwiftUI `scaleEffect` on a view that
+contains a scroll.** A SwiftUI scale re-rounds the scroll's clip on
+each frame, so a list drifts while the panel opens and ends off its
+rest (0.5–2.9 pt in a hosted render and 4.4 pt on a device, both
+2026-11-11), and a late scroll back shows as a jump. A new panel
+with an entrance calls `PanelPresence.enter(_:)` once its window has
+its opening size, ahead of ordering it in, and adds its own case:
+`PanelScaleTests` ▸ `listStandsStill` and `PanelScaleTests` ▸
+`controllerEnters` hold KiwiHub alone.
 
 ## The palette and look libraries are Core's (#2875, #2952)
 
@@ -2522,7 +2566,11 @@ chord with ⇧ — and passed at both of `JumpPanel`'s key doors,
 never a chord spelled in `JumpKey` and never a binding row of its
 own** (owner, 2026-11-09; `JumpStripTests`, `JumpStripModelTests` ▸
 `stripWiring`). It is matched ahead of ⇥ and the Lua alternatives,
-so neither can shadow it.
+so neither can shadow it. Report it as `kiwiHubBack` whatever the
+chord, and let `KeybindingManager.takeBackChord` alone decide whether
+the keyboard tap takes it ahead of macOS; a taken press returns
+through `deliverBackChord` (#3136, `KiwiHubFollowWiringTests`,
+`MacOSChordHoldTests` ▸ `backKey`).
 
 ## A KiwiHub pick asks Core at the press (#2885)
 

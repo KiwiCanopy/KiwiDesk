@@ -1,14 +1,16 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// The wallpaper badge on a saved look's plate (#3478): drawn at
-/// rest, it says whether the look carries a picture and opens the
-/// wallpaper items of the tile's own menu (ui-patterns ▸ hover never
-/// creates the only affordance). Out of VoiceOver and the focus
+/// The wallpaper badge on a look's plate (#3478), a shipped one's too
+/// (#3925): drawn at rest, it says whether the look carries a picture
+/// and opens the wallpaper items of the tile's own menu (ui-patterns ▸
+/// hover never creates the only affordance). Out of VoiceOver and the focus
 /// loop: the tile's accessibility actions and ⌃. carry the same
 /// items, so a second stop per tile would add nothing.
 struct LookWallpaperBadge<Items: View>: View {
     let wallpaper: LookWallpaper?
+    /// A shipped look's items save a copy, and the hover text says so.
+    var onCopy = false
     @ViewBuilder let items: () -> Items
     @State private var hovered = false
 
@@ -65,7 +67,13 @@ struct LookWallpaperBadge<Items: View>: View {
     }
 
     private var help: String {
-        wallpaper == nil
+        if onCopy {
+            return L(
+                "looks.wallpaper.badge.copy",
+                "Add a wallpaper to a copy of this look"
+            )
+        }
+        return wallpaper == nil
             ? L("looks.wallpaper.badge.add", "Add a wallpaper to this look")
             : L(
                 "looks.wallpaper.badge.change",
@@ -74,7 +82,7 @@ struct LookWallpaperBadge<Items: View>: View {
     }
 }
 
-/// What a saved tile draws while a picture file is dragged over it
+/// What a tile draws while a picture file is dragged over it
 /// (#3478): a tint wash under a pill naming the drop. The applied
 /// stroke stays the accent's alone.
 struct LookWallpaperDropCue: View {
@@ -91,5 +99,42 @@ struct LookWallpaperDropCue: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// What a shipped tile draws while its wallpaper is drawn (#3925),
+/// once that takes longer than a glance, so a quick one never
+/// flashes it.
+struct LookWallpaperDrawingCue: View {
+    /// How long a drawing runs before the cue shows.
+    static let patience = Duration.milliseconds(300)
+    @State private var shown = false
+    @State private var announcement: DispatchWorkItem?
+
+    var body: some View {
+        HStack(spacing: 5) {
+            ProgressView().controlSize(.mini)
+            Text(Self.label).font(.caption2.weight(.semibold))
+                .foregroundStyle(SettingsTheme.ink)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(.regularMaterial, in: Capsule())
+        .opacity(shown ? 1 : 0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .task {
+            try? await Task.sleep(for: Self.patience)
+            guard !Task.isCancelled else { return }
+            shown = true
+        }
+        .onAppear {
+            announcement = DelayedAnnouncement.schedule(Self.label)
+        }
+        .onDisappear { announcement?.cancel() }
+    }
+
+    @MainActor static var label: String {
+        L("looks.wallpaper.drawing", "Drawing Wallpaper…")
     }
 }

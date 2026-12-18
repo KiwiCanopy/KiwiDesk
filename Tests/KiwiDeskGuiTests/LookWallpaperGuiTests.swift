@@ -13,12 +13,35 @@ struct LookWallpaperGuiTests {
     static let a = String(repeating: "a", count: 64) + ".png"
     static let b = String(repeating: "b", count: 64) + ".png"
 
+    /// Core's answer reads files, and a step asks for every card.
+    @Test("a card's picture name is asked for once")
+    func pickerAsksOnce() {
+        var asks = 0
+        let pictures = LookPickerPictures(library: nil, maxPixels: 100) {
+            asks += 1
+            return $0.name(forScreen: 1)
+        }
+        let saved = LookPickerEntry(
+            look: ShelfLook(
+                name: "Dusk",
+                style: [:],
+                colors: [:],
+                wallpaper: .all(Self.a)
+            ),
+            kind: .saved
+        )
+        for _ in 0..<3 {
+            #expect(pictures.name(of: saved, over: TilingSettings()) == Self.a)
+        }
+        #expect(asks == 1)
+    }
+
     @Test("a card names the picture of the picker's screen")
     func pickerNamesItsScreen() {
         let pictures = LookPickerPictures(
             library: nil,
             maxPixels: 100,
-            screen: 2
+            pick: { $0.name(forScreen: 2) }
         )
         let look = ShelfLook(
             name: "Dusk",
@@ -35,7 +58,7 @@ struct LookWallpaperGuiTests {
             kind: .current
         )
         #expect(pictures.name(of: current, over: worn) == Self.a)
-        #expect(pictures.image(of: saved, over: worn) == nil)
+        #expect(pictures.picture(of: saved, over: worn) == nil)
     }
 
     @Test("Use Current narrates each skipped screen and nothing else")

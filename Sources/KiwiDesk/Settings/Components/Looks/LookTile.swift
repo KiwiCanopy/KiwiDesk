@@ -21,12 +21,14 @@ struct LookTile: View {
     /// Told when the pointer enters and leaves, for a surface that
     /// previews the look under it (Simple, #2737 ruling 9).
     var hover: ((Bool) -> Void)?
-    /// A saved look's wallpaper badge, over the plate's corner and
+    /// The shelf's wallpaper badge, over the plate's corner and
     /// outside the tile's button, whose label takes no clicks for a
     /// menu inside it (#3478).
     var badge: AnyView?
     /// A picture file is dragged over this tile (#3478).
     var dropping = false
+    /// The look's own wallpaper is being drawn (#3925).
+    var drawing = false
     let apply: () -> Void
     @ObservedObject var pictures = LookTilePictures.shared
     /// The pointer over the tile or its badge, so moving onto the
@@ -36,7 +38,10 @@ struct LookTile: View {
     @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
 
     var body: some View {
-        let match = look.match(model.config.settings)
+        let match = look.match(
+            model.config.settings,
+            among: model.core.bundledLooks + model.userLooks
+        )
         let applied = match != .none
         let other = match == .otherColors
         Button(action: apply) {
@@ -60,6 +65,7 @@ struct LookTile: View {
                         picture: picture
                     )
                     if dropping { LookWallpaperDropCue() }
+                    if drawing { LookWallpaperDrawingCue() }
                 }
             }
             .contentShape(Rectangle())
@@ -67,7 +73,9 @@ struct LookTile: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(applied ? [.isSelected] : [])
         .accessibilityHint(help ?? "")
-        .accessibilityValue(wallpaperSpoken)
+        .accessibilityValue(
+            drawing ? LookWallpaperDrawingCue.label : wallpaperSpoken
+        )
         .help(other ? restoreColorsHelp : (help ?? ""))
         .overlay(alignment: .topTrailing) {
             let risen = pointerOver && isEnabled && !applied
@@ -128,10 +136,13 @@ struct LookTile: View {
         )
     }
 
-    /// Screen 1's picture, or the one picture (#3478).
-    private var picture: CGImage? {
-        look.admitted.wallpaper?.name(forScreen: 1).flatMap {
-            pictures.image(named: $0, in: model.core.wallpaperLibrary)
+    /// Screen 1's picture, or the one picture (#3478); a shipped
+    /// drawing keeps its authored ink.
+    private var picture: LookPicture? {
+        let wallpaper = look.admitted.wallpaper
+        return wallpaper?.name(forScreen: 1).flatMap {
+            pictures.picture(named: $0, in: model.core.wallpaperLibrary)?
+                .authored(wallpaper)
         }
     }
 

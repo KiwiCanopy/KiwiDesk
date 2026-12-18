@@ -11,7 +11,7 @@ import Testing
 /// review's (bars.md). The resolver list is floored by a count of
 /// declarations, which a resolver added while another is removed
 /// keeps equal; that swap is review's.
-@Suite("Setter note census")
+@Suite("Setter note census", .tags(.census))
 struct SettingEffectCoverageTests {
     /// Each gate resolver's answered keys, `resolved` and
     /// `resolvedElsewhere`, which each area's gate suite pins to its
@@ -66,16 +66,11 @@ struct SettingEffectCoverageTests {
     func resolverListIsWhole() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let walker = FileManager.default.enumerator(
-            at: root,
-            includingPropertiesForKeys: nil
-        )
         let declaration = try Regex(
             #"static\s+(let|var)\s+resolved\s*:"#
         )
         var declaring = 0
-        while let url = walker?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        for url in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: url, encoding: .utf8)
             )

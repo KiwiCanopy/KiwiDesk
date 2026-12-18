@@ -7,7 +7,7 @@ import Testing
 /// close-return tail's raise branch alone. Behaviour is
 /// `DelayedCloseReturnTests`'; these are the wiring clauses no
 /// fixture can red on.
-@Suite("Delayed-close debt seams (#2002)")
+@Suite("Delayed-close debt seams (#2002)", .tags(.census))
 struct DelayedCloseSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let core = root.appendingPathComponent(

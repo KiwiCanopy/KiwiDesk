@@ -14,7 +14,7 @@ import Testing
 /// on a workflow that ratchets EVERYTHING, which is the change
 /// packaging-and-release.md refuses: a new toolchain's
 /// diagnostics must never be able to red a release.
-@Suite("Compiler-warning ratchet (#1594)")
+@Suite("Compiler-warning ratchet (#1594)", .tags(.census))
 struct WarningRatchetWorkflowTests {
     /// The one call the `DeprecatedDeclaration` downgrade is cut
     /// for. Reserved for #1170, which #1501 deliberately left.
@@ -92,15 +92,8 @@ struct WarningRatchetWorkflowTests {
     /// test target while this suite needs `workflowSource` from
     /// this one — so this is a narrower local reader by
     /// necessity, and the narrowness is the cost.
-    private func deprecationIsCompiled() -> Bool {
-        let root = scriptFixtureRepoRoot()
-            .appendingPathComponent("Sources")
-        let files = FileManager.default.enumerator(
-            at: root,
-            includingPropertiesForKeys: nil
-        )
-        while let url = files?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+    private func deprecationIsCompiled() throws -> Bool {
+        for (_, url) in try CensusScan.sources(under: "Sources") {
             let text =
                 (try? String(contentsOf: url, encoding: .utf8))
                 ?? ""
@@ -238,7 +231,7 @@ struct WarningRatchetWorkflowTests {
     func downgradeIsLive() throws {
         let step = try debugBuildStep()
         let downgraded = step.contains("DeprecatedDeclaration")
-        let reserved = deprecationIsCompiled()
+        let reserved = try deprecationIsCompiled()
         #expect(
             downgraded == reserved,
             """

@@ -13,6 +13,11 @@ struct LookPickerEntry: Identifiable, Equatable {
 
     var look: ShelfLook
     var kind: Kind
+    /// Whether wearing it sets a wallpaper (#3966).
+    var setsWallpaper = false
+    /// Whether ⌥↩ is offered on this card, and whether the look's own
+    /// wallpaper is on already (#3977).
+    var ownWallpaper: LookOwnWallpaper?
 
     var id: String {
         switch kind {
@@ -22,17 +27,35 @@ struct LookPickerEntry: Identifiable, Equatable {
         }
     }
 
-    /// The cards in picker order: Current first where it exists,
-    /// then the bundled looks, then the saved ones.
+    /// The cards in picker order (#3966): Current first where it
+    /// exists, then the saved looks, newest first, then the bundled
+    /// ones. `saved` is in stored order; `awaitsSync` says
+    /// whether a wallpaper's pictures have yet to reach this Mac;
+    /// `ownIsOn` whether a shipped look is worn with its own wallpaper.
     static func cards(
         current: ShelfLook?,
         bundled: [ShelfLook],
-        saved: [ShelfLook]
+        saved: [ShelfLook],
+        ownIsOn: (ShelfLook) -> Bool,
+        awaitsSync: (LookWallpaper) -> Bool
     ) -> [LookPickerEntry] {
         let head = current.map { [LookPickerEntry(look: $0, kind: .current)] }
         return (head ?? [])
-            + bundled.map { LookPickerEntry(look: $0, kind: .bundled) }
-            + saved.map { LookPickerEntry(look: $0, kind: .saved) }
+            + saved.newestFirst.map {
+                let wallpaper = $0.admitted.wallpaper
+                return LookPickerEntry(
+                    look: $0,
+                    kind: .saved,
+                    setsWallpaper: wallpaper.map { !awaitsSync($0) } ?? false
+                )
+            }
+            + bundled.map {
+                LookPickerEntry(
+                    look: $0,
+                    kind: .bundled,
+                    ownWallpaper: ownIsOn($0) ? .on : .replaces
+                )
+            }
     }
 
     /// A bundled look's drawn ground; the rest take the light.
@@ -40,13 +63,36 @@ struct LookPickerEntry: Identifiable, Equatable {
         kind == .bundled ? LookPattern(bundled: look) : nil
     }
 
-    /// Whether the backdrop is light, so what stands over it takes
-    /// dark ink.
-    var standsOnLight: Bool { pattern?.isLight == true }
+    /// The wallpaper this card carries. The Current card's look has
+    /// none of its own: the settings hold the worn one.
+    func wallpaper(over settings: TilingSettings) -> LookWallpaper? {
+        kind == .current
+            ? settings.lookWallpaper : look.admitted.wallpaper
+    }
+
+    /// Whether the backdrop is light — `picture`, this card's
+    /// wallpaper, else its pattern — so what stands over it takes dark
+    /// ink and its card a light ground (#3925). The caption has its
+    /// own answer, `LookCaptionShade`.
+    func standsOnLight(
+        _ picture: LookPicture?,
+        over settings: TilingSettings
+    ) -> Bool {
+        picture?.isLight ?? (pattern?.isLight == true)
+    }
 
     /// `settings` with this card's look on: what ↩ gives. The
     /// Current card is the settings themselves.
     func painted(over settings: TilingSettings) -> TilingSettings {
         kind == .current ? settings : look.painted(over: settings)
     }
+}
+
+/// What the "Wear with Wallpaper" line under a shipped look says
+/// (#3977 ▸ Ruling 2026-12-18).
+enum LookOwnWallpaper: Equatable {
+    /// Pressing it replaces the wallpaper.
+    case replaces
+    /// That look and its own picture are on; a press draws it again.
+    case on
 }

@@ -7,7 +7,7 @@ import Testing
 /// stored `handle_color` would send the edit past the walk, and the
 /// envelope would then re-serialize every file it stamps, silently.
 /// The command setting names the key without declaring it.
-@Suite("Config migration routing — the handle stamp")
+@Suite("Config migration routing — the handle stamp", .tags(.census))
 struct HandleStampRoutingTests {
     @Test("The handle stamp's key has one declarer")
     func handleKeyStaysUnique() throws {
@@ -20,7 +20,7 @@ struct HandleStampRoutingTests {
             "Commands/KiwiShelfCommandSetting.swift",
         ]
         var declarers: Set<String> = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

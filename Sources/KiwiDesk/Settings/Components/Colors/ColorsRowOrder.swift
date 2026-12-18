@@ -18,6 +18,15 @@ enum ColorsRowOrder {
         .colours(.lookDelete),
     ]
 
+    /// Context menu for shipped looks (#3925): each item saves a
+    /// copy carrying the picture. The tile's wallpaper badge opens this
+    /// whole list, so an item of another kind needs a filter there.
+    static let bundledLooksContextMenu: [SettingKey] = [
+        .colours(.lookChooseWallpaper),
+        .colours(.lookUseCurrentWallpaper),
+        .colours(.lookUseOwnWallpaper),
+    ]
+
     /// Context menu for user palettes (`ColorsCensusRenderTests`).
     static let palettesContextMenu: [SettingKey] = [
         .colours(.paletteRename),

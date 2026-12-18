@@ -50,7 +50,7 @@ import Testing
 /// less protection than a whole-directory one. Prefer ignoring a
 /// whole top-level directory, and treat a deep path as needing
 /// human argument rather than a green suite.
-@Suite("CI path filter")
+@Suite("CI path filter", .tags(.census))
 struct CiPathFilterTests {
     /// Paths whose change must always run CI, whatever else is
     /// true. Not derivable from `Tests/` — nothing there reads

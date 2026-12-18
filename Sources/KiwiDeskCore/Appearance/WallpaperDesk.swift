@@ -116,16 +116,69 @@ struct WallpaperMachineCopies {
     }
 }
 
+/// A screen's size as a drawn wallpaper fills it (#3925).
+public struct ScreenCanvas: Sendable, Equatable {
+    public let points: CGSize
+    public let scale: CGFloat
+
+    public init(points: CGSize, scale: CGFloat) {
+        self.points = points
+        self.scale = scale
+    }
+
+    public var pixels: CGSize {
+        CGSize(
+            width: (points.width * scale).rounded(),
+            height: (points.height * scale).rounded()
+        )
+    }
+
+    /// Whether a picture of `size` pixels fills this screen: of its
+    /// shape within 1 %, and no smaller. A larger one fits too, so a
+    /// lower resolution draws nothing new.
+    func isCovered(by size: CGSize) -> Bool {
+        guard size.height > 0, pixels.height > 0 else { return false }
+        let shape = size.width / size.height
+        let own = pixels.width / pixels.height
+        return abs(shape / own - 1) < 0.01
+            && size.width >= pixels.width * 0.99
+    }
+}
+
+/// Draws a shipped look's background by the look's name, nil for a
+/// name it has no drawing for. It takes a second or more at 6K, so it
+/// leaves the main actor free in between, and a cancelled task stops
+/// it with nil.
+public typealias LookDrawer =
+    @MainActor (String, TilingSettings, ScreenCanvas) async -> CGImage?
+
 /// A look's picture's machine touches (#3478), in one home: the
-/// wallpaper reads and sets, whether a set is armed yet, and the
-/// Trash. Both `makeTestCore` twins pin `desk` to `refused` and
-/// `trash` to a plain delete, since a set outlives this process and
-/// a suite must never fill the developer's Trash.
+/// wallpaper reads and sets, whether a set is armed yet, the
+/// drawing under way and the screens wearing it (#3925), and the Trash.
+/// Both `makeTestCore` twins pin `desk` to `refused` and `trash` to
+/// a plain delete, since a set outlives this process and a suite
+/// must never fill the developer's Trash.
 @MainActor
 final class LookWallpaperSeams {
     var desk = WallpaperDesk.live
     /// False until boot's config load ran: a launch is no wear.
     var armed = false
+    /// The size of the screen `display` shows on, nil for none.
+    var canvas: @MainActor (DisplayID) -> ScreenCanvas? = { display in
+        TilingEngine.screen(for: display).map {
+            ScreenCanvas(points: $0.frame.size, scale: $0.backingScaleFactor)
+        }
+    }
+    /// Draws shipped look `name`'s background in the settings'
+    /// colours (#3925); the app installs it, so Core never draws.
+    var draw: LookDrawer = { _, _, _ in nil }
+    /// The running draw for screens the worn look has none for.
+    var drawing: Task<Void, Never>?
+    /// The worn drawing is gaining a screen, which is no wear.
+    var extending = false
+    /// The screens that took the live wallpaper since it was worn, by
+    /// `wallpaperIdentity`; nil before the first screen report.
+    var dressed: Set<String>?
     var trash: (URL) throws -> Void = {
         try FileManager.default.trashItem(at: $0, resultingItemURL: nil)
     }

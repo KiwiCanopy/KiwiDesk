@@ -12,7 +12,7 @@ import Testing
 ///
 /// Main-actor spend: two models, each awaited on its own seam;
 /// the scans run off the main actor.
-@Suite("Login item stays behind its seam")
+@Suite("Login item stays behind its seam", .tags(.census))
 struct LoginItemSeamTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

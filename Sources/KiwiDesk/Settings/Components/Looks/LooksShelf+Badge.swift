@@ -1,10 +1,9 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// The saved tiles' wallpaper badge and drop cue (#3478): the badge
-/// opens the wallpaper items of the tile's own menu, built by the
-/// one `menuItem`, so its labels cannot drift from the row menu's
-/// (#845).
+/// The tiles' wallpaper badge and drop cue (#3478): the badge opens
+/// the wallpaper items of the tile's own menu, built by the one
+/// `menuItem`, so its labels cannot drift from the row menu's (#845).
 extension LooksShelf {
     func wallpaperBadge(_ look: ShelfLook) -> some View {
         // The raw value, as Remove's grey reads it: a name this build
@@ -16,7 +15,15 @@ extension LooksShelf {
         }
     }
 
-    /// The row menu's wallpaper items, in its order.
+    /// A shipped tile's badge (#3925): its whole menu is wallpaper
+    /// items, each saving a copy.
+    func copyBadge(_ look: ShelfLook) -> some View {
+        LookWallpaperBadge(wallpaper: nil, onCopy: true) {
+            bundledMenu(look)
+        }
+    }
+
+    /// The saved tiles' wallpaper items, in their row menu's order.
     static var wallpaperMenu: [SettingKey] {
         ColorsRowOrder.looksContextMenu.filter {
             switch $0 {
@@ -39,11 +46,10 @@ extension LooksShelf {
         }
     }
 
-    /// Teaches the drop while no saved look holds a picture.
+    /// Teaches the drop while no saved look holds a picture; with
+    /// none saved too, since a shipped look takes one (#3925).
     @ViewBuilder var wallpaperHint: some View {
-        if !model.userLooks.isEmpty,
-            !model.userLooks.contains(where: { $0.wallpaper != nil })
-        {
+        if !model.userLooks.contains(where: { $0.wallpaper != nil }) {
             Text(
                 L(
                     "looks.wallpaper.hint",

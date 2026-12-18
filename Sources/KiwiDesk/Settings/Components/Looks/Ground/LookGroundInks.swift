@@ -8,15 +8,19 @@ struct LookGroundInks: Equatable {
     let base: String
     /// The base sunk toward the night, for the far corner.
     let deep: String
-    /// A light shelf's own daylight ground (Classic).
+    /// A daylight ground: a light shelf's own (KiwiOS 09), or a dark
+    /// one's colour lifted as far, under a light wallpaper (#3925).
     let day: String
-    /// The light shelf's own grey: its colour under a little of its
-    /// ink, as Mac OS 9's Platinum.
-    let stone: String
     /// The focus colour, which lights the ground.
     let accent: String
     /// The Space Bar's focused colour, a sparing second ink.
     let second: String
+    /// The accent turned a little up the spectrum, for the body of a
+    /// sheet whose edge is lit in the accent (Glass).
+    let cool: String
+    /// The accent turned a little down it, for a sky at dawn
+    /// (Sakura).
+    let dusk: String
 
     init(_ settings: TilingSettings) {
         let shelf = settings.kiwishelf
@@ -33,30 +37,50 @@ struct LookGroundInks: Equatable {
         second = Self.opaque(
             settings.spaceBarStyle.focusedItemColor
         )
-        day = Self.mix("#FFFFFF", 0.5, over: fill)
-        stone = Self.mix(
-            Self.opaque(shelf.itemColor),
-            0.05,
-            over: fill
-        )
+        cool = HexColor.turned(accent, by: Self.coolTurn)
+        dusk = HexColor.turned(accent, by: Self.duskTurn)
+        let light = (ColorVision.luminance(fill) ?? 0) > Self.lightShelf
+        day = Self.mix("#FFFFFF", light ? 0.5 : Self.dayLift, over: fill)
     }
 
     /// How much of the shelf colour the ground takes: whole, save a
     /// light colour, which only tints the night — laid whole it greys
     /// the desk into the windows, the light bar no longer stands out
-    /// (#3494) and the ring fails on it. Classic's own pattern stands
-    /// on daylight instead, blue behind the bar.
+    /// (#3494) and the ring fails on it. KiwiOS 09's own pattern is
+    /// drawn light instead.
     static func share(of fill: String) -> Double {
         (ColorVision.luminance(fill) ?? 0) > lightShelf ? lightTint : 1
     }
 
-    /// `accent` laid over the base at `share`.
+    /// `accent` laid over its soil at `share`.
     func lit(_ share: Double) -> Color {
         Color(kiwiHex: litHex(share))
     }
 
     func litHex(_ share: Double) -> String {
-        Self.mix(accent, share, over: base)
+        Self.mix(accent, share, over: soil(under: accent))
+    }
+
+    /// `cool` laid over its soil at `share`.
+    func coolHex(_ share: Double) -> String {
+        Self.mix(cool, share, over: soil(under: cool))
+    }
+
+    /// `dusk` laid over its soil at `share`.
+    func dusky(_ share: Double) -> Color {
+        Color(kiwiHex: duskHex(share))
+    }
+
+    func duskHex(_ share: Double) -> String {
+        Self.mix(dusk, share, over: soil(under: dusk))
+    }
+
+    /// What `ink` is laid over: the base, a grey one in a little of the
+    /// ink's hue, as a colour over plain grey turns to mud (#3925).
+    func soil(under ink: String) -> String {
+        guard let own = HexColor.saturation(base), own < Self.greyShelf
+        else { return base }
+        return HexColor.tinted(base, toward: ink, Self.soilTint)
     }
 
     /// `accent` lifted toward white, for a highlight's edge.
@@ -86,8 +110,18 @@ struct LookGroundInks: Equatable {
     static let night = "#0D0D12"
     /// How far the far corner sinks toward it.
     static let sink = 0.45
+    /// The saturation under which a ground is a grey.
+    static let greyShelf = 0.1
+    /// How much of the ink's hue a grey ground takes. More costs the
+    /// focus ring its contrast on Sakura first.
+    static let soilTint = 0.3
+    /// The turns in degrees: toward blue-green, and toward violet.
+    static let coolTurn = 42.0
+    static let duskTurn = -40.0
     /// The WCAG luminance above which a shelf colour is light.
     static let lightShelf = 0.5
+    /// The white a dark shelf colour takes to stand in daylight.
+    static let dayLift = 0.85
     /// The share of a light shelf colour the ground takes.
     static let lightTint = 0.14
 }

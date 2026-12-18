@@ -6,7 +6,7 @@ import Testing
 /// resolves through `resolvedSettings(of:)` / `wearingSharedLook`,
 /// the prepare precedes the #1530 settle, and every Save door
 /// writes the checklist before its other writes.
-@Suite("Shared look seams (#1752)")
+@Suite("Shared look seams (#1752)", .tags(.census))
 struct SharedLookSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources")
@@ -26,7 +26,7 @@ struct SharedLookSeamTests {
     func ledgerHasOneHome() throws {
         var touching: [String: Int] = [:]
         let core = Self.root.appendingPathComponent("KiwiDeskCore")
-        for file in try SourceScan.swiftSources(under: core) {
+        for file in try SourceScan.censusSources(under: core) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -81,7 +81,7 @@ struct SharedLookSeamTests {
         let allowed: [String: String] = [:]
         let pattern = try Regex(#"read\(name:[^)]*\)\??\.settings"#)
         var found: Set<String> = []
-        for file in try SourceScan.swiftSources(under: Self.root) {
+        for file in try SourceScan.censusSources(under: Self.root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

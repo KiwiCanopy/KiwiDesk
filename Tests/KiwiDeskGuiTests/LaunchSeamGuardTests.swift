@@ -20,7 +20,7 @@ import Testing
 /// Two sides, and both are needed: the production touch stays
 /// behind the seam, and the factory hands every suite a core
 /// that cannot reach it.
-@Suite("Open-or-Focus launch seam (#673)")
+@Suite("Open-or-Focus launch seam (#673)", .tags(.census))
 struct LaunchSeamGuardTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

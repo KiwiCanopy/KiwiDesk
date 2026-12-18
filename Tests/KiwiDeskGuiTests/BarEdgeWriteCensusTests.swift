@@ -13,7 +13,7 @@ import Testing
 /// review's: a bare `edge =` is scanned only in the two styles'
 /// own files, and a write through a generic `[keyPath:]` whose
 /// key path is built elsewhere is not seen.
-@Suite("Bar edge write census (#1948)")
+@Suite("Bar edge write census (#1948)", .tags(.census))
 struct BarEdgeWriteCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -72,7 +72,7 @@ struct BarEdgeWriteCensusTests {
 
     private func sources(_ dirs: [String]) throws -> [URL] {
         let files = try dirs.flatMap {
-            try SourceScan.swiftSources(
+            try SourceScan.censusSources(
                 under: Self.root.appendingPathComponent($0)
             )
         }

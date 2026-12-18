@@ -16,7 +16,7 @@ import Testing
 /// this prose names them rather than counting them.
 /// What is guarded is that the lists and the census agree, and
 /// that the bespoke declaration stays true of the tree.
-@Suite("Gaps & Borders render ↔ census parity")
+@Suite("Gaps & Borders render ↔ census parity", .tags(.census))
 struct GapsAndBordersCensusRenderTests {
     /// Rows the census places in this area's container, at a tier
     /// this area draws (`.atRest` / `.showMore`). Lua-only and
@@ -84,13 +84,13 @@ struct GapsAndBordersCensusRenderTests {
                 == Set(GapsBordersRowOrder.byContainer.keys)
         )
         let root = SourceScan.repoRoot(from: #filePath)
-        var files = try SourceScan.swiftSources(
+        var files = try SourceScan.censusSources(
             under: root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/"
                     + "GapsAndBorders"
             )
         )
-        files += try SourceScan.swiftSources(
+        files += try SourceScan.censusSources(
             under: root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Sections"
             )

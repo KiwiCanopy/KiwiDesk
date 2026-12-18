@@ -8,7 +8,7 @@ import Testing
 /// The one sideways scroller of a Settings strip (#2987), and the
 /// Simple look line on it. The look line's run touches `PaletteTile`,
 /// so its tests take the main actor, for arithmetic only.
-@Suite("Sideways strip container")
+@Suite("Sideways strip container", .tags(.census))
 struct SidewaysStripTests {
     private static let root = "Sources/KiwiDesk/Settings"
 
@@ -27,7 +27,7 @@ struct SidewaysStripTests {
     private static func settingsSources() throws -> [(String, String)] {
         let url = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(root)
-        return try SourceScan.swiftSources(under: url).map {
+        return try SourceScan.censusSources(under: url).map {
             ($0.lastPathComponent, try squashed($0))
         }
     }

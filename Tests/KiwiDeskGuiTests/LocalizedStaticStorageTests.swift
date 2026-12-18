@@ -22,7 +22,7 @@ import Testing
 /// is how `NavCommand` carries its labels
 /// (`NavCommand.resolvedLabel`), and `deferredIntroducers` is the
 /// one list of the spellings that defer.
-@Suite("A localized value is never stored")
+@Suite("A localized value is never stored", .tags(.census))
 struct LocalizedStaticStorageTests {
     /// The trees scanned — DERIVED from `Sources/` rather than
     /// listed, so a tree cannot be dropped from the scan by
@@ -98,7 +98,7 @@ struct LocalizedStaticStorageTests {
             """
         )
         for tree in roots {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: root.appendingPathComponent(tree)
             )
             #expect(

@@ -39,7 +39,10 @@ struct LookGroundTests {
         #expect(of(.current) == nil)
         for look in Self.shipped {
             let entry = LookPickerEntry(look: look, kind: .bundled)
-            #expect(entry.standsOnLight == (look.name == "Classic"))
+            #expect(
+                entry.standsOnLight(nil, over: TilingSettings())
+                    == (look.name == "KiwiOS 09")
+            )
         }
     }
 
@@ -200,12 +203,19 @@ struct LookGroundTests {
         for look in Self.shipped {
             let pattern = try #require(LookPattern(bundled: look))
             let settings = Self.settings(look)
-            let card = try Self.pixels(settings, pattern, .card)
-            let plain = try Self.pixels(settings, nil, .card)
+            let card = {
+                try Self.pixels(settings, pattern, .card(onLight: $0))
+            }
+            let plain = { try Self.pixels(settings, nil, .card(onLight: $0)) }
             let drawn = try Self.pixels(settings, pattern)
-            #expect(Self.differing(card, drawn) > 500, "\(look.name)")
-            let same = Self.differing(card, plain) == 0
-            #expect(same == !pattern.isLight, "\(look.name)")
+            for light in [false, true] {
+                let card = try card(light)
+                #expect(Self.differing(card, drawn) > 500, "\(look.name)")
+                #expect(
+                    Self.differing(card, try plain(light)) == 0,
+                    "\(look.name)"
+                )
+            }
         }
     }
 
@@ -245,11 +255,21 @@ struct LookGroundTests {
                 "pattern:LookPattern(bundled:look)"
             ],
             "LookPicker/LookPickerBackdrop.swift": [
-                "pattern:entry?.pattern"
+                "pattern:entry?.pattern",
+                "shade:grounds.shade(of:under,over:model.settings)",
+                "shade:grounds.shade(of:model.selected,over:model.settings)",
             ],
-            "LookPicker/LookPickerRow.swift": ["pattern:entry.pattern"],
+            "LookPicker/LookPickerRow.swift": [
+                "onLight:onLight(model.cards[index])",
+                "entry.standsOnLight(pictures.picture(of:entry,",
+                "onLight:onLight,",
+            ],
             "LookPicker/LookCardScene.swift": [
-                "pattern:pattern,stage:.card"
+                "pattern:nil,stage:.card(onLight:onLight)"
+            ],
+            "LookPicker/LookPickerCaption.swift": [
+                "picture?.caption??grounds.shade(of:entry,over:settings)",
+                "entry?.standsOnLight(picture,over:settings)==true",
             ],
         ]
         for (file, needles) in hosts {
@@ -284,7 +304,8 @@ struct LookGroundTests {
                     with: LookPatternPen(
                         context: context,
                         size: size,
-                        inks: inks
+                        inks: inks,
+                        stage: .plate
                     )
                 )
             }

@@ -12,7 +12,7 @@ import Testing
 /// (`SettingsReveal.swift`). Each test below says only what it
 /// checks and why a source scan is the tool — the type system
 /// closes the rest (#573).
-@Suite("Settings anchor primitives")
+@Suite("Settings anchor primitives", .tags(.census))
 struct SettingsAnchorPrimitiveTests {
     /// Rooted at the whole GUI target, not `Settings/`: the
     /// modifiers are `internal` `View` extensions, so a call site
@@ -30,7 +30,7 @@ struct SettingsAnchorPrimitiveTests {
         excluding allowed: Set<String>
     ) throws -> [(name: String, count: Int)] {
         var hits: [(name: String, count: Int)] = []
-        for file in try SourceScan.swiftSources(under: guiDir)
+        for file in try SourceScan.censusSources(under: guiDir)
         where !allowed.contains(file.lastPathComponent) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
@@ -90,7 +90,7 @@ struct SettingsAnchorPrimitiveTests {
     @Test("no descriptor construction outside the catalog")
     func descriptorConstructionIsConfined() throws {
         var catalogFiles: Set<String> = []
-        for file in try SourceScan.swiftSources(under: guiDir)
+        for file in try SourceScan.censusSources(under: guiDir)
         where SourceScan.isCatalogFile(
             file.lastPathComponent
         ) {

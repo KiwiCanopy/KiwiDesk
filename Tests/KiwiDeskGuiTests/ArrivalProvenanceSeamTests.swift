@@ -6,7 +6,7 @@ import Testing
 /// `WindowCreateLedger` closed, so a reader of the ledger beside
 /// the door, or an unwired consumer, leaves the behaviour suites
 /// green: each needle is pinned by exact count and to its file.
-@Suite("Arrival provenance has one door (#2630)")
+@Suite("Arrival provenance has one door (#2630)", .tags(.census))
 struct ArrivalProvenanceSeamTests {
     private static let core = SourceScan.repoRoot(
         from: #filePath

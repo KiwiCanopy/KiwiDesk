@@ -66,7 +66,16 @@ public enum ColorVision {
     /// Relative luminance, WCAG's definition.
     public static func luminance(_ hex: String) -> Double? {
         guard let c = components(hex) else { return nil }
-        return luma(linear(c.r), linear(c.g), linear(c.b))
+        return luminance(red: c.r, green: c.g, blue: c.b)
+    }
+
+    /// The same, of encoded sRGB channels, 0...1: a picture's pixel.
+    public static func luminance(
+        red: Double,
+        green: Double,
+        blue: Double
+    ) -> Double {
+        luma(linear(red), linear(green), linear(blue))
     }
 
     /// Rec. 709 luma over the ENCODED channels, 0...1, alpha

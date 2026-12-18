@@ -11,7 +11,7 @@ import Testing
 ///
 /// Locale-pinned per body (tests.md): the sentences are `L()`
 /// frames and the list joiner is the platform's.
-@MainActor
+@Suite(.tags(.census)) @MainActor
 struct KeyboardBoardSpokenTests {
     private typealias Layer = KeyboardCensus.ModifierLayer
 
@@ -278,7 +278,7 @@ struct KeyboardBoardSpokenTests {
         // class method.
         let tree = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        for file in try SourceScan.swiftSources(under: tree)
+        for file in try SourceScan.censusSources(under: tree)
         where !file.path.hasSuffix("Common/LocalizedList.swift") {
             let text = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)

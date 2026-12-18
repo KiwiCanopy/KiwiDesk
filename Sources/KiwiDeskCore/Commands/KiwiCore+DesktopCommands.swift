@@ -94,21 +94,32 @@ extension KiwiCore {
         case refused(CommandResponse)
     }
 
-    /// The parse shared by the three verbs: the capability
+    /// What a verb does with its Desktop, which picks the capability
+    /// it needs.
+    enum DesktopUse {
+        case switching
+        /// Moves one window on the user's word.
+        case moving
+        /// Sends a window of any app, so the bridge alone serves.
+        case carrying
+    }
+
+    /// The parse shared by the Desktop verbs: the capability
     /// first, then the argument. Capability before anything a
     /// caller could get wrong, so a macOS without the bridge
     /// always answers the same refusal rather than reporting
-    /// whichever precondition it happened to check first. A verb
-    /// that only switches passes `switching`, the wider capability.
+    /// whichever precondition it happened to check first.
     func resolveDesktopArgument(
         _ args: [JSONValue],
-        switching: Bool = false
+        for use: DesktopUse
     ) -> DesktopResolution {
-        guard switching ? canSwitchDesktops : canDriveDesktops else {
-            return .refused(
-                .fail("the Desktop bridge is unavailable on this macOS")
-            )
-        }
+        let able =
+            switch use {
+            case .switching: canSwitchDesktops
+            case .moving: canMoveToDesktops
+            case .carrying: canDriveDesktops
+            }
+        guard able else { return .refused(.fail(Self.noDesktopRoute)) }
         guard let number = args.first?.intValue, number >= 1 else {
             return .refused(.fail("expected Desktop number (1-based)"))
         }
@@ -167,7 +178,6 @@ extension KiwiCore {
             return .refused(.fail("expected space id"))
         }
         let space = SpaceID(raw)
-        let screens = state.workspaces.allDisplays
         if let refusal = spaceLandingRefusal(raw, for: target) {
             return .refused(refusal)
         }
@@ -183,9 +193,15 @@ extension KiwiCore {
                     )
                 )
             }
-            return .space(space, landing: assigned)
         }
-        return .space(space, landing: screens.first?.id)
+        return .space(space, landing: desktopMoveLanding(of: space))
+    }
+
+    /// The screen a Desktop move's named Space lays out on; an
+    /// unassigned one passes the parse on a single screen alone.
+    func desktopMoveLanding(of space: SpaceID) -> DisplayID? {
+        state.workspaces.display(of: space)
+            ?? state.workspaces.allDisplays.first?.id
     }
 
     /// The half of the Space parse that needs no window, which
@@ -233,7 +249,7 @@ extension KiwiCore {
     /// switch handling a swipe does — binding, Space memory,
     /// retile, `desktop_change`.
     func focusDesktop(_ args: [JSONValue]) -> CommandResponse {
-        switch resolveDesktopArgument(args, switching: true) {
+        switch resolveDesktopArgument(args, for: .switching) {
         case .refused(let response):
             return response
         case .target(let target):

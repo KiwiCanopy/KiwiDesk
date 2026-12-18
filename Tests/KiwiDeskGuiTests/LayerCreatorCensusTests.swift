@@ -9,7 +9,7 @@ import Testing
 /// receiver, since a creator may mutate a local copy before handing
 /// it back — across the GUI tree against this register, and the
 /// renames beside it against theirs.
-struct LayerCreatorCensusTests {
+@Suite(.tags(.census)) struct LayerCreatorCensusTests {
     /// Mutations that give a `.layers` list a layer, any receiver.
     private static let creatorPatterns = [
         #"\.layers\.append\("#,
@@ -69,7 +69,7 @@ struct LayerCreatorCensusTests {
             .appendingPathComponent("Sources/KiwiDesk")
         let regexes = try patterns.map { try NSRegularExpression(pattern: $0) }
         var found: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = try SourceScan.strippedSource(at: file)
             let range = NSRange(source.startIndex..., in: source)
             let count = regexes.reduce(0) {

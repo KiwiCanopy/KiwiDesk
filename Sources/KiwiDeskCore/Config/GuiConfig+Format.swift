@@ -121,5 +121,10 @@ extension GuiConfig {
     /// **29 (#3535)**: the `gesture` map is one map per keybinding
     /// layer, today's becoming the default layer's
     /// (`migratingGesturesOntoLayers`).
-    public static let currentFormat = 29
+    ///
+    /// **30 (#3927)**: Taskbar is Kiwi 11 and Classic KiwiOS 09 in
+    /// a drawn wallpaper and an exact `look.apply` call
+    /// (`migratingLookNames`), and a shared look wearing Taskbar
+    /// takes its solid bar (`migratingSolidTaskbar`).
+    public static let currentFormat = 30
 }

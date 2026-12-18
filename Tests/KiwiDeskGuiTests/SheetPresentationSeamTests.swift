@@ -19,7 +19,7 @@ import Testing
 /// The shape is the one `ActivationPolicySeamTests` and
 /// `SettingsRowShapeTests` already use — scan the trees, and let an
 /// `allowed` map be the one copy of who may.
-@Suite("Sheet presentation seam")
+@Suite("Sheet presentation seam", .tags(.census))
 struct SheetPresentationSeamTests {
     /// Every file that may present a sheet, and the STATE it
     /// presents from.
@@ -70,7 +70,7 @@ struct SheetPresentationSeamTests {
         var hosts: Set<String> = []
         var roots = 0
         for file in try trees.flatMap({
-            try SourceScan.swiftSources(under: $0)
+            try SourceScan.censusSources(under: $0)
         }) {
             files += 1
             let squashed = SourceScan.stripComments(
@@ -145,13 +145,13 @@ struct SheetPresentationSeamTests {
         )
 
         // Root coverage, which gui.md requires of every
-        // root-scanning guard: `SourceScan.swiftSources` answers
-        // `[]` for a missing directory rather than throwing, so a
-        // renamed root would retire half this register in silence
-        // while `files > 20` stayed satisfied by `Settings/` alone.
+        // root-scanning guard: a missing root throws, but one
+        // emptied of Swift files would retire half this register in
+        // silence while `files > 20` stayed satisfied by
+        // `Settings/` alone.
         for root in trees {
             #expect(
-                !(try SourceScan.swiftSources(under: root)).isEmpty,
+                !(try SourceScan.censusSources(under: root)).isEmpty,
                 Comment(
                     rawValue:
                         "\(root.lastPathComponent) yielded no Swift "
@@ -284,7 +284,7 @@ struct SheetPresentationSeamTests {
         in trees: [URL]
     ) throws -> String {
         for root in trees {
-            for file in try SourceScan.swiftSources(under: root)
+            for file in try SourceScan.censusSources(under: root)
             where file.lastPathComponent == fileName {
                 return SourceScan.stripComments(
                     try String(contentsOf: file, encoding: .utf8)

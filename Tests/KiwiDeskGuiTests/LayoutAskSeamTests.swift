@@ -6,7 +6,7 @@ import Testing
 /// that method from `retile`'s layout loop alone. A stash park or
 /// a float restore calling either would open an ask the learner
 /// then reads as the app refusing a layout frame.
-@Suite("Layout ask seam (#1694)")
+@Suite("Layout ask seam (#1694)", .tags(.census))
 struct LayoutAskSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")

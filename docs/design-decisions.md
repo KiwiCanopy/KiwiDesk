@@ -272,9 +272,9 @@ same operations can still be sent straight to the WindowServer,
 and that is no substitute: it moves only KiwiDesk's own windows,
 and a switch leaves the old Desktop's windows drawn over the new
 one. A verb that reports success and half-works is worse than one
-that refuses, so a move refuses until the bridge answers again.
+that refuses, so a move of one window among several refuses until
+the bridge answers again.
 
-:::unreleased
 A switch has a substitute that does the whole job. macOS lists a
 "Switch to Desktop N" shortcut for Desktops 1 to 16, off by
 default; KiwiDesk turns the one it needs on, presses its keys once
@@ -293,7 +293,19 @@ What was weighed against it:
 The cost is macOS's slide, about 0.3 s. Nothing is drawn over it:
 the Desktop plate exists because the bridge's switch is instant
 and shows nothing.
-:::
+
+**A move then takes whole apps, so only an app's one window moves
+(owner ruling 2026-12-16,
+[#3943](https://github.com/KiwiCanopy/KiwiDesk/issues/3943)).**
+*Amends the ruling above.* macOS still accepts assigning an app to a
+Desktop, and takes every window the app has. KiwiDesk assigns, then
+ends the assignment at once, so the app's next window opens where you
+are. An
+app with more windows is refused with a pill rather than moved whole:
+a window command that takes windows you did not name is worse than one
+that says no. Sticky carries, `gather`, KiwiHub's swap and
+`open_in_background` stay on the bridge, since they send windows of
+any app without asking.
 
 Where a Desktop lives on another screen, the verbs act on THAT
 screen — `focus_desktop 3` switches the screen holding Desktop 3,
@@ -381,12 +393,13 @@ unlock restores focus without moving it, and a held button is a
 gesture in progress.
 
 What that admission costs, accepted deliberately: **a window
-move has no fallback.** The public API for it does not exist, so
-where the bridge is absent the move verbs refuse and say so —
-never a synthesized substitute. The Desktop switch is the one
-ruled exception (2026-12-15, above), because macOS's own shortcut
-performs all of it, whether the user has it on or off; only a
-shortcut with its keys cleared is refused. Any other capability that only the private
+move has no full fallback.** The public API for it does not exist,
+so where the bridge is absent the move verbs refuse and say so —
+never a synthesized substitute. Two exceptions are ruled above, each
+because macOS performs the whole act: the Desktop switch by macOS's
+own shortcut (2026-12-15), whether the user has it on or off, with
+only cleared keys refused, and the move of an app's only window
+(2026-12-16). Any other capability that only the private
 surface can deliver is allowed to be absent; it is not allowed to
 be faked. `.claude/rules/os-private-apis.md` carries that as an
 obligation on the code.
@@ -792,7 +805,6 @@ ink of its own; one ground the controls are designed for lets each
 of them stay the native control, with no per-control patch to keep
 in step.
 
-:::unreleased
 **The check and the failed check are laid out as a macOS alert
 (#3937).** Each holds one line and one or two buttons, and the big
 window's title bar, hairline and footer were heavy around so
@@ -808,7 +820,6 @@ ground stays the card rather than the alert's glass: text on
 glass was hardest to read in light mode over a dark window, and the
 check would change ground the moment the offer replaced it. The
 download stays in the offer's window, where the notes are.
-:::
 
 **What stays Sparkle's:** the check, the download and the install
 themselves — the window only draws them. A check the user started
@@ -2955,7 +2966,6 @@ the current focus was asked for and keeps the front. The switches
 this still loses are in the
 [accepted limitations](accepted-limitations.md).
 
-:::unreleased
 The raises can begin some 70 ms after the focus that schedules them,
 and a ⌘Tab in between to an app slow to report would read as in front
 since they began. So an app already in front as the raises began is a
@@ -2967,9 +2977,7 @@ the focus's moment. With no such press, an app in front since the
 raises began is still not a switch: one that takes the focus by
 itself, a late landing of KiwiDesk's own, or macOS's pick after an
 app's last window goes (#3859).
-:::
 
-:::unreleased
 The same question binds every focus KiwiDesk puts back, not only a
 sequence's closing re-assert
 ([#3857](https://github.com/KiwiCanopy/KiwiDesk/issues/3857)): the
@@ -2981,9 +2989,7 @@ the user's; putting the anchor back undid both. The report being
 undone is never its own target, nor is a window whose raise would
 switch Desktops. A desktop hand-over on an empty Space stands down
 the same way once such a report is recorded.
-:::
 
-:::unreleased
 The settles after a Space switch and a move without follow ask it
 too ([#3913](https://github.com/KiwiCanopy/KiwiDesk/issues/3913)).
 They re-raise the anchor where the app in front before the command
@@ -2995,7 +3001,6 @@ from the same pick, so the command's own press, older than that
 moment, never counts. With no such press the front app proves
 nothing, and the dropped activation #463 guards is re-raised as
 before.
-:::
 
 **The focus Finder reports behind a desktop hand-over is KiwiDesk's
 own doing** ([#3861](https://github.com/KiwiCanopy/KiwiDesk/issues/3861)).
@@ -3043,7 +3048,6 @@ An invisible window of KiwiDesk's own, one for all or one per area,
 was ruled out: only one window can hold the keyboard, and a ⌘Tab back
 to the app the user left could go unnoticed.
 
-:::unreleased
 **Closing the last window of a Space keeps you there** (owner,
 2026-12-16, [#3932](https://github.com/KiwiCanopy/KiwiDesk/issues/3932)).
 When a Space's last window closes or is minimized, or its app quits,
@@ -3071,7 +3075,6 @@ closes its window stands. Two such switches cannot be told from macOS's
 pick, since the press comes before the close: one off an app that is
 slow to quit, and one whose new app reports only after the old one's
 window closed.
-:::
 
 ### Windows KiwiDesk moves on its own wait for your hand to rest (#804)
 
@@ -3335,7 +3338,6 @@ so an app that grabs the focus within it is honored; the commonest
 such press is a click inside the app already in front.
 (`PressedActivationBounceTests`, `PressedActivationBarTests`)
 
-:::unreleased
 **A key press after the placement is provenance too (#3914).** A
 ⌘Tab right after a focus move in a scrolling Space was bounced: the
 pan had just moved the window ⌘Tab chose, and its report carries no
@@ -3366,7 +3368,6 @@ command runs through `execute` and stamps nothing.
 (`KeyPressActivationBounceTests`, `PressedActivationKeyTests`,
 `KeyPressStampTapTests`, `KeyStampGateTests`,
 `BindingPressStampTests`, `BindingPressBounceTests`)
-:::
 
 State stays on the intended window and it is re-asserted with a
 direct, unstamped raise — the #465 sibling-distrust shape. The
@@ -3383,12 +3384,10 @@ the app's repeat is bounced the same way. The distrust runs
 below the z-order revert on purpose: a restore's echo keeps the
 state-only revert its sequence owns.
 
-:::unreleased
 Where macOS has reported a window outside the anchor since KiwiDesk
 last set the focus, that window is the one re-asserted, and state
 keeps its pending follow rather than taking a focus write (#3857;
 the argument is *A ⌘Tab during the raises wins*, above).
-:::
 
 An activation gate — "an app that activates with no input is not
 focus" — is the wrong shape: cmd-tab is also clickless
@@ -4554,11 +4553,18 @@ default; the default is Medium's 400 ms (*Five evenly spaced
 speeds*). The saturated-GPU measurement stands for 300 ms, and 400
 ms was not measured there.
 
-*One panel per screen, ordered in once.* Moving or re-ordering a
-panel per switch queues behind the compositor exactly when the
-switch is busiest (#1960), so each screen's panel stays ordered
-in, dormant and empty between plays; everything that moves is a
-layer. KiwiDesk's own windows move through AppKit inside the
+*One panel per screen, on screen only while it plays (#3944).*
+Moving a panel during a switch queues behind the compositor
+exactly when the switch is busiest (#1960), so the panel never
+moves during a play; everything that moves is a layer. It first
+stayed ordered in between plays too, empty, to spare the order-in.
+But macOS's window-sharing picker picks a panel over the windows,
+empty or not, and then no window can be shared. So a play orders
+its panel in and out, the brief pocket's alike. Measured on macOS
+27.3 (2026-12-16), idle and under GPU load: the order-in costs
+about 1 ms, the panel is on screen 20–46 ms after it, ahead of the
+first parks, and the switch's main-thread turn does not change.
+KiwiDesk's own windows move through AppKit inside the
 switch's own turn, since the main queue would run their park only
 after it.
 
@@ -4706,7 +4712,7 @@ per Space (#3515).** A step stores every Space it touched before
 and after, its sizes read through the session layer and filed
 under its Desktop and arrangement key. Undo acts only while those
 Spaces still equal the step's after, so a change no bracket saw —
-a Desktop switch, a profile apply, a tab rekey — fails the
+a Desktop switch, a profile apply — fails the
 comparison and clears the history by itself, and a step whose own
 key changed is never recorded. None of those paths carries a
 clear; the two that do clear explicitly are a config load, which
@@ -4774,6 +4780,14 @@ clears at the next undo. A return
 from another Desktop shares that rank but still clears: its
 departure never rebased, so no step sits where the return finds
 the Space.
+
+*Amended (#3996):* a native tab's rekey is no membership change:
+the window keeps its slot under a new id, so every stored step and
+an open act's before rename it rather than clear. Without that,
+every tab switch in Finder or Terminal would wipe the Space's
+history unseen. A rekey onto an id a step already names leaves
+that step as it is, so the next undo still clears
+(`LayoutUndoRekeyTests`).
 
 The pair is seeded on the key that types Z on the active layout
 (#3599, owner 2026-11-24), the one default placed by letter: every
@@ -7884,7 +7898,7 @@ edge.** The Space Bar is the menu bar (▸ *The App Bar is the dock;
 the Space Bar is the menu bar*), and the pocket sits with it as a
 menu-bar extra does, not with the dock (owner, 2026-10-30). The
 type default stays `bottom`, so no stored profile moves. Every
-bundled look carries the edge, Taskbar its own and the rest
+bundled look carries the edge, Kiwi 11 its own and the rest
 Glass's, since a look applies only the keys it carries
 (`LookCatalogTests` ▸ `pocketRidesTheSpaceBar`). The rule is what a
 first run and a look seed, not a runtime link: the pocket edge is
@@ -10422,6 +10436,69 @@ surface owns up to. Should `hud` be wanted on macOS 26 after all,
 it comes as a separate Lua-only style verb, never by turning the
 stored boolean into an enum, which would owe a migration.
 
+### KiwiVision's plate is a child window, so a window under it can be shared
+
+**[Rationale]**
+
+macOS's window-sharing picker offers no window that a normal-level
+window of another app covers whole (macOS 27.3), so a plate over the
+whole screen left nothing to share but the focused window. The Space slide's panel had
+the same fault and is simply off the screen between plays (#3944); the
+plate draws all the time.
+
+The picker counts a child window as part of its parent. So the plate
+is the child of a 2-point clear panel in its screen's corner: the
+picker sees that corner and offers every window under the plate.
+Measured on macOS 27.3 (2026-12-17) with a copy of the plate and real
+clicks: 0 of 2 picks on its own, 4 of 4 as a child. Ordering the
+parent costs what ordering the plate did, about 0.2 ms.
+
+Rejected: any property of the plate itself. Collection behaviors,
+sharing type, mouse events, alpha, accessibility role and every
+window tag were tried, and the picker offered the plate with each;
+only a level below normal windows hides it, where it could dim
+nothing.
+
+*It also steps aside while the picker is open (#3968).* The picker
+lays its Share This Window button on each window, below the plate,
+so the button was dimmed and blurred with the window. So the plates
+go while the picker is open and come back when it closes.
+
+Hiding alone would not have replaced the child window: the picker is
+recognized a moment after it opens, and stays a guess about macOS.
+The sign is a window of Control Center among the windows of apps: the
+picker draws them there, and the menu bar's items sit higher.
+KiwiDesk already hears every window open and close, so nothing is polled while no picker is open. While
+one is, KiwiDesk looks again every second, so a close it did not
+hear never leaves KiwiVision aside. A picker whose app quit stays on
+screen until something is picked or it is cancelled, and KiwiVision
+waits with it.
+
+### KiwiVision keeps a pocket window clear, and the window you work in behind it
+
+**[Rationale]**
+
+While a pocket window is out, it is clear whether or not it has the
+focus, and so is the focused window. While a pocket window itself has
+the focus, the window focused last outside the pocket is clear too.
+Everything else dims as usual (owner, 2026-12-17).
+
+This replaces #2446's pair, the pocket window and the window it came
+out over. That second window was fixed at the take-out: after moving
+on to another window it still stood clear, although nobody was working
+in it. The pair also showed only where another setting already asked
+for a mask, so with the default settings an out pocket window dimmed
+as soon as it lost the focus. An out pocket window now asks for the
+mask itself.
+
+Nothing stands in for a last window that was closed, hidden, pocketed
+or left on a Space that is not shown: a window picked by a rule would
+draw the eye to one nobody chose. Under a lens, the lens decides
+whether the last window is clear, since it names the windows to keep;
+the pocket window stays exempt. A window that stays clear does not
+fade when the focus moves between it and a pocket window; the window
+that stops being the last one fades like any window left (#2417).
+
 ### Only the window focus leaves eases into KiwiVision (#2417)
 
 **[Rationale]**
@@ -12155,13 +12232,21 @@ guess about where the item ended up.
 **The permission and the start are two decisions, and only the
 second moves a window.** The grant step asks for what macOS
 needs; nothing is arranged until the user presses **Start
-Tiling**, which the grant page offers greyed beside Open System
-Settings and then as its default once the grant lands. A user
+Tiling**, which the grant page offers once the grant lands. A user
 who met KiwiDesk rearranging every open window the moment they
 flipped the switch read it as a bug and uninstalled, and nothing
 on screen offered a way back. Zero configuration is kept — the
 press asks for no choice — so "works at once" survives while
 "acts without asking" goes.
+
+The grant page shows one button at a time: Open System Settings,
+then **Start Tiling**, then Continue (owner, 2026-12-17). A greyed
+Start Tiling used to stand beside Open System Settings, the one
+thing on the page shown out of turn, with the later step on the
+left. After a revoke it was also wrong, since a re-grant resumes
+with no press. *Grey, don't hide* does not apply: that rule keeps a
+control visible that has no effect in the current mode, and this is
+a later step.
 
 The press is remembered in three states, not two. A first run
 records "not started" before the grant page appears; an install
@@ -12190,7 +12275,6 @@ An undo of the first arrangement is not owed by this ruling:
 once nothing moves unasked, the surprise it would undo is gone,
 and a restore is weighed on demand rather than as a safety net.
 
-:::unreleased
 ### Access to some apps counts as no access (#3930)
 
 **[Trade-off]**
@@ -12203,7 +12287,6 @@ covers the tiles or leaves a hole that nothing on screen explains,
 and an app installed later is not on the list. One honest pause with
 the steps beats a desk that half works. The cost is that a user who
 wants the narrower grant cannot use KiwiDesk with it.
-:::
 
 ### The tour's progress row is derived, never a fixed counter
 
@@ -12433,7 +12516,7 @@ KiwiDesk live and writes the same change into the live profile's
 file, and the step carries its own Revert** (#1720, owner rulings
 2026-09-28). Everywhere else in Settings an edit is a draft until
 Save. The tour has no save pill and nothing that narrates a
-draft, and a user who picks Taskbar, watches their windows retile
+draft, and a user who picks Kiwi 11, watches their windows retile
 above the new bottom bar and clicks Continue has chosen: a draft
 there would ask them to commit a choice they already watched take
 effect, or keep it only until the next reload.
@@ -12937,9 +13020,8 @@ accepts macOS's one-time folder prompt; every other check reads only
 the URL macOS reports. A picture joins a look only through Choose
 Wallpaper…, Use Current Wallpaper or a file dropped on the tile. A
 saved tile draws a badge at rest that opens those items, since a row
-menu and a drop are invisible until known (owner, 2026-11-26); a
-bundled tile draws none, as it can never take one. Save never
-captures one, so a wallpaper changed in System Settings is
+menu and a drop are invisible until known (owner, 2026-11-26). Save
+never captures one, so a wallpaper changed in System Settings is
 never overwritten by a look without one. The picture is copied, never
 referenced: a stored path breaks on a move, differs per Mac and would
 prompt later. The copy lives in the config folder's `wallpapers/`,
@@ -12959,7 +13041,167 @@ change the picture visibly after each arrival. The gallery stays
 link-only; a look file carries its picture only where its export was
 asked to.
 
-:::unreleased
+
+**A look's own pictures are stored by screen number and found by
+setup** (#3954). A number is a monitor's only among as many screens:
+alone, every monitor is Screen 1. So with more or fewer screens than
+the pictures were stored for, a monitor takes the number a saved setup
+of that size gives it, the worn profile's first, and one no such setup
+knows gets the lowest-numbered picture. Where no setup of that size
+knows any connected screen, the live numbers decide. The highest
+number says how many screens the pictures are for, so Use Current
+Wallpaper gives the last screen an entry even where its picture could
+not be read. A look stored before that rule with its last picture
+missing reads as made for fewer screens, which nothing can tell from a
+real one, so it needs Use Current Wallpaper once more. Storing by a
+monitor's fingerprint was refused: it changes with the resolution, is
+the same for two monitors of one name and resolution, means nothing on
+another Mac, and would put monitor names into a shared look file.
+
+**A picture for a shipped look goes onto a copy** (#3925). A shipped
+look never changes, so Copy with Wallpaper…, Copy with Current
+Wallpaper and a dropped file on its tile save a copy that carries the picture, under
+the next free name, and open its rename. A second picture makes a
+second copy: overwriting the first would lose a look the user may
+have kept. The copy and its picture are saved together, so a
+cancelled panel, a refused file or no readable screen leaves no bare
+copy behind; where only some screens could be read, the copy takes
+those and its rename says which are missing. It is worn where the shipped look is worn, since
+the user asked to see the picture there; a look nobody wears stays
+unworn. The shipped tile draws the saved tiles' badge with its "add"
+symbol, so the items are found there too, and its hover text says that
+a copy gets the picture (owner, 2026-12-17, replacing "no badge" of
+2026-12-15). It offers no Remove Wallpaper, as it holds no picture.
+Simple's Look line and the look picker draw no badge. The look
+picker's Wear with Wallpaper is the one exception to the copy: it
+saves none (#3977, below).
+
+**The look picker shows a shipped look and its copy, the user's own
+looks first** (#3966, owner 2026-12-17). After Current come the saved
+looks, newest first, then the shipped ones, as on Simple's Look line.
+A copy that only adds a wallpaper looks almost the same as the shipped
+look, yet neither is hidden or moved to the end: wearing the shipped
+look is the way to take the look and keep the wallpaper that is there.
+So the copy's line says the difference, "Sets its wallpaper", as long
+as it is not worn and its pictures are in the library. Any other own
+look has no line until it is worn: its place and its name already say
+whose it is (owner's hands-on test, the same day, worded by the
+ui-designer). An unworn shipped look's line starts with the
+other half, "Keeps your wallpaper", since its picture fills the
+screen while one browses and Return leaves the wallpaper alone
+(owner, 2026-12-18). The price is that the shipped looks move one card
+further back with each saved look. Settings' looks shelf keeps the
+shipped looks first, as the palettes on that page do.
+
+**Wear with Wallpaper wears the shipped look with its own picture,
+and saves no copy** (#3977, owner 2026-12-18, after testing a copy).
+⌥↩ or its button under the key hint draws the look's own picture for
+every screen on each press, sets it as the wallpaper, and wears the
+shipped look; the card stays the shipped look's, and Return still never
+touches the wallpaper. This amends the copy rule above for this button
+alone: a copy looked the same as its shipped look, so it needed hiding,
+and the next press had to find it again. No look names the drawing, so
+the library keeps it while a screen shows it or a home names it, and
+for the sweep's grace after each press. Where a Settings copy holds
+the same drawing, the copy is the look worn, as above. The line under the
+button says "Replaces your wallpaper", or "Its wallpaper is on" while
+that look and its own picture are worn as recorded; a picture changed
+outside KiwiDesk since is not seen. The button stays usable then, to set
+the picture again after a change by hand. A drawing under about 0.4
+seconds shows nothing; past that the button dims and reads "Drawing
+Wallpaper…", and a second press meanwhile does nothing, with no beep.
+Closing while it draws wears nothing. The button sits below the key hint, so the hint
+stands still from card to card. Settings' Copy with Look's Own
+Wallpaper still saves a copy, a look of the user's own to change from
+there (owner, 2026-12-18). On a shipped tile its three wallpaper items
+say so, each named "Copy with …", while a saved look's tile keeps
+Choose Wallpaper… and Use Current Wallpaper, which change that look
+itself.
+
+**Copy with Look's Own Wallpaper draws the look's background as a
+wallpaper**, on a click alone, so wearing a shipped look still sets
+none (#3927). It is a fourth way a picture joins a look, beside the
+three above, and the one that keeps a picture per screen although no
+screen showed one. It keeps the picture quiet: the pattern without
+windows or bars, in the colours the look had then, one per screen
+shape, and a second where a larger screen of that shape needs it. A
+6K screen takes a second or two, drawn in strips with the main actor
+free between them, as a connect must not hold the desk up. The shipped tile
+says so after a click; a screen that connects is drawn for silently. The
+copy records that the picture is the look's own drawing and which
+look's. That mark is what lets a screen connected later get a drawing
+that fits it, in the colours of the shipped look it is a drawing of,
+so it matches the others; the copy's own colours never reach its
+picture, even once edited (owner, 2026-12-18). A picture the user
+chose carries no mark and is never redrawn. A screen
+that already took its drawing is not set again when it comes back, so
+a wallpaper changed there by hand stays. KiwiDesk remembers which
+screens took it only until it quits: a stored record would be one more
+file to keep true, for a screen that comes back after a relaunch. A
+launch draws nothing, as it is no wear, so a screen connected while
+KiwiDesk was not running keeps its wallpaper until the next wear. An older KiwiDesk
+reads the pictures as an ordinary one per screen and drops the mark
+when it saves.
+
+**Use Current Wallpaper keeps a look's drawing** (#4048, owner
+2026-12-18). Where every screen on a normal Desktop shows a picture of
+one look's drawing, worn or held by a saved look, the own look stores
+that drawing rather than a snapshot of it; Copy with Current Wallpaper
+does the same for its copy. A screen on a full-screen Space keeps the
+snapshot rule, since the look keeps what it held there. A snapshot would be scaled
+or cropped on a screen of another shape, or on a synced Mac, while the
+drawing gets a picture of its own there, in the shipped look's colours
+rather than the own look's. The file names are content hashes, so a
+screen showing a name the drawing holds is showing the drawing. Where
+one screen shows anything else, the look keeps one picture per screen,
+since a drawing picks by shape and not by screen number.
+
+**The wallpaper is the tile's picture, drawn finer** (owner,
+2026-12-17). Scaled up from a tile, Glass shows the steps its sheets are
+built from as stripes, and the lines of Glass, Tiler and Pill become
+bars. So a line grows far more slowly than the screen, and Glass takes
+more steps, in the look picker's backdrop too. While that backdrop is
+drawn live, its steps stop where a live drawing would show no finer one.
+A wallpaper takes finer ones still and is drawn in 16 bits and dithered
+to 8, since a dark gradient across a whole screen has fewer 8-bit levels
+than pixels. The dither is a fixed pattern: the library names a file by
+its content, so noise that changed from one drawing to the next would
+store the same picture again.
+
+**The look picker's backdrop is dithered the same way** (#3965). It is
+drawn live first, so the picker opens at once. For the selected look and
+its two neighbours, a picture is then drawn in 16 bits off the main
+actor and takes its place, with the wallpaper's fine steps and the
+shades over them; a look that shows its own wallpaper needs none. It
+waits at least half a second after the picker opens or a step lands,
+since a drawing begun during the row's motion cost it frames. Only these and the one a step is leaving are
+kept, since one fills a screen.
+The 16-bit drawing needs macOS 26; before it the live drawing stays, as
+strips on the main actor would cost a step its frames. A tile stays
+live: its gradients run from dark to light in so few pixels that a band
+is no wider than its own soft edge.
+
+**What stands on a wallpaper takes its ink from the picture** (#3925):
+a light one gets dark text, a light card and paler side windows, as
+KiwiOS 09's ground does. A tile reads one answer per picture, from the
+part the look picker's caption stands on, since its small text is what
+fails first. The picker reads the spots behind that text (#3976).
+
+**One shade stands behind the look picker's text, over every
+backdrop** (#3976, owner 2026-12-18): a shipped drawing, an own
+wallpaper and the Current card. No look carries its own, so a new
+drawing needs no check by hand. It is read from the spots behind the
+text, not from their mean, and is as weak as 4.5:1 for the small lines
+and 3:1 for the name allow; a backdrop that reads already gets none.
+One spot in two hundred may miss that, or a star would darken a night
+sky. It takes the area's own hue and multiplies, or screens under dark
+text, since a black veil over a bright colour reads as a grey patch
+(`LookCaptionShadeTests`). Over a shipped drawing the
+text is white or dark as the drawing's card is; else it follows the mean
+lightness behind it: the ink that needs the least shade turned
+the text dark on pink and deep blue, where white looks right. It is
+measured once, as the picker opens, and drawn into a decoded picture,
+since a live gradient over one shows bands.
 
 ### `look_change` announces paint, not library edits (#3924)
 
@@ -12975,7 +13217,6 @@ ends, since the profile loads only then and an earlier event would
 carry another look. The event carries the whole paint, since a
 listener that had to call back would race the next change.
 
-:::
 
 ### Open at login
 
@@ -15221,7 +15462,6 @@ different ground:
   off. The callback reads that count as a lock-guarded number the
   reader writes, never a main-actor value.
 
-:::unreleased
 **Amended (#3914, owner 2026-12-14): the keyboard tap stamps the
 last app-switch key while a placement is live.** "No binding, no
 reader" is retired for one reading: the time of the last key-down
@@ -15276,7 +15516,6 @@ ledger window, at the same per-key cost the placement measured.
 A close that empties the Space opens it too, for the three seconds in
 which a ⌘Tab must be told from macOS's own pick (#3932), and so does a
 focus report for a window on a hidden Space.
-:::
 
 Because the reader cannot keep macOS from answering a gesture too, a
 gesture macOS owns and the tap cannot take does not fire: KiwiDesk
@@ -15627,7 +15866,7 @@ the first move inside it does not tear the recorder down. Nothing
 gates on how many Desktops the Mac has. And where the families
 expand to nothing — no way to switch, no reachable Desktop — the
 section is removed rather than greyed. Search refuses the section's
-name on the switch question and the drawer's on the bridge question,
+name on the switch question and the drawer's on the move question,
 since a grey would invite an action with no path. What is retired is the door per
 card and the unlock shared across them: one section has one door,
 and a Go-to row no longer answers for the moves.
@@ -15871,7 +16110,8 @@ dies when the hotkey comes back on, which here it does not, while the
 aggregate count still leaves a switched-off chord out. Read as dead,
 the row told the user a shortcut that works would not. Every other
 chord macOS answers first stays a dead row for a Carbon hotkey, save
-⌃Space, where the row and macOS both answer (#3504 below)
+⌃Space, where the row and macOS both answer (#3504 below), and the
+three chords of #3136 below
 (`SystemShortcut.answer(on:)`, `ConflictSeverityTests` ▸
 `rowsTakeTheInputSourceChord`).
 
@@ -15896,7 +16136,7 @@ cannot decide it (#1275 measured it dead for Carbon), and Zoom,
 Invert colours, contrast and the Desktop switches ship off and were
 not turned on to measure. A Carbon hotkey
 still loses every other chord macOS answers save the two input-source
-chords: it wins ⌃⌥Space and shares ⌃Space (#1126; #3239, #3504);
+chords (a row on the three chords of #3136 is the tap's): it wins ⌃⌥Space and shares ⌃Space (#1126; #3239, #3504);
 posted presses
 never fire Carbon, so this measurement says nothing about that path
 (`PressPathSeverityTests`, `PressPathConflictTests`).
@@ -15968,6 +16208,64 @@ a hand measurement of an input-source switch now logs the source
 (`FiresWithMacOSTextTests`, `ConflictSeverityTests` ▸
 `rowsTakeTheInputSourceChord`, `InputSourcePreviousTextTests` ▸
 `carbonRowFiresBoth`, `PressPathConflictTests` ▸ `verdicts`).
+
+*Amended (#3136, owner 2026-12-16): an ordinary shortcut on ⌘⇥, ⇧⌘⇥
+or ⌘Space works, and macOS loses the chord while it is bound.*
+People want KiwiHub's app switcher on ⌘⇥ and KiwiHub itself on
+⌘Space. A Carbon hotkey never gets either press, so a row on one of
+these three chords rides the keyboard tap, as a sided row does, with
+the sides switch on or off. It is an ordinary shortcut row: no
+switch of its own, no Lua option, and never a default, so a Mac
+where nobody binds one of them keeps macOS's app switcher and
+Spotlight. Measured on macOS 27.3 (2026-12-16) with posted presses
+and by hand: an active tap swallowed ⌘⇥, ⇧⌘⇥ and ⌘Space with no
+switcher and no Spotlight, and macOS answered again as soon as the
+tap ended, its process killed included. macOS 27.2 is measured with
+posted presses alone (#3311), and no other version is: there the
+row's words may be wrong.
+
+Turning macOS's own shortcuts off, through a private call, was the
+alternative and was not needed. It would outlive a crash, which the
+tap cannot.
+
+What it costs: the tap sees every key press while such a row exists,
+acts on its own chords alone and stores none, and the row does not
+glide, as a sided one does not. In a password field Secure Input
+hides the press from the tap, so macOS answers it there
+([accepted limitations](accepted-limitations.md)). With
+Accessibility missing or the tap refused, the row falls back to
+Carbon and says that macOS answers the shortcut first. When KiwiDesk
+stops managing windows, or has not started yet, these chords are
+macOS's, a key sequence's leader on one included.
+
+⌘Space rides the tap only while Spotlight answers it. Someone who
+switched Spotlight's shortcut off, or moved it, has a working Carbon
+row there already, in a password field too, and keeps it. KiwiDesk
+reads Spotlight's shortcut when it registers a layer and again when
+System Settings leaves the front, so a shortcut switched back on
+moves the row to the tap. While it is off the row says nothing,
+since it takes nothing and would still work with it on. The sides
+switch is the exception it already was: a row with a side, and its
+either-side twin, stays the tap's.
+
+Two presses follow the row. KiwiHub's back key is the opener's chord
+with ⇧, and macOS would answer ⇧⌘⇥ before the panel, so the tap takes
+it while the Windows side is key, and its repeats step on as ⇧⌥⇥'s
+do. The opener steps once per press on either chord: Carbon never
+repeats a hotkey, and ⌘⇥ follows ⌥⇥ rather than macOS's switcher,
+which steps on while ⇥ is held. And the recorder hears a press
+through the app's own event monitor, which hears neither ⌘⇥ nor
+⌘Space (measured the same day, with another chord heard as the
+control), so while a shortcut is being recorded the tap hands it
+these three chords and lets go however the recording ends. The
+recorder therefore needs the tap for them alone, and records one
+once ⌘ is let go, or a held key's next repeat would reach macOS.
+This amends "needs no tap" and "every either-side shortcut stays a
+Carbon hotkey" in #2601's entry. Finder search, Mission Control and the other
+chords a tap wins stay Carbon's and read as dead: each is measured
+with posted presses only, and nobody asked for them
+(`MacOSChordTests`, `MacOSChordHoldTests`, `RecorderMacOSChordTests`,
+`PressPathSeverityTests` ▸ `refusedTapIsDead`).
 
 **One recorder at a time.** Starting a recording snaps any
 other recording field back instantly. (#33)
@@ -18211,8 +18509,16 @@ drop is `move_to_desktop`'s, onto a shown Desktop too, since
 here's hop, whose filing would be a second payer beside the Desktop
 move's (#2883). What that verb refuses — pocketed, full screen,
 sticky with a named Space, still landing, a follow of a minimized
-or hidden window, no Desktop bridge — is asked of it before the
-move and shown in the panel.
+or hidden window, an app with more windows where macOS moves whole
+apps (#3943), no Desktop bridge — is asked of it before the move and
+shown in the panel.
+
+A window a screen shows is asked before its move too, through the
+gates of the verb that move takes: `move_to_space` into a Space on a
+shown Desktop, `move_to_desktop` otherwise. Left to the verb, a
+refusal would draw its pill on the window, behind the panel. A Drop
+& follow whose first window stays moves the others and keeps the
+panel open with the reason, since there is nothing to follow.
 
 A refusal is shown in the footer, its hints replaced by ⛔ and the
 reason until the next key, click or selection change, and the
@@ -18433,7 +18739,8 @@ read one set, so the hint always names what a press does. Moving the
 opener to ⌃⇥ was rejected, since it is every browser's and
 terminal's tab key, and so was a heavier swap chord, which would
 change #2885's chords for everyone to fix one path. Taking over ⌘⇥
-itself stays the opt-in #3136.
+itself was left to #3136, which makes it an ordinary shortcut row
+and never a default (▸ Shortcuts).
 
 *Amended (#3677, owner ruling 2026-11-27): each footer hint reads
 the set its own key reads.* The latch is a pick's, and the footer
@@ -22034,7 +22341,7 @@ Dock stays shown for as long as the pointer stays there. So:
   vanish. Past 6 the handle nears the fixed 9-point hover band and
   covers more of the windows, since a handle reserves nothing. A
   look carries it, so every bundled look names it: Glass, Pill and
-  Sakura 3, Classic and Tiler 2, Taskbar 4. It is edited with a
+  Sakura 3, KiwiOS 09 and Tiler 2, and 4 for Kiwi 11. It is edited with a
   pt slider in whole points (#3513), as every drawn line width is,
   in the KiwiShelf card's Show group, between Show and
   Reveal, greyed while nothing rests as a handle anywhere. The
@@ -22048,8 +22355,8 @@ Dock stays shown for as long as the pointer stays there. So:
 
 - *Thicker by default* (owner, 2026-11-23, #3586), amending the
   bullet above: **the default and every bundled look's pick rise
-  by 2 points** — Glass, Pill and Sakura 5, Classic and Tiler 4,
-  Taskbar 6, the range's ceiling, so the range stays. Tiler's
+  by 2 points** — Glass, Pill and Sakura 5, KiwiOS 09 and Tiler
+  4, and 6 for Kiwi 11, the range's ceiling, so the range stays. Tiler's
   4-point handle now spans its whole 4-point outer gap; accepted,
   since a handle reserves nothing. **No crossing moves a stored
   thickness:** a stored value cannot tell a look's stamp from a
@@ -23762,12 +24069,33 @@ the sheen
 (owner, 2026-09-28) — a deliberate exception to the palette
 thumbnail's rule of leaving a fact it cannot render undrawn at tile
 scale, paid for with a ring wide enough for the ramp to read. The
-names are ours; the reference lives only in the description,
-which says what the look does before what it resembles — "Bottom
-bar, like Windows 11" — because a new user does not know the bar
-vocabulary and the thumbnail cannot carry it (owner, 2026-09-28).
+names are ours, and the description says what the look does before
+what it resembles — "Boxed and monospaced, like Hyprland" — because a
+new user does not know the bar vocabulary and the thumbnail cannot
+carry it (owner, 2026-09-28).
 Glass alone names itself KiwiDesk's own look instead, since the
 default has no reference to borrow (owner, 2026-09-29).
+
+**Two looks hint at their reference in the name** (#3927, owner
+2026-12-18): Taskbar is **Kiwi 11** and Classic is **KiwiOS 09**. A
+name that gives the hint needs none below it, so their descriptions
+end in a saying about the picture instead. A locale takes its own
+saying, never a word-for-word one.
+
+- **A stored name crosses** (`LookNamesMigrationTests`): a drawn
+  wallpaper's look, a binding whose Lua is exactly `look.apply("…")`,
+  and a saved look already holding a new name, which takes the next
+  free one. `init.lua` and longer scripts stay the user's, and the old
+  names answer there as unknown looks.
+- **Kiwi 11's bar is solid** while its palette Slate stays
+  translucent: an authored look may set a few colours over its
+  palette's (`LookCatalogTests` ▸ `palettesExist`).
+- **Whoever wore Taskbar unchanged, in every colour and styling
+  value, gets the solid bar with the update**, and so does a saved look
+  that copies it exactly (`SolidTaskbarMigrationTests`). A deliberate
+  Taskbar and one nobody looked at store the same, so both move; any
+  bar the user touched stays.
+
 A look has one description, shared by the Settings card and the
 tour, Glass's included (`LookDescriptionsTests`).
 
@@ -23785,28 +24113,29 @@ nobody's Mac. The icons are the drawing Mac's, so a gallery PNG can
 differ with its macOS version. Only the gallery picture stands the
 pocket; a tile has no room for it.
 
-:::unreleased
 **[Principle] A shipped look draws a background of its own; every
 other look draws a light (#3927, owner 2026-12-15, replacing #1740's
 darkened shelf colour with a faint haze).** On that ground the shelf
-sank into its own colour, and Taskbar and Sakura, whose palettes
+sank into its own colour, and Kiwi 11 and Sakura, whose palettes
 share a shelf colour, stood on the same grey. Nothing behind the
 windows said what a look was like.
 
 - **Shipped looks** each draw a pattern in code (`LookPattern`),
   made from the look's name or what it refers to
-  (`LookDescriptions`): folded glass for Glass, light trails running
-  along the bar for Taskbar, pale layered discs for Classic, a
+  (`LookDescriptions`): folded glass for Glass, a glowing kiwi slice
+  rising behind the bar for Kiwi 11, a winking kiwi for KiwiOS 09, a
   screen halved into panes for Tiler, floating capsules for Pill, a
   branch in blossom for Sakura.
 - **Every other look** draws one light in its focus colour from the
   top left and a weaker one at the lower right, unless it carries a
   wallpaper, which is then its ground (#3478). A pattern is authored
-  for its look, so a saved look has none, even one saved from a
-  shipped look, and neither has a file drawn by `kiwidesk preview`.
-  The Shared look prompt draws settings, so it takes the pattern of
-  the shipped look they wear unchanged. Choosing a built-in pattern
-  for a saved look is open for later.
+  for its look, so KiwiDesk draws none behind a saved look, even one
+  saved from a shipped look, nor behind a file drawn by `kiwidesk
+  preview`. A copy made with Copy with Look's Own Wallpaper shows the
+  pattern as the wallpaper it carries (#3925). The Shared look prompt
+  draws settings, so it takes the pattern of the shipped look they
+  wear unchanged. Choosing a built-in pattern for any other saved look
+  is open for later.
 - **No picture ships and wearing a shipped look sets no wallpaper,**
   since KiwiDesk cannot bring back the one it replaces. The user's
   own wallpaper stays out of the previews: to read it can raise a
@@ -23814,19 +24143,47 @@ windows said what a look was like.
 
 A background is decoration: nothing on it carries meaning, and its
 colours derive from the look, so a palette change reaches it and
-#702 holds. The windows stand smaller than the look's gaps alone
-would place them, so the background shows, and the side windows are
-darkened glass, or paler paper on Classic's light ground, so the
-focused one stands out by lightness and not by hue. The bars' fill
-draws nearly opaque, since a picture cannot blur what lies behind it
-as the live shelf does.
+#702 holds. The shipped patterns are drawn in clear colours (owner,
+2026-12-17): where one lays the focus colour over a grey shelf colour,
+the grey first takes a little of its hue, as a colour over plain grey
+turns to mud. Sakura's upper sky takes the focus colour turned toward
+violet, so the blossom stands apart from it. Glass's sheets take it
+turned toward blue-green, and the bright ones reach the focus colour
+itself where their edges catch the light. The windows stand smaller
+than the look's gaps alone would place them, so the background shows,
+and the side windows are darkened glass, or paler paper on a light
+ground, KiwiOS 09's or a light wallpaper's (#3925), so the focused one
+stands out by lightness and not by hue. The bars' fill draws nearly
+opaque, since a picture cannot blur what lies behind it as the live
+shelf does.
 
-**Classic is light, the others dark to middling.** #3494 kept a
+**Kiwi 11's slice stands at the bottom centre and is as tall on every
+screen** (owner, 2026-12-17; its radius 40% of the screen's height,
+up from 36% after testing, 2026-12-18): a wider one gains night sky at
+its sides, since a slice scaled to its width would climb behind the
+windows, and a portrait one takes its size from the width, so both
+sides stay on it (`RisingKiwiTests` ▸ `sliceFits`). Its light is one falloff from the
+rim to the corners, as any step in it reads as a ring
+(`RisingKiwiTests` ▸ `lightFalls`).
+
+**KiwiOS 09's slice is a round, winking kiwi, flat in two pale
+blues** that swap on a slanted line (owner, 2026-12-18; round over
+the smaller oval after testing). Its ring of seeds is
+turned so that none meets the line (`WinkingKiwiTests` ▸
+`lineMeetsNoSeed`).
+
+**No Sakura petal starts on a blossom** (owner, 2026-12-18):
+one starting there reads as a leaf of it, so a petal whose foot would
+lie on one is left out, though its body may still cross a rim
+(`SakuraBranchTests` ▸ `petalsMissTheBlossoms`). The side blossoms
+carry no dark knot at their foot.
+
+**KiwiOS 09 is light, the others dark to middling.** #3494 kept a
 light shelf's ground dark so the light bar stands out. That still
-holds for a saved look, whose ground is computed; Classic's is
-drawn, with blue behind the bar. Square pixels were drawn for it
-first, as early Macs shaded, and refused: at full screen they read
-as a picture of poor quality (owner, 2026-12-15).
+holds for a saved look, whose ground is computed; KiwiOS 09's is
+drawn pale, and its bar's border sets the bar apart. Square pixels
+were drawn for it first, as early Macs shaded, and refused: at full
+screen they read as a picture of poor quality (owner, 2026-12-15).
 
 **The ground gives way to the focus ring, at 3:1**
 (`LookGroundTests` ▸ `ringReadsOnTheGround`): on a look's picture it
@@ -23836,17 +24193,17 @@ for a saved look in each bundled palette; a look with colours of its
 own can still fall short where its focus colour sits close to its
 shelf colour. The ring's own glow is no part of the measure, since
 it is the ring's colour by design. Two pictures stand outside the
-promise: one on a look's own wallpaper, which draws as it is, and
+promise: one on a wallpaper the look carries, which draws as it is, and
 the picker's card, whose windows stand where the desk's do, under a
 weaker light.
 
-**In the look picker the pattern fills the screen and the card stays
-plain** (owner, 2026-12-15): it draws the light alone, or Classic's
-light ground without its discs. Drawn in both, the card's copy
+**In the look picker the pattern or wallpaper fills the screen and the
+card stays plain** (owner, 2026-12-15): it draws the light alone, on
+a light ground where what stands behind it is light, KiwiOS 09's
+pattern or a light wallpaper (#3925). Drawn in both, the card's copy
 repeats the one around it and competes with the windows the card is
 there to show; and the card shows the desk ↩ gives, which a shipped
 look leaves on the user's own wallpaper.
-:::
 
 **[Principle] The look picker's card is my desk wearing the look
 (#3719, owner 2026-11-29, amending #3038's 2026-11-23 "Card
@@ -24046,8 +24403,8 @@ the bars where a new user first meets them; it is no longer the
 pure defaults, so it no longer resets to the type's fused top
 shelf. Every other look places the bars as its reference
 does: split where the reference has a dock apart from its top bar,
-one bar where it has none — Taskbar's bottom bar (Windows 11),
-Classic's, Tiler's and Pill's top bar (Mac OS 9, Hyprland, Barik),
+one bar where it has none — Kiwi 11's bottom bar (Windows 11),
+KiwiOS 09's, Tiler's and Pill's top bar (Mac OS 9, Hyprland, Barik),
 Sakura's split (iPadOS), each stated in the look rather than
 inherited from Glass
 (`LookCatalogTests` ▸ `barsFollowTheReference`). The cost,
@@ -24161,7 +24518,7 @@ strip stops that margin short of both ends of its edge
 (`KiwiShelf.stripEndInset`), because a bar kept off its own edge
 but run into both sides read as two rules at once. At a margin of
 0 it stays edge to edge: a docked bar spanning the screen
-(Taskbar, Classic) is the intended look. The inset runs along
+(Kiwi 11, KiwiOS 09) is the intended look. The inset runs along
 the edge only, so the reservation and every window stay where
 they were.
 *Amended again (#3723 ▸ Ruling, owner 2026-11-30): whatever its
@@ -24607,7 +24964,7 @@ Fill fade is a look key, so a bundled look sets its own (owner,
 is an even dark capsule, and a boxed capsule that fades reads as
 unevenly lit. Sakura sets 50: its reference is an even frosted
 dock, and its 44 pt bar leaves room for a gentle gradient. Glass,
-the starter look, keeps the default 100. Taskbar, Classic and Tiler
+the starter look, keeps the default 100. Kiwi 11, KiwiOS 09 and Tiler
 draw no glass, so a fade there would change nothing and they set
 none. A lower fade only raises the far end's alpha toward the Fill
 the inks were chosen against, so the contrast suites' fade-100 case
@@ -24883,9 +25240,7 @@ Decisions folded in (ui-designer consult and owner direction,
   style already covers the want for tinted app icons, and a
   luminance-ramp approximation misrepresents Apple's
   plate-regenerated styles. Dark / Clear / Tinted as true in-app
-  choices remain API-blocked — see [Accepted limitations](accepted-limitations.md);
-  [#362](https://github.com/KiwiCanopy/KiwiDesk/issues/362)
-  tracks the private-IconServices probe that could add them.
+  choices remain API-blocked — see [Accepted limitations](accepted-limitations.md).
 - **The glyph map is read from the font itself** — the `APPM`
   data map upstream embeds in the TTF's `meta` table, decoded
   directly in Swift and cached, which keeps bar rendering

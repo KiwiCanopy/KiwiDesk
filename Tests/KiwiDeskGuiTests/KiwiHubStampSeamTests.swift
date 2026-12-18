@@ -12,7 +12,7 @@ import Testing
 /// Both needles are scanned, the constant's name and its raw
 /// value, as `OwnWindowTilingSeamTests` does for its mark. Same
 /// disclosed limit: `stripComments` cuts a line at its first `//`.
-@Suite("KiwiHub panel stamp seam (#1229)")
+@Suite("KiwiHub panel stamp seam (#1229)", .tags(.census))
 struct KiwiHubStampSeamTests {
     private let needles = ["panelIdentifier", "kiwidesk.kiwihub"]
 
@@ -41,7 +41,7 @@ struct KiwiHubStampSeamTests {
         let prefix = Self.root.path + "/"
         var counts: [String: Int] = [:]
         for tree in Self.scanRoots {
-            let files = try SourceScan.swiftSources(under: tree)
+            let files = try SourceScan.censusSources(under: tree)
             #expect(!files.isEmpty, "\(tree.lastPathComponent) read")
             for file in files {
                 let source = SourceScan.stripComments(

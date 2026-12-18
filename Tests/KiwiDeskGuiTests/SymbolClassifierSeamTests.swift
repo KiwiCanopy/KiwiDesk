@@ -18,7 +18,7 @@ import Testing
 /// Trade, stated: the door is matched as spelled, so an unqualified
 /// `named(` inside a `SymbolImage` extension in another file, or the
 /// function passed by reference, is review's.
-@Suite("Symbol classifier seam")
+@Suite("Symbol classifier seam", .tags(.census))
 struct SymbolClassifierSeamTests {
     /// Repo-relative path → what its lookup does. Exact both
     /// ways: a stale entry reds too. "Builds" means the name was
@@ -86,7 +86,7 @@ struct SymbolClassifierSeamTests {
         var found: Set<String> = []
         var scanned = 0
         for tree in ["Sources", "Tests"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: root.appendingPathComponent(tree)
             )
             for file in files {
@@ -159,7 +159,7 @@ struct SymbolClassifierSeamTests {
         var found: Set<String> = []
         var scanned = 0
         for tree in ["Sources", "Tests"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: root.appendingPathComponent(tree)
             )
             for file in files {
@@ -192,7 +192,7 @@ struct SymbolClassifierSeamTests {
         var found: Set<String> = []
         var scanned = 0
         for tree in ["Sources", "Tests"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: root.appendingPathComponent(tree)
             )
             for file in files {

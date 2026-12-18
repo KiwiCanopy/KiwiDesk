@@ -6,6 +6,8 @@ struct SideTapRow: Hashable, Sendable {
     var keyCode: UInt32
     var modifiers: HotkeyModifiers
     var id: UInt32
+    /// What a held key's repeats fire; nil fires nothing.
+    var repeatID: UInt32?
 
     /// The row a press of `keyCode` holding `held` fires: among
     /// the rows it answers, the one naming the most sides, so a

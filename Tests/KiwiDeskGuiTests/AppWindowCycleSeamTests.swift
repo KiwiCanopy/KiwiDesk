@@ -11,7 +11,7 @@ import Testing
 /// beside a copy that agrees today, so the source half is
 /// pinned here; `FocusAppWindowTests` ▸
 /// `nextMatchesTheRepeatPress` is the behaviour half.
-@Suite("Both app cycles share one ring (#3131)")
+@Suite("Both app cycles share one ring (#3131)", .tags(.census))
 struct AppWindowCycleSeamTests {
     private static let core = SourceScan.repoRoot(
         from: #filePath

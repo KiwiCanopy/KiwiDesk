@@ -37,6 +37,9 @@ enum WindowActionRefusal: Equatable {
     /// A Desktop move on a full-screen window, whose macOS Space
     /// is its own (#670, #2888).
     case cannotMoveFullScreen(window: String)
+    /// A Desktop move of an app with more windows, where macOS moves
+    /// whole apps alone (#3943).
+    case onlySingleWindowApps
     /// A Space move on a full-screen window: macOS holds it on its
     /// own Space, which no KiwiDesk Space files (#3119).
     case cannotChangeSpaceFullScreen(window: String)
@@ -114,7 +117,7 @@ enum WindowActionRefusal: Equatable {
             )
         case .alreadyIn(let window):
             L(
-                "window_action.refusal.already_in",
+                "common.move.already_in_space",
                 "“%1$@” is already in that Space",
                 window
             )
@@ -146,9 +149,14 @@ enum WindowActionRefusal: Equatable {
                 "“%1$@” is full screen and can't change Desktop",
                 window
             )
+        case .onlySingleWindowApps:
+            L(
+                "common.desktop_move.single_window_apps",
+                "Only apps with one window can move to another Desktop"
+            )
         case .cannotChangeSpaceFullScreen(let window):
             L(
-                "window_action.refusal.cannot_change_space_full_screen",
+                "common.move.full_screen_keeps_space",
                 "“%1$@” is full screen and can't change Space",
                 window
             )
@@ -210,6 +218,7 @@ enum WindowActionRefusal: Equatable {
         case .cannotSwapFullScreen: "a full-screen window cannot be swapped"
         case .cannotMoveFullScreen:
             "a full-screen window cannot change Desktop"
+        case .onlySingleWindowApps: KiwiCore.singleWindowAppsOnly
         case .cannotChangeSpaceFullScreen:
             "a full-screen window cannot change Space"
         case .screenShowsFullScreen:

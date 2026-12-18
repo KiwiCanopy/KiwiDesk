@@ -80,7 +80,9 @@ extension KiwiCore {
     /// the modifier taps held while an own floating panel is key,
     /// since KiwiHub's keys ride every modifier (#1229).
     func ownKeyWindowDidChange() {
-        keys.modifierTapHold = ModifierTapHold(eventLoop.ownKeyWindow())
+        let reading = eventLoop.ownKeyWindow()
+        keys.modifierTapHold = ModifierTapHold(reading)
+        keys.takeBackChord(reading?.kiwiHubBack)
         updateBorders()
     }
 

@@ -76,12 +76,15 @@ struct SwapWindowGuardTests {
     /// A trade bringing a window into an overflowing scrolling
     /// row arms the restore after its retile; one between two
     /// Spaces nobody shows arms nothing. A host with no main
-    /// screen returns early, `ZOrderScheduleTests`' convention.
-    @Test("a trade into an overflowing row arms a restore")
+    /// screen skips it.
+    @Test(
+        "a trade into an overflowing row arms a restore",
+        .enabled(if: NSScreen.main != nil)
+    )
     func tradeArmsTheRestore() throws {
         let core = makeCore(active: 5)
         core.execute("set_mode", args: [.string("1"), .string("scrolling")])
-        guard let screen = NSScreen.main else { return }
+        let screen = try #require(NSScreen.main)
         core.tiler.animation.animate(
             window: WindowID(999),
             on: screen,
