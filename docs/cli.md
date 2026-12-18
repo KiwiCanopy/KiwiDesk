@@ -804,9 +804,9 @@ every lens with why it cannot turn on.
 | | `animations.set_reduce_motion` | true\|false (default false); KiwiDesk's own Reduce Motion, in every profile |
 | | `animations.set_size_policy` | smooth (default)\|mid_slide; size policy (#47, #593), Lua-only, not persisted |
 | | `animations.set_size_rate` | Hz (1–120; 0 = per-tick default); throttles `smooth` size-sets both directions, Lua-only, not persisted |
-| Scroll gestures | `scroll_gesture.set_natural_scrolling` | true\|false, [`trackpad\|mouse`] (default `true` for both) |
+| Scroll gestures | `scroll_gesture.set_natural_scrolling` | true\|false\|system, [`trackpad\|mouse`] (default `system` for both) |
 | | `scroll_gesture.set_long_swipes` | true\|false (default `true`) |
-| | `scroll_gesture.set_step_length` | mm (3–60, default 8) — finger travel per extra window of a long swipe |
+| | `scroll_gesture.set_step_length` | mm (3–60, default 8) — finger travel per window of a long swipe, the first included; see [`scroll_gesture.set_step_length`](lua-reference.md#scroll_gestureset_step_length) |
 | Sleep/Wake | `enable_wake_restore` | true\|false |
 | | `set_wake_restore_delay` | ms |
 | Drag | `drag.set_drop_zone_enabled` | true\|false (default `true`) |
@@ -865,9 +865,6 @@ kiwidesk define_lineup Work '{"2/1":"mail","2/2#1":"4"}' '{"focus":"2/2#1"}'
 `focus_space_or_lineup_last` takes nothing and reverts the last
 switch, a Space or a whole lineup
 ([focus_space_or_lineup_last](lua-reference.md#focus_space_or_lineup_last)).
-
-`scroll_gesture.set_step_length` is in the
-[Lua reference](lua-reference.md#scroll_gestureset_step_length).
 
 :::unreleased
 `scroll_gesture.set_step_distance` is retired and fails naming
