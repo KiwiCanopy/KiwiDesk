@@ -19,6 +19,9 @@ final class LookPickerController: NSObject {
     var dropView: LookPickerDropView? {
         (panel?.contentView as? LookPickerContent)?.drop
     }
+    /// The running drawing of a look's own wallpaper; closing ends it
+    /// and keeps no picture (#3977).
+    var ownWallpaper: Task<Void, Never>?
     /// This opening; a timer an earlier opening set finds another.
     var opening = 0
     var revealing = false
@@ -91,10 +94,7 @@ final class LookPickerController: NSObject {
         self.reveal = reveal
         let panel = self.panel ?? makePanel()
         self.panel = panel
-        let geometry = LookPickerGeometry(
-            screen: screen.frame.size,
-            menuBar: max(0, screen.frame.maxY - screen.visibleFrame.maxY)
-        )
+        let geometry = Self.geometry(on: screen)
         self.geometry = geometry
         let root = LookPickerView(
             model: model,
@@ -140,6 +140,9 @@ final class LookPickerController: NSObject {
         let hold = clickHold(panel)
         opening += 1
         revealing = false
+        ownWallpaper?.cancel()
+        ownWallpaper = nil
+        model?.grounds.stop()
         model = nil
         guard let panel else { return }
         guard hold > 0 else { return Self.orderOut(panel) }
@@ -160,15 +163,7 @@ final class LookPickerController: NSObject {
     // MARK: - Cards
 
     private func makeModel(on screen: NSScreen) -> LookPickerModel {
-        let current = core.unsavedWornLook()
-        let entries = LookPickerEntry.cards(
-            current: current,
-            bundled: core.bundledLooks,
-            saved: core.userLooks
-        )
-        let worn =
-            current != nil
-            ? 0 : Self.wornIndex(of: core.wornLibraryLook, in: entries)
+        let (entries, worn) = cards()
         let settings = core.tiler.settings
         let config = core.loadGuiConfig()
         let model = LookPickerModel(
@@ -187,9 +182,13 @@ final class LookPickerController: NSObject {
                     max(screen.frame.width, screen.frame.height)
                         * screen.backingScaleFactor
                 ),
-                aspect: screen.frame.width / max(screen.frame.height, 1),
+                seat: LookCaptionSeat(
+                    Self.geometry(on: screen),
+                    hasButton: false
+                ),
                 pick: { [core] in core.wallpaperName($0, on: screen) }
-            )
+            ),
+            grounds: grounds(on: screen)
         )
         model.shelves = shelves(for: entries, on: model.desks, settings)
         model.rings = rings(for: entries, on: model.desks, settings)
@@ -197,75 +196,14 @@ final class LookPickerController: NSObject {
         return model
     }
 
-    /// Each card's desk wearing its look over `settings`, taken
-    /// here and never in a view (#3719).
-    private func desks(
-        for cards: [LookPickerEntry],
-        over settings: TilingSettings
-    ) -> [LookCardDesk?] {
-        cards.map { core.lookCardDesk(wearing: $0.painted(over: settings)) }
-    }
-
-    /// Each card's shelf over its desk, the live bars' own views
-    /// (#3777), each mapping its desk's screen.
-    private func shelves(
-        for cards: [LookPickerEntry],
-        on desks: [LookCardDesk?],
-        _ settings: TilingSettings
-    ) -> [LookCardShelfView?] {
-        zip(cards, desks).map { card, desk in
-            desk.flatMap {
-                core.lookCardShelf(
-                    on: $0,
-                    wearing: card.painted(over: settings)
-                )
-            }
-        }
-    }
-
-    /// Each card's rings over its desk, the live rings' own drawing
-    /// (#3777).
-    private func rings(
-        for cards: [LookPickerEntry],
-        on desks: [LookCardDesk?],
-        _ settings: TilingSettings
-    ) -> [LookCardRingsView?] {
-        zip(cards, desks).map { card, desk in
-            desk.flatMap {
-                core.lookCardRings(
-                    on: $0,
-                    wearing: card.painted(over: settings)
-                )
-            }
-        }
-    }
-
-    /// `space`'s place among the Space Bar labels `config` draws,
-    /// the list `BarsPanelPreview.spaceLabels` builds; -1 for a
-    /// Space it draws no label for, such as a temporary one.
-    static func labelIndex(of space: SpaceID?, in config: GuiConfig) -> Int {
-        let labelled = BarsPanelPreview.labelledSpaces(of: config)
-        return space.flatMap { id in
-            labelled.firstIndex { $0.id == id }
-        } ?? -1
-    }
-
-    /// The card whose look the desk wears, by kind and name.
-    static func wornIndex(
-        of worn: ShelfLook?,
-        in entries: [LookPickerEntry]
-    ) -> Int? {
-        guard let worn else { return nil }
-        return entries.firstIndex {
-            $0.kind != .current && $0.look.name == worn.name
-        }
-    }
-
     private func wire(_ model: LookPickerModel) {
         model.onClose = { [weak self] in self?.close() }
         model.onDeadKey = { NSSound.beep() }
         model.onAnnounce = { [weak self] in self?.announce($0) }
         model.onWear = { [weak self] in self?.wear($0) }
+        model.onWearWithWallpaper = { [weak self] in
+            self?.wearWithWallpaper($0)
+        }
         model.onQuickSave = { [weak self] in self?.quickSave() }
         model.onRename = { [weak self] from, to in
             try? self?.core.renamePickedLook(from: from, to: to)

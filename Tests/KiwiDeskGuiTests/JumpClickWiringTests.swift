@@ -6,7 +6,7 @@ import Testing
 /// KiwiHub's views reach the model's click doors and hand the lift
 /// the real selection (#2365): `JumpHoverTests` drives the model,
 /// which stays green on a view calling past it.
-@Suite("KiwiHub click wiring")
+@Suite("KiwiHub click wiring", .tags(.census))
 struct JumpClickWiringTests {
     private static func squashed(_ file: String) throws -> String {
         try SourceScan.blankedSource(
@@ -29,7 +29,7 @@ struct JumpClickWiringTests {
         // Nothing outside the model calls past them.
         let jump = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Jump")
-        let files = try SourceScan.swiftSources(under: jump)
+        let files = try SourceScan.censusSources(under: jump)
         #expect(files.count > 5)
         for file in files
         where !file.lastPathComponent.hasPrefix("JumpModel") {

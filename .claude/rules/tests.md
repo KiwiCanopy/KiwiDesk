@@ -17,6 +17,9 @@ bite large test PRs:
   pins bounds only: screen *existence* and topology are still the
   host's, and a fixture driving a whole `retile` is only half
   pinned (parking and bar geometry run against the real display).
+  A fixture needing a topology the host lacks feeds fake screens
+  through `ScreenList.override`; a fake answers its display
+  number and name, never a frame (#4005, `MinSizeFitTests`).
   `makeTestModel()` seeds its draft's Spaces from those host
   screens, and a display upserted after it re-seeds nothing, so a
   fixture that reasons about the Space list pins `config.spaces`
@@ -162,7 +165,18 @@ bite large test PRs:
     named harm is identical: narrow the predicate in one copy
     and not the other and the wider copy silently exempts a
     file from a fail-open guard (#573 proved that exact bug
-    with a one-file probe that passed every check). A primitive
+    with a one-file probe that passed every check). Its file
+    enumeration throws on a missing root, and no caller swallows
+    that with `try?` (#4006, `SourceScanSourcesTests`). A test
+    that walks a source tree goes through `SourceScan.censusSources`
+    (or `targetTrees`), the Core target's through its twin
+    `CensusScan.swift`, and its suite carries `.tags(.census)`, so
+    the local gate runs it beside the filtered suites through
+    `scripts/census-filter`; a walk by hand names its file and what
+    it walks in `CensusTagTests`' `walkers` (#4013,
+    `CensusFilterScriptTests`). The twin is admitted on the OMISSION
+    ground: a tree walk outside the door escapes the tag,
+    and the PR that breaks it goes red only in CI. A primitive
     that decides what a scan SEES owes a whole-tree canary
     measured from OUTSIDE its walker — `SourceScanCommentTests`
     ▸ `nothingGoesDark` for the stripper, `SourceScanBlankerTests`
@@ -323,7 +337,12 @@ bite large test PRs:
   machine's setting — and a test wanting Reduce transparency or
   Increase Contrast on pins it through the task-local
   `LiquidGlassGate.pinning`, read inside its body (#3898's 6.2.0
-  release-run race, `GlassGatePinTests`). Neither a `--filter`
+  release-run race, `GlassGatePinTests`). A seam `makeTestCore`
+  memoizes is the fifth: a test that sets `ScreenList.override`
+  or `PositionalDisplays.mainIDOverride` saves the value it found
+  and restores it, never clears it, since a nil sends every later
+  test back to a live WindowServer read (#1894, #4005,
+  `DesktopOverviewTests`). Neither a `--filter`
   run nor a `guard-prover` mutation can reach this class: both
   observe the test on its own, which is the state it passes in. CI's full run on the PR
   is the full run this needs — a PR-gated change leaves it there

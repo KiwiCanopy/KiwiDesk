@@ -15,7 +15,7 @@ import Testing
 /// spelled in the named file, not that every field of that file
 /// reaches it, so a second field added beside one that does is
 /// review's — the count moving is what brings it there.
-@Suite("Bar text field census")
+@Suite("Bar text field census", .tags(.census))
 struct BarTextFieldCensusTests {
     static let root = "Sources/KiwiDeskCore/Bar"
     /// Every constructor spelling, not only `labelWithString:`
@@ -92,7 +92,7 @@ struct BarTextFieldCensusTests {
     static func sources() throws -> [String: String] {
         let base = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(root)
-        let files = try SourceScan.swiftSources(under: base)
+        let files = try SourceScan.censusSources(under: base)
         #expect(!files.isEmpty, "\(root) moved")
         var out: [String: String] = [:]
         for file in files {

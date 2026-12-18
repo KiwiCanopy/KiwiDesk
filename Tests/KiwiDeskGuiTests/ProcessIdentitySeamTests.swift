@@ -7,7 +7,7 @@ import Testing
 /// call the decisions directly, so a call site that stopped routing
 /// through them would leave every one green. Lives in the GUI target
 /// because `SourceScan` does.
-@Suite("Process identity seams (#1785)")
+@Suite("Process identity seams (#1785)", .tags(.census))
 struct ProcessIdentitySeamTests {
     private var core: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -30,7 +30,7 @@ struct ProcessIdentitySeamTests {
         var found: Set<String> = []
         var scanned = 0
         let root = directory.map { core.appendingPathComponent($0) } ?? core
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             scanned += 1
             let source = try SourceScan.strippedSource(at: file)
             let hit =

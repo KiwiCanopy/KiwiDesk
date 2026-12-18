@@ -10,7 +10,7 @@ import Testing
 /// at a brace the regex found. A lost scope lets a census pass
 /// for having found no owner; an invented one (`case .class:`)
 /// hands a member to the wrong owner.
-@Suite("SourceScan scope tree")
+@Suite("SourceScan scope tree", .tags(.census))
 struct SourceScanScopesTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -28,7 +28,7 @@ struct SourceScanScopesTests {
         var dark: [String] = []
         var invented: [String] = []
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: Self.root.appendingPathComponent(tree)
             )
             for file in files {

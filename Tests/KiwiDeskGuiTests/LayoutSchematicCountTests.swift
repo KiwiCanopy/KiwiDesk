@@ -24,7 +24,7 @@ import Testing
 /// failing an expectation, and it does so nondeterministically —
 /// it depends which executor swift-testing lands the test on, so
 /// the suite passed alone and killed the runner in a full run.
-@Suite("Layout preview window count")
+@Suite("Layout preview window count", .tags(.census))
 @MainActor
 struct LayoutSchematicCountTests {
     /// The shared floor is 2, not 1: at one window a layout draws
@@ -221,7 +221,7 @@ struct LayoutSchematicCountTests {
                 "Sources/KiwiDesk/Settings/Components/Layouts"
             )
         var checked = 0
-        for file in try SourceScan.swiftSources(under: dir)
+        for file in try SourceScan.censusSources(under: dir)
         where file.lastPathComponent.hasSuffix("Schematic.swift") {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
@@ -247,9 +247,8 @@ struct LayoutSchematicCountTests {
             )
         }
         // A floor would let the scan pass having looked at
-        // nothing — and a directory rename is exactly how that
-        // happens, since the file enumerator yields an empty
-        // sequence for a missing path rather than throwing.
+        // nothing — a rename throws, but a directory emptied
+        // into another reads as no schematics at all.
         // One schematic per tuned layout, with no riders: #753
         // retired the Scrolling follow pair, which was the only
         // file here drawing a second frame of a layout already

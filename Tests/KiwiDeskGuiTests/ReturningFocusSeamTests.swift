@@ -21,7 +21,7 @@ import Testing
 /// this seam fails in both directions: a second recorder would
 /// owe a focus nobody drains, and zero of any of them is the
 /// defect back.
-@Suite("The Desktop return's focus memory stays wired (#1207)")
+@Suite("The Desktop return's focus memory stays wired (#1207)", .tags(.census))
 struct ReturningFocusSeamTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

@@ -18,7 +18,7 @@ import Testing
 /// handed a name, or a configuration chained on an image built
 /// elsewhere pass it; SwiftUI's `Image(systemName:)` is not scanned
 /// — its door is `GlyphImage`, review's to hold.
-@Suite("Symbol names reach AppKit through SymbolImage (#3284)")
+@Suite("Symbol names reach AppKit through SymbolImage (#3284)", .tags(.census))
 struct SymbolNameDoorTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let door = "KiwiDeskCore/Borders/SymbolImage.swift"
@@ -57,7 +57,7 @@ struct SymbolNameDoorTests {
     func namesTakeTheDoor() throws {
         let tree = Self.root.appendingPathComponent("Sources")
         var found: [String: Int] = [:]
-        for url in try SourceScan.swiftSources(under: tree) {
+        for url in try SourceScan.censusSources(under: tree) {
             let path = String(url.path.dropFirst(tree.path.count + 1))
             let flat = try SourceScan.strippedSource(at: url)
                 .filter { !$0.isWhitespace }

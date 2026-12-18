@@ -8,7 +8,7 @@ import Testing
 /// SkyLight orders WindowServer ignores for an AppKit panel stay
 /// unresolved in both trees, so the no-op cannot return as an
 /// optimisation (borders.md).
-@Suite("Border ring order census (#1962)")
+@Suite("Border ring order census (#1962)", .tags(.census))
 struct BorderOrderCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -219,7 +219,7 @@ struct BorderOrderCensusTests {
     func noSkyLightOrder() throws {
         var files: [URL] = []
         for tree in ["Sources", "Tests"] {
-            files += try SourceScan.swiftSources(
+            files += try SourceScan.censusSources(
                 under: Self.root.appendingPathComponent(tree)
             )
         }

@@ -48,22 +48,13 @@ extension LooksShelf {
             failure = nil
             saveRequest = nil
         } catch {
-            failure = libraryFailure
+            failure = LookFailures.library
         }
         reload()
     }
 
     func nextUserName() -> String {
         core.freeLookName(base: defaultName)
-    }
-
-    /// A write refused by an unreadable or newer library.
-    var libraryFailure: String {
-        L(
-            "looks.save_failed",
-            "KiwiDesk can't write your saved looks — they may come "
-                + "from a newer KiwiDesk."
-        )
     }
 
     private var defaultName: String {
@@ -162,7 +153,7 @@ extension LooksShelf {
                     + "Update KiwiDesk to import it."
             )
         } catch {
-            failure = libraryFailure
+            failure = LookFailures.library
         }
         reload()
     }

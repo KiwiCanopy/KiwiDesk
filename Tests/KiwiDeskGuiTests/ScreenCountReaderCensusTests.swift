@@ -19,7 +19,7 @@ import Testing
 /// count set read through another name (`let sets =
 /// profile.monitorSets; sets.first`) or a `max()` over the sets'
 /// lengths is review's.
-@Suite("A profile's count is never one set's (#3644)")
+@Suite("A profile's count is never one set's (#3644)", .tags(.census))
 struct ScreenCountReaderCensusTests {
     static let setReader =
         #"monitorSets\??\.first(?!\s*\{|[A-Za-z]|\(where:)|"#
@@ -64,7 +64,7 @@ struct ScreenCountReaderCensusTests {
         let repo = SourceScan.repoRoot(from: #filePath)
         var files: [URL] = []
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
-            files += try SourceScan.swiftSources(
+            files += try SourceScan.censusSources(
                 under: repo.appendingPathComponent(tree)
             )
         }

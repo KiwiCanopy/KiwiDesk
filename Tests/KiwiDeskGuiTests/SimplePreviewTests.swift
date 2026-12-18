@@ -10,7 +10,7 @@ import Testing
 /// and the grid's reorder. Main-actor spend: model construction and
 /// two source reads.
 @MainActor
-@Suite("Simple preview")
+@Suite("Simple preview", .tags(.census))
 struct SimplePreviewTests {
     private func model(_ spaces: [String]) -> SettingsModel {
         let defaults = makeScratchDefaults().defaults
@@ -254,7 +254,7 @@ struct SimplePreviewTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var sites: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let count = try SourceScan.strippedSource(at: file)
                 .filter { !$0.isWhitespace }
                 .occurrences(of: ".environment(\\.schematicFillsWell,")

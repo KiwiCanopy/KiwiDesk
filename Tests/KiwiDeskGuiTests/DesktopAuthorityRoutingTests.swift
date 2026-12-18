@@ -31,7 +31,7 @@ import Testing
 ///
 /// It lives in the GUI test target because `SourceScan` does
 /// (`.claude/rules/tests.md`); it scans `Sources/KiwiDeskCore`.
-@Suite("Desktop-authority routing (#888)")
+@Suite("Desktop-authority routing (#888)", .tags(.census))
 struct DesktopAuthorityRoutingTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -58,7 +58,7 @@ struct DesktopAuthorityRoutingTests {
         var counts: [String: Int] = [:]
         let root = coreRoot
         let prefix = root.path + "/"
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

@@ -8,7 +8,7 @@ import Testing
 /// is the switch plate's dot alone. The landing arguments default
 /// empty, so a dropped one compiles and every behavioural suite
 /// stays green.
-@Suite("Desktop number wiring")
+@Suite("Desktop number wiring", .tags(.census))
 struct DesktopNumberWiringTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -64,7 +64,7 @@ struct DesktopNumberWiringTests {
         var found: [String: Int] = [:]
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
             let dir = Self.root.appendingPathComponent(tree)
-            for file in try SourceScan.swiftSources(under: dir) {
+            for file in try SourceScan.censusSources(under: dir) {
                 let hits = try SourceScan.strippedSource(at: file)
                     .occurrences(of: "screenPlace(")
                 guard hits > 0 else { continue }

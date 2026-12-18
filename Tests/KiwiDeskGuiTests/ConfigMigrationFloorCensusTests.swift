@@ -28,7 +28,7 @@ struct ConfigMigrationFloorCensusTests {
     /// Below this the scan is reading nothing and every floor
     /// clause passes vacuously; removing an old step (#902) lowers
     /// it on purpose.
-    private let minimumFloors = 24
+    private let minimumFloors = 28
 
     private let shapes: [(suffix: String, current: Int)] = [
         ("BundleFormat", SetupBundle.currentFormat),

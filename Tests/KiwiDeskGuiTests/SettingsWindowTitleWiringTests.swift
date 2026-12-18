@@ -7,7 +7,7 @@ import Testing
 /// title, fired only by area navigation and the language. The
 /// behaviour suite (`SettingsWindowTitleTests`) cannot see a later
 /// caller that retitles on a search or a panel selection.
-@Suite("Settings window title wiring (#2059)")
+@Suite("Settings window title wiring (#2059)", .tags(.census))
 struct SettingsWindowTitleWiringTests {
     private static let gui = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDesk")
@@ -17,7 +17,7 @@ struct SettingsWindowTitleWiringTests {
         under directory: URL = gui
     ) throws -> [String: String] {
         var result: [String: String] = [:]
-        for url in try SourceScan.swiftSources(under: directory) {
+        for url in try SourceScan.censusSources(under: directory) {
             let text = try SourceScan.strippedSource(at: url)
             result[url.lastPathComponent] =
                 text.split(whereSeparator: \.isWhitespace).joined()

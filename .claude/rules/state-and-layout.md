@@ -20,8 +20,24 @@ paths:
 
 # State, tiling & layout
 
-Canonical for this subsystem (AGENTS.md §1 and §5 index it). When
-editing here:
+Canonical for this subsystem (AGENTS.md §1 and §5 index it). Every
+section below binds an edit here.
+
+Contents — one line per `##` section; a new section adds its line:
+
+- Spaces and their members
+- Placements, bounds and the layout context
+- Window arrival, moves and app rules
+- Away Desktops, pockets, sticky and fullscreen windows
+- Focus, recency and z-order
+- Sizes, resizes and scrolling
+- Tiled or floating
+- Snapshots, restarts and restore
+- Float placement, applies and passes
+- Cross-layout logic must account for each layout's navigation model
+- macOS native tabs are one `NSWindow` per tab, coalesced temporally
+
+## Spaces and their members
 
 - Windows live in a **flat `[WindowID]` array per space**. Do not
   introduce tree or container structures into state or layout code.
@@ -217,6 +233,9 @@ editing here:
   true the day it is written and silently false after (#614);
   read `Models/SpaceModel.swift`'s stored properties, the only
   statement of it that cannot disagree with itself.
+
+## Placements, bounds and the layout context
+
 - **A Space lays out in a placement, an area of a physical screen
   (#3517).** Take a physical read — NSScreen, WindowServer,
   parking, positional numbering, Desktop binding counts — from
@@ -412,6 +431,9 @@ editing here:
   subsystem rule that owns it
   ([input-and-animation.md](input-and-animation.md)) only loads
   under `Animation/`.
+
+## Window arrival, moves and app rules
+
 - **A window changing state — float, tile, maximize and its end,
   pocket in and out — is named on its pass through
   `retile(stateChange:)`, never by a pass-wide `animated:` (#2676).**
@@ -963,6 +985,9 @@ editing here:
   scan's or a switch's first fold, and a stamp whose window is read
   later takes the place it reserved, never a newer one
   (`ArrivalFocusStampTests`; `LaunchFollowTests` ▸ `launchFollows`).
+
+## Away Desktops, pockets, sticky and fullscreen windows
+
 - **A Desktop switch is not a close (#1207).** Leaving a Desktop
   folds its windows as destroys, and the close-return walk moves
   `Space.focused` down the departing windows to nil — or onto a
@@ -1599,6 +1624,9 @@ editing here:
   floating's — never a per-writer answer, so the writers'
   `tiled.contains` stays a construction net rather than a served
   case.
+
+## Focus, recency and z-order
+
 - A switch that **can land on a Space it un-stashes** raises
   that Space's float layer once, after its own retile, through
   `raiseLandingFloats(thenFocus:)` — or through
@@ -2327,6 +2355,9 @@ editing here:
   differently (`ParkCornerScoringTests`).
   `ScreenNeighborsPlumbingTests` pins the threading and the
   default; `ScrollingBlockedEdgeTests` the clamp forms.
+
+## Sizes, resizes and scrolling
+
 - **An app-enforced size bound is learned, never assumed
   (#677).** AX exposes no min/max-size attribute, so the engine
   learns a bound from its own asks: `retile` records each issued
@@ -3334,6 +3365,9 @@ editing here:
   ([bars.md](bars.md)) — so no fill pass and no ender reach it, and a
   focus step stays a raise (#2099); whether chrome steps aside is
   [borders.md](borders.md)'s (`MonocleMaximizeLayoutTests`).
+
+## Tiled or floating
+
 - **A tracked window's "is it presenting" is asked through the
   one `KiwiCore.presents` door (#1788)**, which rules the float
   gate once — a tiled slot a gapless layout sizes to its screen
@@ -3640,6 +3674,9 @@ editing here:
   regions and the strip), `FloatGatherRepartitionTests` (the
   re-file arm), `FloatClampPendingCaptureTests` and
   `MaximizeFloatBarReturnTests`.
+
+## Snapshots, restarts and restore
+
 - **A new stored property of `Space`, of `ManagedWindow`, of
   the session value types inside them, or a new WindowID- or
   SpaceID-keyed store on `StateCoordinator`, `TilingEngine` or
@@ -3818,6 +3855,9 @@ editing here:
   exactly what a re-file changes (`FloatFlagReaderCensusTests`,
   whose `ruledToStay` class is the site's census entry). Held
   by `RestoredFrameDebtTests`.
+
+## Float placement, applies and passes
+
 - **Derive where a float may sit in ONE place** (#1091).
   `KiwiCore.floatBounds` is that derivation — the
   display's visible bounds with every PAINTED strip carved off

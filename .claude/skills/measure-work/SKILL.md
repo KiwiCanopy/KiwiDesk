@@ -183,4 +183,7 @@ Not a test: the numbers are one desk's, and tests.md bans timing
 assertions. A saving worth keeping becomes a guard that COUNTS the
 work in a fixture (#1884's shape), proven by `guard-prover`. The
 `work-profiler` agent runs this procedure when it is delegated; it
-reports and edits nothing.
+reports and edits nothing. A report ending `Mechanism: not
+found` goes back to the same agent on Opus with that report
+attached, as [subagents.md](../../rules/subagents.md) ▸ Model
+says.

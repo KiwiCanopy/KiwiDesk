@@ -54,7 +54,7 @@ import Testing
 ///    This asks "who may name `visibleBounds`", never "every span
 ///    consumer names `layoutBounds`"; a lens cannot ask the
 ///    latter.
-@Suite("Layout-bounds routing")
+@Suite("Layout-bounds routing", .tags(.census))
 struct LayoutBoundsRoutingTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -152,7 +152,7 @@ struct LayoutBoundsRoutingTests {
         var counts: [String: Int] = [:]
         let root = coreRoot
         let prefix = root.path + "/"
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

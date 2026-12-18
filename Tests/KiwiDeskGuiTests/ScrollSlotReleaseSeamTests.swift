@@ -18,7 +18,7 @@ import Testing
 /// helper the needles do not spell — `windows[i] = …` or a
 /// `withSpace` closure assigning through a local copy — which
 /// is the residue review carries.
-@Suite("Scroll slot release seam")
+@Suite("Scroll slot release seam", .tags(.census))
 struct ScrollSlotReleaseSeamTests {
     /// Order-writing spellings on an ARRAY named `windows`. The
     /// `WindowManager` at `state.windows` spells `remove(id)` and
@@ -79,7 +79,7 @@ struct ScrollSlotReleaseSeamTests {
             .appendingPathComponent("Sources/KiwiDeskCore")
         let prefix = root.path + "/"
         var counts: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let key = String(file.path.dropFirst(prefix.count))
             guard !key.hasPrefix("Models/") else { continue }
             let source = try SourceScan.strippedSource(at: file)

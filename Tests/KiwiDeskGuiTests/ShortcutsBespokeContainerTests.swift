@@ -14,7 +14,7 @@ import Testing
 /// failure it names: a container quietly going bespoke with the
 /// set untouched. `gui.md` claimed it was enforced, so the claim
 /// had to become true or go.
-@Suite("Shortcuts bespoke containers")
+@Suite("Shortcuts bespoke containers", .tags(.census))
 struct ShortcutsBespokeContainerTests {
     /// The signal is the renderer's own shape: a census-driven
     /// container's order list is walked by a `ForEach` somewhere
@@ -27,7 +27,7 @@ struct ShortcutsBespokeContainerTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var rendered = ""
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             rendered += try SourceScan.strippedSource(at: file)
         }
         // Each order list, and the container it serves.
@@ -205,7 +205,7 @@ struct ShortcutsBespokeContainerTests {
         under root: URL
     ) throws -> Set<String> {
         var declared: Set<String> = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = try SourceScan.strippedSource(at: file)
             for opener in [
                 "enum ShortcutsRowOrder",

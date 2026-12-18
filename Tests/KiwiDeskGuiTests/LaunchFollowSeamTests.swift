@@ -13,7 +13,7 @@ import Testing
 /// read nil — so a deleted wiring silently turns the feature off
 /// with every suite green, which is tests.md's inverted-seam
 /// case: each needle is pinned by EXACT count and to its file.
-@Suite("The launch follow stays wired (#1599)")
+@Suite("The launch follow stays wired (#1599)", .tags(.census))
 struct LaunchFollowSeamTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

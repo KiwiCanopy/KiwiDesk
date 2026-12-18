@@ -52,7 +52,7 @@ import Testing
 ///   followed by `=` after whitespace packing. A `.toggle()`, a
 ///   keypath write, or a setter assigning through a local copy
 ///   of `settings` all pass green.
-@Suite("The sticky mark's toggle is ungated")
+@Suite("The sticky mark's toggle is ungated", .tags(.census))
 struct StickyMarkUngatedTests {
     private var guiTree: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -145,10 +145,10 @@ struct StickyMarkUngatedTests {
     /// a message that says "assigns".
     @Test("no view writes the mark behind the user's back")
     func nothingWritesTheMark() throws {
-        let files = try SourceScan.swiftSources(under: guiTree)
-        // An enumerator over a missing directory yields nothing,
-        // and a loop over nothing passes having looked at
-        // nothing. This repo has shipped that.
+        let files = try SourceScan.censusSources(under: guiTree)
+        // A missing root throws, but an emptied one reads
+        // nothing, and a loop over nothing passes having looked
+        // at nothing. This repo has shipped that.
         #expect(!files.isEmpty, "no GUI sources scanned")
         for file in files {
             let source = SourceScan.stripComments(
@@ -179,7 +179,7 @@ struct StickyMarkUngatedTests {
     }
 
     private func strippedSource(named: String) throws -> String {
-        let files = try SourceScan.swiftSources(under: guiTree)
+        let files = try SourceScan.censusSources(under: guiTree)
         let file = try #require(
             files.first { $0.lastPathComponent == named },
             "\(named) is gone"

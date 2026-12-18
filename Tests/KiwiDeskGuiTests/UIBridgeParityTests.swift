@@ -26,7 +26,7 @@ import Testing
 /// list NAMES the verb, not that the wiring closure does the
 /// right thing. `OpenSettingsVerbTests` / `ShowShortcutsVerbTests`
 /// own that half, one verb at a time.
-@Suite("UI-bridge verb parity")
+@Suite("UI-bridge verb parity", .tags(.census))
 @MainActor
 struct UIBridgeParityTests {
     /// `onOpenSettings` -> `open_settings`; a leading namespace
@@ -127,7 +127,7 @@ struct UIBridgeParityTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
         var core = ""
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             core += SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -148,7 +148,7 @@ struct UIBridgeParityTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var wired = ""
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             wired += SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

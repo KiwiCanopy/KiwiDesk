@@ -4,7 +4,7 @@ import Testing
 /// Whether a Space is temporary is derived (#1790); the one thing
 /// stored is `temporaryArmed`, and every file that writes it is
 /// counted here with its reason — a writer beside them reds.
-@Suite("Temporary Space ledger seam (#1790)")
+@Suite("Temporary Space ledger seam (#1790)", .tags(.census))
 struct TemporaryLedgerSeamTests {
     /// File → (writes of `temporaryArmed`, why it may).
     private static let writers: [String: (Int, String)] = [
@@ -28,7 +28,7 @@ struct TemporaryLedgerSeamTests {
             .appendingPathComponent("Sources/KiwiDeskCore")
         let prefix = root.path + "/"
         var found: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = try SourceScan.strippedSource(at: file)
             // Every mutating spelling of a `Set`, and an assignment
             // but not a comparison.
@@ -56,7 +56,7 @@ struct TemporaryLedgerSeamTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
         var found: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = try SourceScan.strippedSource(at: file)
             let holds = source.occurrences(
                 of: "profiles.arrangementInFlight += 1"

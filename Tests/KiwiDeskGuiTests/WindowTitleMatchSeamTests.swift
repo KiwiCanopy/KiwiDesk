@@ -8,7 +8,7 @@ import Testing
 /// beside any would let one pattern pick different windows.
 ///
 /// Reads comment-stripped Core source; no main actor.
-@Suite("Window title match seam (#2103)")
+@Suite("Window title match seam (#2103)", .tags(.census))
 struct WindowTitleMatchSeamTests {
     /// Core's files, comments stripped, by path under Core, so two
     /// files sharing a name never shadow each other.
@@ -16,7 +16,7 @@ struct WindowTitleMatchSeamTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
         var sources: [String: String] = [:]
-        for url in try SourceScan.swiftSources(under: root) {
+        for url in try SourceScan.censusSources(under: root) {
             let path = String(url.path.dropFirst(root.path.count + 1))
             sources[path] = try SourceScan.strippedSource(at: url)
         }

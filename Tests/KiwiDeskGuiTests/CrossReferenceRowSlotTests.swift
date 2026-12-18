@@ -69,7 +69,7 @@ import Testing
 /// it refuses to compile, which is the good version of the trap
 /// this repo has hit at runtime.
 @MainActor
-@Suite("Cross-reference link position")
+@Suite("Cross-reference link position", .tags(.census))
 struct CrossReferenceRowSlotTests {
     private static var slot: String { CrossReferenceRow.linkSlot }
 
@@ -267,8 +267,8 @@ struct CrossReferenceRowSlotTests {
     /// without a slot.
     @Test func everyRowIsAsserted() throws {
         let found = try Self.proseExpressions()
-        // An enumerator over a missing directory yields nothing
-        // and a set comparison against an empty set would pass
+        // A scan that finds no call site (a missing root throws,
+        // a moved file does not) would pass a set comparison
         // by matching nothing on either side. This repo has
         // shipped a source scan that read zero files and passed.
         #expect(!found.isEmpty, "no CrossReferenceRow call sites")
@@ -282,7 +282,7 @@ struct CrossReferenceRowSlotTests {
             .appendingPathComponent("Sources")
             .appendingPathComponent("KiwiDesk")
         var out: Set<String> = []
-        for file in try SourceScan.swiftSources(under: tree) {
+        for file in try SourceScan.censusSources(under: tree) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

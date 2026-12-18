@@ -14,6 +14,11 @@ import Testing
 @Suite("Desktop overview ▸ full-screen windows", .serialized)
 @MainActor
 struct DesktopOverviewFullScreenTests {
+    /// The process-global seam as this test found it (tests.md).
+    private let savedMainID: (() -> DisplayID)?
+
+    init() { savedMainID = PositionalDisplays.mainIDOverride }
+
     private func topology(
         frontA: UInt64 = 10,
         frontB: UInt64 = 20
@@ -80,7 +85,7 @@ struct DesktopOverviewFullScreenTests {
 
     private func reset() {
         resetAuthorityOverrides()
-        PositionalDisplays.mainIDOverride = nil
+        PositionalDisplays.mainIDOverride = savedMainID
     }
 
     private func track(

@@ -5,22 +5,14 @@ import Testing
 /// `HyperKeyRemap` alone, and minted only by `apply`'s set and the
 /// user's take-over (#2471): a writer anywhere else could claim a
 /// mapping by its shape, which the Hammerspoon case forbids.
-@Suite("Hyper remap record has one writer")
+@Suite("Hyper remap record has one writer", .tags(.census))
 struct HyperRemapRecordWriterCensusTests {
     @Test("only HyperKeyRemap writes the ownership record")
     func oneWriterHome() throws {
-        let core = scriptFixtureRepoRoot()
-            .appendingPathComponent("Sources/KiwiDeskCore")
-        let files = try #require(
-            FileManager.default.enumerator(atPath: core.path)
-        )
+        let files = try CensusScan.sources(under: "Sources/KiwiDeskCore")
         var writers: [String: Int] = [:]
-        for case let path as String in files
-        where path.hasSuffix(".swift") {
-            let text = try String(
-                contentsOf: core.appendingPathComponent(path),
-                encoding: .utf8
-            )
+        for (path, url) in files {
+            let text = try String(contentsOf: url, encoding: .utf8)
             let hits =
                 text.components(separatedBy: "writeWritten(").count - 1
             if hits > 0 { writers[path] = hits }
@@ -43,19 +35,11 @@ struct HyperRemapRecordWriterCensusTests {
     /// one home.
     @Test("the record is built and stored in one place")
     func recordHasOneStore() throws {
-        let core = scriptFixtureRepoRoot()
-            .appendingPathComponent("Sources/KiwiDeskCore")
-        let files = try #require(
-            FileManager.default.enumerator(atPath: core.path)
-        )
+        let files = try CensusScan.sources(under: "Sources/KiwiDeskCore")
         var builds: [String: Int] = [:]
         var keys: [String: Int] = [:]
-        for case let path as String in files
-        where path.hasSuffix(".swift") {
-            let text = try String(
-                contentsOf: core.appendingPathComponent(path),
-                encoding: .utf8
-            )
+        for (path, url) in files {
+            let text = try String(contentsOf: url, encoding: .utf8)
             let b =
                 text.components(separatedBy: "HyperKeyRemap.record(")
                 .count - 1

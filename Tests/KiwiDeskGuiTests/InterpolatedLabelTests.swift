@@ -62,7 +62,7 @@ import Testing
 /// keys of the `SettingKey` cases it claims to name — never a
 /// hand-listed pair, which is the defect that killed this
 /// suite's first cut.
-@Suite("Interpolated control labels (#818)")
+@Suite("Interpolated control labels (#818)", .tags(.census))
 struct InterpolatedLabelTests {
     // The floor register lives in
     // `InterpolatedLabelTests+Converted.swift` — split out

@@ -8,6 +8,16 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/FrameApplier+Hold.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSlide.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceTransition.swift"
+  # The mouse gestures live in Tiling/; a grab feeds the drag
+  # pipeline these rules govern (#4007).
+  - "Sources/KiwiDeskCore/Tiling/KiwiCore+ModifierGrab*.swift"
+  - "Sources/KiwiDeskCore/Tiling/KiwiCore+Drag*.swift"
+  - "Sources/KiwiDeskCore/Tiling/KiwiCore+MouseResizeEnd*.swift"
+  - "Sources/KiwiDeskCore/Tiling/KiwiCore+LateFlick*.swift"
+  - "Sources/KiwiDeskCore/Tiling/DragCoordinator*.swift"
+  - "Sources/KiwiDeskCore/Tiling/DragCrossingCoordinator*.swift"
+  - "Sources/KiwiDeskCore/Tiling/MouseResize*.swift"
+  - "Sources/KiwiDeskCore/Tiling/ModifierGrabGeometry*.swift"
 ---
 
 # Input & animation

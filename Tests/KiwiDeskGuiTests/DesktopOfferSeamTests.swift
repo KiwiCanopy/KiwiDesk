@@ -32,7 +32,7 @@ import Testing
 /// consumer has to call it to get an offer, and a surface
 /// handed one it did not build is exactly the editor's expander
 /// — which is threaded from the section listed below.
-@Suite("Desktop offer seam")
+@Suite("Desktop offer seam", .tags(.census))
 struct DesktopOfferSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -68,7 +68,7 @@ struct DesktopOfferSeamTests {
         var counts: [String: Int] = [:]
         for root in sourceRoots {
             let prefix = root.deletingLastPathComponent().path + "/"
-            for file in try SourceScan.swiftSources(under: root) {
+            for file in try SourceScan.censusSources(under: root) {
                 let source = SourceScan.stripComments(
                     try String(contentsOf: file, encoding: .utf8)
                 )

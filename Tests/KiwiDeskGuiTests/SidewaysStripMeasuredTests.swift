@@ -7,7 +7,7 @@ import Testing
 /// A strip whose items vary in width builds its run from what they
 /// drew (#2990, #3263): the one `StripRun.measured`, fed by each
 /// item's `onGeometryChange`, its items scroll-addressable by name.
-@Suite("Sideways strip measured runs")
+@Suite("Sideways strip measured runs", .tags(.census))
 struct SidewaysStripMeasuredTests {
     private static func squashed(_ path: String) throws -> String {
         let url = SourceScan.repoRoot(from: #filePath)
@@ -57,7 +57,7 @@ struct SidewaysStripMeasuredTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
         var found: Set<String> = []
-        for url in try SourceScan.swiftSources(under: root) {
+        for url in try SourceScan.censusSources(under: root) {
             let source = try SourceScan.strippedSource(at: url)
                 .split(whereSeparator: \.isWhitespace).joined()
             guard source.contains("SidewaysStrip("),

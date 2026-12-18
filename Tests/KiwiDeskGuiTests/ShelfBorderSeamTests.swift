@@ -9,7 +9,7 @@ import Testing
 /// and inside `Bar/` the only layer-border writes beside it are the
 /// active indicator's. A rim drawn beside the painter would skip
 /// the switch, the clamp or the surface rule.
-@Suite("Shelf border seam")
+@Suite("Shelf border seam", .tags(.census))
 struct ShelfBorderSeamTests {
     private static let home = "ShelfBorder.swift"
 
@@ -27,7 +27,7 @@ struct ShelfBorderSeamTests {
     func onePainterReadsTheWidth() throws {
         var hits: Set<String> = []
         var scanned = 0
-        for file in try SourceScan.swiftSources(under: Self.coreRoot) {
+        for file in try SourceScan.censusSources(under: Self.coreRoot) {
             scanned += 1
             let source = try SourceScan.strippedSource(at: file)
             if source.contains("drawnBorderWidth") {
@@ -45,7 +45,7 @@ struct ShelfBorderSeamTests {
     @Test("Only the painter asks whether an indicator strokes the edge")
     func onePainterAsksTheEdge() throws {
         var hits: Set<String> = []
-        for file in try SourceScan.swiftSources(under: Self.coreRoot) {
+        for file in try SourceScan.censusSources(under: Self.coreRoot) {
             let source = try SourceScan.strippedSource(at: file)
             if source.contains("strokesBoxEdge") {
                 hits.insert(file.lastPathComponent)
@@ -78,7 +78,7 @@ struct ShelfBorderSeamTests {
         var hits: Set<String> = []
         for root in [Self.coreRoot, gui] {
             var scanned = 0
-            for file in try SourceScan.swiftSources(under: root) {
+            for file in try SourceScan.censusSources(under: root) {
                 scanned += 1
                 let source = try SourceScan.strippedSource(at: file)
                 let range = NSRange(source.startIndex..., in: source)
@@ -166,7 +166,7 @@ struct ShelfBorderSeamTests {
         )
         let bar = coreRoot.appendingPathComponent("Bar")
         var writes: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: bar) {
+        for file in try SourceScan.censusSources(under: bar) {
             let source = try SourceScan.strippedSource(at: file)
             let count = pattern.numberOfMatches(
                 in: source,

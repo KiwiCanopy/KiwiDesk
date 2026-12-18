@@ -5903,6 +5903,12 @@ open. Over the CLI it is `kiwidesk look.show_picker`. It is bound
 to `⌃⌥⇧L` by default, listed under Shortcuts ▸ Built-in ▸ Show &
 hide ▸ KiwiDesk as **Show look picker**.
 
+:::unreleased
+Your saved looks come before the bundled ones, newest first. A
+saved look that sets a wallpaper says so under its name while you
+are not wearing it.
+:::
+
 - **←** **→** move the selection and change nothing on the desk;
   a fresh press wraps at either end, a held key stops there.
 - **Return**, or a click on the card, wears the selected look for
@@ -5910,6 +5916,13 @@ hide ▸ KiwiDesk as **Show look picker**.
   placed at once. With no profile live it lasts the session.
   **Return** on the look already worn closes the picker.
 - A click on a look at the side selects it.
+
+:::unreleased
+- **Option-Return**, or **Wear with Wallpaper** under a bundled look,
+  wears it and sets the look's own picture as your wallpaper, drawn
+  afresh on each press. No look is saved for it.
+:::
+
 - **Esc**, **⌘W**, `⌃⌥⇧L`, VoiceOver's escape, a click outside the
   cards, or another app taking the keyboard closes the picker;
   closing never undoes a look it wore.

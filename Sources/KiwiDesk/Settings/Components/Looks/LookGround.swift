@@ -7,14 +7,27 @@ import SwiftUI
 /// own pattern. The look tile draws it, and the look picker draws
 /// it as the backdrop of a look with no picture (#3038).
 struct LookGround: View {
-    let settings: TilingSettings
+    /// All it reads of the settings, so a drawing kept for these and
+    /// the pattern never goes stale (`LookPickerGrounds`).
+    let inks: LookGroundInks
     /// The shipped look's pattern; nil draws the light alone.
     let pattern: LookPattern?
     var stage: Stage = .plate
 
+    init(
+        settings: TilingSettings,
+        pattern: LookPattern?,
+        stage: Stage = .plate
+    ) {
+        inks = LookGroundInks(settings)
+        self.pattern = pattern
+        self.stage = stage
+    }
+
     /// Where the ground draws: a tile or card, whose windows stand
-    /// in the middle, the look picker's full-screen backdrop, or the
-    /// same as a wallpaper file.
+    /// in the middle, the look picker's live full-screen backdrop, or
+    /// the same as a picture: a wallpaper file or that backdrop's
+    /// smooth one.
     enum Stage: Equatable {
         case plate, backdrop, wallpaper
         /// The look picker's card, whose pattern or picture stands
@@ -24,7 +37,6 @@ struct LookGround: View {
     }
 
     var body: some View {
-        let inks = LookGroundInks(settings)
         Canvas(opaque: true) { context, size in
             Self.light(
                 context,

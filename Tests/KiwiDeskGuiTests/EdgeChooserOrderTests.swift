@@ -8,7 +8,7 @@ import Testing
 /// 2026-10-29, #2766), and each one takes its order from the one
 /// list rather than the enum's case order. Off the main actor save
 /// the list reads: the case-order clause scans the GUI tree.
-@Suite("Edge choosers share one order")
+@Suite("Edge choosers share one order", .tags(.census))
 struct EdgeChooserOrderTests {
     private static let order = ["left", "top", "bottom", "right"]
 
@@ -68,7 +68,7 @@ struct EdgeChooserOrderTests {
     func noCaseOrderInTheGui() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(files.count > 100, "scan found \(files.count) files")
         for file in files {
             let source = try SourceScan.strippedSource(at: file)

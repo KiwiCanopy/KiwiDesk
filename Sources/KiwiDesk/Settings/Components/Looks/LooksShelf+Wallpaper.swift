@@ -33,7 +33,7 @@ extension LooksShelf {
         Task { @MainActor in
             let read = Task.detached { try? Data(contentsOf: url) }
             guard let data = await read.value else {
-                noteWallpaper(unreadableWallpaper, on: look.name)
+                noteWallpaper(LookFailures.wallpaper, on: look.name)
                 return
             }
             attachWallpaper(data, to: look, onCopy: onCopy)
@@ -51,7 +51,7 @@ extension LooksShelf {
             case .copy: break
             case .shrink:
                 guard let shrunk = shrink(data) else {
-                    noteWallpaper(unreadableWallpaper, on: look.name)
+                    noteWallpaper(LookFailures.wallpaper, on: look.name)
                     return
                 }
                 data = shrunk
@@ -76,7 +76,7 @@ extension LooksShelf {
                 on: look.name
             )
         } catch {
-            noteWallpaper(copyFailure(error), on: look.name)
+            noteWallpaper(LookFailures.copy(error), on: look.name)
         }
         reload()
     }
@@ -132,16 +132,24 @@ extension LooksShelf {
 
     /// One line per screen Use Current Wallpaper skipped; nil where
     /// every screen was stored. `onCopy` narrates a new copy, which
-    /// has no earlier picture a skipped screen could keep (#3925).
+    /// has no earlier picture a skipped screen could keep (#3925);
+    /// `onShippedTile` sends the user to that tile's own menu item.
     static func narrate(
         _ outcomes: [Int: CurrentWallpaperOutcome],
         look: String,
-        onCopy: Bool = false
+        onCopy: Bool = false,
+        onShippedTile: Bool = false
     ) -> String? {
+        let choose = onShippedTile ? copyChooseLabel : chooseLabel
         let lines = outcomes.sorted { $0.key < $1.key }.compactMap {
             onCopy && $0.value == .fullScreenSpace
                 ? copyFullScreenLine(screen: $0.key, look: look)
-                : line(for: $0.value, screen: $0.key, look: look)
+                : line(
+                    for: $0.value,
+                    screen: $0.key,
+                    look: look,
+                    choose: choose
+                )
         }
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
@@ -149,7 +157,8 @@ extension LooksShelf {
     private static func line(
         for outcome: CurrentWallpaperOutcome,
         screen: Int,
-        look: String
+        look: String,
+        choose: String
     ) -> String? {
         switch outcome {
         case .stored:
@@ -176,7 +185,7 @@ extension LooksShelf {
                 "KiwiDesk wasn't allowed to read Screen %1$d's "
                     + "wallpaper. Use %2$@ instead.",
                 screen,
-                chooseLabel
+                choose
             )
         case .missing:
             return L(
@@ -184,7 +193,7 @@ extension LooksShelf {
                 "Screen %1$d's wallpaper is no longer at the place macOS "
                     + "has for it. Use %2$@ instead.",
                 screen,
-                chooseLabel
+                choose
             )
         case .unreadable:
             return L(
@@ -192,7 +201,7 @@ extension LooksShelf {
                 "Screen %1$d's wallpaper couldn't be read. Use "
                     + "%2$@ instead.",
                 screen,
-                chooseLabel
+                choose
             )
         }
     }
@@ -200,6 +209,11 @@ extension LooksShelf {
     /// The menu item a skipped screen is sent to, by its own key.
     private static var chooseLabel: String {
         L("looks.wallpaper.choose", "Choose Wallpaper…")
+    }
+
+    /// The same item on a shipped look's tile.
+    private static var copyChooseLabel: String {
+        L("looks.wallpaper.copy_choose", "Copy with Wallpaper…")
     }
 
     private func chooseMessage(for look: ShelfLook) -> String {
@@ -285,13 +299,6 @@ extension LooksShelf {
                 )
             }.max() ?? 6016
         return WallpaperShrink.shrunk(data, maxPixels: pixels)
-    }
-
-    var unreadableWallpaper: String {
-        L(
-            "looks.wallpaper.unreadable",
-            "KiwiDesk couldn't keep that wallpaper."
-        )
     }
 }
 

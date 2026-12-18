@@ -40,6 +40,13 @@ paths:
   - "Sources/KiwiDeskCore/Layouts/SpaceBarStyle*.swift"
   - "Sources/KiwiDeskCore/Layouts/AppBarStyle*.swift"
   - "Sources/KiwiDeskCore/Layouts/LayoutAppBar*.swift"
+  # The bars' pure models live in Layouts/ (#4007).
+  - "Sources/KiwiDeskCore/Layouts/SpaceBarStrip*.swift"
+  - "Sources/KiwiDeskCore/Layouts/BarLooks*.swift"
+  - "Sources/KiwiDeskCore/Layouts/AppBarGeometry*.swift"
+  - "Sources/KiwiDeskCore/Layouts/ScreenEdged*.swift"
+  - "Sources/KiwiDeskCore/Layouts/ScreenVisibility*.swift"
+  - "Sources/KiwiDeskCore/Layouts/BarStyleKeys*.swift"
   - "Sources/KiwiDeskCore/Commands/Reference/APIReference+Retired.swift"
   # The edge folds (reserve, hide) and the bars' visibility door
   # (#1524, #761).
@@ -55,6 +62,7 @@ paths:
   # rim and bar font — and feeds the hover peek; its driver reads
   # the gate.
   - "Sources/KiwiDeskCore/Borders/OverflowMark*.swift"
+  - "Sources/KiwiDeskCore/Layouts/OverflowMark.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+OverflowMarks.swift"
   # The pocket stands on KiwiShelf and feeds the peek (#2678).
   - "Sources/KiwiDeskCore/Borders/Pocket*.swift"
@@ -73,6 +81,30 @@ paths:
 # Bars (App Bar & Space Bar overlays)
 
 Canonical for this subsystem (AGENTS.md §5 indexes it).
+
+Contents — one line per `##` section; a new section adds its line:
+
+- The bars sit on KiwiShelf, one shelf per edge (#1517, #1731)
+- One shelf panel per area and edge draws the plate; the bars draw sections
+- A look card hosts the live shelf, never a sketch (#3777)
+- The pocket is a shelf section (#2678)
+- Overflow fades, follows and pages through one home each
+- A bar item's title is SHOWN on two channels: drawn and announced
+- A Space Bar glyph is a click target the item owns (#1528)
+- A bar's right-click menu is one row list (#1518)
+- A Space wears one marker, drawn after its identifier (#1790)
+- A per-display bar answers the SHOWN question, never the render one
+- The bars start motion in one home, and that home gates it
+- A stored Fill becomes a colour on glass in ONE place
+- A Space Bar text glyph is framed through the one `BarTextGlyph.frame`
+- An App Font glyph is drawn through an app name
+- A bar image from a symbol name goes through `SymbolImage`
+- A bar badge paints through `BarBadgeFace`
+- An indicator's weight comes from the shelf, never a literal
+- The shelf's border is painted in one place
+- An item's content is sized to the content depth, never the thickness
+- Bar text takes its face from `BarFont`, never a system call
+- The App Bar's row reorders; its floats do not (#1826)
 
 ## The bars sit on KiwiShelf, one shelf per edge (#1517, #1731)
 

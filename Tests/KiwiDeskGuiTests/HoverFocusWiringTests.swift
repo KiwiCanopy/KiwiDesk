@@ -15,7 +15,7 @@ import Testing
 /// Known limits: textual, so a wire nulled later still matches,
 /// and the bounded windows (120–160 chars) let an unrelated
 /// statement sit between a closure's head and its call.
-@Suite("Hover focus wiring (#1869)")
+@Suite("Hover focus wiring (#1869)", .tags(.census))
 struct HoverFocusWiringTests {
     private func bootSeams() throws -> String {
         let url = SourceScan.repoRoot(from: #filePath)
@@ -106,7 +106,7 @@ struct HoverFocusWiringTests {
         var mice: [String] = []
         var warps = 0
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: root.appendingPathComponent(tree)
             )
             #expect(!files.isEmpty)

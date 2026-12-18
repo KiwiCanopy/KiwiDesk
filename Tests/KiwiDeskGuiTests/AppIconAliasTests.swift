@@ -9,7 +9,7 @@ import Testing
 /// `icon(forFile:)` badges a link path. `AppIconCache.fileIcon`
 /// resolves the link; every disk icon read goes through it.
 /// Main-actor spend: three icon reads; the scan runs off it.
-@Suite("App icons resolve symlinks (#2819)")
+@Suite("App icons resolve symlinks (#2819)", .tags(.census))
 struct AppIconAliasTests {
     private static let target = "/System/Applications/Calculator.app"
 
@@ -47,7 +47,7 @@ struct AppIconAliasTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources")
         var sites: [String] = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let text = Array(try SourceScan.strippedSource(at: file))
             let calls = SourceScan.callSites(in: text, for: ".icon")
             for site in calls {

@@ -12,7 +12,7 @@ import Testing
 /// with keyboard navigation ON does that — but a second reader
 /// appearing beside a view is exactly how the one seam stops
 /// being one, and nothing else in the tree would notice.
-@Suite("Settings input source is one seam (#991)")
+@Suite("Settings input source is one seam (#991)", .tags(.census))
 struct SettingsInputSourceSeamTests {
     /// Reach, stated: the scan covers the Settings tree only.
     /// `StatusItemController+Menu.swift` reads the same property
@@ -42,7 +42,7 @@ struct SettingsInputSourceSeamTests {
     func oneReaderOfTheCurrentEvent() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         // A scan that read nothing would pass having looked at
         // nothing (#635).
         #expect(files.count > 50)
@@ -93,7 +93,7 @@ struct SettingsInputSourceSeamTests {
         ]
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         for (name, which) in expected {
             let file = try #require(
                 files.first { $0.lastPathComponent == name },

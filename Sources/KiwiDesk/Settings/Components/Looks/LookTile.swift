@@ -136,10 +136,13 @@ struct LookTile: View {
         )
     }
 
-    /// Screen 1's picture, or the one picture (#3478).
+    /// Screen 1's picture, or the one picture (#3478); a shipped
+    /// drawing keeps its authored ink.
     private var picture: LookPicture? {
-        look.admitted.wallpaper?.name(forScreen: 1).flatMap {
-            pictures.picture(named: $0, in: model.core.wallpaperLibrary)
+        let wallpaper = look.admitted.wallpaper
+        return wallpaper?.name(forScreen: 1).flatMap {
+            pictures.picture(named: $0, in: model.core.wallpaperLibrary)?
+                .authored(wallpaper)
         }
     }
 

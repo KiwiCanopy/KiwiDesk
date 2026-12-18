@@ -11,7 +11,7 @@ import Testing
 /// Counted per file, so a second writer in a filed file reds too.
 /// Its reach is the `.write(to:` / `.write(toFile:` spelling: a
 /// `FileManager` create, move or copy is outside it and review's.
-@Suite("Config writer census (#2324)")
+@Suite("Config writer census (#2324)", .tags(.census))
 struct ConfigWriterCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -121,7 +121,7 @@ struct ConfigWriterCensusTests {
     }
 
     private func coreCounts() throws -> [String: Int] {
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent(
                 "Sources/KiwiDeskCore"
             )

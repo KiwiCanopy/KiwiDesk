@@ -8,21 +8,33 @@ extension HexColor {
     /// yellow, green, blue) at about its own luma.
     public static func turned(_ hex: String, by degrees: Double) -> String {
         guard let c = parse(hex) else { return hex }
-        let cosine = cos(degrees * .pi / 180)
-        let sine = sin(degrees * .pi / 180)
+        let out = turned(c.red, c.green, c.blue, by: degrees * .pi / 180)
+        return string(out.red, out.green, out.blue)
+    }
+
+    /// The same turn on channels of any scale, unrounded and
+    /// unclamped: a step lost to a hex shows in a long dark fade.
+    public static func turned(
+        _ red: Double,
+        _ green: Double,
+        _ blue: Double,
+        by radians: Double
+    ) -> (red: Double, green: Double, blue: Double) {
+        let cosine = cos(radians)
+        let sine = sin(radians)
         // SVG's `hueRotate`: a grey that keeps the luma, the colour's
         // distance from it, and that distance a quarter turn on, by
         // SVG's own rounded coefficients.
-        let grey = ColorVision.luma(c.red, c.green, c.blue)
+        let grey = ColorVision.luma(red, green, blue)
         let ahead = (
-            red: -0.213 * c.red - 0.715 * c.green + 0.928 * c.blue,
-            green: 0.143 * c.red + 0.140 * c.green - 0.283 * c.blue,
-            blue: -0.787 * c.red + 0.715 * c.green + 0.072 * c.blue
+            red: -0.213 * red - 0.715 * green + 0.928 * blue,
+            green: 0.143 * red + 0.140 * green - 0.283 * blue,
+            blue: -0.787 * red + 0.715 * green + 0.072 * blue
         )
-        return string(
-            grey + (c.red - grey) * cosine + ahead.red * sine,
-            grey + (c.green - grey) * cosine + ahead.green * sine,
-            grey + (c.blue - grey) * cosine + ahead.blue * sine
+        return (
+            red: grey + (red - grey) * cosine + ahead.red * sine,
+            green: grey + (green - grey) * cosine + ahead.green * sine,
+            blue: grey + (blue - grey) * cosine + ahead.blue * sine
         )
     }
 

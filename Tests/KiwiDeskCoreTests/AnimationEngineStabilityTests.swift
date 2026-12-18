@@ -100,7 +100,15 @@ struct AnimationEngineStabilityTests {
                 CGRect(x: 1, y: 2, width: 3, height: 4)
             )
         )
-        guard let screen = NSScreen.main else { return }
+    }
+
+    @MainActor
+    @Test(
+        "A non-finite target never starts an animation",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func nonFiniteTargetStartsNothing() throws {
+        let screen = try #require(NSScreen.main)
         let engine = AnimationEngine()
         var applied: [CGRect] = []
         engine.apply = { _, frame, _ in applied.append(frame) }

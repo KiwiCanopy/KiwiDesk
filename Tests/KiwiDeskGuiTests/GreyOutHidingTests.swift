@@ -7,7 +7,7 @@ import Testing
 /// 350-line ceiling (§5, split early); same lens, opposite
 /// shape — that suite pins the gates that must be present, this
 /// one hunts the conditional that must not.
-@Suite("Grey, don't hide — no hiding")
+@Suite("Grey, don't hide — no hiding", .tags(.census))
 struct GreyOutHidingTests {
     private var settingsDir: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -90,7 +90,7 @@ struct GreyOutHidingTests {
     @Test("no settings view hides a control it should grey")
     func noHidingPredicatesRemain() throws {
         var scanned = 0
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: settingsDir
         )
         for file in files {

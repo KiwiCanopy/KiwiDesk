@@ -7,7 +7,7 @@ import Testing
 /// label share (#1535): a second copy lets the menu and the bar
 /// drift apart. The needles are read off `allCases`, so a new
 /// mode is scanned without an edit here.
-@Suite("Layout mode symbol seam")
+@Suite("Layout mode symbol seam", .tags(.census))
 struct LayoutModeSymbolSeamTests {
     private let home =
         "Sources/KiwiDeskCore/Models/LayoutMode+Symbol.swift"
@@ -29,7 +29,7 @@ struct LayoutModeSymbolSeamTests {
         var found: [String: Set<String>] = [:]
         var scanned = 0
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: root.appendingPathComponent(tree)
             )
             for file in files {

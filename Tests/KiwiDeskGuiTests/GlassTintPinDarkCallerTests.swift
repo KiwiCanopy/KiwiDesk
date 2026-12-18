@@ -13,7 +13,7 @@ import Testing
 /// exempts the home file, so it cannot see who CALLS a door: a bar
 /// surface calling either would skip the Fill, whose dark pin
 /// outranks the pick, green there.
-@Suite("GlassTint Fill-less door callers (#2103)")
+@Suite("GlassTint Fill-less door callers (#2103)", .tags(.census))
 struct GlassTintPinDarkCallerTests {
     /// The files that may call `pinDark`, each with its reason —
     /// the one copy.
@@ -87,7 +87,7 @@ struct GlassTintPinDarkCallerTests {
     ) throws -> Set<String> {
         let root = GlassTintSeamTests.coreRoot
         var found: Set<String> = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let text = Array(try SourceScan.strippedSource(at: file))
             guard
                 !SourceScan.callSites(in: text, for: needle).isEmpty

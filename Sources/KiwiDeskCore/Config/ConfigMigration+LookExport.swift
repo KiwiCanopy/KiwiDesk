@@ -14,7 +14,16 @@ extension ConfigMigration {
             (to: 4, step: migratingInstantDurationsOntoToggles),
             (to: 5, step: migratingLookPaceOut),
             (to: 6, step: migratingHandleStampLookExport),
+            (to: 7, step: migratingKiwi11Export),
         ]
+
+    /// The 6.3.0 look names and Kiwi 11's solid bar (#3927), one
+    /// format for both.
+    @Sendable
+    private static func migratingKiwi11Export(_ data: Data) -> Data? {
+        let named = migratingLookNamesExport(data)
+        return migratingSolidTaskbarExport(named ?? data) ?? named
+    }
 
     /// `data`, written at `format`, with every step above it applied.
     static func crossingLookExport(_ data: Data, from format: Int) -> Data {

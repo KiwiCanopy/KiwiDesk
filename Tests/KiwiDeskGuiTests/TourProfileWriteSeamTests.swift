@@ -6,7 +6,7 @@ import Testing
 /// `OnboardingStartModel.writingProfile` (#3294), or the Spaces
 /// step's preset copy reads as the user's edit and a Back return
 /// replaces in place, leaving that copy behind.
-@Suite("Tour profile writes take the copy's door (#3294)")
+@Suite("Tour profile writes take the copy's door (#3294)", .tags(.census))
 struct TourProfileWriteSeamTests {
     /// The Core writes a tour step makes to the live profile.
     private static let writes = [
@@ -25,7 +25,7 @@ struct TourProfileWriteSeamTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var found = 0
-        for url in try SourceScan.swiftSources(under: root)
+        for url in try SourceScan.censusSources(under: root)
         where url.lastPathComponent.hasPrefix("AppDelegate+Onboarding") {
             let lines = try SourceScan.strippedSource(at: url)
                 .components(separatedBy: "\n")

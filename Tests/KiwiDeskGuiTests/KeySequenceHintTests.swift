@@ -8,7 +8,7 @@ import Testing
 /// tree the progress names, branches apart from end keys. Main
 /// actor for `ChordGlyphs`; it spends a few tree walks.
 @MainActor
-@Suite("Key sequence hint")
+@Suite("Key sequence hint", .tags(.census))
 struct KeySequenceHintTests {
     static let layer = KeyLayer(
         name: "default",
@@ -129,7 +129,7 @@ struct KeySequenceHintTests {
         let core = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
         var wired = 0
-        for file in try SourceScan.swiftSources(under: core) {
+        for file in try SourceScan.censusSources(under: core) {
             let text = try SourceScan.strippedSource(at: file)
             wired += text.components(separatedBy: "keys.beep =").count - 1
         }

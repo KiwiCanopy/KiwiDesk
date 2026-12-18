@@ -43,7 +43,7 @@ import Testing
 /// its first `//`, even inside a string literal, so a `//`-bearing
 /// literal ahead of a needle on the same line erases that hit.
 /// Fail-open, and the same limit the sibling seam guards carry.
-@Suite("Activation policy seam")
+@Suite("Activation policy seam", .tags(.census))
 struct ActivationPolicySeamTests {
     private let needles = [
         "setActivationPolicy",
@@ -70,7 +70,7 @@ struct ActivationPolicySeamTests {
         let prefix = root.path + "/"
 
         var counts: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: gui) {
+        for file in try SourceScan.censusSources(under: gui) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

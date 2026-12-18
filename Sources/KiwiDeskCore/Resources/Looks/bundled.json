@@ -1,7 +1,10 @@
 [
   {
-    "name": "Taskbar",
+    "name": "Kiwi 11",
     "palette": "Slate",
+    "colors": {
+      "kiwishelf.fill_color": "#2C2C2E"
+    },
     "style": {
       "space_bar.edge": "bottom",
       "app_bar.edge": "bottom",
@@ -34,7 +37,7 @@
     }
   },
   {
-    "name": "Classic",
+    "name": "KiwiOS 09",
     "palette": "Clean Light",
     "style": {
       "app_bar.edge": "top",

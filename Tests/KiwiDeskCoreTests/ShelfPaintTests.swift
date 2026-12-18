@@ -37,20 +37,20 @@ struct ShelfPaintTests {
     @Test("a look lands live and in the profile, colours included")
     func lookWritesThrough() throws {
         let core = makeCore()
-        let taskbar = try look("Taskbar")
-        let slate = try palette(core, "Slate")
+        let tiler = try look("Tiler")
+        let nightfall = try palette(core, "Nightfall")
 
-        core.paintShelf(look: taskbar, palette: slate)
+        core.paintShelf(look: tiler, palette: nightfall)
 
-        #expect(taskbar.isApplied(to: core.tiler.settings))
-        #expect(slate.isApplied(to: core.tiler.settings))
+        #expect(tiler.isApplied(to: core.tiler.settings))
+        #expect(nightfall.isApplied(to: core.tiler.settings))
         #expect(try stored(core) == core.tiler.settings)
     }
 
     @Test("a palette alone repaints the colours and keeps the shape")
     func paletteKeepsTheShape() throws {
         let core = makeCore()
-        let taskbar = try look("Taskbar")
+        let taskbar = try look("Kiwi 11")
         core.paintShelf(look: taskbar, palette: try palette(core, "Slate"))
         let sunset = try palette(core, "Sunset")
 
@@ -87,7 +87,7 @@ struct ShelfPaintTests {
         let storedStep = try stored(core).resizeStep
         core.tiler.settings.resizeStep += 7
 
-        core.paintShelf(look: try look("Taskbar"), palette: nil)
+        core.paintShelf(look: try look("Kiwi 11"), palette: nil)
 
         #expect(try stored(core).resizeStep == storedStep)
     }
@@ -97,9 +97,9 @@ struct ShelfPaintTests {
         let core = makeCore(saving: nil)
         #expect(core.profiles.currentName == nil)
 
-        core.paintShelf(look: try look("Taskbar"), palette: nil)
+        core.paintShelf(look: try look("Kiwi 11"), palette: nil)
 
-        #expect(try look("Taskbar").isApplied(to: core.tiler.settings))
+        #expect(try look("Kiwi 11").isApplied(to: core.tiler.settings))
         #expect(core.profiles.list().isEmpty)
     }
 
@@ -107,7 +107,7 @@ struct ShelfPaintTests {
     func restoreSkipsAnotherProfile() throws {
         let core = makeCore(saving: "First")
         let baseline = core.tourBaseline()
-        let taskbar = try look("Taskbar")
+        let taskbar = try look("Kiwi 11")
         core.paintShelf(look: taskbar, palette: nil)
         _ = core.execute("save_profile", args: [.string("Second")])
         let second = try core.profiles.read(name: "Second").settings
@@ -127,7 +127,7 @@ struct ShelfPaintTests {
     func restoreTouchesOnlyTheLook() throws {
         let core = makeCore()
         let baseline = core.tourBaseline()
-        core.paintShelf(look: try look("Taskbar"), palette: nil)
+        core.paintShelf(look: try look("Kiwi 11"), palette: nil)
         core.tiler.settings.resizeStep += 7
         _ = core.execute("save_profile", args: [.string("Mine")])
         let step = core.tiler.settings.resizeStep
@@ -136,7 +136,7 @@ struct ShelfPaintTests {
 
         #expect(core.tiler.settings.resizeStep == step)
         #expect(try stored(core).resizeStep == step)
-        #expect(!(try look("Taskbar")).isApplied(to: core.tiler.settings))
+        #expect(!(try look("Kiwi 11")).isApplied(to: core.tiler.settings))
     }
 
     /// `ShelfLook.apply` writes beyond a look's keys — every glass
@@ -163,7 +163,7 @@ struct ShelfPaintTests {
     @Test("every paint and restore tells the GUI, on the write")
     func paintsAreAnnounced() throws {
         let core = makeCore()
-        let taskbar = try look("Taskbar")
+        let taskbar = try look("Kiwi 11")
         var told: [Bool] = []
         core.onLiveProfileWritten = { [unowned core] _, _ in
             let file = try? core.profiles.read(name: "Mine").settings
