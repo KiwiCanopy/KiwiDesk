@@ -11,6 +11,11 @@ import Testing
 @Suite("Desktop overview shared rows", .serialized)
 @MainActor
 struct DesktopOverviewRowTests {
+    /// The process-global seam as this test found it (tests.md).
+    private let savedMainID: (() -> DisplayID)?
+
+    init() { savedMainID = PositionalDisplays.mainIDOverride }
+
     private func makeCore(shared: Bool, screens: Int = 2) -> KiwiCore {
         NativeSpaces.spacesOverride =
             shared
@@ -35,7 +40,7 @@ struct DesktopOverviewRowTests {
 
     private func reset() {
         resetAuthorityOverrides()
-        PositionalDisplays.mainIDOverride = nil
+        PositionalDisplays.mainIDOverride = savedMainID
     }
 
     private func overview(_ core: KiwiCore) -> DesktopOverview {

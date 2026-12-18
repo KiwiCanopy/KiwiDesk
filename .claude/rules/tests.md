@@ -17,6 +17,9 @@ bite large test PRs:
   pins bounds only: screen *existence* and topology are still the
   host's, and a fixture driving a whole `retile` is only half
   pinned (parking and bar geometry run against the real display).
+  A fixture needing a topology the host lacks feeds fake screens
+  through `ScreenList.override`; a fake answers its display
+  number and name, never a frame (#4005, `MinSizeFitTests`).
   `makeTestModel()` seeds its draft's Spaces from those host
   screens, and a display upserted after it re-seeds nothing, so a
   fixture that reasons about the Space list pins `config.spaces`
@@ -323,7 +326,12 @@ bite large test PRs:
   machine's setting — and a test wanting Reduce transparency or
   Increase Contrast on pins it through the task-local
   `LiquidGlassGate.pinning`, read inside its body (#3898's 6.2.0
-  release-run race, `GlassGatePinTests`). Neither a `--filter`
+  release-run race, `GlassGatePinTests`). A seam `makeTestCore`
+  memoizes is the fifth: a test that sets `ScreenList.override`
+  or `PositionalDisplays.mainIDOverride` saves the value it found
+  and restores it, never clears it, since a nil sends every later
+  test back to a live WindowServer read (#1894, #4005,
+  `DesktopOverviewTests`). Neither a `--filter`
   run nor a `guard-prover` mutation can reach this class: both
   observe the test on its own, which is the state it passes in. CI's full run on the PR
   is the full run this needs — a PR-gated change leaves it there

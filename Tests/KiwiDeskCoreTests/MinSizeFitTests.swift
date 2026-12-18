@@ -160,9 +160,9 @@ struct MinSizeFitTests {
     }
 }
 
-/// A screen AppKit never drew: the display number and name are
-/// all the door reads off it; its size comes through the bounds
-/// hook.
+/// A screen AppKit never drew. It answers its display number and
+/// name only: its frame is zero, so a reader of anything else
+/// needs a seam of its own (the bounds hook here).
 private final class FakeScreen: NSScreen {
     private let number: UInt32
 
