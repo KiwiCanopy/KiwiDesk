@@ -21,9 +21,6 @@ extension KiwiCore {
         // failing command returns before that retile and would
         // otherwise leave it raised for the next dispatch.
         commandSizing = .mayInstantSize
-        if let retired = APIReference.retirement(of: command) {
-            return .fail(retired)
-        }
         // The show/hide action redraws the bars and moves no
         // window: a hiding edge reserves only its sliver (#761).
         if let action = APIReference.barAction(of: command) {
