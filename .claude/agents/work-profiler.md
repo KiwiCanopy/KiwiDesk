@@ -65,3 +65,9 @@ you are the diagnosis: read its figures and the code behind each
 counter, and name the mechanism from them. Do not take the desk
 again; a figure the report lacks goes back to the caller as the
 next measurement to ask for.
+
+## Not yours
+
+The test run's speed is `test-profiler`'s. A counting guard you
+suggest goes to `guard-prover`. Reviewing the fix is
+`code-reviewer`'s.
