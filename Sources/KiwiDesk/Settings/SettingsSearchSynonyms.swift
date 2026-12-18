@@ -79,6 +79,12 @@ enum SettingsSearchSynonyms {
         // American, so the other spelling still finds the row.
         case .behaviour(.maximizeAnchor):
             return ["centre", "center", "anchor"]
+        // A shipped look's tile names these items for the copy
+        // they save; the census labels them by a saved look's tile.
+        case .colours(.lookChooseWallpaper):
+            return ["copy with wallpaper"]
+        case .colours(.lookUseCurrentWallpaper):
+            return ["copy with current wallpaper"]
         case .layout(.gridColumns):
             return ["columns"]
         case .layout(.gridRows):
