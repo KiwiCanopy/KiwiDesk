@@ -55,7 +55,7 @@ suite a change runs locally:
   census suites (a symbol lookup, a button style, a seam's
   `allowed` map) read files no filter names, so they carry
   `.tags(.census)` and that script lists them (#4013); the
-  toolchain takes no tag filter. The set (377 suites) took 112 s
+  toolchain takes no tag filter. The set (383 suites) took 114 s
   under the gate slot on 2026-12-18; a much longer run means it
   grew. When the lane is done and reviewed, push, open the PR and
   arm the merge. A scan the tag misses can still red only in CI:

@@ -28,13 +28,11 @@ struct ShelfStandDownSeamTests {
     func barFilesAskTheStandDown() throws {
         let core = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
-        let files = try FileManager.default.subpathsOfDirectory(
-            atPath: core.path
-        )
-        .filter { file in
-            file.hasSuffix(".swift")
-                && Self.barFiles.contains { file.hasPrefix($0) }
-        }
+        let files = try SourceScan.censusPaths(under: core)
+            .filter { file in
+                file.hasSuffix(".swift")
+                    && Self.barFiles.contains { file.hasPrefix($0) }
+            }
         #expect(files.contains("App/KiwiCore+Shelf.swift"))
         var homes: [String: Int] = [:]
         for file in files {

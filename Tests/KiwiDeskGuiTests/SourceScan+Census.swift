@@ -30,4 +30,12 @@ extension SourceScan {
         else { throw NotASourceTree(root: root) }
         return try swiftSources(under: root)
     }
+
+    /// `censusSources(under:)` as paths relative to `root`.
+    static func censusPaths(under root: URL) throws -> [String] {
+        let prefix = root.path.count + 1
+        return try censusSources(under: root).map {
+            String($0.path.dropFirst(prefix))
+        }
+    }
 }
