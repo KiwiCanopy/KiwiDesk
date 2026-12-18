@@ -7,7 +7,7 @@ import Testing
 /// Core file but the seam's calls the OS, and the debt is paid on
 /// every way out — the toggle, a stop, the next start — since a
 /// lost payment leaves the user's Mac dark with no suite red.
-@Suite("KiwiVision appearance seam (#2103)")
+@Suite("KiwiVision appearance seam (#2103)", .tags(.census))
 struct VisionAppearanceSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let core = root.appendingPathComponent(
@@ -42,7 +42,7 @@ struct VisionAppearanceSeamTests {
     @Test("only the seam calls the system appearance")
     func oneSeamHome() throws {
         var callers: Set<String> = []
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let text = Array(try SourceScan.strippedSource(at: file))
             guard
                 Self.osCalls.contains(where: {
@@ -134,7 +134,7 @@ struct VisionAppearanceSeamTests {
     @Test("only the one door writes KiwiVision on or off")
     func oneOnOffWriter() throws {
         var writers: Set<String> = []
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let text = try SourceScan.strippedSource(at: file)
             guard text.occurrences(of: "vision.active =") > 0 else {
                 continue

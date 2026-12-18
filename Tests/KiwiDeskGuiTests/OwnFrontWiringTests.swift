@@ -9,7 +9,7 @@ import Testing
 /// noted before the order-in (a deferred window has no number
 /// yet), or a hook nobody installs would go dead with every unit
 /// test green.
-@Suite("Every own front reaches Core (#1861)")
+@Suite("Every own front reaches Core (#1861)", .tags(.census))
 struct OwnFrontWiringTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let gui = root.appendingPathComponent(

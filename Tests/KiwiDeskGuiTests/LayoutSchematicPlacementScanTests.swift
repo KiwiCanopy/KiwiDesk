@@ -15,7 +15,7 @@ import Testing
 /// assertion over existing types can see a schematic written
 /// tomorrow that opens its window somewhere else. This one can,
 /// and it is the only thing that can.
-@Suite("Layout preview placement rule ownership")
+@Suite("Layout preview placement rule ownership", .tags(.census))
 struct LayoutSchematicPlacementScanTests {
     /// Every directory that draws a schematic.
     ///
@@ -68,7 +68,7 @@ struct LayoutSchematicPlacementScanTests {
         var checked = 0
         var sawPicker = false
         for file in try Self.roots.flatMap({
-            try SourceScan.swiftSources(under: $0)
+            try SourceScan.censusSources(under: $0)
         }) {
             let name = file.lastPathComponent
             let source = SourceScan.stripComments(
@@ -154,7 +154,7 @@ struct LayoutSchematicPlacementScanTests {
         // total above, which the Layouts tree alone satisfies.
         for root in Self.roots {
             #expect(
-                !(try SourceScan.swiftSources(under: root))
+                !(try SourceScan.censusSources(under: root))
                     .isEmpty,
                 Comment(
                     rawValue:
@@ -214,7 +214,7 @@ struct LayoutSchematicPlacementScanTests {
         )
         var read = 0
         var seen = 0
-        for file in try SourceScan.swiftSources(under: dir)
+        for file in try SourceScan.censusSources(under: dir)
         where
             file.deletingPathExtension().lastPathComponent
             .contains("Schematic")

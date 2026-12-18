@@ -9,7 +9,7 @@ import Testing
 /// `OwnKeyWindowRefreshTests` re-wires — it is the stream's one
 /// consumer. A sibling of `MouseButtonSeamGuardTests`' twin
 /// clause, one input over.
-@Suite("Key-window stream pin")
+@Suite("Key-window stream pin", .tags(.census))
 struct KeyWindowStreamPinTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -40,7 +40,7 @@ struct KeyWindowStreamPinTests {
             let tree = Self.root.appendingPathComponent(
                 "Tests/\(target)"
             )
-            for file in try SourceScan.swiftSources(under: tree) {
+            for file in try SourceScan.censusSources(under: tree) {
                 let source = try SourceScan.strippedSource(at: file)
                 // This file names the call as a needle.
                 if file.lastPathComponent != "KeyWindowStreamPinTests.swift",

@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 /// shows Finder, Safari and Mail as the look draws apps, and only
 /// the gallery's picture stands the pocket. The source scan runs
 /// off the main actor; the rest reads views and spends little.
-struct LookPlateDeskTests {
+@Suite(.tags(.census)) struct LookPlateDeskTests {
     /// The App Font draws a ligature, so each must be the font's
     /// own name for its app, read from the bundled map, or the
     /// picture draws the ligature's letters.
@@ -80,7 +80,7 @@ struct LookPlateDeskTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var standing: [String] = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = try SourceScan.strippedSource(at: file)
                 .filter { !$0.isWhitespace }
             let galleries = try NSRegularExpression(

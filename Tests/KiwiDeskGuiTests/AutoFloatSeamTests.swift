@@ -4,7 +4,7 @@ import Testing
 /// The escape's two doors (#2173): one writer of the live float
 /// rules, so a changed guess is always judged, and one derivation
 /// of the overlay flag, which track and every recheck take.
-@Suite("Automatic float seams (#2173)")
+@Suite("Automatic float seams (#2173)", .tags(.census))
 struct AutoFloatSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
@@ -12,7 +12,7 @@ struct AutoFloatSeamTests {
     @Test("installFloatRules is the one writer of the live float rules")
     func oneWriter() throws {
         var found: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let hits = try SourceScan.strippedSource(at: file)
                 .occurrences(of: "eventLoop.floatRules =")
             if hits > 0 { found[file.lastPathComponent] = hits }

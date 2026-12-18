@@ -12,7 +12,7 @@ import Testing
 /// needle sees a `.bindings` read only, so a reader handed a
 /// layer's rows as a `[KeyBinding]` value or binding (the Key
 /// sequences card's subtree, `NavRow`'s caption) is review's.
-@Suite("Key sequence GUI reader census (#1871)")
+@Suite("Key sequence GUI reader census (#1871)", .tags(.census))
 struct KeySequenceGuiReaderCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources")
@@ -117,7 +117,7 @@ struct KeySequenceGuiReaderCensusTests {
 
     @Test("every GUI reader of a layer's rows is classified")
     func readersAreClassified() throws {
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent("KiwiDesk")
         )
         #expect(!files.isEmpty)

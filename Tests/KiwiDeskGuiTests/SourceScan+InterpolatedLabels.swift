@@ -39,7 +39,7 @@ extension SourceScan {
             .appendingPathComponent("KiwiDesk")
         let destinations = try destinationTitleKeys()
         var frames: [Frame] = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

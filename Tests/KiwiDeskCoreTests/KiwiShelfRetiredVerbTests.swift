@@ -164,10 +164,12 @@ struct KiwiShelfRetiredVerbTests {
     }
 
     /// A retired name is never still registered: the typo guard
-    /// only fires for a key the namespace table does not hold.
+    /// only fires for a key the namespace table does not hold, and
+    /// dispatch answers the retirement before any verb (#3991).
     @Test("no retired verb is still registered")
     func retiredAreUnregistered() {
         for verb in APIReference.retired.keys {
+            #expect(!APIReference.allCommands.contains(verb), "\(verb)")
             let parts = verb.split(separator: ".", maxSplits: 1)
             guard parts.count == 2 else {
                 // A top-level verb (#1674's `set_float_nudge`).

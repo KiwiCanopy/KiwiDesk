@@ -3,7 +3,7 @@ import Testing
 
 /// What only the source can say of the Desktop key press (#3931).
 /// Off the main actor: it reads every file of Core.
-@Suite("Desktop key press seams (#3931)")
+@Suite("Desktop key press seams (#3931)", .tags(.census))
 struct DesktopKeyPressSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
@@ -32,7 +32,7 @@ struct DesktopKeyPressSeamTests {
     func onePressOneSetter() throws {
         var built: [String] = []
         var setters: [String] = []
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let source = try SourceScan.strippedSource(at: file)
             if source.contains("DesktopKeyPress()") {
                 built.append(file.lastPathComponent)

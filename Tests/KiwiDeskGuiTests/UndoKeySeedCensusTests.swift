@@ -11,7 +11,7 @@ import Testing
 /// comments and literals stripped; a call reached through a
 /// renamed reference is outside it. `luaOnly` names the calls that
 /// read only `.lua`, where the key cannot matter.
-@Suite("Undo key seed census (#3599)")
+@Suite("Undo key seed census (#3599)", .tags(.census))
 struct UndoKeySeedCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources")
@@ -34,7 +34,7 @@ struct UndoKeySeedCensusTests {
         var unnamed: [String: Int] = [:]
         var seen = 0
         for tree in ["KiwiDeskCore", "KiwiDesk"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: Self.root.appendingPathComponent(tree)
             )
             #expect(!files.isEmpty)

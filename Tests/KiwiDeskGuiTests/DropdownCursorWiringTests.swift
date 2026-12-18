@@ -13,7 +13,7 @@ import Testing
 /// Wiring no model clause can see, so it is pinned in the source;
 /// `FontFamilyPickerSeamTests` holds the font picker's scroll and
 /// search half.
-@Suite("Dropdown cursor wiring")
+@Suite("Dropdown cursor wiring", .tags(.census))
 struct DropdownCursorWiringTests {
     private static let settings = "Sources/KiwiDesk/Settings/"
     private static let common = settings + "Components/Common/"
@@ -125,7 +125,7 @@ struct DropdownCursorWiringTests {
     private static func pickerSources() throws -> [String] {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let texts = try SourceScan.swiftSources(under: root).map {
+        let texts = try SourceScan.censusSources(under: root).map {
             try SourceScan.strippedSource(at: $0)
         }
         let picker = texts.filter {

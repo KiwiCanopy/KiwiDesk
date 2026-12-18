@@ -19,7 +19,7 @@ import Testing
 /// A row that lays its label out some third way — a `Grid`, a
 /// hand-rolled `HStack` with a `Spacer` — is outside what a
 /// needle can see, and belongs to review.
-@Suite("Settings row shape")
+@Suite("Settings row shape", .tags(.census))
 struct SettingsRowShapeTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath
@@ -58,7 +58,7 @@ struct SettingsRowShapeTests {
         )
         var framing: [String] = []
         var scanned = 0
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -213,7 +213,7 @@ struct SettingsRowShapeTests {
         let root = Self.root.appendingPathComponent("Sources/KiwiDesk")
         var found: [String: Int] = [:]
         var inline: Set<String> = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

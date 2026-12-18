@@ -14,7 +14,7 @@ import Testing
 /// so a second card added to that file without it passes; and a
 /// live row written through any other door (a defaults write, a
 /// Core verb) is unseen. Both are review's (gui.md).
-@Suite("Live setting note (#3218)")
+@Suite("Live setting note (#3218)", .tags(.census))
 struct LiveSettingNoteTests {
     /// Writers with no row of their own, and why.
     private static let rowless: [String: String] = [
@@ -32,7 +32,7 @@ struct LiveSettingNoteTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var out: [String: String] = [:]
-        for url in try SourceScan.swiftSources(under: root) {
+        for url in try SourceScan.censusSources(under: root) {
             out[url.lastPathComponent] = SourceScan.stripComments(
                 try String(contentsOf: url, encoding: .utf8)
             ).filter { !$0.isWhitespace }

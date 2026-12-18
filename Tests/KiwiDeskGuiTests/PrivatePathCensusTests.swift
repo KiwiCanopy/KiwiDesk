@@ -18,7 +18,7 @@ import Testing
 /// restates which paths the run CALLS, apart from the code that
 /// decides it, so a write reclassified as a read is a red here
 /// rather than a call on the desk.
-@Suite("Every private path is self-tested (#1889)")
+@Suite("Every private path is self-tested (#1889)", .tags(.census))
 @MainActor
 struct PrivatePathCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
@@ -73,7 +73,7 @@ struct PrivatePathCensusTests {
         let tree = Self.root.appendingPathComponent("Sources")
         var out: [(URL, String)] = []
         for root in SourceScan.targetTrees(under: tree) {
-            for file in try SourceScan.swiftSources(under: root) {
+            for file in try SourceScan.censusSources(under: root) {
                 out.append((file, try SourceScan.strippedSource(at: file)))
             }
         }

@@ -7,7 +7,7 @@ import Testing
 /// `settingsPopoverChrome()` (#2503), or is ruled out here with its
 /// reason — by #2399's test, a popover whose meaning rides in fills
 /// or hues stays off glass. Off the main actor: a source walk.
-@Suite("Settings popover chrome census")
+@Suite("Settings popover chrome census", .tags(.census))
 struct SettingsPopoverChromeCensusTests {
     /// File name and the content a popover opens with → why it
     /// stays on the material. The one copy of who may.
@@ -25,7 +25,7 @@ struct SettingsPopoverChromeCensusTests {
         let tree = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var bodies: [(String, String)] = []
-        for file in try SourceScan.swiftSources(under: tree) {
+        for file in try SourceScan.censusSources(under: tree) {
             // Comments and literals blanked, so the walk below
             // never balances on a brace inside one.
             let text = Array(try SourceScan.blankedSource(at: file))
@@ -96,7 +96,7 @@ struct SettingsPopoverChromeCensusTests {
         let tree = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var homes: [String] = []
-        for file in try SourceScan.swiftSources(under: tree) {
+        for file in try SourceScan.censusSources(under: tree) {
             let source = try SourceScan.blankedSource(at: file)
             if source.contains("presentationBackground") {
                 homes.append(file.lastPathComponent)

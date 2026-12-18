@@ -7,7 +7,7 @@ import Testing
 /// The map's own decoder and the layer key's parse are the one
 /// pair of homes. Whitespace and `.init` spellings are folded; a
 /// reference passed as a function value is review's.
-@Suite("Gesture key spelling door (#3535)")
+@Suite("Gesture key spelling door (#3535)", .tags(.census))
 struct GestureKeySpellingDoorTests {
     private static let allowed: Set<String> = [
         "KiwiDeskCore/Config/GestureMap+Coding.swift",
@@ -20,7 +20,7 @@ struct GestureKeySpellingDoorTests {
             .appendingPathComponent("Sources")
         let prefix = root.path + "/"
         var homes: Set<String> = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let flat = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             ).filter { !$0.isWhitespace }

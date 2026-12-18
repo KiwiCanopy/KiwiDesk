@@ -5,7 +5,7 @@ import Testing
 @testable import KiwiDesk
 
 /// A per-app grant reads as no permission everywhere (#3930).
-@Suite("Accessibility access wiring (#3930)", .serialized)
+@Suite("Accessibility access wiring (#3930)", .serialized, .tags(.census))
 @MainActor
 struct AccessibilityAccessWiringTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
@@ -19,12 +19,8 @@ struct AccessibilityAccessWiringTests {
         for tree in SourceScan.targetTrees(
             under: Self.root.appendingPathComponent("Sources")
         ) {
-            let walker = FileManager.default.enumerator(
-                at: tree,
-                includingPropertiesForKeys: nil
-            )
-            while let url = walker?.nextObject() as? URL {
-                guard url.pathExtension == "swift",
+            for url in try SourceScan.censusSources(under: tree) {
+                guard
                     try SourceScan.strippedSource(at: url)
                         .contains("AXIsProcessTrusted")
                 else { continue }

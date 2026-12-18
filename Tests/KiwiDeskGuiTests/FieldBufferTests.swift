@@ -6,7 +6,7 @@ import Testing
 /// A field's typed buffer follows an outside change unless the user
 /// is mid-edit (#3098), so a live change under an open, focused
 /// field neither stays hidden nor is written back on blur.
-@Suite("Field buffers follow live (#3098)")
+@Suite("Field buffers follow live (#3098)", .tags(.census))
 struct FieldBufferTests {
     @Test("unfocused or untouched follows, mid-edit keeps")
     func verdict() {
@@ -31,7 +31,7 @@ struct FieldBufferTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var sites: [String] = []
-        for url in try SourceScan.swiftSources(under: root) {
+        for url in try SourceScan.censusSources(under: root) {
             let source = try SourceScan.strippedSource(at: url)
             let file = url.lastPathComponent
             for hook in Self.bufferHooks(in: source, file: file) {

@@ -9,7 +9,7 @@ import Testing
 /// Residue: the needle is the swift-format spelling
 /// `admitsStart =`; a write spelled through a key path or a
 /// helper is review's.
-@Suite("Test core start seam (#2294)")
+@Suite("Test core start seam (#2294)", .tags(.census))
 struct TestCoreStartSeamTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

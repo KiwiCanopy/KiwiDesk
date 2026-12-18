@@ -14,7 +14,7 @@ import Testing
 /// re-serializing the whole file — the Double drift the surgical
 /// path exists to avoid (profiles.md ▸ a textual edit by KEY
 /// owes the key a declarer census).
-@Suite("Config migration routing — the shelf crossing")
+@Suite("Config migration routing — the shelf crossing", .tags(.census))
 struct ConfigMigrationShelfRoutingTests {
     @Test("The bar group keys keep their declarers")
     func barGroupKeysStayScoped() throws {
@@ -50,7 +50,7 @@ struct ConfigMigrationShelfRoutingTests {
             "Commands/Reference/APIReference+Records.swift",
         ]
         var declarers: Set<String> = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

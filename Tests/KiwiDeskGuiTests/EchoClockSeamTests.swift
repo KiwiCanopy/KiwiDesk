@@ -29,7 +29,7 @@ import Testing
 /// needle's (tests.md says what its test owes, #3567), and a pin
 /// re-written equivalently (`{ 0.0 }`) reads as missing,
 /// fail-closed.
-@Suite("The echo grace runs on an injected clock")
+@Suite("The echo grace runs on an injected clock", .tags(.census))
 struct EchoClockSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let productionTrees = [
@@ -58,7 +58,7 @@ struct EchoClockSeamTests {
     func uptimeIsReadOnlyBehindASeam() throws {
         var counts: [String: Int] = [:]
         for tree in Self.productionTrees {
-            for file in try SourceScan.swiftSources(under: tree) {
+            for file in try SourceScan.censusSources(under: tree) {
                 let hits = try SourceScan.strippedSource(at: file)
                     .occurrences(of: "systemUptime")
                 if hits > 0 {
@@ -216,7 +216,7 @@ struct EchoClockSeamTests {
             "Sources/KiwiDeskCore"
         )
         var counts: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: core) {
+        for file in try SourceScan.censusSources(under: core) {
             let source = try SourceScan.strippedSource(at: file)
             // Every spelling of "now" a ledger could grow (#1021),
             // a closure seam's `Date.init` default included (#2341).
@@ -272,7 +272,7 @@ struct EchoClockSeamTests {
             "Sources/KiwiDeskCore"
         )
         var built = 0
-        for file in try SourceScan.swiftSources(under: core) {
+        for file in try SourceScan.censusSources(under: core) {
             built += try SourceScan.strippedSource(at: file)
                 .occurrences(of: "FollowFocusIntent()")
         }

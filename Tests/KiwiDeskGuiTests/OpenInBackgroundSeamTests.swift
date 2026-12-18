@@ -7,7 +7,7 @@ import Testing
 /// and behind the self-echo drop, so a raise of ours is never
 /// handed back. The call count is `LaunchFollowSeamTests`'; the
 /// hold writes' closure is here.
-@Suite("open_in_background's report door order (#3141)")
+@Suite("open_in_background's report door order (#3141)", .tags(.census))
 struct OpenInBackgroundSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 

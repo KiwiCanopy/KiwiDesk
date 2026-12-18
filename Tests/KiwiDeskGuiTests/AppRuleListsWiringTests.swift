@@ -10,7 +10,7 @@ import Testing
 /// brace-balanced body, never the whole tree, because a
 /// file-wide needle is satisfied by a neighbour
 /// (`AppRulesAddOnSelectTests`, 2026-09-22).
-@Suite("App Rules list wiring (#1608)")
+@Suite("App Rules list wiring (#1608)", .tags(.census))
 struct AppRuleListsWiringTests {
     private static func squashed(_ text: String) -> String {
         text.split(whereSeparator: \.isWhitespace).joined()
@@ -73,7 +73,7 @@ struct AppRuleListsWiringTests {
         )
         // Every file the Space row spans, so an extension beside it
         // cannot mount the editor unseen.
-        let spaceRow = try SourceScan.swiftSources(
+        let spaceRow = try SourceScan.censusSources(
             under: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent("Sources/KiwiDesk/Settings")
         )

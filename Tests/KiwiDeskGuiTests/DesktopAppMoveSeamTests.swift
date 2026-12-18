@@ -8,13 +8,13 @@ import Testing
 /// KiwiHub keeps its panel open to say why none runs (#3943,
 /// os-private-apis.md).
 @MainActor
-@Suite("Desktop move of a whole app, its callers")
+@Suite("Desktop move of a whole app, its callers", .tags(.census))
 struct DesktopAppMoveSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
 
     private func files(spelling needle: String) throws -> [String] {
-        try SourceScan.swiftSources(under: Self.core).filter {
+        try SourceScan.censusSources(under: Self.core).filter {
             try SourceScan.strippedSource(at: $0).contains(needle)
         }.map(\.lastPathComponent).sorted()
     }

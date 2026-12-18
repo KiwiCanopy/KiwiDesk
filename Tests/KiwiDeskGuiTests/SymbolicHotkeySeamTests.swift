@@ -10,7 +10,7 @@ import Testing
 /// in every suite that reaches it. Trade: the needle is the reader's
 /// name, so a call or a function value counts alike; a reader
 /// reached under another name is review's.
-@Suite("Symbolic hotkey seams (#3173)")
+@Suite("Symbolic hotkey seams (#3173)", .tags(.census))
 struct SymbolicHotkeySeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -18,7 +18,7 @@ struct SymbolicHotkeySeamTests {
     func twoSeams() throws {
         var hits: [String: Int] = [:]
         for tree in ["Sources/KiwiDesk", "Sources/KiwiDeskCore"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: Self.root.appendingPathComponent(tree)
             )
             #expect(!files.isEmpty)

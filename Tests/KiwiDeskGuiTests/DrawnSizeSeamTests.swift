@@ -9,7 +9,7 @@ import Testing
 /// size" is; the poll reads SkyLight alone. The create arm reaches
 /// `track` with live AX no fixture can drive, so the call site is
 /// pinned here; `ArrivalAdoptionTests` holds the behaviour.
-@Suite("Drawn size seam (#3828)")
+@Suite("Drawn size seam (#3828)", .tags(.census))
 struct DrawnSizeSeamTests {
     private static var core: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -114,7 +114,7 @@ struct DrawnSizeSeamTests {
         var scanned = 0
         for dir in ["AX", "Events"] {
             let root = Self.core.appendingPathComponent(dir)
-            for file in try SourceScan.swiftSources(under: root) {
+            for file in try SourceScan.censusSources(under: root) {
                 let text = try SourceScan.strippedSource(at: file)
                     .filter { !$0.isWhitespace }
                 scanned += text.isEmpty ? 0 : 1

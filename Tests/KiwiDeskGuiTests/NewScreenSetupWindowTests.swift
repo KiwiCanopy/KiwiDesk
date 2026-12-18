@@ -9,7 +9,7 @@ import Testing
 /// The New Screen Setup window's admission, model, words and wiring
 /// (#3648). The window is built and inspected, never shown.
 @MainActor
-@Suite("New Screen Setup window (#3648)", .serialized)
+@Suite("New Screen Setup window (#3648)", .serialized, .tags(.census))
 struct NewScreenSetupWindowTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -321,7 +321,7 @@ struct NewScreenSetupWindowTests {
     func askingDoors() throws {
         let core = Self.root.appendingPathComponent("Sources/KiwiDeskCore")
         var callers: [String] = []
-        for file in try SourceScan.swiftSources(under: core) {
+        for file in try SourceScan.censusSources(under: core) {
             let text = try SourceScan.strippedSource(at: file)
                 .filter { !$0.isWhitespace }
             let calls =

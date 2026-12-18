@@ -25,7 +25,7 @@ import Testing
 /// writers are single-statement upserts with no paired-step
 /// invariant. A future seam that gives them one owes this suite
 /// a needle or the maps a re-privatization.
-@Suite("Workspace map seal")
+@Suite("Workspace map seal", .tags(.census))
 struct WorkspaceMapSealTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -69,7 +69,7 @@ struct WorkspaceMapSealTests {
         let root = coreRoot
         let prefix = root.path + "/"
         var counts: [String: [String: Int]] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

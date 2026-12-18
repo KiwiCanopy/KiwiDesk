@@ -160,7 +160,9 @@ twice, was a question the user answered twice. The argument is
   ▸ `replacementsAreLive` that every replacement is dispatchable,
   ▸ `retiredAreUnregistered` that no retired name is still
   registered, ▸ `retiredCallIsAnIssue` that `init.lua` reports
-  one as its own Config Issue.
+  one as its own Config Issue. Answer a retired verb at the head
+  of `dispatchCommand`, never in a prefix arm
+  (`RetiredVerbDispatchTests` ▸ `executeNamesTheRetirement`).
 - **Reserve each edge a bar draws on through the one
   `TilingSettings.layoutBounds(from:mode:on:pocketAtRest:)`,
   listed by the one `shelfEdges(in:on:)`, unless every bar

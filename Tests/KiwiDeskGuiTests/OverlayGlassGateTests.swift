@@ -7,7 +7,10 @@ import Testing
 /// the shelf plate's rule (`ShelfPlateGlassGateTests`) for two
 /// surfaces that host glass without `GlassHosting`, which
 /// `ReduceTransparencySeamTests`' host scan cannot see.
-@Suite("Reduce transparency seam: drag markers and sticky mark")
+@Suite(
+    "Reduce transparency seam: drag markers and sticky mark",
+    .tags(.census)
+)
 struct OverlayGlassGateTests {
     private static var core: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -149,7 +152,7 @@ struct OverlayGlassGateTests {
     @Test("every glass host in Core names the gate that covers it")
     func everyGlassHostIsGated() throws {
         var found: Set<String> = []
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let text = Array(try SourceScan.strippedSource(at: file))
             guard
                 [

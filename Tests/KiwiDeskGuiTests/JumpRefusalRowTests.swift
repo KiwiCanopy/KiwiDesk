@@ -9,7 +9,7 @@ import Testing
 /// refused press reaches no pick and is spoken, and the footer and
 /// VoiceOver drop what would refuse.
 @MainActor
-@Suite("KiwiHub refusals shown in the row")
+@Suite("KiwiHub refusals shown in the row", .tags(.census))
 struct JumpRefusalRowTests {
     private func entry(
         swap: JumpSwapBlock? = nil,
@@ -94,7 +94,7 @@ struct JumpRefusalRowTests {
         // The one door that sounds without a hotkey fire answers
         // KiwiHub's in-panel refusal alone.
         var sounders = 0
-        for file in try SourceScan.swiftSources(
+        for file in try SourceScan.censusSources(
             under: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent("Sources/KiwiDesk")
         ) {
