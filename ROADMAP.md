@@ -34,7 +34,7 @@ that section is free.
 
 ## Next on my list
 
-_As of 2026-12-18_
+_As of 2026-12-19_
 
 - KiwiHub as your app switcher: hold ⌘, press ⇥ to step through your apps, let go, and you're there
 - Quit, hide or close from the list with ⌘Q, ⌘H and ⌘W, as in the macOS app switcher, but for single windows too
