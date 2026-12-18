@@ -1207,14 +1207,16 @@ Contents — one line per `##` section; a new section adds its line:
   reflection scan discovers the container; `AwayLedgerTests` ▸
   `rekeyFollows` holds the move). A prune retires all three
   records through the one `StateCoordinator.forgetGoneForGood`.
-  **A gone-for-good ender reaches a HIDDEN window too (#3988).**
-  A hidden window is in neither `windows` nor `awayWindows`, so
-  the hide records its app's pid in `hiddenDepartures`, and the
-  app's exit ends each such window through `forgetGoneForGood` in
-  the `.appTerminated` fold and retires its debts through
-  `retireAwayDebts(of:)` in `prepareAppExit`
-  (`HiddenThenQuitTests`); a new ender keyed by pid asks
-  `hiddenWindows(of:)` beside the ledger.
+  **An app's exit ends every departed window of that app, a
+  HIDDEN one included (#3988).** Read which through the one
+  `StateCoordinator.goneAtExit(of:)`, ahead of the fold, and end
+  each through the pair a prune takes: `forgetGoneForGood` in the
+  `.appTerminated` fold and `retireAwayDebts(of:)` in
+  `prepareAppExit` (`HiddenThenQuitTests` ▸
+  `quitEndsTheHiddenDeparture`, `quitEndsTheHiddenSplit`). A new
+  kind of departure that names its app's pid joins that accessor,
+  never a loop beside it; one with no pid, such as a restart's
+  `.restored` filing, is not reached by an exit (#4042).
   **A reader that takes a census absence as gone first asks
   whether the window is hosted on one of the census's
   `fullScreen` Spaces** (#2930): the census lists user Desktops

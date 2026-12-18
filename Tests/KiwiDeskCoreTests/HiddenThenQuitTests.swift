@@ -43,6 +43,7 @@ struct HiddenThenQuitTests {
         core.handle(.windowHidden(WindowID(20)))
         #expect(core.state.rememberedSpaces[WindowID(20)] == .departed(seven))
         #expect(core.state.hiddenDepartures[WindowID(20)] == quitter)
+        #expect(core.state.departedSlots[WindowID(20)] != nil)
         #expect(!core.spaceHoldsNothing(seven))
         return core
     }

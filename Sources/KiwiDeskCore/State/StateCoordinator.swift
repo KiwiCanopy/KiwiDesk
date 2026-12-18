@@ -234,14 +234,10 @@ public struct StateCoordinator: Sendable {
             endWindowRecords(pid: pid)
             forgetRecency(of: pid)
             forgetMinimized(pid: pid)
-            // The app's exit ends its away entries for good
-            // (#1146), and a head's hand-off with them (#1387).
-            for entry in awayWindows.values where entry.pid == pid {
-                forgetGoneForGood(entry.id)
-            }
-            // And its hidden windows', which no list above names
-            // (#3988).
-            for id in hiddenWindows(of: pid) {
+            // The app's exit ends its away and hidden windows for
+            // good (#1146, #3988), and a head's hand-off with them
+            // (#1387).
+            for id in goneAtExit(of: pid) {
                 forgetGoneForGood(id)
             }
 

@@ -252,9 +252,12 @@ extension StateCoordinator {
         retireDepartureRecord(of: id)
     }
 
-    /// The hidden windows of `pid`'s app, which an exit ends.
-    func hiddenWindows(of pid: pid_t) -> [WindowID] {
-        hiddenDepartures.filter { $0.value == pid }.map(\.key)
+    /// The departed windows `pid`'s exit ends for good, which no
+    /// list of its live windows names: its away entries and its
+    /// hidden windows (#1146, #3988). Read before the fold.
+    func goneAtExit(of pid: pid_t) -> [WindowID] {
+        awayWindows.values.filter { $0.pid == pid }.map(\.id)
+            + hiddenDepartures.filter { $0.value == pid }.map(\.key)
     }
 
     /// Drops a `.restored` filing whose window is gone for good
