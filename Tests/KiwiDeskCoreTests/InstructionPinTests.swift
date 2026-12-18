@@ -68,6 +68,8 @@ struct InstructionPinTests {
         #expect(try matches("a/K+D*.swift", "a/K+Drag.swift"))
         #expect(try !matches("a/*.swift", "a/b/c.swift"))
         #expect(try !matches("a/K.swift", "a/KXswift"))
+        #expect(try matches("a/b?.swift", "a/bc.swift"))
+        #expect(try !matches("a?b", "a/b"))
     }
 
     @Test("The roster and the directory agree, both ways")
