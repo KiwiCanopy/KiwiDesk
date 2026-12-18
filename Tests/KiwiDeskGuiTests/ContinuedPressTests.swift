@@ -3,10 +3,9 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The press that starts tiling must not also turn the grant page,
-/// where Continue takes Start Tiling's place (#3959); that Continue
-/// asks is `OnboardingGrantActionTests`'.
-@Suite("A press that goes on (#3959)")
+/// One press turns one page of the tour, wherever the next page's
+/// button takes the last one's place (#3959, #3963).
+@Suite("A press that goes on (#3959, #3963)")
 @MainActor
 struct ContinuedPressTests {
     private func click(
@@ -91,5 +90,80 @@ struct ContinuedPressTests {
             press.refuses($0)
         }
         #expect(answers == [true, false, true, false, false])
+    }
+
+    /// The walk a user takes: a click on each page, its second click
+    /// landing on the next page's button.
+    @Test("a double-click on Continue turns one page")
+    func oneClickOnePage() throws {
+        let model = OnboardingModel()
+        model.beginPresentation(at: .spaces)
+        model.goOn(on: try click(.leftMouseUp, count: 1, at: 1)) {
+            model.advance()
+        }
+        model.goOn(on: try click(.leftMouseUp, count: 2, at: 2)) {
+            model.advance()
+        }
+        #expect(model.step == .looks)
+        // An accessibility press reads that click again.
+        model.goOn(on: try click(.leftMouseUp, count: 2, at: 2)) {
+            model.advance()
+        }
+        #expect(model.step == .bars)
+        model.goOn(on: try returnKey(repeated: true)) { model.advance() }
+        #expect(model.step == .bars)
+        model.goOn(on: nil) { model.advance() }
+        #expect(model.step == .keys)
+    }
+
+    /// The button asks the press of its own event, and no page draws
+    /// a Continue, or takes Return, beside it.
+    @Test("every page leads on through the one button")
+    func oneButton() throws {
+        let folder = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk/Onboarding")
+        let files = try FileManager.default.contentsOfDirectory(
+            at: folder,
+            includingPropertiesForKeys: nil
+        )
+        let home = "OnboardingContinueButton.swift"
+        var mounts: [String] = []
+        for file in files where file.pathExtension == "swift" {
+            let name = file.lastPathComponent
+            let source = try SourceScan.strippedSource(at: file)
+                .filter { !$0.isWhitespace }
+            let count = { (needle: String) in
+                source.components(separatedBy: needle).count - 1
+            }
+            #expect(
+                count("\"onboarding.continue\"") == (name == home ? 1 : 0),
+                "\(name)"
+            )
+            // Open System Settings and Start Tiling stay put on the
+            // grant page, so each is a press of its own.
+            let returns = [home: 1, "OnboardingView+Grant.swift": 2]
+            #expect(
+                count(".keyboardShortcut(.defaultAction)")
+                    == returns[name, default: 0],
+                "\(name)"
+            )
+            if name == home {
+                #expect(
+                    count("model.goOn(on:NSApp.currentEvent,action)") == 1
+                )
+            } else if count("OnboardingContinueButton(") > 0 {
+                mounts.append(name)
+            }
+        }
+        #expect(
+            mounts.sorted() == [
+                "OnboardingBarsStep.swift", "OnboardingLooksStep.swift",
+                "OnboardingSwitcherStep.swift",
+                "OnboardingView+Closing.swift",
+                "OnboardingView+Gestures.swift",
+                "OnboardingView+Grant.swift", "OnboardingView+Keys.swift",
+                "OnboardingView+Spaces.swift",
+            ]
+        )
     }
 }

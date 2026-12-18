@@ -45,15 +45,11 @@ extension OnboardingView {
             .kiwiProminentButton()
             .keyboardShortcut(.defaultAction)
         } else {
-            Button(L("onboarding.continue", "Continue")) {
-                // It stands where Start Tiling stood, so the rest of
-                // that press lands here (#3959).
-                guard !continuedPress.refuses(NSApp.currentEvent)
-                else { return }
+            // It stands where Start Tiling stood, so the rest of
+            // that press lands here (#3959).
+            OnboardingContinueButton(model: model) {
                 model.continueAfterAccessibility()
             }
-            .kiwiProminentButton()
-            .keyboardShortcut(.defaultAction)
         }
     }
 

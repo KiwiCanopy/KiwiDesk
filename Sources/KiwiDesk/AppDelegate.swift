@@ -310,7 +310,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         permissions.start()
 
         let trusted = permissions.isTrusted
-        TilingConsent.seedAtLaunch(isTrusted: trusted)
+        TilingConsent.seedAtLaunch(isTrusted: trusted, hasSetup: core.hasSetup)
         offerWhatsNew(origin: origin, trusted: trusted)
         syncCoreHold()
         if coreHold == .notStarted {
@@ -321,7 +321,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
             if OnboardingDiscovery.shouldResume(
                 isTrusted: trusted
             ) {
-                showOnboarding(at: .keys)
+                showOnboarding(at: tourResumeStep)
             }
         } else {
             showOnboarding(at: .grant)

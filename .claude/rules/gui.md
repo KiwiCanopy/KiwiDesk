@@ -686,6 +686,12 @@ opening the pane and showing the steps. Reading the grant is
 `docs/design-decisions.md` ▸ Access to some apps counts as no
 access.
 
+## A tour page leads on through one button (#3963)
+
+**A first-launch tour page turns through `OnboardingContinueButton`
+alone**, whose one press record refuses the rest of a double click
+and a held Return (`ContinuedPressTests` ▸ `oneButton`).
+
 ## A window that must clear the bars derives its level
 
 The bars render at `BarPanel.level`. **A window that must not be

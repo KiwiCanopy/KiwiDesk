@@ -378,11 +378,11 @@ included. Leave the field first. No fix is planned
 ([#1871](https://github.com/KiwiCanopy/KiwiDesk/issues/1871)).
 
 The same hiding reaches a shortcut on **⌘⇥**, **⇧⌘⇥** or
-**⌘Space**: macOS answers the press there, so its own app switcher
+**⌘Space**: macOS answers the press there, so the macOS App Switcher
 or Spotlight opens instead. **⌘Space** with Spotlight's own shortcut
 switched off still works, unless the shortcut keeps a side. Held
 down, these shortcuts fire once, so a resize does not glide and a
-held **⇥** does not step on as in macOS's switcher.
+held **⇥** does not step on as in the macOS App Switcher.
 They are measured on macOS 27.3, and on 27.2 with simulated presses
 only; on another version the text beside the shortcut may be wrong.
 No fix is planned
@@ -884,7 +884,7 @@ KiwiDesk notes the key press
 ([#3913](https://github.com/KiwiCanopy/KiwiDesk/issues/3913)). It is
 still taken back where the press counts for the app KiwiDesk itself
 brings forward, which arrives just after your press, where you hold ⌘
-in the app switcher for more than half a second before you choose, or
+in the macOS App Switcher for more than half a second before you choose, or
 where you press while a window you put in the Pocket is still moving.
 
 A ⌘Tab to a window in another area or on another screen also stands

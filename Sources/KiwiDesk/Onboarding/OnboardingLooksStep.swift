@@ -77,11 +77,9 @@ struct OnboardingLooksStep: View {
             }
             .settingsActionButton()
             .disabled(!model.hasLookChanges || blocked)
-            Button(L("onboarding.continue", "Continue")) {
+            OnboardingContinueButton(model: model) {
                 model.continueAfterLooks()
             }
-            .kiwiProminentButton()
-            .keyboardShortcut(.defaultAction)
         }
     }
 

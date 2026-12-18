@@ -72,11 +72,9 @@ struct OnboardingBarsStep: View {
             }
             .settingsActionButton()
             .disabled(!bars.hasChanges || bars.blocked)
-            Button(L("onboarding.continue", "Continue")) {
+            OnboardingContinueButton(model: model) {
                 model.continueAfterBars()
             }
-            .kiwiProminentButton()
-            .keyboardShortcut(.defaultAction)
         }
     }
 

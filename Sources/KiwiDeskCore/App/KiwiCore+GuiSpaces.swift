@@ -86,8 +86,8 @@ extension KiwiCore {
     /// (including harmless code that
     /// does not touch managed vocabulary). Used to show the
     /// "you also have custom Lua" banner in the visual editor.
-    /// Always `false` when `configHasForeignCode` is `true`
-    /// (the raw editor is shown instead of the banner).
+    /// Also true for foreign code, which `hasSetup` relies on; the
+    /// editor hides the banner itself when it falls back to raw Lua.
     public var configHasCustomCode: Bool {
         guard
             let source = try? String(
@@ -96,5 +96,11 @@ extension KiwiCore {
             )
         else { return false }
         return ManagedConfig.hasCustomCode(source)
+    }
+
+    /// Whether this Mac holds a setup already, of either owner: any
+    /// Lua in `init.lua` counts (`SwitcherChordTests` ▸ `hasSetup`).
+    public var hasSetup: Bool {
+        guiConfigStore.exists || configHasCustomCode
     }
 }

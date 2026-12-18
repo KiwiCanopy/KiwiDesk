@@ -17,11 +17,9 @@ extension OnboardingView {
         ) {
             families(rows)
         } action: {
-            Button(L("onboarding.continue", "Continue")) {
+            OnboardingContinueButton(model: model) {
                 model.continueAfterKeys()
             }
-            .kiwiProminentButton()
-            .keyboardShortcut(.defaultAction)
         }
     }
 
