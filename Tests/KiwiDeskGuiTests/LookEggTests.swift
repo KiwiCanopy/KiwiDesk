@@ -27,7 +27,7 @@ struct LookEggTests {
         .sakura: CGRect(x: 1377, y: 452, width: 33, height: 33),
         .kiwiOS09: CGRect(x: 1219, y: 260, width: 91, height: 91),
         .tiler: CGRect(x: 928, y: 338, width: 145, height: 212),
-        .glass: CGRect(x: 780, y: 380, width: 320, height: 240),
+        .glass: CGRect(x: 1428, y: 657, width: 224, height: 167),
         .pill: CGRect(x: 24, y: 82, width: 414, height: 325),
         .kiwi11: CGRect(x: 0, y: 0, width: 1728, height: 470),
     ]

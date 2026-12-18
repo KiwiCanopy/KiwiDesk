@@ -69,7 +69,12 @@ struct LookPatternPen {
     /// The patterns' one unit: a hundredth of the height, so a tile
     /// and a full screen draw the same picture, less on a portrait
     /// screen, where the width bounds it.
-    var u: CGFloat { min(size.height, size.width * 0.9) / 100 }
+    var u: CGFloat { Self.unit(size) }
+
+    /// `u` on a canvas of `size`.
+    static func unit(_ size: CGSize) -> CGFloat {
+        min(size.height, size.width * 0.9) / 100
+    }
 
     /// The stroke round a sheet, pane or capsule. A tile's share of the
     /// height would draw a full screen's as a bar 15 pixels wide.
