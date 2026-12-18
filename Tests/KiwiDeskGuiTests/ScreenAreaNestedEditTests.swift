@@ -286,9 +286,21 @@ struct ScreenAreaNestedEditTests {
                 "landed: landed.split.cut(holding: cut, at: landed.position)"
             )
         )
-        #expect(!divider.contains("if dragging {"))
-        #expect(!divider.contains("dragging ? 2"))
-        #expect(!divider.contains("dragging\n"))
+        // Every `dragging` read is one of these, so no style can
+        // branch on it alone: its declaration, the lit rule, and
+        // the hover cursor a drag keeps.
+        let reads = [
+            "var dragging: Bool",
+            "dragging || drag?.joins(cut) == true",
+            "if !dragging {",
+        ]
+        let tokens = try NSRegularExpression(pattern: "\\bdragging\\b")
+            .numberOfMatches(
+                in: divider,
+                range: NSRange(divider.startIndex..., in: divider)
+            )
+        #expect(reads.allSatisfy { divider.occurrences(of: $0) == 1 })
+        #expect(tokens == reads.count, "a style branches on dragging")
         // The hint stands in for the editor while nothing is selected.
         let section = try String(
             contentsOf: root.appendingPathComponent(

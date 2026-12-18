@@ -143,9 +143,8 @@ struct LayoutSchematicPlacementScanTests {
         #expect(seen > LayoutMode.placementTabs.count)
         #expect(read >= placementTakingSchematics)
         // A scan that read nothing passes for having found no
-        // violations — the file enumerator yields an empty
-        // sequence for a missing directory rather than throwing,
-        // so a rename would retire this guard in silence. The
+        // violations — a rename throws, but files moved out of
+        // the directory would retire this guard in silence. The
         // floor is every tuned layout's schematic, and the
         // directory holds their editors and helpers besides.
         #expect(checked > LayoutMode.placementTabs.count)

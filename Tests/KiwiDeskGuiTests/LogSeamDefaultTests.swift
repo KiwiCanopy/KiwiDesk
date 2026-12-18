@@ -74,11 +74,9 @@ struct LogSeamDefaultTests {
 
     /// The canary over the collection these tests consume.
     ///
-    /// `SourceScan.swiftSources` answers `[]` for a directory that
-    /// does not exist rather than throwing, so a mistyped root — or
-    /// a narrowed file predicate, the harm `tests.md` names for
-    /// this helper family — leaves the loops above asserting
-    /// nothing at all.
+    /// A narrowed file predicate, the harm `tests.md` names for
+    /// this helper family, leaves the loops above asserting
+    /// nothing at all (a missing root throws).
     ///
     /// Two checks, and the algebra of the first is worth being
     /// careful about, because the obvious version reds a correct

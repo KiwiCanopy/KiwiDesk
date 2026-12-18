@@ -249,11 +249,21 @@ struct SpacesPanelPreviewTests {
         // …and nothing does arithmetic ON it. Any operator, not
         // just `*`: a `+ 1` or `/ 2` disagrees with the caption
         // exactly as loudly.
+        // One call, so a second one with arithmetic cannot hide
+        // behind a clean first; both neighbours, the left one past
+        // the receiver chain, so a factor on either side reds.
         let call = "overrideFieldCount(mode,for:space)"
-        if let after = header.range(of: call) {
-            let next = header[after.upperBound...].first
+        #expect(header.occurrences(of: call) == 1)
+        let at = try #require(header.range(of: call))
+        let receiver = header[..<at.lowerBound].reversed().prefix {
+            $0.isLetter || $0.isNumber || $0 == "." || $0 == "_"
+        }
+        let before = header[..<at.lowerBound]
+            .dropLast(receiver.count).last
+        let after = header[at.upperBound...].first
+        for neighbour in [before, after] {
             #expect(
-                next == nil || !"*+-/".contains(next!),
+                neighbour.map { !"*+-/".contains($0) } ?? true,
                 Comment(
                     rawValue:
                         "the header does arithmetic on the count "

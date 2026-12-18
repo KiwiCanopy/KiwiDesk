@@ -247,9 +247,8 @@ struct LayoutSchematicCountTests {
             )
         }
         // A floor would let the scan pass having looked at
-        // nothing — and a directory rename is exactly how that
-        // happens, since the file enumerator yields an empty
-        // sequence for a missing path rather than throwing.
+        // nothing — a rename throws, but a directory emptied
+        // into another reads as no schematics at all.
         // One schematic per tuned layout, with no riders: #753
         // retired the Scrolling follow pair, which was the only
         // file here drawing a second frame of a layout already

@@ -145,10 +145,10 @@ struct SheetPresentationSeamTests {
         )
 
         // Root coverage, which gui.md requires of every
-        // root-scanning guard: `SourceScan.swiftSources` answers
-        // `[]` for a missing directory rather than throwing, so a
-        // renamed root would retire half this register in silence
-        // while `files > 20` stayed satisfied by `Settings/` alone.
+        // root-scanning guard: a missing root throws, but one
+        // emptied of Swift files would retire half this register in
+        // silence while `files > 20` stayed satisfied by
+        // `Settings/` alone.
         for root in trees {
             #expect(
                 !(try SourceScan.swiftSources(under: root)).isEmpty,
