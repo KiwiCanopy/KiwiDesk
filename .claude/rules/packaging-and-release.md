@@ -1112,9 +1112,9 @@ whether GitHub takes an auto-merge a bot armed is answered only
 by a real release.
 
 **A path a rule file pins is a path the suite reads.**
-`InstructionPinTests` resolves every non-glob `paths:` entry in
-`.claude/rules/*.md`, so ignoring one makes its rename a
-CI-skipping change that reds `main` afterwards. `docs/**` looked
+`InstructionPinTests` resolves every `paths:` entry in
+`.claude/rules/*.md`, glob or literal, so ignoring one makes its
+rename a CI-skipping change that reds `main` afterwards. `docs/**` looked
 like the safest entry on the list for exactly the wrong reason —
 no test opens a docs page, but `localization.md` pins two — and it
 reached review before the guard grew a check for it.
