@@ -180,4 +180,7 @@ suite, and the numbers here are one machine's. A regression worth
 keeping out for good becomes a guard that COUNTS work (windows,
 reads, retiles), proven by `guard-prover`. The `test-profiler`
 agent runs this procedure when it is delegated; it reports and
-edits nothing.
+edits nothing. It runs on Sonnet: a report ending `Mechanism: not
+found` goes back to the same agent on Opus with that report
+attached, as [subagents.md](../../rules/subagents.md) ▸ Model
+says.

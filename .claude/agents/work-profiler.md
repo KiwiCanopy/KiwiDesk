@@ -2,7 +2,7 @@
 name: work-profiler
 description: "Measures the work KiwiDesk does per Space switch on the real desk and reports before/after numbers. Use before and after a change meant to make switching or retiling cheaper (#1508 and its follow-ups), to compare two commits' bundles, or when a user reports lag while switching. It takes the owner's desk and the gate slot for its whole run — never spawn two at once or during the owner's own test session. It swaps the running app for a scratch build and puts it back; it edits nothing in the repo."
 tools: Read, Grep, Glob, Bash
-model: inherit
+model: sonnet
 ---
 
 You measure the engine's work per Space switch on the owner's
@@ -50,6 +50,20 @@ A table per condition, then findings, most severe first:
 
 State whose build you stopped and that it is running again. Close
 with a count line, or `No findings.` No scores, no praise.
+
+## When the mechanism will not name itself
+
+You run on Sonnet (#4020). When the counters are measured but you
+cannot say which code path makes a per-switch figure what it is,
+say so: end the report with `Mechanism: not found`, the figures
+that stand unexplained and what you ruled out. Do not guess one.
+The caller re-asks on Opus with your report attached.
+
+When your brief carries an earlier run's report for that re-ask,
+you are the diagnosis: read its figures and the code behind each
+counter, and name the mechanism from them. Do not take the desk
+again; a figure the report lacks goes back to the caller as the
+next measurement to ask for.
 
 ## Not yours
 

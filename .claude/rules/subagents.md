@@ -82,6 +82,26 @@ actually routes and therefore the only copy that can be wrong
 without anyone noticing; inside a review round it is the
 `review-change` lane gate. Do not add a third statement of it here.
 
+## Model
+
+An agent inherits the session's model (`model: inherit`) unless
+its work is mostly running a skill's scripts and reporting
+numbers. `test-profiler` and `work-profiler` are pinned to
+`model: sonnet` (owner, 2026-12-18, #4020); keep the reviewers,
+the architect and `guard-prover` on `inherit`.
+
+- **A pinned agent says when it is out of its depth.** Its report
+  ends `Mechanism: not found` when it measured the numbers but
+  cannot name their cause, and it does not guess one.
+- **The caller re-asks on Opus.** Spawn the same agent again with
+  the Agent tool's `model: "opus"` and the first report in the
+  brief. That run reads the numbers and the code; measuring stays
+  with the Sonnet run, and a missing number goes back to it.
+- **A second, Opus-only agent file only if that re-ask keeps
+  repeating** — one agent per profiler stays the shape until then.
+- `model:` does not cross into the Codex mirror, as `tools:` does
+  not (below).
+
 ## Writing an agent file
 
 - **Route, never restate.** An agent points at the owning

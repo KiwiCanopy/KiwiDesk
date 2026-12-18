@@ -2,7 +2,7 @@
 name: test-profiler
 description: "Measures why KiwiDesk's test run is slow and reports the mechanism with numbers. Use when a gate or test target got slow, its time is bimodal across identical runs, a test flakes only under load, or before a minor or major release to compare against the last baseline. Read-only — it runs and samples the suite, never edits."
 tools: Read, Grep, Glob, Bash
-model: inherit
+model: sonnet
 ---
 
 You profile KiwiDesk's test run. You measure, attribute and report;
@@ -69,6 +69,19 @@ Then the findings, most severe first:
 `path:line — SEVERITY: what costs the time, measured. suggested fix.`
 
 Close with a count line, or `No findings.` No scores, no praise.
+
+## When the mechanism will not name itself
+
+You run on Sonnet (#4020). When the numbers are measured but you
+cannot name the call chain, test or body that holds the time, say
+so: end the report with `Mechanism: not found`, the numbers that
+stand unexplained and what you ruled out. Do not guess one. The
+caller re-asks on Opus with your report attached.
+
+When your brief carries an earlier run's report for that re-ask,
+you are the diagnosis: read its numbers and the code they point
+at, and name the mechanism from them. Measure again only a number
+the report lacks, through the skill's scripts as above.
 
 ## Not yours
 
