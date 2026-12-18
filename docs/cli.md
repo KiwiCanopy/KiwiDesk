@@ -1324,9 +1324,7 @@ Events: `space_change`, `layout_change`, `focus_change`,
 `lineup_change` joins them. Switching to what is already shown
 fires no `space_change` ([Events](lua-reference.md#events)).
 
-:::unreleased
 `look_change` is an event too.
-:::
 
 Give no arguments and you get every event; give arguments and
 the filter is honoured exactly. An argument that names no event
@@ -1564,7 +1562,6 @@ fires none; see
 [`lineup_change`](lua-reference.md#events) for reading every Space
 on screen.
 
-:::unreleased
 `look_change` fires when the look on screen changes: by a look or
 palette pick, a Save in Settings, a setter, a profile switch or a
 reset. It carries the `name`, `worn`, `style` and `colors` of
@@ -1580,7 +1577,6 @@ paint itself from the event alone:
 
 `style` and `colors` hold every path, shortened here. See
 [`look_change`](lua-reference.md#events) for when it stays silent.
-:::
 
 ### Running a Command per Event
 
