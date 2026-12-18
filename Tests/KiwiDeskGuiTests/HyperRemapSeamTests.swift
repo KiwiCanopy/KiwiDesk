@@ -6,7 +6,7 @@ import Testing
 /// core runs on an inert one. A sibling of `MachineTouchTests`,
 /// which is at the file ceiling: that suite holds the twins
 /// identical, which a deletion from both passes.
-@Suite("Hyper remap seam")
+@Suite("Hyper remap seam", .tags(.census))
 struct HyperRemapSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let pin =
@@ -66,7 +66,7 @@ struct HyperRemapSeamTests {
         )
         #expect(Self.count("/usr/bin/hidutil", in: remap) == 1)
         let sources = Self.root.appendingPathComponent("Sources")
-        let files = try SourceScan.swiftSources(under: sources)
+        let files = try SourceScan.censusSources(under: sources)
         #expect(files.count > 100)  // the walk saw the tree
         for file in files {
             let name = file.lastPathComponent
@@ -117,7 +117,7 @@ struct HyperRemapSeamTests {
     /// trade is that each declaration counts once.
     @Test("the remap re-check has its doors")
     func recheckDoors() throws {
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent("Sources")
         )
         #expect(files.count > 100)

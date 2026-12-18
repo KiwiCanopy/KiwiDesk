@@ -8,7 +8,7 @@ import Testing
 /// remaining synchronous caller is in the `allowed` map with its
 /// reason, pinned by exact count, so a new event-driven caller
 /// has to be ruled here rather than slip in beside them.
-@Suite("Synchronous reconcile census (#1930)")
+@Suite("Synchronous reconcile census (#1930)", .tags(.census))
 struct SyncReconcileCensusTests {
     /// A call, `self.eventLoop.reconcile(pid:` included; neither
     /// `reconcileOffMain(` nor the declaration matches.
@@ -63,7 +63,7 @@ struct SyncReconcileCensusTests {
         let prefix = root.path + "/"
         var counts: [String: Int] = [:]
         var scanned = 0
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             scanned += 1
             let source = try SourceScan.strippedSource(at: file)
             let hits = Self.calls(in: source)

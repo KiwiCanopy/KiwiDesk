@@ -5,7 +5,7 @@ import Testing
 /// #610), split from `SettingsAnchorPrimitiveTests` at the §2.1
 /// ceiling: every `.id(` in the GUI target is a counted, reasoned
 /// site, so a raw search anchor cannot grow back.
-@Suite("Settings anchor identity sites")
+@Suite("Settings anchor identity sites", .tags(.census))
 struct SettingsAnchorIdentityTests {
     /// Rooted at the whole GUI target, not `Settings/`: the
     /// modifiers are `internal` `View` extensions, so a call site
@@ -23,7 +23,7 @@ struct SettingsAnchorIdentityTests {
         excluding allowed: Set<String>
     ) throws -> [(name: String, count: Int)] {
         var hits: [(name: String, count: Int)] = []
-        for file in try SourceScan.swiftSources(under: guiDir)
+        for file in try SourceScan.censusSources(under: guiDir)
         where !allowed.contains(file.lastPathComponent) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)

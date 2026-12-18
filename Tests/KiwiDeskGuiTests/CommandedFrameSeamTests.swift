@@ -7,7 +7,7 @@ import Testing
 /// leaves the instant ledger standing. A reader spelling the two
 /// rungs itself can put them in the other order, which is how
 /// the stash's first copy read a stale corner over a move away.
-@Suite("Commanded-frame seam (#1508)")
+@Suite("Commanded-frame seam (#1508)", .tags(.census))
 struct CommandedFrameSeamTests {
     private static let core = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()

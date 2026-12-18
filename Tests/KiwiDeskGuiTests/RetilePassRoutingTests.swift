@@ -20,7 +20,7 @@ import Testing
 /// The `BatchSizingRoutingTests` shape; `RetilePass`'s doc
 /// comment and state-and-layout.md point here rather than
 /// keeping a second copy of the list.
-@Suite("Retile pass routing (#1488)")
+@Suite("Retile pass routing (#1488)", .tags(.census))
 struct RetilePassRoutingTests {
     private struct Site: Equatable {
         let applies: Int
@@ -122,7 +122,7 @@ struct RetilePassRoutingTests {
         var found: [String: Site] = [:]
         let root = sourcesRoot
         let prefix = root.path + "/"
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

@@ -8,7 +8,7 @@ import Testing
 /// #3183): built from the Built-in page's parts, round-tripping a
 /// pick through a gesture binding, and built by two views alone.
 /// Main-actor spend: one catalogue build and one tree scan.
-@Suite("Gesture action catalogue (#3183)")
+@Suite("Gesture action catalogue (#3183)", .tags(.census))
 @MainActor
 struct GestureCatalogueTests {
     private var expander: ShortcutsFamilyRows {
@@ -86,7 +86,7 @@ struct GestureCatalogueTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var builders: [String] = []
-        for url in try SourceScan.swiftSources(under: root) {
+        for url in try SourceScan.censusSources(under: root) {
             let text = try SourceScan.strippedSource(at: url)
             if text.contains("SequenceActionCatalog(expander:") {
                 builders.append(url.lastPathComponent)

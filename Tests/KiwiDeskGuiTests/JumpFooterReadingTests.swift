@@ -11,7 +11,7 @@ import Testing
 /// holds the mirror to the panel over every stale and held state
 /// the model can reach. Main-actor spend: one model and one panel,
 /// a few hundred key reads, one source walk.
-@Suite("KiwiHub footer readings (#3677)")
+@Suite("KiwiHub footer readings (#3677)", .tags(.census))
 @MainActor
 struct JumpFooterReadingTests {
     static let opener = KeyCombo.parse("option+tab")
@@ -239,14 +239,11 @@ struct JumpFooterReadingTests {
     func mountsPassBoth() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let files = try #require(
-            FileManager.default.enumerator(atPath: root.path)
-        ).compactMap { $0 as? String }.filter { $0.hasSuffix(".swift") }
         var mounts = 0
-        for file in files {
-            let source = try SourceScan.strippedSource(
-                at: root.appendingPathComponent(file)
-            ).split(whereSeparator: \.isWhitespace).joined()
+        for url in try SourceScan.censusSources(under: root) {
+            let file = url.lastPathComponent
+            let source = try SourceScan.strippedSource(at: url)
+                .split(whereSeparator: \.isWhitespace).joined()
             let calls = source.components(separatedBy: "JumpFooter(")
             for call in calls.dropFirst() {
                 mounts += 1

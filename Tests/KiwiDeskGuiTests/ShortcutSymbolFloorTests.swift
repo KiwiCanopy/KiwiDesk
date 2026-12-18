@@ -11,7 +11,7 @@ import Testing
 /// availability table sees a row the floor would draw bare. The
 /// floor is read from `Package.swift`. Main-actor spend: one builder
 /// census and one plist read.
-@Suite("Shortcut symbols exist on the deployment floor")
+@Suite("Shortcut symbols exist on the deployment floor", .tags(.census))
 @MainActor
 struct ShortcutSymbolFloorTests {
     private static let table = URL(
@@ -91,7 +91,7 @@ struct ShortcutSymbolFloorTests {
         )
         let tree = Self.root.appendingPathComponent("Sources/KiwiDesk")
         var reads = 0
-        for file in try SourceScan.swiftSources(under: tree) {
+        for file in try SourceScan.censusSources(under: tree) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

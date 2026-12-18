@@ -7,7 +7,7 @@ import Testing
 /// and a second `float_placement` would put a value it was never
 /// scoped to beside it. Split from `ConfigMigrationRoutingTests`
 /// at the file ceiling.
-@Suite("Config migration routing: float placement")
+@Suite("Config migration routing: float placement", .tags(.census))
 struct ConfigMigrationFloatPlacementRoutingTests {
     @Test("The float-nudge retirement stays scoped to one key")
     func floatPlacementKeyStaysUnique() throws {
@@ -25,7 +25,7 @@ struct ConfigMigrationFloatPlacementRoutingTests {
         ]
         var live: Set<String> = []
         var retired: Set<String> = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

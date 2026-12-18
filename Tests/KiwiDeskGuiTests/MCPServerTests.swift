@@ -7,7 +7,7 @@ import Testing
 /// `kiwidesk mcp`'s protocol half (#1685): one server answering a
 /// legacy client's `initialize` and a modern client's per-request
 /// version alike.
-@Suite("MCP server protocol")
+@Suite("MCP server protocol", .tags(.census))
 struct MCPServerTests {
     static let modern = MCPProtocol.modern[0]
 
@@ -173,7 +173,7 @@ struct MCPServerTests {
     @Test("nothing in the MCP tree prints to stdout")
     func stdoutCarriesOnlyReplies() throws {
         let root = SourceScan.repoRoot(from: #filePath)
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: root.appendingPathComponent("Sources/KiwiDesk/MCP")
         )
         #expect(!files.isEmpty, "the MCP tree moved; this scans nothing")

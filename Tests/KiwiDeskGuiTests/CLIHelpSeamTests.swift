@@ -15,7 +15,7 @@ import Testing
 /// A unit test cannot see this: both implementations would
 /// return plausible listings, and only a reader comparing them
 /// would notice. So the seam is scanned instead.
-@Suite("CLI help seam")
+@Suite("CLI help seam", .tags(.census))
 struct CLIHelpSeamTests {
     static let cliDirectory = "Sources/KiwiDesk"
 
@@ -76,7 +76,7 @@ struct CLIHelpSeamTests {
         let directory = root.appendingPathComponent(
             Self.cliDirectory
         )
-        let files = try SourceScan.swiftSources(under: directory)
+        let files = try SourceScan.censusSources(under: directory)
         #expect(
             !files.isEmpty,
             "the CLI tree moved; this guard scans nothing"

@@ -116,7 +116,7 @@ extension KeyboardActionParityTests {
         ]
         let dir = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
-        let files = try SourceScan.swiftSources(under: dir)
+        let files = try SourceScan.censusSources(under: dir)
         for wiring in wirings {
             let file = try #require(
                 files.first {
@@ -162,7 +162,7 @@ extension KeyboardActionParityTests {
     func raiseHangsOnTheOuterChain() throws {
         let dir = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
-        let files = try SourceScan.swiftSources(under: dir)
+        let files = try SourceScan.censusSources(under: dir)
         let file = try #require(
             files.first {
                 $0.lastPathComponent == "SettingsView.swift"

@@ -13,7 +13,7 @@ import Testing
 /// hand-mirror of until the pair shipped one defect three times.
 /// The obligations are profiles.md ▸ "Whose arrangement is
 /// live"; these are the clauses that hold them.
-@Suite("The live profile name has one authority (#1249)")
+@Suite("The live profile name has one authority (#1249)", .tags(.census))
 struct ProfileAuthoritySeamTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -40,7 +40,7 @@ struct ProfileAuthoritySeamTests {
         let root = coreRoot
         let prefix = root.path + "/"
         var counts: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -125,7 +125,7 @@ struct ProfileAuthoritySeamTests {
         // moved to a neighbour that changes no Spaces.
         let prefix = root.path + "/"
         var strays: [String: Int] = [:]
-        for candidate in try SourceScan.swiftSources(under: root) {
+        for candidate in try SourceScan.censusSources(under: root) {
             let text = SourceScan.stripComments(
                 try String(contentsOf: candidate, encoding: .utf8)
             )
@@ -171,7 +171,7 @@ struct ProfileAuthoritySeamTests {
         let root = coreRoot
         let prefix = root.path + "/"
         var counts: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

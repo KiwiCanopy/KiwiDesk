@@ -14,7 +14,7 @@ import Testing
 ///    own `keyPressStamp`, and `lastKeyPress()` reads that stamp.
 ///
 /// Lives in the GUI test target because `SourceScan` does.
-@Suite("Key-press stamp wiring (#3914)")
+@Suite("Key-press stamp wiring (#3914)", .tags(.census))
 struct KeyPressStampWiringTests {
     private func source(_ path: String) throws -> String {
         let url = SourceScan.repoRoot(from: #filePath)
@@ -116,7 +116,7 @@ struct KeyPressStampWiringTests {
         let core = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
         var writers: [String] = []
-        for file in try SourceScan.swiftSources(under: core) {
+        for file in try SourceScan.censusSources(under: core) {
             let text = try SourceScan.strippedSource(at: file)
             let count =
                 text.components(separatedBy: "keyPressStamp.note(")

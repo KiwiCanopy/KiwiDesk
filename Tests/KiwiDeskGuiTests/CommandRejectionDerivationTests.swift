@@ -27,7 +27,7 @@ import Testing
 /// how `animations.set_size_policy` hand-typed its two spellings
 /// unseen until review, and why the fix was to give that enum
 /// raw values so the record could name it.
-@Suite("command rejection derivation")
+@Suite("command rejection derivation", .tags(.census))
 struct CommandRejectionDerivationTests {
     static let commandTree = "Sources/KiwiDeskCore/Commands"
 
@@ -85,7 +85,7 @@ struct CommandRejectionDerivationTests {
         let directory = root.appendingPathComponent(
             Self.commandTree
         )
-        let files = try SourceScan.swiftSources(under: directory)
+        let files = try SourceScan.censusSources(under: directory)
         #expect(!files.isEmpty, "the command tree moved")
         let vocabularies = Self.vocabularies
         for file in files

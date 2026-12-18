@@ -107,7 +107,7 @@ struct KeyboardLayerScopeTests {
 /// while the panel still hands the whole set to the census, and
 /// nothing above a `body` can see which array a call took — the
 /// Monitors lesson, keyed on the use sites.
-@Suite("Keyboard preview layer wires")
+@Suite("Keyboard preview layer wires", .tags(.census))
 struct KeyboardLayerWiringTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -216,7 +216,7 @@ struct KeyboardLayerWiringTests {
         let root = Self.root
             .appendingPathComponent("Sources/KiwiDesk")
         var homes: [String] = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

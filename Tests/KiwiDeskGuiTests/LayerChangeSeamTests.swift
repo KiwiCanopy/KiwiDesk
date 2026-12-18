@@ -10,7 +10,7 @@ import Testing
 /// writer, and the GUI reads the event off the bus rather than
 /// taking a hook of its own — a second hook is the second seam
 /// for one fact this shape retired.
-@Suite("layer_change seams")
+@Suite("layer_change seams", .tags(.census))
 struct LayerChangeSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -32,7 +32,7 @@ struct LayerChangeSeamTests {
         under directory: String
     ) throws -> Int {
         var count = 0
-        for file in try SourceScan.swiftSources(
+        for file in try SourceScan.censusSources(
             under: Self.root.appendingPathComponent(directory)
         ) {
             count += SourceScan.stripComments(

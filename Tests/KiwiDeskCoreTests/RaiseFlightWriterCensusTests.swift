@@ -9,7 +9,7 @@ import Testing
 /// switched to as the one left. Every construction and every
 /// whole-record assignment in Core lives in the preflight file;
 /// a raise path only restamps (`raised`) or rekeys (`rekey`).
-@Suite("Raise flight has one writer")
+@Suite("Raise flight has one writer", .tags(.census))
 struct RaiseFlightWriterCensusTests {
     private static let home =
         "Commands/KiwiCore+FocusedCommandGuard.swift"
@@ -21,18 +21,10 @@ struct RaiseFlightWriterCensusTests {
 
     @Test("only the preflight file builds or assigns a flight")
     func oneWriterFile() throws {
-        let core = scriptFixtureRepoRoot()
-            .appendingPathComponent("Sources/KiwiDeskCore")
-        let files = try #require(
-            FileManager.default.enumerator(atPath: core.path)
-        )
+        let files = try CensusScan.sources(under: "Sources/KiwiDeskCore")
         var writers: [String: Int] = [:]
-        for case let path as String in files
-        where path.hasSuffix(".swift") {
-            let text = try String(
-                contentsOf: core.appendingPathComponent(path),
-                encoding: .utf8
-            )
+        for (path, url) in files {
+            let text = try String(contentsOf: url, encoding: .utf8)
             let hits = text.split(separator: "\n").filter { line in
                 let code =
                     line.split(
@@ -56,18 +48,10 @@ struct RaiseFlightWriterCensusTests {
     /// one left, the #1812 failure.
     @Test("only hover focus calls hover's flight recorder")
     func hoverRecorderHasOneCaller() throws {
-        let core = scriptFixtureRepoRoot()
-            .appendingPathComponent("Sources/KiwiDeskCore")
-        let files = try #require(
-            FileManager.default.enumerator(atPath: core.path)
-        )
+        let files = try CensusScan.sources(under: "Sources/KiwiDeskCore")
         var callers: [String: Int] = [:]
-        for case let path as String in files
-        where path.hasSuffix(".swift") {
-            let text = try String(
-                contentsOf: core.appendingPathComponent(path),
-                encoding: .utf8
-            )
+        for (path, url) in files {
+            let text = try String(contentsOf: url, encoding: .utf8)
             let hits =
                 text.components(
                     separatedBy: "hoverRecordingFlight("
@@ -87,18 +71,10 @@ struct RaiseFlightWriterCensusTests {
     /// alone, the one door the verb takes (#2492).
     @Test("only focus_window's arm calls its flight recorder")
     func focusWindowRecorderHasOneCaller() throws {
-        let core = scriptFixtureRepoRoot()
-            .appendingPathComponent("Sources/KiwiDeskCore")
-        let files = try #require(
-            FileManager.default.enumerator(atPath: core.path)
-        )
+        let files = try CensusScan.sources(under: "Sources/KiwiDeskCore")
         var callers: [String: Int] = [:]
-        for case let path as String in files
-        where path.hasSuffix(".swift") {
-            let text = try String(
-                contentsOf: core.appendingPathComponent(path),
-                encoding: .utf8
-            )
+        for (path, url) in files {
+            let text = try String(contentsOf: url, encoding: .utf8)
             let hits =
                 text.components(
                     separatedBy: "focusWindowRecordingFlight("

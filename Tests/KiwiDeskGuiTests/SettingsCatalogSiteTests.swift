@@ -10,7 +10,7 @@ import Testing
 /// primitive is FED a catalog declaration) is
 /// `SettingsCatalogArgumentTests`; structural invariants over the
 /// enumeration itself are `SettingsCatalogTests`.
-@Suite("Settings catalog render sites")
+@Suite("Settings catalog render sites", .tags(.census))
 struct SettingsCatalogSiteTests {
     private var settingsDir: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -38,7 +38,7 @@ struct SettingsCatalogSiteTests {
     @Test("every catalog declaration is referenced by a view")
     func catalogDeclarationsAreReferenced() throws {
         var rendered = ""
-        for file in try SourceScan.swiftSources(under: settingsDir)
+        for file in try SourceScan.censusSources(under: settingsDir)
         where !SourceScan.isCatalogFile(file.lastPathComponent)
             && !registryOnly.contains(file.lastPathComponent)
         {
@@ -90,7 +90,7 @@ struct SettingsCatalogSiteTests {
         // protocol legitimately declares `var control:
         // SettingsControl { get }`, which is a requirement, not a
         // catalog control.
-        for file in try SourceScan.swiftSources(under: settingsDir)
+        for file in try SourceScan.censusSources(under: settingsDir)
         where SourceScan.isDeclarationFile(
             file.lastPathComponent
         ) {
@@ -122,7 +122,7 @@ struct SettingsCatalogSiteTests {
     func declarationStructsAreReachable() throws {
         var declarations: [String] = []
         var corpus = ""
-        for file in try SourceScan.swiftSources(under: settingsDir)
+        for file in try SourceScan.censusSources(under: settingsDir)
         where SourceScan.isDeclarationFile(
             file.lastPathComponent
         ) {

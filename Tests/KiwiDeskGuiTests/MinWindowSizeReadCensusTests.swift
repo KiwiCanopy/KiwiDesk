@@ -8,7 +8,7 @@ import Testing
 /// stored-value read (`.minWindowSizes`, or a Space's own
 /// `.minWindowSizeOverride`, #2422) outside its `allowed` map reds
 /// until it routes or is given its reason here.
-@Suite("minimum window size read census (#2237)")
+@Suite("minimum window size read census (#2237)", .tags(.census))
 struct MinWindowSizeReadCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -95,7 +95,7 @@ struct MinWindowSizeReadCensusTests {
     private func sources() throws -> [URL] {
         let files = try ["Sources/KiwiDeskCore", "Sources/KiwiDesk"]
             .flatMap {
-                try SourceScan.swiftSources(
+                try SourceScan.censusSources(
                     under: Self.root.appendingPathComponent($0)
                 )
             }

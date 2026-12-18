@@ -10,7 +10,7 @@ import Testing
 /// chip turns KiwiVision off, which the footer, the chip's hint and
 /// the line's spoken title say — and New Lens… last, which no ⌘
 /// digit reaches.
-@Suite("View picker KiwiVision line")
+@Suite("View picker KiwiVision line", .tags(.census))
 @MainActor
 struct ViewPickVisionLineTests {
     private typealias Item = ViewPickList.Item
@@ -108,7 +108,7 @@ struct ViewPickVisionLineTests {
         let jump = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Jump")
         var calls = 0
-        for file in try SourceScan.swiftSources(under: jump) {
+        for file in try SourceScan.censusSources(under: jump) {
             calls += try SourceScan.blankedSource(at: file)
                 .split(whereSeparator: \.isWhitespace).joined()
                 .occurrences(of: "onApplyView(")

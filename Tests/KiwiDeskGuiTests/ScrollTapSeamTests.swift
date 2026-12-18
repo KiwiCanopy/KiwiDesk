@@ -28,7 +28,7 @@ import Testing
 /// inside the closure `start` hands its `Thread` — not what thread
 /// `CFRunLoopRun` then serves; and the pin clause reads the twins'
 /// text, not that `makeTestCore` reaches the line.
-@Suite("The event taps stay three, narrow and off-main")
+@Suite("The event taps stay three, narrow and off-main", .tags(.census))
 struct ScrollTapSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let productionTrees = [

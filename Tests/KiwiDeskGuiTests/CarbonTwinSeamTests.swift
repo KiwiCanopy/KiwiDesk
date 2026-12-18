@@ -7,7 +7,7 @@ import Testing
 /// once carried a check of their own, and the two drifted. Scans
 /// both Sources trees, comments stripped, so a spelling in prose
 /// counts nothing; a call split as `.isPressed (by:` would pass.
-@Suite("Carbon twin seam")
+@Suite("Carbon twin seam", .tags(.census))
 struct CarbonTwinSeamTests {
     /// Every `isCarbonTwin(` call site, by file, and how many.
     private static let twinCallers = [
@@ -21,14 +21,11 @@ struct CarbonTwinSeamTests {
     private func counts(of needle: String) throws -> [String: Int] {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources")
-        let walker = FileManager.default.enumerator(
-            at: root,
-            includingPropertiesForKeys: nil
-        )
         var scanned = 0
         var found: [String: Int] = [:]
-        while let url = walker?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        for url in try SourceScan.censusSources(
+            under: root
+        ) {
             scanned += 1
             let text = SourceScan.stripComments(
                 try String(contentsOf: url, encoding: .utf8)

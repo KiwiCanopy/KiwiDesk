@@ -50,7 +50,11 @@ import Testing
 /// and no guard, is the accepted trade — `makeTestCore` cannot
 /// hold a process-global static without clobbering the suites
 /// that fake it.
-@Suite("Catalogued commands reach dispatch (#1009)", .serialized)
+@Suite(
+    "Catalogued commands reach dispatch (#1009)",
+    .serialized,
+    .tags(.census)
+)
 @MainActor
 struct CommandDispatchReachTests {
     /// The dispatcher's "no arm" refusals, by spelling.
@@ -287,21 +291,12 @@ struct CommandDispatchReachTests {
     private nonisolated static func unknownLiterals() async throws
         -> Set<String>
     {
-        let root = try repoRoot().appendingPathComponent(
-            "Sources/KiwiDeskCore"
+        let swift = try CensusScan.sources(under: "Sources/KiwiDeskCore")
+            .map(\.url)
+        let regex = try NSRegularExpression(
+            pattern: #""(unknown [a-z ]+: )"#
         )
-        guard
-            let files = FileManager.default.enumerator(
-                at: root,
-                includingPropertiesForKeys: nil
-            ),
-            let regex = try? NSRegularExpression(
-                pattern: #""(unknown [a-z ]+: )"#
-            )
-        else { return [] }
         var found: Set<String> = []
-        let swift = files.allObjects.compactMap { $0 as? URL }
-            .filter { $0.pathExtension == "swift" }
         for file in swift {
             let text = try String(contentsOf: file, encoding: .utf8)
             let whole = NSRange(text.startIndex..., in: text)

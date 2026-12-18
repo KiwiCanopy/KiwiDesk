@@ -9,7 +9,7 @@ import Testing
 /// so a new channel reds until it is twinned or ruled sticky-only.
 /// A source scan, because a missed channel strands a mark only on a
 /// live panel — the settle passes missed it once.
-@Suite("Mark family parity (#2235)")
+@Suite("Mark family parity (#2235)", .tags(.census))
 struct MarkFamilyParityTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
@@ -32,7 +32,7 @@ struct MarkFamilyParityTests {
             pattern: "\\b\(family)\\.([A-Za-z]+)"
         )
         var found: [String: [String: Int]] = [:]
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let text = try SourceScan.strippedSource(at: file)
             let range = NSRange(text.startIndex..., in: text)
             for match in pattern.matches(in: text, range: range) {
@@ -50,7 +50,7 @@ struct MarkFamilyParityTests {
     /// Files under Core spelling `needle`, with their counts.
     private func sites(of needle: String) throws -> [String: Int] {
         var found: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let text = try SourceScan.strippedSource(at: file)
             let count = text.occurrences(of: needle)
             if count > 0 { found[file.lastPathComponent] = count }
