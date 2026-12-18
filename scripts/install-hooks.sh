@@ -1,8 +1,8 @@
 #!/bin/bash
-# Installs KiwiDesk git hooks (symlinks into the clone's hooks folder).
-# Runs from the main checkout or any of its worktrees: worktrees share
-# one hooks folder, and the link points into the main checkout, which
-# outlives every worktree (#4034).
+# Installs KiwiDesk git hooks (symlinks into the folder git runs hooks
+# from). Runs from the main checkout or any of its worktrees: worktrees
+# share one hooks folder, and the link points into the main checkout,
+# which outlives every worktree (#4034).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -13,13 +13,24 @@ then
     exit 1
 fi
 
-COMMON="$(cd "$ROOT" && cd "$(git rev-parse --git-common-dir)" && pwd)"
-HOOKS_DIR="$COMMON/hooks"
+# --git-path follows core.hooksPath and may answer relative to ROOT.
+HOOKS_DIR="$(cd "$ROOT" && git rev-parse --git-path hooks)"
+case "$HOOKS_DIR" in
+    /*) ;;
+    *) HOOKS_DIR="$ROOT/$HOOKS_DIR" ;;
+esac
 MAIN="$(git -C "$ROOT" worktree list --porcelain \
     | sed -n '1s/^worktree //p')"
+HOOK="$MAIN/scripts/pre-commit"
+
+# A bare main entry has no scripts/; a dangling link is a hook git
+# skips without a word.
+if [ ! -f "$HOOK" ]; then
+    echo "ERROR: no $HOOK to link (is the main checkout bare?)"
+    exit 1
+fi
 
 mkdir -p "$HOOKS_DIR"
-ln -sf "$MAIN/scripts/pre-commit" "$HOOKS_DIR/pre-commit"
-chmod +x "$ROOT/scripts/pre-commit" "$ROOT/scripts/lint.sh" \
-    "$ROOT/scripts/check-doc-anchors"
-echo "Installed pre-commit hook -> $MAIN/scripts/pre-commit"
+ln -sf "$HOOK" "$HOOKS_DIR/pre-commit"
+chmod +x "$HOOK" "$ROOT/scripts/lint.sh" "$ROOT/scripts/check-doc-anchors"
+echo "Installed pre-commit hook -> $HOOK"

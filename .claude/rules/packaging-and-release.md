@@ -814,6 +814,14 @@ intended one with `KIWIDESK_ALLOW_MAIN_COMMIT=1`, which names the
 rule you are skipping instead of `--no-verify` taking the lint
 and locale checks with it.
 
+**A script finds git's own files by asking git** (`rev-parse
+--git-common-dir`, `--git-dir`, `--git-path`), never through
+`$ROOT/.git`: in a worktree `.git` is a file, and most work here
+runs in one (#4034). The hook links into the main checkout, so a
+commit in any worktree runs the main checkout's `scripts/pre-commit`
+whatever its branch, and that hook's helpers come from the
+committing worktree (`ExecTestsInstallHooks`).
+
 ## CI
 
 `.github/workflows/ci.yml` builds, lints, and tests on pushes to

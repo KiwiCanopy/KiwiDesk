@@ -29,6 +29,20 @@ struct ExecTestsInstallHooks {
         #expect(run.status == 0, "\(run.stdout)\(run.stderr)")
         #expect(try fixture.hookTarget() == fixture.mainPreCommit)
     }
+
+    @Test("a commit in the worktree runs the installed hook")
+    func worktreeCommitRunsHook() throws {
+        let fixture = try HooksFixture()
+        defer { fixture.remove() }
+        let run = try fixture.install(from: fixture.worktree)
+        #expect(run.status == 0, "\(run.stdout)\(run.stderr)")
+        let commit = try fixture.commit(in: fixture.worktree)
+        #expect(commit.status == 0, "\(commit.stderr)")
+        #expect(
+            FileManager.default.fileExists(atPath: fixture.marker.path),
+            "git never ran the hook"
+        )
+    }
 }
 
 /// A repository holding a copy of `install-hooks.sh` and stub
@@ -37,6 +51,7 @@ private struct HooksFixture {
     let root: URL
     var repo: URL { root.appendingPathComponent("repo") }
     var worktree: URL { root.appendingPathComponent("wt") }
+    var marker: URL { root.appendingPathComponent("fired") }
     var mainPreCommit: String {
         repo.appendingPathComponent("scripts/pre-commit").path
     }
@@ -57,7 +72,12 @@ private struct HooksFixture {
                 .appendingPathComponent("scripts/install-hooks.sh"),
             to: scripts.appendingPathComponent("install-hooks.sh")
         )
-        for name in ["pre-commit", "lint.sh", "check-doc-anchors"] {
+        try "#!/bin/sh\ntouch '\(marker.path)'\n".write(
+            to: scripts.appendingPathComponent("pre-commit"),
+            atomically: true,
+            encoding: .utf8
+        )
+        for name in ["lint.sh", "check-doc-anchors"] {
             try "#!/bin/sh\n".write(
                 to: scripts.appendingPathComponent(name),
                 atomically: true,
@@ -75,6 +95,29 @@ private struct HooksFixture {
 
     func remove() { try? FileManager.default.removeItem(at: root) }
 
+    /// The runner's environment without anything that points git at
+    /// another repository or a developer's config.
+    var environment: [String: String] {
+        var env = ProcessInfo.processInfo.environment.filter {
+            !$0.key.hasPrefix("GIT_")
+        }
+        env["GIT_CONFIG_GLOBAL"] = "/dev/null"
+        env["GIT_CONFIG_NOSYSTEM"] = "1"
+        return env
+    }
+
+    func commit(in checkout: URL) throws -> ScriptRun {
+        try spawn(
+            "/usr/bin/git",
+            [
+                "-c", "user.name=t", "-c", "user.email=t@t",
+                "commit", "-q", "--allow-empty", "-m", "y",
+            ],
+            environment: environment,
+            currentDirectory: checkout
+        )
+    }
+
     func install(from checkout: URL) throws -> ScriptRun {
         try spawn(
             "/bin/bash",
@@ -83,6 +126,7 @@ private struct HooksFixture {
                     "scripts/install-hooks.sh"
                 ).path
             ],
+            environment: environment,
             currentDirectory: checkout
         )
     }
@@ -103,6 +147,7 @@ private struct HooksFixture {
         let run = try spawn(
             "/usr/bin/git",
             arguments,
+            environment: environment,
             currentDirectory: repo
         )
         #expect(run.status == 0, "git \(arguments): \(run.stderr)")
