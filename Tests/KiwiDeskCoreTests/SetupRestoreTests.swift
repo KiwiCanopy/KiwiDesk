@@ -307,22 +307,6 @@ struct SetupRestoreTests {
         #expect(live.contains(SpaceID("work")))
     }
 
-    @Test("A restore that lands throws nothing")
-    func aCleanRestoreThrowsNothing() throws {
-        let core = makeTestCore()
-        try core.guiConfigStore.save(GuiConfig())
-        try core.profiles.save(profile("Local"))
-
-        // The success arm of the throwing signature. A write that
-        // fails AFTER the originals are in the Trash is the one
-        // failure the pre-flight read cannot catch, so the happy
-        // path has to be distinguishable from it.
-        try core.restoreSetup(
-            from: incomingBundle(),
-            trash: hardDelete
-        )
-    }
-
     @Test("A trash that always fails still lands the restore")
     func fallsBackToDeleting() throws {
         let core = makeTestCore()

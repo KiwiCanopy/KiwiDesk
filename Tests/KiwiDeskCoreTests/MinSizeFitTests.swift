@@ -129,18 +129,23 @@ struct MinSizeFitTests {
         #expect(narrowed.across == 7)
     }
 
-    @Test(
-        "the door counts on the seed's main screen, not the first",
-        .enabled(if: NSScreen.screens.count > 1, "needs two screens")
-    )
+    /// Two screens through the list seam, main the SECOND: a door
+    /// counting on `.first` sees the 1000-wide one and reds.
+    @Test("the door counts on the seed's main screen, not the first")
     func doorTakesTheMainScreen() throws {
         let core = makeTestCore()
-        let screens = NSScreen.screens
-        let second = try #require(screens[1].kiwiDisplayID)
-        PositionalDisplays.mainIDOverride = { second }
-        defer { PositionalDisplays.mainIDOverride = nil }
+        let first = FakeScreen(number: 900_001)
+        let second = FakeScreen(number: 900_002)
+        let savedList = ScreenList.override
+        let savedMain = PositionalDisplays.mainIDOverride
+        defer {
+            ScreenList.override = savedList
+            PositionalDisplays.mainIDOverride = savedMain
+        }
+        ScreenList.override = { [first, second] }
+        PositionalDisplays.mainIDOverride = { DisplayID(900_002) }
         core.tiler.visibleBounds = { screen in
-            screen.kiwiDisplayID == second
+            screen.kiwiDisplayID == DisplayID(900_002)
                 ? CGRect(x: 0, y: 0, width: 3110, height: 1270)
                 : CGRect(x: 0, y: 0, width: 1000, height: 1000)
         }
@@ -153,4 +158,22 @@ struct MinSizeFitTests {
         )
         #expect(fit.across == 10)
     }
+}
+
+/// A screen AppKit never drew. It answers its display number and
+/// name only: its frame is zero, so a reader of anything else
+/// needs a seam of its own (the bounds hook here).
+private final class FakeScreen: NSScreen {
+    private let number: UInt32
+
+    init(number: UInt32) {
+        self.number = number
+        super.init()
+    }
+
+    override var deviceDescription: [NSDeviceDescriptionKey: Any] {
+        [NSDeviceDescriptionKey("NSScreenNumber"): NSNumber(value: number)]
+    }
+
+    override var localizedName: String { "Fake \(number)" }
 }
