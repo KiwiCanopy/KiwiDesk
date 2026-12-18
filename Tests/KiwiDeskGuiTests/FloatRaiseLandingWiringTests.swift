@@ -8,7 +8,7 @@ import Testing
 /// ring (#2284). Deleting either call leaves the ring under a
 /// float the raise slotted beneath the frontmost window, with
 /// every behaviour test green.
-@Suite("Float raise landing wiring (#2284)")
+@Suite("Float raise landing wiring (#2284)", .tags(.census))
 struct FloatRaiseLandingWiringTests {
     @Test("The float raise lands through landFloatRaise")
     func raiseTakesTheLanding() throws {
@@ -109,7 +109,7 @@ struct FloatRaiseLandingWiringTests {
                 "KiwiCore+FocusRaise.swift": 2,
             ],
         ]
-        let sources = try SourceScan.swiftSources(under: core)
+        let sources = try SourceScan.censusSources(under: core)
         for (payer, homes) in allowed {
             var found: [String: Int] = [:]
             for url in sources {

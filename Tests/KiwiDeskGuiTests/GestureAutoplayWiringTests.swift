@@ -8,7 +8,7 @@ import Testing
 /// not a schematic"): the picture's state is written on hover
 /// alone, nothing in the part animates or starts on its own, and
 /// the retired play's names stay out.
-@Suite("Gesture autoplay stays retired (#3281)")
+@Suite("Gesture autoplay stays retired (#3281)", .tags(.census))
 struct GestureAutoplayWiringTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDesk")
@@ -58,7 +58,7 @@ struct GestureAutoplayWiringTests {
         let dir = Self.root.appendingPathComponent(
             "Settings/Components/Gestures"
         )
-        let files = try SourceScan.swiftSources(under: dir)
+        let files = try SourceScan.censusSources(under: dir)
         #expect(files.count > 10)
         for url in files {
             let source = try Self.squashed(url)
@@ -89,12 +89,12 @@ struct GestureAutoplayWiringTests {
     /// the retired play's plumbing back.
     @Test("nothing arms a play")
     func noArming() throws {
-        let gestures = try SourceScan.swiftSources(
+        let gestures = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent(
                 "Settings/Components/Gestures"
             )
         )
-        let page = try SourceScan.swiftSources(
+        let page = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent("Settings/Sections")
         ).filter { $0.lastPathComponent.hasPrefix("ShortcutsSection") }
         #expect(gestures.count > 10)

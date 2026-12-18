@@ -10,7 +10,7 @@ import Testing
 /// panel's model, the view reads its glass from that model, and the
 /// app hands the one settings hook to KiwiHub through its fan-out.
 /// The panel is built for real; only the close test orders it in.
-@Suite("KiwiHub live settings (#2604)")
+@Suite("KiwiHub live settings (#2604)", .tags(.census))
 @MainActor
 struct JumpPanelLiveSettingsTests {
     private func shown() -> (JumpPanelController, KiwiCore) {
@@ -84,7 +84,7 @@ struct JumpPanelLiveSettingsTests {
         )
         var sites: [String] = []
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: root.appendingPathComponent(tree)
             )
             #expect(!files.isEmpty)

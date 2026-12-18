@@ -7,7 +7,7 @@ import Testing
 /// answer from `Package.swift`'s own `path:` declarations — the
 /// one authority on which directories are targets — rather than
 /// pinning a count (rule-authoring.md: derive the number).
-@Suite("Target trees match Package.swift")
+@Suite("Target trees match Package.swift", .tags(.census))
 struct TargetTreeParityTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 

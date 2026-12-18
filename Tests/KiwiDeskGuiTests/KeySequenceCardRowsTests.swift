@@ -9,7 +9,7 @@ import Testing
 /// amendment): one container per key, told apart by its face; App…
 /// writes the Apps section's binding; a branch carries a symbol the
 /// hint panel draws, `folder` by default.
-@Suite("Key sequence card rows (#3162)")
+@Suite("Key sequence card rows (#3162)", .tags(.census))
 @MainActor
 struct KeySequenceCardRowsTests {
     private static let dir =
@@ -151,7 +151,7 @@ struct KeySequenceCardRowsTests {
         #expect(popovers.contains("model.shortcutGroupsInUse()"))
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(Self.dir)
-        for url in try SourceScan.swiftSources(under: root) {
+        for url in try SourceScan.censusSources(under: root) {
             let text = try SourceScan.strippedSource(at: url)
             #expect(
                 !text.contains("IconPicker("),

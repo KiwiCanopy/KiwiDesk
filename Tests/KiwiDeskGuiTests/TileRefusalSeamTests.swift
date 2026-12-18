@@ -10,7 +10,7 @@ import Testing
 /// and every behaviour suite hands the verdict in, so none sees a
 /// reader going round the door. Scanned here because `SourceScan`
 /// lives in the GUI test target (AGENTS.md §1).
-@Suite("Tile refusal seam (#1810)")
+@Suite("Tile refusal seam (#1810)", .tags(.census))
 struct TileRefusalSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -18,7 +18,7 @@ struct TileRefusalSeamTests {
     private static func coreSources() throws -> [String: String] {
         let base = root.appendingPathComponent("Sources/KiwiDeskCore")
         var found: [String: String] = [:]
-        for file in try SourceScan.swiftSources(under: base) {
+        for file in try SourceScan.censusSources(under: base) {
             let key = String(
                 file.path.dropFirst(base.path.count + 1)
             )

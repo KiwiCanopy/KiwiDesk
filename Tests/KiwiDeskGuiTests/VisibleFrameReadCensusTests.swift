@@ -7,7 +7,7 @@ import Testing
 /// `axVisibleFrame(of:)`, which correct it. A member read of
 /// `.visibleFrame` outside `allowed` reds until it is routed or
 /// given its reason here.
-@Suite("visibleFrame read census (#1386)")
+@Suite("visibleFrame read census (#1386)", .tags(.census))
 struct VisibleFrameReadCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -40,7 +40,7 @@ struct VisibleFrameReadCensusTests {
     }
 
     private func coreSources() throws -> [URL] {
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent(
                 "Sources/KiwiDeskCore"
             )

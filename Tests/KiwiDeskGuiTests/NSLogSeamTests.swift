@@ -9,7 +9,7 @@ import Testing
 /// `Sources/` with comments stripped; a string literal spelling
 /// the name reds too, the safe side. The needle is the bare
 /// identifier, so `NSLogv` and a spaced `NSLog (` red too.
-@Suite("No NSLog in the sources (#2835)")
+@Suite("No NSLog in the sources (#2835)", .tags(.census))
 struct NSLogSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 

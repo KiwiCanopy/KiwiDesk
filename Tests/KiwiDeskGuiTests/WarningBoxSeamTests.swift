@@ -8,7 +8,7 @@ import Testing
 /// fill clause keys on the token, so a warning on another fill passes
 /// it; the site clause fails apart, on a site that leaves the box.
 /// Scans source only, off the main actor.
-@Suite("Warning box seam")
+@Suite("Warning box seam", .tags(.census))
 struct WarningBoxSeamTests {
     @Test("only the box fills the warning surface")
     func oneFill() throws {

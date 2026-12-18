@@ -7,7 +7,7 @@ import Testing
 /// version Home Manager switched to wait as they do after a Sparkle
 /// install, read from the bundle's own feed.
 @MainActor
-@Suite("Managed copy's What's new (#2911)")
+@Suite("Managed copy's What's new (#2911)", .tags(.census))
 struct ManagedUpdaterTests {
     private static func updater(
         current: String,

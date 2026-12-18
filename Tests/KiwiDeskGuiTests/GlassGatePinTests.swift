@@ -9,7 +9,7 @@ import Testing
 /// extension, which could write it unqualified. Trade: the
 /// qualified spelling is the needle, so a write through a
 /// `LiquidGlassGate.self` alias is unseen. Off-main.
-@Suite("Glass gate pins")
+@Suite("Glass gate pins", .tags(.census))
 struct GlassGatePinTests {
     private static let tests = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Tests")
@@ -21,7 +21,7 @@ struct GlassGatePinTests {
             + #"(\{[^}]*\}|[^\s;)}]+)"#
         let regex = try NSRegularExpression(pattern: pattern)
         var seen = 0
-        for file in try SourceScan.swiftSources(under: Self.tests) {
+        for file in try SourceScan.censusSources(under: Self.tests) {
             let source = try SourceScan.strippedSource(at: file)
             let range = NSRange(source.startIndex..., in: source)
             for match in regex.matches(in: source, range: range) {
@@ -49,7 +49,7 @@ struct GlassGatePinTests {
         let regex = try NSRegularExpression(
             pattern: #"extension\s+(KiwiDeskCore\s*\.\s*)?LiquidGlassGate\b"#
         )
-        for file in try SourceScan.swiftSources(under: Self.tests) {
+        for file in try SourceScan.censusSources(under: Self.tests) {
             let source = try SourceScan.strippedSource(at: file)
             let range = NSRange(source.startIndex..., in: source)
             #expect(

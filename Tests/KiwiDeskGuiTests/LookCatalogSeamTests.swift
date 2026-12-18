@@ -8,14 +8,14 @@ import Testing
 /// the one `starterSizes()` the starter itself is built from.
 /// Shape pins, since today no starter tuning moves a look key and
 /// a value clause could not tell the two derivations apart.
-@Suite("Look catalog seam (#1739)")
+@Suite("Look catalog seam (#1739)", .tags(.census))
 struct LookCatalogSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
     private func sources() throws -> [URL] {
         let files = try ["Sources/KiwiDeskCore", "Sources/KiwiDesk"]
             .flatMap {
-                try SourceScan.swiftSources(
+                try SourceScan.censusSources(
                     under: Self.root.appendingPathComponent($0)
                 )
             }

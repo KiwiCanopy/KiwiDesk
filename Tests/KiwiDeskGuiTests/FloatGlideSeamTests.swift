@@ -14,7 +14,7 @@ import Testing
 /// the clear has no symptom until one specific press sequence,
 /// and dropping the routing has none at all on a screenless
 /// runner. Each test's own docstring carries the measurement.
-@Suite("Floating glide seams (#1090)")
+@Suite("Floating glide seams (#1090)", .tags(.census))
 struct FloatGlideSeamTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

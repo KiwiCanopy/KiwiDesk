@@ -36,7 +36,7 @@ import Testing
 /// (`DropdownRow`) is out of its reach, which is why that
 /// wrapper is pinned by its own needle in
 /// `AnnouncedValuePinTests`, its value a required `String`.
-struct AnnouncedValueTests {
+@Suite(.tags(.census)) struct AnnouncedValueTests {
     /// File basename → how many labelled pickers/menus it holds.
     private static let labelled: [String: Int] = [
         "AppRuleSpaceRow.swift": 1,

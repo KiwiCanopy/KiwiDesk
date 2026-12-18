@@ -13,7 +13,7 @@ import Testing
 /// truncated three suites in `Tests/` at an unterminated `/*`
 /// inside a string literal, and every guard reading them stayed
 /// green over the 230 lines that had gone dark.
-@Suite("Source scan comments")
+@Suite("Source scan comments", .tags(.census))
 struct SourceScanCommentTests {
     /// The three literal shapes the scanned trees use, each
     /// carrying a `/*` that is not a comment. All three are real
@@ -99,7 +99,7 @@ struct SourceScanCommentTests {
         let root = SourceScan.repoRoot(from: #filePath)
         var scanned = 0
         for tree in ["Sources", "Tests"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: root.appendingPathComponent(tree)
             )
             for file in files

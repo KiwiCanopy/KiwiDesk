@@ -8,22 +8,17 @@ import Testing
 /// (tests.md ▸ source-scanning primitives): every GUI file that
 /// declares the picker or extends it is one the helper reads,
 /// whatever the file is named or where it sits.
-@Suite("Segmented picker scan canary")
+@Suite("Segmented picker scan canary", .tags(.census))
 struct SegmentedPickerScanCanaryTests {
     @Test("every file declaring or extending the picker is scanned")
     func nothingGoesDark() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let walker = try #require(
-            FileManager.default.enumerator(atPath: root.path)
-        )
         let declares = #"(extension|struct) SegmentedPicker\b"#
         var declaring: Set<String> = []
-        for case let path as String in walker
-        where path.hasSuffix(".swift") {
-            let source = try SourceScan.strippedSource(
-                at: root.appendingPathComponent(path)
-            )
+        for url in try SourceScan.censusSources(under: root) {
+            let path = String(url.path.dropFirst(root.path.count + 1))
+            let source = try SourceScan.strippedSource(at: url)
             if source.range(of: declares, options: .regularExpression)
                 != nil
             {

@@ -10,7 +10,7 @@ import Testing
 /// is counted per file against a register naming why it stays, so
 /// a new reader or writer of the grammar reds until it routes
 /// through the seam or argues its place here.
-@Suite("Float rule grammar seam")
+@Suite("Float rule grammar seam", .tags(.census))
 struct FloatRuleGrammarSeamTests {
     private static let needles = [
         "split(separator: \":\"",
@@ -42,7 +42,7 @@ struct FloatRuleGrammarSeamTests {
         var counts: [String: Int] = [:]
         var scanned = 0
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
-            for url in try SourceScan.swiftSources(
+            for url in try SourceScan.censusSources(
                 under: root.appendingPathComponent(tree)
             ) {
                 scanned += 1

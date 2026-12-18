@@ -27,7 +27,7 @@ import Testing
 /// checking them would mean flagging `retarget` and
 /// `maxStableStep` too. The rule file therefore asks for the
 /// suite name alongside; that half is checked here.
-@Suite("Rule file citations")
+@Suite("Rule file citations", .tags(.census))
 struct RuleCitationTests {
     private var repoRoot: URL {
         URL(fileURLWithPath: #filePath)
@@ -201,16 +201,8 @@ struct RuleCitationTests {
     /// Type and function names declared under `Tests/`.
     private func declaredTestSymbols() throws -> Set<String> {
         var found: Set<String> = []
-        let tests = repoRoot.appendingPathComponent("Tests")
-        let walker = FileManager.default.enumerator(
-            atPath: tests.path
-        )
-        while let entry = walker?.nextObject() as? String {
-            guard entry.hasSuffix(".swift") else { continue }
-            let text = try String(
-                contentsOf: tests.appendingPathComponent(entry),
-                encoding: .utf8
-            )
+        for (_, url) in try CensusScan.sources(under: "Tests") {
+            let text = try String(contentsOf: url, encoding: .utf8)
             for line in text.split(separator: "\n") {
                 // Declarations only. Substring matching over raw
                 // lines also fires on `/// The struct FooTests

@@ -12,7 +12,7 @@ import Testing
 /// exact expressions, so losing one is a conscious edit, never
 /// silent, and a position clause where a spelling would pass
 /// inside the grey.
-@Suite("Block-gate help anchors")
+@Suite("Block-gate help anchors", .tags(.census))
 struct GreyOutAnchorTests {
     private var settingsDir: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -122,7 +122,7 @@ struct GreyOutAnchorTests {
 
     @Test("every block gate keeps a live help anchor")
     func blockGatesKeepTheirAnchor() throws {
-        let files = try SourceScan.swiftSources(under: settingsDir)
+        let files = try SourceScan.censusSources(under: settingsDir)
         for (name, anchor, count) in anchors {
             let file = try #require(
                 files.first { $0.lastPathComponent == name },
@@ -155,7 +155,7 @@ struct GreyOutAnchorTests {
     @Test("the glass reason caption is a sibling of the grey")
     func glassReasonOutsideTheGrey() throws {
         let file = try #require(
-            try SourceScan.swiftSources(under: settingsDir).first {
+            try SourceScan.censusSources(under: settingsDir).first {
                 $0.lastPathComponent == "GlassCard.swift"
             }
         )

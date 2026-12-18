@@ -7,7 +7,7 @@ import Testing
 /// setting, how a stored value is judged, and that the live
 /// reader stays behind the model's injected seam — no suite
 /// reads the host's Desktop & Dock preferences.
-@Suite("Mac setting read")
+@Suite("Mac setting read", .tags(.census))
 struct MacSettingReadTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -139,7 +139,7 @@ struct MacSettingReadTests {
         var mentions = 0
         var liveReads = 0
         var cfReads: [String] = []
-        for url in try SourceScan.swiftSources(
+        for url in try SourceScan.censusSources(
             under: Self.root.appendingPathComponent(
                 "Sources/KiwiDesk"
             )

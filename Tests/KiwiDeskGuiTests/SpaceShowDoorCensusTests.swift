@@ -7,7 +7,7 @@ import Testing
 /// the switch before. It cannot see a Space shown by a write other
 /// than these two calls, and it counts per file, so which call sits
 /// inside the scope is `LastSwitchDoorTests`'.
-@Suite("Space show doors (#3821)")
+@Suite("Space show doors (#3821)", .tags(.census))
 struct SpaceShowDoorCensusTests {
     private struct Door {
         /// `activate(` and `show(` calls on `workspaces`.
@@ -71,7 +71,7 @@ struct SpaceShowDoorCensusTests {
             .appendingPathComponent("Sources/KiwiDeskCore")
         let prefix = root.path + "/"
         var found: [String: [Int]] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

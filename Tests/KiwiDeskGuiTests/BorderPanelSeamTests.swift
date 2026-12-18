@@ -9,7 +9,7 @@ import Testing
 /// which is the half held here. A live default regressed reds
 /// nothing behavioural, so it is held by its spelling, and its one
 /// home by the qualified call only.
-@Suite("Border panel seams stay injected")
+@Suite("Border panel seams stay injected", .tags(.census))
 struct BorderPanelSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let core = root.appendingPathComponent(

@@ -11,7 +11,7 @@ import Testing
 /// applications card's KiwiDesk rows once sat one trash-width off.
 ///
 /// Main-actor spend: six `NSHostingView` fitting sizes, once.
-@Suite("Rule trash column width")
+@Suite("Rule trash column width", .tags(.census))
 @MainActor
 struct OpenApplicationsTrashSlotTests {
     private func width(_ view: some View) -> CGFloat {
@@ -109,7 +109,7 @@ struct OpenApplicationsTrashSlotTests {
         var writers: [String] = []
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let text = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

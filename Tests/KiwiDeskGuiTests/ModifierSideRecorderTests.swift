@@ -8,7 +8,7 @@ import Testing
 /// switch is on (#2601 ▸ Ruling): read from the event's device bits,
 /// plain where both sides are down or the Hyper key owns the
 /// modifier, and unsided under a held Hyper. Key code 4 = H.
-@Suite("Recorder keeps a modifier's side (#2601)")
+@Suite("Recorder keeps a modifier's side (#2601)", .tags(.census))
 @MainActor
 struct ModifierSideRecorderTests {
     /// ⌘ with its right device bit, ⌘ with both, ⌥ with its left.
@@ -135,8 +135,7 @@ struct ModifierSideRecorderTests {
     func mountsWireTheSides() throws {
         let tree = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let files = try FileManager.default
-            .subpathsOfDirectory(atPath: tree.path)
+        let files = try SourceScan.censusPaths(under: tree)
             .filter { $0.hasSuffix(".swift") }
         var mounts = 0
         for file in files {

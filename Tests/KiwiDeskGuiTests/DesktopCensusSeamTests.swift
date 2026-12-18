@@ -8,7 +8,7 @@ import Testing
 /// removals never reads it — the on-screen census may REFUSE a
 /// removal, never cause one (#1157), and the per-Desktop one is
 /// downstream of that decision.
-@Suite("The Desktop census stays behind its seams (#1146)")
+@Suite("The Desktop census stays behind its seams (#1146)", .tags(.census))
 struct DesktopCensusSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let sources = root.appendingPathComponent("Sources")

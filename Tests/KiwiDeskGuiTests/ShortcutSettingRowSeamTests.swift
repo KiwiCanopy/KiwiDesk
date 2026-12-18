@@ -6,7 +6,7 @@ import Testing
 /// shortcuts panel's glyph through its one resolver. The recorder
 /// footprint is what a hand-built setting row reaches for, so its
 /// spellings are held to the register below.
-@Suite("Shortcut setting row seam (#2670)")
+@Suite("Shortcut setting row seam (#2670)", .tags(.census))
 struct ShortcutSettingRowSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -47,7 +47,7 @@ struct ShortcutSettingRowSeamTests {
             "Sources/KiwiDesk/Settings"
         )
         var found: Set<String> = []
-        for file in try SourceScan.swiftSources(under: settings) {
+        for file in try SourceScan.censusSources(under: settings) {
             let source = try SourceScan.strippedSource(at: file)
             if source.contains("ShortcutSettingRow(") {
                 found.insert(file.lastPathComponent)
@@ -96,7 +96,7 @@ struct ShortcutSettingRowSeamTests {
         let settings = Self.root.appendingPathComponent(
             "Sources/KiwiDesk/Settings"
         )
-        let files = try SourceScan.swiftSources(under: settings)
+        let files = try SourceScan.censusSources(under: settings)
         #expect(!files.isEmpty)
         var found: Set<String> = []
         for file in files {
@@ -120,7 +120,7 @@ struct ShortcutSettingRowSeamTests {
             "Sources/KiwiDesk/Settings"
         )
         var strips = 0
-        for file in try SourceScan.swiftSources(under: settings) {
+        for file in try SourceScan.censusSources(under: settings) {
             let source = try SourceScan.strippedSource(at: file)
             guard source.contains("ShortcutSettingRow(") else { continue }
             let chars = Array(source)

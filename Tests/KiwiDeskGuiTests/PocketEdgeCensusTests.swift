@@ -18,7 +18,7 @@ import Testing
 /// local copy of the unresolved shelf is not seen — the wiring
 /// suite (`PocketScreenEdgeWiringTests`) holds the handle, the
 /// mark, the approach and the panel's spec instead.
-@Suite("Pocket edge census (#3376)")
+@Suite("Pocket edge census (#3376)", .tags(.census))
 struct PocketEdgeCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -64,7 +64,7 @@ struct PocketEdgeCensusTests {
         _ regexes: [NSRegularExpression]
     ) throws -> [String: Int] {
         let files = try dirs.flatMap {
-            try SourceScan.swiftSources(
+            try SourceScan.censusSources(
                 under: Self.root.appendingPathComponent($0)
             )
         }

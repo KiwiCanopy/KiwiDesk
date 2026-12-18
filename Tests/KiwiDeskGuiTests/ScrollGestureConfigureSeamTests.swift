@@ -8,7 +8,7 @@ import Testing
 /// writes the resolve's inputs and output and configures the tap.
 /// The compiler keeps other writers off those inputs
 /// (`private(set)`); these clauses hold the rest of the shape.
-@Suite("Scroll gesture configure seam (#1656)")
+@Suite("Scroll gesture configure seam (#1656)", .tags(.census))
 struct ScrollGestureConfigureSeamTests {
     /// The resolve home, and the front that owns the door.
     private static let home = "KiwiCore+ScrollGestureSettings.swift"
@@ -29,7 +29,7 @@ struct ScrollGestureConfigureSeamTests {
     }
 
     private func coreFiles() throws -> [(name: String, text: [Character])] {
-        try SourceScan.swiftSources(under: Self.coreRoot).map {
+        try SourceScan.censusSources(under: Self.coreRoot).map {
             (
                 $0.lastPathComponent,
                 Array(try SourceScan.strippedSource(at: $0))

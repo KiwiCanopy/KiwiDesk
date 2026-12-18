@@ -15,7 +15,7 @@ import Testing
 /// Each needle is pinned by EXACT COUNT and to its file: a second
 /// recorder would name a Space nobody pays, and zero of any of
 /// them is the defect back.
-@Suite("A Desktop move's explicit Space stays wired (#1150)")
+@Suite("A Desktop move's explicit Space stays wired (#1150)", .tags(.census))
 struct PendingSpaceSeamTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

@@ -9,7 +9,7 @@ import Testing
 /// the gate's fallback and needs none. A third — a main-window
 /// change, a settle re-report — would be ungated silently, so
 /// the sites are pinned by count and the gated one by name.
-@Suite("Focus report emitter census (#1322)")
+@Suite("Focus report emitter census (#1322)", .tags(.census))
 struct FocusReportEmitterCensusTests {
     private static let emitter = "onEvent(.windowFocused("
     /// The CALL shape, so the gate's own declaration in the same
@@ -32,7 +32,7 @@ struct FocusReportEmitterCensusTests {
     func emittersAreCensused() throws {
         var found: [String: Bool] = [:]
         var scanned = 0
-        for file in try SourceScan.swiftSources(under: Self.eventsRoot) {
+        for file in try SourceScan.censusSources(under: Self.eventsRoot) {
             scanned += 1
             let source = try SourceScan.strippedSource(at: file)
             guard source.contains(Self.emitter) else { continue }
