@@ -8,7 +8,7 @@ import Testing
 /// Local AX calls (`AXUIElementGetPid`, element creation, the
 /// messaging timeout, observer registration) send no message and
 /// are not in the set.
-@Suite("Work meter AX seam (#1508)")
+@Suite("Work meter AX seam (#1508)", .tags(.census))
 struct WorkMeterAXSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -70,7 +70,7 @@ struct WorkMeterAXSeamTests {
 
     @Test("no AX message in Core bypasses the meter")
     func everyCallIsMetered() throws {
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent(
                 "Sources/KiwiDeskCore"
             )

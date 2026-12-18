@@ -8,7 +8,7 @@ import Testing
 /// `BspPlateFitEventTests`, `BspPlateFitActTests` and
 /// `BspPlateFitUndoTests`; this holds what a fixture cannot see —
 /// a door added or moved past the retile it must precede.
-@Suite("Plate fit wiring needle (#3822)")
+@Suite("Plate fit wiring needle (#3822)", .tags(.census))
 struct PlateFitWiringNeedleTests {
     private var core: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -38,12 +38,9 @@ struct PlateFitWiringNeedleTests {
             pattern: #"(?<![A-Za-z0-9_])(fitPlates|fittingPlates)\s*\("#
         )
         var out: [String: Int] = [:]
-        let files = FileManager.default.enumerator(
-            at: core,
-            includingPropertiesForKeys: nil
-        )
-        while let url = files?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        for url in try SourceScan.censusSources(
+            under: core
+        ) {
             let text = try SourceScan.strippedSource(at: url)
             let range = NSRange(text.startIndex..., in: text)
             let calls = pattern.matches(in: text, range: range).filter {
@@ -128,12 +125,9 @@ struct PlateFitWiringNeedleTests {
         )
         // `carryPlateFits` is the one carrier of a fit into undo.
         var carries: [String] = []
-        let files = FileManager.default.enumerator(
-            at: core,
-            includingPropertiesForKeys: nil
-        )
-        while let url = files?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        for url in try SourceScan.censusSources(
+            under: core
+        ) {
             let text = try SourceScan.strippedSource(at: url)
             if text.contains(".carrySizing(") {
                 carries.append(url.lastPathComponent)

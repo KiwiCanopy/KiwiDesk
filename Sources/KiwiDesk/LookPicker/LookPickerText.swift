@@ -11,8 +11,9 @@ enum LookPickerText {
         L("look_picker.panel.ax_label", "Look picker")
     }
 
-    /// The line under a card's name: what the card cannot show. Empty
-    /// for an unworn own look that sets no wallpaper (#3966).
+    /// The line under a card's name: what the card cannot show, such as
+    /// what ↩ does to the wallpaper. Empty for an unworn own look that
+    /// sets none (#3966).
     static func subtitle(_ entry: LookPickerEntry, worn: Bool) -> String {
         var line = ""
         switch entry.kind {
@@ -24,6 +25,15 @@ enum LookPickerText {
             }
         case .bundled:
             line = LookDescriptions.caption(for: entry.look.name) ?? ""
+            if !worn, !line.isEmpty {
+                // ↩ leaves it alone, though the look's picture fills
+                // the screen (#3966).
+                return L(
+                    "look_picker.keeps_wallpaper",
+                    "Keeps your wallpaper · %1$@",
+                    line
+                )
+            }
         }
         guard worn else { return line }
         guard !line.isEmpty else {
@@ -90,6 +100,40 @@ enum LookPickerText {
     /// rename prompt.
     static var nameField: String {
         L("looks.name_placeholder", "Look name")
+    }
+
+    /// The button's label (#3977).
+    static var wearWithWallpaper: String {
+        L("look_picker.wear_with_wallpaper", "Wear with Wallpaper")
+    }
+
+    static var replacesWallpaper: String {
+        L("look_picker.replaces_wallpaper", "Replaces your wallpaper")
+    }
+
+    /// The card's action for VoiceOver. An action takes no hint, so its
+    /// name says what happens to the wallpaper.
+    static var wearAndReplace: String {
+        L(
+            "look_picker.wear_and_replace",
+            "%1$@ · %2$@",
+            wearWithWallpaper,
+            replacesWallpaper
+        )
+    }
+
+    /// The line under that button: what a press does, or how the last
+    /// one went.
+    static func ownWallpaper(
+        _ own: LookOwnWallpaper,
+        failure: String?
+    ) -> String {
+        if let failure { return failure }
+        switch own {
+        case .replaces: return replacesWallpaper
+        case .on:
+            return L("look_picker.own_wallpaper_on", "Its wallpaper is on")
+        }
     }
 
     static func savedAs(_ name: String) -> String {

@@ -31,7 +31,7 @@ import Testing
 /// left elsewhere in the file passes; no behavioural test can
 /// close that, since the live default answers whatever the host
 /// does (guard-prover, 2026-09-06).
-@Suite("The live mouse-button read stays behind its seam")
+@Suite("The live mouse-button read stays behind its seam", .tags(.census))
 struct MouseButtonSeamGuardTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

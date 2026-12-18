@@ -5,7 +5,7 @@ import Testing
 /// session heal asks the one stand-down gate, the gate reads the
 /// compositor through its pinned seam, and the boot census
 /// resumes a carried filing as its departure.
-@Suite("Heals and the boot seed take the #2907 doors")
+@Suite("Heals and the boot seed take the #2907 doors", .tags(.census))
 struct HealStandDownSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")

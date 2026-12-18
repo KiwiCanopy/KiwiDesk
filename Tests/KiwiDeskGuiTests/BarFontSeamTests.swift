@@ -10,7 +10,7 @@ import Testing
 /// Font and its fallbacks, which draw a glyph rather than text.
 /// The map is the one copy of who is exempt; a new entry states
 /// its reason.
-@Suite("Bar text font seam")
+@Suite("Bar text font seam", .tags(.census))
 struct BarFontSeamTests {
     static let roots = [
         "Sources/KiwiDeskCore/Bar",
@@ -54,7 +54,7 @@ struct BarFontSeamTests {
         let prefix = root.path + "/"
         var seen: [String: Int] = [:]
         for path in Self.roots {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: root.appendingPathComponent(path)
             )
             #expect(!files.isEmpty, "\(path) moved")

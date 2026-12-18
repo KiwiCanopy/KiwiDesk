@@ -11,7 +11,7 @@ import Testing
 /// the resolution is exercised against a bundle that carries one
 /// and against one that does not — the dev binary — rather than
 /// against whichever this test process happens to be.
-@Suite("License documents")
+@Suite("License documents", .tags(.census))
 struct LicenseDocumentsTests {
     private var tree: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -155,7 +155,7 @@ struct LicenseDocumentsTests {
             ),
             ("LicenseDocuments.copyright", 1),
         ] {
-            let readers = try SourceScan.swiftSources(under: tree)
+            let readers = try SourceScan.censusSources(under: tree)
                 .filter { file in
                     SourceScan.stripComments(
                         try String(contentsOf: file, encoding: .utf8)

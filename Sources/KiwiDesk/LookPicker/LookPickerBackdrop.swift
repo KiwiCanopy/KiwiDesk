@@ -25,6 +25,7 @@ struct LookPickerBackdrop: View {
                     settings: model.settings,
                     picture: pictures.picture(of: under, over: model.settings),
                     ground: grounds.image(of: under, over: model.settings),
+                    shade: grounds.shade(of: under, over: model.settings),
                     geometry: geometry
                 )
             }
@@ -36,6 +37,10 @@ struct LookPickerBackdrop: View {
                     over: model.settings
                 ),
                 ground: grounds.image(
+                    of: model.selected,
+                    over: model.settings
+                ),
+                shade: grounds.shade(
                     of: model.selected,
                     over: model.settings
                 ),
@@ -76,10 +81,13 @@ struct LookPickerBackdrop: View {
 struct LookPickerBackdropLayer: View {
     let entry: LookPickerEntry?
     let settings: TilingSettings
-    /// The card's decoded picture; nil draws the colour ground.
+    /// The card's decoded picture, its caption's shade in it; nil
+    /// draws the colour ground.
     var picture: LookPicture?
     /// The colour ground as a smooth picture, its shades included.
     var ground: CGImage?
+    /// The caption's shade over the live ground (#3976).
+    var shade: LookCaptionShade?
     /// What the colour ground is drawn for: live, or as that picture.
     var stage = LookGround.Stage.backdrop
     let geometry: LookPickerGeometry
@@ -106,10 +114,16 @@ struct LookPickerBackdropLayer: View {
                 pattern: entry?.pattern,
                 stage: stage
             )
-            // Both would only grey a light ground.
-            if !onLight {
-                vignette
-                captionShade
+            // It would only grey a light ground.
+            if entry?.pattern?.isLight != true { vignette }
+            if let shade {
+                LookCaptionShadeView(
+                    shade: shade,
+                    seat: LookCaptionSeat(
+                        geometry,
+                        hasButton: entry?.ownWallpaper != nil
+                    )
+                )
             }
         }
     }
@@ -126,31 +140,6 @@ struct LookPickerBackdropLayer: View {
         )
     }
 
-    private var onLight: Bool { entry?.standsOnLight(picture) == true }
-
-    /// A soft shade where the caption stands, so its small lines
-    /// read over any pattern.
-    private var captionShade: some View {
-        EllipticalGradient(
-            stops: [
-                .init(
-                    color: SettingsTheme.visionVeil.opacity(Self.captionShare),
-                    location: 0
-                ),
-                .init(
-                    color: SettingsTheme.visionVeil
-                        .opacity(Self.captionShare * 0.8),
-                    location: 0.5
-                ),
-                .init(color: .clear, location: 1),
-            ]
-        )
-        .frame(width: geometry.screen.width * 0.6, height: 260)
-        .position(x: geometry.screen.width / 2, y: geometry.nameTop + 52)
-    }
-
-    /// The caption's shade at its middle.
-    static let captionShare = 0.34
     /// The vignette's darkest share at the screen's edge.
     static let vignetteShare = 0.25
 }

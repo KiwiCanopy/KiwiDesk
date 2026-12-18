@@ -26,7 +26,7 @@ import Testing
 /// copy of who may — the AGENTS.md §5 allowed-map convention;
 /// grow it only with a seam argument in the nominee's doc
 /// comment.
-@Suite("Machine-touch seams stay injected")
+@Suite("Machine-touch seams stay injected", .tags(.census))
 struct MachineTouchTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

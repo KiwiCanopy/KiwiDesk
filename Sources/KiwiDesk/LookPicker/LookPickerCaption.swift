@@ -7,6 +7,7 @@ import SwiftUI
 struct LookPickerCaption: View {
     @ObservedObject var model: LookPickerModel
     @ObservedObject var pictures: LookPickerPictures
+    @ObservedObject var grounds: LookPickerGrounds
     let geometry: LookPickerGeometry
     @FocusState private var nameFocused: Bool
     @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
@@ -40,6 +41,11 @@ struct LookPickerCaption: View {
             .font(.system(size: 15, weight: .medium))
             .padding(.top, 6)
             .accessibilityHidden(true)
+            // Below the hint, which so stands still from card to card.
+            if let own = model.selected?.ownWallpaper {
+                LookPickerWallpaperButton(model: model, own: own)
+                    .transition(nameSwap)
+            }
         }
         .foregroundStyle(
             onLight ? SettingsTheme.lookGround : SettingsTheme.plateInk
@@ -67,9 +73,12 @@ struct LookPickerCaption: View {
     }
 
     private var onLight: Bool {
-        model.selected?.standsOnLight(
-            pictures.picture(of: model.selected, over: model.settings)
-        ) == true
+        let (entry, settings) = (model.selected, model.settings)
+        let picture = pictures.picture(of: entry, over: settings)
+        let shade =
+            picture?.caption ?? grounds.shade(of: entry, over: settings)
+        return shade?.onLight
+            ?? (entry?.standsOnLight(picture, over: settings) == true)
     }
 
     private var worn: Bool { model.selection == model.wornIndex }

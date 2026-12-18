@@ -5,11 +5,43 @@ paths:
   - "Sources/KiwiDeskCore/Commands/**"
   - "Sources/KiwiDeskCore/App/KiwiCore+AppWide*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+PocketVisibilityCrossing.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+LookDrawing.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+LookWallpaper*.swift"
 ---
 
 # Profiles & config ownership
 
 Canonical for this subsystem (AGENTS.md §5 indexes it).
+
+Contents — one line per `##` section; a new section adds its line:
+
+- Profiles own tiling, plus sparse behavior overrides
+- The seeded keymap has two bases, plus one key
+- A navigation action holds one chord per layer (#1797, #1807)
+- The starter setup is derived, and its tuning is profile-wide
+- A Desktop is keyed by its stamp, never by its number (#1147)
+- A Desktop binding is a per-count, per-scope LIST, judged at the gate
+  (#1436, #1609)
+- A binding names its profile by id (#2324 ruling 11)
+- The active Desktop is the MAIN display's (#888)
+- API shape
+- Whose arrangement is live (#1249)
+- A file a newer build wrote is never overwritten (#2325)
+- A corrupt file is overwritten after a copy (#2324 ruling 13)
+- A new file in the config directory answers the backup question
+- A screen is never left with zero spaces (#1175)
+- A Space is never left without a screen (#1994)
+- A hand move holds through a door that changes no screen (#3578)
+- A screen-count change settles before it chooses (#1612)
+- A switch holds what it does not name (#1507, #1790)
+- A Space made on the fly is temporary (#1790)
+- A change report reads one judgement (#1685)
+- Resolve before layout, and merge per-field first
+- A monitor set has one owner (#1530)
+- The two profile writes mean different things (#1179)
+- Applies force or don't, explicitly
+- A merge or split of screen areas reaches every area key (#3517)
+- Vocabulary
 
 ## Profiles own tiling, plus sparse behavior overrides
 
@@ -1409,13 +1441,31 @@ whether a look reads applied (`LookWallpaperWearTests` ▸
 `appliedIgnoresIt`). A new place that names a picture in the config
 folder's `wallpapers/` joins the one `namedWallpapers()` walk, or
 cleanup trashes a picture something still wears; nothing scans for
-a home left out, so that is review's. A picture KiwiDesk drew is
+a home left out, so that is review's. A picture worn with no saved
+look naming it — the look picker's own-wallpaper wear (#3977) — is
+kept by the screens the sweep also reads (`shownWallpapers()`,
+never the `namedWallpapers()` walk, which a Remove trashes past), and
+by its grace from the
+last press, which that door restarts because a hash-named file is
+never rewritten; a door that clears or replaces the live
+`lookWallpaper` leaves its old picture to the sweep and never
+trashes it eagerly, since another Desktop may still show it
+(`OwnWallpaperWearTests`). A picture KiwiDesk drew is
 told apart by its stored mark alone (`LookWallpaper.drawn`, #3925):
 a path that draws or extends one matches that case, never a user's
-picture (`LookDrawingConnectTests`). The mark stores a shipped
+picture (`LookDrawingConnectTests`). A drawing is drawn in the
+colours of the shipped look its mark names, whichever look holds it,
+an edited copy or an own look included, and draws nothing where no
+shipped look has that name; never in the holder's or the live colours
+(owner, 2026-12-18, #4048, `UseCurrentDrawingTests` ▸
+`editedCopyTakesTheShippedColours`, `UseCurrentDrawingTests` ▸
+`unknownMarkDrawsNothing`). The mark stores a shipped
 look's name, so renaming a shipped look owes a `ConfigMigration`
 step reaching it in every home of the wallpaper, or its copies stop
-drawing in silence. Read a screen's picture through
+drawing in silence. A binding whose `lua` is exactly
+`look.apply("…")` stores one too, and a saved look may already hold a
+name that becomes bundled, by a rename or a new look: it takes a free
+one, and its shortcuts follow (`LookNamesMigrationTests`, #3927). Read a screen's picture through
 `KiwiCore.wallpaperName(_:on:)`, and hand its `DisplayID` form an
 `asWorn(_:)` value, never the stored one: a drawing's keys are
 slots, and a user's pictures are numbered for the screen count they

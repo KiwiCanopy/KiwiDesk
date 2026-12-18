@@ -19,7 +19,7 @@ import Testing
 /// reds NOTHING here or anywhere in the suite, so the green
 /// below covers the decision and its wiring and not whether the
 /// live read identifies a field editor.
-@Suite("A click that starts text editing is not a stray ring")
+@Suite("A click that starts text editing is not a stray ring", .tags(.census))
 struct ClickBornFocusTests {
     @Test("a container withholds the refusal, however clicked")
     func editingNeverRefused() {
@@ -154,7 +154,7 @@ struct ClickBornFocusTests {
         ]
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(files.count > 50)
         var seen: [String] = []
         for file in files {

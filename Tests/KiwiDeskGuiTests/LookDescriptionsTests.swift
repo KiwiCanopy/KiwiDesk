@@ -20,8 +20,8 @@ struct LookDescriptionsTests {
             )
         }
         #expect(
-            LookDescriptions.caption(for: "Taskbar")
-                == "Bottom bar, like Windows 11"
+            LookDescriptions.caption(for: "Kiwi 11")
+                == "Solid dark bottom bar, rise and shine"
         )
     }
 }

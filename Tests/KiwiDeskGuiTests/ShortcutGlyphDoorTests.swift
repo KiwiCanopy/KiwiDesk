@@ -16,7 +16,7 @@ import Testing
 /// `icon` argument, and a layer icon still held as a `String`
 /// (`ShortcutsFamilyRows.layerIcons`) is upstream of the door, so
 /// neither catches every spelling; review holds the rest.
-@Suite("Shortcut glyph door (#3267)")
+@Suite("Shortcut glyph door (#3267)", .tags(.census))
 struct ShortcutGlyphDoorTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let door = "Shortcuts/ShortcutGlyph.swift"
@@ -60,7 +60,7 @@ struct ShortcutGlyphDoorTests {
 
     private func sources() throws -> [(path: String, flat: String)] {
         let tree = Self.root.appendingPathComponent("Sources/KiwiDesk")
-        return try SourceScan.swiftSources(under: tree).map { url in
+        return try SourceScan.censusSources(under: tree).map { url in
             let path = String(
                 url.path.dropFirst(tree.path.count + 1)
             )

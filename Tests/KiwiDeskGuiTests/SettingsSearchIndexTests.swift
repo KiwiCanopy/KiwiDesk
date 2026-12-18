@@ -223,7 +223,7 @@ struct SettingsSearchIndexTests {
                 // 19: "Tint KiwiHub and plates" lost its Liquid
                 // Glass gate (#2569 ▸ amendment), so it counts.
                 // 22: #3478's three wallpaper actions; 23: #3925's
-                // Use Look's Own Wallpaper.
+                // Copy with Look's Own Wallpaper.
                 .looks: 23,
                 // 6: `(action) presets.layouts` joined anchor-less
                 // in #859 — the preset card's preview opener. This

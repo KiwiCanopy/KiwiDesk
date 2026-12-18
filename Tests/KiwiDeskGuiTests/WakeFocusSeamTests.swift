@@ -7,7 +7,7 @@ import Testing
 /// element, so no raise — and the bare stamp IS the shipped
 /// defect. `WakeFocusRestoreTests` holds what the payment does;
 /// this holds that it stays a payment, singly wired.
-@Suite("The wake focus payment stays wired (#1130)")
+@Suite("The wake focus payment stays wired (#1130)", .tags(.census))
 struct WakeFocusSeamTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

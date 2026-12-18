@@ -64,7 +64,7 @@ struct TourBarVisibilityTests {
         let core = makeCore()
         let baseline = core.tourBaseline()
         core.setBarVisibility(.hidden)
-        let taskbar = try look("Taskbar")
+        let taskbar = try look("Kiwi 11")
         core.paintShelf(look: taskbar, palette: nil)
         core.restoreBarVisibility(baseline)
         #expect(taskbar.isApplied(to: core.tiler.settings))
@@ -76,7 +76,7 @@ struct TourBarVisibilityTests {
     func looksRevertKeepsTheVisibility() throws {
         let core = makeCore()
         let baseline = core.tourBaseline()
-        core.paintShelf(look: try look("Taskbar"), palette: nil)
+        core.paintShelf(look: try look("Kiwi 11"), palette: nil)
         core.setBarVisibility(.hidden)
         core.restoreShelf(baseline)
         #expect(core.tiler.settings.uniformBarVisibility == .hidden)

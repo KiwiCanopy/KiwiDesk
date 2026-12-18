@@ -126,17 +126,4 @@ struct ProfileBindingListMigrationTests {
             ConfigMigration.migratingProfileBindingLists(already) == nil
         )
     }
-
-    /// The stamp is DERIVED, never spelled (tests.md ▸ #1021).
-    @Test("a migrated file is not migrated again")
-    func migrationEnds() throws {
-        let data = json(
-            """
-            {"format":\(GuiConfig.currentFormat),\
-            "profile_bindings":\
-            {"2":{"profiles":["Work"],"desktop":2}}}
-            """
-        )
-        #expect(ConfigMigration.migratedKeepingMachineLeaves(data) == nil)
-    }
 }

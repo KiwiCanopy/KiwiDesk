@@ -4,7 +4,7 @@ import Testing
 /// A glyph-only icon control rests as the bare glyph and shows its
 /// chip on hover (#1393): one chip, `iconHoverChip`, reached by the
 /// icon affordance, the `?` and both branches of the rule trash.
-@Suite("Icon hover chip (#1393)")
+@Suite("Icon hover chip (#1393)", .tags(.census))
 struct IconHoverChipTests {
     private func source(_ path: String) throws -> String {
         let url = SourceScan.repoRoot(from: #filePath)
@@ -110,7 +110,7 @@ struct IconHoverChipTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var hits: [String: Int] = [:]
-        for url in try SourceScan.swiftSources(under: root) {
+        for url in try SourceScan.censusSources(under: root) {
             let text = SourceScan.stripComments(
                 try String(contentsOf: url, encoding: .utf8)
             )

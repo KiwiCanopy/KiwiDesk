@@ -9,7 +9,7 @@ import Testing
 /// is not in `OnboardingKeysTests` beside the chord assertions —
 /// and splitting it is also what puts that file back under
 /// AGENTS.md §2.1's ceiling, the two reasons agreeing.
-@Suite("Onboarding chord ladder reach")
+@Suite("Onboarding chord ladder reach", .tags(.census))
 struct OnboardingChordReachTests {
     /// **The §2.1 split widened eight helpers, so this is the
     /// census that keeps the widening honest.**
@@ -33,7 +33,7 @@ struct OnboardingChordReachTests {
     func chordHelpersStayInternal() throws {
         let tree = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let callers = try SourceScan.swiftSources(under: tree)
+        let callers = try SourceScan.censusSources(under: tree)
             .filter { file in
                 let text = SourceScan.stripComments(
                     try String(contentsOf: file, encoding: .utf8)

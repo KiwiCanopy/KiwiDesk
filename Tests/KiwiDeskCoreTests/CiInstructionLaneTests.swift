@@ -20,7 +20,7 @@ import Testing
 /// it one. The walk is its own rather than
 /// `CiPathFilterTests.testSources()`, which skips that suite's own
 /// file by design.
-@Suite("CI instruction lane (#2712)")
+@Suite("CI instruction lane (#2712)", .tags(.census))
 struct CiInstructionLaneTests {
     /// Test files that spell a reader literal and read nothing,
     /// keyed by the path relative to `Tests/` — the one copy of
@@ -42,16 +42,10 @@ struct CiInstructionLaneTests {
     /// Every `.swift` under `Tests/` but this one, `//` lines
     /// dropped, as (path relative to `Tests/`, text).
     private func sources() throws -> [(String, String)] {
-        let tests = repoRoot.appendingPathComponent("Tests")
         var out: [(String, String)] = []
-        let walker = FileManager.default.enumerator(atPath: tests.path)
-        while let entry = walker?.nextObject() as? String {
-            guard entry.hasSuffix(".swift"), !entry.hasPrefix(Self.own)
-            else { continue }
-            let text = try String(
-                contentsOf: tests.appendingPathComponent(entry),
-                encoding: .utf8
-            )
+        for (entry, url) in try CensusScan.sources(under: "Tests")
+        where !entry.hasPrefix(Self.own) {
+            let text = try String(contentsOf: url, encoding: .utf8)
             let code = text.split(separator: "\n")
                 .filter {
                     !$0.trimmingCharacters(in: .whitespaces)

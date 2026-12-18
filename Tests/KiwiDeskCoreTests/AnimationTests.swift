@@ -104,9 +104,12 @@ struct AnimationEngineTests {
         #expect(engine.durationMS == 300)
     }
 
-    @Test("Reduce Motion snaps to the target with no animation")
-    func reduceMotionSnaps() {
-        guard let screen = NSScreen.main else { return }
+    @Test(
+        "Reduce Motion snaps to the target with no animation",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func reduceMotionSnaps() throws {
+        let screen = try #require(NSScreen.main)
         let engine = AnimationEngine()
         engine.reduceMotion = { true }
         var applies: [(frame: CGRect, setSize: Bool)] = []

@@ -9,7 +9,7 @@ import Testing
 /// second `glyph_cap` JSON key anywhere in the config would be
 /// renamed by a step never scoped to it — the argument
 /// `ConfigMigrationRoutingTests` makes for `scroll_speed`.
-@Suite("Glyph span migration scope (#1528)")
+@Suite("Glyph span migration scope (#1528)", .tags(.census))
 struct GlyphSpanMigrationRoutingTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -33,7 +33,7 @@ struct GlyphSpanMigrationRoutingTests {
         ]
         var live: Set<String> = []
         var retired: Set<String> = []
-        for file in try SourceScan.swiftSources(under: coreRoot) {
+        for file in try SourceScan.censusSources(under: coreRoot) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

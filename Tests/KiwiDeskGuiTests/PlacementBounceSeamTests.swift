@@ -13,7 +13,7 @@ import Testing
 /// (`eventLoop.element(for:)` is nil under `makeTestCore`, so
 /// the state half is all a fixture proves), and the handler
 /// consulting the verdict at all.
-@Suite("The placement-bounce distrust stays wired (#1161)")
+@Suite("The placement-bounce distrust stays wired (#1161)", .tags(.census))
 struct PlacementBounceSeamTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath
@@ -124,12 +124,9 @@ struct PlacementBounceSeamTests {
             + #"updateValue|removeAll|merge|filter\b.*\)\s*$)|:)"#
         let writes = try NSRegularExpression(pattern: pattern)
         var found: [String: Int] = [:]
-        let walker = FileManager.default.enumerator(
-            at: Self.core,
-            includingPropertiesForKeys: nil
-        )
-        while let url = walker?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        for url in try SourceScan.censusSources(
+            under: Self.core
+        ) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: url, encoding: .utf8)
             )

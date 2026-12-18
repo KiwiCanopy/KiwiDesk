@@ -11,7 +11,7 @@ import Testing
 /// same-named one in another function reads as a bypass: name the
 /// raw one apart. Its residue: a binding handed on as an argument or
 /// kept in a property is outside it, and is review's.
-@Suite("Tiling off bars hidden seam (#3151)")
+@Suite("Tiling off bars hidden seam (#3151)", .tags(.census))
 struct TilingOffBarsHiddenSeamTests {
     /// The visibility readers a bypass would reach.
     private static let readers = [
@@ -50,7 +50,7 @@ struct TilingOffBarsHiddenSeamTests {
     func readersTakeTheDoor() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(files.count > 100)
         var found: Set<String> = []
         for file in files {

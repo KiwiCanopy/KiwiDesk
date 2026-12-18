@@ -35,7 +35,7 @@ import Testing
 /// of the #1345 refusal the stamp would fire on a REFUSED
 /// command, and without the same-target predicate on the
 /// z-order closing re-asserts, dropping a click in flight.
-@Suite("Notification arm needles (#1088)")
+@Suite("Notification arm needles (#1088)", .tags(.census))
 struct NotificationArmNeedleTests {
     private static let idRead = "AXHelper.windowID("
     private static let seamRead = "resolveWindowID("
@@ -85,14 +85,7 @@ struct NotificationArmNeedleTests {
     private static func eventsFiles() throws -> [URL] {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore/Events")
-        let walker = try #require(
-            FileManager.default.enumerator(
-                at: root,
-                includingPropertiesForKeys: nil
-            )
-        )
-        return walker.compactMap { $0 as? URL }
-            .filter { $0.pathExtension == "swift" }
+        return try SourceScan.censusSources(under: root)
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 

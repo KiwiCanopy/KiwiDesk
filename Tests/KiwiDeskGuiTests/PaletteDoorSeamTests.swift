@@ -5,7 +5,7 @@ import Testing
 /// (#2875): no Settings file names the store's type or Core's
 /// handle to it, so no alias can write past a door, and the shelf
 /// reaches each write door from its own action.
-@Suite("Palette door seam")
+@Suite("Palette door seam", .tags(.census))
 struct PaletteDoorSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let gui = root.appendingPathComponent(
@@ -14,7 +14,7 @@ struct PaletteDoorSeamTests {
 
     @Test("no GUI file holds the palette store")
     func guiNeverHoldsTheStore() throws {
-        let files = try SourceScan.swiftSources(under: Self.gui)
+        let files = try SourceScan.censusSources(under: Self.gui)
         #expect(files.count > 100)
         for url in files {
             let source = try SourceScan.strippedSource(at: url)

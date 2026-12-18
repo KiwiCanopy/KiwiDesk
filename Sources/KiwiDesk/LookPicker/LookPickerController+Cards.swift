@@ -11,6 +11,7 @@ extension LookPickerController {
             current: current,
             bundled: core.bundledLooks,
             saved: core.userLooks,
+            ownIsOn: core.wearsOwnWallpaper,
             awaitsSync: core.awaitsSync
         )
         guard current == nil else { return (entries, 0) }
@@ -27,14 +28,24 @@ extension LookPickerController {
     func grounds(on screen: NSScreen) -> LookPickerGrounds {
         let geometry = Self.geometry(on: screen)
         let scale = screen.backingScaleFactor
-        return LookPickerGrounds(draw: { entry, settings in
-            await LookPickerGroundDrawing.draw(
-                entry,
-                over: settings,
-                in: geometry,
-                scale: scale
-            )
-        })
+        return LookPickerGrounds(
+            measure: { entry, settings in
+                LookPickerGroundDrawing.shade(
+                    entry,
+                    over: settings,
+                    in: geometry
+                )
+            },
+            draw: { entry, settings, shade in
+                await LookPickerGroundDrawing.draw(
+                    entry,
+                    over: settings,
+                    in: geometry,
+                    scale: scale,
+                    shade: shade
+                )
+            }
+        )
     }
 
     /// Each card's desk wearing its look over `settings`, taken

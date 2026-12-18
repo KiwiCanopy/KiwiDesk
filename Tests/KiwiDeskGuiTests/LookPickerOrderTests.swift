@@ -72,6 +72,7 @@ struct LookPickerOrderTests {
             current: nil,
             bundled: [glass],
             saved: [other],
+            ownIsOn: { _ in false },
             awaitsSync: { _ in false }
         )
         #expect(LookPickerController.wornIndex(of: glass, in: cards) == 1)
@@ -145,6 +146,7 @@ struct LookPickerOrderTests {
                 rootView: LookPickerCaption(
                     model: model,
                     pictures: model.pictures,
+                    grounds: model.grounds,
                     geometry: LookPickerGeometry(
                         screen: CGSize(width: 1512, height: 982),
                         menuBar: 30

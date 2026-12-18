@@ -7,7 +7,7 @@ import Testing
 /// Every Core read of a KiwiVision setting goes through the one
 /// resolver, `VisionLook` (#2103 v3): a plain read beside it is
 /// wrong only while a lens is on, which no plain-mode suite sees.
-@Suite("KiwiVision look seam")
+@Suite("KiwiVision look seam", .tags(.census))
 struct VisionLookSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     /// The flat live fields' home and the resolver's.
@@ -48,12 +48,9 @@ struct VisionLookSeamTests {
         )
         var readers: [String] = []
         var scanned = 0
-        let files = FileManager.default.enumerator(
-            at: core,
-            includingPropertiesForKeys: nil
-        )
-        while let url = files?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        for url in try SourceScan.censusSources(
+            under: core
+        ) {
             let path = url.path.replacingOccurrences(
                 of: core.path + "/",
                 with: ""

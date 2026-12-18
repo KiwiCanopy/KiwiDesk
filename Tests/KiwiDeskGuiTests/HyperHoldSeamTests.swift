@@ -9,7 +9,7 @@ import Testing
 /// `HyperHoldWiringTests`, and each front's hand-off to its factory
 /// by `HyperHoldFactoryTests`; the touch reader and the three live
 /// factories run only on a device, so this scan is their one net.
-@Suite("Gesture readers read the Hyper hold")
+@Suite("Gesture readers read the Hyper hold", .tags(.census))
 struct HyperHoldSeamTests {
     private static let events = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore/Events")
@@ -58,8 +58,7 @@ struct HyperHoldSeamTests {
     func noOtherChordBuild() throws {
         let core = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
-        let files = try FileManager.default
-            .subpathsOfDirectory(atPath: core.path)
+        let files = try SourceScan.censusPaths(under: core)
             .filter { $0.hasSuffix(".swift") }
         var builders: Set<String> = []
         for path in files {

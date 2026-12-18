@@ -141,8 +141,8 @@ struct LookBorderGapTests {
         let column: [String: (Double, BorderStyle.CornerStyle, Bool, Double)] =
             [
                 "Glass": (5, .rounded, false, 10),
-                "Taskbar": (3, .rounded, false, 8),
-                "Classic": (2, .square, false, 6),
+                "Kiwi 11": (3, .rounded, false, 8),
+                "KiwiOS 09": (2, .square, false, 6),
                 "Tiler": (2, .square, false, 4),
                 "Pill": (4, .rounded, true, 14),
                 "Sakura": (5, .rounded, true, 16),

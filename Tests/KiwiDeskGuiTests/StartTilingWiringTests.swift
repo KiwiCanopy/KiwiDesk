@@ -7,7 +7,7 @@ import Testing
 /// stored press (#2050, gui.md ▸ one door). A source scan, since
 /// the door and its callers live in `AppDelegate`, which no test
 /// constructs.
-@Suite("Start Tiling wiring (#2050)")
+@Suite("Start Tiling wiring (#2050)", .tags(.census))
 struct StartTilingWiringTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let gui = "Sources/KiwiDesk"
@@ -21,13 +21,10 @@ struct StartTilingWiringTests {
     /// Every Swift file of the GUI tree, comments stripped.
     private func guiTree() throws -> [(name: String, text: String)] {
         let base = Self.root.appendingPathComponent(Self.gui)
-        let walker = FileManager.default.enumerator(
-            at: base,
-            includingPropertiesForKeys: nil
-        )
         var files: [(String, String)] = []
-        while let url = walker?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        for url in try SourceScan.censusSources(
+            under: base
+        ) {
             files.append(
                 (
                     url.lastPathComponent,

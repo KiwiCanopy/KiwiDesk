@@ -119,7 +119,17 @@ extension SourceScan {
             .sorted { $0.path < $1.path }
     }
 
-    /// Enumerates all `.swift` files under `directory`, cached in-memory.
+    /// A scan root that is not a directory (#4006): read as an
+    /// empty tree it would pass every guard scanning it.
+    struct MissingRoot: Error, CustomStringConvertible {
+        let directory: URL
+        var description: String {
+            "no directory at \(directory.path) — the scan root moved"
+        }
+    }
+
+    /// Enumerates all `.swift` files under `directory`, cached
+    /// in-memory; throws `MissingRoot` where no directory is.
     static func swiftSources(
         under directory: URL
     ) throws -> [URL] {
@@ -129,6 +139,13 @@ extension SourceScan {
             return cached
         }
         cacheLock.unlock()
+        var isDirectory: ObjCBool = false
+        guard
+            FileManager.default.fileExists(
+                atPath: directory.path,
+                isDirectory: &isDirectory
+            ), isDirectory.boolValue
+        else { throw MissingRoot(directory: directory) }
         let enumerator = FileManager.default.enumerator(
             at: directory,
             includingPropertiesForKeys: nil

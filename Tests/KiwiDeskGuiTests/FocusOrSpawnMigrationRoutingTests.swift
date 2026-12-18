@@ -15,7 +15,7 @@ import Testing
 /// spelled through a renamed key or a non-String type is not, nor
 /// a `lua: String` on a type that is Codable only through a
 /// protocol declared in another file.
-@Suite("Focus or spawn migration scope (#1511)")
+@Suite("Focus or spawn migration scope (#1511)", .tags(.census))
 struct FocusOrSpawnMigrationRoutingTests {
     private var sources: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -27,7 +27,7 @@ struct FocusOrSpawnMigrationRoutingTests {
     ) throws -> Set<String> {
         let prefix = sources.path + "/"
         var found: Set<String> = []
-        for file in try SourceScan.swiftSources(under: sources) {
+        for file in try SourceScan.censusSources(under: sources) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

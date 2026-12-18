@@ -16,7 +16,7 @@ import Testing
 /// both, and 264 of its 283 lines were dark to every consumer
 /// (#1320, found by guard-prover while red-proofing #1311). The
 /// two fixtures below take the two mechanisms one at a time.
-@Suite("Source scan blanker")
+@Suite("Source scan blanker", .tags(.census))
 struct SourceScanBlankerTests {
     /// The `ServiceManager` shape: a `//` inside a `"""` block, on
     /// a `\`-continued line, then a needle. The old toggle read
@@ -153,7 +153,7 @@ struct SourceScanBlankerTests {
         var scanned = 0
         var judged = 0
         for tree in ["Sources", "Tests"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: root.appendingPathComponent(tree)
             )
             for file in files {
@@ -219,8 +219,8 @@ struct SourceScanBlankerTests {
                 scanned += 1
             }
         }
-        // An empty enumerator over a moved directory would pass
-        // every check above for having looked at nothing (#635),
+        // A scan that read nothing would pass every check above
+        // for having looked at nothing (#635),
         // and so would an oracle that skipped every line.
         #expect(scanned > 300)
         #expect(judged > 10_000)

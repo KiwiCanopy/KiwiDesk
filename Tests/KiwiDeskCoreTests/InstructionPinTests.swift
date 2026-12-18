@@ -6,23 +6,21 @@ import Testing
 /// `RuleCitationTests` resolves what an instruction file cites in
 /// its prose. This resolves the two things it cannot see:
 ///
-/// 1. A **literal `paths:` entry**. The loader matches a glob
-///    against the file being edited; an entry matching nothing is
-///    indistinguishable from an entry whose file is simply not
-///    open. So a rule pinned to one file — `os-private-apis.md`
-///    reaches `AX/AXHelper.swift` so the `@_silgen_name` carve-out
-///    arrives where the exemption lives — stops arriving the day
-///    that file is renamed, and nothing says so. `AXHelper.swift`
-///    is also exactly the shape the §2.1 ceiling splits.
+/// 1. A **`paths:` entry that matches no file** (#4007). The
+///    loader matches a glob against the file being edited; an
+///    entry matching nothing is indistinguishable from an entry
+///    whose file is simply not open. So a rule pinned to a file —
+///    `os-private-apis.md` reaches `AX/AXHelper.swift` so the
+///    `@_silgen_name` carve-out arrives where the exemption lives
+///    — stops arriving the day that file is renamed, and nothing
+///    says so. A glob is resolved too: a rename leaves it dead the
+///    same way, and a rule written for a file that does not exist
+///    yet waits for that file.
 /// 2. A **deleted agent**. `subagents.md` loads when an agent file
 ///    is added or edited, so its roster table is on screen then;
 ///    `rm` matches no glob, so it is not. The table is the one
 ///    place a removed agent lingers.
-///
-/// Globs are deliberately not resolved — `Tests/**` matching
-/// nothing would mean the tree is gone, and a glob that matches
-/// nothing *today* can still be the right rule tomorrow.
-@Suite("Instruction file pins")
+@Suite("Instruction file pins", .tags(.census))
 struct InstructionPinTests {
     private var repoRoot: URL {
         URL(fileURLWithPath: #filePath)
@@ -35,26 +33,43 @@ struct InstructionPinTests {
         repoRoot.appendingPathComponent(".claude")
     }
 
-    @Test("Every literal paths: entry resolves")
-    func literalPathPinsResolve() throws {
-        var missing: [String] = []
-        var seen = 0
+    @Test("Every paths: entry matches a file")
+    func pathEntriesMatch() throws {
+        let files = try repoFiles()
+        var dead: [String] = []
         for (file, text) in try documents(in: "rules") {
-            for pin in Self.pathEntries(text)
-            where !pin.contains("*") && !pin.contains("?") {
-                seen += 1
-                let url = repoRoot.appendingPathComponent(pin)
-                if !FileManager.default.fileExists(atPath: url.path) {
-                    missing.append("\(file): \(pin)")
+            let entries = Self.pathEntries(text)
+            // A block the parser reads as empty would pass for the
+            // wrong reason, so every file that has one owes entries.
+            if text.contains("\npaths:\n") {
+                #expect(!entries.isEmpty, "\(file): no paths: parsed")
+            }
+            for entry in entries {
+                let glob = try Regex(Self.globPattern(entry))
+                if !files.contains(where: {
+                    $0.wholeMatch(of: glob) != nil
+                }) {
+                    dead.append("\(file): \(entry)")
                 }
             }
         }
-        #expect(missing.isEmpty, "dangling path pins: \(missing)")
-        // A walk that finds nothing would pass for the wrong
-        // reason, so pin the floor to the shape of the register:
-        // the literal pins are a minority of all `paths:` entries,
-        // but there is always more than one.
-        #expect(seen > 1, "only saw \(seen) literal path pins")
+        #expect(dead.isEmpty, "paths: entries matching nothing: \(dead)")
+    }
+
+    @Test("The glob translation matches the loader's shapes")
+    func globTranslation() throws {
+        func matches(_ glob: String, _ path: String) throws -> Bool {
+            path.wholeMatch(of: try Regex(Self.globPattern(glob)))
+                != nil
+        }
+        #expect(try matches("a/**", "a/b/c.swift"))
+        #expect(try matches("**/S*.swift", "a/b/Sky.swift"))
+        #expect(try matches("**/S*.swift", "Sky.swift"))
+        #expect(try matches("a/K+D*.swift", "a/K+Drag.swift"))
+        #expect(try !matches("a/*.swift", "a/b/c.swift"))
+        #expect(try !matches("a/K.swift", "a/KXswift"))
+        #expect(try matches("a/b?.swift", "a/bc.swift"))
+        #expect(try !matches("a?b", "a/b"))
     }
 
     @Test("The roster and the directory agree, both ways")
@@ -110,6 +125,67 @@ struct InstructionPinTests {
                 )
             )
         }
+    }
+
+    /// A `paths:` glob as an anchored regex: `**/` spans any
+    /// directories (or none), `**` anything, `*` and `?` stay
+    /// inside one path component. Any other syntax is matched
+    /// literally, so an entry using it reds rather than passes.
+    static func globPattern(_ glob: String) -> String {
+        var out = ""
+        var rest = Substring(glob)
+        while let char = rest.first {
+            if rest.hasPrefix("**/") {
+                out += "(?:.*/)?"
+                rest = rest.dropFirst(3)
+            } else if rest.hasPrefix("**") {
+                out += ".*"
+                rest = rest.dropFirst(2)
+            } else {
+                switch char {
+                case "*": out += "[^/]*"
+                case "?": out += "[^/]"
+                default:
+                    out += NSRegularExpression.escapedPattern(
+                        for: String(char)
+                    )
+                }
+                rest = rest.dropFirst()
+            }
+        }
+        return out
+    }
+
+    /// Repo-relative paths of every file on disk, skipping build
+    /// output, dependencies and nested worktrees. Ignored files
+    /// count, so only a clean checkout (CI's) is authoritative.
+    private func repoFiles() throws -> [String] {
+        let skipped: Set = [".git", ".build", "node_modules", "worktrees"]
+        let rootPath = repoRoot.standardizedFileURL.path + "/"
+        guard
+            let walk = FileManager.default.enumerator(
+                at: repoRoot,
+                includingPropertiesForKeys: [.isDirectoryKey]
+            )
+        else { return [] }
+        var out: [String] = []
+        for case let url as URL in walk {
+            let isDirectory =
+                try url.resourceValues(forKeys: [.isDirectoryKey])
+                .isDirectory ?? false
+            if isDirectory {
+                if skipped.contains(url.lastPathComponent) {
+                    walk.skipDescendants()
+                }
+                continue
+            }
+            let path = url.standardizedFileURL.path
+            if path.hasPrefix(rootPath) {
+                out.append(String(path.dropFirst(rootPath.count)))
+            }
+        }
+        #expect(!out.isEmpty, "the walk found no files")
+        return out
     }
 
     /// The quoted entries of a leading `paths:` YAML block.

@@ -9,7 +9,7 @@ import Testing
 /// nobody asked for. Comment-stripped needles,
 /// spelled as the call; the arm's own definition is subtracted.
 /// Here because `SourceScan` scans both trees (AGENTS.md §1).
-@Suite("Jump's full-screen raise census (#2939)")
+@Suite("Jump's full-screen raise census (#2939)", .tags(.census))
 struct JumpFullScreenSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let core = root.appendingPathComponent(
@@ -22,12 +22,9 @@ struct JumpFullScreenSeamTests {
         less definition: String? = nil
     ) throws -> [String: Int] {
         var found: [String: Int] = [:]
-        let walker = FileManager.default.enumerator(
-            at: Self.core,
-            includingPropertiesForKeys: nil
-        )
-        while let url = walker?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        for url in try SourceScan.censusSources(
+            under: Self.core
+        ) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: url, encoding: .utf8)
             )

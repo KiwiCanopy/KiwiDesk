@@ -6,9 +6,8 @@ import Testing
 @testable import KiwiDeskCore
 
 /// The shipped looks' backgrounds in clear colours (#3925): no accent
-/// over bare grey, Sakura's violet sky, Glass's cool sheets, and
-/// Taskbar's trails apart and fading into the sky. On the main actor
-/// it draws one full-size Taskbar and a few small pictures.
+/// over bare grey, Sakura's violet sky and Glass's cool sheets. On
+/// the main actor it draws a few small pictures.
 @Suite("Look pattern colours")
 @MainActor
 struct LookPatternColorTests {
@@ -19,39 +18,6 @@ struct LookPatternColorTests {
         )
         return LookGroundInks(look.painted(over: TilingSettings()))
     }
-
-    private static func withPen<T>(
-        _ name: String,
-        _ size: CGSize,
-        stage: LookGround.Stage = .wallpaper,
-        _ read: @escaping (LookPatternPen) throws -> T
-    ) throws -> T {
-        let inks = try inks(name)
-        var result: Result<T, Error>?
-        let view = Canvas { context, _ in
-            result = Result {
-                try read(
-                    LookPatternPen(
-                        context: context,
-                        size: size,
-                        inks: inks,
-                        stage: stage
-                    )
-                )
-            }
-        }
-        _ = try LookRingProbe.bitmap(
-            view.frame(width: 8, height: 8),
-            scale: 1
-        )
-        return try #require(result).get()
-    }
-
-    private static let canvases = [
-        CGSize(width: 160, height: 100), CGSize(width: 160, height: 72),
-        CGSize(width: 1728, height: 1117), CGSize(width: 3008, height: 1692),
-        CGSize(width: 1117, height: 1728), CGSize(width: 3440, height: 1440),
-    ]
 
     @Test("a grey ground takes the ink's hue and a coloured one stays")
     func greyGroundsAreTinted() throws {
@@ -65,68 +31,8 @@ struct LookPatternColorTests {
             }
             if inks.litHex(0) != inks.base { tinted.insert(name) }
         }
-        #expect(tinted.isSuperset(of: ["Taskbar", "Sakura", "Pill"]))
+        #expect(tinted.isSuperset(of: ["Kiwi 11", "Sakura", "Pill"]))
         #expect(tinted.isDisjoint(with: ["Glass", "Tiler"]))
-    }
-
-    @Test("no Taskbar trail touches another or leaves the top")
-    func trailsStandApart() throws {
-        for size in Self.canvases {
-            let trails = try Self.withPen("Taskbar", size) { $0.trails() }
-            #expect(trails.count >= 18)
-            for (index, one) in trails.enumerated() {
-                #expect(one.tail.y > one.thick, "\(size)")
-                for other in trails.dropFirst(index + 1)
-                where one.span.overlaps(other.span) {
-                    let gap =
-                        abs(one.tail.y - other.tail.y)
-                        - (one.thick + other.thick) / 2
-                    let least = 2 * max(one.thick, other.thick)
-                    #expect(gap >= least, "\(size): \(one) \(other)")
-                }
-            }
-        }
-    }
-
-    /// A fade to `.clear` is one to black: its middle drew darker
-    /// than the sky it crosses.
-    @Test("no Taskbar trail darkens the sky it fades into")
-    func trailsFadeIntoTheSky() throws {
-        let size = CGSize(width: 1728, height: 1117)
-        let trails = try Self.withPen("Taskbar", size) { $0.trails() }
-        let inks = try Self.inks("Taskbar")
-        let image = try LookRingProbe.bitmap(
-            Canvas { context, size in
-                LookPattern.taskbar.draw(
-                    with: LookPatternPen(
-                        context: context,
-                        size: size,
-                        inks: inks,
-                        stage: .wallpaper
-                    )
-                )
-            }
-            .frame(width: size.width, height: size.height),
-            scale: 1
-        )
-        var read = 0
-        for trail in trails where trail.thick >= 3 {
-            for share in [0.15, 0.3, 0.5] {
-                let x = Int(trail.tail.x + trail.length * share)
-                guard (0..<image.pixelsWide).contains(x) else { continue }
-                let y = Int(trail.tail.y)
-                let out = Int(trail.thick) + 2
-                let on = try #require(
-                    ColorVision.luma(LookRingProbe.hex(image, x, y))
-                )
-                let sky = try #require(
-                    ColorVision.luma(LookRingProbe.hex(image, x, y - out))
-                )
-                #expect(on > sky - 0.01, "\(trail) at \(share)")
-                read += 1
-            }
-        }
-        #expect(read > 10)
     }
 
     /// The tone beside the window turns with the sky behind it.

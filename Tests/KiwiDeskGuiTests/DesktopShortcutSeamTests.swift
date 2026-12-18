@@ -7,7 +7,7 @@ import Testing
 /// holds that both moments still ask it, and that both test-core
 /// twins pin the defaults-backed legacy marks (#2324), which a
 /// fixture would otherwise read from and clear on the host.
-@Suite("The Desktop shortcut top-up stays wired")
+@Suite("The Desktop shortcut top-up stays wired", .tags(.census))
 struct DesktopShortcutSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 

@@ -7,6 +7,42 @@ paths:
 
 Canonical for this subsystem (AGENTS.md §2.7 and §5 index it).
 
+Contents — one line per `##` section; a new section adds its line:
+
+- North star — simplicity, intuitiveness, Apple-native, in that order
+- Settled conventions — extend, don't relitigate
+- No window controller changes the activation policy
+- A key window without `.closable` answers Close itself (#1533)
+- Unsaved edits ask at the window; a quit closes every dialog (#2049)
+- The Settings raise tells Core first (#1281)
+- A window that finishes something already begun comes forward
+- Window management starts through one door (#2050)
+- A window that must clear the bars derives its level
+- File layout
+- The settings census (#678, redesign coexistence)
+- Home, the shell (#678 turn 9)
+- A diff row's ↺ (#792)
+- Responsive width (#678 turn 17a)
+- The keyboard path (#678 turn 20a)
+- Colour (#678 turn 16b)
+- Source-scanning guards have scan ROOTS, and a new tree joins them
+- This tree draws glass through one modifier
+- The Reduce Motion gate
+- The Shortcuts side's row glyphs (#2529)
+- A KiwiHub list wraps on a fresh press only (#2897)
+- KiwiHub sizes in the rect it fits (#3570)
+- A key panel grows in on its layer (#3203)
+- The palette and look libraries are Core's (#2875, #2952)
+- The app strip's back key follows its opener (#3135)
+- A KiwiHub pick asks Core at the press (#2885)
+- A KiwiHub footer hint lights from the key map (#3667)
+- A sideways strip fades, follows and keeps its scroller (#2901)
+- A sided chord is drawn once and spoken in words (#2601)
+- A screen is named through one door (#3502)
+- SwiftUI traps
+- The CLI's local verbs (#1685)
+- Strings
+
 ## North star — simplicity, intuitiveness, Apple-native, in that order
 
 **"Apple-native" binds behavior, not the Settings GUI's visual
@@ -1267,7 +1303,9 @@ must keep:
   (`LookPlate`, #1740) keep their own ground, whose overlay takes its
   light or dark ink from the one answer for what it stands on:
   `LookPicture.isLight` for a wallpaper (#3925), else
-  `LookPattern.isLight` (#3927); and only Home's cards
+  `LookPattern.isLight` (#3927); the look picker's caption takes its
+  ink and its shade from `LookCaptionShade`, and no drawing carries a
+  shade of its own (#3976); and only Home's cards
   keep the dark plate (`PlateGroundWiringTests` ▸ `oneDarkHost`).
   **No view forces an appearance where the plate paint could read it** — a
   `colorScheme` write, `preferredColorScheme`, an AppKit

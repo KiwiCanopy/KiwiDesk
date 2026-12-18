@@ -30,6 +30,9 @@ struct ShortcutBaseDraftTests {
         model.cleanConfig = config
         model.setShortcutBase(.hyper)
         #expect(model.config.shortcutBase == .hyper)
+        let moved = desktopCombos(model)
+        #expect(moved.count == 2)
+        #expect(moved.allSatisfy { $0.hasPrefix("hyper") })
         return model
     }
 
@@ -44,6 +47,7 @@ struct ShortcutBaseDraftTests {
         let model = try movedModel()
         model.dropRuleHalf()
         #expect(model.config.shortcutBase == .standard)
+        #expect(desktopCombos(model).count == 2)
         #expect(desktopCombos(model).allSatisfy { !$0.hasPrefix("hyper") })
     }
 

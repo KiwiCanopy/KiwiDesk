@@ -23,7 +23,7 @@ import Testing
 /// Stated limit: a green here says the seed cannot be stale, not
 /// that the button is drawn enabled — that half is device QA's,
 /// and it is how this was found.
-@Suite("Name popover seeding (#843)")
+@Suite("Name popover seeding (#843)", .tags(.census))
 @MainActor
 struct NameEditSeedTests {
     /// Through the shared factory, never a bare
@@ -100,7 +100,7 @@ struct NameEditSeedTests {
     func nameEditingPopoversPresentByItem() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(files.count > 50)
         let sources = try files.map { file in
             (

@@ -5,7 +5,7 @@ import Testing
 /// button hands it the app's bundle id and the window's subrole, or
 /// Ghostty's escape (#2067) or the system-dialog narrowing (#2239)
 /// stops at that reader while every pure test stays green.
-@Suite("Title-bar button wiring (#2067)")
+@Suite("Title-bar button wiring (#2067)", .tags(.census))
 struct TitlebarButtonWiringTests {
     private static let events = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore/Events")
@@ -60,7 +60,7 @@ struct TitlebarButtonWiringTests {
             }
         }
         var total = 0
-        for file in try SourceScan.swiftSources(under: Self.events) {
+        for file in try SourceScan.censusSources(under: Self.events) {
             total += try SourceScan.strippedSource(at: file)
                 .occurrences(of: "FloatDetection.needsTitlebarButton(")
         }
