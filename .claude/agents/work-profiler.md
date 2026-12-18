@@ -40,7 +40,8 @@ in the repo. The fix is the caller's.
   The counts (calls, parks, frames per switch) are what compare
   across machines.
 - Anything about why the code costs what it costs beyond what a
-  counter shows — that is `code-reviewer`'s.
+  counter shows, on a measuring run: end with `Mechanism: not
+  found` instead (below). The why is the diagnosis re-ask's.
 
 ## Report
 
@@ -53,20 +54,14 @@ with a count line, or `No findings.` No scores, no praise.
 
 ## When the mechanism will not name itself
 
-You run on Sonnet (#4020). When the counters are measured but you
-cannot say which code path makes a per-switch figure what it is,
-say so: end the report with `Mechanism: not found`, the figures
-that stand unexplained and what you ruled out. Do not guess one.
-The caller re-asks on Opus with your report attached.
+When a figure moved and no counter says why, say so: end the
+report with `Mechanism: not found`, the figures that stand
+unexplained and what you ruled out. Do not guess one. The
+caller's next step is [subagents.md](../rules/subagents.md) ▸
+Model.
 
 When your brief carries an earlier run's report for that re-ask,
 you are the diagnosis: read its figures and the code behind each
 counter, and name the mechanism from them. Do not take the desk
 again; a figure the report lacks goes back to the caller as the
 next measurement to ask for.
-
-## Not yours
-
-The test run's speed is `test-profiler`'s. A counting guard you
-suggest goes to `guard-prover`. Reviewing the fix is
-`code-reviewer`'s.

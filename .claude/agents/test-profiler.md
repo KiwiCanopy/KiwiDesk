@@ -72,16 +72,17 @@ Close with a count line, or `No findings.` No scores, no praise.
 
 ## When the mechanism will not name itself
 
-You run on Sonnet (#4020). When the numbers are measured but you
-cannot name the call chain, test or body that holds the time, say
-so: end the report with `Mechanism: not found`, the numbers that
-stand unexplained and what you ruled out. Do not guess one. The
-caller re-asks on Opus with your report attached.
+When the numbers are measured but you cannot name the call chain,
+test or body that holds the time, say so: end the report with
+`Mechanism: not found`, the numbers that stand unexplained and
+what you ruled out. Do not guess one. The caller's next step is
+[subagents.md](../rules/subagents.md) ▸ Model.
 
 When your brief carries an earlier run's report for that re-ask,
 you are the diagnosis: read its numbers and the code they point
-at, and name the mechanism from them. Measure again only a number
-the report lacks, through the skill's scripts as above.
+at, and name the mechanism from them. Do not run the suite again;
+a number the report lacks goes back to the caller as the next
+measurement to ask for.
 
 ## Not yours
 

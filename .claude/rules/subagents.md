@@ -84,19 +84,19 @@ without anyone noticing; inside a review round it is the
 
 ## Model
 
-An agent inherits the session's model (`model: inherit`) unless
-its work is mostly running a skill's scripts and reporting
-numbers. `test-profiler` and `work-profiler` are pinned to
-`model: sonnet` (owner, 2026-12-18, #4020); keep the reviewers,
-the architect and `guard-prover` on `inherit`.
+An agent stays on `model: inherit`; pin one to a smaller model
+only on an owner ruling, recorded here. The owner pinned
+`test-profiler` and `work-profiler` to `sonnet` on 2026-12-18
+(#4020); their frontmatter is the authority for the pin.
 
 - **A pinned agent says when it is out of its depth.** Its report
   ends `Mechanism: not found` when it measured the numbers but
   cannot name their cause, and it does not guess one.
 - **The caller re-asks on Opus.** Spawn the same agent again with
-  the Agent tool's `model: "opus"` and the first report in the
-  brief. That run reads the numbers and the code; measuring stays
-  with the Sonnet run, and a missing number goes back to it.
+  the Agent tool's `model: "opus"`, which as of 2026-12-18
+  overrides the frontmatter, and the first report in the brief.
+  That run reads the numbers and the code; measuring stays with
+  the pinned run, and a missing number goes back to it.
 - **A second, Opus-only agent file only if that re-ask keeps
   repeating** — one agent per profiler stays the shape until then.
 - `model:` does not cross into the Codex mirror, as `tools:` does
