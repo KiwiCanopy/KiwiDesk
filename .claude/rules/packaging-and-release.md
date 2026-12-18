@@ -819,8 +819,9 @@ and locale checks with it.
 `$ROOT/.git`: in a worktree `.git` is a file, and most work here
 runs in one (#4034). The hook links into the main checkout, so a
 commit in any worktree runs the main checkout's `scripts/pre-commit`
-whatever its branch, and that hook's helpers come from the
-committing worktree (`ExecTestsInstallHooks`).
+whatever its branch (`ExecTestsInstallHooks`); its helpers come
+from the committing worktree, through that hook's
+`--show-toplevel` root.
 
 ## CI
 
