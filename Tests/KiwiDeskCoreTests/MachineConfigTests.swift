@@ -30,10 +30,13 @@ struct MachineConfigTests {
         )
     }
 
+    /// Every `machineLocalFields` leaf filled, so a sparse encoder
+    /// that skips an empty leaf still shows its leak.
     private var remembering: GuiConfig {
         var config = GuiConfig()
         config.spaces = [SpaceID("1")]
         config.desktopSpaces = [.identity(stamp): SpaceID("1")]
+        config.desktopAreaSpaces = [.identity(stamp): ["1/1#1": SpaceID("1")]]
         config.profileBindings = [
             .number(2): DesktopBinding(profile: "Work", desktop: 2)
         ]
@@ -56,6 +59,14 @@ struct MachineConfigTests {
 
     @Test("gui.json never carries a machine-local key")
     func guiEncodingSkipsTheLeaves() throws {
+        let leaves = Mirror(reflecting: remembering).children.filter {
+            GuiConfig.machineLocalFields.contains($0.label ?? "")
+        }
+        #expect(leaves.count == GuiConfig.machineLocalFields.count)
+        for leaf in leaves {
+            let filled = Mirror(reflecting: leaf.value).children.count
+            #expect(filled > 0, "\(leaf.label ?? "") empty in the fixture")
+        }
         let text = String(
             decoding: try JSONEncoder().encode(remembering),
             as: UTF8.self
