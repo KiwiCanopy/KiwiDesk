@@ -8,6 +8,7 @@
       "prerelease": false,
       "url": "https://github.com/KiwiCanopy/KiwiDesk/releases/tag/v6.3.0",
       "download": "https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.3.0/KiwiDesk-6.3.0.dmg",
+      "image": "/releases/6.3.0.png",
       "summary": "Every built-in look now has its own picture, ⌘⇥ and ⌘Space are yours to use as shortcuts, and KiwiDesk works better on macOS 27.3.",
       "spotlight": [
         {
