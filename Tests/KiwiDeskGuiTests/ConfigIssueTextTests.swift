@@ -32,14 +32,36 @@ struct ConfigIssueTextTests {
         LocalizationManager.shared.select(nil)
     }
 
-    /// Every case, listed once. A hand-listed mirror, and
-    /// therefore one more place to forget
-    /// (`.claude/rules/parity-tests.md`): the compiler forces a
-    /// new case into `ConfigIssueText`'s exhaustive switch, but
-    /// nothing forces it into this array, so a new `Kind` would
-    /// skip the assertions below. Associated values rule out
-    /// `CaseIterable`; the count check at the end is the
-    /// backstop.
+    /// `ConfigIssue.Kind`'s cases without their payloads.
+    /// Associated values rule out `CaseIterable` on the enum, so
+    /// `caseOf` switches over it with no `default`: a new `Kind`
+    /// fails to compile here, and the set check below then demands
+    /// it in `kinds`.
+    private enum KindCase: CaseIterable {
+        case profileBroken, luaVMUnavailable, luaError
+        case guiConfigUnreadable, newerFormat, unknownCall
+        case retiredCall, missingFontFamily, unknownShortcutSymbol
+        case deadShortcut, luaOverridden
+    }
+
+    private func caseOf(_ kind: ConfigIssue.Kind) -> KindCase {
+        switch kind {
+        case .profileBroken: .profileBroken
+        case .luaVMUnavailable: .luaVMUnavailable
+        case .luaError: .luaError
+        case .guiConfigUnreadable: .guiConfigUnreadable
+        case .newerFormat: .newerFormat
+        case .unknownCall: .unknownCall
+        case .retiredCall: .retiredCall
+        case .missingFontFamily: .missingFontFamily
+        case .unknownShortcutSymbol: .unknownShortcutSymbol
+        case .deadShortcut: .deadShortcut
+        case .luaOverridden: .luaOverridden
+        }
+    }
+
+    /// Every case at least once, some once per payload shape the
+    /// text branches on.
     ///
     /// `profileBroken` appears once per `ProfileBrokenCause`,
     /// which is also this suite's coverage of `ProfileBrokenText`:
@@ -112,13 +134,7 @@ struct ConfigIssueTextTests {
     func everyKindRenders() {
         pinEnglish()
         defer { reset() }
-        // The fixture count is the causes plus the
-        // sixteen hand-listed entries (`unknownCall` and
-        // `retiredCall` twice each). The cause half derives, so
-        // only the hand-listed half is pinned — bump the 16
-        // deliberately when a `Kind` is added, which is the
-        // reminder the compiler cannot give.
-        #expect(kinds.count == ProfileBrokenCause.allCases.count + 16)
+        #expect(Set(kinds.map(caseOf)) == Set(KindCase.allCases))
         var seen: Set<String> = []
         for kind in kinds {
             let text = ConfigIssueText.message(for: kind)

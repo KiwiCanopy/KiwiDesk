@@ -267,8 +267,8 @@ struct CrossReferenceRowSlotTests {
     /// without a slot.
     @Test func everyRowIsAsserted() throws {
         let found = try Self.proseExpressions()
-        // An enumerator over a missing directory yields nothing
-        // and a set comparison against an empty set would pass
+        // A scan that finds no call site (a missing root throws,
+        // a moved file does not) would pass a set comparison
         // by matching nothing on either side. This repo has
         // shipped a source scan that read zero files and passed.
         #expect(!found.isEmpty, "no CrossReferenceRow call sites")

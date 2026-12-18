@@ -54,8 +54,8 @@ struct QuickMenuBuilderCoverageTests {
             )
         }
         // Assert the scan found its input before asserting about
-        // it: an enumerator over a renamed tree yields nothing and
-        // every check above passes for having looked at nothing.
+        // it: a scan that found nothing (a renamed tree throws,
+        // a moved file does not) passes every check above.
         #expect(found >= QuickMenuBuilders.checked.count)
     }
 

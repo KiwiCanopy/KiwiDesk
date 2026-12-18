@@ -165,7 +165,9 @@ bite large test PRs:
     named harm is identical: narrow the predicate in one copy
     and not the other and the wider copy silently exempts a
     file from a fail-open guard (#573 proved that exact bug
-    with a one-file probe that passed every check). A primitive
+    with a one-file probe that passed every check). Its file
+    enumeration throws on a missing root, and no caller swallows
+    that with `try?` (#4006, `SourceScanSourcesTests`). A primitive
     that decides what a scan SEES owes a whole-tree canary
     measured from OUTSIDE its walker — `SourceScanCommentTests`
     ▸ `nothingGoesDark` for the stripper, `SourceScanBlankerTests`

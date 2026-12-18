@@ -190,12 +190,10 @@ struct LayoutDefaultsCensusRenderTests {
                 )
             )
         }
-        // A floor, because the enumerator behind `areaSources()`
-        // yields an EMPTY sequence for a missing directory rather
-        // than throwing — so a rename of the area's directory,
-        // which gui.md makes an obligation when a destination is
-        // renamed, would leave this half passing having scanned
-        // nothing (guard-prover, 2026-08-03). The number is the
+        // A floor, because files moved out of the area's
+        // directory would leave this half passing having scanned
+        // nothing (guard-prover, 2026-08-03; a missing directory
+        // throws since #4006). The number is the
         // schematics plus the row/gate/render files; it only has
         // to be high enough that an empty scan cannot reach it.
         #expect(

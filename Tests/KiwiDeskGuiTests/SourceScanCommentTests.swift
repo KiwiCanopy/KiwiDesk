@@ -182,9 +182,9 @@ struct SourceScanCommentTests {
                 scanned += 1
             }
         }
-        // A missing directory yields an empty enumerator rather
-        // than throwing, so a scan of nothing would pass here
-        // exactly as it does in every other consumer (#635).
+        // A missing root throws (#4006), but a narrowed scan
+        // reading nothing would pass here exactly as it does in
+        // every other consumer (#635).
         #expect(scanned > 300)
         for (path, reason) in usesBlockComments {
             #expect(!reason.isEmpty, Comment(rawValue: path))

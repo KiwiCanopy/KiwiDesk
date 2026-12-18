@@ -61,6 +61,24 @@ struct ShelfRevealRefusalWiringTests {
         }
     }
 
+    /// `RevealRefusal`'s cases without their bar. `caseOf` switches
+    /// with no `default`, so a new refusal fails to compile here
+    /// and the set check then demands it in the fixture.
+    private enum RefusalCase: CaseIterable {
+        case alwaysShown, shownBesideAlways, noAppBarHere
+        case nothingToShow, standsDown
+    }
+
+    private func caseOf(_ refusal: KiwiCore.RevealRefusal) -> RefusalCase {
+        switch refusal {
+        case .alwaysShown: .alwaysShown
+        case .shownBesideAlways: .shownBesideAlways
+        case .noAppBarHere: .noAppBarHere
+        case .nothingToShow: .nothingToShow
+        case .standsDown: .standsDown
+        }
+    }
+
     @Test("Each refusal reads its own sentence")
     func sentencesAreDistinct() {
         LocalizationManager.shared.select("en")
@@ -71,6 +89,7 @@ struct ShelfRevealRefusalWiringTests {
             .nothingToShow(.space), .nothingToShow(.app),
             .standsDown(.space),
         ]
+        #expect(Set(refusals.map(caseOf)) == Set(RefusalCase.allCases))
         let texts = refusals.map(KiwiCore.revealRefusalText)
         #expect(texts.allSatisfy { !$0.isEmpty })
         #expect(Set(texts).count == refusals.count)

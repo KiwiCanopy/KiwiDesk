@@ -191,10 +191,8 @@ struct SettingsThemeWiringTests {
         // The floor its siblings carry, and it needs it MORE than
         // they do: this test can only ever fail by finding
         // something, so reading nothing is indistinguishable from
-        // passing. `FileManager.enumerator(at:)` returns a
-        // non-nil enumerator for a missing directory and yields
-        // nothing, so a moved or renamed `Settings/` makes
-        // `swiftSources` return `[]` without throwing.
+        // passing. A moved `Settings/` throws, but a narrowed
+        // scan still reads nothing without a sound.
         #expect(scanned > 50)
         #expect(
             drawn.isEmpty,
