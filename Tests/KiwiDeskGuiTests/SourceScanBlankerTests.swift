@@ -219,8 +219,8 @@ struct SourceScanBlankerTests {
                 scanned += 1
             }
         }
-        // An empty enumerator over a moved directory would pass
-        // every check above for having looked at nothing (#635),
+        // A scan that read nothing would pass every check above
+        // for having looked at nothing (#635),
         // and so would an oracle that skipped every line.
         #expect(scanned > 300)
         #expect(judged > 10_000)

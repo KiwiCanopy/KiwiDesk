@@ -146,9 +146,9 @@ struct StickyMarkUngatedTests {
     @Test("no view writes the mark behind the user's back")
     func nothingWritesTheMark() throws {
         let files = try SourceScan.swiftSources(under: guiTree)
-        // An enumerator over a missing directory yields nothing,
-        // and a loop over nothing passes having looked at
-        // nothing. This repo has shipped that.
+        // A missing root throws, but an emptied one reads
+        // nothing, and a loop over nothing passes having looked
+        // at nothing. This repo has shipped that.
         #expect(!files.isEmpty, "no GUI sources scanned")
         for file in files {
             let source = SourceScan.stripComments(

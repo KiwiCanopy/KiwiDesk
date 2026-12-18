@@ -94,7 +94,12 @@ guard it — the test and the prose now agree with each other and
 with nothing else. `SpringStabilityMarginTests` computes the
 margin from the shipped `maxStableStep`; `LocalizationRegistryTests`
 reads the registry. A `#expect(list.count == 5)` over a literal
-array is a tautology.
+array is a tautology. A fixture covering every case of an enum
+with associated values maps each through a test-local
+`CaseIterable` mirror, switched with no `default`, and asserts the
+mirror's whole set (`ConfigIssueTextTests`, #4006): a new case then
+fails to compile there. The compiler forces a mapping line, not a
+new mirror case, so a new case mapped onto an old one still passes.
 
 **Prove a new guard reds.** Revert the thing it protects and watch
 it fail before you trust it. Several here have passed vacuously on

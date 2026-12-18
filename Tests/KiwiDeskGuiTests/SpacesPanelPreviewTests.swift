@@ -271,6 +271,10 @@ struct SpacesPanelPreviewTests {
                 )
             )
         }
+        // The result is bound once and rendered as bound, so no
+        // arithmetic waits at its use either.
+        #expect(header.contains("letset=model.config.settings." + call))
+        #expect(header.contains("\"%1$dof%2$dset\",set,capacity)"))
     }
 
     /// A ticked-but-unchanged override still counts. This is the
