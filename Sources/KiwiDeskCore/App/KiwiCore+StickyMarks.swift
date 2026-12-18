@@ -143,9 +143,11 @@ extension KiwiCore {
     /// Whether moving `window` to `target` is refused because it is
     /// sticky (#445), flashing the matching pill when it is. The
     /// single sticky-move gate, shared by EVERY membership-mutation
-    /// choke point — the keyboard/CLI `move_to_space` (`moveWindow`)
-    /// AND the Space-Bar spring (`springSwitchSpace`) — because
-    /// `moveWindow` is not the only path that re-homes a window.
+    /// choke point — the keyboard/CLI `move_to_space`, which asks it
+    /// up front to answer the refusal (#3990), `moveWindow` as the
+    /// other doors' net, AND the Space-Bar spring
+    /// (`springSwitchSpace`) — because `moveWindow` is not the only
+    /// path that re-homes a window.
     ///
     /// A global sticky is everywhere, so no space is a valid target.
     /// A display sticky refuses only a SAME-display target (it can't

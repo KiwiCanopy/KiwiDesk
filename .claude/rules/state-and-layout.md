@@ -225,6 +225,13 @@ Contents — one line per `##` section; a new section adds its line:
   that must not re-file asks the window's Space first** — after the
   sticky gate, which answers a sticky window's own Space with its
   pill — as `move_to_space` does (`MoveToOwnSpaceTests`).
+- **A command door that files through `moveWindow` asks
+  `spaceMoveRefusal` and `stickyMoveRefused` — the latter at the
+  landing it hands `moveWindow` — before it calls it, and answers
+  each refusal as `.fail`** (#3990): the gates inside `moveWindow`
+  are construction nets, and a command never reports their silence
+  as `.ok` (`MoveToSpaceStickyAnswerTests`,
+  `TravelerFocusedCommandTests`).
 - It follows that **a new per-`Space` field is keyed by
   `WindowID` or it is SHARED across Desktops** — the Desktop
   partition is emergent from window residence, and a per-window

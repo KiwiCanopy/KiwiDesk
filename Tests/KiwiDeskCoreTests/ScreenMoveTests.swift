@@ -184,11 +184,15 @@ struct ScreenMoveTests {
     }
 
     /// A global sticky window shows on every screen, so no move
-    /// takes it; the sticky gate answers with its pill.
+    /// takes it; the sticky gate answers with its pill, and the
+    /// verb with the refusal (#3990).
     @Test("a global sticky window stays")
     func globalStickyStays() {
         let core = makeCore(screens: 2, sticky: .global)
-        core.execute("move_to_display_last")
+        #expect(
+            core.execute("move_to_display_last")
+                == .fail("a sticky window keeps its Space")
+        )
         #expect(home(core) == SpaceID("1"))
     }
 }

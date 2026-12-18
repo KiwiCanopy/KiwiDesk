@@ -737,14 +737,12 @@ fails with `a full-screen window cannot change Space`, and a pill
 on the window says so. The same holds for
 `move_to_space_and_follow`.
 
-A window sticky *everywhere* stays in its Space, and one sticky
-*to a screen* stays unless the target Space is on another screen,
-which re-homes it; a pill on the window says so. The same holds
-for `move_to_space_and_follow`.
+A sticky window moves only where [Sticky Windows](#sticky-windows)
+allows. The same holds for `move_to_space_and_follow`.
 
 :::unreleased
-Where a sticky window stays, the call fails with `a sticky window
-keeps its Space`.
+Where it stays, the call fails with `a sticky window keeps its
+Space`.
 :::
 
 If the target space is shown on **another screen**, a floating

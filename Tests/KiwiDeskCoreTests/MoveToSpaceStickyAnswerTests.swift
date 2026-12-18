@@ -64,6 +64,21 @@ struct MoveToSpaceStickyAnswerTests {
         #expect(core.state.workspaces.space(of: WindowID(1)) == "1")
     }
 
+    /// An undeclared id has no screen yet: the gate is told it
+    /// lands where the move starts, so a display sticky stays and
+    /// no Space is made.
+    @Test("a display sticky stays out of a Space made here")
+    func undeclaredSpaceIsSameScreen() {
+        let core = seed(scope: .display)
+        #expect(
+            move(core, to: "9") == .fail("a sticky window keeps its Space")
+        )
+        #expect(core.state.workspaces.space(of: WindowID(1)) == "1")
+        #expect(
+            !core.state.workspaces.allSpaces.contains { $0.id == "9" }
+        )
+    }
+
     @Test("a display sticky's cross-screen move answers ok")
     func crossScreenMoveSucceeds() {
         let core = seed(scope: .display)

@@ -38,7 +38,8 @@ extension KiwiCore {
         // Asked here too, so the verb answers the refusal the gate
         // draws; `moveWindow` keeps its own as the other doors' net
         // (#3990).
-        let landing = landingDisplay(of: target, origin: .act(in: actArea))
+        let origin = SpaceCreationOrigin.act(in: actArea)
+        let landing = landingDisplay(of: target, origin: origin)
         if stickyMoveRefused(window, to: target, landingOn: landing) {
             return .fail(Self.stickyKeepsSpace)
         }
@@ -49,14 +50,15 @@ extension KiwiCore {
             to: target,
             follow: follow,
             at: placement,
-            origin: .act(in: actArea)
+            origin: origin
         )
         return .ok()
     }
 
     /// The answer of a Space move the sticky gate refuses.
     /// English, like every CLI/IPC error (#96).
-    static let stickyKeepsSpace = "a sticky window keeps its Space"
+    nonisolated static let stickyKeepsSpace =
+        "a sticky window keeps its Space"
 
     /// A move into the window's own Space re-files nothing: a
     /// follow into an unshown one switches there, anything else
