@@ -37,22 +37,20 @@ Show the owner a short version and start on their word.
 
 ## 2. Brief each audit agent
 
-Every brief carries the same limits and the same output shape:
+Spawn an `auditor` per area, or the roster agent the area names.
+Every brief carries the limits in
+[subagents.md](../../rules/subagents.md) ▸ Briefing a read-only
+agent, and adds:
 
-- read only: no edit, build, test, profile, app run or post;
-- keep the build and test command words out of its shell lines:
-  `scripts/gate-hook` queues one that follows a shell separator,
-  even inside quotes, so a chained search stalls behind the gate
-  slot (the hook's header states the trade);
-- the excluded paths, and the findings already reported, so the
-  agent builds on them rather than repeating them;
-- per finding: file:line, severity, the problem, ONE recommended
-  fix with its reason and the runner-up, effort, and whether it
-  needs a failing test or a device measurement first;
-- a "checked and sound" list, so a clean area reads as checked
-  rather than skipped;
-- the report written to the scratchpad and returned as the final
-  message. Copy each one into the plan folder as it lands.
+- the area, the excluded paths, and the findings already
+  reported, so the agent builds on them rather than repeating
+  them;
+- for an agent other than `auditor`, the per-finding shape
+  `auditor` reports in: one recommended fix with its runner-up,
+  effort, and whether a failing test or a device measurement
+  comes first.
+
+Copy each report into the plan folder as it lands.
 
 ## 3. Check the Highs yourself as they land
 
@@ -71,9 +69,10 @@ open, never as the agent's word.
 
 ## 4. Verify every finding adversarially
 
-When the audits are in, start fresh agents that did not write the
-findings. Chunk by **code area**, not by audit dimension, so one
-verifier sees every claim about the same files. Each verifier:
+When the audits are in, start fresh `verifier` agents, which did
+not write the findings; brief them as in step 2. Chunk by **code
+area**, not by audit dimension, so one verifier sees every claim
+about the same files. Each verifier:
 
 - tries to refute each finding: reads the code, greps the suites
   for a guard that already holds it, and checks the owning rule
