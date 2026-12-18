@@ -66,7 +66,7 @@ Contents — one line per `##` section; a new section adds its line:
   chose — a config load — takes `undoable: false`, which clears
   rather than records. The undo stacks are a per-Space store that
   CLEARS at `moveMembers` and `forwardWindows(of:to:)` rather than
-  rekeying, since every step names the old id. A new `Space` field
+  rekeying, since every step names the old Space id. A new `Space` field
   joins `SpaceArrangement` or that suite's ruled-out list
   (`SpaceArrangementParityTests`). A window opening or closing,
   a minimize, a hide and their returns included (#3878, #3882,
@@ -76,8 +76,11 @@ Contents — one line per `##` section; a new section adds its line:
   ahead of `state.apply`, `rebaseLayoutUndo` after the handler's
   last write; `LayoutUndoRebaseTests`). A native tab's rekey
   renames the window in every step and an open act's before
-  through `rekeyLayoutHistory` in the rekey handler (#3996,
-  `LayoutUndoRekeyTests`). A new door that changes
+  through `rekeyLayoutHistory` in the rekey handler (#3996); a
+  new window-keyed field of `SpaceArrangement`, or a new id-keyed
+  store in the undo ledger, joins that rename
+  (`LayoutUndoRekeyTests` ▸ `rekeyMovesEveryWindowField`). A new
+  door that changes
   membership outside an act and should keep history goes through
   that rebase, and a new spawn branch that should rebase sets
   `AppliedEffects.spawnPlaced`; a return by rank that should

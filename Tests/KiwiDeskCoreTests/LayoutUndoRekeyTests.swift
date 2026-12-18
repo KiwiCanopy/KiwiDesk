@@ -51,17 +51,16 @@ struct LayoutUndoRekeyTests {
         #expect(order(core) == [2, 9, 3])
     }
 
-    @Test("an open act's before follows the rekey")
-    func rekeyFollowsAnOpenAct() {
+    @Test("a rekey inside an open act: its step still undoes")
+    func rekeyInsideAnOpenAct() {
         let core = makeCore()
-        core.layoutHistory.pending = .init(
-            label: "drag",
-            at: Date(),
-            before: core.layoutArrangements()
-        )
-        core.handle(.windowRekeyed(WindowID(1), WindowID(9)))
-        let before = core.layoutHistory.pending?.before[one]
-        #expect(before?.windows.map(\.raw) == [9, 2, 3])
+        core.recordingLayoutStep("act") {
+            _ = core.execute("swap", args: [.string("right")])
+            core.handle(.windowRekeyed(WindowID(1), WindowID(9)))
+        }
+        #expect(order(core) == [2, 9, 3])
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(order(core) == [9, 2, 3])
     }
 
     @Test("a rekey onto an id a step already names clears lazily")
@@ -98,9 +97,12 @@ struct LayoutUndoRekeyTests {
         }
         let rekeyed = arrangement(old).rekeyed(old, to: new)
         #expect(rekeyed == arrangement(new))
-        // Every window-keyed field is filled, so a new one reads
-        // empty here until the fixture carries it and the equality
-        // above holds `rekeyed` to it.
+        // Every window-keyed field of the arrangement itself is
+        // filled, so a new one reads empty here until the fixture
+        // carries it and the equality above holds `rekeyed` to it.
+        // The scan stops at `sessionSizes`, a struct: a new
+        // window-keyed ratio there is `SessionRatios.bspSplits`'
+        // note's.
         let keyed = Mirror(reflecting: rekeyed).children.filter {
             "\(type(of: $0.value))".contains("WindowID")
         }
