@@ -42,8 +42,10 @@ struct WinkingKiwi {
     private let pale: Color
     private let line: Color
     private let seed: Color
+    private let eggs: Bool
 
     init(pen: LookPatternPen) {
+        eggs = pen.eggs
         context = pen.context
         size = pen.size
         centre = pen.at(Self.place.x, Self.place.y)
@@ -78,6 +80,7 @@ struct WinkingKiwi {
         right.fill(slice, with: .color(blue))
         context.stroke(slice, with: .color(line), lineWidth: r * 0.08)
         for seed in seeds { context.fill(seed, with: .color(self.seed)) }
+        if eggs { cutSeed() }
         face()
     }
 
@@ -159,24 +162,62 @@ extension WinkingKiwi {
 
     /// The ones on the screen; one the edge leaves a mere tip of is
     /// left out.
-    var seeds: [Path] {
+    var seeds: [Path] { Self.ring.compactMap { placed($0)?.path } }
+
+    private func placed(
+        _ seed: (Double, Double, Double, Double)
+    ) -> (path: Path, at: CGPoint)? {
+        let (angle, away, lean, scale) = seed
         let (_, wide, high) = Self.shape
-        return Self.ring.compactMap { angle, away, lean, scale in
-            let at = CGPoint(
-                x: cos(angle) * wide * away * r,
-                y: sin(angle) * high * away * r
+        let at = CGPoint(
+            x: cos(angle) * wide * away * r,
+            y: sin(angle) * high * away * r
+        )
+        .applying(upright.rotated(by: Self.tilt))
+        let length = r * 0.070 * scale
+        let spare = length * 0.25
+        guard at.x < size.width + spare, at.y < size.height + spare
+        else { return nil }
+        let outward = atan2(at.y - centre.y, at.x - centre.x)
+        let path = KiwiSeed.path(length, r * 0.039 * scale)
+            .applying(
+                CGAffineTransform(translationX: at.x, y: at.y)
+                    .rotated(by: outward + lean)
             )
-            .applying(upright.rotated(by: Self.tilt))
-            let length = r * 0.070 * scale
-            let spare = length * 0.25
-            guard at.x < size.width + spare, at.y < size.height + spare
-            else { return nil }
-            let outward = atan2(at.y - centre.y, at.x - centre.x)
-            return KiwiSeed.path(length, r * 0.039 * scale)
-                .applying(
-                    CGAffineTransform(translationX: at.x, y: at.y)
-                        .rotated(by: outward + lean)
-                )
-        }
+        return (path, at)
+    }
+
+    /// The seed at the top of the slice that holds the egg.
+    private static let eggSeed = 12
+
+    /// The egg: that seed cut into the app icon's three panes, in the
+    /// ground the seed stands on, left of the line.
+    private func cutSeed() {
+        guard let seed = placed(Self.ring[Self.eggSeed]) else { return }
+        let at = CGPoint(
+            x: seed.at.x + r * 0.0011,
+            y: seed.at.y + r * 0.0032
+        )
+        let line = r * 0.0052
+        var cuts = Path()
+        cuts.addRect(
+            CGRect(
+                x: at.x - line / 2,
+                y: at.y - r * 0.069,
+                width: line,
+                height: r * 0.138
+            )
+        )
+        cuts.addRect(
+            CGRect(
+                x: at.x,
+                y: at.y - r * 0.0155,
+                width: r * 0.044,
+                height: line
+            )
+        )
+        var cut = context
+        cut.clip(to: seed.path)
+        cut.fill(cuts, with: .color(pale))
     }
 }

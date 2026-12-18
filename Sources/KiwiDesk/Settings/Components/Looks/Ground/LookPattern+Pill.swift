@@ -44,7 +44,30 @@ extension LookPatternPen {
                 strength: capsule.s,
                 in: slanted
             )
+            if eggs, index.0 == Self.eggCapsule, column == 0, row == 0 {
+                windowPanes(in: slanted)
+            }
         }
+    }
+
+    /// The bright capsule at the top left, which holds the egg.
+    private static let eggCapsule = 6
+    /// The focus colour the panes' ink was mixed for.
+    private static let pillMixedFor = "#64D2FF"
+
+    /// The egg: thin lines in the capsule's head draw the app icon's
+    /// three panes, in the capsule's own turned frame.
+    private func windowPanes(in slanted: GraphicsContext) {
+        let ink = LookAccentTurn(from: Self.pillMixedFor, to: inks.accent)
+            .color(200, 232, 248, 0.5)
+        var panes = Path()
+        for x: CGFloat in [4.86, 20.98] {
+            panes.move(to: CGPoint(x: x * u, y: -9.29 * u))
+            panes.addLine(to: CGPoint(x: x * u, y: 12.55 * u))
+        }
+        panes.move(to: CGPoint(x: 20.98 * u, y: 1.63 * u))
+        panes.addLine(to: CGPoint(x: 40.85 * u, y: 1.63 * u))
+        slanted.stroke(panes, with: .color(ink), lineWidth: u * 0.157)
     }
 
     private func floating(

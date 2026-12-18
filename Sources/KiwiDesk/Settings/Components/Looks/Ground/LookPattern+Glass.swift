@@ -17,8 +17,40 @@ extension LookPatternPen {
             folds.append((x, x + sheet.width * u, sheet.gain))
             x += sheet.width * u
         }
-        for fold in folds.reversed() {
+        for (index, fold) in folds.enumerated().reversed() {
             sheet(from: fold.from, to: fold.to, gain: fold.gain)
+            if eggs, index == Self.eggFold { reflection(from: fold.from) }
+        }
+    }
+
+    /// The dim sheet that holds the egg.
+    private static let eggFold = 2
+    /// The focus colour the reflection's ink was mixed for.
+    private static let glassMixedFor = "#4A9816"
+
+    /// The egg: the app icon's window, a soft reflection in the dim
+    /// sheet, before the sheets in front of it are drawn.
+    private func reflection(from edge: CGFloat) {
+        let ink = LookAccentTurn(from: Self.glassMixedFor, to: inks.accent)
+            .color(140, 210, 120)
+        let wide = u * 25.07
+        let high = u * 17.91
+        let frame = CGRect(
+            x: edge + u * 20.15 - wide / 2,
+            y: h * 0.4476 - high / 2,
+            width: wide,
+            height: high
+        )
+        context.drawLayer { layer in
+            layer.opacity = 0.07
+            layer.addFilter(.blur(radius: u * 0.448))
+            LookEgg.panes(
+                frame,
+                corner: u * 2.686,
+                gap: u * 1.164,
+                in: layer,
+                with: .color(ink)
+            )
         }
     }
 

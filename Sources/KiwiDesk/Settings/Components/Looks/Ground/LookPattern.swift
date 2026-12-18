@@ -60,6 +60,9 @@ struct LookPatternPen {
     let size: CGSize
     let inks: LookGroundInks
     let stage: LookGround.Stage
+    /// Whether the hidden window eggs are drawn (owner, 2026-12-18);
+    /// off only for the tests that compare a picture without them.
+    var eggs = true
 
     var w: CGFloat { size.width }
     var h: CGFloat { size.height }

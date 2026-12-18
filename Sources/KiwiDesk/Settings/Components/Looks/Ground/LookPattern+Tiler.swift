@@ -51,17 +51,32 @@ extension LookPatternPen {
             )
         )
         let hot = dice.roll(0...1) < 0.1
-        context.stroke(
-            path,
-            with: .linearGradient(
-                Gradient(colors: [
-                    accent.opacity(0.25 + 0.5 * light),
-                    (hot ? second : accent).opacity(hot ? 0.95 : 0.18),
-                ]),
-                startPoint: rect.origin,
-                endPoint: CGPoint(x: rect.maxX, y: rect.maxY)
-            ),
-            lineWidth: line
+        let rim = GraphicsContext.Shading.linearGradient(
+            Gradient(colors: [
+                accent.opacity(0.25 + 0.5 * light),
+                (hot ? second : accent).opacity(hot ? 0.95 : 0.18),
+            ]),
+            startPoint: rect.origin,
+            endPoint: CGPoint(x: rect.maxX, y: rect.maxY)
         )
+        context.stroke(path, with: rim, lineWidth: line)
+        if eggs, rect.contains(at(0.58, 0.40)) { windowSplit(rect, in: rim) }
+    }
+
+    /// The egg: the tile under this point of the screen is split as
+    /// the app icon's window is, in a thin line of its own rim.
+    private func windowSplit(
+        _ rect: CGRect,
+        in rim: GraphicsContext.Shading
+    ) {
+        let x = rect.minX + rect.width * 0.542
+        var panes = Path()
+        panes.move(to: CGPoint(x: x, y: rect.minY))
+        panes.addLine(to: CGPoint(x: x, y: rect.maxY))
+        panes.move(to: CGPoint(x: x, y: rect.midY))
+        panes.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        var faint = context
+        faint.opacity = 0.55
+        faint.stroke(panes, with: rim, lineWidth: line * 0.67)
     }
 }
