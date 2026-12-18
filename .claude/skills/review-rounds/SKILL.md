@@ -113,9 +113,13 @@ acted on.
 
 ## 6. File only on the owner's word
 
-Filing an issue needs the owner's ruling, relayed by the
-orchestrator; "decide technical choices yourself" does not cover
-it. Once ruled:
+A clear defect — something broken, a missing or vacuous test, a
+guard gap — may be filed on your own through the `file-issue`
+skill, with milestone, Priority and Effort, and reported to the
+orchestrator afterwards (owner, 2026-12-18). Product behaviour,
+wording, new features and design choices go to the owner through
+the orchestrator first; so does the period's ranked list as a
+whole, since it sets milestones. Once ruled:
 
 - milestones are the owner's: last time defects went to the next
   patch release after the one shipping, structure to the next
