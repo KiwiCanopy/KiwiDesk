@@ -5,6 +5,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/**"
   - "Sources/KiwiDeskCore/App/KiwiCore+AppWide*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+PocketVisibilityCrossing.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+LookDrawing.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+LookWallpaper*.swift"
 ---
 
 # Profiles & config ownership
@@ -1456,7 +1458,8 @@ colours of the shipped look its mark names, whichever look holds it,
 an edited copy or an own look included, and draws nothing where no
 shipped look has that name; never in the holder's or the live colours
 (owner, 2026-12-18, #4048, `UseCurrentDrawingTests` ▸
-`editedCopyTakesTheShippedColours`). The mark stores a shipped
+`editedCopyTakesTheShippedColours`, `UseCurrentDrawingTests` ▸
+`unknownMarkDrawsNothing`). The mark stores a shipped
 look's name, so renaming a shipped look owes a `ConfigMigration`
 step reaching it in every home of the wallpaper, or its copies stop
 drawing in silence. A binding whose `lua` is exactly

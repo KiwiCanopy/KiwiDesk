@@ -210,4 +210,25 @@ struct UseCurrentDrawingTests {
         #expect(copy.wallpaper == live)
         #expect(copy.wallpaper?.names.contains(syncing) == false)
     }
+
+    /// A mark no shipped look answers to draws nothing, so no holder's
+    /// or live colours reach a picture; the screen takes the closest
+    /// held one.
+    @Test("a drawing whose look no longer ships draws nothing")
+    func unknownMarkDrawsNothing() async throws {
+        let desk = try await Fixture.worn()
+        guard case .drawn(_, let map)? = desk.live else {
+            Issue.record("\(desk.live as Any)")
+            return
+        }
+        let retired = LookWallpaper.drawn(look: "Retired", map)
+        var copy = try #require(desk.saved("Glass 2"))
+        copy.wallpaper = retired
+        try desk.core.lookLibrary.save(copy)
+        desk.core.tiler.settings.lookWallpaper = retired
+        let tall = desk.connect(Fixture.tall)
+        await desk.report()
+        #expect(desk.draws.isEmpty)
+        #expect(desk.shown[tall] == desk.shown[DisplayID(1)])
+    }
 }
