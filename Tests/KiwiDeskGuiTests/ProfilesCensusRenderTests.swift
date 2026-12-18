@@ -17,7 +17,7 @@ import Testing
 /// census agree, that the bespoke declaration stays true of the
 /// tree, and that every key the area places actually expands to
 /// rows.
-@Suite("Profiles render ↔ census parity")
+@Suite("Profiles render ↔ census parity", .tags(.census))
 struct ProfilesCensusRenderTests {
     /// A summary carrying only what the expansion reads (the
     /// name and the ordering keys) — the rest of the row's
@@ -111,12 +111,12 @@ struct ProfilesCensusRenderTests {
                 == Set(ProfilesRowOrder.byContainer.keys)
         )
         let root = SourceScan.repoRoot(from: #filePath)
-        var files = try SourceScan.swiftSources(
+        var files = try SourceScan.censusSources(
             under: root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/Profiles"
             )
         )
-        files += try SourceScan.swiftSources(
+        files += try SourceScan.censusSources(
             under: root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Sections"
             )

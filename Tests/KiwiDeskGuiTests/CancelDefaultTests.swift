@@ -7,7 +7,7 @@ import Testing
 /// An alert whose Cancel is the default answers Return AND Escape
 /// with Cancel (#2826): Return moves onto Cancel, and a key-down
 /// watch hands back the Escape that move takes from it.
-@Suite("Cancel-default alerts (#2826)")
+@Suite("Cancel-default alerts (#2826)", .tags(.census))
 @MainActor
 struct CancelDefaultTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
@@ -83,7 +83,7 @@ struct CancelDefaultTests {
     func noHandSpelledDefault() throws {
         let tree = Self.root.appendingPathComponent("Sources/KiwiDesk")
         var hits: [String] = []
-        let files = try SourceScan.swiftSources(under: tree)
+        let files = try SourceScan.censusSources(under: tree)
         #expect(!files.isEmpty)
         for file in files
         where file.lastPathComponent

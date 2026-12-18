@@ -19,7 +19,7 @@ import Testing
 /// apart: `accessory:` takes a VIEW and may be a control, so it
 /// is a sibling of the button; `summary:` takes a STRING and
 /// rides inside it, which `SettingsDisclosureSizeTests` owns.
-@Suite("Settings disclosure accessory")
+@Suite("Settings disclosure accessory", .tags(.census))
 struct SettingsDisclosureAccessoryTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath
@@ -238,7 +238,7 @@ struct SettingsDisclosureAccessoryTests {
     /// `SettingsDisclosure(` that simply took no `summary:`.
     @Test("no call site draws what sits beside a header")
     func accessoryClosuresCarryNoText() throws {
-        let files = try SourceScan.swiftSources(under: settingsRoot)
+        let files = try SourceScan.censusSources(under: settingsRoot)
         #expect(!files.isEmpty, "the scan root moved")
         var offenders: [String] = []
         var closures = 0

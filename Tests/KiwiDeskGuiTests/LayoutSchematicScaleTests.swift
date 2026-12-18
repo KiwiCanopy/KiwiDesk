@@ -22,7 +22,7 @@ import Testing
 /// which are main-actor isolated: off the main actor the first
 /// read traps in the concurrency runtime rather than failing an
 /// expectation, and it does so nondeterministically.
-@Suite("Layout preview frame")
+@Suite("Layout preview frame", .tags(.census))
 @MainActor
 struct LayoutSchematicScaleTests {
     /// A thumbnail spends its whole canvas on the monitor; the
@@ -182,7 +182,7 @@ struct LayoutSchematicScaleTests {
             "secondCaption",
         ]
         var checked = 0
-        for file in try SourceScan.swiftSources(under: settingsDir) {
+        for file in try SourceScan.censusSources(under: settingsDir) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -200,9 +200,9 @@ struct LayoutSchematicScaleTests {
                 )
             }
         }
-        // A rename of the directory yields an empty enumeration
-        // rather than throwing, and this scan would then pass for
-        // having read nothing. The Settings tree is far larger
+        // A rename throws (#4006), but files moved out of the
+        // directory leave this scan passing for having read
+        // nothing. The Settings tree is far larger
         // than the schematics, so the floor is generous and still
         // catches a walk that read nothing.
         #expect(checked > LayoutMode.placementTabs.count)

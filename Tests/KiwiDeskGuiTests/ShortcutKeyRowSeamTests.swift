@@ -8,7 +8,7 @@ import Testing
 /// conflict line spans the row on every kind of row. `mounts` is the
 /// one copy of who may mount a recorder, each beside the file whose
 /// row hosts it; a new mount joins it with its host.
-@Suite("Shortcut key rows host their conflict line (#3258)")
+@Suite("Shortcut key rows host their conflict line (#3258)", .tags(.census))
 struct ShortcutKeyRowSeamTests {
     private static let tree = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDesk")
@@ -81,8 +81,7 @@ struct ShortcutKeyRowSeamTests {
 
     @Test("the register is every recorder mount")
     func registerIsComplete() throws {
-        let files = try FileManager.default
-            .subpathsOfDirectory(atPath: Self.tree.path)
+        let files = try SourceScan.censusPaths(under: Self.tree)
             .filter { $0.hasSuffix(".swift") }
         var found: Set<String> = []
         for file in files where !file.contains("/Recorder/") {

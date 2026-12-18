@@ -141,7 +141,10 @@ struct StateChangeRingTests {
 
     /// The real door: a window our spring moves is held, and the
     /// engine's end of that spring starts the cap.
-    @Test("a spring the core starts holds and its end releases")
+    @Test(
+        "a spring the core starts holds and its end releases",
+        .enabled(if: !NSScreen.screens.isEmpty)
+    )
     func coreDoorHoldsAndEndReleases() throws {
         let clock = Clock()
         let core = makeTestCore(
@@ -169,7 +172,7 @@ struct StateChangeRingTests {
             )
         ])
         let ring = try #require(border.overlays[WindowID(1)])
-        guard let screen = NSScreen.screens.first else { return }
+        let screen = try #require(NSScreen.screens.first)
         core.tiler.animation.isEnabled = true
         core.tiler.animation.animate(
             window: WindowID(1),

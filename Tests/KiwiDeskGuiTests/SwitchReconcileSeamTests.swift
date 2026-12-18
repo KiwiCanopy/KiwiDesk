@@ -7,7 +7,7 @@ import Testing
 /// reveal claims no launch follow, and a per-app read the batch
 /// awaits is held for it. Each deleted line leaves the behaviour
 /// suites green, so each is pinned by exact count to its file.
-@Suite("Switch reconcile wirings (#2347)")
+@Suite("Switch reconcile wirings (#2347)", .tags(.census))
 struct SwitchReconcileSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")

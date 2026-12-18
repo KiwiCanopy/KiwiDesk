@@ -4,7 +4,7 @@ import Testing
 /// #2676: the state change's ring hold has one door, and its spring
 /// end reaches the hold through one chained callback. Source scans,
 /// off the main actor; the behaviour is `StateChangeRingTests`'.
-@Suite("State change seams (#2676)")
+@Suite("State change seams (#2676)", .tags(.census))
 struct StateChangeSeamTests {
     private var core: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -15,7 +15,7 @@ struct StateChangeSeamTests {
     /// source contains `needle`, with how often.
     private func sites(of needle: String) throws -> [String: Int] {
         var found: [String: Int] = [:]
-        let scanned = try SourceScan.swiftSources(under: core)
+        let scanned = try SourceScan.censusSources(under: core)
         #expect(!scanned.isEmpty)
         for file in scanned {
             let source = SourceScan.stripComments(

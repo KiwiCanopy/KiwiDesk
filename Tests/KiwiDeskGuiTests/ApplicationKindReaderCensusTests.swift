@@ -8,7 +8,7 @@ import Testing
 /// alone. A new comparison reds here until it is classified. Trade:
 /// the needle sees `== .application` and `!= .application` only, so
 /// a `switch` arm or a filter by key path is review's.
-@Suite("Application kind reader census (#3526)")
+@Suite("Application kind reader census (#3526)", .tags(.census))
 struct ApplicationKindReaderCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDesk")
@@ -41,7 +41,7 @@ struct ApplicationKindReaderCensusTests {
 
     @Test("every .application comparison is classified")
     func readersAreClassified() throws {
-        let files = try SourceScan.swiftSources(under: Self.root)
+        let files = try SourceScan.censusSources(under: Self.root)
         #expect(!files.isEmpty)
         var found: [String: Int] = [:]
         for file in files {

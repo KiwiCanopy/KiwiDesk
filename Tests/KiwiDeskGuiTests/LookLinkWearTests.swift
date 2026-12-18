@@ -7,7 +7,7 @@ import Testing
 /// A look a gallery link added is worn as an unsaved change with its
 /// tile marked, in Simple and Advanced alike (#1740 ▸ Step 3
 /// decisions).
-@Suite("Look link in Settings")
+@Suite("Look link in Settings", .tags(.census))
 @MainActor
 struct LookLinkWearTests {
     private func linked(_ model: SettingsModel) throws -> ShelfLook {
@@ -100,7 +100,7 @@ struct LookLinkWearTests {
     func simpleMenuIsRenameAndDelete() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let card = try SourceScan.swiftSources(under: root)
+        let card = try SourceScan.censusSources(under: root)
             .first { $0.lastPathComponent == "SimpleLookCard.swift" }
         let source = try SourceScan.strippedSource(at: try #require(card))
             .filter { !$0.isWhitespace }
@@ -129,7 +129,7 @@ struct LookLinkWearTests {
         // One write for both roots (gui.md ▸ shares its one write).
         #expect(source.contains("model.deleteUserLook(look.name)"))
         #expect(source.contains("model.renameUserLook(from:old,to:name)"))
-        let shelf = try SourceScan.swiftSources(under: root)
+        let shelf = try SourceScan.censusSources(under: root)
             .first { $0.lastPathComponent == "LooksShelf+Actions.swift" }
         let shelfSource = try SourceScan.strippedSource(
             at: try #require(shelf)
@@ -146,7 +146,7 @@ struct LookLinkWearTests {
     func heldBeforeFetch() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let file = try SourceScan.swiftSources(under: root)
+        let file = try SourceScan.censusSources(under: root)
             .first { $0.lastPathComponent == "AppDelegate+LookLink.swift" }
         let source = try SourceScan.strippedSource(at: try #require(file))
             .filter { !$0.isWhitespace }

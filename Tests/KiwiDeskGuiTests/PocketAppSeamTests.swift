@@ -4,7 +4,7 @@ import Testing
 /// `pocket_app`'s production wirings no unit test reaches (#2612):
 /// the GUI's chord hook, the keyed refusal's sound, and the
 /// restart's reconcile, each pinned by exact count in its file.
-@Suite("pocket_app stays wired (#2612)")
+@Suite("pocket_app stays wired (#2612)", .tags(.census))
 struct PocketAppSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 

@@ -9,7 +9,7 @@ import Testing
 /// asks `RuleReach+KeySequences` first; a new reader reds here until
 /// it is classified. Trade: the needle sees the call alone, so a key
 /// split by hand on the separator is review's.
-@Suite("Key parts reader census (#3124)")
+@Suite("Key parts reader census (#3124)", .tags(.census))
 struct KeyPartsReaderCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources")
@@ -62,7 +62,7 @@ struct KeyPartsReaderCensusTests {
     func readersAreClassified() throws {
         var found: [String: Int] = [:]
         for tree in ["KiwiDeskCore", "KiwiDesk"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: Self.root.appendingPathComponent(tree)
             )
             #expect(!files.isEmpty)

@@ -6,7 +6,7 @@ import Testing
 /// slide's press reads the intent's direction. No headless fixture
 /// presses a slide, so the three hand-offs are needled on their use
 /// sites; `SpaceWrapTests` holds the direction itself.
-@Suite("Space wrap slide wiring (#2592)")
+@Suite("Space wrap slide wiring (#2592)", .tags(.census))
 struct SpaceWrapWiringTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
@@ -53,12 +53,9 @@ struct SpaceWrapWiringTests {
         let keys = try Self.squashed("App/KiwiCore+SpaceHistory.swift")
         #expect(keys.contains("warp:true,scrolled:false)"))
         var saying: [String] = []
-        let walker = FileManager.default.enumerator(
-            at: Self.core,
-            includingPropertiesForKeys: nil
-        )
-        while let url = walker?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        for url in try SourceScan.censusSources(
+            under: Self.core
+        ) {
             let text = try SourceScan.strippedSource(at: url)
                 .filter { !$0.isWhitespace }
             if text.contains("scrolled:true") {

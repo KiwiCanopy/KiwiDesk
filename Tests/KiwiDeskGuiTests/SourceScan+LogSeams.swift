@@ -37,7 +37,7 @@ extension SourceScan {
         under directory: URL
     ) throws -> [LogSeamDeclaration] {
         var found: [LogSeamDeclaration] = []
-        for file in try swiftSources(under: directory) {
+        for file in try censusSources(under: directory) {
             let lines = try strippedSource(at: file)
                 .split(
                     separator: "\n",

@@ -11,7 +11,7 @@ import Testing
 /// file that builds rows is checked at all. The second question is
 /// the one that survives a file split, and it is why the lists live
 /// in `QuickMenuBuilders` rather than in either suite.
-@Suite("Every menu-row builder is accounted for (#802)")
+@Suite("Every menu-row builder is accounted for (#802)", .tags(.census))
 struct QuickMenuBuilderCoverageTests {
     /// **Coverage over the TREE, not over the list**, which is the
     /// only shape that catches a split.
@@ -26,7 +26,7 @@ struct QuickMenuBuilderCoverageTests {
     @Test("No file builds menu rows without joining a list")
     func everyRowBuilderIsAccountedFor() throws {
         let root = SourceScan.repoRoot(from: #filePath)
-        let tree = try SourceScan.swiftSources(
+        let tree = try SourceScan.censusSources(
             under: root.appendingPathComponent("Sources/KiwiDesk")
         )
         let named =
@@ -54,8 +54,8 @@ struct QuickMenuBuilderCoverageTests {
             )
         }
         // Assert the scan found its input before asserting about
-        // it: an enumerator over a renamed tree yields nothing and
-        // every check above passes for having looked at nothing.
+        // it: a scan that found nothing (a renamed tree throws,
+        // a moved file does not) passes every check above.
         #expect(found >= QuickMenuBuilders.checked.count)
     }
 

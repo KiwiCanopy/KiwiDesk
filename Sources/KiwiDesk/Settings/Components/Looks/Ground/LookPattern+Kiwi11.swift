@@ -11,6 +11,7 @@ extension LookPatternPen {
         fruit.fibres()
         fruit.core()
         fruit.seeds()
+        if eggs, fruit.unit >= RisingKiwi.starUnit { fruit.stars() }
     }
 }
 
@@ -53,7 +54,7 @@ struct RisingKiwi {
 
     /// The height the slice's radius is `radius` of; the light's
     /// distances are shares of it.
-    private var unit: CGFloat { r / Self.radius }
+    var unit: CGFloat { r / Self.radius }
     private var whole: Path { Path(CGRect(origin: .zero, size: size)) }
 
     func disc(_ share: CGFloat) -> Path {

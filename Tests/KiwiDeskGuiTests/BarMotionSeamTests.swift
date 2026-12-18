@@ -21,7 +21,7 @@ import Testing
 /// exactly four files Core-wide, so scanning all of it costs one
 /// walk and closes both holes; `allowed` carries the files that
 /// are not `BarMotion`.
-@Suite("Core motion routing (#1078)")
+@Suite("Core motion routing (#1078)", .tags(.census))
 struct BarMotionSeamTests {
     /// The files the bars' motion lives in: `BarMotion` and its
     /// extensions split at the §2.1 ceiling, one home.
@@ -115,7 +115,7 @@ struct BarMotionSeamTests {
         var strays: [String] = []
         var hits: Set<String> = []
         var scanned = 0
-        for file in try SourceScan.swiftSources(
+        for file in try SourceScan.censusSources(
             under: Self.coreRoot
         ) {
             scanned += 1

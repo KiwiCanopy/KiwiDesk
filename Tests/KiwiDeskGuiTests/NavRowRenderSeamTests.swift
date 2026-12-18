@@ -7,7 +7,7 @@ import Testing
 /// `NavRowEqualityTests` holds what the comparison reads; this holds
 /// that nothing re-subscribes the row behind it, which no behavior
 /// suite can see.
-@Suite("A navigation row observes nothing")
+@Suite("A navigation row observes nothing", .tags(.census))
 struct NavRowRenderSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let dir = "Sources/KiwiDesk/Settings/Components/"
@@ -88,7 +88,7 @@ struct NavRowRenderSeamTests {
 
     @Test("every mount draws the row equatable")
     func mountsAreEquatable() throws {
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent("Sources/KiwiDesk")
         )
         var mounts = 0

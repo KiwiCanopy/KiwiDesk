@@ -24,7 +24,7 @@ import Testing
 ///
 /// Deliberate exceptions are listed with their reason and are
 /// fail-shut: a new one is a conscious edit.
-@Suite("Grey, don't hide")
+@Suite("Grey, don't hide", .tags(.census))
 struct GreyOutParityTests {
     private var settingsDir: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -192,7 +192,7 @@ struct GreyOutParityTests {
 
     @Test("every gated editor still greys off its own switch")
     func gatedEditorsCarryTheirGate() throws {
-        let files = try SourceScan.swiftSources(under: settingsDir)
+        let files = try SourceScan.censusSources(under: settingsDir)
         for (name, gate, count) in gatedEditors {
             let file = try #require(
                 files.first { $0.lastPathComponent == name },
@@ -277,7 +277,7 @@ struct GreyOutParityTests {
     /// once in this very sweep before review caught it.
     @Test("no view applies the grey treatment twice in a row")
     func noDoubledGreyOutModifier() throws {
-        for file in try SourceScan.swiftSources(
+        for file in try SourceScan.censusSources(
             under: settingsDir
         ) {
             let source = SourceScan.stripComments(

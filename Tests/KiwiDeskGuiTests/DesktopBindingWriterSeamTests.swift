@@ -10,7 +10,7 @@ import Testing
 /// beside a call site (#1436, #1609, profiles.md). The GUI's slot
 /// write shipped as such a hand copy and could drop a pick on a
 /// record holding two entries of one count.
-@Suite("Desktop binding writer seam (#1436)")
+@Suite("Desktop binding writer seam (#1436)", .tags(.census))
 struct DesktopBindingWriterSeamTests {
     /// The one file that may mutate the list.
     private let home = "Sources/KiwiDeskCore/Models/DesktopBinding.swift"
@@ -39,7 +39,7 @@ struct DesktopBindingWriterSeamTests {
         var homeEdits = 0
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
             let dir = root.appendingPathComponent(tree)
-            for file in try SourceScan.swiftSources(under: dir) {
+            for file in try SourceScan.censusSources(under: dir) {
                 let source = SourceScan.stripComments(
                     try String(contentsOf: file, encoding: .utf8)
                 )
@@ -74,7 +74,7 @@ struct DesktopBindingWriterSeamTests {
         var constructions: [String: Int] = [:]
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
             let dir = root.appendingPathComponent(tree)
-            for file in try SourceScan.swiftSources(under: dir) {
+            for file in try SourceScan.censusSources(under: dir) {
                 // Squashed, since the formatter wraps the init.
                 let source = SourceScan.stripComments(
                     try String(contentsOf: file, encoding: .utf8)
@@ -121,7 +121,7 @@ struct DesktopBindingWriterSeamTests {
         var sites: [String: Int] = [:]
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
             let dir = root.appendingPathComponent(tree)
-            for file in try SourceScan.swiftSources(under: dir) {
+            for file in try SourceScan.censusSources(under: dir) {
                 let source = SourceScan.stripComments(
                     try String(contentsOf: file, encoding: .utf8)
                 )

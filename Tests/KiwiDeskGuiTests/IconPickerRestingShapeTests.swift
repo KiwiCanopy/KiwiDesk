@@ -10,7 +10,7 @@ import Testing
 /// path, so a path added later cannot forget it — and that is a
 /// CLASS: every popover holding a per-open search takes the same
 /// hook (`AppPickerButton` was #1357's second member).
-@Suite("Icon picker resting shape")
+@Suite("Icon picker resting shape", .tags(.census))
 struct IconPickerRestingShapeTests {
     private var guiRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -40,7 +40,7 @@ struct IconPickerRestingShapeTests {
     /// off the `.popover` call — a member spelling it otherwise
     /// cannot slip out of the census.
     private func searchPopovers() throws -> [(URL, binding: String)] {
-        try SourceScan.swiftSources(under: guiRoot).compactMap {
+        try SourceScan.censusSources(under: guiRoot).compactMap {
             let s = try squashed($0)
             guard s.contains("@Stateprivatevarsearch="),
                 let call = s.range(of: ".popover(isPresented:$")

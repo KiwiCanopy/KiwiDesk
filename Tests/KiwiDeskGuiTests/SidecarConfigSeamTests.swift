@@ -11,7 +11,7 @@ import Testing
 /// GUI file that writes gui.json and how many writes it holds, so
 /// a new writer must be counted here, and every write must pass
 /// `sidecarConfig`.
-@Suite("gui.json writes take sidecarConfig (#1393)")
+@Suite("gui.json writes take sidecarConfig (#1393)", .tags(.census))
 struct SidecarConfigSeamTests {
     private let doors = [
         "saveGuiConfig(", "guiConfigStore.save(",
@@ -31,7 +31,7 @@ struct SidecarConfigSeamTests {
         get throws {
             let root = SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent("Sources/KiwiDesk")
-            return try SourceScan.swiftSources(under: root).map {
+            return try SourceScan.censusSources(under: root).map {
                 (
                     $0.lastPathComponent,
                     SourceScan.stripComments(

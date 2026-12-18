@@ -9,13 +9,13 @@ import Testing
 /// same items, each with its layout's symbol, so the list is built in
 /// one place and a second copy cannot drift from it. Reads the
 /// source; no main actor.
-@Suite("Layout menu items have one home")
+@Suite("Layout menu items have one home", .tags(.census))
 struct LayoutMenuItemsTests {
     @Test("the item list draws each layout's symbol")
     func oneItemList() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let menu = try SourceScan.swiftSources(under: root)
+        let menu = try SourceScan.censusSources(under: root)
             .first { $0.lastPathComponent == "SpaceModeMenu.swift" }
         let source = try SourceScan.strippedSource(at: try #require(menu))
             .filter { !$0.isWhitespace }
@@ -42,7 +42,7 @@ struct LayoutMenuItemsTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var sites: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let count = try SourceScan.strippedSource(at: file)
                 .filter { !$0.isWhitespace }
                 .occurrences(of: "ForEach(LayoutMode.allCases")
@@ -58,7 +58,7 @@ struct LayoutMenuItemsTests {
     func cardHandsTheFace() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let card = try SourceScan.swiftSources(under: root)
+        let card = try SourceScan.censusSources(under: root)
             .first { $0.lastPathComponent == "SimpleSpaceCard.swift" }
         let source = try SourceScan.strippedSource(at: try #require(card))
             .filter { !$0.isWhitespace }

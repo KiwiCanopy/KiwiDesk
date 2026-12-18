@@ -9,7 +9,7 @@ import Testing
 /// write on a glass hands a view back that lays out in the corner.
 /// `GlassHandBackTests` holds what `release` does; this suite holds
 /// that nothing reaches past it, in either Sources tree.
-@Suite("Glass content writes have one home (#1730)")
+@Suite("Glass content writes have one home (#1730)", .tags(.census))
 struct GlassHandBackSeamTests {
     private static let home = "GlassPlate.swift"
     private static let glassType = "NSGlassEffectView"
@@ -71,7 +71,7 @@ struct GlassHandBackSeamTests {
         var scanned = 0
         var anchored = false
         var strays: [String] = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             scanned += 1
             let name = file.lastPathComponent
             let writes = Self.glassWrites(

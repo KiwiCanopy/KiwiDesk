@@ -9,7 +9,7 @@ import Testing
 /// what the read does to the file. The #1741 adoption's strip of
 /// retired keys rewrites profiles outside this door by ruling:
 /// its values have just landed in `gui.json`, so no copy is owed.
-@Suite("Migration rewrite routing (#1880)")
+@Suite("Migration rewrite routing (#1880)", .tags(.census))
 struct MigrationRewriteRoutingTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
@@ -74,7 +74,7 @@ struct MigrationRewriteRoutingTests {
     func everyMigratingFileIsClassified() throws {
         let prefix = Self.core.path + "/"
         var migrating: Set<String> = []
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let text = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

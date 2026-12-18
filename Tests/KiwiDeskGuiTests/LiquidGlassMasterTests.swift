@@ -16,7 +16,7 @@ import Testing
 /// cannot show "one of two", so the sentence is the only channel
 /// that state has.
 @MainActor
-@Suite("The Liquid Glass master")
+@Suite("The Liquid Glass master", .tags(.census))
 struct LiquidGlassMasterTests {
 
     /// Every stored leaf the master writes — the shelf, the panel,
@@ -128,10 +128,10 @@ struct LiquidGlassMasterTests {
         let gui = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         let files =
-            try SourceScan.swiftSources(
+            try SourceScan.censusSources(
                 under: gui.appendingPathComponent("Shortcuts")
             )
-            + SourceScan.swiftSources(
+            + SourceScan.censusSources(
                 under: gui.appendingPathComponent("Jump")
             )
         func source(_ name: String) throws -> String {
@@ -239,7 +239,7 @@ struct LiquidGlassMasterTests {
             .appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/Bars"
             )
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(files.count > 3)
         for file in files {
             let source = SourceScan.stripComments(

@@ -75,6 +75,8 @@ by hand whenever you remove an agent.
 | `roadmap-planner` | A release's issue order, lanes and fit (private plan) | drafts |
 | `test-profiler` | The test run's time, waits and windows | measures and reports |
 | `work-profiler` | The engine's work per Space switch, on the desk | measures and reports |
+| `auditor` | One area of the tree, for a QA period | judges |
+| `verifier` | Findings it did not write | judges |
 
 The column is the agent's territory, deliberately not its trigger.
 **When** to reach for one is the `description` field, which is what

@@ -12,7 +12,7 @@ import Testing
 /// carries the tour's permanent door (#1754).
 ///
 /// `@MainActor` for `BrandAssets`' image loads; nothing else.
-@Suite("Home support strip")
+@Suite("Home support strip", .tags(.census))
 @MainActor
 struct HomeSupportStripTests {
     private var strip: String {
@@ -84,7 +84,7 @@ struct HomeSupportStripTests {
     func tourDoorsAreRuled() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(files.count > 50)
         var callers: Set<String> = []
         for url in files {
@@ -137,7 +137,7 @@ struct HomeSupportStripTests {
         #expect(report.upperBound < about.lowerBound)
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(files.count > 50)
         var callers: Set<String> = []
         var readers: Set<String> = []
@@ -166,7 +166,7 @@ struct HomeSupportStripTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var callers: Set<String> = []
-        for url in try SourceScan.swiftSources(under: root) {
+        for url in try SourceScan.censusSources(under: root) {
             let text = SourceScan.stripComments(
                 try String(contentsOf: url, encoding: .utf8)
             )

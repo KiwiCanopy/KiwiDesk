@@ -10,7 +10,7 @@ import Testing
 /// Neither can say what the ring looks like. What they hold is
 /// the shape of the decision, so the next refactor that reorders
 /// this chain is told what it broke instead of shipping it.
-@Suite("Arrival focus ring (#996)")
+@Suite("Arrival focus ring (#996)", .tags(.census))
 struct ArrivalRingTests {
     /// The pane's OWN chain, scoped to `contentColumn`.
     ///
@@ -135,7 +135,7 @@ struct ArrivalRingTests {
         let allowed: [String: String] = [:]
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(files.count > 50)
         for file in files {
             let name = file.lastPathComponent

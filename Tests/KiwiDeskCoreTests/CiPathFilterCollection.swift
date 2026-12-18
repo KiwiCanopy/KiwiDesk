@@ -64,12 +64,9 @@ extension CiPathFilterTests {
 
     /// Every `.swift` under `Tests/`, as (relative name, text).
     func testSources() throws -> [(String, String)] {
-        let tests = repoRoot.appendingPathComponent("Tests")
         var out: [(String, String)] = []
-        let walker = FileManager.default.enumerator(atPath: tests.path)
         let own = "KiwiDeskCoreTests/CiPathFilterTests.swift"
-        while let entry = walker?.nextObject() as? String {
-            guard entry.hasSuffix(".swift") else { continue }
+        for (entry, url) in try CensusScan.sources(under: "Tests") {
             // This file names ignored paths as data — its `allowed`
             // map and its doc comment — so scanning it would report
             // the guard against itself. It reads only `ci.yml` and
@@ -78,10 +75,7 @@ extension CiPathFilterTests {
             out.append(
                 (
                     entry,
-                    try String(
-                        contentsOf: tests.appendingPathComponent(entry),
-                        encoding: .utf8
-                    )
+                    try String(contentsOf: url, encoding: .utf8)
                 )
             )
         }

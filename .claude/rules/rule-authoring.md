@@ -94,7 +94,12 @@ guard it — the test and the prose now agree with each other and
 with nothing else. `SpringStabilityMarginTests` computes the
 margin from the shipped `maxStableStep`; `LocalizationRegistryTests`
 reads the registry. A `#expect(list.count == 5)` over a literal
-array is a tautology.
+array is a tautology. A fixture covering every case of an enum
+with associated values maps each through a test-local
+`CaseIterable` mirror, switched with no `default`, and asserts the
+mirror's whole set (`ConfigIssueTextTests`, #4006): a new case then
+fails to compile there. The compiler forces a mapping line, not a
+new mirror case, so a new case mapped onto an old one still passes.
 
 **Prove a new guard reds.** Revert the thing it protects and watch
 it fail before you trust it. Several here have passed vacuously on
@@ -131,6 +136,17 @@ not holding. Where the cost is a class the guard now mis-fires
 on, name the class; where it is a shape the guard can no longer
 see, name the shape. A refinement whose trade you cannot state
 is one you have not finished working out.
+
+## A rule file's `paths:`
+
+A rule file loads only for the files its `paths:` entries match,
+so an entry that matches nothing loads it nowhere, silently. Move
+the entry with the file in the same change as any rename or split,
+and prefer `Name*.swift` to `Name.swift` where a §2.1 split would
+add `Name+Part.swift`; `InstructionPinTests` ▸ `pathEntriesMatch`
+reds an entry that matches no file. It cannot see a file no entry
+covers: a new file outside its subsystem's directory owes its
+owning rule file an entry, by hand (#4007).
 
 ## State a fact once
 

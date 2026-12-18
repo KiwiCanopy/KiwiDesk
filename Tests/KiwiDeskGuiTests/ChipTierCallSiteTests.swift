@@ -5,7 +5,7 @@ import Testing
 /// a `.hoverHighlight(` call handing its own fills or edge, or a
 /// hand-rolled hover fill of a hierarchical colour, paints a chip
 /// no token and no contrast row can see.
-@Suite("Chip tier call sites (#2047)")
+@Suite("Chip tier call sites (#2047)", .tags(.census))
 struct ChipTierCallSiteTests {
     /// The tier definitions themselves, which are the one place the
     /// arguments are spelled. Keyed on the file's name, so a call
@@ -15,7 +15,7 @@ struct ChipTierCallSiteTests {
     private func sources() throws -> [(name: String, text: String)] {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         // A scan that read nothing would pass having looked at
         // nothing (#635).
         #expect(files.count > 50)
