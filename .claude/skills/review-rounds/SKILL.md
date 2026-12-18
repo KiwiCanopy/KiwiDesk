@@ -54,7 +54,8 @@ Copy each report into the plan folder as it lands.
 
 Before telling the owner about a High, read its code. Record the
 check under the finding. Audit Highs are often overstated, in the
-shapes `.claude/agents/auditor.md` ▸ What not to flag lists.
+shapes the overstatements bullet of `.claude/agents/auditor.md` ▸
+What not to flag lists.
 
 Report a High to the owner only as confirmed, partly confirmed or
 open, never as the agent's word.

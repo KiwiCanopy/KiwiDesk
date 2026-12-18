@@ -67,8 +67,8 @@ exemption or a rationale.
 - The overstatements an audit makes most: a blocking wait its
   docstring records as deliberate and measured; a "duplicate" list
   whose entries exist nowhere else; a per-iteration cost bounded
-  by time; a "dead" helper that a grep of every target shows is
-  read.
+  by time; a "dead" helper that `git log -S` and a grep of every
+  source target show is still read.
 - Praise, scores and summaries of what is fine beyond the
   checked-and-sound list.
 
