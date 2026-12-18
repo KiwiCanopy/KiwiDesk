@@ -12,6 +12,11 @@ import Testing
 @Suite("Desktop overview reading", .serialized)
 @MainActor
 struct DesktopOverviewTests {
+    /// The process-global seam as this test found it (tests.md).
+    private let savedMainID: (() -> DisplayID)?
+
+    init() { savedMainID = PositionalDisplays.mainIDOverride }
+
     private func makeCore() -> KiwiCore {
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 10,
@@ -45,7 +50,7 @@ struct DesktopOverviewTests {
 
     private func reset() {
         resetAuthorityOverrides()
-        PositionalDisplays.mainIDOverride = nil
+        PositionalDisplays.mainIDOverride = savedMainID
     }
 
     private func track(
