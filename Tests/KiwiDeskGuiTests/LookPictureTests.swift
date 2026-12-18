@@ -164,6 +164,53 @@ struct LookPictureTests {
         )
     }
 
+    /// How far a drawing's measured mean may stray past `lightest`
+    /// toward the wrong ink: a slice on the line flips with the canvas
+    /// (#3927), while an authored answer that is plainly wrong lies
+    /// well beyond it.
+    private static let lineMargin = 0.03
+
+    private static func agrees(_ mean: Double, light: Bool) -> Bool {
+        (mean > LookPicture.lightest) == light
+            || abs(mean - LookPicture.lightest) <= lineMargin
+    }
+
+    /// A drawing near the line passes, one plainly on the wrong side
+    /// does not.
+    @Test("a drawing's mean agrees with its ink or sits on the line")
+    func meanAgreesOrSitsOnTheLine() {
+        #expect(Self.agrees(0.301, light: false))
+        #expect(Self.agrees(0.29, light: true))
+        #expect(!Self.agrees(0.45, light: false))
+        #expect(!Self.agrees(0.1, light: true))
+    }
+
+    /// A tile showing a shipped drawing takes the drawing's own ink,
+    /// whatever its pixels measure; any other picture is measured.
+    @Test("a shipped drawing's tile keeps its authored ink")
+    func drawingKeepsItsInk() throws {
+        let image = try Self.picture(1)
+        let measured = LookPicture(image, filling: 1.6)
+        #expect(measured.isLight)
+        let dark = LookWallpaper.drawn(look: "Kiwi 11", [1: "a"])
+        let light = LookWallpaper.drawn(look: "KiwiOS 09", [1: "a"])
+        #expect(!measured.authored(dark).isLight)
+        #expect(measured.authored(light).isLight)
+        #expect(measured.authored(.all("a")).isLight)
+        #expect(
+            !LookPicture(try Self.picture(0), filling: 1.6)
+                .authored(.drawn(look: "Dusk", [1: "a"])).isLight
+        )
+        let tile = try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent(
+                    "Sources/KiwiDesk/Settings/Components/Looks/"
+                        + "LookTile.swift"
+                )
+        ).filter { !$0.isWhitespace }
+        #expect(tile.contains(".authored(wallpaper)"))
+    }
+
     /// The drawing is the screen's own size, the same bytes each time
     /// — its library name is their hash — and as light as its pattern.
     /// In strips it is the picture one fill gives: Core Graphics
@@ -190,9 +237,18 @@ struct LookPictureTests {
             #expect(bytes == WallpaperLibrary.encoded(again), "\(look.name)")
             let worst = try Self.worstDifference(image, strips)
             #expect(worst <= 32, "\(look.name)")
+            let drawn = LookWallpaper.drawn(look: look.name, [1: "a"])
             #expect(
-                LookPicture(image, filling: 1.6).isLight == pattern.isLight,
+                LookPicture(image, filling: 1.6).authored(drawn).isLight
+                    == pattern.isLight,
                 "\(look.name)"
+            )
+            let mean = try #require(
+                LookPicture.luminance(image, filling: 1.6)
+            )
+            #expect(
+                Self.agrees(mean, light: pattern.isLight),
+                "\(look.name) \(mean)"
             )
         }
         let stranger = await LookWallpaperDrawing.draw(

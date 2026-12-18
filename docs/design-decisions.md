@@ -24166,17 +24166,25 @@ opaque, since a picture cannot blur what lies behind it as the live
 shelf does.
 
 **Kiwi 11's slice stands at the bottom centre and is as tall on every
-screen** (owner, 2026-12-17): a wider one gains night sky at its sides,
-since a slice scaled to its width would climb behind the windows, and a
-portrait one takes its size from the width, so both sides stay on it
-(`RisingKiwiTests` ▸ `sliceFits`). Its light is one falloff from the
+screen** (owner, 2026-12-17; its radius 40% of the screen's height,
+up from 36% after testing, 2026-12-18): a wider one gains night sky at
+its sides, since a slice scaled to its width would climb behind the
+windows, and a portrait one takes its size from the width, so both
+sides stay on it (`RisingKiwiTests` ▸ `sliceFits`). Its light is one falloff from the
 rim to the corners, as any step in it reads as a ring
 (`RisingKiwiTests` ▸ `lightFalls`).
 
-**KiwiOS 09's slice is a smiling oval, flat in two pale blues** that
-swap on a slanted line (owner, 2026-12-18). Its ring of seeds is
+**KiwiOS 09's slice is a round, winking kiwi, flat in two pale
+blues** that swap on a slanted line (owner, 2026-12-18; round over
+the smaller oval after testing). Its ring of seeds is
 turned so that none meets the line (`WinkingKiwiTests` ▸
 `lineMeetsNoSeed`).
+
+**No Sakura petal starts on a blossom** (owner, 2026-12-18):
+one starting there reads as a leaf of it, so a petal whose foot would
+lie on one is left out, though its body may still cross a rim
+(`SakuraBranchTests` ▸ `petalsMissTheBlossoms`). The side blossoms
+carry no dark knot at their foot.
 
 **KiwiOS 09 is light, the others dark to middling.** #3494 kept a
 light shelf's ground dark so the light bar stands out. That still
