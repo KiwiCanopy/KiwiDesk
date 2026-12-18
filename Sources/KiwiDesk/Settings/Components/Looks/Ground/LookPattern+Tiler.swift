@@ -88,7 +88,7 @@ extension LookPatternPen {
             startPoint: rect.origin,
             endPoint: CGPoint(x: rect.maxX, y: rect.maxY)
         )
-        context.stroke(path, with: rim, lineWidth: line)
+        stroke(path, with: rim, in: context)
         return (rim, !hot && share < 0.6)
     }
 
@@ -133,6 +133,17 @@ extension LookPatternPen {
         panes.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
         var faint = context
         faint.opacity = 0.55
-        faint.stroke(panes, with: rim, lineWidth: line * 0.67)
+        stroke(panes, with: rim, in: faint, share: 0.67)
+    }
+
+    /// Every line Tiler draws: `share` of the pattern's one line width.
+    private func stroke(
+        _ path: Path,
+        with rim: GraphicsContext.Shading,
+        in context: GraphicsContext,
+        share: CGFloat = 1
+    ) {
+        let line = self.line * share
+        context.stroke(path, with: rim, lineWidth: line)
     }
 }
