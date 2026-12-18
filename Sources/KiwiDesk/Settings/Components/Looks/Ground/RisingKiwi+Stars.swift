@@ -5,7 +5,9 @@ import SwiftUI
 extension RisingKiwi {
     /// Each star's place, x from the screen's middle and y from its
     /// top, in hundredths of `unit`; its size in pixels of the
-    /// 3456 x 2234 drawing it was placed on; its core's opacity.
+    /// drawing it was placed on, `mockHeight` tall; its core's
+    /// opacity. Placed on a landscape screen: on a portrait one the
+    /// window falls past the right edge.
     private static let starField: [(CGFloat, CGFloat, CGFloat, Double)] = [
         (-43.81, 14.49, 6, 0.741), (-66.39, 22.05, 3, 0.730),
         (-8.52, 34.92, 4, 0.737), (2.56, 28.05, 4, 0.838),
@@ -34,14 +36,16 @@ extension RisingKiwi {
         (49.13, 27.82, 4, 0.836),
     ]
 
-    /// The smallest `unit`, in points, the stars are drawn at: a
-    /// screen's, never a tile's, where a star's core would be under
-    /// half a point and one fill draws it without antialiasing
+    /// The smallest `unit`, in points, the stars are drawn at:
+    /// below it a star's core is under half a point and one fill
+    /// draws it without antialiasing
     /// (`LookPictureTests` ▸ `drawingFillsTheScreen`).
     static let starUnit: CGFloat = 600
+    /// The height, in pixels, of the drawing the stars were placed on.
+    private static let mockHeight: CGFloat = 2234
 
     func stars() {
-        let pixel = unit / 2234
+        let pixel = unit / Self.mockHeight
         for (x, y, size, core) in Self.starField {
             star(
                 at: CGPoint(
@@ -57,7 +61,8 @@ extension RisingKiwi {
     /// A star of `size`: a sharp core, and the glow a blur of it at
     /// nine tenths would leave, laid as a Gaussian.
     private func star(at centre: CGPoint, size: CGFloat, core: Double) {
-        let radius = size / 2 + unit / 4468
+        let edge = unit / Self.mockHeight
+        let radius = size / 2 + edge / 2
         let spread = sqrt(0.81 * size * size + radius * radius / 4)
         let peak = 0.9 * radius * radius / (2 * spread * spread)
         let reach = spread * 3
@@ -80,8 +85,10 @@ extension RisingKiwi {
                 endRadius: reach
             )
         )
+        // The core is drawn a little inside the glow's radius, so a dot
+        // reads at the mock's size at 1:1 (owner, 2026-12-18).
         context.fill(
-            circle(centre, radius),
+            circle(centre, size / 2 + edge * 0.4),
             with: .color(turn.color(190, 215, 255, core))
         )
     }

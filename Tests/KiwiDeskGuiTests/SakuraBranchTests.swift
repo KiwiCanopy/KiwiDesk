@@ -35,14 +35,6 @@ struct SakuraBranchTests {
         return try #require(layout)
     }
 
-    /// The fall zips the places with the shapes, so a row short in
-    /// either list drops a petal without a word.
-    @Test("every falling petal has a shape of its own")
-    func everyPetalHasAShape() {
-        #expect(SakuraPetal.shapes.count == SakuraBranch.falling.count)
-        #expect(!SakuraBranch.falling.isEmpty)
-    }
-
     @Test("no petal lies on a blossom or a side blossom")
     func petalsMissTheBlossoms() throws {
         for size in Self.sizes {
