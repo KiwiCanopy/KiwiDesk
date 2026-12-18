@@ -1516,6 +1516,13 @@ windows leave every stored step. When the app comes back, each
 window takes its old place in every step, counted among that
 step's windows, or the end where the step has fewer.
 
+:::unreleased
+Switching tabs, opening a new tab, or closing the active one in
+an app with native tabs (Finder, Terminal) keeps the history too:
+every stored step follows the tab that now stands in the window's
+place.
+:::
+
 A failed or empty undo from a key plays the refusal
 sound when [`set_refusal_sound`](#set_refusal_sound) is on; a
 CLI or Lua caller gets the reason.

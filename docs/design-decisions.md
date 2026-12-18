@@ -4728,7 +4728,7 @@ per Space (#3515).** A step stores every Space it touched before
 and after, its sizes read through the session layer and filed
 under its Desktop and arrangement key. Undo acts only while those
 Spaces still equal the step's after, so a change no bracket saw —
-a Desktop switch, a profile apply, a tab rekey — fails the
+a Desktop switch, a profile apply — fails the
 comparison and clears the history by itself, and a step whose own
 key changed is never recorded. None of those paths carries a
 clear; the two that do clear explicitly are a config load, which
@@ -4796,6 +4796,14 @@ clears at the next undo. A return
 from another Desktop shares that rank but still clears: its
 departure never rebased, so no step sits where the return finds
 the Space.
+
+*Amended (#3996):* a native tab's rekey is no membership change:
+the window keeps its slot under a new id, so every stored step and
+an open act's before rename it rather than clear. Without that,
+every tab switch in Finder or Terminal would wipe the Space's
+history unseen. A rekey onto an id a step already names leaves
+that step as it is, so the next undo still clears
+(`LayoutUndoRekeyTests`).
 
 The pair is seeded on the key that types Z on the active layout
 (#3599, owner 2026-11-24), the one default placed by letter: every
