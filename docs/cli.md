@@ -804,11 +804,9 @@ every lens with why it cannot turn on.
 | | `animations.set_reduce_motion` | true\|false (default false); KiwiDesk's own Reduce Motion, in every profile |
 | | `animations.set_size_policy` | smooth (default)\|mid_slide; size policy (#47, #593), Lua-only, not persisted |
 | | `animations.set_size_rate` | Hz (1–120; 0 = per-tick default); throttles `smooth` size-sets both directions, Lua-only, not persisted |
-| Scroll gestures | `scroll_gesture.set_pan` | modifiers joined by `+` (default `control+option`; `""` off) — held with a scroll to move focus window by window |
-| | `scroll_gesture.set_space_step` | modifiers (default `control+option+command`; `""` off) — held with a scroll to step between the Spaces of the screen under the pointer |
-| | `scroll_gesture.set_natural_scrolling` | true\|false, [`trackpad\|mouse`] (default `true` for both) |
-| | `scroll_gesture.set_long_swipes` | true\|false (default `false`) |
-| | `scroll_gesture.set_step_distance` | pt (10–1000, default 60) — travel per extra window of a long swipe |
+| Scroll gestures | `scroll_gesture.set_natural_scrolling` | true\|false\|system, [`trackpad\|mouse`] (default `system` for both) |
+| | `scroll_gesture.set_long_swipes` | true\|false (default `true`) |
+| | `scroll_gesture.set_step_length` | mm (3–60, default 8) — finger travel per window of a long swipe, the first included; see [`scroll_gesture.set_step_length`](lua-reference.md#scroll_gestureset_step_length) |
 | Sleep/Wake | `enable_wake_restore` | true\|false |
 | | `set_wake_restore_delay` | ms |
 | Drag | `drag.set_drop_zone_enabled` | true\|false (default `true`) |
@@ -868,12 +866,10 @@ kiwidesk define_lineup Work '{"2/1":"mail","2/2#1":"4"}' '{"focus":"2/2#1"}'
 switch, a Space or a whole lineup
 ([focus_space_or_lineup_last](lua-reference.md#focus_space_or_lineup_last)).
 
-`scroll_gesture.set_long_swipes` defaults to `true`.
-
-`scroll_gesture.set_step_distance` is retired and fails, naming
-its replacement: `scroll_gesture.set_step_length` takes mm (3–60,
-default 8), the finger travel per extra window of a long swipe
-([`scroll_gesture.set_step_length`](lua-reference.md#scroll_gestureset_step_length)).
+:::unreleased
+`scroll_gesture.set_step_distance` is retired and fails naming
+`scroll_gesture.set_step_length`.
+:::
 
 The defaults of `set_space_slide_duration`,
 `animations.set_expand_duration` and `animations.set_reveal_duration`
@@ -950,10 +946,14 @@ input held with keys — `drag`, `hover_move`, `wheel`, `swipe2`,
 `""` holds no keys
 ([`gesture.bind`](lua-reference.md#gesturebind)). The CLI passes
 every argument as a string, so a table of directions is Lua's
-alone. `scroll_gesture.set_pan`, `scroll_gesture.set_space_step`,
-`modifier_drag.set_move`, `modifier_drag.set_resize` and
+alone. `modifier_drag.set_move`, `modifier_drag.set_resize` and
 `trackpad_gesture.bind` are retired and fail naming
 `gesture.bind`.
+
+:::unreleased
+`scroll_gesture.set_pan` and `scroll_gesture.set_space_step` are
+retired and fail naming `gesture.bind`.
+:::
 
 A last argument names the keybinding layer the binding is on,
 `default` when it is left out:
