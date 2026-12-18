@@ -131,10 +131,9 @@ struct SimpleLookCard: View {
         }
     }
 
-    /// My looks, newest first: the store appends a new look and
-    /// keeps a renamed or saved-over one in place (#2943).
+    /// My looks, newest first (#2943).
     static func mine(in model: SettingsModel) -> [ShelfLook] {
-        model.userLooks.reversed()
+        model.userLooks.newestFirst
     }
 
     /// My looks, then the bundled ones.

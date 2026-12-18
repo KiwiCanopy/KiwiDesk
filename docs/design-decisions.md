@@ -7906,7 +7906,7 @@ edge.** The Space Bar is the menu bar (▸ *The App Bar is the dock;
 the Space Bar is the menu bar*), and the pocket sits with it as a
 menu-bar extra does, not with the dock (owner, 2026-10-30). The
 type default stays `bottom`, so no stored profile moves. Every
-bundled look carries the edge, Taskbar its own and the rest
+bundled look carries the edge, Kiwi 11 its own and the rest
 Glass's, since a look applies only the keys it carries
 (`LookCatalogTests` ▸ `pocketRidesTheSpaceBar`). The rule is what a
 first run and a look seed, not a runtime link: the pocket edge is
@@ -10466,9 +10466,22 @@ Rejected: any property of the plate itself. Collection behaviors,
 sharing type, mouse events, alpha, accessibility role and every
 window tag were tried, and the picker offered the plate with each;
 only a level below normal windows hides it, where it could dim
-nothing. Also rejected: hiding the plates while the picker is open.
-It needs a reliable sign that the picker opened and closed, and a
-picker whose app dies stays open until something is picked.
+nothing.
+
+*It also steps aside while the picker is open (#3968).* The picker
+lays its Share This Window button on each window, below the plate,
+so the button was dimmed and blurred with the window. So the plates
+go while the picker is open and come back when it closes.
+
+Hiding alone would not have replaced the child window: the picker is
+recognized a moment after it opens, and stays a guess about macOS.
+The sign is a window of Control Center among the windows of apps: the
+picker draws them there, and the menu bar's items sit higher.
+KiwiDesk already hears every window open and close, so nothing is polled while no picker is open. While
+one is, KiwiDesk looks again every second, so a close it did not
+hear never leaves KiwiVision aside. A picker whose app quit stays on
+screen until something is picked or it is cancelled, and KiwiVision
+waits with it.
 :::
 
 ### KiwiVision keeps a pocket window clear, and the window you work in behind it
@@ -12519,7 +12532,7 @@ KiwiDesk live and writes the same change into the live profile's
 file, and the step carries its own Revert** (#1720, owner rulings
 2026-09-28). Everywhere else in Settings an edit is a draft until
 Save. The tour has no save pill and nothing that narrates a
-draft, and a user who picks Taskbar, watches their windows retile
+draft, and a user who picks Kiwi 11, watches their windows retile
 above the new bottom bar and clicks Continue has chosen: a draft
 there would ask them to commit a choice they already watched take
 effect, or keep it only until the next reload.
@@ -13046,9 +13059,25 @@ asked to.
 
 :::unreleased
 
+**A look's own pictures are stored by screen number and found by
+setup** (#3954). A number is a monitor's only among as many screens:
+alone, every monitor is Screen 1. So with more or fewer screens than
+the pictures were stored for, a monitor takes the number a saved setup
+of that size gives it, the worn profile's first, and one no such setup
+knows gets the lowest-numbered picture. Where no setup of that size
+knows any connected screen, the live numbers decide. The highest
+number says how many screens the pictures are for, so Use Current
+Wallpaper gives the last screen an entry even where its picture could
+not be read. A look stored before that rule with its last picture
+missing reads as made for fewer screens, which nothing can tell from a
+real one, so it needs Use Current Wallpaper once more. Storing by a
+monitor's fingerprint was refused: it changes with the resolution, is
+the same for two monitors of one name and resolution, means nothing on
+another Mac, and would put monitor names into a shared look file.
+
 **A picture for a shipped look goes onto a copy** (#3925). A shipped
-look never changes, so Choose Wallpaper…, Use Current Wallpaper and a
-dropped file on its tile save a copy that carries the picture, under
+look never changes, so Copy with Wallpaper…, Copy with Current
+Wallpaper and a dropped file on its tile save a copy that carries the picture, under
 the next free name, and open its rename. A second picture makes a
 second copy: overwriting the first would lose a look the user may
 have kept. The copy and its picture are saved together, so a
@@ -13060,9 +13089,53 @@ unworn. The shipped tile draws the saved tiles' badge with its "add"
 symbol, so the items are found there too, and its hover text says that
 a copy gets the picture (owner, 2026-12-17, replacing "no badge" of
 2026-12-15). It offers no Remove Wallpaper, as it holds no picture.
-Simple's Look line and the look picker draw no badge.
+Simple's Look line and the look picker draw no badge. The look
+picker's Wear with Wallpaper is the one exception to the copy: it
+saves none (#3977, below).
 
-**Use Look's Own Wallpaper draws the look's background as a
+**The look picker shows a shipped look and its copy, the user's own
+looks first** (#3966, owner 2026-12-17). After Current come the saved
+looks, newest first, then the shipped ones, as on Simple's Look line.
+A copy that only adds a wallpaper looks almost the same as the shipped
+look, yet neither is hidden or moved to the end: wearing the shipped
+look is the way to take the look and keep the wallpaper that is there.
+So the copy's line says the difference, "Sets its wallpaper", as long
+as it is not worn and its pictures are in the library. Any other own
+look has no line until it is worn: its place and its name already say
+whose it is (owner's hands-on test, the same day, worded by the
+ui-designer). An unworn shipped look's line starts with the
+other half, "Keeps your wallpaper", since its picture fills the
+screen while one browses and Return leaves the wallpaper alone
+(owner, 2026-12-18). The price is that the shipped looks move one card
+further back with each saved look. Settings' looks shelf keeps the
+shipped looks first, as the palettes on that page do.
+
+**Wear with Wallpaper wears the shipped look with its own picture,
+and saves no copy** (#3977, owner 2026-12-18, after testing a copy).
+⌥↩ or its button under the key hint draws the look's own picture for
+every screen on each press, sets it as the wallpaper, and wears the
+shipped look; the card stays the shipped look's, and Return still never
+touches the wallpaper. This amends the copy rule above for this button
+alone: a copy looked the same as its shipped look, so it needed hiding,
+and the next press had to find it again. No look names the drawing, so
+the library keeps it while a screen shows it or a home names it, and
+for the sweep's grace after each press. Where a Settings copy holds
+the same drawing, the copy is the look worn, as above. The line under the
+button says "Replaces your wallpaper", or "Its wallpaper is on" while
+that look and its own picture are worn as recorded; a picture changed
+outside KiwiDesk since is not seen. The button stays usable then, to set
+the picture again after a change by hand. A drawing under about 0.4
+seconds shows nothing; past that the button dims and reads "Drawing
+Wallpaper…", and a second press meanwhile does nothing, with no beep.
+Closing while it draws wears nothing. The button sits below the key hint, so the hint
+stands still from card to card. Settings' Copy with Look's Own
+Wallpaper still saves a copy, a look of the user's own to change from
+there (owner, 2026-12-18). On a shipped tile its three wallpaper items
+say so, each named "Copy with …", while a saved look's tile keeps
+Choose Wallpaper… and Use Current Wallpaper, which change that look
+itself.
+
+**Copy with Look's Own Wallpaper draws the look's background as a
 wallpaper**, on a click alone, so wearing a shipped look still sets
 none (#3927). It is a fourth way a picture joins a look, beside the
 three above, and the one that keeps a picture per screen although no
@@ -13074,8 +13147,10 @@ free between them, as a connect must not hold the desk up. The shipped tile
 says so after a click; a screen that connects is drawn for silently. The
 copy records that the picture is the look's own drawing and which
 look's. That mark is what lets a screen connected later get a drawing
-that fits it, in the copy's saved colours so it matches the others; a
-picture the user chose carries no mark and is never redrawn. A screen
+that fits it, in the colours of the shipped look it is a drawing of,
+so it matches the others; the copy's own colours never reach its
+picture, even once edited (owner, 2026-12-18). A picture the user
+chose carries no mark and is never redrawn. A screen
 that already took its drawing is not set again when it comes back, so
 a wallpaper changed there by hand stays. KiwiDesk remembers which
 screens took it only until it quits: a stored record would be one more
@@ -13085,24 +13160,65 @@ KiwiDesk was not running keeps its wallpaper until the next wear. An older KiwiD
 reads the pictures as an ordinary one per screen and drops the mark
 when it saves.
 
+**Use Current Wallpaper keeps a look's drawing** (#4048, owner
+2026-12-18). Where every screen on a normal Desktop shows a picture of
+one look's drawing, worn or held by a saved look, the own look stores
+that drawing rather than a snapshot of it; Copy with Current Wallpaper
+does the same for its copy. A screen on a full-screen Space keeps the
+snapshot rule, since the look keeps what it held there. A snapshot would be scaled
+or cropped on a screen of another shape, or on a synced Mac, while the
+drawing gets a picture of its own there, in the shipped look's colours
+rather than the own look's. The file names are content hashes, so a
+screen showing a name the drawing holds is showing the drawing. Where
+one screen shows anything else, the look keeps one picture per screen,
+since a drawing picks by shape and not by screen number.
+
 **The wallpaper is the tile's picture, drawn finer** (owner,
-2026-12-17). Scaled up from a tile, Glass shows the steps its sheets
-are built from as stripes, and the lines of Glass, Tiler and Pill and
-Taskbar's trails become bars. So a line grows far more slowly than the
-screen, a trail takes under half its share of a tile, and Glass takes
-more steps, in the look picker's backdrop too. The backdrop's stop
-where a live drawing would show no finer one. A wallpaper takes finer
-ones still and is drawn in 16 bits and dithered to 8, since a dark
-gradient across a whole screen has fewer 8-bit levels than pixels. The
-dither is a fixed pattern: the library names a file by its content, so
-noise that changed from one drawing to the next would store the same
-picture again.
+2026-12-17). Scaled up from a tile, Glass shows the steps its sheets are
+built from as stripes, and the lines of Glass, Tiler and Pill become
+bars. So a line grows far more slowly than the screen, and Glass takes
+more steps, in the look picker's backdrop too. While that backdrop is
+drawn live, its steps stop where a live drawing would show no finer one.
+A wallpaper takes finer ones still and is drawn in 16 bits and dithered
+to 8, since a dark gradient across a whole screen has fewer 8-bit levels
+than pixels. The dither is a fixed pattern: the library names a file by
+its content, so noise that changed from one drawing to the next would
+store the same picture again.
+
+**The look picker's backdrop is dithered the same way** (#3965). It is
+drawn live first, so the picker opens at once. For the selected look and
+its two neighbours, a picture is then drawn in 16 bits off the main
+actor and takes its place, with the wallpaper's fine steps and the
+shades over them; a look that shows its own wallpaper needs none. It
+waits at least half a second after the picker opens or a step lands,
+since a drawing begun during the row's motion cost it frames. Only these and the one a step is leaving are
+kept, since one fills a screen.
+The 16-bit drawing needs macOS 26; before it the live drawing stays, as
+strips on the main actor would cost a step its frames. A tile stays
+live: its gradients run from dark to light in so few pixels that a band
+is no wider than its own soft edge.
 
 **What stands on a wallpaper takes its ink from the picture** (#3925):
 a light one gets dark text, a light card and paler side windows, as
-Classic's ground does. One answer is read once per picture, from the
-part the look picker's caption stands on, since its small text is
-what fails first.
+KiwiOS 09's ground does. A tile reads one answer per picture, from the
+part the look picker's caption stands on, since its small text is what
+fails first. The picker reads the spots behind that text (#3976).
+
+**One shade stands behind the look picker's text, over every
+backdrop** (#3976, owner 2026-12-18): a shipped drawing, an own
+wallpaper and the Current card. No look carries its own, so a new
+drawing needs no check by hand. It is read from the spots behind the
+text, not from their mean, and is as weak as 4.5:1 for the small lines
+and 3:1 for the name allow; a backdrop that reads already gets none.
+One spot in two hundred may miss that, or a star would darken a night
+sky. It takes the area's own hue and multiplies, or screens under dark
+text, since a black veil over a bright colour reads as a grey patch
+(`LookCaptionShadeTests`). Over a shipped drawing the
+text is white or dark as the drawing's card is; else it follows the mean
+lightness behind it: the ink that needs the least shade turned
+the text dark on pink and deep blue, where white looks right. It is
+measured once, as the picker opens, and drawn into a decoded picture,
+since a live gradient over one shows bands.
 
 ### `look_change` announces paint, not library edits (#3924)
 
@@ -22332,7 +22448,7 @@ Dock stays shown for as long as the pointer stays there. So:
   vanish. Past 6 the handle nears the fixed 9-point hover band and
   covers more of the windows, since a handle reserves nothing. A
   look carries it, so every bundled look names it: Glass, Pill and
-  Sakura 3, Classic and Tiler 2, Taskbar 4. It is edited with a
+  Sakura 3, KiwiOS 09 and Tiler 2, and 4 for Kiwi 11. It is edited with a
   pt slider in whole points (#3513), as every drawn line width is,
   in the KiwiShelf card's Show group, between Show and
   Reveal, greyed while nothing rests as a handle anywhere. The
@@ -22346,8 +22462,8 @@ Dock stays shown for as long as the pointer stays there. So:
 
 - *Thicker by default* (owner, 2026-11-23, #3586), amending the
   bullet above: **the default and every bundled look's pick rise
-  by 2 points** — Glass, Pill and Sakura 5, Classic and Tiler 4,
-  Taskbar 6, the range's ceiling, so the range stays. Tiler's
+  by 2 points** — Glass, Pill and Sakura 5, KiwiOS 09 and Tiler
+  4, and 6 for Kiwi 11, the range's ceiling, so the range stays. Tiler's
   4-point handle now spans its whole 4-point outer gap; accepted,
   since a handle reserves nothing. **No crossing moves a stored
   thickness:** a stored value cannot tell a look's stamp from a
@@ -24060,12 +24176,35 @@ the sheen
 (owner, 2026-09-28) — a deliberate exception to the palette
 thumbnail's rule of leaving a fact it cannot render undrawn at tile
 scale, paid for with a ring wide enough for the ramp to read. The
-names are ours; the reference lives only in the description,
-which says what the look does before what it resembles — "Bottom
-bar, like Windows 11" — because a new user does not know the bar
-vocabulary and the thumbnail cannot carry it (owner, 2026-09-28).
+names are ours, and the description says what the look does before
+what it resembles — "Boxed and monospaced, like Hyprland" — because a
+new user does not know the bar vocabulary and the thumbnail cannot
+carry it (owner, 2026-09-28).
 Glass alone names itself KiwiDesk's own look instead, since the
 default has no reference to borrow (owner, 2026-09-29).
+
+:::unreleased
+**Two looks hint at their reference in the name** (#3927, owner
+2026-12-18): Taskbar is **Kiwi 11** and Classic is **KiwiOS 09**. A
+name that gives the hint needs none below it, so their descriptions
+end in a saying about the picture instead. A locale takes its own
+saying, never a word-for-word one.
+
+- **A stored name crosses** (`LookNamesMigrationTests`): a drawn
+  wallpaper's look, a binding whose Lua is exactly `look.apply("…")`,
+  and a saved look already holding a new name, which takes the next
+  free one. `init.lua` and longer scripts stay the user's, and the old
+  names answer there as unknown looks.
+- **Kiwi 11's bar is solid** while its palette Slate stays
+  translucent: an authored look may set a few colours over its
+  palette's (`LookCatalogTests` ▸ `palettesExist`).
+- **Whoever wore Taskbar unchanged, in every colour and styling
+  value, gets the solid bar with the update**, and so does a saved look
+  that copies it exactly (`SolidTaskbarMigrationTests`). A deliberate
+  Taskbar and one nobody looked at store the same, so both move; any
+  bar the user touched stays.
+:::
+
 A look has one description, shared by the Settings card and the
 tour, Glass's included (`LookDescriptionsTests`).
 
@@ -24087,14 +24226,14 @@ pocket; a tile has no room for it.
 **[Principle] A shipped look draws a background of its own; every
 other look draws a light (#3927, owner 2026-12-15, replacing #1740's
 darkened shelf colour with a faint haze).** On that ground the shelf
-sank into its own colour, and Taskbar and Sakura, whose palettes
+sank into its own colour, and Kiwi 11 and Sakura, whose palettes
 share a shelf colour, stood on the same grey. Nothing behind the
 windows said what a look was like.
 
 - **Shipped looks** each draw a pattern in code (`LookPattern`),
   made from the look's name or what it refers to
-  (`LookDescriptions`): folded glass for Glass, light trails running
-  along the bar for Taskbar, pale layered discs for Classic, a
+  (`LookDescriptions`): folded glass for Glass, a glowing kiwi slice
+  rising behind the bar for Kiwi 11, a winking kiwi for KiwiOS 09, a
   screen halved into panes for Tiler, floating capsules for Pill, a
   branch in blossom for Sakura.
 - **Every other look** draws one light in its focus colour from the
@@ -24102,7 +24241,7 @@ windows said what a look was like.
   wallpaper, which is then its ground (#3478). A pattern is authored
   for its look, so KiwiDesk draws none behind a saved look, even one
   saved from a shipped look, nor behind a file drawn by `kiwidesk
-  preview`. A copy made with Use Look's Own Wallpaper shows the
+  preview`. A copy made with Copy with Look's Own Wallpaper shows the
   pattern as the wallpaper it carries (#3925). The Shared look prompt
   draws settings, so it takes the pattern of the shipped look they
   wear unchanged. Choosing a built-in pattern for any other saved look
@@ -24120,21 +24259,41 @@ the grey first takes a little of its hue, as a colour over plain grey
 turns to mud. Sakura's upper sky takes the focus colour turned toward
 violet, so the blossom stands apart from it. Glass's sheets take it
 turned toward blue-green, and the bright ones reach the focus colour
-itself where their edges catch the light. Taskbar's trails keep a gap
-between them, since a few that touch read as one striped block. The
-windows stand smaller than the look's gaps alone would place them, so
-the background shows, and the side windows are darkened glass, or
-paler paper on a light ground, Classic's or a light wallpaper's
-(#3925), so the focused one stands out by lightness and not by hue. The bars' fill
-draws nearly opaque, since a picture cannot blur what lies behind it
-as the live shelf does.
+itself where their edges catch the light. The windows stand smaller
+than the look's gaps alone would place them, so the background shows,
+and the side windows are darkened glass, or paler paper on a light
+ground, KiwiOS 09's or a light wallpaper's (#3925), so the focused one
+stands out by lightness and not by hue. The bars' fill draws nearly
+opaque, since a picture cannot blur what lies behind it as the live
+shelf does.
 
-**Classic is light, the others dark to middling.** #3494 kept a
+**Kiwi 11's slice stands at the bottom centre and is as tall on every
+screen** (owner, 2026-12-17; its radius 40% of the screen's height,
+up from 36% after testing, 2026-12-18): a wider one gains night sky at
+its sides, since a slice scaled to its width would climb behind the
+windows, and a portrait one takes its size from the width, so both
+sides stay on it (`RisingKiwiTests` ▸ `sliceFits`). Its light is one falloff from the
+rim to the corners, as any step in it reads as a ring
+(`RisingKiwiTests` ▸ `lightFalls`).
+
+**KiwiOS 09's slice is a round, winking kiwi, flat in two pale
+blues** that swap on a slanted line (owner, 2026-12-18; round over
+the smaller oval after testing). Its ring of seeds is
+turned so that none meets the line (`WinkingKiwiTests` ▸
+`lineMeetsNoSeed`).
+
+**No Sakura petal starts on a blossom** (owner, 2026-12-18):
+one starting there reads as a leaf of it, so a petal whose foot would
+lie on one is left out, though its body may still cross a rim
+(`SakuraBranchTests` ▸ `petalsMissTheBlossoms`). The side blossoms
+carry no dark knot at their foot.
+
+**KiwiOS 09 is light, the others dark to middling.** #3494 kept a
 light shelf's ground dark so the light bar stands out. That still
-holds for a saved look, whose ground is computed; Classic's is
-drawn, with blue behind the bar. Square pixels were drawn for it
-first, as early Macs shaded, and refused: at full screen they read
-as a picture of poor quality (owner, 2026-12-15).
+holds for a saved look, whose ground is computed; KiwiOS 09's is
+drawn pale, and its bar's border sets the bar apart. Square pixels
+were drawn for it first, as early Macs shaded, and refused: at full
+screen they read as a picture of poor quality (owner, 2026-12-15).
 
 **The ground gives way to the focus ring, at 3:1**
 (`LookGroundTests` ▸ `ringReadsOnTheGround`): on a look's picture it
@@ -24150,8 +24309,8 @@ weaker light.
 
 **In the look picker the pattern or wallpaper fills the screen and the
 card stays plain** (owner, 2026-12-15): it draws the light alone, on
-a light ground where what stands behind it is light: Classic's
-pattern, without its discs, or a light wallpaper (#3925). Drawn in both, the card's copy
+a light ground where what stands behind it is light, KiwiOS 09's
+pattern or a light wallpaper (#3925). Drawn in both, the card's copy
 repeats the one around it and competes with the windows the card is
 there to show; and the card shows the desk ↩ gives, which a shipped
 look leaves on the user's own wallpaper.
@@ -24355,8 +24514,8 @@ the bars where a new user first meets them; it is no longer the
 pure defaults, so it no longer resets to the type's fused top
 shelf. Every other look places the bars as its reference
 does: split where the reference has a dock apart from its top bar,
-one bar where it has none — Taskbar's bottom bar (Windows 11),
-Classic's, Tiler's and Pill's top bar (Mac OS 9, Hyprland, Barik),
+one bar where it has none — Kiwi 11's bottom bar (Windows 11),
+KiwiOS 09's, Tiler's and Pill's top bar (Mac OS 9, Hyprland, Barik),
 Sakura's split (iPadOS), each stated in the look rather than
 inherited from Glass
 (`LookCatalogTests` ▸ `barsFollowTheReference`). The cost,
@@ -24470,7 +24629,7 @@ strip stops that margin short of both ends of its edge
 (`KiwiShelf.stripEndInset`), because a bar kept off its own edge
 but run into both sides read as two rules at once. At a margin of
 0 it stays edge to edge: a docked bar spanning the screen
-(Taskbar, Classic) is the intended look. The inset runs along
+(Kiwi 11, KiwiOS 09) is the intended look. The inset runs along
 the edge only, so the reservation and every window stay where
 they were.
 *Amended again (#3723 ▸ Ruling, owner 2026-11-30): whatever its
@@ -24916,7 +25075,7 @@ Fill fade is a look key, so a bundled look sets its own (owner,
 is an even dark capsule, and a boxed capsule that fades reads as
 unevenly lit. Sakura sets 50: its reference is an even frosted
 dock, and its 44 pt bar leaves room for a gentle gradient. Glass,
-the starter look, keeps the default 100. Taskbar, Classic and Tiler
+the starter look, keeps the default 100. Kiwi 11, KiwiOS 09 and Tiler
 draw no glass, so a fade there would change nothing and they set
 none. A lower fade only raises the far end's alpha toward the Fill
 the inks were chosen against, so the contrast suites' fade-100 case

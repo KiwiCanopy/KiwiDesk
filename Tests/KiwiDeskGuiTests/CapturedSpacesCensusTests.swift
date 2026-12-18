@@ -8,7 +8,7 @@ import Testing
 /// arrangement writes live — Core's `Profiles/`, the GUI config
 /// seam and the Settings model — every other reader of the live
 /// list there is listed with its reason, and an unlisted one reds.
-@Suite("Captured Spaces census (#1507)")
+@Suite("Captured Spaces census (#1507)", .tags(.census))
 struct CapturedSpacesCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources")
@@ -60,13 +60,13 @@ struct CapturedSpacesCensusTests {
 
     private func scannedFiles() throws -> [URL] {
         let core = Self.root.appendingPathComponent("KiwiDeskCore")
-        let profiles = try SourceScan.swiftSources(
+        let profiles = try SourceScan.censusSources(
             under: core.appendingPathComponent("Profiles")
         )
-        let gui = try SourceScan.swiftSources(
+        let gui = try SourceScan.censusSources(
             under: core.appendingPathComponent("App")
         ).filter { $0.lastPathComponent.hasPrefix("KiwiCore+Gui") }
-        let settings = try SourceScan.swiftSources(
+        let settings = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent("KiwiDesk/Settings")
         )
         let files = profiles + gui + settings

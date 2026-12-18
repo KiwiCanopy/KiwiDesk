@@ -21,8 +21,7 @@ extension KiwiCore {
     /// The drawing of shipped `look` for every connected screen, in
     /// its own colours; nil where it draws none or none was kept.
     func drawing(ofShipped look: ShelfLook) async -> LookWallpaper? {
-        var settings = TilingSettings()
-        look.admitted.apply(to: &settings)
+        let settings = Self.paint(of: look)
         var drawing = LookWallpaper.drawn(look: look.name, [:])
         for (_, number, canvas) in connectedCanvases() {
             let name = await drawn(drawing, for: number, canvas, in: settings)
@@ -43,7 +42,7 @@ extension KiwiCore {
         guard let live = tiler.settings.lookWallpaper,
             case .drawn = live
         else { return }
-        let worn = extended(live)
+        let worn = asWorn(live)
         guard !awaitsSync(worn) else { return }
         let missing = connectedCanvases().filter {
             !hasWornDrawing($0.display)
@@ -92,7 +91,7 @@ extension KiwiCore {
         else { return }
         let joined = displays.filter { !hasWornDrawing($0.id) }
         guard !joined.isEmpty else { return }
-        let worn = extended(live)
+        let worn = asWorn(live)
         let held = joined.compactMap { display -> ScreenPicture? in
             guard let number = screenNumber(of: display.id),
                 let name = wallpaperName(worn, on: display.id)
@@ -115,7 +114,7 @@ extension KiwiCore {
         desktopMemory.readDisplayUUID(display) ?? "\(display.raw)"
     }
 
-    /// The library picture `worn`, an `extended(_:)` wallpaper, puts on
+    /// The library picture `worn`, an `asWorn(_:)` wallpaper, puts on
     /// `display`, the one answer for a set, a read-back and a preview:
     /// by screen number, or by shape for a look's own drawing, nil
     /// while none fits.
@@ -130,11 +129,13 @@ extension KiwiCore {
         return fitting(worn, canvas: canvas, number: number)?.name
     }
 
-    /// `wallpaper` with every picture the saved looks hold of the same
-    /// drawing: a profile picked before a screen joined lags behind
-    /// its look. Reads the look library, so a caller asks once.
-    func extended(_ wallpaper: LookWallpaper) -> LookWallpaper {
-        guard case .drawn = wallpaper else { return wallpaper }
+    /// `wallpaper` as the connected screens wear it. A drawing gains
+    /// every picture the saved looks hold of it: a profile picked
+    /// before a screen joined lags behind its look. The user's own
+    /// pictures are `renumbered(_:)`. Reads files, so a caller asks
+    /// once.
+    func asWorn(_ wallpaper: LookWallpaper) -> LookWallpaper {
+        guard case .drawn = wallpaper else { return renumbered(wallpaper) }
         return userLooks.compactMap(\.wallpaper).reduce(wallpaper) {
             guard case .drawn(_, let map) = $1, $1.sharesDrawing(with: $0)
             else { return $0 }
@@ -147,7 +148,7 @@ extension KiwiCore {
 
     /// Whether a picture of `wallpaper` has not reached this Mac yet
     /// (sync); drawing it anew would store it twice.
-    func awaitsSync(_ wallpaper: LookWallpaper) -> Bool {
+    public func awaitsSync(_ wallpaper: LookWallpaper) -> Bool {
         !wallpaper.names.allSatisfy(wallpaperLibrary.has)
     }
 
@@ -183,19 +184,19 @@ extension KiwiCore {
     }
 
     /// The library picture of `drawing`'s look for one screen, drawn
-    /// where it holds none of that shape and encoded off the main
-    /// actor; nil where the app has no drawing of that name or the
-    /// task was cancelled.
+    /// in `settings` where it holds none of that shape and encoded off
+    /// the main actor; nil where `settings` is nil, the app has no
+    /// drawing of that name or the task was cancelled.
     private func drawn(
         _ drawing: LookWallpaper,
         for number: Int,
         _ canvas: ScreenCanvas,
-        in settings: TilingSettings
+        in settings: TilingSettings?
     ) async -> String? {
         if let held = fitting(drawing, canvas: canvas, number: number) {
             return held.name
         }
-        guard case .drawn(let look, _) = drawing,
+        guard case .drawn(let look, _) = drawing, let settings,
             let image = await lookWallpaperSeams.draw(
                 look,
                 settings,
@@ -208,15 +209,23 @@ extension KiwiCore {
         }.value
     }
 
-    /// The colours the drawing `worn` was made in: those of the saved
-    /// look holding it, else the live ones where none does.
-    private func colours(of worn: LookWallpaper) -> TilingSettings {
-        let holder = userLooks.first {
-            $0.wallpaper?.sharesDrawing(with: worn) == true
-        }
-        guard let holder else { return tiler.settings }
+    /// The colours the drawing `worn` was made in: its shipped
+    /// look's, found by the mark, whichever look holds it (#4048,
+    /// owner 2026-12-18). Nil where no shipped look has that name,
+    /// so a holder's own colours never reach its picture.
+    private func colours(of worn: LookWallpaper) -> TilingSettings? {
+        guard case .drawn(let name, _) = worn,
+            let shipped = bundledLooks.first(where: { $0.name == name })
+        else { return nil }
+        return Self.paint(of: shipped)
+    }
+
+    /// Default settings wearing `look`'s paint.
+    private static func paint(
+        of look: ShelfLook
+    ) -> TilingSettings {
         var settings = TilingSettings()
-        holder.admitted.apply(to: &settings)
+        look.admitted.apply(to: &settings)
         return settings
     }
 

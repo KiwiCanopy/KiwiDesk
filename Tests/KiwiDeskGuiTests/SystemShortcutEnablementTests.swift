@@ -104,12 +104,12 @@ struct SystemShortcutEnablementTests {
 /// enabled state, so every road to one is pinned — the
 /// `KeybindingConflicts` family, the enablement type, and the
 /// seam's polarity on both sides.
-@Suite("Conflict accessor routing")
+@Suite("Conflict accessor routing", .tags(.census))
 struct ConflictAccessorRoutingTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
     private static func guiSources() throws -> [URL] {
-        try SourceScan.swiftSources(
+        try SourceScan.censusSources(
             under: root.appendingPathComponent("Sources/KiwiDesk")
         )
     }

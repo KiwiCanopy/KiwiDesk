@@ -17,7 +17,12 @@ extension KiwiCore {
     /// else the live one.
     func sizingOwner(of space: SpaceID) -> HeldOrigin.Arrangement? {
         if let held = state.heldSpaces[space] { return held.arrangement }
-        return desktopMemory.installing?.arrangement ?? liveArrangement
+        return incomingArrangement
+    }
+
+    /// The arrangement an apply in flight installs, else the live one.
+    var incomingArrangement: HeldOrigin.Arrangement? {
+        desktopMemory.installing?.arrangement ?? liveArrangement
     }
 
     /// The store key for `space` now: the Desktop its screen

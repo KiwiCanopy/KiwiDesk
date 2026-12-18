@@ -245,12 +245,24 @@ struct LooksShelf: View {
             Button(L("looks.export", "Export…")) { exportLook(look) }
         case .colours(.lookChooseWallpaper):
             if divides { Divider() }
-            Button(L("looks.wallpaper.choose", "Choose Wallpaper…")) {
+            Button(
+                onCopy
+                    ? L(
+                        "looks.wallpaper.copy_choose",
+                        "Copy with Wallpaper…"
+                    )
+                    : L("looks.wallpaper.choose", "Choose Wallpaper…")
+            ) {
                 chooseWallpaper(for: look, onCopy: onCopy)
             }
         case .colours(.lookUseCurrentWallpaper):
             Button(
-                L("looks.wallpaper.use_current", "Use Current Wallpaper")
+                onCopy
+                    ? L(
+                        "looks.wallpaper.copy_current",
+                        "Copy with Current Wallpaper"
+                    )
+                    : L("looks.wallpaper.use_current", "Use Current Wallpaper")
             ) {
                 if onCopy {
                     copyWithCurrentWallpaper(look)
@@ -260,7 +272,10 @@ struct LooksShelf: View {
             }
         case .colours(.lookUseOwnWallpaper):
             Button(
-                L("looks.wallpaper.use_own", "Use Look's Own Wallpaper")
+                L(
+                    "looks.wallpaper.use_own",
+                    "Copy with Look's Own Wallpaper"
+                )
             ) {
                 copyWithOwnWallpaper(look)
             }

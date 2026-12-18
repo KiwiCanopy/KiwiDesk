@@ -11,7 +11,7 @@ import Testing
 /// layer and nowhere else, so this is a census over `KeyLayer(` in
 /// the GUI tree: a site either takes the seam or is ruled out in
 /// `allowed` with its reason.
-@Suite("New layers carry the app-chrome rows")
+@Suite("New layers carry the app-chrome rows", .tags(.census))
 struct LayerChromeSeedTests {
     /// `KeyLayer(` sites that seed nothing, and why.
     private static let allowed: [String: String] = [
@@ -25,7 +25,7 @@ struct LayerChromeSeedTests {
         let gui = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var seeding: [String] = []
-        for file in try SourceScan.swiftSources(under: gui) {
+        for file in try SourceScan.censusSources(under: gui) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -49,7 +49,7 @@ struct LayerChromeSeedTests {
         #expect(!seeding.isEmpty, "no GUI site authors a layer")
         for name in Self.allowed.keys {
             let file = try #require(
-                try SourceScan.swiftSources(under: gui).first {
+                try SourceScan.censusSources(under: gui).first {
                     $0.lastPathComponent == name
                 }
             )

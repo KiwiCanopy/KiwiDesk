@@ -6,7 +6,7 @@ import Testing
 /// core hears the overlay, each button takes its window action's
 /// door, and those doors are the one place the AX presses are
 /// called. The behavioural half is `CellPlateButtonsTests`.
-@Suite("Cell plate buttons wiring (#3854)")
+@Suite("Cell plate buttons wiring (#3854)", .tags(.census))
 struct CellPlateButtonsWiringTests {
     private func flat(
         _ function: String,
@@ -76,7 +76,7 @@ struct CellPlateButtonsWiringTests {
             "AXWindowActions.pressClose": 3,
             "AXWindowActions.pressMinimize": 1,
         ]
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(files.count > 100)
         for file in files {
             let text = try SourceScan.strippedSource(at: file)

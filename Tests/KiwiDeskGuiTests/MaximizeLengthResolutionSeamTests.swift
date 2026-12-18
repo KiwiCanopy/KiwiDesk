@@ -15,7 +15,7 @@ import Testing
 /// than `visibleFrame`; a file that reads a share without naming
 /// one of `subject`'s tokens; and a resolution split across files.
 /// The allowed file is exempt whole, not only its resolution.
-@Suite("Maximize length resolution seam")
+@Suite("Maximize length resolution seam", .tags(.census))
 struct MaximizeLengthResolutionSeamTests {
     /// What makes a file a reader of a Maximize share.
     private static let subject = try! NSRegularExpression(
@@ -41,7 +41,7 @@ struct MaximizeLengthResolutionSeamTests {
         var found: Set<String> = []
         for tree in ["Sources/KiwiDesk", "Sources/KiwiDeskCore"] {
             let dir = root.appendingPathComponent(tree)
-            for file in try SourceScan.swiftSources(under: dir) {
+            for file in try SourceScan.censusSources(under: dir) {
                 let text = SourceScan.blankingCommentsAndLiterals(
                     try String(contentsOf: file, encoding: .utf8)
                 )
@@ -78,7 +78,7 @@ struct MaximizeLengthResolutionSeamTests {
         let dir = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var readers: [String] = []
-        for file in try SourceScan.swiftSources(under: dir) {
+        for file in try SourceScan.censusSources(under: dir) {
             let text = SourceScan.blankingCommentsAndLiterals(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -98,7 +98,7 @@ struct MaximizeLengthResolutionSeamTests {
         let dir = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var callers: [String] = []
-        for file in try SourceScan.swiftSources(under: dir) {
+        for file in try SourceScan.censusSources(under: dir) {
             let text = SourceScan.blankingCommentsAndLiterals(
                 try String(contentsOf: file, encoding: .utf8)
             )

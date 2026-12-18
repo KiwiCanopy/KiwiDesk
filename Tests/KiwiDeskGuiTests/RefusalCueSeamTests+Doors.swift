@@ -119,7 +119,7 @@ extension RefusalCueSeamTests {
             "Sources/KiwiDeskCore"
         )
         var callers: [String: Calls] = [:]
-        for file in try SourceScan.swiftSources(under: core) {
+        for file in try SourceScan.censusSources(under: core) {
             let text = try Self.file(file)
             let calls =
                 text.occurrences(of: "flashRefusalPill(")
@@ -165,7 +165,7 @@ extension RefusalCueSeamTests {
         // And nothing goes around the door: the Borders primitive
         // is called once in Core, from the door's own body.
         var primitive = 0
-        for file in try SourceScan.swiftSources(under: core) {
+        for file in try SourceScan.censusSources(under: core) {
             primitive += try Self.file(file).occurrences(
                 of: "borders.flashSizeLimitPill("
             )
@@ -182,7 +182,7 @@ extension RefusalCueSeamTests {
         // The shelf twin's primitive likewise (#761): once, from its
         // own door's body.
         var shelfPrimitive = 0
-        for file in try SourceScan.swiftSources(under: core) {
+        for file in try SourceScan.censusSources(under: core) {
             shelfPrimitive += try Self.file(file).occurrences(
                 of: "borders.flashShelfPill("
             )
@@ -216,7 +216,7 @@ extension RefusalCueSeamTests {
     func funnelHasOneCallerFile() throws {
         let core = Self.root.appendingPathComponent("Sources/KiwiDeskCore")
         var callers: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: core) {
+        for file in try SourceScan.censusSources(under: core) {
             let text = try Self.file(file)
             let calls =
                 text.occurrences(of: "cueResizeRefusal(")
@@ -251,7 +251,7 @@ extension RefusalCueSeamTests {
             bodies += body.occurrences(of: "refuseRatioLimit(")
         }
         var calls = 0
-        for file in try SourceScan.swiftSources(under: core) {
+        for file in try SourceScan.censusSources(under: core) {
             let text = try Self.file(file)
             calls +=
                 text.occurrences(of: "refuseRatioLimit(")

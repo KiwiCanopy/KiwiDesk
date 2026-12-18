@@ -17,7 +17,7 @@ import Testing
 /// this seam fails in both directions: a second recorder would
 /// owe a focus nobody drains, and zero of any of them is the
 /// defect back.
-@Suite("The followed-departure focus stays wired (#1007)")
+@Suite("The followed-departure focus stays wired (#1007)", .tags(.census))
 struct FollowFocusSeamTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

@@ -15,7 +15,7 @@ import Testing
 /// (`of spaces:`) counts in its file. Fails open for a total
 /// resolve reached through a wrapper the needle does not spell,
 /// which is review's.
-@Suite("Total space resolve callers")
+@Suite("Total space resolve callers", .tags(.census))
 struct SpaceResolveCallerSeamTests {
     /// Every file that may spell the total resolve, declarations
     /// included.
@@ -50,7 +50,7 @@ struct SpaceResolveCallerSeamTests {
             .appendingPathComponent("Sources/KiwiDeskCore")
         let prefix = root.path + "/"
         var counts: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let key = String(file.path.dropFirst(prefix.count))
             let hits = Self.totals(in: try SourceScan.strippedSource(at: file))
             if hits > 0 { counts[key] = hits }

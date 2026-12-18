@@ -814,6 +814,15 @@ intended one with `KIWIDESK_ALLOW_MAIN_COMMIT=1`, which names the
 rule you are skipping instead of `--no-verify` taking the lint
 and locale checks with it.
 
+**A script finds git's own files by asking git** (`rev-parse
+--git-common-dir`, `--git-dir`, `--git-path`), never through
+`$ROOT/.git`: in a worktree `.git` is a file, and most work here
+runs in one (#4034). The hook links into the main checkout, so a
+commit in any worktree runs the main checkout's `scripts/pre-commit`
+whatever its branch (`ExecTestsInstallHooks`); its helpers come
+from the committing worktree, through that hook's
+`--show-toplevel` root.
+
 ## CI
 
 `.github/workflows/ci.yml` builds, lints, and tests on pushes to
@@ -1103,9 +1112,9 @@ whether GitHub takes an auto-merge a bot armed is answered only
 by a real release.
 
 **A path a rule file pins is a path the suite reads.**
-`InstructionPinTests` resolves every non-glob `paths:` entry in
-`.claude/rules/*.md`, so ignoring one makes its rename a
-CI-skipping change that reds `main` afterwards. `docs/**` looked
+`InstructionPinTests` resolves every `paths:` entry in
+`.claude/rules/*.md`, glob or literal, so ignoring one makes its
+rename a CI-skipping change that reds `main` afterwards. `docs/**` looked
 like the safest entry on the list for exactly the wrong reason —
 no test opens a docs page, but `localization.md` pins two — and it
 reached review before the guard grew a check for it.

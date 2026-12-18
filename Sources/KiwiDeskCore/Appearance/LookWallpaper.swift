@@ -38,6 +38,19 @@ public enum LookWallpaper: Sendable, Equatable, Codable {
         }
     }
 
+    /// `map` with an entry at `last`, the lowest-numbered picture where
+    /// it has none: the highest number says how many screens the
+    /// pictures are for (`KiwiCore.renumbered`, #3954).
+    static func filled(
+        _ map: [Int: String],
+        upTo last: Int?
+    ) -> [Int: String] {
+        guard let last, map[last] == nil,
+            let lowest = map.min(by: { $0.key < $1.key })?.value
+        else { return map }
+        return map.merging([last: lowest]) { own, _ in own }
+    }
+
     /// How many pictures it holds; 1 for one on every screen. Two
     /// screens of one shape share a drawing, which counts once.
     public var count: Int {

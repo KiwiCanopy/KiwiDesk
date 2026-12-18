@@ -8,7 +8,7 @@ import Testing
 /// left on, the flag makes SwiftUI hover in that popover flicker
 /// and stick to a row the pointer left. Neither window is ordered
 /// in.
-@Suite("Settings window mouse moves")
+@Suite("Settings window mouse moves", .tags(.census))
 @MainActor
 struct SettingsWindowMouseMovesTests {
     private func pair() -> (SettingsWindow, NSWindow) {
@@ -88,7 +88,7 @@ struct SettingsWindowMouseMovesTests {
     func noHandAttachedChildren() throws {
         let tree = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let files = try SourceScan.swiftSources(under: tree)
+        let files = try SourceScan.censusSources(under: tree)
         #expect(files.count > 100)
         var home = false
         for file in files {

@@ -68,6 +68,7 @@ func pinDesktopReads(_ core: KiwiCore) {
     core.windowActions.setHidden = { _, _ in }
     core.windowIsOnShownDesktop = { _ in nil }
     core.vision.listWindows = { [] }
+    core.vision.windowLevel = { _ in nil }
     core.desktopMemory.readCensus = { _ in nil }
     // Same class, seventh time (#1147): the Desktop stamp write
     // defaults LIVE, and a fixture space id is a real Desktop id

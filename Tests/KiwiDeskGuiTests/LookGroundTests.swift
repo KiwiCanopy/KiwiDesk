@@ -39,7 +39,10 @@ struct LookGroundTests {
         #expect(of(.current) == nil)
         for look in Self.shipped {
             let entry = LookPickerEntry(look: look, kind: .bundled)
-            #expect(entry.standsOnLight(nil) == (look.name == "Classic"))
+            #expect(
+                entry.standsOnLight(nil, over: TilingSettings())
+                    == (look.name == "KiwiOS 09")
+            )
         }
     }
 
@@ -253,7 +256,8 @@ struct LookGroundTests {
             ],
             "LookPicker/LookPickerBackdrop.swift": [
                 "pattern:entry?.pattern",
-                "entry?.standsOnLight(picture)==true",
+                "shade:grounds.shade(of:under,over:model.settings)",
+                "shade:grounds.shade(of:model.selected,over:model.settings)",
             ],
             "LookPicker/LookPickerRow.swift": [
                 "onLight:onLight(model.cards[index])",
@@ -264,7 +268,8 @@ struct LookGroundTests {
                 "pattern:nil,stage:.card(onLight:onLight)"
             ],
             "LookPicker/LookPickerCaption.swift": [
-                "standsOnLight(pictures.picture(of:model.selected,"
+                "picture?.caption??grounds.shade(of:entry,over:settings)",
+                "entry?.standsOnLight(picture,over:settings)==true",
             ],
         ]
         for (file, needles) in hosts {

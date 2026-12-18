@@ -9,7 +9,7 @@ import Testing
 /// Accepted limit: a file that
 /// reaches a binding only through an inferred type or a renamed
 /// accessor names no scope word and is review's to catch.
-@Suite("Binding name door (#2111)")
+@Suite("Binding name door (#2111)", .tags(.census))
 struct BindingNameDoorTests {
     private let home = "KeybindingCatalog+DisplayName.swift"
 
@@ -181,7 +181,7 @@ struct BindingNameDoorTests {
 
     private func sources() throws -> [(name: String, text: String)] {
         let files = try Self.roots.flatMap { root in
-            let tree = try SourceScan.swiftSources(under: root)
+            let tree = try SourceScan.censusSources(under: root)
             // Per root: either tree alone clears a joint floor, so
             // the other could read nothing unnoticed (#635).
             #expect(tree.count > 50, "\(root.lastPathComponent)")
@@ -202,7 +202,7 @@ struct BindingNameDoorTests {
     private func labelReads() throws -> [String: Int] {
         var result: [String: Int] = [:]
         let files = try Self.roots.flatMap {
-            try SourceScan.swiftSources(under: $0)
+            try SourceScan.censusSources(under: $0)
         }
         for file in files {
             let text = try SourceScan.blankedSource(at: file)

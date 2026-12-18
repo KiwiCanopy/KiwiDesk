@@ -5,13 +5,13 @@ import Testing
 /// scan (#828), so its read is proven once here rather than by a
 /// copy in each guard: a root that yields nothing retires every
 /// one of them over that tree in silence (#635).
-@Suite("Chrome scan roots")
+@Suite("Chrome scan roots", .tags(.census))
 struct ChromeScanRootsTests {
     @Test("every scan root is actually read")
     func everyScanRootIsRead() throws {
         for root in ChromeScanRoots.urls(from: #filePath) {
             #expect(
-                !(try SourceScan.swiftSources(under: root))
+                !(try SourceScan.censusSources(under: root))
                     .isEmpty,
                 Comment(
                     rawValue: "\(root.lastPathComponent) yielded "

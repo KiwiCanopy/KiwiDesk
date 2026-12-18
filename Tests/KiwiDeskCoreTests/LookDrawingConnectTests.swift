@@ -35,8 +35,8 @@ struct LookDrawingConnectTests {
         )
     }
 
-    @Test("the new drawing takes the copy's colours, not the live ones")
-    func drawsInTheCopysColours() async throws {
+    @Test("the new drawing takes the shipped colours, not the live ones")
+    func drawsInTheShippedColours() async throws {
         let desk = try await worn()
         let own = desk.core.tiler.settings.borderStyle.focusedColor
         desk.core.tiler.settings.borderStyle.focusedColor = "#123456"

@@ -10,7 +10,7 @@ import Testing
 /// `SettingsCatalogSiteTests`; the self-anchoring shape's
 /// equivalent — one matching, non-literal id fed to both raw
 /// halves — is `SettingsAnchorPrimitiveTests`.
-@Suite("Settings catalog anchor arguments")
+@Suite("Settings catalog anchor arguments", .tags(.census))
 struct SettingsCatalogArgumentTests {
     private var settingsDir: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -112,7 +112,7 @@ struct SettingsCatalogArgumentTests {
         var modeTabs: [String] = []
         var problems: [String] = []
 
-        for file in try SourceScan.swiftSources(under: settingsDir)
+        for file in try SourceScan.censusSources(under: settingsDir)
         where !SourceScan.isCatalogFile(
             file.lastPathComponent
         ) {

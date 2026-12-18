@@ -23,7 +23,7 @@ import Testing
 /// file with crossed pairings was green under it, prover
 /// 2026-08-23). What remains expressible is a bare channel
 /// beside the seam, which is what the ban reds on.
-@Suite("Keyboard action parity")
+@Suite("Keyboard action parity", .tags(.census))
 struct KeyboardActionParityTests {
     /// The WHOLE GUI target, not just `Settings/`: a context
     /// menu added at target root (`ConfigIssuesWindow`,
@@ -45,14 +45,17 @@ struct KeyboardActionParityTests {
     private let seamFile = "ContextShortcut.swift"
 
     /// Bare channels a file may spell outside the seam, with the
-    /// reason that IS each exemption. Empty on purpose: a
-    /// genuine VoiceOver-only affordance (actions with no
-    /// context menu) would be the first entry, argued here.
-    private let bareChannelExempt: [String: String] = [:]
+    /// reason that IS each exemption: a genuine VoiceOver-only
+    /// affordance (actions with no context menu).
+    private let bareChannelExempt: [String: String] = [
+        // VoiceOver's action on the card, present only on shipped looks;
+        // the sighted face is a button, and no menu exists (#3977).
+        "LookPickerRow.swift": "a VoiceOver-only action, no context menu"
+    ]
 
     @Test("every row menu routes through the one seam")
     func everyRowMenuRoutesThroughTheSeam() throws {
-        let files = try SourceScan.swiftSources(under: guiDir)
+        let files = try SourceScan.censusSources(under: guiDir)
         var seamCallFiles = 0
         for file in files {
             let name = file.lastPathComponent
@@ -288,7 +291,7 @@ struct KeyboardActionParityTests {
                     + "order"
             ),
         ]
-        let files = try SourceScan.swiftSources(under: settingsDir)
+        let files = try SourceScan.censusSources(under: settingsDir)
         for wiring in wirings {
             let file = try #require(
                 files.first {

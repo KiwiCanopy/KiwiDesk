@@ -194,6 +194,30 @@ struct LookCopyGuiTests {
         #expect(copy?.contains("Screen 3") == true)
     }
 
+    /// A note left on a shipped tile names that tile's item; one in
+    /// a copy's rename names a saved look's.
+    @Test("a skipped screen's note names its tile's item")
+    func noteNamesTheTilesItem() throws {
+        LocalizationManager.shared.select("en")
+        let outcomes: [Int: CurrentWallpaperOutcome] = [1: .unreadable]
+        let tile = LooksShelf.narrate(
+            outcomes,
+            look: "Glass",
+            onCopy: true,
+            onShippedTile: true
+        )
+        let rename = LooksShelf.narrate(
+            outcomes,
+            look: "Glass 2",
+            onCopy: true
+        )
+        #expect(tile?.contains("Copy with Wallpaper…") == true)
+        #expect(tile?.contains("Choose Wallpaper…") == false)
+        #expect(rename?.contains("Choose Wallpaper…") == true)
+        let copy = try Self.source(Self.looks + "LooksShelf+Copy.swift")
+        #expect(copy.contains("onShippedTile:copy==nil"))
+    }
+
     @Test("the app installs the drawing on the core")
     func drawingIsInstalled() throws {
         #expect(

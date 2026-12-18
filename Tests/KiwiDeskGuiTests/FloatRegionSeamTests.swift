@@ -6,7 +6,7 @@ import Testing
 /// `FloatNeverResizedTests` and `FloatingModeBarClampTests` hold the
 /// behaviour; only a scan can see which verdict the sweep routes
 /// through and that the retired fit stays retired.
-@Suite("Float region seam (#3163)")
+@Suite("Float region seam (#3163)", .tags(.census))
 struct FloatRegionSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -58,7 +58,7 @@ struct FloatRegionSeamTests {
             "keepingNearEdges(",
         ]
         var hits: [String: [String]] = [:]
-        let files = try SourceScan.swiftSources(under: core)
+        let files = try SourceScan.censusSources(under: core)
         #expect(!files.isEmpty)
         for file in files {
             let source = try SourceScan.strippedSource(at: file)

@@ -18,7 +18,7 @@ import Testing
 /// dark mode's ambient, near-black in light's, on chrome that
 /// never changes), so the fixed-ground file set bans them
 /// outright.
-@Suite("Settings raw-colour lens")
+@Suite("Settings raw-colour lens", .tags(.census))
 struct SettingsRawColorTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -67,11 +67,11 @@ struct SettingsRawColorTests {
             + "tuple member from a Color hue, and no Color is "
             + "drawn here",
         "ColorField.swift":
-            "same RGBA tuple accessors in the swatch's "
-            + "conversion plumbing",
+            "same RGBA tuple accessors, to convert the swatch",
         "ColorField+Commit.swift":
-            "same RGBA tuple accessors in the commit's hex "
-            + "normalisation",
+            "same RGBA tuple accessors, to normalise its hex",
+        "LookAccentTurn.swift":
+            "same RGBA tuple accessors, to turn a hue (#3927)",
         "LookQuickName.swift":
             "RGBA accessors reading a hue for the quick name's "
             + "fruit, and the Orange fruit's case (#3038) — names, "
@@ -317,7 +317,7 @@ struct SettingsRawColorTests {
     func everyRootIsRead() throws {
         for root in Self.scanRoots {
             #expect(
-                !(try swiftFiles(under: root)).isEmpty,
+                !(try SourceScan.censusSources(under: root)).isEmpty,
                 Comment(
                     rawValue:
                         "\(root.lastPathComponent) yielded no "
@@ -331,20 +331,8 @@ struct SettingsRawColorTests {
 
     /// Every Swift file under every scan root.
     private func scannedFiles() throws -> [URL] {
-        try Self.scanRoots.flatMap { try swiftFiles(under: $0) }
-    }
-
-    private func swiftFiles(under dir: URL) throws -> [URL] {
-        var result: [URL] = []
-        let walker = FileManager.default.enumerator(
-            at: dir,
-            includingPropertiesForKeys: nil
-        )
-        while let next = walker?.nextObject() as? URL {
-            if next.pathExtension == "swift" {
-                result.append(next)
-            }
+        try Self.scanRoots.flatMap {
+            try SourceScan.censusSources(under: $0)
         }
-        return result
     }
 }

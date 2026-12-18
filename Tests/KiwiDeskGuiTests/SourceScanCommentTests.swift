@@ -13,7 +13,7 @@ import Testing
 /// truncated three suites in `Tests/` at an unterminated `/*`
 /// inside a string literal, and every guard reading them stayed
 /// green over the 230 lines that had gone dark.
-@Suite("Source scan comments")
+@Suite("Source scan comments", .tags(.census))
 struct SourceScanCommentTests {
     /// The three literal shapes the scanned trees use, each
     /// carrying a `/*` that is not a comment. All three are real
@@ -99,7 +99,7 @@ struct SourceScanCommentTests {
         let root = SourceScan.repoRoot(from: #filePath)
         var scanned = 0
         for tree in ["Sources", "Tests"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: root.appendingPathComponent(tree)
             )
             for file in files
@@ -182,9 +182,9 @@ struct SourceScanCommentTests {
                 scanned += 1
             }
         }
-        // A missing directory yields an empty enumerator rather
-        // than throwing, so a scan of nothing would pass here
-        // exactly as it does in every other consumer (#635).
+        // A missing root throws (#4006), but a narrowed scan
+        // reading nothing would pass here exactly as it does in
+        // every other consumer (#635).
         #expect(scanned > 300)
         for (path, reason) in usesBlockComments {
             #expect(!reason.isEmpty, Comment(rawValue: path))

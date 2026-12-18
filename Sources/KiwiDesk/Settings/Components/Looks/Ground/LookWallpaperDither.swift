@@ -1,9 +1,10 @@
 import CoreGraphics
 
-/// Takes a 16-bit drawing to the 8 bits a wallpaper file holds
-/// (#3925): a dark gradient across a full screen has fewer 8-bit
-/// levels than pixels, so plain rounding shows as bands. The pattern
-/// is fixed, since one drawing must give one library file.
+/// Takes a 16-bit drawing to the 8 bits of a wallpaper file (#3925)
+/// and of the look picker's smooth backdrop (#3965): a dark gradient
+/// across a full screen has fewer 8-bit levels than pixels, so plain
+/// rounding shows as bands. The pattern is fixed, since one drawing
+/// must give one library file.
 enum LookWallpaperDither {
     /// Copies `strip`, a 16-bit bitmap, into the 8-bit `whole` with
     /// the strip's lowest row at `row` from the bottom; rows past the
@@ -30,6 +31,26 @@ enum LookWallpaperDither {
                 let pixel = x * 4
                 for channel in pixel..<pixel + 3 {
                     write[channel] = level(read[channel], lift)
+                }
+                write[pixel + 3] = .max
+            }
+        }
+    }
+
+    /// Dithers `row`, RGBA floats from 0 to 1, into 8-bit `write`, the
+    /// picture's row `line` from the top.
+    static func copy(
+        _ row: [Float],
+        into write: UnsafeMutablePointer<UInt8>,
+        line: Int
+    ) {
+        row.withUnsafeBufferPointer { read in
+            for x in 0..<read.count / 4 {
+                let lift = lifts[(line & 7) << 3 | (x & 7)]
+                let pixel = x * 4
+                for channel in pixel..<pixel + 3 {
+                    let value = min(max(read[channel], 0), 1) * 65_535
+                    write[channel] = level(UInt16(value.rounded()), lift)
                 }
                 write[pixel + 3] = .max
             }

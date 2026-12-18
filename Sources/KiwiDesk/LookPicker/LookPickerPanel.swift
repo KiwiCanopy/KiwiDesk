@@ -116,6 +116,11 @@ final class LookPickerPanel: NSPanel {
         if flags == .command {
             return character?.lowercased() == "s" && !naming ? .save : nil
         }
+        if flags == .option, !naming,
+            [Self.returnKey, Self.enterKey].contains(keyCode)
+        {
+            return .wearWithWallpaper
+        }
         guard flags.isEmpty else { return nil }
         switch keyCode {
         case Self.returnKey, Self.enterKey:

@@ -65,7 +65,7 @@ enum ChromeScanRoots {
     /// Every Swift file under every root.
     static func sources(from filePath: String) throws -> [URL] {
         try urls(from: filePath).flatMap {
-            try SourceScan.swiftSources(under: $0)
+            try SourceScan.censusSources(under: $0)
         }
     }
 }

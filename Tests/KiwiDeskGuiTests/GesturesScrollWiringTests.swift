@@ -8,7 +8,7 @@ import Testing
 /// each value row carries its "Applies to" column, and Long swipes
 /// sits at the Trackpad card's foot, greyed with its reason drawn
 /// outside the grey while no two-finger swipe runs the pan.
-@Suite("Scroll gestures group wiring (#1656, #1519)")
+@Suite("Scroll gestures group wiring (#1656, #1519)", .tags(.census))
 struct GesturesScrollWiringTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let dir = "Sources/KiwiDesk/Settings/Components/Gestures/"
@@ -42,7 +42,7 @@ struct GesturesScrollWiringTests {
                     + "GestureStepLengthRow(model:model)}"
             )
         )
-        let users = try SourceScan.swiftSources(
+        let users = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent("Sources")
         ).filter {
             ((try? String(contentsOf: $0, encoding: .utf8)) ?? "")

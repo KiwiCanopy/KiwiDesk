@@ -108,6 +108,8 @@ final class DeferredTasks {
         /// Re-masks KiwiVision's plates after windows moved or the
         /// list went stale (#2103 ruling 21), coalesced.
         case visionMask
+        /// Looks for macOS's window-sharing picker (#3968).
+        case visionPicker
         /// Ends a lens's delayed clear at its deadline (#2103
         /// ruling 12).
         case visionHold
@@ -148,7 +150,7 @@ final class DeferredTasks {
                 .awayCensus, .awayDestroyCheck, .menuBarRemeasure,
                 .stripRecentre,
                 .monitorSettle, .crossSessionSettle, .crossSessionClose,
-                .menuBarRevealReturn, .hyperRemap, .visionMask,
+                .menuBarRevealReturn, .hyperRemap, .visionMask, .visionPicker,
                 .visionHold, .pocketHold, .pocketLight,
                 .applySettlePass, .lookSettle:
                 return false

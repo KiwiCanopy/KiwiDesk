@@ -74,9 +74,10 @@ extension KiwiCore {
     }
 
     /// Stores what each connected screen shows now on look `name`
-    /// (Use Current Wallpaper): one picture when every screen shows
-    /// the same file, one per screen number otherwise. Answers per
-    /// screen number.
+    /// (Use Current Wallpaper): a look's drawing where every screen
+    /// shows it (#4048), else one picture when every screen shows the
+    /// same file, one per screen number otherwise. Answers per screen
+    /// number.
     public func useCurrentWallpaper(
         for name: String
     ) async -> [Int: CurrentWallpaperOutcome] {
@@ -104,18 +105,18 @@ extension KiwiCore {
     ) async -> (
         wallpaper: LookWallpaper?, outcomes: [Int: CurrentWallpaperOutcome]
     ) {
-        let order = liveScreenOrder
         let desk = lookWallpaperSeams.desk
         var picks: [Int: String] = [:]
         var outcomes: [Int: CurrentWallpaperOutcome] = [:]
         var reads: [(Int, URL)] = []
-        for display in state.workspaces.allDisplays {
-            guard let number = order.number(of: display.fingerprint)
-            else { continue }
+        let worn = held.map(asWorn)
+        // Twins share a fingerprint, so never ask the order by it.
+        let screens = numberedScreens(state.workspaces.allDisplays)
+        for (number, display) in screens {
             guard screenShowsUserSpace(on: display.id) else {
                 outcomes[number] = .fullScreenSpace
-                if let kept = held.flatMap({
-                    wallpaperName(extended($0), on: display.id)
+                if let kept = worn.flatMap({
+                    wallpaperName($0, on: display.id)
                 }) {
                     picks[number] = kept
                 }
@@ -152,7 +153,41 @@ extension KiwiCore {
                 "use current wallpaper: \(name) screen \(number): \(outcome)"
             )
         }
+        if let drawing = drawingShown(on: picks, outcomes) {
+            return (drawing, outcomes)
+        }
+        picks = LookWallpaper.filled(picks, upTo: screens.last?.number)
         return (Self.collapsed(picks), outcomes)
+    }
+
+    /// The look drawing every screen shows a picture of (#4048), kept
+    /// whole so a screen of a new shape is drawn for: the live one,
+    /// else a saved look's, holding only the pictures this Mac has.
+    /// Names are content hashes, so holding the name is showing the
+    /// drawing. Nil where a screen shows anything else or a full-
+    /// screen app, whose outcome promises the look keeps its own.
+    private func drawingShown(
+        on picks: [Int: String],
+        _ outcomes: [Int: CurrentWallpaperOutcome]
+    ) -> LookWallpaper? {
+        guard !outcomes.isEmpty,
+            outcomes.values.allSatisfy({ $0 == .stored })
+        else { return nil }
+        let shown = Set(picks.values)
+        let library = wallpaperLibrary
+        let held =
+            [tiler.settings.lookWallpaper]
+            + userLooks.map(\.wallpaper)
+        for case .drawn(let look, let map)? in held
+        where !shown.isDisjoint(with: map.values) {
+            guard case .drawn(_, let worn) = asWorn(.drawn(look: look, map))
+            else { continue }
+            let here = worn.filter { library.has($0.value) }
+            if shown.isSubset(of: here.values) {
+                return .drawn(look: look, here)
+            }
+        }
+        return nil
     }
 
     /// One picture where every entry names the same file, else the

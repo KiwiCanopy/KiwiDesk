@@ -11,7 +11,7 @@ import Testing
 /// `config.renameSpace` beside it, or that rename loses its pins at
 /// the other counts on Save.
 @MainActor
-@Suite("A Settings rename carries its pins (#3644)")
+@Suite("A Settings rename carries its pins (#3644)", .tags(.census))
 struct SpaceRenameCarryTests {
     private let a = SpaceID("A")
     private let b = SpaceID("B")
@@ -109,7 +109,7 @@ struct SpaceRenameCarryTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var hits: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

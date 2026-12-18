@@ -73,6 +73,8 @@ public enum ConfigMigration {
         migratingSlotsOntoCounts,
         migratingPlanOwed,
         migratingPlanCrossed,
+        migratingLookNames,
+        migratingSolidTaskbar,
     ]
 
     /// Runs after `steps`, and is skipped by

@@ -23,7 +23,7 @@ import Testing
 /// scan was never told about — is invisible, the scan-level
 /// twin of profiles.md's never-joined-store class (#945
 /// prover).
-@Suite("Config migration routing")
+@Suite("Config migration routing", .tags(.census))
 struct ConfigMigrationRoutingTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -77,7 +77,7 @@ struct ConfigMigrationRoutingTests {
         let root = coreRoot
         let prefix = root.path + "/"
         var found: [String: Bool] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -165,7 +165,7 @@ struct ConfigMigrationRoutingTests {
         ]
         var live: Set<String> = []
         var retired: Set<String> = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -233,7 +233,7 @@ struct ConfigMigrationRoutingTests {
         ]
         var group: Set<String> = []
         var retired: Set<String> = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -304,7 +304,7 @@ struct ConfigMigrationRoutingTests {
         let allowedDeclaring: Set<String> = []
         var group: Set<String> = []
         var declaring: Set<String> = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

@@ -12,7 +12,7 @@ import Testing
 /// resize path reading a size off the config-only
 /// `resolvedBsp(for: space.id)` overloads, which skip the layer
 /// and compile; both are review's.
-@Suite("Session ratio seam (#764, #2921)")
+@Suite("Session ratio seam (#764, #2921)", .tags(.census))
 struct SessionRatioSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let trees = ["Sources/KiwiDeskCore", "Sources/KiwiDesk"]
@@ -38,7 +38,7 @@ struct SessionRatioSeamTests {
         var out: [(String, String)] = []
         for tree in Self.trees {
             let dir = Self.root.appendingPathComponent(tree)
-            for file in try SourceScan.swiftSources(under: dir) {
+            for file in try SourceScan.censusSources(under: dir) {
                 out.append(
                     (
                         file.lastPathComponent,
@@ -190,7 +190,7 @@ struct SessionRatioSeamTests {
         // That clear holds only while `setSpaceMode` is the one
         // caller of the model's mode write.
         var callers: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: core) {
+        for file in try SourceScan.censusSources(under: core) {
             let text = try SourceScan.strippedSource(at: file)
             let hits = text.occurrences(of: "workspaces.setMode(")
             if hits > 0 { callers[file.lastPathComponent] = hits }
@@ -199,9 +199,9 @@ struct SessionRatioSeamTests {
     }
 
     /// The in-flight scope (#2921) is set by the two apply doors
-    /// alone and read in the session door alone (`sizingOwner` and
-    /// the drop's switch check), so it never becomes a second
-    /// answer to whose arrangement is live.
+    /// alone and read in the session door alone
+    /// (`incomingArrangement` and the drop's switch check), so it
+    /// never becomes a second answer to whose arrangement is live.
     @Test("the installing scope has two writers and one reader")
     func installingScopeHasItsHomes() throws {
         var writes: [String: Int] = [:]

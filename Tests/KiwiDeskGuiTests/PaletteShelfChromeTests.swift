@@ -12,7 +12,7 @@ import Testing
 /// unit test can read. `ColorPaletteMatchTests` proves the answer
 /// is right; only a scan can prove the view asked for it and drew
 /// it.
-@Suite("Palette shelf chrome")
+@Suite("Palette shelf chrome", .tags(.census))
 struct PaletteShelfChromeTests {
     private var colorsDir: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -203,7 +203,7 @@ struct PaletteShelfChromeTests {
         // rather than the whole directory because the rule is
         // about THIS ancestor — the card — and Colors & glass'
         // rows next door are entitled to their own inks.
-        let files = try SourceScan.swiftSources(under: colorsDir)
+        let files = try SourceScan.censusSources(under: colorsDir)
             .filter {
                 $0.lastPathComponent.hasPrefix("Palette")
             }

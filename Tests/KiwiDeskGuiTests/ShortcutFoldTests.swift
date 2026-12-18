@@ -205,7 +205,9 @@ struct ShortcutFoldTests {
             .width: ["Shrink width", "Grow width"],
             .height: ["Shrink height", "Grow height"],
         ]
-        for (family, members) in ShortcutFold.sets(resizeStep: 50) {
+        let sets = ShortcutFold.sets(resizeStep: 50)
+        #expect(Set(expected.keys).isSubset(of: Set(sets.map(\.0))))
+        for (family, members) in sets {
             let keys = ["a", "b", "c", "d"]
             let bound = members.enumerated().map {
                 ("option+command+\(keys[$0.offset])", $0.element.lua)

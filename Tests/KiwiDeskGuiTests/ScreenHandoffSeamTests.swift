@@ -8,7 +8,7 @@ import Testing
 /// moved between files or doubled inside one reds. A NEW door that
 /// warps through `focusWindow` and never names the seam is outside
 /// the scan — review's. Counted per file, the definition included.
-@Suite("Screen handoff callers (#2548)")
+@Suite("Screen handoff callers (#2548)", .tags(.census))
 struct ScreenHandoffSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 

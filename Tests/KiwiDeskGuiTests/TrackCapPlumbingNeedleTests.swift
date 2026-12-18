@@ -10,7 +10,7 @@ import Testing
 /// so a forced render and its heal fold alike. Routing scans
 /// (`SizeBoundGateNeedleTests`' polarity); the behavioral half
 /// is `TrackFloorHealTests`.
-@Suite("Track cap plumbing needle (#1355)")
+@Suite("Track cap plumbing needle (#1355)", .tags(.census))
 struct TrackCapPlumbingNeedleTests {
     @Test("The weight heal reads the render's own layout input")
     func healRoutesThroughLayoutInput() throws {
@@ -91,15 +91,8 @@ struct TrackCapPlumbingNeedleTests {
     ) throws -> Int {
         let root = SourceScan.repoRoot(from: "\(path)")
             .appendingPathComponent("Sources/KiwiDeskCore")
-        let files = try #require(
-            FileManager.default.enumerator(
-                at: root,
-                includingPropertiesForKeys: nil
-            )
-        )
         var count = 0
-        for case let url as URL in files
-        where url.pathExtension == "swift" {
+        for url in try SourceScan.censusSources(under: root) {
             let text = try String(contentsOf: url, encoding: .utf8)
             // Assignments only — the property's own declaration
             // is not a write.

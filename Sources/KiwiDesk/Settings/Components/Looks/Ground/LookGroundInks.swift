@@ -8,12 +8,9 @@ struct LookGroundInks: Equatable {
     let base: String
     /// The base sunk toward the night, for the far corner.
     let deep: String
-    /// A daylight ground: a light shelf's own (Classic), or a dark
+    /// A daylight ground: a light shelf's own (KiwiOS 09), or a dark
     /// one's colour lifted as far, under a light wallpaper (#3925).
     let day: String
-    /// The light shelf's own grey: its colour under a little of its
-    /// ink, as Mac OS 9's Platinum.
-    let stone: String
     /// The focus colour, which lights the ground.
     let accent: String
     /// The Space Bar's focused colour, a sparing second ink.
@@ -44,18 +41,13 @@ struct LookGroundInks: Equatable {
         dusk = HexColor.turned(accent, by: Self.duskTurn)
         let light = (ColorVision.luminance(fill) ?? 0) > Self.lightShelf
         day = Self.mix("#FFFFFF", light ? 0.5 : Self.dayLift, over: fill)
-        stone = Self.mix(
-            Self.opaque(shelf.itemColor),
-            0.05,
-            over: fill
-        )
     }
 
     /// How much of the shelf colour the ground takes: whole, save a
     /// light colour, which only tints the night — laid whole it greys
     /// the desk into the windows, the light bar no longer stands out
-    /// (#3494) and the ring fails on it. Classic's own pattern stands
-    /// on daylight instead, blue behind the bar.
+    /// (#3494) and the ring fails on it. KiwiOS 09's own pattern is
+    /// drawn light instead.
     static func share(of fill: String) -> Double {
         (ColorVision.luminance(fill) ?? 0) > lightShelf ? lightTint : 1
     }

@@ -41,7 +41,9 @@ extension KiwiCore {
             windowCreates.noteCreated(id, at: wallClock())
             resolveArrivalCreated(id)
             pullWakeSweep()
+            noteVisionPickerChange(change, id: id)
         case .destroyed:
+            noteVisionPickerChange(change, id: id)
             windowCreates.noteDestroyed(id)
             eventLoop.windowServerDestroyed(id)
             noteAwayDestroyed(id)
