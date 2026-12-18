@@ -275,7 +275,6 @@ one. A verb that reports success and half-works is worse than one
 that refuses, so a move of one window among several refuses until
 the bridge answers again.
 
-:::unreleased
 A switch has a substitute that does the whole job. macOS lists a
 "Switch to Desktop N" shortcut for Desktops 1 to 16, off by
 default; KiwiDesk turns the one it needs on, presses its keys once
@@ -307,7 +306,6 @@ a window command that takes windows you did not name is worse than one
 that says no. Sticky carries, `gather`, KiwiHub's swap and
 `open_in_background` stay on the bridge, since they send windows of
 any app without asking.
-:::
 
 Where a Desktop lives on another screen, the verbs act on THAT
 screen — `focus_desktop 3` switches the screen holding Desktop 3,
@@ -807,7 +805,6 @@ ink of its own; one ground the controls are designed for lets each
 of them stay the native control, with no per-control patch to keep
 in step.
 
-:::unreleased
 **The check and the failed check are laid out as a macOS alert
 (#3937).** Each holds one line and one or two buttons, and the big
 window's title bar, hairline and footer were heavy around so
@@ -823,7 +820,6 @@ ground stays the card rather than the alert's glass: text on
 glass was hardest to read in light mode over a dark window, and the
 check would change ground the moment the offer replaced it. The
 download stays in the offer's window, where the notes are.
-:::
 
 **What stays Sparkle's:** the check, the download and the install
 themselves — the window only draws them. A check the user started
@@ -2970,7 +2966,6 @@ the current focus was asked for and keeps the front. The switches
 this still loses are in the
 [accepted limitations](accepted-limitations.md).
 
-:::unreleased
 The raises can begin some 70 ms after the focus that schedules them,
 and a ⌘Tab in between to an app slow to report would read as in front
 since they began. So an app already in front as the raises began is a
@@ -2982,9 +2977,7 @@ the focus's moment. With no such press, an app in front since the
 raises began is still not a switch: one that takes the focus by
 itself, a late landing of KiwiDesk's own, or macOS's pick after an
 app's last window goes (#3859).
-:::
 
-:::unreleased
 The same question binds every focus KiwiDesk puts back, not only a
 sequence's closing re-assert
 ([#3857](https://github.com/KiwiCanopy/KiwiDesk/issues/3857)): the
@@ -2996,9 +2989,7 @@ the user's; putting the anchor back undid both. The report being
 undone is never its own target, nor is a window whose raise would
 switch Desktops. A desktop hand-over on an empty Space stands down
 the same way once such a report is recorded.
-:::
 
-:::unreleased
 The settles after a Space switch and a move without follow ask it
 too ([#3913](https://github.com/KiwiCanopy/KiwiDesk/issues/3913)).
 They re-raise the anchor where the app in front before the command
@@ -3010,7 +3001,6 @@ from the same pick, so the command's own press, older than that
 moment, never counts. With no such press the front app proves
 nothing, and the dropped activation #463 guards is re-raised as
 before.
-:::
 
 **The focus Finder reports behind a desktop hand-over is KiwiDesk's
 own doing** ([#3861](https://github.com/KiwiCanopy/KiwiDesk/issues/3861)).
@@ -3058,7 +3048,6 @@ An invisible window of KiwiDesk's own, one for all or one per area,
 was ruled out: only one window can hold the keyboard, and a ⌘Tab back
 to the app the user left could go unnoticed.
 
-:::unreleased
 **Closing the last window of a Space keeps you there** (owner,
 2026-12-16, [#3932](https://github.com/KiwiCanopy/KiwiDesk/issues/3932)).
 When a Space's last window closes or is minimized, or its app quits,
@@ -3086,7 +3075,6 @@ closes its window stands. Two such switches cannot be told from macOS's
 pick, since the press comes before the close: one off an app that is
 slow to quit, and one whose new app reports only after the old one's
 window closed.
-:::
 
 ### Windows KiwiDesk moves on its own wait for your hand to rest (#804)
 
@@ -3350,7 +3338,6 @@ so an app that grabs the focus within it is honored; the commonest
 such press is a click inside the app already in front.
 (`PressedActivationBounceTests`, `PressedActivationBarTests`)
 
-:::unreleased
 **A key press after the placement is provenance too (#3914).** A
 ⌘Tab right after a focus move in a scrolling Space was bounced: the
 pan had just moved the window ⌘Tab chose, and its report carries no
@@ -3381,7 +3368,6 @@ command runs through `execute` and stamps nothing.
 (`KeyPressActivationBounceTests`, `PressedActivationKeyTests`,
 `KeyPressStampTapTests`, `KeyStampGateTests`,
 `BindingPressStampTests`, `BindingPressBounceTests`)
-:::
 
 State stays on the intended window and it is re-asserted with a
 direct, unstamped raise — the #465 sibling-distrust shape. The
@@ -3398,12 +3384,10 @@ the app's repeat is bounced the same way. The distrust runs
 below the z-order revert on purpose: a restore's echo keeps the
 state-only revert its sequence owns.
 
-:::unreleased
 Where macOS has reported a window outside the anchor since KiwiDesk
 last set the focus, that window is the one re-asserted, and state
 keeps its pending follow rather than taking a focus write (#3857;
 the argument is *A ⌘Tab during the raises wins*, above).
-:::
 
 An activation gate — "an app that activates with no input is not
 focus" — is the wrong shape: cmd-tab is also clickless
@@ -4728,7 +4712,7 @@ per Space (#3515).** A step stores every Space it touched before
 and after, its sizes read through the session layer and filed
 under its Desktop and arrangement key. Undo acts only while those
 Spaces still equal the step's after, so a change no bracket saw —
-a Desktop switch, a profile apply, a tab rekey — fails the
+a Desktop switch, a profile apply — fails the
 comparison and clears the history by itself, and a step whose own
 key changed is never recorded. None of those paths carries a
 clear; the two that do clear explicitly are a config load, which
@@ -4796,6 +4780,14 @@ clears at the next undo. A return
 from another Desktop shares that rank but still clears: its
 departure never rebased, so no step sits where the return finds
 the Space.
+
+*Amended (#3996):* a native tab's rekey is no membership change:
+the window keeps its slot under a new id, so every stored step and
+an open act's before rename it rather than clear. Without that,
+every tab switch in Finder or Terminal would wipe the Space's
+history unseen. A rekey onto an id a step already names leaves
+that step as it is, so the next undo still clears
+(`LayoutUndoRekeyTests`).
 
 The pair is seeded on the key that types Z on the active layout
 (#3599, owner 2026-11-24), the one default placed by letter: every
@@ -10448,7 +10440,6 @@ stored boolean into an enum, which would owe a migration.
 
 **[Rationale]**
 
-:::unreleased
 macOS's window-sharing picker offers no window that a normal-level
 window of another app covers whole (macOS 27.3), so a plate over the
 whole screen left nothing to share but the focused window. The Space slide's panel had
@@ -10482,13 +10473,11 @@ one is, KiwiDesk looks again every second, so a close it did not
 hear never leaves KiwiVision aside. A picker whose app quit stays on
 screen until something is picked or it is cancelled, and KiwiVision
 waits with it.
-:::
 
 ### KiwiVision keeps a pocket window clear, and the window you work in behind it
 
 **[Rationale]**
 
-:::unreleased
 While a pocket window is out, it is clear whether or not it has the
 focus, and so is the focused window. While a pocket window itself has
 the focus, the window focused last outside the pocket is clear too.
@@ -10509,7 +10498,6 @@ whether the last window is clear, since it names the windows to keep;
 the pocket window stays exempt. A window that stays clear does not
 fade when the focus moves between it and a pocket window; the window
 that stops being the last one fades like any window left (#2417).
-:::
 
 ### Only the window focus leaves eases into KiwiVision (#2417)
 
@@ -12251,7 +12239,6 @@ on screen offered a way back. Zero configuration is kept — the
 press asks for no choice — so "works at once" survives while
 "acts without asking" goes.
 
-:::unreleased
 The grant page shows one button at a time: Open System Settings,
 then **Start Tiling**, then Continue (owner, 2026-12-17). A greyed
 Start Tiling used to stand beside Open System Settings, the one
@@ -12260,7 +12247,6 @@ left. After a revoke it was also wrong, since a re-grant resumes
 with no press. *Grey, don't hide* does not apply: that rule keeps a
 control visible that has no effect in the current mode, and this is
 a later step.
-:::
 
 The press is remembered in three states, not two. A first run
 records "not started" before the grant page appears; an install
@@ -12289,7 +12275,6 @@ An undo of the first arrangement is not owed by this ruling:
 once nothing moves unasked, the surprise it would undo is gone,
 and a restore is weighed on demand rather than as a safety net.
 
-:::unreleased
 ### Access to some apps counts as no access (#3930)
 
 **[Trade-off]**
@@ -12302,7 +12287,6 @@ covers the tiles or leaves a hole that nothing on screen explains,
 and an app installed later is not on the list. One honest pause with
 the steps beats a desk that half works. The cost is that a user who
 wants the narrower grant cannot use KiwiDesk with it.
-:::
 
 ### The tour's progress row is derived, never a fixed counter
 
@@ -13057,7 +13041,6 @@ change the picture visibly after each arrival. The gallery stays
 link-only; a look file carries its picture only where its export was
 asked to.
 
-:::unreleased
 
 **A look's own pictures are stored by screen number and found by
 setup** (#3954). A number is a monitor's only among as many screens:
@@ -13234,7 +13217,6 @@ ends, since the profile loads only then and an earlier event would
 carry another look. The event carries the whole paint, since a
 listener that had to call back would race the next change.
 
-:::
 
 ### Open at login
 
@@ -15480,7 +15462,6 @@ different ground:
   off. The callback reads that count as a lock-guarded number the
   reader writes, never a main-actor value.
 
-:::unreleased
 **Amended (#3914, owner 2026-12-14): the keyboard tap stamps the
 last app-switch key while a placement is live.** "No binding, no
 reader" is retired for one reading: the time of the last key-down
@@ -15535,7 +15516,6 @@ ledger window, at the same per-key cost the placement measured.
 A close that empties the Space opens it too, for the three seconds in
 which a ⌘Tab must be told from macOS's own pick (#3932), and so does a
 focus report for a window on a hidden Space.
-:::
 
 Because the reader cannot keep macOS from answering a gesture too, a
 gesture macOS owns and the tap cannot take does not fire: KiwiDesk
@@ -16229,7 +16209,6 @@ a hand measurement of an input-source switch now logs the source
 `rowsTakeTheInputSourceChord`, `InputSourcePreviousTextTests` ▸
 `carbonRowFiresBoth`, `PressPathConflictTests` ▸ `verdicts`).
 
-:::unreleased
 *Amended (#3136, owner 2026-12-16): an ordinary shortcut on ⌘⇥, ⇧⌘⇥
 or ⌘Space works, and macOS loses the chord while it is bound.*
 People want KiwiHub's app switcher on ⌘⇥ and KiwiHub itself on
@@ -16287,7 +16266,6 @@ chords a tap wins stay Carbon's and read as dead: each is measured
 with posted presses only, and nobody asked for them
 (`MacOSChordTests`, `MacOSChordHoldTests`, `RecorderMacOSChordTests`,
 `PressPathSeverityTests` ▸ `refusedTapIsDead`).
-:::
 
 **One recorder at a time.** Starting a recording snaps any
 other recording field back instantly. (#33)
@@ -18535,14 +18513,12 @@ or hidden window, an app with more windows where macOS moves whole
 apps (#3943), no Desktop bridge — is asked of it before the move and
 shown in the panel.
 
-:::unreleased
 A window a screen shows is asked before its move too, through the
 gates of the verb that move takes: `move_to_space` into a Space on a
 shown Desktop, `move_to_desktop` otherwise. Left to the verb, a
 refusal would draw its pill on the window, behind the panel. A Drop
 & follow whose first window stays moves the others and keeps the
 panel open with the reason, since there is nothing to follow.
-:::
 
 A refusal is shown in the footer, its hints replaced by ⛔ and the
 reason until the next key, click or selection change, and the
@@ -24100,7 +24076,6 @@ carry it (owner, 2026-09-28).
 Glass alone names itself KiwiDesk's own look instead, since the
 default has no reference to borrow (owner, 2026-09-29).
 
-:::unreleased
 **Two looks hint at their reference in the name** (#3927, owner
 2026-12-18): Taskbar is **Kiwi 11** and Classic is **KiwiOS 09**. A
 name that gives the hint needs none below it, so their descriptions
@@ -24120,7 +24095,6 @@ saying, never a word-for-word one.
   that copies it exactly (`SolidTaskbarMigrationTests`). A deliberate
   Taskbar and one nobody looked at store the same, so both move; any
   bar the user touched stays.
-:::
 
 A look has one description, shared by the Settings card and the
 tour, Glass's included (`LookDescriptionsTests`).
@@ -24139,7 +24113,6 @@ nobody's Mac. The icons are the drawing Mac's, so a gallery PNG can
 differ with its macOS version. Only the gallery picture stands the
 pocket; a tile has no room for it.
 
-:::unreleased
 **[Principle] A shipped look draws a background of its own; every
 other look draws a light (#3927, owner 2026-12-15, replacing #1740's
 darkened shelf colour with a faint haze).** On that ground the shelf
@@ -24231,7 +24204,6 @@ pattern or a light wallpaper (#3925). Drawn in both, the card's copy
 repeats the one around it and competes with the windows the card is
 there to show; and the card shows the desk ↩ gives, which a shipped
 look leaves on the user's own wallpaper.
-:::
 
 **[Principle] The look picker's card is my desk wearing the look
 (#3719, owner 2026-11-29, amending #3038's 2026-11-23 "Card
