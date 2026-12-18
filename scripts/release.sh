@@ -22,6 +22,8 @@
 #                  exact tree.
 #   --yes          Do not prompt before pushing. Required when
 #                  stdin is not a terminal.
+#   --no-image     Cut without a release image. Without it, the
+#                  cut refuses until the image is on main.
 #
 # EVERY CHECK RUNS BEFORE ANYTHING IS WRITTEN, and that ordering
 # is the point: a tag is the one artifact here that other people
@@ -37,6 +39,7 @@ VERSION_FILE="Sources/KiwiDeskCore/App/KiwiDeskVersion.swift"
 VERSION=""
 SKIP_VERIFY=0
 ASSUME_YES=0
+NO_IMAGE=0
 
 usage() {
     cat <<'EOF'
@@ -50,6 +53,7 @@ Usage: scripts/release.sh <semantic-version> [options]
 
   --skip-verify   Skip the build/test/lint gate.
   --yes           Do not prompt before pushing.
+  --no-image      Cut without site/public/releases/<version>.png.
   -h, --help      Show this help and exit.
 EOF
 }
@@ -59,6 +63,7 @@ while [ "$#" -gt 0 ]; do
         -h|--help) usage; exit 0 ;;
         --skip-verify) SKIP_VERIFY=1 ;;
         --yes) ASSUME_YES=1 ;;
+        --no-image) NO_IMAGE=1 ;;
         -*) echo "error: unknown option '$1'" >&2; exit 2 ;;
         *)
             if [ -n "$VERSION" ]; then
@@ -138,6 +143,18 @@ if [ "$LOCAL" != "$REMOTE" ]; then
     echo "error: main is not level with origin/main" \
          "(local ${LOCAL:0:7}, remote ${REMOTE:0:7})" >&2
     echo "       pull or push first, then re-run" >&2
+    exit 1
+fi
+
+# The draft, the site sync and the Discord post each read the
+# image from the tree they run on, and a post that went out without
+# it cannot be edited. So it lands on main before the cut, and
+# going without one is said on the command line.
+IMAGE="site/public/releases/$VERSION.png"
+if [ "$NO_IMAGE" -eq 0 ] && [ ! -f "$IMAGE" ]; then
+    echo "error: no release image at $IMAGE" >&2
+    echo "       land it on main first, or pass --no-image to" \
+         "cut without one" >&2
     exit 1
 fi
 

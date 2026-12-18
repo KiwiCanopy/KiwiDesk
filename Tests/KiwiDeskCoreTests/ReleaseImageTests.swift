@@ -227,4 +227,35 @@ struct ReleaseImageTests {
         )
         #expect(opening.lowerBound < generated.lowerBound)
     }
+
+    /// Twice a release posted without its image: the image landed
+    /// after the cut, and the Discord post cannot be edited. So
+    /// `release.sh` refuses a cut without it unless the command
+    /// line says `--no-image`. Read as text, like
+    /// `ReleaseGateSkipTests`: it holds the refusal's shape, not
+    /// that a run reaches it.
+    @Test("the cut refuses a release without its image")
+    func cutRefusesWithoutImage() throws {
+        let release = try String(
+            contentsOf: script("release.sh"),
+            encoding: .utf8
+        )
+        #expect(release.contains("--no-image) NO_IMAGE=1 ;;"))
+        #expect(
+            release.contains(
+                "IMAGE=\"site/public/releases/$VERSION.png\""
+            )
+        )
+        let refusal = try #require(
+            release.range(
+                of: "if [ \"$NO_IMAGE\" -eq 0 ] && [ ! -f \"$IMAGE\" ]"
+            )
+        )
+        let tail = release[refusal.upperBound...]
+        let fi = try #require(tail.range(of: "\nfi\n"))
+        #expect(tail[..<fi.lowerBound].contains("exit 1"))
+        // Before anything is written: the stamp is step 2.
+        let stamp = try #require(release.range(of: "# 2. Stamp"))
+        #expect(refusal.lowerBound < stamp.lowerBound)
+    }
 }
