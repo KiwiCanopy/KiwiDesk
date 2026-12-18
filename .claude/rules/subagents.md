@@ -137,6 +137,30 @@ without anyone noticing; inside a review round it is the
   length with steps, calibration and routing. If a section would
   read the same in any repo, delete it.
 
+## Briefing a read-only agent
+
+Every brief that sends an agent to read, audit, verify or review
+carries these limits (#4022). A skill or an agent file that spawns
+one links this section rather than restating it.
+
+- **Say it is read-only, in words.** No edit, build, test, app run,
+  profiler, push, comment or issue. `tools:` does not cross into
+  the Codex mirror (above), so the prose is the limit that holds.
+- **Keep the heavy command words out of its shell lines.**
+  `scripts/gate-hook` queues any `swift build` or `swift test` that
+  follows a shell separator, a separator inside quotes included, so
+  a search that chains one stalls behind the gate slot. The hook's
+  header states that trade.
+- **Use the system path for listings** (`/bin/ls`, `test -e`): a
+  developer's shell may alias `ls` to a tool with other flags.
+- **Name what is out of scope** — paths still in flight, findings
+  already reported — so the agent builds on them instead of
+  repeating them.
+- **Name where the report goes**: written to the session's
+  scratchpad and returned as the final message, in the output
+  contract above, with a "checked and sound" list so a clean area
+  reads as checked rather than skipped.
+
 ## Changing the roster
 
 - Delete an agent that is not actually spawned rather than keeping

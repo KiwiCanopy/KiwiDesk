@@ -76,6 +76,9 @@ plan/
 /.codex/agents/
 # Optional skill installs keep their local resolution state untracked.
 /skills-lock.json
+# Per-developer skill installs link into .claude/skills/ too; keep
+# those links out of the shared folder (#4025).
+.claude/skills/cave*
 
 # macOS specific
 .DS_Store
