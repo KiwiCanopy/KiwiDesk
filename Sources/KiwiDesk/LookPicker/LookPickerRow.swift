@@ -184,6 +184,13 @@ private struct LookPickerCardSpeech: ViewModifier {
                 }
             }
             .accessibilityAction { model.wearSelected() }
+            .accessibilityActions {
+                if model.selected?.ownWallpaper != nil {
+                    Button(LookPickerText.wearAndReplace) {
+                        model.wearWithWallpaper()
+                    }
+                }
+            }
             .accessibilityAction(.escape) {
                 model.handle(.escape, repeated: false)
             }

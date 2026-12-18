@@ -102,6 +102,40 @@ enum LookPickerText {
         L("looks.name_placeholder", "Look name")
     }
 
+    /// The button's label (#3977).
+    static var wearWithWallpaper: String {
+        L("look_picker.wear_with_wallpaper", "Wear with Wallpaper")
+    }
+
+    static var replacesWallpaper: String {
+        L("look_picker.replaces_wallpaper", "Replaces your wallpaper")
+    }
+
+    /// The card's action for VoiceOver. An action takes no hint, so its
+    /// name says what happens to the wallpaper.
+    static var wearAndReplace: String {
+        L(
+            "look_picker.wear_and_replace",
+            "%1$@ · %2$@",
+            wearWithWallpaper,
+            replacesWallpaper
+        )
+    }
+
+    /// The line under that button: what a press does, or how the last
+    /// one went.
+    static func ownWallpaper(
+        _ own: LookOwnWallpaper,
+        failure: String?
+    ) -> String {
+        if let failure { return failure }
+        switch own {
+        case .replaces: return replacesWallpaper
+        case .on:
+            return L("look_picker.own_wallpaper_on", "Its wallpaper is on")
+        }
+    }
+
     static func savedAs(_ name: String) -> String {
         L("look_picker.saved_as", "Saved as %1$@", name)
     }

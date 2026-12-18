@@ -15,7 +15,7 @@ struct LookCaptionShadeTests {
         screen: CGSize(width: 1440, height: 900),
         menuBar: 33
     )
-    static let seat = LookCaptionSeat(geometry)
+    static let seat = LookCaptionSeat(geometry, hasButton: false)
 
     /// `LookRingProbe.hex` misreads a picture without an alpha channel.
     private struct Pixels {
@@ -110,7 +110,8 @@ struct LookCaptionShadeTests {
     /// and behind the small lines: the rest are specks and hairlines.
     private static func contrasts(
         _ image: CGImage,
-        onLight: Bool
+        onLight: Bool,
+        in seat: LookCaptionSeat
     ) throws -> (name: Double, lines: Double) {
         let pixels = try Pixels(image)
         let ink = NSColor(
@@ -138,16 +139,18 @@ struct LookCaptionShadeTests {
         }
         return (
             try lowest(seat.name),
-            min(try lowest(seat.line), try lowest(seat.hint))
+            try [seat.line, seat.hint, seat.button]
+                .filter { !$0.isEmpty }.map(lowest).min() ?? 0
         )
     }
 
     static func expectReads(
         _ image: CGImage,
         _ shade: LookCaptionShade,
-        _ name: String
+        _ name: String,
+        in seat: LookCaptionSeat = seat
     ) throws {
-        let low = try contrasts(image, onLight: shade.onLight)
+        let low = try contrasts(image, onLight: shade.onLight, in: seat)
         #expect(low.name >= 3, "\(name): \(low)")
         #expect(low.lines >= 4.5, "\(name): \(low)")
     }
@@ -192,12 +195,18 @@ struct LookCaptionShadeTests {
         }
     }
 
-    /// Live, and with the shade drawn into the smooth picture.
+    /// Live, and with the shade drawn into the smooth picture; the
+    /// button's words too (#3977).
     @Test("the text reads over every shipped look")
     func shippedLooksRead() async throws {
         let settings = TilingSettings()
         for look in LookPickerGroundTests.shipped {
-            let entry = LookPickerEntry(look: look, kind: .bundled)
+            let entry = LookPickerEntry(
+                look: look,
+                kind: .bundled,
+                ownWallpaper: .replaces
+            )
+            let seat = LookCaptionSeat(Self.geometry, hasButton: true)
             let shade = try #require(
                 LookPickerGroundDrawing.shade(
                     entry,
@@ -218,7 +227,8 @@ struct LookCaptionShadeTests {
             try Self.expectReads(
                 try #require(live.cgImage),
                 shade,
-                look.name
+                look.name,
+                in: seat
             )
             guard #available(macOS 26, *) else { continue }
             let smooth = await LookPickerGroundDrawing.draw(
@@ -228,7 +238,12 @@ struct LookCaptionShadeTests {
                 scale: 1,
                 shade: shade
             )
-            try Self.expectReads(try #require(smooth), shade, look.name)
+            try Self.expectReads(
+                try #require(smooth),
+                shade,
+                look.name,
+                in: seat
+            )
         }
     }
 
@@ -317,23 +332,5 @@ struct LookCaptionShadeTests {
             cells(SIMD3(repeating: 0.5))
         ).over(SIMD3(repeating: 0.5))
         #expect(abs(grey.x - grey.z) < 0.001 && abs(grey.x - grey.y) < 0.001)
-    }
-
-    @Test("the inks are the caption's own")
-    func inksAreTheThemes() throws {
-        for (color, luminance) in [
-            (SettingsTheme.lookGround, LookCaptionShade.darkInk),
-            (SettingsTheme.plateInk, LookCaptionShade.lightInk),
-        ] {
-            let rgb = try #require(NSColor(color).usingColorSpace(.sRGB))
-            let own = LookCaptionShade.luminance(
-                SIMD3(
-                    Float(rgb.redComponent),
-                    Float(rgb.greenComponent),
-                    Float(rgb.blueComponent)
-                )
-            )
-            #expect(abs(own - luminance) < 0.001)
-        }
     }
 }

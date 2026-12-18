@@ -23,6 +23,7 @@ struct LookPickerModelTests {
             current: current ? look("") : nil,
             bundled: [look("A"), look("B")],
             saved: [look("Mine")],
+            ownIsOn: { _ in false },
             awaitsSync: { _ in false }
         )
         return LookPickerModel(

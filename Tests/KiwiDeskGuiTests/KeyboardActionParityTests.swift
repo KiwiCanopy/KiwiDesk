@@ -45,10 +45,13 @@ struct KeyboardActionParityTests {
     private let seamFile = "ContextShortcut.swift"
 
     /// Bare channels a file may spell outside the seam, with the
-    /// reason that IS each exemption. Empty on purpose: a
-    /// genuine VoiceOver-only affordance (actions with no
-    /// context menu) would be the first entry, argued here.
-    private let bareChannelExempt: [String: String] = [:]
+    /// reason that IS each exemption: a genuine VoiceOver-only
+    /// affordance (actions with no context menu).
+    private let bareChannelExempt: [String: String] = [
+        // VoiceOver's action on the card, present only on shipped looks;
+        // the sighted face is a button, and no menu exists (#3977).
+        "LookPickerRow.swift": "a VoiceOver-only action, no context menu"
+    ]
 
     @Test("every row menu routes through the one seam")
     func everyRowMenuRoutesThroughTheSeam() throws {

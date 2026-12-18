@@ -29,7 +29,10 @@ enum LookPickerGroundDrawing {
         renderer.scale = 0.5
         renderer.isOpaque = true
         let image = renderer.cgImage
-        let seat = LookCaptionSeat(geometry)
+        let seat = LookCaptionSeat(
+            geometry,
+            hasButton: entry.ownWallpaper != nil
+        )
         // Its colour, like its card's, is the drawing's own: Kiwi 11's
         // mean lies so near the limit that it turned with the screen.
         let onLight = entry.pattern?.isLight
@@ -73,7 +76,10 @@ enum LookPickerGroundDrawing {
         // not black or white) turns the whole drawing to 8 bits.
         renderer.allowedDynamicRange = .constrainedHigh
         guard let wide = renderer.cgImage else { return nil }
-        let seat = LookCaptionSeat(geometry)
+        let seat = LookCaptionSeat(
+            geometry,
+            hasButton: entry.ownWallpaper != nil
+        )
         return await Task.detached(priority: .userInitiated) {
             dithered(wide).map { shade?.baked(into: $0, in: seat) ?? $0 }
         }.value

@@ -19,6 +19,9 @@ final class LookPickerController: NSObject {
     var dropView: LookPickerDropView? {
         (panel?.contentView as? LookPickerContent)?.drop
     }
+    /// The running drawing of a look's own wallpaper; closing ends it
+    /// and keeps no picture (#3977).
+    var ownWallpaper: Task<Void, Never>?
     /// This opening; a timer an earlier opening set finds another.
     var opening = 0
     var revealing = false
@@ -137,6 +140,8 @@ final class LookPickerController: NSObject {
         let hold = clickHold(panel)
         opening += 1
         revealing = false
+        ownWallpaper?.cancel()
+        ownWallpaper = nil
         model?.grounds.stop()
         model = nil
         guard let panel else { return }
@@ -177,7 +182,10 @@ final class LookPickerController: NSObject {
                     max(screen.frame.width, screen.frame.height)
                         * screen.backingScaleFactor
                 ),
-                seat: LookCaptionSeat(Self.geometry(on: screen)),
+                seat: LookCaptionSeat(
+                    Self.geometry(on: screen),
+                    hasButton: false
+                ),
                 pick: { [core] in core.wallpaperName($0, on: screen) }
             ),
             grounds: grounds(on: screen)
@@ -193,6 +201,9 @@ final class LookPickerController: NSObject {
         model.onDeadKey = { NSSound.beep() }
         model.onAnnounce = { [weak self] in self?.announce($0) }
         model.onWear = { [weak self] in self?.wear($0) }
+        model.onWearWithWallpaper = { [weak self] in
+            self?.wearWithWallpaper($0)
+        }
         model.onQuickSave = { [weak self] in self?.quickSave() }
         model.onRename = { [weak self] from, to in
             try? self?.core.renamePickedLook(from: from, to: to)

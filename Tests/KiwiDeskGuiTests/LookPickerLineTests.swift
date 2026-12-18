@@ -59,7 +59,7 @@ struct LookPickerLineTests {
                 )
             )
             let height = caption.fittingSize.height
-            let seat = LookCaptionSeat(geometry).text.height
+            let seat = LookCaptionSeat(geometry, hasButton: false).text.height
             #expect(height > seat * 0.7 && height <= seat, "\(screen)")
         }
     }
@@ -101,7 +101,8 @@ struct LookPickerLineTests {
             LookPickerGeometry(
                 screen: CGSize(width: 1024, height: 665),
                 menuBar: 24
-            )
+            ),
+            hasButton: false
         )
         for language in LocalizationManager.shared.available {
             LocalizationManager.shared.select(language)
@@ -133,6 +134,24 @@ struct LookPickerLineTests {
                     "\(language): \(width) \(hint)"
                 )
             }
+        }
+    }
+
+    @Test("the inks are the caption's own")
+    func inksAreTheThemes() throws {
+        for (color, luminance) in [
+            (SettingsTheme.lookGround, LookCaptionShade.darkInk),
+            (SettingsTheme.plateInk, LookCaptionShade.lightInk),
+        ] {
+            let rgb = try #require(NSColor(color).usingColorSpace(.sRGB))
+            let own = LookCaptionShade.luminance(
+                SIMD3(
+                    Float(rgb.redComponent),
+                    Float(rgb.greenComponent),
+                    Float(rgb.blueComponent)
+                )
+            )
+            #expect(abs(own - luminance) < 0.001)
         }
     }
 }

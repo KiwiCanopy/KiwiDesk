@@ -15,6 +15,9 @@ struct LookPickerEntry: Identifiable, Equatable {
     var kind: Kind
     /// Whether wearing it sets a wallpaper (#3966).
     var setsWallpaper = false
+    /// Whether ⌥↩ is offered on this card, and whether the look's own
+    /// wallpaper is on already (#3977).
+    var ownWallpaper: LookOwnWallpaper?
 
     var id: String {
         switch kind {
@@ -27,11 +30,13 @@ struct LookPickerEntry: Identifiable, Equatable {
     /// The cards in picker order (#3966): Current first where it
     /// exists, then the saved looks, newest first, then the bundled
     /// ones. `saved` is in stored order; `awaitsSync` says
-    /// whether a wallpaper's pictures have yet to reach this Mac.
+    /// whether a wallpaper's pictures have yet to reach this Mac;
+    /// `ownIsOn` whether a shipped look is worn with its own wallpaper.
     static func cards(
         current: ShelfLook?,
         bundled: [ShelfLook],
         saved: [ShelfLook],
+        ownIsOn: (ShelfLook) -> Bool,
         awaitsSync: (LookWallpaper) -> Bool
     ) -> [LookPickerEntry] {
         let head = current.map { [LookPickerEntry(look: $0, kind: .current)] }
@@ -44,7 +49,13 @@ struct LookPickerEntry: Identifiable, Equatable {
                     setsWallpaper: wallpaper.map { !awaitsSync($0) } ?? false
                 )
             }
-            + bundled.map { LookPickerEntry(look: $0, kind: .bundled) }
+            + bundled.map {
+                LookPickerEntry(
+                    look: $0,
+                    kind: .bundled,
+                    ownWallpaper: ownIsOn($0) ? .on : .replaces
+                )
+            }
     }
 
     /// A bundled look's drawn ground; the rest take the light.
@@ -75,4 +86,13 @@ struct LookPickerEntry: Identifiable, Equatable {
     func painted(over settings: TilingSettings) -> TilingSettings {
         kind == .current ? settings : look.painted(over: settings)
     }
+}
+
+/// What the "Wear with Wallpaper" line under a shipped look says
+/// (#3977 ▸ Ruling 2026-12-18).
+enum LookOwnWallpaper: Equatable {
+    /// Pressing it replaces the wallpaper.
+    case replaces
+    /// That look and its own picture are on; a press draws it again.
+    case on
 }

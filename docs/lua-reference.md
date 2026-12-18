@@ -5916,6 +5916,13 @@ are not wearing it.
   placed at once. With no profile live it lasts the session.
   **Return** on the look already worn closes the picker.
 - A click on a look at the side selects it.
+
+:::unreleased
+- **Option-Return**, or **Wear with Wallpaper** under a bundled look,
+  wears it and sets the look's own picture as your wallpaper, drawn
+  afresh on each press. No look is saved for it.
+:::
+
 - **Esc**, **⌘W**, `⌃⌥⇧L`, VoiceOver's escape, a click outside the
   cards, or another app taking the keyboard closes the picker;
   closing never undoes a look it wore.

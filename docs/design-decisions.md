@@ -13089,7 +13089,9 @@ unworn. The shipped tile draws the saved tiles' badge with its "add"
 symbol, so the items are found there too, and its hover text says that
 a copy gets the picture (owner, 2026-12-17, replacing "no badge" of
 2026-12-15). It offers no Remove Wallpaper, as it holds no picture.
-Simple's Look line and the look picker draw no badge.
+Simple's Look line and the look picker draw no badge. The look
+picker's Wear with Wallpaper is the one exception to the copy: it
+saves none (#3977, below).
 
 **The look picker shows a shipped look and its copy, the user's own
 looks first** (#3966, owner 2026-12-17). After Current come the saved
@@ -13107,6 +13109,27 @@ screen while one browses and Return leaves the wallpaper alone
 (owner, 2026-12-18). The price is that the shipped looks move one card
 further back with each saved look. Settings' looks shelf keeps the
 shipped looks first, as the palettes on that page do.
+
+**Wear with Wallpaper wears the shipped look with its own picture,
+and saves no copy** (#3977, owner 2026-12-18, after testing a copy).
+⌥↩ or its button under the key hint draws the look's own picture for
+every screen on each press, sets it as the wallpaper, and wears the
+shipped look; the card stays the shipped look's, and Return still never
+touches the wallpaper. This amends the copy rule above for this button
+alone: a copy looked the same as its shipped look, so it needed hiding,
+and the next press had to find it again. No look names the drawing, so
+the library keeps it while a screen shows it or a home names it, and
+for the sweep's grace after each press. Where a Settings copy holds
+the same drawing, the copy is the look worn, as above. The line under the
+button says "Replaces your wallpaper", or "Its wallpaper is on" while
+that look and its own picture are worn as recorded; a picture changed
+outside KiwiDesk since is not seen. The button stays usable then, to set
+the picture again after a change by hand. A drawing under about 0.4
+seconds shows nothing; past that the button dims and reads "Drawing
+Wallpaper…", and a second press meanwhile does nothing, with no beep.
+Closing while it draws wears nothing. The button sits below the key hint, so the hint
+stands still from card to card. Settings' Use Look's Own Wallpaper
+still saves a copy; whether it should match is for 6.4.0.
 
 **Use Look's Own Wallpaper draws the look's background as a
 wallpaper**, on a click alone, so wearing a shipped look still sets
