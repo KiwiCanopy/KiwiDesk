@@ -9,7 +9,7 @@ import Testing
 /// heading census and the save pill's
 /// cancellable announcement. The docstrings on each test carry
 /// their own arguments.
-struct AnnouncedValuePinTests {
+@Suite(.tags(.census)) struct AnnouncedValuePinTests {
     /// The row label the shared shape draws is a SIBLING of the
     /// control, and every control in that shape names itself —
     /// so the text is hidden from VoiceOver or the words arrive

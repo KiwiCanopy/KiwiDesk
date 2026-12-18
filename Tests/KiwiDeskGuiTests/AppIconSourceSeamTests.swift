@@ -12,7 +12,7 @@ import Testing
 /// menu-bar owner, or one picked off a `runningApplications` list
 /// in one member chain, wrapped or not. A read through a variable
 /// holding one is not seen; review owns that case.
-@Suite("App icon source seam (#1901)")
+@Suite("App icon source seam (#1901)", .tags(.census))
 struct AppIconSourceSeamTests {
     private static let core = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()
@@ -33,7 +33,7 @@ struct AppIconSourceSeamTests {
     func iconReadsRouteThroughTheCache() throws {
         let regex = try NSRegularExpression(pattern: Self.pattern)
         var readers: [String] = []
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let text = try SourceScan.strippedSource(at: file)
             let range = NSRange(text.startIndex..., in: text)
             if regex.firstMatch(in: text, range: range) != nil {

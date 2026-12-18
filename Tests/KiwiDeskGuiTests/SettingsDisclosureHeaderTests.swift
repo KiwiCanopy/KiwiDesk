@@ -25,7 +25,7 @@ import Testing
 /// telling a VoiceOver reader whether the drawer is open — the
 /// `LinkedCaptionHitTests` lesson, that a custom control
 /// re-earns what its native twin gave free.
-@Suite("Settings disclosure header")
+@Suite("Settings disclosure header", .tags(.census))
 struct SettingsDisclosureHeaderTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath
@@ -60,7 +60,7 @@ struct SettingsDisclosureHeaderTests {
     }
 
     private func guiSources() throws -> [URL] {
-        try SourceScan.swiftSources(under: Self.guiRoot)
+        try SourceScan.censusSources(under: Self.guiRoot)
     }
 
     private func squashed(_ repoRelative: String) throws -> String {
@@ -84,7 +84,7 @@ struct SettingsDisclosureHeaderTests {
         // `count > 100` stayed green with the root narrowed back
         // to it (guard-prover, 2026-08-24). Comparing the two is
         // what actually says "wider than the old root".
-        let settingsOnly = try SourceScan.swiftSources(
+        let settingsOnly = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings"
             )

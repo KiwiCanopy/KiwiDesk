@@ -4,7 +4,7 @@ import Testing
 /// Who anchors the hover peek (#1946), split from
 /// `BarPeekSeamTests` for the file size: every view that reports
 /// the pointer to the peek, and every anchor each one hands it.
-@Suite("Bar hover peek anchors (#1946)")
+@Suite("Bar hover peek anchors (#1946)", .tags(.census))
 struct BarPeekAnchorSeamTests {
     private static var bar: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -26,7 +26,7 @@ struct BarPeekAnchorSeamTests {
     @Test("every anchor reports the pointer from the listed files")
     func anchorsAreListed() throws {
         var reporters: Set<String> = []
-        for file in try SourceScan.swiftSources(under: Self.bar) {
+        for file in try SourceScan.censusSources(under: Self.bar) {
             let text = try SourceScan.strippedSource(at: file)
             if text.contains("peek?.pointer(") {
                 reporters.insert(file.lastPathComponent)
@@ -43,7 +43,7 @@ struct BarPeekAnchorSeamTests {
     /// anchor is written into `anchors` rather than slipping past.
     @Test("every reporter hands the anchors listed for it")
     func anchorValuesAreListed() throws {
-        for file in try SourceScan.swiftSources(under: Self.bar) {
+        for file in try SourceScan.censusSources(under: Self.bar) {
             let name = file.lastPathComponent
             guard let listed = Self.anchors[name] else { continue }
             let text = try SourceScan.strippedSource(at: file)

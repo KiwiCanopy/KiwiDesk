@@ -69,7 +69,7 @@ import Testing
 /// it refuses to compile, which is the good version of the trap
 /// this repo has hit at runtime.
 @MainActor
-@Suite("Cross-reference link position")
+@Suite("Cross-reference link position", .tags(.census))
 struct CrossReferenceRowSlotTests {
     private static var slot: String { CrossReferenceRow.linkSlot }
 
@@ -282,7 +282,7 @@ struct CrossReferenceRowSlotTests {
             .appendingPathComponent("Sources")
             .appendingPathComponent("KiwiDesk")
         var out: Set<String> = []
-        for file in try SourceScan.swiftSources(under: tree) {
+        for file in try SourceScan.censusSources(under: tree) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

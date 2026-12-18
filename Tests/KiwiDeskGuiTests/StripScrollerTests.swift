@@ -13,12 +13,12 @@ import Testing
 /// spelling. They trade reach for that: a modifier wrapped in a helper
 /// that takes the visibility as a value is not seen at the wrapper's
 /// caller.
-@Suite("Sideways strip scroller")
+@Suite("Sideways strip scroller", .tags(.census))
 struct StripScrollerTests {
     private static func sources(in tree: String) throws -> [(String, String)] {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/\(tree)")
-        return try SourceScan.swiftSources(under: root).map { url in
+        return try SourceScan.censusSources(under: root).map { url in
             let source = try SourceScan.strippedSource(at: url)
             return (
                 url.lastPathComponent,

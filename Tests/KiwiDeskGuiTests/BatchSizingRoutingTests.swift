@@ -69,7 +69,7 @@ import Testing
 /// does — copying the enumerator into `KiwiDeskCoreTests` is the
 /// exact drift `.claude/rules/tests.md` ratified that helper to
 /// avoid.
-@Suite("Batch-sizing routing")
+@Suite("Batch-sizing routing", .tags(.census))
 struct BatchSizingRoutingTests {
     /// One file's relationship to the type.
     private struct Site: Equatable {
@@ -245,7 +245,7 @@ struct BatchSizingRoutingTests {
         var found: [String: Site] = [:]
         let root = sourcesRoot
         let prefix = root.path + "/"
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

@@ -6,13 +6,13 @@ import Testing
 /// over the shape tuning, and `StarterSetup` is the one door to
 /// `StarterTuning.settings`. A caller that reads the raw
 /// tuning or calls `StarterTuning` itself is a second merge.
-@Suite("Preset shape tuning seam (#1663)")
+@Suite("Preset shape tuning seam (#1663)", .tags(.census))
 struct PresetShapeTuningSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let home = "StandardLayout+Tuning.swift"
 
     private func core() throws -> [URL] {
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent(
                 "Sources/KiwiDeskCore"
             )

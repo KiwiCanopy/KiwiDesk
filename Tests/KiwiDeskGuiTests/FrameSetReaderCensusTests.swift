@@ -12,7 +12,7 @@ import Testing
 /// window. `allowed` is the one copy of who reads which and why:
 /// a new reader joins it with its reason, and an entry whose site
 /// is gone leaves.
-@Suite("Frame-set reader census (#934)")
+@Suite("Frame-set reader census (#934)", .tags(.census))
 struct FrameSetReaderCensusTests {
     enum FrameSet: String { case slots, issued }
 
@@ -169,7 +169,7 @@ struct FrameSetReaderCensusTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
         var found = 0
-        for url in try SourceScan.swiftSources(under: root)
+        for url in try SourceScan.censusSources(under: root)
         where Self.viaShownSlots.contains(url.lastPathComponent) {
             found += 1
             let text = try SourceScan.strippedSource(at: url)
@@ -191,7 +191,7 @@ struct FrameSetReaderCensusTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
         var seen: [String: FrameSet] = [:]
-        for url in try SourceScan.swiftSources(under: root) {
+        for url in try SourceScan.censusSources(under: root) {
             let name = url.lastPathComponent
             let text = try SourceScan.strippedSource(at: url)
             // A call, never the declaration; the argument label

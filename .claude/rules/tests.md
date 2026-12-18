@@ -167,7 +167,16 @@ bite large test PRs:
     file from a fail-open guard (#573 proved that exact bug
     with a one-file probe that passed every check). Its file
     enumeration throws on a missing root, and no caller swallows
-    that with `try?` (#4006, `SourceScanSourcesTests`). A primitive
+    that with `try?` (#4006, `SourceScanSourcesTests`). A test
+    that walks a source tree goes through `SourceScan.censusSources`
+    (or `targetTrees`), the Core target's through its twin
+    `CensusScan.swift`, and its suite carries `.tags(.census)`, so
+    the local gate runs it beside the filtered suites through
+    `scripts/census-filter`; a walk by hand names its file and what
+    it walks in `CensusTagTests`' `walkers` (#4013,
+    `CensusFilterScriptTests`). The twin is admitted on the OMISSION
+    ground: a tree walk outside the door escapes the tag,
+    and the PR that breaks it goes red only in CI. A primitive
     that decides what a scan SEES owes a whole-tree canary
     measured from OUTSIDE its walker — `SourceScanCommentTests`
     ▸ `nothingGoesDark` for the stripper, `SourceScanBlankerTests`

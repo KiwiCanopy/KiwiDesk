@@ -10,7 +10,7 @@ import Testing
 /// count and to its file, since zero is the defect and a second
 /// call files or shows twice. The main departure's needle is
 /// `ReturningFocusSeamTests`', which also files its sticky debt.
-@Suite("Desktop switch area doors stay wired (#3517)")
+@Suite("Desktop switch area doors stay wired (#3517)", .tags(.census))
 struct AreaDesktopSwitchSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")

@@ -5,21 +5,12 @@ import Testing
 /// decided by the one `drawnSpaceTransition` reading inside the
 /// payer — so a second switch path cannot show the plate past the
 /// user's pick.
-@Suite("Space cue seams (#2143, #2524)")
+@Suite("Space cue seams (#2143, #2524)", .tags(.census))
 struct SpaceCueSeamTests {
-    private static let core = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .appendingPathComponent("Sources/KiwiDeskCore")
-
     private static func sources() throws -> [(String, String)] {
-        let walker = FileManager.default.enumerator(
-            at: core,
-            includingPropertiesForKeys: nil
-        )
         var out: [(String, String)] = []
-        while let url = walker?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        let core = try CensusScan.sources(under: "Sources/KiwiDeskCore")
+        for (_, url) in core {
             out.append(
                 (
                     url.lastPathComponent,

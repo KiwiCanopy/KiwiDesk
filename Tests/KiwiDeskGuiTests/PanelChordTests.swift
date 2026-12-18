@@ -9,7 +9,7 @@ import Testing
 /// takes the keyboard without activating KiwiDesk, so a ⌘Q aimed
 /// at the app in front must never reach KiwiDesk's Quit. No menu
 /// here is installed, and no event reaches the real App menu.
-@Suite("Key panel chords (#1875)")
+@Suite("Key panel chords (#1875)", .tags(.census))
 @MainActor
 struct PanelChordTests {
     private final class Recorder: NSObject {
@@ -108,7 +108,7 @@ struct PanelChordTests {
         var forwards: Set<String> = []
         var panels: Set<String> = []
         var scanned = 0
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             scanned += 1
             let source = try SourceScan.strippedSource(at: file)
                 .replacingOccurrences(of: " ", with: "")
@@ -143,7 +143,7 @@ struct PanelChordTests {
             .appendingPathComponent("Sources/KiwiDeskCore")
         var keyable: Set<String> = []
         var scanned = 0
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             scanned += 1
             let source = try SourceScan.strippedSource(at: file)
                 .replacingOccurrences(of: " ", with: "")

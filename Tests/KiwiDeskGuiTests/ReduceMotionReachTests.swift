@@ -15,7 +15,7 @@ import Testing
 /// and an unrelated view reds for the unrelated one, and names are
 /// matched as words over comment-stripped source; content handed in
 /// through a generic parameter or `AnyView` is not followed.
-@Suite("Reduce Motion reach (#3252)")
+@Suite("Reduce Motion reach (#3252)", .tags(.census))
 struct ReduceMotionReachTests {
     private static let needle = "accessibilityReduceMotion"
     private static let settings = "Sources/KiwiDesk/Settings/"
@@ -88,7 +88,7 @@ struct ReduceMotionReachTests {
     @Test("no macOS-only Reduce Motion reader leaves Settings")
     func readersStayInSettings() throws {
         let root = SourceScan.repoRoot(from: #filePath)
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: root.appendingPathComponent("Sources/KiwiDesk")
         )
         let sources = try files.map { file in
@@ -161,7 +161,7 @@ struct ReduceMotionReachTests {
             "NSHostingView<", "NSHostingController<",
         ]
         var found: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let text = try SourceScan.strippedSource(at: file)
                 .filter { !$0.isWhitespace }
             let count = spellings.reduce(0) {

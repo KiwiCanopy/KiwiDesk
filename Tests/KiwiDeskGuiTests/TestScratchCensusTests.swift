@@ -13,7 +13,7 @@ import Testing
 /// inside a longer name, which is why each one is a full spelling
 /// rather than a stem. Needles are spelled in pieces so this file
 /// never matches its own scan.
-@Suite("Test scratch stays in its one home")
+@Suite("Test scratch stays in its one home", .tags(.census))
 struct TestScratchCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let testTrees = SourceScan.targetTrees(
@@ -67,7 +67,7 @@ struct TestScratchCensusTests {
     /// Collapsed once for every needle.
     private static let collapsedSources = Result {
         try testTrees.flatMap { tree in
-            try SourceScan.swiftSources(under: tree).map { file in
+            try SourceScan.censusSources(under: tree).map { file in
                 let source = try SourceScan.strippedSource(at: file)
                 return (file, source.filter { !$0.isWhitespace })
             }

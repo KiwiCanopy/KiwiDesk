@@ -25,7 +25,7 @@ import Testing
 /// which is a design change rather than a needle. Read a red
 /// here as "the wiring stopped saying what it said", which a
 /// legal rename can also mean.
-@Suite("The update seam hands Sparkle our driver (#1011)")
+@Suite("The update seam hands Sparkle our driver (#1011)", .tags(.census))
 struct UpdatePromptWiringTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

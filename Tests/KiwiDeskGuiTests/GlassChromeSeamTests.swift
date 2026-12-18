@@ -11,7 +11,7 @@ import Testing
 /// [gui.md](../../.claude/rules/gui.md) writes that as an
 /// obligation. Without this suite the obligation had nothing
 /// behind it and a second spelling shipped green (ui-designer).
-@Suite("SwiftUI glass routing (#1295)")
+@Suite("SwiftUI glass routing (#1295)", .tags(.census))
 struct GlassChromeSeamTests {
     /// The file the SwiftUI branch lives in.
     private static let home = "GlassChrome.swift"
@@ -62,7 +62,7 @@ struct GlassChromeSeamTests {
         var hits: Set<String> = []
         var anchored: Set<String> = []
         var scanned = 0
-        for file in try SourceScan.swiftSources(under: Self.guiRoot) {
+        for file in try SourceScan.censusSources(under: Self.guiRoot) {
             scanned += 1
             let name = file.lastPathComponent
             let text = Array(try SourceScan.strippedSource(at: file))

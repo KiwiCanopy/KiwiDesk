@@ -14,7 +14,7 @@ import Testing
 /// localized frame: they say the same thing about the same
 /// value, so a second key would be a second translation of one
 /// sentence.
-@Suite("Version display (#1174)")
+@Suite("Version display (#1174)", .tags(.census))
 struct VersionDisplayTests {
     private var sources: URL {
         URL(fileURLWithPath: #filePath)
@@ -25,15 +25,7 @@ struct VersionDisplayTests {
     }
 
     private func swiftFiles(under root: URL) throws -> [URL] {
-        let walker = FileManager.default.enumerator(
-            at: root,
-            includingPropertiesForKeys: nil
-        )
-        var found: [URL] = []
-        while let url = walker?.nextObject() as? URL {
-            if url.pathExtension == "swift" { found.append(url) }
-        }
-        return found
+        try SourceScan.censusSources(under: root)
     }
 
     /// A file's code with comments and whitespace removed.

@@ -19,7 +19,7 @@ import Testing
 /// both option lists are built inside a `View`'s private body, and
 /// because what is owed is that no THIRD picker starts a fresh
 /// hand-list somewhere else in the tree.
-@Suite("Scrolling anchor picker")
+@Suite("Scrolling anchor picker", .tags(.census))
 struct ScrollAnchorPickerTests {
     /// The label keys, and the only two files allowed to author
     /// one. Both reasons are specific: `ScrollAnchorLabel` is the
@@ -45,7 +45,7 @@ struct ScrollAnchorPickerTests {
     func theLabelsHaveOneAuthor() throws {
         var checked = 0
         var offenders: [String] = []
-        for file in try SourceScan.swiftSources(under: guiRoot) {
+        for file in try SourceScan.censusSources(under: guiRoot) {
             let name = file.lastPathComponent
             checked += 1
             if allowed.contains(name) { continue }

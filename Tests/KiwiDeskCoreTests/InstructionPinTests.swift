@@ -20,7 +20,7 @@ import Testing
 ///    is added or edited, so its roster table is on screen then;
 ///    `rm` matches no glob, so it is not. The table is the one
 ///    place a removed agent lingers.
-@Suite("Instruction file pins")
+@Suite("Instruction file pins", .tags(.census))
 struct InstructionPinTests {
     private var repoRoot: URL {
         URL(fileURLWithPath: #filePath)

@@ -11,7 +11,7 @@ import Testing
 /// Split from that suite for size (AGENTS.md §2.1), and the
 /// seam is the honest one: the two clauses share the walk in
 /// `SourceScan+CallSites` and nothing else.
-@Suite("Reduce Motion spelling census (#1069)")
+@Suite("Reduce Motion spelling census (#1069)", .tags(.census))
 struct ReduceMotionCensusTests {
     /// Ways to start motion that NOTHING here scans, held at
     /// zero occurrences (`Sources/KiwiDesk` carries none today).
@@ -172,7 +172,7 @@ struct ReduceMotionCensusTests {
         var found: [String] = []
         var hits: Set<String> = []
         var scanned = 0
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             scanned += 1
             let source = try SourceScan.strippedSource(at: file)
             let text = Array(source)

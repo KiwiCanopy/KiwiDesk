@@ -8,7 +8,7 @@ import Testing
 /// and a live teardown are not test-drivable. Brace-anchored
 /// needles over comment-stripped source (`StartupSweepWiringTests`
 /// states the known limits of the shape).
-@Suite("In-place restart wiring (#930)")
+@Suite("In-place restart wiring (#930)", .tags(.census))
 struct InPlaceRestartWiringTests {
     private func body(
         of signature: String,
@@ -98,7 +98,7 @@ struct InPlaceRestartWiringTests {
     func luaNeverSpellsTheAnnouncement() throws {
         let lua = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore/Lua")
-        let files = try SourceScan.swiftSources(under: lua)
+        let files = try SourceScan.censusSources(under: lua)
         try #require(!files.isEmpty)
         for file in files {
             let text = try SourceScan.strippedSource(at: file)

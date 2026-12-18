@@ -6,7 +6,10 @@ import Testing
 /// writer beside a call site — or one outside that arm — would
 /// hand a Desktop departure or a hide the grant the ruling keeps
 /// for a close (#636/#913).
-@Suite("The close mark has one writer, inside the closed arm (#1414)")
+@Suite(
+    "The close mark has one writer, inside the closed arm (#1414)",
+    .tags(.census)
+)
 struct ClosedReturnSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let core = root.appendingPathComponent(

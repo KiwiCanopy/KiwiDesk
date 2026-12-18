@@ -12,7 +12,7 @@ import Testing
 /// symbol's name; the label itself has to carry the words.
 ///
 /// Off the main actor: it reads files and counts.
-@Suite("Settings symbols never announce their own name")
+@Suite("Settings symbols never announce their own name", .tags(.census))
 struct SymbolNameAnnouncementTests {
     private static let settings =
         SourceScan
@@ -46,7 +46,7 @@ struct SymbolNameAnnouncementTests {
     /// handle already was.
     @Test func dragHandlesAreSilent() throws {
         var handles = 0
-        for url in try SourceScan.swiftSources(under: Self.settings) {
+        for url in try SourceScan.censusSources(under: Self.settings) {
             let lines = try SourceScan.strippedSource(at: url)
                 .split(separator: "\n", omittingEmptySubsequences: false)
             for (i, line) in lines.enumerated()

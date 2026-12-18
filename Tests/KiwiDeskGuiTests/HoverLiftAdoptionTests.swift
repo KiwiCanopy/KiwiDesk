@@ -10,7 +10,7 @@ import Testing
 /// token or metric the seam resolves to (tests.md).
 ///
 /// Off the main actor: pure source reads.
-@Suite("Hover lift adoption")
+@Suite("Hover lift adoption", .tags(.census))
 struct HoverLiftAdoptionTests {
     private func source(_ path: String) throws -> String {
         let url = SourceScan.repoRoot(from: #filePath)
@@ -144,7 +144,7 @@ struct HoverLiftAdoptionTests {
         var callers = 0
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        for url in try SourceScan.swiftSources(under: root) {
+        for url in try SourceScan.censusSources(under: root) {
             let text = squash(
                 SourceScan.stripComments(
                     try String(contentsOf: url, encoding: .utf8)

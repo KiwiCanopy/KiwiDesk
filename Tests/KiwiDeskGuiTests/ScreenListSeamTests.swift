@@ -7,7 +7,7 @@ import Testing
 /// main-thread samples, and a read beside the door both escapes
 /// the memo and gives a test core a second answer to "which
 /// screen is main". The door is the one spelling in Core.
-@Suite("Screen list seam (#1894)")
+@Suite("Screen list seam (#1894)", .tags(.census))
 struct ScreenListSeamTests {
     private static let door = "Tiling/ScreenList.swift"
 
@@ -17,7 +17,7 @@ struct ScreenListSeamTests {
             .appendingPathComponent("Sources/KiwiDeskCore")
         var scanned = 0
         var offenders: [String] = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             scanned += 1
             let name =
                 file.path.components(

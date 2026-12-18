@@ -8,7 +8,7 @@ import Testing
 /// `resolvedStack(for: SpaceID)` is registered with its reason. No
 /// fixture can see a reader that re-derives the side beside the
 /// door, so the calls are counted.
-@Suite("Stack flip seam (#2771)")
+@Suite("Stack flip seam (#2771)", .tags(.census))
 struct StackFlipSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let trees = ["Sources/KiwiDeskCore", "Sources/KiwiDesk"]
@@ -42,7 +42,7 @@ struct StackFlipSeamTests {
         var out: [(String, String, String)] = []
         for tree in Self.trees {
             let dir = Self.root.appendingPathComponent(tree)
-            for file in try SourceScan.swiftSources(under: dir) {
+            for file in try SourceScan.censusSources(under: dir) {
                 let text = try SourceScan.strippedSource(at: file)
                 var rest = Substring(text)
                 while let hit = rest.range(of: "resolvedStack(") {
@@ -118,7 +118,7 @@ struct StackFlipSeamTests {
     func contextTakesTheDoor() throws {
         var found: [String: Int] = [:]
         let dir = Self.root.appendingPathComponent(Self.trees[0])
-        for file in try SourceScan.swiftSources(under: dir) {
+        for file in try SourceScan.censusSources(under: dir) {
             let text = try SourceScan.strippedSource(at: file)
             for needle in [
                 "stackFlip: stackFlip(space.id)",
@@ -163,7 +163,7 @@ struct StackFlipSeamTests {
         var found: [String: Int] = [:]
         for tree in Self.trees {
             let dir = Self.root.appendingPathComponent(tree)
-            for file in try SourceScan.swiftSources(under: dir) {
+            for file in try SourceScan.censusSources(under: dir) {
                 let text = try SourceScan.strippedSource(at: file)
                 let count = text.occurrences(of: "stackFlips")
                 if count > 0 { found[file.lastPathComponent] = count }

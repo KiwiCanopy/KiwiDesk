@@ -25,7 +25,7 @@ import Testing
 /// file, so a swap inside one file passes the opener clause; a
 /// door reached through a renamed receiver, or the scope reached
 /// through `applier` held in a local, is unseen.
-@Suite("Motion scope census (#804)")
+@Suite("Motion scope census (#804)", .tags(.census))
 struct MotionScopeCensusTests {
     private static let sources = SourceScan.repoRoot(
         from: #filePath
@@ -248,7 +248,7 @@ struct MotionScopeCensusTests {
         )
         var unscoped: [String: Int] = [:]
         var reached = 0
-        for file in try SourceScan.swiftSources(under: gui) {
+        for file in try SourceScan.censusSources(under: gui) {
             let text = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -324,7 +324,7 @@ struct MotionScopeCensusTests {
     ) throws -> [String: Int] {
         let prefix = sources.path + "/"
         var found: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: sources) {
+        for file in try SourceScan.censusSources(under: sources) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

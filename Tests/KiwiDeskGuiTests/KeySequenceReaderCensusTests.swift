@@ -9,7 +9,7 @@ import Testing
 /// reader reds here until it is classified. The partition's own
 /// spellings (`pressBindings`, `actionBindings`, `sequences`) are
 /// outside the scan: taking one IS the classification.
-@Suite("Key sequence reader census (#1871)")
+@Suite("Key sequence reader census (#1871)", .tags(.census))
 struct KeySequenceReaderCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources")
@@ -102,7 +102,7 @@ struct KeySequenceReaderCensusTests {
 
     @Test("every Core reader of a layer's rows is classified")
     func readersAreClassified() throws {
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent("KiwiDeskCore")
         )
         #expect(!files.isEmpty)
