@@ -51,7 +51,9 @@ struct SakuraBranchTests {
                         petal.spot.centre.x - flower.x,
                         petal.spot.centre.y - flower.y
                     )
-                    #expect(gap >= reach, "\(size) \(petal.spot.centre)")
+                    let bound =
+                        reach + petal.spot.radius * SakuraBranch.overlap
+                    #expect(gap >= bound, "\(size) \(petal.spot.centre)")
                 }
             }
         }
@@ -67,6 +69,14 @@ struct SakuraBranchTests {
         let edge = side.radius * (SakuraBranch.sideReach + 1) / 2
         let petal = CGPoint(x: side.centre.x + edge, y: side.centre.y)
         #expect(branch.lies(petal, 0))
+        // A petal's foot just past the reach still lies on it, by its
+        // own radius times the overlap.
+        let reach = side.radius * SakuraBranch.sideReach
+        let size: CGFloat = 40
+        let past = reach + size * SakuraBranch.overlap / 2
+        let foot = CGPoint(x: side.centre.x - past, y: side.centre.y)
+        #expect(branch.lies(foot, size))
+        #expect(!branch.lies(foot, 0))
         let far = side.radius * SakuraBranch.sideReach * 2
         #expect(
             !branch.lies(CGPoint(x: side.centre.x - far, y: side.centre.y), 0)

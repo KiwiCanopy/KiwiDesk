@@ -24167,10 +24167,10 @@ shelf does.
 
 **Kiwi 11's slice stands at the bottom centre and is as tall on every
 screen** (owner, 2026-12-17; its radius 40% of the screen's height,
-up from 36%, after testing, 2026-12-18): a wider one gains night sky at its sides,
-since a slice scaled to its width would climb behind the windows, and a
-portrait one takes its size from the width, so both sides stay on it
-(`RisingKiwiTests` ▸ `sliceFits`). Its light is one falloff from the
+up from 36% after testing, 2026-12-18): a wider one gains night sky at
+its sides, since a slice scaled to its width would climb behind the
+windows, and a portrait one takes its size from the width, so both
+sides stay on it (`RisingKiwiTests` ▸ `sliceFits`). Its light is one falloff from the
 rim to the corners, as any step in it reads as a ring
 (`RisingKiwiTests` ▸ `lightFalls`).
 
@@ -24180,8 +24180,9 @@ the smaller oval after testing). Its ring of seeds is
 turned so that none meets the line (`WinkingKiwiTests` ▸
 `lineMeetsNoSeed`).
 
-**Sakura's falling petals never lie on a blossom** (owner, 2026-12-18):
-one there reads as a leaf of it, so a petal that would is left out
+**No Sakura petal starts on a blossom** (owner, 2026-12-18):
+one starting there reads as a leaf of it, so a petal whose foot would
+lie on one is left out, though its body may still cross a rim
 (`SakuraBranchTests` ▸ `petalsMissTheBlossoms`). The side blossoms
 carry no dark knot at their foot.
 
