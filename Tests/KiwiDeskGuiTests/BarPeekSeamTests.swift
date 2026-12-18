@@ -7,7 +7,7 @@ import Testing
 /// from state alone, each anchor answering a press as its click
 /// rules, its rows picking through the window menu's one door, and
 /// no bar view left registering the system tooltip it replaces.
-@Suite("Bar hover peek seams (#1946)")
+@Suite("Bar hover peek seams (#1946)", .tags(.census))
 struct BarPeekSeamTests {
     private static var bar: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -322,7 +322,7 @@ struct BarPeekSeamTests {
             .appendingPathComponent("Sources")
         var builders = 0
         var focuses: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let text = try SourceScan.strippedSource(at: file)
             builders += text.occurrences(of: "SpaceBarWindowMenu.make(")
             let calls =

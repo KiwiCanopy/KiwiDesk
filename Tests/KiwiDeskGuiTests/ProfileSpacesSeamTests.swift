@@ -19,7 +19,7 @@ import Testing
 /// Counts are pinned per file with comments stripped, the
 /// `WorkspaceMapSealTests` shape. A new reader adds itself here
 /// and says why.
-@Suite("The #1230 Space doors stay one door each")
+@Suite("The #1230 Space doors stay one door each", .tags(.census))
 struct ProfileSpacesSeamTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -68,7 +68,7 @@ struct ProfileSpacesSeamTests {
         let root = coreRoot
         let prefix = root.path + "/"
         var counts: [String: [String: Int]] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -169,7 +169,7 @@ struct ProfileSpacesSeamTests {
         let root = coreRoot
         let prefix = root.path + "/"
         var found: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -253,7 +253,7 @@ struct ProfileSpacesSeamTests {
         let root = coreRoot
         let prefix = root.path + "/"
         var found: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

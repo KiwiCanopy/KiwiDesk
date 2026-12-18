@@ -5,7 +5,7 @@ import Testing
 @testable import KiwiDesk
 
 /// A per-app grant reads as no permission everywhere (#3930).
-@Suite("Accessibility access wiring (#3930)", .serialized)
+@Suite("Accessibility access wiring (#3930)", .serialized, .tags(.census))
 @MainActor
 struct AccessibilityAccessWiringTests {
     private static let root = SourceScan.repoRoot(from: #filePath)

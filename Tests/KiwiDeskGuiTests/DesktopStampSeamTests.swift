@@ -13,7 +13,7 @@ import Testing
 /// `MachineTouchTests` holds the twins identical, which makes a
 /// pin dropped from ONE of them red; only this pins that the pin
 /// exists at all.
-@Suite("The Desktop stamp write stays behind its seam (#1147)")
+@Suite("The Desktop stamp write stays behind its seam (#1147)", .tags(.census))
 struct DesktopStampSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let tests = root.appendingPathComponent("Tests")

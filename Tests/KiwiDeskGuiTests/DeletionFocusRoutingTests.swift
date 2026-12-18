@@ -8,7 +8,7 @@ import Testing
 /// (#816). Spaces carried a private copy that would keep the old
 /// answer through a retune of the rule (#3059). Off the main
 /// actor: pure file reads.
-@Suite("Deletion focus routes through one rule (#3059)")
+@Suite("Deletion focus routes through one rule (#3059)", .tags(.census))
 struct DeletionFocusRoutingTests {
     /// The rule's next-else-previous step, whitespace removed:
     /// the spelling the #3059 copy had. A copy spelled another
@@ -61,7 +61,7 @@ struct DeletionFocusRoutingTests {
     @Test("no KiwiDesk source carries its own copy of the rule")
     func noPrivateCopy() throws {
         let root = SourceScan.repoRoot(from: #filePath)
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: root.appendingPathComponent("Sources/KiwiDesk")
         )
         #expect(files.count > 100, "the walk found too few files")

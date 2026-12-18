@@ -29,7 +29,7 @@ import Testing
 /// could not read — on a declaration whose `=` is elsewhere, so a
 /// wrapped shape fails shut with an honest message rather than as
 /// "does not default to `CoreLog.write`".
-@Suite("Log-seam defaults")
+@Suite("Log-seam defaults", .tags(.census))
 struct LogSeamDefaultTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)

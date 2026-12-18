@@ -7,7 +7,7 @@ import Testing
 /// Its own file rather than a section of `MachineTouchTests`,
 /// which was already at §2.1's ceiling — same family and the
 /// same needle idiom, split before crossing rather than after.
-@Suite("Updater seam stays singular (#874)")
+@Suite("Updater seam stays singular (#874)", .tags(.census))
 struct UpdaterSeamGuardTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

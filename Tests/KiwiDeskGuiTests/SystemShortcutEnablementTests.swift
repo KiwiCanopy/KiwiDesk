@@ -8,7 +8,7 @@ import Testing
 /// defaults, the plist-entry override and the hard-wired chords,
 /// all through injected readers — no test reads the host's
 /// `com.apple.symbolichotkeys`.
-@Suite("System shortcut enablement")
+@Suite("System shortcut enablement", .tags(.census))
 struct SystemShortcutEnablementTests {
     /// The set-equality census of what macOS ships OFF: the Zoom
     /// trio and the Accessibility display trio (#1094's six,
@@ -104,12 +104,12 @@ struct SystemShortcutEnablementTests {
 /// enabled state, so every road to one is pinned — the
 /// `KeybindingConflicts` family, the enablement type, and the
 /// seam's polarity on both sides.
-@Suite("Conflict accessor routing")
+@Suite("Conflict accessor routing", .tags(.census))
 struct ConflictAccessorRoutingTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
     private static func guiSources() throws -> [URL] {
-        try SourceScan.swiftSources(
+        try SourceScan.censusSources(
             under: root.appendingPathComponent("Sources/KiwiDesk")
         )
     }

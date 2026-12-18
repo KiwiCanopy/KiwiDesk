@@ -21,7 +21,7 @@ import Testing
 /// leave out): a needle
 /// satisfied by the `static let` line would be satisfied by a
 /// token nothing consumes, which is the exact defect.
-@Suite("Settings theme wiring")
+@Suite("Settings theme wiring", .tags(.census))
 struct SettingsThemeWiringTests {
     /// Token → a file that must render it. One named site each,
     /// not an exhaustive map: the claim is "something draws

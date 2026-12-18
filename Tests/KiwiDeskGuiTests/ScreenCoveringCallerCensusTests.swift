@@ -16,7 +16,7 @@ import Testing
 /// alike, never inside a longer identifier. The trade: a raw read
 /// swapped for another raw read in a file already listed stays
 /// green, which the consumer suites own.
-@Suite("Screen-covering caller census")
+@Suite("Screen-covering caller census", .tags(.census))
 struct ScreenCoveringCallerCensusTests {
     /// Files spelling the raw verdict, with their reason.
     private let allowed: [String: Int] = [
@@ -44,7 +44,7 @@ struct ScreenCoveringCallerCensusTests {
             .appendingPathComponent("Sources/KiwiDeskCore")
         let prefix = root.path + "/"
         var counts: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let key = String(file.path.dropFirst(prefix.count))
             let source = try SourceScan.strippedSource(at: file)
             let hits = Self.verdictHits(in: source)
@@ -95,7 +95,7 @@ struct ScreenCoveringCallerCensusTests {
             pattern: #"\b(mayPresent|coversAsShow)\b"#
         )
         var counts: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = try SourceScan.strippedSource(at: file)
             let hits = pattern.numberOfMatches(
                 in: source,
@@ -147,7 +147,7 @@ struct ScreenCoveringCallerCensusTests {
                 + #"liveFrontWindows|frontToBackWindows)\b"#
         )
         var counts: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = try SourceScan.strippedSource(at: file)
             let hits = pattern.numberOfMatches(
                 in: source,
@@ -202,7 +202,7 @@ struct ScreenCoveringCallerCensusTests {
             pattern: #"\b(liveFrontStack|frontToBackWindows)\b"#
         )
         var homes: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = try SourceScan.strippedSource(at: file)
             let hits = raw.numberOfMatches(
                 in: source,

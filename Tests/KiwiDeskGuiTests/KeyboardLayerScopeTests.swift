@@ -8,7 +8,7 @@ import Testing
 /// exists to answer "is this key free HERE", and a census folded
 /// over every layer answers "is it bound anywhere" instead — a
 /// different question, and the one the user never asked.
-@Suite("Keyboard preview layer scope")
+@Suite("Keyboard preview layer scope", .tags(.census))
 struct KeyboardLayerScopeTests {
     private func layer(
         _ name: String,
@@ -107,7 +107,7 @@ struct KeyboardLayerScopeTests {
 /// while the panel still hands the whole set to the census, and
 /// nothing above a `body` can see which array a call took — the
 /// Monitors lesson, keyed on the use sites.
-@Suite("Keyboard preview layer wires")
+@Suite("Keyboard preview layer wires", .tags(.census))
 struct KeyboardLayerWiringTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -216,7 +216,7 @@ struct KeyboardLayerWiringTests {
         let root = Self.root
             .appendingPathComponent("Sources/KiwiDesk")
         var homes: [String] = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -260,7 +260,7 @@ struct KeyboardLayerWiringTests {
 /// measurement — it is `@MainActor` only because the properties
 /// it reads are `View` properties.
 @MainActor
-@Suite("Keyboard preview layer naming")
+@Suite("Keyboard preview layer naming", .tags(.census))
 struct KeyboardLayerNamingTests {
     private func model(_ names: [String]) -> SettingsModel {
         let model = makeTestModel()

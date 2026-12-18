@@ -14,7 +14,7 @@ import Testing
 ///
 /// Disclosed limit: the inline clause refuses the enqueueing
 /// spellings it names; a new one is invisible to it.
-@Suite("Own-window click provenance stays wired (#1281)")
+@Suite("Own-window click provenance stays wired (#1281)", .tags(.census))
 struct OwnPressProvenanceSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
@@ -165,7 +165,7 @@ struct OwnPressProvenanceSeamTests {
     @Test("The provenance ledger has one production writer")
     func oneWriter() throws {
         var writers: [String] = []
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let text = try SourceScan.strippedSource(at: file)
             let count = text.occurrences(of: "lastLeftClick = ")
             if count > 0 {

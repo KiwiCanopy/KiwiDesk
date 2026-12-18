@@ -7,7 +7,7 @@ import Testing
 /// the #958 return, once. The strip read's home and the twins'
 /// pins are `MouseButtonSeamGuardTests`', the register of every
 /// live mouse read.
-@Suite("Menu-bar reveal return seams (#1532)")
+@Suite("Menu-bar reveal return seams (#1532)", .tags(.census))
 struct MenuBarRevealSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let core = root.appendingPathComponent(

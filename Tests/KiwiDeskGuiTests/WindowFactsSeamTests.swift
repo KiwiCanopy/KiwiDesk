@@ -9,7 +9,7 @@ import Testing
 /// reading the element itself again, is a live input no dump can
 /// carry, with every behaviour suite green. Scanned here because
 /// `SourceScan` lives in the GUI test target (AGENTS.md §1).
-@Suite("Window facts seam (#1883)")
+@Suite("Window facts seam (#1883)", .tags(.census))
 struct WindowFactsSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -17,7 +17,7 @@ struct WindowFactsSeamTests {
     private static func coreSources() throws -> [String: String] {
         let base = root.appendingPathComponent("Sources/KiwiDeskCore")
         var found: [String: String] = [:]
-        for file in try SourceScan.swiftSources(under: base) {
+        for file in try SourceScan.censusSources(under: base) {
             let key = String(
                 file.path.dropFirst(base.path.count + 1)
             )

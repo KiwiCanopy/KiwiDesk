@@ -5,7 +5,7 @@ import Testing
 /// `BarMotionSeamTests` at the §2.1 ceiling: the two suites guard
 /// different answers — a route through `BarMotion` there, a
 /// per-call gate here.
-@Suite("Core carries no SwiftUI motion (#1078)")
+@Suite("Core carries no SwiftUI motion (#1078)", .tags(.census))
 struct BarMotionSwiftUISeamTests {
     private static var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -36,7 +36,7 @@ struct BarMotionSwiftUISeamTests {
     func noSwiftUIStarterArrives() throws {
         var found: [String] = []
         var scanned = 0
-        for file in try SourceScan.swiftSources(
+        for file in try SourceScan.censusSources(
             under: Self.coreRoot
         ) {
             scanned += 1

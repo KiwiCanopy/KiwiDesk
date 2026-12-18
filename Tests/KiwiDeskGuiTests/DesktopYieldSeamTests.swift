@@ -3,7 +3,7 @@ import Testing
 
 /// The desktop yield's wirings no behaviour suite sees go missing,
 /// since the live hand-over runs in no test (#3861, #3848).
-@Suite("Desktop yield wiring (#3861)")
+@Suite("Desktop yield wiring (#3861)", .tags(.census))
 struct DesktopYieldSeamTests {
     private static let home = "KiwiCore+DesktopYield.swift"
 
@@ -87,7 +87,7 @@ struct DesktopYieldSeamTests {
         let core = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
         var found: [String: Int] = [:]
-        for url in try SourceScan.swiftSources(under: core) {
+        for url in try SourceScan.censusSources(under: core) {
             let source = try SourceScan.strippedSource(at: url)
             let hits = source.components(separatedBy: needle).count - 1
             if hits > 0 { found[url.lastPathComponent] = hits }

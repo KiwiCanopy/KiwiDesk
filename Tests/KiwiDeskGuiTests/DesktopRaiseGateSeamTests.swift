@@ -12,7 +12,7 @@ import Testing
 /// (`DesktopRaiseGateTests`, `DesktopRaiseGateArmTests`) are
 /// there to catch. Here because `SourceScan` scans both trees
 /// (AGENTS.md §1).
-@Suite("Desktop raise gate site census (#1345)")
+@Suite("Desktop raise gate site census (#1345)", .tags(.census))
 struct DesktopRaiseGateSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")

@@ -6,7 +6,7 @@ import Testing
 /// again would be deleted from every file by the crossing. Only the
 /// step's own file may name the key; a new declarer owes the step a
 /// path first. Comments are stripped, so prose naming it is free.
-@Suite("Wrap focus key scope (#2493)")
+@Suite("Wrap focus key scope (#2493)", .tags(.census))
 struct WrapFocusKeyScopeTests {
     @Test("only the crossing names the retired key")
     func retiredKeyHasOneHome() throws {
@@ -14,7 +14,7 @@ struct WrapFocusKeyScopeTests {
             .appendingPathComponent("Sources")
         let prefix = root.path + "/"
         var naming: Set<String> = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

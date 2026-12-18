@@ -4,7 +4,7 @@ import Testing
 /// The escape's two doors (#2173): one writer of the live float
 /// rules, so a changed guess is always judged, and one derivation
 /// of the overlay flag, which track and every recheck take.
-@Suite("Automatic float seams (#2173)")
+@Suite("Automatic float seams (#2173)", .tags(.census))
 struct AutoFloatSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
@@ -12,7 +12,7 @@ struct AutoFloatSeamTests {
     @Test("installFloatRules is the one writer of the live float rules")
     func oneWriter() throws {
         var found: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let hits = try SourceScan.strippedSource(at: file)
                 .occurrences(of: "eventLoop.floatRules =")
             if hits > 0 { found[file.lastPathComponent] = hits }
@@ -37,7 +37,7 @@ struct AutoFloatSeamTests {
 
 /// The card's grey-don't-hide branches (#2173): each is an `if` or
 /// a modifier no other guard sees, so each is needled at its site.
-@Suite("Automatic floating card branches (#2173)")
+@Suite("Automatic floating card branches (#2173)", .tags(.census))
 struct AutoFloatCardBranchTests {
     @Test("the card draws its greys, its notes and its live controls")
     func branchesAreDrawn() throws {

@@ -6,7 +6,7 @@ import Testing
 /// arm must read the pass that RUNS, since a held apply is paid by
 /// a later plain `retile()` the motion gate merged it into (#804).
 /// The behavioural half is `ApplySettlePassTests`.
-@Suite("Apply settle pass needle (#2785)")
+@Suite("Apply settle pass needle (#2785)", .tags(.census))
 struct ApplySettlePassNeedleTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
@@ -14,7 +14,7 @@ struct ApplySettlePassNeedleTests {
     @Test("Only retile, the re-arm and the heal stand-down arm the pass")
     func armSitesAreCensused() throws {
         var sites: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let source = Array(
                 SourceScan.stripComments(
                     try String(contentsOf: file, encoding: .utf8)

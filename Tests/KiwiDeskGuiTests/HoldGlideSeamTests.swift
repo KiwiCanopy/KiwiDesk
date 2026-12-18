@@ -33,7 +33,7 @@ import Testing
 /// What the seams DO once wired is `HoldGlideWiringTests`
 /// (a real chord, real frames, a real `resize`); the ladder they
 /// hang off is `HoldGlideTests`.
-@Suite("Hold-glide seams stay wired, and singular (#1082)")
+@Suite("Hold-glide seams stay wired, and singular (#1082)", .tags(.census))
 struct HoldGlideSeamTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

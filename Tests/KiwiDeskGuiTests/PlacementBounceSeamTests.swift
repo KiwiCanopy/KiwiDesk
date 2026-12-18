@@ -13,7 +13,7 @@ import Testing
 /// (`eventLoop.element(for:)` is nil under `makeTestCore`, so
 /// the state half is all a fixture proves), and the handler
 /// consulting the verdict at all.
-@Suite("The placement-bounce distrust stays wired (#1161)")
+@Suite("The placement-bounce distrust stays wired (#1161)", .tags(.census))
 struct PlacementBounceSeamTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

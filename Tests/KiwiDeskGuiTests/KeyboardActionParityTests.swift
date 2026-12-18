@@ -23,7 +23,7 @@ import Testing
 /// file with crossed pairings was green under it, prover
 /// 2026-08-23). What remains expressible is a bare channel
 /// beside the seam, which is what the ban reds on.
-@Suite("Keyboard action parity")
+@Suite("Keyboard action parity", .tags(.census))
 struct KeyboardActionParityTests {
     /// The WHOLE GUI target, not just `Settings/`: a context
     /// menu added at target root (`ConfigIssuesWindow`,
@@ -55,7 +55,7 @@ struct KeyboardActionParityTests {
 
     @Test("every row menu routes through the one seam")
     func everyRowMenuRoutesThroughTheSeam() throws {
-        let files = try SourceScan.swiftSources(under: guiDir)
+        let files = try SourceScan.censusSources(under: guiDir)
         var seamCallFiles = 0
         for file in files {
             let name = file.lastPathComponent

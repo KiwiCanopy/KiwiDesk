@@ -8,7 +8,7 @@ import Testing
 /// first and draw over a slide show, so the bar-building files
 /// spell none, bar the `allowed` map's. A maximize is no stand-down
 /// (#3346), so KiwiVision's plate files the bar pass's set (#3061).
-@Suite("Shelf stand-down seam (#1787)")
+@Suite("Shelf stand-down seam (#1787)", .tags(.census))
 struct ShelfStandDownSeamTests {
     /// The bar-building files, by path prefix under
     /// `Sources/KiwiDeskCore`.
@@ -71,7 +71,7 @@ struct ShelfStandDownSeamTests {
         let core = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
         var presentation: [String: Int] = [:]
-        for url in try SourceScan.swiftSources(under: core) {
+        for url in try SourceScan.censusSources(under: core) {
             let source = try SourceScan.strippedSource(at: url)
             // A call spells the label; the declaration names its
             // parameter (`on display:`), so it is not counted.
@@ -111,7 +111,7 @@ struct ShelfStandDownSeamTests {
         let core = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
         var readers: [String: Int] = [:]
-        for url in try SourceScan.swiftSources(under: core) {
+        for url in try SourceScan.censusSources(under: core) {
             let source = try SourceScan.strippedSource(at: url)
                 .filter { !$0.isWhitespace }
             // A call spells the label; the declaration names its

@@ -11,7 +11,7 @@ import Testing
 /// behind the accepted set, once — a second caller would
 /// promise a flight nothing dispatched, and a caller ahead of
 /// the bridge's answer would promise one for a refused switch.
-@Suite("The dispatch-time in-flight stamp stays wired (#1213)")
+@Suite("The dispatch-time in-flight stamp stays wired (#1213)", .tags(.census))
 struct StickyReachDispatchSeamTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

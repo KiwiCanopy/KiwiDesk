@@ -25,7 +25,7 @@ private final class CountingRegistrar: HotkeyRegistrar {
 /// and the running hotkey table is rebuilt from the saved files
 /// alone. A table that ran ahead of the file outlived the window
 /// that showed it and vanished at the next restart.
-@Suite("Shortcuts apply on Save", .serialized)
+@Suite("Shortcuts apply on Save", .serialized, .tags(.census))
 @MainActor
 struct ShortcutsApplyOnSaveTests {
     private func makeModel() throws -> (SettingsModel, KiwiCore) {
@@ -122,7 +122,7 @@ struct ShortcutsApplyOnSaveTests {
                 + #"|replaceLayers|keys\.(bind|defineLayer|reset))\("#
         )
         var found: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: sources) {
+        for file in try SourceScan.censusSources(under: sources) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

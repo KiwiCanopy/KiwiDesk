@@ -24,7 +24,7 @@ import Testing
 /// mint is called only in its home" with a scan. `rendered` is
 /// `private` instead, so the compiler holds it and the clause was
 /// deleted rather than kept as decoration (architect review).
-@Suite("Glass colour routing (#1297)")
+@Suite("Glass colour routing (#1297)", .tags(.census))
 struct GlassTintSeamTests {
     /// The file a Fill becomes a colour in.
     static let home = "GlassTint.swift"
@@ -93,7 +93,7 @@ struct GlassTintSeamTests {
         var hits: Set<String> = []
         var subjectSeen = false
         var scanned = 0
-        for file in try SourceScan.swiftSources(under: Self.coreRoot) {
+        for file in try SourceScan.censusSources(under: Self.coreRoot) {
             scanned += 1
             let name = file.lastPathComponent
             let source = try SourceScan.strippedSource(at: file)
@@ -157,7 +157,7 @@ struct GlassTintSeamTests {
         var strays: [String] = []
         var homePins = false
         var scanned = 0
-        for file in try SourceScan.swiftSources(under: Self.coreRoot) {
+        for file in try SourceScan.censusSources(under: Self.coreRoot) {
             scanned += 1
             let name = file.lastPathComponent
             let source = try SourceScan.strippedSource(at: file)
@@ -208,7 +208,7 @@ struct GlassTintSeamTests {
     func glassFilesMintNoColour() throws {
         var strays: [String] = []
         var scanned = 0
-        for file in try SourceScan.swiftSources(under: Self.coreRoot) {
+        for file in try SourceScan.censusSources(under: Self.coreRoot) {
             scanned += 1
             let text = Array(try SourceScan.strippedSource(at: file))
             // `mentions`, not `callSites`: the latter demands a

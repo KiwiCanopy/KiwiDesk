@@ -9,7 +9,7 @@ import Testing
 /// inactive so it can be removed. Only that name is deleted: a
 /// switch row to a layer `init.lua` defines reads as dangling to
 /// the GUI config.
-@Suite("Layer delete (#2016)")
+@Suite("Layer delete (#2016)", .tags(.census))
 struct LayerDeleteTests {
     private func switchRow(_ name: String) -> KeyBinding {
         let cmd = KeybindingCatalog.switchLayerCommand(name)
@@ -145,7 +145,7 @@ struct LayerDeleteTests {
             .appendingPathComponent("Sources/KiwiDesk")
         var calls = 0
         var withLayers = 0
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = try SourceScan.strippedSource(at: file)
             let parts = source.components(
                 separatedBy: "OrphanedShortcuts.commands("

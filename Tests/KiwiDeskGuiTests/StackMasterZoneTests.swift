@@ -8,7 +8,7 @@ import Testing
 /// zone (#2891): the desk never hides a master, and the chip is the
 /// overflow mark's glyph alone. Main-actor spend: building a few
 /// `StackSchematic` values, no rendering.
-@Suite("Stack preview master zone")
+@Suite("Stack preview master zone", .tags(.census))
 @MainActor
 struct StackMasterZoneTests {
     private func stack(masters: Int, windows: Int) -> StackSchematic {
@@ -47,13 +47,13 @@ struct StackMasterZoneTests {
 
 /// The chip's one builder, scanned off the main actor: a walk of
 /// the whole `Sources/KiwiDesk` tree.
-@Suite("Stack preview chip builder")
+@Suite("Stack preview chip builder", .tags(.census))
 struct SchematicChipBuilderTests {
     @Test("Only the overflow marks build the +N chip")
     func chipHasOneBuilder() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(!files.isEmpty)
         let builders = try files.filter {
             try SourceScan.strippedSource(at: $0)
