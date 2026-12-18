@@ -40,9 +40,10 @@ Show the owner a short version and start on their word.
 Every brief carries the same limits and the same output shape:
 
 - read only: no edit, build, test, profile, app run or post;
-- never type the build or test command words in a shell line,
-  even inside a grep — the gate hook queues the whole command
-  ([tests.md](../../rules/tests.md), `scripts/gate-hook`);
+- keep the build and test command words out of its shell lines:
+  `scripts/gate-hook` queues one that follows a shell separator,
+  even inside quotes, so a chained search stalls behind the gate
+  slot (the hook's header states the trade);
 - the excluded paths, and the findings already reported, so the
   agent builds on them rather than repeating them;
 - per finding: file:line, severity, the problem, ONE recommended
