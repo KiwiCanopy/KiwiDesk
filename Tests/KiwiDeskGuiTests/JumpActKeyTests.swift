@@ -70,6 +70,26 @@ struct JumpActKeyTests {
         #expect(panel.key(for: press("q", 12)) == .act(.quit))
     }
 
+    /// ⌥⇥ leaves ⌥ down, which types ∑ on the W key (#3951).
+    @Test("the opener's ⌥ still held does not change the letter")
+    func optionFromTheOpener() {
+        let panel = panel(.windows)
+        panel.pickModifiers = { $0.subtracting(.option) }
+        let press = NSEvent.keyEvent(
+            with: .keyDown,
+            location: .zero,
+            modifierFlags: [.command, .option],
+            timestamp: 0,
+            windowNumber: 0,
+            context: nil,
+            characters: "∑",
+            charactersIgnoringModifiers: "w",
+            isARepeat: false,
+            keyCode: 13
+        )!
+        #expect(panel.key(for: press) == .act(.close))
+    }
+
     /// A French keyboard types A on the Q key and Q on the A key.
     @Test("the typed letter decides, not the key's place")
     func typedLetter() {
