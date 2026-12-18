@@ -3,48 +3,49 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// A new window's focus read is keyed apart from an activation's
-/// (#3971): coalesced with it, an activation read asked while the
-/// arrival's waits would replace it, and the arrival would never
-/// stamp the window as used.
+/// A new window's focus read keeps its own slot (#3971): keyed with
+/// an app switch's read, a second switch read asked while the
+/// arrival's waits replaces it, and the window is never counted as
+/// used. Driven from the arrival, so the call site's choice of key is
+/// held with the coalescer's.
 @Suite("A new window's focus read keeps its own slot (#3971)")
 @MainActor
 struct ArrivalFocusKeyTests {
+    private typealias Fixture = BackgroundArrivalFocusTests
+
     @MainActor
     private final class Pump {
         var work: [@Sendable () -> Void] = []
     }
 
-    @Test("an activation read asked behind it does not replace it")
+    @Test("a switch read asked behind the arrival does not replace it")
     func arrivalKeepsItsSlot() {
+        let pid: pid_t = 900_607
         let pump = Pump()
-        let loop = EventLoop()
-        loop.axReads.deliver = { work in
-            MainActor.assumeIsolated { work() }
-        }
-        loop.axReads.dispatchOverride = { _, work in
+        let core = Fixture.makeCore()
+        core.boot.reachedReady = true
+        core.rememberHonoredFocus(WindowID(1))
+        core.eventLoop.axReads.dispatchOverride = { _, work in
             pump.work.append(work)
         }
-        loop.shadows.focusedWindow = { _ in WindowID(5) }
-        let pid: pid_t = 900_871
-        var answered: [String] = []
-        // One activation read in flight, then the arrival, then
-        // another activation read before the first lands.
-        loop.requestFocusedWindowID(pid: pid) { _ in
-            answered.append("switch")
+        core.eventLoop.axReads.deliver = { answer in
+            MainActor.assumeIsolated { answer() }
         }
-        loop.requestFocusedWindowID(pid: pid, arriving: true) { _ in
-            answered.append("arrival")
-        }
-        loop.requestFocusedWindowID(pid: pid) { _ in
-            answered.append("switch")
-        }
+        core.eventLoop.shadows.focusedWindow = { _ in WindowID(7) }
+        core.eventLoop.lastActivePid = pid
+        // A switch read in flight, the arrival, another switch read.
+        core.eventLoop.requestFocusedWindowID(pid: pid) { _ in }
+        Fixture.arrive(7, pid: pid, bundleID: Fixture.other, on: core)
+        core.eventLoop.requestFocusedWindowID(pid: pid) { _ in }
         var turns = 0
         while !pump.work.isEmpty, turns < 10 {
             pump.work.removeFirst()()
             turns += 1
         }
-        #expect(answered.contains("arrival"))
-        #expect(answered.filter { $0 == "switch" }.count == 2)
+        #expect(turns > 1, "the reads were queued, not run inline")
+        #expect(
+            core.state.focusRecencyRank(of: WindowID(7))
+                > core.state.focusRecencyRank(of: WindowID(1))
+        )
     }
 }
