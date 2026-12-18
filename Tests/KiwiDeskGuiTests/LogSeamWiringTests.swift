@@ -92,7 +92,7 @@ struct LogSeamWiringTests {
     /// otherwise red every seam at once, over a change that
     /// honours the rule exactly.
     private func bootstrapFiles() throws -> [URL] {
-        try SourceScan.swiftSources(
+        try SourceScan.censusSources(
             under: coreRoot.appendingPathComponent("App")
         )
         .filter {

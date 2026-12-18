@@ -44,7 +44,7 @@ import Testing
 /// convention (an action button names its style) is
 /// `SettingsButtonStyleConventionTests`', whose arithmetic
 /// counts `settingsActionButton()` as naming one.
-@Suite("Settings label neutrality")
+@Suite("Settings label neutrality", .tags(.census))
 struct SettingsLabelNeutralityTests {
     /// The trees this guard covers — `ChromeScanRoots`, whose
     /// own suite proves every root is read.

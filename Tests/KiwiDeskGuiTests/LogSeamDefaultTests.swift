@@ -113,7 +113,7 @@ struct LogSeamDefaultTests {
     private func assertScanReachedTheTree(
         _ declarations: [LogSeamDeclaration]
     ) throws {
-        let bootstrap = try SourceScan.swiftSources(
+        let bootstrap = try SourceScan.censusSources(
             under: coreRoot.appendingPathComponent("App")
         )
         .filter {

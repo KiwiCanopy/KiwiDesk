@@ -221,7 +221,7 @@ struct SettingsThemeMetricTests {
     func deferredMetricsAreUnused() throws {
         var drawn: [String] = []
         var scanned = 0
-        for file in try SourceScan.swiftSources(under: settingsDir)
+        for file in try SourceScan.censusSources(under: settingsDir)
         where file.lastPathComponent != declaration {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)

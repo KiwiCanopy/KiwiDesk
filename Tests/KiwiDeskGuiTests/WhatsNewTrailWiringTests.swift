@@ -5,7 +5,7 @@ import Testing
 
 /// What a fixture cannot see: the close, the bootstrap and the
 /// focus statement reaching the trail (#2038).
-@Suite("What's new trail wiring (#2038)")
+@Suite("What's new trail wiring (#2038)", .tags(.census))
 struct WhatsNewTrailWiringTests {
     private static let gui = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDesk")
@@ -108,7 +108,7 @@ struct WhatsNewTrailWiringTests {
     @Test("land(on:) is the one writer of pendingReveal")
     func oneRevealWriter() throws {
         let settings = Self.gui.appendingPathComponent("Settings")
-        let files = try SourceScan.swiftSources(under: settings).filter {
+        let files = try SourceScan.censusSources(under: settings).filter {
             $0.lastPathComponent == "SettingsWindowController.swift"
                 || $0.lastPathComponent.hasPrefix("SettingsModel")
         }

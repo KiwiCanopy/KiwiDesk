@@ -9,7 +9,7 @@ import Testing
 /// the row rather than scanned: what it shows, where ▲ and ▼
 /// land, and where ▲ greys. `@MainActor` — the quantities are
 /// `View` properties.
-@Suite("Slot count row (#1382)")
+@Suite("Slot count row (#1382)", .tags(.census))
 @MainActor
 struct SlotCountRowTests {
     private func row(
@@ -136,7 +136,7 @@ struct SlotCountRowTests {
                 == 1
         )
         // No host spells the no-screen edge for itself.
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let text = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -151,7 +151,7 @@ struct SlotCountRowTests {
 /// One percent formatter (#1382): the wire's spelling, shared by
 /// the readouts, the pill and the inherited-value pill — so the
 /// card never shows a number the count row or a chip refuses.
-@Suite("Percent formatter (#1382)")
+@Suite("Percent formatter (#1382)", .tags(.census))
 @MainActor
 struct PercentFormatterTests {
     @Test("the readout is the wire spelling")
@@ -217,7 +217,7 @@ struct PercentFormatterTests {
 
 /// The split rows' fraction chips (#1382): pressed exactly where
 /// the stored share IS the chip's at the wire's precision.
-@Suite("Fraction chips (#1382)")
+@Suite("Fraction chips (#1382)", .tags(.census))
 struct FractionChipsTests {
     @Test("each share's glyph is its value, ascending")
     @MainActor func shares() {

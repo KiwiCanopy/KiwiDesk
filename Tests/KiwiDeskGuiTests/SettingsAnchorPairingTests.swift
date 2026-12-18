@@ -15,7 +15,7 @@ import Testing
 /// `searchFlashHeader(b)`, or either one alone, compiles — and
 /// fails silently, since a reveal then scrolls to one id and
 /// washes another, or washes nothing.
-@Suite("Settings anchor pairing")
+@Suite("Settings anchor pairing", .tags(.census))
 struct SettingsAnchorPairingTests {
     private var settingsDir: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -104,7 +104,7 @@ struct SettingsAnchorPairingTests {
             "SettingsSection.swift", "SettingsDisclosure.swift",
         ] {
             let file = try #require(
-                try SourceScan.swiftSources(under: settingsDir)
+                try SourceScan.censusSources(under: settingsDir)
                     .first { $0.lastPathComponent == name }
             )
             try expectMatchedPair(
@@ -137,7 +137,7 @@ struct SettingsAnchorPairingTests {
     @Test("an echo's file anchors what it echoes")
     func echoStandsBesideItsAnchor() throws {
         var echoes = 0
-        for file in try SourceScan.swiftSources(under: settingsDir)
+        for file in try SourceScan.censusSources(under: settingsDir)
         where file.lastPathComponent != "SettingsReveal.swift" {
             let echoed = try arguments(
                 of: ".searchFlashEcho(",

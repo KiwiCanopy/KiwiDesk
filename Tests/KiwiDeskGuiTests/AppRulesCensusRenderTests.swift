@@ -15,7 +15,7 @@ import Testing
 /// guarded is that the bespoke declaration stays true of the
 /// tree, and that the sentence keeps naming its facets somewhere
 /// a screen reader and the search index can reach.
-@Suite("App Rules render ↔ census parity")
+@Suite("App Rules render ↔ census parity", .tags(.census))
 struct AppRulesCensusRenderTests {
     /// Each value menu's census key and the row file drawing it.
     private static let menus = [
@@ -70,12 +70,12 @@ struct AppRulesCensusRenderTests {
         // all), and a list in a file whose name does not start
         // with "AppRule".
         let root = SourceScan.repoRoot(from: #filePath)
-        var files: [URL] = try SourceScan.swiftSources(
+        var files: [URL] = try SourceScan.censusSources(
             under: root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/AppRules"
             )
         )
-        files += try SourceScan.swiftSources(
+        files += try SourceScan.censusSources(
             under: root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Sections"
             )

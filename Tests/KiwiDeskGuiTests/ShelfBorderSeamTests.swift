@@ -166,7 +166,7 @@ struct ShelfBorderSeamTests {
         )
         let bar = coreRoot.appendingPathComponent("Bar")
         var writes: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: bar) {
+        for file in try SourceScan.censusSources(under: bar) {
             let source = try SourceScan.strippedSource(at: file)
             let count = pattern.numberOfMatches(
                 in: source,

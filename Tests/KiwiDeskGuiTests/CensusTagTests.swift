@@ -17,6 +17,7 @@ struct CensusTagTests {
         "SourceScan.censusSources(", "SourceScan.targetTrees(",
         "CensusScan.sources(", "SourceScan.interpolatingFrames(",
         "SourceScan.logSeamDeclarations(", "SourceScan.identifierSites(",
+        "ChromeScanRoots.sources(",
     ]
 
     /// Where a door or the tag is declared rather than called.
@@ -24,6 +25,7 @@ struct CensusTagTests {
         "SourceScan+Census.swift", "SourceScan+Sources.swift",
         "SourceScan+InterpolatedLabels.swift",
         "SourceScan+LogSeams.swift", "SourceScan+MachineTouch.swift",
+        "SourceScan+ChromeRoots.swift",
         "CensusScan.swift",
     ]
 

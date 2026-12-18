@@ -291,7 +291,7 @@ struct KeyboardActionParityTests {
                     + "order"
             ),
         ]
-        let files = try SourceScan.swiftSources(under: settingsDir)
+        let files = try SourceScan.censusSources(under: settingsDir)
         for wiring in wirings {
             let file = try #require(
                 files.first {

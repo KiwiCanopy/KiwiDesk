@@ -145,7 +145,7 @@ struct WindowFactsSeamTests {
         let base = Self.root.appendingPathComponent(
             "Sources/KiwiDeskCore/AX"
         )
-        let files = try SourceScan.swiftSources(under: base).filter {
+        let files = try SourceScan.censusSources(under: base).filter {
             $0.lastPathComponent.hasPrefix("FloatDetection")
         }
         #expect(files.count >= 2, "scanned \(files.count) files")

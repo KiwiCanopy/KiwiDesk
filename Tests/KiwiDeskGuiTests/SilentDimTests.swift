@@ -60,7 +60,7 @@ import Testing
 /// the inactive block's fade is unconditional under a visible
 /// caption. A control that GATES ever landing there is what
 /// moves this, not another dim.
-@Suite("No silent dim (#815)")
+@Suite("No silent dim (#815)", .tags(.census))
 struct SilentDimTests {
     /// Every conditional dim outside `GreyOut`, and why each is
     /// allowed to be its own. The value is the reason the dim
@@ -119,7 +119,7 @@ struct SilentDimTests {
     func everyDimIsAccountedFor() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         // A scan that read nothing would pass having looked at
         // nothing (#635).
         #expect(files.count > 50)

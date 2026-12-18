@@ -84,7 +84,7 @@ struct SettingsDisclosureHeaderTests {
         // `count > 100` stayed green with the root narrowed back
         // to it (guard-prover, 2026-08-24). Comparing the two is
         // what actually says "wider than the old root".
-        let settingsOnly = try SourceScan.swiftSources(
+        let settingsOnly = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings"
             )
