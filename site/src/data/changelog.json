@@ -2,6 +2,83 @@
   "generated_by": "scripts/changelog-sync",
   "releases": [
     {
+      "version": "6.3.0",
+      "tag": "v6.3.0",
+      "date": "2026-12-18",
+      "prerelease": false,
+      "url": "https://github.com/KiwiCanopy/KiwiDesk/releases/tag/v6.3.0",
+      "download": "https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.3.0/KiwiDesk-6.3.0.dmg",
+      "summary": "Every built-in look now has its own picture, ⌘⇥ and ⌘Space are yours to use as shortcuts, and KiwiDesk works better on macOS 27.3.",
+      "spotlight": [
+        {
+          "title": "More love for the built-in looks",
+          "line": "Flipping through them in the look picker is more fun now, and each picture hides the KiwiDesk logo somewhere. Can you find all six?",
+          "symbol": "photo"
+        },
+        {
+          "title": "⌘⇥ and ⌘Space now work as shortcuts",
+          "line": "Try ⌘⇥ for KiwiHub's recent apps and ⌘Space for its window switcher.",
+          "symbol": "command"
+        },
+        {
+          "title": "Switch Desktops again on macOS 27.3",
+          "line": "Your KiwiDesk shortcuts take you to another macOS Desktop.",
+          "symbol": "desktopcomputer"
+        },
+        {
+          "title": "Your pocket window stays clear",
+          "line": "KiwiVision no longer dims it when you click elsewhere.",
+          "symbol": "macwindow.on.rectangle"
+        }
+      ],
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "**New: each of the six built-in looks has a picture of its own, so browsing them is more fun.** It fills the screen in the look picker. Return wears the look and keeps your wallpaper; Wear with Wallpaper (⌥↩) sets its picture as your wallpaper too. To keep the two together as a look of your own, choose Copy with Look's Own Wallpaper from the look's menu under Looks & Animations, which saves a copy, such as Glass 2.",
+            "**New: ⌘⇥, ⇧⌘⇥ and ⌘Space can now be used as KiwiDesk shortcuts, for example to open KiwiHub in place of the macOS app switcher or Spotlight.** Under Settings ▸ Shortcuts ▸ Built-in ▸ Show & hide, record ⌘⇥ for Show window switcher for last app: press ⌘⇥ again for the next app, ⇧⌘⇥ for the one before, and Return to go there. Show window switcher is the one for ⌘Space. Nothing changes unless you set one, but a shortcut that already sat on these keys and did nothing starts working with this update; clear it to give the keys back to macOS."
+          ],
+          "type": "new"
+        },
+        {
+          "title": "Improved",
+          "items": [
+            "**Taskbar is now Kiwi 11 and Classic is now KiwiOS 09, each with a kiwi picture.** Kiwi 11's bar is now solid, also for you if you use Taskbar unchanged. Your shortcuts and saved setups keep working; in your own scripts and `init.lua`, replace the old names yourself. If you sync your setup between Macs, update KiwiDesk on each of them.",
+            "**The look picker now shows your own looks first, newest first, and says when one of them sets its wallpaper.**",
+            "**The text in the look picker now stays easy to read on any wallpaper.**",
+            "**On macOS 27.3, KiwiDesk now walks you through the new permission step by step.** If macOS lets it control only some apps, window management now pauses and KiwiDesk shows you how to allow them all.",
+            "**KiwiVision now keeps a pocket window clear for as long as it is out, along with the window you're working in.** While the pocket window has the focus, the window you used last stays clear behind it.",
+            "**When a window can't move, KiwiHub now tells you why, for example because it is full screen.**",
+            "**The welcome page now shows one button at a time, so the next step is always clear.**",
+            "**The update check now looks like a macOS alert, with clearer buttons.**",
+            "**App glyph improvements**: more apps show their own glyph in the bars and KiwiHub."
+          ],
+          "type": "improved"
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "**On macOS 27.3, going to another Desktop with a KiwiDesk shortcut works again, with the macOS slide animation.**",
+            "**On macOS 27.3, you can move a window to another Desktop again if it is its app's only window.** If the app has more, minimized ones included, nothing moves and KiwiDesk says why; sticky and pocket windows still can't come along there.",
+            "**You can share a single window from the macOS window picker again after switching Spaces or using the Pocket.** KiwiVision's dimming now lifts while the picker is open, so you can pick any window.",
+            "**Closing, minimizing or quitting the last window in a Space no longer pulls you to another Space.**",
+            "**Pressing ⌘Tab or opening an app with a shortcut right after moving the focus or switching Spaces no longer gets undone.**",
+            "**With two Spaces on screen at once, a floating window no longer ends up under a tile after you move a window to the other one.**",
+            "**KiwiHub's list no longer shifts while the panel opens.**",
+            "**A look with a picture for each screen now puts the right one on each screen when you connect fewer or more of them.**"
+          ],
+          "type": "fixed"
+        },
+        {
+          "title": "Lua & CLI",
+          "items": [
+            "**New: the `look_change` event tells your scripts when the look on screen changes, so a bar such as SketchyBar can follow KiwiDesk's colors.** `look.current` now also returns `name` and `worn`."
+          ],
+          "type": "scripting"
+        }
+      ]
+    },
+    {
       "version": "6.2.1",
       "tag": "v6.2.1",
       "date": "2026-12-14",
