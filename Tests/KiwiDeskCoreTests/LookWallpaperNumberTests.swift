@@ -196,17 +196,12 @@ struct LookWallpaperNumberTests {
 
     @Test("a screen showing a full-screen app keeps its own picture")
     func fullScreenKeepsItsOwn() async throws {
-        // Another suite's awaiting test may hold this process-wide
-        // answer, which wins over the seam below (#3954). Nothing
-        // suspends while it is cleared: no picture file is read.
-        let held = NativeSpaces.currentSpaceIsUserOverride
-        NativeSpaces.currentSpaceIsUserOverride = nil
-        defer { NativeSpaces.currentSpaceIsUserOverride = held }
         let desk = try Desk()
         try desk.save("Work", "A", "B", "C")
         desk.connect(["B"])
         desk.core.desktopMemory.readDisplayUUID = { _ in "S" }
-        desk.core.desktopMemory.liveSpaceIsUser = { _ in false }
+        // Per core: the process-wide override races (#4055).
+        desk.core.desktopMemory.userSpaceVerdict = { _ in false }
         let read = await desk.core.readCurrentWallpaper(
             keeping: desk.wallpaper,
             for: "Dusk"
