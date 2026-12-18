@@ -51,6 +51,19 @@ struct LayoutUndoRekeyTests {
         #expect(order(core) == [2, 9, 3])
     }
 
+    @Test("an open act's before follows the rekey")
+    func rekeyFollowsAnOpenAct() {
+        let core = makeCore()
+        core.layoutHistory.pending = .init(
+            label: "drag",
+            at: Date(),
+            before: core.layoutArrangements()
+        )
+        core.handle(.windowRekeyed(WindowID(1), WindowID(9)))
+        let before = core.layoutHistory.pending?.before[one]
+        #expect(before?.windows.map(\.raw) == [9, 2, 3])
+    }
+
     @Test("a rekey onto an id a step already names clears lazily")
     func rekeyOntoAMemberLeavesTheStep() {
         let side = SpaceArrangement(
