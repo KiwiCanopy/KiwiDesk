@@ -28,10 +28,10 @@ public enum SwitcherChordMove: Equatable, Sendable {
 }
 
 extension KiwiCore {
-    /// Whether this Mac holds a setup already, of either owner.
+    /// Whether this Mac holds a setup already, of either owner:
+    /// any Lua in `init.lua` counts, foreign or not.
     public var hasSetup: Bool {
-        guiConfigStore.exists || configHasForeignCode
-            || configHasCustomCode
+        guiConfigStore.exists || configHasCustomCode
     }
 
     /// Which of setup's two chords the last-app opener is on, or nil

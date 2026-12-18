@@ -6,8 +6,10 @@ import SwiftUI
 @MainActor
 @Observable
 final class OnboardingSwitcherModel {
+    /// The answer marked when the page comes up.
+    static let marked = SwitcherChord.commandTab
     /// The marked answer; Back and a return keep it.
-    var choice = SwitcherChord.commandTab
+    var choice = marked
     /// macOS refused the keyboard tap, so ⌘⇥ stays with it.
     private(set) var refused = false
 
@@ -37,7 +39,7 @@ final class OnboardingSwitcherModel {
     }
 
     func reset() {
-        choice = .commandTab
+        choice = Self.marked
         refused = false
     }
 }

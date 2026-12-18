@@ -176,6 +176,39 @@ struct SwitcherChordTests {
         }
     }
 
+    @Test("a profile that speaks for either chord is not asked about")
+    func profileSpeaks() throws {
+        for chord in SwitcherChord.allCases {
+            let rig = try Rig()
+            try rig.core.profiles.save(
+                Profile(
+                    name: "Work",
+                    monitorSets: [MonitorSet(monitors: ["A:100x100"])],
+                    spaceModes: [:],
+                    settings: TilingSettings(),
+                    layers: KeyLayerOverride(layers: [
+                        KeyLayer(
+                            name: KeyLayer.defaultName,
+                            bindings: [
+                                KeyBinding(
+                                    combo: chord.combo,
+                                    lua: "KiwiDesk.toggle_floating()"
+                                )
+                            ]
+                        )
+                    ])
+                )
+            )
+            #expect(
+                rig.core.profiles.allProfiles().map(\.name) == ["Work"]
+            )
+            let before = rig.rows
+            #expect(rig.core.switcherChord == nil, "\(chord)")
+            #expect(rig.core.moveSwitcher(to: .commandTab) == .unavailable)
+            #expect(rig.rows == before)
+        }
+    }
+
     @Test("a setup init.lua owns is not asked about")
     func luaOwnsIt() throws {
         let rig = try Rig()
