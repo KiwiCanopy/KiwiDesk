@@ -7,7 +7,7 @@ import KiwiDeskCore
 /// caption has its own in `caption`.
 struct LookPicture: Equatable, Sendable {
     let image: CGImage
-    let isLight: Bool
+    private(set) var isLight: Bool
     /// The shade already in `image` for the look picker's caption
     /// (#3976); nil for a tile's picture.
     var caption: LookCaptionShade?
@@ -39,6 +39,18 @@ struct LookPicture: Equatable, Sendable {
         self.image = shade?.baked(into: image, in: seat) ?? image
         isLight = shade?.onLight ?? plain.isLight
         caption = shade
+    }
+
+    /// This picture with a shipped drawing's authored answer, as the
+    /// picker takes it (#3976): a drawing's measured mean can sit on
+    /// `lightest` and flip with the canvas (#3927).
+    func authored(_ wallpaper: LookWallpaper?) -> LookPicture {
+        guard case .drawn(let look, _)? = wallpaper,
+            let light = LookPattern(rawValue: look)?.isLight
+        else { return self }
+        var picture = self
+        picture.isLight = light
+        return picture
     }
 
     /// The luminance above which white ink falls under 3:1, WCAG's

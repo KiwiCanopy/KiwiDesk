@@ -21,7 +21,7 @@ struct RisingKiwi {
     /// Where the slice stands and how large it is, as shares of the
     /// screen: the one place both are set.
     static let centre = CGPoint(x: 0.5, y: 0.955)
-    static let radius = 0.36
+    static let radius = 0.40
     /// On a portrait screen, of the width, so both sides stay on it.
     static let widest = 0.40
 
