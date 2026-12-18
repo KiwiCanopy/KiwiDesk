@@ -23,7 +23,7 @@ import Testing
 ///    diagnostic in syslog that `KiwiCore.onLog` never sees —
 ///    the routing failure the wiring rule exists to prevent,
 ///    wearing a blessed-looking spelling.
-@Suite("Log-seam sink")
+@Suite("Log-seam sink", .tags(.census))
 struct LogSeamSinkTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -256,7 +256,7 @@ struct LogSeamSinkTests {
             seams.filter { $0.defaultValue == nil }
                 .map { "\($0.file.path):\($0.line + 1)" }
         )
-        let scanned = try SourceScan.swiftSources(under: coreRoot)
+        let scanned = try SourceScan.censusSources(under: coreRoot)
         try assertEverySubsystemWasScanned(scanned)
 
         var callSites: [String] = []

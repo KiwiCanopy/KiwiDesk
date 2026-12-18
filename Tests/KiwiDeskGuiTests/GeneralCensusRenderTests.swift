@@ -11,7 +11,7 @@ import Testing
 /// for search without driving anything on screen. What is
 /// guarded is that the lists and the census agree, and that the
 /// bespoke declaration stays true of the tree.
-@Suite("General render ↔ census parity")
+@Suite("General render ↔ census parity", .tags(.census))
 struct GeneralCensusRenderTests {
     /// Rows the census places in this area's container at a tier.
     private func censusRows(
@@ -87,12 +87,12 @@ struct GeneralCensusRenderTests {
                 == Set(GeneralRowOrder.byContainer.keys)
         )
         let root = SourceScan.repoRoot(from: #filePath)
-        var files = try SourceScan.swiftSources(
+        var files = try SourceScan.censusSources(
             under: root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/General"
             )
         )
-        files += try SourceScan.swiftSources(
+        files += try SourceScan.censusSources(
             under: root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Sections"
             )

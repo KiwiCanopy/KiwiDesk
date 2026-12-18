@@ -28,7 +28,7 @@ import Testing
 /// and draws the label in `SettingsTheme.danger` (#3630), pinned
 /// by `deleteTwinsRouteThroughSeal`. KiwiHub's Fill draws its own
 /// hierarchy instead, and no destructive chip sits there.
-@Suite("Settings bordered seal")
+@Suite("Settings bordered seal", .tags(.census))
 struct SettingsBorderedSealTests {
     /// The trees this guard covers — `ChromeScanRoots`, whose
     /// own suite proves every root is read.

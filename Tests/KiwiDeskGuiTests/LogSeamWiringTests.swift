@@ -79,7 +79,7 @@ import Testing
 /// It lives in the GUI test target purely because `SourceScan`
 /// does — `VisibleBoundsRoutingTests` makes the same trade. It
 /// scans `Sources/KiwiDeskCore`; the GUI tree declares no seam.
-@Suite("Log-seam wiring")
+@Suite("Log-seam wiring", .tags(.census))
 struct LogSeamWiringTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -92,7 +92,7 @@ struct LogSeamWiringTests {
     /// otherwise red every seam at once, over a change that
     /// honours the rule exactly.
     private func bootstrapFiles() throws -> [URL] {
-        try SourceScan.swiftSources(
+        try SourceScan.censusSources(
             under: coreRoot.appendingPathComponent("App")
         )
         .filter {
@@ -130,7 +130,7 @@ struct LogSeamWiringTests {
 
     @Test("Every declared onLog seam is wired in bootstrap")
     func everySeamReachesTheSink() throws {
-        let sources = try SourceScan.swiftSources(under: coreRoot)
+        let sources = try SourceScan.censusSources(under: coreRoot)
         var unresolved: [String] = []
         let owners = try seamOwners(
             in: SourceScan.logSeamDeclarations(under: coreRoot),

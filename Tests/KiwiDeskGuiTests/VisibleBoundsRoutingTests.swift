@@ -54,7 +54,7 @@ import Testing
 /// does: copying the enumerator into `KiwiDeskCoreTests` is the
 /// exact drift `.claude/rules/tests.md` ratified that helper to
 /// avoid. It scans `Sources/KiwiDeskCore`, not the GUI tree.
-@Suite("Visible-bounds routing")
+@Suite("Visible-bounds routing", .tags(.census))
 struct VisibleBoundsRoutingTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -117,7 +117,7 @@ struct VisibleBoundsRoutingTests {
         var counts: [String: Int] = [:]
         let root = coreRoot
         let prefix = root.path + "/"
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

@@ -45,7 +45,7 @@ import Testing
 /// instantiates `AppDelegate` re-leaks live items through a
 /// path no pin scans — the fix at that point is seaming
 /// `AppDelegate` itself, not widening these scans.
-@Suite("Status-item seam")
+@Suite("Status-item seam", .tags(.census))
 struct StatusItemSeamGuardTests {
     private let needle = "NSStatusBar"
     private let benign = "NSStatusBarButton"
@@ -77,7 +77,7 @@ struct StatusItemSeamGuardTests {
     ) throws -> [String: Int] {
         var counts: [String: Int] = [:]
         let prefix = root.path + "/"
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -120,7 +120,7 @@ struct StatusItemSeamGuardTests {
         )
         var injected = 0
         let prefix = testsRoot.path + "/"
-        for file in try SourceScan.swiftSources(
+        for file in try SourceScan.censusSources(
             under: testsRoot
         ) {
             let source = SourceScan.stripComments(

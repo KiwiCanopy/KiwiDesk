@@ -8,7 +8,7 @@ import Testing
 /// borderless menu's label and drops anything drawn inside it.
 ///
 /// Off the main actor: pure source reads over `ChromeScanRoots`.
-@Suite("Menu trigger hover")
+@Suite("Menu trigger hover", .tags(.census))
 struct MenuTriggerHoverTests {
     /// The lifts a borderless trigger may take: the text tier, or
     /// the glyph tier (directly or through its affordance).

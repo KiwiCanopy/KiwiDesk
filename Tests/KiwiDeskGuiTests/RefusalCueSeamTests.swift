@@ -13,7 +13,7 @@ import Testing
 /// refusal audible but invisible — and both primitives can
 /// decline to draw: the size pill needs the private runtime, and
 /// the sticky mark is gated on `sticky.mark`.
-@Suite("Refusal cue seam")
+@Suite("Refusal cue seam", .tags(.census))
 struct RefusalCueSeamTests {
     static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -46,7 +46,7 @@ struct RefusalCueSeamTests {
     static let squeezed = Result { () throws -> [String: String] in
         var texts: [String: String] = [:]
         for target in ["KiwiDeskCore", "KiwiDesk"] {
-            for file in try SourceScan.swiftSources(
+            for file in try SourceScan.censusSources(
                 under: root.appendingPathComponent("Sources/\(target)")
             ) {
                 texts[file.standardizedFileURL.path] = try squeeze(file)
@@ -65,7 +65,7 @@ struct RefusalCueSeamTests {
 
     static func tree(_ target: String) throws -> String {
         var joined = ""
-        for file in try SourceScan.swiftSources(
+        for file in try SourceScan.censusSources(
             under: root.appendingPathComponent("Sources/\(target)")
         ) {
             joined += try Self.file(file)

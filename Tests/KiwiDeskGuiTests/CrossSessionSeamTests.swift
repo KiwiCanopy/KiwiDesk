@@ -8,7 +8,7 @@ import Testing
 /// two title passes' alone, and every window-removal arm reports its departure
 /// to the logout rollback. The census sees `workspaces.add(` only:
 /// an order primitive inside `withSpace { … }` is review's.
-@Suite("Cross-session seams (#1385)")
+@Suite("Cross-session seams (#1385)", .tags(.census))
 struct CrossSessionSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
@@ -38,7 +38,7 @@ struct CrossSessionSeamTests {
 
     private func counts(of needle: String) throws -> [String: Int] {
         var found: [String: Int] = [:]
-        for url in try SourceScan.swiftSources(under: Self.core) {
+        for url in try SourceScan.censusSources(under: Self.core) {
             let text = try SourceScan.strippedSource(at: url)
             let n = text.occurrences(of: needle)
             if n > 0 { found[url.lastPathComponent] = n }

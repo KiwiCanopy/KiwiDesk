@@ -13,7 +13,7 @@ import Testing
 /// less 8 and slots following the width; and the state and the side
 /// reading one answer. Main actor for `JumpPanelView.width`; pure
 /// arithmetic, no AppKit.
-@Suite("Desktops side geometry (#3164, #3570)")
+@Suite("Desktops side geometry (#3164, #3570)", .tags(.census))
 @MainActor
 struct DesktopsGeometryTests {
     typealias G = DesktopsGeometry
@@ -294,20 +294,14 @@ struct DesktopsGeometryTests {
         #expect(side.contains("geometry:DesktopsGeometry{state.geometry}"))
         // One construction in the whole GUI tree: the model's.
         let gui = jump.deletingLastPathComponent()
-        let walker = try #require(
-            FileManager.default.enumerator(atPath: gui.path)
-        )
-        let files = walker.compactMap { $0 as? String }
-            .filter { $0.hasSuffix(".swift") }
+        let files = try SourceScan.censusSources(under: gui)
         #expect(files.count > 100)
         var built: [String: Int] = [:]
-        for path in files {
-            let source = SourceScan.stripComments(
-                try String(
-                    contentsOf: gui.appendingPathComponent(path),
-                    encoding: .utf8
-                )
-            )
+        for url in files {
+            let path =
+                url.path.components(separatedBy: "/KiwiDesk/")
+                .last ?? ""
+            let source = try SourceScan.strippedSource(at: url)
             let count = source.occurrences(of: "DesktopsGeometry(")
             if count > 0 { built[path] = count }
         }

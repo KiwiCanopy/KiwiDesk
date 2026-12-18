@@ -20,7 +20,7 @@ import Testing
 /// `//`-bearing literal ahead of a needle on the same line
 /// erases that hit. Fail-open, and the same limit the sibling
 /// seam guards carry.
-@Suite("Own-window tiling seam")
+@Suite("Own-window tiling seam", .tags(.census))
 struct OwnWindowTilingSeamTests {
     private let needles = [
         "OwnWindowTiling",
@@ -81,7 +81,7 @@ struct OwnWindowTilingSeamTests {
     func everyRootIsRead() throws {
         for root in Self.scanRoots {
             #expect(
-                !(try SourceScan.swiftSources(under: root))
+                !(try SourceScan.censusSources(under: root))
                     .isEmpty,
                 Comment(
                     rawValue:
@@ -105,7 +105,7 @@ struct OwnWindowTilingSeamTests {
 
         var counts: [String: Int] = [:]
         for tree in trees {
-            for file in try SourceScan.swiftSources(under: tree) {
+            for file in try SourceScan.censusSources(under: tree) {
                 let source = SourceScan.stripComments(
                     try String(contentsOf: file, encoding: .utf8)
                 )

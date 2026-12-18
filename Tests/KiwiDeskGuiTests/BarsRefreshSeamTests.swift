@@ -6,17 +6,15 @@ import Testing
 /// both managers from it, so a path that synced one manager on
 /// its own would leave the other bar in a segment the plan no
 /// longer gives it. The managers' `sync(` therefore has one home.
-@Suite("Bar refresh seam (#1517)")
+@Suite("Bar refresh seam (#1517)", .tags(.census))
 struct BarsRefreshSeamTests {
     @Test("the bar managers are synced only by the shelf refresh")
     func syncHasOneHome() throws {
         let core = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
         var homes: [String: Int] = [:]
-        let files = try FileManager.default.subpathsOfDirectory(
-            atPath: core.path
-        )
-        .filter { $0.hasSuffix(".swift") }
+        let files = try SourceScan.censusPaths(under: core)
+            .filter { $0.hasSuffix(".swift") }
         #expect(!files.isEmpty)
         for file in files {
             let source = SourceScan.stripComments(

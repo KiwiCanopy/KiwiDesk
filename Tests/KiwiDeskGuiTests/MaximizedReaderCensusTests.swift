@@ -11,7 +11,7 @@ import Testing
 /// maximize at a rearranging write included. Blind spot: a bare
 /// `maximized` inside a `Space` extension (the model's own
 /// primitives) has no dot and is not counted.
-@Suite("Maximized reader census (#2448)")
+@Suite("Maximized reader census (#2448)", .tags(.census))
 struct MaximizedReaderCensusTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -95,7 +95,7 @@ struct MaximizedReaderCensusTests {
         let pattern = try NSRegularExpression(pattern: needle)
         var counts: [String: Int] = [:]
         let prefix = coreRoot.path + "/"
-        for file in try SourceScan.swiftSources(under: coreRoot) {
+        for file in try SourceScan.censusSources(under: coreRoot) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

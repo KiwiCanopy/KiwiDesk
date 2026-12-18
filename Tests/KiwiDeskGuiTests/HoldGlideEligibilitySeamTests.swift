@@ -18,7 +18,7 @@ import Testing
 /// "seam declared and never wired" class `tests.md` names. Each
 /// test here pins one of those from the production side.
 @MainActor
-@Suite("Hold-glide eligibility seams (#1056)")
+@Suite("Hold-glide eligibility seams (#1056)", .tags(.census))
 struct HoldGlideEligibilitySeamTests {
     @Test("The production registrar keeps the release channel")
     func productionRegistrarIsReleaseCapable() {
@@ -66,7 +66,7 @@ struct HoldGlideEligibilitySeamTests {
         var callers: [String] = []
         for tree in ["Sources", "Tests"] {
             let root = repo.appendingPathComponent(tree)
-            for file in try SourceScan.swiftSources(under: root)
+            for file in try SourceScan.censusSources(under: root)
             where
                 file.lastPathComponent
                 != "HoldGlideEligibilitySeamTests.swift"
@@ -141,7 +141,7 @@ struct HoldGlideEligibilitySeamTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources")
         var borderCueSites = 0
-        for file in try SourceScan.swiftSources(under: root)
+        for file in try SourceScan.censusSources(under: root)
         where file.lastPathComponent != "BorderManager.swift" {
             borderCueSites +=
                 try SourceScan

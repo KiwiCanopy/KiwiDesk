@@ -10,7 +10,7 @@ import Testing
 /// (`workspaces.removeSpace(`) is spelled in Core exactly once,
 /// inside the primitive's file, and the primitive is called from
 /// the prune and the delete verb.
-@Suite("Space forwarding seam")
+@Suite("Space forwarding seam", .tags(.census))
 struct SpaceForwardingSeamTests {
     private static let home = "Profiles/KiwiCore+ProfileSpaces.swift"
 
@@ -21,7 +21,7 @@ struct SpaceForwardingSeamTests {
         let prefix = root.path + "/"
         var homes: [String: Int] = [:]
         var callers: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let key = String(file.path.dropFirst(prefix.count))
             let source = try SourceScan.strippedSource(at: file)
             let drops = source.occurrences(of: "workspaces.removeSpace(")

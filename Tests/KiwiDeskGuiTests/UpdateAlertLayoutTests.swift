@@ -10,7 +10,7 @@ import Testing
 /// `@MainActor` for `NSWindow` and the colour resolution: four
 /// unshown windows and a handful of tokens.
 @MainActor
-@Suite("Update alert layout (#3937)", .serialized)
+@Suite("Update alert layout (#3937)", .serialized, .tags(.census))
 struct UpdateAlertLayoutTests {
     private static func windows() -> [(String, NSWindow)] {
         _ = NSApplication.shared
@@ -101,7 +101,7 @@ struct UpdateAlertLayoutTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var uses: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root)
+        for file in try SourceScan.censusSources(under: root)
         where file.lastPathComponent != "UpdateAlertButtonStyle.swift" {
             let count = try SourceScan.blankedSource(at: file)
                 .matches(of: /\bUpdateAlertButtonStyle\b/).count

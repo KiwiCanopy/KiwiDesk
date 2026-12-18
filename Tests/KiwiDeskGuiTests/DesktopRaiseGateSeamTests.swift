@@ -12,7 +12,7 @@ import Testing
 /// (`DesktopRaiseGateTests`, `DesktopRaiseGateArmTests`) are
 /// there to catch. Here because `SourceScan` scans both trees
 /// (AGENTS.md §1).
-@Suite("Desktop raise gate site census (#1345)")
+@Suite("Desktop raise gate site census (#1345)", .tags(.census))
 struct DesktopRaiseGateSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
@@ -49,12 +49,9 @@ struct DesktopRaiseGateSeamTests {
     func raiseSitesAskTheGate() throws {
         var found: Set<String> = []
         var ungated: [String] = []
-        let walker = FileManager.default.enumerator(
-            at: Self.core,
-            includingPropertiesForKeys: nil
-        )
-        while let url = walker?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        for url in try SourceScan.censusSources(
+            under: Self.core
+        ) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: url, encoding: .utf8)
             )

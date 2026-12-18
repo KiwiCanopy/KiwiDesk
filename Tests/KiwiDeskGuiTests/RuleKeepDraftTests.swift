@@ -8,7 +8,7 @@ import Testing
 /// Ruling 6c): a dirty live draft takes each rule the keep changed
 /// on both sides of its diff, so its next Save neither writes the
 /// old rule back nor counts the keep as the user's edit.
-@Suite("Rule keep reaches the draft")
+@Suite("Rule keep reaches the draft", .tags(.census))
 struct RuleKeepDraftTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 

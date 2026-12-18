@@ -12,7 +12,7 @@ import Testing
 /// a window's bool, is subject-scoped and unseen for that reason),
 /// and a synonym (`mode` beside `layout_mode`) is caught only once
 /// it joins `retired`.
-@Suite("Reply key vocabulary (#2963)")
+@Suite("Reply key vocabulary (#2963)", .tags(.census))
 struct ReplyKeyVocabularyTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -32,7 +32,7 @@ struct ReplyKeyVocabularyTests {
     /// Every Core file: a reply built in a new directory is read
     /// without joining a list.
     private func coreSources() throws -> [URL] {
-        let urls = try SourceScan.swiftSources(
+        let urls = try SourceScan.censusSources(
             under: Self.root.appendingPathComponent(
                 "Sources/KiwiDeskCore"
             )

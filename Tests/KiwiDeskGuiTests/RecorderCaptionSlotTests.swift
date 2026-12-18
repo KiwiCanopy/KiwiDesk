@@ -9,7 +9,7 @@ import Testing
 /// draws them itself only where no row hosts it; each host sets the
 /// slot and draws the lines at its text indent. Off the main actor;
 /// a handful of file reads and one walk of the GUI tree.
-@Suite("Recorder captions are row lines (#3553)")
+@Suite("Recorder captions are row lines (#3553)", .tags(.census))
 struct RecorderCaptionSlotTests {
     private static let tree = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDesk")
@@ -139,9 +139,9 @@ struct RecorderCaptionSlotTests {
     @Test("every gesture recorder mount hosts its lines")
     func gestureMountsAreHosts() throws {
         let own = Self.components + "Gestures/GestureChordRecorder.swift"
-        let files = try FileManager.default.subpathsOfDirectory(
-            atPath: Self.tree.path
-        ).filter { $0.hasSuffix(".swift") && $0 != own }
+        let files = try SourceScan.censusPaths(under: Self.tree).filter {
+            $0.hasSuffix(".swift") && $0 != own
+        }
         let mounts = try files.filter {
             try Self.source($0).contains("GestureChordRecorder(")
         }

@@ -15,7 +15,7 @@ import Testing
 /// `KiwiProminentButtonStyle`, sealed to the `accentInk` label
 /// white-on-kiwi cannot carry (#828). The count reads all three
 /// spellings.
-@Suite("Settings button style convention")
+@Suite("Settings button style convention", .tags(.census))
 struct SettingsButtonStyleConventionTests {
     /// The trees this guard covers — `ChromeScanRoots`, whose
     /// own suite proves every root is read.

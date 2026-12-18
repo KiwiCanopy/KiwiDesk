@@ -9,7 +9,7 @@ import Testing
 /// a new one reds until it reads through the projection or argues
 /// its place. Its blind spot: an index through a renamed copy of the
 /// map (`let shares = …displayAreas; shares[fp]`), which is review's.
-@Suite("display_areas readers are classified (#3647)")
+@Suite("display_areas readers are classified (#3647)", .tags(.census))
 struct DisplayAreasReaderCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources")
@@ -38,7 +38,7 @@ struct DisplayAreasReaderCensusTests {
     func readersAreClassified() throws {
         let prefix = Self.root.path + "/"
         var found: Set<String> = []
-        for file in try SourceScan.swiftSources(under: Self.root) {
+        for file in try SourceScan.censusSources(under: Self.root) {
             let source = try String(contentsOf: file, encoding: .utf8)
             guard source.contains(".displayAreas[") else { continue }
             found.insert(String(file.path.dropFirst(prefix.count)))

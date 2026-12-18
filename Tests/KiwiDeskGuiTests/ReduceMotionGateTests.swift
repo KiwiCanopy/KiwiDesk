@@ -42,7 +42,7 @@ import Testing
 /// `reduceMotion` as a parameter from its caller
 /// (`setAutoStart`) and names it at the
 /// call, or resolves it into a local the call names.
-@Suite("Reduce Motion gating (#989, #1069)")
+@Suite("Reduce Motion gating (#989, #1069)", .tags(.census))
 struct ReduceMotionGateTests {
     /// Files whose animations may name no gate, each with the
     /// reason it is exempt. Empty by design — an entry here is a
@@ -68,7 +68,7 @@ struct ReduceMotionGateTests {
             .appendingPathComponent("Sources/KiwiDesk")
         var ungated: [String] = []
         var scanned: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let name = file.lastPathComponent
             let source = try SourceScan.strippedSource(at: file)
             let text = Array(source)

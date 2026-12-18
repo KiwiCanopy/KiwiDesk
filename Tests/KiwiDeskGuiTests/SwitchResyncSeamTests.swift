@@ -9,7 +9,7 @@ import Testing
 /// and that Settings re-renders after the switch's turn rather
 /// than inside it. Each needle is pinned by exact count to its
 /// file: a second fold site is harmless, zero is the lag back.
-@Suite("The Desktop switch's re-sync stays folded")
+@Suite("The Desktop switch's re-sync stays folded", .tags(.census))
 struct SwitchResyncSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 

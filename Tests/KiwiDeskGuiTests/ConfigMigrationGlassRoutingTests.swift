@@ -8,7 +8,7 @@ import Testing
 /// the step lands on `settings` by PATH, so the one thing a
 /// second declarer of that key could do is hand the fill a
 /// parent it was never scoped to.
-@Suite("Config migration routing — the glass fill")
+@Suite("Config migration routing — the glass fill", .tags(.census))
 struct ConfigMigrationGlassRoutingTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -41,7 +41,7 @@ struct ConfigMigrationGlassRoutingTests {
             "App/KiwiCore+VisionCurrent.swift",
         ]
         var declarers: Set<String> = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -93,7 +93,7 @@ struct ConfigMigrationGlassRoutingTests {
             "Commands/Reference/APIRecords+Layouts.swift",
         ]
         var declarers: Set<String> = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

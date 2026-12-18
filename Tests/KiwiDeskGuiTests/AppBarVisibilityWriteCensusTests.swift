@@ -9,7 +9,7 @@ import Testing
 /// `allowed` reds until it routes through the door or names its
 /// reason here. Blind spot, review's: a write through a generic
 /// `[keyPath:]` built elsewhere is not seen.
-@Suite("App Bar visibility write census (#3517)")
+@Suite("App Bar visibility write census (#3517)", .tags(.census))
 struct AppBarVisibilityWriteCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -27,7 +27,7 @@ struct AppBarVisibilityWriteCensusTests {
     func writesAreCensused() throws {
         let files = try ["Sources/KiwiDeskCore", "Sources/KiwiDesk"]
             .flatMap {
-                try SourceScan.swiftSources(
+                try SourceScan.censusSources(
                     under: Self.root.appendingPathComponent($0)
                 )
             }

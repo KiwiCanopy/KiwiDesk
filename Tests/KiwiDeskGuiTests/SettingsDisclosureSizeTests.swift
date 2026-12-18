@@ -11,7 +11,7 @@ import Testing
 /// call-site decision, when the indicator pins a size of its
 /// own instead of inheriting the header's, or when the summary
 /// beside the title stops routing through the one slot.
-@Suite("Settings drawer header size")
+@Suite("Settings drawer header size", .tags(.census))
 struct SettingsDisclosureSizeTests {
     private var root: URL {
         URL(fileURLWithPath: #filePath)
@@ -289,7 +289,7 @@ struct SettingsDisclosureSizeTests {
     /// surviving site does.
     @Test("no call site hands the summary slot a literal")
     func summaryIsNeverACallSiteLiteral() throws {
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: settingsRoot
         )
         let prefix = settingsRoot.path + "/"

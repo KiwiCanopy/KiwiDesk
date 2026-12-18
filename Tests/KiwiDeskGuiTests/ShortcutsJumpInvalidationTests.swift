@@ -9,7 +9,7 @@ import Testing
 /// under it (#1520): the section body re-reads every row and the
 /// host's symbolic-hotkey table, so invalidating it at each
 /// marking change stuttered the scroll.
-@Suite("Shortcuts jump bar invalidation")
+@Suite("Shortcuts jump bar invalidation", .tags(.census))
 @MainActor
 struct ShortcutsJumpInvalidationTests {
     private func frame(_ top: CGFloat, _ height: CGFloat) -> CGRect {
@@ -79,7 +79,7 @@ struct ShortcutsJumpInvalidationTests {
     private static func strippedSources() throws -> [(String, String)] {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        return try SourceScan.swiftSources(under: root).map {
+        return try SourceScan.censusSources(under: root).map {
             (
                 $0.lastPathComponent,
                 SourceScan.stripComments(

@@ -18,7 +18,7 @@ import Testing
 /// a slice of a larger file, which is why that type has a file
 /// to itself. The question "how many initializers are there"
 /// then has a total answer.
-@Suite("API choice derivation")
+@Suite("API choice derivation", .tags(.census))
 struct APIChoiceDerivationTests {
     static let choiceFile =
         "Sources/KiwiDeskCore/Commands/Reference/APIChoice.swift"
@@ -79,7 +79,7 @@ struct APIChoiceDerivationTests {
         let directory = root.appendingPathComponent(
             Self.recordDirectory
         )
-        let files = try SourceScan.swiftSources(under: directory)
+        let files = try SourceScan.censusSources(under: directory)
             .filter {
                 $0.lastPathComponent.hasPrefix("APIRecords+")
             }

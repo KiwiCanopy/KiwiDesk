@@ -10,7 +10,7 @@ import Testing
 /// `@MainActor` for `ImageRenderer`: four footer renders of a few
 /// hundred points and one scan of the Updates folder's ~35 files.
 @MainActor
-@Suite("Update footer on the window ground (#3111)")
+@Suite("Update footer on the window ground (#3111)", .tags(.census))
 struct UpdateFooterGroundTests {
     private static let width: CGFloat = 400
     /// Rendered at an explicit 2x (pixel probes, tests.md).
@@ -61,7 +61,7 @@ struct UpdateFooterGroundTests {
     func noPanelGround() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Updates")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         let texts = try files.map {
             try String(contentsOf: $0, encoding: .utf8)
         }

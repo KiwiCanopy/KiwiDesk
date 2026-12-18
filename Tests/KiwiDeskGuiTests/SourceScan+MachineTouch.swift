@@ -33,7 +33,7 @@ extension SourceScan {
         under directory: URL
     ) throws -> [MachineTouchSite] {
         var found: [MachineTouchSite] = []
-        for file in try swiftSources(under: directory) {
+        for file in try censusSources(under: directory) {
             let text = try strippedSource(at: file)
             // Most files hold no site; only one that does pays the split.
             guard text.contains(needle) else { continue }

@@ -4,7 +4,7 @@ import Testing
 /// The family's file enumeration (#4006): a root that is not a
 /// directory throws, so a moved root reds every scan over it
 /// rather than handing it an empty tree to pass on.
-@Suite("SourceScan file enumeration (#4006)")
+@Suite("SourceScan file enumeration (#4006)", .tags(.census))
 struct SourceScanSourcesTests {
     private let root = SourceScan.repoRoot(from: #filePath)
 
@@ -12,7 +12,7 @@ struct SourceScanSourcesTests {
     func missingRootThrows() {
         let gone = root.appendingPathComponent("Sources/NoSuchTarget")
         #expect(throws: SourceScan.MissingRoot.self) {
-            try SourceScan.swiftSources(under: gone)
+            try SourceScan.censusSources(under: gone)
         }
     }
 
@@ -26,7 +26,7 @@ struct SourceScanSourcesTests {
 
     @Test("a real root lists its Swift files")
     func realRootLists() throws {
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: root.appendingPathComponent("Sources/KiwiDesk")
         )
         #expect(files.count > 100)

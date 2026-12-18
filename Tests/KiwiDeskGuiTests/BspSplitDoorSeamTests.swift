@@ -12,7 +12,7 @@ import Testing
 /// `writeSharedBspRatio`, moves a split the resize did not name; a
 /// lifecycle call deleted leaves every behavioural suite green,
 /// since none drives that door's whole event.
-@Suite("BSP split doors (#3672)")
+@Suite("BSP split doors (#3672)", .tags(.census))
 struct BspSplitDoorSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
@@ -20,7 +20,7 @@ struct BspSplitDoorSeamTests {
     /// Files spelling `needle` outside comments, by name and count.
     private func census(_ needle: String) throws -> [String: Int] {
         var out: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let hits = try SourceScan.strippedSource(at: file)
                 .occurrences(of: needle)
             if hits > 0 { out[file.lastPathComponent] = hits }

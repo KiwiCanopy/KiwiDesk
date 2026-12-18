@@ -17,7 +17,7 @@ import Testing
 /// subscript write inside one of the three files, is invisible
 /// here — the call-site census reds a second CALL of the door,
 /// never a write a callee makes by hand.
-@Suite("The switch is filed after the carry (#1215)")
+@Suite("The switch is filed after the carry (#1215)", .tags(.census))
 struct ReachFilingOrderSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")

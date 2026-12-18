@@ -16,7 +16,7 @@ import Testing
 /// hosted view reaches only through the overlays it nests is
 /// invisible to the glass needle too, so `nestedGlassHosts` lists
 /// those by hand and the scan holds only that each is hosted.
-@Suite("Hosted engine pictures (#1645)")
+@Suite("Hosted engine pictures (#1645)", .tags(.census))
 struct HostedEnginePictureTests {
     /// Core views this tree may host that draw glass, each with its
     /// ruling — the one copy of who is exempt from #1295's
@@ -72,7 +72,7 @@ struct HostedEnginePictureTests {
     private static func coreSources(
         declaring type: String
     ) throws -> [String] {
-        try SourceScan.swiftSources(
+        try SourceScan.censusSources(
             under: repo.appendingPathComponent("Sources/KiwiDeskCore")
         )
         .map { try SourceScan.strippedSource(at: $0) }
@@ -83,7 +83,7 @@ struct HostedEnginePictureTests {
     func glassHostsAreRegistered() throws {
         var hosted: Set<String> = []
         var anyHosted: Set<String> = []
-        for file in try SourceScan.swiftSources(
+        for file in try SourceScan.censusSources(
             under: Self.repo.appendingPathComponent("Sources/KiwiDesk")
         ) {
             let source = try SourceScan.strippedSource(at: file)

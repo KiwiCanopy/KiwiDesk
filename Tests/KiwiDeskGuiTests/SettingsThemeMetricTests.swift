@@ -23,7 +23,7 @@ import Testing
 /// `PaletteShelfChromeTests` pins that the tile frame reads both
 /// weights. A metric landing here without one of those is a
 /// metric with a name and no argument.
-@Suite("Settings theme metrics")
+@Suite("Settings theme metrics", .tags(.census))
 struct SettingsThemeMetricTests {
     /// Metric → a file that renders it. One named site each, in
     /// the sibling suite's idiom: the claim is "something draws
@@ -158,7 +158,7 @@ struct SettingsThemeMetricTests {
     @Test("a state-suffixed metric pair is guarded together")
     func metricPairsAreGuardedTogether() throws {
         let root = SourceScan.repoRoot(from: #filePath)
-        let suites = try SourceScan.swiftSources(
+        let suites = try SourceScan.censusSources(
             under: root.appendingPathComponent("Tests")
         )
         .map {
@@ -221,7 +221,7 @@ struct SettingsThemeMetricTests {
     func deferredMetricsAreUnused() throws {
         var drawn: [String] = []
         var scanned = 0
-        for file in try SourceScan.swiftSources(under: settingsDir)
+        for file in try SourceScan.censusSources(under: settingsDir)
         where file.lastPathComponent != declaration {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)

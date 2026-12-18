@@ -25,16 +25,11 @@ struct SakuraBranch {
         ] {
             sides.append((CGPoint(x: w - x * u, y: y * u), r * u, turn))
         }
-        let count = Int(20 * max(1, pen.w * pen.h / (u * u * 18_000)))
-        for _ in 0..<count {
-            let x = dice.roll(0...1)
-            let y = 0.25 + dice.roll(0...0.75)
+        for (x, y, r, turn, strength) in Self.falling {
             // The picker's name and hints stand here.
             guard y < 0.74 || abs(x - 0.5) > 0.2 else { continue }
-            let radius = dice.roll(2.4...5) * u
-            let turn = dice.roll(0...360)
-            let strength = dice.roll(0.4...0.9)
             let centre = pen.at(x, y)
+            let radius = r * u
             // A petal starting on a blossom reads as a leaf of it
             // (#3927).
             guard !lies(centre, radius) else { continue }
@@ -54,6 +49,26 @@ struct SakuraBranch {
                 < reach + radius * Self.overlap
         }
     }
+
+    /// The falling petals (owner, 2026-12-18): each one's place as
+    /// shares of the screen, its radius in `u`, its turn in degrees,
+    /// and its strength.
+    static let falling: [(CGFloat, CGFloat, CGFloat, Double, Double)] = [
+        (0.7834, 0.9297, 3.839, 252.78, 0.885),
+        (0.2828, 0.9247, 3.592, 149.84, 0.548),
+        (0.5113, 0.6807, 3.736, 296.77, 0.671),
+        (0.8271, 0.6037, 3.471, 351.60, 0.740),
+        (0.0278, 0.8098, 4.422, 317.22, 0.889),
+        (0.2191, 0.5878, 3.278, 92.33, 0.645),
+        (0.9554, 0.8668, 4.531, 229.65, 0.525),
+        (0.6578, 0.6790, 3.471, 154.59, 0.439),
+        (0.3537, 0.5116, 4.524, 353.61, 0.839),
+        (0.1418, 0.9518, 3.604, 134.39, 0.469),
+        (0.0910, 0.6342, 4.653, 2.32, 0.651),
+        (0.4812, 0.4591, 4.736, 29.09, 0.677),
+        (0.3887, 0.7067, 4.003, 14.72, 0.590),
+        (0.2114, 0.7612, 2.809, 85.68, 0.455),
+    ]
 
     /// How far past its radius a side blossom's petals reach.
     static let sideReach: CGFloat = 1.25

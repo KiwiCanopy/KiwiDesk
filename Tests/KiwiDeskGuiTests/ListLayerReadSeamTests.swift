@@ -6,7 +6,7 @@ import Testing
 /// updates while holding the WindowServer connection lock, and the
 /// ring's commit on the main actor waited ~500 ms behind it, so the
 /// list read's files ask the server through `layerReader` alone.
-@Suite("List layer read seams (#2531)")
+@Suite("List layer read seams (#2531)", .tags(.census))
 struct ListLayerReadSeamTests {
     private static var core: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -48,7 +48,7 @@ struct ListLayerReadSeamTests {
     @Test("the whole-list layer read has one caller")
     func wholeListReadHasOneCaller() throws {
         var callers: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let text = try SourceScan.strippedSource(at: file)
             let hits =
                 text.components(separatedBy: "windowLayers")

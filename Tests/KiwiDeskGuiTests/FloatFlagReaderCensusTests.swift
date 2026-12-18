@@ -23,7 +23,7 @@ import Testing
 /// so a routed site that drops its `EffectiveFloat.applies(` call
 /// stays green here — the consumer suites are that net, this one
 /// is not.
-@Suite("Float flag reader census")
+@Suite("Float flag reader census", .tags(.census))
 struct FloatFlagReaderCensusTests {
     /// Why a site may read the flag. Not consulted by the scan —
     /// it is the classification the register carries, per site
@@ -148,7 +148,7 @@ struct FloatFlagReaderCensusTests {
             .appendingPathComponent("Sources/KiwiDeskCore")
         let prefix = root.path + "/"
         var counts: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let key = String(file.path.dropFirst(prefix.count))
             let source = try SourceScan.strippedSource(at: file)
             let hits = source.occurrences(of: ".isFloating")

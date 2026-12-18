@@ -9,7 +9,7 @@ import Testing
 /// reading the prefix alone reds too; the bare verb `pocket_app`,
 /// which dispatch and the API records spell, it leaves alone.
 /// Disclosed limit: a needle split by concatenation passes.
-@Suite("Pocket key row matcher seam")
+@Suite("Pocket key row matcher seam", .tags(.census))
 struct PocketAppMatcherSeamTests {
     private let needle = "KiwiDesk.pocket_app"
 
@@ -26,7 +26,7 @@ struct PocketAppMatcherSeamTests {
         for tree in ["KiwiDesk", "KiwiDeskCore"] {
             let dir = root.appendingPathComponent("Sources")
                 .appendingPathComponent(tree)
-            let files = try SourceScan.swiftSources(under: dir)
+            let files = try SourceScan.censusSources(under: dir)
             #expect(files.count > 50)
             for file in files {
                 let source = SourceScan.stripComments(

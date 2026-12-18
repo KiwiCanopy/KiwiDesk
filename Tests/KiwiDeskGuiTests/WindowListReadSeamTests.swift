@@ -4,7 +4,7 @@ import Testing
 /// The public window list has one door (#2634): every read names
 /// its call site through `WindowListRead.copy`, so a slow read is
 /// attributed in the log. A bare call beside it reads unnamed.
-@Suite("Window-list read door (#2634)")
+@Suite("Window-list read door (#2634)", .tags(.census))
 struct WindowListReadSeamTests {
     private static let trees = ["KiwiDeskCore", "KiwiDesk"].map {
         SourceScan.repoRoot(from: #filePath)
@@ -17,7 +17,7 @@ struct WindowListReadSeamTests {
     private static func hits(of needle: String) throws -> [String: Int] {
         var callers: [String: Int] = [:]
         for tree in trees {
-            let files = try SourceScan.swiftSources(under: tree)
+            let files = try SourceScan.censusSources(under: tree)
             #expect(!files.isEmpty)
             for file in files {
                 let text = try SourceScan.strippedSource(at: file)

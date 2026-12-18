@@ -17,7 +17,7 @@ import Testing
 /// census arm — the `case .appBarThickness:` the row builder
 /// switches on — never by the row's own `L()` key, which a
 /// relabel takes out of a scan without a red.
-@Suite("Bar slider bands")
+@Suite("Bar slider bands", .tags(.census))
 struct BarSliderBandTests {
     private static let bars = "Sources/KiwiDesk/Settings/Components/Bars"
 
@@ -177,7 +177,7 @@ struct BarSliderBandTests {
     func glyphSizeReadsTheDraftThickness() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(Self.bars)
-        let sources = try SourceScan.swiftSources(under: root)
+        let sources = try SourceScan.censusSources(under: root)
         let body = try rowProperty("glyphSizeGroup", in: sources)
         #expect(!body.isEmpty, "glyphSizeGroup moved")
         #expect(
@@ -255,7 +255,7 @@ struct BarSliderBandTests {
     func everyClampedArmTakesItsBand() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(Self.bars)
-        let sources = try SourceScan.swiftSources(under: root)
+        let sources = try SourceScan.censusSources(under: root)
         for (suffix, band) in Self.bands {
             let keys = keys(withSuffix: suffix)
             #expect(keys.count == 1, "\(suffix): \(keys)")

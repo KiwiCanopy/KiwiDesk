@@ -18,7 +18,10 @@ import Testing
 /// `readDesktops`) and a read through another API for the same fact
 /// are outside the scan; the stand-down's verdict body is held by
 /// `ShownUserSpaceSeamTests`.
-@Suite("Display-UUID and active-Space reads stay behind their seams")
+@Suite(
+    "Display-UUID and active-Space reads stay behind their seams",
+    .tags(.census)
+)
 struct SpaceReadSeamGuardTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let core = root.appendingPathComponent(
@@ -36,7 +39,7 @@ struct SpaceReadSeamGuardTests {
             + (whole ? "(?![A-Za-z0-9_])" : "")
         let regex = try NSRegularExpression(pattern: pattern)
         var found: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let text = try SourceScan.strippedSource(at: file)
             guard text.contains(needle) else { continue }
             let count = regex.numberOfMatches(

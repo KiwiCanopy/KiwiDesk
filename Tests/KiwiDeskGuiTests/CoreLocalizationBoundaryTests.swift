@@ -48,7 +48,7 @@ import Testing
 ///
 /// Lives in the GUI test target only because `SourceScan` does;
 /// it scans `Sources/KiwiDeskCore`.
-@Suite("Core localization boundary")
+@Suite("Core localization boundary", .tags(.census))
 struct CoreLocalizationBoundaryTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -226,7 +226,7 @@ struct CoreLocalizationBoundaryTests {
         var counts: [String: Int] = [:]
         let root = coreRoot
         let prefix = root.path + "/"
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

@@ -15,7 +15,7 @@ import Testing
 /// invisible to it; lua.md carries that obligation. The second
 /// clause catches one shape of a missed refusal, a `verb(): …` line
 /// logged by hand.
-@Suite("Lua refusals take the shared path")
+@Suite("Lua refusals take the shared path", .tags(.census))
 struct LuaRefusalPathTests {
     /// Registered verbs that refuse nothing, with the reason.
     private static let refusesNothing: [String: String] = [
@@ -43,7 +43,7 @@ struct LuaRefusalPathTests {
     private func sources() throws -> [String] {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
-        return try SourceScan.swiftSources(under: root)
+        return try SourceScan.censusSources(under: root)
             .map { try SourceScan.strippedSource(at: $0) }
     }
 
