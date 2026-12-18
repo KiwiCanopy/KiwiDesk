@@ -1451,7 +1451,12 @@ trashes it eagerly, since another Desktop may still show it
 (`OwnWallpaperWearTests`). A picture KiwiDesk drew is
 told apart by its stored mark alone (`LookWallpaper.drawn`, #3925):
 a path that draws or extends one matches that case, never a user's
-picture (`LookDrawingConnectTests`). The mark stores a shipped
+picture (`LookDrawingConnectTests`). A drawing is drawn in the
+colours of the shipped look its mark names, whichever look holds it,
+an edited copy or an own look included, and draws nothing where no
+shipped look has that name; never in the holder's or the live colours
+(owner, 2026-12-18, #4048, `UseCurrentDrawingTests` ▸
+`editedCopyTakesTheShippedColours`). The mark stores a shipped
 look's name, so renaming a shipped look owes a `ConfigMigration`
 step reaching it in every home of the wallpaper, or its copies stop
 drawing in silence. A binding whose `lua` is exactly

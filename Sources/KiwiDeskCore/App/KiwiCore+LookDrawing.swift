@@ -184,19 +184,19 @@ extension KiwiCore {
     }
 
     /// The library picture of `drawing`'s look for one screen, drawn
-    /// where it holds none of that shape and encoded off the main
-    /// actor; nil where the app has no drawing of that name or the
-    /// task was cancelled.
+    /// in `settings` where it holds none of that shape and encoded off
+    /// the main actor; nil where `settings` is nil, the app has no
+    /// drawing of that name or the task was cancelled.
     private func drawn(
         _ drawing: LookWallpaper,
         for number: Int,
         _ canvas: ScreenCanvas,
-        in settings: TilingSettings
+        in settings: TilingSettings?
     ) async -> String? {
         if let held = fitting(drawing, canvas: canvas, number: number) {
             return held.name
         }
-        guard case .drawn(let look, _) = drawing,
+        guard case .drawn(let look, _) = drawing, let settings,
             let image = await lookWallpaperSeams.draw(
                 look,
                 settings,
@@ -209,21 +209,15 @@ extension KiwiCore {
         }.value
     }
 
-    /// The colours the drawing `worn` was made in: its shipped look's,
-    /// so an own look holding it draws no new screen in its own paint
-    /// (#4048); else those of the saved look holding it, else the live
-    /// ones.
-    private func colours(of worn: LookWallpaper) -> TilingSettings {
-        if case .drawn(let name, _) = worn,
+    /// The colours the drawing `worn` was made in: its shipped
+    /// look's, found by the mark, whichever look holds it (#4048,
+    /// owner 2026-12-18). Nil where no shipped look has that name,
+    /// so a holder's own colours never reach its picture.
+    private func colours(of worn: LookWallpaper) -> TilingSettings? {
+        guard case .drawn(let name, _) = worn,
             let shipped = bundledLooks.first(where: { $0.name == name })
-        {
-            return Self.paint(of: shipped)
-        }
-        let holder = userLooks.first {
-            $0.wallpaper?.sharesDrawing(with: worn) == true
-        }
-        guard let holder else { return tiler.settings }
-        return Self.paint(of: holder)
+        else { return nil }
+        return Self.paint(of: shipped)
     }
 
     /// Default settings wearing `look`'s paint.

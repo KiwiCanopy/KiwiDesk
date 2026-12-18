@@ -13147,9 +13147,10 @@ free between them, as a connect must not hold the desk up. The shipped tile
 says so after a click; a screen that connects is drawn for silently. The
 copy records that the picture is the look's own drawing and which
 look's. That mark is what lets a screen connected later get a drawing
-that fits it, in the colours of the look it is a drawing of, so it
-matches the others; a picture the user chose carries no mark and is
-never redrawn. A screen
+that fits it, in the colours of the shipped look it is a drawing of,
+so it matches the others; the copy's own colours never reach its
+picture, even once edited (owner, 2026-12-18). A picture the user
+chose carries no mark and is never redrawn. A screen
 that already took its drawing is not set again when it comes back, so
 a wallpaper changed there by hand stays. KiwiDesk remembers which
 screens took it only until it quits: a stored record would be one more
@@ -13162,7 +13163,9 @@ when it saves.
 **Use Current Wallpaper keeps a look's drawing** (#4048, owner
 2026-12-18). Where every screen on a normal Desktop shows a picture of
 one look's drawing, worn or held by a saved look, the own look stores
-that drawing rather than a snapshot of it. A snapshot would be scaled
+that drawing rather than a snapshot of it; Copy with Current Wallpaper
+does the same for its copy. A screen on a full-screen Space keeps the
+snapshot rule, since the look keeps what it held there. A snapshot would be scaled
 or cropped on a screen of another shape, or on a synced Mac, while the
 drawing gets a picture of its own there, in the shipped look's colours
 rather than the own look's. The file names are content hashes, so a

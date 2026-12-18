@@ -15,8 +15,9 @@ extension KiwiCore {
         try copyLook(look, carrying: .all(wallpaperLibrary.add(data)))
     }
 
-    /// Saves a copy of `look` carrying what each screen shows now;
-    /// nil where no screen's picture could be read.
+    /// Saves a copy of `look` carrying what each screen shows now, a
+    /// look's drawing where every screen shows it (#4048); nil where
+    /// no screen's picture could be read.
     public func copyLookWithCurrentWallpaper(
         _ look: ShelfLook
     ) async throws -> (

@@ -5,8 +5,9 @@ import Testing
 @testable import KiwiDeskCore
 
 /// Use Current Wallpaper keeps a shipped look's drawing (#4048): an
-/// own look takes the drawing every screen shows, not a snapshot,
-/// and draws a screen of a new shape in the shipped look's colours.
+/// own look takes the drawing every screen shows, not a snapshot.
+/// Any look holding a drawing, an edited copy included, draws a
+/// screen of a new shape in the shipped look's colours.
 @Suite("Use Current Wallpaper keeps a look's drawing (#4048)")
 @MainActor
 struct UseCurrentDrawingTests {
@@ -100,16 +101,13 @@ struct UseCurrentDrawingTests {
     /// A screen with no picture file (an Aerial, a colour) is no
     /// screen showing the drawing either.
     @Test("a screen showing no picture file keeps the snapshot")
-    func unreadScreenIsPerScreen() async throws {
+    func unreadScreenIsASnapshot() async throws {
         let desk = try await desk()
+        let first = try #require(desk.shown[DisplayID(1)])
         desk.shown[DisplayID(2)] = nil
         let outcomes = await desk.core.useCurrentWallpaper(for: "Mine")
         #expect(outcomes == [1: .stored, 2: .notPictureFile])
-        let held = try #require(try mine(desk))
-        guard case .perScreen = held else {
-            Issue.record("expected a per-screen map, got \(held)")
-            return
-        }
+        #expect(try mine(desk) == .all(first.lastPathComponent))
     }
 
     /// The whole path: Wear with Wallpaper, Use Current Wallpaper on
@@ -135,5 +133,81 @@ struct UseCurrentDrawingTests {
         #expect(desk.draws.map(\.accent) == [pillAccent])
         let name = try #require(desk.shown[square]?.lastPathComponent)
         #expect(try self.mine(desk)?.names.contains(name) == true)
+    }
+
+    /// A copy's colours, edited after Copy with Look's Own Wallpaper,
+    /// never reach its picture (owner, 2026-12-18).
+    @Test("an edited copy redraws a new shape in the shipped colours")
+    func editedCopyTakesTheShippedColours() async throws {
+        let desk = try await Fixture.worn()
+        var glassPaint = TilingSettings()
+        desk.glass.admitted.apply(to: &glassPaint)
+        let glassAccent = glassPaint.borderStyle.focusedColor
+        try #require(glassAccent != Self.ownAccent)
+        var edited = desk.core.tiler.settings
+        edited.borderStyle.focusedColor = Self.ownAccent
+        _ = try desk.core.saveLook(named: "Glass 2", from: edited)
+        let copy = try #require(desk.saved("Glass 2"))
+        #expect(copy.wallpaper == desk.live)
+        desk.core.wearPickedLook(copy) {}
+        #expect(
+            desk.core.tiler.settings.borderStyle.focusedColor
+                == Self.ownAccent
+        )
+        desk.connect(Fixture.tall)
+        await desk.report()
+        #expect(desk.draws.map(\.look) == ["Glass"])
+        #expect(desk.draws.map(\.accent) == [glassAccent])
+    }
+
+    /// A full-screen app's outcome promises the look keeps what it
+    /// held for that screen, which a drawing picked by shape breaks.
+    @Test("a screen on a full-screen Space keeps the snapshot")
+    func fullScreenIsNoDrawing() async throws {
+        let desk = try await desk()
+        // The override answers ahead of the seam set below, and
+        // nothing suspends while it is cleared: no file is read.
+        let pinned = NativeSpaces.currentSpaceIsUserOverride
+        NativeSpaces.currentSpaceIsUserOverride = nil
+        defer { NativeSpaces.currentSpaceIsUserOverride = pinned }
+        desk.core.desktopMemory.liveSpaceIsUser = { $0 != "uuid-2" }
+        let read = await desk.core.readCurrentWallpaper(
+            keeping: nil,
+            for: "Mine"
+        )
+        #expect(read.outcomes == [1: .stored, 2: .fullScreenSpace])
+        guard case .all? = read.wallpaper else {
+            Issue.record("expected the snapshot, got \(read.wallpaper as Any)")
+            return
+        }
+    }
+
+    /// A saved look of the drawing may name a picture still syncing;
+    /// the copy holds only what this Mac has, so it is saved.
+    @Test("Copy with Current Wallpaper keeps the drawing, minus a sync")
+    func copyKeepsTheDrawing() async throws {
+        let desk = try await desk()
+        let live = try #require(desk.live)
+        guard case .drawn(let look, let map) = live else {
+            Issue.record("\(live)")
+            return
+        }
+        var sibling = ShelfLook(name: "Elsewhere", style: [:], colors: [:])
+        let syncing = String(repeating: "a", count: 64) + ".png"
+        sibling.wallpaper = .drawn(
+            look: look,
+            map.merging([9: syncing]) {
+                own,
+                _ in own
+            }
+        )
+        try desk.core.lookLibrary.save(sibling)
+        #expect(desk.core.awaitsSync(try #require(sibling.wallpaper)))
+        let made = try await desk.core.copyLookWithCurrentWallpaper(
+            desk.glass
+        )
+        let copy = try #require(made.copy)
+        #expect(copy.wallpaper == live)
+        #expect(copy.wallpaper?.names.contains(syncing) == false)
     }
 }
