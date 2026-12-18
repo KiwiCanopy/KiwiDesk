@@ -74,7 +74,10 @@ Contents — one line per `##` section; a new section adds its line:
   stacks rather than clearing them (#3601), through
   the event fold's rebase in `KiwiCore.handle` (`layoutUndoFold`
   ahead of `state.apply`, `rebaseLayoutUndo` after the handler's
-  last write; `LayoutUndoRebaseTests`). A new door that changes
+  last write; `LayoutUndoRebaseTests`). A native tab's rekey
+  renames the window in every step and an open act's before
+  through `rekeyLayoutHistory` in the rekey handler (#3996,
+  `LayoutUndoRekeyTests`). A new door that changes
   membership outside an act and should keep history goes through
   that rebase, and a new spawn branch that should rebase sets
   `AppliedEffects.spawnPlaced`; a return by rank that should

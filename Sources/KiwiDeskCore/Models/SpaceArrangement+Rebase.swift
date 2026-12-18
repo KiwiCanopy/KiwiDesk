@@ -59,6 +59,21 @@ extension SpaceArrangement {
             .carrying(window, from: live)
     }
 
+    /// This arrangement with `old` renamed `new` (#3996), a native
+    /// tab's rekey, through `Space.rekey` and the BSP splits' own
+    /// rekey. Unchanged where `new` is already a member, so such a
+    /// step still clears at the next undo.
+    func rekeyed(_ old: WindowID, to new: WindowID) -> SpaceArrangement {
+        guard windows.contains(old), !windows.contains(new) else {
+            return self
+        }
+        var space = scratch(focused: nil)
+        space.rekey(old, to: new)
+        var sizes = sessionSizes
+        sizes.ratios.bspSplits?.rekey(old, to: new)
+        return SpaceArrangement(space, sessionSizes: sizes)
+    }
+
     /// `window`'s per-window sizing as `live` holds it: a mirror of
     /// the window-keyed fields `SpaceArrangementParityTests` holds.
     private func carrying(
