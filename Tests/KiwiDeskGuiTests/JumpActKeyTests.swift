@@ -12,7 +12,8 @@ struct JumpActKeyTests {
     private func press(
         _ letter: String,
         _ code: UInt16,
-        _ flags: NSEvent.ModifierFlags = .command
+        _ flags: NSEvent.ModifierFlags = .command,
+        typed: String? = nil
     ) -> NSEvent {
         NSEvent.keyEvent(
             with: .keyDown,
@@ -21,7 +22,7 @@ struct JumpActKeyTests {
             timestamp: 0,
             windowNumber: 0,
             context: nil,
-            characters: letter,
+            characters: typed ?? letter,
             charactersIgnoringModifiers: letter,
             isARepeat: false,
             keyCode: code
@@ -70,24 +71,22 @@ struct JumpActKeyTests {
         #expect(panel.key(for: press("q", 12)) == .act(.quit))
     }
 
-    /// ⌥⇥ leaves ⌥ down, which types ∑ on the W key (#3951).
+    /// ⌥⇥ leaves ⌥ down, which types ∑ on the W key (#3951); the
+    /// ⌘-alone read is injected, so the host's layout plays no part.
     @Test("the opener's ⌥ still held does not change the letter")
     func optionFromTheOpener() {
         let panel = panel(.windows)
         panel.pickModifiers = { $0.subtracting(.option) }
-        let press = NSEvent.keyEvent(
-            with: .keyDown,
-            location: .zero,
-            modifierFlags: [.command, .option],
-            timestamp: 0,
-            windowNumber: 0,
-            context: nil,
-            characters: "∑",
-            charactersIgnoringModifiers: "w",
-            isARepeat: false,
-            keyCode: 13
-        )!
+        var asked = 0
+        panel.commandLetter = { _ in
+            asked += 1
+            return "w"
+        }
+        let press = press("w", 13, [.command, .option], typed: "∑")
         #expect(panel.key(for: press) == .act(.close))
+        #expect(asked == 1)
+        #expect(panel.key(for: self.press("w", 13)) == .act(.close))
+        #expect(asked == 1)
     }
 
     /// A French keyboard types A on the Q key and Q on the A key.

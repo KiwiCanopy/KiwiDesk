@@ -29,6 +29,11 @@ final class JumpPanel: NSPanel {
     var pickModifiers: (NSEvent.ModifierFlags) -> NSEvent.ModifierFlags = {
         $0
     }
+    /// The key's letter with ⌘ alone applied, read from the live
+    /// keyboard layout (`JumpKey.letter(of:commandOnly:)`).
+    var commandLetter: (NSEvent) -> String? = {
+        $0.characters(byApplyingModifiers: .command)
+    }
     /// The back key was pressed with these modifiers held.
     var onBackChord: (NSEvent.ModifierFlags) -> Void = { _ in }
     /// Whether the close has begun: a click then lands on nothing,
@@ -130,7 +135,10 @@ extension JumpPanel {
         // The opener's ⌘ still held counts, as in macOS's switcher;
         // another modifier still held from it does not (#3951).
         if let act = JumpKey.act(
-            letter: JumpKey.letter(of: event),
+            letter: JumpKey.letter(
+                of: event,
+                commandOnly: commandLetter
+            ),
             modifiers: pickModifiers(flags).union(
                 flags.intersection(.command)
             ),

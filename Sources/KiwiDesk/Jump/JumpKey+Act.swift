@@ -27,15 +27,20 @@ extension JumpKey {
     }
 
     /// The letter `event` names as a ⌘ chord: read with ⌘ down, so a
-    /// Cyrillic layout answers the Latin letter its menus show. A
-    /// modifier still held from the opener is left out, or ⌥⇥'s ⌥
-    /// turns ⌘W into ∑.
-    static func letter(of event: NSEvent) -> String? {
+    /// Cyrillic layout answers the Latin letter its menus show. With
+    /// ⌥, ⌃ or ⇧ also down it is read with ⌘ alone through
+    /// `commandOnly`, so the opener's still-held ⌥ cannot turn ⌘W
+    /// into ∑ (#3951).
+    static func letter(
+        of event: NSEvent,
+        commandOnly: (NSEvent) -> String? = {
+            $0.characters(byApplyingModifiers: .command)
+        }
+    ) -> String? {
         let extra = event.modifierFlags.intersection(
             [.option, .control, .shift]
         )
         guard !extra.isEmpty else { return event.characters?.lowercased() }
-        return event.characters(byApplyingModifiers: .command)?
-            .lowercased()
+        return commandOnly(event)?.lowercased()
     }
 }
