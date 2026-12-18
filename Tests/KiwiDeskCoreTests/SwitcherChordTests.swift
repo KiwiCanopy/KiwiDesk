@@ -204,8 +204,11 @@ struct SwitcherChordTests {
             )
             let before = rig.rows
             #expect(rig.core.switcherChord == nil, "\(chord)")
-            #expect(rig.core.moveSwitcher(to: .commandTab) == .unavailable)
-            #expect(rig.rows == before)
+            #expect(
+                rig.core.moveSwitcher(to: .commandTab) == .unavailable,
+                "\(chord)"
+            )
+            #expect(rig.rows == before, "\(chord)")
         }
     }
 
