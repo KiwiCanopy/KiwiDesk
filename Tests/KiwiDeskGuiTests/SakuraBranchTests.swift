@@ -56,4 +56,20 @@ struct SakuraBranchTests {
             }
         }
     }
+
+    /// No seeded petal falls near a side blossom on these screens, so
+    /// the rule is asked there directly: its petals reach past its
+    /// radius, and a petal on them lies on it.
+    @Test("a petal on a side blossom's reach lies on it")
+    func sideBlossomsReach() throws {
+        let branch = try Self.layout(Self.sizes[0])
+        let side = try #require(branch.sides.first)
+        let edge = side.radius * (SakuraBranch.sideReach + 1) / 2
+        let petal = CGPoint(x: side.centre.x + edge, y: side.centre.y)
+        #expect(branch.lies(petal, 0))
+        let far = side.radius * SakuraBranch.sideReach * 2
+        #expect(
+            !branch.lies(CGPoint(x: side.centre.x - far, y: side.centre.y), 0)
+        )
+    }
 }
