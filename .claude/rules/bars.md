@@ -41,12 +41,12 @@ paths:
   - "Sources/KiwiDeskCore/Layouts/AppBarStyle*.swift"
   - "Sources/KiwiDeskCore/Layouts/LayoutAppBar*.swift"
   # The bars' pure models live in Layouts/ (#4007).
-  - "Sources/KiwiDeskCore/Layouts/SpaceBarStrip.swift"
-  - "Sources/KiwiDeskCore/Layouts/BarLooks.swift"
-  - "Sources/KiwiDeskCore/Layouts/AppBarGeometry.swift"
-  - "Sources/KiwiDeskCore/Layouts/ScreenEdged.swift"
-  - "Sources/KiwiDeskCore/Layouts/ScreenVisibility.swift"
-  - "Sources/KiwiDeskCore/Layouts/BarStyleKeys.swift"
+  - "Sources/KiwiDeskCore/Layouts/SpaceBarStrip*.swift"
+  - "Sources/KiwiDeskCore/Layouts/BarLooks*.swift"
+  - "Sources/KiwiDeskCore/Layouts/AppBarGeometry*.swift"
+  - "Sources/KiwiDeskCore/Layouts/ScreenEdged*.swift"
+  - "Sources/KiwiDeskCore/Layouts/ScreenVisibility*.swift"
+  - "Sources/KiwiDeskCore/Layouts/BarStyleKeys*.swift"
   - "Sources/KiwiDeskCore/Commands/Reference/APIReference+Retired.swift"
   # The edge folds (reserve, hide) and the bars' visibility door
   # (#1524, #761).
