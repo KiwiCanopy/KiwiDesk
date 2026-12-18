@@ -13076,8 +13076,8 @@ the same for two monitors of one name and resolution, means nothing on
 another Mac, and would put monitor names into a shared look file.
 
 **A picture for a shipped look goes onto a copy** (#3925). A shipped
-look never changes, so Choose Wallpaper…, Use Current Wallpaper and a
-dropped file on its tile save a copy that carries the picture, under
+look never changes, so Copy with Wallpaper…, Copy with Current
+Wallpaper and a dropped file on its tile save a copy that carries the picture, under
 the next free name, and open its rename. A second picture makes a
 second copy: overwriting the first would lose a look the user may
 have kept. The copy and its picture are saved together, so a
@@ -13128,10 +13128,14 @@ the picture again after a change by hand. A drawing under about 0.4
 seconds shows nothing; past that the button dims and reads "Drawing
 Wallpaper…", and a second press meanwhile does nothing, with no beep.
 Closing while it draws wears nothing. The button sits below the key hint, so the hint
-stands still from card to card. Settings' Use Look's Own Wallpaper
-still saves a copy; whether it should match is for 6.4.0.
+stands still from card to card. Settings' Copy with Look's Own
+Wallpaper still saves a copy, a look of the user's own to change from
+there (owner, 2026-12-18). On a shipped tile its three wallpaper items
+say so, each named "Copy with …", while a saved look's tile keeps
+Choose Wallpaper… and Use Current Wallpaper, which change that look
+itself.
 
-**Use Look's Own Wallpaper draws the look's background as a
+**Copy with Look's Own Wallpaper draws the look's background as a
 wallpaper**, on a click alone, so wearing a shipped look still sets
 none (#3927). It is a fourth way a picture joins a look, beside the
 three above, and the one that keeps a picture per screen although no
@@ -24139,7 +24143,7 @@ windows said what a look was like.
   wallpaper, which is then its ground (#3478). A pattern is authored
   for its look, so KiwiDesk draws none behind a saved look, even one
   saved from a shipped look, nor behind a file drawn by `kiwidesk
-  preview`. A copy made with Use Look's Own Wallpaper shows the
+  preview`. A copy made with Copy with Look's Own Wallpaper shows the
   pattern as the wallpaper it carries (#3925). The Shared look prompt
   draws settings, so it takes the pattern of the shipped look they
   wear unchanged. Choosing a built-in pattern for any other saved look
@@ -24166,17 +24170,25 @@ opaque, since a picture cannot blur what lies behind it as the live
 shelf does.
 
 **Kiwi 11's slice stands at the bottom centre and is as tall on every
-screen** (owner, 2026-12-17): a wider one gains night sky at its sides,
-since a slice scaled to its width would climb behind the windows, and a
-portrait one takes its size from the width, so both sides stay on it
-(`RisingKiwiTests` ▸ `sliceFits`). Its light is one falloff from the
+screen** (owner, 2026-12-17; its radius 40% of the screen's height,
+up from 36% after testing, 2026-12-18): a wider one gains night sky at
+its sides, since a slice scaled to its width would climb behind the
+windows, and a portrait one takes its size from the width, so both
+sides stay on it (`RisingKiwiTests` ▸ `sliceFits`). Its light is one falloff from the
 rim to the corners, as any step in it reads as a ring
 (`RisingKiwiTests` ▸ `lightFalls`).
 
-**KiwiOS 09's slice is a smiling oval, flat in two pale blues** that
-swap on a slanted line (owner, 2026-12-18). Its ring of seeds is
+**KiwiOS 09's slice is a round, winking kiwi, flat in two pale
+blues** that swap on a slanted line (owner, 2026-12-18; round over
+the smaller oval after testing). Its ring of seeds is
 turned so that none meets the line (`WinkingKiwiTests` ▸
 `lineMeetsNoSeed`).
+
+**No Sakura petal starts on a blossom** (owner, 2026-12-18):
+one starting there reads as a leaf of it, so a petal whose foot would
+lie on one is left out, though its body may still cross a rim
+(`SakuraBranchTests` ▸ `petalsMissTheBlossoms`). The side blossoms
+carry no dark knot at their foot.
 
 **KiwiOS 09 is light, the others dark to middling.** #3494 kept a
 light shelf's ground dark so the light bar stands out. That still

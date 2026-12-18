@@ -11,6 +11,36 @@ paths:
 
 Canonical for this subsystem (AGENTS.md §5 indexes it).
 
+Contents — one line per `##` section; a new section adds its line:
+
+- Profiles own tiling, plus sparse behavior overrides
+- The seeded keymap has two bases, plus one key
+- A navigation action holds one chord per layer (#1797, #1807)
+- The starter setup is derived, and its tuning is profile-wide
+- A Desktop is keyed by its stamp, never by its number (#1147)
+- A Desktop binding is a per-count, per-scope LIST, judged at the gate
+  (#1436, #1609)
+- A binding names its profile by id (#2324 ruling 11)
+- The active Desktop is the MAIN display's (#888)
+- API shape
+- Whose arrangement is live (#1249)
+- A file a newer build wrote is never overwritten (#2325)
+- A corrupt file is overwritten after a copy (#2324 ruling 13)
+- A new file in the config directory answers the backup question
+- A screen is never left with zero spaces (#1175)
+- A Space is never left without a screen (#1994)
+- A hand move holds through a door that changes no screen (#3578)
+- A screen-count change settles before it chooses (#1612)
+- A switch holds what it does not name (#1507, #1790)
+- A Space made on the fly is temporary (#1790)
+- A change report reads one judgement (#1685)
+- Resolve before layout, and merge per-field first
+- A monitor set has one owner (#1530)
+- The two profile writes mean different things (#1179)
+- Applies force or don't, explicitly
+- A merge or split of screen areas reaches every area key (#3517)
+- Vocabulary
+
 ## Profiles own tiling, plus sparse behavior overrides
 
 A profile serializes **tiling state** — that belongs *inside*

@@ -27,7 +27,8 @@ extension LooksShelf {
                 let note = Self.narrate(
                     outcomes,
                     look: copy?.name ?? look.name,
-                    onCopy: true
+                    onCopy: true,
+                    onShippedTile: copy == nil
                 )
                 noteWallpaper(copy == nil ? note : nil, on: look.name)
                 if let copy { showCopy(copy, of: look, note: note) }

@@ -26,7 +26,7 @@ extension LookPatternPen {
 /// Lengths are shares of its radius, angles in radians.
 struct WinkingKiwi {
     /// The slice's size and its half-axes, read by everything in it.
-    static let shape = (size: 0.88, wide: 1.14, high: 0.93)
+    static let shape = (size: 1.0, wide: 1.0, high: 1.0)
     static let place = UnitPoint(x: 0.72, y: 0.65)
     static let tilt = -0.12
     /// The line's lean from upright.
@@ -145,8 +145,7 @@ struct WinkingKiwi {
 extension WinkingKiwi {
     /// Each seed's angle on the slice, its distance from the middle,
     /// its lean and its size. The ring is turned so that the lowest
-    /// seed stays whole at the bottom edge and none meets the line,
-    /// on this slice and on a round one.
+    /// seed stays whole at the bottom edge and none meets the line.
     private static let ring: [(Double, Double, Double, Double)] = [
         (0.193, 0.727, -0.000, 0.94), (0.576, 0.773, -0.056, 1.03),
         (0.964, 0.736, 0.037, 0.93), (1.332, 0.772, -0.050, 1.02),
