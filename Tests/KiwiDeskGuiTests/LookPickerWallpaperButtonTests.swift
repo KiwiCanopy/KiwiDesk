@@ -86,7 +86,9 @@ struct LookPickerWallpaperButtonTests {
         drawn.pick(into: &desk.core.tiler.settings)
         model = self.model(desk.core)
         #expect(model.selected?.look.name == "Pill")
-        #expect(line(model) == "Its wallpaper is on")
+        // After an await another suite may own the locale, so the
+        // state is read, not its English words.
+        #expect(model.selected?.ownWallpaper == .on)
         #expect(desk.core.userLooks.isEmpty)
         // The others still replace it, and ↩ closes on the worn card.
         let others = model.cards.filter {

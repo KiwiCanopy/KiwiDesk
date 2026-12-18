@@ -21,10 +21,8 @@ extension KiwiCore {
         return names
     }
 
-    /// Every library picture a look home names, the live one included,
-    /// and every one a screen shows now: a look's own drawing worn from
-    /// the picker is named by no saved look (#3977). Reads the files,
-    /// so it stays off the switch path.
+    /// Every library picture a look home names, the live one included.
+    /// Reads the files, so it stays off the switch path.
     func namedWallpapers() -> Set<String> {
         var names = Self.wallpaperNames(
             looks: (try? lookLibrary.libraryLooks()) ?? [],
@@ -33,15 +31,20 @@ extension KiwiCore {
         )
         names.formUnion(sharedLook?.wallpaper?.names ?? [])
         names.formUnion(tiler.settings.lookWallpaper?.names ?? [])
-        let desk = lookWallpaperSeams.desk
-        for display in state.workspaces.allDisplays {
-            if let shown = desk.current(display.id)
-                .flatMap(wallpaperCopies.libraryName)
-            {
-                names.insert(shown)
-            }
-        }
         return names
+    }
+
+    /// Every library picture a screen shows now. The sweep spares them,
+    /// since a look's own drawing worn from the picker is named by no
+    /// saved look (#3977); a Remove or a delete is the user's own act
+    /// and trashes past them.
+    func shownWallpapers() -> Set<String> {
+        let desk = lookWallpaperSeams.desk
+        return Set(
+            state.workspaces.allDisplays.compactMap {
+                desk.current($0.id).flatMap(wallpaperCopies.libraryName)
+            }
+        )
     }
 
     /// Trashes each of `candidates` no home names any more: after a
@@ -57,7 +60,7 @@ extension KiwiCore {
     /// picture synced in ahead of the `looks.json` naming it.
     func sweepWallpapers(grace: TimeInterval = 7 * 24 * 3600) {
         let library = wallpaperLibrary
-        let named = namedWallpapers()
+        let named = namedWallpapers().union(shownWallpapers())
         let now = wallClock()
         let stale = library.names().filter { name in
             guard !named.contains(name) else { return false }

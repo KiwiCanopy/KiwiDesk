@@ -1411,7 +1411,9 @@ folder's `wallpapers/` joins the one `namedWallpapers()` walk, or
 cleanup trashes a picture something still wears; nothing scans for
 a home left out, so that is review's. A picture worn with no saved
 look naming it — the look picker's own-wallpaper wear (#3977) — is
-kept by the screens the walk also reads, and by its grace from the
+kept by the screens the sweep also reads (`shownWallpapers()`,
+never the `namedWallpapers()` walk, which a Remove trashes past), and
+by its grace from the
 last press, which that door restarts because a hash-named file is
 never rewritten; a door that clears or replaces the live
 `lookWallpaper` leaves its old picture to the sweep and never
