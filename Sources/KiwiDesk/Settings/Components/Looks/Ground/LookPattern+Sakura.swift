@@ -23,8 +23,7 @@ extension LookPatternPen {
                 at: petal.spot.centre,
                 radius: petal.spot.radius,
                 turn: petal.spot.turn,
-                strength: petal.strength,
-                shape: petal.shape
+                strength: petal.strength
             )
         }
     }
@@ -185,14 +184,13 @@ extension LookPatternPen {
         at centre: CGPoint,
         radius: CGFloat,
         turn: Double,
-        strength: Double,
-        shape: SakuraPetal
+        strength: Double
     ) {
         var turned = context
         turned.translateBy(x: centre.x, y: centre.y)
-        turned.rotate(by: .degrees(turn + shape.turn))
+        turned.rotate(by: .degrees(turn))
         turned.fill(
-            shape.path(radius * 1.3 * shape.size),
+            Self.notched(radius * 1.3),
             with: .color(inks.bright(0.55).opacity(strength))
         )
     }

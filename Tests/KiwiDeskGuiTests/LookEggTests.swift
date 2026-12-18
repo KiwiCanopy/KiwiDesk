@@ -25,10 +25,10 @@ struct LookEggTests {
     /// the sky, so its box is the sky's top part.
     private static let boxes: [LookPattern: CGRect] = [
         .sakura: CGRect(x: 1377, y: 452, width: 33, height: 33),
-        .kiwiOS09: CGRect(x: 1219, y: 260, width: 91, height: 91),
+        .kiwiOS09: CGRect(x: 1500, y: 385, width: 110, height: 105),
         .tiler: CGRect(x: 928, y: 338, width: 145, height: 212),
         .glass: CGRect(x: 1428, y: 657, width: 224, height: 167),
-        .pill: CGRect(x: 24, y: 82, width: 414, height: 325),
+        .pill: CGRect(x: 920, y: 597, width: 348, height: 340),
         .kiwi11: CGRect(x: 0, y: 0, width: 1728, height: 470),
     ]
 
@@ -89,30 +89,72 @@ struct LookEggTests {
         arguments: [wide, tall]
     )
     func eggsHoldOnOtherShapes(on size: CGSize) throws {
-        let grow = Self.unit(size) / Self.unit(Self.screen)
         for pattern in LookPattern.allCases {
-            let box = try #require(Self.boxes[pattern], "\(pattern)")
-            let inks = try Self.inks(pattern, size)
-            let changed = Self.changed(
-                try Self.drawing(pattern, inks, eggs: true, on: size),
-                try Self.drawing(pattern, inks, eggs: false, on: size)
-            )
-            #expect(changed.count > 20, "\(pattern): \(changed.count)")
-            let xs = changed.map(\CGPoint.x)
-            let ys = changed.map(\CGPoint.y)
-            let (left, right) = (xs.min() ?? 0, xs.max() ?? 0)
-            let (top, bottom) = (ys.min() ?? 0, ys.max() ?? 0)
-            #expect(
-                right - left <= box.width * grow
-                    && bottom - top <= box.height * grow,
-                "\(pattern): \(right - left) x \(bottom - top)"
-            )
-            #expect(
-                left > 0 && top > 0 && right < size.width - 1
-                    && bottom < size.height - 1,
-                "\(pattern) cut at \(size): \(left)...\(right)"
+            try Self.expectWhole(pattern, on: size)
+        }
+    }
+
+    /// KiwiOS 09's cut seed and Pill's capsules stay whole on an
+    /// ultrawide screen too.
+    @Test("KiwiOS 09's and Pill's eggs are drawn on an ultrawide screen")
+    func eggsHoldOnUltrawide() throws {
+        for pattern in [LookPattern.kiwiOS09, .pill] {
+            try Self.expectWhole(
+                pattern,
+                on: CGSize(width: 3440, height: 1440)
             )
         }
+    }
+
+    /// KiwiOS 09's seed is cut in the colour of the band it stands
+    /// on: the pixel the cut changes most takes the ground just
+    /// beside the seed (owner, 2026-12-19).
+    @Test("KiwiOS 09's cut takes the band's colour")
+    func kiwiOSCutTakesTheBand() throws {
+        let inks = try Self.inks(.kiwiOS09, Self.screen)
+        let with = try Self.drawing(.kiwiOS09, inks, eggs: true)
+        let without = try Self.drawing(.kiwiOS09, inks, eggs: false)
+        let most = try #require(
+            Self.changed(with, without).max {
+                Self.apart(with, without, $0) < Self.apart(with, without, $1)
+            }
+        )
+        let cut = Self.colour(with, at: most)
+        let band = Self.colour(with, at: CGPoint(x: 1530, y: 400))
+        #expect(
+            abs(cut.red - band.red) <= 3 && abs(cut.blue - band.blue) <= 3,
+            "cut \(cut) beside \(band)"
+        )
+    }
+
+    /// The egg of `pattern` is drawn on a screen of `size`, wholly on
+    /// it, and within its mock box grown by the shape's `u`.
+    private static func expectWhole(
+        _ pattern: LookPattern,
+        on size: CGSize
+    ) throws {
+        let grow = unit(size) / unit(screen)
+        let box = try #require(boxes[pattern], "\(pattern)")
+        let inks = try inks(pattern, size)
+        let changed = changed(
+            try drawing(pattern, inks, eggs: true, on: size),
+            try drawing(pattern, inks, eggs: false, on: size)
+        )
+        #expect(changed.count > 20, "\(pattern): \(changed.count)")
+        let xs = changed.map(\CGPoint.x)
+        let ys = changed.map(\CGPoint.y)
+        let (left, right) = (xs.min() ?? 0, xs.max() ?? 0)
+        let (top, bottom) = (ys.min() ?? 0, ys.max() ?? 0)
+        #expect(
+            right - left <= box.width * grow
+                && bottom - top <= box.height * grow,
+            "\(pattern): \(right - left) x \(bottom - top)"
+        )
+        #expect(
+            left > 0 && top > 0 && right < size.width - 1
+                && bottom < size.height - 1,
+            "\(pattern) cut at \(size): \(left)...\(right)"
+        )
     }
 
     /// Tiler splits a quiet tile on every shape: never the one rimmed
@@ -179,6 +221,20 @@ struct LookEggTests {
             }
         }
         return most
+    }
+
+    /// How far the pixel at `point` differs, in levels of its most
+    /// changed channel.
+    private static func apart(
+        _ a: NSBitmapImageRep,
+        _ b: NSBitmapImageRep,
+        _ point: CGPoint
+    ) -> Int {
+        guard let x = a.bitmapData, let y = b.bitmapData else { return 0 }
+        let at =
+            Int(point.y) * a.bytesPerRow + Int(point.x) * a.bitsPerPixel / 8
+        return (0..<3).map { abs(Int(x[at + $0]) - Int(y[at + $0])) }.max()
+            ?? 0
     }
 
     private static func colour(

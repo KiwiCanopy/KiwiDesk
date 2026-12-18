@@ -164,9 +164,10 @@ extension WinkingKiwi {
     /// left out.
     var seeds: [Path] { Self.ring.compactMap { placed($0)?.path } }
 
+    /// A seed's outline and its frame: x along it toward its round end.
     private func placed(
         _ seed: (Double, Double, Double, Double)
-    ) -> (path: Path, at: CGPoint)? {
+    ) -> (path: Path, frame: CGAffineTransform, length: CGFloat)? {
         let (angle, away, lean, scale) = seed
         let (_, wide, high) = Self.shape
         let at = CGPoint(
@@ -179,45 +180,39 @@ extension WinkingKiwi {
         guard at.x < size.width + spare, at.y < size.height + spare
         else { return nil }
         let outward = atan2(at.y - centre.y, at.x - centre.x)
+        let frame = CGAffineTransform(translationX: at.x, y: at.y)
+            .rotated(by: outward + lean)
         let path = KiwiSeed.path(length, r * 0.039 * scale)
-            .applying(
-                CGAffineTransform(translationX: at.x, y: at.y)
-                    .rotated(by: outward + lean)
-            )
-        return (path, at)
+            .applying(frame)
+        return (path, frame, length)
     }
 
-    /// The seed at the top of the slice that holds the egg.
-    private static let eggSeed = 12
+    /// The seed beside the wink that holds the egg (owner,
+    /// 2026-12-19).
+    static let eggSeed = 14
 
-    /// The egg: that seed cut into the app icon's three panes, in the
-    /// ground the seed stands on, left of the line.
+    /// The egg: that seed cut into the app icon's three panes, a gap
+    /// along it through its middle and one from there to its side,
+    /// in the band it stands on.
     private func cutSeed() {
         guard let seed = placed(Self.ring[Self.eggSeed]) else { return }
-        let at = CGPoint(
-            x: seed.at.x + r * 0.0011,
-            y: seed.at.y + r * 0.0032
-        )
-        let line = r * 0.0052
+        let gap = r * 0.0043
+        let middle = seed.length * KiwiSeed.middle
+        let far = seed.length * 2
         var cuts = Path()
         cuts.addRect(
-            CGRect(
-                x: at.x - line / 2,
-                y: at.y - r * 0.069,
-                width: line,
-                height: r * 0.138
-            )
+            CGRect(x: -far, y: -gap / 2, width: far * 2, height: gap)
         )
         cuts.addRect(
-            CGRect(
-                x: at.x,
-                y: at.y - r * 0.0155,
-                width: r * 0.044,
-                height: line
-            )
+            CGRect(x: middle - gap / 2, y: 0, width: gap, height: far)
         )
+        let anchor = CGPoint.zero.applying(seed.frame)
+        let band = rightOfLine.contains(anchor) ? blue : pale
+        // A hair past the outline, so no seed ink rims the gaps.
+        let hair = StrokeStyle(lineWidth: r * 0.0034)
+        let clip = seed.path.union(seed.path.strokedPath(hair))
         var cut = context
-        cut.clip(to: seed.path)
-        cut.fill(cuts, with: .color(pale))
+        cut.clip(to: clip)
+        cut.fill(cuts.applying(seed.frame), with: .color(band))
     }
 }
