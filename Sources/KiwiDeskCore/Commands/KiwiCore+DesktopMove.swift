@@ -84,7 +84,7 @@ extension KiwiCore {
                         landingOn: landing
                     )
                 else {
-                    return .fail("a sticky window keeps its Space")
+                    return .fail(Self.stickyKeepsSpace)
                 }
                 explicit = space
             }
