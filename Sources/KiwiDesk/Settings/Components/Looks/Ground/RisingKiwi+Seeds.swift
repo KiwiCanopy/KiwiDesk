@@ -86,6 +86,10 @@ extension RisingKiwi {
 
 /// A kiwi seed lying along x, its tip toward the core.
 enum KiwiSeed {
+    /// The share of its length from a seed's anchor to its centroid,
+    /// toward its round end.
+    static let middle: CGFloat = 0.0596
+
     static func path(_ length: CGFloat, _ width: CGFloat) -> Path {
         func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
             CGPoint(x: length * x, y: width * y)
