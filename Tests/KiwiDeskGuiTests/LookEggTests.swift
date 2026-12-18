@@ -8,15 +8,17 @@ import Testing
 /// The app icon's window hidden in each shipped look's picture
 /// (owner, 2026-12-18): drawn with and without its egg, a picture
 /// differs where the mock put the egg and nowhere else. On the main
-/// actor it draws fourteen pictures at a laptop's size and twelve at
-/// a wide desktop screen's.
+/// actor it draws fourteen pictures at a laptop's size and twelve
+/// each at a wide desktop screen's and a portrait screen's.
 @Suite("Look eggs")
 @MainActor
 struct LookEggTests {
     /// The screen the mocks were drawn on, in points.
-    private static let screen = CGSize(width: 1728, height: 1117)
-    /// A screen of another shape, 16:9 where the mocks' is 16:10.
-    private static let wide = CGSize(width: 2560, height: 1440)
+    nonisolated private static let screen = CGSize(width: 1728, height: 1117)
+    /// Screens of other shapes: 16:9 where the mocks' is 16:10, and
+    /// a portrait one.
+    nonisolated private static let wide = CGSize(width: 2560, height: 1440)
+    nonisolated private static let tall = CGSize(width: 1117, height: 1728)
 
     /// Where each egg stands on that screen, read off the owner's
     /// mocks, with a few points to spare. Kiwi 11's stars reach across
@@ -46,15 +48,27 @@ struct LookEggTests {
 
     /// The window Kiwi 11's stars trace stands at the top right, each
     /// corner and split star a bright point within 3 points of where
-    /// the owner's mock put it.
-    @Test("Kiwi 11's stars trace the window at the top right")
-    func starsTraceTheWindow() throws {
-        let inks = try Self.inks(.kiwi11, Self.screen)
-        let with = try Self.drawing(.kiwi11, inks, eggs: true)
-        let without = try Self.drawing(.kiwi11, inks, eggs: false)
+    /// the owner's mock put it, scaled with the picture and, on a
+    /// screen too narrow for it, moved left as one.
+    @Test(
+        "Kiwi 11's stars trace the window at the top right",
+        arguments: [screen, wide, tall]
+    )
+    func starsTraceTheWindow(on size: CGSize) throws {
+        let inks = try Self.inks(.kiwi11, size)
+        let with = try Self.drawing(.kiwi11, inks, eggs: true, on: size)
+        let without = try Self.drawing(.kiwi11, inks, eggs: false, on: size)
+        let unit = RisingKiwi.radius(in: size) / RisingKiwi.radius
+        let grow = unit / Self.screen.height
+        let shift = RisingKiwi.windowShift(width: size.width, unit: unit)
         for star in Self.windowStars {
-            let lift = Self.brightest(with, without, near: star)
-            #expect(lift > 30, "\(star): \(lift)")
+            let place = CGPoint(
+                x: size.width / 2 + (star.x - Self.screen.width / 2) * grow
+                    + shift,
+                y: star.y * grow
+            )
+            let lift = Self.brightest(with, without, near: place)
+            #expect(lift > 30, "\(size) \(star): \(lift)")
         }
     }
 
@@ -67,28 +81,74 @@ struct LookEggTests {
         CGPoint(x: 1446.6, y: 255.2), CGPoint(x: 1525.3, y: 255.6),
     ]
 
-    /// On a screen of another shape every egg is still drawn, and its
-    /// changes stay within its mock box grown by the shape's `u`.
-    @Test("each look's egg is drawn on a 16:9 screen too")
-    func eggsHoldOnAWideScreen() throws {
-        let grow = Self.unit(Self.wide) / Self.unit(Self.screen)
+    /// On a screen of another shape every egg is still drawn, wholly
+    /// on the screen, and its changes stay within its mock box grown
+    /// by the shape's `u`.
+    @Test(
+        "each look's egg is drawn on screens of other shapes too",
+        arguments: [wide, tall]
+    )
+    func eggsHoldOnOtherShapes(on size: CGSize) throws {
+        let grow = Self.unit(size) / Self.unit(Self.screen)
         for pattern in LookPattern.allCases {
             let box = try #require(Self.boxes[pattern], "\(pattern)")
-            let inks = try Self.inks(pattern, Self.wide)
+            let inks = try Self.inks(pattern, size)
             let changed = Self.changed(
-                try Self.drawing(pattern, inks, eggs: true, on: Self.wide),
-                try Self.drawing(pattern, inks, eggs: false, on: Self.wide)
+                try Self.drawing(pattern, inks, eggs: true, on: size),
+                try Self.drawing(pattern, inks, eggs: false, on: size)
             )
             #expect(changed.count > 20, "\(pattern): \(changed.count)")
             let xs = changed.map(\CGPoint.x)
             let ys = changed.map(\CGPoint.y)
-            let width = (xs.max() ?? 0) - (xs.min() ?? 0)
-            let height = (ys.max() ?? 0) - (ys.min() ?? 0)
+            let (left, right) = (xs.min() ?? 0, xs.max() ?? 0)
+            let (top, bottom) = (ys.min() ?? 0, ys.max() ?? 0)
             #expect(
-                width <= box.width * grow && height <= box.height * grow,
-                "\(pattern): \(width) x \(height)"
+                right - left <= box.width * grow
+                    && bottom - top <= box.height * grow,
+                "\(pattern): \(right - left) x \(bottom - top)"
+            )
+            #expect(
+                left > 0 && top > 0 && right < size.width - 1
+                    && bottom < size.height - 1,
+                "\(pattern) cut at \(size): \(left)...\(right)"
             )
         }
+    }
+
+    /// Tiler splits a quiet tile on every shape: never the one rimmed
+    /// in the second accent, whose rim is warmer than it is blue.
+    @Test(
+        "Tiler's egg never splits an accent tile",
+        arguments: [screen, wide, tall]
+    )
+    func tilerSplitsAQuietTile(on size: CGSize) throws {
+        let inks = try Self.inks(.tiler, size)
+        let with = try Self.drawing(.tiler, inks, eggs: true, on: size)
+        let without = try Self.drawing(.tiler, inks, eggs: false, on: size)
+        let changed = Self.changed(with, without)
+        let right = try #require(changed.map(\CGPoint.x).max())
+        let ys = changed.map(\CGPoint.y)
+        let middle = ((ys.min() ?? 0) + (ys.max() ?? 0)) / 2
+        // The rim beside the split's right end, a point past it.
+        let rim = Self.colour(with, at: CGPoint(x: right + 1, y: middle))
+        #expect(rim.blue >= rim.red, "\(size): \(rim)")
+    }
+
+    /// The chooser passes over a tile that is not quiet, however well
+    /// it sits, and over one shaped past 1:3.
+    @Test("Tiler's chooser skips loud and sliver tiles")
+    func tilerChooserSkips() {
+        let screen = CGRect(x: 0, y: 0, width: 1000, height: 800)
+        let spot = CGPoint(x: 580, y: 320)
+        let fit = CGRect(x: 520, y: 230, width: 120, height: 178)
+        let away = CGRect(x: 100, y: 100, width: 120, height: 178)
+        let sliver = CGRect(x: 560, y: 100, width: 40, height: 600)
+        let pick = { (tiles: [(rect: CGRect, quiet: Bool)]) in
+            LookPatternPen.eggTile(tiles, near: spot, on: screen, u: 8)
+        }
+        #expect(pick([(fit, true), (away, true)]) == 0)
+        #expect(pick([(fit, false), (away, true)]) == 1)
+        #expect(pick([(sliver, true), (away, true)]) == 1)
     }
 
     private static func unit(_ size: CGSize) -> CGFloat {
@@ -119,6 +179,17 @@ struct LookEggTests {
             }
         }
         return most
+    }
+
+    private static func colour(
+        _ image: NSBitmapImageRep,
+        at point: CGPoint
+    ) -> (red: Int, blue: Int) {
+        guard let data = image.bitmapData else { return (0, 0) }
+        let at =
+            Int(point.y) * image.bytesPerRow
+            + Int(point.x) * image.bitsPerPixel / 8
+        return (Int(data[at]), Int(data[at + 2]))
     }
 
     private static func inks(

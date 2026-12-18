@@ -13,12 +13,22 @@ extension LookPatternPen {
             dice: &dice,
             into: &tiles
         )
-        if eggs, let tile = eggTile(tiles) {
-            windowSplit(tile.rect, in: tile.rim)
+        let choice = Self.eggTile(
+            tiles.map { ($0.rect, $0.quiet) },
+            near: at(0.58, 0.40),
+            on: CGRect(x: 0, y: 0, width: w, height: h),
+            u: u
+        )
+        if eggs, let index = choice {
+            windowSplit(tiles[index].rect, in: tiles[index].rim)
         }
     }
 
-    private typealias Tile = (rect: CGRect, rim: GraphicsContext.Shading)
+    /// A drawn tile, its rim, and whether it is neither lit bright nor
+    /// rimmed in the second accent.
+    private typealias Tile = (
+        rect: CGRect, rim: GraphicsContext.Shading, quiet: Bool
+    )
 
     private func split(
         _ rect: CGRect,
@@ -30,7 +40,8 @@ extension LookPatternPen {
         let whole = long < u * 38 || (depth > 2 && dice.roll(0...1) < 0.22)
         guard !whole else {
             let pane = rect.insetBy(dx: u * 1.1, dy: u * 1.1)
-            tiles.append((pane, self.pane(pane, dice: &dice)))
+            let (rim, quiet) = self.pane(pane, dice: &dice)
+            tiles.append((pane, rim, quiet))
             return
         }
         let part = dice.roll(0...1) < 0.5 ? 0.5 : 0.62
@@ -47,11 +58,11 @@ extension LookPatternPen {
         )
     }
 
-    /// Draws one tile and hands back its rim.
+    /// Draws one tile and hands back its rim and whether it is quiet.
     private func pane(
         _ rect: CGRect,
         dice: inout LookPatternDice
-    ) -> GraphicsContext.Shading {
+    ) -> (GraphicsContext.Shading, Bool) {
         let reach = hypot(rect.midX / w, rect.midY / h)
         let light = max(0.15, 1 - reach * 0.75)
         let lit = dice.roll(0...1)
@@ -78,31 +89,34 @@ extension LookPatternPen {
             endPoint: CGPoint(x: rect.maxX, y: rect.maxY)
         )
         context.stroke(path, with: rim, lineWidth: line)
-        return rim
+        return (rim, !hot && share < 0.6)
     }
 
-    /// The tile the egg splits (owner, 2026-12-18): one wholly on the
-    /// screen, at least `8 u` on each side and no longer than three
-    /// times its width, scored by its distance from `at(0.58, 0.40)`
-    /// and how far its shape is from the mock's 0.674:1 tile; the
-    /// first of equal scores wins. On the mocks' screen it is the
-    /// tile under that point.
-    private func eggTile(_ tiles: [Tile]) -> Tile? {
-        let spot = at(0.58, 0.40)
-        let screen = CGRect(x: 0, y: 0, width: w, height: h)
-        var best: (score: CGFloat, tile: Tile)?
-        for tile in tiles {
+    /// The tile the egg splits (owner, 2026-12-18): a quiet one wholly
+    /// on `screen`, at least `8 u` on each side and no longer than
+    /// three times its width, scored by its distance from `spot` and
+    /// how far its shape is from the mock's 0.674:1 tile; the first of
+    /// equal scores wins. On the mocks' screen it is the tile under
+    /// `at(0.58, 0.40)`.
+    static func eggTile(
+        _ tiles: [(rect: CGRect, quiet: Bool)],
+        near spot: CGPoint,
+        on screen: CGRect,
+        u: CGFloat
+    ) -> Int? {
+        var best: (score: CGFloat, index: Int)?
+        for (index, tile) in tiles.enumerated() {
             let rect = tile.rect
             let shape = rect.width / rect.height
-            guard screen.contains(rect),
+            guard tile.quiet, screen.contains(rect),
                 min(rect.width, rect.height) >= u * 8,
                 (1.0 / 3...3).contains(shape)
             else { continue }
             let away = hypot(rect.midX - spot.x, rect.midY - spot.y) / u
             let score = away / 10 + abs(log(shape / 0.674))
-            if score < best?.score ?? .infinity { best = (score, tile) }
+            if score < best?.score ?? .infinity { best = (score, index) }
         }
-        return best?.tile
+        return best?.index
     }
 
     /// The egg: a tile split as the app icon's window is, in a thin

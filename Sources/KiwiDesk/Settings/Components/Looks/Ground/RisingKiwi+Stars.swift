@@ -6,8 +6,9 @@ extension RisingKiwi {
     /// Each star's place, x from the screen's middle and y from its
     /// top, in hundredths of `unit`; its size in pixels of the
     /// drawing it was placed on, `mockHeight` tall; its core's
-    /// opacity. Placed on a landscape screen: on a portrait one the
-    /// window falls past the right edge.
+    /// opacity. The first 23 are the sky's; the rest, the window and
+    /// the stars around it, move left as one where a narrow screen
+    /// would cut them.
     private static let starField: [(CGFloat, CGFloat, CGFloat, Double)] = [
         (-43.81, 14.49, 6, 0.741), (-66.39, 22.05, 3, 0.730),
         (-8.52, 34.92, 4, 0.737), (2.56, 28.05, 4, 0.838),
@@ -44,12 +45,26 @@ extension RisingKiwi {
     /// The height, in pixels, of the drawing the stars were placed on.
     private static let mockHeight: CGFloat = 2234
 
+    /// How many of `starField`'s stars are the sky's own.
+    private static let skyStars = 23
+
+    /// How far left the window's stars move on a screen `width` wide
+    /// at `unit`, so the rightmost sits `0.03 unit` inside its edge;
+    /// zero where they already fit, as on the mocks' screen.
+    static func windowShift(width: CGFloat, unit: CGFloat) -> CGFloat {
+        let right = starField[skyStars...].map { $0.0 }.max() ?? 0
+        return min(0, width / 2 - unit * (0.03 + right / 100))
+    }
+
     func stars() {
         let pixel = unit / Self.mockHeight
-        for (x, y, size, core) in Self.starField {
+        let shift = Self.windowShift(width: self.size.width, unit: unit)
+        for (index, (x, y, size, core)) in Self.starField.enumerated() {
+            let moves = index >= Self.skyStars
             star(
                 at: CGPoint(
-                    x: self.size.width / 2 + x * unit / 100,
+                    x: self.size.width / 2 + x * unit / 100
+                        + (moves ? shift : 0),
                     y: y * unit / 100
                 ),
                 size: size * pixel,

@@ -28,11 +28,14 @@ extension LookPatternPen {
             let capsule = capsules[index.0]
             let column = CGFloat(index.1 % across) - CGFloat(across / 2)
             let row = CGFloat(index.1 / across)
-            var slanted = context
-            slanted.translateBy(
+            let holds = index.0 == Self.eggCapsule && column == 0 && row == 0
+            var centre = CGPoint(
                 x: w / 2 + wide * (capsule.x + column),
                 y: tall * (capsule.y + row)
             )
+            if holds { centre = onScreen(centre) }
+            var slanted = context
+            slanted.translateBy(x: centre.x, y: centre.y)
             slanted.rotate(by: .degrees(-32))
             floating(
                 CGRect(
@@ -44,9 +47,7 @@ extension LookPatternPen {
                 strength: capsule.s,
                 in: slanted
             )
-            if eggs, index.0 == Self.eggCapsule, column == 0, row == 0 {
-                windowPanes(in: slanted)
-            }
+            if eggs, holds { windowPanes(in: slanted) }
         }
     }
 
@@ -55,18 +56,44 @@ extension LookPatternPen {
     /// The focus colour the panes' ink was mixed for.
     private static let pillMixedFor = "#64D2FF"
 
+    /// The panes' line ends in the capsule's own frame, in `u`.
+    private static let paneEnds: [(CGPoint, CGPoint)] = [
+        (CGPoint(x: 4.86, y: -9.29), CGPoint(x: 4.86, y: 12.55)),
+        (CGPoint(x: 20.98, y: -9.29), CGPoint(x: 20.98, y: 12.55)),
+        (CGPoint(x: 20.98, y: 1.63), CGPoint(x: 40.85, y: 1.63)),
+    ]
+
+    /// The egg capsule's centre, moved the least that keeps every
+    /// pane line at least `u` inside the screen; where the mocks put
+    /// it, it is not moved.
+    private func onScreen(_ centre: CGPoint) -> CGPoint {
+        let turn = CGAffineTransform(rotationAngle: -32 * .pi / 180)
+        let ends = Self.paneEnds.flatMap { [$0.0, $0.1] }.map {
+            CGPoint(x: $0.x * u, y: $0.y * u).applying(turn)
+        }
+        let xs = ends.map { centre.x + $0.x }
+        let ys = ends.map { centre.y + $0.y }
+        func nudge(_ values: [CGFloat], _ length: CGFloat) -> CGFloat {
+            let low = max(0, u - (values.min() ?? 0))
+            let high = min(0, length - u - (values.max() ?? 0))
+            return low + high
+        }
+        return CGPoint(
+            x: centre.x + nudge(xs, w),
+            y: centre.y + nudge(ys, h)
+        )
+    }
+
     /// The egg: thin lines in the capsule's head draw the app icon's
     /// three panes, in the capsule's own turned frame.
     private func windowPanes(in slanted: GraphicsContext) {
         let ink = LookAccentTurn(from: Self.pillMixedFor, to: inks.accent)
             .color(200, 232, 248, 0.5)
         var panes = Path()
-        for x: CGFloat in [4.86, 20.98] {
-            panes.move(to: CGPoint(x: x * u, y: -9.29 * u))
-            panes.addLine(to: CGPoint(x: x * u, y: 12.55 * u))
+        for (start, end) in Self.paneEnds {
+            panes.move(to: CGPoint(x: start.x * u, y: start.y * u))
+            panes.addLine(to: CGPoint(x: end.x * u, y: end.y * u))
         }
-        panes.move(to: CGPoint(x: 20.98 * u, y: 1.63 * u))
-        panes.addLine(to: CGPoint(x: 40.85 * u, y: 1.63 * u))
         slanted.stroke(panes, with: .color(ink), lineWidth: u * 0.157)
     }
 
