@@ -223,10 +223,12 @@ final class DesktopMemory {
     /// to true by `makeTestCore`.
     var liveSpaceIsUser: (String) -> Bool = NativeSpaces.liveSpaceIsUser
 
-    /// The whole user-Desktop verdict per display, asked ahead of
-    /// every other read; nil in production. A test pins it per core,
-    /// where the process-wide override races other suites (#4055).
-    var userSpaceVerdict: (@MainActor (DisplayID) -> Bool)?
+    #if DEBUG
+        /// The whole user-Desktop verdict per display, asked ahead of
+        /// every other read. A test pins it per core, where the
+        /// process-wide override leaks between suites (#4055).
+        var userSpaceVerdict: (@MainActor (DisplayID) -> Bool)?
+    #endif
 
     /// A display's SkyLight UUID — Core's one read of the live
     /// CoreGraphics lookup, which `makeTestCore` memoizes per

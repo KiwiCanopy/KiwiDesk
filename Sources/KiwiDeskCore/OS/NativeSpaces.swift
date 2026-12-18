@@ -254,6 +254,8 @@ public enum NativeSpaces {
         public static nonisolated(unsafe) var currentSpaceOverride:
             ((String) -> SkyLight.SpaceID?)?
         /// The whole verdict per fixture display, filed and live.
+        /// Process-wide, so it leaks between suites: a new test pins
+        /// `desktopMemory.userSpaceVerdict` instead (#4055, #4056).
         public static nonisolated(unsafe) var currentSpaceIsUserOverride:
             ((DisplayID) -> Bool)?
         public static nonisolated(unsafe) var spacesOverride: [NativeSpace]?

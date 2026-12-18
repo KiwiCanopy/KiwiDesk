@@ -199,7 +199,6 @@ struct LookWallpaperNumberTests {
         let desk = try Desk()
         try desk.save("Work", "A", "B", "C")
         desk.connect(["B"])
-        desk.core.desktopMemory.readDisplayUUID = { _ in "S" }
         // Per core: the process-wide override races (#4055).
         desk.core.desktopMemory.userSpaceVerdict = { _ in false }
         let read = await desk.core.readCurrentWallpaper(
