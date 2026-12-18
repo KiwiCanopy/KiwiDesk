@@ -26394,7 +26394,8 @@ and holds only a gone screen's Spaces as before.
 **It ends by going home, by emptying, or by resetting every
 setting.** It retires the moment nothing is left in it; a window
 on another Desktop or of a hidden app still counts, since it comes
-back to that Space. A Load does not end it: trying an arrangement
+back to that Space. A hidden app that quits takes its window with
+it, as a close does (#3988): nothing will come back. A Load does not end it: trying an arrangement
 is the case the hold exists for, and forgetting holds there would
 re-open the merge the rule above closes. A Load's prune still
 drops the empty Spaces. `delete_space` forwards a held Space's
@@ -26619,7 +26620,7 @@ Space, so a Space just made from the bar — empty from birth —
 stays until something has been in it. It waits while any screen
 shows the Space, so nothing vanishes under the pointer. And
 "empty" is the one `spaceHoldsNothing`, so a hidden app's window
-or one on another Desktop keeps it. A screen's last Space is never
+or one on another Desktop keeps it, until that app quits (#3988). A screen's last Space is never
 deleted, since the empty-display heal would mint it straight back.
 
 **Adding a Space to the profile is a write, not a draft edit.**

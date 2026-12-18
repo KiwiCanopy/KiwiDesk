@@ -1206,7 +1206,15 @@ Contents — one line per `##` section; a new section adds its line:
   a re-key (`WindowRekeyParityTests`' fixture populates it, so the
   reflection scan discovers the container; `AwayLedgerTests` ▸
   `rekeyFollows` holds the move). A prune retires all three
-  records through the one `StateCoordinator.forgetAway`.
+  records through the one `StateCoordinator.forgetGoneForGood`.
+  **A gone-for-good ender reaches a HIDDEN window too (#3988).**
+  A hidden window is in neither `windows` nor `awayWindows`, so
+  the hide records its app's pid in `hiddenDepartures`, and the
+  app's exit ends each such window through `forgetGoneForGood` in
+  the `.appTerminated` fold and retires its debts through
+  `retireAwayDebts(of:)` in `prepareAppExit`
+  (`HiddenThenQuitTests`); a new ender keyed by pid asks
+  `hiddenWindows(of:)` beside the ledger.
   **A reader that takes a census absence as gone first asks
   whether the window is hosted on one of the census's
   `fullScreen` Spaces** (#2930): the census lists user Desktops
@@ -3438,7 +3446,7 @@ Contents — one line per `##` section; a new section adds its line:
   File it into `rememberedFloating` / `rememberedSticky` only from
   `fileIntent(of:)`, reached through the two `endWindowRecords`
   doors, which every gone-for-good ender takes: the `.closed`
-  verdict, `forgetAway` and the app's exit (▸ `closeFiles`,
+  verdict, `forgetGoneForGood` and the app's exit (▸ `closeFiles`,
   `awayCloseFiles`, `exitFiles`). Those doors file, so never call
   one as a cleanup. Of namesakes the last to LEAVE wins the sticky
   scope, never the last to end, since an app's exit closes its live

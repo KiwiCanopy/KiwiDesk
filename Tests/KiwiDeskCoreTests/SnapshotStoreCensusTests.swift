@@ -104,7 +104,7 @@ struct SnapshotStoreCensusTests {
         )
         core.state.departedSlots[WindowID(9)] = .init(rank: 0)
         core.state.closedDepartures.insert(WindowID(9))
-        core.state.hiddenDepartures.insert(WindowID(9))
+        core.state.hiddenDepartures[WindowID(9)] = 1
         core.plateFit.eventFits.insert(shown)
         core.plateFit.satAtFit.insert(shown)
         core.plateFit.opens[WindowID(1)] = .init(

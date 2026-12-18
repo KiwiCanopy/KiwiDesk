@@ -54,7 +54,7 @@ struct HandedBreakEnderTests {
         state.workspaces.withSpace(home) { $0.trackBreaks = [a, b] }
         depart(&state, [b])
         #expect(state.workspaces[home]?.handedBreaks == [c])
-        state.forgetAway(b)
+        state.forgetGoneForGood(b)
         #expect(state.workspaces[home]?.handedBreaks == [])
         #expect(state.workspaces[home]?.trackBreaks == [a, c])
         depart(&state, [c])
@@ -75,7 +75,7 @@ struct HandedBreakEnderTests {
         depart(&state, [b, a, c, d])
         #expect(state.departedSlots[a]?.handedTo == nil)
         #expect(state.departedSlots[c]?.trackBreak == .handed)
-        state.forgetAway(a)
+        state.forgetGoneForGood(a)
         #expect(state.departedSlots[c]?.trackBreak == .handed)
         for id in [b, c, d] {
             state.apply(.windowCreated(makeWindow(id)))
@@ -91,7 +91,7 @@ struct HandedBreakEnderTests {
         var state = makeTrackRow()
         state.workspaces.withSpace(home) { $0.trackBreaks = [a] }
         depart(&state, [a, b, c])
-        state.forgetAway(a)
+        state.forgetGoneForGood(a)
         #expect(state.departedSlots[b]?.trackBreak == .head)
         #expect(state.departedSlots[c]?.trackBreak == .member)
         state.apply(.windowCreated(makeWindow(c)))
@@ -134,7 +134,7 @@ struct HandedBreakEnderTests {
             state.apply(.appTerminated(pid: pid_t(a.raw)))
             #expect(state.departedSlots[a] == nil)
         case .close:
-            state.forgetAway(a)
+            state.forgetGoneForGood(a)
         }
         #expect(state.workspaces[home]?.handedBreaks == [])
         #expect(state.workspaces[home]?.trackBreaks == [b])

@@ -242,7 +242,7 @@ struct HeldSpaceRestartRecordTests {
         var state = StateCoordinator()
         let id = WindowID(77)
         state.unjudgedFilings.insert(id)
-        state.forgetAway(id)
+        state.forgetGoneForGood(id)
         #expect(!state.unjudgedFilings.contains(id))
         state.unjudgedFilings.insert(id)
         state.apply(

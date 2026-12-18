@@ -112,7 +112,7 @@ struct FloatFrameMemoryTests {
     func awayRetirementDrops() {
         let core = setup { _, _ in }
         floatMoveAndTile(core, to: placed)
-        core.state.forgetAway(float)
+        core.state.forgetGoneForGood(float)
         #expect(core.state.floatFrames[float] == nil)
     }
 

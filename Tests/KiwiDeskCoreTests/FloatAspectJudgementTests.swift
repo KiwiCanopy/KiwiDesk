@@ -279,7 +279,7 @@ struct FloatAspectJudgementTests {
     func awayRetires() {
         var state = StateCoordinator()
         state.floatAspects[id] = .init(pid: 7, ratio: 1.5)
-        state.forgetAway(id)
+        state.forgetGoneForGood(id)
         #expect(state.floatAspects[id] == nil)
     }
 }

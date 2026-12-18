@@ -157,7 +157,7 @@ struct RestoredFrameDebtTests {
     func resetsDropIt() {
         var state = StateCoordinator(defaultSpace: "1")
         state.restoredFrames[Self.late] = .init(frame: Self.owed)
-        state.forgetAway(Self.late)
+        state.forgetGoneForGood(Self.late)
         #expect(state.restoredFrames[Self.late] == nil)
         state.restoredFrames[Self.late] = .init(frame: Self.owed)
         state.forgetRememberedSpaces()
