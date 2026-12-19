@@ -107,6 +107,8 @@ struct LaunchFollowTests {
         #expect(core.state.workspaces.activeSpace == Self.ruled)
         #expect(core.state.workspaces[Self.ruled]?.focused == WindowID(9))
         #expect(core.focusedWindowID == WindowID(9))
+        // Its app had it focused already, so no report comes (#3971).
+        #expect(core.state.focusRecencyRank(of: WindowID(9)) > 0)
         // The switch's settle is armed — `followSwitch`, not a
         // bare hand-off with no native switch behind it.
         #expect(core.deferred.task(for: .spaceSettle) != nil)

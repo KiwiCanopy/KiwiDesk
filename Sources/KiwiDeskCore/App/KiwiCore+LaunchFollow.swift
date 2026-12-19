@@ -91,7 +91,7 @@ extension KiwiCore {
                     "launch follow: w\(placed.window.raw) arrived "
                         + "before its app's activation — following now"
                 )
-                followSwitch(to: placed.space, focusing: placed.window)
+                followLaunch(to: placed.space, focusing: placed.window)
             }
             return
         }
@@ -246,7 +246,7 @@ extension KiwiCore {
             "launch follow: w\(id.raw) created after its arrival "
                 + "— following now"
         )
-        followSwitch(to: spawn.space, focusing: id)
+        followLaunch(to: spawn.space, focusing: id)
     }
 
     /// The switch itself, IN PLACE of the arrival's event retile,
@@ -270,8 +270,20 @@ extension KiwiCore {
             "launch follow: w\(window.raw) opened into its app "
                 + "rule's space \(space.raw)"
         )
-        followSwitch(to: space, focusing: window, arriving: true)
+        followLaunch(to: space, focusing: window, arriving: true)
         return true
+    }
+
+    /// The one switch every launch follow takes. It counts the window
+    /// as used (#3971): its app had it focused already, so the raise
+    /// may never be reported.
+    private func followLaunch(
+        to space: SpaceID,
+        focusing followed: WindowID,
+        arriving: Bool = false
+    ) {
+        followSwitch(to: space, focusing: followed, arriving: arriving)
+        state.stampFocusRecency(followed)
     }
 
     /// The lesser of the seconds since the last left click and

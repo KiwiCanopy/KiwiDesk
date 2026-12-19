@@ -205,12 +205,13 @@ extension StateCoordinator {
         // A window a lens opened quietly takes no focus (#3122).
         guard windows[window.id]?.isTransientOverlay != true, !quiet
         else { return }
+        let newInFront = !effects.hadRememberedSpace && focus == .foreground
         if effects.hadRememberedSpace, owed == window.id,
             target == workspaces.activeSpace
         {
             workspaces.focus(window.id, in: target)
             effects.paidReturningFocus = true
-        } else if (!effects.hadRememberedSpace && focus == .foreground)
+        } else if newInFront
             || (workspaces[target]?.focused == nil && !owedHere)
         {
             // A new window — a close return among them (#1414):
@@ -220,6 +221,7 @@ extension StateCoordinator {
             // The focus it took is its restore's ask (#3024).
             if target == workspaces.activeSpace {
                 effects.focusBefore = workspaces[target]?.focused
+                effects.arrivedFocused = newInFront
             }
             workspaces.focus(window.id, in: target)
         }

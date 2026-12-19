@@ -990,6 +990,14 @@ Contents — one line per `##` section; a new section adds its line:
   either joins `AppWindowCycleSeamTests` ▸ `sitesArePinned` with its
   reason; the step's outcome names each refusal
   (`AppCycleStep`), so a new caller answers each case.
+- **A new writer of focus recency alone stamps a window its app has
+  focused (#3971).** A launched app reports its first window before
+  KiwiDesk observes it, so `stampArrivalFocus` asks the app which
+  window that is and `followLaunch` stamps the one it went to.
+  Neither stamps a background or returning arrival, nor the boot
+  scan's or a switch's first fold, and a stamp whose window is read
+  later takes the place it reserved, never a newer one
+  (`ArrivalFocusStampTests`; `LaunchFollowTests` ▸ `launchFollows`).
 
 ## Away Desktops, pockets, sticky and fullscreen windows
 
@@ -1388,8 +1396,8 @@ Contents — one line per `##` section; a new section adds its line:
     bindings that is no profile apply, judged against every saved
     profile's resolution, and after a restart's restore (#2612,
     `PocketAppTests`, `PocketAppKeyTests`). "Focused last" among
-    out windows is `focusRecencyRank`, stamped at an honored focus
-    alone, never a pocket record of its own. Marking is the one
+    out windows is `focusRecencyRank`, never a pocket record of
+    its own. Marking is the one
     placement at the float size, and a window already floating
     skips it (`PocketWindowTests` ▸ `floatKeepsItsFrame`,
     `fallbackKeepsAFloatsFrame`); a take-out restores the frame

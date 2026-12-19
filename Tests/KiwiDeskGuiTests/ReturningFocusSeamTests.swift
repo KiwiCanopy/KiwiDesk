@@ -58,6 +58,19 @@ struct ReturningFocusSeamTests {
         // Open or Focus's recency rides the same door (#1840): a
         // reverted report must never become the pull's target.
         ("state.stampFocusRecency(id)", memoryFile),
+        // A new window that arrives focused has no report (#3971).
+        (
+            "state.stampFocusRecency(focused, at: tick)",
+            "KiwiCore+ArrivalFocus.swift"
+        ),
+        (
+            "state.stampFocusRecency(followed)",
+            "KiwiCore+LaunchFollow.swift"
+        ),
+        (
+            "stampArrivalFocus(pid: window.pid, effects: effects)",
+            "KiwiCore+Events.swift"
+        ),
         // The precedence: a standing follow (#1007) is read once,
         // where the return decides whether to owe.
         ("followFocus.owed(", memoryFile),
