@@ -56,26 +56,52 @@ struct WindowActionWiringTests {
         #expect(activate.lowerBound < press.lowerBound)
     }
 
-    /// Both twins keep the four pins: without them a suite that
+    /// Both twins keep every pin: without them a suite that
     /// runs `new_window`, or presses a plate's button (#3854),
     /// activates and walks a real app.
     @Test("both test cores pin the window actions inert")
     func testCoresPin() throws {
         for target in ["KiwiDeskCoreTests", "KiwiDeskGuiTests"] {
             // Comments stripped: a commented-out pin is no pin.
-            let source = try SourceScan.strippedSource(
-                at: Self.root.appendingPathComponent(
-                    "Tests/\(target)/TestCore.swift"
+            let source = try ["TestCore", "TestCoreDesktopPins"].map {
+                try SourceScan.strippedSource(
+                    at: Self.root.appendingPathComponent(
+                        "Tests/\(target)/\($0).swift"
+                    )
                 )
-            )
+            }.joined(separator: "\n")
             for pin in [
                 "core.openOrFocus.activate = { _ in }",
                 "core.windowActions.newWindow = { _, _ in }",
                 "core.windowActions.close = { _, _ in }",
                 "core.windowActions.minimize = { _, _ in }",
+                "core.windowActions.closeUntracked = { _, _, _ in }",
+                "core.windowActions.closeAway = { _, _, _ in }",
+                "core.windowActions.closeOwn = { _, _ in }",
+                "core.windowActions.setHidden = { _, _ in }",
             ] {
                 #expect(source.occurrences(of: pin) == 1, "\(target): \(pin)")
             }
+        }
+    }
+
+    /// No fixture has a real window to misname, so the order is read.
+    @Test("an away window's element names it before its button is pressed")
+    func awayCloseChecksTheWindow() throws {
+        let source = try SourceScan.strippedSource(
+            at: Self.root.appendingPathComponent(
+                "Sources/KiwiDeskCore/Commands/KiwiCore+WindowActions.swift"
+            )
+        ).filter { !$0.isWhitespace }
+        for needle in [
+            "Void=Self.pressCloseAway",
+            "AXHelper.windowID(of:window)!=id"
+                + "||AXWindowActions.pressClose(window)",
+        ] {
+            #expect(
+                source.components(separatedBy: needle).count == 2,
+                "\(needle)"
+            )
         }
     }
 }

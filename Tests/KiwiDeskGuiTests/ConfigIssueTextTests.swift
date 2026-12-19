@@ -41,7 +41,7 @@ struct ConfigIssueTextTests {
         case profileBroken, luaVMUnavailable, luaError
         case guiConfigUnreadable, newerFormat, unknownCall
         case retiredCall, missingFontFamily, unknownShortcutSymbol
-        case deadShortcut, luaOverridden
+        case deadShortcut, luaOverridden, kiwiHubKeyTaken
     }
 
     private func caseOf(_ kind: ConfigIssue.Kind) -> KindCase {
@@ -57,6 +57,7 @@ struct ConfigIssueTextTests {
         case .unknownShortcutSymbol: .unknownShortcutSymbol
         case .deadShortcut: .deadShortcut
         case .luaOverridden: .luaOverridden
+        case .kiwiHubKeyTaken: .kiwiHubKeyTaken
         }
     }
 
@@ -127,6 +128,7 @@ struct ConfigIssueTextTests {
                 reason: .invalidChord
             ),
             .luaOverridden(setting: "kiwishelf.dim_factor"),
+            .kiwiHubKeyTaken(chord: "command+q", key: "left"),
         ]
     }
 
@@ -163,6 +165,10 @@ struct ConfigIssueTextTests {
             // The setting is named by its key (#3615).
             if case .luaOverridden(let setting) = kind {
                 #expect(text.contains(setting))
+            }
+            // The chord drawn and the key named (#3951).
+            if case .kiwiHubKeyTaken(_, let key) = kind {
+                #expect(text.contains("⌘Q") && text.contains(key))
             }
         }
     }

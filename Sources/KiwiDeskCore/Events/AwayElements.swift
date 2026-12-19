@@ -3,7 +3,8 @@ import ApplicationServices
 /// The AX element of each window that left for a Space nobody shows
 /// (#2939, #3048). AX lists no such window, so the element its
 /// departure released is the one way to raise it on its full-screen
-/// Space or write its frame on a hidden Desktop. Bookkeeping beside
+/// Space, write its frame on a hidden Desktop or press its close
+/// button there (#3951). Bookkeeping beside
 /// the away ledger, never a member of it: pruned to the ledger's ids
 /// at each keep and read, so it takes no ender or re-key of its own,
 /// and a use re-checks the id the element names. A window away since

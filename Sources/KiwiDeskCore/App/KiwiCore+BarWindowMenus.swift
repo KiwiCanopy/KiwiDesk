@@ -252,15 +252,18 @@ extension KiwiCore {
         }
     }
 
-    /// Greyed for Finder, which macOS relaunches, and for KiwiDesk
-    /// itself, whose Quit is the status item's.
+    /// Not Finder, which macOS relaunches, nor KiwiDesk itself, whose
+    /// Quit is the status item's: the bars' row and KiwiHub's ⌘Q.
+    static func mayQuit(_ pid: pid_t, bundleID: String?) -> Bool {
+        !EventLoop.isOwnProcess(pid)
+            && bundleID?.lowercased() != finderBundleID
+    }
+
+    /// Greyed where `mayQuit` says no.
     private func quitRow(_ app: ManagedWindow) -> BarMenuRow {
-        let quits =
-            !EventLoop.isOwnProcess(app.pid)
-            && app.appBundleID != Self.finderBundleID
         return .action(
             L("bar.menu.quit_app", "Quit %1$@", app.appName),
-            enabled: quits
+            enabled: Self.mayQuit(app.pid, bundleID: app.appBundleID)
         ) { [weak self] in
             self?.shelves.contextMenus.terminateApp(app.pid)
         }

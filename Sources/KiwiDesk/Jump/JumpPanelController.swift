@@ -15,8 +15,7 @@ let jumpLog = Logger(
 /// height on the screen under the pointer, opened over a snapshot
 /// of every window KiwiDesk knows.
 /// A pick closes it and hands the row to Core's `jump(to:)`,
-/// `moveHere(_:)` or `swapHere(_:)`; Esc, ⌘W and a click away
-/// close it.
+/// `moveHere(_:)` or `swapHere(_:)`; Esc and a click away close it.
 @MainActor
 final class JumpPanelController: NSObject {
     let core: KiwiCore
@@ -31,6 +30,8 @@ final class JumpPanelController: NSObject {
     private(set) var presence = PanelPresence(reduceMotion: true)
     /// The bus sink a stay-open drop reads the desk through (#3208).
     var landingSink: UUID?
+    /// Watches ⌘Q, ⌘H and ⌘W land while the panel is open (#3951).
+    var actWatch: Task<Void, Never>?
     /// Seam for KiwiDesk's Reduce Motion (#565, #3252), read once
     /// per opening into its `PanelPresence`.
     var reduceMotion: () -> Bool = { ReduceMotion.isOn }

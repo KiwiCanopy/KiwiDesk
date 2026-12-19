@@ -27,6 +27,9 @@ public struct ConfigIssue: Sendable, Equatable, Identifiable {
         /// A verb a release retired, and what replaces it — nil
         /// where nothing does (#1517, `APIReference.retired`).
         case retiredCall(name: String, replacement: String?)
+        /// `kiwihub.set_key` was handed a chord KiwiHub keeps for
+        /// itself, so `key` got no alternative (#3951).
+        case kiwiHubKeyTaken(chord: String, key: String)
         /// The shelf's font family is not installed, so the bars
         /// draw System (#1681, `BarFont.isInstalled`).
         case missingFontFamily(name: String)
@@ -88,8 +91,23 @@ extension KiwiCore {
     func refreshConfigIssues() {
         setConfigIssues(
             configLoadIssues + newerFormatIssues()
-                + profileConfigIssues()
+                + kiwiHubKeyIssues() + profileConfigIssues()
         )
+    }
+
+    /// One issue per KiwiHub key `gui.json` still holds that KiwiHub
+    /// has taken for itself (#3951); `init.lua`'s is recorded at the
+    /// call, which never stores it.
+    private func kiwiHubKeyIssues() -> [ConfigIssue] {
+        appWide.kiwiHubKeys.taken.map {
+            ConfigIssue(
+                source: "gui.json",
+                kind: .kiwiHubKeyTaken(
+                    chord: $0.chord,
+                    key: $0.key.rawValue
+                )
+            )
+        }
     }
 
     /// Re-derives the live-derived issues — `updateBars()`'s call,
