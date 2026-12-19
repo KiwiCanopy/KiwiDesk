@@ -39,19 +39,24 @@ extension SettingsModel {
         let clean: GuiConfig
         let stored: RuleReachSnapshot?
         let reachEdits: RuleReachEdits
+        let bindings: BindingEdits
     }
 
     /// Drops the draft's rule half, so a globals write after a
     /// failed or refused rule write carries the stored rules. The
     /// Save hands the answer to `restoreRuleHalf` once it is done,
-    /// or the edits are lost (#4071).
+    /// or the edits are lost (#4071). The Desktop bindings wait too:
+    /// writing one can load another profile, whose page would then
+    /// take these rules.
     func dropRuleHalf() -> RuleHalf {
         let held = RuleHalf(
             config: config,
             clean: cleanConfig,
             stored: ruleReachStored,
-            reachEdits: reachEdits
+            reachEdits: reachEdits,
+            bindings: bindingEdits
         )
+        config.profileBindings = cleanConfig.profileBindings
         Self.copyRuleHalf(from: cleanConfig, into: &config)
         reachEdits = RuleReachEdits()
         return held
@@ -60,12 +65,15 @@ extension SettingsModel {
     /// Puts a dropped rule half back with its baseline and stored
     /// table, so the next Save repeats the whole write. A table read
     /// anew lacks the refused profile, whose file does not decode,
-    /// and that Save would leave it out and read as clean.
+    /// and that Save would leave it out and read as clean. The
+    /// baseline is then older than a file that landed before the
+    /// refusal, until a Save or a reload.
     func restoreRuleHalf(_ held: RuleHalf) {
         suppressDirty = true
         ruleReachStored = held.stored
         Self.copyRuleHalf(from: held.clean, into: &cleanConfig)
         Self.copyRuleHalf(from: held.config, into: &config)
+        held.bindings.apply(to: &config.profileBindings)
         reachEdits = held.reachEdits
         suppressDirty = false
         recomputeDirty()

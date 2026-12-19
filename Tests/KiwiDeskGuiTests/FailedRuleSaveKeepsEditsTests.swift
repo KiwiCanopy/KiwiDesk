@@ -56,6 +56,14 @@ struct FailedRuleSaveKeepsEditsTests {
         return old
     }
 
+    /// A file that reads and takes no write.
+    private func lock(_ url: URL, _ locked: Bool) throws {
+        try FileManager.default.setAttributes(
+            [.immutable: locked],
+            ofItemAtPath: url.path
+        )
+    }
+
     /// Mail into Space 2 on both profiles, off the shared base, plus
     /// a global beside it.
     private func edit(_ model: SettingsModel) {
@@ -77,8 +85,8 @@ struct FailedRuleSaveKeepsEditsTests {
         #expect(model.cleanConfig.ignoreRules == Self.ignored)
     }
 
-    /// Files are written in name order, so `Zoo` refuses only after
-    /// the loaded profile's own file landed.
+    /// `Home` is refused before any file is written. `Zoo` still reads
+    /// and is last in name order, so `Work`'s file landed by then.
     @Test(
         "the live Save, and the retry once the file takes a write",
         arguments: ["Home", "Zoo"]
@@ -86,7 +94,14 @@ struct FailedRuleSaveKeepsEditsTests {
     func liveSaveKeepsTheEdits(other: String) throws {
         let model = try makeModel(other)
         edit(model)
-        let old = try stampNewer(model, other)
+        let url = try model.core.profiles.fileURL(name: other)
+        let old = try Data(contentsOf: url)
+        if other == "Zoo" {
+            try lock(url, true)
+        } else {
+            _ = try stampNewer(model, other)
+        }
+        defer { try? lock(url, false) }
 
         model.updateActiveProfile()
         expectKept(model)
@@ -94,7 +109,8 @@ struct FailedRuleSaveKeepsEditsTests {
         model.updateActiveProfile()
         expectKept(model)
 
-        try old.write(to: model.core.profiles.fileURL(name: other))
+        try lock(url, false)
+        try old.write(to: url)
         model.updateActiveProfile()
 
         #expect(!model.isDirty)
@@ -134,6 +150,65 @@ struct FailedRuleSaveKeepsEditsTests {
                     == AppRuleOverride(rules: ["chat": SpaceID("2")])
             )
         }
+    }
+
+    /// The page is a stored profile; `Zoo` refuses after the page's
+    /// own file and the loaded profile's landed.
+    @Test("a stored profile's Save reaches every profile on the retry")
+    func storedSaveKeepsItsReach() throws {
+        let own = AppRuleOverride(rules: ["chat": SpaceID("1")])
+        let model = try makeModel("Zoo", own: own)
+        let profiles = model.core.profiles
+        var page = try profiles.read(name: "Work")
+        page.name = "Away"
+        page.id = .fresh()
+        try profiles.write(page)
+        model.reload()
+        model.selectEditTarget("Away")
+        #expect(model.editingStoredProfile)
+        model.config.appRules["chat"] = SpaceID("2")
+        let old = try stampNewer(model, "Zoo")
+
+        model.saveEditedProfile()
+
+        #expect(model.profileWarning != nil)
+        #expect(model.isDirty)
+        #expect(model.config.appRules["chat"] == SpaceID("2"))
+
+        try old.write(to: profiles.fileURL(name: "Zoo"))
+        model.saveEditedProfile()
+
+        #expect(!model.isDirty)
+        for name in ["Away", "Work", "Zoo"] {
+            #expect(
+                try profiles.read(name: name).appRules
+                    == AppRuleOverride(rules: ["chat": SpaceID("2")])
+            )
+        }
+    }
+
+    /// Writing a binding can load another profile, so it waits for
+    /// the rules.
+    @Test("a Desktop binding waits beside the kept rules")
+    func bindingWaits() throws {
+        let model = try makeModel()
+        edit(model)
+        model.config.profileBindings[.number(2)] =
+            DesktopBinding(profile: "Work", desktop: 2)
+        let old = try stampNewer(model)
+        let file = model.core.guiConfigStore.bindingsFile
+
+        model.updateActiveProfile()
+
+        expectKept(model)
+        #expect(model.config.profileBindings[.number(2)] != nil)
+        #expect(file.load().profileBindings[.number(2)] == nil)
+
+        try old.write(to: model.core.profiles.fileURL(name: "Home"))
+        model.updateActiveProfile()
+
+        #expect(!model.isDirty)
+        #expect(file.load().profileBindings[.number(2)] != nil)
     }
 
     @Test("the globals-only Save")

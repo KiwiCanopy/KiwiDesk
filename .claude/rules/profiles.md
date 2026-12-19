@@ -2742,14 +2742,20 @@ through the one `staleDraftReason`
 checklist Save the rule families are
 written by `saveRuleReach` alone — `overwriteProfile` keeps the
 stored ones (`writingRules: false`, `OverwriteProfileRulesTests`
-▸ `keepsStoredRules`)
-— a rule write that fails keeps the base half out of the
-globals write (`RuleReachIdentityTests` ▸ `failedReachKeepsBase`)
-and puts the rule edits back as unsaved ones, over the baseline and
-the stored table they were drawn on, never over a fresh read, which
-lacks the refused profile (`FailedRuleSaveKeepsEditsTests`),
-and a rule half that landed before a failed tiling write is
-adopted as clean (`storedTilingFailureAdoptsRules`).
+▸ `keepsStoredRules`).
+
+A Save that partly fails keeps what it could not write as unsaved
+edits, from the live, the globals-only and the stored page alike:
+
+- A rule write that fails keeps the base half out of the globals
+  write (`RuleReachIdentityTests` ▸ `failedReachKeepsBase`) and
+  leaves the rule edits over the baseline and the stored table they
+  were drawn on, never over a fresh read, which lacks the refused
+  profile (`FailedRuleSaveKeepsEditsTests`). A Desktop binding waits
+  with them, since writing one can load another profile under the
+  page (`FailedRuleSaveKeepsEditsTests` ▸ `bindingWaits`).
+- A rule half that landed before a failed tiling write is adopted
+  as clean (`storedTilingFailureAdoptsRules`).
 
 **A layer edit enters the snapshot through the one layer pass
 (#2022).** Lay a layer's delete, rename or membership over the
