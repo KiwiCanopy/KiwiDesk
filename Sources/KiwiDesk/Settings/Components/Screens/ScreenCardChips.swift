@@ -92,8 +92,8 @@ enum ScreenCardChips {
     }
 
     /// Splits chips into visible items and overflow count. The
-    /// count is never exactly one — `OverflowSplit` owns that rule
-    /// (`monitor_card.more_spaces.axlabel` has no singular), and
+    /// count is never exactly one — `OverflowSplit` owns that rule,
+    /// since the marker takes a slot of its own — and
     /// `ScreenCardChipsTests` pins the property.
     static func split<Chip>(
         _ chips: [Chip],
