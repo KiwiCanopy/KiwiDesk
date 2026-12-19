@@ -103,7 +103,12 @@ extension KiwiCore {
     /// filed verdict with its live fallback (#2937), which the
     /// screen moves ask too (#3117).
     func screenShowsUserSpace(on display: DisplayID) -> Bool {
-        NativeSpaces.currentSpaceIsUser(
+        #if DEBUG
+            if let verdict = desktopMemory.userSpaceVerdict {
+                return verdict(display)
+            }
+        #endif
+        return NativeSpaces.currentSpaceIsUser(
             display: display,
             uuid: desktopMemory.readDisplayUUID(display),
             filed: desktopMemory.shownUserSpaces,

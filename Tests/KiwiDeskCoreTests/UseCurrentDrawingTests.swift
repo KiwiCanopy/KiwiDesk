@@ -165,12 +165,10 @@ struct UseCurrentDrawingTests {
     @Test("a screen on a full-screen Space keeps the snapshot")
     func fullScreenIsNoDrawing() async throws {
         let desk = try await desk()
-        // The override answers ahead of the seam set below, and
-        // nothing suspends while it is cleared: no file is read.
-        let pinned = NativeSpaces.currentSpaceIsUserOverride
-        NativeSpaces.currentSpaceIsUserOverride = nil
-        defer { NativeSpaces.currentSpaceIsUserOverride = pinned }
-        desk.core.desktopMemory.liveSpaceIsUser = { $0 != "uuid-2" }
+        // Per core: the process-wide override races (#4055).
+        desk.core.desktopMemory.userSpaceVerdict = {
+            $0 != DisplayID(2)
+        }
         let read = await desk.core.readCurrentWallpaper(
             keeping: nil,
             for: "Mine"
