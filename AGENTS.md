@@ -264,6 +264,20 @@ work, including implementation: a cold agent re-deriving what the
 session already knows costs more than it saves. The roster is in
 [subagents.md](.claude/rules/subagents.md).
 
+**An open question goes to the agent that owns its kind before it
+goes to the owner** (owner, 2026-12-19, #4074). When the work
+raises a choice no ruling settles — an issue's `### Ruling`,
+`docs/design-decisions.md`, a rule file — ask the specialist
+first: `architect-reviewer` for API shape, seams and technical
+alternatives, `ui-designer` for a Settings layout or control,
+`copywriter` for pitch copy, `localization-auditor` for catalog
+wording, `docs-steward` for which doc owns a fact. Take its pick
+and record it in the issue body as `### Ruling`, naming the agent.
+Bring the owner only a real direction choice — what users get, or
+an option it closes for good — or agents that disagree, as one
+question carrying the pick and the runner-up. Filing, publishing
+and anything public still wait for the owner's word.
+
 ## 5. Guardrails
 
 These apply everywhere, whatever you touch:
