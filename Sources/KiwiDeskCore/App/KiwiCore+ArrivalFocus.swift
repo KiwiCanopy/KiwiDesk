@@ -18,4 +18,30 @@ extension KiwiCore {
             || eventLoop.reportsFromActiveApp(window.pid)
             ? .foreground : .background
     }
+
+    /// Counts a new window that took the focus as used (#3971): a
+    /// launched app reports its first window's focus before KiwiDesk
+    /// observes it, and no later report comes. An app can open
+    /// several at once, so the app names the focused one; one that
+    /// does not answer counts its only window. The place in the order
+    /// is the arrival's, not the answer's. Never for the boot scan or
+    /// a Desktop switch's batch. Recency alone: the Desktop memory
+    /// takes honored focus only (#1207).
+    func stampArrivalFocus(pid: pid_t, effects: AppliedEffects) {
+        guard effects.arrivedFocused, boot.reachedReady,
+            !eventLoop.switchReads.applying
+        else { return }
+        let tick = state.reserveFocusTick()
+        eventLoop.requestFocusedWindowID(pid: pid, arriving: true) {
+            [weak self] focused in
+            guard let self else { return }
+            let open = self.state.windows.windows(pid: pid).map(\.id)
+            guard
+                let focused = focused
+                    ?? (open.count == 1 ? open.first : nil),
+                open.contains(focused)
+            else { return }
+            self.state.stampFocusRecency(focused, at: tick)
+        }
+    }
 }

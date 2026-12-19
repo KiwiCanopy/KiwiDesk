@@ -19293,11 +19293,14 @@ there the walk is the fixed ring. Ring order for the first
 press instead lands on whichever window the Space order puts
 first — often one the user has not touched in hours.
 
-Recency is KiwiDesk's own, stamped at an honored focus, rather
-than the app's focused window alone: KiwiDesk's own raises — a
-z-order restore, a lazy app's re-report of a sibling (#496) —
-move the app's focused window without the user choosing it, and
-the common press then needs no synchronous AX read. The app's
+Recency is KiwiDesk's own, stamped at an honored focus and for a
+window an app opens in front (#3971: a launched app reports its
+first window before KiwiDesk listens, so KiwiDesk asks it which one
+has the focus), rather than the app's focused window alone:
+KiwiDesk's own raises — a z-order restore, a lazy app's re-report
+of a sibling (#496) — move the app's focused window without the
+user choosing it, and the common press then needs no synchronous
+AX read. The app's
 answer is the fallback only while nothing is stamped. The stamp
 is the window's, not its Space's or Desktop's: a Desktop
 departure, a minimize and a hide keep it, and only a close or
@@ -26551,9 +26554,11 @@ and holds only a gone screen's Spaces as before.
 **It ends by going home, by emptying, or by resetting every
 setting.** It retires the moment nothing is left in it; a window
 on another Desktop or of a hidden app still counts, since it comes
-back to that Space. A Load does not end it: trying an arrangement
-is the case the hold exists for, and forgetting holds there would
-re-open the merge the rule above closes. A Load's prune still
+back to that Space. A hidden app that quits takes its window with
+it, as a close does (#3988): nothing will come back. A Load does
+not end it: trying an arrangement is the case the hold exists for,
+and forgetting holds there would re-open the merge the rule above
+closes. A Load's prune still
 drops the empty Spaces. `delete_space` forwards a held Space's
 windows to the fallback, which empties it and ends the hold; the
 Space Bar's Delete is offered only for a Space that holds nothing,
@@ -26776,8 +26781,9 @@ Space, so a Space just made from the bar — empty from birth —
 stays until something has been in it. It waits while any screen
 shows the Space, so nothing vanishes under the pointer. And
 "empty" is the one `spaceHoldsNothing`, so a hidden app's window
-or one on another Desktop keeps it. A screen's last Space is never
-deleted, since the empty-display heal would mint it straight back.
+or one on another Desktop keeps it until its app quits (#3988). A
+screen's last Space is never deleted, since the empty-display heal
+would mint it straight back.
 
 **Adding a Space to the profile is a write, not a draft edit.**
 **Add Space ‹name› to this profile** and `create_space 7 profile`

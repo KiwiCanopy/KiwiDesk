@@ -274,7 +274,7 @@ struct TileOverRuleTests {
         exited.state.apply(.appTerminated(pid: pid))
         #expect(exited.state.tiledOverRule.isEmpty)
         let away = tiledOverRule()
-        away.state.forgetAway(id)
+        away.state.forgetGoneForGood(id)
         #expect(away.state.tiledOverRule.isEmpty)
     }
 

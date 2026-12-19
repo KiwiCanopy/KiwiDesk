@@ -63,7 +63,7 @@ struct LaunchFollowSeamTests {
         ("= claimLaunchFollow(", "KiwiCore+Events.swift", 1),
         ("payLaunchFollow($0.0, into: $0.1)", "KiwiCore+Events.swift", 1),
         (
-            "followSwitch(to: space, focusing: window, arriving: true)",
+            "followLaunch(to: space, focusing: window, arriving: true)",
             followFile, 1
         ),
         // A window landing before its app's activation (a reopen,
@@ -72,7 +72,7 @@ struct LaunchFollowSeamTests {
         ("launchFollow.notePlacement(", followFile, 1),
         ("launchFollow.takePlacement(", followFile, 1),
         (
-            "followSwitch(to: placed.space, focusing: placed.window)",
+            "followLaunch(to: placed.space, focusing: placed.window)",
             followFile, 1
         ),
         // The fold's one input to the payer.
@@ -138,7 +138,7 @@ struct LaunchFollowSeamTests {
         ("spawnVerdict(window, provenance: provenance)", followFile, 1),
         ("launchFollow.noteSpawn(", followFile, 1),
         ("launchFollow.takeSpawn(", followFile, 1),
-        ("followSwitch(to: spawn.space, focusing: id)", followFile, 1),
+        ("followLaunch(to: spawn.space, focusing: id)", followFile, 1),
         // A lens's quiet open (#3122): owed through the one door,
         // claimed ahead of the follow, mirrored into the fold, and
         // standing the activation's owe down.
@@ -323,7 +323,7 @@ struct LaunchFollowSeamTests {
             under: "App"
         )
         let file = try #require(body.range(of: "fileLaunchRiders("))
-        let follow = try #require(body.range(of: "followSwitch("))
+        let follow = try #require(body.range(of: "followLaunch("))
         #expect(file.lowerBound < follow.lowerBound)
     }
 

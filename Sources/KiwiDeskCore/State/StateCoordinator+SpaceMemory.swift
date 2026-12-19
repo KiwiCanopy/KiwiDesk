@@ -229,7 +229,7 @@ extension StateCoordinator {
             return
         }
         closedDepartures.insert(id)
-        hiddenDepartures.remove(id)
+        hiddenDepartures[id] = nil
         // A close is no Desktop departure: its maximize ends (#2448).
         if let space = departed,
             workspaces[space]?.maximized?.window == id
@@ -238,17 +238,26 @@ extension StateCoordinator {
         }
     }
 
-    /// Retires a window closed while away (#1146): the ledger
+    /// Retires a window gone for good — closed while away (#1146),
+    /// or its app's exit while away or hidden (#3988): the ledger
     /// entry and the two #1207 records it was read with.
-    mutating func forgetAway(_ id: WindowID) {
+    mutating func forgetGoneForGood(_ id: WindowID) {
         awayWindows[id] = nil
         rememberedSpaces[id] = nil
         closedDepartures.remove(id)
-        hiddenDepartures.remove(id)
+        hiddenDepartures[id] = nil
         unjudgedFilings.remove(id)
         restoredFrames[id] = nil
         endWindowRecords(of: id)
         retireDepartureRecord(of: id)
+    }
+
+    /// The departed windows `pid`'s exit ends for good, which no
+    /// list of its live windows names: its away entries and its
+    /// hidden windows (#1146, #3988). Read before the fold.
+    func goneAtExit(of pid: pid_t) -> [WindowID] {
+        awayWindows.values.filter { $0.pid == pid }.map(\.id)
+            + hiddenDepartures.filter { $0.value == pid }.map(\.key)
     }
 
     /// Drops a `.restored` filing whose window is gone for good
@@ -266,7 +275,7 @@ extension StateCoordinator {
     public mutating func forgetRememberedSpaces() {
         rememberedSpaces = [:]
         closedDepartures = []
-        hiddenDepartures = []
+        hiddenDepartures = [:]
         unjudgedFilings = []
         titledRulePending = [:]
         restoredFrames = [:]

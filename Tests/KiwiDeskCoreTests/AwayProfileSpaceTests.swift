@@ -288,7 +288,7 @@ struct AwayProfileSpaceTests {
 
     /// A re-file re-points an EXISTING memory; it never mints
     /// one. A profile record can name a window whose memory has
-    /// already been retired — `forgetAway` nils it on a census
+    /// already been retired — `forgetGoneForGood` nils it on a census
     /// prune or an app exit — and a switch must not hand that
     /// window a departure nothing observed (`guard-prover`,
     /// 2026-09-08).
@@ -310,7 +310,7 @@ struct AwayProfileSpaceTests {
         // before the record is taken (measured 2026-09-08).
         core.apply(profile: b, cause: .event)
         sendAway(core, WindowID(1))
-        core.state.forgetAway(WindowID(1))
+        core.state.forgetGoneForGood(WindowID(1))
         #expect(
             core.state.rememberedSpaces[WindowID(1)] == nil
         )

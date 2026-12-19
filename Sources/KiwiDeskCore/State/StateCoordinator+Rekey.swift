@@ -18,8 +18,8 @@ extension StateCoordinator {
         if closedDepartures.remove(old) != nil {
             closedDepartures.insert(new)
         }
-        if hiddenDepartures.remove(old) != nil {
-            hiddenDepartures.insert(new)
+        if let pid = hiddenDepartures.removeValue(forKey: old) {
+            hiddenDepartures[new] = pid
         }
         if unjudgedFilings.remove(old) != nil {
             unjudgedFilings.insert(new)
