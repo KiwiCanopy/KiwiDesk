@@ -20227,10 +20227,12 @@ recorder offers **Go to** and nothing else — the other gesture's
 row is where the user decides which of the two gives the keys
 up.
 
-*Amended (#3199): the refusal is retired with the fixed chords.*
-The pan and the Space step are bindings of the one list, and one
-input with one set of keys is one binding, so the two can no
-longer meet on a chord. ⇧ stays allowed on a swipe and is refused
+*Retired (#3199): the refusal, the recorder's **Go to** and both
+verbs went with the fixed chords.* The pan and the Space step are
+bindings of the one list, and one input with one set of keys is
+one binding, so the two can no longer meet on a chord. A file that
+stored one chord for both crosses with the pan keeping it and the
+Space step off. ⇧ stays allowed on a swipe and is refused
 on a wheel, since macOS turns ⇧ + wheel into a sideways scroll,
 which is `wheel_x`'s.
 
