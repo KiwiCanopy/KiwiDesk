@@ -139,10 +139,14 @@ struct LookCatalogTests {
     /// A pairing no palette answers would fall back to the shipped
     /// colours silently (`AuthoredLook.colors(in:)`), so each must resolve —
     /// and a bundled look wears exactly its palette's colours
-    /// (#1752), save Kiwi 11's solid bar (#3927).
+    /// (#1752), save the bar fill of those in `ownFills` (#4090).
     @Test("every bundled look wears a bundled palette's colours")
     func palettesExist() throws {
         let palettes = PaletteCatalog.bundled()
+        let ownFills = [
+            "Kiwi 11": "#000412", "KiwiOS 09": "#F2F2F7",
+            "Sakura": "#2A1A2CB3",
+        ]
         for authored in LookCatalog.authored() {
             let palette = try #require(
                 palettes.first { $0.name == authored.palette },
@@ -152,8 +156,8 @@ struct LookCatalogTests {
                 bundled.first { $0.name == authored.name }
             )
             var wanted = palette.paintedColors
-            if look.name == "Kiwi 11" {
-                wanted["kiwishelf.fill_color"] = "#2C2C2E"
+            if let fill = ownFills[look.name] {
+                wanted["kiwishelf.fill_color"] = fill
                 #expect(look.colors != palette.paintedColors)
             }
             #expect(look.colors == wanted, "\(look.name)")

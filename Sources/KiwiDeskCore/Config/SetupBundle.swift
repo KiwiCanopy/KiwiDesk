@@ -149,7 +149,10 @@ public struct SetupBundle: Codable, Sendable, Equatable {
     /// solid (#3927), in a bundle's `config`, `[Profile]` and looks.
     /// 64 = KiwiOS 09 worn unchanged has no outline (#4080), in a
     /// bundle's `config` and `[Profile]`; its looks stay.
-    public static let currentFormat = 64
+    /// 65 = Kiwi 11's, KiwiOS 09's and Sakura's bars and Clean Light
+    /// have new colours (#4090), in a bundle's `config`, `[Profile]`
+    /// and looks; its palettes stay.
+    public static let currentFormat = 65
 
     public let format: Int
 

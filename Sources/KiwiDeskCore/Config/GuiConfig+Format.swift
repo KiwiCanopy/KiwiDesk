@@ -129,5 +129,9 @@ extension GuiConfig {
     ///
     /// **31 (#4080)**: a shared look wearing KiwiOS 09 unchanged
     /// loses its shelf's outline (`migratingKiwiOS09Border`).
-    public static let currentFormat = 31
+    ///
+    /// **32 (#4090)**: a shared look wearing Kiwi 11, KiwiOS 09,
+    /// Sakura or the Clean Light palette unchanged takes its new
+    /// values (`migratingLookColors`).
+    public static let currentFormat = 32
 }

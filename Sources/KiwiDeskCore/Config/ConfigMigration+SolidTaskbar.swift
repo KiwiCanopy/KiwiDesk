@@ -75,10 +75,15 @@ extension ConfigMigration {
     }
 
     /// Whether the values `read` answers are Taskbar's as 6.2.1
-    /// shipped it.
-    private static func isTaskbar(_ read: (String) -> Any?) -> Bool {
+    /// shipped it, or Kiwi 11's as 6.3.0 did where `fill` is the
+    /// solid one.
+    static func isTaskbar(
+        fill: String? = nil,
+        _ read: (String) -> Any?
+    ) -> Bool {
         wears(
             palette: "Slate",
+            fill: fill,
             authored: taskbarAuthored,
             fromGlass: taskbarFromGlass,
             read

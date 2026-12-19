@@ -1,7 +1,7 @@
 import Foundation
 
 /// What the steps that move an unchanged wearer of a retuned
-/// bundled look share (#3927, #4080): where a look is worn or
+/// bundled look share (#3927, #4080, #4090): where a look is worn or
 /// saved, per file shape, and whether stored values are the look's.
 extension ConfigMigration {
     /// `node` with its worn looks rewritten: `settings` takes a
@@ -72,27 +72,17 @@ extension ConfigMigration {
         return (settings[parts[0]] as? [String: Any])?[parts[1]]
     }
 
-    /// Whether the values `read` answers are the frozen look's. An
-    /// absent colour reads the shipped one, as the decoder completes
-    /// it; what the look took from Glass may be absent, what it
-    /// authored may not.
+    /// Whether the values `read` answers are the frozen look's. What
+    /// the look took from Glass may be absent, what it authored may
+    /// not. `fill` is the bar fill it set over its palette's, if any.
     static func wears(
         palette: String,
+        fill: String? = nil,
         authored: [String: Any],
         fromGlass: [String: Any],
         _ read: (String) -> Any?
     ) -> Bool {
-        guard
-            let colors = handleStampPalettes.first(where: {
-                $0.name == palette
-            })?.colors
-        else { return false }
-        let shipped = handleStampShipped
-        for (path, hex) in shipped.merging(colors, uniquingKeysWith: { $1 }) {
-            let held = read(path) as? String
-            guard ColorPalette.sameColor(hex, held ?? shipped[path] ?? "")
-            else { return false }
-        }
+        guard wearsPalette(palette, fill: fill, read) else { return false }
         for (path, value) in authored {
             guard let held = read(path), same(held, value) else {
                 return false
@@ -100,6 +90,29 @@ extension ConfigMigration {
         }
         for (path, value) in fromGlass {
             if let held = read(path), !same(held, value) { return false }
+        }
+        return true
+    }
+
+    /// Whether the colours `read` answers are the frozen palette's, the
+    /// bar in `fill` where given. An absent colour reads the shipped
+    /// one, as the decoder completes it.
+    static func wearsPalette(
+        _ palette: String,
+        fill: String? = nil,
+        _ read: (String) -> Any?
+    ) -> Bool {
+        guard
+            var colors = handleStampPalettes.first(where: {
+                $0.name == palette
+            })?.colors
+        else { return false }
+        if let fill { colors["kiwishelf.fill_color"] = fill }
+        let shipped = handleStampShipped
+        for (path, hex) in shipped.merging(colors, uniquingKeysWith: { $1 }) {
+            let held = read(path) as? String
+            guard ColorPalette.sameColor(hex, held ?? shipped[path] ?? "")
+            else { return false }
         }
         return true
     }

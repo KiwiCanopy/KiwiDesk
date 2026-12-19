@@ -37,10 +37,11 @@ struct SolidTaskbarMigrationTests {
         )
     }
 
+    /// `settings` as this step leaves them; the run through
+    /// `migrated` is `LookColorsMigrationTests`'.
     private func crossed(_ settings: TilingSettings) throws -> TilingSettings {
-        let out = try #require(
-            ConfigMigration.migrated(old(profile(settings), format: 49))
-        )
+        let data = try old(profile(settings), format: 49)
+        let out = ConfigMigration.migratingSolidTaskbar(data) ?? data
         let root = try #require(
             JSONSerialization.jsonObject(with: out) as? [String: Any]
         )
@@ -117,7 +118,9 @@ struct SolidTaskbarMigrationTests {
         let gui = try JSONDecoder().decode(
             GuiConfig.self,
             from: #require(
-                ConfigMigration.migrated(old(config, format: 29))
+                ConfigMigration.migratingSolidTaskbar(
+                    old(config, format: 29)
+                )
             )
         )
         let path = "kiwishelf.fill_color"
@@ -131,7 +134,7 @@ struct SolidTaskbarMigrationTests {
         let looks = try JSONDecoder().decode(
             LookDocument.self,
             from: #require(
-                ConfigMigration.migrated(
+                ConfigMigration.migratingSolidTaskbar(
                     old(LookDocument(looks: [copy, own]), format: 6)
                 )
             )
@@ -141,9 +144,10 @@ struct SolidTaskbarMigrationTests {
         )
         let export = try JSONDecoder().decode(
             LookExport.self,
-            from: ConfigMigration.crossingLookExport(
-                old(LookExport(look: copy), format: 6),
-                from: 6
+            from: #require(
+                ConfigMigration.migratingSolidTaskbarExport(
+                    old(LookExport(look: copy), format: 6)
+                )
             )
         )
         #expect(export.look.colors[path] == "#2C2C2E")

@@ -76,11 +76,16 @@ extension ConfigMigration {
     }
 
     /// Whether the values `read` answers are KiwiOS 09's as 6.3.0
-    /// shipped it.
-    private static func isKiwiOS09(_ read: (String) -> Any?) -> Bool {
+    /// shipped it, or without its outline as this step leaves it.
+    static func isKiwiOS09(
+        outlined: Bool = true,
+        _ read: (String) -> Any?
+    ) -> Bool {
         wears(
             palette: "Clean Light",
-            authored: kiwiOS09Authored,
+            authored: kiwiOS09Authored.merging(
+                [kiwiOS09BorderPath: outlined]
+            ) { $1 },
             fromGlass: kiwiOS09FromGlass,
             read
         )
