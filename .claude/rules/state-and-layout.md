@@ -66,7 +66,7 @@ Contents — one line per `##` section; a new section adds its line:
   chose — a config load — takes `undoable: false`, which clears
   rather than records. The undo stacks are a per-Space store that
   CLEARS at `moveMembers` and `forwardWindows(of:to:)` rather than
-  rekeying, since every step names the old id. A new `Space` field
+  rekeying, since every step names the old Space id. A new `Space` field
   joins `SpaceArrangement` or that suite's ruled-out list
   (`SpaceArrangementParityTests`). A window opening or closing,
   a minimize, a hide and their returns included (#3878, #3882,
@@ -74,7 +74,13 @@ Contents — one line per `##` section; a new section adds its line:
   stacks rather than clearing them (#3601), through
   the event fold's rebase in `KiwiCore.handle` (`layoutUndoFold`
   ahead of `state.apply`, `rebaseLayoutUndo` after the handler's
-  last write; `LayoutUndoRebaseTests`). A new door that changes
+  last write; `LayoutUndoRebaseTests`). A native tab's rekey
+  renames the window in every step and an open act's before
+  through `rekeyLayoutHistory` in the rekey handler (#3996); a
+  new window-keyed field of `SpaceArrangement`, or a new id-keyed
+  store in the undo ledger, joins that rename
+  (`LayoutUndoRekeyTests` ▸ `rekeyMovesEveryWindowField`). A new
+  door that changes
   membership outside an act and should keep history goes through
   that rebase, and a new spawn branch that should rebase sets
   `AppliedEffects.spawnPlaced`; a return by rank that should
@@ -225,6 +231,13 @@ Contents — one line per `##` section; a new section adds its line:
   that must not re-file asks the window's Space first** — after the
   sticky gate, which answers a sticky window's own Space with its
   pill — as `move_to_space` does (`MoveToOwnSpaceTests`).
+- **A command door that files through `moveWindow` never answers
+  `.ok` over a refusal its gates drew** (#3990): it asks
+  `spaceMoveRefusal` and `stickyMoveRefused` — the latter at the
+  landing it hands `moveWindow` — before the call, as
+  `move_to_space` does, or judges the membership after it, as
+  layout undo does (`MoveToSpaceStickyAnswerTests`,
+  `TravelerFocusedCommandTests`).
 - It follows that **a new per-`Space` field is keyed by
   `WindowID` or it is SHARED across Desktops** — the Desktop
   partition is emergent from window residence, and a per-window

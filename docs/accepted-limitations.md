@@ -114,7 +114,6 @@ class — see
 | In a Stack, Track, Grid or BSP line where windows wait behind a `+n` [overflow mark](lua-reference.md#when-windows-no-longer-fit), a shrink with two or more windows shown gives the room to the shown windows and brings no waiting window back; only a shrink of the one window shown pulls the next one in. | Pulling a window back on every shrink would bring one back whenever something waits, so a shrink would no longer shrink what it was pressed on (owner ruling on [#3672](https://github.com/KiwiCanopy/KiwiDesk/issues/3672)). | A shrink inside a run is the one pure `RunZone.press`, whose pull reads `RunZone.shrinkTaker`: while two or more windows show, the shown mates take the room ([#2709](https://github.com/KiwiCanopy/KiwiDesk/issues/2709)). | Bring a waiting window back with a focus step onto it, with `undo_layout` after the grow that pushed it out, or, where one window is shown, by shrinking that window. A command that pulls one waiting window back is [#3673](https://github.com/KiwiCanopy/KiwiDesk/issues/3673). |
 | A keyboard resize of a floating window whose app holds its aspect ratio is instant: it never springs, whatever `animations.set_on_window_resize` says. | An app like mpv fits each spring step inside the asked box and lands short of the final ask, then keeps that size against a correction, so the held ratio would drift on every press. Measured on mpv 0.42.0 (2026-12-14): a sprung press landed 816 pt wide for 828 asked, and the ratio fell from 1.751 to 1.688 over ten presses; writing the exact target again 150 ms after the spring settled left 387 × 224 of 399 × 224 asked and only moved the window 5–15 pt, while ten instant presses kept it at 1.777 to 1.775 ([#2980](https://github.com/KiwiCanopy/KiwiDesk/issues/2980), [Layout and resize behavior](design-decisions.md#layout-and-resize-behavior)). | `resizeFloating` (`KiwiCore+ResizeFloating.swift`) and `KiwiCore+FloatSize.swift` animate only while no ratio is locked (`lockedRatio == nil`); `FloatAspectJudgementTests` ▸ `lockedPressIsInstant` pins it. | None planned; a free floating window still animates its resize. |
 
-:::unreleased
 On macOS 27.3 KiwiDesk still switches Desktops, by pressing macOS's
 own **Switch to Desktop** shortcut
 ([#3931](https://github.com/KiwiCanopy/KiwiDesk/issues/3931)). macOS
@@ -137,7 +136,6 @@ window, or in KiwiHub's footer for a move made there. A window the app minimized
 KiwiDesk started is not counted, and moves along; so can a hidden
 or minimized window while its app is not responding. Moves between
 KiwiDesk Spaces have no such limit.
-:::
 
 The placement bounce in the table above never takes a focus your
 own press caused
@@ -150,7 +148,6 @@ press, is still bounced. The cost: a press that brings no app
 forward, such as a click inside the app already in front, leaves the
 next app to come forward within a second honored.
 
-:::unreleased
 A shortcut counts the same way
 ([#3914](https://github.com/KiwiCanopy/KiwiDesk/issues/3914)): when
 you press ⌘Tab, or any ⌘, ⌃ or ⌥ shortcut or Return that brings an
@@ -166,7 +163,6 @@ macOS hides from every app, and an app another launcher brings
 forward from a key with no ⌘, ⌃ or ⌥, such as F13. A KiwiDesk
 shortcut always counts, Hyper and key sequences included
 ([#3919](https://github.com/KiwiCanopy/KiwiDesk/issues/3919)).
-:::
 
 Each BSP split keeps its own ratio
 ([#3672](https://github.com/KiwiCanopy/KiwiDesk/issues/3672)): the
@@ -240,7 +236,6 @@ screen's current Desktop, and re-applying the picture on every
 Desktop visit would overwrite a picture set by hand for that Desktop
 ([#3478](https://github.com/KiwiCanopy/KiwiDesk/issues/3478)).
 
-:::unreleased
 Before macOS 26, color bands can show in the look picker's background
 behind a look without a wallpaper: the smooth drawing needs a macOS 26
 call ([#3965](https://github.com/KiwiCanopy/KiwiDesk/issues/3965)).
@@ -265,7 +260,6 @@ saved ones when you chose Use Current Wallpaper, because you renumbered
 them without saving or KiwiDesk reordered them to fit a split, a screen
 can get another one's picture until you use it again
 ([#3954](https://github.com/KiwiCanopy/KiwiDesk/issues/3954)).
-:::
 
 Two screens of one model that macOS left unnumbered share a
 fingerprint, so a Screen pin made on either is stored under the
@@ -383,7 +377,6 @@ reach the front app, a sequence opened by a modifier-tap leader
 included. Leave the field first. No fix is planned
 ([#1871](https://github.com/KiwiCanopy/KiwiDesk/issues/1871)).
 
-:::unreleased
 The same hiding reaches a shortcut on **⌘⇥**, **⇧⌘⇥** or
 **⌘Space**: macOS answers the press there, so its own app switcher
 or Spotlight opens instead. **⌘Space** with Spotlight's own shortcut
@@ -394,7 +387,6 @@ They are measured on macOS 27.3, and on 27.2 with simulated presses
 only; on another version the text beside the shortcut may be wrong.
 No fix is planned
 ([#3136](https://github.com/KiwiCanopy/KiwiDesk/issues/3136)).
-:::
 
 A menu row — the quick menu, the bars' menus — shows **no
 shortcut** for a chord on the ✦ (Hyper) base. A menu's shortcut
@@ -886,7 +878,6 @@ back, and floating windows can stay under tiled ones until you next
 focus a tiled window. A ⌘Tab back to the app you left, within 300 ms
 of a Space switch, stands too once macOS has reported its window.
 
-:::unreleased
 A ⌘Tab back to the app you left after a Space switch, or after a move
 without follow, stands before macOS reports its window too, since
 KiwiDesk notes the key press
@@ -895,9 +886,7 @@ still taken back where the press counts for the app KiwiDesk itself
 brings forward, which arrives just after your press, where you hold ⌘
 in the app switcher for more than half a second before you choose, or
 where you press while a window you put in the Pocket is still moving.
-:::
 
-:::unreleased
 A ⌘Tab to a window in another area or on another screen also stands
 when another app takes the focus before KiwiDesk has followed you
 there: an app answering a move by focusing itself, an app
@@ -906,7 +895,6 @@ coming forward
 ([#3857](https://github.com/KiwiCanopy/KiwiDesk/issues/3857)). So
 does a ⌘Tab back to the app you left while KiwiDesk gives an empty
 Space's keyboard to the desktop.
-:::
 
 KiwiDesk still takes the focus back where it cannot tell your switch
 from its own raise:
@@ -922,7 +910,6 @@ from its own raise:
   or brought forward within the last second. A ⌘Tab just before the
   raises begin, to an app slow to report its window, is such a case.
 
-:::unreleased
 An app you bring forward with a key press or a click after your focus
 keeps the front, so a ⌘Tab just before the raises begin stands even
 for an app slow to report its window
@@ -930,7 +917,6 @@ for an app slow to report its window
 press is still lost where it lands before macOS reports the app
 KiwiDesk itself just brought forward for that focus: the press then
 counts for KiwiDesk's app, not yours.
-:::
 
 Press ⌘Tab again, or click the window. The other way round, an app
 that reports an old window late, as KiwiDesk raises another of its
@@ -947,7 +933,6 @@ Where the desktop does not take the keyboard, KiwiDesk activates
 Finder instead, with the limits in the table above. Why:
 [design decisions](design-decisions.md#raise-echo-revert-state-only-and-a-click-is-provenance).
 
-:::unreleased
 Closing the last window of a Space keeps you there when macOS brings
 forward an app whose window is on a hidden Space
 ([#3932](https://github.com/KiwiCanopy/KiwiDesk/issues/3932)). Until
@@ -970,4 +955,3 @@ it and the app you chose is slow to answer. Click the window, or go to
 its Space. An app that a script or another program brings forward
 within those three seconds is not followed either, unless it opens a
 new window.
-:::
