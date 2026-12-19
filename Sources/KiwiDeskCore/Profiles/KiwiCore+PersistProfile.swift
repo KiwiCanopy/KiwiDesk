@@ -142,7 +142,7 @@ extension KiwiCore {
     ) throws -> [String] {
         // The draft's pins are numbered in its own order, so the
         // order stands for the write. The screens' splits follow it
-        // only in the apply: rebuilding them moves Spaces.
+        // only in the apply's resolve: rebuilding them moves Spaces.
         let prior = profiles.sessionScreenOrder
         if let screenOrder {
             profiles.setSessionScreenOrder(
@@ -169,7 +169,6 @@ extension KiwiCore {
             renamedSpaces: renamedSpaces
         ) {
             landed = true
-            if screenOrder != nil { syncAreaSplits() }
             applyProfileScopedState(
                 from: config,
                 applyingModesFor: edited,

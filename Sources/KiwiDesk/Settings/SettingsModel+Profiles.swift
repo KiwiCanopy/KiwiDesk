@@ -75,15 +75,12 @@ extension SettingsModel {
             profileWarning = moved
             return false
         }
-        // Laid into the draft only once the Save landed.
-        var committing = config
         core.mergeLiveSpaces(
-            into: &committing,
+            into: &config,
             seededWith: seedSpaces
         )
-        let merged = committing
         let edited = SettingsDraftDiff.between(
-            config: merged,
+            config: config,
             cleanConfig: cleanConfig,
             luaSource: luaSource,
             cleanLuaSource: cleanLuaSource
@@ -108,6 +105,7 @@ extension SettingsModel {
         }
         // Only the draft's settings edits, over live as it is now
         // (#2262).
+        var committing = config
         committing.settings = config.settings.rebased(
             from: cleanConfig.settings,
             onto: core.tiler.settings
@@ -142,7 +140,6 @@ extension SettingsModel {
                 return false
             }
         }
-        config = merged
         if saved, let starter {
             ruleReachStored = core.ruleReachSnapshot(leavingOut: starter)
             reachPage = name
