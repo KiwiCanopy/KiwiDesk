@@ -11,15 +11,19 @@ struct DefaultCountChoice: Equatable, Identifiable {
     let isDefault: Bool
     var id: Int { count }
 
-    /// Every profile's counts and the connected one, ascending, so
-    /// each row offers the same counts (owner, 2026-12-20).
+    /// Every profile's counts, the counts it is the default for and
+    /// the connected one, ascending: each row offers the same counts
+    /// (owner, 2026-12-20), no default's count left out.
     static func all(
         for summary: ProfileSummary,
         among summaries: [ProfileSummary],
         connected: Int
     ) -> [DefaultCountChoice] {
         summaries
-            .reduce(into: Set([connected])) { $0.formUnion($1.counts) }
+            .reduce(into: Set([connected])) {
+                $0.formUnion($1.counts)
+                $0.formUnion($1.defaultCounts)
+            }
             // 0 stands for "no screens known".
             .filter { $0 > 0 }
             .sorted()

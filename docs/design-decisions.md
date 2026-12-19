@@ -25996,7 +25996,9 @@ consequences:
   **Amended ([#4088](https://github.com/KiwiCanopy/KiwiDesk/issues/4088),
   owner, 2026-12-20):** **make default** names every screen count
   known on this Mac, one the profile has no setup for included, as a
-  menu once there is more than one. Offering a row only its own
+  menu once there is more than one. A count no profile has a setup
+  for stays listed while one is its default, so no badge names a
+  count the menu leaves out. Offering a row only its own
   counts and the connected one was the other candidate; every row
   reading alike won. The badge names each count the profile is the
   default for, never the count its row shows.

@@ -164,6 +164,26 @@ struct MakeDefaultCountTests {
         )
     }
 
+    /// "3 screens (not in this profile yet)" picked, then two screens
+    /// unplugged before any profile is saved for three.
+    @Test("a default outlives its screens as an entry that clears it")
+    func disconnectedDefaultStaysListed() throws {
+        let (model, _) = try seeded()
+        model.setDefaultProfile("Two", count: 3)
+        for row in model.profileSummaries {
+            let choices = DefaultCountChoice.all(
+                for: row,
+                among: model.profileSummaries,
+                connected: model.connectedScreenCount
+            )
+            #expect(choices.map(\.count) == [1, 2, 3])
+            #expect(choices[2].isDefault == (row.name == "Two"))
+            #expect(!choices[2].isInProfile)
+        }
+        model.setDefaultProfile(nil, count: 3)
+        #expect(defaults(model) == ["One": [1], "Two": []])
+    }
+
     @Test("the control stays until the profile is every count's default")
     func offersUntilAll() {
         func offers(_ defaults: Set<Int>) -> Bool {
