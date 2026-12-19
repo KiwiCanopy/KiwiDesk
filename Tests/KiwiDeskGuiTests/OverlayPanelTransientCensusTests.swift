@@ -10,10 +10,11 @@ import Testing
 /// assignment to `collectionBehavior` takes a `[…]` literal
 /// holding `.transient` or copies another panel's, any other
 /// right-hand side failing closed; and a removing call takes a
-/// `.member` or `[…]` literal without `.transient`, any other
-/// argument failing closed. The trade: the build clause reads by
-/// file, so a second panel in a file that sets one is not seen,
-/// and a copy is trusted, its source being a literal read here.
+/// `.member` or `[…]` literal without `.transient` (an
+/// intersection, with it), any other argument failing closed.
+/// The trade: the build clause reads by file, so a second panel
+/// in a file that sets one is not seen, and a copy is trusted,
+/// its source being a literal read here.
 @Suite(
     "Overlay panels stay out of Mission Control (#3995)",
     .tags(.census)
@@ -127,12 +128,17 @@ struct OverlayPanelTransientCensusTests {
                 + Self.removers.joined(separator: "|")
                 + #")\s*(?=\()"#
         )
-        var calls: [(String, String)] = []
+        var calls: [(String, String, Bool)] = []
         for (file, text) in try sources() {
             for hit in text.matches(of: call) {
                 let rest = text[hit.range.upperBound...]
                 let args = balanced(rest, "(", ")")
-                calls.append((file, String(args.dropFirst().dropLast())))
+                calls.append(
+                    (
+                        file, String(args.dropFirst().dropLast()),
+                        text[hit.range].contains("formIntersection")
+                    )
+                )
             }
         }
         #expect(
@@ -142,8 +148,11 @@ struct OverlayPanelTransientCensusTests {
             }
         )
         let member = #/^\s*(?:\.\w+|\[[^\]]*\])\s*$/#
+        // An intersection keeps only what it names, so it must name
+        // `.transient`; every other remover must not.
         let offenders = calls.filter {
-            $0.1.contains("transient") || $0.1.wholeMatch(of: member) == nil
+            $0.2 != $0.1.contains(".transient")
+                || $0.1.wholeMatch(of: member) == nil
         }
         #expect(offenders.isEmpty, "\(offenders)")
     }
