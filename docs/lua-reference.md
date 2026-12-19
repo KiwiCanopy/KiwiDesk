@@ -6957,6 +6957,12 @@ of its app's normal windows only when it lists title-bar buttons
 and macOS does not report it as a system dialog, so Spotlight's
 panel on macOS 27 stays ignored.
 
+:::unreleased
+A raised system dialog without title-bar buttons is ignored for
+every app, so a menu-bar app's bar stays out of KiwiDesk while its
+Settings window gives the app a Dock icon.
+:::
+
 Invisible helper windows are ignored automatically: a raised-layer
 window that is fully transparent or sits entirely off-screen (the
 lifecycle keepalive some menu-bar apps create) is never tracked.

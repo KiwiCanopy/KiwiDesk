@@ -126,6 +126,14 @@ final class HeldWrites: @unchecked Sendable {
         staged = [:]
     }
 
+    /// Ends `id`'s hold and drops its staged write.
+    func end(_ id: WindowID) {
+        lock.lock()
+        defer { lock.unlock() }
+        deadlines[id] = nil
+        staged[id] = nil
+    }
+
     /// Drops `id`'s staged write, which no element can take; the
     /// hold stands.
     func drop(_ id: WindowID) {
@@ -154,6 +162,12 @@ extension FrameApplier {
     func holdWrites(_ ids: some Sequence<WindowID>, for wait: TimeInterval) {
         let now = heldNow()
         held.hold(ids, until: now + max(wait, 0), now: now)
+    }
+
+    /// Ends `id`'s hold, so the write that follows is sent at once:
+    /// a window let go has no element left at the deadline (#4082).
+    func endHold(_ id: WindowID) {
+        held.end(id)
     }
 
     /// Whether writes to `id` are held now.

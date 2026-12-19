@@ -11,7 +11,7 @@ struct ListedWindow {
     let minimized: Bool
     let role: String
     let subrole: String
-    /// The window's title-bar button where the #2072 escape asks
+    /// The window's title-bar button where the ignore gate asks
     /// it (`needsTitlebarButton`); false elsewhere and where the
     /// read did not answer.
     var titlebarButton = false
@@ -151,11 +151,15 @@ struct ListedWindowReader: @unchecked Sendable {
         let minimized = AXHelper.isMinimized(element)
         let facts = facts(element, listedLayer)
         let layer = listedLayer ?? 0
+        let dialog = FloatDetection.isRaisedSystemDialog(
+            layer: layer,
+            subrole: facts.subrole
+        )
         let asksButton = FloatDetection.needsTitlebarButton(
             layer: layer,
             isAccessory: isAccessory,
             bundleID: app.bundleID,
-            subrole: facts.subrole
+            systemDialog: dialog
         )
         let isTracked = id.map { tracked.contains($0) }
         let button = asksButton ? traits(element, id) : nil
@@ -168,6 +172,7 @@ struct ListedWindowReader: @unchecked Sendable {
                 layer: layer,
                 isAccessory: isAccessory,
                 rules: ignoreRules,
+                systemDialog: dialog,
                 titlebarButton: button?.hasTitlebarButton == true
             )
         // One traits read serves the shadow rule and the escape.

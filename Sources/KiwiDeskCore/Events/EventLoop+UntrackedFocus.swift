@@ -20,19 +20,27 @@ extension EventLoop {
         // about to admit is no panel. An activation carries no
         // element and reads as one, Ghostty's config window too.
         let layer = FloatDetection.windowLayer(of: id) ?? 0
+        let dialog =
+            element.map {
+                FloatDetection.isRaisedSystemDialog(
+                    layer: layer,
+                    subrole: AXHelper.subrole(of: $0)
+                )
+            } == true
         let button =
             element.map {
                 FloatDetection.needsTitlebarButton(
                     layer: layer,
                     isAccessory: isAccessory,
                     bundleID: bundleID,
-                    subrole: AXHelper.subrole(of: $0)
+                    systemDialog: dialog
                 ) && Self.readsTitlebarButton($0, id: id)
             } == true
         if FloatDetection.isBuiltInIgnoredPanel(
             bundleID: bundleID,
             layer: layer,
             isAccessory: isAccessory,
+            systemDialog: dialog,
             titlebarButton: button
         ) {
             onLog(

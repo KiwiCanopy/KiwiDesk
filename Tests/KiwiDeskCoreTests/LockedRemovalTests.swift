@@ -208,7 +208,7 @@ struct LockedRemovalTests {
     func detachForgets() {
         let (loop, _) = makeLoop()
         loop.reconcile(pid: pid, app: ref)
-        loop.detach(pid: pid, restoreEnhancedUI: false)
+        loop.detach(pid: pid, as: .exited)
         #expect(loop.lockedRemovals.refused.isEmpty)
     }
 }

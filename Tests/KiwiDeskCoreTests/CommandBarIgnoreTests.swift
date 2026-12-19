@@ -21,6 +21,7 @@ struct CommandBarIgnoreTests {
                 layer: 8,
                 isAccessory: true,
                 rules: noRules,
+                systemDialog: false,
                 titlebarButton: false
             )
         )
@@ -31,6 +32,7 @@ struct CommandBarIgnoreTests {
                 layer: 3,
                 isAccessory: true,
                 rules: noRules,
+                systemDialog: false,
                 titlebarButton: false
             )
         )
@@ -52,6 +54,7 @@ struct CommandBarIgnoreTests {
                 layer: 8,
                 isAccessory: true,
                 rules: noRules,
+                systemDialog: false,
                 titlebarButton: true
             )
         )
@@ -61,6 +64,7 @@ struct CommandBarIgnoreTests {
                 layer: 8,
                 isAccessory: false,
                 rules: noRules,
+                systemDialog: false,
                 titlebarButton: true
             )
         )
@@ -74,6 +78,7 @@ struct CommandBarIgnoreTests {
                 layer: 0,
                 isAccessory: true,
                 rules: noRules,
+                systemDialog: false,
                 titlebarButton: false
             )
         )
@@ -83,6 +88,7 @@ struct CommandBarIgnoreTests {
                 layer: 0,
                 isAccessory: true,
                 rules: noRules,
+                systemDialog: false,
                 titlebarButton: false
             )
         )
@@ -99,6 +105,7 @@ struct CommandBarIgnoreTests {
                 layer: 8,
                 isAccessory: false,
                 rules: noRules,
+                systemDialog: false,
                 titlebarButton: false
             )
         )
@@ -108,6 +115,7 @@ struct CommandBarIgnoreTests {
                 layer: 0,
                 isAccessory: false,
                 rules: noRules,
+                systemDialog: false,
                 titlebarButton: false
             )
         )
@@ -118,6 +126,7 @@ struct CommandBarIgnoreTests {
                 layer: 8,
                 isAccessory: false,
                 rules: noRules,
+                systemDialog: false,
                 titlebarButton: false
             )
         )
@@ -131,6 +140,7 @@ struct CommandBarIgnoreTests {
                 layer: 8,
                 isAccessory: false,
                 rules: noRules,
+                systemDialog: false,
                 titlebarButton: false
             )
         )
@@ -147,6 +157,7 @@ struct CommandBarIgnoreTests {
                 layer: layer,
                 isAccessory: false,
                 rules: noRules,
+                systemDialog: false,
                 titlebarButton: button
             )
         }
@@ -177,6 +188,7 @@ struct CommandBarIgnoreTests {
                 bundleID: "com.tinyspeck.slackmacgap",
                 layer: layer,
                 isAccessory: false,
+                systemDialog: false,
                 titlebarButton: false
             )
         }

@@ -2,101 +2,161 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// A buttoned `AXSystemDialog` takes no #2072 escape (#2239): a
-/// launcher draws its panel with title-bar buttons on that subrole,
-/// as Spotlight does on macOS 27, so the subrole is the launcher's
-/// evidence where a bundle id is not.
-@Suite("System-dialog escape (#2239)")
+/// What the `AXSystemDialog` subrole decides at the ignore gate. An
+/// accessory app's takes no #2072 escape with its buttons (#2239):
+/// Spotlight draws its panel with them on macOS 27, so the subrole
+/// is the launcher's evidence where a bundle id is not. A
+/// buttonless one is a panel under either activation policy, since
+/// an app that opens its Settings gains a Dock icon (#4082).
+@Suite("System dialogs at the ignore gate (#2239, #4082)")
 struct SystemDialogEscapeTests {
-    private let noRules = IgnoreRules()
-
-    /// The gate's verdict on an accessory app's raised window that
-    /// lists title-bar buttons, read the way every reader reads the
-    /// button: asked only where `needsTitlebarButton` says it
+    /// The gate's verdict, read the way every reader reads it: the
+    /// button asked only where `needsTitlebarButton` says it
     /// decides.
-    private func ignoresButtoned(
-        _ bundleID: String,
-        layer: Int,
-        subrole: String
+    private func ignores(
+        _ bundleID: String = "com.example.bar",
+        layer: Int = 26,
+        subrole: String = "AXSystemDialog",
+        accessory: Bool,
+        button: Bool
     ) -> Bool {
-        FloatDetection.shouldIgnore(
+        let dialog = FloatDetection.isRaisedSystemDialog(
+            layer: layer,
+            subrole: subrole
+        )
+        return FloatDetection.shouldIgnore(
             app: AppRef(bundleID: bundleID, name: ""),
             layer: layer,
-            isAccessory: true,
-            rules: noRules,
+            isAccessory: accessory,
+            rules: IgnoreRules(),
+            systemDialog: dialog,
             titlebarButton: FloatDetection.needsTitlebarButton(
                 layer: layer,
-                isAccessory: true,
+                isAccessory: accessory,
                 bundleID: bundleID,
-                subrole: subrole
-            )
+                systemDialog: dialog
+            ) && button
         )
     }
 
-    /// Spotlight's macOS 27 panel lists title-bar buttons on an
-    /// `AXSystemDialog`, which takes no escape (#2239), so no
-    /// bundle entry names it (#2236); a layer-0 window of its app
-    /// tiles.
-    @Test("a buttoned system dialog takes no escape")
+    /// Spotlight's panel (#2236) is named by no bundle entry; a
+    /// layer-0 window of its app tiles.
+    @Test("an accessory app's buttoned system dialog takes no escape")
     func systemDialogTakesNoEscape() {
+        let spotlight = "com.apple.campo"
+        #expect(ignores(spotlight, layer: 23, accessory: true, button: true))
         #expect(
-            ignoresButtoned(
-                "com.apple.campo",
+            !ignores(
+                spotlight,
                 layer: 23,
-                subrole: "AXSystemDialog"
+                subrole: "AXStandardWindow",
+                accessory: true,
+                button: true
             )
         )
-        #expect(
-            !ignoresButtoned(
-                "com.apple.campo",
-                layer: 23,
-                subrole: "AXStandardWindow"
-            )
-        )
-        #expect(
-            !ignoresButtoned(
-                "com.apple.campo",
-                layer: 0,
-                subrole: "AXSystemDialog"
-            )
-        )
-        #expect(
-            !FloatDetection.ignoresRaisedWindows(
-                bundleID: "com.apple.campo"
-            )
-        )
+        #expect(!ignores(spotlight, layer: 0, accessory: true, button: true))
+        #expect(!FloatDetection.ignoresRaisedWindows(bundleID: spotlight))
     }
 
-    /// The subrole is read only where the rest of the condition
-    /// holds, so a layer-0 or non-accessory window costs no read.
-    @Test("the subrole is asked only where the escape decides")
+    @Test(
+        "a raised buttonless system dialog is ignored whatever the policy",
+        arguments: [false, true]
+    )
+    func buttonlessDialogIsAPanel(accessory: Bool) {
+        #expect(ignores(accessory: accessory, button: false))
+        #expect(!ignores(layer: 0, accessory: accessory, button: false))
+    }
+
+    /// A wrong ignore has no per-window way back (#1810), so a
+    /// regular app's window goes only on both pieces of evidence.
+    @Test("a regular app's buttoned dialog and other panels are kept")
+    func regularAppsKeepTheRest() {
+        #expect(!ignores(accessory: false, button: true))
+        for subrole in [
+            "AXUnknown", "AXDialog", "AXFloatingWindow", "AXStandardWindow",
+            "",
+        ] {
+            #expect(
+                !ignores(subrole: subrole, accessory: false, button: false),
+                "\(subrole)"
+            )
+        }
+    }
+
+    /// Ghostty's own entry decides its windows: the modal-panel
+    /// level is its update alert, kept without a button (#2200).
+    @Test("Ghostty's alert is kept on this subrole too")
+    func ghosttyKeepsItsAlert() {
+        let ghostty = "com.mitchellh.ghostty"
+        let alert = FloatDetection.modalPanelLayer
+        #expect(
+            !ignores(ghostty, layer: alert, accessory: false, button: false)
+        )
+        #expect(ignores(ghostty, layer: 3, accessory: false, button: false))
+    }
+
+    /// A focus report for the panel arms the #244 distrust as a
+    /// launcher's does, and a buttoned dialog, which the gate
+    /// admits, arms none.
+    @Test("a regular app's untracked dialog is an ignored panel")
+    func untrackedDialogIsAPanel() {
+        func panel(dialog: Bool, button: Bool) -> Bool {
+            FloatDetection.isBuiltInIgnoredPanel(
+                bundleID: "com.example.bar",
+                layer: 26,
+                isAccessory: false,
+                systemDialog: dialog,
+                titlebarButton: button
+            )
+        }
+        #expect(panel(dialog: true, button: false))
+        #expect(!panel(dialog: true, button: true))
+        #expect(!panel(dialog: false, button: false))
+    }
+
+    @Test("a layer-0 window costs no subrole read")
     func subroleReadIsLazy() {
         var reads = 0
         func subrole() -> String {
             reads += 1
-            return "AXStandardWindow"
+            return "AXSystemDialog"
         }
-        _ = FloatDetection.needsTitlebarButton(
+        // Into a let: `#expect` evaluates an autoclosure argument.
+        let flat = FloatDetection.isRaisedSystemDialog(
             layer: 0,
-            isAccessory: true,
-            bundleID: nil,
             subrole: subrole()
         )
-        _ = FloatDetection.needsTitlebarButton(
-            layer: 8,
-            isAccessory: false,
-            bundleID: "com.example.app",
-            subrole: subrole()
-        )
+        #expect(!flat)
         #expect(reads == 0)
-        #expect(
-            FloatDetection.needsTitlebarButton(
-                layer: 8,
-                isAccessory: true,
-                bundleID: nil,
-                subrole: subrole()
-            )
+        let raised = FloatDetection.isRaisedSystemDialog(
+            layer: 8,
+            subrole: subrole()
         )
+        #expect(raised)
         #expect(reads == 1)
+    }
+
+    /// The button is asked only where it decides.
+    @Test("the button is asked of a regular app's dialog alone")
+    func buttonIsAskedWhereItDecides() {
+        func asks(
+            _ bundleID: String? = nil,
+            layer: Int = 8,
+            accessory: Bool,
+            dialog: Bool
+        ) -> Bool {
+            FloatDetection.needsTitlebarButton(
+                layer: layer,
+                isAccessory: accessory,
+                bundleID: bundleID,
+                systemDialog: dialog
+            )
+        }
+        #expect(asks(accessory: false, dialog: true))
+        #expect(!asks(accessory: false, dialog: false))
+        #expect(asks(accessory: true, dialog: false))
+        #expect(!asks(accessory: true, dialog: true))
+        #expect(!asks(layer: 0, accessory: false, dialog: true))
+        #expect(!asks("com.raycast.macos", accessory: false, dialog: true))
     }
 }

@@ -31,7 +31,7 @@ extension EventLoop {
                 isIgnored: isIgnored
             )
         else {
-            detach(pid: app.pid, restoreEnhancedUI: true)
+            detach(pid: app.pid, as: .unmanaged)
             return
         }
         attach(
@@ -252,15 +252,28 @@ extension EventLoop {
         writeEnhancedUI(pid, true)
     }
 
-    func detach(
-        pid: pid_t,
-        restoreEnhancedUI: Bool
-    ) {
+    /// Why the loop lets go of an app.
+    enum Detachment {
+        /// It runs on, but a rule or its policy takes it out of
+        /// management: its accessibility state is put back, and so
+        /// is every window KiwiDesk parked (#4082).
+        case unmanaged
+        /// Its process ended, so nothing is left to write to.
+        case exited
+    }
+
+    func detach(pid: pid_t, as detachment: Detachment) {
+        // Ahead of the release, which drops the elements.
+        if detachment == .unmanaged {
+            for id in Array(elements[pid, default: [:]].keys) {
+                onWindowLetGo(id)
+            }
+        }
         observers.removeValue(forKey: pid)?.invalidate()
         if let baseline = enhancedUIBaselines.removeValue(
             forKey: pid
         ) {
-            let restores = restoreEnhancedUI && !baseline
+            let restores = detachment == .unmanaged && !baseline
             if restores { writeEnhancedUI(pid, false) }
             onEnhancedUIRetired(pid, !restores)
         }

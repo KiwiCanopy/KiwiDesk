@@ -181,12 +181,16 @@ editing AX code:
   terminal never takes that level (#2200). A buttoned
   `AXSystemDialog` takes no escape, since the process drawing a
   launcher is not stable across releases (#2239,
-  `SystemDialogEscapeTests`). The condition is the one
-  `FloatDetection.needsTitlebarButton`, handed the window's
-  subrole, which every reader asks (`TitlebarButtonWiringTests`
-  the census);
+  `SystemDialogEscapeTests`). A buttonless one on a raised layer
+  is ignored for a regular app too, since an app's policy flips
+  while its Settings are open (#4082); widen a regular app's
+  ignore past those two pieces of evidence only with an owner
+  ruling. The condition is the one
+  `FloatDetection.needsTitlebarButton`, handed the one
+  `isRaisedSystemDialog` reading of the window's subrole, which
+  every reader asks (`TitlebarButtonWiringTests` the census);
   `FloatDetection.shouldIgnore` and `isBuiltInIgnoredPanel` take
-  the button with no default, so a new caller decides it, and the
+  both with no default, so a new caller decides them, and the
   untracked-focus classifier reads it from the report's element.
   A reader of the visible-panel distrust asks the one
   `EventLoop.showsIgnoredPanel`, which leaves out the gate's
@@ -213,6 +217,14 @@ editing AX code:
   structure keeps outranking a Float rule, whose label would
   take a raised window's overlay status (#300,
   `RaisedLayerLatchTests`).
+- **A window let go while its app runs on owes a second reading
+  and a way back on screen** (#4082). The first ignored reading of
+  a tracked window queues the removal recheck, since nothing else
+  may read the app again (`RaisedDialogReleaseTests`), and every
+  release that is not a close, a hide or an exit reports
+  `EventLoop.onWindowLetGo` ahead of dropping the element, so a
+  parked window is put back while it can still be written
+  (`LetGoWindowTests`).
 - **A float or titled Space rule is read only through
   `AppTitleRule.parse` and spelled only through
   `AppTitleRule.rule(app:title:)` (#2345, #3341).**

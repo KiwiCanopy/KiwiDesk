@@ -171,7 +171,9 @@ extension EventLoop {
     /// "third-party accessory activation policy" — widening it
     /// toward the fuller transient-overlay definition (panel
     /// subroles, raised layers) would silently widen the ignore
-    /// gate to regular apps' panels, which must only float.
+    /// gate to regular apps' panels, which must only float. Their
+    /// one exception, a raised system dialog (#4082), is that
+    /// gate's own arm.
     nonisolated static func classifiesAsOverlay(
         pid: pid_t,
         activationPolicy: NSApplication.ActivationPolicy
@@ -257,7 +259,7 @@ extension EventLoop {
     /// (#1933); nil asks the element. `titlebarButton` likewise:
     /// the off-main list read carries it for a raised-layer
     /// window, and nil reads it here where the #2072 escape needs it;
-    /// `subrole` likewise, read live only where the escape asks it.
+    /// `subrole` likewise, read live only for a raised window.
     /// `tracked` judges a window already in state below the
     /// screen-saver level (#2069).
     func shouldIgnore(
@@ -296,12 +298,16 @@ extension EventLoop {
             layer ?? FloatDetection.windowLayer(of: id) ?? 0,
             tracked: tracked
         )
+        let dialog = FloatDetection.isRaisedSystemDialog(
+            layer: resolved,
+            subrole: subrole ?? AXHelper.subrole(of: element)
+        )
         let button =
             FloatDetection.needsTitlebarButton(
                 layer: resolved,
                 isAccessory: isAccessory,
                 bundleID: app.bundleID,
-                subrole: subrole ?? AXHelper.subrole(of: element)
+                systemDialog: dialog
             )
             ? titlebarButton ?? Self.readsTitlebarButton(element, id: id)
             : false
@@ -310,6 +316,7 @@ extension EventLoop {
             layer: resolved,
             isAccessory: isAccessory,
             rules: ignoreRules,
+            systemDialog: dialog,
             titlebarButton: button
         )
     }

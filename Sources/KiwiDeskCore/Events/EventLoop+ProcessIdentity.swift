@@ -208,7 +208,7 @@ extension EventLoop {
         for pid in observers.keys.sorted()
         where !Self.isOwnProcess(pid) && !processIdentity.runs(pid) {
             onLog("app exit: pid \(pid) gone, unannounced — detached")
-            detach(pid: pid, restoreEnhancedUI: false)
+            detach(pid: pid, as: .exited)
             onEvent(.appTerminated(pid: pid))
         }
         // An unlisted pid that never attached has no observer.
