@@ -85,7 +85,7 @@ extension KiwiCore {
         switch event {
         case .displaysChanged:
             tiler.displaysChanged()
-            borders.displaysChanged()
+            overlaysFollowDisplays()
             // A screen back may show another Space than filed.
             desktopMemory.shownUserSpaces = [:]
             drainHeldScreenCalls()  // #3631: resolve inputs first
