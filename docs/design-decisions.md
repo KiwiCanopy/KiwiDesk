@@ -24301,6 +24301,34 @@ saying, never a word-for-word one.
   again brings it back; a worn look that credits someone keeps it
   (`KiwiOS09BorderMigrationTests`). Pill and Sakura keep theirs, which
   goes round each box.
+- **Kiwi 11's, KiwiOS 09's and Sakura's bars have a fill of their
+  own** (#4090, owner 2026-12-20), while their palettes keep theirs.
+  Kiwi 11's is `#000412`, the middle of what its picture's darkest
+  corners show on 16:10, 16:9 and ultrawide screens: the sky behind the
+  bar runs from near black to bright blue and differs per screen, so no
+  one sky tone blends in, and the grey before it read as a slab on the
+  night. KiwiOS 09's is `#F2F2F7` and opaque, as a busy wallpaper
+  smeared through it. Sakura's is a plum, `#2A1A2CB3`, with no fade: the
+  grey turned muddy over the pink sky, and at its faded end the active
+  pink read at 2.4:1.
+- **Clean Light's focused window on the Space Bar is `#C93400`**
+  (#4090): the orange before it read at 1.84:1 on the palette's own
+  light bar.
+- **Whoever wears one of these looks, or Clean Light on any shape,
+  unchanged takes the new values with the update**, credited or not, and
+  so does a saved or exported look that copies it exactly, since the old
+  colours were hard to read and an outline was not. An
+  edited bar keeps its colour, and a palette saved from Clean Light its
+  orange (`LookColorsMigrationTests`). Two edits store the same as a
+  shipped look, so those bars move too: KiwiOS 09 worn without credit
+  and with only its outline turned off, and Taskbar made solid by hand.
+- **A Sakura wallpaper drawn before stays** (#4090,
+  `architect-reviewer`): only Sakura's picture takes its ground from
+  the fill, so the update tints its sky, but a picture already drawn is
+  still a Sakura sky, and redrawing from a launch could set over a
+  wallpaper changed by hand. Wear with Wallpaper in the look picker or
+  a new copy draws it afresh; a saved copy worn again keeps its files,
+  and a screen of a new shape gets the new sky beside an old one.
 :::
 
 A look has one description, shared by the Settings card and the
@@ -24388,7 +24416,7 @@ carry no dark knot at their foot.
 **KiwiOS 09 is light, the others dark to middling.** #3494 kept a
 light shelf's ground dark so the light bar stands out. That still
 holds for a saved look, whose ground is computed; KiwiOS 09's is
-drawn pale, and its bar's border sets the bar apart. Square pixels
+drawn pale. Square pixels
 were drawn for it first, as early Macs shaded, and refused: at full
 screen they read as a picture of poor quality (owner, 2026-12-15).
 
