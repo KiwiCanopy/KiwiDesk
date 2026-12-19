@@ -83,10 +83,10 @@ struct MotionScopeCensusTests {
         "KiwiDesk/AppDelegate+OnboardingLooks.swift": 2,
         // The tour's bar visibility pick and its revert (#2515).
         "KiwiDesk/AppDelegate+OnboardingBars.swift": 2,
-        // Settings: Save and its config reload, load, delete, set
-        // default, a restore, a reset, an app-wide change, a claim,
-        // a stored-profile edit, the Lua editor's apply.
-        "KiwiDesk/Settings/SettingsModel+Profiles.swift": 5,
+        // Settings: Save and its config reload, load, delete, a
+        // restore, a reset, an app-wide change, a claim, a
+        // stored-profile edit, the Lua editor's apply.
+        "KiwiDesk/Settings/SettingsModel+Profiles.swift": 4,
         // The tour's Start with: a Continue, a replace and its
         // Revert (#3294).
         "KiwiDesk/AppDelegate+OnboardingStart.swift": 3,
