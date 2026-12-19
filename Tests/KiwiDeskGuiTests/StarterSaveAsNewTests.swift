@@ -309,4 +309,42 @@ struct StarterSaveAsNewTests {
         #expect(reach.writesProfile("Other"))
         #expect(model.primarySaveAction == .saveAsNewProfile)
     }
+
+    /// The rules go with the new profile, so a refused write leaves
+    /// them on its page and the next Save lands them (#4071).
+    @Test("rules refused on the Starter's Save land on the retry")
+    func refusedRulesRetry() throws {
+        let model = try makeModel()
+        let profiles = model.core.profiles
+        let starter = try #require(profiles.currentName)
+        var other = try profiles.read(name: starter)
+        other.name = "Home"
+        other.id = .fresh()
+        other.isStarterSetup = false
+        try profiles.write(other)
+        model.reload()
+        let space = try #require(model.config.spaces.first)
+        model.setAllProfiles(.space, "mail", false)
+        model.config.appRules["mail"] = space
+        let url = try profiles.fileURL(name: "Home")
+        let old = try Data(contentsOf: url)
+        try Data("not json".utf8).write(to: url)
+        model.saveAsNewProfile(named: "Mine")
+
+        #expect(profiles.currentName == "Mine")
+        #expect(model.isDirty)
+        #expect(!model.pageMoved)
+        #expect(model.config.appRules["mail"] == space)
+
+        try old.write(to: url)
+        model.updateActiveProfile()
+
+        #expect(!model.isDirty)
+        for name in ["Home", "Mine"] {
+            #expect(
+                try profiles.read(name: name).appRules
+                    == AppRuleOverride(rules: ["mail": space])
+            )
+        }
+    }
 }

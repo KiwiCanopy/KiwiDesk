@@ -4,8 +4,8 @@ import KiwiDeskCore
 /// Global settings persistence for `gui.json` (#516).
 extension SettingsModel {
     /// Copies the `gui.json`-owned global fields — the ONE field
-    /// list, and both consumers ("did a global change?" and
-    /// "adopt as clean") go through it: two hand-kept copies drift
+    /// list, and every consumer ("did a global change?", "adopt as
+    /// clean") goes through it: two hand-kept copies drift
     /// silently into a save that never clears the footer, or a
     /// footer that never offers the save.
     static func copyGlobals(
@@ -88,9 +88,9 @@ extension SettingsModel {
             seedSpaces = config.spaces
         }
         saveLookReach()
-        let unsaved = saveRuleReach() == .failed ? dropRuleHalf() : nil
-        // Whatever the write below does, the edits stay (#4071).
-        defer { if let unsaved { restoreRuleHalf(unsaved) } }
+        // A refused rule write stops the Save, as on every door: the
+        // whole draft stays unsaved (#4071).
+        guard saveRuleReach() != .failed else { return }
         do {
             try savingBindingEdits {
                 if core.lua == nil {

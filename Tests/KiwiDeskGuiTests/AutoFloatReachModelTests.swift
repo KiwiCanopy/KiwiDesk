@@ -71,16 +71,17 @@ struct AutoFloatReachModelTests {
         #expect(sidecar.floatAutomatically)
     }
 
-    @Test("the rule half drops and adopts both")
+    @Test("the rule half puts back and adopts both")
     func ruleHalf() throws {
         let model = try makeModel()
         model.config.tileRules = []
         model.config.floatAutomatically = true
-        _ = model.dropRuleHalf()
+        let held = model.heldRuleHalf
+        model.config = model.cleanConfig
         #expect(model.config.tileRules == [steam])
-        #expect(!model.config.floatAutomatically)
-        model.config.floatAutomatically = true
-        model.config.tileRules = []
+        model.restoreRuleHalf(held)
+        #expect(model.config.tileRules.isEmpty)
+        #expect(model.config.floatAutomatically)
         model.adoptRuleHalf()
         #expect(model.cleanConfig.floatAutomatically)
         #expect(model.cleanConfig.tileRules.isEmpty)

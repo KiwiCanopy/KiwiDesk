@@ -151,7 +151,7 @@ extension SettingsRevertRegister {
 
     /// The shortcut layers whole, with the Desktop base drafted
     /// beside them (#1870) and every key reach and layer edit, as
-    /// `dropRuleHalf` drops them: the way back of a "Layers edited"
+    /// `copyRuleHalf` pairs them: the way back of a "Layers edited"
     /// row, which names no binding or layer. A binding's or a
     /// layer's own row reverts through its own case (#2412).
     private static let layers = RevertWriter.all([

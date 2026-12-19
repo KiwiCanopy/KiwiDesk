@@ -47,15 +47,17 @@ struct StepLengthSaveTests {
         )
     }
 
-    /// A rule half dropped after a failed rule write keeps the slider
-    /// edit, which the globals write saves, not the rule save.
-    @Test("a dropped rule half keeps the Step length edit")
-    func droppedRuleHalfKeepsTheEdit() throws {
+    /// The step length goes with the globals, not the rule half.
+    @Test("a rule half put back leaves the Step length")
+    func restoredRuleHalfLeavesTheStep() throws {
         let model = try makeModel()
         model.config.scrollGesture.stepLength = 9.5
         model.config.scrollGesture.longSwipes = false
-        _ = model.dropRuleHalf()
-        #expect(model.config.scrollGesture.stepLength == 9.5)
-        #expect(model.config.scrollGesture.longSwipes == true)
+        let held = model.heldRuleHalf
+        model.config = model.cleanConfig
+        model.config.scrollGesture.stepLength = 7.5
+        model.restoreRuleHalf(held)
+        #expect(model.config.scrollGesture.stepLength == 7.5)
+        #expect(model.config.scrollGesture.longSwipes == false)
     }
 }

@@ -1037,7 +1037,7 @@ holds the secondary-switch decision including its nil case.
   `ScrollGestureConfigParityTests`' `globalOnly`; it is never
   simply left out of `ScrollGestureOverride`. A path that rebuilds
   or drops the scroll base the reach table carries — the sidecar,
-  the rule save, a failed rule half's drop — carries such a field
+  the rule save, a held rule half's restore — carries such a field
   over it, since the table holds none (#3505,
   `StepLengthSaveTests`).
 - **A default flip on a leaf the encoder writes WHOLE owes no
@@ -2561,7 +2561,9 @@ to are not the same verb. Keep them apart, in both directions:
   `FailedSaveKeepsDraftTests`, `FailedDraftCommitTests`); never apply
   first and undo, since the apply has no inverse. What a
   Save's apply makes live and what the draft's capture says it will
-  must stay equal (`DraftCaptureTests`).
+  must stay equal (`DraftCaptureTests`). Let `commitDraft` mirror
+  the Space list into `gui.json` itself, so no later refusal leaves a
+  deleted Space to the next boot (#4071, `DraftSpaceMirrorTests`).
 
 **The stored-profile Save is the third verb, and it is NOT a
 draft commit.** Editing a stored profile seeds the draft from
@@ -2599,8 +2601,9 @@ rule is written back as stored, and a profile no change reached
 is not rewritten (`RuleReachTableTests` ▸
 `untouchedStaysAsStored`, `RuleReachSaveTests` ▸
 `uneditedWritesNothing`) — and call it BEFORE any `gui.json`
-write in the same Save, since that write reloads the config,
-which re-reads the loaded profile's rules. Its profile writes
+write in the same Save that reloads the config, which re-reads the
+loaded profile's rules (`commitDraft`'s Space mirror reloads
+nothing). Its profile writes
 stay non-adopting (`ProfileManager.write`), so reaching another
 profile never moves `currentName` (#1249). **A rule write from
 outside Settings takes the same door with the `.outside` origin
@@ -2747,13 +2750,12 @@ stored ones (`writingRules: false`, `OverwriteProfileRulesTests`
 A Save that partly fails keeps what it could not write as unsaved
 edits, from the live, the globals-only and the stored page alike:
 
-- A rule write that fails keeps the base half out of the globals
-  write (`RuleReachIdentityTests` ▸ `failedReachKeepsBase`) and
-  leaves the rule edits over the baseline and the stored table they
-  were drawn on, never over a fresh read, which lacks the refused
-  profile (`FailedRuleSaveKeepsEditsTests`). A Desktop binding waits
-  with them, since writing one can load another profile under the
-  page (`FailedRuleSaveKeepsEditsTests` ▸ `bindingWaits`).
+- A rule write that fails stops the Save before the globals write
+  (`RuleReachIdentityTests` ▸ `failedReachKeepsBase`), whose config
+  load can switch the profile under the page. The rule edits go back
+  over the baseline, the stored table and the page they were drawn
+  on, never over a fresh read, which lacks the refused profile
+  (`FailedRuleSaveKeepsEditsTests`).
 - A rule half that landed before a failed tiling write is adopted
   as clean (`storedTilingFailureAdoptsRules`).
 

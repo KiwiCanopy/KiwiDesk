@@ -1535,7 +1535,7 @@ sets `SettingsDiffRow.revert` or draws none. **A writer reverting
 state written together reverts it together** — a Space through
 the Space doors, a bar's edge with its per-screen map, a rule with
 its reach through the one `RuleFamilyField` table, held to every
-family beside `dropRuleHalf` and `adoptRuleHalf` by
+family beside `copyRuleHalf` and `adoptRuleHalf` by
 `RuleReachGuiParityTests`, a shortcut binding with the bindings its
 chord moved between, read from the one `BindingRevertSet` the ↺'s
 words read too (#2412, `BindingRevertSetTests`), a gesture row with

@@ -131,7 +131,9 @@ extension KiwiCore {
     /// `edited` scopes the modes applied; the file takes the draft's.
     /// `screenOrder` is the draft's renumber of the connected screens
     /// (#3647 ▸ lane 2). A thrown `ProfileClaimFailed` means the Save
-    /// itself landed.
+    /// itself landed. A landed Save mirrors the Space list into
+    /// `gui.json` (#4071); where that file refuses, the next landed
+    /// Save repairs it, and a relaunch before then seeds the old list.
     @discardableResult
     public func commitDraft(
         _ config: GuiConfig,
@@ -152,7 +154,9 @@ extension KiwiCore {
         }
         var landed = false
         defer {
-            if !landed, screenOrder != nil {
+            if landed {
+                syncGuiSpacesToLive()
+            } else if screenOrder != nil {
                 profiles.setSessionScreenOrder(
                     prior?.order,
                     for: prior?.profile

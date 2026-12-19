@@ -1,8 +1,8 @@
 import KiwiDeskCore
 
 /// The draft's rule half after a rule write (#1393): adopted as
-/// clean where it landed; where it did not, dropped for the globals
-/// write and put back as unsaved edits.
+/// clean where it landed; where it did not, put back as unsaved
+/// edits over the page the Save reloads.
 extension SettingsModel {
     /// Takes a rule half that landed as the draft's baseline, so
     /// only what did not land stays unsaved.
@@ -31,55 +31,46 @@ extension SettingsModel {
         recomputeDirty()
     }
 
-    /// The page's rule half as a failed write left it (#4071): the
-    /// draft and what it was drawn over. Only the fields
+    /// The page's rule half as a refused write left it (#4071): the
+    /// draft, what it was drawn over, and the page. Only the fields
     /// `copyRuleHalf` names are read from the two configs.
     struct RuleHalf {
         let config: GuiConfig
         let clean: GuiConfig
         let stored: RuleReachSnapshot?
         let reachEdits: RuleReachEdits
-        let bindings: BindingEdits
+        let page: String?
     }
 
-    /// Drops the draft's rule half, so a globals write after a
-    /// failed or refused rule write carries the stored rules. The
-    /// Save hands the answer to `restoreRuleHalf` once it is done,
-    /// or the edits are lost (#4071). The Desktop bindings wait too:
-    /// writing one can load another profile, whose page would then
-    /// take these rules.
-    func dropRuleHalf() -> RuleHalf {
-        let held = RuleHalf(
+    var heldRuleHalf: RuleHalf {
+        RuleHalf(
             config: config,
             clean: cleanConfig,
             stored: ruleReachStored,
             reachEdits: reachEdits,
-            bindings: bindingEdits
+            page: reachPage
         )
-        config.profileBindings = cleanConfig.profileBindings
-        Self.copyRuleHalf(from: cleanConfig, into: &config)
-        reachEdits = RuleReachEdits()
-        return held
     }
 
-    /// Puts a dropped rule half back with its baseline and stored
-    /// table, so the next Save repeats the whole write. A table read
-    /// anew lacks the refused profile, whose file does not decode,
-    /// and that Save would leave it out and read as clean. The
-    /// baseline is then older than a file that landed before the
-    /// refusal, until a Save or a reload.
+    /// Puts a rule half back over a reloaded page with the baseline
+    /// and stored table it was drawn on, so the next Save repeats the
+    /// whole write. A table read anew lacks the refused profile, whose
+    /// file does not decode, and that Save would leave it out and read
+    /// as clean. It names its own page too, so a Save over another one
+    /// refuses (`pageMoved`). The baseline is older than a file that
+    /// landed before the refusal, until a Save or a reload.
     func restoreRuleHalf(_ held: RuleHalf) {
         suppressDirty = true
         ruleReachStored = held.stored
+        reachPage = held.page
         Self.copyRuleHalf(from: held.clean, into: &cleanConfig)
         Self.copyRuleHalf(from: held.config, into: &config)
-        held.bindings.apply(to: &config.profileBindings)
         reachEdits = held.reachEdits
         suppressDirty = false
         recomputeDirty()
     }
 
-    private static func copyRuleHalf(
+    static func copyRuleHalf(
         from source: GuiConfig,
         into target: inout GuiConfig
     ) {
@@ -90,7 +81,7 @@ extension SettingsModel {
         // Drafted beside the layers it moves (#1870): never kept
         // without them.
         target.shortcutBase = source.shortcutBase
-        // `step_length` is no rule: it rides the globals write.
+        // `step_length` is no rule: it goes with the globals.
         let stepLength = target.scrollGesture.stepLength
         target.scrollGesture = source.scrollGesture
         target.scrollGesture.stepLength = stepLength

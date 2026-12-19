@@ -106,7 +106,7 @@ struct RuleReachGuiParityTests {
                 { "cleanConfig.\($0) = config.\($0)" }
             ),
             (
-                // `dropRuleHalf` and `restoreRuleHalf` share it.
+                // `restoreRuleHalf` and `restoreGlobals` share it.
                 "copyRuleHalf", "func copyRuleHalf(", half,
                 { "target.\($0) = source.\($0)" }
             ),

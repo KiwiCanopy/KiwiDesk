@@ -4,13 +4,14 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// A rule write that fails on another profile keeps the rule edits
-/// unsaved, while the globals write beside it carries the stored
-/// rules (#4071, #1393).
+/// A rule write that fails on another profile stops the Save: the
+/// rules and the globals beside them stay unsaved, and no config load
+/// moves the page (#4071, #1393).
 @Suite("A failed rule Save keeps the rule edits (#4071)", .serialized)
 @MainActor
 struct FailedRuleSaveKeepsEditsTests {
     private static let ignored = ["com.example.ignored"]
+    private static let spaces = ["1", "2", "3"].map { SpaceID($0) }
 
     /// `Work` is loaded; `other` takes rules through the checklist.
     private func makeModel(
@@ -20,14 +21,14 @@ struct FailedRuleSaveKeepsEditsTests {
         let core = makeTestCore()
         core.onLog = { _ in }
         var config = GuiConfig()
-        config.spaces = [SpaceID("1"), SpaceID("2")]
+        config.spaces = Self.spaces
         config.appRules = ["mail": SpaceID("1")]
         try core.guiConfigStore.save(config)
         for name in [other, "Work"] {
             var profile = Profile(
                 name: name,
                 monitorSets: [MonitorSet(monitors: [])],
-                spaces: [SpaceID("1"), SpaceID("2")],
+                spaces: Self.spaces,
                 spaceModes: [:],
                 settings: TilingSettings()
             )
@@ -77,12 +78,12 @@ struct FailedRuleSaveKeepsEditsTests {
         #expect(model.profileWarning != nil)
         #expect(model.isDirty)
         #expect(model.config.appRules["mail"] == SpaceID("2"))
+        #expect(model.config.ignoreRules == Self.ignored)
         #expect(!model.reachEdits.isEmpty)
         let stored = model.core.guiConfigStore.load()
         #expect(stored?.appRules["mail"] == SpaceID("1"))
-        #expect(stored?.ignoreRules == Self.ignored)
-        // Only the rule is left to save.
-        #expect(model.cleanConfig.ignoreRules == Self.ignored)
+        #expect(stored?.ignoreRules == [])
+        #expect(model.cleanConfig.ignoreRules == [])
     }
 
     /// `Home` is refused before any file is written. `Zoo` still reads
@@ -115,6 +116,9 @@ struct FailedRuleSaveKeepsEditsTests {
 
         #expect(!model.isDirty)
         #expect(model.config.appRules["mail"] == SpaceID("2"))
+        #expect(
+            model.core.guiConfigStore.load()?.ignoreRules == Self.ignored
+        )
         for name in [other, "Work"] {
             #expect(
                 try model.core.profiles.read(name: name).appRules
@@ -152,8 +156,7 @@ struct FailedRuleSaveKeepsEditsTests {
         }
     }
 
-    /// The page is a stored profile; `Zoo` refuses after the page's
-    /// own file and the loaded profile's landed.
+    /// The page is a stored profile, and `Zoo` does not decode.
     @Test("a stored profile's Save reaches every profile on the retry")
     func storedSaveKeepsItsReach() throws {
         let own = AppRuleOverride(rules: ["chat": SpaceID("1")])
@@ -222,20 +225,88 @@ struct FailedRuleSaveKeepsEditsTests {
         expectKept(model)
     }
 
-    /// The step length is no rule: dropping the rule half before the
-    /// globals write leaves it in.
-    @Test("the swipe's step length is saved beside the kept rules")
-    func stepLengthLands() throws {
+    /// The profile landed, so its Space list is stored even though
+    /// the Save stopped before its own globals write.
+    @Test("a Space deleted beside refused rules is stored")
+    func spaceDeleteLands() throws {
         let model = try makeModel()
         edit(model)
-        model.config.scrollGesture.stepLength += 0.25
-        let step = model.config.scrollGesture.stepLength
+        let kept = Array(Self.spaces.prefix(2))
+        model.config.spaces = kept
         _ = try stampNewer(model)
 
         model.updateActiveProfile()
 
         expectKept(model)
-        #expect(model.config.scrollGesture.stepLength == step)
-        #expect(model.cleanConfig.scrollGesture.stepLength == step)
+        #expect(model.config.spaces == kept)
+        #expect(model.core.guiConfigStore.load()?.spaces == kept)
+    }
+
+    /// The current Desktop is bound to "Bound", and Work was loaded by
+    /// hand: any config load in the Save would load "Bound".
+    @Test("a refused Save loads no bound profile under the page")
+    func noBoundProfileLoads() throws {
+        let model = try makeModel()
+        let core = model.core
+        var bound = try core.profiles.read(name: "Work")
+        bound.name = "Bound"
+        bound.id = .fresh()
+        try core.profiles.write(bound)
+        let desktop = DesktopSnapshot(
+            authority: 1,
+            mainUUID: "UUID-A",
+            mainCurrentSpace: 11,
+            currentSpaces: ["UUID-A": 11],
+            spaces: [
+                NativeSpace(id: 11, displayUUID: "UUID-A", isCurrent: true)
+            ]
+        )
+        core.desktopMemory.readDesktops = { desktop }
+        let key = try #require(desktop.keys(of: 11).first)
+        try core.guiConfigStore.saveBindings([
+            key: DesktopBinding(profile: "Bound", desktop: 1)
+        ])
+        // The control: a config load does load it.
+        core.loadConfig()
+        try #require(core.profiles.currentName == "Bound")
+        _ = core.execute("load_profile", args: [.string("Work")])
+        try #require(core.profiles.currentName == "Work")
+        model.reload()
+        edit(model)
+        _ = try stampNewer(model)
+
+        model.updateActiveProfile()
+
+        #expect(core.profiles.currentName == "Work")
+        #expect(!model.pageMoved)
+        expectKept(model)
+    }
+
+    /// Save as New makes its own profile current, so the kept rules
+    /// name a page that is gone and the next Save refuses.
+    @Test("rules kept past a Save as New refuse the next Save")
+    func savedAsNewRefuses() throws {
+        let model = try makeModel()
+        edit(model)
+        let old = try stampNewer(model)
+
+        model.saveAsNewProfile(named: "Fresh")
+
+        #expect(model.core.profiles.currentName == "Fresh")
+        #expect(model.pageMoved)
+        #expect(model.config.appRules["mail"] == SpaceID("2"))
+        let before = try model.core.profiles.read(name: "Fresh").appRules
+        try old.write(to: model.core.profiles.fileURL(name: "Home"))
+
+        model.updateActiveProfile()
+
+        #expect(model.isDirty)
+        #expect(
+            try model.core.profiles.read(name: "Fresh").appRules == before
+        )
+        #expect(
+            model.core.guiConfigStore.load()?.appRules["mail"]
+                == SpaceID("1")
+        )
     }
 }
