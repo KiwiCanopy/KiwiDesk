@@ -578,7 +578,14 @@ silently reads empty.
 
 **A release's image goes in before the cut**: put the square
 image at `site/public/releases/<version>.png` on `main` before
-`release.sh` phase B. `release.yml` then opens the draft with
+`release.sh` phase A. Both phases refuse to cut without it, and a
+release that goes without an image says so with `--no-image`
+(`ReleaseImageCutTests` ▸ `cutRefusesWithoutImage`): a sync run
+before the image lands posts to Discord without it, and that post
+cannot be edited. A patch cut normally passes `--no-image` in both
+phases. For a minor or major release the flag is the owner's call:
+an agent that meets the refusal asks, and never adds the flag
+itself. `release.yml` then opens the draft with
 `changelog-sync --image-line`'s line, the sync writes the entry's
 `image` from the tree it checks out, and `discord-announce` posts
 it; the feed never carries it (`ReleaseImageTests`,
