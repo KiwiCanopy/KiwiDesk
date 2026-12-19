@@ -317,6 +317,7 @@ extension KiwiCore {
         guard let interval = boot.interval else { return }
         BootSignpost.signposter.endInterval("boot", interval)
         boot.interval = nil
+        settleLayouts()  // held through the boot (#3989)
     }
 
     private func logBootSummary() {

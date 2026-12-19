@@ -17,6 +17,7 @@ extension KiwiCore {
             loadConfigBody(kept)
         }
         settleLineup()  // #3821: once, on all the run declared
+        settleLayouts()  // #3989: likewise each layout it changed
         scheduleLookSettle()  // #3924: a launch on defaults writes none
     }
 

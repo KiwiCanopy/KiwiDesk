@@ -320,6 +320,14 @@ Contents — one line per `##` section; a new section adds its line:
   `focusSpacesShown`, `UnchangedSwitchEventTests` ▸
   `lineupOverTheSameSpaces`), and so does the history visit, which
   is review's.
+  Never emit `layout_change` from a door (#3989): write a mode
+  through `setSpaceMode`, which notes the one it replaces, and let
+  `settleLayouts`, the one emitter, send after the pass. A pass
+  that sets a mode twice, as a config load and a boot do, settles
+  at its tail, or a subscriber reads the reset between them
+  (`LayoutChangeSettleTests` ▸ `unchangedReloadSendsNone`,
+  `LayoutChangeSettleTests` ▸ `profileLoadSendsOne`,
+  `LayoutChangeSettleTests` ▸ `bootSettlesOnce`).
   A door that activates a Space and wants `lineup_change` after
   its `space_change` runs its retile inside
   `holdingLineupSettle`, never a flag of its own, and settles at
