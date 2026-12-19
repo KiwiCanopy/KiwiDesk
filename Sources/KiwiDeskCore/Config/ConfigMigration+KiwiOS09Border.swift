@@ -138,11 +138,15 @@ extension ConfigMigration {
         ]
     }
 
-    /// The outline turned off where it stands; the envelope refuses
-    /// an edit that reached another look's.
+    /// The outline turned off where it stands: the shared look's flat
+    /// key, or the shelf object's own, so no other group's `border`
+    /// matches. The envelope refuses an edit that reached another
+    /// look's.
     private static func kiwiOS09BorderText(_ text: String) -> Data? {
         let out = text.replacingOccurrences(
-            of: "(\"(?:kiwishelf\\.)?border\"\\s*:\\s*)true\\b",
+            of: "(\"kiwishelf\\.border\"\\s*:\\s*"
+                + "|\"kiwishelf\"\\s*:\\s*\\{[^{}]*\"border\"\\s*:\\s*)"
+                + "true\\b",
             with: "$1false",
             options: .regularExpression
         )

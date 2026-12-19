@@ -165,6 +165,35 @@ struct KiwiOS09BorderMigrationTests {
         #expect(ConfigMigration.migratingKiwiOS09Border(data) == nil)
     }
 
+    /// Read as text, since a rewritten file decodes the same. The
+    /// spacing before each colon is one no encoder here writes.
+    @Test("the outline goes where it stands, the other bytes stay")
+    func keepsTheUsersBytes() throws {
+        let worn = wearing(KiwiOS09630.look)
+        var config = GuiConfig()
+        config.look = LookBody(of: worn)
+        let files = [
+            (try old(profile(worn), format: 50), "\"border\""),
+            (try old(config, format: 30), "\"\(path)\""),
+        ]
+        for (data, key) in files {
+            let file = String(decoding: data, as: UTF8.self)
+                .replacingOccurrences(of: "\":", with: "\"  : ")
+            #expect(file.components(separatedBy: "\(key)  : true").count == 2)
+            let out = try #require(
+                ConfigMigration.migratingKiwiOS09Border(Data(file.utf8))
+            )
+            #expect(
+                String(decoding: out, as: UTF8.self)
+                    == file.replacingOccurrences(
+                        of: "\(key)  : true",
+                        with: "\(key)  : false"
+                    ),
+                "\(key)"
+            )
+        }
+    }
+
     /// Above its formats an outlined KiwiOS 09 is the user's own.
     @Test("the step stands down at the formats it introduced")
     func standsDown() throws {
