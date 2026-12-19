@@ -47,6 +47,16 @@ struct LayoutChangeSettleTests {
         return core
     }
 
+    /// An `init.lua` whose verb retiles between the reload's mode
+    /// reset and the profile's re-apply.
+    private func writeRetilingConfig(_ core: KiwiCore) throws {
+        try "KiwiDesk.set_gap_global(16)\n".write(
+            to: core.configURL,
+            atomically: true,
+            encoding: .utf8
+        )
+    }
+
     /// The `(space_id, mode)` of each `layout_change` sent.
     private final class Sent {
         var changes: [(String, String)] = []
@@ -79,6 +89,7 @@ struct LayoutChangeSettleTests {
     @Test("a reload that changes nothing sends none")
     func unchangedReloadSendsNone() throws {
         let core = try makeCore()
+        try writeRetilingConfig(core)
         let sent = listen(core)
 
         // The verb only queues this.
@@ -87,6 +98,36 @@ struct LayoutChangeSettleTests {
         // The reset put Space 1 on bsp and the profile put it back.
         #expect(core.state.workspaces[Self.one]?.mode == .stack)
         #expect(sent.changes.isEmpty)
+    }
+
+    @Test("a reload that brings another layout sends one")
+    func changedReloadSendsOne() throws {
+        let core = try makeCore()
+        try writeRetilingConfig(core)
+        var stored = try core.profiles.read(name: "first")
+        stored.spaceModes[Self.two] = .monocle
+        try core.profiles.save(stored)
+        let sent = listen(core)
+
+        core.loadConfig()
+
+        #expect(core.state.workspaces[Self.two]?.mode == .monocle)
+        #expect(sent.changes.map(\.0) == ["2"])
+        #expect(sent.changes.map(\.1) == ["monocle"])
+    }
+
+    /// A new start hands its hooks to a fresh VM, which heard none.
+    @Test("a new start announces the layouts again")
+    func startAnnouncesAgain() throws {
+        let core = try makeCore()
+        let sent = listen(core)
+        core.boot.admitsStart = { false }
+
+        core.start()
+        core.settleLayouts()
+
+        #expect(sent.changes.map(\.0) == ["1"])
+        #expect(sent.changes.map(\.1) == ["stack"])
     }
 
     @Test("set_mode sends one, and none for the mode a Space has")
