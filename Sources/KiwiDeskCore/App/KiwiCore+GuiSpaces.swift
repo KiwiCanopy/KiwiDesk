@@ -50,7 +50,11 @@ extension KiwiCore {
         let live = SpaceID.deduplicated(capturedSpaces.map(\.id))
         guard config.spaces != live else { return }
         config.spaces = live
-        try? guiConfigStore.save(config)
+        do {
+            try guiConfigStore.save(config)
+        } catch {
+            onLog("gui.json keeps its old Space list: \(error)")
+        }
     }
 
     /// Whether the GUI owns the configuration — the ownership

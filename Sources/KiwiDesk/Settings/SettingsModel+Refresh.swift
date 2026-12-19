@@ -114,6 +114,13 @@ extension SettingsModel {
         bindingResolutions = resolutions
     }
 
+    /// Puts binding edits a Save did not write back over a reloaded
+    /// page, whose readings cover only the stored rows (#4071).
+    func restoreBindings(_ edits: BindingEdits) {
+        edits.apply(to: &config.profileBindings)
+        refreshBindingReadings()
+    }
+
     /// Take Core's re-keyed bindings into an UNEDITED draft
     /// (#1147).
     ///

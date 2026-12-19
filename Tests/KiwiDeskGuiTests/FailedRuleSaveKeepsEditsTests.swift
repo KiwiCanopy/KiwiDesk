@@ -204,7 +204,8 @@ struct FailedRuleSaveKeepsEditsTests {
         model.updateActiveProfile()
 
         expectKept(model)
-        #expect(model.config.profileBindings[.number(2)] != nil)
+        let row = try #require(model.config.profileBindings[.number(2)])
+        #expect(model.bindingReadings[row] != nil)
         #expect(file.load().profileBindings[.number(2)] == nil)
 
         try old.write(to: model.core.profiles.fileURL(name: "Home"))

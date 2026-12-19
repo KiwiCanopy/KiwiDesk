@@ -29,10 +29,10 @@ extension SettingsModel {
         page.format = config.format
         page.spaces = config.spaces
         page.profileBindings = config.profileBindings
-        held.bindings.apply(to: &page.profileBindings)
         if reachPage != held.page {
             Self.copyRuleHalf(from: config, into: &page)
         }
         config = page
+        restoreBindings(held.bindings)
     }
 }
