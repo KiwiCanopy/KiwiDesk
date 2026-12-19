@@ -56,14 +56,150 @@ struct MakeDefaultCountTests {
         )
     }
 
-    private func pick(_ model: SettingsModel, _ name: String, _ count: Int) {
-        model.makeDefault(named: name)
-    }
-
     @Test("a two-screen profile becomes the default for two screens")
     func setsTheNamedCount() throws {
         let (model, _) = try seeded()
-        pick(model, "Two", 2)
+        model.setDefaultProfile("Two", count: 2)
         #expect(defaults(model) == ["One": [1], "Two": [2]])
+    }
+
+    @Test("clearing a count leaves the profile's others")
+    func clearsOneCount() throws {
+        let (model, _) = try seeded()
+        model.setDefaultProfile("One", count: 2)
+        #expect(defaults(model) == ["One": [1, 2], "Two": []])
+        model.setDefaultProfile(nil, count: 2)
+        #expect(defaults(model) == ["One": [1], "Two": []])
+        #expect(model.profileWarning == nil)
+    }
+
+    @Test("a refused change warns, is logged and changes nothing")
+    func refusalWarns() throws {
+        let (model, core) = try seeded()
+        LocalizationManager.shared.select("en")
+        var logs: [String] = []
+        core.onLog = { logs.append($0) }
+        model.setDefaultProfile("Gone", count: 2)
+        let warning = try #require(model.profileWarning)
+        #expect(
+            warning.hasPrefix("Changing the default profile failed: ")
+        )
+        #expect(logs.contains { $0.hasPrefix("default profile save failed") })
+        #expect(defaults(model) == ["One": [1], "Two": []])
+    }
+
+    // MARK: - The entries
+
+    private func summary(
+        _ name: String,
+        counts: Set<Int>,
+        defaults: Set<Int> = []
+    ) -> ProfileSummary {
+        ProfileSummary(
+            name: name,
+            profileID: .legacy(name: name),
+            counts: counts,
+            sets: [],
+            defaultCounts: defaults,
+            matchesLive: false,
+            matchesConnectedCount: false,
+            spaceCount: 0,
+            shortcutOverrideCount: 0,
+            isBuiltIn: false
+        )
+    }
+
+    @Test("every row offers each known count and the connected one, once")
+    func entriesAreTheKnownCounts() {
+        let own = summary("Own", counts: [4, 2], defaults: [2])
+        let rows = [
+            own, summary("Other", counts: [1, 2]), summary("New", counts: [0]),
+        ]
+        func all(_ row: ProfileSummary, _ connected: Int)
+            -> [DefaultCountChoice]
+        {
+            DefaultCountChoice.all(for: row, among: rows, connected: connected)
+        }
+        for row in rows {
+            #expect(all(row, 3).map(\.count) == [1, 2, 3, 4])
+            // No screen connected adds no entry.
+            #expect(all(row, 0).map(\.count) == [1, 2, 4])
+        }
+        #expect(all(own, 3).map(\.isInProfile) == [false, true, false, true])
+        #expect(all(own, 3).map(\.isDefault) == [false, true, false, false])
+        let alone = summary("Alone", counts: [2])
+        #expect(
+            DefaultCountChoice.all(for: alone, among: [alone], connected: 2)
+                == [.init(count: 2, isInProfile: true, isDefault: false)]
+        )
+    }
+
+    @Test("an entry the profile has no setup for says so")
+    func entryTitles() {
+        LocalizationManager.shared.select("en")
+        func title(_ count: Int, _ known: Bool) -> String {
+            ProfilesSection.choiceTitle(
+                .init(count: count, isInProfile: known, isDefault: false)
+            )
+        }
+        #expect(title(1, true) == "1 screen")
+        #expect(title(3, true) == "3 screens")
+        #expect(title(1, false) == "1 screen (not in this profile yet)")
+        #expect(title(3, false) == "3 screens (not in this profile yet)")
+    }
+
+    @Test("the badge names the counts it is the default for")
+    func badgeNamesTheDefaults() throws {
+        LocalizationManager.shared.select("en")
+        let section = ProfilesSection(model: try seeded().0)
+        #expect(section.defaultBadge([1]) == "default · screens: 1")
+        #expect(section.defaultBadge([2, 1]) == "default · screens: 1, 2")
+    }
+
+    // MARK: - The row
+
+    private func source(_ path: String) throws -> String {
+        SourceScan.stripComments(
+            try String(
+                contentsOf: SourceScan.repoRoot(from: #filePath)
+                    .appendingPathComponent(
+                        "Sources/KiwiDesk/Settings/Sections/" + path
+                    ),
+                encoding: .utf8
+            )
+        )
+        .split(whereSeparator: \.isWhitespace)
+        .joined()
+    }
+
+    @Test("the row draws the link for one count, the menu for more")
+    func rowWiring() throws {
+        let row = try source("ProfilesSection.swift")
+        #expect(row.contains("Spacer()makeDefaultControl(summary)loadButton("))
+        #expect(
+            row.contains(
+                "ifsummary.isDefault{BadgeChip(label:"
+                    + "defaultBadge(summary.defaultCounts))}"
+            )
+        )
+        let control = try source("ProfilesSection+MakeDefault.swift")
+        for needle in [
+            "among:model.profileSummaries,"
+                + "connected:model.connectedScreenCount)",
+            "ifchoices.contains(where:{!$0.isDefault}){"
+                + "ifchoices.count==1{"
+                + "makeDefaultLink(summary,count:choices[0].count)"
+                + "}else{makeDefaultMenu(summary,choices:choices)}}",
+            "model.setDefaultProfile(summary.name,count:count)"
+                + "}label:{Text(makeDefaultTitle(count))",
+            "ForEach(choices){choiceinToggle(Self.choiceTitle(choice),"
+                + "isOn:Binding(get:{choice.isDefault},set:{onin"
+                + "model.setDefaultProfile(on?summary.name:nil,"
+                + "count:choice.count)",
+            ".accessibilityValue(summary.isDefault?"
+                + "defaultBadge(summary.defaultCounts):\"\")",
+        ] {
+            #expect(control.contains(needle), Comment(rawValue: needle))
+        }
     }
 }

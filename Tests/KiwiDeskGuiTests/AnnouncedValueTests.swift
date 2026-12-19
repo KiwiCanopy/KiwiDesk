@@ -62,6 +62,8 @@ import Testing
         // `NativePullDown` since).
         "DesktopsGroup+Setups.swift": 1,
         "ProfileHeader.swift": 1,
+        // #4088: a profile row's Make Default menu, named for its row.
+        "ProfilesSection+MakeDefault.swift": 1,
         // #1655: the Space history menu in the shortcut-row shape.
         "SpaceHistoryRow.swift": 1,
         // #2670: the Wrap focus menu, the same shape.

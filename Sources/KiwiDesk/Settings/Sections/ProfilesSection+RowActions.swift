@@ -1,7 +1,7 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Profile row action controls (Load, Delete, Make Default, #515, #789, #816).
+/// Profile row action controls (Load, Delete, #515, #789, #816).
 extension ProfilesSection {
     // Load confirms discard when edits are pending (#515), and is
     // the header's own (#1393); Delete always confirms (#1619).
@@ -41,34 +41,5 @@ extension ProfilesSection {
         .iconButtonAffordance(
             L("profiles.delete.help", "Delete profile")
         )
-    }
-
-    /// Inline text link to make the profile this Mac's default for
-    /// its count; a dormant one may be (#3648).
-    func makeDefaultLink(
-        _ summary: ProfileSummary
-    ) -> some View {
-        Button {
-            model.makeDefault(named: summary.name)
-        } label: {
-            Text(makeDefaultTitle(shownCount(summary)))
-                .underline()
-        }
-        .buttonStyle(.plain)
-        .font(.caption)
-        .linkHover()
-    }
-
-    /// A default is per screen count, so the link names its count
-    /// — the number last, as the badge beside it does (owner,
-    /// 2026-09-24).
-    func makeDefaultTitle(_ count: Int) -> String {
-        count == 1
-            ? L("profiles.make_default.one", "make default for 1 screen")
-            : L(
-                "profiles.make_default.many",
-                "make default for %1$d screens",
-                count
-            )
     }
 }

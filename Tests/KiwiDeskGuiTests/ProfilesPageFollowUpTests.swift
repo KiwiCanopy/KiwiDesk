@@ -64,9 +64,5 @@ struct ProfilesPageFollowUpTests {
         #expect(
             section.makeDefaultTitle(2) == "make default for 2 screens"
         )
-        let actions = try source("Sections/ProfilesSection+RowActions.swift")
-        #expect(
-            actions.contains("Text(makeDefaultTitle(shownCount(summary)))")
-        )
     }
 }

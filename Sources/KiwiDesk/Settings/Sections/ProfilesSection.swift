@@ -120,17 +120,10 @@ struct ProfilesSection: View {
                 screenSetupsLine(summary)
             }
             Spacer()
-            if !summary.isDefault {
-                makeDefaultLink(summary)
-            }
+            makeDefaultControl(summary)
             loadButton(summary)
             deleteButton(summary.name)
         }
-    }
-
-    /// The one count a row's caption names (#3644).
-    func shownCount(_ summary: ProfileSummary) -> Int {
-        summary.shownCount(connected: model.connectedScreenCount)
     }
 
     private func counters(_ summary: ProfileSummary) -> ProfileCounters {
@@ -163,7 +156,7 @@ struct ProfilesSection: View {
                 )
             }
             if summary.isDefault {
-                BadgeChip(label: defaultBadge(shownCount(summary)))
+                BadgeChip(label: defaultBadge(summary.defaultCounts))
             }
             // Only the exception is marked: sharing is the default
             // (#1752), and a Lua-owned config has no shared look.
@@ -173,11 +166,5 @@ struct ProfilesSection: View {
                 BadgeChip(label: L("looks.reach.own", "Own look"))
             }
         }
-    }
-
-    /// A default is per screen count, so the badge says which
-    /// (#1530) — the count last, behind a label (localization.md).
-    private func defaultBadge(_ count: Int) -> String {
-        L("profiles.badge.default_for", "default · screens: %1$d", count)
     }
 }
