@@ -1349,7 +1349,11 @@ whose row greys Delete; and Settings greys every structured
 Save on `KiwiCore.guiConfigWriteLatch()` — greyed from the
 refresh's reading, refused from a fresh one at each commit door
 through `staleDraftReason` and `writeLatchReason`, before any of
-its writes (`NewerFormatLatchTests`, `NewerFormatSaveLatchTests`). A new store with a format joins
+its writes (`NewerFormatLatchTests`, `NewerFormatSaveLatchTests`).
+A Save into the page's profile asks that profile's
+`KiwiCore.profileWriteLatch(_:)` at the same two places, while a
+checklist's other profiles are refused at their own write doors
+(#3993, `NewerProfileSaveLatchTests`). A new store with a format joins
 `storeNewerFormats` and the census in the same change.
 
 ## A corrupt file is overwritten after a copy (#2324 ruling 13)
