@@ -2755,7 +2755,9 @@ edits, from the live, the globals-only and the stored page alike:
   load can switch the profile under the page. The rule edits go back
   over the baseline, the stored table and the page they were drawn
   on, never over a fresh read, which lacks the refused profile
-  (`FailedRuleSaveKeepsEditsTests`).
+  (`FailedRuleSaveKeepsEditsTests`). Re-read the tables under a
+  standing draft through `rereadRuleReach`, which carries a profile
+  that stopped decoding.
 - A rule half that landed before a failed tiling write is adopted
   as clean (`storedTilingFailureAdoptsRules`).
 

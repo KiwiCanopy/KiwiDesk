@@ -156,6 +156,32 @@ struct FailedRuleSaveKeepsEditsTests {
         }
     }
 
+    /// An AI app's keep re-reads the tables under the kept edits while
+    /// "Home" does not decode.
+    @Test("an outside rule write keeps the refused profile in reach")
+    func outsideWriteKeepsTheReach() throws {
+        let own = AppRuleOverride(rules: ["chat": SpaceID("1")])
+        let model = try makeModel(own: own)
+        model.config.appRules["chat"] = SpaceID("2")
+        let old = try stampNewer(model)
+        model.updateActiveProfile()
+        #expect(model.isDirty)
+
+        model.adoptRuleKeep()
+
+        #expect(model.config.appRules["chat"] == SpaceID("2"))
+        try old.write(to: model.core.profiles.fileURL(name: "Home"))
+        model.updateActiveProfile()
+
+        #expect(!model.isDirty)
+        for name in ["Home", "Work"] {
+            #expect(
+                try model.core.profiles.read(name: name).appRules
+                    == AppRuleOverride(rules: ["chat": SpaceID("2")])
+            )
+        }
+    }
+
     /// The page is a stored profile, and `Zoo` does not decode.
     @Test("a stored profile's Save reaches every profile on the retry")
     func storedSaveKeepsItsReach() throws {

@@ -141,7 +141,7 @@ extension SettingsModel {
             }
         }
         if saved, let starter {
-            ruleReachStored = core.ruleReachSnapshot(leavingOut: starter)
+            rereadRuleReach(leavingOut: starter)
             reachPage = name
             suppressDirty = true
             reachEdits = reachEdits.handing(starter, to: name)

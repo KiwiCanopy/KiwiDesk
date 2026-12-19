@@ -31,6 +31,15 @@ extension SettingsModel {
         recomputeDirty()
     }
 
+    /// Re-reads the stored tables under a draft that stays. A fresh
+    /// page or a landed Save takes `ruleReachSnapshot()` instead.
+    func rereadRuleReach(leavingOut: String? = nil) {
+        ruleReachStored = core.ruleReachSnapshot(
+            leavingOut: leavingOut,
+            carrying: ruleReachStored
+        )
+    }
+
     /// The page's rule half as a refused write left it (#4071): the
     /// draft, what it was drawn over, and the page. Only the fields
     /// `copyRuleHalf` names are read from the two configs.
