@@ -254,8 +254,13 @@ extension KiwiCore {
     /// Persists the model and applies it: writes `gui.json`,
     /// then reloads — the structured loader registers rules and
     /// keybindings directly from the sidecar (#55). `init.lua`
-    /// is not touched.
-    public func saveGuiConfig(_ config: GuiConfig) throws {
+    /// is not touched. A Space's live mode outlasts the reload
+    /// unless it is in `edited`, so a Save ends no temporary
+    /// layout it did not edit (#3987, #1179).
+    public func saveGuiConfig(
+        _ config: GuiConfig,
+        keepingLiveModesExcept edited: Set<SpaceID>
+    ) throws {
         // The save drops gui.json's retired pocket group, so an owed
         // crossing runs first (#2978).
         Self.crossPocketVisibility(
@@ -264,7 +269,7 @@ extension KiwiCore {
             log: onLog
         )
         try guiConfigStore.save(config)
-        loadConfig()
+        loadConfig(keeping: modesToKeep(except: edited))
         recheckHyperKey()  // #3550
     }
 }

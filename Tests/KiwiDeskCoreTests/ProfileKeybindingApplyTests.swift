@@ -108,7 +108,7 @@ struct ProfileKeybindingApplyTests {
     @Test("Override rebinds one combo; base survives (O4)")
     func overrideAppliesBaseSurvives() throws {
         let core = makeGuiCore()
-        try core.saveGuiConfig(baseConfig())
+        try core.saveGuiConfig(baseConfig(), keepingLiveModesExcept: [])
         try core.profiles.save(workProfile())
 
         let result = core.execute(
@@ -133,7 +133,7 @@ struct ProfileKeybindingApplyTests {
     @Test("Profile without override reverts to base bindings")
     func plainProfileRevertsToBase() throws {
         let core = makeGuiCore()
-        try core.saveGuiConfig(baseConfig())
+        try core.saveGuiConfig(baseConfig(), keepingLiveModesExcept: [])
         try core.profiles.save(workProfile())
         try core.profiles.save(
             Profile(
@@ -162,7 +162,7 @@ struct ProfileKeybindingApplyTests {
     @Test("Reload keeps the active profile's override")
     func reloadKeepsActiveOverride() throws {
         let core = makeGuiCore()
-        try core.saveGuiConfig(baseConfig())
+        try core.saveGuiConfig(baseConfig(), keepingLiveModesExcept: [])
         try core.profiles.save(workProfile())
         core.execute("load_profile", args: [.string("Work")])
 

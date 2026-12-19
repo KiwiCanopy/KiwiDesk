@@ -31,7 +31,7 @@ struct DraftLeaveTests {
     private func makeDirtyModel() throws -> SettingsModel {
         LocalizationManager.shared.select("en")
         let core = makeTestCore(hotkeyRegistrar: LeaveRegistrar())
-        try core.saveGuiConfig(GuiConfig())
+        try core.saveGuiConfig(GuiConfig(), keepingLiveModesExcept: [])
         let model = makeTestModel(core: core)
         model.config.settings.gapsGlobal.inner.horizontal += 7
         #expect(model.isDirty)

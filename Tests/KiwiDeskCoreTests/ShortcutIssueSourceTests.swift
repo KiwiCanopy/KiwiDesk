@@ -68,9 +68,9 @@ struct ShortcutIssueSourceTests {
         var base = GuiConfig()
         base.layers = [Self.badRow]
         try core.guiConfigStore.save(GuiConfig())
-        try core.saveGuiConfig(base)
+        try core.saveGuiConfig(base, keepingLiveModesExcept: [])
         #expect(symbolIssues(core).map(\.source) == ["gui.json"])
-        try core.saveGuiConfig(GuiConfig())
+        try core.saveGuiConfig(GuiConfig(), keepingLiveModesExcept: [])
         try core.profiles.save(
             profile("Work", layers: KeyLayerOverride(layers: [Self.badRow]))
         )

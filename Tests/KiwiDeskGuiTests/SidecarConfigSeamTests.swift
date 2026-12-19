@@ -67,7 +67,8 @@ struct SidecarConfigSeamTests {
         for (name, source) in try files where writers[name] != nil {
             #expect(
                 source.occurrences(of: "staleDraftReason")
-                    == source.occurrences(of: "saveGuiConfig(sidecarConfig)"),
+                    == source.filter { !$0.isWhitespace }
+                    .occurrences(of: "saveGuiConfig(sidecarConfig,"),
                 Comment(
                     rawValue: "\(name): a gui.json door without the page check"
                 )
@@ -100,8 +101,11 @@ struct SidecarConfigSeamTests {
     func writesPassSidecarConfig() throws {
         for (name, source) in try files {
             let hits = doors.reduce(0) { $0 + source.occurrences(of: $1) }
+            // Spacing aside: a wrapped call takes a second argument.
+            let flat = source.filter { !$0.isWhitespace }
             let routed = doors.reduce(0) {
-                $0 + source.occurrences(of: $1 + "sidecarConfig)")
+                $0 + flat.occurrences(of: $1 + "sidecarConfig)")
+                    + flat.occurrences(of: $1 + "sidecarConfig,")
             }
             #expect(
                 hits == routed,

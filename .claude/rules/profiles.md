@@ -2826,6 +2826,18 @@ behaviour, the mixed case and the source scan; the sparse
 encoding's omitted `.bsp` resolves in one place,
 `GuiConfig.modes(for:)`.
 
+**A Settings Save that writes `gui.json` keeps every live mode it
+did not edit (#3987).** The reload resets each Space's mode, so the
+write goes through `saveGuiConfig(_:keepingLiveModesExcept:)`,
+never a bare `loadConfig()` after it, and passes the Spaces whose
+modes it applied — none for a globals-only Save
+(`SettingsSaveKeepsLiveModesTests` ▸ `saveGlobalsKeepsTheTemp`;
+the applied set: `SettingsSaveKeepsLiveModesTests` ▸
+`failedWriteLeavesTheEditToTheFile`). Which Spaces a reload resets
+is one predicate, `configResetsMode`, read by the reset and the
+keep alike. The Lua adoption and a backup restore reload bare: the
+file they wrote is the whole setup, its modes included.
+
 `docs/design-decisions.md` ▸ *A picked layout is session-only*
 owns the product half, including the two residues this
 deliberately leaves visible.
