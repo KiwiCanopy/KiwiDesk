@@ -12,16 +12,7 @@ struct CellPlateSlidesTests {
     private let to = CGRect(x: 949, y: 586, width: 220, height: 482)
     private let dt = 1.0 / 60.0
 
-    @Test("The engine's windows ride the one window spring")
-    func engineSpringIsShared() {
-        let engine = AnimationEngine()
-        for ms in [120, 200, 450] {
-            engine.durationMS = ms
-            #expect(engine.windowSpring == Spring.window(durationMS: ms))
-        }
-    }
-
-    @Test("A plate slides frame for frame with a window")
+    @Test("A plate slides frame for frame with a window's spring")
     func landsWithTheWindow() {
         let spring = Spring.window(durationMS: 200)
         var slides = CellPlateSlides()

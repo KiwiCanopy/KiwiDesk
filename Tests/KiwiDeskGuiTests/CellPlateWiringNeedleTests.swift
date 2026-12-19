@@ -132,7 +132,54 @@ struct CellPlateWiringNeedleTests {
             in: "CellPlateOverlay.swift",
             under: "Borders"
         )
-        #expect(play.contains("letid=motion.windowslides.cancel(id)"))
+        #expect(play.contains("letid=motion.windowcancelSlide(id)"))
+    }
+
+    /// A plate placed instead of slid drops its slide, or the next
+    /// tick drags it back onto the stale flight; so does a plate
+    /// no clock can step, and a stop drops them all (#4069).
+    @Test("A placed plate drops its slide")
+    func placeDropsTheSlide() throws {
+        let sync = try flat(
+            "sync",
+            in: "CellPlateOverlay.swift",
+            under: "Borders"
+        )
+        #expect(
+            sync.contains(
+                "else{cancelSlide(spec.window)"
+                    + "place(plate.panel,at:spec.frame)}"
+            )
+        )
+        let slide = try flat(
+            "slideTo",
+            in: "CellPlateOverlay+Slide.swift",
+            under: "Borders"
+        )
+        #expect(slide.contains("cancelSlide(id)place(panel,at:frame)"))
+        let clear = try flat(
+            "clear",
+            in: "CellPlateOverlay.swift",
+            under: "Borders"
+        )
+        #expect(clear.contains("cancelAllSlides()"))
+    }
+
+    /// The plate's slide and the windows take one spring only if
+    /// the engine's windows take it too (#4069).
+    @Test("The engine's windows ride the shared spring")
+    func windowsRideTheSharedSpring() throws {
+        let animate = try flat(
+            "animate",
+            in: "AnimationEngine.swift",
+            under: "Animation"
+        )
+        let rides =
+            animate.components(
+                separatedBy: "spring:windowSpring,"
+            ).count - 1
+        #expect(rides == 2)
+        #expect(!animate.contains("Spring("))
     }
 
     /// The opening counts a neighbour's gap as its own only if the

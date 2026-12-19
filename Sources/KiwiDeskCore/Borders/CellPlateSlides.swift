@@ -28,6 +28,13 @@ struct CellPlateSlides {
 
     mutating func cancelAll() { flights = [:] }
 
+    /// Ends every slide at once and returns each plate's target.
+    mutating func landAll() -> [(WindowID, CGRect)] {
+        let landed = flights.map { ($0.key, $0.value.targetFrame) }
+        flights = [:]
+        return landed
+    }
+
     /// Advances every slide by `dt` and returns each plate's frame;
     /// a slide that lands returns its target and is dropped.
     mutating func step(dt: Double) -> [(WindowID, CGRect)] {
