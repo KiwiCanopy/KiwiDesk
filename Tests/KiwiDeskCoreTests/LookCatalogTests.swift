@@ -177,6 +177,23 @@ struct LookCatalogTests {
         )
     }
 
+    /// A full-width plain plate sits against the screen edge, where
+    /// an outline reads as a frame around the screen (#4080).
+    @Test("a full-width plain shelf has no outline")
+    func fullWidthPlainHasNoOutline() {
+        let plain = bundled.filter {
+            $0.style["kiwishelf.background_style"] == .string("plain")
+                && $0.style["kiwishelf.background_fit"] == .string("full")
+        }
+        #expect(plain.contains { $0.name == "KiwiOS 09" })
+        for look in plain {
+            #expect(
+                look.style["kiwishelf.border"] == .bool(false),
+                "\(look.name)"
+            )
+        }
+    }
+
     @Test("every value survives its setter unchanged")
     func valuesAreLegal() {
         for look in bundled {

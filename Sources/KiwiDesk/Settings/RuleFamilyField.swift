@@ -2,7 +2,7 @@ import KiwiDeskCore
 
 /// Where each rule family lives in the draft (#1393), for a
 /// reverted row to settle the family's reach against (#792); held
-/// to every family beside `dropRuleHalf` and `adoptRuleHalf` by
+/// to every family beside `copyRuleHalf` and `adoptRuleHalf` by
 /// `RuleReachGuiParityTests`.
 @MainActor
 struct RuleFamilyField {

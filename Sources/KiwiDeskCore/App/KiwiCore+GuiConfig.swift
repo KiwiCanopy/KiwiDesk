@@ -203,10 +203,9 @@ extension KiwiCore {
         // on reload (#77). Same reconcile as an explicit
         // `load_profile`; survivors are exactly the set ensured
         // above, so the just-added extras are never pruned. The
-        // sidecar half is closed by the caller — `persist`
-        // rewrites gui.json when the space list changed
-        // (`globalsChanged`) — so the cold-boot seed can't re-add
-        // the dropped space; this path needs no direct mirror.
+        // sidecar half is `commitDraft`'s mirror on a Save, so the
+        // cold-boot seed can't re-add the dropped space; any other
+        // caller writes its own.
         // A held or temporary Space is never in the draft (#1507
         // ruling 5, #1790), so the Save must not read its absence
         // as a deletion.
