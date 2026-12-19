@@ -10033,8 +10033,7 @@ the message.
 :::unreleased
 A command that could not be started is refused the same way, with
 the reason in the message. One skipped as a duplicate (see `dedup`)
-returns `false` and no message, since nothing went wrong. Up to
-now both returned `nil` alone.
+returns `false` and no message, since nothing went wrong.
 :::
 
 **Output cap:** stdout and stderr are each capped at ~1 MB.

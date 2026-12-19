@@ -22,10 +22,15 @@ extension KiwiCore {
                 break
             }
         }
-        if library.run(name) {
+        switch library.run(name) {
+        case .started:
             onLog("run_shortcut: running '\(name)'")
+            return .ok()
+        case .skipped:
+            return .ok()
+        case .failed(let message):
+            return .fail(message)
         }
-        return .ok()
     }
 
     /// The pill on the focused window, else centred on the active

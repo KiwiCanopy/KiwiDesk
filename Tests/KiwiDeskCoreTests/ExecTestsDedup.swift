@@ -120,6 +120,39 @@ struct ExecTestsDedup {
         #expect(core.exec.runningCount == 0)
     }
 
+    /// No child ran, so nothing else frees the callback (#4074).
+    @Test("a callback is let go when no child runs")
+    func callbackIsReleased() throws {
+        let core = makeCore()
+        let lua = try #require(core.lua)
+        core.onLog = { _ in }
+        core.exec.onLog = { _ in }
+        let chunk = """
+            held = held or setmetatable({}, { __mode = 'k' })
+            do
+                local own = {}
+                local call = function() return own end
+                held[call] = true
+                KiwiDesk.exec('sleep 5', call)
+            end
+            collectgarbage()
+            collectgarbage()
+            left = 0
+            for _ in pairs(held) do left = left + 1 end
+            """
+        #expect(lua.run("KiwiDesk.exec('sleep 5')").succeeded)
+        #expect(lua.run(chunk).succeeded)
+        #expect(lua.global("left") == .number(0))
+
+        core.exec.shell = "/nonexistent/sh"
+        let failing = chunk.replacingOccurrences(
+            of: "sleep 5",
+            with: "true"
+        )
+        #expect(lua.run(failing).succeeded)
+        #expect(lua.global("left") == .number(0))
+    }
+
     @Test("dedup=false via the fourth arg runs both")
     func luaExecDedupOptOut() throws {
         let core = makeCore()

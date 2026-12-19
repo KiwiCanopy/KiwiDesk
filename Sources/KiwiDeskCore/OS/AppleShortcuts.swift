@@ -118,22 +118,14 @@ public final class AppleShortcuts {
 
     /// Runs `name`; the list is re-read once the run ends, so a
     /// rename the run itself made is seen.
-    @discardableResult
-    func run(_ name: String) -> Bool {
-        let outcome = exec.launch(
+    func run(_ name: String) -> ExecLauncher.Outcome {
+        exec.launch(
             argv: tool,
             ["run", name],
             timeout: Self.runTimeout,
             dedup: true
         ) { [weak self] _, _, _ in
             self?.refresh()
-        }
-        switch outcome {
-        case .started: return true
-        case .skipped: return false
-        case .failed(let message):
-            exec.onLog("shortcuts: \(message)")
-            return false
         }
     }
 

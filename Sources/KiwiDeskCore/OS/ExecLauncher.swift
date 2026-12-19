@@ -9,8 +9,8 @@ public final class ExecLauncher {
     public typealias ExitHandler =
         @MainActor @Sendable (Int32, String, String) -> Void
 
-    /// What a launch did. A failure is the caller's to report: the
-    /// launcher logs only a skip (#4074).
+    /// What a launch did. A failed start is the caller's to report:
+    /// the launcher does not log it (#4074).
     public enum Outcome: Equatable, Sendable {
         /// The child runs, under this pid.
         case started(Int32)
@@ -25,10 +25,10 @@ public final class ExecLauncher {
     /// The shell a command string runs in; a test pins a missing one.
     var shell = "/bin/sh"
 
-    /// Launched child process, command string, and optional timeout watchdog.
+    /// Launched child process, dedup key, and optional timeout watchdog.
     private struct Child {
         let process: Process
-        let command: String
+        let tally: String
         var watchdog: Task<Void, Never>?
     }
 
@@ -81,6 +81,7 @@ public final class ExecLauncher {
             shell,
             ["-c", command],
             key: command,
+            named: command,
             timeout: timeout,
             dedup: dedup,
             onExit: onExit
@@ -101,6 +102,7 @@ public final class ExecLauncher {
             executable,
             arguments,
             key: Self.key(executable, arguments),
+            named: ([executable] + arguments).joined(separator: " "),
             timeout: timeout,
             dedup: dedup,
             onExit: onExit
@@ -116,17 +118,18 @@ public final class ExecLauncher {
         "argv\u{0}" + ([executable] + arguments).joined(separator: "\u{0}")
     }
 
-    /// The one spawn both launches share; `command` keys the
-    /// dedup tally and names the child in the log.
+    /// The one spawn both launches share; `key` is the dedup
+    /// tally's, `command` names the child in a message.
     private func spawn(
         _ executable: String,
         _ arguments: [String],
-        key command: String,
+        key tally: String,
+        named command: String,
         timeout: TimeInterval?,
         dedup: Bool,
         onExit: ExitHandler?
     ) -> Outcome {
-        if dedup, (inFlight[command] ?? 0) > 0 {
+        if dedup, (inFlight[tally] ?? 0) > 0 {
             onLog(
                 "exec: skipped duplicate in-flight command "
                     + "'\(command)'"
@@ -184,8 +187,8 @@ public final class ExecLauncher {
             return .failed("failed to start '\(command)': \(error)")
         }
 
-        running[key] = Child(process: process, command: command)
-        inFlight[command, default: 0] += 1
+        running[key] = Child(process: process, tally: tally)
+        inFlight[tally, default: 0] += 1
         if running.count >= Self.warnThreshold, !highWaterWarned {
             highWaterWarned = true
             onLog(
@@ -282,10 +285,10 @@ public final class ExecLauncher {
         guard let child = running[key] else { return }
         child.watchdog?.cancel()
         running[key] = nil
-        if let n = inFlight[child.command], n > 1 {
-            inFlight[child.command] = n - 1
+        if let n = inFlight[child.tally], n > 1 {
+            inFlight[child.tally] = n - 1
         } else {
-            inFlight[child.command] = nil
+            inFlight[child.tally] = nil
         }
         if running.count < Self.warnThreshold {
             highWaterWarned = false

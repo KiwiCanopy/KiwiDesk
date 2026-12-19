@@ -172,11 +172,48 @@ struct ExecTestsAppleShortcuts {
     @Test("a list read that cannot start answers its waiters at once")
     func unstartableReadAnswers() {
         let core = makeTestCore()
-        core.exec.onLog = { _ in }
+        var logs: [String] = []
+        core.exec.onLog = { logs.append($0) }
         core.appleShortcuts.tool = "/nonexistent/shortcuts"
         var answer: [String]?? = .none
         core.appleShortcuts.refresh { answer = .some($0) }
         #expect(answer == .some(nil))
+        #expect(logs.count == 1)
+        #expect(
+            logs.first?.hasPrefix(
+                "shortcuts: failed to start "
+                    + "'/nonexistent/shortcuts list': "
+            ) == true
+        )
+    }
+
+    @Test("a second list read waits for the one in flight")
+    func sharedReadAnswersBoth() async {
+        let core = makeTestCore()
+        core.exec.onLog = { _ in }
+        core.appleShortcuts.tool = "/bin/echo"
+        var answers: [[String]?] = []
+        core.appleShortcuts.refresh { answers.append($0) }
+        core.appleShortcuts.refresh { answers.append($0) }
+        #expect(answers.isEmpty)
+        await core.exec.untilIdle()
+        #expect(answers == [["list"], ["list"]])
+    }
+
+    @Test("a shortcut that cannot start is refused with its reason")
+    func unstartableRunIsRefused() {
+        let core = makeTestCore()
+        core.appleShortcuts.tool = "/nonexistent/shortcuts"
+        core.appleShortcuts.setNamesForTesting(["Known"])
+        let response = core.execute(
+            "run_shortcut",
+            args: [.string("Known")]
+        )
+        #expect(
+            response.error?.hasPrefix(
+                "failed to start '/nonexistent/shortcuts run Known': "
+            ) == true
+        )
     }
 
     @Test("run_shortcut routes through mcp's run_destructive")
