@@ -71,8 +71,7 @@ struct RenameCarriesPinsTests {
         #expect(saved.spaceMonitorMap.view(count: 2)[b] == key("2/2"))
     }
 
-    /// The live Save: the draft's rename applied live, then
-    /// `persistProfile` with the log.
+    /// The live Save: `commitDraft` with the draft's rename and log.
     @Test("a live Save carries the other count's pin")
     func liveSaveCarries() throws {
         let core = makeTestCore(
@@ -99,10 +98,10 @@ struct RenameCarriesPinsTests {
         var config = core.loadGuiConfig()
         let didRename = config.renameSpace(from: a, to: renamed)
         #expect(didRename)
-        core.applyProfileScopedState(from: config, applyingModesFor: [])
-        _ = try core.persistProfile(
-            named: "Desk",
-            modes: nil,
+        try core.commitDraft(
+            config,
+            toProfile: "Desk",
+            applyingModesFor: [],
             renamedSpaces: [a: renamed]
         )
         let saved = try core.profiles.read(name: "Desk")

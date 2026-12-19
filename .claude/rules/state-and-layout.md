@@ -347,6 +347,15 @@ Contents — one line per `##` section; a new section adds its line:
   with the lineup trail
   (`SpaceOrLineupLastTests`, `LastSwitchDoorTests`,
   `LastSwitchDesktopTests`, `LastSwitchScreenTests`).
+- **Never emit `layout_change` from a door that writes a mode
+  (#3989).** `settleLayouts` is its one emitter, after the pass,
+  against the mode it last announced. A door that writes a mode
+  twice — the reset of a config load and what follows it — holds
+  the settle to its tail with `holdLayoutSettle`, or a subscriber
+  reads the reset as a change (`LayoutChangeSettleTests` ▸
+  `unchangedReloadSendsNone`, `LayoutChangeSettleTests` ▸
+  `adoptionSendsNone`, `LayoutChangeSettleTests` ▸
+  `bootSettlesOnce`).
 - Layout algorithms are **pure functions** over that flat array —
   keep them actor-free and unit-testable; no AX or AppKit calls.
 - Display **bounds** reach layout only through

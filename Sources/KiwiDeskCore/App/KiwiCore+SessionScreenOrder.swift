@@ -1,10 +1,11 @@
 import Foundation
 
 /// The session's renumber of the connected setup (#3647 ▸ lane 2b):
-/// a Settings Save sets it before the pins are projected, and it
-/// stands only for the profile it was made for, on the setup it was
-/// made on. One store and one setter, on ProfileManager; profiles.md
-/// names who carries it and who clears it.
+/// a Settings Save (`commitDraft`) sets it before the pins are
+/// projected, and it stands only for the profile it was made for, on
+/// the setup it was made on. One store and one setter, on
+/// ProfileManager; profiles.md names who carries it and who clears
+/// it.
 extension KiwiCore {
     /// The override `profile` reads on the connected screens; nil for
     /// another profile or another setup.
@@ -20,21 +21,6 @@ extension KiwiCore {
     /// The live profile's override, nil where it has none.
     public var sessionScreenOrder: ScreenOrder? {
         sessionScreenOrder(for: profiles.currentName)
-    }
-
-    /// Sets the live profile's numbering of the connected screens for
-    /// the session; nil clears it. A Save calls it before its pins
-    /// are projected. A screen's split follows its number (#3647 ▸
-    /// lane 3), so the placements follow the order at once, and so
-    /// do the bars' values (lane 3c): `retiling` lays them out, false
-    /// only where an apply's own pass follows.
-    public func setSessionScreenOrder(
-        _ order: ScreenOrder?,
-        retiling: Bool = true
-    ) {
-        profiles.setSessionScreenOrder(order, for: profiles.currentName)
-        syncAreaSplits()
-        if retiling { retile() }
     }
 
     /// Ends the override, and Later's arrangement with it (#3644): an

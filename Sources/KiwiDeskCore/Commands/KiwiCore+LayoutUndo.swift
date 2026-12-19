@@ -132,9 +132,6 @@ extension KiwiCore {
             }
             state.workspaces.withSpace(space) { $0.restore(arrangement) }
             restoreSessionRatios(arrangement.sessionSizes.ratios, of: space)
-            if modeChanged, let restored = state.workspaces[space] {
-                emitLayoutChange(space: restored)
-            }
         }
         // A Maximize the reorder ended is named on the pass (#2676);
         // slots move, so nothing is promised spring-sized (#593).

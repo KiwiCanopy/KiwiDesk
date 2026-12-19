@@ -26,6 +26,8 @@ struct TestCoreStartSeamTests {
         "CrossSessionRestorePhaseTests.swift",
         // Drives the start's own reset, refused just as silently.
         "LookChangeEventTests.swift",
+        // The same, for the layouts a new start announces.
+        "LayoutChangeSettleTests.swift",
     ]
 
     @Test("only a refusing closure is written to the gate")

@@ -127,7 +127,7 @@ struct SharedLookSeamTests {
         let doors = [
             (
                 "KiwiDesk/Settings/SettingsModel+Profiles.swift",
-                "core.persistProfile("
+                "core.commitDraft("
             ),
             (
                 "KiwiDesk/Settings/SettingsModel+ProfileOverrides.swift",
@@ -138,17 +138,9 @@ struct SharedLookSeamTests {
                 "core.guiConfigStore.save("
             ),
         ]
-        // The live door applies the draft to the screen; the
-        // checklist's re-resolve must run before, or it paints the
-        // old shared look over the draft's edit.
-        let live = try squashed(
-            "KiwiDesk/Settings/SettingsModel+Profiles.swift"
-        )
-        let liveReach = try #require(live.range(of: "saveLookReach()"))
-        let apply = try #require(
-            live.range(of: "core.applyProfileScopedState(")
-        )
-        #expect(liveReach.lowerBound < apply.lowerBound)
+        // The live door's write applies the draft to the screen too;
+        // after it, the checklist's re-resolve would paint the old
+        // shared look over the draft's edit.
         for (file, write) in doors {
             let body = try squashed(file)
             let reach = try #require(

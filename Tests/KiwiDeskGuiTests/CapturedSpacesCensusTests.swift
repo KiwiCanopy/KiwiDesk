@@ -51,11 +51,10 @@ struct CapturedSpacesCensusTests {
 
     /// The capture sites, each reading the captured view.
     private static let captureSites: [String] = [
-        "KiwiDeskCore/Profiles/KiwiCore+Profiles.swift",
+        "KiwiDeskCore/Profiles/ProfileCapture.swift",
         "KiwiDeskCore/Profiles/KiwiCore+ProfileSpaces.swift",
         "KiwiDeskCore/App/KiwiCore+GuiSpaces.swift",
         "KiwiDeskCore/App/KiwiCore+GuiConfigSeed.swift",
-        "KiwiDesk/Settings/SettingsModel+Profiles.swift",
     ]
 
     private func scannedFiles() throws -> [URL] {

@@ -128,17 +128,19 @@ extension KiwiCore {
         modes overrides: [SpaceID: LayoutMode]?,
         isStarterSetup: Bool
     ) -> Profile {
-        // A save over an existing file takes no heal seed (#3807).
-        let extra = declaredTemporaries(modes: overrides, name: name)
-        let captured = capturedSpaces(alsoOf: extra)
-        let liveSpaces = captured.map(\.id)
-        // A caller's modes are filtered to the captured Spaces
-        // here, so no capture site can save a held one (#1507).
-        let modes =
-            overrides?.filter { liveSpaces.contains($0.key) }
-            ?? Dictionary(
-                uniqueKeysWithValues: captured.map { ($0.id, $0.mode) }
-            )
+        buildProfile(
+            name: name,
+            from: liveCapture(modes: overrides, name: name),
+            isStarterSetup: isStarterSetup
+        )
+    }
+
+    /// `capture` as a new profile on the live monitor set.
+    func buildProfile(
+        name: String,
+        from capture: ProfileCapture,
+        isStarterSetup: Bool
+    ) -> Profile {
         // A set another profile holds keeps its stored order when
         // this one takes it (#3647, owner 2026-11-26).
         // A renumber stands for the live order the pins took (#3647).
@@ -152,119 +154,20 @@ extension KiwiCore {
             name: name,
             monitorSets: [set],
             spaceMonitorMap: pinOrder.storing(
-                runtime: capturedPins(alsoOf: extra),
+                runtime: capture.pins,
                 over: ScreenPins()
             ),
             isStarterSetup: isStarterSetup,
-            spaces: liveSpaces,
-            fallbackSpace: fallbackSpace.flatMap {
-                liveSpaces.contains($0) ? $0 : nil
+            spaces: capture.spaces,
+            fallbackSpace: capture.fallbackSpace.flatMap {
+                capture.spaces.contains($0) ? $0 : nil
             },
-            spaceModes: modes,
-            settings: tiler.settings,
+            spaceModes: capture.modes,
+            settings: capture.settings,
             look: lookReference(forNew: liveLookReference)
         )
-        // The stored layer alone, never a session declaration.
-        profile.lineups = capturedLineups
+        profile.lineups = capture.lineups
         return profile
-    }
-
-    /// Persists the live configuration under `name`: an
-    /// existing profile is updated (settings overwritten, the
-    /// live monitor set added or refreshed), a new name creates
-    /// a profile with only the live set. A Save at a screen count
-    /// the profile does not know adds it (#3644). Either way the
-    /// profile claims the live set; returns the profiles that lost
-    /// it (#1530). A user save never writes the Starter: an existing
-    /// one refuses, and a new name while the Starter is loaded
-    /// starts from `starterTemplate` (#3644 ▸ newcomers ruling 5).
-    ///
-    /// `modes` is REQUIRED so every call site chooses (the
-    /// `forceRetile` pattern, §5). Nil means capture live —
-    /// `save_profile`'s "write down what is on screen", temporary
-    /// Spaces included (#1790) — a heal seed only into a profile
-    /// the save creates (#3807); Keep is `keepLayouts`. A Settings
-    /// Save passes its draft's modes, dense over the live
-    /// spaces, because that write commits what was edited and a
-    /// standing temporary layout is not in it (#1179).
-    @discardableResult
-    public func persistProfile(
-        named name: String,
-        modes: [SpaceID: LayoutMode]?,
-        renamedSpaces: [SpaceID: SpaceID] = [:]
-    ) throws -> [String] {
-        // A renumber goes with the live arrangement it numbers.
-        let carried = sessionScreenOrder
-        let stored = try? profiles.read(name: name)
-        if let stored { try refuseStarterSave(stored) }
-        let template = stored == nil ? starterTemplate(named: name) : nil
-        guard var existing = stored ?? template else {
-            let built = buildProfile(
-                name: name,
-                modes: modes,
-                isStarterSetup: false
-            )
-            let released = try saveProfile(built)
-            // Save as New is deliberate; a Save of an existing
-            // profile never records (owner, 2026-11-27).
-            recordLastUsed(named: name, count: liveFingerprints.count)
-            settleSessionScreenOrder(carried, savedAs: built)
-            recordLookWrite(of: built)
-            refreshConfigIssues()
-            if modes == nil { adoptedWholeLive(name) }
-            return released
-        }
-        let extra = declaredTemporaries(modes: modes, name: name)
-        existing.carryPins(renamed: renamedSpaces)
-        let live = liveMonitorSet
-        let count = live.monitors.count
-        // A Save at any screen count adds the connected setup (#3644).
-        // A set ANOTHER profile owns stays with it: the live profile
-        // is on those screens through a binding or a set moved away
-        // by hand, and a save takes nothing (owner, 2026-09-23) —
-        // save a count it does not know, which it keeps as dormant
-        // with the arrangement it ran. Its pins are numbered in the
-        // order of the set it holds, or of the one it takes now
-        // (#3647).
-        let owned =
-            existing.set(matching: live.monitors) != nil
-            || !isOwnedElsewhere(live.monitors, than: name)
-        if owned || !existing.knows(count: count) {
-            if owned {
-                existing.upsert(live, reordering: carried != nil)
-            } else {
-                existing.admit(count: count)
-            }
-            existing.storePins(
-                capturedPins(alsoOf: extra),
-                through: carried ?? screenOrder(for: existing)
-            )
-            // It stored Later's arrangement as the profile's own.
-            endSessionArrangement(for: name)
-        }
-        let fresh = buildProfile(
-            name: name,
-            modes: modes,
-            isStarterSetup: false
-        )
-        existing.spaces = fresh.spaces
-        existing.fallbackSpace = fresh.fallbackSpace
-        existing.spaceModes = fresh.spaceModes
-        existing.lineups = fresh.lineups
-        existing.unpinUnlisted()
-        existing.settings = fresh.settings
-        existing.savedAt = .now
-        let released = try saveProfile(existing)
-        if template != nil {
-            recordLastUsed(named: name, count: liveFingerprints.count)
-        }
-        settleSessionScreenOrder(carried, savedAs: existing)
-        recordLookWrite(of: existing)
-        // Re-saving repairs an unreadable profile — clear its
-        // issue without waiting for a config reload (#68).
-        refreshConfigIssues()
-        if modes == nil { adoptedWholeLive(name) }
-        return released
     }
 
     // The non-adopting edit writes (`overwriteProfile`,
@@ -274,7 +177,7 @@ extension KiwiCore {
     /// The whole-live snapshot wrote the temporary Spaces into
     /// the profile now live, which declares them (#1790); an open
     /// draft's baseline follows the file.
-    private func adoptedWholeLive(_ name: String) {
+    func adoptedWholeLive(_ name: String) {
         profiles.onCapturedLive(name, .wholeLive)
     }
 

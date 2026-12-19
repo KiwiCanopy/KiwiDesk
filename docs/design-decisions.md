@@ -14856,8 +14856,8 @@ profile's Save and a stored profile's Save touch **disjoint**
 field sets, because they edit different layers of the
 sparse-override model, not the same data twice:
 
-- **The loaded profile's Save** (`persistProfile` →
-  `buildProfile`) adopts the live **tiling** state (`spaces`,
+- **The loaded profile's Save** (`commitDraft` →
+  `persistProfile`) adopts the draft's **tiling** state (`spaces`,
   `spaceModes`, `mainSpaces`, `fallbackSpace`, `settings`) and
   **preserves** the profile's stored `layers`, `appRules`,
   `floatRules` and `ignoreRules`. Those are sparse *diffs*

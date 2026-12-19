@@ -226,6 +226,7 @@ struct MotionScopeCensusTests {
         "restoreBarVisibility", "reapplyIfInEffect",
         "resetAllSettings", "claimMonitorSet", "commitSharedLook",
         "setAppWide", "rewriteSidecarBindings", "revertUnsavedLive",
+        "commitDraft",
         "restoreStarter",
     ]
 
