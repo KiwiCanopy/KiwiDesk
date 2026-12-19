@@ -240,7 +240,7 @@ struct MakeDefaultCountTests {
     @Test("the row draws the link for one count, the menu for more")
     func rowWiring() throws {
         let row = try source("ProfilesSection.swift")
-        #expect(row.contains("Spacer()makeDefaultControl(summary)loadButton("))
+        #expect(row.contains("makeDefaultControl(summary)loadButton("))
         #expect(
             row.contains(
                 "ifsummary.isDefault{BadgeChip(label:"

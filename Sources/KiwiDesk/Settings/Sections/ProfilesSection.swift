@@ -108,7 +108,7 @@ struct ProfilesSection: View {
         )
     }
 
-    private func profileRow(
+    func profileRow(
         _ summary: ProfileSummary
     ) -> some View {
         // Centred: the counters belong to the whole text block
@@ -119,7 +119,9 @@ struct ProfilesSection: View {
                 rowTitle(summary)
                 screenSetupsLine(summary)
             }
-            Spacer()
+            // Every point the controls leave: a Spacer beside it took
+            // half, and the name lost its room to the badges (#4088).
+            .frame(maxWidth: .infinity, alignment: .leading)
             makeDefaultControl(summary)
             loadButton(summary)
             deleteButton(summary.name)
