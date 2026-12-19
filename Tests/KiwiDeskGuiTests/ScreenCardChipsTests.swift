@@ -156,11 +156,10 @@ struct ScreenCardChipsTests {
     }
 
     /// The overflow marker never names ONE hidden chip, because
-    /// it takes a slot of its own — which is why
-    /// `monitor_card.more_spaces.axlabel` has no singular. Pinned
-    /// as the general property rather than at the two counts the
-    /// other tests happen to use (localization audit,
-    /// 2026-08-04).
+    /// it takes a slot of its own, so hiding one chip saves
+    /// nothing. Pinned as the general property rather than at
+    /// the two counts the other tests happen to use
+    /// (localization audit, 2026-08-04).
     @Test("an overflow is never exactly one")
     func overflowIsNeverOne() {
         for count in 0..<12 {
@@ -175,8 +174,8 @@ struct ScreenCardChipsTests {
                     Comment(
                         rawValue:
                             "\(count) chips in \(card) hid "
-                            + "exactly one — the label has no "
-                            + "singular"
+                            + "exactly one — the marker takes "
+                            + "that chip's slot"
                     )
                 )
             }
