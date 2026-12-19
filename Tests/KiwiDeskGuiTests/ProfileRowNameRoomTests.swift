@@ -131,19 +131,21 @@ struct ProfileRowNameRoomTests {
         .fittingSize.height
     }
 
+    /// Two badges leave the title narrower than the setup chips,
+    /// which is where the row would offer it too little.
     @Test(
         "at full width the badges stay on the name's line",
-        arguments: ["en", "de", "ru"]
+        arguments: ["en", "de", "ru"],
+        [false, true]
     )
-    func fullWidthIsOneLine(locale: String) {
+    func fullWidthIsOneLine(locale: String, ownLook: Bool) {
         let bare = height("Test", locale: locale, badged: false, at: .widest)
         #expect(bare > 0)
-        // Three badges: half the free width would not hold them.
         let badged = height(
             "Test",
             locale: locale,
             badged: true,
-            ownLook: true,
+            ownLook: ownLook,
             at: .widest
         )
         #expect(badged == bare)

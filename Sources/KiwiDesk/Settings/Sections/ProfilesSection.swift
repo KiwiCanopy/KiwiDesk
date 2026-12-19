@@ -119,8 +119,9 @@ struct ProfilesSection: View {
                 rowTitle(summary)
                 screenSetupsLine(summary)
             }
-            // Every point the controls leave: a Spacer beside it took
-            // half, and the name lost its room to the badges (#4088).
+            // Setup chips wider than the title make the column rigid:
+            // without this the row offers it an equal share, not what
+            // is left, and the title breaks with room to spare (#4088).
             .frame(maxWidth: .infinity, alignment: .leading)
             makeDefaultControl(summary)
             loadButton(summary)
