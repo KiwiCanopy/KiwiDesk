@@ -218,9 +218,8 @@ extension SettingsModel {
     }
 
     /// Makes `name` this Mac's default for `count` screens, or
-    /// leaves the count with none for nil. Never the
-    /// `set_default_profile` verb, which takes the connected count
-    /// and whose refusal nobody reads (#4088).
+    /// leaves the count with none for nil; a refusal warns. Every
+    /// Settings control naming a count comes here (#4088).
     func setDefaultProfile(_ name: String?, count: Int) {
         do {
             try core.setDefaultProfile(name, count: count)

@@ -31,4 +31,10 @@ struct DefaultCountChoice: Equatable, Identifiable {
                 )
             }
     }
+
+    /// Whether some count is left to become a default, which is
+    /// while the control shows.
+    static func offersOne(_ choices: [DefaultCountChoice]) -> Bool {
+        choices.contains { !$0.isDefault }
+    }
 }

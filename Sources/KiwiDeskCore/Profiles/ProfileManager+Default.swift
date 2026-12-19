@@ -122,8 +122,8 @@ extension ProfileManager {
 
 extension KiwiCore {
     /// Sets this Mac's default for `count` screens to `name`, or
-    /// none for nil — the Screens page's "Default profile" row, a
-    /// deliberate act (#3648), for any profile (#3644).
+    /// none for nil: a deliberate act (#3648), for any profile,
+    /// one that does not know the count included (#3644).
     public func setDefaultProfile(_ name: String?, count: Int) throws {
         guard let name else {
             try profiles.clearDefault(count: count)

@@ -2519,7 +2519,8 @@ loaded with it. The obligations:
   arrangement (#3644 ▸ previews ruling 6). A Settings control that
   names a count sets that one, through
   `SettingsModel.setDefaultProfile(_:count:)`, never the
-  `set_default_profile` verb, whose count is the connected one
+  `set_default_profile` verb, which takes the connected count where
+  none is passed and answers a refusal its caller can drop
   (#4088, `MakeDefaultCountTests` ▸ `setsTheNamedCount`). Use sets
   one only through its checkbox. A delete drops its id from both maps
   with no heir. A writer of `machine.json`'s other leaves loads the

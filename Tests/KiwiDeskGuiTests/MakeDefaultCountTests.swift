@@ -73,6 +73,36 @@ struct MakeDefaultCountTests {
         #expect(model.profileWarning == nil)
     }
 
+    @Test("the Screens page's row sets and clears the connected count")
+    func screensRowTakesTheConnectedCount() throws {
+        let (model, _) = try seeded()
+        model.setDefaultProfile("One", count: 2)
+        model.setCountDefault("Two")
+        #expect(defaults(model) == ["One": [2], "Two": [1]])
+        model.setCountDefault(nil)
+        #expect(defaults(model) == ["One": [2], "Two": []])
+    }
+
+    @Test(
+        "a refused write warns, setting or clearing",
+        arguments: ["Two", nil]
+    )
+    func refusedWriteWarns(_ name: String?) throws {
+        let (model, core) = try seeded()
+        let url = try #require(core.profiles.machine?.url)
+        func lock(_ locked: Bool) throws {
+            try FileManager.default.setAttributes(
+                [.immutable: locked],
+                ofItemAtPath: url.path
+            )
+        }
+        try lock(true)
+        defer { try? lock(false) }
+        model.setDefaultProfile(name, count: 1)
+        #expect(model.profileWarning != nil)
+        #expect(defaults(model) == ["One": [1], "Two": []])
+    }
+
     @Test("a refused change warns, is logged and changes nothing")
     func refusalWarns() throws {
         let (model, core) = try seeded()
@@ -134,6 +164,20 @@ struct MakeDefaultCountTests {
         )
     }
 
+    @Test("the control stays until the profile is every count's default")
+    func offersUntilAll() {
+        func offers(_ defaults: Set<Int>) -> Bool {
+            let row = summary("Row", counts: [1, 2], defaults: defaults)
+            return DefaultCountChoice.offersOne(
+                DefaultCountChoice.all(for: row, among: [row], connected: 1)
+            )
+        }
+        #expect(offers([]))
+        #expect(offers([1]))
+        #expect(!offers([1, 2]))
+        #expect(!DefaultCountChoice.offersOne([]))
+    }
+
     @Test("an entry the profile has no setup for says so")
     func entryTitles() {
         LocalizationManager.shared.select("en")
@@ -182,11 +226,13 @@ struct MakeDefaultCountTests {
                     + "defaultBadge(summary.defaultCounts))}"
             )
         )
-        let control = try source("ProfilesSection+MakeDefault.swift")
+        let control =
+            try source("ProfilesSection+MakeDefault.swift")
+            + source("ProfilesSection+MakeDefaultMenu.swift")
         for needle in [
-            "among:model.profileSummaries,"
-                + "connected:model.connectedScreenCount)",
-            "ifchoices.contains(where:{!$0.isDefault}){"
+            "for:summary,among:model.profileSummaries,"
+                + "connected:model.connectedScreenCount)"
+                + "ifDefaultCountChoice.offersOne(choices){"
                 + "ifchoices.count==1{"
                 + "makeDefaultLink(summary,count:choices[0].count)"
                 + "}else{makeDefaultMenu(summary,choices:choices)}}",
@@ -196,7 +242,11 @@ struct MakeDefaultCountTests {
                 + "isOn:Binding(get:{choice.isDefault},set:{onin"
                 + "model.setDefaultProfile(on?summary.name:nil,"
                 + "count:choice.count)",
-            ".accessibilityValue(summary.isDefault?"
+            "label:{HStack(spacing:3){"
+                + "Text(L(\"profiles.make_default.menu\",",
+            ".accessibilityLabel(L(\"profiles.make_default.menu.ax\","
+                + "\"Make“%1$@”thedefault\",summary.name))"
+                + ".accessibilityValue(summary.isDefault?"
                 + "defaultBadge(summary.defaultCounts):\"\")",
         ] {
             #expect(control.contains(needle), Comment(rawValue: needle))

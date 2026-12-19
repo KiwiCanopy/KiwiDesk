@@ -12,7 +12,7 @@ extension ProfilesSection {
             among: model.profileSummaries,
             connected: model.connectedScreenCount
         )
-        if choices.contains(where: { !$0.isDefault }) {
+        if DefaultCountChoice.offersOne(choices) {
             if choices.count == 1 {
                 makeDefaultLink(summary, count: choices[0].count)
             } else {
@@ -38,57 +38,6 @@ extension ProfilesSection {
         .linkHover()
     }
 
-    /// The link's face over a menu; a checked entry clears.
-    private func makeDefaultMenu(
-        _ summary: ProfileSummary,
-        choices: [DefaultCountChoice]
-    ) -> some View {
-        Menu {
-            ForEach(choices) { choice in
-                Toggle(
-                    Self.choiceTitle(choice),
-                    isOn: Binding(
-                        get: { choice.isDefault },
-                        set: { on in
-                            model.setDefaultProfile(
-                                on ? summary.name : nil,
-                                count: choice.count
-                            )
-                        }
-                    )
-                )
-            }
-        } label: {
-            HStack(spacing: 3) {
-                Text(L("profiles.make_default.menu", "make default for"))
-                    .underline()
-                Image(systemName: "chevron.down")
-                    .imageScale(.small)
-                    .accessibilityHidden(true)
-            }
-        }
-        // The button style draws the face whole; a borderless menu
-        // drops its font and underline.
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .font(.caption)
-        .fixedSize()
-        // Inside the neutral ink, whose colour it must outrank.
-        .linkHover()
-        .neutralMenuLabel()
-        .accessibilityLabel(
-            L(
-                "profiles.make_default.menu.ax",
-                "Make “%1$@” the default",
-                summary.name
-            )
-        )
-        .accessibilityValue(
-            summary.isDefault ? defaultBadge(summary.defaultCounts) : ""
-        )
-    }
-
     /// A default is per screen count, so the link names its count
     /// — the number last, as the badge beside it does (owner,
     /// 2026-09-24).
@@ -99,20 +48,6 @@ extension ProfilesSection {
                 "profiles.make_default.many",
                 "make default for %1$d screens",
                 count
-            )
-    }
-
-    static func choiceTitle(_ choice: DefaultCountChoice) -> String {
-        guard !choice.isInProfile else { return screensPhrase(choice.count) }
-        return choice.count == 1
-            ? L(
-                "profiles.screens.not_in_profile.one",
-                "1 screen (not in this profile yet)"
-            )
-            : L(
-                "profiles.screens.not_in_profile.many",
-                "%1$d screens (not in this profile yet)",
-                choice.count
             )
     }
 
