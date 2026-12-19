@@ -15,7 +15,7 @@ import Foundation
 /// thing it copies is still moving — and every disagreement is a
 /// window that vanishes or appears twice. It would also owe its
 /// own prune, re-key, #634 reset, dormancy rule and migration —
-/// the enders `forgetAway` already owns for the same facts —
+/// the enders `forgetGoneForGood` already owns for the same facts —
 /// while retiring none of the records below.
 ///
 /// "KiwiDesk's own fact versus the WindowServer's" is the WEAKER

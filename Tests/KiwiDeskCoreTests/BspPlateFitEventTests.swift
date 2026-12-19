@@ -176,11 +176,11 @@ struct BspPlateFitEventTests {
         guard NSScreen.main != nil else { return }
         let core = makeCore([1, 2])
         core.state.apply(.windowHidden(w2))
-        #expect(core.state.hiddenDepartures.contains(w2))
+        #expect(core.state.hiddenDepartures[w2] != nil)
         core.windowCreates.isLive = true
         core.handle(.windowCreated(window(2)))
         #expect(plated(core).isEmpty)
-        #expect(!core.state.hiddenDepartures.contains(w2))
+        #expect(core.state.hiddenDepartures[w2] == nil)
     }
 
     @Test("a float's close fits nothing")
@@ -199,15 +199,15 @@ struct BspPlateFitEventTests {
         let core = makeCore([1, 2])
         core.state.apply(.windowHidden(w2))
         core.state.rekey(w2, to: WindowID(9))
-        #expect(!core.state.hiddenDepartures.contains(w2))
-        #expect(core.state.hiddenDepartures.contains(WindowID(9)))
+        #expect(core.state.hiddenDepartures[w2] == nil)
+        #expect(core.state.hiddenDepartures[WindowID(9)] != nil)
     }
 
     @Test("the arrangement reset forgets the hide mark")
     func resetForgetsTheHideMark() {
         let core = makeCore([1, 2])
         core.state.apply(.windowHidden(w2))
-        #expect(core.state.hiddenDepartures.contains(w2))
+        #expect(core.state.hiddenDepartures[w2] != nil)
         core.state.forgetRememberedSpaces()
         #expect(core.state.hiddenDepartures.isEmpty)
     }
@@ -258,8 +258,8 @@ struct BspPlateFitEventTests {
     func destroySpendsTheHideMark() {
         let core = makeCore([1, 2])
         core.state.apply(.windowHidden(w2))
-        #expect(core.state.hiddenDepartures.contains(w2))
+        #expect(core.state.hiddenDepartures[w2] != nil)
         core.state.apply(.windowDestroyed(w2, wasMinimized: false))
-        #expect(!core.state.hiddenDepartures.contains(w2))
+        #expect(core.state.hiddenDepartures[w2] == nil)
     }
 }
