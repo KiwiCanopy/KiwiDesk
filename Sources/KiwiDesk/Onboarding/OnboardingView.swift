@@ -6,7 +6,6 @@ struct OnboardingView: View {
     @Bindable var model: OnboardingModel
     @EnvironmentObject private var localization: LocalizationManager
     @Environment(\.colorScheme) var colorScheme
-    @State var continuedPress = ContinuedPress()
 
     /// 660 tall since Pocket's tenth Keys row (#2446, owner
     /// 2026-10-25).
@@ -28,6 +27,8 @@ struct OnboardingView: View {
                 OnboardingLooksStep(model: model)
             case .bars:
                 OnboardingBarsStep(model: model)
+            case .switcher:
+                OnboardingSwitcherStep(model: model)
             case .keys:
                 keys
             case .gestures:

@@ -55,7 +55,7 @@ extension JumpModel {
         // A key acts on the selection while the pointer may lift
         // another row: the refused row says why until let go.
         revealedRow = index
-        onRefuse(spoken)
+        noteRefusal(spoken)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             [weak self] in
             if self?.refusedRow == index { self?.refusedRow = nil }

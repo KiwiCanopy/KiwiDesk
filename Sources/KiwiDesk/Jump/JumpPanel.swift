@@ -13,6 +13,11 @@ final class JumpPanel: NSPanel {
     /// A key press, and whether it is the key held down (#2897).
     var onKey: (JumpKey, _ repeated: Bool) -> Void = { _, _ in }
     var onModifiers: (NSEvent.ModifierFlags) -> Void = { _ in }
+    /// A mouse button went down on the panel.
+    var onMouseDown: () -> Void = {}
+    /// Whether a press under these modifiers came after the let-go
+    /// that is about to pick (`JumpRelease.isLate`, #3964).
+    var isLate: (NSEvent.ModifierFlags, Bool) -> Bool = { _, _ in false }
     /// The scope the keys are read for (#2229).
     var scope: () -> JumpScope = { .windows }
     /// Whether the field names a profile, so only ↩, Esc and ⇥
@@ -67,6 +72,7 @@ final class JumpPanel: NSPanel {
         guard holdsKeys, event.type == .keyDown,
             event.modifierFlags.contains(.command)
         else { return super.performKeyEquivalent(with: event) }
+        if isLate(event.modifierFlags, true) { return true }
         if !composing, let key = key(for: event) {
             onKey(key, event.isARepeat)
             return true
@@ -99,7 +105,9 @@ final class JumpPanel: NSPanel {
         case .flagsChanged:
             onModifiers(event.modifierFlags)
         case .keyDown:
-            if !composing, let key = key(for: event) {
+            let key = composing ? nil : key(for: event)
+            if isLate(event.modifierFlags, key != nil) { return }
+            if let key {
                 onKey(key, event.isARepeat)
                 return
             }
@@ -110,6 +118,11 @@ final class JumpPanel: NSPanel {
                     jumpLog.log("KiwiDesk: jump press while leaving")
                 }
                 return
+            }
+            switch event.type {
+            case .leftMouseDown, .rightMouseDown, .otherMouseDown:
+                onMouseDown()
+            default: break
             }
         default:
             break
@@ -163,7 +176,8 @@ extension JumpPanel {
         let fresh = pickModifiers(flags)
         guard fresh != flags, let latched = key(event.keyCode, fresh)
         else { return full }
-        if latched.picks { return latched }
+        // Esc closes under the opener's keys too (#3964).
+        if latched.picks || latched == .escape { return latched }
         // The built-in ← → under the ⌥ still held from ⌥⇥ move as
         // ↑ ↓ do; a Lua side key is not latched.
         if JumpKey.isSideArrow(event.keyCode), case .side = latched {

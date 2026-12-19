@@ -16216,7 +16216,7 @@ People want KiwiHub's app switcher on ⌘⇥ and KiwiHub itself on
 these three chords rides the keyboard tap, as a sided row does, with
 the sides switch on or off. It is an ordinary shortcut row: no
 switch of its own, no Lua option, and never a default, so a Mac
-where nobody binds one of them keeps macOS's app switcher and
+where nobody binds one of them keeps the macOS App Switcher and
 Spotlight. Measured on macOS 27.3 (2026-12-16) with posted presses
 and by hand: an active tap swallowed ⌘⇥, ⇧⌘⇥ and ⌘Space with no
 switcher and no Spotlight, and macOS answered again as soon as the
@@ -18145,6 +18145,10 @@ is a ruling.
 opened Desktops Space draw a line of their own: ↩ and the ⌘ hints
 in words, the other hints as keycaps, the side switch and Next app
 sharing one ⇥.
+
+*Amended (#3964, owner 2026-12-17):* while letting go of the
+shortcut switches, "Let go of ⌥ to switch" stands in the ↩ hint's
+place, on the ⌘ line too, naming the shortcut's own modifiers.
 :::
 
 **⌥ is Swap here, and ⇧ never means "there" (#2885, owner ruling
@@ -18640,6 +18644,12 @@ Input spike and picked early on a slipped key, it lost ⌥↩ Swap,
 and it was harder to follow with VoiceOver — and on the ruling's
 own line that a pick by recency is a deliberate press.
 
+:::unreleased
+*Superseded (#3964, owner 2026-12-17):* letting go of the last-app
+shortcut picks (▸ *Letting go of the last-app shortcut switches*).
+The strip's order stays as argued here.
+:::
+
 Narrowing to one app squares with #2103's "the switcher orders and
 never filters". That rule keeps a lens from hiding windows the user
 did not ask to hide: a filter the user did not set would make other
@@ -18707,6 +18717,83 @@ would drift from a rebound opener, and claim a second chord from
 every app. That is no blind gesture: each press moves a selection
 drawn before it, and nothing lands until ↩ — releasing ⌥ picks
 nothing, so the hold-and-release form stays ruled out.
+
+:::unreleased
+**Letting go of the last-app shortcut switches (#3964, owner ruling
+2026-12-17, reversing #3135's ruling against hold-and-release).**
+[Rationale] The shortcut sits beside ⌘⇥, and everyone who presses it
+expects ⌘⇥'s ending: hold, step, let go. The line drawn in #3135
+still holds, since the order is on screen and a step moves a
+selection the user watches; only the key that confirms it changed.
+The rule belongs to `kiwihub.show_last_app`, not to a chord: the
+modifiers that count are those of the shortcut that ran it, so a
+rebound one needs nothing. The design review preferred ⌘⇥ alone, so
+that ⌥⇥ kept its search; it was refused because one action should
+end one way, and searching has "Show window switcher". Of several
+modifiers, the last one let go switches, because lifting three
+fingers is never one moment. A ⇧ held to step back is not one of
+them. KiwiDesk's own Hyper is no event flag, so its release is heard
+where the Hyper layer hears its key; a hold cut short by its 30 s
+limit is no let-go, the key being still down.
+
+A quick press switches without showing KiwiHub: the panel takes the
+keys at once, or the next letters typed would reach the app being
+left, and draws 150 ms later. The modifiers are often up before the
+panel has the keyboard, which then hears no release, so they are
+read again at that moment and once more as it draws. Where they are
+up before the panel comes up it never takes the keyboard, so what is
+typed next reaches an app. That reading
+can run ahead of a second press still queued, so the pick waits
+20 ms: what was pressed before the let-go still counts, and what is
+typed after it does not.
+
+KiwiHub stays open where there is nothing to hold (a bare key, a
+modifier tap, a key sequence, the CLI) and where it was open
+already: ⌃⌥J opens it for searching, and a step of the strip there
+changes nothing about how it ends. It also stays open from the
+moment the user does something in it that a let-go would undo or
+overtake: ⌘Q, ⌘H or ⌘W, another side, a mouse press, or a pick that
+was refused. From then on ↩ picks, and the footer's first hint says
+so. What #3135 feared it costs: ⌥↩ Swap here cannot be pressed under
+a shortcut that itself holds ⌥, which ⌃⌥J still offers, and a slipped
+key switches, as it does in macOS. A shortcut with no modifier keeps
+↩, for anyone a hold does not suit, VoiceOver users included. The
+Secure Input spike was not measured again.
+:::
+
+:::unreleased
+**Setup asks once who answers ⌘⇥ (#3952, owner rulings
+2026-12-17).** [Rationale] KiwiHub on ⌘⇥ is a shortcut anyone can
+record since #3136, and a new user has no way to learn that. A
+default would take a macOS key nobody gave away, so the welcome tour
+asks, on a page of its own between the bars and the shortcuts, with
+Yes marked. "Never a default" (#3136) therefore still holds: nothing
+is written before Continue.
+
+- **Only a first run is asked.** A Mac that holds a setup, KiwiDesk's
+  or an `init.lua`, or that ran KiwiDesk before, keeps what it has
+  and hears nothing, a later replay of the tour included. A tour
+  closed early resumes at the question, and it is settled by its
+  answer or by the tour's end.
+- **Yes moves the last-app row, it adds none.** The seeded ⌥⇥ row
+  becomes the ⌘⇥ row, in place, so Settings ▸ Shortcuts shows one row
+  with the shortcut in force, and No puts ⌥⇥ back. Where the row was
+  moved or removed, or a profile or another row has either chord, the
+  shortcuts are the user's and the page is left out.
+- **A refused keyboard tap is said there.** ⌘⇥ needs the tap; where
+  macOS refuses it the row goes back to ⌥⇥, No is marked and Yes is
+  greyed with the reason, rather than a Yes that does nothing.
+- **The answer wins over an unsaved edit of that row in Settings**,
+  as every other shortcut written outside Settings does.
+- **The page claims only what the macOS App Switcher lacks**, each
+  line checked on macOS 27.3, in plain bullets: pictures and bold
+  headings were tried and said less. It calls the thing it replaces
+  the macOS App Switcher throughout, as Apple does, and so do the
+  other texts.
+
+(`SwitcherChordTests`, `OnboardingSwitcherTests`,
+`SwitcherMoveDraftTests`.)
+:::
 
 **KiwiHub shows the window you are in, greyed, and its app's tile
 first (#3168, owner rulings 2026-11-10, amending the 2026-10-12
@@ -18787,7 +18874,7 @@ counts for ⌘Q, ⌘H and ⌘W.
 side and inside a Desktops Space, ⌘Q quits the selected row's app,
 ⌘H hides it, or shows a hidden one without going there, and ⌘W
 closes the selected window. They are the keys every Mac user already
-has under the hand from ⌘⇥, and the app switcher answers ⌘Q and ⌘H
+has under the hand from ⌘⇥, and the macOS App Switcher answers ⌘Q and ⌘H
 the same way. Fixed keys, with no setting and no Lua or CLI verb:
 they are the Mac's own chords, and a quit is never a pick.
 

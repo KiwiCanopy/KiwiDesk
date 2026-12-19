@@ -8751,6 +8751,11 @@ A modifier still held from the shortcut that opened KiwiHub, or
 from a step of `kiwihub.show_last_app`, counts for nothing until
 you let it go: **Return** under the **⌥** of **⌥⇥** jumps.
 
+:::unreleased
+Letting go of the shortcut that ran `kiwihub.show_last_app`
+[switches](#kiwihubshow_last_app).
+:::
+
 The `"view"` side is the **view picker**, up to three lines in one
 panel, the current item on each marked ✓.
 
@@ -8930,6 +8935,21 @@ It is bound to `⌥⇥` by default, listed under Shortcuts ▸ Built-in ▸
 Show & hide ▸ KiwiHub as **Show window switcher for last app**.
 Over the CLI it is `kiwidesk kiwihub.show_last_app`.
 
+:::unreleased
+Letting go of the shortcut's modifiers switches to the selected
+window, as macOS's **⌘⇥** does; with several, once the last one is
+let go. With nothing selected it closes KiwiHub. A quick press
+switches without showing KiwiHub.
+
+KiwiHub stays open, and **Return** switches:
+
+- after **⌘Q**, **⌘H**, **⌘W**, a refused pick, a switch to another
+  side or a click that picks no window;
+- where the call holds no modifier (a bare key, a modifier tap, a key
+  sequence, the CLI);
+- where KiwiHub was already open.
+:::
+
 ```lua
 KiwiDesk.bind("ctrl+alt+y", function()
     kiwihub.show_last_app()
@@ -9053,7 +9073,7 @@ source, so turn macOS's shortcut off first (System Settings ▸
 Keyboard ▸ Keyboard Shortcuts ▸ Input Sources).
 
 **⌘⇥**, **⇧⌘⇥** and **⌘Space** work like any other shortcut: bind
-one and macOS's app switcher or Spotlight stops answering it while
+one and the macOS App Switcher or Spotlight stops answering it while
 it is bound, and comes back when you clear it, quit KiwiDesk or it
 stops managing windows
 ([#3136](https://github.com/KiwiCanopy/KiwiDesk/issues/3136)):
@@ -9601,11 +9621,11 @@ the step open and plays the refusal sound while
 ([#1871](https://github.com/KiwiCanopy/KiwiDesk/issues/1871)).
 macOS's own shortcuts still work while a sequence is open: a
 screenshot, Zoom, Invert colours, contrast and Dock hiding leave the
-panel up; Spotlight, Finder search, the app switcher, Force Quit,
+panel up; Spotlight, Finder search, the macOS App Switcher, Force Quit,
 Mission Control, Desktop switching and the next input source close
 the sequence first. **⌘Q**, **⌘W**, **⌘M** and **⌘H** stay with the
 sequence. A step key wins its chord over a screenshot, Dock hiding,
-Spotlight, Finder search, the app switcher, Mission Control and the
+Spotlight, Finder search, the macOS App Switcher, Mission Control and the
 next input source, and an arrow or page key recorded as a step key
 runs it rather than scrolling; Settings flags a step key on Zoom,
 Invert colours, contrast, Desktop switching or Force Quit as not

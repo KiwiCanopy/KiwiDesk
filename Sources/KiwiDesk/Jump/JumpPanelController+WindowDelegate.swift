@@ -12,11 +12,20 @@ extension JumpPanelController: NSWindowDelegate {
         if currentModel?.acts.tookKeys == true {
             currentModel?.noteModifiers(NSEvent.modifierFlags)
         }
+        // A turn later: a pick orders the panel out, which its own
+        // order-in must not be cut short by.
+        handBack.nextTurn { [weak self] in self?.checkRelease() }
     }
 
     func windowDidResignKey(_ notification: Notification) {
         if takesKeysBack() { return }
         jumpLog.log("KiwiDesk: jump resign key; open \(self.isOpen)")
         close()
+    }
+
+    /// Whether a pick arms the own-window handoff distrust: never
+    /// for our own window, whose focus report the distrust eats.
+    static func distrustsHandoff(pick pid: pid_t, own: pid_t) -> Bool {
+        pid != own
     }
 }

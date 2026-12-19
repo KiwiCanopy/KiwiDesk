@@ -37,6 +37,7 @@ struct OnboardingCloseSeamTests {
             // needle reads the question.
             "ifonboardingModel.reachedEnd{"
                 + "OnboardingDiscovery.markShown()"
+                + "SwitcherQuestion.settle()"
                 + "HomeFirstRunState.seed(AppDefaults.store)}",
             // …and the flag is CONSUMED, so it scopes to this
             // presentation rather than to a model that outlives
@@ -84,7 +85,7 @@ struct OnboardingCloseSeamTests {
             // closure reverted here left every AppDelegate needle
             // green with the tour landing on nothing
             // (architect-reviewer, 2026-09-14).
-            "Button(startLabel){"
+            "OnboardingContinueButton(model:model,title:startLabel){"
                 + "model.commitLoginItemThen{model.onFinish()}}"
         ],
         "AppDelegate.swift": [

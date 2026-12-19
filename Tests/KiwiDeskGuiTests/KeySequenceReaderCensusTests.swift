@@ -89,6 +89,12 @@ struct KeySequenceReaderCensusTests {
                     + " leader holds its chord, an end key is a separate"
                     + " trigger (design-decisions ▸ #1871 amendment)"
             ),
+        "KiwiDeskCore/Profiles/KiwiCore+SwitcherChord.swift":
+            (
+                3,
+                "setup's ⌘⇥ answer (#3952): a leader on either chord"
+                    + " holds it, so the question is not asked"
+            ),
         "KiwiDeskCore/Profiles/KiwiCore+SpaceShortcutDrop.swift":
             (1, "names(_:) walks a sequence's end keys"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+ShortcutBase.swift":

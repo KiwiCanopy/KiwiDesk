@@ -19,6 +19,8 @@ extension JumpFooter {
         var keycap = false
         var lit = false
         var act: JumpAct?
+        /// Goes first where the line runs short.
+        var first = false
     }
 
     /// nil where ⌘ is not held alone or the keys act on nothing
@@ -53,7 +55,8 @@ extension JumpFooter {
             return CommandHint(
                 text: folds ? slot.keycap ?? slot.text : slot.text,
                 keycap: folds,
-                lit: lit.contains(hint.rawValue)
+                lit: lit.contains(hint.rawValue),
+                first: hint == .newWindow
             )
         }
     }
@@ -81,15 +84,20 @@ extension JumpFooter {
         return nil
     }
 
-    /// The line with its last `shed` hints gone: ⌘W, ⌘H and ⌘Q
-    /// first, then the rest from the end.
+    /// The line with its last `shed` hints gone: ⌘↩ first, which a
+    /// row's VoiceOver action names too, then ⌘W, ⌘H and ⌘Q, then
+    /// the rest from the end. The let-go hint is the long one that
+    /// drops it, in three languages (#3964).
     static func shedding(
         _ line: [CommandHint],
         _ shed: Int
     ) -> [CommandHint] {
         let acts = line.indices.filter { line[$0].act != nil }
-        let others = line.indices.filter { line[$0].act == nil }
-        let gone = Set((others + acts).suffix(shed))
+        let early = line.indices.filter { line[$0].first }
+        let others = line.indices.filter {
+            line[$0].act == nil && !line[$0].first
+        }
+        let gone = Set((others + acts + early).suffix(shed))
         return line.indices.filter { !gone.contains($0) }.map { line[$0] }
     }
 

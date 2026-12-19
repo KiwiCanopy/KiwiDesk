@@ -313,9 +313,8 @@ extension InterpolatedLabelTests {
         "onboarding.starter_spaces.layouts_differ": 2,
         "onboarding.start_with.open_rules": 1,
         "onboarding.grant.override.step.open": 1,  // the pane (#3929)
-        // The looks step's draft caption names the save pill's
-        // two buttons; its hint names Settings and the Looks
-        // pane (#1720).
+        // The looks step's draft caption names the save pill's two
+        // buttons; its hint Settings and the Looks pane (#1720).
         // The shared look's breadcrumb (#1752): the Looks page's
         // title (the card's reaches it through the catalog, which
         // the scan does not count as a label).
@@ -323,6 +322,7 @@ extension InterpolatedLabelTests {
         "onboarding.looks.draft_pending": 2,
         "onboarding.bars.draft_pending": 2,
         "onboarding.bars.hint": 2,
+        "onboarding.switcher.hint": 2,
         "onboarding.looks.hint_ai": 2,
         // The Float and Space cards' `?` name their value (#1608, #3341).
         "app_rules.section.help.titles": 1,

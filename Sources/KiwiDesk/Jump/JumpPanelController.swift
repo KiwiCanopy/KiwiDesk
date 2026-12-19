@@ -35,6 +35,18 @@ final class JumpPanelController: NSObject {
     /// Seam for KiwiDesk's Reduce Motion (#565, #3252), read once
     /// per opening into its `PanelPresence`.
     var reduceMotion: () -> Bool = { ReduceMotion.isOn }
+    /// Seam for the modifiers down now, no event asked (#3964).
+    var heldFlags: () -> NSEvent.ModifierFlags = { NSEvent.modifierFlags }
+    /// Seam for the waits of a held opening (#3964).
+    var after: (TimeInterval, @escaping @MainActor () -> Void) -> Void = {
+        delay,
+        work in
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            MainActor.assumeIsolated(work)
+        }
+    }
+    /// From a show until the panel's own turn to come up.
+    var arriving = false
 
     init(core: KiwiCore) {
         self.core = core
@@ -59,35 +71,14 @@ final class JumpPanelController: NSObject {
     /// which every refit holds (#3570).
     private(set) var anchor = CGPoint.zero
 
-    /// A scope's own shortcut (#2229).
-    func toggle(_ scope: JumpScope = .windows) {
-        switch Self.toggleAction(
-            showing: isOpen ? currentModel?.scope : nil,
-            asked: scope
-        ) {
-        case .open: show(scope)
-        case .close: close()
-        case .switchScope:
-            currentModel?.setScope(scope)
-            currentModel?.latchOpener(NSEvent.modifierFlags)
-        }
-    }
-
-    enum ToggleAction: Equatable { case open, close, switchScope }
-
-    /// Closes the panel where it already shows the asked scope,
-    /// switches where it shows the other, else opens on it.
-    static func toggleAction(
-        showing: JumpScope?,
-        asked: JumpScope
-    ) -> ToggleAction {
-        guard let showing else { return .open }
-        return showing == asked ? .close : .switchScope
-    }
-
     /// `lastApp` puts the Windows side's strip on the app of the
-    /// window used last (#3135).
-    func show(_ scope: JumpScope = .windows, lastApp: Bool = false) {
+    /// window used last (#3135); letting go of `pressed`, the chord
+    /// that opened it, then picks (#3964).
+    func show(
+        _ scope: JumpScope = .windows,
+        lastApp: Bool = false,
+        pressed: KeyCombo? = nil
+    ) {
         let screen = PanelHandBack.screenUnderPointer()
         hubArea = core.jumpArea()
         pickerSpace = core.layoutPickerSpace(in: hubArea)
@@ -113,7 +104,11 @@ final class JumpPanelController: NSObject {
         // The chord that opened the panel is still held (#3168).
         model.latchOpener(NSEvent.modifierFlags)
         model.chords = liveChords()
-        model.lastAppCombo = lastAppCombo()
+        model.hold = JumpHold(
+            pressed: pressed,
+            hyperHeld: core.keys.hyperHold.isHeld
+        )
+        model.lastAppCombo = lastAppCombo(model)
         model.settings = core.tiler.settings
         let panel = self.panel ?? makePanel()
         self.panel = panel
@@ -123,6 +118,7 @@ final class JumpPanelController: NSObject {
         wire(model, panel)
         if scope != .windows { model.setScope(scope) }
         if lastApp { model.openOnLastApp() }
+        model.release = JumpRelease(pressed)
         let root = JumpPanelView(
             model: model,
             presence: presence,
@@ -139,6 +135,7 @@ final class JumpPanelController: NSObject {
         panel.makeFirstResponder(nil)
         // A close's unseen hold may still be under way (#3209).
         panel.alphaValue = 1
+        panel.ignoresMouseEvents = false
         panel.contentView = hosting
         panel.setContentSize(hosting.fittingSize)
         if screen != nil {
@@ -147,14 +144,16 @@ final class JumpPanelController: NSObject {
             panel.center()
         }
         anchor = CGPoint(x: panel.frame.midX, y: panel.frame.maxY)
-        presence.enter(hosting)
+        if model.release == nil {
+            presence.enter(hosting)
+        } else {
+            holdUndrawn(panel, presence)
+        }
         let front = PanelHandBack.frontmostBundleID()
         let rows = snapshot.entries.count
         jumpLog.log("KiwiDesk: jump show; \(rows, privacy: .public) rows")
         jumpLog.log("KiwiDesk: jump front \(front, privacy: .public)")
-        handBack.present(panel) { [weak self, presence] in
-            self?.presence === presence && !presence.leaving
-        }
+        arrive(panel, model, presence)
     }
 
     /// Repaints the shown panel on a settings change by any door,
@@ -200,18 +199,13 @@ final class JumpPanelController: NSObject {
         }
     }
 
-    /// Whether a pick arms the own-window handoff distrust: never
-    /// for our own window, whose focus report the distrust eats.
-    static func distrustsHandoff(pick pid: pid_t, own: pid_t) -> Bool {
-        pid != own
-    }
-
     /// The one close; false where there is nothing to close. A
     /// close already fading refuses the resign-key it fires, and a
     /// panel already hidden has no blip to distrust.
     @discardableResult
     func dismiss(distrusting: Bool) -> Bool {
-        guard panel?.isVisible != false, !presence.leaving else {
+        guard arriving || panel?.isVisible != false, !presence.leaving
+        else {
             return false
         }
         let hold = PanelPresence.clickHoldNow(on: panel)
@@ -265,7 +259,9 @@ final class JumpPanelController: NSObject {
         panel.delegate = self
         panel.keys = { [core] in core.appWide.kiwiHubKeys }
         // Back follows the opener's live chord, never a fixed one.
-        panel.back = { [core] in Self.backKey(core) }
+        panel.back = { [weak self, core] in
+            Self.backKey(core, opener: self?.currentModel?.lastAppCombo)
+        }
         panel.onCancel = { [weak self] in
             self?.close()
         }
@@ -277,9 +273,7 @@ final class JumpPanelController: NSObject {
         panel.onKey = { [weak model] in
             model?.handle($0, repeated: $1)
         }
-        panel.onModifiers = { [weak model] in
-            model?.noteModifiers($0)
-        }
+        wireRelease(model, panel)
         panel.pickModifiers = { [weak model] in
             model?.pickModifiers($0) ?? $0
         }

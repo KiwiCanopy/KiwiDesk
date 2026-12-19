@@ -60,6 +60,8 @@ struct OnboardingChordReachTests {
                 "OnboardingKeys+Chords.swift",
                 "OnboardingKeys+KiwiHub.swift",
                 "OnboardingKeys+Toggles.swift",
+                // The ⌘⇥ step's two chords (#3952).
+                "OnboardingSwitcherStep.swift",
                 "OnboardingView+Keys.swift",
             ],
             Comment(

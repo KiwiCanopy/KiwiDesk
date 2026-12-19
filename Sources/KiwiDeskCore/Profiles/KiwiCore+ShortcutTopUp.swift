@@ -193,10 +193,18 @@ extension KiwiCore {
         layer index: Int
     ) -> Bool {
         config.layers[index].bindings.append(contentsOf: rows)
+        guard saveBaseShortcuts(config) else { return false }
+        onShortcutsAdded(rows)
+        return true
+    }
+
+    /// Saves `config` and re-registers the keys from its base layers.
+    /// False when the save failed, and then no key moved.
+    func saveBaseShortcuts(_ config: GuiConfig) -> Bool {
         do {
             try guiConfigStore.save(config)
         } catch {
-            onLog("shortcut top-up not saved: \(error)")
+            onLog("base shortcuts not saved: \(error)")
             return false
         }
         if let lua = keys.lua {
@@ -206,7 +214,6 @@ extension KiwiCore {
                 lua: lua
             )
         }
-        onShortcutsAdded(rows)
         return true
     }
 }

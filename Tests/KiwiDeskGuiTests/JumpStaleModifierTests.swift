@@ -140,6 +140,17 @@ struct JumpStaleModifierTests {
         #expect(panel(stale: []).key(for: one) == .quickSwap(0))
     }
 
+    /// Held to the end, the opener's keys must not keep Esc from
+    /// closing (#3964); pressed since, they still do.
+    @Test("Esc closes under the opener's modifiers")
+    func escapeUnderTheStale() {
+        for held: NSEvent.ModifierFlags in [.option, .command] {
+            let esc = keyDown(53, "\u{1B}", held)
+            #expect(panel(stale: held).key(for: esc) == .escape)
+            #expect(panel(stale: []).key(for: esc) == nil)
+        }
+    }
+
     /// ⌃ held from ⌃⌥J would make every chord a dead one; the
     /// stale read reaches ↩ and the digits first.
     @Test("under a stale ⌃⌥, ↩ jumps and ⌘1 quick-jumps")
@@ -241,7 +252,7 @@ struct JumpStaleModifierTests {
             controller.contains("model.latchOpener(NSEvent.modifierFlags)")
         )
         #expect(
-            controller.contains(
+            try squash("JumpPanelController+Toggle.swift").contains(
                 "case.switchScope:currentModel?.setScope(scope)" + latch
             )
         )
@@ -280,8 +291,8 @@ struct JumpStaleModifierTests {
         let panel = try squash("JumpPanel.swift")
         // Both key doors read through the one reader.
         #expect(
-            panel.components(separatedBy: "letkey=key(for:event)").count
-                == 3
+            panel.contains("if!composing,letkey=key(for:event){")
+                && panel.contains("letkey=composing?nil:key(for:event)")
         )
     }
 }

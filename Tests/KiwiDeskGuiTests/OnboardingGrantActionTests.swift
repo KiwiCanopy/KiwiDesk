@@ -37,8 +37,7 @@ struct OnboardingGrantActionTests {
         let acts = [
             "model.onOpenSettings()",
             "model.startTiling()",
-            "guard!continuedPress.refuses(NSApp.currentEvent)else{return}"
-                + "model.continueAfterAccessibility()",
+            "model.continueAfterAccessibility()",
         ]
         #expect(body.hasPrefix(heads[0]))
         var rest = body.dropFirst(heads[0].count)
@@ -58,10 +57,15 @@ struct OnboardingGrantActionTests {
                 buttons.components(separatedBy: "Button(").count == 2,
                 "\(act)"
             )
-            for once in [
-                act, ".kiwiProminentButton()",
-                ".keyboardShortcut(.defaultAction)",
-            ] {
+            // The shared button states its own look and Return.
+            let look =
+                act.contains("continueAfter")
+                ? ["OnboardingContinueButton(model:model){"]
+                : [
+                    ".kiwiProminentButton()",
+                    ".keyboardShortcut(.defaultAction)",
+                ]
+            for once in [act] + look {
                 #expect(
                     branch.components(separatedBy: once).count == 2,
                     "\(act): \(once)"

@@ -71,7 +71,7 @@ extension JumpModel {
         }
         appRefusal = nil
         acts.refusal = block
-        guard let row = row(of: target) else { return onRefuse(spoken) }
+        guard let row = row(of: target) else { return noteRefusal(spoken) }
         refuse(row, spoken: spoken)
     }
 

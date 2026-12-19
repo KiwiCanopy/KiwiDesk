@@ -113,7 +113,11 @@ struct ReduceMotionHomeTests {
             ),
             (
                 "", "PanelEntrance.swift", .function("fadeOut"),
-                "letdelay=reduceMotion?0:Self.leaveDuration"
+                "letfades=!reduceMotion&&drawn"
+            ),
+            (
+                "", "PanelEntrance.swift", .function("fadeOut"),
+                "letdelay=fades?Self.leaveDuration:0"
             ),
             (
                 "", "PanelEntrance.swift",
@@ -122,7 +126,7 @@ struct ReduceMotionHomeTests {
             ),
             (
                 "", "PanelEntrance.swift", .function("fadeOut"),
-                "if!reduceMotion,letview=panel?.contentView"
+                "iffades,letview=panel?.contentView"
             ),
             (
                 "", "PanelEntrance.swift",

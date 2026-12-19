@@ -10,6 +10,7 @@ extension JumpModel {
         guard !leaving else { return }
         restPointer()
         endActNotice()
+        if key.keepsOpen { stayOpen() }
         if case .act(let act) = key {
             self.act(act, repeated: repeated)
             return

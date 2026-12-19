@@ -90,6 +90,7 @@ extension AppDelegate {
         }
         wireOnboardingLooks()
         wireOnboardingBars()
+        wireOnboardingSwitcher()
         wireOnboardingStart()
         // Resolved after wiring so step handlers are in place (#828, #888).
         onboardingModel.beginPresentation(at: entry)
@@ -172,6 +173,7 @@ extension AppDelegate {
         // Keyed on model completion rather than hardcoded step cases (#678).
         if onboardingModel.reachedEnd {
             OnboardingDiscovery.markShown()
+            SwitcherQuestion.settle()
             HomeFirstRunState.seed(AppDefaults.store)
         }
         // Reset flag so subsequent presentations do not re-trigger completion.

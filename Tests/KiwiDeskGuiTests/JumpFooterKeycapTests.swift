@@ -12,7 +12,7 @@ import Testing
 @Suite("KiwiHub footer keycaps (#3249)")
 @MainActor
 struct JumpFooterKeycapTests {
-    private static func locales() throws -> [String] {
+    static func locales() throws -> [String] {
         let directory = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
                 "Sources/KiwiDeskCore/Resources/Locales"

@@ -128,9 +128,7 @@ extension JumpFooter {
         let own: [(WindowsHint, String, String?)] = [
             (
                 .jump,
-                selectionOpens
-                    ? JumpAppText.footerOpen
-                    : L("jump.footer.jump", "%1$@ Jump", "↩"),
+                pickHint,
                 nil
             ),
             (

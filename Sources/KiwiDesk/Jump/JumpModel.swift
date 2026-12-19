@@ -51,8 +51,6 @@ final class JumpModel: ObservableObject {
 
     func requestFieldSelectAll() { fieldSelectAllRequests += 1 }
 
-    /// Whether the field names a profile rather than filtering.
-    var isNaming: Bool { scope == .view && naming != nil }
     /// Set when a close starts its fade; keys stop counting.
     @Published private(set) var leaving = false
 
@@ -156,6 +154,8 @@ final class JumpModel: ObservableObject {
     /// ⌘Q, ⌘H and ⌘W (#3951), and the controller's side of them.
     @Published var acts = JumpActs()
     var actDoors = JumpActDoors()
+    /// What letting go does, and whether Hyper is down (#3964).
+    @Published var hold = JumpHold()
     /// The row whose refused press swells its reason, for a beat.
     @Published var refusedRow: Int?
     /// The row a refused press showed its reason on, until the
@@ -265,6 +265,7 @@ final class JumpModel: ObservableObject {
     /// View and Shortcuts read their content fresh.
     func setScope(_ scope: JumpScope) {
         guard scope != self.scope else { return }
+        stayOpen()
         naming = nil
         if scope == .view { view = loadView() }
         if scope == .shortcuts {

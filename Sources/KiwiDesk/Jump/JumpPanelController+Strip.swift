@@ -9,12 +9,18 @@ extension JumpPanelController {
     /// the last app, or switches there from another side; pressed
     /// again while Windows is up, it steps to the next app, as ⌘⇥
     /// does, and its chord with ⇧ steps back (`backKey`, #3135,
-    /// owner 2026-11-09). Esc closes.
+    /// owner 2026-11-09). Letting go of the keys that opened it
+    /// picks (#3964). Esc closes.
     func toggleLastApp() {
         switch Self.lastAppAction(
-            showing: isOpen ? currentModel?.scope : nil
+            showing: isUp ? currentModel?.scope : nil
         ) {
-        case .open: show(.windows, lastApp: true)
+        case .open:
+            show(
+                .windows,
+                lastApp: true,
+                pressed: core.keys.firingCombo
+            )
         case .step:
             currentModel?.handle(.side(1), repeated: false)
             currentModel?.latchOpener(NSEvent.modifierFlags)
@@ -34,14 +40,20 @@ extension JumpPanelController {
         return showing == .windows ? .step : .switchScope
     }
 
-    /// The strip's back key from the live bindings: the last-app
-    /// opener's chord with ⇧ (#3135, owner 2026-11-09).
-    static func backKey(_ core: KiwiCore) -> KeyCombo? {
+    /// The strip's back key: with ⇧, the chord that opened it, else
+    /// the last-app opener's from the live bindings (#3135, owner
+    /// 2026-11-09).
+    static func backKey(
+        _ core: KiwiCore,
+        opener: KeyCombo? = nil
+    ) -> KeyCombo? {
         JumpKey.back(
-            of: ShortcutsOpenBinding.combo(
-                core: core,
-                lua: KiwiHubSide.lastAppLua
-            )
+            of: opener
+                ?? ShortcutsOpenBinding.combo(
+                    core: core,
+                    lua: KiwiHubSide.lastAppLua
+                ),
+            hyperHeld: core.keys.hyperHold.isHeld
         )
     }
 }

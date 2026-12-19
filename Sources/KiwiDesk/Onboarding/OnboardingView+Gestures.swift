@@ -46,11 +46,9 @@ extension OnboardingView {
                 }
             }
         } action: {
-            Button(L("onboarding.continue", "Continue")) {
+            OnboardingContinueButton(model: model) {
                 model.continueAfterGestures()
             }
-            .kiwiProminentButton()
-            .keyboardShortcut(.defaultAction)
         }
     }
 

@@ -7,12 +7,20 @@ extension JumpKey {
     /// The Windows side's back key: the last-app opener's chord
     /// with ⇧ added, as registered (#3135, owner 2026-11-09). None
     /// for no opener, a tap, a chord already holding ⇧, or a bare
-    /// ⇥, whose ⇧ form is the previous side.
-    static func back(of opener: KeyCombo?) -> KeyCombo? {
+    /// ⇥, whose ⇧ form is the previous side. A ✦ chord's is its key
+    /// with ⇧, and only while Hyper is held (#3964).
+    static func back(
+        of opener: KeyCombo?,
+        hyperHeld: Bool = false
+    ) -> KeyCombo? {
         guard let opener, !opener.isTap else { return nil }
+        let hyper = opener.modifiers.contains(.hyper)
+        if hyper, !hyperHeld { return nil }
         let chord = opener.registered
         guard !chord.modifiers.contains(.shift),
-            !(UInt16(chord.keyCode) == tab && chord.modifiers.isEmpty)
+            hyper
+                || !(UInt16(chord.keyCode) == tab
+                    && chord.modifiers.isEmpty)
         else { return nil }
         return KeyCombo(
             keyCode: chord.keyCode,
@@ -37,13 +45,15 @@ extension JumpKey {
 
     /// Whether the press is the last-app opener's own chord, read
     /// as `isBack` reads its ⇧ form (#3667). A tap's key fits no
-    /// press, and a ✦ chord is one no held modifier spells.
+    /// press, and a ✦ chord is pressed only while Hyper is held.
     static func isOpener(
         keyCode: UInt16,
         modifiers: NSEvent.ModifierFlags,
-        opener: KeyCombo?
+        opener: KeyCombo?,
+        hyperHeld: Bool = false
     ) -> Bool {
-        guard let opener, !opener.modifiers.contains(.hyper),
+        guard let opener,
+            hyperHeld || !opener.modifiers.contains(.hyper),
             let code = UInt16(exactly: opener.keyCode)
         else { return false }
         let held = modifiers.intersection(
