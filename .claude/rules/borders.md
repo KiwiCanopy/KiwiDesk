@@ -673,6 +673,11 @@ drawing backend back for a crisper front order —
 without the flag, and whether the flag still hides is a device
 check no test can make.
 
+**Every panel Core builds keeps `.transient`, not the ring's
+alone** — the shelf, the Space slide stage and the drag ghost
+included (#3995). A panel that must show in Mission Control joins
+`OverlayPanelTransientCensusTests`' `allowed` map with its reason.
+
 ## KiwiVision's plate stacks with the ring (#2103)
 
 One plate per screen dims everything below the focused window. It

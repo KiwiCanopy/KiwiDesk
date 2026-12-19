@@ -159,7 +159,7 @@ struct FollowsMainStrip: View {
         .accessibilityLabel(
             L(
                 "monitor_card.more_following.axlabel",
-                "%1$d more Spaces following the main screen",
+                "More Spaces following the main screen: %1$d",
                 count
             )
         )

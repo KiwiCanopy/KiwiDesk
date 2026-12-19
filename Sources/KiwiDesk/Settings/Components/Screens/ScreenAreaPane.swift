@@ -259,12 +259,12 @@ struct ScreenAreaPane: View {
             isSplit
                 ? L(
                     "monitor_card.more_spaces.area.axlabel",
-                    "%1$d more Spaces in this area",
+                    "More Spaces in this area: %1$d",
                     count
                 )
                 : L(
                     "monitor_card.more_spaces.axlabel",
-                    "%1$d more Spaces on this screen",
+                    "More Spaces on this screen: %1$d",
                     count
                 )
         )
