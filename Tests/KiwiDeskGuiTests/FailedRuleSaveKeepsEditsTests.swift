@@ -202,6 +202,33 @@ struct FailedRuleSaveKeepsEditsTests {
         }
     }
 
+    /// `Work`'s file lands before `Zoo` refuses, so the stored value
+    /// already reads as the edit: only the baseline it was drawn on
+    /// keeps it unsaved.
+    @Test("an edit that landed on one profile alone stays unsaved")
+    func halfLandedEditStays() throws {
+        let own = AppRuleOverride(rules: ["chat": SpaceID("1")])
+        let edited = AppRuleOverride(rules: ["chat": SpaceID("2")])
+        let model = try makeModel("Zoo", own: own)
+        let profiles = model.core.profiles
+        model.config.appRules["chat"] = SpaceID("2")
+        let url = try profiles.fileURL(name: "Zoo")
+        try lock(url, true)
+        defer { try? lock(url, false) }
+
+        model.updateActiveProfile()
+
+        try #require(try profiles.read(name: "Work").appRules == edited)
+        #expect(try profiles.read(name: "Zoo").appRules == own)
+        #expect(model.isDirty)
+
+        try lock(url, false)
+        model.updateActiveProfile()
+
+        #expect(!model.isDirty)
+        #expect(try profiles.read(name: "Zoo").appRules == edited)
+    }
+
     /// The page is a stored profile, and `Zoo` does not decode.
     @Test("a stored profile's Save reaches every profile on the retry")
     func storedSaveKeepsItsReach() throws {

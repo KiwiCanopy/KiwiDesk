@@ -5,7 +5,7 @@ import KiwiDeskCore
 extension SettingsModel {
     struct UnsavedGlobals {
         let config: GuiConfig
-        let bindings: BindingEdits
+        let desktops: BindingEdits
         /// `reachPage` at the Save.
         let page: String?
     }
@@ -13,7 +13,7 @@ extension SettingsModel {
     var heldGlobals: UnsavedGlobals {
         UnsavedGlobals(
             config: config,
-            bindings: bindingEdits,
+            desktops: bindingEdits,
             page: reachPage
         )
     }
@@ -33,6 +33,6 @@ extension SettingsModel {
             Self.copyRuleHalf(from: config, into: &page)
         }
         config = page
-        restoreBindings(held.bindings)
+        restoreBindings(held.desktops)
     }
 }
