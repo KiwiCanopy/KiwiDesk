@@ -96,20 +96,27 @@ extension KiwiCore {
                     }
                 }
             }
-            guard
-                let pid = self.exec.launch(
-                    command,
-                    timeout: timeout,
-                    dedup: dedup,
-                    onExit: onExit
-                )
-            else {
-                if let ref = callbackRef {
-                    lua?.release(ref: ref)
+            let outcome = self.exec.launch(
+                command,
+                timeout: timeout,
+                dedup: dedup,
+                onExit: onExit
+            )
+            // No child ran, so nothing else releases the callback.
+            if let ref = callbackRef {
+                switch outcome {
+                case .started: break
+                case .skipped, .failed: lua?.release(ref: ref)
                 }
-                return .value(.none)
             }
-            return .value(.number(Double(pid)))
+            switch outcome {
+            case .started(let pid):
+                return .value(.number(Double(pid)))
+            case .skipped:
+                return .value(.bool(false))
+            case .failed(let message):
+                return Self.refusal("exec", message, by: self)
+            }
         }
         neutralizeBlockingOSCalls(on: lua)
     }

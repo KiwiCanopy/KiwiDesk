@@ -130,9 +130,17 @@ extension SettingsModel {
     }
 
     /// The newer-format latch over the primary Save; an `init.lua`
-    /// Save writes no format-stamped file and is never latched.
+    /// Save writes no format-stamped file and is never latched. The
+    /// profile's latch holds only a Save that writes it (#3993).
     var activeSaveLatch: NewerFormatOnDisk? {
-        primarySaveAction == .saveLua ? nil : writeLatch
+        switch primarySaveAction {
+        case .saveLua: return nil
+        case .updateStoredProfile, .updateActiveProfile:
+            return writeLatch ?? profileLatch
+        case .saveAsNewProfile, .copyStoredStarter, .saveGlobalsOnly,
+            .saveGlobalsOnStarter:
+            return writeLatch
+        }
     }
 
     /// Runs the primary Save. One that needs a name asks the
@@ -142,7 +150,7 @@ extension SettingsModel {
         // Read again here: a newer file may have landed since the
         // last refresh, and the refusal must precede every write.
         if primarySaveAction != .saveLua {
-            writeLatch = core.guiConfigWriteLatch()
+            readSaveLatches()
         }
         guard activeSaveLatch == nil else { return }
         // Settings another Mac changed too are picked first (#2450).
