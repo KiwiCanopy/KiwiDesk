@@ -173,7 +173,7 @@ struct CellPlateWiringNeedleTests {
         )
         #expect(
             handle.contains(
-                "casedisplaysChanged:tiler.displaysChanged()"
+                "case.displaysChanged:tiler.displaysChanged()"
                     + "overlaysFollowDisplays()"
             )
         )
