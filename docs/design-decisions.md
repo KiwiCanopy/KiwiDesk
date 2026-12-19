@@ -2491,6 +2491,25 @@ non-accessory or ignored by name, so the narrowing changed no recorded row
 bundle belt stays for a launcher that shows a Dock icon, which
 the accessory branch never sees.
 
+:::unreleased
+A raised `AXSystemDialog` with no title-bar button is ignored for
+a regular app too (#4082). Activation policy is not a property of
+a window: a menu-bar app that opens its Settings takes a Dock icon
+for as long as they are open, and StableBar's bar was adopted as a
+float in that moment, then parked in the corner at the next Space
+switch. Both pieces of evidence are required, since a wrong ignore
+has no per-window way back (#1810): a regular app's buttoned system
+dialog, and its raised `AXUnknown`, `AXDialog` and
+`AXFloatingWindow` panels, stay managed. The trade is that a
+Dock-icon app's own buttonless dialog of this kind, Xcode's
+"Build Succeeded" among the recorded dumps, is no longer managed:
+it belongs to no Space and stays on screen across a Space switch.
+Ghostty's windows keep their own entry's verdict, so its alert at
+the modal-panel level stays managed (#2200). A window let go
+because it became ignored is put back on screen first if it is
+parked: nothing would place it afterwards.
+:::
+
 Above that class sits the **screen-saver level** (#2069): a
 window at CG layer 1000 or above is ignored whatever its app and
 whatever its buttons — a dictation HUD, a screen-share overlay

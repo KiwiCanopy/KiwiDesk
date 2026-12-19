@@ -186,16 +186,21 @@ extension AXDump {
     private var admission: DumpAdmission? {
         guard role != nil, let layer, let isAccessory, let bundleID
         else { return nil }
+        let dialog = FloatDetection.isRaisedSystemDialog(
+            layer: layer,
+            subrole: subrole ?? ""
+        )
         let ignored = FloatDetection.shouldIgnore(
             app: AppRef(bundleID: bundleID, name: ""),
             layer: layer,
             isAccessory: isAccessory,
             rules: IgnoreRules(),
+            systemDialog: dialog,
             titlebarButton: FloatDetection.needsTitlebarButton(
                 layer: layer,
                 isAccessory: isAccessory,
                 bundleID: bundleID,
-                subrole: subrole ?? ""
+                systemDialog: dialog
             ) && hasTitlebarButton == true
         )
         return ignored ? .ignored : .kept
