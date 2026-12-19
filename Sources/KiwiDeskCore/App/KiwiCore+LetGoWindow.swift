@@ -8,13 +8,15 @@ extension KiwiCore {
     /// Sends a parked `id` to its captured frame, or centred at its
     /// own size where it has none on a screen that is still there.
     /// Called ahead of the release, whose element the write takes.
-    /// A window that is not parked is left where it is.
+    /// A window that is not parked is left where it is, and one
+    /// still at the corner on its way back is sent to where it goes.
     func putBackLetGoWindow(_ id: WindowID) {
         guard let window = state.windows[id] else { return }
-        // A park just sent may not have echoed into state yet.
-        let frames = [window.frame, tiler.commandedFrame(of: id)]
-        guard frames.contains(where: { $0.map(tiler.looksStashed) == true })
-        else { return }
+        // The last frame sent is newer than state until it echoes.
+        let sent = tiler.commandedFrame(of: id)
+        let parked = tiler.looksStashed(window.frame)
+        let returning = sent.flatMap { tiler.looksStashed($0) ? nil : $0 }
+        guard parked || sent != nil && returning == nil else { return }
         let screens = tiler.allScreenBounds()
         let captured = tiler.stashOriginal(id).flatMap { original in
             screens.contains { $0.intersects(original) } ? original : nil
@@ -24,7 +26,7 @@ extension KiwiCore {
             floatBounds(of: id)
             ?? state.workspaces.activeSpace.flatMap(floatBounds(on:))
         guard
-            let frame = captured
+            let frame = returning ?? captured
                 ?? region.map({
                     FloatRecovery.centredAtSize(window.frame.size, in: $0)
                 })

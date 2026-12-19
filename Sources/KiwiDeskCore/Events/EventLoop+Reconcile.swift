@@ -54,7 +54,11 @@ extension EventLoop {
                 isIgnored: shouldIgnoreApp(app)
             )
         else {
-            detach(pid: pid, as: .unmanaged)
+            // A read that met the exit files no policy either.
+            detach(
+                pid: pid,
+                as: processIdentity.runs(pid) ? .unmanaged : .exited
+            )
             return true
         }
         // A fresh-launch app can refuse the app-level

@@ -154,6 +154,22 @@ struct LetGoWindowTests {
         #expect(writes.all == [F.parked(), F.original])
     }
 
+    /// The mirror: its Space was just shown, the slot is sent and
+    /// state still names the corner.
+    @Test(
+        "a window on its way back goes where it was sent",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func returningWindowKeepsItsTarget() async throws {
+        let (core, writes) = try makeCore(frame: F.parked())
+        let slot = F.original.offsetBy(dx: 20, dy: 20)
+        core.tiler.setFrame(F.window, slot, setSize: true)
+        readIgnored(core)
+        await drain()
+        #expect(writes.all.first == slot)
+        #expect(Set(writes.all.map(\.debugDescription)).count == 1)
+    }
+
     @Test(
         "a held write is sent at once, ahead of the release",
         .enabled(if: NSScreen.main != nil)
@@ -196,7 +212,7 @@ struct LetGoWindowTests {
     @Test(
         "a close, a hide and an exit write nothing",
         .enabled(if: NSScreen.main != nil),
-        arguments: ["close", "hide", "exit"]
+        arguments: ["close", "hide", "exit", "exit met by a read"]
     )
     func departuresWriteNothing(kind: String) async throws {
         let (core, writes) = try makeCore(frame: F.parked())
@@ -216,6 +232,22 @@ struct LetGoWindowTests {
         case "hide":
             loop.appIsHidden = { _ in true }
             loop.reconcile(pid: pid, app: ref)
+        case "exit met by a read":
+            // Filed, or the read's nil policy is not noted.
+            loop.processIdentity.note(
+                RunningApp(pid: pid, activationPolicy: .accessory, ref: ref)
+            )
+            loop.processIdentity.runs = { _ in false }
+            loop.reconcile(
+                pid: pid,
+                app: ref,
+                prefetched: PrefetchedWindows(
+                    elements: [],
+                    trackedAtRead: [F.window],
+                    policy: nil
+                )
+            )
+            #expect(loop.observers[pid] == nil)
         default:
             loop.appTerminated(pid: pid)
         }

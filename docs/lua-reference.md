@@ -6937,6 +6937,11 @@ apps leave KiwiDesk state, and apps removed from the list are
 discovered again. Ghostty's quick terminal is a built-in exception:
 only its panel, not normal Ghostty windows, is ignored.
 
+:::unreleased
+A newly ignored app's window that KiwiDesk had parked off-screen for
+a hidden Space comes back on screen.
+:::
+
 A raised Ghostty window with title-bar buttons, such as its
 configuration-error window, is one of Ghostty's own windows and is
 managed as a float, as is its update alert; the buttonless quick
@@ -6958,9 +6963,9 @@ and macOS does not report it as a system dialog, so Spotlight's
 panel on macOS 27 stays ignored.
 
 :::unreleased
-A raised system dialog without title-bar buttons is ignored for
-every app, so a menu-bar app's bar stays out of KiwiDesk while its
-Settings window gives the app a Dock icon.
+A raised system dialog without title-bar buttons is ignored even
+when its app has a Dock icon, so a menu-bar app's bar stays out of
+KiwiDesk while its Settings window is open.
 :::
 
 Invisible helper windows are ignored automatically: a raised-layer

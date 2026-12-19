@@ -18,7 +18,8 @@ extension EventLoop {
     ) {
         // The gate's own #2072 escape: a buttoned window it is
         // about to admit is no panel. An activation carries no
-        // element and reads as one, Ghostty's config window too.
+        // element and reads as one, Ghostty's config window too; a
+        // regular app's dialog (#4082) is flagged on focus alone.
         let layer = FloatDetection.windowLayer(of: id) ?? 0
         let dialog =
             element.map {

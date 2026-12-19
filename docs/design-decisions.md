@@ -2469,9 +2469,8 @@ across space switches (#446). They are never tracked at all
 (accessory policy **and** raised layer, plus a layer-scoped
 bundle belt for a dock-icon Raycast, alongside Ghostty's quick
 terminal #21). The draw-time heuristic remains for the structural
-floats that stay managed: panel-subrole windows of regular apps,
-but for the raised system dialog below, and accessory apps'
-layer-0 windows. A raised window of an
+floats that stay managed: panel-subrole windows of regular apps
+and accessory apps' layer-0 windows. A raised window of an
 accessory app that has a title-bar button is admitted as one of
 its app's normal windows (#2072, the `macos_join_network` dump),
 which is the escape's weak point: a launcher that lists buttons
@@ -2503,10 +2502,12 @@ has no per-window way back (#1810): a regular app's buttoned system
 dialog, and its raised `AXUnknown`, `AXDialog` and
 `AXFloatingWindow` panels, stay managed. The trade is that a
 Dock-icon app's own buttonless dialog of this kind, Xcode's
-"Build Succeeded" among the recorded dumps, is no longer followed
-or ringed. And a window KiwiDesk stops managing while its app runs
-on is put back on screen first if it is parked: nothing would place
-it afterwards.
+"Build Succeeded" among the recorded dumps, is no longer managed:
+it belongs to no Space and stays on screen across a Space switch.
+Ghostty's windows keep their own entry's verdict, so its alert at
+the modal-panel level stays managed (#2200). A window let go
+because it became ignored is put back on screen first if it is
+parked: nothing would place it afterwards.
 :::
 
 Above that class sits the **screen-saver level** (#2069): a

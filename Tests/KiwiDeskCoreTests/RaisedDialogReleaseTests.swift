@@ -130,6 +130,29 @@ struct RaisedDialogReleaseTests {
         #expect(windows.allSatisfy { $0.arrival == nil })
     }
 
+    /// A read asked under one policy is applied under the next, so
+    /// "not asked" must not reach the gate as "no button".
+    @Test("a listed window says whether its button was asked")
+    func unaskedButtonIsNil() {
+        let (loop, _) = makeLoop(policy: .regular, tracked: true)
+        let id = bar
+        loop.resolveWindowID = { _ in id }
+        loop.offMain.readFacts = { _, layer in
+            WindowFacts(
+                role: kAXWindowRole,
+                subrole: kAXSystemDialogSubrole,
+                layer: layer
+            ) { "" }
+        }
+        func listed(_ policy: NSApplication.ActivationPolicy) -> Bool? {
+            loop.activationPolicy = { _ in policy }
+            return loop.listedWindowReader(pid: pid, app: ref, tracked: [id])
+                .read([element], layer: { _ in 26 }).0.first?.titlebarButton
+        }
+        #expect(listed(.accessory) == nil)
+        #expect(listed(.regular) == false)
+    }
+
     @Test(
         "an adopted panel is let go by the reading its first one owes",
         arguments: [false, true]
