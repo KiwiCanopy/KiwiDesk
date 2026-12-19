@@ -925,7 +925,7 @@ holds the secondary-switch decision including its nil case.
   merged areas hold a cell, the first area's stays, which a remap
   says through `vanishedLeads` (`LineupWiringTests` ▸
   `runtimeMergeKeepsTheLead`). A Save writes the stored layer alone
-  (`capturedLineups`, inside `buildProfile`), never a
+  (`capturedLineups`, through `liveCapture`), never a
   `define_lineup`, and a GuiConfig built from live carries
   `lineups.stored`, since any apply of one installs it
   (`LineupWiringTests` ▸ `seedCarriesStored`). A Settings Save lays
@@ -2092,7 +2092,7 @@ incoming arrangement does not name*. The obligations:
   `capturedPins`, never `state.workspaces.allSpaces` or
   `spacePins`.** A write recording which Spaces exist, what they
   hold, their modes or their pins — `save_profile` through
-  `buildProfile` (which also drops a caller's modes for a
+  `liveCapture` (which also drops a caller's modes for a
   Space it did not capture), the #1230 record, the sidecar
   mirror, the Settings draft (`overlayLiveProfileState`),
   `guiConfigSeed`, a Settings Save's live net and its modes —
@@ -2130,9 +2130,10 @@ in the profile*. The obligations:
   `commandsMakeTemporary`, `declarationEndsIt`).
 - **No arrangement write takes it.** `capturedSpaces` and
   `capturedPins(alsoOf:)` leave it out beside held Spaces; the
-  whole-live snapshot takes every one and a draft commit the ones
-  its draft lists, which it is about to declare, both through the
-  one `declaredTemporaries(modes:name:)`, which alone decides that
+  whole-live snapshot takes every one through the one
+  `declaredTemporaries(modes:name:)`, and a draft commit the ones
+  its draft lists, which it is about to declare, through
+  `draftCapture`; the first alone decides that
   a whole-live save over a file `ProfileManager.hasFile(named:)`
   finds, readable or not, leaves the standing heal seeds out
   (#3807, `HealSeedSaveTests`); a pin reset an apply or a Save
@@ -2551,9 +2552,16 @@ to are not the same verb. Keep them apart, in both directions:
   through `saveRuleReach`, below.
 - **A Settings Save against the LIVE target = a draft commit.**
   "Save what I edited." It applies and persists the modes of the
-  spaces the draft actually edited and nothing else —
-  `applyProfileScopedState(from:applyingModesFor:)` scoped, and
-  `persistProfile(named:modes:)` writing the draft's modes.
+  spaces the draft actually edited and nothing else, through the
+  one `KiwiCore.commitDraft`. Keep its order: build the profile
+  from the draft (`draftCapture`), write the file, and only then
+  apply the draft live. Put every live change in the step that runs
+  after the write, a renumber's area splits included, so a write that
+  throws leaves the draft unsaved and live alone (#4072,
+  `FailedSaveKeepsDraftTests`, `FailedDraftCommitTests`); never apply
+  first and undo, since the apply has no inverse. What a
+  Save's apply makes live and what the draft's capture says it will
+  must stay equal (`DraftCaptureTests`).
 
 **The stored-profile Save is the third verb, and it is NOT a
 draft commit.** Editing a stored profile seeds the draft from

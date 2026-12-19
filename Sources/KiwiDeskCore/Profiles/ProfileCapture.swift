@@ -1,0 +1,76 @@
+import Foundation
+
+/// What a profile write records beside the screens: live's, or a
+/// Settings draft's before it is live.
+struct ProfileCapture: Equatable {
+    var settings: TilingSettings
+    var spaces: [SpaceID]
+    var modes: [SpaceID: LayoutMode]
+    var fallbackSpace: SpaceID?
+    /// Keyed by fingerprint, as the runtime keys them.
+    var pins: [SpaceID: String]
+    /// The stored layer alone, never a session declaration.
+    var lineups: [Lineup]?
+}
+
+/// The profile was saved, and another one could not be told that it
+/// lost the connected screens (#4072).
+public struct ProfileClaimFailed: Error, CustomStringConvertible {
+    public let cause: any Error
+
+    public var description: String {
+        "saved, but the screens stay with another profile too: \(cause)"
+    }
+}
+
+extension KiwiCore {
+    /// The live state as a write of `name` records it. `modes` as in
+    /// `persistProfile(named:modes:)`.
+    func liveCapture(
+        modes overrides: [SpaceID: LayoutMode]?,
+        name: String
+    ) -> ProfileCapture {
+        // A save over an existing file takes no heal seed (#3807).
+        let extra = declaredTemporaries(modes: overrides, name: name)
+        let captured = capturedSpaces(alsoOf: extra)
+        let spaces = captured.map(\.id)
+        // A caller's modes are filtered to the captured Spaces
+        // here, so no capture site can save a held one (#1507).
+        let modes =
+            overrides?.filter { spaces.contains($0.key) }
+            ?? Dictionary(
+                uniqueKeysWithValues: captured.map { ($0.id, $0.mode) }
+            )
+        return ProfileCapture(
+            settings: tiler.settings,
+            spaces: spaces,
+            modes: modes,
+            fallbackSpace: fallbackSpace,
+            pins: capturedPins(alsoOf: extra),
+            lineups: capturedLineups
+        )
+    }
+
+    /// What `liveCapture` reads once `config` is applied: its Spaces,
+    /// then a captured one only its modes or pins still name.
+    func draftCapture(_ config: GuiConfig) -> ProfileCapture {
+        let listed = SpaceID.deduplicated(config.spaces)
+        let named = Set(config.spaceModes.keys)
+            .union(config.spacePins.keys)
+            .subtracting(listed)
+        let spaces =
+            listed.filter { state.heldSpaces[$0] == nil }
+            + capturedSpaces.map(\.id).filter { named.contains($0) }
+        return ProfileCapture(
+            settings: config.settings,
+            spaces: spaces,
+            modes: config.modes(for: spaces),
+            fallbackSpace: config.fallbackSpace.flatMap {
+                listed.contains($0) ? $0 : nil
+            },
+            pins: runtimePins(config.spacePins)
+                .filter { spaces.contains($0.key) },
+            lineups: config.lineups.isEmpty ? nil : config.lineups
+        )
+    }
+}

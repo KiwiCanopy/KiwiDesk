@@ -44,6 +44,9 @@ enum NewerFormatText {
     /// can cause owes an arm here (#3992). The caller logs the error.
     @MainActor
     static func detail(_ error: Error) -> String {
+        if let claim = error as? ProfileClaimFailed {
+            return detail(claim.cause)
+        }
         if error is StarterSaveRefusal {
             return L(
                 "settings.write_refused_starter",
