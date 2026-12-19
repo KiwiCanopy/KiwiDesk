@@ -169,6 +169,8 @@ extension SnapshotStoreCensusTests {
             (.inPlace, "per-Desktop sizes; SessionRatioCarryTests"),
         "drawnSpaceModes":
             (.behind, "settled by the replay itself (#1177)"),
+        "announcedLayouts.modes":
+            (.behind, "each start announces its layouts anew (#3989)"),
         "arrivals.ledger.created":
             (.behind, "a restart's adoptions are no new windows (#2478)"),
         "arrivals.waiting":
