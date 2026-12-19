@@ -2,21 +2,8 @@ import Foundation
 
 /// init.lua loading and declarative config globals.
 extension KiwiCore {
-    /// Loads (or reloads) init.lua into a fresh VM. A load rewrites
-    /// Spaces no user act chose, so it clears their undo history
-    /// rather than recording (#3515). `kept` modes outlast the
-    /// reload's reset, put back before its retile (#3987).
-    public func loadConfig(
-        keeping kept: [SpaceID: LayoutMode] = [:]
-    ) {
-        recordingLayoutStep("config", undoable: false) {
-            loadConfigBody(kept)
-        }
-        settleLineup()  // #3821: once, on all the run declared
-        scheduleLookSettle()  // #3924: a launch on defaults writes none
-    }
-
-    private func loadConfigBody(_ kept: [SpaceID: LayoutMode]) {
+    /// The reload itself; `loadConfig(keeping:)` is its one caller.
+    func loadConfigBody(_ kept: [SpaceID: LayoutMode]) {
         // A load may move who owns the setup, which a lens's reach
         // reads (#2103 ruling 40).
         defer { liveProfileChanged() }
@@ -86,12 +73,19 @@ extension KiwiCore {
         registerLuaAPI(on: fresh)
 
         // Seed a default gui.json so the boot is GUI-managed with
-        // the default profile, spaces, and shortcuts (#91), also
-        // under an init.lua of harmless custom Lua such as event
-        // hooks (#354). Skip only when init.lua declares managed
-        // settings of its own (Lua-owned until adopted) or a
-        // sidecar already exists. Read the user's file *before*
-        // ensureDefaultConfig writes the all-comment template.
+        // the default profile, spaces, and shortcuts (#91) —
+        // without a sidecar the structured loader is a no-op and a
+        // fresh install would boot with zero shortcuts. This also
+        // covers an init.lua that carries only harmless custom Lua
+        // (e.g. sketchybar event hooks): it declares no managed
+        // settings, so it should still get the GUI defaults and
+        // keep firing its hooks, rather than booting to a bare
+        // single space (#354). Skip only when init.lua declares
+        // managed settings of its own (Lua-owned until adopted —
+        // seeding would let the GUI defaults override the user's
+        // Lua settings) or a sidecar already exists. Read the
+        // user's file *before* ensureDefaultConfig writes the
+        // all-comment starter template (which declares nothing).
         let luaOwnsSettings = configDeclaresManagedSettings
         ensureDefaultConfig()
         // No sidecar yet and no Lua-owned settings: seed gui.json
@@ -178,6 +172,9 @@ extension KiwiCore {
         // declaring, before the native-Space binding's final say.
         let reapplied = reapplyActiveProfileState()
         settleLuaAreaSplits(kept: !reapplied)
+        // Ahead of the binding's final say, which may load another
+        // profile with modes of its own (#3987).
+        restoreKeptModes(kept)
         // Not a later binding's apply (#3615 ruling).
         issues += luaOverriddenIssues(beforeLua, luaSet, reapplied: reapplied)
         // The current Desktop may carry a binding that
@@ -211,7 +208,6 @@ extension KiwiCore {
             profile: mouse.gestures.profileOverride,
             scrollProfile: mouse.scroll.profileOverride
         )
-        restoreKeptModes(kept)
         retile()
         // Publish what this load could not apply (#68): the
         // Lua/sidecar problems above plus any profile JSON
@@ -279,8 +275,8 @@ extension KiwiCore {
         // config's (#1507, #1790): no reload redeclares it, so
         // none resets it.
         for space in state.workspaces.allSpaces
-        where space.mode != .bsp && state.heldSpaces[space.id] == nil
-            && !temporaries.contains(space.id)
+        where space.mode != .bsp
+            && configResetsMode(of: space.id, temporaries: temporaries)
         {
             setSpaceMode(space.id, .bsp, keepingSizes: false)
         }

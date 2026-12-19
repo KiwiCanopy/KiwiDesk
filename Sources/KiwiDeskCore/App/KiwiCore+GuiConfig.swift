@@ -269,27 +269,7 @@ extension KiwiCore {
             log: onLog
         )
         try guiConfigStore.save(config)
-        // Held and temporary Spaces keep their own already (#1507).
-        let temporaries = Set(liveTemporarySpaces)
-        var kept: [SpaceID: LayoutMode] = [:]
-        for space in state.workspaces.allSpaces
-        where !edited.contains(space.id)
-            && state.heldSpaces[space.id] == nil
-            && !temporaries.contains(space.id)
-        {
-            kept[space.id] = space.mode
-        }
-        loadConfig(keeping: kept)
+        loadConfig(keeping: modesToKeep(except: edited))
         recheckHyperKey()  // #3550
-    }
-
-    /// Puts back each kept mode a reload changed, on the Spaces
-    /// that still exist (#3987). The reload's #458 reseed has
-    /// already dropped their session sizes.
-    func restoreKeptModes(_ kept: [SpaceID: LayoutMode]) {
-        for (id, mode) in kept
-        where state.workspaces[id].map({ $0.mode != mode }) == true {
-            setSpaceMode(id, mode, keepingSizes: true)
-        }
     }
 }
