@@ -497,7 +497,13 @@ synonym:
   (**setup**, above). Retired as its name: *starter setup*, *starter
   profile*. Binds copy — a label, a catalog value, CLI text — and
   new `docs/` prose; the existing docs sentences are a sweep of
-  their own.
+  their own. A catalog puts its word for *profile* before its
+  translated name only where the bare name reads as an ordinary
+  word (fr «Départ», "departure"); where it does not, the bare
+  name stands alone (owner ruling 2026-12-18, #4000). The
+  catalog's `profiles.which_loads.the_starter` records which form
+  it took, and every sentence naming the Starter follows it.
+  Nothing guards this; it is review's.
 - **duration** vs **speed** vs **rate** vs **delay** — name the
   quantity you STORE. A time a thing takes is a **duration**
   (`animations.set_duration`,
