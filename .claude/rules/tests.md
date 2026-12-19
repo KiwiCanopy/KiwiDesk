@@ -342,7 +342,15 @@ bite large test PRs:
   or `PositionalDisplays.mainIDOverride` saves the value it found
   and restores it, never clears it, since a nil sends every later
   test back to a live WindowServer read (#1894, #4005,
-  `DesktopOverviewTests`). Neither a `--filter`
+  `DesktopOverviewTests`). A process-wide override other suites
+  set is the sixth: a suite that sets one and then suspends leaves
+  its answer live for every test that runs in the gap, synchronous
+  ones included, so a test that depends on the answer — nil
+  included — pins it on its own core, never through the global.
+  For the user-Desktop verdict that is `desktopMemory.userSpaceVerdict`,
+  not `NativeSpaces.currentSpaceIsUserOverride` (#4055,
+  `UseCurrentDrawingTests`); the tests still on the global move
+  under #4056. Neither a `--filter`
   run nor a `guard-prover` mutation can reach this class: both
   observe the test on its own, which is the state it passes in. CI's full run on the PR
   is the full run this needs — a PR-gated change leaves it there

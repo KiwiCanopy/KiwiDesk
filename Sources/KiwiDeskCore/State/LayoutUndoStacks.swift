@@ -157,6 +157,12 @@ public struct LayoutUndoStacks: Sendable {
         }
     }
 
+    /// Renames `old` to `new` in every step (#3996): a native tab's
+    /// rekey is no membership change, so the history follows it.
+    public mutating func rekey(old: WindowID, new: WindowID) {
+        rebase { _, side in side.rekeyed(old, to: new) }
+    }
+
     /// Re-tops `space`'s history on the sizing `live` carries
     /// (#3822): a plate fit the open or close rebase did not replay
     /// moved a split, so the undo top's after and the redo top's

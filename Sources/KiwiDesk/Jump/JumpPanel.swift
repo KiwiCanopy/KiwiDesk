@@ -29,6 +29,11 @@ final class JumpPanel: NSPanel {
     var pickModifiers: (NSEvent.ModifierFlags) -> NSEvent.ModifierFlags = {
         $0
     }
+    /// The key's letter with ⌘ alone applied, read from the live
+    /// keyboard layout (`JumpKey.letter(of:commandOnly:)`).
+    var commandLetter: (NSEvent) -> String? = {
+        $0.characters(byApplyingModifiers: .command)
+    }
     /// The back key was pressed with these modifiers held.
     var onBackChord: (NSEvent.ModifierFlags) -> Void = { _ in }
     /// Whether the close has begun: a click then lands on nothing,
@@ -55,8 +60,9 @@ final class JumpPanel: NSPanel {
     /// and Edit chords are handed on (⌘W's Close, #1533, the edit
     /// chords); any other chord a KiwiDesk menu holds is swallowed,
     /// which AppKit would otherwise offer those menus — so ⌘Q, ⌘H
-    /// or ⌘, aimed at the app in front never quits, hides or opens
-    /// KiwiDesk (owner ruling 2026-10-13, #2246).
+    /// or ⌘, never quits, hides or opens KiwiDesk (owner ruling
+    /// 2026-10-13, #2246): on Windows and Desktops ⌘Q, ⌘H and ⌘W
+    /// are the selection's (#3951).
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         guard holdsKeys, event.type == .keyDown,
             event.modifierFlags.contains(.command)
@@ -74,7 +80,7 @@ final class JumpPanel: NSPanel {
         onKey(.escape, false)
     }
 
-    /// ⌘W closes like Esc on an empty field.
+    /// ⌘W on View and Shortcuts closes like Esc on an empty field.
     override func performClose(_ sender: Any?) {
         onCancel()
     }
@@ -126,6 +132,21 @@ extension JumpPanel {
     /// Windows back chord latches its own modifiers.
     func key(for event: NSEvent) -> JumpKey? {
         let flags = event.modifierFlags
+        // The opener's ⌘ still held counts, as in macOS's switcher;
+        // another modifier still held from it does not (#3951).
+        if let act = JumpKey.act(
+            letter: JumpKey.letter(
+                of: event,
+                commandOnly: commandLetter
+            ),
+            modifiers: pickModifiers(flags).union(
+                flags.intersection(.command)
+            ),
+            scope: scope(),
+            naming: naming()
+        ) {
+            return act
+        }
         let full = key(event.keyCode, flags)
         // The back chord is matched first, as `JumpKey.of` does.
         if full == .side(-1),

@@ -189,18 +189,31 @@ extension JumpModel {
     }
 
     /// Reads the desk again under the open side, for a drop still
-    /// landing (#3208): the place, and the window inside it, stay
-    /// selected where they still exist, and the search and a shown
-    /// refusal stay as they are. A carry waits for the next read.
+    /// landing (#3208) or a window gone (#3951): the place, and the
+    /// window inside it or its neighbour, stay selected; the search
+    /// and a shown refusal stay as they are. A carry waits for the
+    /// next read.
     func refreshDesktops() {
         guard scope == .desktops, let old = desktops, !old.isCarrying
         else { return }
         let overview = loadDesktops()
         var fresh = state(of: overview)
-        if let place = old.place, let line = fresh.line(place) {
-            if let id = old.window,
-                line.windows.contains(where: { $0.id == id })
+        if let was = old.place, let held = old.line(was),
+            let place = fresh.place(of: held.space, near: was),
+            let line = fresh.line(place)
+        {
+            let drawn = old.ordered(was).map(\.id)
+            // A Space that went lets the next line slide into its
+            // place, whose windows ⌘W must not reach unasked.
+            if old.window != nil, !line.windows.isEmpty,
+                line.space == held.space,
+                let at = JumpList.settled(
+                    old.windowIndex,
+                    from: drawn,
+                    to: fresh.ordered(place).map(\.id)
+                )
             {
+                let id = fresh.ordered(place)[at].id
                 fresh.select(window: id, in: place)
             } else {
                 fresh.select(place)

@@ -94,6 +94,12 @@ extension KiwiCore {
             )
             kind = .unknownCall(name: qualified, suggestion: suggestion)
         }
+        recordLoadIssue(kind)
+    }
+
+    /// Records `kind` as an `init.lua` issue while a config loads;
+    /// nothing outside a load.
+    func recordLoadIssue(_ kind: ConfigIssue.Kind) {
         guard typoIssues != nil else { return }
         let issue = ConfigIssue(source: "init.lua", kind: kind)
         if typoIssues?.contains(issue) == false {

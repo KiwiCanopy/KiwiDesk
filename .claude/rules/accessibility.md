@@ -441,7 +441,8 @@ editing AX code:
   may prune that away-ledger entry (#2660)** — never a tracked
   window — only on the per-window `readWindowSpace` answering
   `.gone`, read on the main actor after the wake grace through the
-  one `.awayDestroyCheck` slot (`AwayDestroyPruneTests`). The
+  one `.awayDestroyCheck` slot (`AwayDestroyPruneTests`), which
+  KiwiHub's ⌘W may feed too (#3951, `JumpActAwayTests`). The
   symbol and payload facts are
   [os-private-apis.md](os-private-apis.md)'s. Residue: a window
   created hidden and ordered in later (Electron's `show: false`)

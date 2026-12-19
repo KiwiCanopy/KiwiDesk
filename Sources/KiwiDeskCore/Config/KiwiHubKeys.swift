@@ -93,6 +93,17 @@ public struct KiwiHubKeys: Sendable, Equatable, Codable {
                 && KiwiHubKeyRefusal.ofChord(stored) == nil
         }
     }
+
+    /// The stored alternatives KiwiHub has since taken for quit and
+    /// hide, which no longer answer (#3951).
+    var taken: [(key: KiwiHubKey, chord: String)] {
+        KiwiHubKey.allCases.compactMap { key in
+            guard let chord = self[key],
+                KeyCombo.parse(chord).map(KiwiHubKeyRefusal.actsOn) == true
+            else { return nil }
+            return (key, chord)
+        }
+    }
 }
 
 /// Why `kiwihub.set_key` refuses a chord (#2600). English, a CLI
@@ -152,16 +163,25 @@ public enum KiwiHubKeyRefusal: Equatable, Sendable {
 
     /// The keys the panel answers itself: ↩ Esc ⇥ and the arrows
     /// and page keys under any modifier, the ⌘ digits, and the ⌘
-    /// chords it keeps (⌘S ⌘, ⌘W) or hands to the field's Edit
-    /// menu. Matched by key code, as the panel's own ⌘S is;
-    /// `KiwiHubKeyParityTests` holds it to the panel.
+    /// chords it keeps (⌘S ⌘, ⌘W) or hands to the field's Edit menu;
+    /// ⌘Q and ⌘H under ⌘ alone. Matched by ANSI key code, as an
+    /// alternative is; `KiwiHubKeyParityTests` holds it to the panel.
+    /// The panel reads ⌘Q ⌘H ⌘W by the typed letter (#3951), so on a
+    /// layout that moves those letters the two name different keys.
     static func panelKeeps(_ combo: KeyCombo) -> Bool {
         let code = Int(combo.keyCode)
         if anyModifier.contains(code) { return true }
         guard combo.modifiers.contains(.command) else { return false }
         let row = KeypadKeys.rowTwin(of: combo.keyCode) ?? combo.keyCode
         let digit = KeypadKeys.digits.contains { $0.row == row }
-        return digit || commandKeeps.contains(code)
+        return digit || commandKeeps.contains(code) || actsOn(combo)
+    }
+
+    /// ⌘Q or ⌘H, which earlier releases accepted until KiwiHub took
+    /// the two for quit and hide (#3951).
+    static func actsOn(_ combo: KeyCombo) -> Bool {
+        combo.modifiers == .command
+            && [kVK_ANSI_Q, kVK_ANSI_H].contains(Int(combo.keyCode))
     }
 
     private static let anyModifier: Set<Int> = [

@@ -67,6 +67,27 @@ struct KiwiHubKeyParityTests {
         #expect(answered > 100)
     }
 
+    @Test("every chord quitting, hiding or closing is refused")
+    func actKeysAreRefused() throws {
+        var acts = 0
+        for (letter, named) in KeyCombo.keyCodes where letter.count == 1 {
+            for flags in Self.modifierSets
+            where JumpKey.act(
+                letter: letter,
+                modifiers: flags,
+                scope: .windows,
+                naming: false
+            ) != nil {
+                acts += 1
+                #expect(
+                    Self.refused(Self.combo(UInt16(named), flags)),
+                    "\(letter) \(flags.rawValue)"
+                )
+            }
+        }
+        #expect(acts == JumpAct.allCases.count)
+    }
+
     @Test("every File and Edit chord the panel hands on is refused")
     func menuChordsAreRefused() throws {
         let bar = MainMenu.make(

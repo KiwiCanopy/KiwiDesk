@@ -19,6 +19,8 @@ struct JumpAppRowView: View {
     /// The reason a refused open showed on this row, nil otherwise.
     var refusal: String?
     var pulsing = false
+    /// The app is still there after ⌘Q (#3951).
+    var stays: String?
     let onActivate: (JumpPick) -> Void
     let pickModifiers: () -> NSEvent.ModifierFlags
     var onHover: () -> Void = {}
@@ -53,6 +55,7 @@ struct JumpAppRowView: View {
         .buttonStyle(.plain)
         .focusable(false)
         .accessibilityLabel(JumpAppText.spoken(match.app))
+        .accessibilityValue(stays ?? "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityAction(named: Text(JumpAppText.newWindowAction)) {
             onActivate(.newWindow)
@@ -113,8 +116,10 @@ struct JumpAppRowView: View {
             )
         } else {
             Text(
-                namesNewWindow
-                    ? JumpAppText.rowNewWindow : JumpAppText.state(match.app)
+                stays
+                    ?? (namesNewWindow
+                        ? JumpAppText.rowNewWindow
+                        : JumpAppText.state(match.app))
             )
             .fixedSize()
         }

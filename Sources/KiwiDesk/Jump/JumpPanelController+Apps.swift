@@ -22,6 +22,7 @@ extension JumpPanelController {
             self?.core.newWindowRefusal($0)
         }
         model.onNewWindow = { [weak self] in self?.requestNewWindow($0) }
+        wireActs(model)
     }
 
     /// Closes on ⌘↩, then asks Core for a new window, which files
