@@ -105,6 +105,7 @@ extension KiwiCore {
             || !scroll.baseTouched.isEmpty
             || !gesture.baseTouched.isEmpty
             || snapshot.storedGestureBase != snapshot.fileGestureBase
+            || snapshot.gestureShortcutBase != snapshot.fileShortcutBase
             || !history.baseTouched.isEmpty
             || !cycle.baseTouched.isEmpty || keysMoved
             || !wrap.baseTouched.isEmpty
@@ -123,6 +124,9 @@ extension KiwiCore {
                 original: snapshot.storedFloatBase
             )
             stored.layers = snapshot.keyBase
+            // With the rows that sit on it: a globals write that fails
+            // after this one must not leave them on the old base (#4077).
+            stored.shortcutBase = snapshot.gestureShortcutBase
             let stepLength = stored.scrollGesture.stepLength
             stored.scrollGesture = scroll.scrollGestureBase(
                 original: snapshot.storedScrollBase

@@ -1,7 +1,7 @@
 import KiwiDeskCore
 
 /// The global edits a Save did not write, put back over the page it
-/// reloads (#4071).
+/// reloads (#4071, #4077).
 extension SettingsModel {
     struct UnsavedGlobals {
         let config: GuiConfig

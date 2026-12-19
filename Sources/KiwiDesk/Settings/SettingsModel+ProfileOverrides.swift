@@ -69,26 +69,30 @@ extension SettingsModel {
             if rules == .landed { adoptRuleHalf() }
             return
         }
-        persistBindingsIfEdited()
+        let bindings = persistBindingsIfEdited()
         core.withUserMotion {
             core.commitSharedLook(ofProfile: name)
             core.reapplyIfInEffect(name)
         }
         reload()
+        if let bindings { restoreBindings(bindings) }
     }
 
     /// The one global leaf a stored-profile draft keeps live —
     /// the Desktop binding table — leaves it by its own write,
     /// per ENTRY onto the store's map (#1392): the user owns the
-    /// rows they touched, Core owns the rest (#1147).
-    private func persistBindingsIfEdited() {
+    /// rows they touched, Core owns the rest (#1147). Answers the
+    /// edits a failed write left unsaved (#4077).
+    private func persistBindingsIfEdited() -> BindingEdits? {
         let edits = bindingEdits
-        guard !edits.isEmpty else { return }
+        guard !edits.isEmpty else { return nil }
         do {
             try persistBindingEdits()
+            return nil
         } catch {
             profileWarning = Self.saveFailure(error)
             core.onLog("desktop bindings save failed: \(error)")
+            return edits
         }
     }
 
