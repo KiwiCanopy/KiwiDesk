@@ -98,7 +98,7 @@ struct ConfigWriteTests {
             encoding: .utf8
         )
 
-        try core.saveGuiConfig(richConfig())
+        try core.saveGuiConfig(richConfig(), keepingLiveModesExcept: [])
 
         let after = try String(
             contentsOf: core.configURL,
@@ -114,7 +114,7 @@ struct ConfigWriteTests {
         // The bindings have their own door (#2324); the Settings
         // Save writes its edits through it beside this one.
         try core.guiConfigStore.saveBindings(config.profileBindings)
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         core.applyProfileScopedState(from: config)
 
         #expect(core.tiler.settings == config.settings)
@@ -151,7 +151,7 @@ struct ConfigWriteTests {
         // The bindings have their own door (#2324); the Settings
         // Save writes its edits through it beside this one.
         try core.guiConfigStore.saveBindings(config.profileBindings)
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         // The sidecar holds the globals; the profile-scoped
         // fields overlay from live state, so applying them
         // first makes the round-trip lossless.
@@ -167,7 +167,7 @@ struct ConfigWriteTests {
         // The bindings have their own door (#2324); the Settings
         // Save writes its edits through it beside this one.
         try core.guiConfigStore.saveBindings(config.profileBindings)
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         core.applyProfileScopedState(from: config)
         #expect(core.state.appRules["spotify"] != nil)
         #expect(
@@ -176,7 +176,7 @@ struct ConfigWriteTests {
 
         // Save a config with all sparse entries removed.
         try core.guiConfigStore.saveBindings([:])
-        try core.saveGuiConfig(GuiConfig())
+        try core.saveGuiConfig(GuiConfig(), keepingLiveModesExcept: [])
         core.applyProfileScopedState(from: GuiConfig())
 
         #expect(core.state.appRules.isEmpty)

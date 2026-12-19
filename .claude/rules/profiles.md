@@ -1342,7 +1342,10 @@ reds until it is classified (`NewerFormatWriteRefusalTests`,
 **A newer file LATCHES its store read-only, and says so up front
 (#2324 ruling 2).** The refusal is structure — the
 `ConfigArtifact` and a profile's name — and the GUI narrates it
-(`NewerFormatText`, #96). Each store's newer file raises
+(`NewerFormatText`, #96). An error a user can cause gets an arm in
+`NewerFormatText.detail`, whose fallback names no reason, and every
+caller of it logs the raw error (#3992; the logging is review's).
+Each store's newer file raises
 `ConfigIssue.Kind.newerFormat`, a newer `gui.json` never reading as
 unreadable; a newer profile is `ProfileBrokenCause.newerFormat`,
 whose row greys Delete; and Settings greys every structured
@@ -2485,7 +2488,12 @@ loaded with it. The obligations:
   renumbered, and refuses any other with `arrangementStored`; route
   Copy… through `storeForNewScreens`, past that refusal (#3644 ▸
   ruling 2026-12-03, `NewScreenSetupKnownCountTests`,
-  `MonitorSetClaimSeamTests`). The window sends no arrangement on
+  `MonitorSetClaimSeamTests`). Refuse a Copy…'s arrangement before
+  its file is written (`NewScreenSetupKnownCountTests` ▸
+  `refusedCopyWritesNothing`), and re-read the pick through
+  `restoreSuggestion()` on a refusal the profile's change under the
+  open window caused, so a retry can succeed (#3992,
+  `NewScreenSetupRefusalTests`). The window sends no arrangement on
   such a count and holds Copy…'s edits apart from Use's
   (`NewScreenSetupKnownCountModelTests`); that it asks
   `newScreenSetupStoresArrangement` rather than `knows(count:)`
@@ -2829,6 +2837,18 @@ encoding. `SettingsSaveTemporaryLayoutTests` holds the
 behaviour, the mixed case and the source scan; the sparse
 encoding's omitted `.bsp` resolves in one place,
 `GuiConfig.modes(for:)`.
+
+**A Settings Save that writes `gui.json` keeps every live mode it
+did not edit (#3987).** The reload resets each Space's mode, so the
+write goes through `saveGuiConfig(_:keepingLiveModesExcept:)`,
+never a bare `loadConfig()` after it, and passes the Spaces whose
+modes it applied — none for a globals-only Save
+(`SettingsSaveKeepsLiveModesTests` ▸ `saveGlobalsKeepsTheTemp`;
+the applied set: `SettingsSaveKeepsLiveModesTests` ▸
+`failedWriteLeavesTheEditToTheFile`). Which Spaces a reload resets
+is one predicate, `configResetsMode`, read by the reset and the
+keep alike. The Lua adoption and a backup restore reload bare: the
+file they wrote is the whole setup, its modes included.
 
 `docs/design-decisions.md` ▸ *A picked layout is session-only*
 owns the product half, including the two residues this

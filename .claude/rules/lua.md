@@ -26,4 +26,9 @@ editing the Lua bridge:
   in a callee returns its message up to the closure rather than
   logging there, as `KeybindingManager.switchLayer` does
   (`LuaRefusalPathTests` ▸ `bodiesReachThePath`, which cannot see
-  a callee).
+  a callee). A callee with a further way to end returns a typed
+  result its caller switches over exhaustively, as
+  `ExecLauncher.Outcome` (#4074, `ExecTestsDedup` ▸
+  `failedStartIsRefused`). Where a success returns a value, a no-op
+  the caller asked for returns a distinct non-nil one, never a bare
+  `nil` (`ExecTestsDedup` ▸ `luaExecDedupsByDefault`).

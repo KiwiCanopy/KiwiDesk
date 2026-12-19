@@ -16,8 +16,9 @@ extension KiwiCore {
     /// config-apply caller must assign `tiler.settings` BEFORE its
     /// `setSpaceMode` loop (both bulk-apply callers already do).
     /// `keepingSizes` is a switching apply's own write of the
-    /// incoming arrangement's mode, or a held Space going home, which
-    /// keep that arrangement's sizes (#2921); every other mode change
+    /// incoming arrangement's mode, a held Space going home, or a
+    /// reload putting a kept mode back (#3987), which keep that
+    /// arrangement's sizes (#2921); every other mode change
     /// clears them. Required, so every writer classifies itself.
     func setSpaceMode(
         _ id: SpaceID,

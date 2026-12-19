@@ -100,6 +100,7 @@ extension SettingsModel {
             try core.setDefaultProfile(name, count: connectedScreenCount)
         } catch {
             profileWarning = NewerFormatText.detail(error)
+            core.onLog("default profile save failed: \(error)")
         }
         refreshProfiles()
     }

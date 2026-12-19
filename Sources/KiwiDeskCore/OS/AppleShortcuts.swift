@@ -56,7 +56,7 @@ public final class AppleShortcuts {
         _ done: (@MainActor ([String]?) -> Void)? = nil
     ) {
         if let done { waiting.append(done) }
-        let pid = exec.launch(
+        let outcome = exec.launch(
             argv: tool,
             ["list"],
             timeout: Self.listTimeout,
@@ -64,8 +64,11 @@ public final class AppleShortcuts {
         ) { [weak self] code, out, _ in
             self?.listed(code == 0 ? Self.parse(out) : nil)
         }
+        switch outcome {
         // A read already in flight answers every waiter.
-        if pid == nil, !exec.isRunning(argv: tool, ["list"]) {
+        case .started, .skipped: break
+        case .failed(let message):
+            exec.onLog("shortcuts: \(message)")
             listed(nil)
         }
     }
@@ -115,8 +118,7 @@ public final class AppleShortcuts {
 
     /// Runs `name`; the list is re-read once the run ends, so a
     /// rename the run itself made is seen.
-    @discardableResult
-    func run(_ name: String) -> Bool {
+    func run(_ name: String) -> ExecLauncher.Outcome {
         exec.launch(
             argv: tool,
             ["run", name],
@@ -124,7 +126,7 @@ public final class AppleShortcuts {
             dedup: true
         ) { [weak self] _, _, _ in
             self?.refresh()
-        } != nil
+        }
     }
 
     private func listed(_ list: [String]?) {

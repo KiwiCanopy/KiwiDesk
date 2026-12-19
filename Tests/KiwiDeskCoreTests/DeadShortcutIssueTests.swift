@@ -61,7 +61,7 @@ struct DeadShortcutIssueTests {
         config.layers = [
             layer(Self.good, KeyBinding(combo: "alt+j", lua: "test "))
         ]
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         let issue = try #require(dead(core).first)
         #expect(dead(core).count == 1)
         #expect(issue.source == "gui.json")
@@ -84,7 +84,7 @@ struct DeadShortcutIssueTests {
         config.layers = [
             layer(KeyBinding(combo: "alt+nosuchkey", lua: "local x = 1"))
         ]
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         #expect(
             dead(core).map(\.kind) == [
                 .deadShortcut(
@@ -101,11 +101,11 @@ struct DeadShortcutIssueTests {
         let core = try core()
         var config = GuiConfig()
         config.layers = [layer(KeyBinding(combo: "alt+j", lua: "test "))]
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         core.syncDerivedIssues()
         #expect(dead(core).count == 1)
         config.layers = [layer(Self.good)]
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         core.syncDerivedIssues()
         #expect(dead(core).isEmpty)
     }
@@ -121,7 +121,7 @@ struct DeadShortcutIssueTests {
                 bindings: [KeyBinding(combo: "alt+j", lua: "test ")]
             ),
         ]
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         guard
             case .deadShortcut(let name, _, _)? = dead(core).first?.kind
         else {
@@ -155,21 +155,21 @@ struct DeadShortcutIssueTests {
         let bad = KeyBinding(combo: "alt+h", lua: "test ")
         var config = GuiConfig()
         config.layers = [layer(bad, Self.good)]
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         #expect(dead(core).isEmpty)
         config.layers = [layer(Self.good, bad)]
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         #expect(dead(core).isEmpty)
         config.layers = [
             layer(bad, KeyBinding(combo: "alt+h", lua: "also bad "))
         ]
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         #expect(dead(core).count == 1)
         // One key spelled two ways is still one issue.
         config.layers = [
             layer(bad, KeyBinding(combo: "option+h", lua: "also bad "))
         ]
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         #expect(dead(core).count == 1)
     }
 
@@ -180,7 +180,7 @@ struct DeadShortcutIssueTests {
         let core = try core()
         var config = GuiConfig()
         config.layers = [layer(KeyBinding(combo: "alt+j", lua: "test "))]
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         core.syncDerivedIssues()
         #expect(dead(core).count == 1)
         core.setConfigIssues([])

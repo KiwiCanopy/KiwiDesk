@@ -167,18 +167,21 @@ extension SettingsModel {
         // The files half must land for the base half to: a failed
         // write keeps the stored rules in the globals write too.
         if !saved || saveRuleReach() == .failed { dropRuleHalf() }
-        persistGlobalsIfNeeded()
+        persistGlobalsIfNeeded(editing: edited)
         reload()
         return saved
     }
 
     /// Persists global configuration when non-profile settings changed (#36).
-    private func persistGlobalsIfNeeded() {
+    private func persistGlobalsIfNeeded(editing edited: Set<SpaceID>) {
         guard globalsChanged else { return }
         do {
             try savingBindingEdits {
                 try core.withUserMotion {
-                    try core.saveGuiConfig(sidecarConfig)
+                    try core.saveGuiConfig(
+                        sidecarConfig,
+                        keepingLiveModesExcept: edited
+                    )
                 }
             }
         } catch {
@@ -229,6 +232,7 @@ extension SettingsModel {
                 "Renaming failed: %1$@",
                 NewerFormatText.detail(error)
             )
+            core.onLog("profile rename failed: \(error)")
             return
         }
         if target == .storedProfile(old) {

@@ -8556,6 +8556,11 @@ a run, and the key starts the shortcut again.
   KiwiDesk's binding wins and the shortcut does not run (measured
   on macOS 27.2.1, #3526).
 
+:::unreleased
+A shortcut that could not be started is refused, with the reason
+in the message.
+:::
+
 **Example:**
 
 ```lua
@@ -10016,21 +10021,25 @@ commands always run in the background.
   when omitted. Pass `0` (or a negative number) for *no* limit.
 - `dedup` — an optional boolean, **default `true`**. While an
   identical `command` string is already running, a second `exec`
-  of it is skipped (returns `nil`) rather than spawning again —
+  of it is skipped rather than spawning again —
   the shape a trigger-style poke such as `sketchybar --trigger …`
   wants. Pass `false` for commands that may run in parallel with
   an identical copy of themselves. A skipped call **does not
   invoke its callback** — no child ran.
 
 **Does:** starts the command in the background and returns
-immediately. Returns the child's pid (a number), or `nil` when
-the command could not be started **or was skipped as a
-duplicate** (see `dedup`). If the config reloads before the
-command finishes, the callback is dropped silently.
+immediately. Returns the child's pid (a number). If the config
+reloads before the command finishes, the callback is dropped
+silently.
 
 A command that is not a non-empty string is refused: `nil` plus
-the message. A command skipped or not started returns `nil` with
-no message.
+the message.
+
+:::unreleased
+A command that could not be started is refused the same way, with
+the reason in the message. One skipped as a duplicate (see `dedup`)
+returns `false` and no message, since nothing went wrong.
+:::
 
 **Output cap:** stdout and stderr are each capped at ~1 MB.
 Output beyond the cap is still read (so the child never blocks

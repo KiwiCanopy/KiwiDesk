@@ -3,6 +3,13 @@ import Testing
 
 @testable import KiwiDeskCore
 
+extension ExecLauncher.Outcome {
+    fileprivate var isStarted: Bool {
+        if case .started = self { return true }
+        return false
+    }
+}
+
 /// `run_shortcut` (#3526): the argv launch, the list read, and the
 /// verb's answers. The tool is `/bin/echo` where a run must happen,
 /// so `echo list` reads back as one shortcut named `list` and
@@ -31,12 +38,13 @@ struct ExecTestsAppleShortcuts {
         let first = exec.launch(argv: "/bin/sleep", ["0.2"], dedup: true)
         let second = exec.launch(argv: "/bin/sleep", ["0.2"], dedup: true)
         let other = exec.launch(argv: "/bin/sleep", ["0.1"], dedup: true)
-        #expect(first != nil)
-        #expect(second == nil)
-        #expect(other != nil)
-        #expect(exec.isRunning(argv: "/bin/sleep", ["0.2"]))
+        #expect(first.isStarted)
+        #expect(second == .skipped)
+        #expect(other.isStarted)
         await exec.untilIdle()
-        #expect(!exec.isRunning(argv: "/bin/sleep", ["0.2"]))
+        let again = exec.launch(argv: "/bin/sleep", ["0.2"], dedup: true)
+        #expect(again.isStarted)
+        await exec.untilIdle()
     }
 
     @Test("the list reads one name per line, blanks dropped, sorted")
@@ -144,10 +152,10 @@ struct ExecTestsAppleShortcuts {
         // One text, two argument splits: a space join made them one.
         let pair = exec.launch(argv: "/bin/sleep", ["0.2", "0"], dedup: true)
         let joined = exec.launch(argv: "/bin/sleep", ["0.2 0"], dedup: true)
-        #expect(shell != nil)
-        #expect(argv != nil)
-        #expect(pair != nil)
-        #expect(joined != nil)
+        #expect(shell.isStarted)
+        #expect(argv.isStarted)
+        #expect(pair.isStarted)
+        #expect(joined.isStarted)
         await exec.untilIdle()
     }
 
@@ -164,11 +172,48 @@ struct ExecTestsAppleShortcuts {
     @Test("a list read that cannot start answers its waiters at once")
     func unstartableReadAnswers() {
         let core = makeTestCore()
-        core.exec.onLog = { _ in }
+        var logs: [String] = []
+        core.exec.onLog = { logs.append($0) }
         core.appleShortcuts.tool = "/nonexistent/shortcuts"
         var answer: [String]?? = .none
         core.appleShortcuts.refresh { answer = .some($0) }
         #expect(answer == .some(nil))
+        #expect(logs.count == 1)
+        #expect(
+            logs.first?.hasPrefix(
+                "shortcuts: failed to start "
+                    + "'/nonexistent/shortcuts list': "
+            ) == true
+        )
+    }
+
+    @Test("a second list read waits for the one in flight")
+    func sharedReadAnswersBoth() async {
+        let core = makeTestCore()
+        core.exec.onLog = { _ in }
+        core.appleShortcuts.tool = "/bin/echo"
+        var answers: [[String]?] = []
+        core.appleShortcuts.refresh { answers.append($0) }
+        core.appleShortcuts.refresh { answers.append($0) }
+        #expect(answers.isEmpty)
+        await core.exec.untilIdle()
+        #expect(answers == [["list"], ["list"]])
+    }
+
+    @Test("a shortcut that cannot start is refused with its reason")
+    func unstartableRunIsRefused() {
+        let core = makeTestCore()
+        core.appleShortcuts.tool = "/nonexistent/shortcuts"
+        core.appleShortcuts.setNamesForTesting(["Known"])
+        let response = core.execute(
+            "run_shortcut",
+            args: [.string("Known")]
+        )
+        #expect(
+            response.error?.hasPrefix(
+                "failed to start '/nonexistent/shortcuts run Known': "
+            ) == true
+        )
     }
 
     @Test("run_shortcut routes through mcp's run_destructive")

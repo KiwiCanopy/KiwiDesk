@@ -223,7 +223,7 @@ struct PocketVisibilityCrossingTests {
             ),
             encoding: .utf8
         )
-        let load = try #require(source.range(of: "func loadConfig()"))
+        let load = try #require(source.range(of: "func loadConfigBody("))
         let body = source[load.upperBound...]
         let cross = try #require(body.range(of: "crossPocketVisibility()"))
         let appWide = try #require(body.range(of: "prepareAppWide()"))

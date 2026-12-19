@@ -132,6 +132,10 @@ extension KiwiCore {
     ) throws -> String {
         try checkNewScreensOrder(order)
         var copy = try profiles.read(name: source)
+        // Before the write: a refused copy leaves no file (#3992).
+        if let arrangement {
+            try checkArrangement(arrangement, of: copy, in: order)
+        }
         let name = try writeCopy(&copy, requested: requested)
         // A copy places its Spaces at any count (#3644 ▸ ruling
         // 2026-12-03), so it stores past Use's refusal.

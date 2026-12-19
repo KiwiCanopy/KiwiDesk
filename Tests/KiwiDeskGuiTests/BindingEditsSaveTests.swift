@@ -102,7 +102,8 @@ struct BindingEditsSaveTests {
                 ?? body.range(of: "\n            }")
             let closure = end.map { body[..<$0.lowerBound] } ?? body
             #expect(
-                closure.contains("saveGuiConfig(sidecarConfig)"),
+                closure.filter { !$0.isWhitespace }
+                    .contains("saveGuiConfig(sidecarConfig,"),
                 "\(file)'s gui.json save is outside the seam"
             )
             // The paused cold boot writes the store directly.

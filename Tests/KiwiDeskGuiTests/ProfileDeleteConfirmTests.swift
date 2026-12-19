@@ -27,7 +27,7 @@ struct ProfileDeleteConfirmTests {
 
     private func makeModel() throws -> SettingsModel {
         let core = makeTestCore(hotkeyRegistrar: DeleteRegistrar())
-        try core.saveGuiConfig(GuiConfig())
+        try core.saveGuiConfig(GuiConfig(), keepingLiveModesExcept: [])
         return makeTestModel(core: core)
     }
 

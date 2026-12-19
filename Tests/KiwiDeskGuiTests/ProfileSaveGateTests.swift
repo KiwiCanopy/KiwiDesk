@@ -26,7 +26,7 @@ struct ProfileSaveGateTests {
         let core = makeTestCore(
             hotkeyRegistrar: GateRegistrar()
         )
-        try core.saveGuiConfig(GuiConfig())
+        try core.saveGuiConfig(GuiConfig(), keepingLiveModesExcept: [])
         return makeTestModel(core: core)
     }
 
