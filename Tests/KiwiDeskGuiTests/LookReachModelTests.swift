@@ -158,7 +158,7 @@ struct LookReachModelTests {
         let model = makeTestModel(core: core)
         model.coreHold = .running
         model.reload()
-        let follows = try #require(core.lookReach()[starter])
+        let follows = try #require(core.lookReach()[starter] as Bool?)
         let path = try core.profiles.fileURL(name: "Mine").path
         func lock(_ locked: Bool) {
             try? FileManager.default.setAttributes(
