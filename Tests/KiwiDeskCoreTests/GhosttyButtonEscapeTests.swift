@@ -21,6 +21,7 @@ struct GhosttyButtonEscapeTests {
             layer: layer,
             isAccessory: accessory,
             rules: IgnoreRules(),
+            systemDialog: false,
             titlebarButton: button
         )
     }
@@ -64,7 +65,7 @@ struct GhosttyButtonEscapeTests {
                 layer: 101,
                 isAccessory: false,
                 bundleID: Self.ghostty,
-                subrole: "AXStandardWindow"
+                systemDialog: false
             )
         )
         #expect(
@@ -72,7 +73,7 @@ struct GhosttyButtonEscapeTests {
                 layer: 0,
                 isAccessory: false,
                 bundleID: Self.ghostty,
-                subrole: "AXStandardWindow"
+                systemDialog: false
             )
         )
         #expect(
@@ -80,7 +81,7 @@ struct GhosttyButtonEscapeTests {
                 layer: 8,
                 isAccessory: false,
                 bundleID: "com.raycast.macos",
-                subrole: "AXStandardWindow"
+                systemDialog: false
             )
         )
     }

@@ -35,7 +35,8 @@ extension KiwiCore {
         }
     }
 
-    /// The one door for a float with no original — stranded at a
+    /// The one door for a managed float with no original (one let go
+    /// is `putBackLetGoWindow`'s, #4082) — stranded at a
     /// corner, or replayed from a corner record (#2130): centred
     /// at its own size in the float region, never resized (#3163),
     /// as a pending capture the restore delivers. False where the
