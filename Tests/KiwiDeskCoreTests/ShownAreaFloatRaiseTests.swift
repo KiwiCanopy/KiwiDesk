@@ -204,8 +204,8 @@ struct ShownAreaFloatRaiseTests {
         let areas = core.state.workspaces.placements(of: DisplayID(7))
             .map(\.id)
         core.state.workspaces.show(SpaceID(3), on: areas[1])
-        core.desktopMemory.readDisplayUUID = { _ in "UUID-WIDE" }
-        core.desktopMemory.liveSpaceIsUser = { _ in false }
+        // Per core: the process-wide override leaks (#4055).
+        core.desktopMemory.userSpaceVerdict = { _ in false }
         #expect(core.floatRaisePasses(excluding: WindowID(1)).isEmpty)
     }
 
