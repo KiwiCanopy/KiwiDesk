@@ -389,6 +389,23 @@ not *Bundle-ID*; `pt-BR` *ID do Pacote*. Apple's noun is what
 decides, so a catalog that spells *ID* out as *identifier*, as
 `ja`, `ko` and `ru` do, still follows it.
 
+**Where Apple's word for its own thing is also your word for a
+KiwiDesk concept, both keep their word, and every site naming
+Apple's thing qualifies it** (owner ruling 2026-12-18, #3999).
+Rule 1 picks the word a KiwiDesk concept takes; this paragraph
+picks the word Apple's thing takes, so the two never compete for
+one site. The collision resolves as step 2 of *When rule 1 takes
+the word you needed* does: the ordinary site qualifies. The
+Shortcuts app is the worked case, in a catalog whose name for the
+app is its `destination.shortcuts` noun: a shortcut made in the
+app is "a shortcut of the Shortcuts app" (`es` *atajo de la app
+Atajos*), never an "Apple shortcut". A label, a title or a search
+prompt names the app itself; a sentence that already names the
+app may use the bare noun for what it holds. The English keeps
+"Apple Shortcut", Apple's name standing as a proper noun, and a
+translator renders it in the qualified form. Nothing guards this;
+it is review's.
+
 A rival word is usually still *correct somewhere else in the same
 file* — `it`'s «disposizione» renders English *arrangement* in ten
 keys, `ru`'s «раскладка» is also a keyboard layout, `es`'s
