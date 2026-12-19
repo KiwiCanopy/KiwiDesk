@@ -13,10 +13,16 @@ extension KiwiCore {
         guiConfigStore.newerFormat()
     }
 
+    /// The refusal a Save into profile `name` owes because a newer
+    /// build wrote its file, read at the moment asked (#3993).
+    public func profileWriteLatch(_ name: String) -> NewerFormatOnDisk? {
+        profiles.newerFormat(name: name)
+    }
+
     /// Whether a newer build wrote the live profile's file, read
     /// at the moment asked, as the Save latch is (#2490).
     func liveProfileIsNewer() -> Bool {
-        profiles.currentName.flatMap(profiles.newerFormat(name:)) != nil
+        profiles.currentName.flatMap(profileWriteLatch) != nil
     }
 
     /// Whether `gui.json` itself is newer, which its unreadable

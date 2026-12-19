@@ -140,11 +140,25 @@ extension KiwiCore {
     ///
     /// The saved profile claims the connected combination it now
     /// holds (#1530); returns the profiles that lost it.
+    ///
+    /// `applying` runs once the file is written and before the
+    /// adoption, so a write that throws has changed nothing live
+    /// (#4072). A claim that throws is a `ProfileClaimFailed`: the
+    /// profile itself landed.
     @discardableResult
-    func saveProfile(_ profile: Profile) throws -> [String] {
-        recordLivePartitioning()
-        try profiles.save(profile)
-        return try claimLiveSet(heldBy: profile)
+    func saveProfile(
+        _ profile: Profile,
+        applying: () -> Void = {}
+    ) throws -> [String] {
+        try profiles.save(profile) {
+            applying()
+            recordLivePartitioning()
+        }
+        do {
+            return try claimLiveSet(heldBy: profile)
+        } catch {
+            throw ProfileClaimFailed(cause: error)
+        }
     }
 
     /// Forwards every window of `space` into `fallback` and drops

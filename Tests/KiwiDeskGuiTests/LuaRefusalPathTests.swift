@@ -12,7 +12,8 @@ import Testing
 /// Stated limits: it finds a site by the receiver spelled `lua`, and
 /// it proves a body REACHES the path, not that every refusal in it
 /// does. A refusal decided in a callee and only logged there is
-/// invisible to it; lua.md carries that obligation. The second
+/// invisible to it; lua.md carries that obligation, and a callee
+/// such as `ExecLauncher` hands its refusal up as a typed result. The second
 /// clause catches one shape of a missed refusal, a `verb(): …` line
 /// logged by hand.
 @Suite("Lua refusals take the shared path", .tags(.census))

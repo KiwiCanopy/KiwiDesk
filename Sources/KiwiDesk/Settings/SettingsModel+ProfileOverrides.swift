@@ -32,7 +32,7 @@ extension SettingsModel {
     /// Overwrites stored profile with staged configuration (#18).
     func saveEditedProfile() {
         guard let name = editingProfile else { return }
-        if let latched = writeLatchReason {
+        if let latched = writeLatchReason ?? profileLatchReason(name) {
             profileWarning = latched
             return
         }
