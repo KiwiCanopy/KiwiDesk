@@ -63,7 +63,9 @@ struct FailedDraftCommitTests {
     @Test("a renumber that could not be written moves no Space")
     func renumberKeepsTheAreas() throws {
         let core = try split()
-        let config = core.guiConfigSeed()
+        var config = core.guiConfigSeed()
+        let gap = config.settings.gapsGlobal.outer.top
+        config.settings.gapsGlobal.outer.top = gap + 3
         let order = core.liveScreenOrder
         let placed = core.state.workspaces.placement(of: "2")
         let swapped = ScreenOrder([right.fingerprint, left.fingerprint])
@@ -85,6 +87,7 @@ struct FailedDraftCommitTests {
         #expect(core.state.workspaces.placements(of: right.id).count == 1)
         #expect(core.sessionScreenOrder == nil)
         #expect(core.liveScreenOrder == order)
+        #expect(core.tiler.settings.gapsGlobal.outer.top == gap)
 
         try permit(core, 0o755)
         try core.commitDraft(
@@ -94,6 +97,9 @@ struct FailedDraftCommitTests {
             screenOrder: swapped
         )
 
+        // Read here, since a Settings Save's gui.json reload applies
+        // the stored file again and would hide a skipped apply.
+        #expect(core.tiler.settings.gapsGlobal.outer.top == gap + 3)
         // Screen 1's split follows the number to the other screen.
         #expect(core.liveScreenOrder == swapped)
         #expect(core.state.workspaces.placements(of: left.id).count == 1)
