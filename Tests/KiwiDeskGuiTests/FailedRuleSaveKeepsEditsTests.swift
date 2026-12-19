@@ -202,9 +202,9 @@ struct FailedRuleSaveKeepsEditsTests {
         }
     }
 
-    /// `Work`'s file lands before `Zoo` refuses, so the stored value
-    /// already reads as the edit: only the baseline it was drawn on
-    /// keeps it unsaved.
+    /// `Work`'s file lands before `Zoo` refuses, so the page's stored
+    /// value already is the edit: only the baseline it was drawn on
+    /// keeps its row in the save pill and its revert.
     @Test("an edit that landed on one profile alone stays unsaved")
     func halfLandedEditStays() throws {
         let own = AppRuleOverride(rules: ["chat": SpaceID("1")])
@@ -221,6 +221,9 @@ struct FailedRuleSaveKeepsEditsTests {
         try #require(try profiles.read(name: "Work").appRules == edited)
         #expect(try profiles.read(name: "Zoo").appRules == own)
         #expect(model.isDirty)
+        #expect(
+            model.draftDiff.changedSettings.contains(.appRules(.appRules))
+        )
 
         try lock(url, false)
         model.updateActiveProfile()
