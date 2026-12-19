@@ -254,8 +254,13 @@ extension KiwiCore {
     /// Persists the model and applies it: writes `gui.json`,
     /// then reloads — the structured loader registers rules and
     /// keybindings directly from the sidecar (#55). `init.lua`
-    /// is not touched.
-    public func saveGuiConfig(_ config: GuiConfig) throws {
+    /// is not touched. A Space's live mode outlasts the reload
+    /// unless it is in `edited`, so a Save ends no temporary
+    /// layout it did not edit (#3987, #1179).
+    public func saveGuiConfig(
+        _ config: GuiConfig,
+        keepingLiveModesExcept edited: Set<SpaceID>
+    ) throws {
         // The save drops gui.json's retired pocket group, so an owed
         // crossing runs first (#2978).
         Self.crossPocketVisibility(
@@ -264,7 +269,27 @@ extension KiwiCore {
             log: onLog
         )
         try guiConfigStore.save(config)
-        loadConfig()
+        // Held and temporary Spaces keep their own already (#1507).
+        let temporaries = Set(liveTemporarySpaces)
+        var kept: [SpaceID: LayoutMode] = [:]
+        for space in state.workspaces.allSpaces
+        where !edited.contains(space.id)
+            && state.heldSpaces[space.id] == nil
+            && !temporaries.contains(space.id)
+        {
+            kept[space.id] = space.mode
+        }
+        loadConfig(keeping: kept)
         recheckHyperKey()  // #3550
+    }
+
+    /// Puts back each kept mode a reload changed, on the Spaces
+    /// that still exist (#3987). The reload's #458 reseed has
+    /// already dropped their session sizes.
+    func restoreKeptModes(_ kept: [SpaceID: LayoutMode]) {
+        for (id, mode) in kept
+        where state.workspaces[id].map({ $0.mode != mode }) == true {
+            setSpaceMode(id, mode, keepingSizes: true)
+        }
     }
 }

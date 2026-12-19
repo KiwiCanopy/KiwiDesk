@@ -4,14 +4,19 @@ import Foundation
 extension KiwiCore {
     /// Loads (or reloads) init.lua into a fresh VM. A load rewrites
     /// Spaces no user act chose, so it clears their undo history
-    /// rather than recording (#3515).
-    public func loadConfig() {
-        recordingLayoutStep("config", undoable: false) { loadConfigBody() }
+    /// rather than recording (#3515). `kept` modes outlast the
+    /// reload's reset, put back before its retile (#3987).
+    public func loadConfig(
+        keeping kept: [SpaceID: LayoutMode] = [:]
+    ) {
+        recordingLayoutStep("config", undoable: false) {
+            loadConfigBody(kept)
+        }
         settleLineup()  // #3821: once, on all the run declared
         scheduleLookSettle()  // #3924: a launch on defaults writes none
     }
 
-    private func loadConfigBody() {
+    private func loadConfigBody(_ kept: [SpaceID: LayoutMode]) {
         // A load may move who owns the setup, which a lens's reach
         // reads (#2103 ruling 40).
         defer { liveProfileChanged() }
@@ -81,19 +86,12 @@ extension KiwiCore {
         registerLuaAPI(on: fresh)
 
         // Seed a default gui.json so the boot is GUI-managed with
-        // the default profile, spaces, and shortcuts (#91) —
-        // without a sidecar the structured loader is a no-op and a
-        // fresh install would boot with zero shortcuts. This also
-        // covers an init.lua that carries only harmless custom Lua
-        // (e.g. sketchybar event hooks): it declares no managed
-        // settings, so it should still get the GUI defaults and
-        // keep firing its hooks, rather than booting to a bare
-        // single space (#354). Skip only when init.lua declares
-        // managed settings of its own (Lua-owned until adopted —
-        // seeding would let the GUI defaults override the user's
-        // Lua settings) or a sidecar already exists. Read the
-        // user's file *before* ensureDefaultConfig writes the
-        // all-comment starter template (which declares nothing).
+        // the default profile, spaces, and shortcuts (#91), also
+        // under an init.lua of harmless custom Lua such as event
+        // hooks (#354). Skip only when init.lua declares managed
+        // settings of its own (Lua-owned until adopted) or a
+        // sidecar already exists. Read the user's file *before*
+        // ensureDefaultConfig writes the all-comment template.
         let luaOwnsSettings = configDeclaresManagedSettings
         ensureDefaultConfig()
         // No sidecar yet and no Lua-owned settings: seed gui.json
@@ -213,6 +211,7 @@ extension KiwiCore {
             profile: mouse.gestures.profileOverride,
             scrollProfile: mouse.scroll.profileOverride
         )
+        restoreKeptModes(kept)
         retile()
         // Publish what this load could not apply (#68): the
         // Lua/sidecar problems above plus any profile JSON

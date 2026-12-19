@@ -26,7 +26,10 @@ struct ShortcutCommandsTests {
     func setSavesTheRow() throws {
         let core = try KeepFixture.core()
         // The keys run on the VM a config load boots.
-        try core.saveGuiConfig(try #require(core.guiConfigStore.load()))
+        try core.saveGuiConfig(
+            try #require(core.guiConfigStore.load()),
+            keepingLiveModesExcept: []
+        )
         let set = run(
             core,
             "shortcut.set",

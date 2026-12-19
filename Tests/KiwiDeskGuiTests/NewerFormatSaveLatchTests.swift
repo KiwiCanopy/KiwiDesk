@@ -24,7 +24,7 @@ struct NewerFormatSaveLatchTests {
     /// A dirty draft over a saved sidecar.
     private func makeDirtyModel() throws -> SettingsModel {
         let core = makeTestCore(hotkeyRegistrar: LatchRegistrar())
-        try core.saveGuiConfig(GuiConfig())
+        try core.saveGuiConfig(GuiConfig(), keepingLiveModesExcept: [])
         let model = makeTestModel(core: core)
         model.config.settings.gapsGlobal.inner.horizontal += 7
         #expect(model.isDirty)

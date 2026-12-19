@@ -66,7 +66,7 @@ struct StructuredConfigTests {
         config.floatRules = ["com.apple.calculator"]
         config.ignoreRules = ["io.tailscale.ipn.macos"]
         // Write gui.json; init.lua stays empty (hooks-only).
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         try writeInitLua("", core: core)
 
         core.loadConfig()
@@ -108,7 +108,7 @@ struct StructuredConfigTests {
                 ]
             )
         ]
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         try writeInitLua("", core: core)
 
         core.loadConfig()
@@ -140,7 +140,7 @@ struct StructuredConfigTests {
                 ]
             ),
         ]
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         try writeInitLua("", core: core)
         core.loadConfig()
 
@@ -211,7 +211,7 @@ struct StructuredConfigTests {
                 ]
             )
         ]
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         // A hand-written bind in init.lua binds alt+h on load,
         // and (being foreign) makes the config Lua-owned.
         try writeInitLua(
@@ -260,7 +260,7 @@ struct StructuredConfigTests {
 
         // Baseline: same gui.json, init.lua empty (no block).
         let bare = makeGuiCore()
-        try bare.saveGuiConfig(config)
+        try bare.saveGuiConfig(config, keepingLiveModesExcept: [])
         try writeInitLua("", core: bare)
         bare.loadConfig()
         let bareLua = try #require(bare.lua)
@@ -273,7 +273,7 @@ struct StructuredConfigTests {
 
         // Block core: an init.lua bind registers alt+h (Lua-owned).
         let block = makeGuiCore()
-        try block.saveGuiConfig(config)
+        try block.saveGuiConfig(config, keepingLiveModesExcept: [])
         try writeInitLua(
             staleBlock(binding: "alt+h"),
             core: block
@@ -318,7 +318,7 @@ struct StructuredConfigTests {
             )
         ]
         let core = makeGuiCore()
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         try writeInitLua("", core: core)  // hooks-only → GUI-managed
         core.loadConfig()  // first structured load
         let afterFirst =

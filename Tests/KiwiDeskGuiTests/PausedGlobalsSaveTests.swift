@@ -32,7 +32,7 @@ struct PausedGlobalsSaveTests {
         let core = makeTestCore(
             hotkeyRegistrar: PausedRegistrar()
         )
-        try core.saveGuiConfig(GuiConfig())
+        try core.saveGuiConfig(GuiConfig(), keepingLiveModesExcept: [])
         return (makeTestModel(core: core), core)
     }
 

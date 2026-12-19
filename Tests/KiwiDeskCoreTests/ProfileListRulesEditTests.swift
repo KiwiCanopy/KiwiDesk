@@ -149,7 +149,7 @@ struct ProfileListRulesEditTests {
         global.floatRules = ["changed.float"]
         global.ignoreRules = ["changed.ignore"]
 
-        try core.saveGuiConfig(global)
+        try core.saveGuiConfig(global, keepingLiveModesExcept: [])
 
         let after = try Data(contentsOf: profileURL)
         #expect(after == before)

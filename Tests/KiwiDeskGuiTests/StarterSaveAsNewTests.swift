@@ -20,7 +20,7 @@ struct StarterSaveAsNewTests {
     /// A model over a core seeded onto the Starter, tiling.
     private func makeModel() throws -> SettingsModel {
         let core = makeTestCore()
-        try core.saveGuiConfig(GuiConfig())
+        try core.saveGuiConfig(GuiConfig(), keepingLiveModesExcept: [])
         core.handle(.displaysChanged([screen]))
         core.seedFirstRunStarterProfile()
         #expect(core.profiles.activeIsStarterSetup)

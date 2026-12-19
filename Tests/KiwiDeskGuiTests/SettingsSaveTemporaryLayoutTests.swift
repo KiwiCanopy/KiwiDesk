@@ -89,6 +89,40 @@ struct SettingsSaveTemporaryLayoutTests {
         #expect(try savedMode(core, Self.kept) == .bsp)
     }
 
+    @Test("A Save that writes gui.json keeps the temp (#3987)")
+    func aGlobalsSaveKeepsTheTemp() throws {
+        // A global edit takes `saveGuiConfig`, whose reload resets
+        // every Space's mode: the size edit above never reaches it.
+        let (model, core) = try makeSeeded()
+
+        core.state.workspaces.setMode(Self.kept, .monocle)
+        model.config.floatRules.append("com.example.x")
+        #expect(model.globalsChanged)
+
+        model.updateActiveProfile()
+
+        #expect(
+            core.state.workspaces[Self.kept]?.mode == .monocle
+        )
+        #expect(try savedMode(core, Self.kept) == .bsp)
+    }
+
+    @Test("A shortcut-only Save keeps the temp (#3987)")
+    func aGlobalsOnlySaveKeepsTheTemp() throws {
+        let (model, core) = try makeSeeded()
+
+        core.state.workspaces.setMode(Self.kept, .monocle)
+        model.config.floatRules.append("com.example.x")
+        #expect(model.globalsChanged)
+
+        model.saveGlobals(mergingLiveSpaces: true)
+
+        #expect(
+            core.state.workspaces[Self.kept]?.mode == .monocle
+        )
+        #expect(try savedMode(core, Self.kept) == .bsp)
+    }
+
     @Test("A staged mode edit wins over the temp on its own space")
     func anEditedSpaceOverwritesItsTemp() throws {
         let (model, core) = try makeSeeded()

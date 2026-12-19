@@ -44,7 +44,7 @@ struct CapturedSpacesCensusTests {
         "KiwiDeskCore/Profiles/KiwiCore+SpaceProfileScope.swift":
             (1, "an added Space's place in live order (#1790)"),
         "KiwiDeskCore/App/KiwiCore+GuiConfig.swift":
-            (1, "the Save's mode loop, which skips held"),
+            (2, "the Save's mode loops, which skip held (#3987)"),
         "KiwiDesk/Settings/SettingsModel+Globals.swift":
             (1, "the boot-default probe, a read"),
     ]

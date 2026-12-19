@@ -2826,6 +2826,14 @@ behaviour, the mixed case and the source scan; the sparse
 encoding's omitted `.bsp` resolves in one place,
 `GuiConfig.modes(for:)`.
 
+**A Save's `gui.json` write keeps every live mode it did not
+edit (#3987).** That write reloads the config, and the reload
+resets each Space's mode, so `saveGuiConfig` takes the edited set
+(`keepingLiveModesExcept:`) and puts each other mode back before
+the reload's retile. The draft commit passes `editedSpaceModes`;
+a globals-only Save passes none
+(`SettingsSaveTemporaryLayoutTests` ▸ `aGlobalsOnlySaveKeepsTheTemp`).
+
 `docs/design-decisions.md` ▸ *A picked layout is session-only*
 owns the product half, including the two residues this
 deliberately leaves visible.

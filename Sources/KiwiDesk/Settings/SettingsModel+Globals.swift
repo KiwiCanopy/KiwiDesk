@@ -101,7 +101,11 @@ extension SettingsModel {
                     try core.guiConfigStore.save(sidecarConfig)
                 } else {
                     try core.withUserMotion {
-                        try core.saveGuiConfig(sidecarConfig)
+                        // Edits no mode: every live one stays.
+                        try core.saveGuiConfig(
+                            sidecarConfig,
+                            keepingLiveModesExcept: []
+                        )
                     }
                 }
             }
