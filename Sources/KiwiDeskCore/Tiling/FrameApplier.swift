@@ -150,6 +150,7 @@ final class FrameApplier {
     /// Ends window animation and restores EnhancedUserInterface if last.
     func endAnimating(_ id: WindowID) {
         sizeLedRuns[id] = nil
+        writtenOrigins[id] = nil
         guard let pid = animatingPid.removeValue(forKey: id)
         else { return }
         pidCounts[pid, default: 1] -= 1
@@ -166,14 +167,23 @@ final class FrameApplier {
         return sizeLead(id, run: run)
     }
 
+    /// The origin each animating window's last queued write left
+    /// it at (#4060): a mid-flight sized frame at that origin
+    /// writes its size alone. A held, dropped or instant write,
+    /// and an animation's end, clear it, so the next write is
+    /// whole.
+    var writtenOrigins: [WindowID: CGPoint] = [:]
+
     /// Dispatches frame to target app queue (position-only unless
-    /// `setSize`; size-only where `sizeOnly`, its origin unmoved).
+    /// `setSize`). An `inFlight` sized frame at the origin this
+    /// applier last queued for the window writes its size alone.
     func apply(
         _ id: WindowID,
         _ frame: CGRect,
         setSize: Bool,
-        sizeOnly: Bool = false
+        inFlight: Bool = false
     ) {
+        let lastOrigin = writtenOrigins.removeValue(forKey: id)
         // Ahead of the element guard and the coalescing return: the
         // echo must never precede the stamp (#1254).
         recent.record(id, now: clock())
@@ -190,6 +200,10 @@ final class FrameApplier {
             let pid = animatingPid[id] ?? Self.pid(of: element)
         else { return }
         nonisolated(unsafe) let target = element
+        let sizeOnly =
+            inFlight && setSize && band == nil && lead == nil
+            && lastOrigin == frame.origin
+        writtenOrigins[id] = frame.origin
         let alreadyScheduled = pending.put(
             id,
             PendingFrames.Entry(
@@ -198,7 +212,7 @@ final class FrameApplier {
                 setSize: setSize,
                 band: band,
                 lead: lead,
-                sizeOnly: sizeOnly && setSize && band == nil
+                sizeOnly: sizeOnly
             )
         )
         guard !alreadyScheduled else {

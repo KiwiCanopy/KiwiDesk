@@ -29,10 +29,22 @@ struct EdgeBandWriteSeamTests {
                 source.occurrences(of: "writer.setFrame(") == 0,
                 "\(file) writes a frame past EdgeBandWrite.write"
             )
+            // The size-only write is the one exception, and only
+            // where its entry was built away from a band (#4060).
+            let sizeOnly = file == "FrameApplier.swift" ? 1 : 0
             #expect(
-                source.occurrences(of: "writer.setSize(") == 0,
+                source.occurrences(of: "writer.setSize(") == sizeOnly,
                 "\(file) sizes a window past the band"
             )
+            if sizeOnly == 1 {
+                #expect(
+                    source.occurrences(
+                        of: "inFlight && setSize && band == nil"
+                    )
+                        == 1,
+                    "the size-only write no longer stands down at a band"
+                )
+            }
             routed += source.occurrences(of: "EdgeBandWrite.write(")
         }
         // apply, applyInstant, the hold's release and writeAway.
@@ -42,7 +54,8 @@ struct EdgeBandWriteSeamTests {
     /// A floating resize's write sizes by itself, so it spells the
     /// lift and no frame, and the live writer owes it `frame`,
     /// `setSize` and `sizeSettable`: each defaults inert, and a lost
-    /// one compiles (#2981).
+    /// one compiles (#2981). The live writer is `FrameWriter.live`,
+    /// whose calls each go through the meter (#4060).
     @Test("the size-led write takes the lift, and live wires it")
     func sizeLedTakesTheLift() throws {
         let tiling = Self.root.appendingPathComponent(
@@ -54,20 +67,18 @@ struct EdgeBandWriteSeamTests {
         #expect(led.occurrences(of: "EdgeBandWrite.lift(") == 1)
         #expect(led.occurrences(of: "writer.setFrame(") == 0)
         let live = try SourceScan.strippedSource(
-            at: tiling.appendingPathComponent(
-                "FrameApplier+EnhancedUI.swift"
-            )
+            at: tiling.appendingPathComponent("FrameWriter.swift")
         )
         #expect(live.occurrences(of: "frame: { element in") == 1)
+        #expect(live.occurrences(of: "AXHelper.frame(of: element)") == 1)
+        #expect(live.occurrences(of: "setSize: size,") == 1)
         #expect(
-            live.occurrences(
-                of: "setSize: { WindowControl.setSize($0, of: $1) }"
-            ) == 1
+            live.occurrences(of: "WindowControl.setSize(box, of: element)")
+                == 1
         )
+        #expect(live.occurrences(of: "sizeSettable: { element in") == 1)
         #expect(
-            live.occurrences(
-                of: "sizeSettable: { AXHelper.isSizeSettable($0) }"
-            ) == 1
+            live.occurrences(of: "AXHelper.isSizeSettable(element)") == 1
         )
     }
 

@@ -1126,6 +1126,18 @@ editing here:
   a structural shrink renders its target from frame 1 while the
   size springs keep travelling, so the spring is not a claim
   about the window until it is re-seated.
+- **The engine names a frame's `FrameWrite`; the applier picks its
+  AX calls (#4060).** A frame that starts, ends or replaces an
+  animation — the settle, the snaps, a new window's seed — is
+  `.whole`, never `.flight`, so a clamp or a drifted origin
+  converges. The applier writes a `.flight` frame's size alone
+  only at the origin its own last queued write left
+  (`writtenOrigins`), and every other door that writes a window's
+  frame — `applyInstant`, `writeAway`, a held or dropped write,
+  `endAnimating` — clears that record; a new one clears it too,
+  which is review's (`SizeOnlyWriteTests`). Every frame reaches the
+  applier and the overlays through the one `animation.apply`, so a
+  second engine output is the bug.
 - `AnimationEngine.cancelAll(snapToTargets:)` is a **test drain
   primitive**; production has no global cancel by design (`stop()`
   tears down differently on purpose, `displaysChanged()` covers

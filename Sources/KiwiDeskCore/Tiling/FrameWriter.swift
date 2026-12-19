@@ -25,6 +25,9 @@ struct FrameWriter: Sendable {
     /// The window an element names: synchronous IPC into its app, so
     /// it belongs on the app's queue.
     var windowID: @Sendable (AXUIElement) -> WindowID? = { _ in nil }
+    /// The meter a live writer counts into; nil on a test's stub,
+    /// which a meter change then leaves in place (#4060).
+    var meter: WorkMeter? = nil
 
     /// The production writer, counting into `.shared`.
     static let live = live(meter: .shared)
@@ -48,14 +51,16 @@ struct FrameWriter: Sendable {
         }
         return FrameWriter(
             setFrame: { frame, element in
-                // `WindowControl.setFrame`'s order, each call counted.
-                size(frame.size, element)
-                position(frame.origin, element)
-                size(frame.size, element)
+                WindowControl.setFrame(
+                    frame,
+                    of: element,
+                    size: size,
+                    position: position
+                )
             },
             setPosition: position,
             writeEUI: { pid, on in
-                meter.add(\.frameEUIWrites)
+                meter.add(\.frameEnhancedUIWrites)
                 AXHelper.setEnhancedUserInterface(pid: pid, enabled: on)
             },
             frame: { element in
@@ -65,8 +70,17 @@ struct FrameWriter: Sendable {
                 return frame.size == .zero ? nil : frame
             },
             setSize: size,
-            sizeSettable: { AXHelper.isSizeSettable($0) },
-            windowID: { AXHelper.windowID(of: $0) }
+            sizeSettable: { element in
+                meter.frameAX(\.frameReads) {
+                    AXHelper.isSizeSettable(element)
+                }
+            },
+            windowID: { element in
+                meter.frameAX(\.frameReads) {
+                    AXHelper.windowID(of: element)
+                }
+            },
+            meter: meter
         )
     }
 }

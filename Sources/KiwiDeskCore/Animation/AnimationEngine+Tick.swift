@@ -30,7 +30,7 @@ extension AnimationEngine {
                 )
             }
             if settled {
-                apply(id, animation.frame, true)
+                apply(id, animation.frame, .whole)
                 perWindow[id] = nil
                 ticks.forget(id)
                 onWindowSettled(id, animation.frame)
@@ -69,13 +69,7 @@ extension AnimationEngine {
                 let last = ticks.lastApplied[id]
                 if setSize || last != frame {
                     ticks.lastApplied[id] = frame
-                    if setSize, last?.origin == frame.origin,
-                        let sizeOnly = applySizeOnly
-                    {
-                        sizeOnly(id, frame)
-                    } else {
-                        apply(id, frame, setSize)
-                    }
+                    apply(id, frame, setSize ? .flight : .move)
                 }
                 perWindow[id] = animation
             }
