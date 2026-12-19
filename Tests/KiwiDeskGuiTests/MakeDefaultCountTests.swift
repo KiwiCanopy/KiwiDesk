@@ -177,8 +177,9 @@ struct MakeDefaultCountTests {
                 connected: model.connectedScreenCount
             )
             #expect(choices.map(\.count) == [1, 2, 3])
-            #expect(choices[2].isDefault == (row.name == "Two"))
-            #expect(!choices[2].isInProfile)
+            let three = try #require(choices.first { $0.count == 3 })
+            #expect(three.isDefault == (row.name == "Two"))
+            #expect(!three.isInProfile)
         }
         model.setDefaultProfile(nil, count: 3)
         #expect(defaults(model) == ["One": [1], "Two": []])
