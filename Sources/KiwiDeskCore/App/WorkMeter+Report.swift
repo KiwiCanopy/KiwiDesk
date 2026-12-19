@@ -4,7 +4,8 @@ extension WorkMeter {
     /// The `get_work_counters` reply: raw counts plus the
     /// derived rates #1508 asks for — durations in ms, per-call
     /// means in µs. `retile_ms` includes `bar_ms` and `border_ms`.
-    /// The AX fields and `bulk_reconciles` are null unless
+    /// The AX fields, the `frame_ax_*` and `frame_eui_*` fields
+    /// and `bulk_reconciles` are null unless
     /// `countsAX`, which defaults to whether this is `.shared`: the
     /// static sites count only there, so an injected meter's
     /// columns for them cannot move.
@@ -77,6 +78,17 @@ extension WorkMeter {
                 c.axOffMainCalls
             ),
             "ax_off_main_ms_total": ms(c.axOffMainNanos),
+            "frame_ax_writes": count(c.frameWrites),
+            "frame_ax_write_us_mean": perUs(
+                c.frameWriteNanos,
+                c.frameWrites
+            ),
+            "frame_ax_write_ms_max": ms(c.frameWriteMaxNanos),
+            "frame_ax_write_ms_total": ms(c.frameWriteNanos),
+            "frame_ax_reads": count(c.frameReads),
+            "frame_ax_read_ms_total": ms(c.frameReadNanos),
+            "frame_eui_writes": count(c.frameEUIWrites),
+            "frame_ax_writes_per_job": per(c.frameWrites, c.queuedJobs),
             "ax_calls_per_switch": per(
                 c.axMainCalls + c.axOffMainCalls,
                 c.spaceSwitches

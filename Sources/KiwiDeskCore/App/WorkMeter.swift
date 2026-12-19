@@ -71,6 +71,15 @@ public final class WorkMeter: @unchecked Sendable {
         public var axMainMaxNanos = 0
         public var axOffMainCalls = 0
         public var axOffMainNanos = 0
+        /// The frame queues' own AX writes and reads, counted at
+        /// `FrameWriter.live` (#1508): a share of the off-main AX
+        /// calls above, with their time.
+        public var frameWrites = 0
+        public var frameWriteNanos = 0
+        public var frameWriteMaxNanos = 0
+        public var frameReads = 0
+        public var frameReadNanos = 0
+        public var frameEUIWrites = 0
         /// Passes over every observed app (`reconcileAll`, #2347),
         /// counted at the static site, so on `.shared` alone.
         public var bulkReconciles = 0
@@ -166,6 +175,29 @@ public final class WorkMeter: @unchecked Sendable {
         } else {
             counts.axOffMainCalls += 1
             counts.axOffMainNanos += nanos
+        }
+        return result
+    }
+
+    /// Runs one frame-queue AX write or read, counting it under
+    /// `key` (`frameWrites` or `frameReads`) with its duration.
+    func frameAX<T>(
+        _ key: WritableKeyPath<Counts, Int>,
+        _ call: () -> T
+    ) -> T {
+        let start = now()
+        let result = call()
+        let nanos = Int(clamping: now() &- start)
+        lock.lock()
+        defer { lock.unlock() }
+        counts[keyPath: key] += 1
+        if key == \.frameWrites {
+            counts.frameWriteNanos += nanos
+            if nanos > counts.frameWriteMaxNanos {
+                counts.frameWriteMaxNanos = nanos
+            }
+        } else {
+            counts.frameReadNanos += nanos
         }
         return result
     }
