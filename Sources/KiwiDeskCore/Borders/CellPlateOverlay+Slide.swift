@@ -67,13 +67,22 @@ extension CellPlateOverlay {
         if mine.isEmpty { frames[display]?.stop() }
     }
 
+    /// A screen change lands every slide and drops every clock: a
+    /// screen back under its old id gets a clock of its own.
+    func displaysChanged() {
+        landSlides()
+        cancelAllSlides()
+    }
+
     /// A clock whose screen leaves stops; its slides still land,
-    /// well past the spring's settle, and its clock is dropped.
+    /// well past the slowest spring's settle, and its clock drops.
     private func armSlideBackstop(_ spring: Spring) {
         slideRound += 1
         let round = slideRound
         let over = spring.response * 4 + 0.25
-        DispatchQueue.main.asyncAfter(deadline: .now() + over) {
+        let due = max(slideDeadline, .now() + over)
+        slideDeadline = due
+        DispatchQueue.main.asyncAfter(deadline: due) {
             [weak self] in
             guard let self, self.slideRound == round else { return }
             self.landSlides()

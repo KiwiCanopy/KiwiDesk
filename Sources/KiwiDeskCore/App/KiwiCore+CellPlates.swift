@@ -128,4 +128,12 @@ extension KiwiCore {
             fill: tiler.settings.kiwishelf.fillColor
         )
     }
+
+    /// The window overlays' share of a screen change: the rings, and
+    /// the plates' slides, whose clocks a screen back would reuse
+    /// stale (#4069).
+    func overlaysFollowDisplays() {
+        borders.displaysChanged()
+        plateOverlay.displaysChanged()
+    }
 }

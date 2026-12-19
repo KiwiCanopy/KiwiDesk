@@ -135,9 +135,11 @@ struct CellPlateWiringNeedleTests {
         #expect(play.contains("letid=motion.windowcancelSlide(id)"))
     }
 
-    /// A plate placed instead of slid drops its slide, or the next
-    /// tick drags it back onto the stale flight; so does a plate
-    /// no clock can step, and a stop drops them all (#4069).
+    /// A plate placed instead of slid, or dropped, drops its slide,
+    /// or the next tick drags it back onto the stale flight; so
+    /// does a plate no clock can step, and a stop or a screen
+    /// change drops them all, a screen back under its old id
+    /// taking a new clock (#4069).
     @Test("A placed plate drops its slide")
     func placeDropsTheSlide() throws {
         let sync = try flat(
@@ -151,6 +153,7 @@ struct CellPlateWiringNeedleTests {
                     + "place(plate.panel,at:spec.frame)}"
             )
         )
+        #expect(sync.contains("plates[id]=nilcancelSlide(id)"))
         let slide = try flat(
             "slideTo",
             in: "CellPlateOverlay+Slide.swift",
@@ -163,6 +166,33 @@ struct CellPlateWiringNeedleTests {
             under: "Borders"
         )
         #expect(clear.contains("cancelAllSlides()"))
+        let handle = try flat(
+            "handle",
+            in: "KiwiCore+Events.swift",
+            under: "App"
+        )
+        #expect(
+            handle.contains(
+                "casedisplaysChanged:tiler.displaysChanged()"
+                    + "overlaysFollowDisplays()"
+            )
+        )
+        let follow = try flat(
+            "overlaysFollowDisplays",
+            in: "KiwiCore+CellPlates.swift",
+            under: "App"
+        )
+        #expect(
+            follow.contains(
+                "borders.displaysChanged()plateOverlay.displaysChanged()"
+            )
+        )
+        let changed = try flat(
+            "displaysChanged",
+            in: "CellPlateOverlay+Slide.swift",
+            under: "Borders"
+        )
+        #expect(changed.contains("landSlides()cancelAllSlides()"))
     }
 
     /// The plate's slide and the windows take one spring only if

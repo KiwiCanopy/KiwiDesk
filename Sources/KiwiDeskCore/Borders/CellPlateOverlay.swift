@@ -22,6 +22,7 @@ final class CellPlateOverlay {
         var spec: Spec
     }
 
+    /// Written only here and in `CellPlateOverlay+Slide.swift`.
     var plates: [WindowID: Plate] = [:]
     /// Windows whose plate is mid-motion, by play; `sync` leaves
     /// their frame, and a superseded play's handlers stand down.
@@ -29,7 +30,8 @@ final class CellPlateOverlay {
     private var plays = 0
     /// What the last `sync` wanted, which a landing settles to.
     private var wanted: [WindowID: Spec] = [:]
-    /// Each screen's relayout slides, stepped on its own clock.
+    /// Each screen's relayout slides, stepped on its own clock;
+    /// this overlay and its `+Slide` file are the only writers.
     var slides: [DisplayID: CellPlateSlides] = [:]
     /// Builds the slides' frame clock on a plate's screen (#4069).
     var makeFrames:
@@ -39,6 +41,7 @@ final class CellPlateOverlay {
             }
     var frames: [DisplayID: DisplayLinkDriver] = [:]
     var slideRound = 0
+    var slideDeadline = DispatchTime(uptimeNanoseconds: 0)
 
     /// Off in `makeTestCore`: no panel orders in during a suite.
     var ordersPanels = true
