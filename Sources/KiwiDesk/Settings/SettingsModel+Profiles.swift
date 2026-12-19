@@ -217,12 +217,19 @@ extension SettingsModel {
         reload()
     }
 
-    func makeDefault(named name: String) {
-        core.withUserMotion {
-            _ = core.execute(
-                "set_default_profile",
-                args: [.string(name)]
+    /// Makes `name` this Mac's default for `count` screens, or
+    /// leaves the count with none for nil; a refusal warns. Every
+    /// Settings control naming a count comes here (#4088).
+    func setDefaultProfile(_ name: String?, count: Int) {
+        do {
+            try core.setDefaultProfile(name, count: count)
+        } catch {
+            profileWarning = L(
+                "profiles.default_failed",
+                "Changing the default profile failed: %1$@",
+                NewerFormatText.detail(error)
             )
+            core.onLog("default profile save failed: \(error)")
         }
         refreshProfiles()
     }

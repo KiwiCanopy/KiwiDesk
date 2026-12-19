@@ -217,6 +217,8 @@ struct ProfilesGateWiringTests {
                 // invisible to this guard.
                 "Sections/ProfilesSection+Broken.swift",
                 "Sections/ProfilesSection+Rename.swift",
+                "Sections/ProfilesSection+MakeDefault.swift",
+                "Sections/ProfilesSection+MakeDefaultMenu.swift",
                 "Components/Profiles/ProfileCounters.swift",
             ]
         for key in [

@@ -25993,6 +25993,16 @@ consequences:
   synced folder finds the flags gone and seeds nothing; a restore
   seeds nothing, since `machine.json` never travels; and a failed
   seed is not retried, which costs a preselection, not a load.
+  **Amended ([#4088](https://github.com/KiwiCanopy/KiwiDesk/issues/4088),
+  owner, 2026-12-20):** **make default** names every screen count
+  known on this Mac, one the profile has no setup for included, as a
+  menu once there is more than one. A count no profile has a setup
+  for stays listed while one is its default, so a menu never leaves
+  out a count a badge names. The control still hides once a profile
+  is the default for every listed count. Offering a row only its own
+  counts and the connected one was the other candidate; every row
+  reading alike won. The badge names each count the profile is the
+  default for, never the count its row shows.
 - **Taking the connected set away from the loaded profile marks it
   unsaved.** No apply runs on a pick, so the pick re-judges the
   #36 fit itself.

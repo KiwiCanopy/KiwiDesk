@@ -108,7 +108,7 @@ struct ProfilesSection: View {
         )
     }
 
-    private func profileRow(
+    func profileRow(
         _ summary: ProfileSummary
     ) -> some View {
         // Centred: the counters belong to the whole text block
@@ -119,18 +119,14 @@ struct ProfilesSection: View {
                 rowTitle(summary)
                 screenSetupsLine(summary)
             }
-            Spacer()
-            if !summary.isDefault {
-                makeDefaultLink(summary)
-            }
+            // Setup chips wider than the title make the column rigid:
+            // without this the row offers it an equal share, not what
+            // is left, and the title breaks with room to spare (#4088).
+            .frame(maxWidth: .infinity, alignment: .leading)
+            makeDefaultControl(summary)
             loadButton(summary)
             deleteButton(summary.name)
         }
-    }
-
-    /// The one count a row's caption names (#3644).
-    func shownCount(_ summary: ProfileSummary) -> Int {
-        summary.shownCount(connected: model.connectedScreenCount)
     }
 
     private func counters(_ summary: ProfileSummary) -> ProfileCounters {
@@ -144,13 +140,10 @@ struct ProfilesSection: View {
     private func rowTitle(
         _ summary: ProfileSummary
     ) -> some View {
-        HStack(spacing: 6) {
-            // One line, never wrapping under its badges; in a narrow
-            // window the name shortens rather than the row overflowing.
+        ProfileTitleLayout {
             Text(summary.name)
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .layoutPriority(1)
                 // The counters' tooltip, read after the name (#1624).
                 .accessibilityValue(counters(summary).sentence)
                 .onTapGesture(count: 2) {
@@ -163,7 +156,7 @@ struct ProfilesSection: View {
                 )
             }
             if summary.isDefault {
-                BadgeChip(label: defaultBadge(shownCount(summary)))
+                BadgeChip(label: defaultBadge(summary.defaultCounts))
             }
             // Only the exception is marked: sharing is the default
             // (#1752), and a Lua-owned config has no shared look.
@@ -173,11 +166,5 @@ struct ProfilesSection: View {
                 BadgeChip(label: L("looks.reach.own", "Own look"))
             }
         }
-    }
-
-    /// A default is per screen count, so the badge says which
-    /// (#1530) — the count last, behind a label (localization.md).
-    private func defaultBadge(_ count: Int) -> String {
-        L("profiles.badge.default_for", "default · screens: %1$d", count)
     }
 }

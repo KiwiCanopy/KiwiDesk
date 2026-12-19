@@ -2505,7 +2505,8 @@ loaded with it. The obligations:
   `ProfileManager+Default` alone (`defaultProfile(count:)`,
   `lastProfile(count:)`), never a flag on a profile, never
   through `GuiConfig`. A default is set by `set_default_profile`,
-  the make default link or the New Screen Setup window's checkbox;
+  the make default control, the Screens page's Default profile row
+  or the New Screen Setup window's checkbox;
   no save, delete, claim or settle sets or hands one on. Last used
   is recorded through `KiwiCore.recordLastUsed(named:)` at an
   explicit load, a Profiles page pick and a Save as New alone,
@@ -2515,8 +2516,13 @@ loaded with it. The obligations:
   may be a default, dormant or not, and a reader of the default
   filters by no `knows(count:)`: at a count its profile does not
   know it loads with the suggestion, so a default outlives its
-  arrangement (#3644 ▸ previews ruling 6). Use sets one only
-  through its checkbox. A delete drops its id from both maps
+  arrangement (#3644 ▸ previews ruling 6). A Settings control that
+  names a count sets that one, through
+  `SettingsModel.setDefaultProfile(_:count:)`, never the
+  `set_default_profile` verb, which takes the connected count where
+  none is passed and answers a refusal its caller can drop
+  (#4088, `MakeDefaultCountTests` ▸ `setsTheNamedCount`). Use sets
+  one only through its checkbox. A delete drops its id from both maps
   with no heir. A writer of `machine.json`'s other leaves loads the
   file and overlays them (`GuiConfigStore.save`), or it drops both
   maps.
