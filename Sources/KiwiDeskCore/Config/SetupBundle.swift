@@ -147,7 +147,9 @@ public struct SetupBundle: Codable, Sendable, Equatable {
     /// crossed in its pins and carries no debt (#3810).
     /// 63 = two bundled looks have new names and Taskbar's bar is
     /// solid (#3927), in a bundle's `config`, `[Profile]` and looks.
-    public static let currentFormat = 63
+    /// 64 = KiwiOS 09 worn unchanged has no outline (#4080), in a
+    /// bundle's `config` and `[Profile]`; its looks stay.
+    public static let currentFormat = 64
 
     public let format: Int
 

@@ -38,66 +38,21 @@ extension ConfigMigration {
         )
     }
 
-    /// The paths, per shape.
     private static func withSolidTaskbar(_ node: Any) -> (Any, Bool) {
-        guard var root = node as? [String: Any] else { return (node, false) }
-        var changed = false
-        func edit(
-            _ key: String,
-            _ body: ([String: Any]) -> [String: Any]?
-        ) {
-            if let object = root[key] as? [String: Any] {
-                guard let out = body(object) else { return }
-                root[key] = out
-                changed = true
-            } else if let list = root[key] as? [[String: Any]] {
-                let out = list.map { body($0) }
-                guard out.contains(where: { $0 != nil }) else { return }
-                root[key] = zip(list, out).map { $1 ?? $0 }
-                changed = true
-            }
-        }
-        switch shape(of: root) {
-        case .profile:
-            edit(glassSettingsKey, solidTaskbarSettings)
-        case .gui:
-            edit("look", solidTaskbarLook)
-        case .looks:
-            edit("looks", solidTaskbarLook)
-        case .bundle:
-            edit("config") { solidTaskbar(in: $0, "look", solidTaskbarLook) }
-            edit("profiles") {
-                solidTaskbar(in: $0, glassSettingsKey, solidTaskbarSettings)
-            }
-            edit("looks", solidTaskbarLook)
-        case .palettes:
-            break
-        }
-        return (root, changed)
-    }
-
-    private static func solidTaskbar(
-        in object: [String: Any],
-        _ key: String,
-        _ body: ([String: Any]) -> [String: Any]?
-    ) -> [String: Any]? {
-        guard let child = object[key] as? [String: Any],
-            let out = body(child)
-        else { return nil }
-        var object = object
-        object[key] = out
-        return object
+        rewritingWornLooks(
+            in: node,
+            settings: solidTaskbarSettings,
+            look: solidTaskbarLook,
+            saved: solidTaskbarLook
+        )
     }
 
     /// A `TilingSettings` object, its values read by dotted path.
     private static func solidTaskbarSettings(
         _ settings: [String: Any]
     ) -> [String: Any]? {
-        let worn = isTaskbar { path in
-            let parts = path.split(separator: ".").map(String.init)
-            return (settings[parts[0]] as? [String: Any])?[parts[1]]
-        }
-        guard worn, var shelf = settings[shelfKey] as? [String: Any]
+        guard isTaskbar({ lookValue(at: $0, in: settings) }),
+            var shelf = settings[shelfKey] as? [String: Any]
         else { return nil }
         shelf["fill_color"] = solidTaskbarFill
         var out = settings
@@ -120,38 +75,14 @@ extension ConfigMigration {
     }
 
     /// Whether the values `read` answers are Taskbar's as 6.2.1
-    /// shipped it. An absent colour reads the shipped one, as the
-    /// decoder completes it; what Taskbar took from Glass may be
-    /// absent, what it authored may not.
+    /// shipped it.
     private static func isTaskbar(_ read: (String) -> Any?) -> Bool {
-        guard
-            let slate = handleStampPalettes.first(where: {
-                $0.name == "Slate"
-            })?.colors
-        else { return false }
-        let wanted = handleStampShipped.merging(slate) { $1 }
-        for (path, hex) in wanted {
-            let held = read(path) as? String
-            guard
-                ColorPalette.sameColor(
-                    hex,
-                    held ?? handleStampShipped[path] ?? ""
-                )
-            else { return false }
-        }
-        for (path, value) in taskbarAuthored {
-            guard let held = read(path), same(held, value) else {
-                return false
-            }
-        }
-        for (path, value) in taskbarFromGlass {
-            if let held = read(path), !same(held, value) { return false }
-        }
-        return true
-    }
-
-    private static func same(_ held: Any, _ value: Any) -> Bool {
-        (held as? NSObject)?.isEqual(value) ?? false
+        wears(
+            palette: "Slate",
+            authored: taskbarAuthored,
+            fromGlass: taskbarFromGlass,
+            read
+        )
     }
 
     /// 6.2.1's Taskbar: what `Looks/bundled.json` authored.

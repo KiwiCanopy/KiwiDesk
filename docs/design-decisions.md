@@ -24271,6 +24271,17 @@ saying, never a word-for-word one.
   Taskbar and one nobody looked at store the same, so both move; any
   bar the user touched stays.
 
+:::unreleased
+- **KiwiOS 09's bar has no outline** (#4080): a plain bar across the
+  whole screen edge reads its outline as a frame around the screen,
+  and Mac OS 9 had none (`LookCatalogTests` ▸
+  `fullWidthPlainHasNoOutline`). Whoever wears the look unchanged loses
+  the outline with the update, but a saved look stays as it was saved:
+  the old outline may be what it was kept for
+  (`KiwiOS09BorderMigrationTests`). Pill and Sakura keep theirs, which
+  goes round each box.
+:::
+
 A look has one description, shared by the Settings card and the
 tour, Glass's included (`LookDescriptionsTests`).
 
