@@ -4,14 +4,16 @@ import Testing
 /// Every overlay panel Core builds keeps `.transient`, so Mission
 /// Control's overview leaves it out (borders.md ▸ "The ring draws
 /// on the `.transient` panel", #1917; the drag ghost, #3995). The
-/// subject is the panel's collection behaviour; the spellings
-/// reaching it are an assignment to `collectionBehavior` and a
-/// removal from it. An assignment takes a `[…]` literal holding
-/// `.transient`, or copies another panel's `collectionBehavior`;
-/// any other right-hand side reds, so a set built elsewhere fails
-/// closed. A removal of `.transient` reds. The trade: a panel
-/// that never assigns its behaviour is not seen, and the shelf's
-/// panels are held through `BarPanel.configure`'s one literal.
+/// subject is the panel's collection behaviour, reached three
+/// ways: a file building a panel (`SomePanel(contentRect:`) sets
+/// its behaviour there or through `BarPanel.configure`; an
+/// assignment to `collectionBehavior` takes a `[…]` literal
+/// holding `.transient` or copies another panel's, any other
+/// right-hand side failing closed; and a removing call takes a
+/// `.member` or `[…]` literal without `.transient`, any other
+/// argument failing closed. The trade: the build clause reads by
+/// file, so a second panel in a file that sets one is not seen,
+/// and a copy is trusted, its source being a literal read here.
 @Suite(
     "Overlay panels stay out of Mission Control (#3995)",
     .tags(.census)
@@ -21,6 +23,12 @@ struct OverlayPanelTransientCensusTests {
 
     /// File name → why its behaviour may lack `.transient`.
     private static let allowed: [String: String] = [:]
+
+    /// Mutating set operations that can drop a member.
+    private static let removers = [
+        "remove", "subtract", "formIntersection",
+        "formSymmetricDifference",
+    ]
 
     private struct Site {
         let file: String
@@ -45,20 +53,26 @@ struct OverlayPanelTransientCensusTests {
         for (file, text) in files {
             for hit in text.matches(of: regex) {
                 let rest = text[hit.range.upperBound...]
-                sites.append(Site(file: file, rhs: rhs(of: rest)))
+                sites.append(Site(file: file, rhs: balanced(rest)))
             }
         }
         return sites
     }
 
-    private func rhs(of rest: Substring) -> String {
-        guard rest.first == "[" else {
+    /// `rest` up to its first bracket's balanced close when it
+    /// opens with `open`, else up to the line's end.
+    private func balanced(
+        _ rest: Substring,
+        _ open: Character = "[",
+        _ close: Character = "]"
+    ) -> String {
+        guard rest.first == open else {
             return String(rest.prefix { $0 != "\n" })
         }
         var depth = 0
         for index in rest.indices {
-            if rest[index] == "[" { depth += 1 }
-            if rest[index] == "]" { depth -= 1 }
+            if rest[index] == open { depth += 1 }
+            if rest[index] == close { depth -= 1 }
             if depth == 0 { return String(rest[...index]) }
         }
         return String(rest)
@@ -66,10 +80,12 @@ struct OverlayPanelTransientCensusTests {
 
     @Test("every assigned behaviour keeps .transient")
     func everyAssignmentKeepsTransient() throws {
-        let files = try sources()
-        #expect(!files.isEmpty)
-        let sites = assignments(in: files)
-        #expect(sites.contains { $0.rhs.hasPrefix("[") })
+        let sites = assignments(in: try sources())
+        #expect(
+            sites.contains {
+                $0.file == "DragOverlay.swift" && $0.rhs.hasPrefix("[")
+            }
+        )
         let copy = #/^\w+\??\.collectionBehavior\s*$/#
         let offenders = sites.filter {
             if Self.allowed[$0.file] != nil { return false }
@@ -92,22 +108,43 @@ struct OverlayPanelTransientCensusTests {
         }
     }
 
+    @Test("every file building a panel sets its behaviour")
+    func everyBuildSetsBehaviour() throws {
+        let build = #/\b[A-Z]\w*\(\s*contentRect:/#
+        let builders = try sources().filter { $0.1.contains(build) }
+        #expect(builders.contains { $0.0 == "DragOverlay.swift" })
+        let unset = builders.filter {
+            !$0.1.contains(#/collectionBehavior\s*=(?!=)/#)
+                && !$0.1.contains("BarPanel.configure(")
+        }.map(\.0)
+        #expect(unset.isEmpty, "\(unset)")
+    }
+
     @Test("no panel removes .transient")
     func noRemoval() throws {
-        let files = try sources()
-        #expect(!files.isEmpty)
-        let verbs = [
-            "remove", "subtract", "subtracting",
-            "formSymmetricDifference", "symmetricDifference",
-        ]
-        let removal = try Regex(
+        let call = try Regex(
             #"collectionBehavior\s*\.\s*(?:"#
-                + verbs.joined(separator: "|")
-                + #")\s*\([^)]*\btransient\b"#
+                + Self.removers.joined(separator: "|")
+                + #")\s*(?=\()"#
         )
-        let offenders = files.filter {
-            $0.1.contains(removal)
-        }.map(\.0)
+        var calls: [(String, String)] = []
+        for (file, text) in try sources() {
+            for hit in text.matches(of: call) {
+                let rest = text[hit.range.upperBound...]
+                let args = balanced(rest, "(", ")")
+                calls.append((file, String(args.dropFirst().dropLast())))
+            }
+        }
+        #expect(
+            calls.contains {
+                $0.0 == "OverflowMarkOverlay.swift"
+                    && $0.1.contains(".canJoinAllSpaces")
+            }
+        )
+        let member = #/^\s*(?:\.\w+|\[[^\]]*\])\s*$/#
+        let offenders = calls.filter {
+            $0.1.contains("transient") || $0.1.wholeMatch(of: member) == nil
+        }
         #expect(offenders.isEmpty, "\(offenders)")
     }
 }
