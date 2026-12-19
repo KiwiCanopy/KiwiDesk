@@ -119,6 +119,8 @@ struct MonitorSetClaimSeamTests {
             // Declaration, and the Settings Save (#4072).
             "KiwiCore+PersistProfile.swift": 1,
             "SettingsModel+Profiles.swift": 1,
+            // The popover's own private function, no door.
+            "TitlePatternPopover.swift": 1,
         ],
         "saveProfile(": [
             // The one write door (#1249) and its callers: the two
