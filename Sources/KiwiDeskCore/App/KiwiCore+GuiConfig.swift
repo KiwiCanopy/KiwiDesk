@@ -157,7 +157,8 @@ extension KiwiCore {
     /// role and the settings are the draft's wholesale.
     public func applyProfileScopedState(
         from config: GuiConfig,
-        applyingModesFor scope: Set<SpaceID>? = nil
+        applyingModesFor scope: Set<SpaceID>? = nil,
+        pins: [SpaceID: String]? = nil
     ) {
         // The engine's cached durations sync via
         // `TilingEngine.settings.didSet`, so the retile below
@@ -227,7 +228,7 @@ extension KiwiCore {
         }
         spacePins = keepingPins(
             of: temporaries.subtracting(inList.union(extra)),
-            over: runtimePins(config.spacePins)
+            over: pins ?? runtimePins(config.spacePins)
         )
         // A fallback pointing outside the edited space list is
         // meaningless — drop it rather than persist a dangling

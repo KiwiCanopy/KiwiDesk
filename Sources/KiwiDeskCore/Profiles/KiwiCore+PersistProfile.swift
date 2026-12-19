@@ -1,0 +1,167 @@
+import Foundation
+
+/// The profile writes that adopt what they wrote: `save_profile`'s
+/// whole-live snapshot and the Settings Save's draft commit.
+extension KiwiCore {
+    /// Persists the live configuration under `name`: an
+    /// existing profile is updated (settings overwritten, the
+    /// live monitor set added or refreshed), a new name creates
+    /// a profile with only the live set. A Save at a screen count
+    /// the profile does not know adds it (#3644). Either way the
+    /// profile claims the live set; returns the profiles that lost
+    /// it (#1530). A user save never writes the Starter: an existing
+    /// one refuses, and a new name while the Starter is loaded
+    /// starts from `starterTemplate` (#3644 ▸ newcomers ruling 5).
+    ///
+    /// `modes` is REQUIRED so every call site chooses (the
+    /// `forceRetile` pattern, §5). Nil means capture live —
+    /// `save_profile`'s "write down what is on screen", temporary
+    /// Spaces included (#1790) — a heal seed only into a profile
+    /// the save creates (#3807); Keep is `keepLayouts`. A Settings
+    /// Save passes its draft's modes, dense over the live
+    /// spaces, because that write commits what was edited and a
+    /// standing temporary layout is not in it (#1179).
+    @discardableResult
+    public func persistProfile(
+        named name: String,
+        modes: [SpaceID: LayoutMode]?,
+        renamedSpaces: [SpaceID: SpaceID] = [:]
+    ) throws -> [String] {
+        let released = try persistProfile(
+            named: name,
+            capture: liveCapture(modes: modes, name: name),
+            renamedSpaces: renamedSpaces
+        )
+        if modes == nil { adoptedWholeLive(name) }
+        return released
+    }
+
+    /// The one writer under `persistProfile(named:modes:)` and
+    /// `commitDraft`. `applying` runs once the file is written. A
+    /// claim that failed is thrown last, so the profile that landed
+    /// is settled like any other.
+    func persistProfile(
+        named name: String,
+        capture: ProfileCapture,
+        renamedSpaces: [SpaceID: SpaceID],
+        applying: () -> Void = {}
+    ) throws -> [String] {
+        // A renumber goes with the live arrangement it numbers.
+        let carried = sessionScreenOrder
+        let stored = try? profiles.read(name: name)
+        if let stored { try refuseStarterSave(stored) }
+        let template = stored == nil ? starterTemplate(named: name) : nil
+        guard var existing = stored ?? template else {
+            let built = buildProfile(
+                name: name,
+                from: capture,
+                isStarterSetup: false
+            )
+            let claim = try landing {
+                try saveProfile(built, applying: applying)
+            }
+            // Save as New is deliberate; a Save of an existing
+            // profile never records (owner, 2026-11-27).
+            recordLastUsed(named: name, count: liveFingerprints.count)
+            settleSessionScreenOrder(carried, savedAs: built)
+            recordLookWrite(of: built)
+            refreshConfigIssues()
+            return try claim.get()
+        }
+        existing.carryPins(renamed: renamedSpaces)
+        let live = liveMonitorSet
+        let count = live.monitors.count
+        // A Save at any screen count adds the connected setup (#3644).
+        // A set ANOTHER profile owns stays with it: the live profile
+        // is on those screens through a binding or a set moved away
+        // by hand, and a save takes nothing (owner, 2026-09-23) —
+        // save a count it does not know, which it keeps as dormant
+        // with the arrangement it ran. Its pins are numbered in the
+        // order of the set it holds, or of the one it takes now
+        // (#3647).
+        let owned =
+            existing.set(matching: live.monitors) != nil
+            || !isOwnedElsewhere(live.monitors, than: name)
+        let storesSetup = owned || !existing.knows(count: count)
+        if storesSetup {
+            if owned {
+                existing.upsert(live, reordering: carried != nil)
+            } else {
+                existing.admit(count: count)
+            }
+            existing.storePins(
+                capture.pins,
+                through: carried ?? screenOrder(for: existing)
+            )
+        }
+        let fresh = buildProfile(
+            name: name,
+            from: capture,
+            isStarterSetup: false
+        )
+        existing.spaces = fresh.spaces
+        existing.fallbackSpace = fresh.fallbackSpace
+        existing.spaceModes = fresh.spaceModes
+        existing.lineups = fresh.lineups
+        existing.unpinUnlisted()
+        existing.settings = fresh.settings
+        existing.savedAt = .now
+        let claim = try landing {
+            try saveProfile(existing) {
+                // It stored Later's arrangement as the profile's own.
+                if storesSetup { endSessionArrangement(for: name) }
+                applying()
+            }
+        }
+        if template != nil {
+            recordLastUsed(named: name, count: liveFingerprints.count)
+        }
+        settleSessionScreenOrder(carried, savedAs: existing)
+        recordLookWrite(of: existing)
+        // Re-saving repairs an unreadable profile — clear its
+        // issue without waiting for a config reload (#68).
+        refreshConfigIssues()
+        return try claim.get()
+    }
+
+    /// A Settings Save of the LIVE target (#1179): writes `config`
+    /// to `name` and only then applies it, so a write that throws
+    /// leaves live, the file and the draft as they were (#4072).
+    /// `edited` scopes the modes applied; the file takes the draft's.
+    /// A thrown `ProfileClaimFailed` means the Save itself landed.
+    @discardableResult
+    public func commitDraft(
+        _ config: GuiConfig,
+        toProfile name: String,
+        applyingModesFor edited: Set<SpaceID>,
+        renamedSpaces: [SpaceID: SpaceID] = [:]
+    ) throws -> [String] {
+        let capture = draftCapture(config)
+        // Read before the write: it can give the screens an order of
+        // their own, and the draft's numbers are in this one (#3647).
+        let pins = runtimePins(config.spacePins)
+        return try persistProfile(
+            named: name,
+            capture: capture,
+            renamedSpaces: renamedSpaces
+        ) {
+            applyProfileScopedState(
+                from: config,
+                applyingModesFor: edited,
+                pins: pins
+            )
+        }
+    }
+
+    /// `write`, with a claim that failed after the profile landed
+    /// held back for the caller to throw last.
+    private func landing(
+        _ write: () throws -> [String]
+    ) throws -> Result<[String], ProfileClaimFailed> {
+        do {
+            return .success(try write())
+        } catch let failure as ProfileClaimFailed {
+            return .failure(failure)
+        }
+    }
+}

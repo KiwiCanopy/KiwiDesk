@@ -54,8 +54,8 @@ extension SettingsModel {
     /// A Settings Save is a DRAFT COMMIT, and the two lines
     /// below are what that means (#1179).
     ///
-    /// It applies only the modes the draft actually edited, and
-    /// it writes the DRAFT's modes to the file — never live's. A
+    /// It writes the DRAFT's modes to the file — never live's — and
+    /// then applies only the modes the draft actually edited. A
     /// whole-profile re-apply here is Revert semantics wearing a
     /// Save label: it destroys a standing quick-menu layout the
     /// save pill never counted, which is the bug this closes,
@@ -118,26 +118,19 @@ extension SettingsModel {
         // (#3647 ▸ lane 2).
         let priorOrder = core.sessionScreenOrder
         if let order = screenNumbering.draft {
-            // The apply below lays it out.
+            // The commit below lays it out.
             core.setSessionScreenOrder(order, retiling: false)
-        }
-        core.withUserMotion {
-            core.applyProfileScopedState(
-                from: committing,
-                applyingModesFor: edited
-            )
         }
         var saved = true
         do {
-            try core.persistProfile(
-                named: name,
-                // The draft's own list too: a Space "+" added is live
-                // but not yet declared until this write (#1790).
-                modes: config.modes(
-                    for: core.capturedSpaces.map(\.id) + config.spaces
-                ),
-                renamedSpaces: spaceRenamesToCarry
-            )
+            try core.withUserMotion {
+                _ = try core.commitDraft(
+                    committing,
+                    toProfile: name,
+                    applyingModesFor: edited,
+                    renamedSpaces: spaceRenamesToCarry
+                )
+            }
         } catch {
             profileWarning = L(
                 "profiles.save_failed",
@@ -145,11 +138,19 @@ extension SettingsModel {
                 NewerFormatText.detail(error)
             )
             core.onLog("profile save failed: \(error)")
-            // Nothing stored the renumber: the session keeps its own.
-            if screenNumbering.draft != nil {
-                core.setSessionScreenOrder(priorOrder)
+            // Only a failed claim let the profile itself land.
+            guard error is ProfileClaimFailed else {
+                // Nothing is stored or live: the draft stays unsaved
+                // (#4072), and the session keeps its own numbers.
+                if screenNumbering.draft != nil {
+                    core.setSessionScreenOrder(
+                        priorOrder,
+                        retiling: false
+                    )
+                }
+                if let starter { lookReachEdits[starter] = starterLook }
+                return false
             }
-            saved = false
         }
         if saved, let starter {
             ruleReachStored = core.ruleReachSnapshot(leavingOut: starter)

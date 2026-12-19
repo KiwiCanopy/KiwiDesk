@@ -106,19 +106,25 @@ struct MonitorSetClaimSeamTests {
             "SettingsModel+ScreenSetups.swift": 1,
         ],
         "persistProfile(": [
-            // Declaration and the `save_profile` arm.
-            "KiwiCore+Profiles.swift": 2,
-            // The Settings Save. Keep writes layouts alone and
-            // claims nothing (#1790, `keepLayouts`).
-            "SettingsModel+Profiles.swift": 1,
+            // The `save_profile` arm.
+            "KiwiCore+Profiles.swift": 1,
+            // Its declaration over the one writer's, and the draft
+            // commit's call. Keep writes layouts alone and claims
+            // nothing (#1790, `keepLayouts`).
+            "KiwiCore+PersistProfile.swift": 4,
             // New Profile… in the New Screen Setup window (#3648).
             "KiwiCore+NewScreenSetup.swift": 1,
+        ],
+        "commitDraft(": [
+            // Declaration, and the Settings Save (#4072).
+            "KiwiCore+PersistProfile.swift": 1,
+            "SettingsModel+Profiles.swift": 1,
         ],
         "saveProfile(": [
             // The one write door (#1249) and its callers: the two
             // persist arms and a built-in's materialization.
             "KiwiCore+ProfileSpaces.swift": 1,
-            "KiwiCore+Profiles.swift": 2,
+            "KiwiCore+PersistProfile.swift": 2,
             "KiwiCore+ApplyStandard.swift": 1,
         ],
         "claimLiveSet(": [
@@ -220,10 +226,15 @@ struct MonitorSetClaimSeamTests {
             try String(contentsOf: file, encoding: .utf8)
         )
         let open = try #require(
-            source.range(of: "func saveProfile(_ profile: Profile)")
+            source.range(of: "func saveProfile(")
         )
-        let body = source[open.upperBound...]
-            .prefix(while: { $0 != "}" })
+        let close = try #require(
+            source.range(
+                of: "\n    }\n",
+                range: open.upperBound..<source.endIndex
+            )
+        )
+        let body = source[open.upperBound..<close.lowerBound]
         #expect(!body.isEmpty)
         #expect(body.contains("claimLiveSet(heldBy: profile)"))
     }
@@ -258,7 +269,7 @@ struct MonitorSetClaimSeamTests {
             // A Save, one of the three doors that admit a count
             // (#3644): its setup, or the count alone on screens
             // another profile holds.
-            profiles + "KiwiCore+Profiles.swift": 2,
+            profiles + "KiwiCore+PersistProfile.swift": 2,
             // A count's default, behind `knows(count:)`.
             profiles + "KiwiCore+DefaultSetup.swift": 1,
             // The load's and pick's hand-over, its callers behind

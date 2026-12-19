@@ -2547,9 +2547,14 @@ to are not the same verb. Keep them apart, in both directions:
   through `saveRuleReach`, below.
 - **A Settings Save against the LIVE target = a draft commit.**
   "Save what I edited." It applies and persists the modes of the
-  spaces the draft actually edited and nothing else —
-  `applyProfileScopedState(from:applyingModesFor:)` scoped, and
-  `persistProfile(named:modes:)` writing the draft's modes.
+  spaces the draft actually edited and nothing else, through the
+  one `KiwiCore.commitDraft`. Keep its order: build the profile
+  from the draft (`draftCapture`), write the file, and only then
+  apply the draft live. A write that throws then has changed nothing,
+  and the draft stays unsaved (#4072, `FailedSaveKeepsDraftTests`);
+  never apply first and undo, since the apply has no inverse. What a
+  Save's apply makes live and what the draft's capture says it will
+  must stay equal (`DraftCaptureTests`).
 
 **The stored-profile Save is the third verb, and it is NOT a
 draft commit.** Editing a stored profile seeds the draft from

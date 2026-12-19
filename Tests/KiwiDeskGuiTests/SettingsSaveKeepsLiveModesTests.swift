@@ -89,17 +89,16 @@ struct SettingsSaveKeepsLiveModesTests {
         #expect(try savedMode(core, Self.kept) == .bsp)
     }
 
-    /// The edited set is what the reload may still reset: where
-    /// the profile write fails, an edited Space shows the file's
-    /// mode again, while the temp beside it stays.
-    @Test("A failed profile write leaves the edited Space to the file")
-    func failedWriteLeavesTheEditToTheFile() throws {
+    /// A profile write that fails applies nothing (#4072): the edit
+    /// stays in the draft, and the temp beside it stays live.
+    @Test("A failed profile write leaves every live mode alone")
+    func failedWriteLeavesLiveAlone() throws {
         let (model, core) = try makeSeeded()
         core.onLog = { _ in }
 
         core.state.workspaces.setMode(Self.kept, .monocle)
         model.config.spaceModes[Self.edited] = .stack
-        // A failed write drops the rule half; this global stays.
+        // A global edit too, so a Save that went on would reload.
         model.config.scrollGesture.stepLength += 0.25
         #expect(model.globalsChanged)
         let folder = core.profiles.directory.path
@@ -123,5 +122,6 @@ struct SettingsSaveKeepsLiveModesTests {
         #expect(
             core.state.workspaces[Self.kept]?.mode == .monocle
         )
+        #expect(model.config.spaceModes[Self.edited] == .stack)
     }
 }
