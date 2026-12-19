@@ -114,7 +114,7 @@ const src = {
   sipApple:
     "https://support.apple.com/guide/security/" +
     "system-integrity-protection-secb7ea06b49/web",
-  tabsLimit: "/docs/accepted-limitations/",
+  limitations: "/docs/accepted-limitations/",
   luaRef: "/docs/lua-reference/",
 };
 
@@ -361,7 +361,7 @@ const jsonLd = [
         <Fragment set:html={t("compare_anchor_tabs_body")
           .replace("{ghostty}", `<a href="${src.ghosttyTabs}" target="_blank" rel="noopener">`)
           .replace("{/ghostty}", `<span aria-hidden="true"> ↗</span></a>`)
-          .replace("{limits}", `<a href="${src.tabsLimit}">`)
+          .replace("{limits}", `<a href="${src.limitations}">`)
           .replace("{/limits}", "</a>")} />
       </p>
     </div>
@@ -377,6 +377,8 @@ const jsonLd = [
         <Fragment set:html={t("compare_anchor_desktops_body")
           .replace("{sip}", `<a href="${src.sipDecision}">`)
           .replace("{/sip}", "</a>")
+          .replace("{limits}", `<a href="${src.limitations}">`)
+          .replace("{/limits}", "</a>")
           .replace("{aero}", `<a href="${src.aerospaceWorkspaces}" target="_blank" rel="noopener">`)
           .replace("{/aero}", `<span aria-hidden="true"> ↗</span></a>`)} />
       </p>
