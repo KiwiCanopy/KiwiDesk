@@ -4,7 +4,8 @@ import Foundation
 /// by name through `AppleShortcuts`. A name the last list lacks is
 /// checked against a fresh read before it is refused, so a shortcut
 /// made or renamed since is never refused; a list that cannot be
-/// read refuses nothing, and `shortcuts run` answers for itself.
+/// read refuses nothing, and `shortcuts run` answers for itself,
+/// save where it cannot start (#4074).
 extension KiwiCore {
     func runShortcut(_ args: [JSONValue]) -> CommandResponse {
         guard let name = args.first?.stringValue, !name.isEmpty else {

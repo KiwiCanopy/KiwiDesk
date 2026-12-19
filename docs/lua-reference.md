@@ -8556,6 +8556,11 @@ a run, and the key starts the shortcut again.
   KiwiDesk's binding wins and the shortcut does not run (measured
   on macOS 27.2.1, #3526).
 
+:::unreleased
+A shortcut that could not be started is refused, with the reason
+in the message.
+:::
+
 **Example:**
 
 ```lua
