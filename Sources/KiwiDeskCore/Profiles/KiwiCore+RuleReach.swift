@@ -218,11 +218,21 @@ extension KiwiCore {
         guard isGuiManaged, let sidecar = guiConfigStore.load() else {
             return nil
         }
-        let broken = profiles.brokenProfiles().map(\.name)
-        let carried = (previous?.sources ?? []).filter {
-            broken.contains($0.name)
+        // One scan: a file repaired between two would be in the tables
+        // as read and as carried.
+        var readable: [Profile] = []
+        var broken: [String] = []
+        for (name, result) in profiles.scan() {
+            switch result {
+            case .success(let profile): readable.append(profile)
+            case .failure: broken.append(name)
+            }
         }
-        let stored = (profiles.allProfiles() + carried).filter {
+        let carried = (previous?.sources ?? []).filter { profile in
+            broken.contains(profile.name)
+                && !readable.contains { $0.name == profile.name }
+        }
+        let stored = (readable + carried).filter {
             $0.name != leavingOut
         }.map { profile in
             live.flatMap { $0.name == profile.name ? $0 : nil } ?? profile

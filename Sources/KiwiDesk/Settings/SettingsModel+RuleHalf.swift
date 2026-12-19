@@ -33,10 +33,14 @@ extension SettingsModel {
 
     /// Re-reads the stored tables under a draft that stays. A fresh
     /// page or a landed Save takes `ruleReachSnapshot()` instead.
-    func rereadRuleReach(leavingOut: String? = nil) {
+    /// `held` is the draft's table where a reload already replaced it.
+    func rereadRuleReach(
+        leavingOut: String? = nil,
+        over held: RuleReachSnapshot? = nil
+    ) {
         ruleReachStored = core.ruleReachSnapshot(
             leavingOut: leavingOut,
-            carrying: ruleReachStored
+            carrying: held ?? ruleReachStored
         )
     }
 

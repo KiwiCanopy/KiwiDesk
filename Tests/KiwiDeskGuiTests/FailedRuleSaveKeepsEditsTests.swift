@@ -156,10 +156,13 @@ struct FailedRuleSaveKeepsEditsTests {
         }
     }
 
-    /// An AI app's keep re-reads the tables under the kept edits while
-    /// "Home" does not decode.
-    @Test("an outside rule write keeps the refused profile in reach")
-    func outsideWriteKeepsTheReach() throws {
+    /// An AI app's keep and a synced change each re-read the tables
+    /// under the kept edits while "Home" does not decode.
+    @Test(
+        "an outside write keeps the refused profile in reach",
+        arguments: [false, true]
+    )
+    func outsideWriteKeepsTheReach(synced: Bool) throws {
         let own = AppRuleOverride(rules: ["chat": SpaceID("1")])
         let model = try makeModel(own: own)
         model.config.appRules["chat"] = SpaceID("2")
@@ -167,7 +170,11 @@ struct FailedRuleSaveKeepsEditsTests {
         model.updateActiveProfile()
         #expect(model.isDirty)
 
-        model.adoptRuleKeep()
+        if synced {
+            model.adoptSyncedChange(SyncedChange(paths: [], mac: nil))
+        } else {
+            model.adoptRuleKeep()
+        }
 
         #expect(model.config.appRules["chat"] == SpaceID("2"))
         try old.write(to: model.core.profiles.fileURL(name: "Home"))
