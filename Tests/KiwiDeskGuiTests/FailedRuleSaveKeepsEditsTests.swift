@@ -12,15 +12,17 @@ import Testing
 struct FailedRuleSaveKeepsEditsTests {
     private static let ignored = ["com.example.ignored"]
 
-    /// `Work` is loaded; `Home` takes rules through the checklist.
-    private func makeModel() throws -> SettingsModel {
+    /// `Work` is loaded; `other` takes rules through the checklist.
+    private func makeModel(
+        _ other: String = "Home"
+    ) throws -> SettingsModel {
         let core = makeTestCore()
         core.onLog = { _ in }
         var config = GuiConfig()
         config.spaces = [SpaceID("1"), SpaceID("2")]
         config.appRules = ["mail": SpaceID("1")]
         try core.guiConfigStore.save(config)
-        for name in ["Home", "Work"] {
+        for name in [other, "Work"] {
             try core.profiles.save(
                 Profile(
                     name: name,
@@ -37,9 +39,12 @@ struct FailedRuleSaveKeepsEditsTests {
         return model
     }
 
-    /// A newer build's file over `Home`, which no write replaces.
-    private func stampNewer(_ model: SettingsModel) throws -> Data {
-        let url = try model.core.profiles.fileURL(name: "Home")
+    /// A newer build's file over `other`, which no write replaces.
+    private func stampNewer(
+        _ model: SettingsModel,
+        _ other: String = "Home"
+    ) throws -> Data {
+        let url = try model.core.profiles.fileURL(name: other)
         let old = try Data(contentsOf: url)
         var json = try #require(
             try JSONSerialization.jsonObject(with: old)
@@ -71,21 +76,26 @@ struct FailedRuleSaveKeepsEditsTests {
         #expect(model.cleanConfig.ignoreRules == Self.ignored)
     }
 
-    @Test("the live Save, and the retry once the file takes a write")
-    func liveSaveKeepsTheEdits() throws {
-        let model = try makeModel()
+    /// Files are written in name order, so `Zoo` refuses only after
+    /// the loaded profile's own file landed.
+    @Test(
+        "the live Save, and the retry once the file takes a write",
+        arguments: ["Home", "Zoo"]
+    )
+    func liveSaveKeepsTheEdits(other: String) throws {
+        let model = try makeModel(other)
         edit(model)
-        let old = try stampNewer(model)
+        let old = try stampNewer(model, other)
 
         model.updateActiveProfile()
         expectKept(model)
 
-        try old.write(to: model.core.profiles.fileURL(name: "Home"))
+        try old.write(to: model.core.profiles.fileURL(name: other))
         model.updateActiveProfile()
 
         #expect(!model.isDirty)
         #expect(model.config.appRules["mail"] == SpaceID("2"))
-        for name in ["Home", "Work"] {
+        for name in [other, "Work"] {
             #expect(
                 try model.core.profiles.read(name: name).appRules
                     == AppRuleOverride(rules: ["mail": SpaceID("2")])
@@ -104,8 +114,8 @@ struct FailedRuleSaveKeepsEditsTests {
         expectKept(model)
     }
 
-    /// The step length is no rule: the globals write stored it, so
-    /// the rules put back leave it alone.
+    /// The step length is no rule: dropping the rule half before the
+    /// globals write leaves it in.
     @Test("the swipe's step length is saved beside the kept rules")
     func stepLengthLands() throws {
         let model = try makeModel()

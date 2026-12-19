@@ -45,7 +45,7 @@ struct ShortcutBaseDraftTests {
     @Test("dropping the rule half drops the base with the rows")
     func dropRuleHalfDropsTheBase() throws {
         let model = try movedModel()
-        model.dropRuleHalf()
+        _ = model.dropRuleHalf()
         #expect(model.config.shortcutBase == .standard)
         #expect(desktopCombos(model).count == 2)
         #expect(desktopCombos(model).allSatisfy { !$0.hasPrefix("hyper") })

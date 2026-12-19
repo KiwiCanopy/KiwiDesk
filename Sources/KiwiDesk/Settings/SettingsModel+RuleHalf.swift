@@ -31,7 +31,8 @@ extension SettingsModel {
         recomputeDirty()
     }
 
-    /// The draft's rule half as a failed write left it (#4071).
+    /// The draft's rule half as a failed write left it (#4071). Only
+    /// the fields `copyRuleHalf` names are read from `config`.
     struct RuleHalf {
         let config: GuiConfig
         let reachEdits: RuleReachEdits
@@ -41,7 +42,6 @@ extension SettingsModel {
     /// failed or refused rule write carries the stored rules. The
     /// Save hands the answer to `restoreRuleHalf` once it is done,
     /// or the edits are lost (#4071).
-    @discardableResult
     func dropRuleHalf() -> RuleHalf {
         let held = RuleHalf(config: config, reachEdits: reachEdits)
         Self.copyRuleHalf(from: cleanConfig, into: &config)

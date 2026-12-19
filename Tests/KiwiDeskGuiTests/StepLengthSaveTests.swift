@@ -54,7 +54,7 @@ struct StepLengthSaveTests {
         let model = try makeModel()
         model.config.scrollGesture.stepLength = 9.5
         model.config.scrollGesture.longSwipes = false
-        model.dropRuleHalf()
+        _ = model.dropRuleHalf()
         #expect(model.config.scrollGesture.stepLength == 9.5)
         #expect(model.config.scrollGesture.longSwipes == true)
     }

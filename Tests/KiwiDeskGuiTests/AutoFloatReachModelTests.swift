@@ -76,7 +76,7 @@ struct AutoFloatReachModelTests {
         let model = try makeModel()
         model.config.tileRules = []
         model.config.floatAutomatically = true
-        model.dropRuleHalf()
+        _ = model.dropRuleHalf()
         #expect(model.config.tileRules == [steam])
         #expect(!model.config.floatAutomatically)
         model.config.floatAutomatically = true

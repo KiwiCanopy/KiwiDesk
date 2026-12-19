@@ -93,7 +93,7 @@ struct LayoutCycleModelTests {
         model.addCycleMode(.grid)
         #expect(model.config.modeCycle == [.stack, .monocle, .grid])
         #expect(model.isDirty)
-        model.dropRuleHalf()
+        _ = model.dropRuleHalf()
         #expect(model.config.modeCycle == [.stack, .monocle])
     }
 
