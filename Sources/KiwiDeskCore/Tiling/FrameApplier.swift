@@ -166,8 +166,14 @@ final class FrameApplier {
         return sizeLead(id, run: run)
     }
 
-    /// Dispatches frame to target app queue (position-only unless `setSize`).
-    func apply(_ id: WindowID, _ frame: CGRect, setSize: Bool) {
+    /// Dispatches frame to target app queue (position-only unless
+    /// `setSize`; size-only where `sizeOnly`, its origin unmoved).
+    func apply(
+        _ id: WindowID,
+        _ frame: CGRect,
+        setSize: Bool,
+        sizeOnly: Bool = false
+    ) {
         // Ahead of the element guard and the coalescing return: the
         // echo must never precede the stamp (#1254).
         recent.record(id, now: clock())
@@ -191,7 +197,8 @@ final class FrameApplier {
                 frame: frame,
                 setSize: setSize,
                 band: band,
-                lead: lead
+                lead: lead,
+                sizeOnly: sizeOnly && setSize && band == nil
             )
         )
         guard !alreadyScheduled else {
@@ -208,6 +215,8 @@ final class FrameApplier {
             guard let entry = store.take(id) else { return }
             if let lead = entry.lead {
                 lead.write(entry, writer)
+            } else if entry.sizeOnly {
+                writer.setSize(entry.frame.size, entry.element)
             } else if entry.setSize {
                 EdgeBandWrite.write(
                     entry.frame,

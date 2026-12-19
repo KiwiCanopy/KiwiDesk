@@ -11,6 +11,11 @@ public final class AnimationEngine {
     public var apply: @MainActor (WindowID, CGRect, Bool) -> Void =
         { _, _, _ in }
 
+    /// Applies a mid-flight frame whose origin is the one issued
+    /// last for the window, so only its size is written; nil
+    /// sends it through `apply` as a sized frame.
+    public var applySizeOnly: (@MainActor (WindowID, CGRect) -> Void)?
+
     /// Fired when an animation starts/stops (for `AXEnhancedUserInterface`).
     public var onAnimationStart: @MainActor (WindowID) -> Void =
         { _ in }

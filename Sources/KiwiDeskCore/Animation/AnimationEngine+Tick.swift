@@ -66,9 +66,16 @@ extension AnimationEngine {
                         $0.width.rounded() != frame.width
                             || $0.height.rounded() != frame.height
                     } ?? true
-                if setSize || ticks.lastApplied[id] != frame {
+                let last = ticks.lastApplied[id]
+                if setSize || last != frame {
                     ticks.lastApplied[id] = frame
-                    apply(id, frame, setSize)
+                    if setSize, last?.origin == frame.origin,
+                        let sizeOnly = applySizeOnly
+                    {
+                        sizeOnly(id, frame)
+                    } else {
+                        apply(id, frame, setSize)
+                    }
                 }
                 perWindow[id] = animation
             }

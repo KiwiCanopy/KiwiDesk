@@ -328,6 +328,10 @@ public final class TilingEngine {
             applier.apply(id, frame, setSize: setSize)
             self?.onFrameApplied(id, frame)
         }
+        animation.applySizeOnly = { [weak self, applier] id, frame in
+            applier.apply(id, frame, setSize: true, sizeOnly: true)
+            self?.onFrameApplied(id, frame)
+        }
         applier.resendStandsDown = { [weak self] id in
             self?.dragExemptWindow == id
         }
