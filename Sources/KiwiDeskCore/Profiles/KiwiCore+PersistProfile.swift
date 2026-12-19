@@ -18,22 +18,23 @@ extension KiwiCore {
     /// `save_profile`'s "write down what is on screen", temporary
     /// Spaces included (#1790) — a heal seed only into a profile
     /// the save creates (#3807); Keep is `keepLayouts`. A Settings
-    /// Save passes its draft's modes, dense over the live
-    /// spaces, because that write commits what was edited and a
-    /// standing temporary layout is not in it (#1179).
+    /// Save is never this door but `commitDraft` (#4072).
     @discardableResult
     public func persistProfile(
         named name: String,
-        modes: [SpaceID: LayoutMode]?,
-        renamedSpaces: [SpaceID: SpaceID] = [:]
+        modes: [SpaceID: LayoutMode]?
     ) throws -> [String] {
-        let released = try persistProfile(
-            named: name,
-            capture: liveCapture(modes: modes, name: name),
-            renamedSpaces: renamedSpaces
-        )
+        let claim = try landing {
+            try persistProfile(
+                named: name,
+                capture: liveCapture(modes: modes, name: name),
+                renamedSpaces: [:]
+            )
+        }
+        // Owed by the write, so a failed claim skips it no more than
+        // a Save does.
         if modes == nil { adoptedWholeLive(name) }
-        return released
+        return try claim.get()
     }
 
     /// The one writer under `persistProfile(named:modes:)` and
@@ -128,14 +129,36 @@ extension KiwiCore {
     /// to `name` and only then applies it, so a write that throws
     /// leaves live, the file and the draft as they were (#4072).
     /// `edited` scopes the modes applied; the file takes the draft's.
-    /// A thrown `ProfileClaimFailed` means the Save itself landed.
+    /// `screenOrder` is the draft's renumber of the connected screens
+    /// (#3647 ▸ lane 2). A thrown `ProfileClaimFailed` means the Save
+    /// itself landed.
     @discardableResult
     public func commitDraft(
         _ config: GuiConfig,
         toProfile name: String,
         applyingModesFor edited: Set<SpaceID>,
+        screenOrder: ScreenOrder? = nil,
         renamedSpaces: [SpaceID: SpaceID] = [:]
     ) throws -> [String] {
+        // The draft's pins are numbered in its own order, so the
+        // order stands for the write. The screens' splits follow it
+        // only in the apply: rebuilding them moves Spaces.
+        let prior = profiles.sessionScreenOrder
+        if let screenOrder {
+            profiles.setSessionScreenOrder(
+                screenOrder,
+                for: profiles.currentName
+            )
+        }
+        var landed = false
+        defer {
+            if !landed, screenOrder != nil {
+                profiles.setSessionScreenOrder(
+                    prior?.order,
+                    for: prior?.profile
+                )
+            }
+        }
         let capture = draftCapture(config)
         // Read before the write: it can give the screens an order of
         // their own, and the draft's numbers are in this one (#3647).
@@ -145,6 +168,8 @@ extension KiwiCore {
             capture: capture,
             renamedSpaces: renamedSpaces
         ) {
+            landed = true
+            if screenOrder != nil { syncAreaSplits() }
             applyProfileScopedState(
                 from: config,
                 applyingModesFor: edited,

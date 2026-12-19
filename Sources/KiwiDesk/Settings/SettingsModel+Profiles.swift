@@ -75,12 +75,15 @@ extension SettingsModel {
             profileWarning = moved
             return false
         }
+        // Laid into the draft only once the Save landed.
+        var committing = config
         core.mergeLiveSpaces(
-            into: &config,
+            into: &committing,
             seededWith: seedSpaces
         )
+        let merged = committing
         let edited = SettingsDraftDiff.between(
-            config: config,
+            config: merged,
             cleanConfig: cleanConfig,
             luaSource: luaSource,
             cleanLuaSource: cleanLuaSource
@@ -105,7 +108,6 @@ extension SettingsModel {
         }
         // Only the draft's settings edits, over live as it is now
         // (#2262).
-        var committing = config
         committing.settings = config.settings.rebased(
             from: cleanConfig.settings,
             onto: core.tiler.settings
@@ -114,13 +116,6 @@ extension SettingsModel {
         committing.settings.tiling = keepingLiveTilingToggle(
             committing.settings.tiling
         )
-        // A renumber stands before the draft's pins are projected
-        // (#3647 ▸ lane 2).
-        let priorOrder = core.sessionScreenOrder
-        if let order = screenNumbering.draft {
-            // The commit below lays it out.
-            core.setSessionScreenOrder(order, retiling: false)
-        }
         var saved = true
         do {
             try core.withUserMotion {
@@ -128,6 +123,7 @@ extension SettingsModel {
                     committing,
                     toProfile: name,
                     applyingModesFor: edited,
+                    screenOrder: screenNumbering.draft,
                     renamedSpaces: spaceRenamesToCarry
                 )
             }
@@ -140,18 +136,13 @@ extension SettingsModel {
             core.onLog("profile save failed: \(error)")
             // Only a failed claim let the profile itself land.
             guard error is ProfileClaimFailed else {
-                // Nothing is stored or live: the draft stays unsaved
-                // (#4072), and the session keeps its own numbers.
-                if screenNumbering.draft != nil {
-                    core.setSessionScreenOrder(
-                        priorOrder,
-                        retiling: false
-                    )
-                }
+                // The draft is neither stored nor live, so it stays
+                // unsaved (#4072).
                 if let starter { lookReachEdits[starter] = starterLook }
                 return false
             }
         }
+        config = merged
         if saved, let starter {
             ruleReachStored = core.ruleReachSnapshot(leavingOut: starter)
             reachPage = name

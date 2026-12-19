@@ -25,7 +25,7 @@ public struct ProfileClaimFailed: Error, CustomStringConvertible {
 
 extension KiwiCore {
     /// The live state as a write of `name` records it. `modes` as in
-    /// `persistProfile(named:modes:renamedSpaces:)`.
+    /// `persistProfile(named:modes:)`.
     func liveCapture(
         modes overrides: [SpaceID: LayoutMode]?,
         name: String
@@ -65,7 +65,9 @@ extension KiwiCore {
             settings: config.settings,
             spaces: spaces,
             modes: config.modes(for: spaces),
-            fallbackSpace: config.fallbackSpace,
+            fallbackSpace: config.fallbackSpace.flatMap {
+                listed.contains($0) ? $0 : nil
+            },
             pins: runtimePins(config.spacePins)
                 .filter { spaces.contains($0.key) },
             lineups: config.lineups.isEmpty ? nil : config.lineups

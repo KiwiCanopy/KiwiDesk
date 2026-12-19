@@ -67,6 +67,14 @@ struct FailedSaveKeepsDraftTests {
         )
     }
 
+    /// Whether `Other`'s file refuses a write.
+    private func lock(_ core: KiwiCore, _ locked: Bool) throws {
+        try FileManager.default.setAttributes(
+            [.immutable: locked],
+            ofItemAtPath: core.profiles.fileURL(name: "Other").path
+        )
+    }
+
     @Test("nothing is stored or applied, and the next Save lands it all")
     func failedWriteKeepsTheDraft() throws {
         let (model, core) = try makeSeeded()
@@ -113,15 +121,8 @@ struct FailedSaveKeepsDraftTests {
         let (model, core) = try makeSeeded(beside: ["Other"])
         core.onLog = { _ in }
         let gap = edit(model)
-        let other = try core.profiles.fileURL(name: "Other").path
-        let files = FileManager.default
-        try files.setAttributes([.immutable: true], ofItemAtPath: other)
-        defer {
-            try? files.setAttributes(
-                [.immutable: false],
-                ofItemAtPath: other
-            )
-        }
+        try lock(core, true)
+        defer { try? lock(core, false) }
 
         model.updateActiveProfile()
 
@@ -133,5 +134,21 @@ struct FailedSaveKeepsDraftTests {
         #expect(core.profiles.currentName == "Desk")
         let stored = try core.profiles.read(name: "Desk")
         #expect(stored.settings.gapsGlobal.outer.top == gap)
+    }
+
+    /// The debt to an open draft hangs off the write, which landed.
+    @Test("save_profile tells the draft though its claim fails")
+    func failedClaimTellsTheDraft() throws {
+        let (_, core) = try makeSeeded(beside: ["Other"])
+        core.onLog = { _ in }
+        var heard: [String] = []
+        core.profiles.onCapturedLive = { name, _ in heard.append(name) }
+        try lock(core, true)
+        defer { try? lock(core, false) }
+
+        let answer = core.execute("save_profile", args: [.string("Desk")])
+
+        #expect(!answer.isSuccess)
+        #expect(heard == ["Desk"])
     }
 }

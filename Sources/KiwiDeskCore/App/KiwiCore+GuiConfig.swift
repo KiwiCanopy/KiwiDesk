@@ -143,8 +143,10 @@ extension KiwiCore {
 
     /// Applies the model's profile-scoped state to the running
     /// core (settings, modes, pins) and re-resolves
-    /// placement — the in-memory half of a profile save; the
-    /// caller persists via `persistProfile(named:)`.
+    /// placement — the in-memory half of a Settings Save, which
+    /// `commitDraft` runs once the file is written. `pins` are the
+    /// draft's pins already projected onto the screens; nil projects
+    /// them in the order live now.
     ///
     /// `applyingModesFor` narrows which spaces have their MODE
     /// re-asserted; nil means every space, which is what a

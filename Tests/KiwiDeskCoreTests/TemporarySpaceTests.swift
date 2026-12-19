@@ -81,14 +81,12 @@ struct TemporarySpaceTests {
         let core = try docked()
         var config = core.guiConfigSeed()
         config.spaces.append(SpaceID(8))
-        core.applyProfileScopedState(from: config)
-        #expect(core.isTemporary(SpaceID(8)), "live, not yet declared")
-        try core.persistProfile(
-            named: "desk",
-            modes: config.modes(
-                for: core.capturedSpaces.map(\.id) + config.spaces
-            )
+        try core.commitDraft(
+            config,
+            toProfile: "desk",
+            applyingModesFor: []
         )
+        #expect(core.state.workspaces[SpaceID(8)] != nil)
         let stored = try core.profiles.read(name: "desk")
         #expect(stored.spaces.contains(SpaceID(8)))
         #expect(!core.isTemporary(SpaceID(8)))
