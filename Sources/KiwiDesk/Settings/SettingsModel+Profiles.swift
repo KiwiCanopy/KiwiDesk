@@ -158,9 +158,12 @@ extension SettingsModel {
         guard saved, saveRuleReach() != .failed else {
             let globals = heldGlobals
             let rules = heldRuleHalf
+            // A reload drops a look switch that did not land either.
+            let look = lookReachEdits
             reload()
             restoreGlobals(globals)
             restoreRuleHalf(rules)
+            lookReachEdits = look
             return false
         }
         persistGlobalsIfNeeded(editing: edited)
