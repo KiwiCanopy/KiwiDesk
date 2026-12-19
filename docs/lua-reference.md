@@ -6290,9 +6290,10 @@ written.
 Hold **⌃⌥** (the default; **Shortcuts ▸ Mouse & Trackpad** or
 [`gesture.bind`](#gesturebind) changes it) and scroll — a
 two-finger swipe on a trackpad or the mouse wheel, along either
-axis — and focus moves one window on the Space shown on the screen under the pointer,
-menu bar and Dock included. That Space becomes the active one. The
-pointer does not move, even with `mouse.follows_focus` on.
+axis — and focus moves one window on the Space shown on the
+screen under the pointer, menu bar and Dock included. That Space
+becomes the active one. The pointer does not move, even with
+`mouse.follows_focus` on.
 
 - **Scrolling:** focus moves along the row through the same step
   as [`focus`](#focus) in the row's direction, with the ordinary
@@ -6349,8 +6350,9 @@ after 24 pt of scroll and every 6 pt after it counts as 1 mm.
 
 Hold **⌃⌥⌘** (the default; **Shortcuts ▸ Mouse & Trackpad** or
 [`gesture.bind`](#gesturebind) changes it) and scroll to switch to
-the next or previous Space on the screen under the pointer, in that screen's Space order — the Space Bar's, empty
-Spaces included. A swipe steps one Space, and so does a notch of a
+the next or previous Space on the screen under the pointer, in
+that screen's Space order — the Space Bar's, empty Spaces
+included. A swipe steps one Space, and so does a notch of a
 mouse wheel; a fast roll or a free-spinning wheel steps one for the
 whole burst, and each notch counts again once the wheel pauses
 between notches. The pointer does not move.
@@ -6550,9 +6552,10 @@ A third argument names the layer, as for
 
 `scroll_gesture.set_pan` is retired and fails, naming
 [`gesture.bind`](#gesturebind). It set the keys held with a scroll
-to move focus window by window (default `"control+option"`). The
-pan under a set of keys is the `swipe2` binding's `focus` and the
-`wheel` and `wheel_x` bindings' `walk`, turned off with
+to move focus window by window (default `"control+option"`); a
+stored chord is carried into the bindings below. The pan under a
+set of keys is the `swipe2` binding's `focus` and the `wheel` and
+`wheel_x` bindings' `walk`, turned off with
 [`gesture.unbind`](#gestureunbind):
 
 ```lua
@@ -6566,9 +6569,10 @@ gesture.bind("wheel_x", "option+command", "walk")
 `scroll_gesture.set_space_step` is retired and fails, naming
 [`gesture.bind`](#gesturebind). It set the keys held with a scroll
 to step between the Spaces of the screen under the pointer (default
-`"control+option+command"`). The Space step under a set of keys is
-the `space` family on the `swipe2`, `wheel` and `wheel_x` bindings
-of those keys:
+`"control+option+command"`); a stored chord is carried into the
+bindings below. The Space step under a set of keys is the `space`
+family on the `swipe2`, `wheel` and `wheel_x` bindings of those
+keys, turned off with [`gesture.unbind`](#gestureunbind):
 
 ```lua
 gesture.bind("swipe2", "control+command", "space")
