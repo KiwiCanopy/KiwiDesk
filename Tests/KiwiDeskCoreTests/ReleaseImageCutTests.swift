@@ -35,20 +35,31 @@ struct ReleaseImageCutTests {
 
     /// `changelog-sync` owns where release images live; the cut
     /// checks the same folder or it refuses, or passes, on a stale
-    /// path.
+    /// path. Each script's folder is read from its own line, so the
+    /// path is spelled in neither this file nor a second copy.
     @Test("the cut checks changelog-sync's image folder")
     func pathMatchesTheSync() throws {
         let release = try Self.read("release.sh")
         let sync = try Self.read("changelog-sync")
-        #expect(
-            sync.contains(
-                "IMAGES_DIR = ROOT / \"site\" / \"public\" / \"releases\""
-            )
+        let syncLine = try #require(
+            sync.split(separator: "\n").first {
+                $0.hasPrefix("IMAGES_DIR = ROOT / ")
+            }
         )
-        #expect(
-            release.contains(
-                "IMAGE=\"site/public/releases/$VERSION.png\""
-            )
+        let syncDir = syncLine.split(separator: "\"")
+            .enumerated().filter { $0.offset % 2 == 1 }
+            .map(\.element).joined(separator: "/")
+        let releaseLine = try #require(
+            release.split(separator: "\n").first {
+                $0.hasPrefix("IMAGE=\"")
+                    && $0.hasSuffix("/$VERSION.png\"")
+            }
         )
+        let releaseDir =
+            releaseLine
+            .dropFirst("IMAGE=\"".count)
+            .dropLast("/$VERSION.png\"".count)
+        #expect(syncDir.split(separator: "/").count == 3)
+        #expect(String(releaseDir) == syncDir)
     }
 }
