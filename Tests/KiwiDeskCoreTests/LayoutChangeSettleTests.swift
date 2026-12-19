@@ -133,6 +133,28 @@ struct LayoutChangeSettleTests {
         #expect(sent.changes.isEmpty)
     }
 
+    /// A restore reloads with no profile adopted, then adopts one.
+    @Test("a restore that brings the same layouts sends none")
+    func restoreSendsNone() throws {
+        let core = try makeCore()
+        var config = GuiConfig()
+        config.spaces = [Self.one, Self.two]
+        let bundle = SetupBundle(
+            writtenBy: "0.9.6",
+            config: config,
+            profiles: [try core.profiles.read(name: "first")],
+            palettes: []
+        )
+        let sent = listen(core)
+
+        _ = try core.restoreSetup(from: bundle) {
+            try FileManager.default.removeItem(at: $0)
+        }
+
+        #expect(core.state.workspaces[Self.one]?.mode == .stack)
+        #expect(sent.changes.isEmpty)
+    }
+
     @Test("a namesake of a deleted Space sends its own layout")
     func namesakeSendsItsLayout() throws {
         let core = try makeCore()
