@@ -28,6 +28,7 @@ extension FrameApplier {
         instantTargets.record(id, frame: frame, now: clock())
         scheduleLapseSweep(after: Self.echoGrace)
         recent.record(id, now: clock())  // as `apply`, #1254
+        writtenOrigins[id] = nil  // the next spring frame is whole
         issued(id, frame)
         pendingResends[id] = resend && setSize ? frame : nil
         // A newer ask: a waiting grab frame never lands after it.
