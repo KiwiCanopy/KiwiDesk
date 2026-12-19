@@ -26,7 +26,7 @@ struct LookGalleryContractTests {
 
     @Test("the look format is the gallery's")
     func format() {
-        #expect(LookDocument.currentFormat == 7, Comment(rawValue: Self.move))
+        #expect(LookDocument.currentFormat == 8, Comment(rawValue: Self.move))
     }
 
     @Test("no style path the gallery holds leaves")

@@ -25,7 +25,7 @@ const INDEX_FORMAT = 1;
 const TIMEOUT_MS = 5000;
 /** The newest look format KiwiDesk reads: `LookDocument.currentFormat`,
  * held equal by `check-site-tokens.py` ▸ `check_look_format`. */
-export const APP_LOOK_FORMAT = 7;
+export const APP_LOOK_FORMAT = 8;
 /** The largest image the build downloads, in bytes. */
 const MAX_IMAGE_BYTES = 8_000_000;
 /** The longest image edge the build accepts, in pixels. */

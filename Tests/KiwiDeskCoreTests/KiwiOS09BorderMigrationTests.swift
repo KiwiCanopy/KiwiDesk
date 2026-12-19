@@ -39,18 +39,17 @@ struct KiwiOS09BorderMigrationTests {
         )
     }
 
-    /// `settings` as a profile 6.3.0 wrote comes back.
+    /// `settings` as a profile 6.3.0 wrote leaves this step; the run
+    /// through `migrated` is `LookColorsMigrationTests`'.
     private func crossed(_ settings: TilingSettings) throws -> TilingSettings {
-        let out = try #require(
-            ConfigMigration.migrated(old(profile(settings), format: 50))
-        )
+        let data = try old(profile(settings), format: 50)
+        let out = ConfigMigration.migratingKiwiOS09Border(data) ?? data
         return try JSONDecoder().decode(Profile.self, from: out).settings
     }
 
     private func crossedGui(_ config: GuiConfig) throws -> LookBody {
-        let out = try #require(
-            ConfigMigration.migrated(old(config, format: 30))
-        )
+        let data = try old(config, format: 30)
+        let out = ConfigMigration.migratingKiwiOS09Border(data) ?? data
         return try #require(
             JSONDecoder().decode(GuiConfig.self, from: out).look
         )

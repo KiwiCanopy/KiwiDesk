@@ -3,7 +3,7 @@
     "name": "Kiwi 11",
     "palette": "Slate",
     "colors": {
-      "kiwishelf.fill_color": "#2C2C2E"
+      "kiwishelf.fill_color": "#000412"
     },
     "style": {
       "space_bar.edge": "bottom",
@@ -39,6 +39,9 @@
   {
     "name": "KiwiOS 09",
     "palette": "Clean Light",
+    "colors": {
+      "kiwishelf.fill_color": "#F2F2F7"
+    },
     "style": {
       "app_bar.edge": "top",
       "kiwishelf.background_fit": "full",
@@ -136,11 +139,14 @@
   {
     "name": "Sakura",
     "palette": "Sunset",
+    "colors": {
+      "kiwishelf.fill_color": "#2A1A2CB3"
+    },
     "style": {
       "space_bar.edge": "top",
       "app_bar.edge": "bottom",
       "kiwishelf.background_style": "boxed",
-      "kiwishelf.fill_fade": 50,
+      "kiwishelf.fill_fade": 0,
       "kiwishelf.outer_margin": 10,
       "kiwishelf.corner_roundness": 100,
       "kiwishelf.thickness": 44,
