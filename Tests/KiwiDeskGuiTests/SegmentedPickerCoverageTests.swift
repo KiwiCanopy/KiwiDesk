@@ -9,7 +9,7 @@ import Testing
 /// Its accent pill's ink is measured as "accentInk on accent" in
 /// `SettingsThemeContrastTests`, the track (`trackFill`) with the
 /// chips there (#2047).
-@Suite("Segmented picker coverage (#823)")
+@Suite("Segmented picker coverage (#823)", .tags(.census))
 @MainActor
 struct SegmentedPickerCoverageTests {
     /// A native `.pickerStyle(.segmented)` is an
@@ -34,7 +34,7 @@ struct SegmentedPickerCoverageTests {
         let allowed: [String: String] = [:]
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         // A scan that read nothing would pass having looked at
         // nothing (#635).
         #expect(files.count > 50)

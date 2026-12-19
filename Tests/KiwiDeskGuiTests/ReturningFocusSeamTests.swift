@@ -21,7 +21,7 @@ import Testing
 /// this seam fails in both directions: a second recorder would
 /// owe a focus nobody drains, and zero of any of them is the
 /// defect back.
-@Suite("The Desktop return's focus memory stays wired (#1207)")
+@Suite("The Desktop return's focus memory stays wired (#1207)", .tags(.census))
 struct ReturningFocusSeamTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath
@@ -58,6 +58,19 @@ struct ReturningFocusSeamTests {
         // Open or Focus's recency rides the same door (#1840): a
         // reverted report must never become the pull's target.
         ("state.stampFocusRecency(id)", memoryFile),
+        // A new window that arrives focused has no report (#3971).
+        (
+            "state.stampFocusRecency(focused, at: tick)",
+            "KiwiCore+ArrivalFocus.swift"
+        ),
+        (
+            "state.stampFocusRecency(followed)",
+            "KiwiCore+LaunchFollow.swift"
+        ),
+        (
+            "stampArrivalFocus(pid: window.pid, effects: effects)",
+            "KiwiCore+Events.swift"
+        ),
         // The precedence: a standing follow (#1007) is read once,
         // where the return decides whether to owe.
         ("followFocus.owed(", memoryFile),

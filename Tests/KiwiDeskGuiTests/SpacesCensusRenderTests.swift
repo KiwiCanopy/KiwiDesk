@@ -14,7 +14,7 @@ import Testing
 /// driving anything on screen. What is guarded is that the lists
 /// and the census agree, and that the bespoke declaration stays
 /// true of the tree.
-@Suite("Spaces & Layouts render ↔ census parity")
+@Suite("Spaces & Layouts render ↔ census parity", .tags(.census))
 struct SpacesCensusRenderTests {
     /// Rows the census places in this area's container, at a tier
     /// this area draws (`.atRest` / `.showMore`). Lua-only and
@@ -82,20 +82,20 @@ struct SpacesCensusRenderTests {
                 == Set(SpacesRowOrder.byContainer.keys)
         )
         let root = SourceScan.repoRoot(from: #filePath)
-        var files = try SourceScan.swiftSources(
+        var files = try SourceScan.censusSources(
             under: root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/"
                     + "SpaceOverrides"
             )
         )
-        files += try SourceScan.swiftSources(
+        files += try SourceScan.censusSources(
             under: root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Sections"
             )
         ).filter {
             $0.lastPathComponent.hasPrefix("SpacesSection")
         }
-        files += try SourceScan.swiftSources(
+        files += try SourceScan.censusSources(
             under: root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/Lineups"
             )

@@ -68,10 +68,8 @@ any of them to keep sketchybar in sync:
 | `window_moved_to_space` | `window_id`, `app`, `from`, `to`, `bundle_id` | See caveats |
 | `layer_change` | `from`, `to` | The active keyboard layer changes (layer names, `default` included) |
 
-:::unreleased
 `look_change` (`name`, `worn`, `colors`, `style`) fires when the look
 on screen changes: [Follow KiwiDesk's look](#follow-kiwidesks-look).
-:::
 
 **Caveats:**
 
@@ -776,7 +774,6 @@ What to know:
   Chancery's only style is `Chancery`, and sketchybar falls back to
   the system font without a word on a style the family lacks.
 
-:::unreleased
 
 ## Follow KiwiDesk's look
 
@@ -820,4 +817,3 @@ If you also use the theme picker above, let this handler paint only
 the bar. Running the picker's script from it would replace the look
 you just picked.
 
-:::

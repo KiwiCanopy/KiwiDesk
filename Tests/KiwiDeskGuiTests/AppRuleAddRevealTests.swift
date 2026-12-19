@@ -12,7 +12,7 @@ import Testing
 /// comments stripped and whitespace squashed so a reflow owes
 /// nothing. Off the main actor: five file reads and one walk of
 /// `Sources/KiwiDesk`.
-@Suite("App Rules ▸ an add reveals its row (#3450)")
+@Suite("App Rules ▸ an add reveals its row (#3450)", .tags(.census))
 struct AppRuleAddRevealTests {
     private var sections: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -123,7 +123,7 @@ struct AppRuleAddRevealTests {
         var callers: [String] = []
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let text = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

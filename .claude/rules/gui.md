@@ -404,7 +404,10 @@ aimed at it must never quit KiwiDesk (owner ruling 2026-10-13,
 ⌘ chords before any menu, hands only the File and Edit chords on,
 and swallows any other chord a KiwiDesk menu holds**
 (`JumpPanelEventTests` ▸ `appMenuChordsAreSwallowed`,
-`JumpPanelEventTests` ▸ `panelChordsLeaveEditAlone`). AppKit's own
+`JumpPanelEventTests` ▸ `panelChordsLeaveEditAlone`). On KiwiHub's
+Windows and Desktops sides, claim ⌘Q, ⌘H and ⌘W through
+`JumpKey.act`, by the typed letter and never the key code (#3951,
+`JumpActKeyTests` ▸ `typedLetter`). AppKit's own
 validation greys that item for a window whose style mask lacks
 `.closable` (measured: a borderless `NSPanel` fails
 `validateUserInterfaceItem` for `performClose(_:)`), so a
@@ -2608,7 +2611,10 @@ door that opens KiwiHub or steps its strip latches what is held
 through `JumpModel.latchOpener`** (#3168): a modifier still held
 from the opener counts for nothing until it is let go, so ↩ under
 the ⌥ of ⌥⇥ jumps. The built-in ← → take the same read, so they
-step under the opener's ⌥ as ↑ ↓ do (`JumpStaleModifierTests` ▸ `arrowsUnderTheOpener`). A new
+step under the opener's ⌥ as ↑ ↓ do (`JumpStaleModifierTests` ▸ `arrowsUnderTheOpener`).
+⌘Q, ⌘H and ⌘W are the one exception: read a ⌘ still held from the
+opener as held, and any other stale modifier as let go (#3951,
+`JumpActKeyTests` ▸ `heldFromTheOpener`). A new
 opener door or a new pick reader joins
 `JumpStaleModifierTests` ▸ `wiring`.
 
@@ -2631,7 +2637,11 @@ its light. A line fits on every state in
 `JumpFooter.fittingStates`, a state the model can reach joining it
 (`JumpFooterReadingTests` ▸ `modelStatesAreFitted`), and the
 Windows line sheds by `JumpFooterSlot.Role`, never by position
-(`JumpFooterLitTests`). The argument is
+(`JumpFooterLitTests`). **Under ⌘ alone, Windows and an opened
+Desktops Space draw `JumpFooter.commandLine` instead: light a hint
+for ⌘Q, ⌘H or ⌘W where Core's `jumpActRefusal` lets it act, and
+keep the line fitting in every shipped language** (#3951,
+`JumpFooterActTests` ▸ `lighting`, `fits`). The argument is
 `docs/design-decisions.md` ▸ *The footer lights one hint*, as
 amended by #3667, and the opener latch's #3677 amendment.
 

@@ -4,7 +4,7 @@ import Testing
 /// The #1741 crossing's seams, which no behavioural suite can see:
 /// one file writes the ledger, and the capture runs before
 /// anything that may rewrite a profile file.
-@Suite("App-wide settings seams (#1741)")
+@Suite("App-wide settings seams (#1741)", .tags(.census))
 struct AppWideSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
@@ -23,7 +23,7 @@ struct AppWideSeamTests {
     @Test("one file touches the ledger")
     func ledgerHasOneHome() throws {
         var touching: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: Self.core) {
+        for file in try SourceScan.censusSources(under: Self.core) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -120,7 +120,7 @@ struct AppWideSeamTests {
         ]
         for (door, follow) in doors {
             var callers: [String] = []
-            for file in try SourceScan.swiftSources(under: Self.core) {
+            for file in try SourceScan.censusSources(under: Self.core) {
                 let source = SourceScan.stripComments(
                     try String(contentsOf: file, encoding: .utf8)
                 )

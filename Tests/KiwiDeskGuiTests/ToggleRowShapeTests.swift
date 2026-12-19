@@ -6,7 +6,7 @@ import Testing
 /// checkboxes as faint squares and truncated their labels
 /// (#2032) — and `ToggleRow`'s `disabled:` is the one grey its
 /// gated callers have.
-@Suite("Toggle rows")
+@Suite("Toggle rows", .tags(.census))
 struct ToggleRowShapeTests {
     private var root: URL { SourceScan.repoRoot(from: #filePath) }
 
@@ -47,7 +47,7 @@ struct ToggleRowShapeTests {
     /// the whole GUI tree.
     @Test("no toggle sits inside a dropdown row")
     func noToggleInADropdownRow() throws {
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: root.appendingPathComponent("Sources/KiwiDesk")
         )
         var occurrences = 0

@@ -14,7 +14,10 @@ import Testing
 /// monitor-change matching would rewrite a user's hand-edited
 /// profiles at start-up — so the doors' CALLERS are a census too,
 /// since a door called from the wrong file strips just as well.
-@Suite("A combination is claimed only at the ruled doors (#1530)")
+@Suite(
+    "A combination is claimed only at the ruled doors (#1530)",
+    .tags(.census)
+)
 struct MonitorSetClaimSeamTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -29,7 +32,7 @@ struct MonitorSetClaimSeamTests {
         let root = coreRoot
         let prefix = root.path + "/"
         var counts: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -168,7 +171,7 @@ struct MonitorSetClaimSeamTests {
     func doorCallersAreCounted() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(!files.isEmpty)
         // Keyed by name, so two same-named files must not exist:
         // one would hide the other's count.
@@ -237,7 +240,7 @@ struct MonitorSetClaimSeamTests {
         let root = coreRoot.deletingLastPathComponent()
         let prefix = root.path + "/"
         var counts: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

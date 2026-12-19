@@ -13,10 +13,7 @@ extension KiwiCore {
         let element =
             tracked
             ? eventLoop.element(for: id)
-            : eventLoop.awayElements.element(
-                of: id,
-                away: Set(state.awayWindows.keys)
-            )
+            : awayElement(of: id)
         if let element, openOrFocus.raiseFullScreen(element, id, pid) {
             // Our own raise, so its report is no bounce (#1161, #465).
             if tracked { stampSelfRaise(id, now: wallClock()) }

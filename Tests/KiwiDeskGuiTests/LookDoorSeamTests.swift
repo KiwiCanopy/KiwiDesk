@@ -8,7 +8,7 @@ import Testing
 /// stateless parse of a look file's bytes. A door call's presence
 /// is all a needle reads: one gated off or never reached stays
 /// green.
-@Suite("Look door seam")
+@Suite("Look door seam", .tags(.census))
 struct LookDoorSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let gui = root.appendingPathComponent(
@@ -21,7 +21,7 @@ struct LookDoorSeamTests {
 
     @Test("no GUI file holds the look store")
     func guiNeverHoldsTheStore() throws {
-        let files = try SourceScan.swiftSources(under: Self.gui)
+        let files = try SourceScan.censusSources(under: Self.gui)
         #expect(files.count > 100)
         for url in files {
             var source = try SourceScan.strippedSource(at: url)

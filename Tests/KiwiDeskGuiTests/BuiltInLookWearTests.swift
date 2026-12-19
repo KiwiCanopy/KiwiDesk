@@ -9,7 +9,7 @@ import Testing
 /// in the GUI paints the look over it through `LookBody.worn(over:)`
 /// or draws colours and gaps the applied built-in will not have
 /// (profiles.md, gui.md #702).
-@Suite("Built-in look wear (#1752)")
+@Suite("Built-in look wear (#1752)", .tags(.census))
 struct BuiltInLookWearTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -30,7 +30,7 @@ struct BuiltInLookWearTests {
     @Test("every GUI read of a built-in's settings is registered")
     func everyReadIsRegistered() throws {
         let gui = Self.root.appendingPathComponent("Sources/KiwiDesk")
-        let files = try SourceScan.swiftSources(under: gui)
+        let files = try SourceScan.censusSources(under: gui)
         #expect(!files.isEmpty)
         var readers: Set<String> = []
         for file in files {

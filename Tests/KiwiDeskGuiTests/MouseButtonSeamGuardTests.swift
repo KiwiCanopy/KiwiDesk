@@ -31,7 +31,7 @@ import Testing
 /// left elsewhere in the file passes; no behavioural test can
 /// close that, since the live default answers whatever the host
 /// does (guard-prover, 2026-09-06).
-@Suite("The live mouse-button read stays behind its seam")
+@Suite("The live mouse-button read stays behind its seam", .tags(.census))
 struct MouseButtonSeamGuardTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath
@@ -41,11 +41,14 @@ struct MouseButtonSeamGuardTests {
         root.appendingPathComponent("Sources/KiwiDesk"),
     ]
 
-    /// The two homes, one per tree: Core's injected seam, and
-    /// the GUI's click-born-focus reading, which `ArrivalRingTests`
-    /// separately holds every focusable Settings control to.
+    /// The homes: Core's injected seam, the GUI's click-born-focus
+    /// reading, which `ArrivalRingTests` separately holds every
+    /// focusable Settings control to, and KiwiHub's, telling a click
+    /// elsewhere from an app its ⌘Q sent away (#3951), which only a
+    /// panel on screen asks and no suite shows one.
     private static let allowed = [
         "ClickBornFocus.swift",
+        "JumpPanelController+Act.swift",
         "MouseTracker.swift",
     ]
 
@@ -180,7 +183,7 @@ struct MouseButtonSeamGuardTests {
         )
     }
 
-    @Test("the button mask is read in exactly its two homes")
+    @Test("the button mask is read in exactly its homes")
     func buttonsReadOnlyBehindTheSeam() throws {
         let sites = try Self.productionTrees.flatMap {
             try SourceScan.identifierSites(

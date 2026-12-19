@@ -24,12 +24,12 @@ import Testing
 /// that spelling holds no window.
 /// `OverlayPanelReleaseTests` proves the behaviour for the shelf
 /// and the sticky mark; this census holds the class.
-@Suite("Overlay panel deinit census (#1868)")
+@Suite("Overlay panel deinit census (#1868)", .tags(.census))
 struct OverlayPanelDeinitCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
     private func sources() throws -> [(String, String)] {
-        try SourceScan.swiftSources(
+        try SourceScan.censusSources(
             under: Self.root.appendingPathComponent(
                 "Sources/KiwiDeskCore"
             )

@@ -51,6 +51,8 @@ enum JumpKey: Equatable {
     case newWindow
     /// ⌃↩ on Desktops: the move or the drop, and follow.
     case follow
+    /// ⌘Q, ⌘H or ⌘W on the selection (#3951, `act(letter:…)`).
+    case act(JumpAct)
 
     static let up: UInt16 = 126
     static let down: UInt16 = 125

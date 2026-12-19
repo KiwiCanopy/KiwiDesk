@@ -38,7 +38,7 @@ import Testing
 /// proves the three named files still exist; nothing proves the
 /// list is complete, because a SwiftUI root is a file rather
 /// than a registry there is anything to reflect over.
-@Suite("Window roots state the accent (#1293)")
+@Suite("Window roots state the accent (#1293)", .tags(.census))
 struct WindowRootTintTests {
     /// The root view of each window this app opens, and the tint
     /// each must state. Hand-listed because there is nothing to
@@ -69,7 +69,7 @@ struct WindowRootTintTests {
     @Test("Every window root states its tint")
     func everyRootStatesTheTint() throws {
         var seen: [String: String] = [:]
-        for file in try SourceScan.swiftSources(under: Self.guiRoot)
+        for file in try SourceScan.censusSources(under: Self.guiRoot)
         where Self.roots.contains(file.lastPathComponent) {
             seen[file.lastPathComponent] =
                 try SourceScan.strippedSource(at: file)

@@ -7,7 +7,7 @@ import Testing
 /// bar render takes the gate on its stored style and nothing
 /// else, that the handler re-draws both bars, that the OS flag
 /// has one home per tree, and that every glass fixture pins it.
-@Suite("Reduce transparency seam (#1374)")
+@Suite("Reduce transparency seam (#1374)", .tags(.census))
 struct ReduceTransparencySeamTests {
     private static var root: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -30,7 +30,7 @@ struct ReduceTransparencySeamTests {
     /// copy draws the stored glass or alpha.
     @Test("each glass-hosting type renders through the gate, once")
     func rendersTakeTheGate() throws {
-        let files = try SourceScan.swiftSources(under: Self.core)
+        let files = try SourceScan.censusSources(under: Self.core)
         var sources: [URL: String] = [:]
         for file in files {
             sources[file] = try SourceScan.strippedSource(at: file)
@@ -315,7 +315,7 @@ struct ReduceTransparencySeamTests {
     func glassFixturesPinTheRead() throws {
         var fixtures = 0
         let pins = ["LiquidGlassGate.override", "LiquidGlassGate.pinning("]
-        for file in try SourceScan.swiftSources(under: Self.coreTests) {
+        for file in try SourceScan.censusSources(under: Self.coreTests) {
             let source = try SourceScan.strippedSource(at: file)
             guard
                 ["glassPlate", "boxGlasses", "GlassTint.apply(", "glassRun"]
@@ -340,7 +340,7 @@ struct ReduceTransparencySeamTests {
         under root: URL,
         spelling: String
     ) throws -> [String] {
-        try SourceScan.swiftSources(under: root)
+        try SourceScan.censusSources(under: root)
             .filter { file in
                 try SourceScan.strippedSource(at: file).contains(spelling)
             }

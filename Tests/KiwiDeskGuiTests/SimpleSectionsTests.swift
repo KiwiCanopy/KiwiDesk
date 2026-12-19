@@ -11,7 +11,7 @@ import Testing
 /// Main-actor spend: model construction and one source walk of a
 /// single directory.
 @MainActor
-@Suite("Simple sections")
+@Suite("Simple sections", .tags(.census))
 struct SimpleSectionsTests {
     private func onSimple() -> SettingsModel {
         let defaults = makeScratchDefaults().defaults
@@ -52,7 +52,7 @@ struct SimpleSectionsTests {
     func placementHasOneDoor() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(!files.isEmpty)
         let door = "SettingsModel+SpaceScreenChoice.swift"
         // Whole-map writers, outside the per-Space door by design:
@@ -319,7 +319,7 @@ struct SimpleSectionsTests {
             .appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/Simple"
             )
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(!files.isEmpty)
         let parts = [
             "PaletteTile(", "LookPlate(", "KeyRecorderField(",

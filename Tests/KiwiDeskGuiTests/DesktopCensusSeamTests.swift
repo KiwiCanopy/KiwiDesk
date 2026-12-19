@@ -8,7 +8,7 @@ import Testing
 /// removals never reads it — the on-screen census may REFUSE a
 /// removal, never cause one (#1157), and the per-Desktop one is
 /// downstream of that decision.
-@Suite("The Desktop census stays behind its seams (#1146)")
+@Suite("The Desktop census stays behind its seams (#1146)", .tags(.census))
 struct DesktopCensusSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let sources = root.appendingPathComponent("Sources")
@@ -96,11 +96,12 @@ struct DesktopCensusSeamTests {
         )
         let files = Set(readers.map(\.file.lastPathComponent))
         #expect(
-            readers.count == 8
+            readers.count == 9
                 && files == [
                     // An away window WindowServer reported
-                    // destroyed (#2660), and a census miss on a
-                    // full-screen Space (#2930).
+                    // destroyed (#2660) or KiwiHub closed (#3951),
+                    // and a census miss on a full-screen Space
+                    // (#2930).
                     "KiwiCore+AwayWindows.swift",
                     // The classifier, and the fullscreen arm's
                     // first beat (#2935).

@@ -6,7 +6,7 @@ import Testing
 /// KiwiHub hands its list and Move here the area it opened over
 /// (#2791, #3572): `JumpMoveHereScreenTests` drives the core doors and
 /// stays green on a panel that never passes the screen.
-@Suite("KiwiHub Move here target wiring (#2791)")
+@Suite("KiwiHub Move here target wiring (#2791)", .tags(.census))
 struct JumpMoveHereTargetWiringTests {
     private static func squashed(_ file: URL) throws -> String {
         try SourceScan.blankedSource(at: file)
@@ -64,7 +64,7 @@ struct JumpMoveHereTargetWiringTests {
             ) == 1
         )
         // No GUI caller reaches either door without the screen.
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: root.appendingPathComponent("Sources/KiwiDesk")
         )
         #expect(files.count > 50)

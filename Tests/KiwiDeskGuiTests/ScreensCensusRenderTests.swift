@@ -13,7 +13,7 @@ import Testing
 /// its rows are positioned by the real display arrangement and
 /// there is no reading order for a `ForEach` to walk. The order
 /// lists record membership for the placement table and search.
-@Suite("Screens render ↔ census parity")
+@Suite("Screens render ↔ census parity", .tags(.census))
 struct ScreensCensusRenderTests {
     private func display(
         _ id: UInt32,
@@ -118,12 +118,12 @@ struct ScreensCensusRenderTests {
                 == Set(ScreensRowOrder.byContainer.keys)
         )
         let root = SourceScan.repoRoot(from: #filePath)
-        let components = try SourceScan.swiftSources(
+        let components = try SourceScan.censusSources(
             under: root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/Screens"
             )
         )
-        let sections = try SourceScan.swiftSources(
+        let sections = try SourceScan.censusSources(
             under: root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Sections"
             )

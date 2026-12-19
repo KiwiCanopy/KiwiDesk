@@ -14,14 +14,14 @@ import Testing
 /// lines, through another name, through `contains`, a Dictionary
 /// keyed by the order, or a synthesized `==` of a whole `MonitorSet`
 /// or `Profile` is review's.
-@Suite("Monitor set matching has one home (#3647)")
+@Suite("Monitor set matching has one home (#3647)", .tags(.census))
 struct MonitorSetMatchSeamTests {
     @Test("no raw monitors compare outside MonitorSet")
     func noRawCompare() throws {
         let repo = SourceScan.repoRoot(from: #filePath)
         var files: [URL] = []
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
-            files += try SourceScan.swiftSources(
+            files += try SourceScan.censusSources(
                 under: repo.appendingPathComponent(tree)
             )
         }

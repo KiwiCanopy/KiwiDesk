@@ -14,7 +14,7 @@ import Testing
 /// a writable `[KeyBinding]` holder (`@Binding`, `Binding<…>`,
 /// `inout`). A write through `.layers =` or a `KeyLayer(` built with
 /// rows is outside both scans (profiles.md).
-@Suite("Layer row writer census (#1807)")
+@Suite("Layer row writer census (#1807)", .tags(.census))
 struct LayerRowWriterCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources")
@@ -258,7 +258,7 @@ struct LayerRowWriterCensusTests {
     ) throws -> [String: Int] {
         var found: [String: Int] = [:]
         for tree in ["KiwiDeskCore", "KiwiDesk"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: Self.root.appendingPathComponent(tree)
             )
             #expect(!files.isEmpty)
@@ -293,7 +293,7 @@ struct LayerRowWriterCensusTests {
     func writersAreClassified() throws {
         var found: [String: Int] = [:]
         for tree in ["KiwiDeskCore", "KiwiDesk"] {
-            let files = try SourceScan.swiftSources(
+            let files = try SourceScan.censusSources(
                 under: Self.root.appendingPathComponent(tree)
             )
             #expect(!files.isEmpty)

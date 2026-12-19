@@ -8,14 +8,14 @@ import Testing
 /// pump and the wake-up both drain through `SkyLightEventPort`.
 /// The wake-up starts at boot and stops at teardown; a dropped
 /// call leaves the AX path alone and reds nothing else.
-@Suite("SkyLight event port seam (#1877)")
+@Suite("SkyLight event port seam (#1877)", .tags(.census))
 struct SkyLightEventPortSeamTests {
     private let root = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")
 
     private func hits(_ needle: String) throws -> [String: Int] {
         var found: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = try SourceScan.strippedSource(at: file)
             let count = source.components(separatedBy: needle).count - 1
             if count > 0 { found[file.lastPathComponent] = count }

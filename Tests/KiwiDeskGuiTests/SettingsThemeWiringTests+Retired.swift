@@ -77,7 +77,7 @@ extension SettingsThemeWiringTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         let call = /SettingsTheme\s*\.\s*token\s*\(|=\s*token\s*\(/
-        let minting = try SourceScan.swiftSources(under: root).filter {
+        let minting = try SourceScan.censusSources(under: root).filter {
             try SourceScan.blankedSource(at: $0).contains(call)
         }
         let outside = minting.filter { !SettingsThemeSource.declares($0) }

@@ -11,7 +11,7 @@ import Testing
 /// head together and is not matched; the re-key's `removeValue`
 /// moves an entry rather than ending it, and so do a KiwiHub swap's
 /// take and record exchange (#2884), which hand a record on whole.
-@Suite("Departure record retire seam")
+@Suite("Departure record retire seam", .tags(.census))
 struct DepartedSlotRetireSeamTests {
     @Test("a record is dropped only inside the retire door")
     func onlyTheDoorDropsARecord() throws {
@@ -24,7 +24,7 @@ struct DepartedSlotRetireSeamTests {
                 + #"|departedSlots\.remove(Value|All)\("#
         )
         var hits: [String: Int] = [:]
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = try SourceScan.strippedSource(at: file)
             let count = pattern.numberOfMatches(
                 in: source,

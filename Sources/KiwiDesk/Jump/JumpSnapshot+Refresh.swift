@@ -1,0 +1,75 @@
+import KiwiDeskCore
+
+/// KiwiHub's list read again while it is open (#3951): what is gone
+/// leaves, what appeared joins its section, and nothing else moves,
+/// since a key pressed again acts on the order drawn (#3135). "Here"
+/// is the fresh reading's, which the fresh rows were judged against.
+extension JumpSnapshot {
+    func refreshed(by fresh: JumpSnapshot) -> JumpSnapshot {
+        // A row that meanwhile became the window you are in stays a
+        // row, or ⌘Q pressed again would find nothing to quit.
+        let now = fresh.entries + [fresh.yours].compactMap { $0 }
+        let byTarget = Dictionary(
+            now.map { ($0.target, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let mine = yours.flatMap { byTarget[$0.target] }
+        let kept = entries.compactMap { byTarget[$0.target] }
+        let known = Set((kept + [mine].compactMap { $0 }).map(\.target))
+        let joined = fresh.entries.filter { !known.contains($0.target) }
+        // `JumpSearch.matches` sorts the rows under their sections.
+        let rows = kept + joined
+        let listed = JumpApp.listed(in: [mine].compactMap { $0 } + rows)
+        let pids = Set(listed.map(\.pid))
+        let stayed = apps.filter { pids.contains($0.pid) }
+        let new = listed.filter { app in
+            !stayed.contains { $0.pid == app.pid }
+        }
+        return JumpSnapshot(
+            entries: rows,
+            here: fresh.here,
+            hereIcon: fresh.hereIcon,
+            swapsInHere: fresh.swapsInHere,
+            apps: stayed + new,
+            lastUsed: lastUsed,
+            yours: mine,
+            running: fresh.running
+        )
+    }
+}
+
+/// A list row by what it is, so a selection outlives a re-read.
+enum JumpRowID: Hashable {
+    case entry(JumpEntry.Target)
+    case app(String)
+}
+
+extension JumpList {
+    var rowIDs: [JumpRowID] {
+        results.map { .entry($0.entry.target) }
+            + appResults.map { .app($0.app.bundleID) }
+    }
+
+    var selectedID: JumpRowID? {
+        selection.flatMap { rowIDs.indices.contains($0) ? rowIDs[$0] : nil }
+    }
+
+    /// Where the selection goes as `before` becomes `after`: its own
+    /// row, else the nearest after it that stayed, else the nearest
+    /// before (#3951).
+    static func settled<ID: Hashable>(
+        _ index: Int?,
+        from before: [ID],
+        to after: [ID]
+    ) -> Int? {
+        guard !after.isEmpty else { return nil }
+        guard let index, before.indices.contains(index) else { return 0 }
+        let places = Dictionary(
+            after.enumerated().map { ($1, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let order =
+            Array(before[index...]) + before[..<index].reversed()
+        return order.lazy.compactMap { places[$0] }.first ?? 0
+    }
+}

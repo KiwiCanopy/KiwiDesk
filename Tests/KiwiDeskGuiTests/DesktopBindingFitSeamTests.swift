@@ -10,7 +10,7 @@ import Testing
 /// holds the behaviour; these clauses hold that every reader
 /// still reaches the gate, and that the count judgement has one
 /// home the GUI narrates rather than re-decides.
-@Suite("A binding's profile has one gate (#1394)")
+@Suite("A binding's profile has one gate (#1394)", .tags(.census))
 struct DesktopBindingFitSeamTests {
     private var repoRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -48,7 +48,7 @@ struct DesktopBindingFitSeamTests {
     ) throws -> [(key: String, text: String)] {
         let root = repoRoot.appendingPathComponent(subpath)
         let prefix = root.path + "/"
-        return try SourceScan.swiftSources(under: root).map { file in
+        return try SourceScan.censusSources(under: root).map { file in
             let text = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

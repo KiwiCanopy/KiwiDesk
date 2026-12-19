@@ -11,7 +11,7 @@ import Testing
 /// `writingRules: false` restore and `applyBehaviorOverrides` all
 /// name it. Reach is a needle per site, not the encode — the
 /// behaviour suites per family hold that.
-@Suite("Rule reach family parity")
+@Suite("Rule reach family parity", .tags(.census))
 @MainActor
 struct RuleReachFamilyParityTests {
     /// Each family → its `Profile` fields, which a stored-profile

@@ -5,7 +5,7 @@ import Testing
 /// retile, once, and routes through the one float predicate and
 /// the one re-anchor math — a second copy of either is where the
 /// #1178 drift re-opens.
-@Suite("The traveler re-home stays wired (#1217)")
+@Suite("The traveler re-home stays wired (#1217)", .tags(.census))
 struct TravelerRehomeSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")

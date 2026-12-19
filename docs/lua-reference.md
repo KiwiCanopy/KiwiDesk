@@ -737,6 +737,14 @@ fails with `a full-screen window cannot change Space`, and a pill
 on the window says so. The same holds for
 `move_to_space_and_follow`.
 
+A sticky window moves only where [Sticky Windows](#sticky-windows)
+allows. The same holds for `move_to_space_and_follow`.
+
+:::unreleased
+Where it stays, the call fails with `a sticky window keeps its
+Space`.
+:::
+
 If the target space is shown on **another screen**, a floating
 window is re-anchored onto that screen: it keeps its
 *proportional* position (a bottom-right float stays
@@ -800,7 +808,6 @@ Uses macOS's own window-management bridge, looked up at
 runtime: present on macOS 26.6.1, and no earlier build has been
 checked. It works on stock settings with SIP on.
 
-:::unreleased
 Where the bridge is absent, or refuses KiwiDesk as on [macOS
 27.3](accepted-limitations.md), KiwiDesk presses macOS's own
 **Switch to Desktop** shortcut for that number once. macOS plays
@@ -809,7 +816,6 @@ off in System Settings: KiwiDesk turns it on for the press and off
 again. The command is refused for a Desktop past 16, and for one
 whose shortcut has no keys; from a shortcut the reason is logged,
 from the CLI it is printed.
-:::
 
 **Example:**
 
@@ -854,12 +860,10 @@ Desktop; `override_sticky_reach("off")` first if you mean it to
 stay. Needs macOS's window-management bridge, and is refused
 without it, as on [macOS 27.3](accepted-limitations.md).
 
-:::unreleased
 One case needs no bridge: on macOS 27.3, the only window of an app
 still moves. With more, nothing moves and the command answers `Only apps with
 one window can move to another Desktop`
 ([#3943](https://github.com/KiwiCanopy/KiwiDesk/issues/3943)).
-:::
 
 **Naming the Space**: `move_to_desktop(3, "mail")` sends the
 window to Desktop 3 and files it into the `mail` Space, created
@@ -942,10 +946,8 @@ Space included, and the focus you are handed is in that Space.
 Needs macOS's window-management bridge, and is refused without it,
 as on [macOS 27.3](accepted-limitations.md).
 
-:::unreleased
 The only window of an app still moves on macOS 27.3, as with
 [move_to_desktop](#move_to_desktop).
-:::
 
 **Example:**
 
@@ -1516,6 +1518,13 @@ windows leave every stored step. When the app comes back, each
 window takes its old place in every step, counted among that
 step's windows, or the end where the step has fewer.
 
+:::unreleased
+Switching tabs, opening a new tab, or closing the active one in
+an app with native tabs (Finder, Terminal) keeps the history too:
+every stored step follows the tab that now stands in the window's
+place.
+:::
+
 A failed or empty undo from a key plays the refusal
 sound when [`set_refusal_sound`](#set_refusal_sound) is on; a
 CLI or Lua caller gets the reason.
@@ -1811,11 +1820,9 @@ after about a second, and stays away from a screen showing a
 full-screen app or a presentation. A swipe or Mission Control
 switch shows nothing; macOS animates those itself.
 
-:::unreleased
 Where KiwiDesk switches by macOS's own shortcut
 ([`focus_desktop`](#focus_desktop)), no plate shows and the Settings
 row is absent.
-:::
 
 On a second screen the plate's number continues the count from
 the first screen, as Mission Control's does: the second screen's
@@ -1920,7 +1927,6 @@ this says: while one is defined, KiwiDesk reads key presses and
 clicks, takes its leader and, while a sequence is open, every key
 press but macOS's own shortcuts, and acts on nothing else.
 
-:::unreleased
 For a moment after it moves a window, KiwiDesk also notes when a
 shortcut or Return was last pressed, never which one, so that a
 ⌘Tab right after it moved a window is not taken for the app
@@ -1931,7 +1937,6 @@ Accessibility alone.
 A shortcut on **⌘⇥**, **⇧⌘⇥** or **⌘Space** is read the same way
 whatever this says: while one is bound, KiwiDesk reads key presses,
 and acts only on its own shortcuts.
-:::
 
 The GUI twin is **Tell left and right modifiers apart** in
 **Shortcuts ▸ Built-in ▸ Modifier keys**. Like
@@ -5544,10 +5549,8 @@ around it, the wallpaper included unless `set_clear_wallpaper`
 keeps it clear; the menu bar, the Dock and KiwiShelf stay clear.
 It is off at every launch.
 
-:::unreleased
 While macOS's window-sharing picker is open, KiwiVision steps aside,
 so its Share This Window buttons are readable.
-:::
 
 Its settings are app-wide: they are stored in `gui.json` as the
 `kiwivision` group (`dim`, `blur`, `appearance`,
@@ -5734,10 +5737,8 @@ instant, as Reduce Motion in macOS does. A Space switch is always
 instant. Stored as `fade_duration` in the `kiwivision` group, and a
 lens table takes it too.
 
-:::unreleased
 A window that stays clear around a [pocket window](#pocket) fades
 only once it stops being clear.
-:::
 
 No Settings row sets it alone: the speed preset writes it with the
 other lengths ([Animation Cascade](#animation-cascade)), and
@@ -5861,13 +5862,11 @@ form, which `help` gives — `set_gap_global` reads its table
 differently from the stored `gap.global`, and a bar's `set_edge`
 clears its per-screen edges, which a look keeps.
 
-:::unreleased
 It also returns the worn look's `name`, and `worn` as
 [`look.list`](#looklist) gives it. A look worn whole wins over one
 worn in other colors; where several match alike, the one with the
 wallpaper set now wins, then the first in the list. Both are null
 where no bundled or saved look matches.
-:::
 
 ### look.apply
 
@@ -5903,11 +5902,9 @@ open. Over the CLI it is `kiwidesk look.show_picker`. It is bound
 to `⌃⌥⇧L` by default, listed under Shortcuts ▸ Built-in ▸ Show &
 hide ▸ KiwiDesk as **Show look picker**.
 
-:::unreleased
 Your saved looks come before the bundled ones, newest first. A
 saved look that sets a wallpaper says so under its name while you
 are not wearing it.
-:::
 
 - **←** **→** move the selection and change nothing on the desk;
   a fresh press wraps at either end, a held key stops there.
@@ -5917,11 +5914,9 @@ are not wearing it.
   **Return** on the look already worn closes the picker.
 - A click on a look at the side selects it.
 
-:::unreleased
 - **Option-Return**, or **Wear with Wallpaper** under a bundled look,
   wears it and sets the look's own picture as your wallpaper, drawn
   afresh on each press. No look is saved for it.
-:::
 
 - **Esc**, **⌘W**, `⌃⌥⇧L`, VoiceOver's escape, a click outside the
   cards, or another app taking the keyboard closes the picker;
@@ -8045,13 +8040,11 @@ A lens's focus keys never skip a window that is out.
 [`get_state`](#get_state) names the window's state in its `pocket`
 field.
 
-:::unreleased
 While a pocket window is out, KiwiVision keeps it clear, focused or
 not. While it has the focus, the window you focused last outside the
 pocket stays clear too; under a lens, the lens decides that one. Once
 that window is closed, hidden or on a Space not shown, only the
 pocket window is clear.
-:::
 
 Quitting KiwiDesk files a pocketed window into the active Space as
 a float, laid out with the others, and leaves a window that is out
@@ -8668,6 +8661,23 @@ under **Pocket**.
   row's app, or of the strip's app on its tile, in that app's App
   Rule Space, else in the Space you are on.
 
+:::unreleased
+- **⌘Q** quits the selected row's app, **⌘H** hides it, or shows a
+  hidden app without going to it, and **⌘W** closes the selected
+  window ([#3951](https://github.com/KiwiCanopy/KiwiDesk/issues/3951)).
+  KiwiHub stays open, and the selection moves to the next row once
+  its own row goes. On a strip tile with no row, ⌘Q and ⌘H act on
+  the tile's app. They act with ⌘ still held from ⌘⇥, and a held
+  key acts once. An app or window still there after about two
+  seconds, often because it asks about unsaved work, is marked in
+  the list, and **Return** goes to it; KiwiDesk never forces a
+  quit. Finder cannot be quit, KiwiDesk can be neither quit nor
+  hidden here, and a hidden app's windows cannot be closed. **⌘W**
+  also closes a window on a Desktop no screen shows, without going
+  there; one KiwiDesk has not seen on screen since it started is
+  closed from its Desktop.
+:::
+
 A window in native full screen is listed, and **Return** shows it
 on its own full-screen Space
 ([#2939](https://github.com/KiwiCanopy/KiwiDesk/issues/2939)).
@@ -8812,6 +8822,12 @@ panel has the keyboard.
   Inside, **Return** jumps to the window, **⇧Return** moves it to
   the Space KiwiHub's screen shows and **⌥Return** swaps it with
   yours there.
+
+:::unreleased
+- Inside a Space, **⌘Q**, **⌘H** and **⌘W** quit, hide or close
+  as on the window switcher. They do nothing while a Space is
+  selected, or while windows ride along.
+:::
 - **⌘Return** picks the window up, or puts it back; picked
   windows ride along while you choose another Space, and
   **Return** drops them there, **⌃Return** drops them and follows
@@ -8871,6 +8887,12 @@ On every side:
   in the switch's order and wrapping — clearing the typing.
 - **Escape** clears the typing, then closes KiwiHub; **⌘W**, a
   click elsewhere or another app taking the keyboard close it too.
+
+:::unreleased
+On the window switcher and the Desktop overview **⌘W** closes a
+window instead, and KiwiHub stays open when a quit, hide or close
+hands the keyboard to another app.
+:::
 
 The switch at the end of the field shows each side's own key,
 read from your shortcuts.
@@ -8935,6 +8957,12 @@ Refused, naming the reason: a combo it cannot read; one without
 **Escape**, **Tab**, an arrow or a page key under any modifier;
 **cmd** with a digit or with **S**, **,**, **W**, **A**, **C**,
 **V**, **X** or **Z**; and a combo already set for another key.
+
+:::unreleased
+**cmd+Q** and **cmd+H** are refused too, since KiwiHub quits and
+hides with them; a config that sets one gets a Config Issues entry
+naming the key.
+:::
 
 The combos for `"up"`, `"down"`, `"page_up"` and `"page_down"`
 also scroll an open [key sequence](#define_sequence)'s panel, as
@@ -9024,7 +9052,6 @@ row or a Hyper combo fires and macOS still switches the input
 source, so turn macOS's shortcut off first (System Settings ▸
 Keyboard ▸ Keyboard Shortcuts ▸ Input Sources).
 
-:::unreleased
 **⌘⇥**, **⇧⌘⇥** and **⌘Space** work like any other shortcut: bind
 one and macOS's app switcher or Spotlight stops answering it while
 it is bound, and comes back when you clear it, quit KiwiDesk or it
@@ -9043,7 +9070,6 @@ end)
 KiwiDesk needs Accessibility for this; without it macOS answers
 first, as it does in a password field
 ([accepted limitations](accepted-limitations.md)).
-:::
 
 A side is `l` or `r` before a short name: `lcmd` / `rcmd`,
 `lopt` / `ropt`, `lalt` / `ralt`, `lshift` / `rshift`, `lctrl` /
@@ -9311,11 +9337,9 @@ While [`set_modifier_sides`](#set_modifier_sides) is on, a
 shortcut whose keys a sided shortcut also uses — sided or not —
 fires once per press.
 
-:::unreleased
 A shortcut KiwiDesk takes from macOS — **⌘⇥**, **⇧⌘⇥** or
 **⌘Space** — fires once per press too. KiwiHub's own back key steps
 on while held, **⇧⌘⇥** included.
-:::
 
 A limit (#933/#1055) ends the run; scrolling's wordless out-of-screen
 stop keeps gliding harmlessly until release.
@@ -9840,7 +9864,6 @@ makes, may fire it first. A
 fires none, so a `space_change` callback that wants every Space
 on screen reads [get_state](#get_state)'s per-Space `shown`.
 
-:::unreleased
 `look_change` fires when the look on screen changes, whichever way
 it changed. Its Lua arguments are `name`, `worn`, `colors` and
 `style`, as [`look.current`](#lookcurrent) returns them; `name` and
@@ -9866,7 +9889,6 @@ is Automatic: KiwiDesk picks it. `style` includes the look's
 animation settings, so compare `colors` where only those matter.
 A listener that answers the event by setting other KiwiDesk colors
 fires it again, and can do so without end.
-:::
 
 `desktop_change`'s `screen` is the switched screen's
 [Screen N](#move_space_to_display), and `main` says whether it is the
@@ -11648,6 +11670,11 @@ sync folder's status. Each issue carries its `source` file, a
 
 - `lua_overridden`, with the `setting` `init.lua` set that the
   `source` file replaced at the config load.
+
+:::unreleased
+- `kiwihub_key_taken`, with the `chord` and the `key`
+  it was set for, because KiwiHub uses that chord itself.
+:::
 
 A shortcut whose `symbol` is no SF Symbol is
 `unknown_shortcut_symbol`, with its `layer`, `chord` and `symbol`.

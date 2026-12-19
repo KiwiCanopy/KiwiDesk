@@ -51,10 +51,7 @@ extension KiwiCore {
         guard state.awayWindows[window]?.isUp == true,
             crossingBaseOfAway(window) != nil
         else { return false }
-        return eventLoop.awayElements.element(
-            of: window,
-            away: Set(state.awayWindows.keys)
-        ) != nil
+        return awayElement(of: window) != nil
     }
 
     /// The frame a tracked window carries across, or nil where the
@@ -109,10 +106,7 @@ extension KiwiCore {
         land: @escaping @MainActor (Bool) -> Void
     ) {
         guard
-            let element = eventLoop.awayElements.element(
-                of: window,
-                away: Set(state.awayWindows.keys)
-            ),
+            let element = awayElement(of: window),
             let pid = FrameApplier.pid(of: element)
         else {
             onLog("move_to_desktop: w\(window.raw) has no element to write")

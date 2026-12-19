@@ -23,7 +23,7 @@ import Testing
 /// to one branch in both modes reds here, which is the way this
 /// goes wrong.
 @MainActor
-@Suite("Settings theme tokens")
+@Suite("Settings theme tokens", .tags(.census))
 struct SettingsThemeTokenTests {
     struct Pin {
         let name: String

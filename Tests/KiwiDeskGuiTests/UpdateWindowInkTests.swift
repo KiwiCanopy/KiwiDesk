@@ -16,7 +16,7 @@ import Testing
 /// and the screen cards New Screen Setup composes from
 /// `Settings/Components/Screens`, which review holds.
 /// Off the main actor: one read of two folders.
-@Suite("Update window inks (#3734)")
+@Suite("Update window inks (#3734)", .tags(.census))
 struct UpdateWindowInkTests {
     private static let folders = [
         "Sources/KiwiDesk/Updates",
@@ -32,7 +32,7 @@ struct UpdateWindowInkTests {
     private static func sources() throws -> [(String, String)] {
         let root = SourceScan.repoRoot(from: #filePath)
         return try folders.flatMap { folder in
-            try SourceScan.swiftSources(
+            try SourceScan.censusSources(
                 under: root.appendingPathComponent(folder)
             )
             .map {

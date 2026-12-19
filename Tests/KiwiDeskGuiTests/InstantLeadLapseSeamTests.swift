@@ -8,7 +8,7 @@ import Testing
 /// trip to the switch path (#1925). Both halves are held here,
 /// since a lapse that heals nothing reds no behavioural suite
 /// whose fixture wires its own closure.
-@Suite("Instant lead lapse seam (#2882)")
+@Suite("Instant lead lapse seam (#2882)", .tags(.census))
 struct InstantLeadLapseSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDeskCore")

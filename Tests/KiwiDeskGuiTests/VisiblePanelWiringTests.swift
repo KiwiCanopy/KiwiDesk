@@ -7,7 +7,7 @@ import Testing
 /// drive it, so the wiring is a needle: a caller spelling the scan beside the
 /// door, or a door handing it `{ _ in false }`, is the #2344
 /// defect back with `VisiblePanelButtonTests` green.
-@Suite("Visible-panel scan wiring")
+@Suite("Visible-panel scan wiring", .tags(.census))
 struct VisiblePanelWiringTests {
     private static let scan = "hasVisibleIgnoredPanel("
     private static let door = "showsIgnoredPanel("
@@ -16,15 +16,8 @@ struct VisiblePanelWiringTests {
     private static func coreSources() throws -> [String: String] {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
-        let walker = try #require(
-            FileManager.default.enumerator(
-                at: root,
-                includingPropertiesForKeys: nil
-            )
-        )
         var sources: [String: String] = [:]
-        for case let url as URL in walker
-        where url.pathExtension == "swift" {
+        for url in try SourceScan.censusSources(under: root) {
             sources[url.lastPathComponent] =
                 try SourceScan.strippedSource(at: url)
         }

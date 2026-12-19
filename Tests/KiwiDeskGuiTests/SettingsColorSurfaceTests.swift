@@ -20,7 +20,7 @@ import Testing
 /// the Settings tree — and pins the set of files allowed to
 /// contain one. A new swatch anywhere else fails here until
 /// someone states why that colour has two homes.
-@Suite("One colour, one surface")
+@Suite("One colour, one surface", .tags(.census))
 struct SettingsColorSurfaceTests {
     private var settingsDir: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -52,7 +52,7 @@ struct SettingsColorSurfaceTests {
     func colorWellsAreConfinedToTheColoursArea() throws {
         var found = 0
         var offenders: [String] = []
-        for file in try SourceScan.swiftSources(under: settingsDir) {
+        for file in try SourceScan.censusSources(under: settingsDir) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -119,7 +119,7 @@ struct SettingsColorSurfaceTests {
     @Test("no allow-list entry outlives its file")
     func allowListIsLive() throws {
         let names = Set(
-            try SourceScan.swiftSources(under: settingsDir)
+            try SourceScan.censusSources(under: settingsDir)
                 .map(\.lastPathComponent)
         )
         for (file, reason) in allowed {
@@ -212,7 +212,7 @@ struct SettingsColorSurfaceTests {
         ]
         var flags = 0
         var follows = 0
-        for file in try SourceScan.swiftSources(under: settingsDir)
+        for file in try SourceScan.censusSources(under: settingsDir)
         where !plumbing.contains(file.lastPathComponent) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)

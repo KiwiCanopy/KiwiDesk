@@ -11,7 +11,11 @@ import Testing
 /// relaunch from the offer's own fetch, and judged by its age when
 /// the window is built. Nothing reaches the network.
 @MainActor
-@Suite("Next on my list reaches What's new (#1813)", .serialized)
+@Suite(
+    "Next on my list reaches What's new (#1813)",
+    .serialized,
+    .tags(.census)
+)
 struct NextOnMyListWiringTests {
     private final class Asked {
         var urls: [URL] = []
@@ -197,12 +201,9 @@ struct NextOnMyListWiringTests {
             )
         )
         var writers = 0
-        let enumerator = FileManager.default.enumerator(
-            at: root.appendingPathComponent("Sources"),
-            includingPropertiesForKeys: nil
-        )
-        while let url = enumerator?.nextObject() as? URL {
-            guard url.pathExtension == "swift" else { continue }
+        for url in try SourceScan.censusSources(
+            under: root.appendingPathComponent("Sources")
+        ) {
             writers +=
                 try SourceScan.strippedSource(at: url)
                 .components(separatedBy: ".fetchNext = {").count - 1

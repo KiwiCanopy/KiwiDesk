@@ -12,7 +12,7 @@ import Testing
 /// runs and three small source reads on the main actor, which the
 /// `L()` wording and `CustomGlyph` images need.
 @MainActor
-@Suite("Shortcuts panel gesture columns")
+@Suite("Shortcuts panel gesture columns", .tags(.census))
 struct ShortcutGestureColumnsTests {
     private let keys: ScrollChord = [.control, .option]
 
@@ -284,7 +284,7 @@ struct ShortcutGestureColumnsTests {
         // Once in the app: no section or host sizes its own.
         let app = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        let calls = try SourceScan.swiftSources(under: app).map {
+        let calls = try SourceScan.censusSources(under: app).map {
             try SourceScan.strippedSource(at: $0)
                 .occurrences(of: "ShortcutPanelColumns(")
         }

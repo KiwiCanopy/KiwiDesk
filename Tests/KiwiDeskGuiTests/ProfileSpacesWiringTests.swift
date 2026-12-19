@@ -17,7 +17,7 @@ import Testing
 /// what it did before this lane and what no assertion notices.
 /// The same two-sided shape `UpdaterSeamGuardTests` takes, and
 /// for the same stated reason (tests.md ▸ the inverted seam).
-@Suite("#1230 call sites")
+@Suite("#1230 call sites", .tags(.census))
 struct ProfileSpacesWiringTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -162,7 +162,7 @@ struct ProfileSpacesWiringTests {
         // Counted per file, comments stripped: a second door in
         // either file is a second classification, and reds.
         var sites: [String: Int] = [:]
-        for url in try SourceScan.swiftSources(under: coreRoot) {
+        for url in try SourceScan.censusSources(under: coreRoot) {
             let text = SourceScan.stripComments(
                 try String(contentsOf: url, encoding: .utf8)
             )

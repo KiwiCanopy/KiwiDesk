@@ -1,0 +1,32 @@
+#!/bin/bash
+# Prints the `swift test --filter` pattern for the suites tagged
+# `.census` (#4013): the tree scans the local gate runs beside the
+# suites a diff names. The installed toolchain takes no tag filter,
+# so the tag is read from source; `CensusTagTests` holds the tag to
+# the scans.
+#
+# Usage: scripts/census-filter [tree]
+#   Run from the repo root; the tree defaults to Tests. Exits
+#   non-zero below 100 suites, since a filter matching nothing
+#   passes green with nothing run.
+set -euo pipefail
+
+TREE="${1:-Tests}"
+
+names="$(
+    { grep -rl --include='*.swift' '\.tags(\.census)' "$TREE" || true; } \
+        | xargs awk '
+            FNR == 1 { armed = 0 }
+            /\.tags\(\.census\)/ { armed = 1 }
+            armed && match($0, /struct [A-Za-z0-9_]+/) {
+                print substr($0, RSTART + 7, RLENGTH - 7)
+                armed = 0
+            }' \
+        | sort -u
+)"
+count="$(grep -c . <<< "$names" || true)"
+if [ "$count" -lt 100 ]; then
+    echo "census-filter: $count census suites, expected 100+" >&2
+    exit 1
+fi
+echo "\\.($(paste -sd'|' - <<< "$names"))/"

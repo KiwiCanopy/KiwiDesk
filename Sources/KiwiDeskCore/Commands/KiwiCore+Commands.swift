@@ -10,6 +10,11 @@ extension KiwiCore {
         _ command: String,
         args: [JSONValue]
     ) -> CommandResponse {
+        // Before every prefix arm: an arm of its own answers a
+        // retired name "unknown command" (#3991).
+        if let retired = APIReference.retirement(of: command) {
+            return .fail(retired)
+        }
         // Fail closed before dispatch when a focused-window command
         // is issued while an ignored panel or unmanaged app holds
         // the foreground (#292). Inert until `start()` wires the

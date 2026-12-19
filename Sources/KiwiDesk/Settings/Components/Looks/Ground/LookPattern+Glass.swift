@@ -5,22 +5,42 @@ extension LookPatternPen {
     /// Glass: folded sheets of glass, clear in the middle and bright
     /// where their edges catch the light.
     func glass() {
-        // Widths and gains in turn, until the canvas is covered; a
-        // sheet's width follows the height, never the canvas' width.
+        let folds = Self.glassFolds(CGSize(width: w, height: h))
+        for fold in folds.reversed() {
+            sheet(from: fold.from, to: fold.to, gain: fold.gain)
+        }
+        if eggs, let centre = Self.paneCentre(CGSize(width: w, height: h)) {
+            bevelledPanes(at: centre)
+        }
+    }
+
+    /// The sheets across a canvas of `size`, left to right: widths and
+    /// gains in turn until it is covered; a sheet's width follows the
+    /// height, never the canvas' width.
+    static func glassFolds(
+        _ size: CGSize
+    ) -> [(from: CGFloat, to: CGFloat, gain: Double)] {
         let sheets: [(width: CGFloat, gain: Double)] = [
             (52, 0.85), (38, 1), (50, 0.6), (34, 0.95), (48, 0.75),
         ]
+        let u = unit(size)
         var folds: [(from: CGFloat, to: CGFloat, gain: Double)] = []
         var x: CGFloat = -0.5 * 52 * u
-        while x < w + sway {
+        while x < size.width + u * swayShare {
             let sheet = sheets[folds.count % sheets.count]
             folds.append((x, x + sheet.width * u, sheet.gain))
             x += sheet.width * u
         }
-        for fold in folds.reversed() {
-            sheet(from: fold.from, to: fold.to, gain: fold.gain)
-        }
+        return folds
     }
+
+    /// How far a fold swings either side of its place, in `u`.
+    static let swayShare: CGFloat = 18
+    /// A sheet's edge, a cubic from top to bottom: each point's swing
+    /// in `sway`s and its height in shares of the canvas'.
+    static let edgeCurve: [(swing: CGFloat, height: CGFloat)] = [
+        (1, -0.05), (-0.6, 0.34), (1.6, 0.62), (-1, 1.05),
+    ]
 
     /// One sheet, painted as slices that each reach under the next,
     /// so no seam shows between them.
@@ -131,28 +151,28 @@ extension LookPatternPen {
         }
     }
 
-    /// How far a fold swings either side of its place.
-    private var sway: CGFloat { u * 18 }
+    private var sway: CGFloat { u * Self.swayShare }
+
+    /// The edge's points for a sheet edge placed at `x`.
+    private func edgePoints(at x: CGFloat) -> [CGPoint] {
+        Self.edgeCurve.map {
+            CGPoint(x: x + sway * $0.swing, y: h * $0.height)
+        }
+    }
 
     private func edge(at x: CGFloat) -> Path {
-        Path { path in
-            path.move(to: CGPoint(x: x + sway, y: -h * 0.05))
-            path.addCurve(
-                to: CGPoint(x: x - sway, y: h * 1.05),
-                control1: CGPoint(x: x - sway * 0.6, y: h * 0.34),
-                control2: CGPoint(x: x + sway * 1.6, y: h * 0.62)
-            )
+        let p = edgePoints(at: x)
+        return Path { path in
+            path.move(to: p[0])
+            path.addCurve(to: p[3], control1: p[1], control2: p[2])
         }
     }
 
     private func band(from: CGFloat, to: CGFloat) -> Path {
         var path = edge(at: from)
-        path.addLine(to: CGPoint(x: to - sway, y: h * 1.05))
-        path.addCurve(
-            to: CGPoint(x: to + sway, y: -h * 0.05),
-            control1: CGPoint(x: to + sway * 1.6, y: h * 0.62),
-            control2: CGPoint(x: to - sway * 0.6, y: h * 0.34)
-        )
+        let p = edgePoints(at: to)
+        path.addLine(to: p[3])
+        path.addCurve(to: p[0], control1: p[2], control2: p[1])
         path.closeSubpath()
         return path
     }

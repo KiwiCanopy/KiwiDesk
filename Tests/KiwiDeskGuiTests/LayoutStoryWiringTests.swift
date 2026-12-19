@@ -10,7 +10,7 @@ import Testing
 /// playing tile there would pull the eye to whichever one moves
 /// (`docs/design-decisions.md` ▸ *A thumbnail that is read
 /// rather than compared*).
-@Suite("Layout story wiring (#1750)")
+@Suite("Layout story wiring (#1750)", .tags(.census))
 struct LayoutStoryWiringTests {
     /// The one copy of who may host a playing thumbnail, each
     /// with its reason.
@@ -35,7 +35,7 @@ struct LayoutStoryWiringTests {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var tree: [URL: String] = [:]
-        for url in try SourceScan.swiftSources(under: root) {
+        for url in try SourceScan.censusSources(under: root) {
             tree[url] = squash(try SourceScan.strippedSource(at: url))
         }
         return tree
@@ -58,7 +58,7 @@ struct LayoutStoryWiringTests {
     /// guards over "anywhere", so a compared surface in a tree
     /// no chrome scan lists is watched too.
     private func sources() throws -> [URL] {
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent("Sources/KiwiDesk")
         )

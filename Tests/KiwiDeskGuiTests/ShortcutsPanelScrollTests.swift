@@ -15,7 +15,7 @@ import Testing
 /// are stripped so one quoting a modifier cannot stand in for the
 /// call site (#1069), and every clause is asked of its subject's
 /// own body rather than the file (`guard-prover`, 2026-09-06).
-@Suite("Shortcuts panel scroll (#1292, #3249)")
+@Suite("Shortcuts panel scroll (#1292, #3249)", .tags(.census))
 struct ShortcutsPanelScrollTests {
     private static func source(
         _ name: String,
@@ -130,7 +130,7 @@ struct ShortcutsPanelScrollTests {
         var found: [String: Int] = [:]
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(files.count > 100)
         for url in files {
             let text = SourceScan.stripComments(

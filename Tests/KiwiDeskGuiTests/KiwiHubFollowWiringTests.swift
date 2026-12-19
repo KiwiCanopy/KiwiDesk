@@ -11,7 +11,7 @@ import Testing
 /// moved behind a helper of another name reds here though it still
 /// runs; and the delivery clause reads that the event reaches the
 /// panel's door, never which flags it carries beyond `.control`.
-@Suite("KiwiHub's follow chord is wired (#3761)")
+@Suite("KiwiHub's follow chord is wired (#3761)", .tags(.census))
 struct KiwiHubFollowWiringTests {
     private func source(_ path: String) throws -> String {
         try SourceScan.strippedSource(
@@ -48,7 +48,7 @@ struct KiwiHubFollowWiringTests {
     private func writers(of needle: String) throws -> Int {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
-        return try SourceScan.swiftSources(under: root).reduce(0) {
+        return try SourceScan.censusSources(under: root).reduce(0) {
             $0
                 + (try SourceScan.strippedSource(at: $1))
                 .components(separatedBy: needle).count - 1

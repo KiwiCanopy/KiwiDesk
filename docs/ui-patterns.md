@@ -1349,12 +1349,10 @@ keyboard-focus state, and a recognizable rest treatment or list
 context — `.help()` and hover alone do not make a control
 discoverable.
 
-:::unreleased
 The update check's two alerts alone take `UpdateAlertButtonStyle`,
 standing in for both the chip and `kiwiProminentButton()`: a
 full-width capsule with no edge, the plain one on a fill of its
 own (`alertButton`), the prominent one on the accent (#3937).
-:::
 
 On KiwiHub's tinted Fill a button chip's fills fade with the
 panel's other fills (#2725).

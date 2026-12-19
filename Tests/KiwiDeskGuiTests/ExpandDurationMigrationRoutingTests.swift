@@ -10,7 +10,7 @@ import Testing
 /// name anywhere in the config would be renamed by a step never
 /// scoped to it — the argument `ConfigMigrationRoutingTests` makes
 /// for `scroll_speed`.
-@Suite("Expand duration migration scope")
+@Suite("Expand duration migration scope", .tags(.census))
 struct ExpandDurationMigrationRoutingTests {
     private var coreRoot: URL {
         SourceScan.repoRoot(from: #filePath)
@@ -38,7 +38,7 @@ struct ExpandDurationMigrationRoutingTests {
         ]
         var live: Set<String> = []
         var retired: Set<String> = []
-        for file in try SourceScan.swiftSources(under: coreRoot) {
+        for file in try SourceScan.censusSources(under: coreRoot) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -90,7 +90,7 @@ struct ExpandDurationMigrationRoutingTests {
             "Config/ConfigMigration+AnimationPace.swift",
         ]
         var live: Set<String> = []
-        for file in try SourceScan.swiftSources(under: coreRoot) {
+        for file in try SourceScan.censusSources(under: coreRoot) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )

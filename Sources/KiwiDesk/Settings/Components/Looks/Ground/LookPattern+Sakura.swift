@@ -7,8 +7,13 @@ extension LookPatternPen {
         moon()
         branch()
         let layout = SakuraBranch(pen: self)
-        for spot in layout.blossoms {
+        for (index, spot) in layout.blossoms.enumerated() {
             flower(at: spot.centre, radius: spot.radius, turn: spot.turn)
+            if eggs, index == Self.eggBlossom,
+                spot.radius >= Self.stamenRadius
+            {
+                windowHeart(at: spot.centre, radius: spot.radius)
+            }
         }
         for spot in layout.sides {
             side(at: spot.centre, radius: spot.radius, turn: spot.turn)
@@ -127,6 +132,33 @@ extension LookPatternPen {
 
     /// The smallest blossom, in points, whose stamens read as such.
     private static let stamenRadius: CGFloat = 24
+
+    /// The blossom whose heart is the hidden window: the middle large
+    /// one.
+    private static let eggBlossom = 0
+
+    /// The egg: the blossom's heart is the app icon's window in the
+    /// stamens' ink, on a disc of the petals' own pink.
+    private func windowHeart(at centre: CGPoint, radius: CGFloat) {
+        context.fill(
+            disc(centre, radius * 0.102),
+            with: .color(inks.bright(0.27))
+        )
+        let wide = radius * 0.195
+        let high = radius * 0.179
+        LookEgg.panes(
+            CGRect(
+                x: centre.x - wide / 2,
+                y: centre.y - high / 2,
+                width: wide,
+                height: high
+            ),
+            corner: radius * 0.037,
+            gap: radius * 0.016,
+            in: context,
+            with: .color(inks.lit(0.72))
+        )
+    }
 
     /// A blossom seen from the side, half open, in its calyx.
     private func side(at foot: CGPoint, radius: CGFloat, turn: Double) {

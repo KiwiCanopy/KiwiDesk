@@ -72,6 +72,14 @@ struct ConfigStatusTests {
                 ]
             ),
             (
+                .kiwiHubKeyTaken(chord: "command+q", key: "left"),
+                [
+                    "kind": .string("kiwihub_key_taken"),
+                    "chord": .string("command+q"),
+                    "key": .string("left"),
+                ]
+            ),
+            (
                 .luaOverridden(setting: "kiwishelf.dim_factor"),
                 [
                     "kind": .string("lua_overridden"),

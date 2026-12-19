@@ -167,7 +167,16 @@ bite large test PRs:
     file from a fail-open guard (#573 proved that exact bug
     with a one-file probe that passed every check). Its file
     enumeration throws on a missing root, and no caller swallows
-    that with `try?` (#4006, `SourceScanSourcesTests`). A primitive
+    that with `try?` (#4006, `SourceScanSourcesTests`). A test
+    that walks a source tree goes through `SourceScan.censusSources`
+    (or `targetTrees`), the Core target's through its twin
+    `CensusScan.swift`, and its suite carries `.tags(.census)`, so
+    the local gate runs it beside the filtered suites through
+    `scripts/census-filter`; a walk by hand names its file and what
+    it walks in `CensusTagTests`' `walkers` (#4013,
+    `CensusFilterScriptTests`). The twin is admitted on the OMISSION
+    ground: a tree walk outside the door escapes the tag,
+    and the PR that breaks it goes red only in CI. A primitive
     that decides what a scan SEES owes a whole-tree canary
     measured from OUTSIDE its walker — `SourceScanCommentTests`
     ▸ `nothingGoesDark` for the stripper, `SourceScanBlankerTests`
@@ -333,7 +342,15 @@ bite large test PRs:
   or `PositionalDisplays.mainIDOverride` saves the value it found
   and restores it, never clears it, since a nil sends every later
   test back to a live WindowServer read (#1894, #4005,
-  `DesktopOverviewTests`). Neither a `--filter`
+  `DesktopOverviewTests`). A process-wide override other suites
+  set is the sixth: a suite that sets one and then suspends leaves
+  its answer live for every test that runs in the gap, synchronous
+  ones included, so a test that depends on the answer — nil
+  included — pins it on its own core, never through the global.
+  For the user-Desktop verdict that is `desktopMemory.userSpaceVerdict`,
+  not `NativeSpaces.currentSpaceIsUserOverride` (#4055,
+  `UseCurrentDrawingTests`); the tests still on the global move
+  under #4056. Neither a `--filter`
   run nor a `guard-prover` mutation can reach this class: both
   observe the test on its own, which is the state it passes in. CI's full run on the PR
   is the full run this needs — a PR-gated change leaves it there

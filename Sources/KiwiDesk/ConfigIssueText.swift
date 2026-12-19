@@ -61,6 +61,14 @@ enum ConfigIssueText {
                 name,
                 replacement
             )
+        case .kiwiHubKeyTaken(let chord, let key):
+            return L(
+                "config_issues.kiwihub_key_taken",
+                "KiwiHub uses %1$@ itself now, so it can't be your key "
+                    + "for '%2$@'. Choose another one.",
+                ShortcutsReferenceBuilder.glyphs(chord),
+                key
+            )
         case .missingFontFamily(let name):
             return L(
                 "config_issues.missing_font_family",

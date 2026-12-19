@@ -21,7 +21,7 @@ import Testing
 /// Residue: the pin clause reads the twins' text, not that
 /// `makeTestCore` reaches the line, and a scan matches one line,
 /// so a name split across lines is unseen.
-@Suite("The touch reader stays one, behind its door")
+@Suite("The touch reader stays one, behind its door", .tags(.census))
 struct TouchReaderSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let productionTrees = [

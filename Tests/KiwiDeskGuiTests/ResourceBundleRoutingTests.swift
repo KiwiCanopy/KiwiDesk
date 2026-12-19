@@ -26,7 +26,7 @@ import Testing
 /// an unlisted new use fails on arrival and a *removed* listed
 /// one fails too. A count only the status quo can satisfy is the
 /// shape of a guard that has quietly stopped guarding.
-@Suite("Resource-bundle routing")
+@Suite("Resource-bundle routing", .tags(.census))
 struct ResourceBundleRoutingTests {
     /// Every Swift target, discovered rather than listed: a
     /// third one (a login-item helper, an XPC service — both
@@ -63,7 +63,7 @@ struct ResourceBundleRoutingTests {
         for root in sourceRoots {
             let prefix =
                 root.deletingLastPathComponent().path + "/"
-            for file in try SourceScan.swiftSources(under: root) {
+            for file in try SourceScan.censusSources(under: root) {
                 let source = SourceScan.stripComments(
                     try String(contentsOf: file, encoding: .utf8)
                 )

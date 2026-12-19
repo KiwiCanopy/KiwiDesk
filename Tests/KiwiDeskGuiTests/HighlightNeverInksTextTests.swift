@@ -15,7 +15,7 @@ import Testing
 /// whose later uses this scan cannot follow. A CONTAINER holding
 /// both an `Image` and a `Text` and coloured as a whole is left to
 /// review: the nearest constructor is whichever was written last.
-@Suite("Highlight gold never inks text (#2038)")
+@Suite("Highlight gold never inks text (#2038)", .tags(.census))
 struct HighlightNeverInksTextTests {
     /// Repo-relative path → what the gold colours there. Exact
     /// both ways: a new user reds until it is classified.
@@ -44,7 +44,7 @@ struct HighlightNeverInksTextTests {
     @Test("every gold use is classified and colours no text")
     func goldInksNoText() throws {
         let root = SourceScan.repoRoot(from: #filePath)
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: root.appendingPathComponent("Sources/KiwiDesk")
         )
         #expect(files.count > 100)

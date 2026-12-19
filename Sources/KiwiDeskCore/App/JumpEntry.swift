@@ -104,8 +104,9 @@ public struct JumpEntry: Sendable, Equatable {
 }
 
 /// What Jump to window shows, read at ONE instant when the panel
-/// opens (#1875): the rows, and the Space the user is in — the
-/// "here" a Move here lands in, named with the rows' own reading.
+/// opens (#1875), and again after a ⌘Q, ⌘H or ⌘W (#3951): the rows,
+/// and the Space the user is in — the "here" a Move here lands in,
+/// named with the rows' own reading.
 public struct JumpSnapshot: Sendable, Equatable {
     public let entries: [JumpEntry]
     public let here: SpaceID?

@@ -7,7 +7,8 @@ import AppKit
 /// neither a jump nor Move here does anything for the window the
 /// user is in (owner, 2026-10-12); the snapshot's `yours` names it
 /// instead (#3168, `docs/design-decisions.md`). Read once
-/// when the panel opens; the panel keeps that snapshot.
+/// when the panel opens, which keeps that snapshot until a ⌘Q, ⌘H
+/// or ⌘W reads it again (#3951).
 extension KiwiCore {
     /// `area` is the area the panel opened over: "here" is the
     /// Space Move here would file into from it (#2791), and a row

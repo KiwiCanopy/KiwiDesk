@@ -8,7 +8,7 @@ import Testing
 /// rule that every page is Advanced's, and the header line naming
 /// what Simple hides.
 @MainActor
-@Suite("Simple root")
+@Suite("Simple root", .tags(.census))
 struct SimpleRootTests {
     private func pinEnglish() {
         LocalizationManager.shared.select("en")
@@ -291,7 +291,7 @@ struct SimpleRootTests {
     func retiredKeyUnspelled() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources")
-        let files = try SourceScan.swiftSources(under: root)
+        let files = try SourceScan.censusSources(under: root)
         #expect(!files.isEmpty)
         let readers = try files.filter {
             try String(contentsOf: $0, encoding: .utf8)
