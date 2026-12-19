@@ -26,20 +26,6 @@ extension KiwiCore {
         )
     }
 
-    func emitLayoutChange(space: Space) {
-        bus.emit(
-            .layoutChange,
-            data: .object([
-                "space_id": .string(space.id.raw),
-                "mode": .string(space.mode.rawValue),
-            ]),
-            luaArgs: [
-                .string(space.id.raw),
-                .string(space.mode.rawValue),
-            ]
-        )
-    }
-
     func emitFocusChange(_ id: WindowID) {
         let window = state.windows[id]
         bus.emit(

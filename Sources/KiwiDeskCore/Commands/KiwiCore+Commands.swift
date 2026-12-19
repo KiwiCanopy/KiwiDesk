@@ -340,9 +340,6 @@ extension KiwiCore {
         // Forced: an explicit config apply (AGENTS.md §5),
         // like the layoutCommand dispatch.
         retile(pass: .apply)
-        if let space = state.workspaces[spaceID] {
-            emitLayoutChange(space: space)
-        }
         return .ok()
     }
 

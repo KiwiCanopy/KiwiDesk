@@ -25,6 +25,10 @@ final class BootRun {
 
     /// Signpost interval state for boot duration reporting (#672).
     var interval: OSSignpostIntervalState?
+
+    /// Whether a boot is under way, its first config load included.
+    var isRunning: Bool { interval != nil }
+
     var began: ContinuousClock.Instant?
     var configDone: ContinuousClock.Instant?
     var scanDone: ContinuousClock.Instant?

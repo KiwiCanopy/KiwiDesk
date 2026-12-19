@@ -9849,6 +9849,14 @@ focuses, a gesture or a click on the Space Bar, fires no
 `space_change`: the focused Space and every Space on screen stay as
 they were.
 
+:::unreleased
+`layout_change` fires once for each Space whose layout changed,
+whichever way it changed: a layout verb, a profile load, a
+`reload_config` or a Save in Settings. The Space need not be the
+focused one. Setting the layout a Space already has fires none, and
+so does a reload that leaves the layouts as they were.
+:::
+
 `lineup_change` fires when the
 [lineup shown now](#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)
 changes, to none included. Its Lua arguments are `name` (`nil`
