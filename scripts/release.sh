@@ -146,15 +146,15 @@ if [ "$LOCAL" != "$REMOTE" ]; then
     exit 1
 fi
 
-# The draft, the site sync and the Discord post each read the
-# image from the tree they run on, and a post that went out without
-# it cannot be edited. So it lands on main before the cut, and
-# going without one is said on the command line.
+# The Discord post cannot be edited, so the image is on main before
+# the cut (packaging-and-release.md); HEAD is origin/main here.
 IMAGE="site/public/releases/$VERSION.png"
-if [ "$NO_IMAGE" -eq 0 ] && [ ! -f "$IMAGE" ]; then
-    echo "error: no release image at $IMAGE" >&2
-    echo "       land it on main first, or pass --no-image to" \
-         "cut without one" >&2
+if [ "$NO_IMAGE" -eq 1 ]; then
+    echo "!! --no-image: cutting $TAG WITHOUT a release image" >&2
+elif ! git cat-file -e "HEAD:$IMAGE" 2>/dev/null; then
+    echo "error: no release image at $IMAGE on main" >&2
+    echo "       land it first, or pass --no-image to cut" \
+         "without one" >&2
     exit 1
 fi
 
