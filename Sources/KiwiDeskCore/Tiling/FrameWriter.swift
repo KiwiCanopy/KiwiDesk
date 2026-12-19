@@ -25,8 +25,10 @@ struct FrameWriter: Sendable {
     /// The window an element names: synchronous IPC into its app, so
     /// it belongs on the app's queue.
     var windowID: @Sendable (AXUIElement) -> WindowID? = { _ in nil }
-    /// The meter a live writer counts into; nil on a test's stub,
-    /// which a meter change then leaves in place (#4060).
+    /// The meter a live writer counts into (#4060). Non-nil marks a
+    /// writer the engine rebuilds whole when its meter changes, so
+    /// a test stub, or a live writer with a closure swapped, sets
+    /// it nil.
     var meter: WorkMeter? = nil
 
     /// The production writer, counting into `.shared`.

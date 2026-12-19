@@ -1132,12 +1132,14 @@ editing here:
   `.whole`, never `.flight`, so a clamp or a drifted origin
   converges. The applier writes a `.flight` frame's size alone
   only at the origin its own last queued write left
-  (`writtenOrigins`), and every other door that writes a window's
-  frame — `applyInstant`, `writeAway`, a held or dropped write,
-  `endAnimating` — clears that record; a new one clears it too,
-  which is review's (`SizeOnlyWriteTests`). Every frame reaches the
-  applier and the overlays through the one `animation.apply`, so a
-  second engine output is the bug.
+  (`writtenOrigins`), so a write that may not end at its origin —
+  a size-led one — records none, and a door that writes an
+  animating window's frame outside `apply` clears the record, as
+  `applyInstant` and `writeAway` do; a new door is review's, since
+  nothing scans for one (`SizeOnlyWriteTests` ▸
+  `awayClearsTheOrigin`). Every frame reaches the applier and the
+  overlays through the one `animation.apply`, so a second engine
+  output is the bug.
 - `AnimationEngine.cancelAll(snapToTargets:)` is a **test drain
   primitive**; production has no global cancel by design (`stop()`
   tears down differently on purpose, `displaysChanged()` covers

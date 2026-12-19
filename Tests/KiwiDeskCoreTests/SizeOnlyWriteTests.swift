@@ -48,9 +48,11 @@ struct SizeOnlyWriteTests {
         }
     }
 
-    /// Queues `rect` whole, so the applier holds its origin.
+    /// Queues `rect` whole for an animating window, so the applier
+    /// holds its origin.
     private func seeded(_ log: Log) async -> FrameApplier {
         let applier = applier(log)
+        applier.beginAnimating(w1)
         applier.apply(w1, rect, setSize: true)
         await drain()
         log.reset()
@@ -61,7 +63,7 @@ struct SizeOnlyWriteTests {
     func sizeAlone() async {
         let log = Log()
         let applier = await seeded(log)
-        applier.apply(w1, grown, setSize: true, inFlight: true)
+        applier.apply(w1, grown, write: .flight)
         await drain()
         #expect(log.all == ["size"])
     }
@@ -69,7 +71,7 @@ struct SizeOnlyWriteTests {
     @Test("A flight frame with no write before it is whole")
     func firstFrameIsWhole() async {
         let log = Log()
-        applier(log).apply(w1, grown, setSize: true, inFlight: true)
+        applier(log).apply(w1, grown, write: .flight)
         await drain()
         #expect(log.all == ["frame"])
     }
@@ -78,7 +80,7 @@ struct SizeOnlyWriteTests {
     func unsizedFlightMoves() async {
         let log = Log()
         let applier = await seeded(log)
-        applier.apply(w1, rect, setSize: false, inFlight: true)
+        applier.apply(w1, rect, write: .move)
         await drain()
         #expect(log.all == ["position"])
     }
@@ -91,9 +93,9 @@ struct SizeOnlyWriteTests {
             let applier = await seeded(log)
             if moveFirst {
                 applier.apply(w1, moved, setSize: false)
-                applier.apply(w1, moved, setSize: true, inFlight: true)
+                applier.apply(w1, moved, write: .flight)
             } else {
-                applier.apply(w1, grown, setSize: true, inFlight: true)
+                applier.apply(w1, grown, write: .flight)
                 applier.apply(w1, moved, setSize: false)
             }
             await drain()
@@ -108,7 +110,7 @@ struct SizeOnlyWriteTests {
         applier.applyInstant(w1, rect, setSize: true)
         await drain()
         log.reset()
-        applier.apply(w1, grown, setSize: true, inFlight: true)
+        applier.apply(w1, grown, write: .flight)
         await drain()
         #expect(log.all == ["frame"])
     }
@@ -118,10 +120,11 @@ struct SizeOnlyWriteTests {
         let log = Log()
         let applier = await seeded(log)
         let element = AXUIElementCreateApplication(getpid())
+        // At the next frame's origin, so a recorded drop would match.
         applier.elementProvider = { _ in nil }
-        applier.apply(w1, rect.offsetBy(dx: 30, dy: 0), setSize: false)
+        applier.apply(w1, rect, setSize: false)
         applier.elementProvider = { _ in element }
-        applier.apply(w1, grown, setSize: true, inFlight: true)
+        applier.apply(w1, grown, write: .flight)
         await drain()
         #expect(log.all == ["frame"])
     }
@@ -131,7 +134,7 @@ struct SizeOnlyWriteTests {
         let log = Log()
         let applier = await seeded(log)
         applier.endAnimating(w1)
-        applier.apply(w1, grown, setSize: true, inFlight: true)
+        applier.apply(w1, grown, write: .flight)
         await drain()
         #expect(log.all == ["frame"])
     }
@@ -147,12 +150,13 @@ struct SizeOnlyWriteTests {
             [screen, screen.offsetBy(dx: 1000, dy: 800)]
         }
         let low = CGRect(x: 0, y: 500, width: 100, height: 300)
+        applier.beginAnimating(w1)
         applier.apply(w1, low, setSize: true)
         await drain()
         log.reset()
         let taller = CGRect(x: 0, y: 500, width: 140, height: 300)
         #expect(applier.edgeBand(taller, setSize: true) != nil)
-        applier.apply(w1, taller, setSize: true, inFlight: true)
+        applier.apply(w1, taller, write: .flight)
         await drain()
         #expect(log.all == ["frame"])
     }
@@ -162,7 +166,7 @@ struct SizeOnlyWriteTests {
         let log = Log()
         let applier = await seeded(log)
         applier.holdWrites([w1], for: 0.05)
-        applier.apply(w1, grown, setSize: true, inFlight: true)
+        applier.apply(w1, grown, write: .flight)
         // A generous guard, never a tight deadline (#344).
         for _ in 0..<500 where log.all.isEmpty {
             try await Task.sleep(for: .milliseconds(10))
@@ -170,7 +174,7 @@ struct SizeOnlyWriteTests {
         #expect(log.all == ["frame"])
         log.reset()
         let wider = CGRect(x: 0, y: 0, width: 180, height: 100)
-        applier.apply(w1, wider, setSize: true, inFlight: true)
+        applier.apply(w1, wider, write: .flight)
         await drain()
         #expect(log.all == ["frame"])
     }
@@ -182,52 +186,111 @@ struct SizeOnlyWriteTests {
         let element = AXUIElementCreateApplication(getpid())
         core.tiler.elementProvider = { _ in element }
         core.tiler.applier.writer = writer(log)
+        var tee: [CGRect] = []
+        core.tiler.onFrameApplied = { _, frame in tee.append(frame) }
+        core.tiler.applier.beginAnimating(w1)
         core.tiler.animation.apply(w1, rect, .whole)
         await drain()
         core.tiler.animation.apply(w1, grown, .flight)
         await drain()
         #expect(log.all == ["frame", "size"])
+        #expect(tee == [rect, grown])
     }
 
-    /// Drives one animation and returns each frame it issued; nil
-    /// where no screen is available.
+    @Test("A whole frame at the last origin stays whole")
+    func wholeAtTheOriginIsWhole() async {
+        let log = Log()
+        let applier = await seeded(log)
+        applier.apply(w1, grown, write: .whole)
+        await drain()
+        #expect(log.all == ["frame"])
+    }
+
+    @Test("A whole write to a window not animating records no origin")
+    func unanimatedRecordsNothing() async {
+        let log = Log()
+        let applier = applier(log)
+        applier.apply(w1, rect, setSize: true)
+        await drain()
+        log.reset()
+        applier.apply(w1, grown, write: .flight)
+        await drain()
+        #expect(log.all == ["frame"])
+    }
+
+    /// A size-led write may stop short of its origin (#2981), so
+    /// the run's end leaves the next flight frame whole.
+    @Test("A size-led write records no origin")
+    func leadRecordsNothing() async {
+        let log = Log()
+        let applier = applier(log)
+        applier.beginAnimating(w1)
+        applier.sizeLedRuns[w1] = SizeLedRun(anchor: rect, pressed: false)
+        applier.apply(w1, rect, setSize: true)
+        await drain()
+        applier.sizeLedRuns[w1] = nil
+        log.reset()
+        applier.apply(w1, grown, write: .flight)
+        await drain()
+        #expect(log.all == ["frame"])
+    }
+
+    @Test("An away write leaves the next flight frame whole")
+    func awayClearsTheOrigin() async {
+        let log = Log()
+        let applier = await seeded(log)
+        let element = AXUIElementCreateApplication(getpid())
+        applier.writeAway(w1, rect, element, getpid()) { _ in }
+        await drain()
+        await drain()
+        log.reset()
+        applier.apply(w1, grown, write: .flight)
+        await drain()
+        #expect(log.all == ["frame"])
+    }
+
+    /// Drives one animation on a pinned display id, with no screen
+    /// read (tests.md), and returns each frame it issued.
     private func issued(
         from: CGRect,
         to: CGRect
-    ) -> [(write: FrameWrite, frame: CGRect)]? {
-        guard let screen = NSScreen.main,
-            let display = screen.kiwiDisplayID
-        else { return nil }
+    ) -> [(write: FrameWrite, frame: CGRect)] {
+        let display = DisplayID(1)
         let engine = AnimationEngine()
         var out: [(write: FrameWrite, frame: CGRect)] = []
         engine.apply = { _, frame, write in out.append((write, frame)) }
-        engine.animate(window: w1, on: screen, from: from, to: to)
+        engine.animations[display] = [
+            w1: FrameAnimation(
+                from: from,
+                to: to,
+                spring: Spring(response: 0.35, dampingFraction: 0.85)
+            )
+        ]
         for _ in 0..<600 where engine.activeCount > 0 {
             engine.tick(display: display, dt: 1.0 / 60.0)
         }
         return out
     }
 
-    @Test(
-        "A growth is flight frames and a whole settle",
-        .enabled(if: NSScreen.main != nil)
-    )
-    func growthIsFlight() throws {
+    @Test("A growth is flight frames and a whole settle")
+    func growthIsFlight() {
         let to = CGRect(x: 0, y: 0, width: 400, height: 300)
-        let frames = try #require(issued(from: rect, to: to))
+        let frames = issued(from: rect, to: to)
         #expect(frames.dropLast().contains { $0.write == .flight })
+        #expect(!frames.dropLast().contains { $0.write == .whole })
         #expect(frames.last?.write == .whole)
         #expect(frames.last?.frame == to)
     }
 
-    @Test(
-        "A frame that keeps its size is a move",
-        .enabled(if: NSScreen.main != nil)
-    )
-    func slideIsMove() throws {
+    @Test("A frame that keeps its size is a move")
+    func slideIsMove() {
         let to = rect.offsetBy(dx: 300, dy: 200)
-        let frames = try #require(issued(from: rect, to: to))
-        #expect(frames.dropLast().allSatisfy { $0.write == .move })
+        let frames = issued(from: rect, to: to)
+        // The first tick holds no size yet, so it writes one.
+        #expect(frames.count > 2)
+        #expect(
+            frames.dropFirst().dropLast().allSatisfy { $0.write == .move }
+        )
         #expect(frames.last?.write == .whole)
     }
 }

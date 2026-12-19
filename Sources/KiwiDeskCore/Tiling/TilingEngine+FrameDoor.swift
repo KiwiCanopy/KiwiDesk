@@ -4,12 +4,7 @@ extension TilingEngine {
     /// calls from the frame's `FrameWrite` (#4060).
     func wireFrameDoor() {
         animation.apply = { [weak self, applier] id, frame, write in
-            applier.apply(
-                id,
-                frame,
-                setSize: write.setsSize,
-                inFlight: write == .flight
-            )
+            applier.apply(id, frame, write: write)
             self?.onFrameApplied(id, frame)
         }
     }

@@ -39,7 +39,7 @@ struct EdgeBandWriteSeamTests {
             if sizeOnly == 1 {
                 #expect(
                     source.occurrences(
-                        of: "inFlight && setSize && band == nil"
+                        of: "write == .flight && band == nil"
                     )
                         == 1,
                     "the size-only write no longer stands down at a band"
