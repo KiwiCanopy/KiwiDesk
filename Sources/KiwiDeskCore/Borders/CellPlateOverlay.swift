@@ -29,6 +29,14 @@ final class CellPlateOverlay {
     private var plays = 0
     /// What the last `sync` wanted, which a landing settles to.
     private var wanted: [WindowID: Spec] = [:]
+    private var slides = CellPlateSlides()
+    /// Builds the slides' frame clock on a plate's screen (#4069).
+    var makeFrames:
+        @MainActor (NSScreen, @escaping DisplayLinkDriver.Tick)
+            -> DisplayLinkDriver? = {
+                DisplayLinkDriver(screen: $0, onTick: $1)
+            }
+    private var frames: DisplayLinkDriver?
 
     /// Off in `makeTestCore`: no panel orders in during a suite.
     var ordersPanels = true
@@ -56,14 +64,15 @@ final class CellPlateOverlay {
     /// AppKit keeps a visible panel alive after its owner is gone
     /// (#1868).
     isolated deinit {
+        frames?.invalidate()
         for plate in plates.values { plate.panel.orderOut(nil) }
     }
 
     /// Shows a plate for each spec and drops every other, save one
     /// mid-motion, which its landing settles. A shown plate moving
-    /// cells slides there over `slide` seconds where motion plays;
-    /// a new one appears in place.
-    func sync(_ specs: [Spec], slide: TimeInterval = 0) {
+    /// cells rides `slide`, the windows' spring, where motion plays
+    /// (#4069); a new one appears in place.
+    func sync(_ specs: [Spec], slide: Spring? = nil) {
         wanted = Dictionary(
             specs.map { ($0.window, $0) },
             uniquingKeysWith: { a, _ in a }
@@ -72,6 +81,7 @@ final class CellPlateOverlay {
         where wanted[id] == nil && playing[id] == nil {
             plate.panel.orderOut(nil)
             plates[id] = nil
+            slides.cancel(id)
         }
         for spec in wanted.values {
             let shown = plates[spec.window] != nil
@@ -86,9 +96,10 @@ final class CellPlateOverlay {
             }
             plates[spec.window] = plate
             guard playing[spec.window] == nil else { continue }
-            if shown, slide > 0, playsMotion {
-                slideTo(plate.panel, spec.frame, slide)
+            if shown, let slide, playsMotion {
+                slideTo(spec.window, plate.panel, spec.frame, slide)
             } else {
+                slides.cancel(spec.window)
                 place(plate.panel, at: spec.frame)
             }
             if needsOrder { show(plate.panel, over: spec.window) }
@@ -104,6 +115,7 @@ final class CellPlateOverlay {
         flight: TimeInterval
     ) {
         let id = motion.window
+        slides.cancel(id)
         guard playsMotion else {
             onCovered(id)
             return
@@ -180,6 +192,8 @@ final class CellPlateOverlay {
         plates = [:]
         playing = [:]
         wanted = [:]
+        slides.cancelAll()
+        frames?.stop()
     }
 
     /// Settles a landed plate to what the last `sync` wanted: at
@@ -221,19 +235,30 @@ final class CellPlateOverlay {
         )
     }
 
-    /// Moves a shown plate to `frame` with the windows' relayout.
+    /// Slides a shown plate to `frame` on the windows' spring; one
+    /// in flight retargets.
     private func slideTo(
+        _ id: WindowID,
         _ panel: NSPanel,
         _ frame: CGRect,
-        _ seconds: TimeInterval
+        _ spring: Spring
     ) {
-        let cocoa = Self.cocoa(frame)
-        guard panel.frame != cocoa else { return }
-        animate(
-            seconds,
-            { panel.animator().setFrame(cocoa, display: true) },
-            then: {}
-        )
+        let at = Self.cocoa(panel.frame)
+        guard at != frame || slides.flights[id] != nil else { return }
+        slides.slide(id, from: at, to: frame, spring: spring)
+        if frames == nil, let screen = panel.screen ?? NSScreen.main {
+            frames = makeFrames(screen) { [weak self] dt in
+                self?.tick(dt)
+            }
+        }
+        frames?.start()
+    }
+
+    private func tick(_ dt: TimeInterval) {
+        for (id, frame) in slides.step(dt: dt) {
+            if let plate = plates[id] { place(plate.panel, at: frame) }
+        }
+        if slides.isEmpty { frames?.stop() }
     }
 
     private func place(_ panel: NSPanel, at frame: CGRect) {

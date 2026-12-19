@@ -111,7 +111,7 @@ extension KiwiCore {
         }
         plateOverlay.sync(
             Array(specs.values),
-            slide: animated ? flight : 0
+            slide: animated ? tiler.animation.windowSpring : nil
         )
     }
 

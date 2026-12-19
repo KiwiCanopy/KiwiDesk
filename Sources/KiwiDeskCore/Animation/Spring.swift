@@ -38,6 +38,15 @@ public struct Spring: Sendable, Equatable {
         self.maxStableStep = 1 / max(omega, self.damping)
     }
 
+    /// The windows' spring at a pace of `durationMS`: one home, so
+    /// what rides beside the windows cannot drift from them (#4069).
+    static func window(durationMS: Int) -> Spring {
+        Spring(
+            response: Double(durationMS) / 1000 * 1.4,
+            dampingFraction: 0.85
+        )
+    }
+
     /// Maximum time integrated in a single step (#599): one 30 Hz
     /// frame, matching `DisplayLinkDriver`'s own clamp floor —
     /// below 30 Hz motion runs slightly slow rather than

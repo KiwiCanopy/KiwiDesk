@@ -493,6 +493,14 @@ opening and the plate-motion hold; it does not load under
 - **Its motion names its Reduce Motion read at its own site**,
   as every cue's does (below); the file is a ruled entry in
   `BarMotionSeamTests`' `allowed` map.
+- **A plate moving cells in a relayout rides the windows' spring,
+  never a curve or duration of its own** (#4069): its slide steps
+  a `FrameAnimation` on `Spring.window(durationMS:)`, the engine's
+  own, through `CellPlateSlides`, so it lands with the windows of
+  its pass, and a play on that plate cancels the slide. The
+  opening and the cover keep their eased `flight`
+  (`CellPlateSlidesTests`, `CellPlateWiringNeedleTests` ▸
+  `movedPlateSlides`).
 - **Its panels order in nowhere in a `makeTestCore` twin**
   (`ordersPanels`), and it orders its panels out in its own
   `isolated deinit` (`OverlayPanelDeinitCensusTests`).

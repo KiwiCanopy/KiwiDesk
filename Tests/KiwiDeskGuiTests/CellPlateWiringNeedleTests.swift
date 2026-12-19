@@ -90,8 +90,9 @@ struct CellPlateWiringNeedleTests {
 
     /// No test core orders a plate panel, so the slide reaches no
     /// unit test: a plate moving cells slides with the pass's own
-    /// animation verdict, and a shown plate slides rather than
-    /// snaps (#3808).
+    /// animation verdict on the windows' spring (#4069), a shown
+    /// plate slides rather than snaps (#3808), and a play takes the
+    /// plate from its slide.
     @Test("A plate moving cells slides with the windows")
     func movedPlateSlides() throws {
         let retile = try flat(
@@ -110,7 +111,11 @@ struct CellPlateWiringNeedleTests {
             in: "KiwiCore+CellPlates.swift",
             under: "App"
         )
-        #expect(update.contains("slide:animated?flight:0"))
+        #expect(
+            update.contains(
+                "slide:animated?tiler.animation.windowSpring:nil"
+            )
+        )
         let sync = try flat(
             "sync",
             in: "CellPlateOverlay.swift",
@@ -118,10 +123,16 @@ struct CellPlateWiringNeedleTests {
         )
         #expect(
             sync.contains(
-                "ifshown,slide>0,playsMotion{"
-                    + "slideTo(plate.panel,spec.frame,slide)"
+                "ifshown,letslide,playsMotion{"
+                    + "slideTo(spec.window,plate.panel,spec.frame,slide)"
             )
         )
+        let play = try flat(
+            "play",
+            in: "CellPlateOverlay.swift",
+            under: "Borders"
+        )
+        #expect(play.contains("letid=motion.windowslides.cancel(id)"))
     }
 
     /// The opening counts a neighbour's gap as its own only if the
