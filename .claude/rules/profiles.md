@@ -2744,7 +2744,9 @@ written by `saveRuleReach` alone — `overwriteProfile` keeps the
 stored ones (`writingRules: false`, `OverwriteProfileRulesTests`
 ▸ `keepsStoredRules`)
 — a rule write that fails keeps the base half out of the
-globals write (`RuleReachIdentityTests` ▸ `failedReachKeepsBase`),
+globals write (`RuleReachIdentityTests` ▸ `failedReachKeepsBase`)
+and puts the rule edits back as unsaved ones
+(`FailedRuleSaveKeepsEditsTests`),
 and a rule half that landed before a failed tiling write is
 adopted as clean (`storedTilingFailureAdoptsRules`).
 

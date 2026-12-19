@@ -1,0 +1,123 @@
+import Foundation
+import Testing
+
+@testable import KiwiDesk
+@testable import KiwiDeskCore
+
+/// A rule write that fails on another profile keeps the rule edits
+/// unsaved, while the globals write beside it carries the stored
+/// rules (#4071, #1393).
+@Suite("A failed rule Save keeps the rule edits (#4071)", .serialized)
+@MainActor
+struct FailedRuleSaveKeepsEditsTests {
+    private static let ignored = ["com.example.ignored"]
+
+    /// `Work` is loaded; `Home` takes rules through the checklist.
+    private func makeModel() throws -> SettingsModel {
+        let core = makeTestCore()
+        core.onLog = { _ in }
+        var config = GuiConfig()
+        config.spaces = [SpaceID("1"), SpaceID("2")]
+        config.appRules = ["mail": SpaceID("1")]
+        try core.guiConfigStore.save(config)
+        for name in ["Home", "Work"] {
+            try core.profiles.save(
+                Profile(
+                    name: name,
+                    monitorSets: [MonitorSet(monitors: [])],
+                    spaces: [SpaceID("1"), SpaceID("2")],
+                    spaceModes: [:],
+                    settings: TilingSettings()
+                )
+            )
+        }
+        let model = makeTestModel(core: core)
+        model.reload()
+        #expect(core.profiles.currentName == "Work")
+        return model
+    }
+
+    /// A newer build's file over `Home`, which no write replaces.
+    private func stampNewer(_ model: SettingsModel) throws -> Data {
+        let url = try model.core.profiles.fileURL(name: "Home")
+        let old = try Data(contentsOf: url)
+        var json = try #require(
+            try JSONSerialization.jsonObject(with: old)
+                as? [String: Any]
+        )
+        json["format"] = Profile.currentFormat + 1
+        try JSONSerialization.data(withJSONObject: json).write(to: url)
+        return old
+    }
+
+    /// Mail into Space 2 on both profiles, off the shared base, plus
+    /// a global beside it.
+    private func edit(_ model: SettingsModel) {
+        model.setAllProfiles(.space, "mail", false)
+        model.config.appRules["mail"] = SpaceID("2")
+        model.config.ignoreRules = Self.ignored
+        #expect(model.isDirty)
+    }
+
+    private func expectKept(_ model: SettingsModel) {
+        #expect(model.profileWarning != nil)
+        #expect(model.isDirty)
+        #expect(model.config.appRules["mail"] == SpaceID("2"))
+        #expect(!model.reachEdits.isEmpty)
+        let stored = model.core.guiConfigStore.load()
+        #expect(stored?.appRules["mail"] == SpaceID("1"))
+        #expect(stored?.ignoreRules == Self.ignored)
+        // Only the rule is left to save.
+        #expect(model.cleanConfig.ignoreRules == Self.ignored)
+    }
+
+    @Test("the live Save, and the retry once the file takes a write")
+    func liveSaveKeepsTheEdits() throws {
+        let model = try makeModel()
+        edit(model)
+        let old = try stampNewer(model)
+
+        model.updateActiveProfile()
+        expectKept(model)
+
+        try old.write(to: model.core.profiles.fileURL(name: "Home"))
+        model.updateActiveProfile()
+
+        #expect(!model.isDirty)
+        #expect(model.config.appRules["mail"] == SpaceID("2"))
+        for name in ["Home", "Work"] {
+            #expect(
+                try model.core.profiles.read(name: name).appRules
+                    == AppRuleOverride(rules: ["mail": SpaceID("2")])
+            )
+        }
+    }
+
+    @Test("the globals-only Save")
+    func globalsSaveKeepsTheEdits() throws {
+        let model = try makeModel()
+        edit(model)
+        _ = try stampNewer(model)
+
+        model.saveGlobals(mergingLiveSpaces: true)
+
+        expectKept(model)
+    }
+
+    /// The step length is no rule: the globals write stored it, so
+    /// the rules put back leave it alone.
+    @Test("the swipe's step length is saved beside the kept rules")
+    func stepLengthLands() throws {
+        let model = try makeModel()
+        edit(model)
+        model.config.scrollGesture.stepLength += 0.25
+        let step = model.config.scrollGesture.stepLength
+        _ = try stampNewer(model)
+
+        model.updateActiveProfile()
+
+        expectKept(model)
+        #expect(model.config.scrollGesture.stepLength == step)
+        #expect(model.cleanConfig.scrollGesture.stepLength == step)
+    }
+}

@@ -88,7 +88,9 @@ extension SettingsModel {
             seedSpaces = config.spaces
         }
         saveLookReach()
-        if saveRuleReach() == .failed { dropRuleHalf() }
+        let unsaved = saveRuleReach() == .failed ? dropRuleHalf() : nil
+        // Whatever the write below does, the edits stay (#4071).
+        defer { if let unsaved { restoreRuleHalf(unsaved) } }
         do {
             try savingBindingEdits {
                 if core.lua == nil {

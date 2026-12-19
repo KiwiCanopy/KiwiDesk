@@ -154,11 +154,16 @@ extension SettingsModel {
         // Profile files first: the gui.json write below reloads
         // the config, which re-reads the loaded profile's rules.
         // The files half must land for the base half to: a failed
-        // write keeps the stored rules in the globals write too.
-        if !saved || saveRuleReach() == .failed { dropRuleHalf() }
+        // write keeps the stored rules in the globals write too, and
+        // the rule edits stay unsaved (#4071).
+        var unsaved: RuleHalf?
+        if !saved || saveRuleReach() == .failed {
+            unsaved = dropRuleHalf()
+        }
         persistGlobalsIfNeeded(editing: edited)
         reload()
-        return saved
+        if let unsaved { restoreRuleHalf(unsaved) }
+        return unsaved == nil
     }
 
     /// Persists global configuration when non-profile settings changed (#36).

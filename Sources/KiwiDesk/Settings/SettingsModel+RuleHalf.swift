@@ -1,7 +1,8 @@
 import KiwiDeskCore
 
 /// The draft's rule half after a rule write (#1393): adopted as
-/// clean where it landed, dropped where it did not.
+/// clean where it landed; where it did not, dropped for the globals
+/// write and put back as unsaved edits.
 extension SettingsModel {
     /// Takes a rule half that landed as the draft's baseline, so
     /// only what did not land stays unsaved.
@@ -30,27 +31,52 @@ extension SettingsModel {
         recomputeDirty()
     }
 
+    /// The draft's rule half as a failed write left it (#4071).
+    struct RuleHalf {
+        let config: GuiConfig
+        let reachEdits: RuleReachEdits
+    }
+
     /// Drops the draft's rule half, so a globals write after a
-    /// failed or refused rule write carries the stored rules.
-    func dropRuleHalf() {
-        config.appRules = cleanConfig.appRules
-        config.titledAppRules = cleanConfig.titledAppRules
-        config.floatRules = cleanConfig.floatRules
-        config.layers = cleanConfig.layers
+    /// failed or refused rule write carries the stored rules. The
+    /// Save hands the answer to `restoreRuleHalf` once it is done,
+    /// or the edits are lost (#4071).
+    @discardableResult
+    func dropRuleHalf() -> RuleHalf {
+        let held = RuleHalf(config: config, reachEdits: reachEdits)
+        Self.copyRuleHalf(from: cleanConfig, into: &config)
+        reachEdits = RuleReachEdits()
+        return held
+    }
+
+    /// Puts a dropped rule half back as unsaved edits, over what the
+    /// Save stored.
+    func restoreRuleHalf(_ held: RuleHalf) {
+        Self.copyRuleHalf(from: held.config, into: &config)
+        reachEdits = held.reachEdits
+    }
+
+    private static func copyRuleHalf(
+        from source: GuiConfig,
+        into target: inout GuiConfig
+    ) {
+        target.appRules = source.appRules
+        target.titledAppRules = source.titledAppRules
+        target.floatRules = source.floatRules
+        target.layers = source.layers
         // Drafted beside the layers it moves (#1870): never kept
         // without them.
-        config.shortcutBase = cleanConfig.shortcutBase
+        target.shortcutBase = source.shortcutBase
         // `step_length` is no rule: it rides the globals write.
-        let stepLength = config.scrollGesture.stepLength
-        config.scrollGesture = cleanConfig.scrollGesture
-        config.scrollGesture.stepLength = stepLength
-        config.gesture = cleanConfig.gesture
-        config.spaceHistory = cleanConfig.spaceHistory
-        config.modeCycle = cleanConfig.modeCycle
-        config.focusWrap = cleanConfig.focusWrap
-        config.tileRules = cleanConfig.tileRules
-        config.floatAutomatically = cleanConfig.floatAutomatically
-        config.settings.tiling = cleanConfig.settings.tiling
-        reachEdits = RuleReachEdits()
+        let stepLength = target.scrollGesture.stepLength
+        target.scrollGesture = source.scrollGesture
+        target.scrollGesture.stepLength = stepLength
+        target.gesture = source.gesture
+        target.spaceHistory = source.spaceHistory
+        target.modeCycle = source.modeCycle
+        target.focusWrap = source.focusWrap
+        target.tileRules = source.tileRules
+        target.floatAutomatically = source.floatAutomatically
+        target.settings.tiling = source.settings.tiling
     }
 }
