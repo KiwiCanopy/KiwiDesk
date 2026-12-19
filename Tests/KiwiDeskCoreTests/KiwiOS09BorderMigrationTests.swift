@@ -72,6 +72,32 @@ struct KiwiOS09BorderMigrationTests {
         #expect(now == plain)
     }
 
+    /// While the profile format is the one this step introduced, the
+    /// frozen look is the shipped one but for the outline; a later
+    /// bump skips the test, since the fixture is history from then on.
+    @Test(
+        "the frozen look is the shipped one, outlined",
+        .enabled(
+            if: Profile.currentFormat
+                == ConfigMigration.kiwiOS09BorderProfileFormat
+        )
+    )
+    func frozenIsShipped() throws {
+        let shipped = try #require(
+            LookCatalog.bundled(sizes: [CGSize(width: 1512, height: 982)])
+                .first { $0.name == "KiwiOS 09" }
+        )
+        var style = shipped.style
+        style[path] = .bool(true)
+        #expect(style == KiwiOS09630.look.style)
+        #expect(
+            shipped.colors
+                == ColorPaletteKeys.extract(
+                    from: wearing(KiwiOS09630.look)
+                )
+        )
+    }
+
     @Test("no screen changes what the look took from Glass")
     func everyScreenMatches() {
         let other = LookCatalog.defaultLook(

@@ -24277,7 +24277,9 @@ saying, never a word-for-word one.
   (`LookCatalogTests` ▸ `fullWidthPlainHasNoOutline`). Whoever wears
   the look unchanged loses the outline with the update. A saved look
   stays as it was saved, since the old outline may be what it was kept
-  for, and picking it again brings the outline back
+  for. Wearing an exact copy of one's own stores the same as wearing
+  the look, so that bar loses the outline too, and picking the copy
+  again brings it back; a worn look that credits someone keeps it
   (`KiwiOS09BorderMigrationTests`). Pill and Sakura keep theirs, which
   goes round each box.
 :::
