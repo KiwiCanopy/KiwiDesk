@@ -164,7 +164,7 @@ struct NewerFormatSaveLatchTests {
         #expect(window.contains(".disabled(!deletable)"))
     }
 
-    @Test("a thrown refusal reads as its sentence, else as the log")
+    @Test("a thrown refusal reads as its sentence, else the system's")
     func detailNarratesTheRefusal() {
         LocalizationManager.shared.select("en")
         let refusal = NewerFormatOnDisk(
@@ -177,7 +177,20 @@ struct NewerFormatSaveLatchTests {
                 == "A newer KiwiDesk saved Desk.json, so this version "
                 + "left it unchanged. Update KiwiDesk to keep syncing."
         )
-        struct Other: Error {}
-        #expect(NewerFormatText.detail(Other()) == "\(Other())")
+        // Errors a user can cause name their reason (#3992).
+        #expect(
+            NewerFormatText.detail(ProfileError.invalidName("a/b"))
+                == ViewPickText.invalidName
+        )
+        #expect(
+            NewerFormatText.detail(ProfileError.nameTaken("Desk"))
+                == "A profile named “Desk” already exists."
+        )
+        #expect(
+            NewerFormatText.detail(SidecarError.unreadable)
+                == "gui.json could not be read."
+        )
+        let full = CocoaError(.fileWriteOutOfSpace)
+        #expect(NewerFormatText.detail(full) == full.localizedDescription)
     }
 }
