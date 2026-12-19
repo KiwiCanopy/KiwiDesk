@@ -291,7 +291,7 @@ public final class KiwiCore {
     public var onLog: @MainActor (String) -> Void = CoreLog.write
 
     var announcedLook: LookBody?  // `look_change`'s last paint, #3924
-    var layoutsNoted: [SpaceID: LayoutMode?] = [:]  // #3989's baseline
+    var announcedLayouts = AnnouncedLayouts()  // #3989
     /// Problems from the last config load (#68); empty when clean.
     public internal(set) var configIssues: [ConfigIssue] = []
     /// The load-scoped half of `configIssues` (init.lua, gui.json),

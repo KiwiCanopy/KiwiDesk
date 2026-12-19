@@ -320,14 +320,6 @@ Contents — one line per `##` section; a new section adds its line:
   `focusSpacesShown`, `UnchangedSwitchEventTests` ▸
   `lineupOverTheSameSpaces`), and so does the history visit, which
   is review's.
-  Never emit `layout_change` from a door (#3989): write a mode
-  through `setSpaceMode`, which notes the one it replaces, and let
-  `settleLayouts`, the one emitter, send after the pass. A pass
-  that sets a mode twice, as a config load and a boot do, settles
-  at its tail, or a subscriber reads the reset between them
-  (`LayoutChangeSettleTests` ▸ `unchangedReloadSendsNone`,
-  `LayoutChangeSettleTests` ▸ `profileLoadSendsOne`,
-  `LayoutChangeSettleTests` ▸ `bootSettlesOnce`).
   A door that activates a Space and wants `lineup_change` after
   its `space_change` runs its retile inside
   `holdingLineupSettle`, never a flag of its own, and settles at
@@ -355,6 +347,15 @@ Contents — one line per `##` section; a new section adds its line:
   with the lineup trail
   (`SpaceOrLineupLastTests`, `LastSwitchDoorTests`,
   `LastSwitchDesktopTests`, `LastSwitchScreenTests`).
+- **Never emit `layout_change` from a door that writes a mode
+  (#3989).** `settleLayouts` is its one emitter, after the pass,
+  against the mode it last announced. A door that writes a mode
+  twice — the reset of a config load and what follows it — holds
+  the settle to its tail with `holdLayoutSettle`, or a subscriber
+  reads the reset as a change (`LayoutChangeSettleTests` ▸
+  `unchangedReloadSendsNone`, `LayoutChangeSettleTests` ▸
+  `adoptionSendsNone`, `LayoutChangeSettleTests` ▸
+  `bootSettlesOnce`).
 - Layout algorithms are **pure functions** over that flat array —
   keep them actor-free and unit-testable; no AX or AppKit calls.
 - Display **bounds** reach layout only through

@@ -25,7 +25,6 @@ extension KiwiCore {
         _ mode: LayoutMode,
         keepingSizes: Bool
     ) {
-        noteLayout(of: id)  // #3989: the settle announces it
         // Compute the seed BEFORE the mutating `setMode` — reading
         // `state.workspaces` inside it would overlap the exclusive
         // access. Only on a genuine entry, so dense profile / config

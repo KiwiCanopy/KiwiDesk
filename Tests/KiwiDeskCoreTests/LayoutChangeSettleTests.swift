@@ -14,7 +14,8 @@ struct LayoutChangeSettleTests {
     private static let two = SpaceID("2")
 
     /// A core with two Spaces on one screen under `first`, and a
-    /// second profile `second` that puts Space 2 on monocle.
+    /// second profile `second` that puts Space 2 on monocle, and
+    /// `third` that puts both there.
     private func makeCore() throws -> KiwiCore {
         let core = makeTestCore()
         try? core.guiConfigStore.save(GuiConfig())
@@ -27,13 +28,17 @@ struct LayoutChangeSettleTests {
                 visibleFrame: frame
             )
         )
-        for (name, mode) in [("first", LayoutMode.bsp), ("second", .monocle)] {
+        let modes: [(String, LayoutMode, LayoutMode)] = [
+            ("first", .stack, .bsp), ("second", .stack, .monocle),
+            ("third", .monocle, .monocle),
+        ]
+        for (name, one, two) in modes {
             try core.profiles.save(
                 Profile(
                     name: name,
                     monitorSets: [MonitorSet(monitors: ["A:100x100"])],
                     spaces: [Self.one, Self.two],
-                    spaceModes: [Self.one: .stack, Self.two: mode],
+                    spaceModes: [Self.one: one, Self.two: two],
                     settings: TilingSettings()
                 )
             )
@@ -76,7 +81,8 @@ struct LayoutChangeSettleTests {
         let core = try makeCore()
         let sent = listen(core)
 
-        _ = core.execute("reload_config", args: [])
+        // The verb only queues this.
+        core.loadConfig()
 
         // The reset put Space 1 on bsp and the profile put it back.
         #expect(core.state.workspaces[Self.one]?.mode == .stack)
@@ -114,6 +120,54 @@ struct LayoutChangeSettleTests {
         #expect(sent.changes.map(\.1) == ["bsp"])
     }
 
+    /// The adoption reloads, then puts the executed modes back.
+    @Test("an adoption that keeps the layouts sends none")
+    func adoptionSendsNone() throws {
+        let core = try makeCore()
+        core.profiles.resetAdoption()
+        let sent = listen(core)
+
+        _ = try core.adoptConfigIntoGui { _ in }
+
+        #expect(core.state.workspaces[Self.one]?.mode == .stack)
+        #expect(sent.changes.isEmpty)
+    }
+
+    @Test("a namesake of a deleted Space sends its own layout")
+    func namesakeSendsItsLayout() throws {
+        let core = try makeCore()
+        _ = core.execute("load_profile", args: [.string("second")])
+        _ = core.execute("delete_space", args: [.string("2")])
+        let sent = listen(core)
+
+        _ = core.execute("create_space", args: [.string("2")])
+
+        #expect(core.state.workspaces[Self.two]?.mode == .bsp)
+        #expect(sent.changes.map(\.0) == ["2"])
+        #expect(sent.changes.map(\.1) == ["bsp"])
+    }
+
+    /// The first event's hook changes the Space still to announce.
+    @Test("a hook that changes a layout leaves no stale event last")
+    func hookLeavesNoStaleEvent() throws {
+        let core = try makeCore()
+        _ = core.bus.addSink { event, data in
+            guard event == .layoutChange, case .object(let body) = data,
+                body["space_id"] == .string("1")
+            else { return }
+            _ = core.execute(
+                "set_mode",
+                args: [.string("2"), .string("grid")]
+            )
+        }
+        let sent = listen(core)
+
+        _ = core.execute("load_profile", args: [.string("third")])
+
+        let second = sent.changes.filter { $0.0 == "2" }
+        #expect(second.map(\.1) == ["grid"])
+    }
+
     /// A boot writes modes in several passes: its config load, the
     /// screens' arrival, the restore.
     @Test("a boot sends one event for what its passes settle on")
@@ -130,7 +184,10 @@ struct LayoutChangeSettleTests {
         )
         #expect(sent.changes.isEmpty)
 
+        // `stop()` closes it too, over a torn-down desk: no event.
         core.closeBootInterval()
+        #expect(sent.changes.isEmpty)
+        core.settleLayouts()
 
         #expect(sent.changes.map(\.0) == ["2"])
         #expect(sent.changes.map(\.1) == ["grid"])

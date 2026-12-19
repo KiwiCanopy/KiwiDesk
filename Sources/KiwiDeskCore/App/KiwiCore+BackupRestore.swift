@@ -207,6 +207,8 @@ extension KiwiCore {
         // set, and were rewritten at the current format, so the
         // crossing inside `loadConfig` cannot see them.
         settleSharedSets()
+        holdLayoutSettle()  // the reload's reset is no change (#3989)
+        defer { releaseLayoutSettle() }
         loadConfig()
         if let config = bundle.config, initLua.leavesSettingsToGui {
             applyProfileScopedState(from: config)

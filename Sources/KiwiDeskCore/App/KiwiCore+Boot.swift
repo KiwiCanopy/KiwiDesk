@@ -69,6 +69,7 @@ extension KiwiCore {
     public func start() {
         boot.begin()
         announcedLook = nil  // each boot announces its look (#3924)
+        announcedLayouts.modes = [:]  // and its layouts (#3989)
         guard boot.admitsStart() else { return }
         let signposter = BootSignpost.signposter
         boot.interval = signposter.beginInterval("boot")
@@ -215,6 +216,7 @@ extension KiwiCore {
         closeBootInterval()
         logBootSummary()
         boot.reachedReady = true
+        settleLayouts()  // held through the boot (#3989)
         boot.publish(.ready)
         scheduleLookSettle()  // held through the scan (#3924)
     }
@@ -317,7 +319,6 @@ extension KiwiCore {
         guard let interval = boot.interval else { return }
         BootSignpost.signposter.endInterval("boot", interval)
         boot.interval = nil
-        settleLayouts()  // held through the boot (#3989)
     }
 
     private func logBootSummary() {

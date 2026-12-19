@@ -1,31 +1,43 @@
 import Foundation
 
-/// The `layout_change` event (#3989). Every door that changes a
-/// layout writes through `setSpaceMode`, which notes the mode it
-/// replaces; the settle after the pass announces each Space whose
-/// mode moved. No door emits by itself.
-extension KiwiCore {
-    /// Notes `id`'s mode before its first change since the last
-    /// settle, so a reset and a redeclare within one pass cancel;
-    /// nil inside where the Space did not exist.
-    func noteLayout(of id: SpaceID) {
-        guard layoutsNoted[id] == nil else { return }
-        layoutsNoted[id] = .some(state.workspaces[id]?.mode)
-    }
+/// What `layout_change` last said of each Space, and the holds on it.
+struct AnnouncedLayouts {
+    /// A deleted Space keeps its entry, so a namesake is told apart
+    /// from it.
+    var modes: [SpaceID: LayoutMode] = [:]
+    var holds = 0
+}
 
-    /// Sends one `layout_change` per noted Space whose mode differs
-    /// from the one noted, in Space order. Stands down while a
-    /// config load or a boot runs, each settling once at its tail.
+/// The `layout_change` event (#3989). Whatever door writes a mode,
+/// the pass after it settles here; no door emits by itself.
+extension KiwiCore {
+    /// Sends one `layout_change` per live Space whose mode differs
+    /// from the one last announced, `bsp` for one never announced.
+    /// Stands down while held and while a config load or a boot
+    /// runs, each settling once at its tail.
     func settleLayouts() {
-        guard !configLoading, !boot.isRunning, !layoutsNoted.isEmpty
+        guard !configLoading, !boot.isRunning,
+            announcedLayouts.holds == 0
         else { return }
-        let noted = layoutsNoted
-        layoutsNoted = [:]
-        for space in state.workspaces.allSpaces {
-            guard let before = noted[space.id], before != space.mode
+        for id in state.workspaces.allSpaces.map(\.id) {
+            // Read live: a Lua hook on an earlier event may have
+            // changed this one, and announced it.
+            guard let space = state.workspaces[id],
+                space.mode != announcedLayouts.modes[id] ?? .bsp
             else { continue }
+            announcedLayouts.modes[id] = space.mode
             emitLayoutChange(space: space)
         }
+    }
+
+    /// Holds the settle through a door that reloads the config and
+    /// then applies the modes itself. Nests; pair it with a deferred
+    /// `releaseLayoutSettle`.
+    func holdLayoutSettle() { announcedLayouts.holds += 1 }
+
+    func releaseLayoutSettle() {
+        announcedLayouts.holds -= 1
+        settleLayouts()
     }
 
     private func emitLayoutChange(space: Space) {
