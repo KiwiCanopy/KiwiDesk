@@ -3,6 +3,13 @@ import Testing
 
 @testable import KiwiDeskCore
 
+extension ExecLauncher.Outcome {
+    fileprivate var isStarted: Bool {
+        if case .started = self { return true }
+        return false
+    }
+}
+
 /// `run_shortcut` (#3526): the argv launch, the list read, and the
 /// verb's answers. The tool is `/bin/echo` where a run must happen,
 /// so `echo list` reads back as one shortcut named `list` and
@@ -31,12 +38,13 @@ struct ExecTestsAppleShortcuts {
         let first = exec.launch(argv: "/bin/sleep", ["0.2"], dedup: true)
         let second = exec.launch(argv: "/bin/sleep", ["0.2"], dedup: true)
         let other = exec.launch(argv: "/bin/sleep", ["0.1"], dedup: true)
-        #expect(first != nil)
-        #expect(second == nil)
-        #expect(other != nil)
-        #expect(exec.isRunning(argv: "/bin/sleep", ["0.2"]))
+        #expect(first.isStarted)
+        #expect(second == .skipped)
+        #expect(other.isStarted)
         await exec.untilIdle()
-        #expect(!exec.isRunning(argv: "/bin/sleep", ["0.2"]))
+        let again = exec.launch(argv: "/bin/sleep", ["0.2"], dedup: true)
+        #expect(again.isStarted)
+        await exec.untilIdle()
     }
 
     @Test("the list reads one name per line, blanks dropped, sorted")
@@ -144,10 +152,10 @@ struct ExecTestsAppleShortcuts {
         // One text, two argument splits: a space join made them one.
         let pair = exec.launch(argv: "/bin/sleep", ["0.2", "0"], dedup: true)
         let joined = exec.launch(argv: "/bin/sleep", ["0.2 0"], dedup: true)
-        #expect(shell != nil)
-        #expect(argv != nil)
-        #expect(pair != nil)
-        #expect(joined != nil)
+        #expect(shell.isStarted)
+        #expect(argv.isStarted)
+        #expect(pair.isStarted)
+        #expect(joined.isStarted)
         await exec.untilIdle()
     }
 

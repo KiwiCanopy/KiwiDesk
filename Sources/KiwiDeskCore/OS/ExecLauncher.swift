@@ -9,7 +9,21 @@ public final class ExecLauncher {
     public typealias ExitHandler =
         @MainActor @Sendable (Int32, String, String) -> Void
 
+    /// What a launch did. A failure is the caller's to report: the
+    /// launcher logs only a skip (#4074).
+    public enum Outcome: Equatable, Sendable {
+        /// The child runs, under this pid.
+        case started(Int32)
+        /// `dedup` found the same command in flight; no child ran.
+        case skipped
+        /// No child ran, and why.
+        case failed(String)
+    }
+
     public var onLog: @MainActor (String) -> Void = CoreLog.write
+
+    /// The shell a command string runs in; a test pins a missing one.
+    var shell = "/bin/sh"
 
     /// Launched child process, command string, and optional timeout watchdog.
     private struct Child {
@@ -55,16 +69,16 @@ public final class ExecLauncher {
         }
     #endif
 
-    /// Starts `command` returning child pid or nil on failure (#467, #489).
+    /// Starts `command` in the shell (#467, #489).
     @discardableResult
     public func launch(
         _ command: String,
         timeout: TimeInterval? = nil,
         dedup: Bool = false,
         onExit: ExitHandler? = nil
-    ) -> Int32? {
+    ) -> Outcome {
         spawn(
-            "/bin/sh",
+            shell,
             ["-c", command],
             key: command,
             timeout: timeout,
@@ -82,7 +96,7 @@ public final class ExecLauncher {
         timeout: TimeInterval? = nil,
         dedup: Bool = false,
         onExit: ExitHandler? = nil
-    ) -> Int32? {
+    ) -> Outcome {
         spawn(
             executable,
             arguments,
@@ -91,14 +105,6 @@ public final class ExecLauncher {
             dedup: dedup,
             onExit: onExit
         )
-    }
-
-    /// Whether a child of this argument list is still running.
-    func isRunning(
-        argv executable: String,
-        _ arguments: [String]
-    ) -> Bool {
-        (inFlight[Self.key(executable, arguments)] ?? 0) > 0
     }
 
     private static func key(
@@ -119,13 +125,13 @@ public final class ExecLauncher {
         timeout: TimeInterval?,
         dedup: Bool,
         onExit: ExitHandler?
-    ) -> Int32? {
+    ) -> Outcome {
         if dedup, (inFlight[command] ?? 0) > 0 {
             onLog(
                 "exec: skipped duplicate in-flight command "
                     + "'\(command)'"
             )
-            return nil
+            return .skipped
         }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: executable)
@@ -175,10 +181,7 @@ public final class ExecLauncher {
         do {
             try process.run()
         } catch {
-            onLog(
-                "exec: failed to start '\(command)': \(error)"
-            )
-            return nil
+            return .failed("failed to start '\(command)': \(error)")
         }
 
         running[key] = Child(process: process, command: command)
@@ -201,7 +204,7 @@ public final class ExecLauncher {
                 onExit: onExit
             )
         }
-        return process.processIdentifier
+        return .started(process.processIdentifier)
     }
 
     /// Grace period after SIGTERM before force-reaping (seconds).
