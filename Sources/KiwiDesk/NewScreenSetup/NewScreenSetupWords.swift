@@ -238,19 +238,28 @@ enum NewScreenSetupWords {
     }
 
     static func failed(_ error: Error) -> String {
-        if case NewScreenSetupRefusal.arrangementStored = error {
+        switch error as? NewScreenSetupRefusal {
+        case .arrangementStored:
             return arrangementStored
-        }
-        if case NewScreenSetupRefusal.noStandard = error {
+        case .arrangementInvalid:
+            return L(
+                "new_screen_setup.failed.arrangement_invalid",
+                "The profile changed while this window was open, so "
+                    + "its Spaces are back where KiwiDesk suggests "
+                    + "them. Check them, then try again."
+            )
+        case .noStandard:
             return L(
                 "new_screen_setup.failed.no_standard",
                 "KiwiDesk has no Standard Spaces for this many screens."
             )
+        // The window closes on changed screens and shows no sentence.
+        case .screensChanged, nil:
+            return L(
+                "new_screen_setup.failed",
+                "The screens couldn\u{2019}t be set up: %1$@",
+                NewerFormatText.detail(error)
+            )
         }
-        return L(
-            "new_screen_setup.failed",
-            "The screens couldn\u{2019}t be set up: %1$@",
-            NewerFormatText.detail(error)
-        )
     }
 }
