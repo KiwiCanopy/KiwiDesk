@@ -141,7 +141,7 @@ extension SettingsModel {
             }
         }
         if saved, let starter {
-            ruleReachStored = core.ruleReachSnapshot(leavingOut: starter)
+            rereadRuleReach(leavingOut: starter)
             reachPage = name
             suppressDirty = true
             reachEdits = reachEdits.handing(starter, to: name)
@@ -153,12 +153,22 @@ extension SettingsModel {
         }
         // Profile files first: the gui.json write below reloads
         // the config, which re-reads the loaded profile's rules.
-        // The files half must land for the base half to: a failed
-        // write keeps the stored rules in the globals write too.
-        if !saved || saveRuleReach() == .failed { dropRuleHalf() }
+        // A refusal stops the Save before that reload, which can load
+        // the Desktop's bound profile under these edits (#4071).
+        guard saved, saveRuleReach() != .failed else {
+            let globals = heldGlobals
+            let rules = heldRuleHalf
+            // A reload drops a look switch that did not land either.
+            let look = lookReachEdits
+            reload()
+            restoreGlobals(globals)
+            restoreRuleHalf(rules)
+            lookReachEdits = look
+            return false
+        }
         persistGlobalsIfNeeded(editing: edited)
         reload()
-        return saved
+        return true
     }
 
     /// Persists global configuration when non-profile settings changed (#36).

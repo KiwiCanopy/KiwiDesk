@@ -44,13 +44,9 @@ extension SettingsModel {
         // rule half's gui.json write.
         guard saveLookReach() else { return }
         let rules = saveRuleReach()
-        guard rules != .failed else {
-            // A write that failed after others landed: re-read, so
-            // the draft's diff shows only what did not land.
-            ruleReachStored = core.ruleReachSnapshot()
-            recomputeDirty()
-            return
-        }
+        // The stored table stays too: a fresh read lacks the refused
+        // profile, and the next Save would leave it out (#4071).
+        guard rules != .failed else { return }
         do {
             // With a checklist the rule families are the table's,
             // already written above — one encoder per field.

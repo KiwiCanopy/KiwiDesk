@@ -66,7 +66,7 @@ extension SettingsModel {
         if profileEditingBaseLayers != nil {
             profileEditingBaseLayers = core.baseKeyLayers()
         }
-        ruleReachStored = core.ruleReachSnapshot()
+        rereadRuleReach()
         suppressDirty = false
         recomputeDirty()
     }
@@ -91,7 +91,7 @@ extension SettingsModel {
         if profileEditingBaseLayers != nil {
             profileEditingBaseLayers = core.baseKeyLayers()
         }
-        ruleReachStored = core.ruleReachSnapshot()
+        rereadRuleReach()
         suppressDirty = false
         recomputeDirty()
     }
@@ -110,7 +110,7 @@ extension SettingsModel {
         }
         suppressDirty = true
         let before = ruleReachStored
-        ruleReachStored = core.ruleReachSnapshot()
+        rereadRuleReach()
         if let page = reachPage, let stored = ruleReachStored {
             let old = cleanConfig
             Self.takeKeptRules(stored, page: page, over: old, into: &config)

@@ -60,8 +60,12 @@ public struct RuleReachSnapshot: Equatable, Sendable {
     public let storedFloatBase: [String]
     public let storedFloatOverrides: [String: RuleListOverride]
     /// Profiles whose file could not be read, listed so a shared
-    /// rule never looks as if it covered them.
+    /// rule never looks as if it covered them — save one the draft
+    /// carries on (`sources`), which refuses the Save instead.
     public let unreadable: [String]
+    /// The profiles the tables were built from, which a later read
+    /// carries on for a file that stopped decoding (#4071).
+    public internal(set) var sources: [Profile] = []
     /// Each profile's sparse `lens_reach` (#2103 ruling 38), with
     /// the draft's lens edits laid over it (`RuleReachSnapshot+Lenses`).
     public internal(set) var lensReach: [String: [String: Bool]]
@@ -204,15 +208,32 @@ extension KiwiCore {
     /// `reading` is a profile the caller already read, taken in place
     /// of a second read of its file; `leavingOut` names a profile no
     /// write through it may reach — the Starter a Save as New left
-    /// (#3644).
+    /// (#3644). `carrying` is the draft's table a re-read replaces: a
+    /// profile it holds whose file no longer decodes stays in, so a
+    /// Save that reaches it refuses instead of skipping it (#4071).
     public func ruleReachSnapshot(
         reading live: Profile? = nil,
-        leavingOut: String? = nil
+        leavingOut: String? = nil,
+        carrying previous: RuleReachSnapshot? = nil
     ) -> RuleReachSnapshot? {
         guard isGuiManaged, let sidecar = guiConfigStore.load() else {
             return nil
         }
-        let stored = profiles.allProfiles().filter {
+        // One scan: a file repaired between two would be in the tables
+        // as read and as carried.
+        var readable: [Profile] = []
+        var broken: [String] = []
+        for (name, result) in profiles.scan() {
+            switch result {
+            case .success(let profile): readable.append(profile)
+            case .failure: broken.append(name)
+            }
+        }
+        let carried = (previous?.sources ?? []).filter { profile in
+            broken.contains(profile.name)
+                && !readable.contains { $0.name == profile.name }
+        }
+        let stored = (readable + carried).filter {
             $0.name != leavingOut
         }.map { profile in
             live.flatMap { $0.name == profile.name ? $0 : nil } ?? profile
@@ -234,7 +255,7 @@ extension KiwiCore {
                 into: &templates
             )
         }
-        return RuleReachSnapshot(
+        var snapshot = RuleReachSnapshot(
             appRules: .appRules(
                 base: sidecar.appRules,
                 overrides: stored.map { ($0.name, $0.appRules) }
@@ -303,12 +324,16 @@ extension KiwiCore {
             storedTitledAppBase: sidecar.titledAppRules,
             storedFloatBase: sidecar.floatRules,
             storedFloatOverrides: floats,
-            unreadable: profiles.brokenProfiles().map(\.name),
+            unreadable: broken.filter { name in
+                !carried.contains { $0.name == name }
+            },
             lensReach: Dictionary(
                 uniqueKeysWithValues: stored.map {
                     ($0.name, $0.lensReach ?? [:])
                 }
             )
         )
+        snapshot.sources = stored
+        return snapshot
     }
 }

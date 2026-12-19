@@ -58,6 +58,7 @@ extension SettingsModel {
         let base = cleanConfig
         let baseLua = cleanLuaSource
         let reach = reachEdits
+        let table = ruleReachStored
         let look = lookReachEdits
         let log = draftLog
         let previous = sync.conflicts
@@ -131,6 +132,7 @@ extension SettingsModel {
             conflicts.removeAll { $0.key == nil }
             conflicts.append(Self.luaConflict(mac: change.mac))
         }
+        rereadRuleReach(over: table)
         reachEdits = reach
         lookReachEdits = look
         suppressDirty = false
