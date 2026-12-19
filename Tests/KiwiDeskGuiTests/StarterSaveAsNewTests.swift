@@ -324,8 +324,8 @@ struct StarterSaveAsNewTests {
         try profiles.write(other)
         model.reload()
         let space = try #require(model.config.spaces.first)
-        model.setAllProfiles(.space, "mail", false)
         model.config.appRules["mail"] = space
+        model.setAllProfiles(.space, "mail", false)
         let url = try profiles.fileURL(name: "Home")
         let old = try Data(contentsOf: url)
         try Data("not json".utf8).write(to: url)

@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 
@@ -10,16 +11,28 @@ import Testing
 @Suite("A failed rule Save keeps the rule edits (#4071)", .serialized)
 @MainActor
 struct FailedRuleSaveKeepsEditsTests {
-    private static let ignored = ["com.example.ignored"]
-    private static let spaces = ["1", "2", "3"].map { SpaceID($0) }
+    static let ignored = ["com.example.ignored"]
+    static let spaces = ["1", "2", "3"].map { SpaceID($0) }
 
     /// `Work` is loaded; `other` takes rules through the checklist.
-    private func makeModel(
+    func makeModel(
         _ other: String = "Home",
         own: AppRuleOverride? = nil
     ) throws -> SettingsModel {
         let core = makeTestCore()
         core.onLog = { _ in }
+        // One pinned screen: a bound profile loads only where its
+        // screen count fits.
+        for display in core.state.workspaces.allDisplays {
+            core.state.workspaces.removeDisplay(display.id)
+        }
+        core.state.workspaces.upsertDisplay(
+            Display(
+                id: DisplayID(1),
+                name: "A",
+                frame: CGRect(x: 0, y: 0, width: 100, height: 100)
+            )
+        )
         var config = GuiConfig()
         config.spaces = Self.spaces
         config.appRules = ["mail": SpaceID("1")]
@@ -27,7 +40,7 @@ struct FailedRuleSaveKeepsEditsTests {
         for name in [other, "Work"] {
             var profile = Profile(
                 name: name,
-                monitorSets: [MonitorSet(monitors: [])],
+                monitorSets: [MonitorSet(monitors: ["A:100x100"])],
                 spaces: Self.spaces,
                 spaceModes: [:],
                 settings: TilingSettings()
@@ -42,7 +55,7 @@ struct FailedRuleSaveKeepsEditsTests {
     }
 
     /// A newer build's file over `other`, which no write replaces.
-    private func stampNewer(
+    func stampNewer(
         _ model: SettingsModel,
         _ other: String = "Home"
     ) throws -> Data {
@@ -58,7 +71,7 @@ struct FailedRuleSaveKeepsEditsTests {
     }
 
     /// A file that reads and takes no write.
-    private func lock(_ url: URL, _ locked: Bool) throws {
+    func lock(_ url: URL, _ locked: Bool) throws {
         try FileManager.default.setAttributes(
             [.immutable: locked],
             ofItemAtPath: url.path
@@ -67,14 +80,14 @@ struct FailedRuleSaveKeepsEditsTests {
 
     /// Mail into Space 2 on both profiles, off the shared base, plus
     /// a global beside it.
-    private func edit(_ model: SettingsModel) {
+    func edit(_ model: SettingsModel) {
         model.setAllProfiles(.space, "mail", false)
         model.config.appRules["mail"] = SpaceID("2")
         model.config.ignoreRules = Self.ignored
         #expect(model.isDirty)
     }
 
-    private func expectKept(_ model: SettingsModel) {
+    func expectKept(_ model: SettingsModel) {
         #expect(model.profileWarning != nil)
         #expect(model.isDirty)
         #expect(model.config.appRules["mail"] == SpaceID("2"))
@@ -274,73 +287,5 @@ struct FailedRuleSaveKeepsEditsTests {
         expectKept(model)
         #expect(model.config.spaces == kept)
         #expect(model.core.guiConfigStore.load()?.spaces == kept)
-    }
-
-    /// The current Desktop is bound to "Bound", and Work was loaded by
-    /// hand: any config load in the Save would load "Bound".
-    @Test("a refused Save loads no bound profile under the page")
-    func noBoundProfileLoads() throws {
-        let model = try makeModel()
-        let core = model.core
-        var bound = try core.profiles.read(name: "Work")
-        bound.name = "Bound"
-        bound.id = .fresh()
-        try core.profiles.write(bound)
-        let desktop = DesktopSnapshot(
-            authority: 1,
-            mainUUID: "UUID-A",
-            mainCurrentSpace: 11,
-            currentSpaces: ["UUID-A": 11],
-            spaces: [
-                NativeSpace(id: 11, displayUUID: "UUID-A", isCurrent: true)
-            ]
-        )
-        core.desktopMemory.readDesktops = { desktop }
-        let key = try #require(desktop.keys(of: 11).first)
-        try core.guiConfigStore.saveBindings([
-            key: DesktopBinding(profile: "Bound", desktop: 1)
-        ])
-        // The control: a config load does load it.
-        core.loadConfig()
-        try #require(core.profiles.currentName == "Bound")
-        _ = core.execute("load_profile", args: [.string("Work")])
-        try #require(core.profiles.currentName == "Work")
-        model.reload()
-        edit(model)
-        _ = try stampNewer(model)
-
-        model.updateActiveProfile()
-
-        #expect(core.profiles.currentName == "Work")
-        #expect(!model.pageMoved)
-        expectKept(model)
-    }
-
-    /// Save as New makes its own profile current, so the kept rules
-    /// name a page that is gone and the next Save refuses.
-    @Test("rules kept past a Save as New refuse the next Save")
-    func savedAsNewRefuses() throws {
-        let model = try makeModel()
-        edit(model)
-        let old = try stampNewer(model)
-
-        model.saveAsNewProfile(named: "Fresh")
-
-        #expect(model.core.profiles.currentName == "Fresh")
-        #expect(model.pageMoved)
-        #expect(model.config.appRules["mail"] == SpaceID("2"))
-        let before = try model.core.profiles.read(name: "Fresh").appRules
-        try old.write(to: model.core.profiles.fileURL(name: "Home"))
-
-        model.updateActiveProfile()
-
-        #expect(model.isDirty)
-        #expect(
-            try model.core.profiles.read(name: "Fresh").appRules == before
-        )
-        #expect(
-            model.core.guiConfigStore.load()?.appRules["mail"]
-                == SpaceID("1")
-        )
     }
 }
