@@ -136,16 +136,12 @@ func makeTestCore(
     // The layout picker's pointer (#762, #2229): live, it would
     // pick the Space under the developer's mouse.
     core.shelves.contextMenus.pointer = { .zero }
-    // New Window and Jump's full-screen raise activate an app (#2939),
-    // and both window actions press another app's AX element (#1518).
+    // New Window and Jump's full-screen raise activate an app (#2939).
     core.openOrFocus.activate = { _ in }
     core.openOrFocus.raiseFullScreen = { _, _, _ in false }
     // Open or Focus's first press asks the app's AX-focused
     // window when nothing is stamped yet (#1840).
     core.eventLoop.shadows.focusedWindow = { _ in nil }
-    core.windowActions.newWindow = { _, _ in }
-    core.windowActions.close = { _, _ in }
-    core.windowActions.minimize = { _, _ in }
     // The event taps (#1656, #2601, #2447) are session-wide when live;
     // a suite that means one injects its own.
     core.mouse.scroll.makeTap = { _, _ in nil }

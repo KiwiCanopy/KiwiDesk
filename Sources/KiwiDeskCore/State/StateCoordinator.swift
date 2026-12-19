@@ -65,11 +65,14 @@ public struct StateCoordinator: Sendable {
     var closedDepartures: Set<WindowID> = []
 
     /// The departed windows whose departure was a HIDE (#3822),
-    /// written by the `.windowHidden` fold and consumed by the
-    /// create fold as `AppliedEffects.returnedFromHide`, since an
-    /// unhide's arrival otherwise reads as a Desktop reveal. Its
-    /// lifetime is `closedDepartures`'.
-    var hiddenDepartures: Set<WindowID> = []
+    /// with their app's pid, written by the `.windowHidden` fold and
+    /// consumed by the create fold as
+    /// `AppliedEffects.returnedFromHide`, since an unhide's arrival
+    /// otherwise reads as a Desktop reveal. Its lifetime is
+    /// `closedDepartures`', and the app's exit ends it with the
+    /// window's memory, the one door reaching a hidden window
+    /// (#3988).
+    var hiddenDepartures: [WindowID: pid_t] = [:]
 
     /// What a restored window not yet tracked is owed at its
     /// arrival (#1362) — its snapshot frame and a carried hand
@@ -231,10 +234,11 @@ public struct StateCoordinator: Sendable {
             endWindowRecords(pid: pid)
             forgetRecency(of: pid)
             forgetMinimized(pid: pid)
-            // The app's exit ends its away entries for good
-            // (#1146), and a head's hand-off with them (#1387).
-            for entry in awayWindows.values where entry.pid == pid {
-                forgetAway(entry.id)
+            // The app's exit ends its away and hidden windows for
+            // good (#1146, #3988), and a head's hand-off with them
+            // (#1387).
+            for id in goneAtExit(of: pid) {
+                forgetGoneForGood(id)
             }
 
         case .windowCreated(let window):
@@ -250,13 +254,14 @@ public struct StateCoordinator: Sendable {
 
         // Hides fold as non-minimized destroys to remember space (#913).
         case .windowHidden(let id):
+            let pid = windows[id]?.pid  // gone after the fold (#3988)
             applyWindowDestroyed(
                 id,
                 wasMinimized: false,
                 effects: &effects
             )
-            if case .departed? = rememberedSpaces[id] {
-                hiddenDepartures.insert(id)
+            if case .departed? = rememberedSpaces[id], let pid {
+                hiddenDepartures[id] = pid
             }
 
         case .windowMoved(let id, let frame):

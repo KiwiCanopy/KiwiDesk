@@ -55,6 +55,12 @@ extension KiwiCore {
                 "name": .string(name),
                 "replacement": replacement.map(JSONValue.string) ?? .null,
             ]
+        case .kiwiHubKeyTaken(let chord, let key):
+            return [
+                "kind": .string("kiwihub_key_taken"),
+                "chord": .string(chord),
+                "key": .string(key),
+            ]
         case .missingFontFamily(let name):
             return [
                 "kind": .string("missing_font_family"),

@@ -13,6 +13,11 @@ final class JumpPanel: NSPanel {
     /// A key press, and whether it is the key held down (#2897).
     var onKey: (JumpKey, _ repeated: Bool) -> Void = { _, _ in }
     var onModifiers: (NSEvent.ModifierFlags) -> Void = { _ in }
+    /// A mouse button went down on the panel.
+    var onMouseDown: () -> Void = {}
+    /// Whether a press under these modifiers came after the let-go
+    /// that is about to pick (`JumpRelease.isLate`, #3964).
+    var isLate: (NSEvent.ModifierFlags, Bool) -> Bool = { _, _ in false }
     /// The scope the keys are read for (#2229).
     var scope: () -> JumpScope = { .windows }
     /// Whether the field names a profile, so only ↩, Esc and ⇥
@@ -28,6 +33,11 @@ final class JumpPanel: NSPanel {
     /// from the opener (`JumpModel.pickModifiers`, #3168).
     var pickModifiers: (NSEvent.ModifierFlags) -> NSEvent.ModifierFlags = {
         $0
+    }
+    /// The key's letter with ⌘ alone applied, read from the live
+    /// keyboard layout (`JumpKey.letter(of:commandOnly:)`).
+    var commandLetter: (NSEvent) -> String? = {
+        $0.characters(byApplyingModifiers: .command)
     }
     /// The back key was pressed with these modifiers held.
     var onBackChord: (NSEvent.ModifierFlags) -> Void = { _ in }
@@ -55,12 +65,14 @@ final class JumpPanel: NSPanel {
     /// and Edit chords are handed on (⌘W's Close, #1533, the edit
     /// chords); any other chord a KiwiDesk menu holds is swallowed,
     /// which AppKit would otherwise offer those menus — so ⌘Q, ⌘H
-    /// or ⌘, aimed at the app in front never quits, hides or opens
-    /// KiwiDesk (owner ruling 2026-10-13, #2246).
+    /// or ⌘, never quits, hides or opens KiwiDesk (owner ruling
+    /// 2026-10-13, #2246): on Windows and Desktops ⌘Q, ⌘H and ⌘W
+    /// are the selection's (#3951).
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         guard holdsKeys, event.type == .keyDown,
             event.modifierFlags.contains(.command)
         else { return super.performKeyEquivalent(with: event) }
+        if isLate(event.modifierFlags, true) { return true }
         if !composing, let key = key(for: event) {
             onKey(key, event.isARepeat)
             return true
@@ -74,7 +86,7 @@ final class JumpPanel: NSPanel {
         onKey(.escape, false)
     }
 
-    /// ⌘W closes like Esc on an empty field.
+    /// ⌘W on View and Shortcuts closes like Esc on an empty field.
     override func performClose(_ sender: Any?) {
         onCancel()
     }
@@ -93,7 +105,9 @@ final class JumpPanel: NSPanel {
         case .flagsChanged:
             onModifiers(event.modifierFlags)
         case .keyDown:
-            if !composing, let key = key(for: event) {
+            let key = composing ? nil : key(for: event)
+            if isLate(event.modifierFlags, key != nil) { return }
+            if let key {
                 onKey(key, event.isARepeat)
                 return
             }
@@ -104,6 +118,11 @@ final class JumpPanel: NSPanel {
                     jumpLog.log("KiwiDesk: jump press while leaving")
                 }
                 return
+            }
+            switch event.type {
+            case .leftMouseDown, .rightMouseDown, .otherMouseDown:
+                onMouseDown()
+            default: break
             }
         default:
             break
@@ -126,6 +145,21 @@ extension JumpPanel {
     /// Windows back chord latches its own modifiers.
     func key(for event: NSEvent) -> JumpKey? {
         let flags = event.modifierFlags
+        // The opener's ⌘ still held counts, as in macOS's switcher;
+        // another modifier still held from it does not (#3951).
+        if let act = JumpKey.act(
+            letter: JumpKey.letter(
+                of: event,
+                commandOnly: commandLetter
+            ),
+            modifiers: pickModifiers(flags).union(
+                flags.intersection(.command)
+            ),
+            scope: scope(),
+            naming: naming()
+        ) {
+            return act
+        }
         let full = key(event.keyCode, flags)
         // The back chord is matched first, as `JumpKey.of` does.
         if full == .side(-1),
@@ -142,7 +176,8 @@ extension JumpPanel {
         let fresh = pickModifiers(flags)
         guard fresh != flags, let latched = key(event.keyCode, fresh)
         else { return full }
-        if latched.picks { return latched }
+        // Esc closes under the opener's keys too (#3964).
+        if latched.picks || latched == .escape { return latched }
         // The built-in ← → under the ⌥ still held from ⌥⇥ move as
         // ↑ ↓ do; a Lua side key is not latched.
         if JumpKey.isSideArrow(event.keyCode), case .side = latched {

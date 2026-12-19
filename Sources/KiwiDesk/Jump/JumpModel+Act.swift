@@ -1,0 +1,151 @@
+import Foundation
+import KiwiDeskCore
+
+/// ⌘Q, ⌘H and ⌘W on the selection (#3951): Core is asked at the
+/// press, as for every pick (#2885), and KiwiHub stays open.
+extension JumpModel {
+    /// What the keys act on now, with its app's name: the selected
+    /// row, the strip's app on a tile with no row, or the window
+    /// selected inside a Space on Desktops — nothing while carrying.
+    var actTarget: (target: JumpActTarget, app: String)? {
+        switch scope {
+        case .windows:
+            if let entry = list.selected?.entry {
+                return (JumpActTarget(entry), entry.app)
+            }
+            if let app = list.selectedApp?.app {
+                return (.app(app.bundleID), app.name)
+            }
+            return list.stripApp.map { (.process($0.pid), $0.name) }
+        case .desktops:
+            guard let state = desktops, !state.isCarrying,
+                let window = state.window.flatMap(state.overview.window)
+            else { return nil }
+            return (.window(window.id, pid: window.pid), window.app)
+        case .shortcuts, .view:
+            return nil
+        }
+    }
+
+    /// Whether `act` would do something now: what lights its hint.
+    func acts(_ act: JumpAct) -> Bool {
+        actTarget.map { actDoors.refusal(act, $0.target) == nil } ?? false
+    }
+
+    /// A held key acts once, or it would walk down the list quitting.
+    func act(_ act: JumpAct, repeated: Bool) {
+        guard !repeated else { return }
+        if scope == .desktops { endDesktopsRefusal() }
+        guard let (target, app) = actTarget else { return onDeadKey() }
+        if let block = actDoors.refusal(act, target) {
+            return refuseAct(block, on: target, app: app)
+        }
+        acts.ask(
+            JumpActs.Press(
+                act: act,
+                target: target,
+                app: app,
+                deadline: DesktopsLanding.uptime() + JumpActs.patience
+            )
+        )
+        actDoors.run(act, target) { [weak self] in
+            guard let self, !leaving else { return }
+            acts.drop(act, target)
+            refuseAct(.noCloseButton, on: target, app: app)
+        }
+    }
+
+    /// Says why, on the row where it still has one.
+    private func refuseAct(
+        _ block: JumpActBlock,
+        on target: JumpActTarget,
+        app: String
+    ) {
+        let spoken = JumpActText.refusedSpoken(app, block)
+        if scope == .desktops {
+            guard case .window(let id, _) = target else { return }
+            return refuseDesktops(
+                JumpActText.refused(block),
+                swelling: .window(id)
+            )
+        }
+        appRefusal = nil
+        acts.refusal = block
+        guard let row = row(of: target) else { return noteRefusal(spoken) }
+        refuse(row, spoken: spoken)
+    }
+
+    private func row(of target: JumpActTarget) -> Int? {
+        list.results.firstIndex { JumpActTarget($0.entry) == target }
+            ?? list.appResults.firstIndex {
+                .app($0.app.bundleID) == target
+            }.map { $0 + list.results.count }
+    }
+
+    /// Files the presses by what has landed, and says what is still
+    /// there where the selection is still on it.
+    func settleActs() {
+        guard !leaving else { return }
+        let (late, landed) = acts.settle(at: DesktopsLanding.uptime()) {
+            actDoors.landed($0.act, $0.target)
+        }
+        let owed = acts.owesRead && desktops?.isCarrying != true
+        if landed || !late.isEmpty || owed { reread() }
+        guard let press = late.last else { return }
+        onAnnounce(JumpActText.staysSpoken(press))
+        if let now = actTarget?.target, acts.stuck(on: now) == press {
+            acts.notice = press
+        }
+    }
+
+    /// Reads the desk again: the Windows list whatever side is up,
+    /// since ⇥ back to it draws what it holds, and the open Desktops
+    /// side, once a carry has ended. The selection moves only where
+    /// its own row is gone.
+    func reread() {
+        rereadList()
+        acts.owesRead = desktops?.isCarrying == true
+        if !acts.owesRead { refreshDesktops() }
+    }
+
+    private func rereadList() {
+        guard let (snapshot, candidates) = actDoors.loadList() else {
+            return
+        }
+        let pids = Set(
+            (snapshot.entries + [snapshot.yours].compactMap { $0 })
+                .map(\.pid)
+        ).subtracting(icons.keys)
+        if !pids.isEmpty { icons.merge(loadIcons(pids)) { $1 } }
+        let before = list.selectedID
+        // Both name a row by its place.
+        refusedRow = nil
+        revealedRow = nil
+        moveStrip { $0.refresh(snapshot, candidates: candidates) }
+        guard scope == .windows, list.selectedID != before
+        else { return }
+        onAnnounce(selectionSpoken)
+    }
+
+    private var selectionSpoken: String {
+        if let match = list.selected { return JumpRowText.spoken(match.entry) }
+        if let app = list.selectedApp { return JumpAppText.spoken(app.app) }
+        return emptyText
+    }
+
+    /// What the footer says of the three keys; nil where the side
+    /// has no window they could act on.
+    var footerActs: JumpFooterActs? {
+        guard scope == .windows || (scope == .desktops && actTarget != nil)
+        else { return nil }
+        return JumpFooterActs(
+            live: Set(JumpAct.allCases.filter(acts(_:))),
+            shows: actTarget?.target.isHiddenApp ?? false
+        )
+    }
+
+    func endActNotice() {
+        if acts.notice != nil { acts.notice = nil }
+        if acts.refusal != nil { acts.refusal = nil }
+    }
+}

@@ -231,6 +231,13 @@ Contents — one line per `##` section; a new section adds its line:
   that must not re-file asks the window's Space first** — after the
   sticky gate, which answers a sticky window's own Space with its
   pill — as `move_to_space` does (`MoveToOwnSpaceTests`).
+- **A command door that files through `moveWindow` never answers
+  `.ok` over a refusal its gates drew** (#3990): it asks
+  `spaceMoveRefusal` and `stickyMoveRefused` — the latter at the
+  landing it hands `moveWindow` — before the call, as
+  `move_to_space` does, or judges the membership after it, as
+  layout undo does (`MoveToSpaceStickyAnswerTests`,
+  `TravelerFocusedCommandTests`).
 - It follows that **a new per-`Space` field is keyed by
   `WindowID` or it is SHARED across Desktops** — the Desktop
   partition is emergent from window residence, and a per-window
@@ -983,6 +990,14 @@ Contents — one line per `##` section; a new section adds its line:
   either joins `AppWindowCycleSeamTests` ▸ `sitesArePinned` with its
   reason; the step's outcome names each refusal
   (`AppCycleStep`), so a new caller answers each case.
+- **A new writer of focus recency alone stamps a window its app has
+  focused (#3971).** A launched app reports its first window before
+  KiwiDesk observes it, so `stampArrivalFocus` asks the app which
+  window that is and `followLaunch` stamps the one it went to.
+  Neither stamps a background or returning arrival, nor the boot
+  scan's or a switch's first fold, and a stamp whose window is read
+  later takes the place it reserved, never a newer one
+  (`ArrivalFocusStampTests`; `LaunchFollowTests` ▸ `launchFollows`).
 
 ## Away Desktops, pockets, sticky and fullscreen windows
 
@@ -1212,7 +1227,17 @@ Contents — one line per `##` section; a new section adds its line:
   a re-key (`WindowRekeyParityTests`' fixture populates it, so the
   reflection scan discovers the container; `AwayLedgerTests` ▸
   `rekeyFollows` holds the move). A prune retires all three
-  records through the one `StateCoordinator.forgetAway`.
+  records through the one `StateCoordinator.forgetGoneForGood`.
+  **An app's exit ends every departed window of that app, a
+  HIDDEN one included (#3988).** Read which through the one
+  `StateCoordinator.goneAtExit(of:)`, ahead of the fold, and end
+  each through the pair a prune takes: `forgetGoneForGood` in the
+  `.appTerminated` fold and `retireAwayDebts(of:)` in
+  `prepareAppExit` (`HiddenThenQuitTests` ▸
+  `quitEndsTheHiddenDeparture`, `quitEndsTheHiddenSplit`). A new
+  kind of departure that names its app's pid joins that accessor,
+  never a loop beside it; one with no pid, such as a restart's
+  `.restored` filing, is not reached by an exit (#4042).
   **A reader that takes a census absence as gone first asks
   whether the window is hosted on one of the census's
   `fullScreen` Spaces** (#2930): the census lists user Desktops
@@ -1381,8 +1406,8 @@ Contents — one line per `##` section; a new section adds its line:
     bindings that is no profile apply, judged against every saved
     profile's resolution, and after a restart's restore (#2612,
     `PocketAppTests`, `PocketAppKeyTests`). "Focused last" among
-    out windows is `focusRecencyRank`, stamped at an honored focus
-    alone, never a pocket record of its own. Marking is the one
+    out windows is `focusRecencyRank`, never a pocket record of
+    its own. Marking is the one
     placement at the float size, and a window already floating
     skips it (`PocketWindowTests` ▸ `floatKeepsItsFrame`,
     `fallbackKeepsAFloatsFrame`); a take-out restores the frame
@@ -2218,8 +2243,11 @@ Contents — one line per `##` section; a new section adds its line:
   the one `jumpToFullScreen`, which activates the app FIRST and then
   raises (`AXHelper.activateThenRaise`), never `AXHelper.raise`.
   No implicit raise calls the arm, its seam or its raise. An away
-  window's element comes from `AwayElements`, never a
-  remote-token scan, which is a ruling of its own; and a removal
+  window's element comes from `AwayElements`, read through
+  `KiwiCore.awayElement(of:)` alone and never a remote-token scan,
+  which is a ruling of its own; a press on it reads the window id
+  beside the act, so no other window takes it (#3951,
+  `WindowActionWiringTests` ▸ `awayCloseChecksTheWindow`); and a removal
   path that can vanish a window to any Space nobody shows releases its
   registration BEFORE it emits `.windowDestroyed`, in the same turn,
   since the gone handler claims the element there for Jump and for a
@@ -2532,7 +2560,9 @@ Contents — one line per `##` section; a new section adds its line:
   new door that opens a window under a sheet reads that mark,
   never a focus or a timer of its own (`PlateSheetOpenTests`,
   `PlateSheetMarkTests`, `SheetFocusWiringTests` ▸
-  `closeMarksBeforeThePress`).
+  `closeMarksBeforeThePress`). KiwiHub's ⌘W mints none: its
+  `jumpClose` leaves the window under its plate, since opening it
+  would leave KiwiHub, whose ↩ goes there (#3951).
   **BSP's one exception is the borrow (#3822)**: a plated cell
   takes spare room across the nearest cut on each side of its
   short axis, trailing first, through `BspPlateFit`, written as
@@ -3444,7 +3474,7 @@ Contents — one line per `##` section; a new section adds its line:
   File it into `rememberedFloating` / `rememberedSticky` only from
   `fileIntent(of:)`, reached through the two `endWindowRecords`
   doors, which every gone-for-good ender takes: the `.closed`
-  verdict, `forgetAway` and the app's exit (▸ `closeFiles`,
+  verdict, `forgetGoneForGood` and the app's exit (▸ `closeFiles`,
   `awayCloseFiles`, `exitFiles`). Those doors file, so never call
   one as a cleanup. Of namesakes the last to LEAVE wins the sticky
   scope, never the last to end, since an app's exit closes its live

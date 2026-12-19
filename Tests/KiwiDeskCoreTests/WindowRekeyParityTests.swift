@@ -86,7 +86,7 @@ private func trackedFixture() -> StateCoordinator {
     state.keptIntents[old] = .init(pid: 7, parked: .init(floating: true))
     state.departedSlots[old] = .init(rank: 0)
     state.closedDepartures.insert(old)
-    state.hiddenDepartures.insert(old)
+    state.hiddenDepartures[old] = 1
     state.unjudgedFilings.insert(old)
     state.titledRulePending[old] = Date(timeIntervalSince1970: 1)
     state.focusRecency[old] = .init(pid: 7, tick: 1)

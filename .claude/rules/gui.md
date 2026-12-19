@@ -404,7 +404,10 @@ aimed at it must never quit KiwiDesk (owner ruling 2026-10-13,
 ⌘ chords before any menu, hands only the File and Edit chords on,
 and swallows any other chord a KiwiDesk menu holds**
 (`JumpPanelEventTests` ▸ `appMenuChordsAreSwallowed`,
-`JumpPanelEventTests` ▸ `panelChordsLeaveEditAlone`). AppKit's own
+`JumpPanelEventTests` ▸ `panelChordsLeaveEditAlone`). On KiwiHub's
+Windows and Desktops sides, claim ⌘Q, ⌘H and ⌘W through
+`JumpKey.act`, by the typed letter and never the key code (#3951,
+`JumpActKeyTests` ▸ `typedLetter`). AppKit's own
 validation greys that item for a window whose style mask lacks
 `.closable` (measured: a borderless `NSPanel` fails
 `validateUserInterfaceItem` for `performClose(_:)`), so a
@@ -682,6 +685,12 @@ opening the pane and showing the steps. Reading the grant is
 [core-boundaries.md](core-boundaries.md)'s; the argument is
 `docs/design-decisions.md` ▸ Access to some apps counts as no
 access.
+
+## A tour page leads on through one button (#3963)
+
+**A first-launch tour page turns through `OnboardingContinueButton`
+alone**, whose one press record refuses the rest of a double click
+and a held Return (`ContinuedPressTests` ▸ `oneButton`).
 
 ## A window that must clear the bars derives its level
 
@@ -2561,8 +2570,9 @@ doors refuse through, never a combination of reads beside it
 ## The app strip's back key follows its opener (#3135)
 
 **The Windows side's back key is derived from the last-app opener's
-live binding through the one `JumpKey.back(of:)` — the opener's
-chord with ⇧ — and passed at both of `JumpPanel`'s key doors,
+live binding, or the chord that opened KiwiHub, through the one
+`JumpKey.back(of:hyperHeld:)` — the opener's chord with ⇧, a ✦
+opener's only while Hyper is held — and passed at both of `JumpPanel`'s key doors,
 never a chord spelled in `JumpKey` and never a binding row of its
 own** (owner, 2026-11-09; `JumpStripTests`, `JumpStripModelTests` ▸
 `stripWiring`). It is matched ahead of ⇥ and the Lua alternatives,
@@ -2608,9 +2618,31 @@ door that opens KiwiHub or steps its strip latches what is held
 through `JumpModel.latchOpener`** (#3168): a modifier still held
 from the opener counts for nothing until it is let go, so ↩ under
 the ⌥ of ⌥⇥ jumps. The built-in ← → take the same read, so they
-step under the opener's ⌥ as ↑ ↓ do (`JumpStaleModifierTests` ▸ `arrowsUnderTheOpener`). A new
+step under the opener's ⌥ as ↑ ↓ do (`JumpStaleModifierTests` ▸ `arrowsUnderTheOpener`).
+⌘Q, ⌘H and ⌘W are the one exception: read a ⌘ still held from the
+opener as held, and any other stale modifier as let go (#3951,
+`JumpActKeyTests` ▸ `heldFromTheOpener`). A new
 opener door or a new pick reader joins
 `JumpStaleModifierTests` ▸ `wiring`.
+
+**Letting go of the last-app shortcut picks through
+`JumpModel.noteRelease` and `landRelease` alone, on the keys of
+`firingCombo`** (#3964). A step that leaves KiwiHub open and does
+more than move the selection or step the strip by key keeps it open:
+answer `JumpKey.keepsOpen` for a key, say a refusal through
+`noteRefusal`, and call `stayOpen` from any other door; a move never
+does (`JumpReleaseTests` ▸ `staysOpen`, `movesKeepWaiting`). Read the
+keys again wherever a release can go unheard: before the panel takes
+the keyboard, which it then never does (`neverTakesTheKeys`), as it
+becomes key and as it draws (`JumpReleasePanelTests`). Hyper has no event
+flag, so take its release from `HyperPhase.letGo`, never from the end
+of its hold (`LetGoHooksTests`). Between
+`noteRelease` and `landRelease`, let through a press made before the
+let-go and drop one made after it, at both key doors
+(`JumpRelease.isLate`, `JumpReleasePanelTests` ▸
+`keysBehindTheLetGo`, `typingBehindTheLetGo`). The argument is
+`docs/design-decisions.md` ▸ *Letting go of the last-app shortcut
+switches*.
 
 ## A KiwiHub footer hint lights from the key map (#3667)
 
@@ -2621,7 +2653,7 @@ through `JumpPick`, the opener through `JumpKey.isOpener` and
 `isBack` — never a modifier test beside them; a bare key lights
 only as ↩'s pick. **A hint reads the set its key's press reads
 in `JumpPanel.key(for:)`** (#3677): the latched `modifiers` where
-the key is in `JumpKey.picks` or is a built-in ← →, the footer's
+the key is in `JumpKey.picks`, is Esc or is a built-in ← →, the footer's
 `now`, ⌃ counted, otherwise; both sets come from one
 `noteModifiers` call, and every footer mount passes both
 (`JumpFooterReadingTests` ▸ `readsAsThePanel`, `mountsPassBoth`).
@@ -2631,7 +2663,11 @@ its light. A line fits on every state in
 `JumpFooter.fittingStates`, a state the model can reach joining it
 (`JumpFooterReadingTests` ▸ `modelStatesAreFitted`), and the
 Windows line sheds by `JumpFooterSlot.Role`, never by position
-(`JumpFooterLitTests`). The argument is
+(`JumpFooterLitTests`). **Under ⌘ alone, Windows and an opened
+Desktops Space draw `JumpFooter.commandLine` instead: light a hint
+for ⌘Q, ⌘H or ⌘W where Core's `jumpActRefusal` lets it act, and
+keep the line fitting in every shipped language** (#3951,
+`JumpFooterActTests` ▸ `lighting`, `fits`). The argument is
 `docs/design-decisions.md` ▸ *The footer lights one hint*, as
 amended by #3667, and the opener latch's #3677 amendment.
 

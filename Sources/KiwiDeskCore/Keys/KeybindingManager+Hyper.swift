@@ -43,6 +43,13 @@ struct HyperLayer {
     }
 }
 
+/// What became of the Hyper key's hold (#3964). A watchdog or a
+/// suspend ends one with the key still down: only `letGo`, always
+/// after an `ended` if one was owed, is the key coming up.
+public enum HyperPhase: Sendable {
+    case held, ended, letGo
+}
+
 extension KeybindingManager {
     /// Takes the active layer's Hyper rows at the end of every
     /// `activate`. A registrar with no release channel arms
@@ -123,6 +130,7 @@ extension KeybindingManager {
     func routeRelease(id: UInt32) {
         if hyper.triggerIDs.contains(id) {
             hyperReleased()
+            onHyper(.letGo)
         } else {
             holdGlide.released(id: id)
         }
@@ -134,6 +142,7 @@ extension KeybindingManager {
         if hyper.rows.isEmpty, !hyper.gestureBound { onBareHyper() }
         hyper.isHeld = true
         registerHeldRows()
+        onHyper(.held)
         hyper.cancelWatchdog = hyperSchedule(HyperLayer.maxHoldSeconds) {
             [weak self] in
             guard let self, hyper.isHeld else { return }
@@ -148,6 +157,7 @@ extension KeybindingManager {
         hyper.cancelWatchdog?()
         hyper.cancelWatchdog = nil
         unregisterHeldRows()
+        onHyper(.ended)
     }
 
     private func registerHyperTrigger() {

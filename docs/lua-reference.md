@@ -737,6 +737,14 @@ fails with `a full-screen window cannot change Space`, and a pill
 on the window says so. The same holds for
 `move_to_space_and_follow`.
 
+A sticky window moves only where [Sticky Windows](#sticky-windows)
+allows. The same holds for `move_to_space_and_follow`.
+
+:::unreleased
+Where it stays, the call fails with `a sticky window keeps its
+Space`.
+:::
+
 If the target space is shown on **another screen**, a floating
 window is re-anchored onto that screen: it keeps its
 *proportional* position (a bottom-right float stays
@@ -8653,6 +8661,23 @@ under **Pocket**.
   row's app, or of the strip's app on its tile, in that app's App
   Rule Space, else in the Space you are on.
 
+:::unreleased
+- **⌘Q** quits the selected row's app, **⌘H** hides it, or shows a
+  hidden app without going to it, and **⌘W** closes the selected
+  window ([#3951](https://github.com/KiwiCanopy/KiwiDesk/issues/3951)).
+  KiwiHub stays open, and the selection moves to the next row once
+  its own row goes. On a strip tile with no row, ⌘Q and ⌘H act on
+  the tile's app. They act with ⌘ still held from ⌘⇥, and a held
+  key acts once. An app or window still there after about two
+  seconds, often because it asks about unsaved work, is marked in
+  the list, and **Return** goes to it; KiwiDesk never forces a
+  quit. Finder cannot be quit, KiwiDesk can be neither quit nor
+  hidden here, and a hidden app's windows cannot be closed. **⌘W**
+  also closes a window on a Desktop no screen shows, without going
+  there; one KiwiDesk has not seen on screen since it started is
+  closed from its Desktop.
+:::
+
 A window in native full screen is listed, and **Return** shows it
 on its own full-screen Space
 ([#2939](https://github.com/KiwiCanopy/KiwiDesk/issues/2939)).
@@ -8726,6 +8751,11 @@ A modifier still held from the shortcut that opened KiwiHub, or
 from a step of `kiwihub.show_last_app`, counts for nothing until
 you let it go: **Return** under the **⌥** of **⌥⇥** jumps.
 
+:::unreleased
+Letting go of the shortcut that ran `kiwihub.show_last_app`
+[switches](#kiwihubshow_last_app).
+:::
+
 The `"view"` side is the **view picker**, up to three lines in one
 panel, the current item on each marked ✓.
 
@@ -8797,6 +8827,12 @@ panel has the keyboard.
   Inside, **Return** jumps to the window, **⇧Return** moves it to
   the Space KiwiHub's screen shows and **⌥Return** swaps it with
   yours there.
+
+:::unreleased
+- Inside a Space, **⌘Q**, **⌘H** and **⌘W** quit, hide or close
+  as on the window switcher. They do nothing while a Space is
+  selected, or while windows ride along.
+:::
 - **⌘Return** picks the window up, or puts it back; picked
   windows ride along while you choose another Space, and
   **Return** drops them there, **⌃Return** drops them and follows
@@ -8857,6 +8893,12 @@ On every side:
 - **Escape** clears the typing, then closes KiwiHub; **⌘W**, a
   click elsewhere or another app taking the keyboard close it too.
 
+:::unreleased
+On the window switcher and the Desktop overview **⌘W** closes a
+window instead, and KiwiHub stays open when a quit, hide or close
+hands the keyboard to another app.
+:::
+
 The switch at the end of the field shows each side's own key,
 read from your shortcuts.
 
@@ -8893,6 +8935,21 @@ It is bound to `⌥⇥` by default, listed under Shortcuts ▸ Built-in ▸
 Show & hide ▸ KiwiHub as **Show window switcher for last app**.
 Over the CLI it is `kiwidesk kiwihub.show_last_app`.
 
+:::unreleased
+Letting go of the shortcut's modifiers switches to the selected
+window, as macOS's **⌘⇥** does; with several, once the last one is
+let go. With nothing selected it closes KiwiHub. A quick press
+switches without showing KiwiHub.
+
+KiwiHub stays open, and **Return** switches:
+
+- after **⌘Q**, **⌘H**, **⌘W**, a refused pick, a switch to another
+  side or a click that picks no window;
+- where the call holds no modifier (a bare key, a modifier tap, a key
+  sequence, the CLI);
+- where KiwiHub was already open.
+:::
+
 ```lua
 KiwiDesk.bind("ctrl+alt+y", function()
     kiwihub.show_last_app()
@@ -8920,6 +8977,12 @@ Refused, naming the reason: a combo it cannot read; one without
 **Escape**, **Tab**, an arrow or a page key under any modifier;
 **cmd** with a digit or with **S**, **,**, **W**, **A**, **C**,
 **V**, **X** or **Z**; and a combo already set for another key.
+
+:::unreleased
+**cmd+Q** and **cmd+H** are refused too, since KiwiHub quits and
+hides with them; a config that sets one gets a Config Issues entry
+naming the key.
+:::
 
 The combos for `"up"`, `"down"`, `"page_up"` and `"page_down"`
 also scroll an open [key sequence](#define_sequence)'s panel, as
@@ -9010,7 +9073,7 @@ source, so turn macOS's shortcut off first (System Settings ▸
 Keyboard ▸ Keyboard Shortcuts ▸ Input Sources).
 
 **⌘⇥**, **⇧⌘⇥** and **⌘Space** work like any other shortcut: bind
-one and macOS's app switcher or Spotlight stops answering it while
+one and the macOS App Switcher or Spotlight stops answering it while
 it is bound, and comes back when you clear it, quit KiwiDesk or it
 stops managing windows
 ([#3136](https://github.com/KiwiCanopy/KiwiDesk/issues/3136)):
@@ -9558,11 +9621,11 @@ the step open and plays the refusal sound while
 ([#1871](https://github.com/KiwiCanopy/KiwiDesk/issues/1871)).
 macOS's own shortcuts still work while a sequence is open: a
 screenshot, Zoom, Invert colours, contrast and Dock hiding leave the
-panel up; Spotlight, Finder search, the app switcher, Force Quit,
+panel up; Spotlight, Finder search, the macOS App Switcher, Force Quit,
 Mission Control, Desktop switching and the next input source close
 the sequence first. **⌘Q**, **⌘W**, **⌘M** and **⌘H** stay with the
 sequence. A step key wins its chord over a screenshot, Dock hiding,
-Spotlight, Finder search, the app switcher, Mission Control and the
+Spotlight, Finder search, the macOS App Switcher, Mission Control and the
 next input source, and an arrow or page key recorded as a step key
 runs it rather than scrolling; Settings flags a step key on Zoom,
 Invert colours, contrast, Desktop switching or Force Quit as not
@@ -11627,6 +11690,11 @@ sync folder's status. Each issue carries its `source` file, a
 
 - `lua_overridden`, with the `setting` `init.lua` set that the
   `source` file replaced at the config load.
+
+:::unreleased
+- `kiwihub_key_taken`, with the `chord` and the `key`
+  it was set for, because KiwiHub uses that chord itself.
+:::
 
 A shortcut whose `symbol` is no SF Symbol is
 `unknown_shortcut_symbol`, with its `layer`, `chord` and `symbol`.

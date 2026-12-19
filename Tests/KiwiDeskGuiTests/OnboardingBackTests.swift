@@ -182,6 +182,7 @@ struct OnboardingBackTests {
             "OnboardingView+Spaces.swift",
             "OnboardingLooksStep.swift",
             "OnboardingBarsStep.swift",
+            "OnboardingSwitcherStep.swift",
             "OnboardingView+Keys.swift",
             "OnboardingView+Closing.swift",
         ]

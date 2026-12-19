@@ -168,7 +168,7 @@ struct FloatingStickyAnchorTests {
         // The #445 sticky move guard fires on the traveler; a
         // local-slot mis-target would have moved window 1 freely.
         #expect(
-            core.execute(
+            !core.execute(
                 "move_to_space",
                 args: [.string("3")]
             ).isSuccess

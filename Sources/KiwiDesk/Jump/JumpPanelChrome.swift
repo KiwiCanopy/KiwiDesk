@@ -46,15 +46,34 @@ struct JumpFooter: View {
     /// leaves its hint out (#3159). Its ⇧ form steps the strip back
     /// (#3135).
     var lastAppCombo: KeyCombo?
+    /// The keys whose letting go picks, which the first hint then
+    /// names in ↩'s place (#3964).
+    var release: JumpRelease?
+    /// Whether Hyper is held, so its chords are the bare keys.
+    var hyperHeld = false
     /// Whether the Desktops overview draws ⌃↩'s hint as its keycap
     /// where the line runs short (#3769).
     var followFolded = false
+    /// What ⌘Q, ⌘H and ⌘W would do, where they act (#3951).
+    var acts: JumpFooterActs?
+    /// What is still there after one of them, in place of the hints.
+    var notice: String?
 
     @Environment(\.kiwiDeskReduceMotion) var reduceMotion
 
     var body: some View {
         if let refusal = desktops?.refusal {
             desktopsRefusal(refusal)
+        } else if let notice {
+            Text(notice)
+                .font(.caption)
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .accessibilityHidden(true)
+        } else if let line = commandLine {
+            commandFitted(line)
+                .font(.caption)
+                .lineLimit(1)
         } else if scope == .windows {
             windowsFitted
                 .font(.caption)
@@ -158,6 +177,7 @@ extension JumpFooter {
     /// What Tab does under `held`, ⌃ counted: step a side, forward
     /// or back, or nothing (nil), as the panel itself reads it.
     func tabStep(_ held: NSEvent.ModifierFlags) -> Bool? {
+        if tabIsOpener(held) { return nil }
         let key = JumpKey.of(
             keyCode: JumpKey.tab,
             modifiers: held,

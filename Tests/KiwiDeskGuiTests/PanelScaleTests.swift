@@ -191,7 +191,7 @@ struct PanelScaleTests {
             controller.range(of: "presence.enter(hosting)")
         )
         let present = try #require(
-            controller.range(of: "handBack.present(panel)")
+            controller.range(of: "arrive(panel,model,presence)")
         )
         #expect(enter.lowerBound < present.lowerBound)
         // The scale is about the centre of the opening size.

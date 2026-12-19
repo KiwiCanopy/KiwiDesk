@@ -128,6 +128,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         core.uiBridge.onKiwihubShowLastApp = { [weak jumpPanel] in
             jumpPanel?.toggleLastApp()
         }
+        core.keys.onHyper = { [weak jumpPanel] in
+            jumpPanel?.noteHyper($0)
+        }
         // The overview's ⌃↩, taken ahead of macOS (#3761).
         core.keys.onKiwiHubFollow = { [weak jumpPanel] in
             jumpPanel?.deliverFollowChord()
@@ -307,7 +310,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         permissions.start()
 
         let trusted = permissions.isTrusted
-        TilingConsent.seedAtLaunch(isTrusted: trusted)
+        TilingConsent.seedAtLaunch(isTrusted: trusted, hasSetup: core.hasSetup)
         offerWhatsNew(origin: origin, trusted: trusted)
         syncCoreHold()
         if coreHold == .notStarted {
@@ -318,7 +321,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
             if OnboardingDiscovery.shouldResume(
                 isTrusted: trusted
             ) {
-                showOnboarding(at: .keys)
+                showOnboarding(at: tourResumeStep)
             }
         } else {
             showOnboarding(at: .grant)

@@ -16,6 +16,10 @@ final class PanelPresence: ObservableObject {
         self.reduceMotion = reduceMotion
     }
 
+    /// False while the panel has the keys and is not drawn yet
+    /// (#3964).
+    @Published private(set) var drawn = true
+
     /// How long the fade out takes.
     static let leaveDuration: TimeInterval = 0.15
     /// A held panel's alpha: at 0 a window passes clicks through
@@ -27,6 +31,23 @@ final class PanelPresence: ObservableObject {
     func enter(_ view: NSView) {
         guard !reduceMotion else { return }
         PanelScale.grow(view)
+    }
+
+    /// Leaves `panel` unseen until `draw`, its entrance waiting; a
+    /// click meant for what shows through it goes there.
+    func holdUndrawn(_ panel: NSWindow) {
+        drawn = false
+        panel.alphaValue = Self.holdAlpha
+        panel.ignoresMouseEvents = true
+    }
+
+    /// Draws a held panel, entrance and all, unless it is leaving.
+    func draw(_ panel: NSWindow) {
+        guard !drawn, !leaving else { return }
+        drawn = true
+        if let view = panel.contentView { enter(view) }
+        panel.alphaValue = 1
+        panel.ignoresMouseEvents = false
     }
 
     /// Starts the fade, then orders `panel` out once it lands — at
@@ -41,10 +62,12 @@ final class PanelPresence: ObservableObject {
         stillCurrent: @escaping @MainActor (PanelPresence) -> Bool
     ) {
         leaving = true
-        if !reduceMotion, let view = panel?.contentView {
+        // A panel nobody saw has nothing to fade.
+        let fades = !reduceMotion && drawn
+        if fades, let view = panel?.contentView {
             PanelScale.shrink(view, over: Self.leaveDuration)
         }
-        let delay = reduceMotion ? 0 : Self.leaveDuration
+        let delay = fades ? Self.leaveDuration : 0
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             [weak self, weak panel] in
             guard let self, stillCurrent(self) else { return }
@@ -114,11 +137,16 @@ private struct PanelContentFade: ViewModifier {
                     ? nil : .easeIn(duration: PanelPresence.leaveDuration),
                 value: presence.leaving
             )
-            .onAppear {
-                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
-                    appeared = true
-                }
+            .onAppear { if presence.drawn { appear() } }
+            .onChange(of: presence.drawn) { _, drawn in
+                if drawn { appear() }
             }
+    }
+
+    private func appear() {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+            appeared = true
+        }
     }
 }
 

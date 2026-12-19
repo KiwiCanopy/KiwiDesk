@@ -75,12 +75,16 @@ struct OnboardingGesturesTests {
     @Test("a Mac without a trackpad plans no Gestures step")
     func noTrackpadNoStep() {
         #expect(
-            !OnboardingEntry.plannedSteps(from: .spaces, gestures: false)
-                .contains(.gestures)
+            !OnboardingEntry.plannedSteps(
+                from: .spaces,
+                gestures: false,
+                switcher: false
+            ).contains(.gestures)
         )
         let planned = OnboardingEntry.plannedSteps(
             from: .spaces,
-            gestures: true
+            gestures: true,
+            switcher: false
         )
         let keys = planned.firstIndex(of: .keys)
         #expect(planned.firstIndex(of: .gestures) == keys.map { $0 + 1 })

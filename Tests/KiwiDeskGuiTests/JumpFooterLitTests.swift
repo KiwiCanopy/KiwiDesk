@@ -296,8 +296,11 @@ struct JumpFooterLitTests {
             )
             .split(whereSeparator: \.isWhitespace).joined()
         }
-        let needle = "model.lastAppCombo=lastAppCombo()"
-        #expect(try read("JumpPanelController.swift").contains(needle))
+        let needle = "model.lastAppCombo=lastAppCombo(model)"
+        #expect(
+            try read("JumpPanelController.swift")
+                .contains("model.lastAppCombo=lastAppCombo(model)")
+        )
         #expect(
             try read("JumpPanelController+Shortcuts.swift").contains(needle)
         )

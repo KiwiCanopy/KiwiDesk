@@ -25,7 +25,11 @@ extension JumpPanelView {
                     DesktopsFooterState($0, refusal: model.desktopsRefusal)
                 },
                 stripSteps: model.list.snapshot.apps.count > 1,
-                lastAppCombo: model.lastAppCombo
+                lastAppCombo: model.lastAppCombo,
+                release: model.release,
+                hyperHeld: model.hold.hyperHeld,
+                acts: model.footerActs,
+                notice: model.acts.notice.map(JumpActText.notice)
             ),
             // Desktops draws its tray, no button (#1229).
             carriesControls: model.scope != .windows

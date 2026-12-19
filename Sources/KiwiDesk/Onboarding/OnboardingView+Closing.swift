@@ -21,11 +21,9 @@ extension OnboardingView {
         } action: {
             // The login commit stays on the ONE exit (#342); an
             // exit that skipped it would lose the user's tick.
-            Button(startLabel) {
+            OnboardingContinueButton(model: model, title: startLabel) {
                 model.commitLoginItemThen { model.onFinish() }
             }
-            .kiwiProminentButton()
-            .keyboardShortcut(.defaultAction)
         }
     }
 

@@ -96,13 +96,13 @@ extension SettingsModel {
         recomputeDirty()
     }
 
-    /// An AI app's keep wrote rules (#1685 ▸ Ruling 6c) — the
-    /// shared base or a profile's own — so a draft of ANY target
-    /// re-reads the stored tables its Save diffs against: a clean
-    /// draft re-reads whole, and a dirty one takes each rule the
-    /// keep changed on its page on both sides of its diff, the newer
-    /// act winning, as `adoptLiveWrite` does — or its Save would
-    /// encode the old rule back over the keep.
+    /// An AI app's keep wrote rules (#1685 ▸ Ruling 6c), or setup a
+    /// shortcut (#3952) — the shared base or a profile's own — so a
+    /// draft of ANY target re-reads the stored tables its Save diffs
+    /// against: a clean draft re-reads whole, and a dirty one takes
+    /// each rule the keep changed on its page on both sides of its
+    /// diff, the newer act winning, as `adoptLiveWrite` does — or its
+    /// Save would encode the old rule back over the keep.
     func adoptRuleKeep() {
         guard isDirty else {
             reload()
@@ -120,11 +120,20 @@ extension SettingsModel {
                 over: old,
                 into: &cleanConfig
             )
-            if let before {
-                let moved = Self.movedShortcuts(before, stored, page: page)
-                Self.takeShortcuts(moved, into: &config.layers)
-                Self.takeShortcuts(moved, into: &cleanConfig.layers)
-            }
+        }
+        if let before, let stored = ruleReachStored {
+            // With no profile loaded the page draws the base alone,
+            // which a name no profile has resolves to.
+            let moved = Self.movedShortcuts(
+                before,
+                stored,
+                page: reachPage ?? ""
+            )
+            Self.takeShortcuts(moved, into: &config.layers)
+            Self.takeShortcuts(moved, into: &cleanConfig.layers)
+        }
+        if profileEditingBaseLayers != nil {
+            profileEditingBaseLayers = core.baseKeyLayers()
         }
         suppressDirty = false
         recomputeDirty()

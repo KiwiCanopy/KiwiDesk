@@ -51,8 +51,6 @@ final class JumpModel: ObservableObject {
 
     func requestFieldSelectAll() { fieldSelectAllRequests += 1 }
 
-    /// Whether the field names a profile rather than filtering.
-    var isNaming: Bool { scope == .view && naming != nil }
     /// Set when a close starts its fade; keys stop counting.
     @Published private(set) var leaving = false
 
@@ -113,8 +111,8 @@ final class JumpModel: ObservableObject {
     /// The live settings the panel draws: its glass, its paint and
     /// the layout tiles, kept current while it is open (#2604).
     @Published var settings = TilingSettings()
-    /// Each app's icon, read once when the panel opens.
-    let icons: [pid_t: NSImage]
+    /// Each app's icon, read as it first shows.
+    @Published var icons: [pid_t: NSImage]
     /// The most rows the list shows before it scrolls.
     let rowCap: Int
     /// Where the panel opens: each side's width and height limits
@@ -153,6 +151,11 @@ final class JumpModel: ObservableObject {
     var onNewWindow: (JumpNewWindowTarget) -> Void = { _ in }
     /// Opens an Applications row's app; the panel closes first.
     var onOpenApp: (String) -> Void = { _ in }
+    /// ⌘Q, ⌘H and ⌘W (#3951), and the controller's side of them.
+    @Published var acts = JumpActs()
+    var actDoors = JumpActDoors()
+    /// What letting go does, and whether Hyper is down (#3964).
+    @Published var hold = JumpHold()
     /// The row whose refused press swells its reason, for a beat.
     @Published var refusedRow: Int?
     /// The row a refused press showed its reason on, until the
@@ -231,6 +234,7 @@ final class JumpModel: ObservableObject {
         }
         set {
             guard newValue != query else { return }
+            endActNotice()
             if isNaming {
                 typeName(newValue)
                 return
@@ -261,6 +265,7 @@ final class JumpModel: ObservableObject {
     /// View and Shortcuts read their content fresh.
     func setScope(_ scope: JumpScope) {
         guard scope != self.scope else { return }
+        stayOpen()
         naming = nil
         if scope == .view { view = loadView() }
         if scope == .shortcuts {
@@ -286,6 +291,7 @@ final class JumpModel: ObservableObject {
     func clickRow(_ index: Int, pick: JumpPick) {
         guard scope == .windows else { return }
         guard index >= 0, index < list.rowCount else { return }
+        endActNotice()
         list.select(index)
         self.pick(index, pick)
     }
@@ -299,13 +305,6 @@ final class JumpModel: ObservableObject {
             [.shift, .option, .command, .control]
         )
         noteModifiers(flags)
-    }
-
-    /// `flags` as a pick reads them: the stale ones left out.
-    func pickModifiers(_ flags: NSEvent.ModifierFlags)
-        -> NSEvent.ModifierFlags
-    {
-        flags.subtracting(staleModifiers)
     }
 
     func noteModifiers(_ held: NSEvent.ModifierFlags) {
@@ -330,6 +329,8 @@ final class JumpModel: ObservableObject {
     /// The app strip's one door into the list (#3135): a tile slides
     /// rows under a still pointer, as a key does.
     func moveStrip(_ move: (inout JumpList) -> Void) {
+        // Read again under another side (#3951), it draws nothing.
+        guard scope == .windows else { return move(&list) }
         restPointer()
         let stripWas = list.stripShown
         move(&list)

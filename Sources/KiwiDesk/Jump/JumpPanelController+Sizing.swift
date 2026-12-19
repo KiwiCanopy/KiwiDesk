@@ -81,9 +81,10 @@ extension JumpPanelController {
     /// centre and top as the opening placed them, so the field row
     /// never moves whatever AppKit did to the frame meanwhile; a
     /// side switch glides the outer edges there (#2229, #3570), at
-    /// once under Reduce Motion.
-    func refit(animated: Bool = false) {
-        guard let panel, panel.isVisible,
+    /// once under Reduce Motion. `arriving` fits a panel about to come
+    /// up, whose own refits went unheard (#3964).
+    func refit(animated: Bool = false, arriving: Bool = false) {
+        guard let panel, arriving || panel.isVisible,
             let content = panel.contentView
         else { return }
         content.layoutSubtreeIfNeeded()

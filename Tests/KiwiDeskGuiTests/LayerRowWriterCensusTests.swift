@@ -8,7 +8,8 @@ import Testing
 /// navigation action holds one chord per layer). A new writer reds
 /// here until it is classified.
 ///
-/// Scope: an assignment to `.bindings` (whole or by index), a
+/// Scope: an assignment to `.bindings` (whole, by index or to one
+/// field of an indexed row), a
 /// mutating call on it, and `KeybindingMerge` — and, since a row
 /// view writes through a holder named anything, every file declaring
 /// a writable `[KeyBinding]` holder (`@Binding`, `Binding<…>`,
@@ -41,6 +42,13 @@ struct LayerRowWriterCensusTests {
                     + " (DigitTopUpOverrideTests,"
                     + " DesktopShortcutTopUpTests,"
                     + " DefaultShortcutGenerationTests)"
+            ),
+        "KiwiDeskCore/Profiles/KiwiCore+SwitcherChord.swift":
+            (
+                1,
+                "setup's ⌘⇥ answer (#3952): the last-app row's chord in"
+                    + " place, adds no row, and only where no other row"
+                    + " has either chord (SwitcherChordTests)"
             ),
         "KiwiDesk/Settings/SettingsModel+LiveWrite.swift":
             (
@@ -247,7 +255,7 @@ struct LayerRowWriterCensusTests {
     )
 
     private static let pattern = try! NSRegularExpression(
-        pattern: #"\.bindings(\[[^\]]*\])?\s*(=(?!=)|\+=)"#
+        pattern: #"\.bindings(\[[^\]]*\](\.\w+)?)?\s*(=(?!=)|\+=)"#
             + #"|\.bindings\.(append|insert|remove\w*|replaceSubrange)\b"#
             + #"|KeybindingMerge\.(merge|upsert)\("#
     )

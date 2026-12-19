@@ -34,9 +34,9 @@ struct StartTilingGateTests {
         let (defaults, cleanup) = scratch("firstrun")
         defer { cleanup() }
 
-        TilingConsent.seedAtLaunch(isTrusted: false, defaults)
+        TilingConsent.seedAtLaunch(isTrusted: false, hasSetup: false, defaults)
         // Granted later, then relaunched already trusted.
-        TilingConsent.seedAtLaunch(isTrusted: true, defaults)
+        TilingConsent.seedAtLaunch(isTrusted: true, hasSetup: false, defaults)
 
         #expect(!TilingConsent.hasStarted(isTrusted: true, defaults))
     }
@@ -47,7 +47,7 @@ struct StartTilingGateTests {
         defer { cleanup() }
 
         #expect(TilingConsent.hasStarted(isTrusted: true, defaults))
-        TilingConsent.seedAtLaunch(isTrusted: true, defaults)
+        TilingConsent.seedAtLaunch(isTrusted: true, hasSetup: false, defaults)
         #expect(TilingConsent.hasStarted(isTrusted: true, defaults))
     }
 
@@ -59,7 +59,7 @@ struct StartTilingGateTests {
         defer { cleanup() }
 
         OnboardingDiscovery.markShown(defaults)
-        TilingConsent.seedAtLaunch(isTrusted: false, defaults)
+        TilingConsent.seedAtLaunch(isTrusted: false, hasSetup: false, defaults)
 
         #expect(TilingConsent.hasStarted(isTrusted: true, defaults))
     }
@@ -89,7 +89,7 @@ struct StartTilingGateTests {
         let (defaults, cleanup) = scratch("press")
         defer { cleanup() }
 
-        TilingConsent.seedAtLaunch(isTrusted: false, defaults)
+        TilingConsent.seedAtLaunch(isTrusted: false, hasSetup: false, defaults)
         TilingConsent.markStarted(defaults)
 
         #expect(TilingConsent.hasStarted(isTrusted: false, defaults))

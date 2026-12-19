@@ -17,6 +17,9 @@ public final class KeybindingManager {
     public var onKiwiHubFollow: @MainActor () -> Void = {}
     /// The tap took the app strip's back key from macOS (#3136).
     public var onKiwiHubBack: @MainActor (_ repeated: Bool) -> Void = { _ in }
+    /// The Hyper key's hold began, ended, or the key itself was let
+    /// go (#3964).
+    public var onHyper: @MainActor (HyperPhase) -> Void = { _ in }
     var macOSChords = MacOSChordState()
 
     public private(set) var currentLayer = defaultLayer
@@ -27,6 +30,9 @@ public final class KeybindingManager {
     /// set/clear) in `fire`, so a callback pumping a nested run
     /// loop cannot clear the outer fire's flag.
     public internal(set) var isFiring = false
+    /// The chord or tap whose callback runs now; nil for a key
+    /// sequence, a timer or the CLI, which hold no key (#3964).
+    public internal(set) var firingCombo: KeyCombo?
     /// Combos rejected during the most recent activation.
     public internal(set) var activationFailures: Set<KeyCombo> = []
     private var layers: [String: [KeyCombo: Int32]] = [:]
@@ -325,7 +331,7 @@ public final class KeybindingManager {
     }
 
     func fire(ref: Int32, combo: KeyCombo) {
-        guard let error = call(ref: ref) else { return }
+        guard let error = call(ref: ref, combo: combo) else { return }
         onLog("keybinding disabled: \(error)")
         for (layer, var bindings) in layers {
             if bindings[combo] == ref {

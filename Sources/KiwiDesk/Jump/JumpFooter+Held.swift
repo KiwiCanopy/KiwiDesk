@@ -9,7 +9,7 @@ extension JumpFooter {
     var now: NSEvent.ModifierFlags { heldNow ?? modifiers }
 
     /// What `key` presses on this side, read as `JumpPanel.key(for:)`
-    /// reads it: the latched set where that read picks, else the
+    /// reads it: the latched set where that read picks or is Esc, else the
     /// keys held now.
     func press(_ key: UInt16) -> JumpKey? {
         let latched = JumpKey.of(
@@ -18,7 +18,7 @@ extension JumpFooter {
             scope: scope,
             naming: naming
         )
-        if latched?.picks == true { return latched }
+        if latched?.picks == true || latched == .escape { return latched }
         return JumpKey.of(
             keyCode: key,
             modifiers: now,

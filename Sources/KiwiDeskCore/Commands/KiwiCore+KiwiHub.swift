@@ -106,6 +106,13 @@ extension KiwiCore {
             as: key,
             in: appWide.kiwiHubKeys
         ) {
+            // A key a later KiwiDesk took for itself would stop
+            // answering without a word (#3951).
+            if refusal == .panelKey, KiwiHubKeyRefusal.actsOn(combo) {
+                recordLoadIssue(
+                    .kiwiHubKeyTaken(chord: canonical, key: key.rawValue)
+                )
+            }
             return .fail(refusal.message)
         }
         setAppWide(persisting: false) {

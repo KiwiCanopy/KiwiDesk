@@ -90,7 +90,10 @@ because two real clients now remove drift — see
   the base tier as a mnemonic letter, save the Pocket's list on
   `⌃⌥⌘P` (#2974), the one letter on `⌃⌥⌘`, and the window
   switcher's last-app opener on `⌥⇥` (#3135, owner 2026-11-09),
-  which no base moves, a further one being a ruling of its own
+  which no base moves, a further one being a ruling of its own.
+  Setup's answer alone may move that row to ⌘⇥, in place, through
+  `KiwiCore.moveSwitcher(to:)`, and ⌘⇥ is never seeded (#3952,
+  `SwitcherChordTests`)
   (`WindowSwitcherLastAppSeedTests`, `SizeLayerSeedTests` ▸
   `sizeLayerCarriesOnlySize`, `DefaultKeybindingsTests`,
   `LayoutCycleSeedTests`).
@@ -2592,7 +2595,9 @@ not the caller — tells an open draft of ANY target through
 `onRulesKept`, whose policy is `SettingsModel.adoptRuleKeep`: a
 clean draft re-reads, a dirty one takes each rule the keep changed
 on its page on both sides of its diff (`AppRuleKeepTests`,
-`RuleKeepDraftTests`).
+`RuleKeepDraftTests`). A base row's chord changed in place
+outside Settings fires that same hook from its Core door (#3952,
+`SwitcherChordTests` ▸ `tellsTheDraft`).
 
 **The look switch is that door's sibling, with the same
 obligations (#1752, #2820).** The page's Shared or own switch

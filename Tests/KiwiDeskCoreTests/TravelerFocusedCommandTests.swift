@@ -134,17 +134,16 @@ struct TravelerFocusedCommandTests {
         core.state.workspaces.ensureSpace("3")
         // A global sticky can't change spaces (#445): the shared
         // move guard fires on the frontmost TRAVELER (50) and
-        // refuses with a pill, reported as success (a semantic
-        // refusal). The traveler stays home ("2"). Crucially the
-        // non-sticky local window (1) did NOT move to "3" either —
-        // proof the command targeted the traveler, since targeting
-        // the local slot would have relocated a NON-sticky window
-        // freely.
+        // refuses with a pill and the sticky answer (#3990). The
+        // traveler stays home ("2"). Crucially the non-sticky
+        // local window (1) did NOT move to "3" either — proof the
+        // command targeted the traveler, since targeting the local
+        // slot would have relocated a NON-sticky window freely.
         #expect(
             core.execute(
                 "move_to_space",
                 args: [.string("3")]
-            ).isSuccess
+            ) == .fail("a sticky window keeps its Space")
         )
         #expect(core.state.workspaces.space(of: WindowID(50)) == "2")
         #expect(core.state.workspaces.space(of: WindowID(1)) == "1")

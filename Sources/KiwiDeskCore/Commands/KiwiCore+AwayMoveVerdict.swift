@@ -42,7 +42,7 @@ public enum OverviewMoveRefusal: Sendable, Equatable {
             WindowActionRefusal.alreadyIn(window: window).logReason
         case .followHidden: "Can't follow a minimized or hidden window."
         case .severalWindows: KiwiCore.singleWindowAppsOnly
-        case .sticky: "a sticky window keeps its Space"
+        case .sticky: KiwiCore.stickyKeepsSpace
         case .stillLanding: "A window moves again once its last move lands."
         case .unreachable: "no such Desktop"
         case .noDesktopBridge: KiwiCore.noDesktopRoute

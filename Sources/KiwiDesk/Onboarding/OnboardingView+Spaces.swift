@@ -23,11 +23,9 @@ extension OnboardingView {
                     }
                     .settingsActionButton()
                 }
-                Button(L("onboarding.continue", "Continue")) {
+                OnboardingContinueButton(model: model) {
                     start.commit { model.continueAfterSpaces() }
                 }
-                .kiwiProminentButton()
-                .keyboardShortcut(.defaultAction)
             }
         }
         .onAppear { start.refresh() }

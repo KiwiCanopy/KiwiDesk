@@ -59,7 +59,7 @@ struct OnboardingBarsFitTests {
         ).fittingSize.height
     }
 
-    @Test("the bars and keys pages fit in every catalog and base")
+    @Test("the bars, ⌘⇥ and keys pages fit in every catalog and base")
     func pagesFit() {
         defer { LocalizationManager.shared.select("en") }
         let locales = ["en"] + LocalizationManager.shared.available
@@ -74,7 +74,17 @@ struct OnboardingBarsFitTests {
                 #expect(bars <= Self.budget, "bars page, \(at): \(bars)")
                 let keys = height(KeysPage(model: model))
                 #expect(keys <= Self.budget, "keys page, \(at): \(keys)")
-                for (page, h) in [("bars", bars), ("keys", keys)]
+                // Refused draws the page's longest captions (#3952).
+                model.switcher.answer = { _ in .refused }
+                model.switcher.commit {}
+                let switcher = height(OnboardingSwitcherStep(model: model))
+                #expect(
+                    switcher <= Self.budget,
+                    "switcher page, \(at): \(switcher)"
+                )
+                for (page, h) in [
+                    ("bars", bars), ("keys", keys), ("switcher", switcher),
+                ]
                 where h > tallest.height {
                     tallest = (h, "\(page) page, \(at)")
                 }

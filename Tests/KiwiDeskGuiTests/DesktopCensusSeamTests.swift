@@ -96,11 +96,12 @@ struct DesktopCensusSeamTests {
         )
         let files = Set(readers.map(\.file.lastPathComponent))
         #expect(
-            readers.count == 8
+            readers.count == 9
                 && files == [
                     // An away window WindowServer reported
-                    // destroyed (#2660), and a census miss on a
-                    // full-screen Space (#2930).
+                    // destroyed (#2660) or KiwiHub closed (#3951),
+                    // and a census miss on a full-screen Space
+                    // (#2930).
                     "KiwiCore+AwayWindows.swift",
                     // The classifier, and the fullscreen arm's
                     // first beat (#2935).
