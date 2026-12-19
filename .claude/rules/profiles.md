@@ -2758,6 +2758,10 @@ edits, from the live, the globals-only and the stored page alike:
   (`FailedRuleSaveKeepsEditsTests`). Re-read the tables under a
   standing draft through `rereadRuleReach`, which carries a profile
   that stopped decoding.
+- A `gui.json` or `bindings.json` write that fails puts its edits
+  back over the reloaded page; where a landed binding loaded another
+  profile, that page keeps its own rules
+  (`FailedGlobalsSaveKeepsEditsTests`).
 - A rule half that landed before a failed tiling write is adopted
   as clean (`storedTilingFailureAdoptsRules`).
 

@@ -12,6 +12,7 @@ import Testing
 @MainActor
 struct FailedGlobalsSaveKeepsEditsTests {
     private static let ignored = ["com.example.ignored"]
+    private static let spaces = ["1", "2", "3"].map { SpaceID($0) }
 
     private func makeModel() throws -> SettingsModel {
         let core = makeTestCore()
@@ -29,16 +30,17 @@ struct FailedGlobalsSaveKeepsEditsTests {
             )
         )
         var config = GuiConfig()
-        config.spaces = [SpaceID("1"), SpaceID("2")]
+        config.spaces = Self.spaces
         try core.guiConfigStore.save(config)
         try core.guiConfigStore.saveBindings([
-            .number(1): DesktopBinding(profile: "Desk", desktop: 1)
+            .number(1): DesktopBinding(profile: "Desk", desktop: 1),
+            .number(3): DesktopBinding(profile: "Desk", desktop: 3),
         ])
         try core.profiles.save(
             Profile(
                 name: "Desk",
                 monitorSets: [MonitorSet(monitors: ["A:100x100"])],
-                spaces: [SpaceID("1"), SpaceID("2")],
+                spaces: Self.spaces,
                 spaceModes: [:],
                 settings: TilingSettings()
             )
@@ -99,15 +101,161 @@ struct FailedGlobalsSaveKeepsEditsTests {
         model.config.profileBindings[.number(2)] =
             DesktopBinding(profile: "Desk", desktop: 2)
         model.config.ignoreRules = Self.ignored
+        // Core rewrites an untouched row under the draft.
+        let store = model.core.guiConfigStore
+        var rows = store.bindingsFile.load().profileBindings
+        rows[.number(3)] = DesktopBinding(profile: "Late", desktop: 3)
+        try store.saveBindings(rows)
         try lock(url, true)
         defer { try? lock(url, false) }
 
         model.updateActiveProfile()
 
         #expect(model.isDirty)
+        #expect(
+            model.config.profileBindings[.number(3)]?.names == ["Late"]
+        )
         #expect(model.config.ignoreRules == Self.ignored)
         #expect(model.config.profileBindings[.number(1)] == nil)
         #expect(model.config.profileBindings[.number(2)] != nil)
         #expect(model.cleanConfig.profileBindings[.number(1)] != nil)
+    }
+
+    /// The same file refuses the shared rule first, which stops the
+    /// Save with both edits kept.
+    @Test("gui.json refuses a shared rule and a global together")
+    func bothHalvesStay() throws {
+        let model = try makeModel()
+        let url = model.core.guiConfigStore.url
+        model.config.appRules["mail"] = SpaceID("2")
+        model.config.ignoreRules = Self.ignored
+        try lock(url, true)
+        defer { try? lock(url, false) }
+
+        model.updateActiveProfile()
+
+        #expect(model.isDirty)
+        #expect(model.config.appRules["mail"] == SpaceID("2"))
+        #expect(model.config.ignoreRules == Self.ignored)
+
+        try lock(url, false)
+        model.updateActiveProfile()
+
+        #expect(!model.isDirty)
+        let saved = model.core.guiConfigStore.load()
+        #expect(saved?.appRules["mail"] == SpaceID("2"))
+        #expect(saved?.ignoreRules == Self.ignored)
+    }
+
+    /// `gui.json`'s Space list is Core's mirror of live, never an
+    /// unsaved edit: the next Save repairs it.
+    @Test("a deleted Space is saved, and the list catches up")
+    func spaceListCatchesUp() throws {
+        let model = try makeModel()
+        let store = model.core.guiConfigStore
+        let kept = Array(Self.spaces.prefix(2))
+        model.config.spaces = kept
+        try lock(store.url, true)
+        defer { try? lock(store.url, false) }
+
+        model.updateActiveProfile()
+
+        #expect(model.profileWarning != nil)
+        #expect(!model.isDirty)
+        #expect(model.config.spaces == kept)
+        #expect(model.cleanConfig.spaces == kept)
+        #expect(store.load()?.spaces == Self.spaces)
+
+        try lock(store.url, false)
+        model.config.settings.gapsGlobal.outer.top += 3
+        model.updateActiveProfile()
+
+        #expect(!model.isDirty)
+        #expect(store.load()?.spaces == kept)
+    }
+
+    /// The binding lands and loads "Bound"; then `gui.json` refuses.
+    @Test("a page a landed binding moved keeps its own rules")
+    func movedPageKeepsItsRules() throws {
+        let model = try makeModel()
+        let core = model.core
+        let own = AppRuleOverride(rules: ["chat": SpaceID("1")])
+        for name in ["Bound", "Desk"] {
+            let screen = name == "Desk" ? "A:100x100" : "B:100x100"
+            var profile = Profile(
+                name: name,
+                monitorSets: [MonitorSet(monitors: [screen])],
+                spaces: Self.spaces,
+                spaceModes: [:],
+                settings: TilingSettings()
+            )
+            profile.appRules = name == "Desk" ? own : nil
+            try core.profiles.write(profile)
+        }
+        let desktop = DesktopSnapshot(
+            authority: 1,
+            mainUUID: "UUID-A",
+            mainCurrentSpace: 11,
+            currentSpaces: ["UUID-A": 11],
+            spaces: [
+                NativeSpace(id: 11, displayUUID: "UUID-A", isCurrent: true)
+            ]
+        )
+        core.desktopMemory.readDesktops = { desktop }
+        core.loadConfig()
+        model.reload()
+        try #require(core.profiles.currentName == "Desk")
+        try #require(model.config.appRules["chat"] != nil)
+        model.config.profileBindings[.number(1)] =
+            DesktopBinding(profile: "Bound", desktop: 1)
+        model.config.ignoreRules = Self.ignored
+        let url = core.guiConfigStore.url
+        try lock(url, true)
+        defer { try? lock(url, false) }
+
+        model.updateActiveProfile()
+
+        try #require(core.profiles.currentName == "Bound")
+        #expect(model.config.ignoreRules == Self.ignored)
+        #expect(model.config.appRules["chat"] == nil)
+
+        try lock(url, false)
+        model.updateActiveProfile()
+
+        #expect(!model.isDirty)
+        #expect(core.guiConfigStore.load()?.ignoreRules == Self.ignored)
+        #expect(core.guiConfigStore.load()?.appRules["chat"] == nil)
+        #expect(try core.profiles.read(name: "Bound").appRules == nil)
+    }
+
+    @Test("a stored page's binding edit stays")
+    func storedPageBindingStays() throws {
+        let model = try makeModel()
+        let core = model.core
+        var away = try core.profiles.read(name: "Desk")
+        away.name = "Away"
+        away.id = .fresh()
+        try core.profiles.write(away)
+        model.reload()
+        model.selectEditTarget("Away")
+        #expect(model.editingStoredProfile)
+        let file = core.guiConfigStore.bindingsFile
+        model.config.profileBindings[.number(2)] =
+            DesktopBinding(profile: "Away", desktop: 2)
+        try lock(file.url, true)
+        defer { try? lock(file.url, false) }
+
+        model.saveEditedProfile()
+
+        #expect(model.profileWarning != nil)
+        #expect(model.isDirty)
+        let row = try #require(model.config.profileBindings[.number(2)])
+        #expect(model.bindingReadings[row] != nil)
+
+        try lock(file.url, false)
+        model.saveEditedProfile()
+
+        #expect(!model.isDirty)
+        #expect(file.load().profileBindings[.number(2)] != nil)
     }
 }
