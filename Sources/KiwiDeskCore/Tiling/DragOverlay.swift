@@ -130,6 +130,7 @@ public final class DragOverlay {
         panel.hidesOnDeactivate = false
         panel.animationBehavior = .none
         panel.collectionBehavior = [
+            .transient,
             .canJoinAllSpaces,
             .fullScreenAuxiliary,
             .ignoresCycle,

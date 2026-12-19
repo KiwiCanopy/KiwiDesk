@@ -329,7 +329,7 @@ final class SizeLimitOverlay {
         panel.backgroundColor = .clear
         panel.hasShadow = true
         panel.ignoresMouseEvents = true
-        panel.level = .floating
+        panel.level = BarPanel.level
         panel.isReleasedWhenClosed = false
         panel.animationBehavior = .none
         panel.collectionBehavior = [
