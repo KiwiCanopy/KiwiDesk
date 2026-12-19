@@ -2745,8 +2745,9 @@ stored ones (`writingRules: false`, `OverwriteProfileRulesTests`
 ▸ `keepsStoredRules`)
 — a rule write that fails keeps the base half out of the
 globals write (`RuleReachIdentityTests` ▸ `failedReachKeepsBase`)
-and puts the rule edits back as unsaved ones
-(`FailedRuleSaveKeepsEditsTests`),
+and puts the rule edits back as unsaved ones, over the baseline and
+the stored table they were drawn on, never over a fresh read, which
+lacks the refused profile (`FailedRuleSaveKeepsEditsTests`),
 and a rule half that landed before a failed tiling write is
 adopted as clean (`storedTilingFailureAdoptsRules`).
 

@@ -31,10 +31,13 @@ extension SettingsModel {
         recomputeDirty()
     }
 
-    /// The draft's rule half as a failed write left it (#4071). Only
-    /// the fields `copyRuleHalf` names are read from `config`.
+    /// The page's rule half as a failed write left it (#4071): the
+    /// draft and what it was drawn over. Only the fields
+    /// `copyRuleHalf` names are read from the two configs.
     struct RuleHalf {
         let config: GuiConfig
+        let clean: GuiConfig
+        let stored: RuleReachSnapshot?
         let reachEdits: RuleReachEdits
     }
 
@@ -43,17 +46,29 @@ extension SettingsModel {
     /// Save hands the answer to `restoreRuleHalf` once it is done,
     /// or the edits are lost (#4071).
     func dropRuleHalf() -> RuleHalf {
-        let held = RuleHalf(config: config, reachEdits: reachEdits)
+        let held = RuleHalf(
+            config: config,
+            clean: cleanConfig,
+            stored: ruleReachStored,
+            reachEdits: reachEdits
+        )
         Self.copyRuleHalf(from: cleanConfig, into: &config)
         reachEdits = RuleReachEdits()
         return held
     }
 
-    /// Puts a dropped rule half back as unsaved edits, over what the
-    /// Save stored.
+    /// Puts a dropped rule half back with its baseline and stored
+    /// table, so the next Save repeats the whole write. A table read
+    /// anew lacks the refused profile, whose file does not decode,
+    /// and that Save would leave it out and read as clean.
     func restoreRuleHalf(_ held: RuleHalf) {
+        suppressDirty = true
+        ruleReachStored = held.stored
+        Self.copyRuleHalf(from: held.clean, into: &cleanConfig)
         Self.copyRuleHalf(from: held.config, into: &config)
         reachEdits = held.reachEdits
+        suppressDirty = false
+        recomputeDirty()
     }
 
     private static func copyRuleHalf(

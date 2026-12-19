@@ -14,7 +14,8 @@ struct FailedRuleSaveKeepsEditsTests {
 
     /// `Work` is loaded; `other` takes rules through the checklist.
     private func makeModel(
-        _ other: String = "Home"
+        _ other: String = "Home",
+        own: AppRuleOverride? = nil
     ) throws -> SettingsModel {
         let core = makeTestCore()
         core.onLog = { _ in }
@@ -23,15 +24,15 @@ struct FailedRuleSaveKeepsEditsTests {
         config.appRules = ["mail": SpaceID("1")]
         try core.guiConfigStore.save(config)
         for name in [other, "Work"] {
-            try core.profiles.save(
-                Profile(
-                    name: name,
-                    monitorSets: [MonitorSet(monitors: [])],
-                    spaces: [SpaceID("1"), SpaceID("2")],
-                    spaceModes: [:],
-                    settings: TilingSettings()
-                )
+            var profile = Profile(
+                name: name,
+                monitorSets: [MonitorSet(monitors: [])],
+                spaces: [SpaceID("1"), SpaceID("2")],
+                spaceModes: [:],
+                settings: TilingSettings()
             )
+            profile.appRules = own
+            try core.profiles.save(profile)
         }
         let model = makeTestModel(core: core)
         model.reload()
@@ -89,6 +90,9 @@ struct FailedRuleSaveKeepsEditsTests {
 
         model.updateActiveProfile()
         expectKept(model)
+        // Pressed again while the file still refuses: no Save.
+        model.updateActiveProfile()
+        expectKept(model)
 
         try old.write(to: model.core.profiles.fileURL(name: other))
         model.updateActiveProfile()
@@ -99,6 +103,35 @@ struct FailedRuleSaveKeepsEditsTests {
             #expect(
                 try model.core.profiles.read(name: name).appRules
                     == AppRuleOverride(rules: ["mail": SpaceID("2")])
+            )
+        }
+    }
+
+    /// A value edit carries no pick: its reach is read off the stored
+    /// table, which must still hold the refused profile.
+    @Test(
+        "a plain value edit on a rule both profiles own",
+        arguments: ["Home", "Zoo"]
+    )
+    func valueEditKeepsItsReach(other: String) throws {
+        let own = AppRuleOverride(rules: ["chat": SpaceID("1")])
+        let model = try makeModel(other, own: own)
+        model.config.appRules["chat"] = SpaceID("2")
+        let old = try stampNewer(model, other)
+
+        model.updateActiveProfile()
+
+        #expect(model.isDirty)
+        #expect(model.config.appRules["chat"] == SpaceID("2"))
+
+        try old.write(to: model.core.profiles.fileURL(name: other))
+        model.updateActiveProfile()
+
+        #expect(!model.isDirty)
+        for name in [other, "Work"] {
+            #expect(
+                try model.core.profiles.read(name: name).appRules
+                    == AppRuleOverride(rules: ["chat": SpaceID("2")])
             )
         }
     }
