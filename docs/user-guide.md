@@ -66,9 +66,10 @@ it drifts. **Keep in Profile** (`⌘S` in the view picker, and
 the Layout menu's last row) writes what is on screen, every
 screen at once, into the active profile — the layouts, not a
 keyboard or mouse resize, which is session-only. A Settings Save does not touch a
-temporary layout, which stays on screen through it; the one
-exception is a Space whose layout you changed in **Settings →
-Spaces**, which wins on Save.
+temporary layout, which stays on screen through it, with two
+exceptions: a Space whose layout you changed in **Settings →
+Spaces** wins on Save, and saving `init.lua` in the Lua editor
+reloads the config, which ends temporary layouts.
 
 KiwiDesk checks for updates on its own in the background, and a
 found update shows as a dot on the menu-bar icon and an
