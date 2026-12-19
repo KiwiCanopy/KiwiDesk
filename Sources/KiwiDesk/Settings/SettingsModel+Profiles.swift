@@ -166,14 +166,20 @@ extension SettingsModel {
             lookReachEdits = look
             return false
         }
-        persistGlobalsIfNeeded(editing: edited)
+        // What the globals write refused stays unsaved too (#4077).
+        let unsaved = persistGlobalsIfNeeded(editing: edited)
         reload()
-        return true
+        if let unsaved { restoreGlobals(unsaved) }
+        return unsaved == nil
     }
 
-    /// Persists global configuration when non-profile settings changed (#36).
-    private func persistGlobalsIfNeeded(editing edited: Set<SpaceID>) {
-        guard globalsChanged else { return }
+    /// Persists global configuration when non-profile settings changed
+    /// (#36); answers the edits a failed write left unsaved.
+    private func persistGlobalsIfNeeded(
+        editing edited: Set<SpaceID>
+    ) -> UnsavedGlobals? {
+        guard globalsChanged else { return nil }
+        let held = heldGlobals
         do {
             try savingBindingEdits {
                 try core.withUserMotion {
@@ -183,9 +189,11 @@ extension SettingsModel {
                     )
                 }
             }
+            return nil
         } catch {
             profileWarning = Self.saveFailure(error)
             core.onLog("settings save failed: \(error)")
+            return held
         }
     }
 
