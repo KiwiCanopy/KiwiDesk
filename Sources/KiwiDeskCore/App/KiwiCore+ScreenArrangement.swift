@@ -7,18 +7,20 @@ import Foundation
 /// connected screens takes `arrangement(of:in:)`, through
 /// `runtimePins(of:)` where it applies them.
 extension KiwiCore {
-    /// `profile`'s pins at `order`'s count, numbered in `order`.
+    /// `profile`'s pins at `order`'s count, numbered in `order`. A
+    /// Space the profile lost since Later ran has none (#3992).
     public func arrangement(
         of profile: Profile,
         in order: ScreenOrder
     ) -> [SpaceID: ScreenSlotKey] {
-        arrangement(
+        let declared = profile.declaredSpaces
+        return arrangement(
             name: profile.name,
             pins: profile.spaceMonitorMap,
             sets: profile.monitorSets,
             counts: profile.screenCounts,
             in: order
-        )
+        ).filter { declared.contains($0.key) }
     }
 
     /// The live profile's arrangement from its adoption state, never

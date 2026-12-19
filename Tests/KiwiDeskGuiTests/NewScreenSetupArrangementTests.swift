@@ -140,35 +140,6 @@ struct NewScreenSetupArrangementTests {
         )
     }
 
-    /// The profile lost a Space while the window was open, so the
-    /// shown arrangement names one it no longer has (#3992).
-    @Test("a refused arrangement says why and can be answered again")
-    func refusedArrangementRecovers() throws {
-        LocalizationManager.shared.select("en")
-        let core = try core(saving: ["Desk"])
-        var closed = false
-        let model = model(core, suggested: "Desk") { closed = true }
-        _ = try moveOne(model)
-        var desk = try core.profiles.read(name: "Desk")
-        let gone = try #require(desk.spaces.last)
-        try #require(desk.spaces.count > 1)
-        desk.unpinAll(gone)
-        desk.spaces.removeAll { $0 == gone }
-        desk.spaceModes[gone] = nil
-        try core.profiles.write(desk)
-
-        model.primary()
-
-        let failure = try #require(model.failure)
-        #expect(failure.hasPrefix("The profile changed while"))
-        #expect(!closed)
-        #expect(!model.isEdited)
-        #expect(model.arrangement[gone] == nil)
-
-        model.primary()
-        #expect(closed)
-    }
-
     @Test("Copy… starts with the arrangement the window shows")
     func copyCarriesEdits() throws {
         let core = try core(saving: ["Desk"])

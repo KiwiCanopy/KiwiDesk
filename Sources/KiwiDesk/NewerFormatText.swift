@@ -40,8 +40,8 @@ enum NewerFormatText {
     }
 
     /// A failed write's detail for a "… failed: %1$@" frame: the
-    /// refusal's sentence, else the system's, never a raw Swift
-    /// name (#3992). The caller logs the error itself.
+    /// refusal's sentence, else the system's, so an error a user
+    /// can cause owes an arm here (#3992). The caller logs the error.
     @MainActor
     static func detail(_ error: Error) -> String {
         if error is StarterSaveRefusal {
@@ -51,6 +51,24 @@ enum NewerFormatText {
                     + "change it. %1$@ keeps your changes as a profile "
                     + "of your own.",
                 L("footer.save_as_new_profile", "Save as New Profile…")
+            )
+        }
+        if let named = error as? ProfileError {
+            switch named {
+            case .invalidName:
+                return ViewPickText.invalidName
+            case .nameTaken(let name):
+                return L(
+                    "profiles.name_taken",
+                    "A profile named “%1$@” already exists.",
+                    name
+                )
+            }
+        }
+        if case SidecarError.unreadable = error {
+            return L(
+                "settings.write_refused_unreadable",
+                "gui.json could not be read."
             )
         }
         guard let refusal = error as? NewerFormatOnDisk else {

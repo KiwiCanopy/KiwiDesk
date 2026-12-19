@@ -177,12 +177,19 @@ struct NewerFormatSaveLatchTests {
                 == "A newer KiwiDesk saved Desk.json, so this version "
                 + "left it unchanged. Update KiwiDesk to keep syncing."
         )
-        // A Swift case name is no sentence (#3992).
-        let detail = NewerFormatText.detail(
-            NewScreenSetupRefusal.arrangementInvalid
+        // Errors a user can cause name their reason (#3992).
+        #expect(
+            NewerFormatText.detail(ProfileError.invalidName("a/b"))
+                == ViewPickText.invalidName
         )
-        #expect(!detail.isEmpty)
-        #expect(!detail.contains("arrangementInvalid"))
+        #expect(
+            NewerFormatText.detail(ProfileError.nameTaken("Desk"))
+                == "A profile named “Desk” already exists."
+        )
+        #expect(
+            NewerFormatText.detail(SidecarError.unreadable)
+                == "gui.json could not be read."
+        )
         let full = CocoaError(.fileWriteOutOfSpace)
         #expect(NewerFormatText.detail(full) == full.localizedDescription)
     }
