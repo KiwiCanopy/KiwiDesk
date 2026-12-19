@@ -737,6 +737,14 @@ fails with `a full-screen window cannot change Space`, and a pill
 on the window says so. The same holds for
 `move_to_space_and_follow`.
 
+A sticky window moves only where [Sticky Windows](#sticky-windows)
+allows. The same holds for `move_to_space_and_follow`.
+
+:::unreleased
+Where it stays, the call fails with `a sticky window keeps its
+Space`.
+:::
+
 If the target space is shown on **another screen**, a floating
 window is re-anchored onto that screen: it keeps its
 *proportional* position (a bottom-right float stays
