@@ -280,7 +280,7 @@ struct ShadowWindowTests {
         let lone = traits(3, buttons: false, children: 0)
         let (loop, elements, box) = makeLoop([host, twin, lone])
         #expect(verdict(loop, elements, box, 1) == .shadow)
-        loop.detach(pid: pid, restoreEnhancedUI: false)
+        loop.detach(pid: pid, as: .exited)
         #expect(!loop.shadows.holds(twin.id, pid: pid))
         box.listed = [2]
         #expect(verdict(loop, elements, box, 2) == .deferred)

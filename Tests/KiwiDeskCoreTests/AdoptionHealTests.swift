@@ -238,7 +238,7 @@ struct AdoptionHealTests {
         box.census = [pid: [WindowID(9)]]
         loop.healSweep()
         #expect(box.windowQueries == 1)
-        loop.detach(pid: pid, restoreEnhancedUI: false)
+        loop.detach(pid: pid, as: .exited)
         // Same census ids, fresh process: the missed-attach
         // branch must fire, not inherit the hush.
         loop.healSweep()
@@ -267,7 +267,7 @@ struct AdoptionHealTests {
         _ = loop.drainPendingRetrack()
         loop.markTransientDrop(pid: pid, id: id)
         #expect(box.drops == 2)
-        loop.detach(pid: pid, restoreEnhancedUI: false)
+        loop.detach(pid: pid, as: .exited)
         loop.markTransientDrop(pid: pid, id: id)
         #expect(box.drops == 3)
     }

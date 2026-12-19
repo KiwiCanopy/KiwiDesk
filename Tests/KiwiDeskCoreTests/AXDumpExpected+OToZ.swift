@@ -132,7 +132,13 @@ extension AXDumpExpected {
             .ruled(issue: 2069)
         ),
         .row("xcode", .tiles, .kept, .furnished),
-        .row("xcode_build_succeeded_popup", .floats(.panel), .kept, nil),
+        .row(
+            "xcode_build_succeeded_popup",
+            .floats(.panel),
+            .ignored,
+            nil,
+            .ruled(issue: 4082)
+        ),
         .row("xcode_installing_system_components", nil, nil, nil),
         .row("xcode_open_quickly", .floats(.panel), .kept, .furnished),
         .row("xcode_quick_actions", .floats(.panel), .kept, .furnished),

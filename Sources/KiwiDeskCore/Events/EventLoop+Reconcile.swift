@@ -54,7 +54,11 @@ extension EventLoop {
                 isIgnored: shouldIgnoreApp(app)
             )
         else {
-            detach(pid: pid, restoreEnhancedUI: true)
+            // A read that met the exit files no policy either.
+            detach(
+                pid: pid,
+                as: processIdentity.runs(pid) ? .unmanaged : .exited
+            )
             return true
         }
         // A fresh-launch app can refuse the app-level
@@ -131,9 +135,10 @@ extension EventLoop {
             pid: pid,
             activationPolicy: activationPolicy
         )
-        // Only apps with an ignore rule need layers at all; a
-        // prefetched read carries its listed windows' (#1933), and
-        // a live read takes them per window (#2531).
+        // A prefetched read carries its listed windows' layers
+        // (#1933). A live read takes them here for the apps whose
+        // every window is judged by layer (#2531); the gate reads
+        // any other window's itself.
         let prefetchedLayers = prefetched?.layers
         let layerOf: (WindowID) -> Int? =
             prefetchedLayers.map { layers in { layers[$0] } }
@@ -173,6 +178,8 @@ extension EventLoop {
         }
         var live: Set<WindowID> = []
         var minimized: Set<WindowID> = []
+        // Tracked windows this pass lets go as ignored (#4082).
+        var ignored: Set<WindowID> = []
         // Untracked live windows: their `track` is DEFERRED to the
         // sweep so a native-tab switch (a window appearing as its
         // sibling vanishes) coalesces into a re-key before either a
@@ -232,8 +239,12 @@ extension EventLoop {
                 if elements[pid]?[id] != nil,
                     !ignorePending.contains(id)
                 {
+                    // Nothing else may read this app again (#4082).
                     ignorePending.insert(id)
                     live.insert(id)
+                    queueRemovalRecheck(pid: pid)
+                } else {
+                    ignored.insert(id)
                 }
                 continue
             }
@@ -301,6 +312,7 @@ extension EventLoop {
             appeared: appeared,
             live: live,
             minimized: minimized,
+            ignored: ignored,
             coalesceTabs: coalesceTabs && !recentSpaceSwitch,
             arrivals: adoptableArrivals(
                 prefetched,

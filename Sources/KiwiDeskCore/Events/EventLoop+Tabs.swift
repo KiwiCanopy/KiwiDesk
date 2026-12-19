@@ -58,13 +58,16 @@ extension EventLoop {
     /// windows across spaces tile to identical frames and must not
     /// merge (#308 review). `arrivals` is what an off-main list
     /// read found of the appeared windows, so neither the tab match
-    /// nor `track` asks their apps again.
+    /// nor `track` asks their apps again. `ignored` are windows the
+    /// app still lists that the ignore gate drops, put back on
+    /// screen ahead of their release (#4082).
     func reconcileTabsAndSweep(
         pid: pid_t,
         app: AppRef,
         appeared: [(element: AXUIElement, id: WindowID)],
         live: Set<WindowID>,
         minimized: Set<WindowID>,
+        ignored: Set<WindowID> = [],
         coalesceTabs: Bool,
         hidden: Bool = false,
         arrivals: [WindowID: ArrivalReading] = [:]
@@ -157,6 +160,7 @@ extension EventLoop {
                 refuseRemoval(id, pid: pid, app: app)
                 continue
             }
+            if ignored.contains(id) { onWindowLetGo(id) }
             releaseWindowRegistration(id, pid: pid)
             // A hidden app's whole sweep is a hide (#913):
             // the windows are not gone, their app is, so they

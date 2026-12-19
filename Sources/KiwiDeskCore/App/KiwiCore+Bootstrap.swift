@@ -290,6 +290,9 @@ extension KiwiCore {
         eventLoop.onRemovalDistrust = { [weak self] in
             self?.scheduleRemovalRecheck()
         }
+        eventLoop.onWindowLetGo = { [weak self] id in
+            self?.putBackLetGoWindow(id)
+        }
         // The #2002 episode opening, on the core's one wall clock.
         eventLoop.wallClock = { [weak self] in
             self?.wallClock() ?? .distantPast
