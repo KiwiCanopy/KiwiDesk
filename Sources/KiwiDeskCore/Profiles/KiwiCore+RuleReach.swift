@@ -22,6 +22,9 @@ public struct RuleReachSnapshot: Equatable, Sendable {
     public internal(set) var storedGestureBase: LayerGestures
     public internal(set) var gestureShortcutBase: ShortcutBase
     public let fileGestureBase: LayerGestures
+    /// The shortcut base as the file names it: a save that moved it
+    /// writes `gui.json` though no shared row moved (#4077).
+    public let fileShortcutBase: ShortcutBase
     /// The profiles whose override the switch's pass moved; a save
     /// writes each.
     public internal(set) var movedGestureProfiles: Set<String> = []
@@ -121,6 +124,7 @@ public struct RuleReachSnapshot: Equatable, Sendable {
         self.storedGestureBase = storedGestureBase
         self.gestureShortcutBase = gestureShortcutBase
         self.fileGestureBase = storedGestureBase
+        self.fileShortcutBase = gestureShortcutBase
         self.spaceHistory = spaceHistory
         self.modeCycle = modeCycle
         self.focusWrap = focusWrap
@@ -161,6 +165,7 @@ public struct RuleReachSnapshot: Equatable, Sendable {
             || !RuleReachTable<String>.sameShortcuts(keyBase, fileKeyBase)
             || storedKeyOverrides != fileKeyOverrides
             || storedGestureBase != fileGestureBase
+            || gestureShortcutBase != fileShortcutBase
             || !movedGestureProfiles.isEmpty
             || appRules.touched.values.contains { !$0.isEmpty }
             || titledAppRules.touched.values.contains { !$0.isEmpty }

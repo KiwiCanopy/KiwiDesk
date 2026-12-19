@@ -121,6 +121,84 @@ struct FailedGlobalsSaveKeepsEditsTests {
         #expect(model.cleanConfig.profileBindings[.number(1)] != nil)
     }
 
+    /// The rule write lands the moved rows in `gui.json`; the binding
+    /// refusal then stops the write that carries the other globals.
+    @Test("moved shortcut rows land with their base")
+    func rowsLandWithTheirBase() throws {
+        let model = try makeModel()
+        let store = model.core.guiConfigStore
+        var config = try #require(store.load())
+        config.layers = [
+            KeyLayer(
+                name: KeyLayer.defaultName,
+                bindings: [1, 2].compactMap {
+                    DefaultKeybindings.desktopRow($0, base: .standard)
+                }
+            )
+        ]
+        try store.save(config)
+        model.reload()
+        model.setShortcutBase(.hyper)
+        let rows = model.config.layers[0].bindings.map(\.combo)
+        try #require(rows.allSatisfy { $0.hasPrefix("hyper") })
+        model.config.profileBindings[.number(2)] =
+            DesktopBinding(profile: "Desk", desktop: 2)
+        let url = store.bindingsFile.url
+        try lock(url, true)
+        defer { try? lock(url, false) }
+
+        model.updateActiveProfile()
+
+        #expect(model.isDirty)
+        let stored = try #require(store.load())
+        #expect(stored.layers[0].bindings.map(\.combo) == rows)
+        #expect(stored.shortcutBase == .hyper)
+
+        try lock(url, false)
+        model.updateActiveProfile()
+
+        #expect(!model.isDirty)
+        let after = try #require(store.load())
+        #expect(after.shortcutBase == .hyper)
+        #expect(after.layers[0].bindings.map(\.combo) == rows)
+    }
+
+    /// No shared row moves, only the profile's "off" mark on a default
+    /// gesture. A retry over the old base would move it twice.
+    @Test("a base that moves no shared row lands before the refusal")
+    func baseLandsAlone() throws {
+        let model = try makeModel()
+        let core = model.core
+        func off(_ chord: ScrollChord) -> LayerGestures {
+            var map = GestureMap()
+            map[GestureKey(.drag, chord)] = .unbound
+            return LayerGestures(defaultLayer: map)
+        }
+        var desk = try core.profiles.read(name: "Desk")
+        desk.gesture = off([.control, .option])
+        try core.profiles.write(desk)
+        core.loadConfig()
+        model.reload()
+        model.setShortcutBase(.hyper)
+        model.config.profileBindings[.number(2)] =
+            DesktopBinding(profile: "Desk", desktop: 2)
+        let url = core.guiConfigStore.bindingsFile.url
+        try lock(url, true)
+        defer { try? lock(url, false) }
+
+        model.updateActiveProfile()
+
+        #expect(model.isDirty)
+        #expect(core.guiConfigStore.load()?.shortcutBase == .hyper)
+        #expect(try core.profiles.read(name: "Desk").gesture == off([.hyper]))
+
+        try lock(url, false)
+        model.updateActiveProfile()
+
+        #expect(!model.isDirty)
+        #expect(try core.profiles.read(name: "Desk").gesture == off([.hyper]))
+    }
+
     /// The same file refuses the shared rule first, which stops the
     /// Save with both edits kept.
     @Test("gui.json refuses a shared rule and a global together")
