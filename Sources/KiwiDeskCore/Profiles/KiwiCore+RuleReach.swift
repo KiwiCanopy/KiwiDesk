@@ -60,7 +60,8 @@ public struct RuleReachSnapshot: Equatable, Sendable {
     public let storedFloatBase: [String]
     public let storedFloatOverrides: [String: RuleListOverride]
     /// Profiles whose file could not be read, listed so a shared
-    /// rule never looks as if it covered them.
+    /// rule never looks as if it covered them — save one the draft
+    /// carries on (`sources`), which refuses the Save instead.
     public let unreadable: [String]
     /// The profiles the tables were built from, which a later read
     /// carries on for a file that stopped decoding (#4071).
