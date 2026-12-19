@@ -46,8 +46,6 @@
       "kiwishelf.thickness": 24,
       "kiwishelf.handle_thickness": 4,
       "kiwishelf.liquid_glass": false,
-      "kiwishelf.border": true,
-      "kiwishelf.border_width": 1,
       "kiwishelf.font_family": "Geneva",
       "border.sheen": 0.25,
       "border.width": 2,

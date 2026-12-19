@@ -488,6 +488,9 @@ twice, was a question the user answered twice. The argument is
   whole styling, so without either every upgraded set wearing that
   look marks none (#3586 refused one, `HandleThicknessTests` ▸
   `storedThicknessStays`). No scan sees a retune; it is review's.
+  The step goes through `ConfigMigration.rewritingWornLooks` and
+  `wears`, with its own frozen values and formats, never a copy of
+  their walk (#4080, `KiwiOS09BorderMigrationTests`).
 - **Measure the strips of several edges through the one
   `ShelfGeometry.strips`, the Space Bar's edge first** — at a
   corner the earlier strip runs to the corner, less its end
