@@ -199,11 +199,19 @@ struct SizeOnlyWriteTests {
 
     @Test("A whole frame at the last origin stays whole")
     func wholeAtTheOriginIsWhole() async {
-        let log = Log()
-        let applier = await seeded(log)
-        applier.apply(w1, grown, write: .whole)
-        await drain()
-        #expect(log.all == ["frame"])
+        // The Bool form is the seam many suites drive, so it is held
+        // to `.whole` as the enum is.
+        for viaBool in [false, true] {
+            let log = Log()
+            let applier = await seeded(log)
+            if viaBool {
+                applier.apply(w1, grown, setSize: true)
+            } else {
+                applier.apply(w1, grown, write: .whole)
+            }
+            await drain()
+            #expect(log.all == ["frame"], "via Bool: \(viaBool)")
+        }
     }
 
     @Test("A whole write to a window not animating records no origin")
