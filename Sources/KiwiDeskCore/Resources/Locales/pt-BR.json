@@ -2069,6 +2069,7 @@
   "new_screen_setup.copy": "Copiar “%1$@”…",
   "new_screen_setup.copy.caption": "Um novo perfil que começa como “%1$@”. Mudanças em um não afetam o outro.",
   "new_screen_setup.failed": "Não foi possível configurar as telas: %1$@",
+  "new_screen_setup.failed.arrangement_invalid": "O perfil mudou enquanto esta janela estava aberta, então seus espaços voltaram para onde o KiwiDesk sugere. Confira-os e tente de novo.",
   "new_screen_setup.failed.arrangement_stored": "Este perfil já posiciona seus espaços nessa quantidade de telas, então aqui só os números das telas podem mudar.",
   "new_screen_setup.failed.no_standard": "O KiwiDesk não tem espaços Padrão para essa quantidade de telas.",
   "new_screen_setup.headline.arrange": "Escolha o perfil e onde ficam seus espaços",

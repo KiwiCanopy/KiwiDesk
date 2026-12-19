@@ -90,6 +90,11 @@ extension NewScreenSetupModel {
         } catch NewScreenSetupRefusal.screensChanged {
             close()
         } catch {
+            core.onLog("new screen setup failed: \(error)")
+            // The shown arrangement would be refused again (#3992).
+            if case NewScreenSetupRefusal.arrangementInvalid = error {
+                restoreSuggestion()
+            }
             failure = NewScreenSetupWords.failed(error)
         }
     }

@@ -232,6 +232,7 @@ extension SettingsModel {
                 "Renaming failed: %1$@",
                 NewerFormatText.detail(error)
             )
+            core.onLog("profile rename failed: \(error)")
             return
         }
         if target == .storedProfile(old) {

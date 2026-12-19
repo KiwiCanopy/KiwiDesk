@@ -2069,6 +2069,7 @@
   "new_screen_setup.copy": "拷貝「%1$@」…",
   "new_screen_setup.copy.caption": "一個以「%1$@」為起點的新描述檔。變更其中一個不會影響另一個。",
   "new_screen_setup.failed": "無法設定這些螢幕：%1$@",
+  "new_screen_setup.failed.arrangement_invalid": "此視窗開啟期間，該描述檔有所變更，因此其空間已恢復到 KiwiDesk 建議的位置。請檢查，然後再試一次。",
   "new_screen_setup.failed.arrangement_stored": "該描述檔已為此螢幕數量放置好空間，因此這裡只能變更螢幕編號。",
   "new_screen_setup.failed.no_standard": "KiwiDesk 沒有適用於此螢幕數量的標準空間。",
   "new_screen_setup.headline.arrange": "選擇描述檔及其空間的位置",

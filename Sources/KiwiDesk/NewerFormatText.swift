@@ -40,7 +40,8 @@ enum NewerFormatText {
     }
 
     /// A failed write's detail for a "… failed: %1$@" frame: the
-    /// refusal's sentence, else the error as the log has it.
+    /// refusal's sentence, else the system's, never a raw Swift
+    /// name (#3992). The caller logs the error itself.
     @MainActor
     static func detail(_ error: Error) -> String {
         if error is StarterSaveRefusal {
@@ -53,7 +54,7 @@ enum NewerFormatText {
             )
         }
         guard let refusal = error as? NewerFormatOnDisk else {
-            return "\(error)"
+            return (error as NSError).localizedDescription
         }
         return L(
             "settings.write_refused_newer_format",

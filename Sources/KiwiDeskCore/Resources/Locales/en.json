@@ -2069,6 +2069,7 @@
   "new_screen_setup.copy": "Copy %1$@…",
   "new_screen_setup.copy.caption": "A new profile that starts as %1$@. Changes to one leave the other alone.",
   "new_screen_setup.failed": "The screens couldn’t be set up: %1$@",
+  "new_screen_setup.failed.arrangement_invalid": "The profile changed while this window was open, so its Spaces are back where KiwiDesk suggests them. Check them, then try again.",
   "new_screen_setup.failed.arrangement_stored": "This profile already places its Spaces on this many screens, so only the screen numbers can change here.",
   "new_screen_setup.failed.no_standard": "KiwiDesk has no Standard Spaces for this many screens.",
   "new_screen_setup.headline.arrange": "Choose the profile and where its Spaces go",

@@ -2069,6 +2069,7 @@
   "new_screen_setup.copy": "拷贝“%1$@”…",
   "new_screen_setup.copy.caption": "一个以“%1$@”为起点的新描述文件。更改其中一个不会影响另一个。",
   "new_screen_setup.failed": "无法设置这些显示器：%1$@",
+  "new_screen_setup.failed.arrangement_invalid": "此窗口打开期间，该描述文件发生了更改，因此其空间已恢复到 KiwiDesk 建议的位置。请检查，然后重试。",
   "new_screen_setup.failed.arrangement_stored": "该描述文件已为此显示器数量放置好空间，因此这里只能更改显示器编号。",
   "new_screen_setup.failed.no_standard": "KiwiDesk 没有适用于此显示器数量的标准空间。",
   "new_screen_setup.headline.arrange": "选择描述文件及其空间的位置",

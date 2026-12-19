@@ -164,7 +164,7 @@ struct NewerFormatSaveLatchTests {
         #expect(window.contains(".disabled(!deletable)"))
     }
 
-    @Test("a thrown refusal reads as its sentence, else as the log")
+    @Test("a thrown refusal reads as its sentence, else the system's")
     func detailNarratesTheRefusal() {
         LocalizationManager.shared.select("en")
         let refusal = NewerFormatOnDisk(
@@ -177,7 +177,13 @@ struct NewerFormatSaveLatchTests {
                 == "A newer KiwiDesk saved Desk.json, so this version "
                 + "left it unchanged. Update KiwiDesk to keep syncing."
         )
-        struct Other: Error {}
-        #expect(NewerFormatText.detail(Other()) == "\(Other())")
+        // A Swift case name is no sentence (#3992).
+        let detail = NewerFormatText.detail(
+            NewScreenSetupRefusal.arrangementInvalid
+        )
+        #expect(!detail.isEmpty)
+        #expect(!detail.contains("arrangementInvalid"))
+        let full = CocoaError(.fileWriteOutOfSpace)
+        #expect(NewerFormatText.detail(full) == full.localizedDescription)
     }
 }

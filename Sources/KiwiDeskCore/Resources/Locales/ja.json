@@ -2069,6 +2069,7 @@
   "new_screen_setup.copy": "「%1$@」をコピー…",
   "new_screen_setup.copy.caption": "「%1$@」と同じ内容で始まる新しいプロファイルです。一方を変更しても、もう一方には影響しません。",
   "new_screen_setup.failed": "画面を設定できませんでした: %1$@",
+  "new_screen_setup.failed.arrangement_invalid": "このウインドウを開いている間にプロファイルが変更されたため、スペースをKiwiDeskが提案する配置に戻しました。確認してから、もう一度お試しください。",
   "new_screen_setup.failed.arrangement_stored": "このプロファイルはこの画面数でのスペースの配置をすでに持っているため、ここで変更できるのは画面番号だけです。",
   "new_screen_setup.failed.no_standard": "KiwiDeskには、この画面数向けの標準のスペースがありません。",
   "new_screen_setup.headline.arrange": "プロファイルとスペースの配置先を選択",
