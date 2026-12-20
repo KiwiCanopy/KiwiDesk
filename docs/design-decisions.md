@@ -13155,6 +13155,16 @@ say so, each named "Copy with …", while a saved look's tile keeps
 Choose Wallpaper… and Use Current Wallpaper, which change that look
 itself.
 
+:::unreleased
+The line now follows the screens (#4125, amending the paragraph
+above): "Its wallpaper is on" needs that look worn as recorded and a
+picture of its drawing on every screen that shows a Desktop. A picture
+changed in System Settings since turns it back to "Replaces your
+wallpaper", and the picker reads the screens once, when it opens. A
+full-screen screen is skipped, since a press could not change it
+either (`OwnWallpaperWearTests`).
+:::
+
 **Copy with Look's Own Wallpaper draws the look's background as a
 wallpaper**, on a click alone, so wearing a shipped look still sets
 none (#3927). It is a fourth way a picture joins a look, beside the

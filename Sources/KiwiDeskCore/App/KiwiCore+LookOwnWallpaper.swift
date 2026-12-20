@@ -7,11 +7,34 @@ import Foundation
 /// still saves one.
 extension KiwiCore {
     /// Whether the live settings wear shipped `look` with its own
-    /// drawing, as recorded: a picture changed outside KiwiDesk since
-    /// is not seen.
+    /// drawing, as recorded; what the screens show is
+    /// `showsOwnWallpaper`'s.
     public func wearsOwnWallpaper(_ look: ShelfLook) -> Bool {
         tiler.settings.lookWallpaper?.isDrawing(of: look.name) == true
             && wears(look, in: tiler.settings)
+    }
+
+    /// Whether `look` is worn with its own drawing and every screen
+    /// showing a Desktop shows a picture of it (#4125). One sent a
+    /// moment ago counts, since macOS reports it late (#3478); one that
+    /// can't be read does not. A URL per screen and the saved looks, so
+    /// ask once per opening, never in a view.
+    public func showsOwnWallpaper(_ look: ShelfLook) -> Bool {
+        guard wearsOwnWallpaper(look),
+            let names = tiler.settings.lookWallpaper.map(asWorn)?.names
+        else { return false }
+        let landing = landingWallpapers()
+        let desk = lookWallpaperSeams.desk
+        let displays = state.workspaces.allDisplays.map(\.id)
+            .filter(screenShowsUserSpace)
+        return !displays.isEmpty
+            && displays.allSatisfy { display in
+                let name =
+                    landing[display]
+                    ?? desk.current(display)
+                    .flatMap(wallpaperCopies.libraryName)
+                return name.map(names.contains) ?? false
+            }
     }
 
     /// Shipped `look` carrying a fresh drawing of itself for every

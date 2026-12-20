@@ -17,6 +17,8 @@ struct LookPickerWallpaperButtonTests {
         let core = makeTestCore()
         var draws = 0
         var fails = false
+        /// What macOS names as the screen's wallpaper.
+        var shown: URL?
 
         init() {
             core.state.workspaces.upsertDisplay(
@@ -27,8 +29,9 @@ struct LookPickerWallpaperButtonTests {
                 )
             )
             let seams = core.lookWallpaperSeams
+            core.desktopMemory.userSpaceVerdict = { _ in true }
             seams.desk = WallpaperDesk(
-                current: { _ in nil },
+                current: { [unowned self] _ in shown },
                 set: { _, _ in true }
             )
             seams.canvas = { _ in
@@ -84,12 +87,19 @@ struct LookPickerWallpaperButtonTests {
         #expect(line(model) == "Replaces your wallpaper")
         let drawn = try #require(await desk.core.lookWithOwnWallpaper(pill))
         drawn.pick(into: &desk.core.tiler.settings)
+        let name = try #require(drawn.wallpaper?.names.first)
+        desk.shown = desk.core.wallpaperCopies.url(of: name)
         model = self.model(desk.core)
         #expect(model.selected?.look.name == "Pill")
         // After an await another suite may own the locale, so the
         // state is read, not its English words.
         #expect(model.selected?.ownWallpaper == .on)
         #expect(desk.core.userLooks.isEmpty)
+        // Changed by hand since: the next opening sees it (#4125).
+        let own = desk.shown
+        desk.shown = URL(fileURLWithPath: "/tmp/mine.heic")
+        #expect(self.model(desk.core).selected?.ownWallpaper == .replaces)
+        desk.shown = own
         // The others still replace it, and ↩ closes on the worn card.
         let others = model.cards.filter {
             $0.kind == .bundled && $0.look.name != "Pill"

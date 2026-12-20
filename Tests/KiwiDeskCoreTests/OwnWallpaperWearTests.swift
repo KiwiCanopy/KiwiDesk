@@ -62,6 +62,56 @@ struct OwnWallpaperWearTests {
         #expect(!desk.core.wearsOwnWallpaper(pill))
     }
 
+    /// Pill worn with its drawing on two screens, the sets long landed.
+    private func landed() async throws -> (LookDrawingFixture, ShelfLook) {
+        let desk = LookDrawingFixture(
+            LookDrawingFixture.wide,
+            LookDrawingFixture.wide
+        )
+        let pill = desk.bundled("Pill")
+        _ = try await wear(pill, on: desk)
+        let later = desk.core.wallClock().addingTimeInterval(60)
+        desk.core.wallClock = { later }
+        return (desk, pill)
+    }
+
+    @Test("a wallpaper changed by hand on one screen is seen (#4125)")
+    func handChangeIsSeen() async throws {
+        let (desk, pill) = try await landed()
+        #expect(desk.core.showsOwnWallpaper(pill))
+        #expect(!desk.core.showsOwnWallpaper(desk.glass))
+        desk.shown[DisplayID(2)] = URL(fileURLWithPath: "/tmp/mine.heic")
+        #expect(!desk.core.showsOwnWallpaper(pill))
+        #expect(desk.core.wearsOwnWallpaper(pill), "still the record")
+        // What macOS names no file for was not set by KiwiDesk.
+        desk.shown[DisplayID(2)] = nil
+        #expect(!desk.core.showsOwnWallpaper(pill))
+    }
+
+    @Test("a full-screen screen is skipped, and alone claims nothing")
+    func fullScreenIsSkipped() async throws {
+        let (desk, pill) = try await landed()
+        desk.shown[DisplayID(2)] = nil
+        desk.core.desktopMemory.userSpaceVerdict = { $0 == DisplayID(1) }
+        #expect(desk.core.showsOwnWallpaper(pill))
+        desk.core.desktopMemory.userSpaceVerdict = { _ in false }
+        #expect(!desk.core.showsOwnWallpaper(pill))
+    }
+
+    /// macOS names the old picture until a set lands (#3478).
+    @Test("a set still landing counts, until its time is up")
+    func landingCounts() async throws {
+        let desk = desk()
+        let now = desk.core.wallClock()
+        desk.core.wallClock = { now }
+        let pill = desk.bundled("Pill")
+        _ = try await wear(pill, on: desk)
+        desk.shown = [:]
+        #expect(desk.core.showsOwnWallpaper(pill))
+        desk.core.wallClock = { now.addingTimeInterval(60) }
+        #expect(!desk.core.showsOwnWallpaper(pill))
+    }
+
     /// The sweep spares a drawing no home names while a screen shows
     /// it, though the press was long ago (#3977): a plain wear after
     /// ⌥↩ leaves the picture on the desk.

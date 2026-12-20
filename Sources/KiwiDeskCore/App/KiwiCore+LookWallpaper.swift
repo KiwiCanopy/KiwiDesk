@@ -167,15 +167,22 @@ extension KiwiCore {
         pollWallpaper(until: { $0.wallpaperShown(worn) }, ready: ready)
     }
 
+    /// The picture each screen was sent too recently for macOS to
+    /// report it yet.
+    func landingWallpapers() -> [DisplayID: String] {
+        let oldest = wallClock() - LookWallpaperSeams.landing
+        return lookWallpaperSeams.sent.filter { $0.value.at > oldest }
+            .mapValues(\.name)
+    }
+
     /// Calls `ready` once every screen shows the picture just sent to
     /// it, whatever the settings carry since; as `awaitWallpaperShown`
     /// otherwise.
     func awaitSentWallpaper(ready: @escaping @MainActor () -> Void) {
-        let oldest = wallClock() - LookWallpaperSeams.landing
-        let sent = lookWallpaperSeams.sent.filter { $0.value.at > oldest }
+        let sent = landingWallpapers()
         let landed: @MainActor (KiwiCore) -> Bool = { core in
             core.state.workspaces.allDisplays.allSatisfy { display in
-                guard let name = sent[display.id]?.name,
+                guard let name = sent[display.id],
                     core.screenShowsUserSpace(on: display.id)
                 else { return true }
                 return core.lookWallpaperSeams.desk.current(display.id)
