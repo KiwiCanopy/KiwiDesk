@@ -128,6 +128,8 @@ struct OwnWallpaperWearTests {
         let pill = desk.bundled("Pill")
         let drawing = try await wear(pill, on: desk)
         let first = try #require(drawing.name(forScreen: 1))
+        // Only the record changes; no drawing starts.
+        desk.core.lookWallpaperSeams.armed = false
         desk.core.tiler.settings.lookWallpaper =
             .drawn(look: "Pill", [1: first])
         #expect(!desk.core.showsOwnWallpaper(pill))
