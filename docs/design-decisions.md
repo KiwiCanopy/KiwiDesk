@@ -14346,8 +14346,12 @@ Three consequences, each reachable another way and rejected:
   because at that width the two cannot both have it and a
   field squeezed to what is left is not a search field. The
   title is back the moment the search closes, and that is the
-  whole extent of the cost. Nothing else in the header
-  yields, because everything else in it is a control.
+  whole extent of the cost. The profile menu gives only
+  letters: its name shortens at the tail, with the whole name
+  on hover, once the search field has given its room and
+  before the title does, or a long name would set the page's
+  width (#4094). Nothing else in the header yields, because
+  everything else in it is a control.
 
 **An inline disclosure row leads with a thin rule.** (Owner
 2026-08-10: the App Bar's Style accordion was nearly
@@ -27650,7 +27654,8 @@ about 14 s before KiwiDesk hears the power-off notification
 (measured 2026-10-09), so a freeze on that notice kept an
 autosave that already held 2 of 10 windows. The freeze therefore
 writes back the autosave from before the burst of closes, read
-off the departures the gone handler classified and the app exits.
+off the departures the gone handler classified, a quit app's
+among them.
 An earlier trigger on loginwindow's own window was ruled out as
 fragile. A hide, a minimize or a Desktop departure inside the
 burst's window stands the rollback down: such a burst is the

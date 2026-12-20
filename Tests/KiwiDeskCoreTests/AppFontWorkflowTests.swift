@@ -202,4 +202,46 @@ struct AppFontWorkflowTests {
             "the pinned tag `\(tag)` is not a release tag"
         )
     }
+
+    /// GitHub may refuse the anonymous question, and reading that
+    /// as "no branch" spends a macOS job whose push is rejected.
+    @Test(
+        "only a clear no from git starts the re-vendor",
+        arguments: [
+            (0, "run=false\n", true), (2, "run=true\n", true),
+            (128, "", false),
+        ]
+    )
+    func refusedBranchReadStops(
+        _ git: Int,
+        _ written: String,
+        _ passes: Bool
+    ) throws {
+        let lines = try workflowSource("app-font.yml")
+            .components(separatedBy: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        let start = try #require(lines.firstIndex(of: "asked=0"))
+        let end = try #require(lines[start...].firstIndex(of: "esac"))
+        let out = testTemporaryDirectory.appendingPathComponent(
+            "app-font-\(UUID().uuidString)"
+        )
+        try Data().write(to: out)
+        defer { try? FileManager.default.removeItem(at: out) }
+        let body =
+            [
+                "set -euo pipefail", "branch=b",
+                // Without the flag git calls an absent branch a success.
+                "git() { [[ \"$*\" != *--exit-code* ]] || return \(git); }",
+            ]
+            + lines[start...end]
+        var env = ProcessInfo.processInfo.environment
+        env["GITHUB_OUTPUT"] = out.path
+        let run = try spawn(
+            "/bin/bash",
+            ["-c", body.joined(separator: "\n")],
+            environment: env
+        )
+        #expect((run.status == 0) == passes, "\(run.stderr)")
+        #expect(try String(contentsOf: out, encoding: .utf8) == written)
+    }
 }

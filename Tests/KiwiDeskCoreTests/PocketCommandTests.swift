@@ -99,7 +99,7 @@ struct PocketCommandTests {
     func appExitEmpties() {
         let core = makeCore()
         core.execute("pocket")
-        core.state.apply(.appTerminated(pid: 900_001))
+        core.quitApp(900_001)
         #expect(core.state.pocket.isEmpty)
     }
 
@@ -189,7 +189,7 @@ struct PocketCommandTests {
         let core = makeCore()
         core.execute("pocket")
         core.execute("pocket")
-        core.state.apply(.appTerminated(pid: 900_001))
+        core.quitApp(900_001)
         core.state.apply(
             .windowCreated(
                 ManagedWindow(

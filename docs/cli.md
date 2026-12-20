@@ -1411,6 +1411,15 @@ lifecycle; the `reason` field says why the set changed:
   every screen ([which count](spaces-and-desktops.md#how-desktops-are-numbered)), where the Desktop can be read; every other reason —
   and a Mac without SkyLight — sends `null`.
 
+:::unreleased
+Quit an app and each of its windows that had already left as
+`hidden`, `vanished` or `minimized` sends one more
+`window_destroyed`, with `reason: closed`. A window that was on
+another Desktop when KiwiDesk started sends it too, with no earlier
+event. `space_id` is the space the window left, or `null` for one in
+no space, such as a minimized or pocketed window.
+:::
+
 `window_created` also reports `existing`: a window that was
 already open when KiwiDesk began managing it — every window found
 when KiwiDesk starts, and, where macOS reports windows opening, a
@@ -1450,9 +1459,9 @@ destroys and a burst of `returned` creates — filter on
 WindowServer: a window it still hosts on an unshown Desktop is
 `vanished`, one it hosts nowhere is `closed`, whenever the
 destroy lands. A window closed *while its Desktop is off-screen*
-is reported `closed` when KiwiDesk next reads the Desktops — at
-the next Desktop switch, or within about five seconds while any
-window is away — so a consumer sees two destroys for that
+and its app keeps running is reported `closed` when KiwiDesk next
+reads the Desktops — at the next Desktop switch, or within about
+five seconds while any window is away — so a consumer sees two destroys for that
 window, `vanished` then `closed`, and refreshing on
 `desktop_change` remains the safe pattern.
 

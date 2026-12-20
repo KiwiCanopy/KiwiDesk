@@ -86,7 +86,12 @@ private func trackedFixture() -> StateCoordinator {
     state.keptIntents[old] = .init(pid: 7, parked: .init(floating: true))
     state.departedSlots[old] = .init(rank: 0)
     state.closedDepartures.insert(old)
-    state.hiddenDepartures[old] = 1
+    state.departedOwners[old] = .init(
+        pid: 1,
+        app: "Hidden",
+        bundleID: nil,
+        kind: .hidden
+    )
     state.unjudgedFilings.insert(old)
     state.titledRulePending[old] = Date(timeIntervalSince1970: 1)
     state.focusRecency[old] = .init(pid: 7, tick: 1)
@@ -112,7 +117,7 @@ private func trackedFixture() -> StateCoordinator {
 /// `maximizedFloatReturn` (#3036), `keptIntents` (#3846),
 /// `departedSlots` (#1207),
 /// `awayWindows` (#1146), `closedDepartures` (#1414),
-/// `hiddenDepartures` (#3822),
+/// `departedOwners` (#3822),
 /// `unjudgedFilings` (#1646), `titledRulePending` (#3341),
 /// `focusRecency` (#1840),
 /// `crossSession.placed` (#1385), `visionFill.drawn` (#3064), plus

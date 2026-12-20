@@ -104,7 +104,7 @@ extension EmptiedSpaceTests {
         core.eventLoop.ownKeyWindow = {
             OwnKeyWindowReading(number: 1, isDialog: true)
         }
-        core.handle(.appTerminated(pid: Self.closer))
+        core.quitApp(Self.closer)
         #expect(core.desktopYield.emptied == nil)
     }
 
