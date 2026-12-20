@@ -226,7 +226,8 @@ family's shared rules and its index.
   .awayWindows` (pid, app, bundle id, native Space) is written
   on a `vanished` (`KiwiCore.handleWindowGone`) — confirmed by the
   compositor, or named by a follow's verb, which the census then
-  reconciles (#3052, the #1007 bullet) — and by the boot seed (`seedAwayWindows`) — a new FILING goes
+  reconciles (#3052, [state-and-layout-window-moves.md](state-and-layout-window-moves.md)
+  ▸ the #1007 bullet) — and by the boot seed (`seedAwayWindows`) — a new FILING goes
   through one of those two, never an assignment beside a call
   site (review's: nothing scans for one). **The BOOT SEED admits
   only a window that is UP** (#1234, `AwayBootSeedTests` ▸

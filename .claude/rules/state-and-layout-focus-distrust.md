@@ -216,6 +216,7 @@ family's shared rules and its index.
   window; a CLOSED one — re-shown under the number it kept —
   arrives as a return from a close, which the fold grants the
   focus a new window gets, so the report is intended before it
-  lands (#1414, the returning-window bullet; #1380's own-window
+  lands (#1414, [state-and-layout-away.md](state-and-layout-away.md) ▸ a window
+  returning from a close; #1380's own-window
   debt retired with that rule). A further ledger joins this
   bullet rather than earning its own consume.

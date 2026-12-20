@@ -1301,7 +1301,7 @@ editing here:
   state-change hold. Never bring back a slide of the real window to
   its park. When a pocket press raises is the timeline's
   `handOff`, and its obligations are
-  [state-and-layout.md](state-and-layout.md)'s (#2703, #2845).
+  [state-and-layout-pocket.md](state-and-layout-pocket.md)'s (#2703, #2845).
   **A panel whose plate wears the Fill on glass under *Tint
   KiwiHub and plates* is an `ActiveGlassPanel`, its
   `wearsActiveLook` set from that tint on every play, and never
@@ -1330,7 +1330,7 @@ editing here:
   logs (#47).
 - **A drag, scroll gesture or hold-glide step is user motion
   (#804)**, and the motion gate reads mouse quiet and buttons
-  through seams `makeTestCore` pins — state-and-layout.md ▸
+  through seams `makeTestCore` pins — state-and-layout-passes.md ▸
   Window motion says whose it is.
 - **Trackpad gestures read fingers through ONE reader,
   `TouchReader`, reached only through `MouseTracker.trackpad`

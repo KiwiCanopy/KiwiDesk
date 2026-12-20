@@ -12,7 +12,7 @@ import Testing
 /// a one-`SpaceID` cursor and the Desktop partition itself is
 /// never stored at all. `KiwiCore+DesktopSpaces.swift` carries
 /// the discriminator — WHEN a record is authoritative — and
-/// `state-and-layout.md` bans restating the weaker form. A consumer
+/// `state-and-layout-spaces.md` bans restating the weaker form. A consumer
 /// that reaches past either door re-derives a rule that has an
 /// owner, which is how the two came to disagree before #1230.
 ///

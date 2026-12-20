@@ -9,7 +9,7 @@ repository. Read this file before modifying any code. Every agent
 This file is the **hub**: the project shape, the rules that apply
 everywhere, and an index of the subsystem guardrails (§5). The
 guardrails live in [`.claude/rules/*.md`](.claude/rules/), one file
-per subsystem. Each rule file is canonical for its subsystem; where
+per subsystem, or an index file with one sibling per topic. Each rule file is canonical for its subsystem; where
 it and this file disagree, the rule file wins and this file is the
 thing to fix. Claude Code loads a rule file when you touch a path
 its `paths:` glob matches; every other reader follows the §5 links.
@@ -307,7 +307,7 @@ These apply everywhere, whatever you touch:
 | Rule file | Scope (its `paths:` frontmatter decides) | Covers |
 |---|---|---|
 | [core-boundaries](.claude/rules/core-boundaries.md) | `Sources/KiwiDeskCore` | Core/GUI seam, logging, command records |
-| [state-and-layout](.claude/rules/state-and-layout.md) | `State`, `Tiling`, `Layouts`, `Commands`, `App`, `Tabs`, `Models`, crash recovery | Flat state, retiles, floats, focus, z-order, snapshots |
+| [state-and-layout](.claude/rules/state-and-layout.md) | `State`, `Tiling`, `Layouts`, `Commands`, `App`, `Tabs`, `Models`, crash recovery | Index of the `state-and-layout-*.md` files: flat state, retiles, floats, focus, z-order, snapshots |
 | [profiles](.claude/rules/profiles.md) | `Config`, `Profiles`, the `Commands` files it lists | Profiles, Desktop bindings, keymap seeds, migrations, sync |
 | [config-vocabulary](.claude/rules/config-vocabulary.md) | setting names, `CodingKeys` | Lua name first, one noun per concept |
 | [accessibility](.claude/rules/accessibility.md) | `AX`, the boot scan and reconcile `Events` files | Slow AX, adoption, removal distrust |

@@ -50,8 +50,8 @@ family's shared rules and its index.
   `forwardWindows(of:to:)`; the Space history's trails and the
   `LastSwitch` record beside them are the instances
   (`SpaceDropHookNeedleTests`). The one ruled exception
-  is the layout undo stacks, which clear at both instead (the
-  bullet below). A verb walking that
+  is the layout undo stacks, which clear at both instead
+  ([state-and-layout-undo.md](state-and-layout-undo.md)). A verb walking that
   history resolves its trail, shown Space and reachability through
   the one `spaceHistoryWalk()`, and a toggle reads the trail's
   `left`, never the entry behind the cursor (#3206,

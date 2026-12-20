@@ -159,7 +159,8 @@ family's shared rules and its index.
   `focusedWindowID` naming the space the user left, so their next
   command acts there; and the departure stands the close-return
   raise down through the one `closeReturnRaiseStandsDown`
-  predicate (the #936 clause below) rather than beside it.
+  predicate ([state-and-layout-raise-order.md](state-and-layout-raise-order.md),
+  the #936 clause) rather than beside it.
   Key the drain to the arriving WINDOW, never to the reveal: a
   reveal is not scoped to the window that owes, so an unrelated
   switch inside the drain window would pay the debt and yank

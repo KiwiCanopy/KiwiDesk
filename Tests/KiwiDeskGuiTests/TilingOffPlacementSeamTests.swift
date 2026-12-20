@@ -1,7 +1,8 @@
 import Foundation
 import Testing
 
-/// The tiling toggle's wiring (#3008, state-and-layout.md): every
+/// The tiling toggle's wiring (#3008,
+/// state-and-layout-spaces.md): every
 /// reader that decides how a window is placed takes
 /// `placementMode`, the gather keeps the stored `mode` so a toggle
 /// never gathers, and the stand-downs, the store's rekey and

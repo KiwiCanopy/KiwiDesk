@@ -194,7 +194,8 @@ family's shared rules and its index.
   `gridKeepsTheColumn`). Every reader of Grid's shape — the
   render, the overflow run, the resize — asks
   `GridLayout.shape(for:in:)`, whose cap fits `min_window_size`
-  and no learned floor (#3808, above). A store taking
+  and no learned floor (#3808,
+  [state-and-layout-plates.md](state-and-layout-plates.md)). A store taking
   that answer states both halves, and a press on it solves
   against the same render.
   `TrackWeightHealTests` pins the wiring, `WeightHealTests`
@@ -202,7 +203,8 @@ family's shared rules and its index.
   `docs/design-decisions.md`. **No split store heals to an
   app's minimum (#3808)**: a BSP ratio and the Stack master ratio
   move only for a press, a drag or a sizing reset, and a window
-  whose minimum its cell cannot hold is plated (above). A heal
+  whose minimum its cell cannot hold is plated
+  ([state-and-layout-plates.md](state-and-layout-plates.md)). A heal
   that writes a ratio, a count or a track size for a learned
   floor in a layout that plates is a new ruling, not a fix. The
   heal stands down on an apply's
@@ -223,10 +225,12 @@ family's shared rules and its index.
   `HealStandDownTests`). The scan holds only the heal files it
   names, so a new heal file asking the gate is review's
   (`HealStandDownSeamTests`). A refusal cue is a press's alone:
-  a retile plates what does not fit and draws no pill.
+  a retile plates what does not fit and draws no pill; where
+  that lands is [state-and-layout-plates.md](state-and-layout-plates.md)'s.
   And the track count — automatic or a FIXED limit — fits
   `min_window_size` on the cross axis alone, through the one
-  `TrackLayout.geometricCap(for:of:)` (#3808, above) — while
+  `TrackLayout.geometricCap(for:of:)` (#3808,
+  [state-and-layout-plates.md](state-and-layout-plates.md)) — while
   the count is only feasibility, so the heal's second pass
   re-shares the track weights until each track draws
   `min_window_size` and no wider
@@ -273,7 +277,8 @@ family's shared rules and its index.
   the case where the focused window is in NO group of it, which
   every writer has: a stack zone and a track partition the
   TILED members, and no live focus is outside them — a
-  construction net, since the #670 bullet's `resize` clause
+  construction net, since the `resize` clause of the #670 bullet
+  ([state-and-layout-sticky-fullscreen.md](state-and-layout-sticky-fullscreen.md))
   rules every droppable focus ahead of the writers (#1298,
   #1301) — while bsp's two sides are the split's own (#3672): its
   owner, and the rest behind it, the binding side read off the

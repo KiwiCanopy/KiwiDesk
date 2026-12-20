@@ -129,8 +129,9 @@ family's shared rules and its index.
   of its own to change, so refusing it while resizing its
   flag-floating neighbour is a difference with nothing behind it
   (#1184, `FloatingResizeCommandTests`). A native-fullscreen
-  focus never reaches the float route — that is the #670
-  bullet's `resize` clause (#1298), and a guard inside the float
+  focus never reaches the float route — that is the `resize`
+  clause of the #670 bullet (#1298,
+  [state-and-layout-sticky-fullscreen.md](state-and-layout-sticky-fullscreen.md)), and a guard inside the float
   branch alone leaves the tiled paths writing. #1286 swept the
   flag's readers (the census is the comment on the issue): the
   float-tier raise crossed — its focus guard and its FLOOR
@@ -148,8 +149,8 @@ family's shared rules and its index.
   census that makes a new bare `.isFloating` read red until it
   is classified — identity, routed, a "tiled member" negation
   the docstring refuses, or ruled to stay, which is where
-  `screenHome`'s float stand-down (#1010) went with #1362 (the
-  bullet below). Nothing scans for a
+  `screenHome`'s float stand-down (#1010) went with #1362
+  ([state-and-layout-snapshots.md](state-and-layout-snapshots.md)). Nothing scans for a
   bare-flag NET beyond that count, so a new net still routes
   deliberately. **The mode arm
   names the

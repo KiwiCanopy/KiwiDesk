@@ -259,7 +259,7 @@ extension RunZone {
     /// length step, and `weightStep` reads one for a run hiding
     /// nothing (#3661): a change to the split test here owes both. A
     /// whole-zone writer's floors keep its own step from crossing
-    /// (state-and-layout.md).
+    /// (state-and-layout-resize.md).
     private func checkedWeight(
         _ stepped: Double,
         _ line: Line,

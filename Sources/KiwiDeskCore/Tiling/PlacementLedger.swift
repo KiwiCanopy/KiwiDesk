@@ -8,7 +8,8 @@ import Foundation
 /// focusing themselves — the Android Emulator's Qt shell,
 /// measured 2026-09-05 at 0.7–1.5 s after either — and that
 /// report has the exact shape of a cmd-tab. Age-bounded and
-/// never consumed, like every echo ledger (state-and-layout.md);
+/// never consumed, like every echo ledger
+/// (state-and-layout-focus-distrust.md);
 /// written at the two leaves every placement goes through
 /// (`TilingEngine.applyFrame` / `setFrame`), so the retile, the
 /// stash and every App-level placer stamp alike, and RENEWED —

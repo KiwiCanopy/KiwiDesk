@@ -18496,7 +18496,7 @@ column. One screen, or separate Spaces on, keeps the columns
 above: there each screen's Desktops are its own, and a row would
 pair Desktops that share nothing but a number.
 
-KiwiDesk keeps no Space set per Desktop (state-and-layout.md), so
+KiwiDesk keeps no Space set per Desktop (state-and-layout-spaces.md), so
 every Desktop of a screen lists that screen's live Spaces: a
 hidden Desktop's windows come from the away ledger, each in the
 Space it will return to. Colour carries nothing alone: a check,

@@ -24,7 +24,8 @@ family's shared rules and its index.
 - **A pocketed window is KNOWN in its slot, tracked, and never a
   member (#2446).** `StateCoordinator.pocket` names it and
   `windows` keeps it, but no Space lists it — the away ledger's
-  shape above, for the same reason. So a new reader of
+  shape ([state-and-layout-away.md](state-and-layout-away.md)), for
+  the same reason. So a new reader of
   `space.windows` owes it no exclusion, and the pocket never
   becomes a Space or a flag on a member. The obligations run the
   other way:

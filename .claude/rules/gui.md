@@ -248,7 +248,7 @@ restated `20...80` satisfies on the day it is written.
 - **A Maximize share's length on a screen is Core's the same way
   (#3460)**: a pop-up length, an overflow line and the Custom unit
   flip read `KiwiCore.maximizeRegion(on:)`, never a `Display`
-  frame; state-and-layout.md ▸ *A Maximize length resolves* owns
+  frame; state-and-layout-bounds.md ▸ *A Maximize length resolves* owns
   the rule (`MaximizeLengthResolutionSeamTests`).
 - **A screen split's floor, legality and names are Core's the same
   way (#3517)**: the Screens editor greys, stops a divider and
@@ -473,7 +473,7 @@ call is made for a CLOSED window too: re-shown, an `NSWindow`
 keeps its number, so the door is handed a number Core no longer
 tracks and answers it rather than refusing — the return takes
 the focus in the fold (#1414; #1380's debt retired with that
-rule), and state-and-layout.md owns where; this tree only makes
+rule), and state-and-layout-away.md owns where; this tree only makes
 the call, and never skips it because the window looks untracked,
 which it cannot tell anyway. The
 argument is *An own act is never a bounce* under "A placement

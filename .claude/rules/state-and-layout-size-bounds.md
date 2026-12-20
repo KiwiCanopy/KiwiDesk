@@ -124,9 +124,10 @@ family's shared rules and its index.
   (ends the endless re-issue) and the layouts place the residue
   (scrolling re-packs, monocle and a lone scrolling window
   center, and the split layouts plate a cell too small for its
-  window, below; `SplitOverflow.placed` places what residue is
+  window, [state-and-layout-plates.md](state-and-layout-plates.md);
+  `SplitOverflow.placed` places what residue is
   left on the issued frames, #934).
-  Outside those layouts — Floating and Scrolling — a SIZING
+  Outside the layouts that plate — Floating and Scrolling — a SIZING
   reader (`plannedMinSize`) reads a window no smaller than its
   least refusal: the least answer among its entries that
   answered more than `refusalMargin` above their ask

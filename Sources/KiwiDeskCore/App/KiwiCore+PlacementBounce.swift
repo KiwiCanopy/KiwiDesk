@@ -5,7 +5,8 @@ import Foundation
 /// KiwiDesk just PUT its window with a focus of its own, in a
 /// cmd-tab's shape. The ruling and the measurements are in
 /// `docs/design-decisions.md`; the obligations in
-/// state-and-layout.md. Split from `KiwiCore+FocusEvents` at the
+/// state-and-layout-focus-distrust.md. Split from
+/// `KiwiCore+FocusEvents` at the
 /// §2.1 ceiling; that handler consults `placementBounce` once and
 /// answers through `reassertAgainstPlacementBounce`.
 extension KiwiCore {
