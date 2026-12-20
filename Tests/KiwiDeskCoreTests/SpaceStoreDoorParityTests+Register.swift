@@ -86,9 +86,6 @@ extension SpaceStoreDoorParityTests {
         ]) { $1 },
     ]
 
-    private static let session =
-        "ends with the held number today: #4137"
-
     /// Store → why a Space going home leaves it behind.
     static let stays: [String: String] = [
         "core.healedSpaces":
@@ -96,9 +93,5 @@ extension SpaceStoreDoorParityTests {
         "state.heldSpaces": "the hold ends here",
         "state.temporaryArmed":
             "the origin is declared, so it is no temporary Space",
-        "state.tilingToggles": session,
-        "memory.stackFlips": session,
-        "memory.tilingToggleDesktop": session,
-        "memory.tilingToggles": session,
     ]
 }

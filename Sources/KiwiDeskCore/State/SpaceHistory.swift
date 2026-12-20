@@ -22,6 +22,20 @@ public struct SpaceHistory: Sendable, Equatable {
         /// The Space the cursor stood on before its last `visit`
         /// or `move`: what `focus_space_last` returns to (#3206).
         var left: SpaceID?
+
+        /// The trail with each entry as `map` answers, nil dropping
+        /// it. A repeat that makes adjacent collapses, the cursor
+        /// staying on the entry it stood on, or the one before.
+        func remapped(_ map: (SpaceID) -> SpaceID?) -> Trail {
+            var kept = Trail()
+            kept.left = left.flatMap(map)
+            for (index, visit) in visits.enumerated() {
+                guard let entry = map(visit) else { continue }
+                if kept.visits.last != entry { kept.visits.append(entry) }
+                if index <= cursor { kept.cursor = kept.visits.count - 1 }
+            }
+            return kept
+        }
     }
 
     /// Entries kept per trail; the oldest goes first.
@@ -107,38 +121,20 @@ public struct SpaceHistory: Sendable, Equatable {
         trails[key] = trail
     }
 
-    /// A held Space renumbered: its visits follow it.
+    /// A held Space renumbered or gone home: its visits follow it.
     public mutating func rekey(_ old: SpaceID, to new: SpaceID) {
         trails = trails.mapValues { trail in
-            var trail = trail
-            trail.visits = trail.visits.map { $0 == old ? new : $0 }
-            if trail.left == old { trail.left = new }
-            return trail
+            trail.remapped { $0 == old ? new : $0 }
         }
     }
 
     /// A Space dropped: its visits go, the cursor staying on the
     /// entry it stood on, or the nearest one before it.
     public mutating func forget(_ space: SpaceID) {
-        for (key, trail) in trails {
-            var kept = Trail()
-            kept.left = trail.left == space ? nil : trail.left
-            for (index, entry) in trail.visits.enumerated()
-            where entry != space {
-                // Collapse a repeat the removal made adjacent.
-                if kept.visits.last == entry {
-                    if index <= trail.cursor {
-                        kept.cursor = kept.visits.count - 1
-                    }
-                    continue
-                }
-                kept.visits.append(entry)
-                if index <= trail.cursor {
-                    kept.cursor = kept.visits.count - 1
-                }
-            }
-            trails[key] = kept.visits.isEmpty ? nil : kept
-        }
+        trails =
+            trails
+            .mapValues { $0.remapped { $0 == space ? nil : $0 } }
+            .filter { !$0.value.visits.isEmpty }
     }
 
     /// Drops the trails of areas no screen lays out any more — a
