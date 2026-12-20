@@ -490,7 +490,9 @@ stamp, since the stamped tree itself has met no CI. The script
 reads the suite jobs' own results: the run's conclusion and the
 required `Build, Lint & Test` check are both green when the filter
 skipped every macOS job. A skipped commit passes the question to
-its parent, so `ci.yml`'s filter stays the one path matcher. Red,
+its parent, so `ci.yml`'s filter stays the one path matcher; a
+change that lets a push to `main` skip the suite for any reason but
+ignored paths teaches `ci-passed` that reason in the same change. Red,
 cancelled, unfinished or missing refuses the cut. Only GitHub not
 answering falls back to the whole local gate, so never turn a
 refusal into that exit. A job `ci.yml` gates on the filter joins
