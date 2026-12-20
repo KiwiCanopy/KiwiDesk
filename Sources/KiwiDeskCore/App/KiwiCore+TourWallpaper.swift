@@ -50,7 +50,9 @@ extension KiwiCore {
         writeThroughLiveProfile(.lookWallpaper(picture, on: look))
         reassertWallpaper(ifUnchangedFrom: before)
         let outcomes = lookWallpaperSeams.outcomes.values
-        guard !outcomes.isEmpty, !outcomes.contains(.refused),
+        // A screen in full screen is skipped, unless every one is.
+        guard outcomes.contains(where: { $0 != .fullScreenSpace }),
+            !outcomes.contains(.refused),
             !outcomes.contains(.notInLibrary)
         else { return ready(false) }
         awaitWallpaperShown { ready(true) }

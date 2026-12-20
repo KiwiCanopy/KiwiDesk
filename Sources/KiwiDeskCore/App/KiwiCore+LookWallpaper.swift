@@ -140,7 +140,7 @@ extension KiwiCore {
         guard desk.set(wallpaperCopies.url(of: name), display) else {
             return .refused
         }
-        lookWallpaperSeams.sent[display] = name
+        lookWallpaperSeams.sent[display] = (name, wallClock())
         return .set
     }
 
@@ -167,14 +167,17 @@ extension KiwiCore {
         pollWallpaper(until: { $0.wallpaperShown(worn) }, ready: ready)
     }
 
-    /// Calls `ready` once every screen shows the picture last sent to
+    /// Calls `ready` once every screen shows the picture just sent to
     /// it, whatever the settings carry since; as `awaitWallpaperShown`
     /// otherwise.
     func awaitSentWallpaper(ready: @escaping @MainActor () -> Void) {
-        let sent = lookWallpaperSeams.sent
+        let oldest = wallClock() - LookWallpaperSeams.landing
+        let sent = lookWallpaperSeams.sent.filter { $0.value.at > oldest }
         let landed: @MainActor (KiwiCore) -> Bool = { core in
             core.state.workspaces.allDisplays.allSatisfy { display in
-                guard let name = sent[display.id] else { return true }
+                guard let name = sent[display.id]?.name,
+                    core.screenShowsUserSpace(on: display.id)
+                else { return true }
                 return core.lookWallpaperSeams.desk.current(display.id)
                     .flatMap(core.wallpaperCopies.libraryName) == name
             }

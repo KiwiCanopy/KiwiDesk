@@ -182,8 +182,10 @@ final class LookWallpaperSeams {
     /// What the last whole set did, by screen number.
     var outcomes: [Int: WallpaperSetOutcome] = [:]
     /// The picture last sent to each screen: macOS shows it 235–480 ms
-    /// later (#3478), and the settings may have moved on by then.
-    var sent: [DisplayID: String] = [:]
+    /// later (#3478), and the settings may have moved on by then. Past
+    /// `landing` an entry is history, whatever the screen shows.
+    var sent: [DisplayID: (name: String, at: Date)] = [:]
+    static let landing: TimeInterval = 1
     /// The read-back poll's next look, 40 ms on; a test steps it.
     var later: (@escaping @MainActor () -> Void) -> Void = { step in
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) {
