@@ -64,7 +64,8 @@ extension SettingsModel {
             own.bindings = shippedDefaults(
                 on: config.shortcutBase,
                 spaces: profile.spaces,
-                resizeStep: profile.settings.resizeStep
+                resizeStep: profile.settings.resizeStep,
+                switcher: restoredSwitcherChord
             )
             let theirs = RuleReachTable<String>.combos([own])
             shared = shared.filter { theirs[$0.key] == $0.value }

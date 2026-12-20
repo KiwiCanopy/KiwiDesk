@@ -166,8 +166,26 @@ struct DefaultShortcutsRow: View {
         } message: {
             // Counted only while asked: every page render built it
             // (#2783).
-            if confirmingReset { Text(resetMessage + changedLine) }
+            if confirmingReset {
+                Text(
+                    resetMessage
+                        + Self.switcherLine(model.restoredSwitcherChord)
+                        + changedLine
+                )
+            }
         }
+    }
+
+    /// That KiwiHub keeps ⌘⇥, in a paragraph of its own, only where
+    /// the restore keeps it (#4096).
+    static func switcherLine(_ chord: SwitcherChord) -> String {
+        guard chord == .commandTab else { return "" }
+        return "\n\n"
+            + L(
+                "shortcuts.restore_defaults.keeps_switcher",
+                "KiwiHub keeps %1$@.",
+                ShortcutsReferenceBuilder.glyphs(chord.combo)
+            )
     }
 
     /// Who else changed the seeded rows, after the counts, then in a

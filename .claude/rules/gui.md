@@ -2988,7 +2988,10 @@ constant its setter clamps or parses with, never a literal
 - **A shortcut row's title is a verb phrase saying what pressing
   it does: "Show ‹panel name›" for a panel, using the panel's
   VoiceOver name; "Open" for a window** (#2245,
-  `JumpSideNameTests`, `ShortcutsPanelNounTests`). The pairing of a row with its panel's name
+  `JumpSideNameTests`, `ShortcutsPanelNounTests`), save the window
+  switcher's last-app opener, "Show recent apps", named for the app
+  strip it lands on (#4097), a further one being a ruling of its
+  own. The pairing of a row with its panel's name
   is [config-vocabulary.md](config-vocabulary.md)'s ▸ shortcuts
   panel. Renaming a row leaves the verb INSIDE its panel ("Jump")
   alone.

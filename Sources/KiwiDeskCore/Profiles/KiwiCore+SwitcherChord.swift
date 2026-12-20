@@ -7,6 +7,16 @@ public enum SwitcherChord: CaseIterable, Sendable {
     /// The seed's own chord; macOS keeps ⌘⇥.
     case seeded
 
+    /// The one of the two `combo` spells, or nil for any other chord.
+    public init?(combo: String) {
+        guard let parsed = KeyCombo.parse(combo),
+            let chord = Self.allCases.first(where: {
+                KeyCombo.parse($0.combo) == parsed
+            })
+        else { return nil }
+        self = chord
+    }
+
     public var combo: String {
         switch self {
         case .commandTab: "command+tab"
@@ -68,25 +78,18 @@ extension KiwiCore {
         else { return nil }
         let claims = { (row: KeyBinding) in
             row.lua == KiwiHubSide.lastAppLua
-                || Self.switcherChord(of: row) != nil
+                || SwitcherChord(combo: row.combo) != nil
         }
         let rows = config.layers[layer].bindings
         let found = rows.indices.filter { claims(rows[$0]) }
         guard found.count == 1, let index = found.first,
             rows[index].lua == KiwiHubSide.lastAppLua,
-            let chord = Self.switcherChord(of: rows[index]),
+            let chord = SwitcherChord(combo: rows[index].combo),
             !profiles.allProfiles().contains(where: {
                 $0.layers?.layers.first { $0.isDefault }?
                     .bindings.contains(where: claims) == true
             })
         else { return nil }
         return (layer, index, chord)
-    }
-
-    private static func switcherChord(of row: KeyBinding) -> SwitcherChord? {
-        guard let combo = KeyCombo.parse(row.combo) else { return nil }
-        return SwitcherChord.allCases.first {
-            KeyCombo.parse($0.combo) == combo
-        }
     }
 }
