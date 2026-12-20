@@ -80,7 +80,7 @@ struct OwnWallpaperWearTests {
         let (desk, pill) = try await landed()
         #expect(desk.core.showsOwnWallpaper(pill))
         #expect(!desk.core.showsOwnWallpaper(desk.glass))
-        desk.shown[DisplayID(2)] = URL(fileURLWithPath: "/tmp/mine.heic")
+        desk.shown[DisplayID(2)] = URL(fileURLWithPath: "/Pictures/mine.heic")
         #expect(!desk.core.showsOwnWallpaper(pill))
         #expect(desk.core.wearsOwnWallpaper(pill), "still the record")
         // What macOS names no file for was not set by KiwiDesk.
