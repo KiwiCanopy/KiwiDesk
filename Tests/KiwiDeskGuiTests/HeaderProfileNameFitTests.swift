@@ -50,11 +50,12 @@ struct HeaderProfileNameFitTests {
     /// The header's first `shown` points, all of it by default.
     private func picture(
         _ name: String,
+        on page: SettingsDestination? = .profiles,
         width: CGFloat,
         shown: CGFloat? = nil
     ) throws -> Data {
         let view = NSHostingView(
-            rootView: header(name, page: .profiles, width: width)
+            rootView: header(name, page: page, width: width)
         )
         view.frame = NSRect(x: 0, y: 0, width: width, height: 120)
         view.layoutSubtreeIfNeeded()
@@ -72,8 +73,10 @@ struct HeaderProfileNameFitTests {
     /// Two names alike but for the last letter draw two pictures
     /// where the whole name shows, and one where its tail is cut.
     @Test("the name gives way only where the room ends")
-    func wideShowsTheWholeName() throws {
-        let wide = SettingsWidthClass.panelBreakpoint
+    func roomyShowsTheWholeName() throws {
+        LocalizationManager.shared.select("en")
+        // Room for the name only where the search field gives first.
+        let wide = SettingsWidthClass.rowBreakpoint + 80
         #expect(
             try picture(Self.long + "m", width: wide)
                 != picture(Self.long + "i", width: wide)
@@ -85,14 +88,23 @@ struct HeaderProfileNameFitTests {
         )
     }
 
-    /// The page title stands between the window buttons and x 230;
-    /// the search button after it moves with the name.
-    @Test("the page title keeps its room beside a long name")
-    func titleStaysWhole() throws {
-        let width = SettingsWidthClass.minimum
-        #expect(
-            try picture(Self.long, width: width, shown: 230)
-                == picture("Desk", width: width, shown: 230)
+    /// The title ends before `end`; the search button after it moves
+    /// with the name.
+    @Test(
+        "the title keeps its room beside a long name",
+        arguments: zip(
+            [SettingsDestination?.none, .profiles],
+            [CGFloat(200), 230]
         )
+    )
+    func titleStaysWhole(
+        page: SettingsDestination?,
+        end: CGFloat
+    ) throws {
+        LocalizationManager.shared.select("en")
+        let width = SettingsWidthClass.minimum
+        let long = try picture(Self.long, on: page, width: width, shown: end)
+        let short = try picture("Desk", on: page, width: width, shown: end)
+        #expect(long == short)
     }
 }

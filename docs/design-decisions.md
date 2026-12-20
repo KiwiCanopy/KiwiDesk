@@ -14346,8 +14346,12 @@ Three consequences, each reachable another way and rejected:
   because at that width the two cannot both have it and a
   field squeezed to what is left is not a search field. The
   title is back the moment the search closes, and that is the
-  whole extent of the cost. Nothing else in the header
-  yields, because everything else in it is a control.
+  whole extent of the cost. The profile menu gives only
+  letters: its name shortens at the tail, with the whole name
+  on hover, once the search field has given its room and
+  before the title does, or a long name would set the page's
+  width (#4094). Nothing else in the header yields, because
+  everything else in it is a control.
 
 **An inline disclosure row leads with a thin rule.** (Owner
 2026-08-10: the App Bar's Style accordion was nearly
