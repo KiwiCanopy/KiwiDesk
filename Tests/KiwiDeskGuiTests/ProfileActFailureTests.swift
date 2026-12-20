@@ -208,18 +208,21 @@ struct ProfileActFailureTests {
         #expect(failed.first?.message.hasPrefix("Loading failed") == true)
     }
 
-    /// Two doors answer alike: nothing landed keeps the panel and its
-    /// field, a landed save never reads as failed (#4119).
+    /// The alert is modal, so the panel leaves before it shows (#4119).
     @Test("KiwiHub's Save as New that landed closes, naming the holder")
     func kiwiHubSaveAsNew() throws {
         let core = try makeSeeded()
         let controller = JumpPanelController(core: core)
         var shown: [ProfileFailure] = []
-        controller.presentFailure = { shown.append($0) }
+        var closedFirst = false
+        controller.presentFailure = { [unowned controller] in
+            closedFirst = controller.presence.leaving
+            shown.append($0)
+        }
         try lock(core, true)
         let landed = controller.saveNewProfile("Fresh")
         try lock(core, false)
-        #expect(landed)
+        #expect(landed && closedFirst)
         #expect(core.profiles.currentName == "Fresh")
         #expect(shown.map(\.title) == ["Couldn't Update the Other Profile"])
         let message = try #require(shown.first?.message)
@@ -227,8 +230,11 @@ struct ProfileActFailureTests {
         #expect(message.contains("“Other”"))
         #expect(!message.contains("failed"))
 
-        // CONTROL: one that works alerts nothing.
-        #expect(controller.saveNewProfile("Second"))
+        // CONTROL: one that works closes and alerts nothing.
+        let second = JumpPanelController(core: core)
+        second.presentFailure = { shown.append($0) }
+        #expect(second.saveNewProfile("Second"))
+        #expect(second.presence.leaving)
         #expect(shown.count == 1)
     }
 
@@ -242,6 +248,7 @@ struct ProfileActFailureTests {
         var shown: [ProfileFailure] = []
         controller.presentFailure = { shown.append($0) }
         #expect(!controller.saveNewProfile("Target"))
+        #expect(!controller.presence.leaving, "the field stays open")
         #expect(shown.isEmpty)
         #expect(core.profiles.currentName == "Other")
     }

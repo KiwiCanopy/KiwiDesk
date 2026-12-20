@@ -230,9 +230,8 @@ struct JumpProfileNamingTests {
         #expect(booting.naming == nil)
     }
 
-    @Test("the panel saves through save_profile under Core's name rule")
+    @Test("the panel saves the live arrangement under Core's name rule")
     func wiring() throws {
-        // Comments stripped, literals kept: the verb is a literal.
         func squashed(_ path: String) throws -> String {
             let url = SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(path)

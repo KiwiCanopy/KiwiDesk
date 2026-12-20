@@ -13,7 +13,7 @@ struct ProfileNaming: Equatable {
 }
 
 /// KiwiHub's Save as New Profile…: the field names the profile,
-/// the live arrangement saves under it through `save_profile`,
+/// the live arrangement saves under it as `save_profile` does,
 /// and Esc returns to picking. No load and no forwarding: the
 /// saved profile is the live one.
 extension JumpModel {

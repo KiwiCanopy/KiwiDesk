@@ -35,19 +35,9 @@ extension SettingsModel {
         } catch {
             core.onLog("screen setup claim failed: \(error)")
             // A failed claim still handed the setup over (#4089).
-            if let claim = error as? ProfileClaimFailed {
-                adoptClaimedPins()
-                profileWarning = ProfileClaimText.picked(
-                    claim,
-                    in: core.profiles
-                )
-            } else {
-                profileWarning = L(
-                    "profiles.save_failed",
-                    "Saving failed: %1$@",
-                    NewerFormatText.detail(error)
-                )
-            }
+            if error is ProfileClaimFailed { adoptClaimedPins() }
+            profileWarning =
+                ProfileFailure.pickMessage(error, in: core.profiles)
         }
         refreshProfiles()
     }

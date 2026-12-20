@@ -17,7 +17,7 @@ extension JumpPanelController {
         model.newProfileName = { [weak self] typed in
             self?.core.profiles.newProfileName(typed: typed)
         }
-        // Saves the LIVE arrangement — `save_profile`, never
+        // Saves the LIVE arrangement — `saveProfileAsUser`, never
         // Settings' draft commit — and claims the connected screen
         // setup as every save does (#2359 ruling 3). No load: the
         // saved profile is the live one.
