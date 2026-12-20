@@ -248,7 +248,7 @@ extension ArrivalAdoptionTests {
         let (loop, _, _, _) = drawLoop()
         loop.reconcileOffMain(pid: pid, app: ref)
         #expect(!loop.drawWait.pending.isEmpty)
-        loop.detach(pid: pid, restoreEnhancedUI: false)
+        loop.detach(pid: pid, as: .exited)
         #expect(loop.drawWait.pending.isEmpty)
     }
 }

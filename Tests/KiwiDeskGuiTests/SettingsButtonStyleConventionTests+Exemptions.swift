@@ -192,6 +192,11 @@ extension SettingsButtonStyleConventionTests {
                 "The wallpaper badge's Menu taking plain style, so "
                     + "its face is the drawn chip (#3478)"
             ),
+            "ProfilesSection+MakeDefaultMenu.swift": (
+                1, ".buttonStyle(.plain)",
+                "The Make Default Menu taking plain style, so its "
+                    + "face is the row's caption link (#4088)"
+            ),
             // A Space card's layout menu draws its picture face
             // whole through the button menu style (#2777).
             "SpaceModeMenu.swift": (

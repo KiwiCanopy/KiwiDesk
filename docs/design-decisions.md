@@ -2491,6 +2491,23 @@ non-accessory or ignored by name, so the narrowing changed no recorded row
 bundle belt stays for a launcher that shows a Dock icon, which
 the accessory branch never sees.
 
+A raised `AXSystemDialog` with no title-bar button is ignored for
+a regular app too (#4082). Activation policy is not a property of
+a window: a menu-bar app that opens its Settings takes a Dock icon
+for as long as they are open, and StableBar's bar was adopted as a
+float in that moment, then parked in the corner at the next Space
+switch. Both pieces of evidence are required, since a wrong ignore
+has no per-window way back (#1810): a regular app's buttoned system
+dialog, and its raised `AXUnknown`, `AXDialog` and
+`AXFloatingWindow` panels, stay managed. The trade is that a
+Dock-icon app's own buttonless dialog of this kind, Xcode's
+"Build Succeeded" among the recorded dumps, is no longer managed:
+it belongs to no Space and stays on screen across a Space switch.
+Ghostty's windows keep their own entry's verdict, so its alert at
+the modal-panel level stays managed (#2200). A window let go
+because it became ignored is put back on screen first if it is
+parked: nothing would place it afterwards.
+
 Above that class sits the **screen-saver level** (#2069): a
 window at CG layer 1000 or above is ignored whatever its app and
 whatever its buttons — a dictation HUD, a screen-share overlay
@@ -14856,8 +14873,8 @@ profile's Save and a stored profile's Save touch **disjoint**
 field sets, because they edit different layers of the
 sparse-override model, not the same data twice:
 
-- **The loaded profile's Save** (`persistProfile` →
-  `buildProfile`) adopts the live **tiling** state (`spaces`,
+- **The loaded profile's Save** (`commitDraft` →
+  `persistProfile`) adopts the draft's **tiling** state (`spaces`,
   `spaceModes`, `mainSpaces`, `fallbackSpace`, `settings`) and
   **preserves** the profile's stored `layers`, `appRules`,
   `floatRules` and `ignoreRules`. Those are sparse *diffs*
@@ -16587,6 +16604,15 @@ from the live binding. A word mnemonic links only in English, so
 translated rather than kept as English words that read as missing
 translations.
 
+One row is named otherwise (#4097, ui-designer, owner approved
+2026-12-20): `⌥⇥` reads "Show recent apps", for the app strip it
+lands on. By the panel's name it was "Show window switcher for last
+app", long and hard to understand. "Show window switcher" beside it
+still names the panel, and the group above both already says KiwiHub,
+so the name does not repeat it. "Switch to last app" was rejected: it
+hides the panel, and is untrue for a shortcut without a modifier,
+which leaves KiwiHub open.
+
 **One pressed exception rides `⌥⌘`: the Space history on `Tab`
 (#1655, owner ruling 2026-10-09).** Back and Forward through the
 Spaces you visited are pressed, so the rule above sends them to
@@ -17915,11 +17941,9 @@ has the keyboard and a ⌘Q aimed there must not quit KiwiDesk.
 `JumpPanelControllerTests` pins the arms and
 `PanelHandBackTests` the non-activating show. (#952, #1875)
 
-:::unreleased
 *Amended (#3951, owner 2026-12-17):* on Windows and Desktops ⌘Q,
 ⌘H and ⌘W are the panel's own and act on the selection; ⌘W closes
 KiwiHub on View and Shortcuts alone.
-:::
 
 **The shortcuts sheet is the key panel's middle side (#2246).**
 ⌃⌥J, ⌃⌥K and ⌃⌥L open one panel on its Windows, Shortcuts and
@@ -18140,7 +18164,6 @@ which is why keycaps at rest everywhere was refused (ui-designer,
 pins each language's keycaps, so a catalog edit moving a language
 is a ruling.
 
-:::unreleased
 *Amended (#3951, owner 2026-12-17):* under ⌘ alone, Windows and an
 opened Desktops Space draw a line of their own: ↩ and the ⌘ hints
 in words, the other hints as keycaps, the side switch and Next app
@@ -18149,7 +18172,6 @@ sharing one ⇥.
 *Amended (#3964, owner 2026-12-17):* while letting go of the
 shortcut switches, "Let go of ⌥ to switch" stands in the ↩ hint's
 place, on the ⌘ line too, naming the shortcut's own modifiers.
-:::
 
 **⌥ is Swap here, and ⇧ never means "there" (#2885, owner ruling
 2026-11-01).** ⌥↩ and ⇧⌥↩ both bring the selected window into your
@@ -18633,22 +18655,18 @@ user is watching; it does not focus anything. That is the line:
 recency may order what is shown, never what a blind repeated key
 acts on. So the strip and `focus_app_window` never share an order.
 
-:::unreleased
 *Amended (#3951):* after ⌘Q, ⌘H or ⌘W the list is read again. What
 is gone leaves, what appeared joins its section, and nothing else
 moves, so a key pressed again still acts on the order drawn.
-:::
 The hold-and-release form was ruled out on its costs — ⌘⇥ and
 ⌃⌥J ↩ already flip back in one tap, the release raised a Secure
 Input spike and picked early on a slipped key, it lost ⌥↩ Swap,
 and it was harder to follow with VoiceOver — and on the ruling's
 own line that a pick by recency is a deliberate press.
 
-:::unreleased
 *Superseded (#3964, owner 2026-12-17):* letting go of the last-app
 shortcut picks (▸ *Letting go of the last-app shortcut switches*).
 The strip's order stays as argued here.
-:::
 
 Narrowing to one app squares with #2103's "the switcher orders and
 never filters". That rule keeps a lens from hiding windows the user
@@ -18718,7 +18736,6 @@ every app. That is no blind gesture: each press moves a selection
 drawn before it, and nothing lands until ↩ — releasing ⌥ picks
 nothing, so the hold-and-release form stays ruled out.
 
-:::unreleased
 **Letting go of the last-app shortcut switches (#3964, owner ruling
 2026-12-17, reversing #3135's ruling against hold-and-release).**
 [Rationale] The shortcut sits beside ⌘⇥, and everyone who presses it
@@ -18759,9 +18776,7 @@ a shortcut that itself holds ⌥, which ⌃⌥J still offers, and a slipped
 key switches, as it does in macOS. A shortcut with no modifier keeps
 ↩, for anyone a hold does not suit, VoiceOver users included. The
 Secure Input spike was not measured again.
-:::
 
-:::unreleased
 **Setup asks once who answers ⌘⇥ (#3952, owner rulings
 2026-12-17).** [Rationale] KiwiHub on ⌘⇥ is a shortcut anyone can
 record since #3136, and a new user has no way to learn that. A
@@ -18785,6 +18800,18 @@ is written before Continue.
   greyed with the reason, rather than a Yes that does nothing.
 - **The answer wins over an unsaved edit of that row in Settings**,
   as every other shortcut written outside Settings does.
+- **Restore Defaults keeps ⌘⇥ (#4096, ui-designer, owner approved
+  2026-12-20).** Setup offers exactly ⌥⇥ and ⌘⇥, so ⌘⇥ is an answer
+  KiwiDesk asked for, and a restore that undid it would take back a
+  Yes without a word. While the row is on ⌘⇥, ⌘⇥ counts as its
+  default: alone it leaves nothing to restore, and the dialog says in
+  one line that KiwiHub stays there. The chord is read from the row,
+  since a stored copy of the answer could disagree with it. Any other
+  chord on the row goes back to ⌥⇥ like every other default's, and so
+  does a deleted row, or one whose ⌘⇥ another action holds. Keeping
+  whatever chord the row has was rejected, since no other default
+  works that way, and so was a checkbox, which asks again what setup
+  already asked.
 - **The page claims only what the macOS App Switcher lacks**, each
   line checked on macOS 27.3, in plain bullets: pictures and bold
   headings were tried and said less. It calls the thing it replaces
@@ -18792,8 +18819,7 @@ is written before Continue.
   other texts.
 
 (`SwitcherChordTests`, `OnboardingSwitcherTests`,
-`SwitcherMoveDraftTests`.)
-:::
+`SwitcherMoveDraftTests`, `RestoreSwitcherChordTests`.)
 
 **KiwiHub shows the window you are in, greyed, and its app's tile
 first (#3168, owner rulings 2026-11-10, amending the 2026-10-12
@@ -18865,7 +18891,6 @@ can draw, the latched set within the held one. The footer mirrors
 the panel's split rather than sharing it, so a test holds each hint
 to the press `JumpPanel.key(for:)` reads (`JumpFooterReadingTests`).
 
-:::unreleased
 *Amended (#3951, owner 2026-12-17):* a ⌘ still held from the opener
 counts for ⌘Q, ⌘H and ⌘W.
 
@@ -18927,7 +18952,6 @@ they are the Mac's own chords, and a quit is never a pick.
   ⌘Q and ⌘H as it refuses ⌘W, and a config that set one, in
   `init.lua` or adopted into `gui.json`, gets a Config Issues entry,
   since its key would otherwise stop working without a word.
-:::
 
 **A query never brings the strip in (#3704, owner ruling
 2026-11-27, amending #3168).** [Trade-off] A strip shown on All by
@@ -20227,10 +20251,12 @@ recorder offers **Go to** and nothing else — the other gesture's
 row is where the user decides which of the two gives the keys
 up.
 
-*Amended (#3199): the refusal is retired with the fixed chords.*
-The pan and the Space step are bindings of the one list, and one
-input with one set of keys is one binding, so the two can no
-longer meet on a chord. ⇧ stays allowed on a swipe and is refused
+*Retired (#3199): the refusal, the recorder's **Go to** and both
+verbs went with the fixed chords.* The pan and the Space step are
+bindings of the one list, and one input with one set of keys is
+one binding, so the two can no longer meet on a chord. A file that
+stored one chord for both crosses with the pan keeping it and the
+Space step off. ⇧ stays allowed on a swipe and is refused
 on a wheel, since macOS turns ⇧ + wheel into a sideways scroll,
 which is `wheel_x`'s.
 
@@ -24269,6 +24295,45 @@ saying, never a word-for-word one.
   Taskbar and one nobody looked at store the same, so both move; any
   bar the user touched stays.
 
+- **KiwiOS 09's bar has no outline** (#4080): a plain bar across the
+  whole screen edge reads its outline as a frame around the screen
+  (`LookCatalogTests` ▸ `fullWidthPlainHasNoOutline`). Whoever wears
+  the look unchanged loses the outline with the update. A saved look
+  stays as it was saved, since the old outline may be what it was kept
+  for. Wearing an exact copy of one's own stores the same as wearing
+  the look, so that bar loses the outline too, and picking the copy
+  again brings it back; a worn look that credits someone keeps it
+  (`KiwiOS09BorderMigrationTests`). Pill and Sakura keep theirs, which
+  goes round each box.
+- **Kiwi 11's, KiwiOS 09's and Sakura's bars have a fill of their
+  own** (#4090, owner 2026-12-20), while their palettes keep theirs.
+  Kiwi 11's is `#000412`, the middle of what its picture's darkest
+  corners show on 16:10, 16:9 and ultrawide screens: the sky behind the
+  bar runs from near black to bright blue and differs per screen, so no
+  one sky tone blends in, and the grey before it read as a slab on the
+  night. KiwiOS 09's is `#F2F2F7` and opaque, as a busy wallpaper
+  smeared through it. Sakura's is a plum, `#2A1A2CB3`, with no fade: the
+  grey turned muddy over the pink sky, and at its faded end the active
+  pink read at 2.4:1.
+- **Clean Light's focused window on the Space Bar is `#C93400`**
+  (#4090): the orange before it read at 1.84:1 on the palette's own
+  light bar.
+- **Whoever wears one of these looks, or Clean Light on any shape,
+  unchanged takes the new values with the update**, credited or not, and
+  so does a saved or exported look that copies it exactly, since the old
+  colours were hard to read and an outline was not. An
+  edited bar keeps its colour, and a palette saved from Clean Light its
+  orange (`LookColorsMigrationTests`). Two edits store the same as a
+  shipped look, so those bars move too: KiwiOS 09 worn without credit
+  and with only its outline turned off, and Taskbar made solid by hand.
+- **A Sakura wallpaper drawn before stays** (#4090,
+  `architect-reviewer`): only Sakura's picture takes its ground from
+  the fill, so the update tints its sky, but a picture already drawn is
+  still a Sakura sky, and redrawing from a launch could set over a
+  wallpaper changed by hand. Wear with Wallpaper in the look picker or
+  a new copy draws it afresh; a saved copy worn again keeps its files,
+  and a screen of a new shape gets the new sky beside an old one.
+
 A look has one description, shared by the Settings card and the
 tour, Glass's included (`LookDescriptionsTests`).
 
@@ -24354,7 +24419,7 @@ carry no dark knot at their foot.
 **KiwiOS 09 is light, the others dark to middling.** #3494 kept a
 light shelf's ground dark so the light bar stands out. That still
 holds for a saved look, whose ground is computed; KiwiOS 09's is
-drawn pale, and its bar's border sets the bar apart. Square pixels
+drawn pale. Square pixels
 were drawn for it first, as early Macs shaded, and refused: at full
 screen they read as a picture of poor quality (owner, 2026-12-15).
 
@@ -25959,6 +26024,16 @@ consequences:
   synced folder finds the flags gone and seeds nothing; a restore
   seeds nothing, since `machine.json` never travels; and a failed
   seed is not retried, which costs a preselection, not a load.
+  **Amended ([#4088](https://github.com/KiwiCanopy/KiwiDesk/issues/4088),
+  owner, 2026-12-20):** **make default** names every screen count
+  known on this Mac, one the profile has no setup for included, as a
+  menu once there is more than one. A count no profile has a setup
+  for stays listed while one is its default, so a menu never leaves
+  out a count a badge names. The control still hides once a profile
+  is the default for every listed count. Offering a row only its own
+  counts and the connected one was the other candidate; every row
+  reading alike won. The badge names each count the profile is the
+  default for, never the count its row shows.
 - **Taking the connected set away from the loaded profile marks it
   unsaved.** No apply runs on a pick, so the pick re-judges the
   #36 fit itself.

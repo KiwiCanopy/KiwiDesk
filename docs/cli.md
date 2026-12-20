@@ -866,10 +866,8 @@ kiwidesk define_lineup Work '{"2/1":"mail","2/2#1":"4"}' '{"focus":"2/2#1"}'
 switch, a Space or a whole lineup
 ([focus_space_or_lineup_last](lua-reference.md#focus_space_or_lineup_last)).
 
-:::unreleased
 `scroll_gesture.set_step_distance` is retired and fails naming
 `scroll_gesture.set_step_length`.
-:::
 
 The defaults of `set_space_slide_duration`,
 `animations.set_expand_duration` and `animations.set_reveal_duration`
@@ -950,10 +948,8 @@ alone. `modifier_drag.set_move`, `modifier_drag.set_resize` and
 `trackpad_gesture.bind` are retired and fail naming
 `gesture.bind`.
 
-:::unreleased
 `scroll_gesture.set_pan` and `scroll_gesture.set_space_step` are
 retired and fail naming `gesture.bind`.
-:::
 
 A last argument names the keybinding layer the binding is on,
 `default` when it is left out:

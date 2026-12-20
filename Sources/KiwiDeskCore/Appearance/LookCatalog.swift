@@ -77,7 +77,7 @@ struct AuthoredLook: Decodable {
     let palette: String
     let style: [String: JSONValue]
     /// The few colours the look sets its own over the palette's
-    /// (#3927: Kiwi 11's solid bar); absent for the rest.
+    /// (#4090: a bar fill fit for its wallpaper); absent for the rest.
     let ownColors: [String: String]?
 
     private enum CodingKeys: String, CodingKey {

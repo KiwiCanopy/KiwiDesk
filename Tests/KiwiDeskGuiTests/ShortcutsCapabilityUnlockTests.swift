@@ -82,7 +82,7 @@ struct ShortcutsCapabilityUnlockTests {
                 }
             )
         ]
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         return (makeTestModel(core: core), core)
     }
 

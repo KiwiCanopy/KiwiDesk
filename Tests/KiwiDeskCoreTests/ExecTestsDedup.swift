@@ -10,6 +10,13 @@ extension Result {
     }
 }
 
+extension ExecLauncher.Outcome {
+    fileprivate var isStarted: Bool {
+        if case .started = self { return true }
+        return false
+    }
+}
+
 /// In-flight dedup + default-timeout behavior for `KiwiDesk.exec`
 /// (#467). Kept separate from `ExecTests` so neither file nears the
 /// line ceiling (split-early convention).
@@ -37,11 +44,11 @@ struct ExecTestsDedup {
     func dedupSkipsInFlight() {
         let core = makeCore()
         // First launch takes the slot; the identical second is
-        // skipped and returns nil, leaving exactly one child.
+        // skipped, leaving exactly one child.
         let first = core.exec.launch("sleep 5", dedup: true)
-        #expect(first != nil)
+        #expect(first.isStarted)
         let second = core.exec.launch("sleep 5", dedup: true)
-        #expect(second == nil)
+        #expect(second == .skipped)
         #expect(core.exec.runningCount == 1)
     }
 
@@ -61,7 +68,7 @@ struct ExecTestsDedup {
         core.exec.launch("true", dedup: true)
         await core.exec.untilIdle()
         let again = core.exec.launch("true", dedup: true)
-        #expect(again != nil)
+        #expect(again.isStarted)
     }
 
     @Test("KiwiDesk.exec dedups identical commands by default")
@@ -69,15 +76,81 @@ struct ExecTestsDedup {
         let core = makeCore()
         let lua = try #require(core.lua)
         #expect(lua.run("p1 = KiwiDesk.exec('sleep 5')").succeeded)
-        #expect(lua.run("p2 = KiwiDesk.exec('sleep 5')").succeeded)
-        // First poke gets a pid; the second is skipped (nil).
+        #expect(
+            lua.run(
+                """
+                n2 = select('#', KiwiDesk.exec('sleep 5'))
+                p2, e2 = KiwiDesk.exec('sleep 5')
+                """
+            ).succeeded
+        )
+        // First poke gets a pid; a skip is no refusal (#4074).
         if case .number(let pid) = lua.global("p1") {
             #expect(pid > 0)
         } else {
             Issue.record("expected a pid for the first exec")
         }
-        #expect(lua.global("p2") == .none)
+        #expect(lua.global("n2") == .number(1))
+        #expect(lua.global("p2") == .bool(false))
+        #expect(lua.global("e2") == .none)
         #expect(core.exec.runningCount == 1)
+    }
+
+    /// The reason reaches the script and the log, once each (#4074).
+    @Test("a command that cannot start is refused with its reason")
+    func failedStartIsRefused() throws {
+        let core = makeCore()
+        let lua = try #require(core.lua)
+        var logs: [String] = []
+        core.onLog = { logs.append($0) }
+        core.exec.onLog = { logs.append($0) }
+        core.exec.shell = "/nonexistent/sh"
+        guard case .failed(let reason) = core.exec.launch("true") else {
+            Issue.record("a missing shell started")
+            return
+        }
+        #expect(reason.hasPrefix("failed to start 'true': "))
+        #expect(logs.isEmpty)
+
+        #expect(lua.run("p, e = KiwiDesk.exec('true')").succeeded)
+
+        #expect(lua.global("p") == .none)
+        #expect(lua.global("e") == .string(reason))
+        #expect(logs == ["exec(): \(reason)"])
+        #expect(core.exec.runningCount == 0)
+    }
+
+    /// No child ran, so nothing else frees the callback (#4074).
+    @Test("a callback is let go when no child runs")
+    func callbackIsReleased() throws {
+        let core = makeCore()
+        let lua = try #require(core.lua)
+        core.onLog = { _ in }
+        core.exec.onLog = { _ in }
+        let chunk = """
+            held = held or setmetatable({}, { __mode = 'k' })
+            do
+                local own = {}
+                local call = function() return own end
+                held[call] = true
+                KiwiDesk.exec('sleep 5', call)
+            end
+            collectgarbage()
+            collectgarbage()
+            left = 0
+            for _ in pairs(held) do left = left + 1 end
+            """
+        #expect(lua.run("KiwiDesk.exec('sleep 5')").succeeded)
+        #expect(lua.run(chunk).succeeded)
+        #expect(lua.global("left") == .number(0))
+
+        core.exec.shell = "/nonexistent/sh"
+        let failing = chunk.replacingOccurrences(
+            of: "sleep 5",
+            with: "true"
+        )
+        #expect(lua.run(failing).succeeded)
+        #expect(lua.global("left") == .number(0))
     }
 
     @Test("dedup=false via the fourth arg runs both")

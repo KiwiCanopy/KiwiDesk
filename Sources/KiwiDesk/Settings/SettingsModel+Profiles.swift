@@ -54,8 +54,8 @@ extension SettingsModel {
     /// A Settings Save is a DRAFT COMMIT, and the two lines
     /// below are what that means (#1179).
     ///
-    /// It applies only the modes the draft actually edited, and
-    /// it writes the DRAFT's modes to the file — never live's. A
+    /// It writes the DRAFT's modes to the file — never live's — and
+    /// then applies only the modes the draft actually edited. A
     /// whole-profile re-apply here is Revert semantics wearing a
     /// Save label: it destroys a standing quick-menu layout the
     /// save pill never counted, which is the bug this closes,
@@ -71,7 +71,7 @@ extension SettingsModel {
     private func persist(named name: String) -> Bool {
         // One draft, one identity: never split a Save between the
         // page it was drawn for and a profile loaded under it.
-        if let moved = staleDraftReason {
+        if let moved = staleDraftReason ?? profileLatchReason(name) {
             profileWarning = moved
             return false
         }
@@ -114,30 +114,17 @@ extension SettingsModel {
         committing.settings.tiling = keepingLiveTilingToggle(
             committing.settings.tiling
         )
-        // A renumber stands before the draft's pins are projected
-        // (#3647 ▸ lane 2).
-        let priorOrder = core.sessionScreenOrder
-        if let order = screenNumbering.draft {
-            // The apply below lays it out.
-            core.setSessionScreenOrder(order, retiling: false)
-        }
-        core.withUserMotion {
-            core.applyProfileScopedState(
-                from: committing,
-                applyingModesFor: edited
-            )
-        }
         var saved = true
         do {
-            try core.persistProfile(
-                named: name,
-                // The draft's own list too: a Space "+" added is live
-                // but not yet declared until this write (#1790).
-                modes: config.modes(
-                    for: core.capturedSpaces.map(\.id) + config.spaces
-                ),
-                renamedSpaces: spaceRenamesToCarry
-            )
+            try core.withUserMotion {
+                _ = try core.commitDraft(
+                    committing,
+                    toProfile: name,
+                    applyingModesFor: edited,
+                    screenOrder: screenNumbering.draft,
+                    renamedSpaces: spaceRenamesToCarry
+                )
+            }
         } catch {
             profileWarning = L(
                 "profiles.save_failed",
@@ -145,14 +132,16 @@ extension SettingsModel {
                 NewerFormatText.detail(error)
             )
             core.onLog("profile save failed: \(error)")
-            // Nothing stored the renumber: the session keeps its own.
-            if screenNumbering.draft != nil {
-                core.setSessionScreenOrder(priorOrder)
+            // Only a failed claim let the profile itself land.
+            guard error is ProfileClaimFailed else {
+                // The draft is neither stored nor live, so it stays
+                // unsaved (#4072).
+                if let starter { lookReachEdits[starter] = starterLook }
+                return false
             }
-            saved = false
         }
         if saved, let starter {
-            ruleReachStored = core.ruleReachSnapshot(leavingOut: starter)
+            rereadRuleReach(leavingOut: starter)
             reachPage = name
             suppressDirty = true
             reachEdits = reachEdits.handing(starter, to: name)
@@ -164,26 +153,47 @@ extension SettingsModel {
         }
         // Profile files first: the gui.json write below reloads
         // the config, which re-reads the loaded profile's rules.
-        // The files half must land for the base half to: a failed
-        // write keeps the stored rules in the globals write too.
-        if !saved || saveRuleReach() == .failed { dropRuleHalf() }
-        persistGlobalsIfNeeded()
+        // A refusal stops the Save before that reload, which can load
+        // the Desktop's bound profile under these edits (#4071).
+        guard saved, saveRuleReach() != .failed else {
+            let globals = heldGlobals
+            let rules = heldRuleHalf
+            // A reload drops a look switch that did not land either.
+            let look = lookReachEdits
+            reload()
+            restoreGlobals(globals)
+            restoreRuleHalf(rules)
+            lookReachEdits = look
+            return false
+        }
+        // What the globals write refused stays unsaved too (#4077).
+        let unsaved = persistGlobalsIfNeeded(editing: edited)
         reload()
-        return saved
+        if let unsaved { restoreGlobals(unsaved) }
+        return unsaved == nil
     }
 
-    /// Persists global configuration when non-profile settings changed (#36).
-    private func persistGlobalsIfNeeded() {
-        guard globalsChanged else { return }
+    /// Persists global configuration when non-profile settings changed
+    /// (#36); answers the edits a failed write left unsaved.
+    private func persistGlobalsIfNeeded(
+        editing edited: Set<SpaceID>
+    ) -> UnsavedGlobals? {
+        guard globalsChanged else { return nil }
+        let held = heldGlobals
         do {
             try savingBindingEdits {
                 try core.withUserMotion {
-                    try core.saveGuiConfig(sidecarConfig)
+                    try core.saveGuiConfig(
+                        sidecarConfig,
+                        keepingLiveModesExcept: edited
+                    )
                 }
             }
+            return nil
         } catch {
             profileWarning = Self.saveFailure(error)
             core.onLog("settings save failed: \(error)")
+            return held
         }
     }
 
@@ -207,12 +217,19 @@ extension SettingsModel {
         reload()
     }
 
-    func makeDefault(named name: String) {
-        core.withUserMotion {
-            _ = core.execute(
-                "set_default_profile",
-                args: [.string(name)]
+    /// Makes `name` this Mac's default for `count` screens, or
+    /// leaves the count with none for nil; a refusal warns. Every
+    /// Settings control naming a count comes here (#4088).
+    func setDefaultProfile(_ name: String?, count: Int) {
+        do {
+            try core.setDefaultProfile(name, count: count)
+        } catch {
+            profileWarning = L(
+                "profiles.default_failed",
+                "Changing the default profile failed: %1$@",
+                NewerFormatText.detail(error)
             )
+            core.onLog("default profile save failed: \(error)")
         }
         refreshProfiles()
     }
@@ -229,6 +246,7 @@ extension SettingsModel {
                 "Renaming failed: %1$@",
                 NewerFormatText.detail(error)
             )
+            core.onLog("profile rename failed: \(error)")
             return
         }
         if target == .storedProfile(old) {

@@ -135,6 +135,7 @@ final class SettingsModel: ObservableObject {
     @Published var guiManaged = true
     @Published var sidecarExists = true
     @Published var writeLatch: NewerFormatOnDisk?
+    @Published var profileLatch: NewerFormatOnDisk?  // #3993
     /// Saved profiles' rows: setups, screen count, matches (#36).
     @Published var profileSummaries: [ProfileSummary] = []
     /// The screen count `profileSummaries` was read against (#3648).

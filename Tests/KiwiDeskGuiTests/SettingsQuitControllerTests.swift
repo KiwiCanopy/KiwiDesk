@@ -26,7 +26,7 @@ struct SettingsQuitControllerTests {
         let core = makeTestCore(
             hotkeyRegistrar: QuitControllerRegistrar()
         )
-        try core.saveGuiConfig(GuiConfig())
+        try core.saveGuiConfig(GuiConfig(), keepingLiveModesExcept: [])
         return SettingsWindowController(model: makeTestModel(core: core))
     }
 

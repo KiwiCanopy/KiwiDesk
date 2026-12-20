@@ -93,7 +93,7 @@ struct ProfileVerdictTests {
     @Test("a built-in Standard answers when nothing matches")
     func builtInStandard() throws {
         let core = core()
-        try core.saveGuiConfig(GuiConfig())
+        try core.saveGuiConfig(GuiConfig(), keepingLiveModesExcept: [])
         #expect(core.isGuiManaged)
         #expect(
             core.profileVerdict(activeBinding: nil).verdict

@@ -75,6 +75,8 @@ public enum ConfigMigration {
         migratingPlanCrossed,
         migratingLookNames,
         migratingSolidTaskbar,
+        migratingKiwiOS09Border,
+        migratingLookColors,
     ]
 
     /// Runs after `steps`, and is skipped by

@@ -29,9 +29,8 @@ public final class EventLoop {
         _ in
     }
 
-    /// Fired when a transient filter drops a window mid-launch
-    /// (#675), queued in `pendingRetrack` for the core's one-shot
-    /// re-track (`scheduleTransientRetrack`).
+    /// A transient filter dropped a window mid-launch (#675), queued
+    /// in `pendingRetrack` for `scheduleTransientRetrack`.
     var onTransientDrop: @MainActor () -> Void = {}
     /// Every activation, ahead of its reconciles (#1599).
     var onAppActivated: @MainActor (AppActivation) -> Void = { _ in }
@@ -42,6 +41,9 @@ public final class EventLoop {
     /// (`scheduleRemovalRecheck`), and episodes ended re-listed.
     var onRemovalDistrust: @MainActor () -> Void = {}
     var onRemovalEpisodesEnded: @MainActor (Set<WindowID>) -> Void = { _ in }
+    /// A window of an app that runs on is let go: heard ahead of its
+    /// release, while its element still answers (#4082).
+    var onWindowLetGo: @MainActor (WindowID) -> Void = { _ in }
     /// Whether a Tile keeps the window tiled over its float rule
     /// (#2975), which the #2572 latch reads as tiled.
     var tilesOverRule: @MainActor (WindowID) -> Bool = { _ in false }
@@ -52,8 +54,7 @@ public final class EventLoop {
     /// recheck (#164).
     public var floatRules = FloatRules()
 
-    /// Global apps KiwiDesk never manages (`ignore_rules`).
-    /// Bundle identifiers match case-insensitively.
+    /// Apps KiwiDesk never manages (`ignore_rules`), in any case.
     public var ignoreRules = IgnoreRules()
 
     /// Reads one of KiwiDesk's OWN windows' AppKit identifier —
@@ -79,9 +80,8 @@ public final class EventLoop {
     var observers: [pid_t: any AppObserving] = [:]
     var elements: [pid_t: [WindowID: AXUIElement]] = [:]
     var awayElements = AwayElements()
-    /// AXEnhancedUserInterface state observed before this loop
-    /// changed it. An ignore transition or stop restores that
-    /// exact value instead of assuming KiwiDesk owned `true`.
+    /// AXEnhancedUserInterface as it was before this loop changed
+    /// it, put back by an ignore transition or stop.
     var enhancedUIBaselines: [pid_t: Bool] = [:]
     /// Apps sent `AXManualAccessibility` — the Chromium warm-up for
     /// an app that never answers the EUI read (#360). Set-once per

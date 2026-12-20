@@ -185,9 +185,11 @@ struct RuleReachIdentityTests {
         )
     }
 
-    @Test("A failed rule write keeps the base out of the globals")
+    @Test("A failed rule write stops the Save before the globals")
     func failedReachKeepsBase() throws {
         let model = try makeModel()
+        let home = try model.core.profiles.fileURL(name: "Home")
+        let old = try Data(contentsOf: home)
         model.setAllProfiles(.space, "mail", false)
         model.config.appRules["mail"] = SpaceID("2")
         model.config.ignoreRules = ["com.example.ignored"]
@@ -196,9 +198,20 @@ struct RuleReachIdentityTests {
         model.updateActiveProfile()
 
         #expect(model.profileWarning != nil)
-        let saved = model.core.guiConfigStore.load()
-        #expect(saved?.appRules["mail"] == SpaceID("1"))
-        #expect(saved?.ignoreRules == ["com.example.ignored"])
+        let stored = model.core.guiConfigStore.load()
+        #expect(stored?.appRules["mail"] == SpaceID("1"))
+        #expect(stored?.ignoreRules == [])
+        #expect(model.config.appRules["mail"] == SpaceID("2"))
+        #expect(model.config.ignoreRules == ["com.example.ignored"])
+
+        try old.write(to: home)
+        model.updateActiveProfile()
+
+        #expect(!model.isDirty)
+        #expect(
+            model.core.guiConfigStore.load()?.ignoreRules
+                == ["com.example.ignored"]
+        )
     }
 
     @Test("A stored Save whose rule write fails keeps the draft")

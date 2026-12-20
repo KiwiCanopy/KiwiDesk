@@ -38,6 +38,8 @@ extension KiwiCore {
         stateChange: Set<WindowID> = [],
         userResized: Set<WindowID> = []
     ) {
+        // After the pass, held or run, the layouts it shows (#3989).
+        defer { settleLayouts() }
         // A held Space retires the moment it empties (#1507) —
         // every membership change retiles, so this is its one
         // choke point too, ahead of anything that lays it out.

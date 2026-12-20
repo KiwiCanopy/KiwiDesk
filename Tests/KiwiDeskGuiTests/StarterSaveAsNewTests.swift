@@ -20,7 +20,7 @@ struct StarterSaveAsNewTests {
     /// A model over a core seeded onto the Starter, tiling.
     private func makeModel() throws -> SettingsModel {
         let core = makeTestCore()
-        try core.saveGuiConfig(GuiConfig())
+        try core.saveGuiConfig(GuiConfig(), keepingLiveModesExcept: [])
         core.handle(.displaysChanged([screen]))
         core.seedFirstRunStarterProfile()
         #expect(core.profiles.activeIsStarterSetup)
@@ -308,5 +308,43 @@ struct StarterSaveAsNewTests {
         #expect(!reach.writesProfile(starter))
         #expect(reach.writesProfile("Other"))
         #expect(model.primarySaveAction == .saveAsNewProfile)
+    }
+
+    /// The rules go with the new profile, so a refused write leaves
+    /// them on its page and the next Save lands them (#4071).
+    @Test("rules refused on the Starter's Save land on the retry")
+    func refusedRulesRetry() throws {
+        let model = try makeModel()
+        let profiles = model.core.profiles
+        let starter = try #require(profiles.currentName)
+        var other = try profiles.read(name: starter)
+        other.name = "Home"
+        other.id = .fresh()
+        other.isStarterSetup = false
+        try profiles.write(other)
+        model.reload()
+        let space = try #require(model.config.spaces.first)
+        model.config.appRules["mail"] = space
+        model.setAllProfiles(.space, "mail", false)
+        let url = try profiles.fileURL(name: "Home")
+        let old = try Data(contentsOf: url)
+        try Data("not json".utf8).write(to: url)
+        model.saveAsNewProfile(named: "Mine")
+
+        #expect(profiles.currentName == "Mine")
+        #expect(model.isDirty)
+        #expect(!model.pageMoved)
+        #expect(model.config.appRules["mail"] == space)
+
+        try old.write(to: url)
+        model.updateActiveProfile()
+
+        #expect(!model.isDirty)
+        for name in ["Home", "Mine"] {
+            #expect(
+                try profiles.read(name: name).appRules
+                    == AppRuleOverride(rules: ["mail": space])
+            )
+        }
     }
 }

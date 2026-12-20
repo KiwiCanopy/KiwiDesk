@@ -3,7 +3,7 @@ import Testing
 
 /// Every reader that asks whether the ignore gate reads a title-bar
 /// button hands it the app's bundle id and the window's subrole, or
-/// Ghostty's escape (#2067) or the system-dialog narrowing (#2239)
+/// Ghostty's escape (#2067) or the system-dialog rule (#2239, #4082)
 /// stops at that reader while every pure test stays green.
 @Suite("Title-bar button wiring (#2067)", .tags(.census))
 struct TitlebarButtonWiringTests {
@@ -38,21 +38,31 @@ struct TitlebarButtonWiringTests {
     @Test("each reader passes the bundle id and the subrole")
     func readersPassTheBundleID() throws {
         let readers = [
-            "EventLoop+ListedWindows.swift": [
+            "EventLoop+ListedWindows.swift": (
                 "bundleID: app.bundleID", "subrole: facts.subrole",
-            ],
-            "EventLoop+WindowPolicy.swift": [
+                "FloatDetection.shouldIgnore("
+            ),
+            "EventLoop+WindowPolicy.swift": (
                 "bundleID: app.bundleID",
                 "subrole: subrole ?? AXHelper.subrole(of: element)",
-            ],
-            "EventLoop+UntrackedFocus.swift": [
+                "FloatDetection.shouldIgnore("
+            ),
+            "EventLoop+UntrackedFocus.swift": (
                 "bundleID: bundleID", "subrole: AXHelper.subrole(of: $0)",
-            ],
+                "FloatDetection.isBuiltInIgnoredPanel("
+            ),
         ]
-        for (file, needles) in readers {
-            let calls = try arguments(in: file)
-            #expect(calls.count == 1, "\(file)")
-            for needle in needles {
+        let button = "FloatDetection.needsTitlebarButton("
+        let dialog = "FloatDetection.isRaisedSystemDialog("
+        for (file, (bundle, subrole, verdict)) in readers {
+            // One reading of the subrole, handed to both questions.
+            let expected = [
+                (button, bundle), (button, "systemDialog: dialog"),
+                (dialog, subrole), (verdict, "systemDialog: dialog"),
+            ]
+            for (call, needle) in expected {
+                let calls = try arguments(in: file, of: call)
+                #expect(calls.count == 1, "\(file): \(call)")
                 #expect(
                     calls.allSatisfy { $0.contains(needle) },
                     "\(file): \(needle)"

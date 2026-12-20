@@ -121,7 +121,9 @@ struct HyperRemapRecheckTests {
         let (core, host, _) = try await applied()
         host.mapping = []
         let config = try #require(core.guiConfigStore.load())
-        try await owed(core, host) { try core.saveGuiConfig(config) }
+        try await owed(core, host) {
+            try core.saveGuiConfig(config, keepingLiveModesExcept: [])
+        }
         #expect(host.mapping == [ours])
         #expect(core.keys.hyperStatus == .on)
     }
@@ -229,7 +231,7 @@ struct HyperRemapRecheckTests {
         let gets = host.gets
         core.recheckHyperKey()
         let config = try #require(core.guiConfigStore.load())
-        try core.saveGuiConfig(config)
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
         await core.deferred.task(for: .hyperRemap)?.value
         #expect(host.gets == gets + 1)
         #expect(host.mapping == [ours])

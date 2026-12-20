@@ -126,5 +126,12 @@ extension GuiConfig {
     /// a drawn wallpaper and an exact `look.apply` call
     /// (`migratingLookNames`), and a shared look wearing Taskbar
     /// takes its solid bar (`migratingSolidTaskbar`).
-    public static let currentFormat = 30
+    ///
+    /// **31 (#4080)**: a shared look wearing KiwiOS 09 unchanged
+    /// loses its shelf's outline (`migratingKiwiOS09Border`).
+    ///
+    /// **32 (#4090)**: a shared look wearing Kiwi 11, KiwiOS 09,
+    /// Sakura or the Clean Light palette unchanged takes its new
+    /// values (`migratingLookColors`).
+    public static let currentFormat = 32
 }

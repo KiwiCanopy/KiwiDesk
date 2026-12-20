@@ -42,13 +42,18 @@ struct ShortcutBaseDraftTests {
             .map(\.combo)
     }
 
-    @Test("dropping the rule half drops the base with the rows")
-    func dropRuleHalfDropsTheBase() throws {
+    @Test("a held rule half keeps the base with the rows")
+    func heldRuleHalfKeepsTheBase() throws {
         let model = try movedModel()
-        model.dropRuleHalf()
+        let base = model.config.shortcutBase
+        let held = model.heldRuleHalf
+        model.config = model.cleanConfig
         #expect(model.config.shortcutBase == .standard)
+        model.restoreRuleHalf(held)
+        #expect(base != .standard)
+        #expect(model.config.shortcutBase == base)
         #expect(desktopCombos(model).count == 2)
-        #expect(desktopCombos(model).allSatisfy { !$0.hasPrefix("hyper") })
+        #expect(desktopCombos(model).allSatisfy { $0.hasPrefix("hyper") })
     }
 
     @Test("Restore Defaults writes the Desktop rows on the draft's base")

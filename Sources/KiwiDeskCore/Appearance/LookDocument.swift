@@ -14,8 +14,9 @@ struct LookDocument: Codable {
     /// a look wearing a bundled palette with an Automatic handle
     /// takes that palette's handle colour (#3409), 7 since two
     /// bundled looks have new names and Taskbar's bar is solid
-    /// (#3927).
-    static let currentFormat = 7
+    /// (#3927), 8 since Kiwi 11's, KiwiOS 09's and Sakura's bars
+    /// and Clean Light have new colours (#4090).
+    static let currentFormat = 8
 
     static var encoder: JSONEncoder {
         let encoder = JSONEncoder()

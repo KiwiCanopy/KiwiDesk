@@ -74,6 +74,8 @@ extension KiwiCore {
             atomically: true,
             encoding: .utf8
         )
+        holdLayoutSettle()  // the reload's reset is no change (#3989)
+        defer { releaseLayoutSettle() }
         loadConfig()
         // The reload reset the sparse tiling state and the
         // managed block no longer re-declares it (#36); put the

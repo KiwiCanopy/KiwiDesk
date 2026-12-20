@@ -7,7 +7,10 @@ import Testing
 /// `.claude/rules/config-vocabulary.md` ▸ shortcuts panel). The
 /// pairing covers every panel a shortcut row shows: each side of
 /// KiwiHub, whose row reads "Show" and that side's VoiceOver name
-/// (#2245, `.claude/rules/gui.md` ▸ a row's title).
+/// (#2245, `.claude/rules/gui.md` ▸ a row's title). The switcher's
+/// last-app opener alone names the app strip it lands on: "Show
+/// recent apps", held to that strip's name (#4097, owner
+/// 2026-12-20).
 ///
 /// The defect this reds on is not inconsistency in the abstract.
 /// `shortcuts.panel.ax_label` shipped as "Shortcuts reference"
@@ -79,10 +82,10 @@ struct ShortcutsPanelNounTests {
             opener: "keybinding.show_window_switcher",
             translated: true
         ),
-        // The switcher's last-app opener names the same panel
-        // (#3135).
+        // The switcher's last-app opener (#3135) names the app strip
+        // it lands on, not the panel (#4097).
         Pair(
-            panelName: "jump.panel.ax_label",
+            panelName: "jump.strip.ax_label",
             opener: "keybinding.show_window_switcher_last_app",
             translated: true
         ),
@@ -216,6 +219,24 @@ struct ShortcutsPanelNounTests {
             suite passed for having looked at nothing.
             """
         )
+    }
+
+    /// The strip's name is a bare "App" in some catalogs, which the
+    /// retired name carried too, so the pair alone cannot tell the two
+    /// apart (#4097).
+    @Test("the last-app opener never names the panel")
+    func lastAppOpenerNamesNoPanel() throws {
+        for locale in try Self.catalogNames() {
+            let catalog = try Self.catalog(locale)
+            let panel = try #require(catalog["jump.panel.ax_label"])
+            let opens = try #require(
+                catalog["keybinding.show_window_switcher_last_app"]
+            )
+            #expect(
+                !opens.lowercased().contains(panel.lowercased()),
+                "\(locale): \(opens)"
+            )
+        }
     }
 
     /// English lives at the call sites and is regenerated into

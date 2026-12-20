@@ -2,16 +2,8 @@ import Foundation
 
 /// init.lua loading and declarative config globals.
 extension KiwiCore {
-    /// Loads (or reloads) init.lua into a fresh VM. A load rewrites
-    /// Spaces no user act chose, so it clears their undo history
-    /// rather than recording (#3515).
-    public func loadConfig() {
-        recordingLayoutStep("config", undoable: false) { loadConfigBody() }
-        settleLineup()  // #3821: once, on all the run declared
-        scheduleLookSettle()  // #3924: a launch on defaults writes none
-    }
-
-    private func loadConfigBody() {
+    /// The reload itself; `loadConfig(keeping:)` is its one caller.
+    func loadConfigBody(_ kept: [SpaceID: LayoutMode]) {
         // A load may move who owns the setup, which a lens's reach
         // reads (#2103 ruling 40).
         defer { liveProfileChanged() }
@@ -180,6 +172,9 @@ extension KiwiCore {
         // declaring, before the native-Space binding's final say.
         let reapplied = reapplyActiveProfileState()
         settleLuaAreaSplits(kept: !reapplied)
+        // Ahead of the binding's final say, which may load another
+        // profile with modes of its own (#3987).
+        restoreKeptModes(kept)
         // Not a later binding's apply (#3615 ruling).
         issues += luaOverriddenIssues(beforeLua, luaSet, reapplied: reapplied)
         // The current Desktop may carry a binding that
@@ -280,8 +275,8 @@ extension KiwiCore {
         // config's (#1507, #1790): no reload redeclares it, so
         // none resets it.
         for space in state.workspaces.allSpaces
-        where space.mode != .bsp && state.heldSpaces[space.id] == nil
-            && !temporaries.contains(space.id)
+        where space.mode != .bsp
+            && configResetsMode(of: space.id, temporaries: temporaries)
         {
             setSpaceMode(space.id, .bsp, keepingSizes: false)
         }

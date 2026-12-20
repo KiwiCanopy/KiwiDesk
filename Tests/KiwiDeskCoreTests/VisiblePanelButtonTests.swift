@@ -58,6 +58,23 @@ struct VisiblePanelButtonTests {
         #expect(dialog.asked.isEmpty)
     }
 
+    /// The scan stays off for a regular app (`requiresWindowLayers`),
+    /// yet its per-window verdict is the gate's (#4082).
+    @Test("a regular app's dialog is judged on its button")
+    func regularDialogAsksItsButton() {
+        let bare = panel(window, accessory: false, dialogs: [window])
+        #expect(bare.panel)
+        #expect(bare.asked == [window])
+        #expect(
+            !panel(
+                window,
+                accessory: false,
+                buttoned: [window],
+                dialogs: [window]
+            ).panel
+        )
+    }
+
     @Test("a tracked, unbanded or unnumbered window asks nothing")
     func buttonAskedOnlyForACandidate() {
         #expect(!panel(window, tracked: [window]).panel)

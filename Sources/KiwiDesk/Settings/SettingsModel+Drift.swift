@@ -80,6 +80,19 @@ extension SettingsModel {
         core.guiConfigWriteLatch().map(NewerFormatText.saveBlocked)
     }
 
+    /// The same for the profile file a Save into `name` writes, which
+    /// a globals-only Save never asks (#3993).
+    func profileLatchReason(_ name: String) -> String? {
+        core.profileWriteLatch(name).map(NewerFormatText.saveBlocked)
+    }
+
+    /// Re-reads both latches: `gui.json`'s and the page's profile's.
+    func readSaveLatches() {
+        writeLatch = core.guiConfigWriteLatch()
+        profileLatch = (editingProfile ?? activeProfile)
+            .flatMap(core.profileWriteLatch)
+    }
+
     /// `init.lua` now owns what the draft would write, so the load
     /// would ignore its gui.json half. The whole Save refuses: a
     /// clean page re-draws as the Lua editor (#2183).

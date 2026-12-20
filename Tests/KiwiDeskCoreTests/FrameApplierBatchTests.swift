@@ -139,7 +139,7 @@ struct FrameApplierBatchTests {
         core.eventLoop.enhancedUIBaselines[pid] = false
         applier.beginAnimating(w2)
         await drain()
-        core.eventLoop.detach(pid: pid, restoreEnhancedUI: true)
+        core.eventLoop.detach(pid: pid, as: .unmanaged)
         applier.endAnimating(w2)
         await drain()
         #expect(log.all == ["frame", "off"])

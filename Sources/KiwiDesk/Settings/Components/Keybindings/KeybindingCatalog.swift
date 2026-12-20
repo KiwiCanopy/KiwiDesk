@@ -213,15 +213,16 @@ enum KeybindingCatalog {
     }
 
     /// The window switcher with its app strip on the app of the
-    /// window used last (#3135): the switcher's noun, and what this
-    /// key adds over its own (`ShortcutsPanelNounTests`).
+    /// window used last (#3135), named for the strip it lands on
+    /// (#4097). The stored label stays the identity a binding is
+    /// matched by.
     static let jumpToLastApp = NavCommand(
         label: "Show window switcher for last app",
         lua: KiwiHubSide.lastAppLua,
         displayLabel: {
             L(
                 "keybinding.show_window_switcher_last_app",
-                "Show window switcher for last app"
+                "Show recent apps"
             )
         }
     )

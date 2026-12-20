@@ -87,8 +87,8 @@ extension NewScreenSetupWords {
             )
     }
 
-    /// Core's refusal of a moved Space on a count the pick stores;
-    /// the window sends none, so a caller that does reads this.
+    /// Core's refusal of a moved Space on a count the pick stores,
+    /// which it may take while the window is open (#3992).
     static var arrangementStored: String {
         L(
             "new_screen_setup.failed.arrangement_stored",

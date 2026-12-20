@@ -2,6 +2,78 @@
   "generated_by": "scripts/changelog-sync",
   "releases": [
     {
+      "version": "6.4.0",
+      "tag": "v6.4.0",
+      "date": "2026-12-20",
+      "prerelease": false,
+      "url": "https://github.com/KiwiCanopy/KiwiDesk/releases/tag/v6.4.0",
+      "download": "https://github.com/KiwiCanopy/KiwiDesk/releases/download/v6.4.0/KiwiDesk-6.4.0.dmg",
+      "image": "/releases/6.4.0.png",
+      "summary": "I wanted a ⌘⇥ I can rely on, so KiwiHub is now ready to replace the app switcher built into macOS.",
+      "spotlight": [
+        {
+          "title": "Let go and you're there",
+          "line": "Hold ⌥ and press ⇥, or set it to ⌘⇥ in Settings.",
+          "symbol": "command"
+        },
+        {
+          "title": "Tidy up while you switch",
+          "line": "⌘Q quits, ⌘H hides and ⌘W closes, right from KiwiHub's list.",
+          "symbol": "macwindow.on.rectangle"
+        },
+        {
+          "title": "Better bar colors",
+          "line": "In Kiwi 11, KiwiOS 09 and Sakura, they now fit the wallpaper better.",
+          "symbol": "paintpalette"
+        }
+      ],
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "**New: KiwiHub now switches when you let go of the keys, as ⌘⇥ does in macOS.** Hold ⌥, press ⇥ until you reach your app, then let go; a quick press takes you straight to the last one. To do this with ⌘⇥, find the shortcut set to ⌥⇥ under Settings ▸ Shortcuts ▸ Built-in ▸ Show & hide and record ⌘⇥ instead. If you'd rather have KiwiHub stay open so you can search, use ⌃⌥J.",
+            "**New: quit, hide or close from KiwiHub with ⌘Q, ⌘H and ⌘W.** KiwiHub stays open, so you can tidy up several apps in a row, and ⌘W can close a window on another Desktop without taking you there.",
+            "**New: the setup on a new Mac now asks whether you'd like KiwiHub on ⌘⇥.** If you already use KiwiDesk, your shortcuts stay as they are."
+          ],
+          "type": "new"
+        },
+        {
+          "title": "Improved",
+          "items": [
+            "**The bars in three built-in looks now suit their wallpapers, and Clean Light is easier to read.** Kiwi 11's bar is now a near-black taken from its night sky, KiwiOS 09's is solid and has no outline, and Sakura's is plum. The orange in the Clean Light colors is now darker. Bars you changed yourself keep their colors. If you wear Sakura with its wallpaper, pick the look again with Wear with Wallpaper to get the matching sky.",
+            "**Restore Defaults now keeps KiwiHub on ⌘⇥ if you put it there.** Before, it went back to ⌥⇥ without telling you. The shortcut also has a shorter name now: Show recent apps.",
+            "**You can now choose which number of screens a profile is the default for.** Before, the link could change the default for a different number than the one it named.",
+            "**In Spanish, French, Brazilian Portuguese and Japanese, Settings now makes clear when it means Apple's Shortcuts app and not a keyboard shortcut.**"
+          ],
+          "type": "improved"
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "**Switching back to your last app no longer skips an app you just opened.**",
+            "**When Settings can't save, your changes now stay there so you can try again.** Before, the page could look saved when it wasn't.",
+            "**Saving a shortcut or an app rule in Settings no longer ends a temporary layout.**",
+            "**A menu-bar app's own bar, such as StableBar's, no longer disappears when you open that app's settings and switch Spaces.**",
+            "**A temporary Space now goes away when you hide its last app and then quit it.**",
+            "**You can still undo a layout change after switching, opening or closing a tab in apps such as Finder and Terminal.**",
+            "**If a profile changes while the New Screen Setup window is open, the window now explains what happened and lets you try again.**"
+          ],
+          "type": "fixed"
+        },
+        {
+          "title": "Lua & CLI",
+          "items": [
+            "**If you set your own KiwiHub keys with `kiwihub.set_key`: ⌘Q and ⌘H are no longer accepted, because KiwiHub uses them itself now.** Config Issues names the key to change.",
+            "**The `layout_change` event now fires however a layout changes, including a profile load, a config reload or a Save in Settings.** Setting the layout a Space already has no longer sends one.",
+            "**`KiwiDesk.exec` and `run_shortcut` now tell your script why a command couldn't start.** A command skipped because the same one is still running now returns `false` instead of `nil`.",
+            "**`move_to_space` now fails when a sticky window has to stay where it is, instead of answering ok.**",
+            "**Over the CLI, the retired `scroll_gesture` commands now name their replacement instead of answering \"unknown command\".**"
+          ],
+          "type": "scripting"
+        }
+      ]
+    },
+    {
       "version": "6.3.0",
       "tag": "v6.3.0",
       "date": "2026-12-18",

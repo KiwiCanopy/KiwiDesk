@@ -127,11 +127,9 @@ a Space of its original name, when it empties, or when you reset
 every setting. `delete_space` moves its windows to the fallback
 Space (`set_fallback_space`), which empties it.
 
-:::unreleased
 Quit an app while it is hidden and its windows stop counting: a
 held or temporary Space they kept goes away as if they had closed.
 A window hidden before KiwiDesk last restarted still counts.
-:::
 
 Held Spaces come back when KiwiDesk quits and reopens, updates or
 crashes — a window hidden, on another Desktop or still opening

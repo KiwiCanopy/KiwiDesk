@@ -27,7 +27,7 @@ struct DiscardGateTests {
         let core = makeTestCore(
             hotkeyRegistrar: DiscardRegistrar()
         )
-        try core.saveGuiConfig(GuiConfig())
+        try core.saveGuiConfig(GuiConfig(), keepingLiveModesExcept: [])
         return makeTestModel(core: core)
     }
 
