@@ -296,6 +296,14 @@ final class FrameApplier {
         guard pendingResends[id] == frame, animatingPid[id] == nil,
             !resendStandsDown(id)
         else { return }
+        // A merged set still waits: resending now would retire it
+        // and land the pair as one write (#3997).
+        if latestInstants.isWaiting(id) {
+            scheduleResend(crossScreenResendDelay) { [weak self] in
+                self?.resendIfCurrent(id, frame, run: run)
+            }
+            return
+        }
         sizeLedRuns[id] = run
         applyInstant(id, frame, setSize: true)
     }

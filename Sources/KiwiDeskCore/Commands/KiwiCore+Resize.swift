@@ -90,9 +90,13 @@ extension KiwiCore {
     /// `HoldGlideSeamTests`, rather than claimed here: a
     /// behavioural test cannot see a second reader appear (#614).
     var resizeWritesAnimated: Bool {
-        !keys.isApplyingGlideStep
+        !resizeIsGlideWrite
             && tiler.settings.animations.onWindowResize
     }
+
+    /// Whether this resize write is a hold-glide step, which also
+    /// makes its frames latest-wins (#3997).
+    var resizeIsGlideWrite: Bool { keys.isApplyingGlideStep }
 
     /// The float `resize` routes to itself: the active Space's focus,
     /// floating and not native full screen. It reads `space.mode`, as
@@ -245,7 +249,7 @@ extension KiwiCore {
             animated: resizeWritesAnimated,
             sizing: .allSpringSized,
             userResized: Set(space.windows),
-            latestWins: !resizeWritesAnimated  // #3997
+            latestWins: resizeIsGlideWrite  // #3997
         )
         // Resizing a track past min_window_size flips it into an
         // overflow cascade (or unflips one back); fix the pile's

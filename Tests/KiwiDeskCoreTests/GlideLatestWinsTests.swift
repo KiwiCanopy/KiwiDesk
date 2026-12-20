@@ -134,4 +134,35 @@ struct GlideLatestWinsTests {
         await drain()
         #expect(glide.log.written == [last, last])
     }
+
+    /// A resend due while its merged set still waits would retire
+    /// the set and land the pair as one write (#2187), so it waits.
+    @Test("A resend waits for the merged set it follows")
+    func resendWaitsForWaitingSet() async throws {
+        let glide = try await glide(#"KiwiDesk.move_floating("x", 10)"#) {
+            $0.seedFloating()
+        }
+        let applier = glide.fixture.core.tiler.applier
+        var owed: [() -> Void] = []
+        applier.scheduleResend = { _, work in owed.append(work) }
+        let first = CGRect(x: 10, y: 10, width: 300, height: 200)
+        let last = first.offsetBy(dx: 40, dy: 0)
+        for frame in [first, last] {
+            applier.applyInstant(
+                WindowID(1),
+                frame,
+                setSize: true,
+                resend: true,
+                latestWins: true
+            )
+        }
+        let due = owed
+        owed = []
+        for work in due { work() }
+        await drain()
+        #expect(glide.log.written == [last])
+        for work in owed { work() }
+        await drain()
+        #expect(glide.log.written == [last, last])
+    }
 }
