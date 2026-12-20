@@ -165,10 +165,12 @@ extension DesktopsGroup {
     }
 
     /// For a setup nobody holds: this Mac's default for the count
-    /// (#3648), else its first profile.
-    private func fallbackProfile(_ count: Int) -> String? {
+    /// (#3648), else its first profile. A default that does not know
+    /// the count is passed over, since no binding can name it there.
+    func fallbackProfile(_ count: Int) -> String? {
         let peers = model.profileSummaries.filter { $0.knows(count: count) }
-        return (peers.first { $0.isDefault } ?? peers.first)?.name
+        let fallback = peers.first { $0.defaultCounts.contains(count) }
+        return (fallback ?? peers.first)?.name
     }
 
     private func setupDetail(_ choice: ClaimableMonitorSet) -> String {
