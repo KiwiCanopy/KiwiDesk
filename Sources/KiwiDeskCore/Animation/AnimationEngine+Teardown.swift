@@ -17,7 +17,7 @@ extension AnimationEngine {
         for perWindow in animations.values {
             for (id, animation) in perWindow {
                 if snapToTargets {
-                    apply(id, animation.targetFrame, true)
+                    apply(id, animation.targetFrame, .whole)
                 }
                 onAnimationEnd(id)
             }
@@ -45,7 +45,7 @@ extension AnimationEngine {
             drivers[display] = nil
             var removedAny = false
             for (id, animation) in animations[display] ?? [:] {
-                apply(id, animation.targetFrame, true)
+                apply(id, animation.targetFrame, .whole)
                 ticks.forget(id)
                 onAnimationEnd(id)
                 removedAny = true

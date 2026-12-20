@@ -70,9 +70,15 @@ public final class TilingEngine {
 
     /// The core-wide work meter (#1508), homed on the engine
     /// beside the applier it feeds; KiwiCore counts events, bars
-    /// and rings into it too. A test hands it a fresh instance.
+    /// and rings into it too. A test hands it a fresh instance; a
+    /// live writer follows it, a test's stub writer stays.
     var meter = WorkMeter.shared {
-        didSet { applier.meter = meter }
+        didSet {
+            applier.meter = meter
+            if applier.writer.meter != nil {
+                applier.writer = .live(meter: meter)
+            }
+        }
     }
 
     /// A window in an active drag gesture, exempt from ALL frame
@@ -324,10 +330,7 @@ public final class TilingEngine {
         applier.elementProvider = { [weak self] id in
             self?.elementProvider(id)
         }
-        animation.apply = { [weak self, applier] id, frame, setSize in
-            applier.apply(id, frame, setSize: setSize)
-            self?.onFrameApplied(id, frame)
-        }
+        wireFrameDoor()
         applier.resendStandsDown = { [weak self] id in
             self?.dragExemptWindow == id
         }
