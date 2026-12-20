@@ -60,6 +60,9 @@ struct TourWallpaperTests {
         #expect(desk.glass.carriesOwnDrawing(in: core.tiler.settings))
         let pill = desk.bundled("Pill")
         #expect(!pill.carriesOwnDrawing(in: core.tiler.settings))
+        // Glass worn with Pill's drawing has none of its own.
+        before.lookWallpaper = .drawn(look: "Pill", [1: "x.png"])
+        #expect(!desk.glass.carriesOwnDrawing(in: before))
     }
 
     @Test("a paint never sets a wallpaper")
