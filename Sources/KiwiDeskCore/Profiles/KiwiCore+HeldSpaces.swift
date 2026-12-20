@@ -258,7 +258,6 @@ extension KiwiCore {
                 continue
             }
             tiler.settings.removeSpace(id)
-            spacePins[id] = nil
             // Still held, so its sizes' owner is its origin (#2921).
             forwardWindows(of: id, to: other)
             endHold(of: id)

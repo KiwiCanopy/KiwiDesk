@@ -70,6 +70,9 @@ family's shared rules and its index.
   Desktop, absence included, as does its Monocle hold where it has
   one, while visits and remembered focus merge
   (`SpaceStoreDoorParityTests`, `HeldSpaceHomecomingTests`).
+  A dropped Space's screen pin ends in `forwardWindows(of:to:)`
+  alone (#4138): no caller clears it by hand, or an apply keeps a
+  pruned temporary Space's pin (`DroppedSpacePinTests`).
   A new Space-keyed stored
   property on `StateCoordinator`, `TilingEngine`, `KiwiCore` or
   `DesktopMemory` joins `SpaceStoreDoorParityTests`' register and

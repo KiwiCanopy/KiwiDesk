@@ -53,9 +53,6 @@ extension SpaceStoreDoorParityTests {
         "core.drawnSpaceModes": pass,
         "core.fallbackSpace": config,
         "core.initDeclaredSpaces": config,
-        "core.spacePins":
-            "an apply rewrites it and a drop's caller clears it; a "
-            + "pruned temporary Space's pin stays behind: #4138",
         "state.appRules": config,
         "state.owedShortcutDrops": owed,
         "state.placeholderSpace":
@@ -71,6 +68,7 @@ extension SpaceStoreDoorParityTests {
     /// Door → store → why it may still name the old Space after it.
     static let left: [Door: [String: String]] = [
         .renumber: always.merging([
+            "core.spacePins": config,
             "core.healedSpaces":
                 "the apply that claims the number retires its seed "
                 + "(`retireHealedSpaces`, #1175)",
@@ -88,6 +86,7 @@ extension SpaceStoreDoorParityTests {
 
     /// Store → why a Space going home leaves it behind.
     static let stays: [String: String] = [
+        "core.spacePins": "the returning arrangement pins its own",
         "core.healedSpaces":
             "a heal seed's entry, which its Space's drop ends (#3807)",
         "state.heldSpaces": "the hold ends here",
