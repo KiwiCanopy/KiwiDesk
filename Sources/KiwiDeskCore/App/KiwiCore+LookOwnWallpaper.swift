@@ -14,14 +14,19 @@ extension KiwiCore {
             && wears(look, in: tiler.settings)
     }
 
-    /// Whether `look` is worn with its own drawing and every screen
-    /// showing a Desktop shows a picture of it (#4125). One sent a
-    /// moment ago counts, since macOS reports it late (#3478); one that
-    /// can't be read does not. A URL per screen and the saved looks, so
-    /// ask once per opening, never in a view.
+    /// Whether `look` is worn with its own drawing and the screens
+    /// show it (#4125). Reads files: see `showsLiveWallpaper`.
     public func showsOwnWallpaper(_ look: ShelfLook) -> Bool {
-        guard wearsOwnWallpaper(look),
-            let names = tiler.settings.lookWallpaper.map(asWorn)?.names
+        wearsOwnWallpaper(look) && showsLiveWallpaper()
+    }
+
+    /// Whether every screen showing a Desktop shows a picture of the
+    /// live wallpaper (#4125). One sent a moment ago counts, since
+    /// macOS reports it late (#3478); one that can't be read does not.
+    /// A URL per screen and the saved looks, so ask on an event, never
+    /// in a view's body.
+    public func showsLiveWallpaper() -> Bool {
+        guard let names = tiler.settings.lookWallpaper.map(asWorn)?.names
         else { return false }
         let landing = landingWallpapers()
         let displays = state.workspaces.allDisplays.map(\.id)

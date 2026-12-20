@@ -40,6 +40,7 @@ struct OnboardingLooksStep: View {
         } action: {
             actions
         }
+        .onAppear { model.refreshLooks() }
         .onReceive(
             NotificationCenter.default.publisher(
                 for: NSWindow.didBecomeKeyNotification

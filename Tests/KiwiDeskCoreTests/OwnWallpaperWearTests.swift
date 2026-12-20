@@ -88,6 +88,18 @@ struct OwnWallpaperWearTests {
         #expect(!desk.core.showsOwnWallpaper(pill))
     }
 
+    /// The tour's half: a palette over the look leaves its picture on.
+    @Test("a look in other colors still shows its wallpaper (#4125)")
+    func otherColorsStillShow() async throws {
+        let (desk, pill) = try await landed()
+        desk.core.lookWallpaperSeams.armed = false
+        desk.core.tiler.settings.borderStyle.focusedColor = "#123456"
+        #expect(!desk.core.showsOwnWallpaper(pill))
+        #expect(desk.core.showsLiveWallpaper())
+        desk.shown[DisplayID(2)] = URL(fileURLWithPath: "/Pictures/mine.heic")
+        #expect(!desk.core.showsLiveWallpaper())
+    }
+
     /// Any picture of the drawing is the look's wallpaper, whichever
     /// screen it was drawn for: a resized or undrawn one takes it too.
     @Test("a screen showing the drawing's other picture still counts")

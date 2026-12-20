@@ -12561,8 +12561,10 @@ owner, 2026-12-20). A click on a look or a palette still never sets
 one. The button sets the picture alone, so a chosen palette stays and
 no look is saved. KiwiDesk keeps no copy of the wallpaper it replaces,
 and the line beside the button says so before the press. It says so
-again for each newly picked look and in a replayed tour, since a
-wallpaper stored with the look may have been changed by hand.
+again for each newly picked look, in a replayed tour, and after the
+wallpaper was changed by hand while the tour was open: the looks
+step reads the screens again when it appears and when a window becomes
+key (#4125).
 
 What Revert does depends on the look as it stood before the first
 press or paint. Usually it had no wallpaper: Revert clears the stored

@@ -165,8 +165,9 @@ final class OnboardingModel {
 
     // MARK: - Looks step (#1720)
 
-    /// Bumped by every paint and revert, and when a window becomes
-    /// key, so the step re-reads the live settings and the draft.
+    /// Bumped by every paint and revert, when the step appears and when
+    /// a window becomes key, so the step re-reads the live settings and
+    /// the draft.
     private(set) var looksRevision = 0
     /// The settings before this presentation's first paint; nil
     /// until one lands, so a step left untouched writes nothing.
@@ -252,10 +253,11 @@ final class OnboardingModel {
         else { return }
         wallpaper.drop()
         if onRestoreShelf(baseline) { resetLooks() }
-        looksRevision += 1
+        refreshLooks()
     }
 
     func refreshLooks() {
+        wallpaper.reread()
         looksRevision += 1
     }
 
