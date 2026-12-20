@@ -144,11 +144,7 @@ struct GeneralGateTests {
                 !level.opensAtLogin,
                 reduceMotion: true
             )
-            let clock = ContinuousClock()
-            let deadline = clock.now + .seconds(30)
-            while model.autoStartBusy, clock.now < deadline {
-                try await Task.sleep(for: .milliseconds(10))
-            }
+            await pollUntil { !model.autoStartBusy }
             let refused =
                 model.autoStartApplied == nil
                 && model.autoStart.level == level

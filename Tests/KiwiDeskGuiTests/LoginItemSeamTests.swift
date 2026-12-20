@@ -22,10 +22,6 @@ struct LoginItemSeamTests {
         root.appendingPathComponent("Sources/KiwiDesk"),
     ]
 
-    /// Generous: the poll exits the moment the seam answers, so
-    /// only a genuine hang waits this long (#344).
-    private static let hangGuard: Duration = .seconds(30)
-
     /// Where each live touch may be spelled, and how often — the
     /// one copy of who may. `SettingsModel` holds the seams'
     /// defaults; Core's `LoginItemManager` is the one OS caller;
@@ -52,17 +48,6 @@ struct LoginItemSeamTests {
     )
 
     @MainActor
-    private static func settle(
-        _ busy: () -> Bool
-    ) async throws {
-        let clock = ContinuousClock()
-        let deadline = clock.now + hangGuard
-        while busy(), clock.now < deadline {
-            try await Task.sleep(for: .milliseconds(10))
-        }
-    }
-
-    @MainActor
     @Test("the setter writes through the injected seam")
     func setterTakesTheSeam() async throws {
         let model = makeTestModel()
@@ -79,7 +64,7 @@ struct LoginItemSeamTests {
         model.autoStartLoaded = true
         model.setLoginItem(true, reduceMotion: true)
         #expect(model.autoStartBusy)
-        try await Self.settle { model.autoStartBusy }
+        await pollUntil { !model.autoStartBusy }
         #expect(written == [true])
         #expect(model.autoStart.level == .atLogin)
     }
@@ -98,7 +83,7 @@ struct LoginItemSeamTests {
             )
         }
         model.refreshAutoStart()
-        try await Self.settle { !model.autoStartLoaded }
+        await pollUntil { model.autoStartLoaded }
         #expect(reads == 1)
         #expect(model.autoStart.level == .atLoginWithAutoRestart)
     }

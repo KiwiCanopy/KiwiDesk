@@ -18,10 +18,6 @@ import Testing
 @Suite("Shortcuts key column (#3491)", .serialized)
 @MainActor
 struct ShortcutKeyColumnTests {
-    /// The one hang guard: a wait exits the moment its wells have
-    /// settled, so only a genuine hang reaches it.
-    private static let hangGuard: TimeInterval = 30
-
     /// Polls that must read the same wells before they count as
     /// laid out: a page still building its parts or settling its
     /// layout reads a moving set.
@@ -54,15 +50,14 @@ struct ShortcutKeyColumnTests {
         window.contentView = host
         var ends: [CGFloat] = []
         var steady = 0
-        let deadline = Date().addingTimeInterval(Self.hangGuard)
         // Awaited, never a run-loop spin: the page builds its parts
         // in tasks on the main actor this test would otherwise hold.
-        repeat {
-            try? await Task.sleep(nanoseconds: 50_000_000)
+        await pollUntil(every: .milliseconds(50)) {
             let now = wells(in: host).map(\.maxX).sorted()
             steady = now == ends && now.count >= least ? steady + 1 : 0
             ends = now
-        } while steady < Self.steadyPolls && Date() < deadline
+            return steady >= Self.steadyPolls
+        }
         return ends
     }
 

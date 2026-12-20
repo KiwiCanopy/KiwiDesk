@@ -17,9 +17,6 @@ import Testing
 @Suite("Layout Defaults keeps one width (#3503)", .serialized)
 @MainActor
 struct LayoutStripGutterTests {
-    /// The one hang guard: a wait exits the moment the strip has
-    /// settled, so only a genuine hang reaches it.
-    private static let hangGuard: TimeInterval = 30
     private static let steadyPolls = 6
     /// Past the six tiles' fit line on a page that fits, short of
     /// it on one a legacy scroller narrows: measured 2026-11-19,
@@ -53,13 +50,12 @@ struct LayoutStripGutterTests {
         window.contentView = host
         var last: CGFloat?
         var steady = 0
-        let deadline = Date().addingTimeInterval(Self.hangGuard)
-        repeat {
-            try? await Task.sleep(nanoseconds: 50_000_000)
+        await pollUntil(every: .milliseconds(50)) {
             let now = strip(in: host)?.contentView.bounds.width
             steady = now != nil && now == last ? steady + 1 : 0
             last = now
-        } while steady < Self.steadyPolls && Date() < deadline
+            return steady >= Self.steadyPolls
+        }
         return last
     }
 
