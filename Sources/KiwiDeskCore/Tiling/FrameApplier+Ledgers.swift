@@ -103,6 +103,9 @@ final class PendingFrames: @unchecked Sendable {
         var band: EdgeBand? = nil
         /// A floating resize's write (#2981).
         var lead: SizeLedWrite.Lead? = nil
+        /// The origin is the one written last, so the size alone
+        /// is written; never past a merge with a write that moves.
+        var sizeOnly = false
     }
 
     private let lock = NSLock()
@@ -125,6 +128,7 @@ final class PendingFrames: @unchecked Sendable {
                 frame: entry.frame
             )
             merged.setSize = entry.setSize || existing.setSize
+            merged.sizeOnly = entry.sizeOnly && existing.sizeOnly
             entries[id] = merged
             return true
         }

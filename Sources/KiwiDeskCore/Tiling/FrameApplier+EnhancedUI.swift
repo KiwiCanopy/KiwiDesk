@@ -2,46 +2,6 @@ import ApplicationServices
 import CoreGraphics
 import Foundation
 
-/// The AX writes the frame queues perform. Live by default; a
-/// test swaps it to count the calls a pass costs (#1508).
-struct FrameWriter: Sendable {
-    var setFrame: @Sendable (CGRect, AXUIElement) -> Void
-    var setPosition: @Sendable (CGPoint, AXUIElement) -> Void
-    var writeEUI: @Sendable (pid_t, Bool) -> Void
-    /// The window's current frame, read for every sized write
-    /// ending near an edge with a band (#2894, #2966): one AX
-    /// message on the app's queue beside the write's three, per
-    /// animation frame of such a window and per such window a
-    /// Space switch shows. One read measured 0.4–2.7 ms median,
-    /// 109 ms worst (macOS 27, 2026-11-01); nil leaves the write
-    /// as is.
-    var frame: @Sendable (AXUIElement) -> CGRect? = { _ in nil }
-    /// The size alone, for a floating resize's write (#2981).
-    var setSize: @Sendable (CGSize, AXUIElement) -> Void = { _, _ in }
-    /// Whether the window's size can be written at all. False on a
-    /// fixed-size window (Calculator, Digital Color Meter), true on
-    /// one that only keeps an axis or a ratio.
-    var sizeSettable: @Sendable (AXUIElement) -> Bool = { _ in true }
-    /// The window an element names: synchronous IPC into its app, so
-    /// it belongs on the app's queue.
-    var windowID: @Sendable (AXUIElement) -> WindowID? = { _ in nil }
-
-    static let live = FrameWriter(
-        setFrame: { WindowControl.setFrame($0, of: $1) },
-        setPosition: { WindowControl.setPosition($0, of: $1) },
-        writeEUI: {
-            AXHelper.setEnhancedUserInterface(pid: $0, enabled: $1)
-        },
-        frame: { element in
-            let frame = AXHelper.frame(of: element)
-            return frame.size == .zero ? nil : frame
-        },
-        setSize: { WindowControl.setSize($0, of: $1) },
-        sizeSettable: { AXHelper.isSizeSettable($0) },
-        windowID: { AXHelper.windowID(of: $0) }
-    )
-}
-
 /// Who holds an app's `AXEnhancedUserInterface` off (#881,
 /// #1508): an animation of one of its windows, or a run of
 /// instant sets queued back to back. The flag drops when the

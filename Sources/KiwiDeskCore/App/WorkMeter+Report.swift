@@ -4,7 +4,12 @@ extension WorkMeter {
     /// The `get_work_counters` reply: raw counts plus the
     /// derived rates #1508 asks for — durations in ms, per-call
     /// means in µs. `retile_ms` includes `bar_ms` and `border_ms`.
-    /// The AX fields and `bulk_reconciles` are null unless
+    /// `frame_ax_writes_per_job` divides every frame-queue write by
+    /// the queued spring and instant jobs alone, so a held
+    /// landing's or an away write's calls raise it. The `frame_*`
+    /// fields count into the meter the engine hands its writer
+    /// (#4060). The AX fields and
+    /// `bulk_reconciles` are null unless
     /// `countsAX`, which defaults to whether this is `.shared`: the
     /// static sites count only there, so an injected meter's
     /// columns for them cannot move.
@@ -65,6 +70,17 @@ extension WorkMeter {
             "queued_jobs": count(c.queuedJobs),
             "queue_wait_us_mean": perUs(c.queueWaitNanos, c.queuedJobs),
             "queue_wait_ms_max": ms(c.queueWaitMaxNanos),
+            "frame_ax_writes": count(c.frameWrites),
+            "frame_ax_write_us_mean": perUs(
+                c.frameWriteNanos,
+                c.frameWrites
+            ),
+            "frame_ax_write_ms_max": ms(c.frameWriteMaxNanos),
+            "frame_ax_write_ms_total": ms(c.frameWriteNanos),
+            "frame_ax_reads": count(c.frameReads),
+            "frame_ax_read_ms_total": ms(c.frameReadNanos),
+            "frame_enhanced_ui_writes": count(c.frameEnhancedUIWrites),
+            "frame_ax_writes_per_job": per(c.frameWrites, c.queuedJobs),
         ]
         let axFields: [String: JSONValue] = [
             "ax_main_calls": count(c.axMainCalls),

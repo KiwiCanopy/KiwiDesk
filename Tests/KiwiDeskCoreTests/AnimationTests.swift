@@ -114,7 +114,7 @@ struct AnimationEngineTests {
         engine.reduceMotion = { true }
         var applies: [(frame: CGRect, setSize: Bool)] = []
         engine.apply = { _, frame, setSize in
-            applies.append((frame, setSize))
+            applies.append((frame, setSize.setsSize))
         }
         let to = CGRect(x: 5, y: 5, width: 300, height: 200)
         engine.animate(
@@ -144,7 +144,7 @@ struct AnimationEngineTests {
         let engine = AnimationEngine()
         var applies: [(frame: CGRect, setSize: Bool)] = []
         engine.apply = { _, frame, setSize in
-            applies.append((frame, setSize))
+            applies.append((frame, setSize.setsSize))
         }
         engine.animate(
             window: WindowID(1),
@@ -191,7 +191,7 @@ struct AnimationEngineSizingTests {
         engine.sizeRateHz = rateHz
         var applies: [(frame: CGRect, setSize: Bool)] = []
         engine.apply = { _, frame, setSize in
-            applies.append((frame, setSize))
+            applies.append((frame, setSize.setsSize))
         }
         engine.animate(
             window: WindowID(1),
@@ -297,7 +297,7 @@ struct AnimationEngineSizingTests {
         let engine = AnimationEngine()
         var applies: [(frame: CGRect, setSize: Bool)] = []
         engine.apply = { _, frame, setSize in
-            applies.append((frame, setSize))
+            applies.append((frame, setSize.setsSize))
         }
         let from = CGRect(x: 0, y: 0, width: 400, height: 300)
         let mid = CGRect(x: 0, y: 0, width: 1000, height: 900)

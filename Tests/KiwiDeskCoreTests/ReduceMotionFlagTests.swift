@@ -75,7 +75,7 @@ struct ReduceMotionFlagTests {
         let engine = AnimationEngine()
         engine.reduceMotion = { ReduceMotion.isOn }
         var landed: [(WindowID, CGRect, Bool)] = []
-        engine.apply = { landed.append(($0, $1, $2)) }
+        engine.apply = { landed.append(($0, $1, $2.setsSize)) }
         let target = CGRect(x: 100, y: 100, width: 400, height: 300)
         withOff {
             engine.animate(
