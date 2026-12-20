@@ -37,10 +37,13 @@ struct PollUntilTests {
     @Test("a condition that holds is not slept on")
     func holdsAtOnce() async {
         var asks = 0
-        let held = await pollUntil {
-            asks += 1
-            return true
-        }
+        let held = await pollUntil(
+            sleep: { _ in Issue.record("slept on a held condition") },
+            {
+                asks += 1
+                return true
+            }
+        )
         #expect(held && asks == 1)
     }
 }
