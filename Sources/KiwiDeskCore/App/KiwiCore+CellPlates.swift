@@ -111,7 +111,7 @@ extension KiwiCore {
         }
         plateOverlay.sync(
             Array(specs.values),
-            slide: animated ? flight : 0
+            slide: animated ? tiler.animation.windowSpring : nil
         )
     }
 
@@ -127,5 +127,13 @@ extension KiwiCore {
             pid: window.pid,
             fill: tiler.settings.kiwishelf.fillColor
         )
+    }
+
+    /// The window overlays' share of a screen change: the rings, and
+    /// the plates' slides, whose clocks a screen back would reuse
+    /// stale (#4069).
+    func overlaysFollowDisplays() {
+        borders.displaysChanged()
+        plateOverlay.displaysChanged()
     }
 }
