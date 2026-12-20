@@ -132,6 +132,8 @@ struct OnboardingPaletteRow: View {
             PaletteTile(
                 name: palette.name,
                 isApplied: isApplied,
+                // No palette here has a caption to hold room for.
+                captionLines: 0,
                 rises: false
             ) {
                 PaletteSceneThumbnail(

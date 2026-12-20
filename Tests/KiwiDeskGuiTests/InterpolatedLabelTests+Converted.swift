@@ -315,11 +315,12 @@ extension InterpolatedLabelTests {
         "onboarding.grant.override.step.open": 1,  // the pane (#3929)
         // The looks step's draft caption names the save pill's two
         // buttons; its hint Settings and the Looks pane (#1720).
-        // The shared look's breadcrumb (#1752): the Looks page's
-        // title (the card's reaches it through the catalog, which
-        // the scan does not count as a label).
+        // The shared look's breadcrumb (#1752): the Looks page's title,
+        // the card's being read from the catalog, so uncounted.
         "looks.shared.xref_link": 1,
         "onboarding.looks.draft_pending": 2,
+        "onboarding.looks.wallpaper.warning": 2,  // Revert (#4115)
+        "onboarding.looks.wallpaper.warning_own": 1,
         "onboarding.bars.draft_pending": 2,
         "onboarding.bars.hint": 2,
         "onboarding.switcher.hint": 2,
@@ -329,9 +330,8 @@ extension InterpolatedLabelTests {
         "app_rules.space_list.help.titles": 1,
         // Automatic floating's `?` points at Tile instead (#2486).
         "app_rules.auto_float.help": 1,
-        // The front-app indicator row (#1856): its `?` names the
-        // focused-window row Automatic follows, and its hover
-        // reason the switch that draws the segment, both by key.
+        // The front-app indicator row (#1856): its `?` names the row
+        // Automatic follows, its hover reason the segment's switch.
         "space_bar.color.focused_highlight.help": 1,
         "colors.front_app_off.help": 2,
         "shortcuts.layer_reach.locked_help": 1,  // Delete layer (#2022)

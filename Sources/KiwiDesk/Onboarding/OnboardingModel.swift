@@ -84,7 +84,8 @@ final class OnboardingModel {
     func beginPresentation(at step: Step) {
         self.step = step
         spacesPlayed = false
-        looksBaseline = nil
+        resetLooks()
+        wallpaper.reset()
         bars.reset()
         start.reset()
         switcher.reset()
@@ -126,6 +127,7 @@ final class OnboardingModel {
 
     /// The tour window closed: nothing it held stays held.
     func endPresentation() {
+        wallpaper.drop()
         holdBarsRevealed(false)
     }
 
@@ -158,6 +160,8 @@ final class OnboardingModel {
     let switcher = OnboardingSwitcherModel()
     /// The Spaces step's "Start with" choice (#3294).
     let start = OnboardingStartModel()
+    /// The looks step's wallpaper button (#4115).
+    let wallpaper = OnboardingWallpaperModel()
 
     // MARK: - Looks step (#1720)
 
@@ -167,6 +171,9 @@ final class OnboardingModel {
     /// The settings before this presentation's first paint; nil
     /// until one lands, so a step left untouched writes nothing.
     private(set) var looksBaseline: KiwiCore.TourBaseline?
+    /// Whether a paint followed the baseline; the wallpaper button
+    /// takes one too.
+    private var looksPainted = false
     /// The bundled looks, then every palette a look may name.
     var shelfLooks: () -> [ShelfLook] = { [] }
     var shelfPalettes: () -> [ColorPalette] = { [] }
@@ -192,9 +199,40 @@ final class OnboardingModel {
         false
     }
 
-    var hasLookChanges: Bool {
+    /// Sets a drawn look's picture live and into the live profile,
+    /// answering whether the screens took it
+    /// (`KiwiCore.setTourWallpaper`).
+    var onSetWallpaper:
+        (ShelfLook, @escaping @MainActor (Bool) -> Void) -> Void = {
+            $1(false)
+        }
+    /// `KiwiCore.revertReturnsWallpaper` and `hasReplacedWallpaper`.
+    var revertReturnsWallpaper: (KiwiCore.TourBaseline?) -> Bool = { _ in
+        false
+    }
+    var wallpaperReplaced: (KiwiCore.TourBaseline) -> Bool = { _ in false }
+
+    /// The baseline while it describes the live profile.
+    var liveBaseline: KiwiCore.TourBaseline? {
         _ = looksRevision
-        return looksBaseline.map(baselineIsLive) ?? false
+        return looksBaseline.flatMap { baselineIsLive($0) ? $0 : nil }
+    }
+
+    /// A wallpaper set alone has something to undo only where the
+    /// baseline's own comes back (#4115).
+    var hasLookChanges: Bool {
+        liveBaseline.map { looksPainted || wallpaperReplaced($0) } ?? false
+    }
+
+    /// Keeps `baseline` unless an earlier one is still live.
+    func holdBaseline(_ baseline: @autoclosure () -> KiwiCore.TourBaseline?) {
+        guard liveBaseline == nil else { return }
+        resetLooks(to: baseline())
+    }
+
+    private func resetLooks(to baseline: KiwiCore.TourBaseline? = nil) {
+        looksBaseline = baseline
+        looksPainted = false
     }
 
     /// Applies `look` — its shape and its own colours (#1752).
@@ -212,7 +250,8 @@ final class OnboardingModel {
     func revertLooks() {
         guard let baseline = looksBaseline, !settingsDraftPending()
         else { return }
-        if onRestoreShelf(baseline) { looksBaseline = nil }
+        wallpaper.drop()
+        if onRestoreShelf(baseline) { resetLooks() }
         looksRevision += 1
     }
 
@@ -221,15 +260,17 @@ final class OnboardingModel {
     }
 
     /// A pick that would change nothing writes nothing, so
-    /// Revert stays greyed until something changed.
+    /// Revert stays greyed until something changed. The worn look
+    /// picked again keeps its wallpaper (#4115).
     private func paint(_ look: ShelfLook?, _ palette: ColorPalette?) {
         guard !settingsDraftPending() else { return }
         let live = tilingSettings()
-        let painted = KiwiCore.painted(live, look: look, palette: palette)
+        var painted = KiwiCore.painted(live, look: look, palette: palette)
+        painted.lookWallpaper = live.lookWallpaper
         guard painted != live else { return }
-        if looksBaseline.map(baselineIsLive) != true {
-            looksBaseline = captureShelfBaseline()
-        }
+        holdBaseline(captureShelfBaseline())
+        looksPainted = true
+        if let look { wallpaper.drop(unlessDrawing: look.name) }
         onPaintShelf(look, palette)
         looksRevision += 1
     }
@@ -281,42 +322,6 @@ final class OnboardingModel {
         }
         guard index + 1 < plannedSteps.count else { return }
         step = plannedSteps[index + 1]
-    }
-
-    func continueAfterAccessibility() {
-        advance()
-    }
-
-    /// The tour stays on the grant page, which narrates the
-    /// arrangement it starts; Continue then moves on.
-    func startTiling() {
-        guard isTrusted, !hasStartedTiling else { return }
-        onStartTiling()
-    }
-
-    /// The looks step is always next (#1720).
-    func continueAfterSpaces() {
-        advance()
-    }
-
-    func continueAfterLooks() {
-        advance()
-    }
-
-    func continueAfterBars() {
-        advance()
-    }
-
-    func continueAfterSwitcher() {
-        advance()
-    }
-
-    func continueAfterKeys() {
-        advance()
-    }
-
-    func continueAfterGestures() {
-        advance()
     }
 
     /// Commits `openAtLogin` and runs the given exit action (#342).
