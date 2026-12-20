@@ -35,7 +35,9 @@ struct WorkflowSupplyChainTests {
                     : body
                 guard key.hasPrefix("uses:") else {
                     // YAML has other spellings, which would go unread.
-                    let other = #/\buses["']?\s*:/#
+                    // `\x22` is the quote: a bare one here reads as an
+                    // open string to `SourceScan`'s blanker.
+                    let other = #/\buses[\x22']?\s*:/#
                     #expect(
                         key.hasPrefix("#")
                             || key.firstMatch(of: other) == nil,
