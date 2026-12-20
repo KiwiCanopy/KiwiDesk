@@ -127,6 +127,16 @@ bite large test PRs:
     initializer restates Sparkle's keying by hand, so a bump that
     keyed `kiwidesk:notes` another way would empty every shipped
     window while that suite stayed green.
+  - *the scratch release desk* in `ReleaseCutDesk.swift` — a
+    throwaway repository the real release scripts run in, with a
+    fake `gh` (#4101: `CiPassedTests`, `ReleaseCutTests`,
+    `CiTreeTestedTests`, `CiTreeTestedWorkflowTests`). State is per
+    instance. Admitted at the **second** consumer on the
+    divergence ground: its `gh` refuses any endpoint it does not
+    know, and a laxer copy would keep one suite green while
+    `ci-passed` asked GitHub the wrong question. Its `git` requires
+    a clean exit, a setup check rather than an assertion about the
+    subject.
   - *the workflow-source reader* in `WorkflowSource.swift` — a
     workflow's YAML with comments stripped and `\`-continuations
     joined. The STRIPPING is the load-bearing part: a suite
@@ -273,6 +283,12 @@ bite large test PRs:
     reaching the branch it named. Stateless: pure builders, no
     assertions, no setup or teardown.
 
+  - *the app quit* in `AppExitFixture.swift` — `KiwiCore.quitApp`,
+    which registers an app's windows and quits it through
+    `EventLoop.appTerminated`. Admitted on the OMISSION ground: a
+    suite folding `.appTerminated` alone over live windows passes on
+    an order production never sends (#4002). Stateless, no
+    assertions.
   - *the hold-glide production fixture* in
     `HoldGlideFixture.swift` — a live `KiwiCore` with a real Lua
     binding body and a real release-reporting registrar, wired so
@@ -702,6 +718,13 @@ exits the instant the condition holds, so a passing run is never
 slowed — the deadline only bounds a genuine hang. Prove the
 *behavior* by the gap (a short watchdog against a much longer
 sleep), never by a tight wait. New async tests here follow suit.
+
+**In the GUI target, a test that sleeps between its looks takes
+`pollUntil` instead of a guard of its own, and expects its answer.**
+Its guard counts the poll's own sleeps (`PollUntilTests`): one read
+off the clock runs out while other suites hold the main actor, and
+reds a wait that had barely begun (#4123). A run-loop spin holds the
+main actor itself, so its guard may read the clock.
 
 **Where the thing waited on IS an awaitable handle, await it
 rather than polling for its effect.** A wall-clock deadline

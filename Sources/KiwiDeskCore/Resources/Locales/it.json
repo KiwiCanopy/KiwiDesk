@@ -2423,6 +2423,7 @@
   "profiles.save_blocked_idle": "KiwiDesk non ha ancora avviato l'affiancamento, quindi non viene rilevato alcuno schermo. Avvia prima l'affiancamento: un profilo salvato adesso non registrerebbe alcuno schermo e non verrebbe mai applicato.",
   "profiles.save_blocked_paused": "La gestione delle finestre è in pausa perché KiwiDesk ha bisogno della tua autorizzazione, quindi non viene rilevato alcuno schermo. Concedila prima: un profilo salvato adesso non registrerebbe alcuno schermo e non verrebbe mai applicato.",
   "profiles.save_failed": "Salvataggio non riuscito: %1$@",
+  "profiles.save_failed.setup_kept": "«%1$@» è stato salvato, ma non è stato possibile togliere questa configurazione di schermi da «%2$@», quindi con essa può caricarsi l'uno o l'altro profilo. KiwiDesk riproverà al prossimo salvataggio. %3$@",
   "profiles.saved.caption": "Un profilo si carica sulle configurazioni di schermi che gli appartengono, a meno che una Scrivania non sia associata a un altro.",
   "profiles.saved.empty_own": "Non hai ancora salvato un profilo tuo, quindi è attivo il profilo Iniziale, che si adatta quando cambiano i tuoi schermi. %1$@ lo rende un profilo tuo.",
   "profiles.saved.title": "Profili salvati",

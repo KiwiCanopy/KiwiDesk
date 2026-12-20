@@ -52,6 +52,22 @@ struct DelayedCloseReturnTests {
         fx.expectReturned(core, log)
     }
 
+    /// A quitting fallback hands the focus on at its own close, which
+    /// only the Space in front does (#4002).
+    @Test("A delayed close returns though its Space's fallback quits too")
+    func quittingFallbackStillReturns() {
+        let (core, log) = fx.makeCore()
+        defer { fx.tearDown() }
+        core.state.windows.upsert(
+            ManagedWindow(id: fx.fallback, pid: fx.app, appName: "App")
+        )
+        fx.refuse(core)
+        fx.keySuccessor(core)
+        core.eventLoop.exitInFlight = fx.app
+        fx.confirmClose(core)
+        fx.expectReturned(core, log)
+    }
+
     @Test("Scrolling: the owed switch retiles once, the raise none")
     func scrollingRetilesOnce() {
         let (core, log) = fx.makeCore()

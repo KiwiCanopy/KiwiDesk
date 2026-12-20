@@ -51,7 +51,7 @@ struct HiddenThenQuitTests {
     @Test("the hidden app's exit ends its window's departure")
     func quitEndsTheHiddenDeparture() {
         let core = hiddenInSeven()
-        core.handle(.appTerminated(pid: quitter))
+        core.quitApp(quitter)
         #expect(core.state.rememberedSpaces[WindowID(20)] == nil)
         #expect(core.state.departedSlots[WindowID(20)] == nil)
         #expect(core.state.hiddenDepartures.isEmpty)
@@ -61,7 +61,7 @@ struct HiddenThenQuitTests {
     @Test("another app's exit keeps the hidden window's departure")
     func otherExitKeepsTheDeparture() {
         let core = hiddenInSeven()
-        core.handle(.appTerminated(pid: other))
+        core.quitApp(other)
         #expect(core.state.rememberedSpaces[WindowID(20)] == .departed(seven))
         #expect(core.state.hiddenDepartures[WindowID(20)] == quitter)
         #expect(!core.spaceHoldsNothing(seven))
@@ -88,7 +88,7 @@ struct HiddenThenQuitTests {
         core.handle(.windowHidden(WindowID(13)))
         #expect(core.isTemporary(scratch))
         #expect(core.state.workspaces[scratch] != nil, "hidden: kept")
-        core.handle(.appTerminated(pid: 1))
+        core.quitApp(1)
         #expect(core.state.workspaces[scratch] == nil)
     }
 
@@ -104,7 +104,7 @@ struct HiddenThenQuitTests {
         core.handle(.windowHidden(WindowID(1)))
         // A hide comes back under the same id and keeps its split.
         #expect(splits()?.ratio(of: WindowID(1), sideBySide: true) != nil)
-        core.handle(.appTerminated(pid: quitter))
+        core.quitApp(quitter)
         #expect(splits()?.ratio(of: WindowID(1), sideBySide: true) == nil)
     }
 }

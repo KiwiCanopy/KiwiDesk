@@ -112,15 +112,15 @@ struct CrossSessionSeamTests {
     }
 
     /// Each removal arm reaches the rollback's ledger: the gone
-    /// handler (destroys), the hide arm and an app's exit.
+    /// handler (destroys, an app's exit among them since #4002) and
+    /// the hide arm.
     @Test("every window-removal arm reports its departure")
     func removalArmsReportDepartures() throws {
         let found = try counts(of: "crash.noteDeparture(")
         #expect(
             found == [
                 // The gone handler and the hide arm's handler.
-                "KiwiCore+GoneReason.swift": 2,
-                "KiwiCore+PreFold.swift": 1,
+                "KiwiCore+GoneReason.swift": 2
             ]
         )
         func source(_ path: String) throws -> String {
@@ -135,12 +135,6 @@ struct CrossSessionSeamTests {
             under: "App"
         )
         #expect(gone.contains("crash.noteDeparture("))
-        let exit = try SourceScan.functionBody(
-            of: "prepareAppExit",
-            in: "KiwiCore+PreFold.swift",
-            under: "App"
-        )
-        #expect(exit.contains("crash.noteDeparture(closed: true)"))
         let hide = try #require(events.range(of: "case .windowHidden"))
         let next = try #require(
             events.range(
@@ -158,7 +152,6 @@ struct CrossSessionSeamTests {
             under: "App"
         )
         #expect(hidden.contains("crash.noteDeparture(closed: false)"))
-        #expect(events.contains("prepareAppExit(pid)"))
         #expect(events.contains("goneReason = handleWindowGone("))
     }
 }

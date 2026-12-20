@@ -215,7 +215,7 @@ struct AwayLedgerTests {
         )
         core.desktopMemory.honoredFocus["1"] = [4: WindowID(7)]
         core.desktopMemory.returnFocus.record(WindowID(7))
-        core.eventLoop.onEvent(.appTerminated(pid: 100))
+        core.quitApp(100)
         #expect(core.state.awayWindows.isEmpty)
         #expect(core.desktopMemory.honoredFocus["1"]?[4] == nil)
         #expect(core.desktopMemory.returnFocus.owed() == nil)
@@ -232,7 +232,7 @@ struct AwayLedgerTests {
                 .windowDestroyed(WindowID(id), wasMinimized: false)
             )
         }
-        core.eventLoop.onEvent(.appTerminated(pid: 100))
+        core.quitApp(100)
         #expect(core.state.awayWindows[WindowID(7)] == nil)
         #expect(core.state.awayWindows[WindowID(9)] != nil)
         core.discardSavedArrangement()

@@ -48,9 +48,10 @@ env:
   XCODE: /Applications/Xcode_27.2.app
 
 jobs:
-  # The gate scripts/release.sh runs before it will tag, re-run
-  # against the tag itself. That script is the intended way to
-  # cut a release — but a tag can also be pushed by hand,
+  # The whole gate, run against the tag itself. On a release cut
+  # by scripts/release.sh these are the first full suite run the
+  # cut waits for on the stamped tree, since that script takes
+  # CI's word for the commit under the stamp (#4101). And a tag can also be pushed by hand,
   # skipping the gate entirely, and branch protection cannot see
   # tags. A bad merge to main is cheap to fix; a bad tag fans out
   # to Homebrew and the direct download and cannot be unshipped
@@ -74,8 +75,9 @@ jobs:
     outputs:
       sha: ${{ steps.audit.outputs.sha }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ github.event.inputs.tag || github.ref }}
           # Needed for the "tag is on main" assertion below,
           # which resolves origin/main.
@@ -179,8 +181,9 @@ jobs:
       # An empty sha falls back to the event's ref (the default
       # branch's tip on a dispatch); the release job's assertion
       # refuses that run before it ships.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ needs.gate.outputs.sha }}
 
       # Strict, from the one workflow-level pin — and unlike
@@ -222,8 +225,9 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ needs.gate.outputs.sha }}
 
       - name: Select Xcode
@@ -261,8 +265,9 @@ jobs:
       # does. The jobs above run with read only.
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # The exact commit the gate vetted — never the tag name,
           # which is re-resolved against the remote at THIS job's
           # start. By name, a tag deleted and re-pushed after
@@ -723,7 +728,7 @@ jobs:
       # the disk image's delivery IS the release asset — the one
       # place a person downloads it from. A second copy here
       # would be a second thing to keep in step with the draft.
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.archive.outputs.artifact }}
           path: ${{ steps.archive.outputs.path }}

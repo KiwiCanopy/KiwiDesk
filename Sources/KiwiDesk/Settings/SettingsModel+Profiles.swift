@@ -126,14 +126,19 @@ extension SettingsModel {
                 )
             }
         } catch {
-            profileWarning = L(
-                "profiles.save_failed",
-                "Saving failed: %1$@",
-                NewerFormatText.detail(error)
-            )
             core.onLog("profile save failed: \(error)")
             // Only a failed claim let the profile itself land.
-            guard error is ProfileClaimFailed else {
+            if let claim = error as? ProfileClaimFailed {
+                profileWarning = ProfileClaimText.saved(
+                    claim,
+                    in: core.profiles
+                )
+            } else {
+                profileWarning = L(
+                    "profiles.save_failed",
+                    "Saving failed: %1$@",
+                    NewerFormatText.detail(error)
+                )
                 // The draft is neither stored nor live, so it stays
                 // unsaved (#4072).
                 if let starter { lookReachEdits[starter] = starterLook }
@@ -280,8 +285,9 @@ struct ProfileSummary: Identifiable {
     var isStarterRow = false
     var id: String { name }
 
-    /// Whether it is this Mac's default for some count.
-    var isDefault: Bool { !defaultCounts.isEmpty }
+    /// Whether it is this Mac's default for some count; a reader of
+    /// one count asks `defaultCounts` (#4091).
+    var isDefaultForAnyCount: Bool { !defaultCounts.isEmpty }
 
     /// Whether it knows `count` screens: its counts are
     /// `Profile.screenCounts`, which names 0 for a profile that knows

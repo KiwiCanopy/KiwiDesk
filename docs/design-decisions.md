@@ -27650,7 +27650,8 @@ about 14 s before KiwiDesk hears the power-off notification
 (measured 2026-10-09), so a freeze on that notice kept an
 autosave that already held 2 of 10 windows. The freeze therefore
 writes back the autosave from before the burst of closes, read
-off the departures the gone handler classified and the app exits.
+off the departures the gone handler classified, a quit app's
+among them.
 An earlier trigger on loginwindow's own window was ruled out as
 fragile. A hide, a minimize or a Desktop departure inside the
 burst's window stands the rollback down: such a burst is the

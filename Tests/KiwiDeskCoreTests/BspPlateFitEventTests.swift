@@ -241,7 +241,7 @@ struct BspPlateFitEventTests {
         let other = ManagedWindow(id: w3, pid: 2, appName: "B")
         core.state.apply(.windowCreated(other))
         #expect(plated(core) == [w2])
-        core.handle(.appTerminated(pid: 2))
+        core.quitApp(2)
         #expect(plated(core).isEmpty)
     }
 

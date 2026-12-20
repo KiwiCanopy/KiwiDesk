@@ -2423,6 +2423,7 @@
   "profiles.save_blocked_idle": "KiwiDesk 尚未開始並排，因此偵測不到任何螢幕。請先開始並排 — 現在儲存的描述檔不會擷取到任何螢幕，也永遠無法套用。",
   "profiles.save_blocked_paused": "由於 KiwiDesk 需要你授予權限，視窗管理已暫停，因此偵測不到任何螢幕。請先授予權限 — 現在儲存的描述檔不會擷取到任何螢幕，也永遠無法套用。",
   "profiles.save_failed": "儲存失敗：%1$@",
+  "profiles.save_failed.setup_kept": "「%1$@」已儲存，但無法從「%2$@」中移除此螢幕組態，因此此螢幕組態可能載入其中任一描述檔。下次儲存時，KiwiDesk 會再試一次。%3$@",
   "profiles.saved.caption": "描述檔會在屬於它的螢幕組態上載入，除非某個桌面綁定了另一個描述檔。",
   "profiles.saved.empty_own": "你還沒有儲存自己的描述檔，因此正在使用入門描述檔，它會在螢幕變更時自動調整。%1$@可將它變成你自己的描述檔。",
   "profiles.saved.title": "已儲存的描述檔",
