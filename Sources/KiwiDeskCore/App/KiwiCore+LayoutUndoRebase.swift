@@ -23,8 +23,7 @@ extension KiwiCore {
         plateFit.eventFits = []  // every event starts clean
         plateFit.satAtFit = []
         switch event {
-        case .windowCreated, .windowDestroyed, .windowHidden,
-            .appTerminated:
+        case .windowCreated, .windowDestroyed, .windowHidden:
             break
         default: return nil
         }

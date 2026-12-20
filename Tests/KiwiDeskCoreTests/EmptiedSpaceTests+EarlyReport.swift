@@ -222,14 +222,14 @@ extension EmptiedSpaceTests {
         expectFollowed(core, box)
     }
 
-    /// The exit folds the windows away with no removal of their own.
-    @Test("An exit seen first owes the same", arguments: [true, false])
-    func exitFirst(reportFirst: Bool) throws {
+    /// The window closes ahead of the exit, which arms nothing itself.
+    @Test("A quit owes the same", arguments: [true, false])
+    func quitOwesTheSame(reportFirst: Bool) throws {
         let (core, box) = try makeCore()
         core.eventLoop.processIdentity.runs = { $0 != Self.closer }
         if reportFirst { report(in: core, box) }
         box.now += 0.03
-        core.handle(.appTerminated(pid: Self.closer))
+        core.quitApp(Self.closer)
         if !reportFirst { report(in: core, box) }
         expectStayed(core, box)
     }
@@ -239,7 +239,7 @@ extension EmptiedSpaceTests {
         let (core, _) = try makeCore()
         close(in: core)
         core.desktopYield.emptied = nil
-        core.handle(.appTerminated(pid: Fallback.finder.pid))
+        core.quitApp(Fallback.finder.pid)
         #expect(core.desktopYield.emptied == nil)
     }
 

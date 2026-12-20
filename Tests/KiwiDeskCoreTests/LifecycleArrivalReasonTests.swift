@@ -259,7 +259,7 @@ struct LifecycleArrivalReasonTests {
     func appExitFlushesTheHeldCreate() {
         let (core, events, _) = makeCore()
         core.eventLoop.onEvent(.windowCreated(window(4)))
-        core.eventLoop.onEvent(.appTerminated(pid: 900_007))
+        core.quitApp(900_007)
         #expect(reasons(events()) == [.string("existing")])
         guard case .object(let created)? = events().first?.1 else {
             Issue.record("expected window_created")

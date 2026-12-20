@@ -63,6 +63,9 @@ extension KiwiCore {
             // to its Space on a plain window close.
             state.windows[next]?.isFullscreen != true
         {
+            // A window quitting too (#4002) is raised for nothing:
+            // its own close hands the focus on.
+            guard !quitsNow(state.windows[next]?.pid) else { return }
             onLog("close-return: raising w\(next.raw)")
             let removedSlot = effects.removedWindow?.tiledSlot
             // Inside a switch's re-sync the raise and its restack
@@ -90,7 +93,6 @@ extension KiwiCore {
             // Nothing to raise: macOS picks (#3932).
             noteEmptiedSpace(closing: effects.removedWindow?.pid)
         }
-        noteEmptiedSpace(afterExit: event)
         // A structural change in a track space (spawn, close) can
         // push a window into an overflow cascade; fix the pile's
         // z-order once it settles (#193, self-gated on track +

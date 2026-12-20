@@ -262,6 +262,14 @@ extension EventLoop {
         case exited
     }
 
+    /// The one door for an observed app that quit (#4002): its
+    /// windows close first, each with the facts its own fold reads,
+    /// and the app's event ends what no live window names.
+    func retireExited(pid: pid_t) {
+        detach(pid: pid, as: .exited)
+        onEvent(.appTerminated(pid: pid))
+    }
+
     func detach(pid: pid_t, as detachment: Detachment) {
         // Ahead of the release, which drops the elements.
         if detachment == .unmanaged {
@@ -294,6 +302,8 @@ extension EventLoop {
         lockedRemovals.refused.remove(pid)
         switchReads.forget(pid)
         offMain.departures.forget(pid: pid)
+        if detachment == .exited { exitInFlight = pid }
+        defer { exitInFlight = nil }
         for id in Array(elements[pid, default: [:]].keys) {
             releaseWindowRegistration(id, pid: pid)
             onEvent(.windowDestroyed(id, wasMinimized: false))

@@ -1237,6 +1237,16 @@ Contents — one line per `##` section; a new section adds its line:
   reflection scan discovers the container; `AwayLedgerTests` ▸
   `rekeyFollows` holds the move). A prune retires all three
   records through the one `StateCoordinator.forgetGoneForGood`.
+  **What an app's exit decides about a live window is decided at
+  that window's close (#4002).** The event loop closes each one ahead
+  of `.appTerminated`, at the one door `EventLoop.retireExited`, so a
+  new exit route takes that door, and an arm of `.appTerminated` that
+  reads `state.windows` runs over nothing. A close that must tell a
+  quit asks `KiwiCore.quitsNow(_:)`: the gone handler does, so a
+  quit is `closed` whatever the compositor says, and so does the
+  close-return, which raises no window quitting too. A test quits an
+  app through `KiwiCore.quitApp(_:)`, never by folding the event over
+  live windows (`AppExitDoorTests`).
   **An app's exit ends every departed window of that app, a
   HIDDEN one included (#3988).** Read which through the one
   `StateCoordinator.goneAtExit(of:)`, ahead of the fold, and end
@@ -1824,9 +1834,9 @@ Contents — one line per `##` section; a new section adds its line:
   **A removal that leaves the active Space nothing to focus arms
   `noteEmptiedSpace(closing:)`, behind the close-return's one
   stand-down, and hands nothing over by itself (#3932).** So a hide
-  arms nothing (`EmptiedSpaceTests` ▸ `hideArmsNothing`), and an app
-  exit, whose fold reports no focus loss, arms through
-  `noteEmptiedSpace(afterExit:)` (`EmptiedSpaceTests` ▸ `exitFirst`).
+  arms nothing (`EmptiedSpaceTests` ▸ `hideArmsNothing`), and an
+  app's quit arms at the close of its last window
+  (`EmptiedSpaceTests` ▸ `quitOwesTheSame`).
   The app macOS brings forward behind it is no switch of the user's:
   `consumeEmptiedSpaceReport` drops a report for a window whose Space
   is not shown, every one until the record ends, and yields to the
@@ -3818,7 +3828,7 @@ Contents — one line per `##` section; a new section adds its line:
   when there was none — marked `frozenForLogout`
   (`LogoutRollbackTests` ▸ `closesRollBack`, `appExitsRollBack`,
   `onlyTheFreezeMarks`). The burst is read off the departures the
-  gone handler classified and the app exits, so a new path that
+  gone handler classified, a quit app's among them, so a new path that
   removes windows from state reports each departure to
   `CrashRecovery.noteDeparture` with whether it was a close.
 - **A snapshot is read only in the login session that wrote it

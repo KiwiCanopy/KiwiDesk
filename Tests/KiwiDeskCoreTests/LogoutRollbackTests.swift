@@ -192,8 +192,8 @@ struct LogoutRollbackTests {
         #expect(core.crash.rollback.departures.last?.closed == false)
     }
 
-    /// A logout quits whole apps: their windows leave through the
-    /// exit, with no destroy, and still count as the burst.
+    /// A logout quits whole apps: each window closes ahead of its
+    /// app's exit, and all count as the burst.
     @Test("An app exit inside the window rolls back")
     func appExitsRollBack() throws {
         let clock = Clock(start)
@@ -214,7 +214,7 @@ struct LogoutRollbackTests {
         core.crash.captureState = { self.desk(Array(1...10)) }
         core.crash.autosave()
         clock.advance(20)
-        core.handle(.appTerminated(pid: 7))
+        core.quitApp(7)
         #expect(core.crash.rollback.departures.map(\.closed) == [true, true])
         clock.advance(6)
         core.crash.captureState = { self.desk([1, 2]) }
