@@ -260,6 +260,7 @@ extension StateCoordinator {
         rememberedSpaces[id] = nil
         restoredFrames[id] = nil
         unjudgedFilings.remove(id)
+        departedOwners[id] = nil  // #4042
         // A carried slot goes with its filing (#2907).
         retireDepartureRecord(of: id)
     }

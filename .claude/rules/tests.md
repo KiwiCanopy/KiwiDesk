@@ -934,7 +934,7 @@ read-only `SLSCopyManagedDisplaySpaces` plist read per
 `NativeSpaces.spacesOverride` — the gone classifier's topology,
 which decides nothing on its own while `makeTestCore` pins the
 per-window read to "no compositor" (`DesktopCensusSeamTests` ▸
-`testCorePinsBothDoors`); and, since #930 (2026-09-27), the
+`testCorePinsEveryDoor`); and, since #930 (2026-09-27), the
 test process's own code signature, read once per process when
 the first core is built (`InPlaceRestartState.launchIdentity`:
 `SecCodeCopySelf` and its designated requirement), with

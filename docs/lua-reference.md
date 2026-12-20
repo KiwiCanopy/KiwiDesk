@@ -9941,9 +9941,9 @@ return. The `reason` argument says which kind of change fired:
 Quit an app and each of its windows that had already left as
 `"hidden"`, `"vanished"` or `"minimized"` fires once more, with
 reason `"closed"`. A window that was on another Desktop when
-KiwiDesk started fires it too, with no earlier event. `space` is the
-space the window left, or `""` for one in no space, such as a
-minimized or pocketed window.
+KiwiDesk started, or hidden since before KiwiDesk restarted, fires
+it too, with no earlier event. `space` is the space the window left,
+or `""` for one in no space, such as a minimized or pocketed window.
 :::
 
 `window_created` also reports `"existing"`: a window that was
