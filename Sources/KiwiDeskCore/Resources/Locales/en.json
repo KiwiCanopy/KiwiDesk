@@ -2423,6 +2423,7 @@
   "profiles.save_blocked_idle": "KiwiDesk isn't tiling yet, so no screens are detected. Start tiling first — a profile saved now would capture no screens and never resolve.",
   "profiles.save_blocked_paused": "Window management is paused because KiwiDesk needs your permission, so no screens are detected. Give it first — a profile saved now would capture no screens and never resolve.",
   "profiles.save_failed": "Saving failed: %1$@",
+  "profiles.save_failed.setup_kept": "“%1$@” was saved, but this screen setup couldn't be removed from “%2$@”, so either one may load on it. KiwiDesk tries again the next time you save. %3$@",
   "profiles.saved.caption": "A profile loads on the screen setups it holds, unless a Desktop is bound to another.",
   "profiles.saved.empty_own": "You haven’t saved a profile of your own yet, so the Starter runs and adapts when your screens change. %1$@ makes it a profile of your own.",
   "profiles.saved.title": "Your profiles",

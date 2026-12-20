@@ -2423,6 +2423,7 @@
   "profiles.save_blocked_idle": "O KiwiDesk ainda não iniciou o lado a lado, então nenhuma tela é detectada. Inicie o lado a lado primeiro — um perfil salvo agora não registraria tela alguma e nunca seria aplicado.",
   "profiles.save_blocked_paused": "O gerenciamento de janelas está pausado porque o KiwiDesk precisa da sua permissão, então nenhuma tela é detectada. Conceda-a primeiro — um perfil salvo agora não registraria tela alguma e nunca seria aplicado.",
   "profiles.save_failed": "Falha ao salvar: %1$@",
+  "profiles.save_failed.setup_kept": "“%1$@” foi salvo, mas não foi possível remover esta configuração de telas de “%2$@”, então qualquer um dos dois perfis pode ser carregado com ela. O KiwiDesk tentará de novo na próxima vez que você salvar. %3$@",
   "profiles.saved.caption": "Um perfil é carregado nas configurações de telas que pertencem a ele, a menos que uma Mesa esteja vinculada a outro.",
   "profiles.saved.empty_own": "Você ainda não salvou um perfil próprio, então o perfil Inicial está em uso e se adapta quando suas telas mudam. %1$@ o transforma em um perfil próprio.",
   "profiles.saved.title": "Perfis salvos",
