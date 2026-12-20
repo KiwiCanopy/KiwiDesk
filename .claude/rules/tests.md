@@ -713,6 +713,13 @@ slowed — the deadline only bounds a genuine hang. Prove the
 *behavior* by the gap (a short watchdog against a much longer
 sleep), never by a tight wait. New async tests here follow suit.
 
+**In the GUI target, a test that sleeps between its looks takes
+`pollUntil` instead of a guard of its own, and expects its answer.**
+Its guard counts the poll's own sleeps (`PollUntilTests`): one read
+off the clock runs out while other suites hold the main actor, and
+reds a wait that had barely begun (#4123). A run-loop spin holds the
+main actor itself, so its guard may read the clock.
+
 **Where the thing waited on IS an awaitable handle, await it
 rather than polling for its effect.** A wall-clock deadline
 bounds a hang the test caused *and* starvation it did not: under

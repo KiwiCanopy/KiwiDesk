@@ -150,16 +150,10 @@ struct LookPickerGroundQueueTests {
 
         /// Waits until drawing number `count` has begun.
         func begins(_ count: Int) async {
-            let deadline = Date().addingTimeInterval(
-                LookPickerGroundQueueTests.hangGuard
-            )
-            while names.count < count || waiting.isEmpty {
-                guard Date() < deadline else {
-                    Issue.record("only \(names) began")
-                    return
-                }
-                await Task.yield()
+            let began = await pollUntil {
+                names.count >= count && !waiting.isEmpty
             }
+            if !began { Issue.record("only \(names) began") }
         }
 
         func release() {
@@ -174,9 +168,6 @@ struct LookPickerGroundQueueTests {
             while !waiting.isEmpty { release() }
         }
     }
-
-    /// Bounds a hang only; a passing run never waits for it.
-    private nonisolated static let hangGuard: TimeInterval = 30
 
     /// A model whose drawings wait to be let go, after `pause`.
     private func held(
