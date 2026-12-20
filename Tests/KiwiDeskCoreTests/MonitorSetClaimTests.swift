@@ -69,6 +69,37 @@ struct MonitorSetClaimTests {
         #expect(home.set(matching: fingerprints(["A", "B"])) != nil)
     }
 
+    /// A script learns of every file it changed, also where the claim
+    /// stopped partway (#4087).
+    @Test("A claim that stops names who gave the set up and who kept it")
+    func stoppedClaimNamesBoth() throws {
+        let core = makeCore()
+        connect(core, ["A"])
+        try core.persistProfile(named: "Alpha", modes: nil)
+        var other = try core.profiles.read(name: "Alpha")
+        other.name = "Beta"
+        try core.profiles.write(other)
+        let path = try core.profiles.fileURL(name: "Beta").path
+        let lock = { (on: Bool) in
+            try FileManager.default.setAttributes(
+                [.immutable: on],
+                ofItemAtPath: path
+            )
+        }
+        try lock(true)
+        defer { try? lock(false) }
+
+        let thrown = #expect(throws: ProfileClaimFailed.self) {
+            try core.persistProfile(named: "Desk", modes: nil)
+        }
+
+        #expect(thrown?.holder == "Beta")
+        #expect(thrown?.released == ["Alpha"])
+        let said = "\(try #require(thrown))"
+        #expect(said.hasPrefix("'Desk' is stored, but"))
+        #expect(said.contains("taken from: Alpha"))
+    }
+
     @Test("Only the claimed set leaves; the owner's others stay")
     func otherSetsStay() throws {
         let core = makeCore()

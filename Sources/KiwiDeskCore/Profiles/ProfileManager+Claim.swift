@@ -5,7 +5,8 @@ import Foundation
 extension ProfileManager {
     /// Strips the combination `monitors` from every OTHER profile,
     /// whatever counts it knows (#3644), so `name` alone holds it.
-    /// Returns the profiles that lost it, sorted.
+    /// Returns the profiles that lost it, sorted; a profile that
+    /// takes no write ends it as a `ProfileClaimFailed`.
     ///
     /// Non-adopting writes only. The caller writes `name`'s own set
     /// first. Boot calls this only through the one-time
@@ -19,7 +20,16 @@ extension ProfileManager {
         var released: [String] = []
         for var other in allProfiles() where other.name != name {
             guard Self.strip(monitors, from: &other) else { continue }
-            try write(other)
+            do {
+                try write(other)
+            } catch {
+                throw ProfileClaimFailed(
+                    claimant: name,
+                    holder: other.name,
+                    released: released.sorted(),
+                    cause: error
+                )
+            }
             released.append(other.name)
         }
         return released.sorted()

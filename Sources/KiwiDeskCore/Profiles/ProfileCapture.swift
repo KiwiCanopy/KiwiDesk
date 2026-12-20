@@ -13,13 +13,21 @@ struct ProfileCapture: Equatable {
     var lineups: [Lineup]?
 }
 
-/// The profile was saved, and another one could not be told that it
-/// lost the connected screens (#4072).
+/// `claimant` holds a screen setup, and `holder` could not be told
+/// that it lost it (#4072). The claim stops at the first profile that
+/// fails, so more than one may still hold the setup; `released` had
+/// already given it up.
 public struct ProfileClaimFailed: Error, CustomStringConvertible {
+    public let claimant: String
+    public let holder: String
+    public let released: [String]
     public let cause: any Error
 
     public var description: String {
-        "saved, but the screens stay with another profile too: \(cause)"
+        "'\(claimant)' is stored, but its screens stay with "
+            + "'\(holder)' too: \(cause)"
+            + (released.isEmpty
+                ? "" : " (taken from: \(released.joined(separator: ", ")))")
     }
 }
 
