@@ -53,7 +53,7 @@ extension SpaceBarItemView {
             + before.windows.count
     }
 
-    /// Announced whatever the glyph draws (bars.md): a layer
+    /// Announced whatever the glyph draws (bars-titles.md): a layer
     /// item names its layer, a Space item its Space and count.
     var axLabel: String {
         let space: SpaceID

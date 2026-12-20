@@ -93,7 +93,7 @@ and its index.
   shown at
   rest on an edge of its own fades in and out, plate included**
   (owner ruling, #1838) — a revealed one takes the reveal's motion
-  (below). The fade-out keeps the panel until it lands,
+  ([bars-motion.md](bars-motion.md)). The fade-out keeps the panel until it lands,
   a show meanwhile fades it back, the shelf reports leaving
   exactly once, and `ShelfManager` retires it only then
   (`ShelfFadeTests`). The Space Bar's front-app segment, joining

@@ -30,7 +30,7 @@ and its index.
   themselves, whose enablement reads the compositor on every
   show and swap (#1925; `BarPeekSeamTests` ▸
   `contentReadsStateOnly`). It is a third title channel, and it owes
-  the refresh gate above no arm only because nothing caches it;
+  the refresh gate in [bars-titles.md](bars-titles.md) no arm only because nothing caches it;
   a view that keeps a title brings back the stale one with no
   gate watching (`SpaceBarGlyphWiringTests` ▸ `peekIsReadAtShow`,
   `AppBarHoverTitleTests` ▸ `peekIsReadAtShow`). An App Bar group

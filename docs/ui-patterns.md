@@ -1174,7 +1174,8 @@ from the Motion card in Settings, which governs how *managed
 windows* move; the system setting wins over both. (#989, #1069,
 #1078; the engineering obligations and their guards are
 `.claude/rules/gui.md` ▸ the Reduce Motion gate and
-`.claude/rules/bars.md` ▸ the bars start motion in one file.)
+`.claude/rules/bars-motion.md` ▸ the bars start motion in one
+home.)
 
 The bars' own animations are not on that card: they sit in
 Bars & Pocket ▸ KiwiShelf ▸ When a bar is out of view ▸ Durations

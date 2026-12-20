@@ -3,8 +3,8 @@ import QuartzCore
 
 /// A glass box's one frame writer and the follow that carries the
 /// glass through its host's glide (#2878 ruling amendment,
-/// 2026-11-14; `.claude/rules/bars.md` ▸ a glass is written without
-/// motion and follows its host).
+/// 2026-11-14; `.claude/rules/bars-glass-hosts.md` ▸ a glass is
+/// written without motion and follows its host).
 extension BarMotion {
     /// Writes `view`'s frame at once, with no motion, even inside an
     /// animation group: a glass frame written in the host's group

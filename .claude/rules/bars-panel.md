@@ -53,7 +53,8 @@ stays physical. Obligations:
   box per item — glass per item where Liquid Glass is on — and no
   plate beneath, solid or glass. The glass plate sits BEHIND the
   section strip and hosts no view but its tint, so the
-  no-reparent obligation below holds for it by construction.
+  no-reparent obligation in
+  [bars-glass-hosts.md](bars-glass-hosts.md) holds for it by construction.
   `ShelfOverlayTests` holds the joined plate, ▸ `plateModes` Full
   and Boxed, and ▸ `dividerInTheDrawnGap` the divider; no suite
   scans a bar overlay for a plate of its own, so a section growing

@@ -138,6 +138,6 @@ family's shared rules and its index.
   `Space.maximized`**: every member's full frame is settled in the
   layout input — gaps through the one `TilingSettings.layoutGaps(for:)`
   inside `context`, bounds from the bars' Hidden reading
-  ([bars.md](bars.md)) — so no fill pass and no ender reach it, and a
+  ([bars-visibility.md](bars-visibility.md)) — so no fill pass and no ender reach it, and a
   focus step stays a raise (#2099); whether chrome steps aside is
   [borders.md](borders.md)'s (`MonocleMaximizeLayoutTests`).

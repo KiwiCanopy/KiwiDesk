@@ -2,7 +2,7 @@ import AppKit
 
 /// Whether Liquid Glass may be DRAWN right now, as opposed to
 /// stored: the platform has it and macOS's Reduce transparency is
-/// off (#1374, bars.md ▸ Reduce transparency). The one Core
+/// off (#1374, bars-glass-gate.md). The one Core
 /// reader of that setting; the stored `liquid_glass` never moves.
 @MainActor
 enum LiquidGlassGate {

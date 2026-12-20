@@ -7,7 +7,8 @@ import Foundation
 /// taking the bar's own `always | auto | hidden`. An area with no
 /// entry keeps that bar's stored visibility. It resolves
 /// in the one per-screen step, `TilingSettings.onScreen(_:)`, so an
-/// area's drawn and reserved strips read one answer (bars.md).
+/// area's drawn and reserved strips read one answer
+/// (bars-edges.md).
 extension TilingSettings {
     /// Whether either bar gives some area a visibility of its own.
     public var hasScreenVisibilities: Bool {

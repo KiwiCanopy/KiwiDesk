@@ -54,7 +54,8 @@ Obligations:
   remembered one where the system focus is no drawn group (a
   transient overlay, a switch not yet reported), and another
   Space's remembered one — never the `+n` tint's reading, which
-  stays gated on the active Space below.
+  stays gated on the active Space
+  ([bars-areas.md](bars-areas.md)).
 - **A strip under the pointer is held by `SpaceBarManager`
   alone** and released through its one `onStripReleased`, wired
   to an `updateBars()` DEFERRED on `DeferredTasks.Key

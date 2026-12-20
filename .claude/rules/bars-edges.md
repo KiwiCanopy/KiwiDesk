@@ -151,7 +151,7 @@ and its index.
   bar (`ShelfEdge.reservation`: `always` over `auto` over
   `hidden`, so a `hidden` bar's `reserve` reserves nothing), and an
   `auto` or `hidden` edge nothing (#3349), save
-  where the pocket rests (▸ The pocket is a shelf section); what a
+  where the pocket rests ([bars-pocket.md](bars-pocket.md)); what a
   bar shows at rest beside its sibling is the one `ShelfEdge.shown`,
   never a comparison at a call site. The fold reads stored values,
   never what a layout draws, so a layout switch moves windows only

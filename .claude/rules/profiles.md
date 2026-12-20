@@ -918,7 +918,8 @@ per process, the active Space a user Desktop unless a suite states
 a topology (#3442, `SpaceReadSeamGuardTests` ▸
 `displayUUIDHasOneHome`, `activeSpaceIsUserHasOneHome`). It also files each
 screen's user-Space verdict for the shelf's stand-down, whose
-filing obligations are [bars.md](bars.md)'s (#2667).
+filing obligations are [bars-visibility.md](bars-visibility.md)'s
+(#2667).
 
 Two obligations fall out for a **switch handler**. Take ONE
 snapshot and answer every question from it — which Desktop is

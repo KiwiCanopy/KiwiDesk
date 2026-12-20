@@ -6,7 +6,7 @@ import QuartzCore
 /// hover, which `GlassTint.applyHover` paints and the item places
 /// (#2645). Its BACKING layer
 /// is the gradient, so the fade follows the view's own frame
-/// animation (bars.md). It paints
+/// animation (bars-glass-tint.md). It paints
 /// nothing itself — the colours are `GlassTint`'s alone (#1297,
 /// `GlassTintCensusTests` ▸ `backdropPaintsNothing`).
 final class GlassBackdrop: NSView {

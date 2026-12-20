@@ -13,17 +13,16 @@ struct RuleFileShapeTests {
     /// entry, and nothing joins: a file that outgrows the ceiling is
     /// split instead.
     private static let notSplitYet: Set<String> = [
-        "accessibility.md", "bars.md", "borders.md",
-        "config-vocabulary.md", "gui.md", "input-and-animation.md",
-        "localization.md", "os-private-apis.md",
-        "packaging-and-release.md", "profiles.md", "site.md",
-        "tests.md",
+        "accessibility.md", "borders.md", "config-vocabulary.md",
+        "gui.md", "input-and-animation.md", "localization.md",
+        "os-private-apis.md", "packaging-and-release.md",
+        "profiles.md", "site.md", "tests.md",
     ]
 
     /// The files that open with a contents list (#4021); a split
     /// retires the entry with its `notSplitYet` one.
     private static let owesContents: Set<String> = [
-        "bars.md", "gui.md", "profiles.md",
+        "gui.md", "profiles.md",
     ]
 
     private var repoRoot: URL {

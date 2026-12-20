@@ -47,7 +47,7 @@ extension PocketPlateOverlay {
     }
 
     /// Fades the empty pocket at rest; a flash shows it full. An
-    /// ancestor fades (bars.md ▸ glass alpha): the whole mark's
+    /// ancestor fades (bars-glides.md ▸ glass alpha): the whole mark's
     /// panel, or the section's holder. A handle keeps its tab
     /// constant and fades its kiwis alone, in the tab and risen out
     /// of it (#3368 ruling 1).

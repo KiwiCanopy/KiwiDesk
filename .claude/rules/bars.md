@@ -80,7 +80,47 @@ paths:
 
 # Bars (App Bar & Space Bar overlays)
 
-Canonical for this subsystem (AGENTS.md §5 indexes it).
+Canonical for this subsystem (AGENTS.md §5 indexes it), as a
+family: this file holds the rules that bind every edit here, and
+each sibling below holds one topic and loads only for the files its
+`paths:` name.
+
+## Which file owns this door
+
+Read the sibling before you add or change a door of its kind. A
+sibling loads only for a file its `paths:` match. A new file may
+match none, or only some of those that bind it, and so may an
+existing file that starts doing what a sibling governs. Find every
+row its doors fall under, and add the file to each sibling's
+`paths:` that misses it in the same change.
+
+| File | Read it before you touch |
+|---|---|
+| [fields](bars-fields.md) | a stored field of the shelf or a bar, a key a look or a palette carries, a retuned default, a retired verb |
+| [edges](bars-edges.md) | a bar's or the Pocket's edge, a per-screen or per-area edge or visibility, what a bar reserves, a verb that writes any of them |
+| [visibility](bars-visibility.md) | whether a bar, the Pocket or a cue draws on a Space or screen: full screen, a Maximize, a maximizing Monocle, tiling off; a Show or Reveal value with no effect |
+| [reveal](bars-reveal.md) | the approach, push, pin or hold of a hiding bar, its shortcut, a screen edge macOS owns |
+| [handles](bars-handles.md) | a bar's handle or the Pocket's tab: where it rests, its fill, its colour and depth |
+| [placement](bars-placement.md) | a strip's frame, its end inset, a corner, where a bar sits along the edge, in the live bar or a preview |
+| [lengths](bars-lengths.md) | an item's length, a title's slot, an end inset, a collapsed Space item, a content redraw |
+| [glides](bars-glides.md) | a section, item or box that joins, leaves, glides or fades; a leaving view; a retired overlay |
+| [app-bar-row](bars-app-bar-row.md) | the App Bar's order, its floats and their break, an item's visibility, a bar click or drop |
+| [areas](bars-areas.md) | a bar built per area, and what it reads of the shown Space, the focus or a window |
+| [panel](bars-panel.md) | the shelf's panel and its frame, the plate, a section's slot, a view that shows a hover, a look card's shelf |
+| [motion](bars-motion.md) | any animation of a bar surface, Reduce Motion, the reveal's slide, grow, unfold or fade and its length, a new view that draws a box |
+| [strokes](bars-strokes.md) | a rule or divider, an idle or empty Space's ink, a badge, the active indicator, a rim |
+| [glass-gate](bars-glass-gate.md) | a surface that hosts glass, a read of Reduce transparency |
+| [glass-tint](bars-glass-tint.md) | a surface's Fill, fade or hover on glass, the legibility floor, a light or dark pin |
+| [glass-hosts](bars-glass-hosts.md) | a view put into or taken out of glass, a glass's frame, a stroke on a glass box |
+| [pocket](bars-pocket.md) | the Pocket's slot, its strip, its light, its panel and level |
+| [overflow](bars-overflow.md) | a run longer than its slot, the wheel, the count, the Space Bar's minimum and its divider drag |
+| [titles](bars-titles.md) | a gate on a title refresh, an item's accessibility label |
+| [peek](bars-peek.md) | what a hovered item shows, when it opens, holds or closes, a press in a bar |
+| [peek-list](bars-peek-list.md) | a list a click or key opens, its keys, what picking a row does, the focus check |
+| [space-items](bars-space-items.md) | a glyph's click target, which apps a Space item shows, a Space state's marker, the menu-bar Space mark |
+| [menus](bars-menus.md) | a menu row, its chord, a view that takes a right-click or a press |
+| [glyphs](bars-glyphs.md) | a glyph's frame, an App Font ligature, a symbol image, a size read off the strip's depth |
+| [fonts](bars-fonts.md) | a text field in a bar, its face, weight or baseline, a chord it draws |
 
 ## The bars sit on KiwiShelf, one shelf per edge (#1517, #1731)
 

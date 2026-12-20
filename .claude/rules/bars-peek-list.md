@@ -128,7 +128,7 @@ and its index.
   (#2974, `PocketListSpeechTests` ▸ `rowsSpeak`). The argument is
   `docs/design-decisions.md` ▸ A bar item's hover peek.
 - **A list peek marks the focused window's row with a check**
-  (#2063), read through `barFocus(on:)` (below), in
+  (#2063), read through `barFocus(on:)` ([bars-areas.md](bars-areas.md)), in
   `BarPeekBody.Metrics.checkColumn` PAST the titles' wrap width
   on every row, checked or not, so no title re-wraps — beside a
   wrapped title's first line in the row's ink, the checked row's
