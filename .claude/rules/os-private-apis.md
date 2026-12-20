@@ -215,9 +215,17 @@ Every one of the following binds whoever touches them:
   consumer reads it ONLY through `DesktopMemory.readCensus`, the
   one door a test pins too (`DesktopCensusTests` the builder,
   `DesktopCensusSeamTests`, whose
-  `testCorePinsBothDoors` holds that `makeTestCore` pins it and
+  `testCorePinsEveryDoor` holds that `makeTestCore` pins it and
   the per-window `readWindowSpace` to "no compositor"), because
-  the builder reads the host's WindowServer under a suite. **Nil is absent, never
+  the builder reads the host's WindowServer under a suite. Boot
+  names the owner of each restored filing it keeps from the owner
+  map, without the census, once per boot, through
+  `DesktopMemory.readWindowOwners`: read that door for who
+  owns a window, never for whether one exists, since a closed window
+  lingers there. `JumpState.knownWindows` is the one ruled existence
+  read; a new reader of the map is a ruling here (#4042,
+  `DesktopCensusSeamTests` ▸ `ownerListHasOneReader`,
+  `ownerMapReadersAreRuled`). **Nil is absent, never
   faked**: a consumer answers a nil census with its pre-#1146
   behavior (`AwayLedgerTests` ▸ `noCensusIsNoVerdict`,
   `AwayBootSeedTests` ▸ `noCensusSeedsNothing`,

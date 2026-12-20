@@ -192,12 +192,14 @@ here, so every reader of it — the sweep, the artifact check,
 `scripts/docs-index` — has to agree on the spelling, the fence
 rule and the nesting rule. `scripts/unreleased-strip` owns all
 three and `check-site-tokens.py` loads it rather than restating
-them, as `scripts/docs-index` does (`DocsIndexDriftTests` ▸
-`sweepChangesNothing`, the one check on the release sweep's
-unreviewed sync PR); the
-first draft spelled the fence rule twice with different coverage,
-which would have redded the site build on a `~~~`-fenced EXAMPLE
-with the diagnosis "the plugin stopped running".
+them, as `scripts/docs-index` does. `DocsIndexDriftTests` ▸
+`sweepChangesNothing` proves ahead of the release, on each docs
+change, that the sweep leaves the index alone; the sync PR itself
+skips the suites and runs `Build site` (#4105;
+packaging-and-release.md ("CI") says when). The first draft spelled
+the fence rule twice with different coverage, which would have
+redded the site build on a `~~~`-fenced EXAMPLE with the diagnosis
+"the plugin stopped running".
 
 **A plugin-only edit does not invalidate Astro's content
 store**, so `npm run build` re-emits `dist/` from the previous

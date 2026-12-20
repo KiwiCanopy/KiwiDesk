@@ -25,6 +25,8 @@ final class JumpPanelController: NSObject {
     private(set) var currentModel: JumpModel?
     /// Opens Settings on Shortcuts, set by the app.
     var onEditShortcuts: () -> Void = {}
+    /// Seam for the alert a failed profile pick shows (#4089).
+    var presentFailure: (ProfileFailure) -> Void = { $0.present() }
     /// This opening; a fade a later show overtook orders nothing
     /// out.
     private(set) var presence = PanelPresence(reduceMotion: true)

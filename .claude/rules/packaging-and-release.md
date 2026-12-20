@@ -5,6 +5,8 @@ paths:
   - "scripts/changelog-sync"
   - "scripts/protect-main.sh"
   - "scripts/release.sh"
+  - "scripts/ci-passed"
+  - "scripts/ci-release-only"
   - "scripts/bump-version.sh"
   - "scripts/install-hooks.sh"
   - "scripts/update-nix-source.py"
@@ -482,22 +484,38 @@ same failure from memory. A release procedure that is only
 correct when the operator remembers to deviate from it is the
 thing being fixed here.
 
+**The gate takes CI's word for the suite, and only
+`scripts/ci-passed` says what that word is (#4101).** On a pass
+`release.sh` runs `swift build` and the lint locally, after the
+stamp, since the stamped tree itself has met no CI. The script
+reads the suite jobs' own results: the run's conclusion and the
+required `Build, Lint & Test` check are both green when the filter
+skipped every macOS job. A skip counts only by the mark it left, a
+step of the `changes` job: ignored paths pass the question to the
+parent, and a tree its pull request passed (#4012) is asked about on
+that pull request again. **A new reason for a push to `main` to skip
+the suite gets its own mark, and `ci-passed` learns it in the same
+change**; a skip without a known one refuses the cut, as do red,
+cancelled, unfinished and missing. Only GitHub not answering falls back to the whole local gate, so never turn a
+refusal into that exit. A job `ci.yml` gates on the filter joins
+the script's `REQUIRED` in the same change (`CiPassedTests` ▸
+`requiredJobsAreCis`; `ReleaseCutTests` runs both phases on a
+scratch repository).
+
 **Phase B skips its gate only on an exact tree match, and fails
-closed.** A release otherwise runs the gate five times — phase A
-locally, CI on the stamp PR, CI again on `main` post-merge, phase
-B locally, `release.yml` on the tag — and phase B's is the one
-that buys nothing, being the tree CI just verified. So phase A
-records `HEAD^{tree}` and phase B compares against it.
+closed.** Phase A records `HEAD^{tree}` once its gate passed and
+phase B compares against it; on a mismatch phase B runs the same
+gate, CI's answer included, on its own HEAD.
 
 Key the skip on the tree hash and nothing weaker. A version
-match, a timestamp, or "phase B trusts CI" would each skip on a
-tree nothing had verified; a squash merge of only the stamp
+match or a timestamp would skip on a tree nothing had verified; a
+squash merge of only the stamp
 reproduces phase A's tree exactly, and any other commit landing
 between changes the hash so the gate runs. Write no record on a
 `--skip-verify` run — it attests to nothing — and treat a
 missing, empty or unreadable record as "run the gate".
-`ReleaseGateSkipTests` holds that shape and states in its own doc
-comment what a text scan cannot see.
+`ReleaseGateSkipTests` holds that shape, `ReleaseCutTests` what
+both phases then do.
 
 **A version is three integers — no prerelease suffix.** `0.9.0-rc1`
 is valid SemVer and cannot be a `CFBundleVersion`, which takes 1-3
@@ -514,7 +532,8 @@ fails on the far side of the one irreversible step.
 what either copies updates it.** They are the copies where running
 a *stale* gate ships an artifact. `scripts/release.sh` mirrors the
 `verify-gate` skill, which AGENTS.md §3 gives the procedure: the
-skill's single run, release build made unconditional, pinned to
+skill's single run, its tests and release build left to CI's jobs
+when `ci-passed` vouches for them, pinned to
 `SKILL.md` by `VerifyGateParityTests`, which derives the command
 list from it. `release.yml` mirrors ci.yml's test split: it re-runs
 the gate against a pushed tag — the copy that
@@ -897,6 +916,17 @@ local check — off the Build step's. What the ratchet does NOT
 reach is worth stating once: `-Xswiftc` is swiftc's, so
 `Vendor/`'s C stays clang's.
 
+**A workflow runs other people's code only at a commit, with a
+token it states (#4011).** Pin every `uses:` to the full commit SHA
+with its `# vX.Y.Z` beside it, resolved from the action's own
+repository; a tag can be moved by whoever holds that repository, and
+Dependabot bumps the pair. Give each workflow or each of its jobs a
+`permissions:` block. A checkout sets `persist-credentials: false`
+unless a later step pushes, and then it names the `token:` or
+`ssh-key:` it pushes with. `WorkflowSupplyChainTests` holds the
+shapes; that a SHA is the version its comment names, and that a
+checkout keeping a credential really pushes, is review's.
+
 **Every macOS job resolves through `scripts/resolve-packages`,
 right after `Select Xcode` and before any step that would resolve
 on its own (#3591).** A fresh VM clones every dependency, and
@@ -963,7 +993,8 @@ paths, never the whole suite or the release build. They cannot join
 the ignore list, since tests read them. The `changes` job picks the
 lane for a pull request, or a dispatch standing in for one
 (`filter_paths`) — `main`'s push run stays the full-suite
-backstop — any other path clears it, and its job gates on the
+backstop, since the lane never passes a tree in full — any other
+path clears it, and its job gates on the
 filter having succeeded, so a filter that failed runs
 everything. The
 suites run are `.github/ci-instruction-readers.txt`, held to the
@@ -973,20 +1004,37 @@ change, and a reader the suite's literal scan cannot see — a path
 assembled from other components, or one a spawned script reads —
 is review's.
 
-**The one whole-CI skip beside the list is the release stamp
-(#2106)**:
-`scripts/ci-stamp-only` answers yes only for a `chore/stamp-*`
-branch whose sole change is one `semantic` literal in
-`KiwiDeskVersion.swift`. What gates that tree is downstream —
-`main`'s push CI, `release.sh`'s second run and `release.yml`'s
-test jobs on the tag — so a change that moves one of those owes the
-skip a fresh look. Before the tag, main's push CI is the only run
-that tests the stamped tree, since phase B skips its gate on a tree
-match; that is why the tag tests itself rather than trusting it.
+**The one whole-CI skip a pull request gets beside the list is the
+release's own two PRs, and `scripts/ci-release-only` is the one place that says yes**
+(#2106, #4105): the version stamp, on a `chore/stamp-*` branch, and
+the sweep `changelog.yml` opens, on a `chore/changelog-*` branch. Its
+header owns the clauses and names what gates each tree instead, so a
+change that moves one of those owes the skip a fresh look. On a tree
+match the tag's test jobs are the first full suite run a stamp's cut
+waits for, which is why the tag tests itself. While the sweep skips,
+**`Build site` must stay a required check on `main`, and main's push
+CI must keep running the full suite on the sweep's merge**, which no
+pull request passed in full; a merge that fires no push (the
+`github.token` fallback) owes `main` a dispatch of `ci.yml`.
+
 The `changes` job runs the script from the BASE commit and only
 for this repository's own branches, so neither a PR nor a fork
-judges itself, and a new skip clause joins that script
-rather than a second exception beside it (`CiStampOnlyTests`).
+judges itself. Whatever a verdict reads — the ignore list, the
+sweep's parser, the marker's spelling — comes from the base too, and
+every unknown answers no. A new skip clause joins that script
+rather than a second exception beside it (`CiStampOnlyTests`,
+`CiReleaseSweepTests`).
+
+**A push to `main` skips a tree its own pull request passed in full
+(#4012).** `scripts/ci-passed --by-pull-request` owns what that
+takes, run from the commit before the push, and anything but a yes
+runs everything. Two things keep a yes honest, so never loosen
+either: it reads the three suite jobs of that one pull request,
+which no partial run can fake, and it needs the run's own mark that
+the tree it tested was the head's, since a pull request tests a
+merge with whatever its base was then. A dispatch never skips: it is
+the remedy `ci-passed` prints (`CiTreeTestedTests`,
+`CiTreeTestedWorkflowTests`).
 
 **A workflow that changes the tree opens a PR; it never writes to
 `main`.** `.github/workflows/app-font.yml` watches the vendored
@@ -1099,7 +1147,9 @@ for would — so a `site/**`-only sync reports both contexts in under
 a minute instead of paying a full macOS build
 before it can land. (The `merge_group` leg went with the queue
 on 2026-09-14; `main` requires an up-to-date branch instead, so
-the PR run IS the run on the merged result.) The button's
+the PR run IS the run on the merged result.) The dispatch applies
+that list alone, never `scripts/ci-release-only`, so a sweep holding
+docs pages runs everything there. The button's
 default stays OFF for a
 different reason again — it is the manual override for a WRONG
 entry on that list (#661), and an override that re-read the list

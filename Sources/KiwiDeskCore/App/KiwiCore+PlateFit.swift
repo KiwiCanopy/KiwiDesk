@@ -85,17 +85,14 @@ extension KiwiCore {
     }
 
     /// The Spaces a leaving window tiles in, read before the fold
-    /// drops it: a destroyed or hidden window's, an exiting app's
-    /// windows'. A float leaving reshapes nothing.
+    /// drops it: a destroyed or hidden window's. A float
+    /// leaving reshapes nothing.
     func plateFitLeaving(of event: KiwiEvent) -> Set<SpaceID> {
         let leaving: [WindowID]
         switch event {
         case .windowDestroyed(let id, _), .windowHidden(let id),
             .windowFloatChanged(let id, _):
             leaving = [id]
-        case .appTerminated(let pid):
-            leaving = state.windows.all.filter { $0.pid == pid }
-                .map(\.id)
         default:
             return []
         }
@@ -105,7 +102,7 @@ extension KiwiCore {
     /// Fits the Spaces an event's membership change reached: a new
     /// window's arrival (a close's return among them), a return from
     /// a hide or minimize, a
-    /// close, a minimize or a hide, an app's exit. A reveal and a
+    /// close, a minimize or a hide. A reveal and a
     /// re-track fit nothing, so an arrival whose create trails it
     /// waits for the next change. The caller asks only ahead of an
     /// event retile, which draws the fit.
@@ -139,7 +136,7 @@ extension KiwiCore {
             spaces = leaving.union(tiledSpace(of: id).map { [$0] } ?? [])
         case .windowDestroyed(_, let wasMinimized):
             if wasMinimized || gone == .closed { spaces = leaving }
-        case .windowHidden, .appTerminated:
+        case .windowHidden:
             spaces = leaving
         default:
             break

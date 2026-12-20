@@ -121,8 +121,7 @@ extension EventLoop {
             retireExitedObservers()
             return
         }
-        detach(pid: pid, as: .exited)
-        onEvent(.appTerminated(pid: pid))
+        retireExited(pid: pid)
     }
 
     /// An app hid or unhid: reconcile it (#913). ONE arm for

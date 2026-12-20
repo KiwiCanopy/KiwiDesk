@@ -17,9 +17,9 @@
 # Usage: scripts/release.sh <semantic-version> [options]
 #   e.g. scripts/release.sh 0.9.0
 #
-#   --skip-verify  Skip the build/test/lint gate. Only for
-#                  re-cutting a version already verified on this
-#                  exact tree.
+#   --skip-verify  Skip the gate: the CI check, the build and the
+#                  lint. Only for re-cutting a version already
+#                  verified on this exact tree.
 #   --yes          Do not prompt before pushing. Required when
 #                  stdin is not a terminal.
 #   --no-image     Cut without a release image. Without it, the
@@ -51,7 +51,7 @@ synced main after that PR merges, cuts and pushes the tag.
 
 Usage: scripts/release.sh <semantic-version> [options]
 
-  --skip-verify   Skip the build/test/lint gate.
+  --skip-verify   Skip the CI check, the build and the lint.
   --yes           Do not prompt before pushing.
   --no-image      Cut without site/public/releases/<version>.png.
   -h, --help      Show this help and exit.
@@ -232,18 +232,12 @@ if git diff --quiet -- "$VERSION_FILE"; then
     PHASE="tag"
 fi
 
-# A release used to run this gate FIVE times: phase A locally, CI
-# on the stamp PR, CI again on main after the merge, phase B
-# locally, and release.yml on the tag. Phase B's was the one that
-# bought nothing — same tree CI had just verified.
-#
-# So phase A records the tree it verified and phase B skips its
-# gate only when the tree it is about to tag hashes identically.
-# The tree hash is what makes that safe rather than optimistic: a
+# Phase A records the tree it verified and phase B skips its gate
+# only when the tree it is about to tag hashes identically. The
+# tree hash is what makes that safe rather than optimistic: a
 # squash merge of nothing but the stamp reproduces phase A's tree
 # exactly, and ANY other commit landing in between changes the
-# hash, so the gate runs. This is deliberately not "phase B trusts
-# CI" — that would skip on a tree nothing had verified.
+# hash, so the gate runs.
 #
 # Fails closed in every direction: no record, an empty or
 # unreadable one, a mismatch, or a git that cannot answer, all
@@ -260,8 +254,7 @@ if [ "$PHASE" = "tag" ] && [ "$SKIP_VERIFY" -eq 0 ]; then
         GATE_ALREADY_PAID=1
         echo "==> gate already passed on this exact tree" \
              "(${current:0:12}) — skipping it"
-        echo "    CI verified it on the merge and release.yml" \
-             "re-verifies the tag."
+        echo "    release.yml runs the whole suite on the tag."
     fi
 fi
 GATE_ALREADY_PAID="${GATE_ALREADY_PAID:-0}"
@@ -274,20 +267,43 @@ if [ "$SKIP_VERIFY" -eq 1 ]; then
 elif [ "$GATE_ALREADY_PAID" -eq 1 ]; then
     : # 2b explained it and said so on stdout
 else
-    # AGENTS.md §3 / the verify-gate skill. The release build is
-    # conditional there because CI runs it per PR; it is
-    # unconditional here because this tree is what ships and
-    # because nothing else will build it in release before a user
-    # does. One `swift test`: the old two-command split died
+    # CI ran the suite and the release build on this commit, so a
+    # pass there leaves the build and the lint for here, on the
+    # stamped tree (#4101). `ci-passed` owns what a pass is. Only
+    # its "could not ask" falls back to the whole gate; any other
+    # answer but a pass stops the cut.
+    echo "==> asking CI about $(git rev-parse --short HEAD)"
+    FULL_GATE=0
+    ci_status=0
+    "$ROOT/scripts/ci-passed" HEAD || ci_status=$?
+    case "$ci_status" in
+        0) ;;
+        3)
+            echo "! running the whole gate here instead" >&2
+            FULL_GATE=1
+            ;;
+        *)
+            echo "error: CI has not passed on this commit —" \
+                 "refusing to cut $TAG" >&2
+            exit 1
+            ;;
+    esac
+
+    # The verify-gate skill's steps, all of them when CI could not
+    # be asked. One `swift test`: the old two-command split died
     # with the #494 tail-hang fix — see .claude/rules/tests.md.
     echo "==> swift build"
     swift build
-    echo "==> swift test"
-    swift test -q
+    if [ "$FULL_GATE" -eq 1 ]; then
+        echo "==> swift test"
+        swift test -q
+    fi
     echo "==> scripts/lint.sh"
     ./scripts/lint.sh
-    echo "==> swift build -c release"
-    swift build -c release
+    if [ "$FULL_GATE" -eq 1 ]; then
+        echo "==> swift build -c release"
+        swift build -c release
+    fi
 fi
 
 # ---------------------------------------------------------------

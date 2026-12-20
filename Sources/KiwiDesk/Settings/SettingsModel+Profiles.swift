@@ -126,14 +126,19 @@ extension SettingsModel {
                 )
             }
         } catch {
-            profileWarning = L(
-                "profiles.save_failed",
-                "Saving failed: %1$@",
-                NewerFormatText.detail(error)
-            )
             core.onLog("profile save failed: \(error)")
             // Only a failed claim let the profile itself land.
-            guard error is ProfileClaimFailed else {
+            if let claim = error as? ProfileClaimFailed {
+                profileWarning = ProfileClaimText.saved(
+                    claim,
+                    in: core.profiles
+                )
+            } else {
+                profileWarning = L(
+                    "profiles.save_failed",
+                    "Saving failed: %1$@",
+                    NewerFormatText.detail(error)
+                )
                 // The draft is neither stored nor live, so it stays
                 // unsaved (#4072).
                 if let starter { lookReachEdits[starter] = starterLook }
@@ -198,21 +203,28 @@ extension SettingsModel {
     }
 
     func loadProfile(named name: String) {
-        core.withUserMotion {
-            _ = core.execute(
-                "load_profile",
-                args: [.string(name)]
-            )
+        do {
+            try core.withUserMotion { _ = try core.loadProfile(named: name) }
+        } catch {
+            core.onLog("profile load failed: \(error)")
+            profileWarning =
+                ProfileFailure.load(error, in: core.profiles).message
+            // Only a failed claim let the profile itself load; after
+            // any other error the draft stays (#4089).
+            guard error is ProfileClaimFailed else {
+                return refreshProfiles()
+            }
         }
         reload()
     }
 
     func deleteProfile(named name: String) {
-        core.withUserMotion {
-            _ = core.execute(
-                "delete_profile",
-                args: [.string(name)]
-            )
+        do {
+            try core.withUserMotion { try core.deleteProfile(named: name) }
+        } catch {
+            core.onLog("profile delete failed: \(error)")
+            profileWarning = ProfileFailure.delete(error).message
+            return refreshProfiles()
         }
         reload()
     }
@@ -280,8 +292,9 @@ struct ProfileSummary: Identifiable {
     var isStarterRow = false
     var id: String { name }
 
-    /// Whether it is this Mac's default for some count.
-    var isDefault: Bool { !defaultCounts.isEmpty }
+    /// Whether it is this Mac's default for some count; a reader of
+    /// one count asks `defaultCounts` (#4091).
+    var isDefaultForAnyCount: Bool { !defaultCounts.isEmpty }
 
     /// Whether it knows `count` screens: its counts are
     /// `Profile.screenCounts`, which names 0 for a profile that knows

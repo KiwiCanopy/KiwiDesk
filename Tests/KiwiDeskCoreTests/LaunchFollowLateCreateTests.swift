@@ -144,7 +144,7 @@ struct LaunchFollowLateCreateTests {
         let core = Spawn.makeCore()
         Base.arrive(9, on: core)
         core.windowServerChanged(.created, id: WindowID(9))
-        core.eventLoop.onEvent(.appTerminated(pid: 7))
+        core.quitApp(7)
         await core.deferred.task(for: .arrivalCreated)?.value
         #expect(core.state.workspaces.activeSpace == Base.home)
         #expect(core.launchFollow.spawn == nil)

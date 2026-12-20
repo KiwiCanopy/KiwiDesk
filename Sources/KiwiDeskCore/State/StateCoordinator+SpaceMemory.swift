@@ -229,7 +229,7 @@ extension StateCoordinator {
             return
         }
         closedDepartures.insert(id)
-        hiddenDepartures[id] = nil
+        departedOwners[id] = nil
         // A close is no Desktop departure: its maximize ends (#2448).
         if let space = departed,
             workspaces[space]?.maximized?.window == id
@@ -245,19 +245,12 @@ extension StateCoordinator {
         awayWindows[id] = nil
         rememberedSpaces[id] = nil
         closedDepartures.remove(id)
-        hiddenDepartures[id] = nil
+        departedOwners[id] = nil
         unjudgedFilings.remove(id)
         restoredFrames[id] = nil
         endWindowRecords(of: id)
+        emptyPocket(id)  // after the records, as a close does (#2446)
         retireDepartureRecord(of: id)
-    }
-
-    /// The departed windows `pid`'s exit ends for good, which no
-    /// list of its live windows names: its away entries and its
-    /// hidden windows (#1146, #3988). Read before the fold.
-    func goneAtExit(of pid: pid_t) -> [WindowID] {
-        awayWindows.values.filter { $0.pid == pid }.map(\.id)
-            + hiddenDepartures.filter { $0.value == pid }.map(\.key)
     }
 
     /// Drops a `.restored` filing whose window is gone for good
@@ -267,6 +260,7 @@ extension StateCoordinator {
         rememberedSpaces[id] = nil
         restoredFrames[id] = nil
         unjudgedFilings.remove(id)
+        departedOwners[id] = nil  // #4042
         // A carried slot goes with its filing (#2907).
         retireDepartureRecord(of: id)
     }
@@ -275,7 +269,7 @@ extension StateCoordinator {
     public mutating func forgetRememberedSpaces() {
         rememberedSpaces = [:]
         closedDepartures = []
-        hiddenDepartures = [:]
+        departedOwners = [:]
         unjudgedFilings = []
         titledRulePending = [:]
         restoredFrames = [:]

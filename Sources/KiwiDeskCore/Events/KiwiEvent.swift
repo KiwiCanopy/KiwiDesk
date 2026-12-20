@@ -53,11 +53,10 @@ public enum KiwiEvent: Sendable {
     }
 
     /// Why a window left, for the departures whose handler arm
-    /// classifies nothing: an exit is a close, a hide is a hide
-    /// (#3882). A destroy's reason is the gone handler's.
+    /// classifies nothing: a hide is a hide (#3882).
+    /// A destroy's reason is the gone handler's.
     var impliedGoneReason: WindowGoneReason? {
         switch self {
-        case .appTerminated: return .closed
         case .windowHidden: return .hidden
         default: return nil
         }

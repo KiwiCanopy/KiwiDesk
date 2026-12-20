@@ -1221,7 +1221,9 @@ Contents — one line per `##` section; a new section adds its line:
   pre-fold in `KiwiCore+Events.swift`) — retire what still names
   it through the one `retireAwayDebts(of:)`: the #1207 memory
   and every arrival debt (`AwayLedgerTests` ▸ `pruneRetiresDebts`,
-  `exitRetiresDebts`); a new gone-for-good ender takes the same
+  `exitRetiresDebts`). The gone handler makes the same call for a
+  window its app's quit closes (#4002, `AppExitDoorTests` ▸
+  `exitRetiresTheDesktopFocus`); a new gone-for-good ender takes the same
   call. The departure's space and rank stay in #1207's two
   records, and the three are read together. An
   entry ENDS on the return (the create fold), on a census that
@@ -1237,16 +1239,37 @@ Contents — one line per `##` section; a new section adds its line:
   reflection scan discovers the container; `AwayLedgerTests` ▸
   `rekeyFollows` holds the move). A prune retires all three
   records through the one `StateCoordinator.forgetGoneForGood`.
+  **What an app's exit decides about a live window is decided at
+  that window's close (#4002).** The event loop closes each one ahead
+  of `.appTerminated`, at the one door `EventLoop.retireExited`, so a
+  new exit route takes that door, and an arm of `.appTerminated` that
+  reads `state.windows` runs over nothing. A close that must tell a
+  quit asks `KiwiCore.quitsNow(_:)`: the gone handler does, so a
+  window still registered at the quit is `closed` whatever the
+  compositor says, and so does the close-return, which leaves a
+  quitting successor to its own close. A read that finds an
+  observed app whose process no longer runs lets it go through
+  `EventLoop.letGo(pid:)`, which tells an exit from a running app. A
+  test holding a `KiwiCore` quits an app through
+  `KiwiCore.quitApp(_:)`, never by folding the event over live
+  windows (`AppExitDoorTests`).
   **An app's exit ends every departed window of that app, a
   HIDDEN one included (#3988).** Read which through the one
   `StateCoordinator.goneAtExit(of:)`, ahead of the fold, and end
   each through the pair a prune takes: `forgetGoneForGood` in the
   `.appTerminated` fold and `retireAwayDebts(of:)` in
   `prepareAppExit` (`HiddenThenQuitTests` ▸
-  `quitEndsTheHiddenDeparture`, `quitEndsTheHiddenSplit`). A new
+  `quitEndsTheHiddenDeparture`, `quitEndsTheHiddenSplit`). Report
+  each to subscribers as one `window_destroyed` `closed`, after the
+  fold, from `AppliedEffects.closedAtExit`; a departure record
+  therefore carries its app's name and bundle id beside the pid
+  (#4046, `DepartedAtExitTests` ▸ `listenerReadsTheEndedState`). A new
   kind of departure that names its app's pid joins that accessor,
-  never a loop beside it; one with no pid, such as a restart's
-  `.restored` filing, is not reached by an exit (#4042).
+  never a loop beside it. A filing that crosses a restart arrives
+  with no pid: name its owner at boot, in `recordRestoredOwners`,
+  under `DepartedOwner.Kind.restored`, and read an arrival as an
+  unhide only from `.hidden` (#4042, `RestoredThenQuitTests` ▸
+  `quitEndsTheFiling`, `arrivalIsNoUnhide`).
   **A reader that takes a census absence as gone first asks
   whether the window is hosted on one of the census's
   `fullScreen` Spaces** (#2930): the census lists user Desktops
@@ -1824,9 +1847,9 @@ Contents — one line per `##` section; a new section adds its line:
   **A removal that leaves the active Space nothing to focus arms
   `noteEmptiedSpace(closing:)`, behind the close-return's one
   stand-down, and hands nothing over by itself (#3932).** So a hide
-  arms nothing (`EmptiedSpaceTests` ▸ `hideArmsNothing`), and an app
-  exit, whose fold reports no focus loss, arms through
-  `noteEmptiedSpace(afterExit:)` (`EmptiedSpaceTests` ▸ `exitFirst`).
+  arms nothing (`EmptiedSpaceTests` ▸ `hideArmsNothing`), and an
+  app's quit arms at the close of its last window
+  (`EmptiedSpaceTests` ▸ `quitOwesTheSame`).
   The app macOS brings forward behind it is no switch of the user's:
   `consumeEmptiedSpaceReport` drops a report for a window whose Space
   is not shown, every one until the record ends, and yields to the
@@ -3818,7 +3841,7 @@ Contents — one line per `##` section; a new section adds its line:
   when there was none — marked `frozenForLogout`
   (`LogoutRollbackTests` ▸ `closesRollBack`, `appExitsRollBack`,
   `onlyTheFreezeMarks`). The burst is read off the departures the
-  gone handler classified and the app exits, so a new path that
+  gone handler classified, a quit app's among them, so a new path that
   removes windows from state reports each departure to
   `CrashRecovery.noteDeparture` with whether it was a close.
 - **A snapshot is read only in the login session that wrote it

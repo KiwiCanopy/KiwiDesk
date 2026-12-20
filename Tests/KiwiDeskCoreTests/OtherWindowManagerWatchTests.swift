@@ -94,7 +94,7 @@ struct OtherWindowManagerWatchTests {
                 bundleID: Self.aerospace
             )
         )
-        core.handle(.appTerminated(pid: 4242))
+        core.quitApp(4242)
         #expect(log.detected == [Self.aerospace])
         #expect(log.gone == [Self.aerospace])
     }

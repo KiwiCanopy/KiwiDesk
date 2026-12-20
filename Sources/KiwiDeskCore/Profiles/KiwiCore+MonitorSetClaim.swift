@@ -74,22 +74,41 @@ extension KiwiCore {
         return try profiles.claim(monitors, for: profile.name)
     }
 
+    /// `handOver` of the connected set, ending the session's renumber
+    /// ahead of it, since it stores the live order. An error that is
+    /// no landed claim puts the renumber back (#4089).
+    private func handOverConnected(
+        _ monitors: [String],
+        to profile: inout Profile
+    ) throws -> Result<[String], ProfileClaimFailed> {
+        let session = profiles.screenOrders
+        clearSessionScreenOrder()
+        do {
+            return try landing { try handOver(monitors, to: &profile) }
+        } catch {
+            profiles.screenOrders = session
+            throw error
+        }
+    }
+
     /// Loads `name` explicitly — `load_profile`, KiwiHub's Profile
     /// line —
     /// and, where its screen count fits, hands it the connected
     /// set first, so the load sticks at the next monitor change. A
     /// profile for another count loads dirty, claiming nothing
-    /// (#36). Returns the profiles that lost the set.
+    /// (#36). Returns the profiles that lost the set. A thrown
+    /// `ProfileClaimFailed` means the profile itself loaded; any
+    /// other error changed nothing (#4089).
     @discardableResult
     public func loadProfile(named name: String) throws -> [String] {
-        // Ahead of the hand-over, which stores the live order.
-        clearSessionScreenOrder()
         var profile = try profiles.read(name: name)
         let live = liveFingerprints
-        var released: [String] = []
+        var claim: Result<[String], ProfileClaimFailed> = .success([])
         let chosenHere = !live.isEmpty && profile.knows(count: live.count)
         if chosenHere {
-            released = try handOver(live, to: &profile)
+            claim = try handOverConnected(live, to: &profile)
+        } else {
+            clearSessionScreenOrder()
         }
         // Explicit user load: the profile's spaces become
         // authoritative — stale spaces are pruned and their
@@ -101,14 +120,15 @@ extension KiwiCore {
         // Last used with this many screens, only where it was
         // chosen with them.
         if chosenHere { recordLastUsed(named: name, count: live.count) }
-        return released
+        return try claim.get()
     }
 
     /// Gives `monitors` to `name` — the Profiles page's pick,
     /// taken from its previous owner without a warning (ruled).
     /// A set of a count `name` does not know gives it that count,
     /// with the arrangement the New Screen Setup window would
-    /// suggest (#3768). Returns the profiles that lost it.
+    /// suggest (#3768). Returns the profiles that lost it; a thrown
+    /// `ProfileClaimFailed` means `name` took it (#4089).
     ///
     /// No apply runs, so where the pick is the CONNECTED set the
     /// live profile's #36 fit is re-judged here: it fits exactly
@@ -133,8 +153,10 @@ extension KiwiCore {
         if admitting {
             try admitCount(of: monitors, connected: connected, to: &profile)
         }
-        if connected { clearSessionScreenOrder() }
-        let released = try handOver(monitors, to: &profile)
+        let claim =
+            try connected
+            ? handOverConnected(monitors, to: &profile)
+            : landing { try handOver(monitors, to: &profile) }
         recordLastUsed(named: name, count: monitors.count)
         if connected, let current = profiles.currentName {
             if current == name {
@@ -148,11 +170,11 @@ extension KiwiCore {
                 retile()
                 emitSpaceChange()
                 profiles.markClean()
-            } else if released.contains(current) {
+            } else if claim.released.contains(current) {
                 profiles.markDirty()
             }
         }
-        return released
+        return try claim.get()
     }
 
     /// Gives `profile` the count of `monitors`, which it does not

@@ -131,7 +131,7 @@ struct LayoutUndoRebaseTests {
         }
         core.state.workspaces.focus(WindowID(1), in: one)
         #expect(core.execute("swap", args: [.string("right")]).isSuccess)
-        core.handle(.appTerminated(pid: 2))
+        core.quitApp(2)
         #expect(order(core) == [2, 1, 3])
         #expect(core.execute("undo_layout").isSuccess)
         #expect(order(core) == [1, 2, 3])

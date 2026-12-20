@@ -62,9 +62,12 @@ struct MonitorSetClaimSeamTests {
         "loadProfile(named:": [
             // The `load_profile` arm, and the one Settings Load
             // the Profiles row and the header's not-loaded line
-            // share (#1393).
+            // share (#1393), with the model's call into Core.
             "KiwiCore+Profiles.swift": 1,
             "ProfileLoadButton.swift": 1,
+            "SettingsModel+Profiles.swift": 1,
+            // KiwiHub's profile pick (#2309).
+            "JumpPanelController+View.swift": 1,
             // The tour's Continue onto the starter (#3294): an
             // explicit load the user chose on the Spaces step.
             "KiwiCore+TourStart.swift": 1,
@@ -239,6 +242,29 @@ struct MonitorSetClaimSeamTests {
         let body = source[open.upperBound..<close.lowerBound]
         #expect(!body.isEmpty)
         #expect(body.contains("claimLiveSet(heldBy: profile)"))
+    }
+
+    /// Settings, KiwiHub and the Config Issues panel take Core's
+    /// throwing doors: a string command drops its answer (#4089).
+    @Test("no Settings or panel control loads or deletes by command")
+    func noCommandDoors() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk")
+        let files = try SourceScan.censusSources(under: root)
+        #expect(!files.isEmpty)
+        var delete = 0
+        for file in files {
+            let source = SourceScan.stripComments(
+                try String(contentsOf: file, encoding: .utf8)
+            )
+            .filter { !$0.isWhitespace }
+            #expect(!source.contains("execute(\"load_profile\""))
+            #expect(!source.contains("execute(\"delete_profile\""))
+            delete += source.occurrences(
+                of: "configIssues.model.deleteProfile(name,in:core)"
+            )
+        }
+        #expect(delete == 1)
     }
 
     /// Who may add a setup to a profile (#3644). A setup of a count

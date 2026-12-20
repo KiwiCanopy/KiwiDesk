@@ -15,6 +15,18 @@ final class ConfigIssuesModel: ObservableObject {
     var onDeleteProfile: (String) -> Void = { _ in }
     /// Reveals a profile's JSON in Finder (#246).
     var onRevealProfile: (String) -> Void = { _ in }
+    /// Seam for the alert a failed delete shows (#4089).
+    var presentFailure: (ProfileFailure) -> Void = { $0.present() }
+
+    /// `onDeleteProfile`'s work in the app.
+    func deleteProfile(_ name: String, in core: KiwiCore) {
+        do {
+            try core.withUserMotion { try core.deleteProfile(named: name) }
+        } catch {
+            core.onLog("profile delete failed: \(error)")
+            presentFailure(.delete(error))
+        }
+    }
 }
 
 /// A standalone small window — reachable straight from the

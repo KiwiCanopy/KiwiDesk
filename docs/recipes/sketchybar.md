@@ -78,9 +78,10 @@ on screen changes: [Follow KiwiDesk's look](#follow-kiwidesks-look).
   Desktop switches also fire them. Filter on the `reason`
   argument to ignore the artifacts (`vanished`/`returned`
   bursts on every Mission Control round-trip). A window closed
-  while its Desktop was off-screen sends its corrective
-  `closed` when KiwiDesk next reads the Desktops — at the next
-  Desktop switch, or within about five seconds — so it fires
+  while its Desktop was off-screen and its app keeps running
+  sends its corrective `closed` when KiwiDesk next reads the
+  Desktops — at the next Desktop switch, or within about five
+  seconds — so it fires
   two destroys, `vanished` then `closed`. Keep a
   `desktop_change` handler that re-queries state anyway: it is
   the shape that stays right whatever a consumer filters.

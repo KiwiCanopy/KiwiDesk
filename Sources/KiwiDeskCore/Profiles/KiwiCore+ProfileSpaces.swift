@@ -154,11 +154,7 @@ extension KiwiCore {
             applying()
             recordLivePartitioning()
         }
-        do {
-            return try claimLiveSet(heldBy: profile)
-        } catch {
-            throw ProfileClaimFailed(cause: error)
-        }
+        return try claimLiveSet(heldBy: profile)
     }
 
     /// Forwards every window of `space` into `fallback` and drops
