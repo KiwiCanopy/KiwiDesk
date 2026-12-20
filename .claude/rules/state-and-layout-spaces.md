@@ -46,6 +46,7 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/DesktopMemory.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpaceReads*.swift"
 ---
 
 # Spaces: lifetime, session stores, tiling off

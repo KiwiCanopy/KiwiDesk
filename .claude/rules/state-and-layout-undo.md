@@ -21,6 +21,10 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Execute.swift"
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+BspSplitSession.swift"
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+Drag.swift"
+  - "Sources/KiwiDeskCore/Events/KiwiEvent.swift"
+  - "Sources/KiwiDeskCore/Events/LifecycleReason*.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpaces*.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileSpaces*.swift"
 ---
 
 # Layout undo
