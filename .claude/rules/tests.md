@@ -127,6 +127,15 @@ bite large test PRs:
     initializer restates Sparkle's keying by hand, so a bump that
     keyed `kiwidesk:notes` another way would empty every shipped
     window while that suite stayed green.
+  - *the scratch release desk* in `ReleaseCutDesk.swift` — a
+    throwaway repository the real release scripts run in, with a
+    fake `gh` (#4101: `CiPassedTests`, `ReleaseCutTests`). State is
+    per instance. Admitted at the **second** consumer on the
+    divergence ground: its `gh` refuses any endpoint it does not
+    know, and a laxer copy would keep one suite green while
+    `ci-passed` asked GitHub the wrong question. Its `git` requires
+    a clean exit, a setup check rather than an assertion about the
+    subject.
   - *the workflow-source reader* in `WorkflowSource.swift` — a
     workflow's YAML with comments stripped and `\`-continuations
     joined. The STRIPPING is the load-bearing part: a suite

@@ -45,6 +45,13 @@ struct ReleaseCutTests {
         #expect(try remoteRefs(desk).contains("chore/stamp-99.0.0"))
     }
 
+    /// Nothing recorded, pushed or left stamped in the tree.
+    private func expectNothingBehind(_ desk: Desk) throws {
+        #expect(desk.record == nil)
+        #expect(try desk.git(["status", "--porcelain"]).isEmpty)
+        #expect(try !remoteRefs(desk).contains("stamp"))
+    }
+
     @Test("a CI red stops the cut and leaves nothing behind")
     func redStopsTheCut() throws {
         let desk = try desk(suite: "failure")
@@ -53,9 +60,29 @@ struct ReleaseCutTests {
         #expect(run.status == 1, "\(run.stdout)")
         #expect(run.stderr.contains("gh run rerun"), "\(run.stderr)")
         #expect(desk.steps.isEmpty)
-        #expect(desk.record == nil)
-        #expect(try desk.git(["status", "--porcelain"]).isEmpty)
-        #expect(try !remoteRefs(desk).contains("stamp"))
+        try expectNothingBehind(desk)
+    }
+
+    @Test(
+        "a failing local step stops the cut on either gate",
+        arguments: [
+            ("swift build", true), ("lint", true), ("swift build", false),
+            ("swift test -q", false), ("lint", false),
+            ("swift build -c release", false),
+        ]
+    )
+    func failingStepStopsTheCut(
+        _ step: String,
+        _ answered: Bool
+    ) throws {
+        let desk = try desk(suite: "success")
+        defer { desk.remove() }
+        if !answered { try desk.takeGitHubDown() }
+        try desk.fail(step)
+        let run = try desk.cut()
+        #expect(run.status != 0, "\(run.stdout)")
+        #expect(desk.steps.last == step)
+        try expectNothingBehind(desk)
     }
 
     @Test("GitHub not answering runs the whole gate")

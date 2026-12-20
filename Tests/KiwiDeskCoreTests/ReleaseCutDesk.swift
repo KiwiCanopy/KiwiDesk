@@ -60,11 +60,11 @@ struct ReleaseCutDesk {
         )
         try stub(
             repo.appendingPathComponent("scripts/lint.sh"),
-            "echo lint >> '\(log.path)'"
+            stepBody("lint")
         )
         try stub(
             bin.appendingPathComponent("swift"),
-            "echo \"swift $*\" >> '\(log.path)'"
+            stepBody("swift $*")
         )
         try stub(bin.appendingPathComponent("gh"), ghBody)
         try git(["init", "-q", "-b", "main"])
@@ -102,6 +102,22 @@ struct ReleaseCutDesk {
             *) exit 1 ;;
         esac
         """
+    }
+
+    private var failing: URL { root.appendingPathComponent("failing") }
+
+    /// Logs the step, then fails if `fail` named it.
+    private func stepBody(_ step: String) -> String {
+        """
+        step="\(step)"
+        echo "$step" >> '\(log.path)'
+        ! grep -qxF -- "$step" '\(failing.path)' 2>/dev/null
+        """
+    }
+
+    /// Makes one gate step fail, named as `steps` logs it.
+    func fail(_ step: String) throws {
+        try Data((step + "\n").utf8).write(to: failing)
     }
 
     private func stub(_ url: URL, _ body: String) throws {

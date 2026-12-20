@@ -504,14 +504,14 @@ phase B compares against it; on a mismatch phase B runs the same
 gate, CI's answer included, on its own HEAD.
 
 Key the skip on the tree hash and nothing weaker. A version
-match or a timestamp would skip on a
-tree nothing had verified; a squash merge of only the stamp
+match or a timestamp would skip on a tree nothing had verified; a
+squash merge of only the stamp
 reproduces phase A's tree exactly, and any other commit landing
 between changes the hash so the gate runs. Write no record on a
 `--skip-verify` run — it attests to nothing — and treat a
 missing, empty or unreadable record as "run the gate".
-`ReleaseGateSkipTests` holds that shape and states in its own doc
-comment what a text scan cannot see.
+`ReleaseGateSkipTests` holds that shape, `ReleaseCutTests` what
+both phases then do.
 
 **A version is three integers — no prerelease suffix.** `0.9.0-rc1`
 is valid SemVer and cannot be a `CFBundleVersion`, which takes 1-3
@@ -992,14 +992,14 @@ is review's.
 (#2106)**:
 `scripts/ci-stamp-only` answers yes only for a `chore/stamp-*`
 branch whose sole change is one `semantic` literal in
-`KiwiDeskVersion.swift`. What gates that tree is `release.sh`'s
-first run — the commit under the stamp passed CI, or the suite ran
-locally, and the stamped tree got the local build and lint — and
-`release.yml`'s test jobs on the tag, so a change that moves one of
-those owes the skip a fresh look. The tag's jobs are the first
-full suite run the cut waits for on the stamped tree: main's push
-CI runs it after the merge, but phase B skips its gate on a tree
-match and reads no verdict. That is why the tag tests itself.
+`KiwiDeskVersion.swift`. Three things gate that tree
+instead, and a change that moves one owes the skip a fresh look:
+`release.sh`'s first run (the commit under the stamp passed CI or
+the suite ran locally, then the local build and lint), its second
+run's gate on any tree the first did not record — main moved under
+the stamp, `--skip-verify`, a hand-made branch — and `release.yml`'s
+test jobs on the tag. On a tree match those jobs are the first full
+suite run the cut waits for, which is why the tag tests itself.
 The `changes` job runs the script from the BASE commit and only
 for this repository's own branches, so neither a PR nor a fork
 judges itself, and a new skip clause joins that script
