@@ -118,6 +118,7 @@ struct FailedSaveKeepsDraftTests {
     /// so the claim behind the Save throws.
     @Test("a Save whose claim fails has landed")
     func failedClaimIsASave() throws {
+        LocalizationManager.shared.select("en")
         let (model, core) = try makeSeeded(beside: ["Other"])
         core.onLog = { _ in }
         let gap = edit(model)
@@ -126,7 +127,12 @@ struct FailedSaveKeepsDraftTests {
 
         model.updateActiveProfile()
 
-        #expect(model.profileWarning != nil)
+        // It says what landed and who kept the setup, never that the
+        // Save failed (#4087).
+        let warning = try #require(model.profileWarning)
+        #expect(warning.contains("“Desk” was saved"))
+        #expect(warning.contains("“Other”"))
+        #expect(!warning.contains("failed"))
         #expect(!model.isDirty)
         #expect(model.config.floatRules.contains(Self.rule))
         #expect(core.tiler.settings.gapsGlobal.outer.top == gap)
@@ -134,6 +140,33 @@ struct FailedSaveKeepsDraftTests {
         #expect(core.profiles.currentName == "Desk")
         let stored = try core.profiles.read(name: "Desk")
         #expect(stored.settings.gapsGlobal.outer.top == gap)
+    }
+
+    /// The Starter's file may have any name; a reader sees one.
+    @Test("a Starter that keeps the setup reads by its shown name")
+    func starterHolderReadsByItsName() throws {
+        LocalizationManager.shared.select("en")
+        let core = makeTestCore()
+        var file = Profile(
+            name: "kiwidesk-desk-1",
+            monitorSets: [MonitorSet(monitors: ["A:100x100"])],
+            spaces: ["1"],
+            spaceModes: [:],
+            settings: TilingSettings()
+        )
+        file.isStarterSetup = true
+        try core.profiles.write(file)
+        let sentence = ProfileClaimText.saved(
+            ProfileClaimFailed(
+                claimant: "Desk",
+                holder: file.name,
+                released: [],
+                cause: CocoaError(.fileWriteNoPermission)
+            ),
+            in: core.profiles
+        )
+        #expect(sentence.contains("“\(ProfilesSection.starterName)”"))
+        #expect(!sentence.contains(file.name))
     }
 
     /// The debt to an open draft hangs off the write, which landed.

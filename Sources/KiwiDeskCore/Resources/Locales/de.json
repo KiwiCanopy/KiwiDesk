@@ -2423,6 +2423,7 @@
   "profiles.save_blocked_idle": "KiwiDesk kachelt noch nicht, daher werden keine Bildschirme erkannt. Starte zuerst die Kachelung — ein jetzt gespeichertes Profil würde keine Bildschirme erfassen und könnte nie angewendet werden.",
   "profiles.save_blocked_paused": "Die Fensterverwaltung ist pausiert, weil KiwiDesk deine Erlaubnis benötigt, daher werden keine Bildschirme erkannt. Erteile sie zuerst — ein jetzt gespeichertes Profil würde keine Bildschirme erfassen und könnte nie angewendet werden.",
   "profiles.save_failed": "Speichern fehlgeschlagen: %1$@",
+  "profiles.save_failed.setup_kept": "„%1$@“ wurde gespeichert, aber dieses Bildschirm-Setup konnte nicht aus „%2$@“ entfernt werden. Deshalb kann dafür das eine oder das andere Profil geladen werden. KiwiDesk versucht es beim nächsten Speichern erneut. %3$@",
   "profiles.saved.caption": "Ein Profil wird bei den Bildschirm-Setups geladen, die zu ihm gehören — außer ein Schreibtisch ist mit einem anderen verknüpft.",
   "profiles.saved.empty_own": "Du hast noch kein eigenes Profil gespeichert, daher läuft der Starter und passt sich an, wenn sich deine Bildschirme ändern. %1$@ macht daraus ein eigenes Profil.",
   "profiles.saved.title": "Gespeicherte Profile",
