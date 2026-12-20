@@ -50,7 +50,8 @@ extension ProfilesSection {
             )
         )
         .accessibilityValue(
-            summary.isDefault ? defaultBadge(summary.defaultCounts) : ""
+            summary.isDefaultForAnyCount
+                ? defaultBadge(summary.defaultCounts) : ""
         )
     }
 
