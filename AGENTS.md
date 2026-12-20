@@ -243,9 +243,10 @@ Shared automation lives in `/scripts/`, never in dot-folders.
   packaging-and-release.md, since the suite is not the only reader
   of a path. So does a push to `main` whose own pull request passed
   that exact tree in full (#4012).
-- `scripts/mutate <spec.json>` proves guards red: commit first,
-  it refuses a tree that differs from HEAD and restores every
-  mutated file from its own bytes ([tests.md](.claude/rules/tests.md)).
+- `scripts/mutate <spec.json>` proves guards red, counting only a
+  test that failed (#4127): commit first, it refuses a tree that
+  differs from HEAD and restores every mutated file from its own
+  bytes ([tests.md](.claude/rules/tests.md)).
 - `./scripts/sync-agents.sh` regenerates the Codex mirror of
   `.claude/agents/` (`--check` fails when it is stale;
   [subagents.md](.claude/rules/subagents.md)).
