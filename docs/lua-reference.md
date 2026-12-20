@@ -5868,9 +5868,11 @@ clears its per-screen edges, which a look keeps.
 
 It also returns the worn look's `name`, and `worn` as
 [`look.list`](#looklist) gives it. A look worn whole wins over one
-worn in other colors; where several match alike, the one with the
-wallpaper set now wins, then the first in the list. Both are null
-where no bundled or saved look matches.
+worn in other colors. Where several match alike, the one whose stored
+wallpaper matches the live settings' wins, or one without a wallpaper
+if the settings have none, then the first in the list. A wallpaper
+changed outside KiwiDesk isn't noticed. Both are null where no
+bundled or saved look matches.
 
 ### look.apply
 
