@@ -164,22 +164,27 @@ have set — it is a triage decision, and it has its own question.
 is not a second priority: Priority ranks work *within* a release,
 the milestone decides whether the release *waits*.
 
-- **Set `1.0`** for a defect a user can meet in a shipped
-  surface, a terminology or docs error that would ship wrong, or
-  work the milestone already carries.
+- **Set the open milestone of the release that must not ship
+  without it** for a defect a user can meet in a shipped surface,
+  a terminology or docs error that would ship wrong, or work that
+  milestone already carries.
 - **Leave it empty** for new behavior deliberately deferred, an
   icebox idea, or anything blocked on the OS. Empty is an
   ANSWER — it says the release does not wait for this — so
   decide it rather than skipping it.
 
+List the open ones first; a closed milestone is a release that
+already shipped:
+
 ```sh
-gh issue edit <n> --milestone "1.0"
+gh api repos/{owner}/{repo}/milestones --jq '.[].title'
+gh issue edit <n> --milestone "<that milestone>"
 ```
 
 Read the bar off the milestone's current contents, not off the
-two lines above: `gh issue list --milestone "1.0"` is the
-authority on what the release has actually committed to, and a
-ladder restated here would rot against it.
+two lines above: `gh issue list --milestone "<that milestone>"`
+is the authority on what the release has actually committed to,
+and a ladder restated here would rot against it.
 
 A collector issue takes a milestone when it scopes a release
 (`#663` does) — it only skips Priority and Effort.

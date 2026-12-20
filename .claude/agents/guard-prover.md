@@ -101,10 +101,12 @@ whose body names `git` (observed 2026-10-21). The driver:
 3. **Per mutation:** applies the edit, runs
    `swift test --filter <filter>` with output to a per-mutation
    log, and classifies the log:
-   - `RED` — tests ran and an issue was recorded or the run failed.
+   - `RED` — tests ran and one failed. A failing exit alone is no
+     proof (#4127).
    - `GREEN` — tests ran and passed: the guard is inert to it.
    - `EMPTY` — the filter ran no test.
-   - `BUILD` — no test verdict at all (a compile error, a crash):
+   - `BUILD` — the run failed but no test did (a compile error, a
+     crash):
      not a proof either way. Read the log, redesign the mutation so
      it compiles, and run it again.
 4. **Restores** the file with `git checkout -- <path>` in a
@@ -155,17 +157,12 @@ def run(flt, log):
                        capture_output=True, text=True)
     out = r.stdout + r.stderr
     open(os.path.join(OUT, log), "w").write(out)
-    st = [int(n) for n in re.findall(r"Test run with (\d+) tests?", out)]
-    xc = [int(n) for n in re.findall(r"Executed (\d+) tests?", out)]
-    if not st and not xc:
-        return "BUILD"
-    if sum(st) + sum(xc) == 0:
-        return "EMPTY"
-    if r.returncode != 0 or re.search(
-            r"recorded an issue|failed after|with [1-9]\d* failures?",
-            out):
-        return "RED"
-    return "GREEN"
+    # Anchored: a run also prints its tests' arguments.
+    runs = re.findall(r"(?m)^[^\w\n]*Test run with (\d+) tests?\b"
+                      r".* (passed|failed) after", out)
+    if r.returncode == 0:
+        return "GREEN" if any(int(n) for n, _ in runs) else "EMPTY"
+    return "RED" if any(v == "failed" for _, v in runs) else "BUILD"
 
 summary = os.path.join(OUT, "summary.txt")
 if os.path.exists(summary):

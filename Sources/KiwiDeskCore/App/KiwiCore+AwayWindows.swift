@@ -8,7 +8,7 @@ import ApplicationServices
 /// the id (the corrective `closed`), and read by Open-or-Focus
 /// `get_state` and a Desktop move — never the Space Bar, which draws the
 /// Desktop in front of the user (#1228). The argument is
-/// state-and-layout.md's.
+/// state-and-layout-away.md's.
 extension KiwiCore {
     /// The cadence the ledger is re-read at while non-empty: a
     /// backstop while WindowServer's destroys reach
@@ -179,14 +179,6 @@ extension KiwiCore {
         followFocus.retire(id)
         jump.retire(id)
         forgetBspSplits(of: id)  // #3672
-    }
-
-    /// The app's exit ends its away and hidden windows (the state
-    /// fold) and what named them (#1146, #3988).
-    func retireAwayDebts(ofExitedApp pid: pid_t) {
-        for id in state.goneAtExit(of: pid) {
-            retireAwayDebts(of: id)
-        }
     }
 
     private func pruneAwayWindow(_ entry: AwayWindow) {

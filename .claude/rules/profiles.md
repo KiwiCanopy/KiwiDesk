@@ -2,11 +2,66 @@
 paths:
   - "Sources/KiwiDeskCore/Profiles/**"
   - "Sources/KiwiDeskCore/Config/**"
-  - "Sources/KiwiDeskCore/Commands/**"
   - "Sources/KiwiDeskCore/App/KiwiCore+AppWide*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+PocketVisibilityCrossing.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LookDrawing.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LookWallpaper*.swift"
+  # Commands/ is listed by file, each under the clauses that bind
+  # it (#3983); a new or changed verb reaches this file through
+  # core-boundaries.md's command bullets.
+  # Verb names: the ownership scan, retired verbs, stored calls.
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Commands.swift"
+  - "Sources/KiwiDeskCore/Commands/Reference/APIReference.swift"
+  - "Sources/KiwiDeskCore/Commands/Reference/APIReference+Retired.swift"
+  # A sparse override of a global behavior setting.
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+FocusWrap.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ModeCycle.swift"
+  # App-wide values: a verb passes `persisting: false`.
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+KiwiHub.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Resize.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+SettingsCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/ModeCycleCue.swift"
+  - "Sources/KiwiDeskCore/Commands/SpaceSwitchCue.swift"
+  # The change report, keep and revert, and the store latches.
+  - "Sources/KiwiDeskCore/Commands/ChangeReport.swift"
+  - "Sources/KiwiDeskCore/Commands/KeepJudge*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+AppRuleCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ChangeReport.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ConfigStatus.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+GetSettings.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Keep*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Revert*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+UnsavedLive.swift"
+  # Looks, shortcut rows and lineups.
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+LookCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Shortcut*.swift"
+  - "Sources/KiwiDeskCore/Commands/SequenceKeyEdit.swift"
+  - "Sources/KiwiDeskCore/Commands/ShortcutCall.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Lineup*.swift"
+  - "Sources/KiwiDeskCore/Commands/LineupReading.swift"
+  # Screen numbers, pins, area splits and calls held for a screen.
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Diagnostics.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+DisplayAreaCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ScreenVisibilityArgs.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDisplayCommands.swift"
+  # Making, ending, placing and showing a Space.
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMoveAway.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+DisplayFocus.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+MoveWindow.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCreation.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDeclaredIn.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceLifecycleCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSwitch.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+TrackedMoveVerdict.swift"
+  # Desktop numbers, keys and the one snapshot.
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+AwayMoveVerdict.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMoveRoute.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMoveSpace.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopSwitch.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Gather.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+LaunchReach.swift"
 ---
 
 # Profiles & config ownership
@@ -626,7 +681,7 @@ The obligations that fall on a change here:
   binding the user gets back in ten seconds
   (`DesktopBindingIdentityTests`).
 - **A per-Desktop record here is a STORE, and which ones may
-  exist is [state-and-layout.md](state-and-layout.md)'s
+  exist is [state-and-layout-spaces.md](state-and-layout-spaces.md)'s
   ▸ "Never store which Space a window holds PER DESKTOP".** That
   rule governs `ProfilePartitioning`, the Space cursor and
   anything keyed by `DesktopKey`, all of which live in this
@@ -845,14 +900,15 @@ arrangement.
 
 The returning-focus memory that sits beside this one
 (`KiwiCore+DesktopFocusMemory.swift`, #1207) is
-[state-and-layout.md](state-and-layout.md)'s — keyed by the
+[state-and-layout-away.md](state-and-layout-away.md)'s — keyed by the
 WindowServer's own native Space id, never by a Desktop number
 read here. `DesktopMemory` also carries the compositor seams the
 away ledger, the heal and the shelf stand-down read through —
-`readCensus` and `readWindowSpace` (#1146), `readOffShown` (#2907)
+`readCensus` and `readWindowSpace` (#1146), `readWindowOwners`
+(#4042), `readOffShown` (#2907)
 and `liveSpaceIsUser` (#2937), [os-private-apis.md](os-private-apis.md)'s
 — which `makeTestCore` pins to "no compositor"
-(`DesktopCensusSeamTests` ▸ `testCorePinsBothDoors`,
+(`DesktopCensusSeamTests` ▸ `testCorePinsEveryDoor`,
 `HealStandDownSeamTests` ▸ `batchReadIsPinned`,
 `ShownUserSpaceSeamTests`); a suite wanting a verdict states it on the instance.
 Every Core read of a display's UUID and of whether the active Space
@@ -881,7 +937,7 @@ this rule was written for (review round 2, 2026-08-18).
 
 And never decide anything from a nil Desktop number: nil means a
 fullscreen/system space AND "no SkyLight", the conflation
-[state-and-layout.md](state-and-layout.md)'s #670 row bans —
+[state-and-layout-sticky-fullscreen.md](state-and-layout-sticky-fullscreen.md)'s #670 row bans —
 the fullscreen verdict is `isUser`, per display
 (`DesktopSnapshot.currentSpaceIsUser(on:)`). `SecondarySwitchTests`
 holds the secondary-switch decision including its nil case.
@@ -1192,7 +1248,7 @@ Standard beside it, read together through
 (#1829). **Give the store no field that answers the same
 question** —
 `ProfilePartitioning` carried one until #1249 (its own rule is
-[state-and-layout.md](state-and-layout.md) ▸ "Never store which
+[state-and-layout-spaces.md](state-and-layout-spaces.md) ▸ "Never store which
 Space a window holds PER DESKTOP"), and the pair shipped the same
 defect three times in one lane: a mirror that has to be moved
 beside a write was moved by two of three writes, then by none, and
@@ -2026,7 +2082,7 @@ incoming arrangement does not name*. The obligations:
   in-place restart all carry it (`HeldSpaceRestartTests` ▸
   `everyCaptureCarriesHolds`); a capture that rebuilds a record
   passes it on. Its keys are a stored cross-version shape
-  (state-and-layout.md; `HeldSpaceRestartRecordTests` ▸
+  (state-and-layout-snapshots.md; `HeldSpaceRestartRecordTests` ▸
   `storedKeysArePinned`), decoded on its own
   (`HeldSpaceRestartRecordTests` ▸
   `unreadableRecordCostsOnlyItself`). `arrangeBootDesk` runs
@@ -2366,6 +2422,17 @@ loaded with it. The obligations:
   format crossing and after a restore, which keeps each set with
   the profile `match` already loads for it
   (`MonitorSetSettleTests`); it never runs per boot.
+- **A door whose profile landed finishes before it says the claim
+  failed (#4072, #4089).** Hold a `ProfileClaimFailed` through
+  `KiwiCore.landing`, run the door's whole tail — the apply, last
+  used, the pins, the default — and throw it last; name what it
+  released (`ProfileLoadFailureTests`). Any other error of a load, a
+  pick or a Settings Save
+  leaves live, the session's renumber and the draft as they were.
+  A GUI surface words the failed claim through `ProfileClaimText`,
+  never inside a "… failed" frame (`ProfileActFailureTests`), and
+  names only an act that claims the setup again: a Save of a profile
+  that is not loaded never does (#4119).
 - **Compare a monitor set through `MonitorSet.matches` or
   `sortedKey`, never `monitors ==`**: a set is an order since
   #3647, so a raw compare misses the same screens in another order
@@ -2408,8 +2475,9 @@ loaded with it. The obligations:
   `KiwiCore+SessionScreenOrder`'s (#3647 ▸ lane 2b)**, read by
   `screenOrder(for:)` for the live profile and by `liveScreenOrder`,
   never by `screenOrder(holding:)`, so a stored draft keeps its own
-  order. Clear it only at an explicit load (`.explicit`, ahead of
-  `loadProfile`'s hand-over), a pick of the connected set, a composed
+  order. A load or pick whose own profile fails puts it back
+  (`handOverConnected`, #4089). Clear it only at an explicit load
+  (`.explicit`, ahead of `loadProfile`'s hand-over), a pick of the connected set, a composed
   apply, the #634 reset and a Save that stored it
   (`clearSessionScreenOrder(ifStoredIn:)`); a monitor-change, wake or
   edit re-apply keeps it. A Save stores it through
@@ -2937,5 +3005,5 @@ One vocabulary across Lua and profile JSON — see
 [config-vocabulary.md](config-vocabulary.md).
 - **A profile apply or a monitor settle is a layout pass the
   motion gate may hold (#804)**: its state lands at once and its
-  retile is owed until the hand rests — state-and-layout.md ▸
+  retile is owed until the hand rests — state-and-layout-passes.md ▸
   Window motion says whose it is.

@@ -14,7 +14,7 @@ import CoreGraphics
 /// nothing, until the next ordinary pass plates it.
 /// It runs on the frames the retile ISSUES
 /// (`TilingEngine.placedFrames`), never on the slots — the two
-/// sets and who reads which are state-and-layout.md's (#934).
+/// sets and who reads which are state-and-layout-plates.md's (#934).
 public enum SplitOverflow {
     /// The frames a pass issues for `mode` over its tiled
     /// `windows`: the ceiling slack shared out, then bsp and

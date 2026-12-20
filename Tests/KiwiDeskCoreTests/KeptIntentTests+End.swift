@@ -54,7 +54,7 @@ extension KeptIntentTests {
         }
         leave(core, .hide, ids[1])
         leave(core, .minimize, ids[2])
-        core.handle(.appTerminated(pid: Self.pid))
+        core.quitApp(Self.pid)
         #expect(core.state.keptIntents.isEmpty)
         for (window, title) in zip([4, 5, 6], ["A", "B", "C"]) {
             arrive(core, WindowID(UInt32(window)), title: title)
@@ -67,10 +67,9 @@ extension KeptIntentTests {
     /// ones that left before are filed after them.
     @Test(
         "at an exit the live window's sticky scope wins",
-        arguments: [false, true],
-        [StickyScope.none, .global]
+        arguments: [StickyScope.none, .global]
     )
-    func exitKeepsTheLiveScope(detached: Bool, live: StickyScope) {
+    func exitKeepsTheLiveScope(live: StickyScope) {
         defer { resetAuthorityOverrides() }
         let core = makeCore()
         let gone = WindowID(9)
@@ -79,8 +78,7 @@ extension KeptIntentTests {
         core.state.setSticky(gone, live == .none ? .global : .none)
         core.state.setSticky(up, live)
         leave(core, .minimize, gone)
-        if detached { close(core, up) }
-        core.handle(.appTerminated(pid: Self.pid))
+        core.quitApp(Self.pid)
         #expect(core.state.keptIntents.isEmpty)
         let reopened = WindowID(10)
         arrive(core, reopened)

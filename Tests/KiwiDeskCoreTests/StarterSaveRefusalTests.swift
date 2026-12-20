@@ -67,8 +67,11 @@ struct StarterSaveRefusalTests {
     @Test("KiwiHub's save onto the Starter is refused")
     func kiwiHubRefuses() throws {
         let (core, starter) = try seeded()
-        #expect(!core.saveProfileAsUser(starter))
-        #expect(core.saveProfileAsUser("Mine"))
+        #expect(throws: StarterSaveRefusal.self) {
+            try core.saveProfileAsUser(starter)
+        }
+        try core.saveProfileAsUser("Mine")
+        #expect(core.profiles.currentName == "Mine")
     }
 
     /// Settings passes modes, so this is the draft-commit shape of a

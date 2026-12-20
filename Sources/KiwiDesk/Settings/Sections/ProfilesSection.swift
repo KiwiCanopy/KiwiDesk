@@ -155,7 +155,7 @@ struct ProfilesSection: View {
                     label: L("profiles.badge.loaded", "loaded")
                 )
             }
-            if summary.isDefault {
+            if summary.isDefaultForAnyCount {
                 BadgeChip(label: defaultBadge(summary.defaultCounts))
             }
             // Only the exception is marked: sharing is the default

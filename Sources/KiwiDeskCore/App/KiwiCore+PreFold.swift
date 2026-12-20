@@ -33,21 +33,12 @@ extension KiwiCore {
         }
     }
 
-    /// An exiting app, read before the fold drops its windows:
-    /// its away and hidden windows are gone for good (#1146,
-    /// #3988), and each window
-    /// it took is a close on the logout rollback's ledger (#1385)
-    /// — an exit is no hide and no Desktop departure.
+    /// An app that quit, its live windows already closed by the
+    /// event loop (`EventLoop.retireExited`, #4002): its
+    /// departed windows are gone for good (#1146, #3988).
     func prepareAppExit(_ pid: pid_t) {
         flushHeldArrivals(ofExitedApp: pid)  // #2630
         retireAwayDebts(ofExitedApp: pid)
         BarIconCache.forget(pid: pid)
-        desktopYield.exitingFocus = focusedWindowID.flatMap {
-            state.windows[$0]?.pid == pid ? pid : nil
-        }
-        for window in state.windows.windows(pid: pid) {
-            crash.noteDeparture(closed: true)
-            forgetBspSplits(of: window.id)  // an exit is a close (#3672)
-        }
     }
 }

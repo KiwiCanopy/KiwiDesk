@@ -188,8 +188,8 @@ twice, was a question the user answered twice. The argument is
   `layoutSwitchReflowsNothing` the no-reflow half, and
   `LayoutBoundsRoutingTests` the route (#537). The answer is per
   MODE, so a per-space `appBar` would draw a bar where nothing is
-  reserved — [state-and-layout.md](state-and-layout.md) owns that
-  half, since the override types are its files.
+  reserved — [state-and-layout-bounds.md](state-and-layout-bounds.md) owns
+  that half, since the override types are its files.
 - **Fold a bar's `reserve` into the edge it sits on inside the
   one `barEdges(space:app:)`, OR-combined at its dedup** — an
   edge two bars share is one strip, so it reserves while EITHER
@@ -1827,7 +1827,8 @@ second time.
 
 The presence half is no longer policed here at all: the
 derived-verdict obligation in
-[state-and-layout.md](state-and-layout.md) owns it (#1225), and
+[state-and-layout-sticky-fullscreen.md](state-and-layout-sticky-fullscreen.md)
+owns it (#1225), and
 this file would only be a second copy to rot. What is left is the
 reading a bar still makes for itself:
 
@@ -1836,7 +1837,7 @@ reading a bar still makes for itself:
   user: a window KiwiDesk parked is its to draw, a window macOS
   is showing on another Desktop is not. The obligation and its
   two residues are
-  [state-and-layout.md](state-and-layout.md)'s — this line
+  [state-and-layout-away.md](state-and-layout-away.md)'s — this line
   exists because that file does not load when you edit
   `Bar/**`. KiwiHub's Desktops side (#1229) is no bar: it reads
   the ledger by ruling, for the Desktops no screen shows alone,
@@ -2573,7 +2574,7 @@ reaches.
   KiwiDesk's own placement*.
 - **A bar click, menu row or drop is user motion (#804)** and
   opens `withUserMotion`; a held layout pass still refreshes the
-  bars at once — state-and-layout.md ▸ Window motion says whose
+  bars at once — state-and-layout-passes.md ▸ Window motion says whose
   it is. A bar pick that can switch Spaces also opens
   `fromSpaceBar`, so it pays no Space cue (#2591,
   input-and-animation.md ▸ the Space switch bullet).

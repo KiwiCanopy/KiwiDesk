@@ -285,7 +285,7 @@ struct KiwiVisionClearWallpaperTests {
         core.noteVisionMaskEvent(.windowMoved(w2, .zero))
         #expect(!core.vision.listOwed)
         // Through the event loop's own door, so the wiring is held.
-        core.handle(.appTerminated(pid: 5))
+        core.quitApp(5)
         #expect(core.vision.listOwed)
         core.reshapeVision()
         #expect(reads == 2)

@@ -7,8 +7,8 @@ import Testing
 /// A local sticky is a tiled member of its home Space whenever
 /// that home is the active Space, whatever its scope (#1301).
 ///
-/// The derivation is state-and-layout.md's (the #670 bullet's
-/// `resize` clause): a clickless focus of a sticky lands
+/// The derivation is state-and-layout-sticky-fullscreen.md's
+/// (the #670 bullet's `resize` clause): a clickless focus of a sticky lands
 /// `home.focused = sticky` without moving `activeSpace`, and
 /// what keeps that press off the home's neighbours is that an
 /// ACTIVE home never drops its own sticky from

@@ -17,10 +17,6 @@ import Testing
 @Suite("App Rules ▸ an add flashes its row (#3490)", .serialized)
 @MainActor
 struct AppRuleAddFlashTests {
-    /// The one hang guard: a spin exits the moment the flash lands,
-    /// so only a genuine hang reaches it.
-    private static let hangGuard: TimeInterval = 30
-
     /// Forty float rules, more than the short window shows.
     private static let apps = (0..<40).map {
         String(format: "com.example.app%02d", $0)
@@ -51,13 +47,11 @@ struct AppRuleAddFlashTests {
             if let anchor = nav.flash?.anchor { seen.anchors.append(anchor) }
         }
         defer { watch.cancel() }
-        let deadline = Date().addingTimeInterval(Self.hangGuard)
         // Awaited, never a run-loop spin: the reveal's own sleeps
         // resume on the main actor this test would otherwise hold.
-        while !seen.anchors.contains(want) && Date() < deadline {
-            try? await Task.sleep(nanoseconds: 10_000_000)
-        }
-        let lit = seen.anchors.contains(want) ? want : nil
+        let lit =
+            await pollUntil { seen.anchors.contains(want) }
+            ? want : nil
         return (lit, scrollOffset(in: host))
     }
 

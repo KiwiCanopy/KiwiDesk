@@ -84,9 +84,7 @@ extension SettingsModel {
     }
 
     private func warnLookReachFailed(_ error: Error) {
-        profileWarning = L(
-            "profiles.save_failed",
-            "Saving failed: %1$@",
+        profileWarning = ProfileFailure.savingFailed(
             Self.lookReachFailure(error)
         )
         core.onLog("look reach save failed: \(error)")
