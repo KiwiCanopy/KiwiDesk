@@ -38,6 +38,8 @@ extension KiwiCore {
         if pendingFocusRaise == old {
             pendingFocusRaise = new
         }
+        if pendingMouseWarp == old { pendingMouseWarp = new }
+        if lastLeftClick?.reached == old { lastLeftClick?.reached = new }
         vision.rekeyLastWindow(old, to: new)
         raiseFlight?.rekey(old: old, new: new)
         raiseHandBack.rekey(old: old, new: new)
@@ -64,10 +66,6 @@ extension KiwiCore {
         if let moved = desktopMoveDepartures.removeValue(forKey: old) {
             desktopMoveDepartures[new] = moved
         }
-        // #1230: every profile's remembered partitioning too, not
-        // just the live one — a tab switched while another profile
-        // is up must still be found when this one comes back.
-        state.profilePartitioning.rekey(old, to: new)
         // A stashed floating window's captured frame must
         // follow the re-key too, or the restore sweep drops
         // it and the window stays parked at the stash

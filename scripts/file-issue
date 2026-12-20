@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""File a GitHub issue with its Type, Priority, Effort and
+milestone, and read all four back (#4024).
+
+Usage: scripts/file-issue --title <t> --body-file <f> <triage>
+       scripts/file-issue --issue <number> <triage>
+
+<triage> is all of:
+  --type Bug|Feature|Task
+  --priority Urgent|High|Medium|Low --effort High|Medium|Low
+                              or --no-fields, which sets neither,
+                              for a collector
+  --milestone <number or title of an open one>
+                              or --no-milestone, which clears it
+
+The body is the caller's, rendered from a template; the `file-issue`
+skill owns that and the ladders. `--issue` sets the same four on an
+issue that exists, which is how a run that failed after creating one
+is finished without filing it twice.
+
+  exit 0  filed, and all four read back. Prints the number.
+  exit 1  refused before anything was created or changed.
+  exit 2  the arguments are wrong. Nothing was asked of GitHub.
+  exit 3  the issue exists but lacks some of the four. Prints its
+          number; stderr has the command that finishes it.
+  exit 4  the create got no usable answer, so the issue may exist.
+          Look for it before trying again.
+
+The repository is the one this script lies in, wherever it is called
+from; GH_REPO overrides it.
+"""
+
+import argparse
+import json
+import os
+import shlex
+import subprocess
+import sys
+import time
+
+TYPES = ["Bug", "Feature", "Task"]
+PRIORITIES = ["Urgent", "High", "Medium", "Low"]
+EFFORTS = ["High", "Medium", "Low"]
+REPO = "repos/{owner}/{repo}"
+HOME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# A read straight after the write may still show the old value.
+READ_TRIES = 3
+READ_WAIT = float(os.environ.get("KIWIDESK_FILE_ISSUE_WAIT", "2"))
+ASK_TIMEOUT = float(os.environ.get("KIWIDESK_FILE_ISSUE_TIMEOUT", "60"))
+# A field's own `name` needs a scope the token may lack, and asking
+# for it fails the whole query, so fields are told by their options.
+FIELDS = """query($owner:String!, $name:String!) {
+  repository(owner:$owner, name:$name) { issueFields(first:50) {
+    nodes { ... on IssueFieldSingleSelect {
+      id options { id name } } } } } }"""
+
+
+class Failed(Exception):
+    def __init__(self, why, code=1):
+        super().__init__(why)
+        self.code = code
+
+
+def gh(*arguments, body=None):
+    command = ["gh", "api", *arguments]
+    if body is not None:
+        command += ["--input", "-"]
+    try:
+        answer = subprocess.run(
+            command,
+            # `gh` reads {owner}/{repo} off the folder it runs in.
+            cwd=HOME,
+            input=None if body is None else json.dumps(body),
+            stdin=subprocess.DEVNULL if body is None else None,
+            capture_output=True,
+            text=True,
+            timeout=ASK_TIMEOUT,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise Failed(f"cannot ask GitHub: {error}") from error
+    if answer.returncode != 0:
+        raise Failed(f"gh api failed: {answer.stderr.strip()}")
+    try:
+        return json.loads(answer.stdout)
+    except ValueError as error:
+        raise Failed(f"unreadable answer: {error}") from error
+
+
+def parse(arguments):
+    parser = argparse.ArgumentParser(
+        prog="scripts/file-issue", allow_abbrev=False
+    )
+    parser.add_argument("--issue", type=int)
+    parser.add_argument("--title")
+    parser.add_argument("--body-file")
+    parser.add_argument("--type", required=True, choices=TYPES)
+    parser.add_argument("--priority", choices=PRIORITIES)
+    parser.add_argument("--effort", choices=EFFORTS)
+    parser.add_argument("--no-fields", action="store_true")
+    milestone = parser.add_mutually_exclusive_group(required=True)
+    milestone.add_argument("--milestone")
+    milestone.add_argument("--no-milestone", action="store_true")
+    options = parser.parse_args(arguments)
+    fields = [options.priority, options.effort]
+    if options.no_fields and any(fields):
+        parser.error("--no-fields goes without --priority and --effort")
+    if not options.no_fields and not all(fields):
+        parser.error("--priority and --effort, or --no-fields")
+    if options.issue is not None:
+        if options.title is not None or options.body_file is not None:
+            parser.error("--issue goes without --title and --body-file")
+        return options, None
+    if not (options.title or "").strip() or options.body_file is None:
+        parser.error("--title and --body-file, or --issue")
+    try:
+        with open(options.body_file, encoding="utf-8") as file:
+            body = file.read()
+    except (OSError, ValueError) as error:
+        parser.error(f"--body-file: {error}")
+    if not body.strip():
+        parser.error("--body-file is empty")
+    return options, body
+
+
+def find_fields(options):
+    """The mutation's entries for the wanted Priority and Effort."""
+    if options.no_fields:
+        return []
+    answer = gh(
+        "graphql", "-F", "owner={owner}", "-F", "name={repo}",
+        "-f", f"query={FIELDS}",
+    )
+    nodes = answer["data"]["repository"]["issueFields"]["nodes"]
+    entries = []
+    for names, wanted in [
+        (PRIORITIES, options.priority), (EFFORTS, options.effort),
+    ]:
+        matches = [
+            (node["id"], {o["name"]: o["id"] for o in node["options"]})
+            for node in nodes
+            if sorted(o["name"] for o in node.get("options") or [])
+            == sorted(names)
+        ]
+        if len(matches) != 1:
+            raise Failed(f"{len(matches)} fields offer {'/'.join(names)}")
+        field, ids = matches[0]
+        entries.append((field, ids[wanted]))
+    return entries
+
+
+def find_milestone(wanted):
+    """The number of the one open milestone named or numbered so."""
+    if wanted is None:
+        return None
+    pages = gh(
+        "--paginate", "--slurp",
+        f"{REPO}/milestones?state=open&per_page=100",
+    )
+    stones = [stone for page in pages for stone in page]
+    matches = [
+        stone["number"]
+        for stone in stones
+        if wanted in (stone["title"], str(stone["number"]))
+    ]
+    if len(matches) != 1:
+        named = ", ".join(stone["title"] for stone in stones)
+        raise Failed(
+            f"{len(matches)} open milestones match {wanted!r}"
+            f" (open: {named})"
+        )
+    return matches[0]
+
+
+def set_fields(node, entries):
+    inputs = ", ".join(
+        f"{{fieldId:{json.dumps(field)},"
+        f" singleSelectOptionId:{json.dumps(option)}}}"
+        for field, option in entries
+    )
+    answer = gh(
+        "graphql", "-f", f"id={node}", "-f",
+        "query=mutation($id:ID!) { setIssueFieldValue(input:{"
+        f"issueId:$id, issueFields:[{inputs}]"
+        "}) { issue { number } } }",
+    )
+    if answer.get("errors"):
+        raise Failed(f"the fields were refused: {answer['errors']}")
+
+
+def mismatches(number, wanted):
+    """What the issue carries that is not what was asked for."""
+    issue = gh(f"{REPO}/issues/{number}")
+    fields = {
+        value["issue_field_name"]: (
+            value.get("single_select_option") or {}
+        ).get("name")
+        for value in issue.get("issue_field_values") or []
+    }
+    carried = {
+        "type": (issue.get("type") or {}).get("name"),
+        "priority": fields.get("Priority"),
+        "effort": fields.get("Effort"),
+        "milestone": (issue.get("milestone") or {}).get("number"),
+    }
+    return [
+        f"{name} is {carried[name]}, not {value}"
+        for name, value in wanted.items()
+        if carried[name] != value
+    ]
+
+
+def triage(number, node, options, entries, milestone):
+    gh(
+        "-X", "PATCH", f"{REPO}/issues/{number}",
+        body={"type": options.type, "milestone": milestone},
+    )
+    if entries:
+        set_fields(node, entries)
+    wanted = {"type": options.type, "milestone": milestone}
+    if not options.no_fields:
+        wanted["priority"] = options.priority
+        wanted["effort"] = options.effort
+    for attempt in range(READ_TRIES):
+        if attempt:
+            time.sleep(READ_WAIT)
+        wrong = mismatches(number, wanted)
+        if not wrong:
+            return
+    raise Failed("; ".join(wrong))
+
+
+def finish_command(number, options):
+    words = ["scripts/file-issue", "--issue", str(number)]
+    words += ["--type", options.type]
+    if options.no_fields:
+        words += ["--no-fields"]
+    else:
+        words += ["--priority", options.priority]
+        words += ["--effort", options.effort]
+    if options.no_milestone:
+        words += ["--no-milestone"]
+    else:
+        words += ["--milestone", options.milestone]
+    return shlex.join(words)
+
+
+def main():
+    options, body = parse(sys.argv[1:])
+    # Every read that can refuse comes before the issue exists.
+    entries = find_fields(options)
+    milestone = find_milestone(options.milestone)
+    if options.issue is not None:
+        issue = gh(f"{REPO}/issues/{options.issue}")
+        number, node = issue["number"], issue["node_id"]
+        # `gh` answers a transferred issue with the new one.
+        if "pull_request" in issue or number != options.issue:
+            raise Failed(f"{options.issue} is no issue here")
+    else:
+        try:
+            issue = gh(
+                "-X", "POST", f"{REPO}/issues",
+                body={"title": options.title, "body": body},
+            )
+            number, node = issue["number"], issue["node_id"]
+        except (Failed, KeyError, TypeError) as error:
+            raise Failed(
+                f"{error}\n  look for the issue before trying again", 4
+            ) from error
+        # A run killed from here on still named what it left behind.
+        print(f"file-issue: created issue {number}", file=sys.stderr)
+    try:
+        triage(number, node, options, entries, milestone)
+    except (Failed, KeyError, TypeError, AttributeError) as error:
+        print(number)
+        raise Failed(
+            f"issue {number} exists, but: {error}\n"
+            f"  finish it with: {finish_command(number, options)}",
+            3,
+        ) from error
+    print(number)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (Failed, KeyError, TypeError, AttributeError) as error:
+        known = isinstance(error, Failed)
+        told = error if known else f"unexpected answer: {error!r}"
+        print(f"file-issue: {told}", file=sys.stderr)
+        sys.exit(error.code if known else 1)

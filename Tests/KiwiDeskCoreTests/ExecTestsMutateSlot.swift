@@ -10,8 +10,9 @@ struct ExecTestsMutateSlot {
 
     /// The gate stand-in writes what a.txt held at each request,
     /// locks in a child as the real one does, and refuses as a
-    /// timed-out gate does while `busy` exists.
-    func makeGatedRepo() throws -> URL {
+    /// timed-out gate does while `busy` exists. `rows` is how many of
+    /// the two mutations the spec lists.
+    func makeGatedRepo(rows: Int = 2) throws -> URL {
         let repo = try harness.makeRepo()
         let scripts = repo.appendingPathComponent("scripts")
         try FileManager.default.createDirectory(
@@ -34,13 +35,13 @@ struct ExecTestsMutateSlot {
             [.posixPermissions: 0o755],
             ofItemAtPath: gate.path
         )
-        let spec = """
-            [{"name": "one", "file": "a.txt", "old": "alpha",
-              "new": "beta", "filter": "alpha"},
-             {"name": "two", "file": "a.txt", "old": "alpha",
-              "new": "gamma", "filter": "alpha"}]
+        let spec = [("one", "beta"), ("two", "gamma")].prefix(rows).map {
             """
-        try spec.write(
+            {"name": "\($0)", "file": "a.txt", "old": "alpha",
+             "new": "\($1)", "filter": "alpha"}
+            """
+        }
+        try "[\(spec.joined(separator: ","))]".write(
             to: repo.appendingPathComponent("spec.json"),
             atomically: true,
             encoding: .utf8

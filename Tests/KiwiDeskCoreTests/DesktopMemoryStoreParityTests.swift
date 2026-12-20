@@ -33,15 +33,9 @@ struct DesktopMemoryStoreParityTests {
 
     @Test("every window-keyed store is in the register")
     func registerIsTheReflectedRoster() {
-        let memory = DesktopMemory()
-        var roster: Set<String> = []
-        for child in Mirror(reflecting: memory).children {
-            guard let label = child.label else { continue }
-            let type = String(describing: type(of: child.value))
-            guard type.contains("WindowID"), !type.contains("->")
-            else { continue }
-            roster.insert(label)
-        }
+        let roster = Set(
+            storeRoster(of: DesktopMemory(), naming: "WindowID").keys
+        )
         #expect(
             roster.subtracting(Self.exempt.keys) == Self.register
         )

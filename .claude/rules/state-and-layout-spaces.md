@@ -39,6 +39,13 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingSettings.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AppBarVisibility.swift"
   - "Sources/KiwiDeskCore/Models/StateSnapshot+InPlace.swift"
+  # The Space doors and the stores the Space register holds.
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpaces.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileSpaces.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopFocusMemory.swift"
+  - "Sources/KiwiDeskCore/Profiles/DesktopMemory.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingEngine.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore.swift"
 ---
 
 # Spaces: lifetime, session stores, tiling off
@@ -51,7 +58,14 @@ family's shared rules and its index.
   is renumbered (`moveMembers`) and forgets in the one Space drop,
   `forwardWindows(of:to:)`; the Space history's trails and the
   `LastSwitch` record beside them are the instances
-  (`SpaceDropHookNeedleTests`). The one ruled exception
+  (`SpaceDropHookNeedleTests`); it carries to the origin's number
+  where a held Space goes home (`refileHeldSpaces`), ahead of the
+  drop. A new Space-keyed stored
+  property on `StateCoordinator`, `TilingEngine`, `KiwiCore` or
+  `DesktopMemory` joins `SpaceStoreDoorParityTests`' register and
+  answers each door or gives its reason there; one wrapped in a
+  type of its own, as the history is, owes its own door test
+  (#4001). The one ruled exception
   is the layout undo stacks, which clear at both instead
   ([state-and-layout-undo.md](state-and-layout-undo.md)). A verb walking that
   history resolves its trail, shown Space and reachability through
