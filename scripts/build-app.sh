@@ -601,9 +601,11 @@ notarize_and_staple() {
     # `|| true`: under `set -o pipefail` a non-zero notarytool
     # exit (auth, network, expired profile — all plausible on a
     # first submission) would abort here, before the branch that
-    # prints the reason and the log.
+    # prints the reason and the log. A timed-out wait takes that
+    # branch too, its status not being Accepted; a release waits
+    # twice, and both must end inside its job's timeout-minutes.
     xcrun notarytool submit "$payload" \
-        --keychain-profile "$NOTARY_PROFILE" --wait \
+        --keychain-profile "$NOTARY_PROFILE" --wait --timeout 45m \
         --output-format json | tee "$submit_log" || true
     status="$(sed -n 's/.*"status"[: ]*"\([^"]*\)".*/\1/p' \
         "$submit_log" | tail -1)"

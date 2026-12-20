@@ -834,11 +834,10 @@ repository public`) until the public flip let
 their keep: the ruleset is what red CI cannot get past, and the
 hook is what tells you *before* you have written the commit.
 
-Deliberately the commit, not the push: ff-merging a reviewed
-branch legitimately writes to `main`. Override a genuinely
-intended one with `KIWIDESK_ALLOW_MAIN_COMMIT=1`, which names the
-rule you are skipping instead of `--no-verify` taking the lint
-and locale checks with it.
+Override a genuinely intended commit on `main` with
+`KIWIDESK_ALLOW_MAIN_COMMIT=1`, which names the rule you are
+skipping instead of `--no-verify` taking the lint and locale checks
+with it.
 
 **A script finds git's own files by asking git** (`rev-parse
 --git-common-dir`, `--git-dir`, `--git-path`), never through
@@ -862,6 +861,10 @@ as a separate job (#532), required on `main` exactly like
 `Build, Lint & Test` — `scripts/protect-main.sh`'s `CONTEXTS`
 names both — and when to run it locally as well is decided by
 the `verify-gate` skill, which owns that call.
+
+**A macOS job carries `timeout-minutes`**, since GitHub's default
+lets a hung one hold a runner for 6 h (`XcodePinParityTests` ▸
+`everyJobHasATimeout`).
 
 **Each test target compiles and runs in a job of its own, and a new
 test target joins one of those jobs, in ci.yml and in release.yml,
@@ -895,10 +898,10 @@ cheap place to fail, a release is not.
 Two obligations fall out. **A diagnostic group held back is an
 EXEMPTION and owes a liveness clause** — `DeprecatedDeclaration`
 is downgraded only while the call it excuses still exists
-(`AXHelper.swift`'s `activateIgnoringOtherApps`, #1170's to
-remove), and an exemption that outlives its reason silently
-widens the hole it was cut for, the idiom `CiPathFilterTests` ▸
-`exemptionsAreLive` states. And **the ratchet itself is pinned
+(`AXHelper.swift`'s `activateIgnoringOtherApps`; `AXHelper.raise`
+says what removing it takes, #496), and an exemption that outlives
+its reason silently widens the hole it was cut for, the idiom
+`CiPathFilterTests` ▸ `exemptionsAreLive` states. And **the ratchet itself is pinned
 two-sided** — the debug step carries it, the release step must
 not — since a one-sided clause passes on a workflow that
 ratchets everything, which is the change this rule refuses.
