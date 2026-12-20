@@ -13142,8 +13142,8 @@ the library keeps it while a screen shows it or a home names it, and
 for the sweep's grace after each press. Where a Settings copy holds
 the same drawing, the copy is the look worn, as above. The line under the
 button says "Replaces your wallpaper", or "Its wallpaper is on" while
-that look and its own picture are worn as recorded; a picture changed
-outside KiwiDesk since is not seen. The button stays usable then, to set
+that look and its own picture are worn (as recorded; amended below,
+#4125). The button stays usable then, to set
 the picture again after a change by hand. A drawing under about 0.4
 seconds shows nothing; past that the button dims and reads "Drawing
 Wallpaper…", and a second press meanwhile does nothing, with no beep.
@@ -13156,9 +13156,10 @@ Choose Wallpaper… and Use Current Wallpaper, which change that look
 itself.
 
 :::unreleased
-The line now follows the screens (#4125, amending the paragraph
-above): "Its wallpaper is on" needs that look worn as recorded and a
-picture of its drawing on every screen that shows a Desktop. A picture
+The line follows the Desktop each screen shows now (#4125, amending
+the paragraph above): "Its wallpaper is on" needs that look worn as
+recorded and a picture of its drawing on each of them. A set reaches
+only those Desktops, so the line can differ on another one. A picture
 changed in System Settings since turns it back to "Replaces your
 wallpaper", and the picker reads the screens once, when it opens. A
 full-screen screen is skipped, since a press could not change it

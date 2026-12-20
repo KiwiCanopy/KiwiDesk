@@ -31,7 +31,8 @@ struct LookPickerEntry: Identifiable, Equatable {
     /// exists, then the saved looks, newest first, then the bundled
     /// ones. `saved` is in stored order; `awaitsSync` says
     /// whether a wallpaper's pictures have yet to reach this Mac;
-    /// `ownIsOn` whether a shipped look is worn with its own wallpaper.
+    /// `ownIsOn` whether a shipped look is worn and the screens show
+    /// its own wallpaper.
     static func cards(
         current: ShelfLook?,
         bundled: [ShelfLook],

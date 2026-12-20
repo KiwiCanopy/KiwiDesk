@@ -88,6 +88,57 @@ struct OwnWallpaperWearTests {
         #expect(!desk.core.showsOwnWallpaper(pill))
     }
 
+    /// Any picture of the drawing is the look's wallpaper, whichever
+    /// screen it was drawn for: a resized or undrawn one takes it too.
+    @Test("a screen showing the drawing's other picture still counts")
+    func otherPictureCounts() async throws {
+        let desk = LookDrawingFixture(
+            LookDrawingFixture.wide,
+            LookDrawingFixture.tall
+        )
+        let pill = desk.bundled("Pill")
+        let drawing = try await wear(pill, on: desk)
+        try #require(drawing.names.count == 2)
+        let later = desk.core.wallClock().addingTimeInterval(60)
+        desk.core.wallClock = { later }
+        desk.shown[DisplayID(2)] = desk.shown[DisplayID(1)]
+        #expect(desk.core.showsOwnWallpaper(pill))
+    }
+
+    @Test("a screen that joins counts once its drawing is set")
+    func joinedScreenWaitsForItsDrawing() async throws {
+        let desk = LookDrawingFixture(LookDrawingFixture.wide)
+        await desk.report()
+        let pill = desk.bundled("Pill")
+        _ = try await wear(pill, on: desk)
+        #expect(desk.core.showsOwnWallpaper(pill))
+        desk.connect(LookDrawingFixture.tall)
+        #expect(!desk.core.showsOwnWallpaper(pill))
+        await desk.report()
+        #expect(desk.core.showsOwnWallpaper(pill))
+    }
+
+    /// The record can lag behind a saved look's drawing (`asWorn`).
+    @Test("a picture only a saved look still names counts")
+    func savedLookNamesThePicture() async throws {
+        let desk = LookDrawingFixture(
+            LookDrawingFixture.wide,
+            LookDrawingFixture.tall
+        )
+        let pill = desk.bundled("Pill")
+        let drawing = try await wear(pill, on: desk)
+        let first = try #require(drawing.name(forScreen: 1))
+        desk.core.tiler.settings.lookWallpaper =
+            .drawn(look: "Pill", [1: first])
+        #expect(!desk.core.showsOwnWallpaper(pill))
+        var edited = desk.core.tiler.settings
+        edited.borderStyle.focusedColor = "#123456"
+        var copy = ShelfLook.current(named: "Pill 2", in: edited)
+        copy.wallpaper = drawing
+        try desk.core.lookLibrary.save(copy)
+        #expect(desk.core.showsOwnWallpaper(pill))
+    }
+
     @Test("a full-screen screen is skipped, and alone claims nothing")
     func fullScreenIsSkipped() async throws {
         let (desk, pill) = try await landed()
@@ -105,8 +156,13 @@ struct OwnWallpaperWearTests {
         let now = desk.core.wallClock()
         desk.core.wallClock = { now }
         let pill = desk.bundled("Pill")
-        _ = try await wear(pill, on: desk)
-        desk.shown = [:]
+        let other = try #require(
+            await desk.core.lookWithOwnWallpaper(desk.glass)?.wallpaper
+        )
+        let old = try #require(other.names.first)
+        let drawing = try await wear(pill, on: desk)
+        try #require(!drawing.names.contains(old))
+        desk.shown[DisplayID(1)] = desk.core.wallpaperCopies.url(of: old)
         #expect(desk.core.showsOwnWallpaper(pill))
         desk.core.wallClock = { now.addingTimeInterval(60) }
         #expect(!desk.core.showsOwnWallpaper(pill))

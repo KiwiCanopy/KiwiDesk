@@ -96,10 +96,8 @@ struct LookPickerWallpaperButtonTests {
         #expect(model.selected?.ownWallpaper == .on)
         #expect(desk.core.userLooks.isEmpty)
         // Changed by hand since: the next opening sees it (#4125).
-        let own = desk.shown
         desk.shown = URL(fileURLWithPath: "/tmp/mine.heic")
         #expect(self.model(desk.core).selected?.ownWallpaper == .replaces)
-        desk.shown = own
         // The others still replace it, and ↩ closes on the worn card.
         let others = model.cards.filter {
             $0.kind == .bundled && $0.look.name != "Pill"

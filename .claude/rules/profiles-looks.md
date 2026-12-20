@@ -2,6 +2,7 @@
 paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+LookDrawing.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LookWallpaper*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+LookOwnWallpaper.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+LookCommands.swift"
   - "Sources/KiwiDeskCore/Profiles/LookReference.swift"
   - "Sources/KiwiDeskCore/Config/ConfigMigration+Look*.swift"
@@ -59,7 +60,10 @@ restarts because a hash-named file is never rewritten, so a new such
 door draws through it; a door that clears or replaces the live
 `lookWallpaper` leaves its old picture to the sweep and never
 trashes it eagerly, since another Desktop may still show it
-(`OwnWallpaperWearTests`). A picture KiwiDesk drew is
+(`OwnWallpaperWearTests`). A surface that says a look's wallpaper is
+on asks `showsOwnWallpaper`, never the record alone, which outlives a
+change in System Settings (#4125); the tour may say it only after a
+press in the same run. A picture KiwiDesk drew is
 told apart by its stored mark alone (`LookWallpaper.drawn`, #3925):
 a path that draws or extends one matches that case, never a user's
 picture (`LookDrawingConnectTests`). A drawing is drawn in the

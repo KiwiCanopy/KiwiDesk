@@ -91,15 +91,10 @@ extension KiwiCore {
         _ wanted: [ScreenPicture]
     ) -> [Int: WallpaperSetOutcome] {
         let library = wallpaperLibrary
-        let desk = lookWallpaperSeams.desk
         // Keep what a screen still shows and every copy the library
         // still holds, so a Desktop not shown now keeps the file under
         // it; a stat per copy, never a read of the look homes.
-        let shown = Set(
-            state.workspaces.allDisplays.compactMap {
-                desk.current($0.id).flatMap(wallpaperCopies.libraryName)
-            }
-        )
+        let shown = shownWallpapers()
         let names = Set(wanted.map(\.name).filter(library.has))
         let here = wallpaperCopies.keep(
             names.union(shown),
@@ -132,11 +127,7 @@ extension KiwiCore {
         guard screenShowsUserSpace(on: display) else {
             return .fullScreenSpace
         }
-        if let url = desk.current(display),
-            wallpaperCopies.libraryName(of: url) == name
-        {
-            return .alreadyShown
-        }
+        if shownPicture(on: display) == name { return .alreadyShown }
         guard desk.set(wallpaperCopies.url(of: name), display) else {
             return .refused
         }
@@ -185,8 +176,7 @@ extension KiwiCore {
                 guard let name = sent[display.id],
                     core.screenShowsUserSpace(on: display.id)
                 else { return true }
-                return core.lookWallpaperSeams.desk.current(display.id)
-                    .flatMap(core.wallpaperCopies.libraryName) == name
+                return core.shownPicture(on: display.id) == name
             }
         }
         guard lookWallpaperSeams.armed, !landed(self) else {
@@ -211,14 +201,12 @@ extension KiwiCore {
     /// `worn`, an `asWorn(_:)` wallpaper, read from the URLs and
     /// the pictures' headers.
     func wallpaperShown(_ worn: LookWallpaper) -> Bool {
-        let desk = lookWallpaperSeams.desk
-        return state.workspaces.allDisplays.allSatisfy { display in
+        state.workspaces.allDisplays.allSatisfy { display in
             guard screenShowsUserSpace(on: display.id),
                 let name = wallpaperName(worn, on: display.id),
                 wallpaperLibrary.has(name)
             else { return true }
-            return desk.current(display.id)
-                .flatMap(wallpaperCopies.libraryName) == name
+            return shownPicture(on: display.id) == name
         }
     }
 

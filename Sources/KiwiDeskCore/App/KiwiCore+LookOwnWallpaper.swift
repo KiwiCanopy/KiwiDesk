@@ -9,7 +9,7 @@ extension KiwiCore {
     /// Whether the live settings wear shipped `look` with its own
     /// drawing, as recorded; what the screens show is
     /// `showsOwnWallpaper`'s.
-    public func wearsOwnWallpaper(_ look: ShelfLook) -> Bool {
+    func wearsOwnWallpaper(_ look: ShelfLook) -> Bool {
         tiler.settings.lookWallpaper?.isDrawing(of: look.name) == true
             && wears(look, in: tiler.settings)
     }
@@ -24,16 +24,12 @@ extension KiwiCore {
             let names = tiler.settings.lookWallpaper.map(asWorn)?.names
         else { return false }
         let landing = landingWallpapers()
-        let desk = lookWallpaperSeams.desk
         let displays = state.workspaces.allDisplays.map(\.id)
             .filter(screenShowsUserSpace)
         return !displays.isEmpty
             && displays.allSatisfy { display in
-                let name =
-                    landing[display]
-                    ?? desk.current(display)
-                    .flatMap(wallpaperCopies.libraryName)
-                return name.map(names.contains) ?? false
+                (landing[display] ?? shownPicture(on: display))
+                    .map(names.contains) ?? false
             }
     }
 
