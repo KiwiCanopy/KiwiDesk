@@ -18,7 +18,8 @@ final class FrameApplier {
     /// Per-app frame queues, made by `queue(for:)`.
     var queues: [pid_t: DispatchQueue] = [:]
     private let pending = PendingFrames()
-    /// The grab's waiting instant sets, one per window (#3266).
+    /// The waiting latest-wins sets, one per window: a grab's
+    /// (#3266) and a hold-glide's (#3997).
     let latestInstants = PendingFrames()
     let recent = RecentApplies()
     let instantTargets = InstantTargets()

@@ -710,7 +710,11 @@ editing here:
   already-smooth signal and generates the #611 retarget storm
   below deliberately — a changed target every frame is what the
   watchdog cannot tell from a long drag — so writing instantly is
-  a safety property, not only feel.
+  a safety property, not only feel. **Every glide write is also
+  latest-wins** (#3997): pass `latestWins` through `retile` or
+  `applyFrame` from the same read that makes the write instant, or
+  an app slower than the display queues one set per frame and keeps
+  moving for seconds after the release (`GlideLatestWinsTests`).
 
   **What each path measures from is what made this conditional,
   and the floating one needed a record built for it.** A tiled

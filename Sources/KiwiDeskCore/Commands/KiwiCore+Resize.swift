@@ -244,7 +244,8 @@ extension KiwiCore {
         retile(
             animated: resizeWritesAnimated,
             sizing: .allSpringSized,
-            userResized: Set(space.windows)
+            userResized: Set(space.windows),
+            latestWins: !resizeWritesAnimated  // #3997
         )
         // Resizing a track past min_window_size flips it into an
         // overflow cascade (or unflips one back); fix the pile's

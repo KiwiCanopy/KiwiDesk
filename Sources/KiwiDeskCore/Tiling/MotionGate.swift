@@ -27,11 +27,13 @@ final class MotionGate {
         var stateChange: Set<WindowID> = []
         /// The windows a user's resize sized (#3809).
         var userResized: Set<WindowID> = []
+        /// Whether instant writes merge per window (#3997).
+        var latestWins = false
 
         /// Two held passes as one: the stronger pass, a spring
         /// promise only when both made it (#593), the newest
-        /// window and animation choice, and every state change
-        /// and user resize.
+        /// window and animation choice, every state change and
+        /// user resize, and merged writes only when both asked.
         func merged(with newer: Owed) -> Owed {
             Owed(
                 animated: newer.animated ?? animated,
@@ -41,7 +43,8 @@ final class MotionGate {
                     ?? newlyCreatedWindow,
                 sizing: sizing == newer.sizing ? sizing : .mayInstantSize,
                 stateChange: stateChange.union(newer.stateChange),
-                userResized: userResized.union(newer.userResized)
+                userResized: userResized.union(newer.userResized),
+                latestWins: latestWins && newer.latestWins
             )
         }
 
