@@ -38,13 +38,16 @@ struct OnboardingWallpaperTests {
         var baselineLive = true
         /// Whether the starting look had a picture Revert returns.
         var startsPictured = false
+        /// Glass sized for no screens, never the machine's: the
+        /// runner's screens derive another Glass (#4115).
+        let looks = LookCatalog.bundled(sizes: [])
         private var drawing: CheckedContinuation<Bool, Never>?
         private var ready: (@MainActor (Bool) -> Void)?
 
         init() {
             let core = makeTestCore()
             look("Glass").apply(to: &live)
-            model.shelfLooks = { core.bundledLooks }
+            model.shelfLooks = { [unowned self] in looks }
             model.tilingSettings = { [unowned self] in live }
             model.settingsDraftPending = { [unowned self] in draftPending }
             model.captureShelfBaseline = { core.tourBaseline() }
@@ -84,7 +87,7 @@ struct OnboardingWallpaperTests {
         }
 
         func look(_ name: String) -> ShelfLook {
-            LookCatalog.bundled(sizes: []).first { $0.name == name }!
+            looks.first { $0.name == name }!
         }
 
         func palette(_ name: String) -> ColorPalette {

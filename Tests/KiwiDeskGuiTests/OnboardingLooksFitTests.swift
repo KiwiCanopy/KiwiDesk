@@ -73,18 +73,25 @@ struct OnboardingLooksFitTests {
         let locales = ["en"] + LocalizationManager.shared.available
         #expect(locales.count > 5, "too few catalogs measured")
         var tallest: (height: CGFloat, at: String) = (0, "")
+        let style = NSScroller.preferredScrollerStyle
         for locale in locales {
             LocalizationManager.shared.select(locale)
             let page = OnboardingLooksStep(model: try model(draft: draft))
             let (bare, height) = heights(page)
-            #expect(height > bare, "\(locale): the strips took no room")
+            // A disabled strip draws no legacy scroller, so a blocked
+            // page takes no room where a mouse sets that style (#4115).
+            #expect(
+                height > bare || (draft && style == .legacy),
+                "\(locale): the strips took no room"
+            )
             #expect(height <= Self.budget, "\(locale): \(height)")
             if height > tallest.height { tallest = (height, locale) }
         }
         // The slack a longer caption is written against (#2877).
         print(
             "OnboardingLooksFitTests: draft \(draft), tallest "
-                + "\(tallest.at) \(tallest.height) of \(Self.budget)"
+                + "\(tallest.at) \(tallest.height) of \(Self.budget), "
+                + "scroller style \(style.rawValue)"
         )
     }
 }
