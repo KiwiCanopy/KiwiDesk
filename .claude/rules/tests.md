@@ -146,8 +146,8 @@ bite large test PRs:
     retries a missed one with a longer timeout, and judges the stub
     it answers.
   - *the blocking poll* in `PollBlocking.swift` — `pollBlocking`, the
-    prune suites' wait for a spawned process (#4114), extracted at the
-    **third** file that polled for one. Its guard counts
+    prune and mutate suites' wait for a spawned process (#4114),
+    extracted at the **third** file that polled for one. Its guard counts
     its own sleeps, as the GUI target's `pollUntil` does: a loaded
     machine spends a clock guard before the process has started.
   - *the workflow-source reader* in `WorkflowSource.swift` — a
