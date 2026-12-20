@@ -125,8 +125,8 @@ extension KiwiCore {
         // satisfied by a main display sitting on a
         // fullscreen/system space AND by SkyLight being
         // unavailable, which is exactly the conflation #670 bans
-        // deciding on (state-and-layout.md — the verdict is
-        // `isUser`, never the nil Desktop). Nil falls through to
+        // deciding on (state-and-layout-sticky-fullscreen.md — the
+        // verdict is `isUser`, never the nil Desktop). Nil falls through to
         // the main arm, whose fullscreen branch stands down the
         // way it did before #888 (review, 2026-08-18).
         noteReturning(in: snapshot)

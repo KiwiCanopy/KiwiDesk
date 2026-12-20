@@ -1,11 +1,11 @@
 import Foundation
 import Testing
 
-/// The tiling toggle's wiring (#3008, state-and-layout.md): every
-/// reader that decides how a window is placed takes
+/// The tiling toggle's wiring (#3008, state-and-layout-spaces.md):
+/// every reader that decides how a window is placed takes
 /// `placementMode`, the gather keeps the stored `mode` so a toggle
-/// never gathers, and the stand-downs, the store's rekey and
-/// forget and the mirror each sit at their one site.
+/// never gathers, and the stand-downs, the store's rekey and forget and
+/// the mirror each sit at their one site.
 @Suite("Tiling-off placement seam (#3008)", .tags(.census))
 struct TilingOffPlacementSeamTests {
     private static let core = "Sources/KiwiDeskCore"

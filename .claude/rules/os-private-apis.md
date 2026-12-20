@@ -180,7 +180,7 @@ Every one of the following binds whoever touches them:
   (`MoveWindowsToManagedSpace`) is the one membership write
   applied cross-app** — `move_to_desktop` ships on it, and
   sticky reach CARRIES on it at each Desktop switch
-  ([state-and-layout.md](state-and-layout.md)). A future macOS
+  ([state-and-layout-sticky-fullscreen.md](state-and-layout-sticky-fullscreen.md)). A future macOS
   that applies the ADD earns a re-probe with the census as the
   witness, never a re-read of item 5.
 - **No SkyLight ORDER applies to an AppKit-owned window

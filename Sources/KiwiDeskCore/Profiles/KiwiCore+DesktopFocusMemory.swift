@@ -4,7 +4,7 @@ import Foundation
 /// focus, recorded at the focus REPORT under the native Space the
 /// WindowServer hosts the window on, and paid back at that
 /// window's ARRIVAL on the return. The argument is
-/// state-and-layout.md's.
+/// state-and-layout-away.md's.
 extension KiwiCore {
     /// Records an honored focus under the window's space and the
     /// native Space it is on — the compositor's answer, so a report

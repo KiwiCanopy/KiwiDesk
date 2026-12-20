@@ -4,7 +4,7 @@ import Foundation
 /// compositor is not showing makes macOS switch Desktops to show
 /// it, so no implicit raise may do that; a verb that means to
 /// switch takes `switchDesktop`. Two compositor reads, never
-/// state; the argument is state-and-layout.md's.
+/// state; the argument is state-and-layout-focus-handover.md's.
 extension KiwiCore {
     /// Whether raising `id` would switch Desktops: either read
     /// says the compositor is not showing it. A read that cannot

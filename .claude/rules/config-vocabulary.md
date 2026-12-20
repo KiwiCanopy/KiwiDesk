@@ -291,7 +291,7 @@ synonym:
   `docs/design-decisions.md` ▸ One shelf holds both bars). Never
   "tab": that word belongs to macOS **native tabs** (§5) and to
   the user guide's gesture prose alone — see
-  [state-and-layout.md](state-and-layout.md).
+  [state-and-layout-tabs.md](state-and-layout-tabs.md).
 - **glyph** vs **symbol** — a *glyph* is ANY app mark a bar
   draws, image or App Font ("Glyphs per Space", "Glyph gap",
   "Glyph size",

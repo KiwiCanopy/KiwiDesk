@@ -6,7 +6,7 @@ import CoreGraphics
 /// re-file into a floating space is one too (`refiledWindows`);
 /// the seed lands AHEAD of
 /// `recoverStrandedFloats`, which defers to a pending capture.
-/// The argument is state-and-layout.md's.
+/// The argument is state-and-layout-floating.md's.
 extension KiwiCore {
     /// Seeds every member of a space entering floating mode a
     /// gather target where `FloatGather.trips`, then records

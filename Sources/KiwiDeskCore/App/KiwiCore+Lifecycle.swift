@@ -59,9 +59,9 @@ extension KiwiCore {
     /// blocking ordered queue — holding the mouse warp for its
     /// whole span, seconds after the mark went bright.
     /// "Harmless, it re-raises the same order" is exactly the
-    /// argument state-and-layout.md ▸ "Arm narrowly" rejects, so
-    /// the single arm stays in the epilogue (architect review,
-    /// 2026-08-12).
+    /// argument state-and-layout-raise-order.md ▸ "Arm narrowly"
+    /// rejects, so the single arm stays in the epilogue (architect
+    /// review, 2026-08-12).
     private func foldSweepChunk() {
         defersEventRetiles = false
         retile()
