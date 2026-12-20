@@ -61,10 +61,7 @@ enum HomeCardPreview {
         let overflow = max(summaries.count - shown.count, 0)
         return HStack(spacing: 4) {
             ForEach(shown, id: \.name) { summary in
-                // The default the card's subtitle names (#4091).
-                let isDefault = summary.defaultCounts.contains(
-                    model.connectedScreenCount
-                )
+                let isDefault = summary.name == model.countDefault
                 Text(summary.name)
                     .font(.caption)
                     .lineLimit(1)
