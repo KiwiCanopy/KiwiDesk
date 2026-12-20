@@ -4,16 +4,16 @@ import Testing
 /// `scripts/mutate` proves guards without losing uncommitted work:
 /// it refuses a tree that differs from HEAD and restores every
 /// mutated file from its own bytes. Each test runs the real script
-/// in a throwaway git repository, with a `grep` standing in for the
-/// test command so no `swift test` is spawned.
+/// in a throwaway git repository, with a shell script printing what
+/// `swift test` prints, so none is spawned.
 @Suite("Mutation harness")
 struct MutateScriptTests {
-    private let script = scriptFixtureRepoRoot()
+    let script = scriptFixtureRepoRoot()
         .appendingPathComponent("scripts/mutate")
 
     /// A committed repo holding `a.txt` = "alpha\n" and a spec that
     /// mutates "alpha" to "beta".
-    private func makeRepo() throws -> URL {
+    func makeRepo() throws -> URL {
         let repo = testTemporaryDirectory.appendingPathComponent(
             "mutate-\(UUID().uuidString)"
         )
@@ -45,21 +45,63 @@ struct MutateScriptTests {
             atomically: true,
             encoding: .utf8
         )
+        try fault(repo, Self.failed, status: 1)
         return repo
     }
 
-    private func run(_ repo: URL, testCmd: String) throws -> ScriptRun {
+    private static let passed =
+        "Test run with 1 test in 1 suite passed after 0.1 seconds."
+    private static let failed =
+        "Test run with 1 test in 1 suite failed after 0.1 seconds "
+        + "with 1 issue."
+
+    /// `guard.sh <text>` passes while a.txt holds the text, and else
+    /// prints `output` and exits `status`.
+    func fault(
+        _ repo: URL,
+        _ output: String,
+        status: Int
+    ) throws {
+        try """
+        if grep -q "$1" a.txt; then echo '\(Self.passed)'; exit 0; fi
+        cat <<'END'
+        \(output)
+        END
+        exit \(status)
+        """.write(
+            to: repo.appendingPathComponent("guard.sh"),
+            atomically: true,
+            encoding: .utf8
+        )
+    }
+
+    func run(
+        _ repo: URL,
+        testCmd: String = "sh guard.sh {filter}",
+        _ more: [String] = [],
+        environment: [String: String] = [:]
+    ) throws -> ScriptRun {
         try spawn(
             "/usr/bin/env",
             [
                 "python3", script.path, "spec.json",
                 "--test-cmd", testCmd,
-            ],
+            ] + more,
+            environment: childEnvironment(environment),
             currentDirectory: repo
         )
     }
 
-    private func contents(_ repo: URL) throws -> String {
+    /// The suite's own run may hold the gate.
+    func childEnvironment(_ more: [String: String]) -> [String: String] {
+        var env = ProcessInfo.processInfo.environment
+        env["KIWIDESK_GATE_LOCK_HELD"] = nil
+        env["KIWIDESK_GATE_WAIT"] = nil
+        env["KIWIDESK_MUTATE_SLOT"] = nil
+        return env.merging(more) { $1 }
+    }
+
+    func contents(_ repo: URL) throws -> String {
         try String(
             contentsOf: repo.appendingPathComponent("a.txt"),
             encoding: .utf8
@@ -74,7 +116,7 @@ struct MutateScriptTests {
             atomically: true,
             encoding: .utf8
         )
-        let result = try run(repo, testCmd: "grep -q {filter} a.txt")
+        let result = try run(repo)
         #expect(result.status == 2)
         #expect(result.stderr.contains("refusing to mutate"))
         #expect(try contents(repo) == "alpha\nwork in progress\n")
@@ -83,7 +125,7 @@ struct MutateScriptTests {
     @Test("a guard that reds is reported and the file restored")
     func redGuardRestores() throws {
         let repo = try makeRepo()
-        let result = try run(repo, testCmd: "grep -q {filter} a.txt")
+        let result = try run(repo)
         #expect(result.status == 0, "\(result.stderr)")
         #expect(result.stdout.contains("alpha off  red"))
         #expect(try contents(repo) == "alpha\n")
@@ -92,7 +134,8 @@ struct MutateScriptTests {
     @Test("a guard that stays green fails the run, file restored")
     func greenGuardFails() throws {
         let repo = try makeRepo()
-        let result = try run(repo, testCmd: "true")
+        try fault(repo, Self.passed, status: 0)
+        let result = try run(repo)
         #expect(result.status == 1)
         #expect(result.stdout.contains("alpha off  GREEN"))
         #expect(try contents(repo) == "alpha\n")
@@ -110,16 +153,93 @@ struct MutateScriptTests {
             atomically: true,
             encoding: .utf8
         )
-        let result = try run(repo, testCmd: "grep -q {filter} a.txt")
+        let result = try run(repo)
         #expect(result.status == 0, "\(result.stderr)")
         #expect(result.stdout.contains("alpha off  red"))
         #expect(try contents(repo) == "alpha\n")
     }
 
-    @Test("a baseline that is already red refuses to prove")
-    func redBaselineRefuses() throws {
+    /// Only a failed test proves a guard; a run that failed for
+    /// another reason says nothing about it (#4127).
+    @Test(
+        "a run in which no test failed is unproven",
+        arguments: [
+            ("==> gate still busy after 1800s; gave up", 75, "NO-SLOT"),
+            (
+                "error: Process 'x' exited with unexpected signal code 5",
+                1, "CRASHED"
+            ),
+            (
+                passed + "\nerror: Exited with unexpected signal code 9",
+                1, "CRASHED"
+            ),
+            ("Killed: 9", 137, "CRASHED"),
+            ("error: x.json is not a look file", 1, "CRASHED"),
+            ("error: Build failed", 1, "BUILD-BROKE"),
+            ("a:1:2: \u{1B}[1;31merror: \u{1B}[0mno", 1, "BUILD-BROKE"),
+            ("A.swift:3: Fatal error: boom", 1, "CRASHED"),
+            ("text: \(failed)", 1, "CRASHED"),
+            ("a.swift:1:1: error: cannot find 'x'", 1, "BUILD-BROKE"),
+            (passed + "\na.swift:1:2: error: quoted", 1, "CRASHED"),
+            ("", 0, "NO-TESTS"),
+            (
+                "Test run with 0 tests in 0 suites passed after 0.1 s.",
+                0, "NO-TESTS"
+            ),
+        ]
+    )
+    func unprovenRunFails(
+        _ output: String,
+        _ status: Int,
+        _ verdict: String
+    ) throws {
         let repo = try makeRepo()
-        let result = try run(repo, testCmd: "false")
+        try fault(repo, output, status: status)
+        let result = try run(repo)
+        #expect(result.status == 1)
+        #expect(result.stdout.contains("alpha off  \(verdict)\n"))
+        #expect(
+            output.isEmpty || result.stderr.contains(output),
+            "\(result.stderr)"
+        )
+        #expect(try contents(repo) == "alpha\n")
+    }
+
+    /// `swift test` prints the arguments of a case, so a passing run
+    /// may name a crash.
+    @Test("a passing run that mentions a crash is green")
+    func mentionedCrashIsGreen() throws {
+        let repo = try makeRepo()
+        try fault(
+            repo,
+            "case: error: unexpected signal code 5\n" + Self.passed,
+            status: 0
+        )
+        let result = try run(repo)
+        #expect(result.stdout.contains("alpha off  GREEN\n"))
+    }
+
+    /// A crash in one test product does not take back another's
+    /// failed test.
+    @Test("a failed test beside a crash still proves")
+    func failureBesideCrashProves() throws {
+        let repo = try makeRepo()
+        try fault(
+            repo,
+            Self.failed + "\nerror: unexpected signal code 5",
+            status: 1
+        )
+        let result = try run(repo)
+        #expect(result.status == 0, "\(result.stderr)")
+    }
+
+    @Test(
+        "a baseline that is red or runs no test refuses to prove",
+        arguments: ["false", "true"]
+    )
+    func badBaselineRefuses(_ testCmd: String) throws {
+        let repo = try makeRepo()
+        let result = try run(repo, testCmd: testCmd)
         #expect(result.status == 3)
         #expect(try contents(repo) == "alpha\n")
     }

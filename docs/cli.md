@@ -1415,9 +1415,10 @@ lifecycle; the `reason` field says why the set changed:
 Quit an app and each of its windows that had already left as
 `hidden`, `vanished` or `minimized` sends one more
 `window_destroyed`, with `reason: closed`. A window that was on
-another Desktop when KiwiDesk started sends it too, with no earlier
-event. `space_id` is the space the window left, or `null` for one in
-no space, such as a minimized or pocketed window.
+another Desktop when KiwiDesk started, or hidden since before
+KiwiDesk restarted, sends it too, with no earlier event. `space_id`
+is the space the window left, or `null` for one in no space, such as
+a minimized or pocketed window.
 :::
 
 `window_created` also reports `existing`: a window that was

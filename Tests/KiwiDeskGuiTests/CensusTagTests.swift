@@ -44,6 +44,7 @@ struct CensusTagTests {
         "TestDeskFixtureTests.swift": "the test desk's fixture files",
         "InstructionPinTests.swift": "the whole checkout, Sources too",
         "AXDumpCorpusTests.swift": "the AX dump corpus",
+        "RuleFileShapeTests.swift": "the rule files under .claude",
         "ResourceBundleNameTests.swift": "the bundles in .build",
         "SourceScanSourcesTests.swift": "the primitive it tests",
     ]

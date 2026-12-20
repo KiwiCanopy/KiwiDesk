@@ -9,6 +9,14 @@
 # re-entrant across processes: a nested call runs straight
 # through on KIWIDESK_GATE_LOCK_HELD. Agents are queued through
 # scripts/gate-hook; a human in a terminal types this prefix.
+#
+# Each turn appends an acquire and a release line beside the lock
+# (kiwidesk-gate.log), and a wait that ran out a giveup line: the
+# record a change to the one-slot design is judged on. A restart or
+# three idle days clear it. Reading it: hold is slot time, the
+# prune included; a bare prune-builds --apply shows only as others'
+# wait; kind is a text match, so a command naming a build counts as
+# one; a killed gate-lock leaves no release line.
 set -uo pipefail
 
 # The per-user temp dir, not $TMPDIR: a sandboxed session may
@@ -19,6 +27,7 @@ DIR="${KIWIDESK_GATE_DIR:-$(getconf DARWIN_USER_TEMP_DIR \
 DIR="${DIR%/}/"
 LOCK="${DIR}kiwidesk-gate.lock"
 HOLDER="${DIR}kiwidesk-gate.holder"
+LOG="${DIR}kiwidesk-gate.log"
 if [ "${1:-}" = --lock-path ]; then
     echo "$LOCK"
     exit 0
@@ -51,10 +60,27 @@ export KIWIDESK_GATE_PRUNE_BELOW_GB="${KIWIDESK_GATE_PRUNE_BELOW_GB:-40}"
 export KIWIDESK_GATE_PRUNE_TMP
 KIWIDESK_GATE_PRUNE_TMP="$(dirname "$KIWIDESK_GATE_PRUNE")/prune-tmpdir"
 
+# The kind and the tree, never the command: the log outlives it.
+KIND="$(printf '%s' "$*" |
+    grep -oE 'swift (build|test)|(release|build-app)\.sh' |
+    sort -u | tr ' \n' '-+' | sed 's/+$//')"
+case "$KIND $*" in
+    *swift-test*" --filter"*) KIND="$KIND-filtered" ;;
+esac
+[ -n "$KIND" ] || KIND="$(basename -- "$1" | tr ' ' '-')"
+WHO="pid=$$ kind=$KIND tree=$(basename -- "$PWD" | tr ' ' '-')"
+export KIWIDESK_GATE_LOG="$LOG" KIWIDESK_GATE_WHO="$WHO"
+export KIWIDESK_GATE_ASKED
+KIWIDESK_GATE_ASKED="$(date +%s)"
+
 export KIWIDESK_GATE_LOCK_HELD=1
 export KIWIDESK_GATE_HOLDER="$PWD pid $$ since $(date +%T)"
 /usr/bin/lockf -k -t "$WAIT" "$LOCK" /bin/sh -c \
     'printf "%s\n" "$KIWIDESK_GATE_HOLDER" > "$0"
+     now="$(date +%s)"
+     echo "$now acquire $KIWIDESK_GATE_WHO" \
+         "wait=$((now - KIWIDESK_GATE_ASKED))" \
+         2> /dev/null >> "$KIWIDESK_GATE_LOG" || true
      "$KIWIDESK_GATE_PRUNE" --apply --timeout 180 \
          --if-below-gb "$KIWIDESK_GATE_PRUNE_BELOW_GB" \
          < /dev/null > /dev/null || true
@@ -62,7 +88,18 @@ export KIWIDESK_GATE_HOLDER="$PWD pid $$ since $(date +%T)"
          < /dev/null > /dev/null 2>&1 || true
      exec /usr/bin/nice -n 10 "$@"' "$HOLDER" "$@"
 STATUS=$?
-if [ "$STATUS" -eq 75 ]; then
+# Our own acquire line is the proof we held the slot: status 75 is
+# a give-up, but a gated command may exit with it too.
+TOOK="$(awk -v p="pid=$$" -v asked="$KIWIDESK_GATE_ASKED" '
+    $2 == "acquire" && $3 == p && $1 >= asked { took = $1 }
+    END { print took }' "$LOG" 2>/dev/null)"
+NOW="$(date +%s)"
+if [ -n "$TOOK" ]; then
+    echo "$NOW release $WHO hold=$((NOW - TOOK))" \
+        2> /dev/null >> "$LOG" || true
+elif [ "$STATUS" -eq 75 ]; then
+    echo "$NOW giveup $WHO wait=$((NOW - KIWIDESK_GATE_ASKED))" \
+        2> /dev/null >> "$LOG" || true
     echo "==> gate still busy after ${WAIT}s; gave up" >&2
 fi
 exit "$STATUS"

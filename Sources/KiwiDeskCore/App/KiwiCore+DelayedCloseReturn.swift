@@ -36,8 +36,8 @@ struct CloseReturnFacts {
 /// fourth member of the #951/#958/#1532 one-machine family. It
 /// changes FACTS only; the Space switch and the raise are the
 /// close-return tail's. The let-outs and who may switch are
-/// state-and-layout.md's; `DelayedCloseReturnTests` the verdicts,
-/// `DelayedCloseSeamTests` the writer and call sites.
+/// state-and-layout-raise-order.md's; `DelayedCloseReturnTests`
+/// the verdicts, `DelayedCloseSeamTests` the writer and call sites.
 extension KiwiCore {
     /// How long a noted debt may wait for its confirmation: one
     /// more `transientRetrackDelay` than the follow-ups an

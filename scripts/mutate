@@ -16,8 +16,17 @@ The spec is a JSON list of mutations:
 Each mutation replaces `old` (which must occur exactly once) with
 `new`, runs the test command for its `filter`, and puts the file
 back from the bytes read before the edit. A mutation PROVES its
-guard when the command fails with a test failure; a build error
-proves nothing and is reported as such.
+guard (`red`) only when the command fails and `swift test`'s own
+summary says a test failed (#4127). Every other answer is unproven,
+says why, and fails the run:
+
+    GREEN        the tests ran and passed
+    NO-TESTS     the filter matched no test
+    BUILD-BROKE  the mutated source did not compile
+    CRASHED      the test process died before it gave a verdict
+    NO-SLOT      scripts/gate-lock gave up waiting, for this and
+                 every later mutation; $KIWIDESK_GATE_WAIT seconds
+                 wait longer
 
 Why a harness: a hand-written driver that restores with
 `git checkout -- <file>` resets the file to HEAD, so any edit not
@@ -27,7 +36,7 @@ yet committed is lost with the mutation. This script therefore:
   commit first, then prove the commit;
 - refuses to mutate a file git does not track;
 - restores from saved bytes, never through git, on every exit
-  path (failure, Ctrl-C, SIGTERM);
+  path (failure, Ctrl-C, SIGTERM, a closed terminal);
 - checks at the end that the tree matches HEAD again.
 
 By default each filter first runs unmutated (the baseline), since
@@ -35,17 +44,173 @@ a guard that is red before the mutation proves nothing.
 
 The default test command is
 `scripts/gate-lock swift test --filter '{filter}'`, run from the
-repository root.
+repository root. A `--test-cmd` must print `swift test`'s output.
+
+A command that goes through `scripts/gate-lock` shares one gate slot
+across the list: it is taken before a file is mutated, kept for
+about ten minutes of mutations ($KIWIDESK_MUTATE_SLOT seconds), and
+then queued for again, so other sessions get their turn.
 """
 
 import argparse
+import contextlib
 import json
+import os
+import re
 import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
-DEFAULT_CMD = "scripts/gate-lock swift test --filter '{filter}'"
+GATE = "scripts/gate-lock"
+DEFAULT_CMD = GATE + " swift test --filter '{filter}'"
+# Names the holder's work where gate-lock reads a command's kind.
+KIND = "swift test --filter"
+SLOT_SECONDS = float(os.environ.get("KIWIDESK_MUTATE_SLOT", "600"))
+# One line per test product, after a symbol; the same words quoted
+# inside another line are no verdict.
+SUMMARY = re.compile(
+    r"^[^\w\n]*Test run with (\d+) tests?\b.* (passed|failed) after",
+    re.MULTILINE,
+)
+
+
+# Tests print an `error:` of their own, so only a compiler's counts;
+# it may colour the word.
+COMPILER = re.compile(
+    r":\d+:\d+: (?:\x1b\[[\d;]*m)*error:|^error: Build failed",
+    re.MULTILINE,
+)
+GRACE_SECONDS = 10
+
+
+class Stop:
+    """Turns a signal into an exit, whose `finally` blocks clean up.
+    One that lands while a child starts waits until the child is
+    recorded, or nothing would end it."""
+
+    def __init__(self):
+        self.restore, self.starting, self.signum = None, False, None
+
+    def install(self, restore):
+        self.restore = restore
+        for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            # Under nohup a closed terminal is not a stop.
+            ignored = signal.getsignal(signum) == signal.SIG_IGN
+            if not (ignored and signum == signal.SIGHUP):
+                signal.signal(signum, self.on_signal)
+
+    def on_signal(self, signum, _frame):
+        self.signum = signum
+        if not self.starting:
+            self.leave()
+
+    def leave(self):
+        # A second one must not cut the clean-up short. Ignored only
+        # here: a child started after this would ignore them too.
+        for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            signal.signal(signum, signal.SIG_IGN)
+        self.restore()
+        fail(f"interrupted by signal {self.signum}; files restored", 130)
+
+    @contextlib.contextmanager
+    def child_starts(self):
+        self.starting = True
+        try:
+            yield
+        finally:
+            self.starting = False
+        if self.signum is not None:
+            self.leave()
+
+
+STOP = Stop()
+
+
+class NoSlot(Exception):
+    """gate-lock gave up, so no test ran."""
+
+
+class Slot:
+    """The gate slot, held by a `cat` that ends with this process."""
+
+    def __init__(self, root, wanted):
+        self.root, self.wanted = root, wanted
+        self.holder, self.since = None, 0.0
+        self.held = self.refused = False
+
+    def take(self):
+        """Holds the slot on return; a stretch that is used up is
+        given back and queued for again."""
+        if not self.wanted:
+            return
+        if self.holder and self.holder.poll() is None:
+            if time.monotonic() - self.since < SLOT_SECONDS:
+                return
+        self.release()
+        # One wait decides for the list: the next would be as long.
+        if self.refused:
+            raise NoSlot
+        with STOP.child_starts():
+            self.holder = subprocess.Popen(
+                [GATE, "/bin/sh", "-c", "echo held; exec cat", KIND],
+                cwd=self.root,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                text=True,
+                # A group of its own: gate-lock's waiting `lockf` ends
+                # with it, and a Ctrl-C frees no slot under a test run.
+                start_new_session=True,
+            )
+        self.held = self.holder.stdout.readline() == "held\n"
+        if not self.held:
+            self.release()
+            self.refused = True
+            raise NoSlot
+        self.since = time.monotonic()
+
+    def release(self):
+        if self.holder:
+            self.holder.stdin.close()
+            if not self.held:
+                signal_group(self.holder, signal.SIGTERM)
+            self.holder.wait()
+            self.holder.stdout.close()
+        self.holder, self.held = None, False
+
+    def environment(self):
+        held = {"KIWIDESK_GATE_LOCK_HELD": "1"} if self.holder else {}
+        return {**os.environ, **held}
+
+
+def signal_group(process, signum):
+    """Signals a process and all it started; a group that is gone,
+    or holds only ended processes (EPERM), needs none."""
+    try:
+        os.killpg(process.pid, signum)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def lower_priority():
+    """The slot holder's nice does not reach the test command. 19 is
+    the lowest Python sets; at 20 even `os.nice(0)` is refused."""
+    if os.getpriority(os.PRIO_PROCESS, 0) < 19:
+        os.nice(10)
+
+
+def end(process):
+    """Stopped mid-run: no test may outlive the slot. SIGINT is what
+    `swift test` passes on to the processes it started; the kill is
+    for one that ignores it, whether or not it holds the pipes."""
+    signal_group(process, signal.SIGINT)
+    try:
+        process.communicate(timeout=GRACE_SECONDS)
+    except subprocess.TimeoutExpired:
+        pass
+    signal_group(process, signal.SIGKILL)
+    process.wait()
 
 
 def git(root, *args):
@@ -95,25 +260,43 @@ def load(spec_path, root):
     return spec
 
 
-def run_tests(root, template, test_filter):
+def run_tests(root, slot, template, test_filter):
     command = template.replace("{filter}", test_filter)
-    result = subprocess.run(
-        command,
-        shell=True,
-        cwd=root,
-        capture_output=True,
-        text=True,
-    )
-    output = result.stdout + result.stderr
-    ran = "Test run with" in output or "Executed" in output
-    built = not ("error:" in output and not ran)
-    return result.returncode, built, output
+    process = None
+    try:
+        with STOP.child_starts():
+            process = subprocess.Popen(
+                command,
+                shell=True,
+                cwd=root,
+                env=slot.environment(),
+                preexec_fn=lower_priority if slot.holder else None,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                errors="replace",
+                start_new_session=True,
+            )
+        output = "".join(process.communicate())
+    except BaseException:
+        if process:
+            end(process)
+        raise
+    return verdict(process.returncode, output), output
 
 
-def verdict(code, built):
-    if not built:
+def verdict(code, output):
+    runs = SUMMARY.findall(output)
+    if code == 0:
+        return "GREEN" if any(int(n) for n, _ in runs) else "NO-TESTS"
+    if any(word == "failed" for _, word in runs):
+        return "red"
+    if code == 75 and not runs:
+        return "NO-SLOT"
+    if not runs and COMPILER.search(output):
         return "BUILD-BROKE"
-    return "red" if code != 0 else "GREEN"
+    return "CRASHED"
 
 
 def main():
@@ -143,6 +326,9 @@ def main():
         )
 
     spec = load(args.spec, root)
+    inside = os.environ.get("KIWIDESK_GATE_LOCK_HELD") == "1"
+    gated = GATE in args.test_cmd
+    slot = Slot(root, gated and not inside)
     saved = {}
 
     def restore():
@@ -150,42 +336,47 @@ def main():
             path.write_bytes(data)
         saved.clear()
 
-    def on_signal(signum, _frame):
-        restore()
-        fail(f"interrupted by signal {signum}; files restored", 130)
+    STOP.install(restore)
 
-    signal.signal(signal.SIGINT, on_signal)
-    signal.signal(signal.SIGTERM, on_signal)
+    def attempt(test_filter, item=None):
+        """One run's verdict and output, with `item` applied. The slot
+        comes first: no file waits mutated in the queue."""
+        try:
+            slot.take()
+        except NoSlot:
+            return "NO-SLOT", ""
+        if item:
+            path = root / item["file"]
+            saved[path] = path.read_bytes()
+            text = saved[path].decode()
+            path.write_text(text.replace(item["old"], item["new"], 1))
+        try:
+            return run_tests(root, slot, args.test_cmd, test_filter)
+        finally:
+            restore()
 
     rows = []
     try:
         if not args.no_baseline:
             for test_filter in dict.fromkeys(m["filter"] for m in spec):
-                code, built, output = run_tests(
-                    root, args.test_cmd, test_filter
-                )
-                if code != 0 or not built:
+                result, output = attempt(test_filter)
+                if result != "GREEN":
                     print(output[-2000:], file=sys.stderr)
                     fail(
-                        f"baseline for '{test_filter}' is not green; "
-                        "a mutation cannot prove anything against it",
+                        f"baseline for '{test_filter}' is {result}, "
+                        "not GREEN; a mutation cannot prove anything "
+                        "against it",
                         3,
                     )
         for item in spec:
-            path = root / item["file"]
-            original = path.read_bytes()
-            saved[path] = original
-            text = original.decode()
-            path.write_text(text.replace(item["old"], item["new"], 1))
-            try:
-                code, built, _ = run_tests(
-                    root, args.test_cmd, item["filter"]
-                )
-            finally:
-                restore()
-            rows.append((item["name"], verdict(code, built)))
+            result, output = attempt(item["filter"], item)
+            rows.append((item["name"], result))
+            if result != "red":
+                print(f"--- {item['name']}: {result}", file=sys.stderr)
+                print(output[-2000:], file=sys.stderr)
     finally:
         restore()
+        slot.release()
 
     left = dirty(root)
     if left:

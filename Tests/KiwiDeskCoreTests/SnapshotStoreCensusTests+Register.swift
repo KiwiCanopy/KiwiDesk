@@ -150,8 +150,8 @@ extension SnapshotStoreCensusTests {
         "state.departedOwners":
             (
                 .behind,
-                "the app of a hidden or vanished window, consumed at "
-                    + "the next arrival (#3822, #4046)"
+                "the app of a hidden, vanished or restored window, "
+                    + "consumed at the next arrival (#3822, #4042)"
             ),
         "state.titledRulePending":
             (

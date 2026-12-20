@@ -66,10 +66,10 @@ public struct StateCoordinator: Sendable {
 
     /// The app that owns each departed window no other record names
     /// one for: a HIDDEN one (#3822), written by the `.windowHidden`
-    /// fold, and a `vanished` one the away ledger skipped (#4046). The
-    /// create fold consumes it, a hidden one as
-    /// `AppliedEffects.returnedFromHide`, since an unhide's arrival
-    /// otherwise reads as a Desktop reveal.
+    /// fold, a `vanished` one the away ledger skipped (#4046), and one
+    /// a restart restored (#4042). The create fold consumes it, a
+    /// hidden one as `AppliedEffects.returnedFromHide`, since an
+    /// unhide's arrival otherwise reads as a Desktop reveal.
     /// Its lifetime is `closedDepartures`', and the app's exit ends
     /// it with the window's memory, the one door reaching such a
     /// window (#3988).

@@ -9,7 +9,8 @@ repository. Read this file before modifying any code. Every agent
 This file is the **hub**: the project shape, the rules that apply
 everywhere, and an index of the subsystem guardrails (§5). The
 guardrails live in [`.claude/rules/*.md`](.claude/rules/), one file
-per subsystem. Each rule file is canonical for its subsystem; where
+per subsystem, or one index file and a sibling per topic. Each rule
+file is canonical for its subsystem or topic; where
 it and this file disagree, the rule file wins and this file is the
 thing to fix. Claude Code loads a rule file when you touch a path
 its `paths:` glob matches; every other reader follows the §5 links.
@@ -242,9 +243,10 @@ Shared automation lives in `/scripts/`, never in dot-folders.
   packaging-and-release.md, since the suite is not the only reader
   of a path. So does a push to `main` whose own pull request passed
   that exact tree in full (#4012).
-- `scripts/mutate <spec.json>` proves guards red: commit first,
-  it refuses a tree that differs from HEAD and restores every
-  mutated file from its own bytes ([tests.md](.claude/rules/tests.md)).
+- `scripts/mutate <spec.json>` proves guards red, counting only a
+  test that failed (#4127): commit first, it refuses a tree that
+  differs from HEAD and restores every mutated file from its own
+  bytes ([tests.md](.claude/rules/tests.md)).
 - `./scripts/sync-agents.sh` regenerates the Codex mirror of
   `.claude/agents/` (`--check` fails when it is stale;
   [subagents.md](.claude/rules/subagents.md)).
@@ -307,7 +309,7 @@ These apply everywhere, whatever you touch:
 | Rule file | Scope (its `paths:` frontmatter decides) | Covers |
 |---|---|---|
 | [core-boundaries](.claude/rules/core-boundaries.md) | `Sources/KiwiDeskCore` | Core/GUI seam, logging, command records |
-| [state-and-layout](.claude/rules/state-and-layout.md) | `State`, `Tiling`, `Layouts`, `Commands`, `App`, `Tabs`, `Models`, crash recovery | Flat state, retiles, floats, focus, z-order, snapshots |
+| [state-and-layout](.claude/rules/state-and-layout.md) | `State`, `Tiling`, `Layouts`, `Commands`, `App`, `Tabs`, `Models`, crash recovery | Index of the `state-and-layout-*.md` files: flat state, retiles, floats, focus, z-order, snapshots |
 | [profiles](.claude/rules/profiles.md) | `Config`, `Profiles`, the `Commands` files it lists | Profiles, Desktop bindings, keymap seeds, migrations, sync |
 | [config-vocabulary](.claude/rules/config-vocabulary.md) | setting names, `CodingKeys` | Lua name first, one noun per concept |
 | [accessibility](.claude/rules/accessibility.md) | `AX`, the boot scan and reconcile `Events` files | Slow AX, adoption, removal distrust |
@@ -329,4 +331,4 @@ These apply everywhere, whatever you touch:
 When a recurring mistake is found, add it to the rule file that
 owns the subsystem as an obligation, not a state claim
 ([rule-authoring.md](.claude/rules/rule-authoring.md)), and refresh
-its row here only if its scope changed.
+its row, here or in its family's index, only if its scope changed.

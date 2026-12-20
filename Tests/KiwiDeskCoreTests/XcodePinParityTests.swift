@@ -4,17 +4,23 @@ import Testing
 /// Every workflow selects the one Xcode `release.yml`'s `XCODE`
 /// names (packaging-and-release.md): a green PR stream vouches for
 /// the compiler a release ships with only while the pins agree,
-/// and a bump that edits one file stays green everywhere else.
-@Suite("Xcode pin parity")
+/// and a bump that edits one file stays green everywhere else. The
+/// per-job walk also holds each macOS job to a timeout of its own.
+@Suite("Xcode pin parity and macOS job bounds")
 struct XcodePinParityTests {
     private static let fallback = "/Applications/Xcode.app"
 
-    /// The workflows that run on a macOS image, by file name.
+    /// The workflows holding a job not on Ubuntu, by file name: any
+    /// other image is macOS, whatever its label.
     private func macWorkflows() throws -> [String: String] {
         var out: [String: String] = [:]
         for name in try workflowFileNames() {
             let text = try workflowSource(name)
-            if text.contains("runs-on: xcode-") { out[name] = text }
+            let images = text.components(separatedBy: "\n    runs-on: ")
+                .dropFirst()
+            if images.contains(where: { !$0.hasPrefix("ubuntu-") }) {
+                out[name] = text
+            }
         }
         return out
     }
@@ -25,6 +31,22 @@ struct XcodePinParityTests {
             .map {
                 String($0.prefix { !$0.isWhitespace && $0 != ";" })
             }
+    }
+
+    /// Every job not on Ubuntu, by id. Per job, since a whole-file
+    /// count passes with one job left out; never empty, so a reader
+    /// cannot pass having read none.
+    private func macJobs(
+        in text: String,
+        of name: String
+    ) throws -> [(id: String, block: String)] {
+        let jobs = CiPathFilterTests.jobIDs(in: text).compactMap { id in
+            CiPathFilterTests.jobBlock(id, in: text).map { (id, $0) }
+        }.filter {
+            $0.1.contains("runs-on:") && !$0.1.contains("runs-on: ubuntu-")
+        }
+        try #require(!jobs.isEmpty, "\(name): no macOS job read")
+        return jobs
     }
 
     private func count(of needle: String, in text: String) -> Int {
@@ -50,25 +72,31 @@ struct XcodePinParityTests {
         for (name, text) in workflows {
             let found = targets(in: text)
             #expect(!found.isEmpty, "\(name) selects no Xcode")
-            // Per job: a whole-file count passes with one job left on
-            // the image's default Xcode.
-            let jobs = CiPathFilterTests.jobIDs(in: text).compactMap {
-                CiPathFilterTests.jobBlock($0, in: text)
-            }
-            let macJobs = jobs.filter {
-                $0.contains("runs-on:") && !$0.contains("runs-on: ubuntu-")
-            }
-            #expect(!macJobs.isEmpty, "\(name): no macOS job read")
-            for job in macJobs {
+            for job in try macJobs(in: text, of: name) {
                 #expect(
-                    !targets(in: job).isEmpty,
-                    "\(name) has a job selecting no Xcode: \(job.prefix(40))"
+                    !targets(in: job.block).isEmpty,
+                    "\(name) ▸ \(job.id) selects no Xcode"
                 )
             }
             for target in found where target != Self.fallback {
                 #expect(
                     target == pin || target == #""$XCODE""#,
                     "\(name) selects \(target), release pins \(pin)"
+                )
+            }
+        }
+    }
+
+    /// GitHub's default lets a hung job hold a runner for 6 h.
+    @Test("every macOS job bounds its own run")
+    func everyJobHasATimeout() throws {
+        let workflows = try macWorkflows()
+        #expect(workflows["ci.yml"] != nil)
+        for (name, text) in workflows {
+            for job in try macJobs(in: text, of: name) {
+                #expect(
+                    job.block.contains("\n    timeout-minutes: "),
+                    "\(name) ▸ \(job.id) runs on macOS with no timeout"
                 )
             }
         }

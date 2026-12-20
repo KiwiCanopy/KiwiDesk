@@ -89,7 +89,7 @@ frame is the leading truth — every other channel trails it, by
 
 | Writer | Mid-animation |
 |---|---|
-| `follow(.animationTick)` | always applies — it *is* the truth. One correction (#677): when the animation's target re-asks a size the app has twice refused, the tick renders the commanded origin at the learned answer (`SizePin`, computed by `TilingEngine.animationSizePin` — from the confirmed bound, or provisionally from the first refusal's candidate, because a render self-corrects at settle while geometry must stay confirmed-only), because the window performs our position sets and refuses the size — `FollowSizePinTests`. A second (#3809): on an ask KiwiDesk made itself, draw each axis at `min(commanded, observed)` at the commanded origin, the pin outranking it, only through `FollowSource.followed`, which the instant lead shares; a new window overlay takes `followedSize` beside `commandedFrame` in `wireOverlayLeads`, never a size read of its own (`FollowWindowTests`, `FollowWindowWiringTests` ▸ `ownAskFollowsWindow`, `FollowWindowCensusTests` ▸ `overlaysTakeTheSize`). Which asks are a user's is [state-and-layout.md](state-and-layout.md)'s (*A door running a user's resize retile*) |
+| `follow(.animationTick)` | always applies — it *is* the truth. One correction (#677): when the animation's target re-asks a size the app has twice refused, the tick renders the commanded origin at the learned answer (`SizePin`, computed by `TilingEngine.animationSizePin` — from the confirmed bound, or provisionally from the first refusal's candidate, because a render self-corrects at settle while geometry must stay confirmed-only), because the window performs our position sets and refuses the size — `FollowSizePinTests`. A second (#3809): on an ask KiwiDesk made itself, draw each axis at `min(commanded, observed)` at the commanded origin, the pin outranking it, only through `FollowSource.followed`, which the instant lead shares; a new window overlay takes `followedSize` beside `commandedFrame` in `wireOverlayLeads`, never a size read of its own (`FollowWindowTests`, `FollowWindowWiringTests` ▸ `ownAskFollowsWindow`, `FollowWindowCensusTests` ▸ `overlaysTakeTheSize`). Which asks are a user's is [state-and-layout-resize.md](state-and-layout-resize.md)'s (*A door running a user's resize retile*) |
 | `follow(.axEcho)` | stands down (#594), and also while WindowServer-tracked (#285) |
 | `reconcile` (WS bounds re-read) | stands down (#594) |
 | `sync` (`updateBorders()` / `updateStickyMarks()`) | geometry stands down (#596); create, recolor and retire still run, and so does re-order where the section below says it does (#1925) |
@@ -105,7 +105,7 @@ pending (`syncFrame`'s `commanded`, stamped by the applier,
 cleared by the first self-echo or the echo grace) — monocle
 park's instant switch has no ticks, so without it the ring
 drew a whole switch behind. The stash restore waits on the same
-lead for its answer (#2881, state-and-layout.md), so a new
+lead for its answer (#2881, state-and-layout-floating.md), so a new
 `clearInstantTarget` site also ends that wait.
 
 Whatever holds the frame must also resolve **`screen` from the
@@ -464,7 +464,7 @@ and its panels order in nowhere in a `makeTestCore` twin
 windows plate, and where, is the engine's verdict, never the
 overlay's**: the overlay draws what `updateCellPlates` hands it
 from the pass, in the retile's tail, and decides no floor of its
-own. [state-and-layout.md](state-and-layout.md) ▸ the #677 bullet
+own. [state-and-layout-plates.md](state-and-layout-plates.md)
 (*In a layout that plates*) owns that verdict, the parking, the
 opening and the plate-motion hold; it does not load under
 `Borders/`. What binds here:
