@@ -8,6 +8,8 @@ import Testing
 @Suite("Mutation harness stops cleanly")
 struct ExecTestsMutateStop {
     private let harness = MutateScriptTests()
+    /// Each spec here lists one mutation: a script that missed its
+    /// signal would start the next one's sleeper, and wait it out.
     private let slot = ExecTestsMutateSlot()
 
     /// Stopped mid-run, the tests end before the slot is free, or
@@ -15,11 +17,11 @@ struct ExecTestsMutateStop {
     @Test(
         "a signal mid-run ends the tests, then frees the slot",
         arguments: [
-            (SIGTERM, "sh -c 'echo $$ > child; exec sleep 90'"),
+            (SIGTERM, "sh -c 'echo $$ > child; exec sleep 900'"),
             // Deaf to SIGINT, and holding no pipe that would tell.
             (
                 SIGHUP,
-                "sh -c 'trap \"\" INT; echo $$ > child; exec sleep 90' "
+                "sh -c 'trap \"\" INT; echo $$ > child; exec sleep 900' "
                     + "< /dev/null > /dev/null 2>&1 & wait"
             ),
         ]
@@ -28,7 +30,7 @@ struct ExecTestsMutateStop {
         _ signal: Int32,
         _ command: String
     ) throws {
-        let repo = try slot.makeGatedRepo()
+        let repo = try slot.makeGatedRepo(rows: 1)
         // The sleeper is a child of the test command, not the command.
         try command.write(
             to: repo.appendingPathComponent("guard.sh"),
@@ -45,10 +47,10 @@ struct ExecTestsMutateStop {
         )
         #expect(try harness.contents(repo) == "beta\n")
         kill(process.processIdentifier, signal)
+        #expect(ends(child), "the test outlived the run")
         process.waitUntilExit()
         #expect(process.terminationStatus == 130)
         #expect(try harness.contents(repo) == "alpha\n")
-        #expect(ends(child), "the test outlived the run")
         let gate = try spawn(
             "/usr/bin/lockf",
             ["-k", "-t", "0", "gate", "/usr/bin/true"],
@@ -64,7 +66,7 @@ struct ExecTestsMutateStop {
         arguments: [false, true]
     )
     func signalInQueueLeavesNoWaiter(_ beforeStart: Bool) throws {
-        let repo = try slot.makeGatedRepo()
+        let repo = try slot.makeGatedRepo(rows: 1)
         let holder = Process()
         holder.executableURL = URL(fileURLWithPath: "/usr/bin/lockf")
         holder.arguments = ["-k", "gate", "/bin/cat"]
@@ -80,37 +82,36 @@ struct ExecTestsMutateStop {
         let errors = Pipe()
         let process = try start(
             repo,
-            ["KIWIDESK_GATE_WAIT": "90"],
+            // The polls below can take minutes, the clock check not.
+            ["KIWIDESK_GATE_WAIT": beforeStart ? "90" : "3000"],
             launcher: beforeStart ? ["-c", Self.signalsItself] : [],
             stderr: errors
         )
         defer { if process.isRunning { process.terminate() } }
         let started = Date()
-        var waiter: pid_t?
         if !beforeStart {
             let text = try waitFor(repo, "waiter")
-            waiter = pid_t(
-                text.trimmingCharacters(in: .whitespacesAndNewlines)
+            let waiter = try #require(
+                pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines))
             )
-            #expect(waiter != nil)
             process.terminate()
+            #expect(ends(waiter), "the waiter is still queued")
         }
         _ = errors.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
-        // A waiter left behind holds the stream for all 90 s.
-        #expect(Date().timeIntervalSince(started) < 75)
-        #expect(process.terminationStatus == 130)
-        if let waiter {
-            #expect(ends(waiter), "the waiter is still queued")
+        if beforeStart {
+            // A waiter left behind holds the stream for all 90 s.
+            #expect(Date().timeIntervalSince(started) < 75)
         }
+        #expect(process.terminationStatus == 130)
     }
 
     /// A stop that ran before the new process was recorded would
     /// leave it running, with the slot free.
     @Test("a signal as the tests start still ends them")
     func signalAtStartEndsTests() throws {
-        let repo = try slot.makeGatedRepo()
-        try "sleep 90".write(
+        let repo = try slot.makeGatedRepo(rows: 1)
+        try "exec sleep 900".write(
             to: repo.appendingPathComponent("guard.sh"),
             atomically: true,
             encoding: .utf8
@@ -125,10 +126,10 @@ struct ExecTestsMutateStop {
         let child = try #require(
             pid_t(try waitFor(repo, "started"))
         )
+        #expect(ends(child), "the test outlived the run")
         process.waitUntilExit()
         #expect(process.terminationStatus == 130)
         #expect(try harness.contents(repo) == "alpha\n")
-        #expect(ends(child), "the test outlived the run")
     }
 
     /// Runs the script and sends it SIGTERM around its start of a
@@ -173,24 +174,23 @@ struct ExecTestsMutateStop {
         return process
     }
 
-    /// A killed child takes a moment to be reaped.
+    /// A killed child takes a moment to be reaped. Kills a survivor,
+    /// whose own sleep or wait is far longer than a stretched poll.
     private func ends(_ pid: pid_t) -> Bool {
-        let deadline = Date().addingTimeInterval(30)
-        while kill(pid, 0) == 0, Date() < deadline {
-            Thread.sleep(forTimeInterval: 0.02)
-        }
-        return kill(pid, 0) != 0
+        if pollBlocking({ kill(pid, 0) != 0 }) { return true }
+        kill(pid, SIGKILL)
+        return false
     }
 
     /// The file's text once it has any.
     private func waitFor(_ repo: URL, _ name: String) throws -> String {
         let file = repo.appendingPathComponent(name)
-        let deadline = Date().addingTimeInterval(30)
-        while Date() < deadline {
-            let text = try? String(contentsOf: file, encoding: .utf8)
-            if let text, !text.isEmpty { return text }
-            Thread.sleep(forTimeInterval: 0.02)
+        var text = ""
+        let came = pollBlocking {
+            text = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+            return !text.isEmpty
         }
-        return try #require(nil as String?, "\(name) never came")
+        try #require(came, "\(name) never came")
+        return text
     }
 }
