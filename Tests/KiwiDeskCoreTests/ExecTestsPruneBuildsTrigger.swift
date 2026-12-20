@@ -35,9 +35,11 @@ struct ExecTestsPruneBuildsTrigger {
     func timeoutStopsTheSweep() throws {
         let desk = try PruneDesk()
         defer { desk.remove() }
-        var env = try desk.stalledEnvironment()
-        env["KIWIDESK_GATE_LOCK_HELD"] = "1"
-        for timeout in [1, 4, 16, 64] {
+        let ran = try StallStub.firstThatRan(in: desk.root) {
+            stub,
+            timeout in
+            var env = try desk.stalledEnvironment(stub)
+            env["KIWIDESK_GATE_LOCK_HELD"] = "1"
             let started = Date()
             let run = try spawn(
                 "/bin/bash",
@@ -49,13 +51,11 @@ struct ExecTestsPruneBuildsTrigger {
                 currentDirectory: desk.repo
             )
             let elapsed = Date().timeIntervalSince(started)
-            #expect(elapsed < TimeInterval(timeout) + PruneDesk.stallBound)
+            #expect(elapsed < TimeInterval(timeout) + StallStub.bound)
             #expect(run.status == 124, "\(run.stdout)\(run.stderr)")
-            guard desk.stallPid() != nil else { continue }
-            #expect(try desk.stallEnds(), "a child outlived the sweep")
-            return
         }
-        Issue.record("no timeout outlasted the sweep's start")
+        let stub = try #require(ran, "no timeout outlasted the start")
+        #expect(stub.ends() == true, "a child outlived the sweep")
     }
 
     /// The wrapper left the caller's process group, so a signal to
@@ -64,30 +64,34 @@ struct ExecTestsPruneBuildsTrigger {
     func signalStopsTheSweep() throws {
         let desk = try PruneDesk()
         defer { desk.remove() }
+        let stub = StallStub(
+            root: desk.root.appendingPathComponent("stalled")
+        )
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/bash")
+        // Its own timeout must not end the sweep before the signal.
         process.arguments = [
             desk.script("prune-builds").path, "--apply", "--timeout",
-            "60",
+            "3000",
         ]
-        process.environment = try desk.stalledEnvironment()
+        process.environment = try desk.stalledEnvironment(stub)
         process.currentDirectoryURL = desk.repo
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
         try process.run()
         defer { if process.isRunning { process.terminate() } }
-        try desk.waitUntilStalled()
+        desk.waitUntilStalled(stub)
         let wrapper = process.processIdentifier
-        let stub = try #require(desk.stallPid())
+        let pid = try #require(stub.pid)
         // A sweep left in the wrapper's group would die of the
         // group's signal, not of the wrapper passing it on.
-        #expect(getpgid(stub) != getpgid(wrapper))
+        #expect(getpgid(pid) != getpgid(wrapper))
         let started = Date()
         kill(wrapper, SIGTERM)
         process.waitUntilExit()
-        #expect(Date().timeIntervalSince(started) < PruneDesk.stallBound)
+        #expect(Date().timeIntervalSince(started) < StallStub.bound)
         #expect(process.terminationStatus == 124)
-        #expect(try desk.stallEnds(), "a child outlived the signal")
+        #expect(stub.ends() == true, "a child outlived the signal")
     }
 
     /// The trigger itself: gate-lock prunes on low disk, inside its
@@ -110,24 +114,15 @@ struct ExecTestsPruneBuildsTrigger {
 }
 
 extension PruneDesk {
-    /// The slack a loaded machine gets to start or reap a process;
-    /// added to the longest timeout it stays far under the stub's
-    /// 600 s sleep, so a survivor is never waited out.
-    static let stallBound: TimeInterval = 30
-
-    var stallFile: URL { root.appendingPathComponent("stall") }
-
-    /// `git` on PATH is a stub that records its pid and sleeps,
-    /// its output detached so a survivor cannot hold a pipe open.
-    func stalledEnvironment() throws -> [String: String] {
-        try stubEnvironment(
-            "git",
-            """
-            #!/bin/sh
-            echo $$ > "\(stallFile.path)"
-            exec /bin/sleep 600 < /dev/null > /dev/null 2>&1
-            """
-        )
+    /// `git` on PATH is `stub`.
+    func stalledEnvironment(
+        _ stub: StallStub
+    ) throws -> [String: String] {
+        try stub.install(as: "git")
+        var env = environment
+        env["PATH"] =
+            stub.root.path + ":" + (env["PATH"] ?? "/usr/bin:/bin")
+        return env
     }
 
     /// The environment with `name` on PATH running `body`.
@@ -151,32 +146,8 @@ extension PruneDesk {
         return env
     }
 
-    func waitUntilStalled() throws {
-        let deadline = Date().addingTimeInterval(Self.stallBound)
-        while Date() < deadline {
-            if stallPid() != nil { return }
-            Thread.sleep(forTimeInterval: 0.05)
-        }
-        Issue.record("the sweep never reached the stub")
-    }
-
-    /// Whether the stub is gone within the bound; kills a
-    /// survivor so it cannot outlive the test.
-    func stallEnds() throws -> Bool {
-        let pid = try #require(stallPid(), "the stub never ran")
-        let deadline = Date().addingTimeInterval(Self.stallBound)
-        while Date() < deadline {
-            if kill(pid, 0) != 0 { return true }
-            Thread.sleep(forTimeInterval: 0.05)
-        }
-        kill(pid, SIGKILL)
-        return false
-    }
-
-    func stallPid() -> pid_t? {
-        guard
-            let text = try? String(contentsOf: stallFile, encoding: .utf8)
-        else { return nil }
-        return pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines))
+    func waitUntilStalled(_ stub: StallStub) {
+        let stalled = pollBlocking { stub.pid != nil }
+        #expect(stalled, "the sweep never reached the stub")
     }
 }

@@ -84,24 +84,7 @@ extension AppDelegate {
             try core.keepLayouts()
         } catch {
             core.onLog("profile save failed: \(error)")
-            presentLayoutSaveFailure(error)
+            ProfileFailure.keepLayout(error).present()
         }
-    }
-
-    /// Alerts on a layout save failure from either Layout menu.
-    func presentLayoutSaveFailure(_ error: Error) {
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = L(
-            "menu.layout.save_failed.title",
-            "Couldn't Save Layout"
-        )
-        alert.informativeText = L(
-            "profiles.save_failed",
-            "Saving failed: %1$@",
-            NewerFormatText.detail(error)
-        )
-        NSApp.activate()
-        alert.runModal()
     }
 }

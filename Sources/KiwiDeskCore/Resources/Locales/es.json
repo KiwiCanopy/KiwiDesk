@@ -2423,6 +2423,7 @@
   "profiles.page_gone": "%1$@ ya no está cargado. Pulsa «%2$@» y vuelve a hacer tus cambios.",
   "profiles.page_moved": "Se cargó %1$@ mientras editabas %2$@. Pulsa «%3$@» y vuelve a hacer tus cambios.",
   "profiles.page_moved.unnamed": "Se cargó %1$@ mientras editabas. Pulsa «%2$@» y vuelve a hacer tus cambios.",
+  "profiles.pick_failed.setup_kept": "«%1$@» tiene ahora esta configuración de pantallas, pero no se pudo quitar de «%2$@», así que con ella puede cargarse cualquiera de los dos perfiles. Con esta configuración conectada, KiwiDesk volverá a intentarlo la próxima vez que cargues «%1$@» o lo guardes mientras esté cargado. %3$@",
   "profiles.rename": "Renombrar",
   "profiles.rename.help": "Renombrar perfil",
   "profiles.rename_failed": "Error al renombrar: %1$@",

@@ -47,9 +47,7 @@ extension SettingsModel {
             try core.saveRuleReach(reach, keysLeftTo: editingProfile)
             return .landed
         } catch {
-            profileWarning = L(
-                "profiles.save_failed",
-                "Saving failed: %1$@",
+            profileWarning = ProfileFailure.savingFailed(
                 NewerFormatText.detail(error)
             )
             core.onLog("rule reach save failed: \(error)")

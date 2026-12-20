@@ -2423,6 +2423,7 @@
   "profiles.page_gone": "“%1$@”已不再加载。请先“%2$@”，然后重新进行编辑。",
   "profiles.page_moved": "你编辑“%2$@”时，“%1$@”已被加载。请先“%3$@”，然后重新进行编辑。",
   "profiles.page_moved.unnamed": "你编辑时，“%1$@”已被加载。请先“%2$@”，然后重新进行编辑。",
+  "profiles.pick_failed.setup_kept": "“%1$@”现在包含此屏幕组合，但无法将其从“%2$@”中移除，因此此屏幕组合可能加载其中任一描述文件。在此屏幕组合已连接的情况下，下次加载“%1$@”，或在其处于已加载状态时存储它，KiwiDesk 会再试一次。%3$@",
   "profiles.rename": "重命名",
   "profiles.rename.help": "重命名描述文件",
   "profiles.rename_failed": "重新命名失败：%1$@",

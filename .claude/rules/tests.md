@@ -137,6 +137,19 @@ bite large test PRs:
     `ci-passed` asked GitHub the wrong question. Its `git` requires
     a clean exit, a setup check rather than an assertion about the
     subject.
+  - *the stalling command* in `StallStub.swift` — a stub that
+    records its pid and sleeps, for the two prune scripts' timeout
+    suites (#4114). Admitted at the **second** consumer on the
+    divergence ground, with the harm on record: the copy without the
+    pid check stayed green on a round whose stub never ran. So a
+    timeout suite runs its rounds through `firstThatRan`, which
+    retries a missed one with a longer timeout, and judges the stub
+    it answers.
+  - *the blocking poll* in `PollBlocking.swift` — `pollBlocking`, the
+    prune suites' wait for a spawned process (#4114), extracted at the
+    **third** file that polled for one. Its guard counts
+    its own sleeps, as the GUI target's `pollUntil` does: a loaded
+    machine spends a clock guard before the process has started.
   - *the workflow-source reader* in `WorkflowSource.swift` — a
     workflow's YAML with comments stripped and `\`-continuations
     joined. The STRIPPING is the load-bearing part: a suite
@@ -724,7 +737,9 @@ sleep), never by a tight wait. New async tests here follow suit.
 Its guard counts the poll's own sleeps (`PollUntilTests`): one read
 off the clock runs out while other suites hold the main actor, and
 reds a wait that had barely begun (#4123). A run-loop spin holds the
-main actor itself, so its guard may read the clock.
+main actor itself, so its guard may read the clock. A synchronous
+Core test that polls for a process it spawned takes `pollBlocking`
+(`PollBlockingTests`), on the same terms (#4114).
 
 **Where the thing waited on IS an awaitable handle, await it
 rather than polling for its effect.** A wall-clock deadline

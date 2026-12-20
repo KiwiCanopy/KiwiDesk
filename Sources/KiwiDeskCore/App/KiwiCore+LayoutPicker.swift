@@ -79,11 +79,12 @@ extension KiwiCore {
     }
 
     /// Saves the live arrangement as `name` as KiwiHub's Save as
-    /// New Profile… does (#2359), as user motion; whether it
-    /// landed.
-    public func saveProfileAsUser(_ name: String) -> Bool {
-        withUserMotion {
-            execute("save_profile", args: [.string(name)]).isSuccess
+    /// New Profile… does (#2359), as user motion: `save_profile`'s
+    /// body, whose command answer would hide which error it was. A
+    /// thrown `ProfileClaimFailed` means the profile landed (#4119).
+    public func saveProfileAsUser(_ name: String) throws {
+        try withUserMotion {
+            _ = try persistProfile(named: name, modes: nil)
         }
     }
 

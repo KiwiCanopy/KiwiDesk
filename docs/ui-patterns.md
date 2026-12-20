@@ -858,7 +858,8 @@ the DRAFT.
 size.** A **popover** is a glance or a small edit anchored to
 the control that opened it (a `?`, a rename field, a chip
 overflow). An **alert** or `confirmationDialog` is a question
-with consequences. A **sheet** is a body of content too big for
+with consequences; an alert also reports a failed act that has
+no line to land on (below). A **sheet** is a body of content too big for
 an anchored popover and not a question at all: one dismissal,
 and it writes nothing. A sheet that grows a commit button is a
 dialog wearing the wrong chrome; give the commit back to the
@@ -884,6 +885,13 @@ bare-noun exception above has no live instance and the preset
 preview no longer hosts a story thumbnail or a sheet; only the
 tour's Spaces step does. Presets are picked there, and its
 replace confirm is an alert, a question with consequences.
+
+**Report a failed act where it was made**: on that surface's
+own warning line if it has one and stays open, otherwise in an
+alert. Title a new alert "Couldn't <Verb> <Object>" in title
+case, give the reason as its message, and one OK button. If
+part of the act landed, the message says first what worked, and
+the title names only the part that didn't.
 
 **Layout schematics draw staged values, never live windows
 (#125).** Each layout has one `GapsDiagram`-family schematic
