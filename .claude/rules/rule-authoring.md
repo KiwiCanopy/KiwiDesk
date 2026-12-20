@@ -155,8 +155,10 @@ the ceiling `RuleFileShapeTests` holds (#3983). Split it into flat
 siblings, `<file>-<topic>.md`, each with `paths:` narrowed to the
 files its clauses bind. The original keeps its `paths:`, the rules
 every edit there needs, and an index row per sibling saying which
-door it owns: a new file matches no narrowed entry, and the index
-is how its author finds the rule. AGENTS.md §5 keeps one row for
+door it owns: a file that starts doing what a sibling governs, new
+or not, may match none of the narrowed entries or only some, and
+the index is how its author finds the rest and adds it to their
+`paths:`. AGENTS.md §5 keeps one row for
 the family. Move the text first and change nothing in it, then
 repoint what named the old file, since nothing checks a file name
 in prose.

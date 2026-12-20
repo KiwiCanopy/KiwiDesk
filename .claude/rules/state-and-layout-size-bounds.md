@@ -14,6 +14,10 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Layout.swift"
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+MouseResizeEnd.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ResizeLimits.swift"
+  - "Sources/KiwiDeskCore/Layouts/LayoutSystem.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingEngine+Stash.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+FloorHeal.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+CloseReturnRestack.swift"
 ---
 
 # App-enforced size bounds

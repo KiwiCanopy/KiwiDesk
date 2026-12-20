@@ -35,6 +35,10 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+Drag.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Execute.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSwitch.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+FloatSize.swift"
+  - "Sources/KiwiDeskCore/Tiling/FloatMove.swift"
+  - "Sources/KiwiDeskCore/Tiling/FloatPlacement.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+Maximized.swift"
 ---
 
 # State changes, window motion and corrections

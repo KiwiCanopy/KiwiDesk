@@ -24,6 +24,8 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+Drag.swift"
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+DragCrossing.swift"
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+DragRelocate.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+WindowCreated.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Events.swift"
 ---
 
 # Raise order and restacks

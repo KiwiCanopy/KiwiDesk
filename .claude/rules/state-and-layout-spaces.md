@@ -37,6 +37,8 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+SessionRatioWrite.swift"
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+BspSplitSession.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingSettings.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+AppBarVisibility.swift"
+  - "Sources/KiwiDeskCore/Models/StateSnapshot+InPlace.swift"
 ---
 
 # Spaces: lifetime, session stores, tiling off

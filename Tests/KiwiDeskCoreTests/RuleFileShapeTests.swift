@@ -4,7 +4,7 @@ import Testing
 /// The shape of `.claude/rules/` (#3983): a rule file loads whole
 /// on every edit its `paths:` match, so it stays under a ceiling,
 /// and it sits flat, where the other instruction suites list it.
-@Suite("Rule file shape (#3983)", .tags(.census))
+@Suite("Rule file shape (#3983)")
 struct RuleFileShapeTests {
     /// Lines a rule file may have, frontmatter included.
     private static let ceiling = 400
@@ -18,6 +18,12 @@ struct RuleFileShapeTests {
         "localization.md", "os-private-apis.md",
         "packaging-and-release.md", "profiles.md", "site.md",
         "tests.md",
+    ]
+
+    /// The files that open with a contents list (#4021); a split
+    /// retires the entry with its `notSplitYet` one.
+    private static let owesContents: Set<String> = [
+        "bars.md", "gui.md", "profiles.md",
     ]
 
     private var repoRoot: URL {
@@ -50,8 +56,8 @@ struct RuleFileShapeTests {
     @Test("A rule file stays under the ceiling, or is listed")
     func ceilingHolds() throws {
         let lengths = try ruleFiles().mapValues {
-            $0.split(separator: "\n", omittingEmptySubsequences: false)
-                .count - 1
+            $0.components(separatedBy: "\n").count
+                - ($0.hasSuffix("\n") ? 1 : 0)
         }
         let over = Set(lengths.filter { $0.value > Self.ceiling }.keys)
         let grown = over.subtracting(Self.notSplitYet).sorted()
@@ -80,48 +86,88 @@ struct RuleFileShapeTests {
         )
     }
 
-    /// Reads a file that HAS a contents list; a long file without
-    /// one is review's.
     @Test("A contents list is the file's own headings, in order")
     func contentsMatchHeadings() throws {
-        var checked = 0
-        for (file, text) in try ruleFiles() {
+        let files = try ruleFiles()
+        for file in Self.owesContents.intersection(Self.notSplitYet) {
+            let text = try #require(files[file], "\(file) is gone")
+            #expect(
+                Self.contents(text) != nil,
+                "\(file): its contents list no longer parses"
+            )
+        }
+        for (file, text) in files {
             guard let listed = Self.contents(text) else { continue }
-            checked += 1
             let headings = Self.headings(text)
-            #expect(!headings.isEmpty, "\(file): no headings parsed")
             #expect(
                 listed == headings,
                 """
                 \(file): listed only \
                 \(listed.filter { !headings.contains($0) }), heading \
-                only \(headings.filter { !listed.contains($0) })
+                only \(headings.filter { !listed.contains($0) }); \
+                both empty means an order or a repeat differs
                 """
             )
         }
-        #expect(checked > 0, "no contents list found")
+    }
+
+    @Test("The contents and heading parsers read what they claim")
+    func parsersRead() {
+        let text = """
+            # Title
+
+            Contents — one line per `##` section:
+
+            - One
+            - Two, which
+              wraps
+
+            ## One
+
+            ```
+            ## fenced
+            ```
+
+            - a bullet, not an entry
+
+            ## Two, which wraps
+            """
+        #expect(Self.contents(text) == ["One", "Two, which wraps"])
+        #expect(Self.headings(text) == ["One", "Two, which wraps"])
+        #expect(Self.contents("# Title\n\n## One\n") == nil)
     }
 
     /// A rule file no index names is found only by the paths it
-    /// already matches, never by a reader of AGENTS.md.
-    @Test("AGENTS.md or the family's index links every rule file")
-    func everyFileIsIndexed() throws {
+    /// already matches, never by a reader of AGENTS.md; a row whose
+    /// file is gone sends that reader nowhere.
+    @Test("AGENTS.md and the family indexes link exactly the files")
+    func indexesMatchFiles() throws {
         let files = try ruleFiles()
         let hub = try String(
             contentsOf: repoRoot.appendingPathComponent("AGENTS.md"),
             encoding: .utf8
         )
-        let unlinked = files.keys.filter { file in
-            if hub.contains("](.claude/rules/\(file)) |") {
-                return false
-            }
-            return !files.contains { index, text in
-                let family = index.dropLast(3) + "-"
-                return file.hasPrefix(family)
-                    && text.contains("](\(file)) |")
-            }
+        let prefix = ".claude/rules/"
+        var linked = Set(
+            Self.rowTargets(hub).filter { $0.hasPrefix(prefix) }
+                .map { String($0.dropFirst(prefix.count)) }
+        )
+        for (index, text) in files {
+            let family = index.dropLast(3) + "-"
+            linked.formUnion(
+                Self.rowTargets(text).filter { $0.hasPrefix(family) }
+            )
         }
-        #expect(unlinked.isEmpty, "in no index: \(unlinked.sorted())")
+        let unlinked = Set(files.keys).subtracting(linked).sorted()
+        let dead = linked.subtracting(files.keys).sorted()
+        #expect(unlinked.isEmpty, "in no index: \(unlinked)")
+        #expect(dead.isEmpty, "index rows with no file: \(dead)")
+    }
+
+    /// The link target in the first cell of each table row.
+    private static func rowTargets(_ text: String) -> [String] {
+        text.matches(of: #/(?m)^\| \[[^\]]+\]\(([^)]+)\) \|/#)
+            .map { String($0.1) }
     }
 
     /// The entries under the `Contents —` line, a wrapped one joined,

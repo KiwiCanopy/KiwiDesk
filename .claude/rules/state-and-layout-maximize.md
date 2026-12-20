@@ -8,7 +8,6 @@ paths:
   - "Sources/KiwiDeskCore/State/StateCoordinator+VisionFill.swift"
   - "Sources/KiwiDeskCore/Models/Maximize*.swift"
   - "Sources/KiwiDeskCore/Models/SpaceModel.swift"
-  - "Sources/KiwiDeskCore/Models/Space+Reorder.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Maximized.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+PlacedFrames.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingSettings+MaximizeWindows.swift"
@@ -26,6 +25,13 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+LayoutCommands.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Retile.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Layout.swift"
+  - "Sources/KiwiDeskCore/Models/Space+*.swift"
+  - "Sources/KiwiDeskCore/Models/SpaceArrangement.swift"
+  - "Sources/KiwiDeskCore/Layouts/Space+StackZones.swift"
+  - "Sources/KiwiDeskCore/Layouts/TrackLayout+SpaceState.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Vision.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+FloatSize.swift"
 ---
 
 # Maximize

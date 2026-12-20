@@ -12,7 +12,8 @@ import Foundation
 /// the switch and move settles (#3913) read the same pick through
 /// `pressedForward(after:)`: an app pressed to after their moment
 /// keeps the front. Every reader is
-/// state-and-layout-focus-distrust.md's and -focus-handover.md's.
+/// state-and-layout-focus-distrust.md's and
+/// state-and-layout-focus-handover.md's.
 @MainActor
 struct PressedActivation {
     /// A pick: the app the press activated and the press time.

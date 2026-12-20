@@ -9,7 +9,8 @@ repository. Read this file before modifying any code. Every agent
 This file is the **hub**: the project shape, the rules that apply
 everywhere, and an index of the subsystem guardrails (§5). The
 guardrails live in [`.claude/rules/*.md`](.claude/rules/), one file
-per subsystem, or an index file with one sibling per topic. Each rule file is canonical for its subsystem; where
+per subsystem, or one index file and a sibling per topic. Each rule
+file is canonical for its subsystem or topic; where
 it and this file disagree, the rule file wins and this file is the
 thing to fix. Claude Code loads a rule file when you touch a path
 its `paths:` glob matches; every other reader follows the §5 links.
@@ -329,4 +330,4 @@ These apply everywhere, whatever you touch:
 When a recurring mistake is found, add it to the rule file that
 owns the subsystem as an obligation, not a state claim
 ([rule-authoring.md](.claude/rules/rule-authoring.md)), and refresh
-its row here only if its scope changed.
+its row, here or in its family's index, only if its scope changed.

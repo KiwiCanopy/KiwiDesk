@@ -26,6 +26,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ResizeBsp*.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Issue.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Areas.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ZOrder.swift"
 ---
 
 # Overflow runs and parked windows

@@ -32,6 +32,11 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Layout.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Retile.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Events.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+FocusEvents.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Retile.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+FocusRaise.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingEngine+SizeBounds.swift"
+  - "Sources/KiwiDeskCore/Tiling/MotionGate.swift"
 ---
 
 # Cell plates and issued frames
@@ -150,7 +155,9 @@ family's shared rules and its index.
   apply, a resize — calls neither (`PlateFitWiringNeedleTests`
   counts the callers; `BspPlateFitEventTests`,
   `BspPlateFitActTests`, `BspPlateFitUndoTests`).
-- The residue and the plates land on the frames the retile ISSUES
+- The residue — what a window's refused size leaves of its slot
+  ([state-and-layout-size-bounds.md](state-and-layout-size-bounds.md)) —
+  and the plates land on the frames the retile ISSUES
   (`TilingEngine.placedFrames`, through `SplitOverflow.placed`
   and `CellPlates.resolve`), never inside the layout
   algorithms, which stay pure. **A pass produces

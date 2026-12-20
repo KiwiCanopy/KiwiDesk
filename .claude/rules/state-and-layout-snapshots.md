@@ -20,6 +20,10 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingEngine.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCommands.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+SpaceMemory.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+WindowCreated.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Events.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+GoneReason.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+AwayBootSeed.swift"
 ---
 
 # Snapshots, restarts and restore

@@ -47,6 +47,10 @@ paths:
   - "Sources/KiwiDeskCore/Layouts/GridParams.swift"
   - "Sources/KiwiDeskCore/Layouts/MonocleParams.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AppBar.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+RatioWriters.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Resize.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ResizeScrollSlot.swift"
+  - "Sources/KiwiDeskCore/Tiling/KiwiCore+MouseResizeEnd.swift"
 ---
 
 # Usable bounds, spans, gaps and minimum size
@@ -64,14 +68,15 @@ family's shared rules and its index.
   clears the bar the WindowServer draws (`DrawnMenuBars`).
   `VisibleFrameReadCensusTests` reds an unrouted member read in
   `KiwiDeskCore`; its `allowed` map is the exemption list.
-- A layout **span** reads one hook further in:
+- A layout **span** reads one hook further in than `visibleBounds`
+  ([state-and-layout.md](state-and-layout.md)):
   `TilingEngine.layoutBounds(on:for:)` (#537), which reserves the
   KiwiShelf strip where a bar draws in that Space's layout or the
   pocket rests (#293, #1517, #1731, #2784; the reservation per
   edge is bars.md's) so a resize divides its
   delta by the region the layout filled, not the whole display. Routing
   through `visibleBounds` and then dividing by the display
-  passes the guard above and is still the bug —
+  passes `VisibleBoundsRoutingTests` and is still the bug —
   `LayoutBoundsRoutingTests` is the second net, and its
   `allowed` map is likewise the exemption list. The exception is
   a rect used as a *containment box* for a window the layout does
@@ -136,6 +141,6 @@ family's shared rules and its index.
   its own (`MaximizeLengthResolutionSeamTests`,
   `MaximizeLengthFillTests`). A clamp of a typed or parsed value to
   its own range is not a resolution.
-A new key in the `gap` group owes a look ruling (#1739), as a
-bar field does — the obligation is [bars.md](bars.md)'s, and
-`LookKeysCensusTests` reds an unruled key.
+- A new key in the `gap` group owes a look ruling (#1739), as a
+  bar field does — the obligation is [bars.md](bars.md)'s, and
+  `LookKeysCensusTests` reds an unruled key.

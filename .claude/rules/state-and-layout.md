@@ -7,14 +7,14 @@ paths:
   - "Sources/KiwiDeskCore/App/**"
   - "Sources/KiwiDeskCore/Tabs/**"
   # `Space` and the values it holds live in Models, so the
-  # flat-array rule and the per-space session state below govern
+  # flat-array rule and the per-`Space` field rule below govern
   # an editor there. parity-tests.md and config-vocabulary.md
   # glob it too — they own the mirror and the naming halves,
   # this one owns the shape.
   - "Sources/KiwiDeskCore/Models/**"
-  # The snapshot's writes and its boot read live here, so the
-  # snapshot rules govern it; the rest of Power is not
-  # state.
+  # The snapshot's writes and its boot read live here, so
+  # state-and-layout-snapshots.md governs it; the rest of Power
+  # is not state.
   - "Sources/KiwiDeskCore/Power/CrashRecovery.swift"
 ---
 
@@ -28,38 +28,40 @@ each sibling below holds one topic and loads only for the files its
 ## Which file owns this door
 
 Read the sibling before you add or change a door of its kind. A
-sibling loads for the files it already lists, so a NEW file matches
-none until you add it to that sibling's `paths:` — do that in the
-change that adds the file.
+sibling loads only for a file its `paths:` match. A new file may
+match none, or only some of those that bind it, and so may an
+existing file that starts doing what a sibling governs. Find every
+row its doors fall under, and add the file to each sibling's
+`paths:` that misses it in the same change.
 
 | File | Read it before you touch |
 |---|---|
-| [spaces](state-and-layout-spaces.md) | a per-Space session store, the tiling toggle, a Space made, renumbered or dropped, what a profile remembers of a Space |
+| [spaces](state-and-layout-spaces.md) | a per-Space session store, a record keyed by Desktop, the tiling toggle, the Space order, a Space made, renumbered or dropped, what a profile remembers of a Space |
 | [undo](state-and-layout-undo.md) | any act that changes a Space's arrangement, and the undo stacks |
 | [areas](state-and-layout-areas.md) | a screen split, the placement a Space lays out in, screen numbers |
-| [space-switch](state-and-layout-space-switch.md) | a Space, Lineup or Desktop switch that shows Spaces, and `layout_change` |
-| [bounds](state-and-layout-bounds.md) | a read of a screen's usable area, a layout span, the minimum window size, a Maximize length, a `gap` key, a per-space override |
-| [runs](state-and-layout-runs.md) | a reader of an overflow run, its cover, or a parked window's context |
-| [scrolling](state-and-layout-scrolling.md) | the viewport offset, a slot or share, a store holding an absolute length |
+| [space-switch](state-and-layout-space-switch.md) | a door that shows or activates a Space, a Lineup or Desktop switch, the last-switch record, and `space_change`, `lineup_change` and `layout_change` |
+| [bounds](state-and-layout-bounds.md) | a read of a screen's usable area, a layout span, the minimum window size, a Maximize length, a `gap` key, a per-space override, a what-if placement (a look card) |
+| [runs](state-and-layout-runs.md) | a reader of an overflow run or its cover, a park frame or corner, a parked window's context, a BSP ratio door |
+| [scrolling](state-and-layout-scrolling.md) | the viewport offset, any write of a Space's window order, a slot or share, a store holding an absolute length |
 | [arrival](state-and-layout-arrival.md) | the create fold, the focus a new window gets, the screen it lands on, an app rule, focus recency |
 | [window-moves](state-and-layout-window-moves.md) | a move to a Space, screen or Desktop, with or without a follow |
 | [kiwihub](state-and-layout-kiwihub.md) | KiwiHub, the window switcher, Move here, app recency |
-| [launch-follow](state-and-layout-launch-follow.md) | opening an app and following its window, background opens, the app-window ring |
-| [away](state-and-layout-away.md) | a window that departs: a Desktop switch, a close, an app's exit, the away ledger |
+| [launch-follow](state-and-layout-launch-follow.md) | opening an app and following its window, background opens, the app-window ring, whether an arrival was just created |
+| [away](state-and-layout-away.md) | a window that departs: a Desktop switch, a close, an app's exit, the away ledger, the focus, slot and track break a returning window takes back |
 | [pocket](state-and-layout-pocket.md) | the pocket, or a pass over every tracked window |
-| [focus-distrust](state-and-layout-focus-distrust.md) | a focus report that is doubted, a focus return, an echo ledger, a place that puts a window |
-| [sticky-fullscreen](state-and-layout-sticky-fullscreen.md) | sticky scope and reach, native full screen, a nil Desktop number |
-| [raise-order](state-and-layout-raise-order.md) | a raise after a switch or a mutation, a z-order restore, the close-return raise |
-| [focus-handover](state-and-layout-focus-handover.md) | a commanded focus, the float-tier raise, a sequence's closing re-assert, a raise that could switch Desktops, an emptied Space |
-| [size-bounds](state-and-layout-size-bounds.md) | an app's learned size bound, its probe, a sizing reader outside the layouts that plate |
+| [focus-distrust](state-and-layout-focus-distrust.md) | a focus report that is doubted, a focus return, an echo ledger, a path that places a window |
+| [sticky-fullscreen](state-and-layout-sticky-fullscreen.md) | sticky scope and reach, native full screen, a nil Desktop number, a reader of a Space's tiled members |
+| [raise-order](state-and-layout-raise-order.md) | a raise after a switch or a mutation, a z-order restore, the close-return raise, several raises that must land in order |
+| [focus-handover](state-and-layout-focus-handover.md) | a commanded focus, the float-tier raise, a sequence's closing re-assert, a raise that could switch Desktops, an emptied Space, the key handed to the desktop, an app brought forward |
+| [size-bounds](state-and-layout-size-bounds.md) | an app's learned size bound, its probe, a sizing reader outside the layouts that plate, a window resized or dropped outside the layout's own asks |
 | [frame-writes](state-and-layout-frame-writes.md) | a frame written to another app, the writer's ledgers, a floating resize's origin, forced parks |
-| [plates](state-and-layout-plates.md) | a cell plate, BSP's borrow, `calculatedFrames` against `placedFrames` |
-| [resize](state-and-layout-resize.md) | a resize verb or drag, a ratio or weight store, a heal, a refusal pill |
+| [plates](state-and-layout-plates.md) | a cell plate, BSP's borrow, `calculatedFrames` against `placedFrames`, a new layout that plates, a learned ceiling's slack |
+| [resize](state-and-layout-resize.md) | a resize verb or drag, a ratio or weight store, a heal, a refusal pill, a per-Space size override, the track count |
 | [maximize](state-and-layout-maximize.md) | a reader or writer of the maximized state |
 | [floating](state-and-layout-floating.md) | tiled against floating, a kept float, a float's place, the visibility net, a Space entering floating |
-| [passes](state-and-layout-passes.md) | a state change's feedback, window motion and its cause, an unsolicited resize, a Config Issue from live state |
-| [snapshots](state-and-layout-snapshots.md) | a stored property of `Space`, `ManagedWindow` or the snapshot, a quit, a relaunch, a restore |
-| [navigation](state-and-layout-navigation.md) | a directional verb, a swap or step across layouts, the pointer warp |
+| [passes](state-and-layout-passes.md) | a state change's feedback, a float verb's move or default size, whether a window is presenting or in front, window motion and its cause, an unsolicited resize, a Config Issue from live state |
+| [snapshots](state-and-layout-snapshots.md) | a stored property of `Space`, `ManagedWindow` or the snapshot, a quit, a relaunch, a restore, a store keyed by `WindowID` or `SpaceID` |
+| [navigation](state-and-layout-navigation.md) | a directional verb, a swap or step across layouts, the pointer warp, a focus or Space step past the end, a new layout |
 | [tabs](state-and-layout-tabs.md) | tracking or reconcile where a window may be a native tab |
 
 ## Shared rules

@@ -32,6 +32,8 @@ paths:
   - "Sources/KiwiDeskCore/State/StateCoordinator+Minimize.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AppExit.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+GoneAtExit.swift"
+  - "Sources/KiwiDeskCore/State/AppliedEffects.swift"
+  - "Sources/KiwiDeskCore/Models/StateSnapshot.swift"
 ---
 
 # Departed and away windows

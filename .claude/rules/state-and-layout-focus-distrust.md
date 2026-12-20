@@ -23,7 +23,13 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+FocusWindowCommand.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Layout.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LaunchFollow.swift"
-  - "Sources/KiwiDeskCore/Commands/KiwiCore+RaiseHandBack+AnchorFocus.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ZOrderFloats.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+EmptySwitchHandOff.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+RaiseHandBack*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+RekeyEvent.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+RestoreHold.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Teardown.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+LetGoWindow.swift"
 ---
 
 # Focus reports: distrust and echo ledgers

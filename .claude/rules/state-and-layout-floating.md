@@ -29,6 +29,14 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+MoveWindow.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Restore.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+Rekey.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+Pocket.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+WindowCreated.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+SpaceMemory.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+SwapFloatTrade.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Events.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+GoneReason.swift"
 ---
 
 # Tiled or floating, and where a float sits
@@ -131,7 +139,8 @@ family's shared rules and its index.
   (#1184, `FloatingResizeCommandTests`). A native-fullscreen
   focus never reaches the float route — that is the `resize`
   clause of the #670 bullet (#1298,
-  [state-and-layout-sticky-fullscreen.md](state-and-layout-sticky-fullscreen.md)), and a guard inside the float
+  [state-and-layout-sticky-fullscreen.md](state-and-layout-sticky-fullscreen.md)),
+  and a guard inside the float
   branch alone leaves the tiled paths writing. #1286 swept the
   flag's readers (the census is the comment on the issue): the
   float-tier raise crossed — its focus guard and its FLOOR
@@ -358,7 +367,8 @@ family's shared rules and its index.
   both (`FloatAspectJudgementTests`). And
   **a resize that cannot
   deliver its whole ask owes a cue** — blocked or merely
-  TRUNCATED, which is #933's own rule at the other end and was
+  TRUNCATED, which is #933's own rule
+  ([state-and-layout-resize.md](state-and-layout-resize.md)) at the other end and was
   missing on the grow side; route it through `cueResizeRefusal`
   like every other (input-and-animation.md's funnel rule), which
   is also what ends a held glide at the wall instead of pilling

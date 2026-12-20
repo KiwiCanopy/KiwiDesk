@@ -14,6 +14,14 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+FocusEvents.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Maximize.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+MaximizeFloatReturn.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingEngine+Layout.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingEngine+Stash*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+StickyMarks.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+JumpList.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+OpenApps.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+TrackedWindows.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMoveRoute.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+WindowList.swift"
 ---
 
 # Pocketed windows

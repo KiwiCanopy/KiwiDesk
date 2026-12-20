@@ -9,6 +9,9 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+ScrollingColumnCap.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Scroll*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ResizeScrollSlot.swift"
+  - "Sources/KiwiDeskCore/Models/Space+Trade.swift"
+  - "Sources/KiwiDeskCore/Models/Space+Rekey.swift"
+  - "Sources/KiwiDeskCore/Layouts/Space+StackZones.swift"
 ---
 
 # Scrolling offsets and slot sizes

@@ -23,6 +23,9 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ModeCycle.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+FocusSpaceWindow.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopSwitch.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Retile.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+CloseReturn.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDisplayCommands.swift"
 ---
 
 # Space switches and `layout_change`

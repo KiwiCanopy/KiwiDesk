@@ -26,6 +26,11 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ZOrder*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+JumpRefusal.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AwayWindows.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+PlacementBounce.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+AccessibilityReturn.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+MenuBarRevealReturn.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+JumpOpenApp.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Launch.swift"
 ---
 
 # Focus handed over, and raises across Desktops
@@ -244,7 +249,8 @@ family's shared rules and its index.
   latch, whose second expires before a slow app's destroy) —
   stands the close-return raise down as one arm of the ONE
   predicate ([state-and-layout-raise-order.md](state-and-layout-raise-order.md)
-  ▸ the #936 clause says why that predicate, and no rule file, is the census of its arms), since macOS picks
+  ▸ the #936 clause says why that predicate, and no rule file, is
+  the census of its arms), since macOS picks
   the focus on the Desktop it shows
   (`DesktopDepartureStandDownTests`); and a report for a FRESH
   return's remembered focus — returned within

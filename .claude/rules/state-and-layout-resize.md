@@ -34,6 +34,11 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+SizeBounds.swift"
   - "Sources/KiwiDeskCore/Layouts/LayoutContext+LearnedFloor.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Retile.swift"
+  - "Sources/KiwiDeskCore/Tiling/MotionGate.swift"
+  - "Sources/KiwiDeskCore/Tiling/SizeBoundLearner.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingEngine+Issue.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+MotionCause.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+TrackSwap.swift"
 ---
 
 # Interactive resizes
