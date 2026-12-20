@@ -2423,6 +2423,7 @@
   "profiles.save_blocked_idle": "KiwiDesk 尚未开始平铺，因此检测不到任何显示器。请先开始平铺 — 此时存储的描述文件不会记录任何显示器，也永远无法套用。",
   "profiles.save_blocked_paused": "由于 KiwiDesk 需要你授予权限，窗口管理处于暂停状态，因此检测不到任何显示器。请先授予权限 — 此时存储的描述文件不会记录任何显示器，也永远无法套用。",
   "profiles.save_failed": "存储失败：%1$@",
+  "profiles.save_failed.setup_kept": "“%1$@”已存储，但无法从“%2$@”中移除此屏幕组合，因此此屏幕组合可能加载其中任一描述文件。下次存储时，KiwiDesk 会再试一次。%3$@",
   "profiles.saved.caption": "描述文件会在属于它的屏幕组合上载入，除非某个桌面关联了另一个描述文件。",
   "profiles.saved.empty_own": "你还没有保存自己的描述文件，因此正在使用入门描述文件，它会在显示器变化时自动调整。%1$@可将它变成你自己的描述文件。",
   "profiles.saved.title": "已保存的描述文件",
