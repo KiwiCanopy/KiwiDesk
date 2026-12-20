@@ -239,12 +239,41 @@ struct DesktopCensusSeamTests {
         }
     }
 
-    /// Both compositor doors default LIVE, so every suite built
+    /// The owner list names a closed window for a while, so it says
+    /// who owns a window, never that one exists (#4042).
+    @Test("the owner list is read by boot's judge alone")
+    func ownerListHasOneReader() throws {
+        let readers = try SourceScan.identifierSites(
+            of: "desktopMemory.readWindowOwners",
+            under: Self.core
+        )
+        #expect(
+            readers.map(\.file.lastPathComponent)
+                == ["KiwiCore+HeldSpaceBoot.swift"]
+        )
+    }
+
+    /// The map behind it is the host's own WindowServer.
+    @Test("a new reader of the owner map is a ruling")
+    func ownerMapReadersAreRuled() throws {
+        let sites = try SourceScan.identifierSites(
+            of: "allNormalWindowOwners",
+            under: Self.core
+        )
+        #expect(
+            Set(sites.map(\.file.lastPathComponent)) == [
+                "AXHelper+WindowServer.swift", "JumpState.swift",
+                "NativeSpaces+Census.swift", "DesktopMemory.swift",
+            ]
+        )
+    }
+
+    /// The compositor doors default LIVE, so every suite built
     /// on `makeTestCore` inherits the host's WindowServer unless
     /// the factory pins them — and a fixture id can be a real
-    /// window there. Both twins carry both pins.
-    @Test("makeTestCore pins both compositor doors")
-    func testCorePinsBothDoors() throws {
+    /// window there. Both twins carry every pin.
+    @Test("makeTestCore pins every compositor door")
+    func testCorePinsEveryDoor() throws {
         let twins = ["KiwiDeskCoreTests", "KiwiDeskGuiTests"].map {
             Self.tests.appendingPathComponent(
                 "\($0)/TestCoreDesktopPins.swift"
@@ -258,6 +287,9 @@ struct DesktopCensusSeamTests {
                 )
                     && source.contains(
                         "desktopMemory.readCensus = { _ in nil }"
+                    )
+                    && source.contains(
+                        "desktopMemory.readWindowOwners = { [:] }"
                     ),
                 .init(rawValue: "\(twin.lastPathComponent) misses a pin")
             )

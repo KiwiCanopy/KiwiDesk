@@ -97,14 +97,12 @@ enum HomeCardContent {
                 )
             }
             // The connected count's default on this Mac (#3648).
-            if let fallback = summaries.first(where: {
-                $0.defaultCounts.contains(model.connectedScreenCount)
-            }) {
+            if let fallback = model.countDefault {
                 return L(
                     "home.card.profiles.subtitle",
                     "%1$d saved · %2$@ is default",
                     summaries.count,
-                    fallback.name
+                    fallback
                 )
             }
             return L(

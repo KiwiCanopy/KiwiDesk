@@ -92,12 +92,6 @@ struct BspSplitDoorSeamTests {
         #expect(closed.contains("forgetBspSplits(of: id)"))
         #expect(
             try body(
-                "App/KiwiCore+PreFold.swift",
-                after: "func prepareAppExit("
-            ).contains("forgetBspSplits(of: window.id)")
-        )
-        #expect(
-            try body(
                 "App/KiwiCore+AwayWindows.swift",
                 after: "func retireAwayDebts(of id: WindowID)"
             ).contains("forgetBspSplits(of: id)")

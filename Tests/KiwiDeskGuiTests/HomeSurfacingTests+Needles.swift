@@ -193,7 +193,7 @@ extension HomeSurfacingTests {
             // step costs.
             "ifletdestination{backChipif!titleYields{"
                 + "Text(destination.title)",
-            "elseif!titleYields{identity}",
+            "elseif!titleYields{identity.layoutPriority(2)}",
             "privatevartitleYields:Bool{"
                 + "width.collapsesChrome&&searchExpanded}",
             // And the flag retires when the window leaves the

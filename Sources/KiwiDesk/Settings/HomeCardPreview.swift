@@ -61,11 +61,12 @@ enum HomeCardPreview {
         let overflow = max(summaries.count - shown.count, 0)
         return HStack(spacing: 4) {
             ForEach(shown, id: \.name) { summary in
+                let isDefault = summary.name == model.countDefault
                 Text(summary.name)
                     .font(.caption)
                     .lineLimit(1)
                     .foregroundStyle(
-                        summary.isDefault
+                        isDefault
                             ? SettingsTheme.card
                             : SettingsTheme.ink
                     )
@@ -74,7 +75,7 @@ enum HomeCardPreview {
                     .background(
                         Capsule()
                             .fill(
-                                summary.isDefault
+                                isDefault
                                     ? SettingsTheme.ink
                                     : SettingsTheme.sunken
                             )

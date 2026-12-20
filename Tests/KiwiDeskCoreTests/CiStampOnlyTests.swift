@@ -2,14 +2,16 @@ import Foundation
 import Testing
 
 /// **CI skips the macOS jobs on a release stamp, and on nothing
-/// else** (#2106). `scripts/ci-stamp-only` decides; each test runs
+/// else** (#2106). `scripts/ci-release-only` decides; each test runs
 /// it against a throwaway git repository whose one commit pair is
 /// the case under test, so the verdict is the script's own and not
 /// a reading of its text. A yes may come only from all three
 /// clauses together — a stamp branch, the version file alone, one
 /// `semantic` literal for another — since every wrong yes skips CI
-/// on a real change. The wiring clause holds that `ci.yml` reads the
-/// script from the BASE commit, so a PR cannot rewrite its judge.
+/// on a real change. `CiReleaseSweepTests` holds the script's other
+/// half, the changelog sweep. The wiring clause holds that `ci.yml`
+/// reads the script from the BASE commit, so a PR cannot rewrite
+/// its judge.
 @Suite("CI skips a stamp-only PR (#2106)")
 struct CiStampOnlyTests {
     private static let versionFile =
@@ -84,7 +86,7 @@ struct CiStampOnlyTests {
         try git(["add", "-A"], in: repo)
         try git(["commit", "-q", "-m", "head"], in: repo)
         let script = scriptFixtureRepoRoot()
-            .appendingPathComponent("scripts/ci-stamp-only")
+            .appendingPathComponent("scripts/ci-release-only")
         return try spawn(
             "/bin/bash",
             [script.path, branch, "main"],
@@ -177,11 +179,11 @@ struct CiStampOnlyTests {
             #"if [ "$EVENT" = "pull_request" ] "#
             + #"&& [ "$HEAD_REPO" = "$REPO" ]; then"#
         let read =
-            #"stamp_check="$(git show "${base}:scripts/ci-stamp-only" "#
+            #"release_check="$(git show "${base}:scripts/ci-release-only" "#
             + #"2>/dev/null || true)""#
         let judge =
-            #"if [ -n "$stamp_check" ] "#
-            + #"&& bash -c "$stamp_check" ci-stamp-only "#
+            #"if [ -n "$release_check" ] "#
+            + #"&& bash -c "$release_check" ci-release-only "#
             + #""$HEAD_REF" "$base"; then"#
         let gateAt = try #require(lines.firstIndex(of: gate))
         #expect(lines[gateAt + 1] == read)
@@ -192,6 +194,6 @@ struct CiStampOnlyTests {
         #expect(judgeAt > gateAt + 1)
         let next = lines[(judgeAt + 1)...].first { !$0.isEmpty }
         #expect(next == #"echo "run=false" >> "$GITHUB_OUTPUT""#)
-        #expect(!step.contains("scripts/ci-stamp-only \""))
+        #expect(!step.contains("scripts/ci-release-only \""))
     }
 }

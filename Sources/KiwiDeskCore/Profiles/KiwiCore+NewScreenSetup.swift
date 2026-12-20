@@ -165,8 +165,9 @@ extension KiwiCore {
         let name = profiles.freeName(
             base: requested.trimmingCharacters(in: .whitespacesAndNewlines)
         )
-        // Save as New makes it live, so Use takes it in place.
-        try persistProfile(named: name, modes: nil)
+        // Save as New makes it live, so Use takes it in place — and
+        // claims again where this claim failed, throwing it last.
+        _ = try landing { try persistProfile(named: name, modes: nil) }
         try useForNewScreens(named: name, order: order, alwaysUse: alwaysUse)
         return name
     }

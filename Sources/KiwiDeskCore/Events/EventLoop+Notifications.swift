@@ -25,7 +25,7 @@ extension EventLoop {
                 isIgnored: shouldIgnoreApp(app)
             )
         else {
-            detach(pid: pid, as: .unmanaged)
+            letGo(pid: pid)
             return
         }
         switch note {

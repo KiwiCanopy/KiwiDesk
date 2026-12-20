@@ -87,7 +87,7 @@ itself when an eighth is added.
   again in the probe, which reads the sink before any lifecycle
   runs.
 - **The API surface describes itself, and an enum's values are
-  READ rather than typed (#1033).** Six obligations, all on
+  READ rather than typed (#1033).** Seven obligations, all on
   `Commands/`:
   - **A new command owes a record** in the matching
     `Commands/Reference/APIRecords+*` table — group, arguments,
@@ -117,6 +117,17 @@ itself when an eighth is added.
     refuses a row its name already reads right; a misread named
     otherwise is listed under the wrong kind, on the actions page
     included, and is review's.
+  - **A new command, or one that gains such an act, reads
+    [profiles.md](profiles.md) first when it** writes a setting, a
+    stored family, a profile, a look, a shortcut or a lineup;
+    makes, ends, names or places a Space; or reads a screen number
+    or a Desktop's number or key. That file loads only for the
+    `Commands/` files its `paths:` match, so a new file may not
+    load it. Add the file there in the same change only where it
+    defines or is the named site of what a clause regulates, or is
+    a caller a clause obliges and no whole-tree guard scans
+    (#3983). Nothing scans for a file left out, so that is
+    review's.
   - **An enum-valued argument names the TYPE, never the values**
     — `.choice("anchor", ScrollingParams.Anchor.self)`.
     `APIChoice` has exactly one initializer and it reads

@@ -202,7 +202,7 @@ struct TitledRuleLateMatchTests {
         let core = makeCore()
         open(core, title: "")
         #expect(core.state.titledRulePending[late] != nil)
-        core.handle(.appTerminated(pid: 900_101))
+        core.quitApp(900_101)
         #expect(core.state.titledRulePending[late] == nil)
     }
 

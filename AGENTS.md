@@ -240,7 +240,8 @@ Shared automation lives in `/scripts/`, never in dot-folders.
   merge. A change confined to `.github/ci-ignore.txt`'s list skips
   the macOS jobs, and adding to that list needs
   packaging-and-release.md, since the suite is not the only reader
-  of a path.
+  of a path. So does a push to `main` whose own pull request passed
+  that exact tree in full (#4012).
 - `scripts/mutate <spec.json>` proves guards red: commit first,
   it refuses a tree that differs from HEAD and restores every
   mutated file from its own bytes ([tests.md](.claude/rules/tests.md)).
@@ -307,7 +308,7 @@ These apply everywhere, whatever you touch:
 |---|---|---|
 | [core-boundaries](.claude/rules/core-boundaries.md) | `Sources/KiwiDeskCore` | Core/GUI seam, logging, command records |
 | [state-and-layout](.claude/rules/state-and-layout.md) | `State`, `Tiling`, `Layouts`, `Commands`, `App`, `Tabs`, `Models`, crash recovery | Flat state, retiles, floats, focus, z-order, snapshots |
-| [profiles](.claude/rules/profiles.md) | `Config`, `Profiles`, `Commands` | Profiles, Desktop bindings, keymap seeds, migrations, sync |
+| [profiles](.claude/rules/profiles.md) | `Config`, `Profiles`, the `Commands` files it lists | Profiles, Desktop bindings, keymap seeds, migrations, sync |
 | [config-vocabulary](.claude/rules/config-vocabulary.md) | setting names, `CodingKeys` | Lua name first, one noun per concept |
 | [accessibility](.claude/rules/accessibility.md) | `AX`, the boot scan and reconcile `Events` files | Slow AX, adoption, removal distrust |
 | [os-private-apis](.claude/rules/os-private-apis.md) | `OS`, `SkyLight*.swift`, `AXHelper.swift`, `GlassActiveAppearance.swift` | `dlsym`, fallbacks, WindowServer reads, a private AppKit method |

@@ -243,7 +243,7 @@ struct MakeDefaultCountTests {
         #expect(row.contains("makeDefaultControl(summary)loadButton("))
         #expect(
             row.contains(
-                "ifsummary.isDefault{BadgeChip(label:"
+                "ifsummary.isDefaultForAnyCount{BadgeChip(label:"
                     + "defaultBadge(summary.defaultCounts))}"
             )
         )
@@ -267,7 +267,7 @@ struct MakeDefaultCountTests {
                 + "Text(L(\"profiles.make_default.menu\",",
             ".accessibilityLabel(L(\"profiles.make_default.menu.ax\","
                 + "\"Make“%1$@”thedefault\",summary.name))"
-                + ".accessibilityValue(summary.isDefault?"
+                + ".accessibilityValue(summary.isDefaultForAnyCount?"
                 + "defaultBadge(summary.defaultCounts):\"\")",
         ] {
             #expect(control.contains(needle), Comment(rawValue: needle))

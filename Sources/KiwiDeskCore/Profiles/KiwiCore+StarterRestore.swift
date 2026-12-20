@@ -45,12 +45,14 @@ extension KiwiCore {
         // where the last seed left them; every Starter file shares
         // this Standard, so its sizes go for all of them.
         forgetArrangementSession(.standard(StarterSetup.name))
-        try materializeStandard(layout, as: { name }) { profile in
-            for count in known { profile.admit(count: count) }
-            // Ahead of the save's adoption, which would end an owed
-            // crossing with the old file's values; past every step
-            // that can throw but the write itself.
-            forgetAppWideCapture(of: name)
+        let claim = try landing {
+            try materializeStandard(layout, as: { name }) { profile in
+                for count in known { profile.admit(count: count) }
+                // Ahead of the save's adoption, which would end an
+                // owed crossing with the old file's values; past every
+                // step that can throw but the write itself.
+                forgetAppWideCapture(of: name)
+            }
         }
         // After it: the apply files the old file's arrangement.
         forgetArrangementSession(.profile(name))
@@ -58,5 +60,6 @@ extension KiwiCore {
         // An open draft's baseline follows the rewritten file.
         profiles.onCapturedLive(name, .wholeLive)
         onLog("restored the Starter: \(name)")
+        _ = try claim.get()
     }
 }
