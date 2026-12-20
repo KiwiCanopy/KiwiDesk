@@ -283,42 +283,6 @@ final class OnboardingModel {
         step = plannedSteps[index + 1]
     }
 
-    func continueAfterAccessibility() {
-        advance()
-    }
-
-    /// The tour stays on the grant page, which narrates the
-    /// arrangement it starts; Continue then moves on.
-    func startTiling() {
-        guard isTrusted, !hasStartedTiling else { return }
-        onStartTiling()
-    }
-
-    /// The looks step is always next (#1720).
-    func continueAfterSpaces() {
-        advance()
-    }
-
-    func continueAfterLooks() {
-        advance()
-    }
-
-    func continueAfterBars() {
-        advance()
-    }
-
-    func continueAfterSwitcher() {
-        advance()
-    }
-
-    func continueAfterKeys() {
-        advance()
-    }
-
-    func continueAfterGestures() {
-        advance()
-    }
-
     /// Commits `openAtLogin` and runs the given exit action (#342).
     func commitLoginItemThen(_ exit: () -> Void) {
         onSetLoginItem(openAtLogin)
