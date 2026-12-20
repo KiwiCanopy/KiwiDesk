@@ -72,7 +72,8 @@ struct CiPathFilterTests {
     /// A bare component literal cannot tell a repo-rooted path from
     /// a same-named directory built somewhere else. `ScriptFixture`
     /// assembles a `site` directory inside a **temp** tree for the
-    /// `extract-keys --site` fixtures; it never reaches the repo's
+    /// `extract-keys --site` fixtures, and `CiReleaseSweepTests` one
+    /// in its scratch repository; neither reaches the repo's
     /// `site/`. Add an entry only after confirming the same thing.
     ///
     /// Keyed by the path relative to `Tests/`, not by filename: a
@@ -87,6 +88,7 @@ struct CiPathFilterTests {
     /// the shape is not widening the exemption.
     static let allowed: [String: Set<String>] = [
         "site": [
+            "KiwiDeskCoreTests/CiReleaseSweepTests.swift",
             "KiwiDeskCoreTests/ScriptFixture.swift",
             "KiwiDeskCoreTests/ScriptFixture+Worksheets.swift",
         ]

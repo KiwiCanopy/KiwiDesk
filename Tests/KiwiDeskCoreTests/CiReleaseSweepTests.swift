@@ -13,7 +13,14 @@ struct CiReleaseSweepTests {
     private static let marked =
         "# Guide\n\n:::unreleased\nA new thing.\n:::\n\nOld.\n"
     private static let swept = "# Guide\n\nA new thing.\n\nOld.\n"
-    private static let feed = "site/public/appcast.xml"
+    /// Built in the scratch tree only: CI skips a `site/**` change,
+    /// so this suite may not read the real one
+    /// (`CiPathFilterTests` ▸ `allowed`).
+    private static let site = "site"
+    private static let feed = "\(site)/public/appcast.xml"
+    private static let plugin = "\(site)/remark-unreleased.mjs"
+    private static let directive =
+        "export const DIRECTIVE = \"unreleased\";\n"
 
     /// A repository at the sweep's base, its branch checked out.
     private struct Desk {
@@ -29,8 +36,7 @@ struct CiReleaseSweepTests {
             )
             try git(["init", "-q", "-b", "main"])
             for path in [
-                "scripts/unreleased-strip", "site/remark-unreleased.mjs",
-                ".github/ci-ignore.txt",
+                "scripts/unreleased-strip", ".github/ci-ignore.txt",
             ] {
                 let real = scriptFixtureRepoRoot()
                     .appendingPathComponent(path)
@@ -39,6 +45,7 @@ struct CiReleaseSweepTests {
                     to: path
                 )
             }
+            try write(directive, to: plugin)
             try write("<rss/>\n", to: feed)
             try write(marked, to: "docs/guide.md")
             try write(marked, to: "docs/deep/cli.md")
@@ -293,7 +300,7 @@ struct CiReleaseSweepTests {
         let run = try verdict {
             try $0.write(
                 "export const DIRECTIVE = \"other\";\n",
-                to: "site/remark-unreleased.mjs"
+                to: Self.plugin
             )
         }
         #expect(run.status == 0, "\(run.stdout)\(run.stderr)")
