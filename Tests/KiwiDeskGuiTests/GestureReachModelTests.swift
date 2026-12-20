@@ -79,9 +79,7 @@ struct GestureReachModelTests {
         model.updateActiveProfile()
 
         let moved = GestureKey(.rightClick, [.option])
-        model.carryPick(.gesture, from: own.spelling, to: moved.spelling)
-        model.config.gesture[KeyLayer.defaultName][own] = nil
-        model.config.gesture[KeyLayer.defaultName][moved] = .bound(.run(lua))
+        #expect(model.rekeyGesture(own, to: moved))
         model.updateActiveProfile()
 
         for name in ["Work", "Home"] {
@@ -105,9 +103,7 @@ struct GestureReachModelTests {
         model.updateActiveProfile()
 
         let moved = GestureKey(.rightClick, [.option])
-        model.carryPick(.gesture, from: own.spelling, to: moved.spelling)
-        model.config.gesture[KeyLayer.defaultName][own] = nil
-        model.config.gesture[KeyLayer.defaultName][moved] = .bound(.run(lua))
+        #expect(model.rekeyGesture(own, to: moved))
 
         let rows = SettingsDiffRowSource.rows(for: model).filter {
             $0.key == .shortcuts(.gestureBindings)
@@ -116,31 +112,77 @@ struct GestureReachModelTests {
         #expect(rows.first?.reach != nil)
     }
 
-    /// The model tests above call `carryPick` themselves, so the row
-    /// that re-keys is held to it here: it carries the pick once the
-    /// move is known to land and before the draft takes it, while the
-    /// old key still reads, and records no removal of its own, which
-    /// would strand the old key in a listed profile.
-    @Test("the row's re-key carries its reach through carryPick")
-    func rekeyWiring() throws {
-        let body = try SourceScan.functionBody(
-            of: "rekey",
-            in: "GestureListRow.swift",
-            under: "Settings/Components/Gestures",
-            root: "Sources/KiwiDesk"
+    @Test("a re-key moves the pick and strands no old key")
+    func rekeyMovesThePick() throws {
+        let model = try makeModel()
+        model.setProfile(.gesture, own.spelling, "Home", true)
+        let picked = try #require(model.gestureReach(own.spelling)?.users)
+        let moved = GestureKey(.rightClick, [.option])
+        #expect(model.rekeyGesture(own, to: moved))
+        let map = model.config.gesture[KeyLayer.defaultName]
+        #expect(map[moved] == .bound(.run(lua)) && map[own] == nil)
+        #expect(model.gestureReach(moved.spelling)?.users == picked)
+        #expect(model.reachEdits.reach[.gesture]?[own.spelling] == nil)
+        #expect(model.reachEdits.removal[.gesture]?[own.spelling] == nil)
+    }
+
+    @Test("a re-key onto a bound gesture changes nothing")
+    func rekeyOntoABoundKey() throws {
+        let model = try makeModel()
+        let held = GestureKey(.wheelClick, own.chord)
+        model.config.gesture[KeyLayer.defaultName][held] = .bound(.run(lua))
+        model.setProfile(.gesture, own.spelling, "Home", true)
+        let before = model.config.gesture
+        let edits = model.reachEdits
+        #expect(!model.rekeyGesture(own, to: held))
+        #expect(
+            model.rekeyGestureInput(own, to: .wheelClick, shared: false)
+                == .refused
         )
-        let carry = body.range(of: "model.carryPick(.gesture")
-        let move = body.range(of: "GestureListEdits.rekey(")
-        #expect(carry != nil && move != nil)
-        let lands = body.range(of: "model.gestureLayerMap = map")
-        if let carry, let move, let lands {
-            #expect(move.lowerBound < carry.lowerBound)
-            #expect(carry.lowerBound < lands.lowerBound)
-        } else {
-            Issue.record("rekey lost a step the order reads")
-        }
-        #expect(!body.contains("recordRemoval("))
-        #expect(!body.contains("dropGesturePick("))
+        #expect(model.config.gesture == before)
+        #expect(model.reachEdits == edits)
+    }
+
+    @Test("a pending row re-keys without touching the draft")
+    func pendingRekey() throws {
+        let model = try makeModel()
+        let before = model.config.gesture
+        let edits = model.reachEdits
+        let pending = GestureKey(.rightClick, [.shift])
+        let target = GestureKey(.rightClick, [.option])
+        #expect(model.rekeyGesture(pending, to: target))
+        #expect(
+            model.rekeyGestureInput(pending, to: .rotate, shared: false)
+                == .unbound
+        )
+        #expect(model.config.gesture == before)
+        #expect(model.reachEdits == edits)
+    }
+
+    /// `.run` fits a click and no rotation.
+    @Test("a new gesture keeps the action only where it takes it")
+    func newGestureKeepsWhatFits() throws {
+        let model = try makeModel()
+        let click = GestureKey(.wheelClick, own.chord)
+        #expect(
+            model.rekeyGestureInput(own, to: .wheelClick, shared: false)
+                == .moved
+        )
+        var map = model.config.gesture[KeyLayer.defaultName]
+        #expect(map[click] == .bound(.run(lua)) && map[own] == nil)
+        #expect(model.reachEdits.removal[.gesture]?[own.spelling] == nil)
+
+        #expect(
+            model.rekeyGestureInput(click, to: .rotate, shared: false)
+                == .unbound
+        )
+        map = model.config.gesture[KeyLayer.defaultName]
+        #expect(map[click] == nil)
+        #expect(map[GestureKey(.rotate, own.chord)] == nil)
+        #expect(
+            model.reachEdits.removal[.gesture]?[click.spelling]
+                == .everywhere
+        )
     }
 
     @Test("a shared row that drops its action leaves the others theirs")
@@ -155,11 +197,9 @@ struct GestureReachModelTests {
         let model = makeTestModel(core: core)
         model.reload()
 
-        model.dropGesturePick(own.spelling, shared: true)
-        GestureListEdits.remove(
-            own,
-            in: &model.config.gesture[KeyLayer.defaultName],
-            scope: .defaultLayer(on: .standard)
+        #expect(
+            model.rekeyGestureInput(own, to: .rotate, shared: true)
+                == .unbound
         )
         model.updateActiveProfile()
 
@@ -179,22 +219,26 @@ struct GestureReachModelTests {
         )
     }
 
-    /// The wiring the model tests above cannot reach: the refused
-    /// action's drop and the card's re-sort on a page change.
-    @Test("the row's drop and the card's re-sort are wired")
-    func dropAndResortWiring() throws {
-        let body = try SourceScan.functionBody(
-            of: "rekeyInput",
-            in: "GestureListRow.swift",
-            under: "Settings/Components/Gestures",
-            root: "Sources/KiwiDesk"
-        )
-        #expect(
-            body.contains(
-                "model.dropGesturePick(reachKey, "
-                    + "shared: sharedReach != nil)"
-            )
-        )
+    /// The wiring the model tests above cannot reach: the row's calls
+    /// and the card's re-sort on a page change.
+    @Test("the row's re-key and the card's re-sort are wired")
+    func rekeyAndResortWiring() throws {
+        for (function, call) in [
+            ("rekey", "model.rekeyGesture(key, to: target)"),
+            (
+                "rekeyInput",
+                "model.rekeyGestureInput( key, to: input, "
+                    + "shared: sharedReach != nil )"
+            ),
+        ] {
+            let body = try SourceScan.functionBody(
+                of: function,
+                in: "GestureListRow.swift",
+                under: "Settings/Components/Gestures",
+                root: "Sources/KiwiDesk"
+            ).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            #expect(body.contains(call), Comment(rawValue: function))
+        }
         let card = try SourceScan.strippedSource(
             at: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent("Sources/KiwiDesk/Settings")
