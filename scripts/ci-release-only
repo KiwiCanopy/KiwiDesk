@@ -1,0 +1,152 @@
+#!/bin/bash
+# Is this pull request one of the release's own two, and nothing
+# else? The version stamp (#2106), or the sweep that publishes the
+# feed and retires the docs markers (#4105).
+#
+# Usage: scripts/ci-release-only <head-ref> <base-sha>
+#   Run inside the checkout, HEAD at the PR head. Exits 0 on a yes,
+#   1 otherwise; prints the reason either way.
+#
+# CI's `changes` job skips the macOS jobs on a yes. It runs this
+# text from the BASE commit, so everything a verdict rests on is
+# read from there too, never from the checkout. Every unknown
+# answers no, which runs CI — the same rule the `changes` job
+# applies to itself.
+#
+# STAMP. The skip is safe only while these gate the stamped tree
+# instead:
+#   - `release.sh` phase A: the commit under the stamp passed CI, or
+#     the whole suite ran locally, then build and lint on the stamp;
+#   - `release.sh` phase B: a tree phase A did not record (main moved
+#     under the stamp, `--skip-verify`, a hand-made branch) is gated
+#     again, on CI's answer for its own HEAD;
+#   - `release.yml`'s test jobs on the tag, before any artifact.
+# A yes needs all three clauses, so the exception cannot widen into
+# a bypass for real edits to the version file:
+#   1. the head branch is the one `release.sh` names,
+#      `chore/stamp-<version>`;
+#   2. the only changed file is the version file;
+#   3. the diff is one `semantic` literal replaced by another.
+#
+# SWEEP. The skip is safe only while `Build site` is required and
+# builds the swept pages, and main's push CI runs the suites that
+# read docs/. A yes needs all three clauses:
+#   1. the head branch is the one `changelog.yml` names,
+#      `chore/changelog-<label>`;
+#   2. every changed path is on ci-ignore.txt, or is a docs page
+#      modified in place with its mode unchanged;
+#   3. `unreleased-strip` leaves each page the same before and after,
+#      so nothing but marker fences moved.
+set -euo pipefail
+
+VERSION_FILE="Sources/KiwiDeskCore/App/KiwiDeskVersion.swift"
+LITERAL='^[-+]    public static let semantic = "[0-9]+\.[0-9]+\.[0-9]+"$'
+
+if [ "$#" -ne 2 ]; then
+    echo "usage: scripts/ci-release-only <head-ref> <base-sha>" >&2
+    exit 1
+fi
+head_ref="$1"
+base="$2"
+
+no() {
+    echo "$1"
+    exit 1
+}
+
+judge_stamp() {
+    local changed body removed added
+    changed="$(git diff --name-only "$base"...HEAD 2>/dev/null)" ||
+        no "no diff against $base"
+    [ "$changed" = "$VERSION_FILE" ] ||
+        no "changes more than $VERSION_FILE"
+    [ "$(git diff --numstat "$base"...HEAD)" \
+        = "$(printf '1\t1\t%s' "$VERSION_FILE")" ] ||
+        no "changes more than one line of $VERSION_FILE"
+
+    # The hunk body alone: everything after the first `@@`, so a
+    # content line spelling `+++ ` or `--- ` is never mistaken for a
+    # file header.
+    body="$(git diff -U0 "$base"...HEAD -- "$VERSION_FILE" \
+        | sed -n '/^@@/,$p' | grep -Ev '^@@' || true)"
+    removed="$(printf '%s\n' "$body" | grep -c '^-' || true)"
+    added="$(printf '%s\n' "$body" | grep -c '^+' || true)"
+    if [ "$removed" != 1 ] || [ "$added" != 1 ] \
+        || printf '%s\n' "$body" | grep -Evq "$LITERAL"; then
+        no "changes more than the semantic version literal"
+    fi
+    echo "release stamp only: $head_ref"
+}
+
+# Whether the base's ci-ignore.txt lists `$1`, read as ci.yml's
+# filter reads it: a plain path, or `dir/**`.
+ignored() {
+    local pattern
+    while IFS= read -r pattern; do
+        case "$pattern" in
+            '' | \#*) ;;
+            */'**')
+                case "$1" in "${pattern%/\*\*}"/*) return 0 ;; esac ;;
+            *) [ "$1" = "$pattern" ] && return 0 ;;
+        esac
+    done < "$work/ignore"
+    return 1
+}
+
+# Writes `$1`'s copy of the page `$2` under `$3`. A carriage return
+# answers no: the sweep reads one as a plain newline, so it would
+# not show as a difference.
+page() {
+    mkdir -p "$work/$3/$(dirname "$2")"
+    git show "$1:$2" > "$work/$3/$2" 2>/dev/null ||
+        no "cannot read $2 at $1"
+    ! LC_ALL=C grep -q "$(printf '\r')" "$work/$3/$2" ||
+        no "a carriage return in $2"
+}
+
+judge_sweep() {
+    local fork entry path old new status side
+    work="$(mktemp -d)" || no "no temp directory"
+    trap 'rm -rf "${work:?}"' EXIT
+    mkdir -p "$work/scripts" "$work/site" "$work/before" "$work/after"
+    git show "$base:.github/ci-ignore.txt" > "$work/ignore" \
+        2>/dev/null || no "no ignore list at $base"
+    for path in scripts/unreleased-strip site/remark-unreleased.mjs; do
+        git show "$base:$path" > "$work/$path" 2>/dev/null ||
+            no "no $path at $base"
+    done
+    fork="$(git merge-base "$base" HEAD 2>/dev/null)" ||
+        no "no diff against $base"
+    git diff --raw -z --no-renames --no-abbrev "$fork" HEAD \
+        > "$work/changed" 2>/dev/null || no "no diff against $base"
+    [ -s "$work/changed" ] || no "changes nothing"
+
+    while IFS= read -r -d '' entry && IFS= read -r -d '' path; do
+        if ignored "$path"; then continue; fi
+        read -r old new _ _ status <<< "${entry#:}"
+        case "$path" in
+            docs/*.md) ;;
+            *) no "changes more than the sweep's files: $path" ;;
+        esac
+        [ "$status" = M ] && [ "$old" = "$new" ] ||
+            no "more than an edit in place: $path"
+        page "$fork" "$path" before
+        page HEAD "$path" after
+    done < "$work/changed"
+
+    for side in before after; do
+        python3 -I "$work/scripts/unreleased-strip" \
+            --docs "$work/$side" > /dev/null 2>&1 ||
+            no "the sweep cannot read the pages $side the change"
+    done
+    diff -r "$work/before" "$work/after" > /dev/null ||
+        no "changes more than the unreleased markers"
+    echo "release sweep only: $head_ref"
+}
+
+case "$head_ref" in
+    chore/stamp-*) judge_stamp ;;
+    chore/changelog-*) judge_sweep ;;
+    *) no "not a release branch: $head_ref" ;;
+esac
+exit 0

@@ -129,18 +129,20 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # A release stamp alone skips (#2106); what gates it
-          # instead, scripts/ci-stamp-only says. Only this
-          # repo's own branches, since a fork names its branch
-          # freely, and the judge is read from the BASE commit, so
-          # a PR cannot rewrite it; no script there answers no.
-          stamp_check=""
+          # The release's own two PRs skip: the stamp (#2106) and
+          # the changelog sweep (#4105). scripts/ci-release-only
+          # says what gates them instead. Only this repo's own
+          # branches, since a fork names its branch freely, and the
+          # judge is read from the BASE commit, so a PR cannot
+          # rewrite it; no script there answers no.
+          release_check=""
           if [ "$EVENT" = "pull_request" ] && [ "$HEAD_REPO" = "$REPO" ]; then
-            stamp_check="$(git show "${base}:scripts/ci-stamp-only" \
+            release_check="$(git show "${base}:scripts/ci-release-only" \
               2>/dev/null || true)"
           fi
-          if [ -n "$stamp_check" ] \
-            && bash -c "$stamp_check" ci-stamp-only "$HEAD_REF" "$base"; then
+          if [ -n "$release_check" ] \
+            && bash -c "$release_check" ci-release-only \
+              "$HEAD_REF" "$base"; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi

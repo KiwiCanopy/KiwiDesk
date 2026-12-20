@@ -6,6 +6,7 @@ paths:
   - "scripts/protect-main.sh"
   - "scripts/release.sh"
   - "scripts/ci-passed"
+  - "scripts/ci-release-only"
   - "scripts/bump-version.sh"
   - "scripts/install-hooks.sh"
   - "scripts/update-nix-source.py"
@@ -990,22 +991,26 @@ change, and a reader the suite's literal scan cannot see — a path
 assembled from other components, or one a spawned script reads —
 is review's.
 
-**The one whole-CI skip beside the list is the release stamp
-(#2106)**:
-`scripts/ci-stamp-only` answers yes only for a `chore/stamp-*`
-branch whose sole change is one `semantic` literal in
-`KiwiDeskVersion.swift`. Three things gate that tree
-instead, and a change that moves one owes the skip a fresh look:
-`release.sh`'s first run (the commit under the stamp passed CI or
-the suite ran locally, then the local build and lint), its second
-run's gate on any tree the first did not record — main moved under
-the stamp, `--skip-verify`, a hand-made branch — and `release.yml`'s
-test jobs on the tag. On a tree match those jobs are the first full
-suite run the cut waits for, which is why the tag tests itself.
+**The one whole-CI skip beside the list is the release's own two
+PRs, and `scripts/ci-release-only` is the one place that says yes**
+(#2106, #4105): the version stamp, on a `chore/stamp-*` branch, and
+the sweep `changelog.yml` opens, on a `chore/changelog-*` branch. Its
+header owns the clauses and names what gates each tree instead, so a
+change that moves one of those owes the skip a fresh look. For the
+stamp that is `release.sh`'s gate in either phase and `release.yml`'s
+test jobs on the tag; on a tree match those jobs are the first full
+suite run the cut waits for, which is why the tag tests itself. For
+the sweep it is `Build site`, **which must stay a required check on
+`main` while the sweep skips**, and main's push CI, which runs the
+suites that read `docs/` after the merge.
+
 The `changes` job runs the script from the BASE commit and only
 for this repository's own branches, so neither a PR nor a fork
-judges itself, and a new skip clause joins that script
-rather than a second exception beside it (`CiStampOnlyTests`).
+judges itself. Whatever a verdict reads — the ignore list, the
+sweep's parser, the marker's spelling — comes from the base too, and
+every unknown answers no. A new skip clause joins that script
+rather than a second exception beside it (`CiStampOnlyTests`,
+`CiReleaseSweepTests`).
 
 **A workflow that changes the tree opens a PR; it never writes to
 `main`.** `.github/workflows/app-font.yml` watches the vendored
