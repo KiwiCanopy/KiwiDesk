@@ -17,6 +17,7 @@ Contents — one line per `##` section; a new section adds its line:
 - The Settings raise tells Core first (#1281)
 - A window that finishes something already begun comes forward
 - Window management starts through one door (#2050)
+- A tour page leads on through one button (#3963)
 - A window that must clear the bars derives its level
 - File layout
 - The settings census (#678, redesign coexistence)

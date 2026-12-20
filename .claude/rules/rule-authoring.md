@@ -148,6 +148,19 @@ reds an entry that matches no file. It cannot see a file no entry
 covers: a new file outside its subsystem's directory owes its
 owning rule file an entry, by hand (#4007).
 
+## Keep a rule file small enough to load
+
+A rule file loads whole, so split one by topic before it reaches
+the ceiling `RuleFileShapeTests` holds (#3983). Split it into flat
+siblings, `<file>-<topic>.md`, each with `paths:` narrowed to the
+files its clauses bind. The original keeps its `paths:`, the rules
+every edit there needs, and an index row per sibling saying which
+door it owns: a new file matches no narrowed entry, and the index
+is how its author finds the rule. AGENTS.md §5 keeps one row for
+the family. Move the text first and change nothing in it, then
+repoint what named the old file, since nothing checks a file name
+in prose.
+
 ## State a fact once
 
 A count or a list copied into a second file rots in both on one
