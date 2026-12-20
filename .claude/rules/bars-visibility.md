@@ -18,6 +18,10 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+PocketPlace.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+PocketVisibilityCrossing.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfRevealC*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ScreenEdges*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ScreenCovering*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+TilingToggle*.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingToggleSettings*.swift"
 ---
 
 # What a bar's Show reads as, and when it stands down

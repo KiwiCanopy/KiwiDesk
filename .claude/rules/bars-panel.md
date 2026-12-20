@@ -17,6 +17,8 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfFrames.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfDivider.swift"
   - "Sources/KiwiDeskCore/Bar/LookCardShelfView.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+LookCardShelf*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+LookCardDesk*.swift"
 ---
 
 # The shelf's panel, plate and sections
