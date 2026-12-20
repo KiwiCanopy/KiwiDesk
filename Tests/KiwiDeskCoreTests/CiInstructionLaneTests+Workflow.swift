@@ -94,7 +94,7 @@ extension CiInstructionLaneTests {
             try decide(event: "pull_request", changed: mixed.reversed())
                 == ("true", "false")
         )
-        // main's push run stays the full-suite backstop.
+        // main's push run stays the full-suite backstop for the lane.
         #expect(try decide(event: "push", changed: rule) == ("true", "false"))
         #expect(
             try decide(

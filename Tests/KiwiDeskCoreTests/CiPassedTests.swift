@@ -36,8 +36,11 @@ struct CiPassedTests {
         let second = try desk.land("image-2")
         try desk.answer(tested, [.init(jobs: Desk.jobs(suite: parent))])
         for sha in [first, second] {
-            let skipped = Desk.jobs(suite: "skipped")
-            try desk.answer(sha, [.init(jobs: skipped)])
+            let skipped = Desk.Run(
+                jobs: Desk.jobs(suite: "skipped"),
+                marks: [Desk.ignored]
+            )
+            try desk.answer(sha, [skipped])
         }
         let run = try desk.ciPassed()
         #expect(run.status == status, "\(run.stdout)\(run.stderr)")
@@ -51,7 +54,7 @@ struct CiPassedTests {
         arguments: [
             "failure", "cancelled", "timed_out", "unfinished", "one-skipped",
             "one-missing", "filter-failed", "dispatch-skipped", "no-run",
-            "pull-request-only", "other-branch-only",
+            "pull-request-only", "other-branch-only", "unnamed-skip",
         ]
     )
     func shortOfAPassRefuses(_ shape: String) throws {
@@ -72,9 +75,12 @@ struct CiPassedTests {
         case "one-missing": run.jobs["Test Core"] = nil
         case "filter-failed":
             run.jobs = Desk.jobs(suite: "skipped", filter: "failure")
+            run.marks = [Desk.ignored]
         case "dispatch-skipped":
             run.jobs = Desk.jobs(suite: "skipped")
             run.event = "workflow_dispatch"
+            run.marks = [Desk.ignored]
+        case "unnamed-skip": run.jobs = Desk.jobs(suite: "skipped")
         case "no-run": break
         case "pull-request-only": run.event = "pull_request"
         case "other-branch-only": run.branch = "fix/x"

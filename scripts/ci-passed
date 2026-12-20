@@ -2,26 +2,32 @@
 """Did CI run the whole suite green for a commit on main? (#4101)
 
 Usage: scripts/ci-passed <commit>
+       scripts/ci-passed --by-pull-request <commit>
 
-`release.sh` asks this before it cuts, in place of a local run of
-the suite. The answer is read from the JOBS, never from a run's
-conclusion or the required `Build, Lint & Test` check: both are
-green when the filter skipped every macOS job.
+`release.sh` asks the first before it cuts, in place of a local run
+of the suite. `ci.yml` asks the second on a push to main, from the
+text of the commit before the push: did this commit's own pull
+request already pass this exact tree (#4012)? The answer is read
+from the JOBS, never from a run's conclusion or the required
+`Build, Lint & Test` check: both are green when the filter skipped
+every macOS job.
 
-  exit 0  every job in REQUIRED succeeded on the commit, or on the
-          nearest first-parent ancestor where ci.yml's own filter
-          skipped each commit between. Reading that skip is the
-          proof only ignored paths changed, so this script
-          matches no paths itself.
-  exit 1  red, cancelled, unfinished or missing. Prints why and
-          the command that would change the answer.
+  exit 0  every job in REQUIRED succeeded on the commit; or main
+          skipped it by a mark this script knows, and what that
+          mark stands on holds: the parent's answer (IGNORED), or
+          the pull request's (PASSED_BEFORE).
+  exit 1  red, cancelled, unfinished, missing, or skipped with no
+          known mark. Prints why and the command that would change
+          the answer.
   exit 3  GitHub could not be asked. The caller runs the suite
           itself; silence is never a pass.
 """
 
 import json
+import os
 import subprocess
 import sys
+import time
 
 WORKFLOW = "ci.yml"
 BRANCH = "main"
@@ -33,6 +39,14 @@ REQUIRED = [
     "Test Core",
     "Release Build",
 ]
+# Steps of the FILTER job that run only when what they name holds,
+# held to ci.yml by CiTreeTestedWorkflowTests.
+IGNORED = "Skipped, only ignored paths changed"
+PASSED_BEFORE = "Skipped, a pull request passed this tree"
+HEADS_OWN = "Tested tree is the head's own"
+# GitHub may link a fresh merge to its pull request late.
+LINK_TRIES = 6
+LINK_WAIT = float(os.environ.get("KIWIDESK_CI_LINK_WAIT", "5"))
 
 
 class CannotAsk(Exception):
@@ -45,11 +59,11 @@ class Refused(Exception):
         self.remedy = remedy
 
 
-def ask(path, key):
-    """Every entry under `key`, over all of the endpoint's pages."""
+def ask(path, entries):
+    """Every entry `entries` reads off a page, over all pages."""
     command = [
         "gh", "api", "--paginate", "--slurp",
-        f"repos/{{owner}}/{{repo}}/actions/{path}",
+        f"repos/{{owner}}/{{repo}}/{path}",
     ]
     try:
         answer = subprocess.run(
@@ -60,38 +74,87 @@ def ask(path, key):
     if answer.returncode != 0:
         raise CannotAsk(answer.stderr.strip())
     try:
-        return [e for page in json.loads(answer.stdout) for e in page[key]]
+        return [e for page in json.loads(answer.stdout) for e in entries(page)]
     except (ValueError, KeyError, TypeError) as error:
         raise CannotAsk(f"unreadable answer: {error!r}") from error
 
 
-def newest_run(sha):
-    runs = [
-        run
-        for run in ask(
-            f"workflows/{WORKFLOW}/runs?head_sha={sha}&per_page=100",
-            "workflow_runs",
-        )
-        if run["event"] in ("push", "workflow_dispatch")
-        and run["head_branch"] == BRANCH
-    ]
-    return max(runs, key=lambda run: run["run_number"], default=None)
+def newest_run(sha, wanted):
+    """The newest ci.yml run on `sha` that `wanted` accepts."""
+    runs = ask(
+        f"actions/workflows/{WORKFLOW}/runs?head_sha={sha}&per_page=100",
+        lambda page: page["workflow_runs"],
+    )
+    return max(
+        filter(wanted, runs), key=lambda run: run["run_number"], default=None
+    )
+
+
+def read_jobs(run):
+    """Each job's result by name, and the FILTER job's marks."""
+    jobs = ask(
+        f"actions/runs/{run['id']}/jobs?filter=latest&per_page=100",
+        lambda page: page["jobs"],
+    )
+    results = {job["name"]: job["conclusion"] or job["status"] for job in jobs}
+    marks = {
+        step["name"]
+        for job in jobs
+        if job["name"] == FILTER
+        for step in job.get("steps") or []
+        if step["conclusion"] == "success"
+    }
+    return results, marks
+
+
+def by_pull_request(sha):
+    """None when the pull request that landed `sha` passed the whole
+    suite on this exact tree, else why not."""
+    for attempt in range(LINK_TRIES):
+        if attempt:
+            time.sleep(LINK_WAIT)
+        pulls = [
+            pull
+            for pull in ask(f"commits/{sha}/pulls", lambda page: page)
+            if pull["merged_at"]
+            and pull["merge_commit_sha"] == sha
+            and pull["base"]["ref"] == BRANCH
+        ]
+        if pulls:
+            break
+    if len(pulls) != 1:
+        return f"{len(pulls)} merged pull requests"
+    head = pulls[0]["head"]["sha"]
+    told = f"pull request {pulls[0]['number']}"
+    trees = ask(f"git/commits/{head}", lambda page: [page["tree"]["sha"]])
+    if trees != [git("rev-parse", "--verify", f"{sha}^{{tree}}")]:
+        return f"{told} has another tree"
+    run = newest_run(head, lambda run: run["event"] == "pull_request")
+    if run is None:
+        return f"{told} has no CI run"
+    results, marks = read_jobs(run)
+    # A run tests the head merged with its base at that time, which
+    # may have been another branch.
+    if HEADS_OWN not in marks:
+        return f"{told} was tested on another tree"
+    if any(results.get(name) != "success" for name in REQUIRED):
+        return f"{told} did not pass the whole suite"
+    return None
 
 
 def ran_suite(sha):
-    """True when the suite passed on `sha`, False when the filter
-    skipped it; raises Refused for anything else."""
+    """True when the suite passed on `sha`, False when only ignored
+    paths changed since its parent; raises Refused for the rest."""
     short = sha[:9]
     dispatch = f"gh workflow run {WORKFLOW} --ref {BRANCH}"
-    run = newest_run(sha)
+    run = newest_run(
+        sha,
+        lambda run: run["event"] in ("push", "workflow_dispatch")
+        and run["head_branch"] == BRANCH,
+    )
     if run is None:
         raise Refused(f"no CI run on {BRANCH} for {short}", dispatch)
-    jobs = {
-        job["name"]: job["conclusion"] or job["status"]
-        for job in ask(
-            f"runs/{run['id']}/jobs?filter=latest&per_page=100", "jobs"
-        )
-    }
+    jobs, marks = read_jobs(run)
     results = [jobs.get(name, "missing") for name in REQUIRED]
     if all(result == "success" for result in results):
         return True
@@ -106,7 +169,14 @@ def ran_suite(sha):
         and jobs.get(FILTER) == "success"
         and all(result == "skipped" for result in results)
     ):
-        return False
+        if PASSED_BEFORE in marks:
+            why = by_pull_request(sha)
+            if why is None:
+                return True
+            raise Refused(f"CI skipped {short}, but {why}", dispatch)
+        if IGNORED in marks:
+            return False
+        raise Refused(f"CI skipped {short} for no known reason", dispatch)
     told = ", ".join(
         f"{name}: {result}" for name, result in zip(REQUIRED, results)
     )
@@ -124,11 +194,21 @@ def git(*arguments):
 
 
 def main():
-    if len(sys.argv) != 2:
-        sys.exit("usage: scripts/ci-passed <commit>")
-    sha = git("rev-parse", "--verify", f"{sys.argv[1]}^{{commit}}")
+    arguments = sys.argv[1:]
+    one_tree = arguments[:1] == ["--by-pull-request"]
+    if one_tree:
+        arguments = arguments[1:]
+    if len(arguments) != 1 or arguments[0].startswith("-"):
+        sys.exit("usage: scripts/ci-passed [--by-pull-request] <commit>")
+    sha = git("rev-parse", "--verify", f"{arguments[0]}^{{commit}}")
     if sha is None:
-        sys.exit(f"ci-passed: no commit {sys.argv[1]}")
+        sys.exit(f"ci-passed: no commit {arguments[0]}")
+    if one_tree:
+        why = by_pull_request(sha)
+        if why is not None:
+            sys.exit(f"ci-passed: {sha[:9]}: {why}")
+        print(f"{sha[:9]}: its pull request passed the whole suite")
+        return
     while not ran_suite(sha):
         print(f"{sha[:9]}: CI skipped the suite, only ignored paths changed")
         sha = git("rev-parse", "--verify", f"{sha}^1")

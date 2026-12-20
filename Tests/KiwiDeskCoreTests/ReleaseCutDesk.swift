@@ -13,6 +13,10 @@ struct ReleaseCutDesk {
         "Build, Lint & Test GUI", "Test Core", "Release Build",
     ]
     static let filterJob = "Detect relevant changes"
+    /// The marks the filter job leaves, as `ci-passed` reads them.
+    static let ignored = "Skipped, only ignored paths changed"
+    static let passedBefore = "Skipped, a pull request passed this tree"
+    static let headsOwn = "Tested tree is the head's own"
 
     /// One CI run as GitHub lists it.
     struct Run {
@@ -22,6 +26,17 @@ struct ReleaseCutDesk {
         var status = "completed"
         /// Each job's conclusion; a job still going has none.
         var jobs: [String: String?]
+        /// The filter job's marks that ran; the others show skipped.
+        var marks: [String] = []
+    }
+
+    /// A pull request as GitHub lists it for the commit it landed.
+    struct Pull {
+        var head: String
+        var base = "main"
+        var merged = true
+        /// Nil for the commit asked about.
+        var commit: String?
     }
 
     let root: URL
@@ -67,6 +82,11 @@ struct ReleaseCutDesk {
             stepBody("swift $*")
         )
         try stub(bin.appendingPathComponent("gh"), ghBody)
+        // ci.yml's Ubuntu has it, a Mac does not.
+        try stub(
+            bin.appendingPathComponent("timeout"),
+            "shift; exec \"$@\""
+        )
         try git(["init", "-q", "-b", "main"])
         try git(["add", "-A"])
         try git(["commit", "-q", "-m", "base"])
@@ -91,6 +111,7 @@ struct ReleaseCutDesk {
             *) exit 1 ;;
         esac
         base='repos/{owner}/{repo}/actions'
+        commits='repos/{owner}/{repo}/commits'
         case "$4" in
             "$base/workflows/ci.yml/runs?head_sha="*)
                 sha="${4#*head_sha=}"
@@ -99,6 +120,13 @@ struct ReleaseCutDesk {
             "$base/runs/"*"/jobs?filter=latest&"*)
                 id="${4#"$base/runs/"}"
                 cat "$dir/jobs-${id%%/*}" ;;
+            "$commits/"*"/pulls")
+                sha="${4#"$commits/"}"; sha="${sha%%/*}"
+                rm "$dir/late-$sha" 2>/dev/null && { echo '[[]]'; exit; }
+                cat "$dir/pulls-$sha" 2>/dev/null || echo '[[]]' ;;
+            'repos/{owner}/{repo}/git/commits/'*)
+                tree="$(git rev-parse --verify "${4##*/}^{tree}")" || exit 1
+                printf '[{"tree":{"sha":"%s"}}]' "$tree" ;;
             *) exit 1 ;;
         esac
         """
@@ -140,6 +168,7 @@ struct ReleaseCutDesk {
         env["HOME"] = root.path
         env["GIT_CONFIG_GLOBAL"] = "/dev/null"
         env["GIT_CONFIG_SYSTEM"] = "/dev/null"
+        env["KIWIDESK_CI_LINK_WAIT"] = "0"
         for role in ["AUTHOR", "COMMITTER"] {
             env["GIT_\(role)_NAME"] = "t"
             env["GIT_\(role)_EMAIL"] = "t@t"
@@ -191,6 +220,8 @@ struct ReleaseCutDesk {
                     "status": conclusion == nil
                         ? "in_progress" : "completed",
                     "conclusion": conclusion ?? NSNull(),
+                    "steps": name == Self.filterJob
+                        ? Self.steps(marks: run.marks) : [],
                 ] as [String: Any]
             }
             try write(jobs.map { ["jobs": [$0]] }, to: "jobs-\(id)")
@@ -199,6 +230,30 @@ struct ReleaseCutDesk {
             listed.map { ["workflow_runs": [$0]] },
             to: "runs-\(sha)"
         )
+    }
+
+    private static func steps(marks: [String]) -> [[String: String]] {
+        [ignored, passedBefore, headsOwn].map {
+            [
+                "name": $0,
+                "conclusion": marks.contains($0) ? "success" : "skipped",
+            ]
+        }
+    }
+
+    /// Makes `gh` name `pulls` as the ones holding `sha`; `late`
+    /// leaves the first request without them.
+    func answer(_ sha: String, pulls: [Pull], late: Bool = false) throws {
+        let listed = pulls.enumerated().map { index, pull in
+            [
+                "number": index + 1,
+                "merged_at": pull.merged ? "2026-12-20" : NSNull(),
+                "merge_commit_sha": pull.commit ?? sha,
+                "head": ["sha": pull.head], "base": ["ref": pull.base],
+            ] as [String: Any]
+        }
+        try write(listed.map { [$0] }, to: "pulls-\(sha)")
+        if late { try write([[]] as [[Int]], to: "late-\(sha)") }
     }
 
     private func write(_ value: Any, to name: String) throws {
@@ -223,10 +278,10 @@ struct ReleaseCutDesk {
         return jobs
     }
 
-    func ciPassed(_ commit: String = "HEAD") throws -> ScriptRun {
+    func ciPassed(_ arguments: String...) throws -> ScriptRun {
         try spawn(
             repo.appendingPathComponent("scripts/ci-passed").path,
-            [commit],
+            arguments.isEmpty ? ["HEAD"] : arguments,
             environment: environment,
             currentDirectory: repo
         )
