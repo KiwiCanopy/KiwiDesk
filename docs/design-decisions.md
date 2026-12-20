@@ -14364,8 +14364,12 @@ Three consequences, each reachable another way and rejected:
   because at that width the two cannot both have it and a
   field squeezed to what is left is not a search field. The
   title is back the moment the search closes, and that is the
-  whole extent of the cost. Nothing else in the header
-  yields, because everything else in it is a control.
+  whole extent of the cost. The profile menu gives only
+  letters: its name shortens at the tail, with the whole name
+  on hover, once the search field has given its room and
+  before the title does, or a long name would set the page's
+  width (#4094). Nothing else in the header yields, because
+  everything else in it is a control.
 
 **An inline disclosure row leads with a thin rule.** (Owner
 2026-08-10: the App Bar's Style accordion was nearly
@@ -18510,7 +18514,7 @@ column. One screen, or separate Spaces on, keeps the columns
 above: there each screen's Desktops are its own, and a row would
 pair Desktops that share nothing but a number.
 
-KiwiDesk keeps no Space set per Desktop (state-and-layout.md), so
+KiwiDesk keeps no Space set per Desktop (state-and-layout-spaces.md), so
 every Desktop of a screen lists that screen's live Spaces: a
 hidden Desktop's windows come from the away ledger, each in the
 Space it will return to. Colour carries nothing alone: a check,
@@ -26063,6 +26067,10 @@ consequences:
 - **`save_profile` and `load_profile` name what they took, and
   why.** A scripted save that changes another file must not do it
   silently.
+- **One locked file blocks nobody else's load (#4089).** A load or
+  save lands although the profile losing the setup can't be written,
+  then says so; stopping it would let that file block every other
+  profile on those screens.
 
 *Amended (#3647): a set changing hands carries no pins.* Pins
 belong to a profile's screen numbers (▸ *A profile numbers its
@@ -27664,7 +27672,8 @@ about 14 s before KiwiDesk hears the power-off notification
 (measured 2026-10-09), so a freeze on that notice kept an
 autosave that already held 2 of 10 windows. The freeze therefore
 writes back the autosave from before the burst of closes, read
-off the departures the gone handler classified and the app exits.
+off the departures the gone handler classified, a quit app's
+among them.
 An earlier trigger on loginwindow's own window was ruled out as
 fragile. A hide, a minimize or a Desktop departure inside the
 burst's window stands the rollback down: such a burst is the

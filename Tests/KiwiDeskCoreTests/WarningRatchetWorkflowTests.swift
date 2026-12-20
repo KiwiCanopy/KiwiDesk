@@ -17,7 +17,7 @@ import Testing
 @Suite("Compiler-warning ratchet (#1594)", .tags(.census))
 struct WarningRatchetWorkflowTests {
     /// The one call the `DeprecatedDeclaration` downgrade is cut
-    /// for. Reserved for #1170, which #1501 deliberately left.
+    /// for, which #496's ruling keeps (`AXHelper.raise`).
     private static let reservedDeprecation =
         "activateIgnoringOtherApps"
 
@@ -72,11 +72,11 @@ struct WarningRatchetWorkflowTests {
     /// comment arguing for it — so a raw `contains` was
     /// satisfied by the comment alone and stayed green with the
     /// call deleted: a guard met by PROSE rather than by
-    /// mechanism, inert in exactly the direction #1170 will take
+    /// mechanism, inert in exactly the direction a removal takes
     /// (prover, 2026-09-22).
     ///
     /// Dropping whole-line comments alone was not enough either.
-    /// A #1170 patch most plausibly reads
+    /// A patch removing the call most plausibly reads
     /// `.activate()  // was .activateIgnoringOtherApps`, whose
     /// note is TRAILING — proven to keep the clause green — as
     /// does `"activateIgnoringOtherApps"` in a literal. So this
@@ -222,7 +222,7 @@ struct WarningRatchetWorkflowTests {
     /// was cut for.
     ///
     /// Its reason is a live deprecated call in `Sources/`. When
-    /// #1170 removes it the downgrade must go with it, or every
+    /// that call goes the downgrade must go with it, or every
     /// later deprecated-API use is permanently un-ratcheted with
     /// nothing to say so. Scoped to `Sources/` because that is
     /// where the excused call lives; the test steps share the
@@ -239,7 +239,7 @@ struct WarningRatchetWorkflowTests {
             excuses (\(Self.reservedDeprecation)) must appear \
             together: downgraded=\(downgraded) \
             callPresent=\(reserved). Remove the downgrade with \
-            the call (#1170), or the ratchet stops seeing every \
+            the call (#496), or the ratchet stops seeing every \
             future deprecation.
             """
         )

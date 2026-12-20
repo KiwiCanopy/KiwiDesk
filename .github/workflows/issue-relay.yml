@@ -1,7 +1,10 @@
 # Forwards a new issue from someone other than the owner to the
-# private planning repo, which drafts a reply for the owner to
-# approve. Only the issue NUMBER crosses; no model runs here, and
-# nothing the issue says reaches this job's shell.
+# private planning repo, whose responder drafts a reply for the
+# owner to approve. Only the issue NUMBER crosses; no model runs
+# here, and nothing the issue says reaches this job's shell.
+#
+# Deliberately idle: the responder is disabled over there (seen
+# 2026-12-20), so a dispatch starts nothing until it is enabled.
 name: Issue relay
 
 on:

@@ -47,6 +47,9 @@ on:
         default: false
         type: boolean
 
+permissions:
+  contents: read
+
 # A superseded PR run is cancelled; a push to main or a release
 # branch always finishes,
 # so every merged commit gets a verdict and the README badge
@@ -63,12 +66,20 @@ jobs:
     # It exists to stop the 10x jobs below, so it has to be
     # cheap enough that the trade is never in question.
     runs-on: ubuntu-latest
+    permissions:
+      # The last two are `ci-passed`'s reads.
+      contents: read
+      actions: read
+      pull-requests: read
     outputs:
-      run: ${{ steps.filter.outputs.run }}
+      run: >-
+        ${{ steps.tested.outputs.passed == 'true' && 'false'
+        || steps.filter.outputs.run }}
       light: ${{ steps.filter.outputs.light }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # Both diff bases below are commits on this repo, and a
           # shallow clone would not contain them.
           fetch-depth: 0
@@ -151,7 +162,8 @@ jobs:
           # light lane (#2712): lint and the suites that read them,
           # listed in .github/ci-instruction-readers.txt. Any other
           # path runs everything, and so does a push: main's push
-          # run stays the full-suite backstop.
+          # run stays the full-suite backstop for a tree no pull
+          # request passed in full.
           light=false
           lane=false
           case "$EVENT" in
@@ -190,8 +202,62 @@ jobs:
             light=false
             break
           done <<< "$changed"
+          if [ "$run" = false ] && [ "$light" = false ]; then
+            echo "ignored=true" >> "$GITHUB_OUTPUT"
+          fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "light=$light" >> "$GITHUB_OUTPUT"
+
+      # A pull_request run tests the head merged with its base at the
+      # time. Its result speaks for the head's own tree only when the
+      # two are the same.
+      - name: Compare the tested tree with the head's
+        id: tree
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          tested="$(git rev-parse --verify 'HEAD^{tree}')"
+          own="$(git rev-parse --verify 'HEAD^2^{tree}')"
+          if [ "$tested" = "$own" ]; then
+            echo "own=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # A squash of an up-to-date, green pull request lands the tree
+      # its run tested, so main need not test it again (#4012). Any
+      # answer but a yes runs everything, and the judge is read from
+      # the commit before the push, like the release check above.
+      - name: Ask whether a pull request passed this tree
+        id: tested
+        if: >-
+          github.event_name == 'push' && github.ref == 'refs/heads/main'
+          && steps.filter.outputs.run == 'true'
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          judge="$(git show "${BEFORE}:scripts/ci-passed" \
+            2>/dev/null || true)"
+          if [ -n "$judge" ] \
+            && timeout 240 python3 -I -c "$judge" \
+              --by-pull-request HEAD; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Marks `scripts/ci-passed` reads off this job by name. A new
+      # reason for main to skip the suite gets a mark of its own.
+      # Gated by `if:`, never `continue-on-error`, which reports a
+      # failed step as a success.
+      - name: Tested tree is the head's own
+        if: steps.tree.outputs.own == 'true'
+        run: "true"
+      - name: Skipped, only ignored paths changed
+        if: steps.filter.outputs.ignored == 'true'
+        run: "true"
+      - name: Skipped, a pull request passed this tree
+        if: steps.tested.outputs.passed == 'true'
+        run: "true"
 
   # Each test target compiles and runs on a runner of its own: `swift
   # test --test-product` builds that target and its dependencies, where
@@ -207,7 +273,7 @@ jobs:
       ${{ !cancelled() && (needs.changes.result != 'success'
       || needs.changes.outputs.run == 'true') }}
     name: Build, Lint & Test GUI
-    # xcode-27 (macOS 27, a preview image, #1500) with Xcode 27.2,
+    # xcode-27 (macOS 27, #1500) with Xcode 27.2,
     # which the image ships beside its 27.1 default:
     # the toolchain the tree is developed on. The tree needs at
     # least the macOS 26 SDK (NSGlassEffectView, #390) — `if
@@ -215,8 +281,13 @@ jobs:
     # deployment target is unchanged, so the binary still runs on
     # older macOS.
     runs-on: xcode-27
+    # Bounds a hung job, not its wait for a runner: GitHub starts
+    # the clock when the job does. Every macOS job sets one.
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Select Xcode
         run: |
@@ -235,8 +306,8 @@ jobs:
 
       # The warning ratchet (#1594): swiftc errors on anything
       # but a deprecation, which stays a warning while
-      # AXHelper's `activateIgnoringOtherApps` call is #1170's
-      # to remove — an exemption held live by
+      # `AXHelper.raise` needs `activateIgnoringOtherApps`
+      # (#496) — an exemption held live by
       # `WarningRatchetWorkflowTests`. The debug build alone:
       # the release job takes no ratchet, so a new toolchain's
       # diagnostics can never block a release
@@ -288,8 +359,11 @@ jobs:
       || needs.changes.outputs.run == 'true') }}
     name: Test Core
     runs-on: xcode-27
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Select Xcode
         run: |
@@ -330,8 +404,11 @@ jobs:
       && needs.changes.outputs.light == 'true' }}
     name: Instruction Readers
     runs-on: xcode-27
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Select Xcode
         run: |
@@ -413,8 +490,11 @@ jobs:
     # (non-Sendable captures in `@Sendable` closures) the debug
     # build silently accepts. #532.
     runs-on: xcode-27
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Select Xcode
         run: |

@@ -84,10 +84,10 @@ struct LookPictureTests {
         let settings = TilingSettings()
         pictures.prepare(cards, over: settings)
         for card in cards {
-            for _ in 0..<500
-            where pictures.picture(of: card, over: settings) == nil {
-                try await Task.sleep(for: .milliseconds(20))
+            let drawn = await pollUntil {
+                pictures.picture(of: card, over: settings) != nil
             }
+            #expect(drawn, "\(card.look.name) was never drawn")
         }
         let light = cards.map {
             pictures.picture(of: $0, over: settings)?.caption?.onLight

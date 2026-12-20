@@ -490,12 +490,13 @@ thing being fixed here.
 stamp, since the stamped tree itself has met no CI. The script
 reads the suite jobs' own results: the run's conclusion and the
 required `Build, Lint & Test` check are both green when the filter
-skipped every macOS job. A skipped commit passes the question to
-its parent, so the script needs no path matcher of its own; a
-change that lets a push to `main` skip the suite for any reason but
-ignored paths teaches `ci-passed` that reason in the same change.
-Red, cancelled, unfinished or missing refuses the cut. Only GitHub not
-answering falls back to the whole local gate, so never turn a
+skipped every macOS job. A skip counts only by the mark it left, a
+step of the `changes` job: ignored paths pass the question to the
+parent, and a tree its pull request passed (#4012) is asked about on
+that pull request again. **A new reason for a push to `main` to skip
+the suite gets its own mark, and `ci-passed` learns it in the same
+change**; a skip without a known one refuses the cut, as do red,
+cancelled, unfinished and missing. Only GitHub not answering falls back to the whole local gate, so never turn a
 refusal into that exit. A job `ci.yml` gates on the filter joins
 the script's `REQUIRED` in the same change (`CiPassedTests` ▸
 `requiredJobsAreCis`; `ReleaseCutTests` runs both phases on a
@@ -833,11 +834,10 @@ repository public`) until the public flip let
 their keep: the ruleset is what red CI cannot get past, and the
 hook is what tells you *before* you have written the commit.
 
-Deliberately the commit, not the push: ff-merging a reviewed
-branch legitimately writes to `main`. Override a genuinely
-intended one with `KIWIDESK_ALLOW_MAIN_COMMIT=1`, which names the
-rule you are skipping instead of `--no-verify` taking the lint
-and locale checks with it.
+Override a genuinely intended commit on `main` with
+`KIWIDESK_ALLOW_MAIN_COMMIT=1`, which names the rule you are
+skipping instead of `--no-verify` taking the lint and locale checks
+with it.
 
 **A script finds git's own files by asking git** (`rev-parse
 --git-common-dir`, `--git-dir`, `--git-path`), never through
@@ -861,6 +861,10 @@ as a separate job (#532), required on `main` exactly like
 `Build, Lint & Test` — `scripts/protect-main.sh`'s `CONTEXTS`
 names both — and when to run it locally as well is decided by
 the `verify-gate` skill, which owns that call.
+
+**A macOS job carries `timeout-minutes`**, since GitHub's default
+lets a hung one hold a runner for 6 h (`XcodePinParityTests` ▸
+`everyJobHasATimeout`).
 
 **Each test target compiles and runs in a job of its own, and a new
 test target joins one of those jobs, in ci.yml and in release.yml,
@@ -894,10 +898,10 @@ cheap place to fail, a release is not.
 Two obligations fall out. **A diagnostic group held back is an
 EXEMPTION and owes a liveness clause** — `DeprecatedDeclaration`
 is downgraded only while the call it excuses still exists
-(`AXHelper.swift`'s `activateIgnoringOtherApps`, #1170's to
-remove), and an exemption that outlives its reason silently
-widens the hole it was cut for, the idiom `CiPathFilterTests` ▸
-`exemptionsAreLive` states. And **the ratchet itself is pinned
+(`AXHelper.swift`'s `activateIgnoringOtherApps`; `AXHelper.raise`
+says what removing it takes, #496), and an exemption that outlives
+its reason silently widens the hole it was cut for, the idiom
+`CiPathFilterTests` ▸ `exemptionsAreLive` states. And **the ratchet itself is pinned
 two-sided** — the debug step carries it, the release step must
 not — since a one-sided clause passes on a workflow that
 ratchets everything, which is the change this rule refuses.
@@ -914,6 +918,17 @@ reads every test step's arguments — and the `verify-gate` skill's
 local check — off the Build step's. What the ratchet does NOT
 reach is worth stating once: `-Xswiftc` is swiftc's, so
 `Vendor/`'s C stays clang's.
+
+**A workflow runs other people's code only at a commit, with a
+token it states (#4011).** Pin every `uses:` to the full commit SHA
+with its `# vX.Y.Z` beside it, resolved from the action's own
+repository; a tag can be moved by whoever holds that repository, and
+Dependabot bumps the pair. Give each workflow or each of its jobs a
+`permissions:` block. A checkout sets `persist-credentials: false`
+unless a later step pushes, and then it names the `token:` or
+`ssh-key:` it pushes with. `WorkflowSupplyChainTests` holds the
+shapes; that a SHA is the version its comment names, and that a
+checkout keeping a credential really pushes, is review's.
 
 **Every macOS job resolves through `scripts/resolve-packages`,
 right after `Select Xcode` and before any step that would resolve
@@ -981,7 +996,8 @@ paths, never the whole suite or the release build. They cannot join
 the ignore list, since tests read them. The `changes` job picks the
 lane for a pull request, or a dispatch standing in for one
 (`filter_paths`) — `main`'s push run stays the full-suite
-backstop — any other path clears it, and its job gates on the
+backstop, since the lane never passes a tree in full — any other
+path clears it, and its job gates on the
 filter having succeeded, so a filter that failed runs
 everything. The
 suites run are `.github/ci-instruction-readers.txt`, held to the
@@ -991,8 +1007,8 @@ change, and a reader the suite's literal scan cannot see — a path
 assembled from other components, or one a spawned script reads —
 is review's.
 
-**The one whole-CI skip beside the list is the release's own two
-PRs, and `scripts/ci-release-only` is the one place that says yes**
+**The one whole-CI skip a pull request gets beside the list is the
+release's own two PRs, and `scripts/ci-release-only` is the one place that says yes**
 (#2106, #4105): the version stamp, on a `chore/stamp-*` branch, and
 the sweep `changelog.yml` opens, on a `chore/changelog-*` branch. Its
 header owns the clauses and names what gates each tree instead, so a
@@ -1000,9 +1016,9 @@ change that moves one of those owes the skip a fresh look. On a tree
 match the tag's test jobs are the first full suite run a stamp's cut
 waits for, which is why the tag tests itself. While the sweep skips,
 **`Build site` must stay a required check on `main`, and main's push
-CI must keep running the full suite on a `docs/` change**; a merge
-that fires no push (the `github.token` fallback) owes `main` a
-dispatch of `ci.yml`.
+CI must keep running the full suite on the sweep's merge**, which no
+pull request passed in full; a merge that fires no push (the
+`github.token` fallback) owes `main` a dispatch of `ci.yml`.
 
 The `changes` job runs the script from the BASE commit and only
 for this repository's own branches, so neither a PR nor a fork
@@ -1011,6 +1027,17 @@ sweep's parser, the marker's spelling — comes from the base too, and
 every unknown answers no. A new skip clause joins that script
 rather than a second exception beside it (`CiStampOnlyTests`,
 `CiReleaseSweepTests`).
+
+**A push to `main` skips a tree its own pull request passed in full
+(#4012).** `scripts/ci-passed --by-pull-request` owns what that
+takes, run from the commit before the push, and anything but a yes
+runs everything. Two things keep a yes honest, so never loosen
+either: it reads the three suite jobs of that one pull request,
+which no partial run can fake, and it needs the run's own mark that
+the tree it tested was the head's, since a pull request tests a
+merge with whatever its base was then. A dispatch never skips: it is
+the remedy `ci-passed` prints (`CiTreeTestedTests`,
+`CiTreeTestedWorkflowTests`).
 
 **A workflow that changes the tree opens a PR; it never writes to
 `main`.** `.github/workflows/app-font.yml` watches the vendored

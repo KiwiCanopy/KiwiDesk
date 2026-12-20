@@ -300,10 +300,10 @@ struct LookCaptionShadeWiringTests {
             pick: { $0.name(forScreen: 1) }
         )
         pictures.prepare([saved, current], over: settings)
-        for _ in 0..<500
-        where pictures.picture(of: saved, over: settings) == nil {
-            try await Task.sleep(for: .milliseconds(20))
+        let drawn = await pollUntil {
+            pictures.picture(of: saved, over: settings) != nil
         }
+        #expect(drawn, "the saved look was never drawn")
         for entry in [saved, current] {
             let drawn = try #require(
                 pictures.picture(of: entry, over: settings)

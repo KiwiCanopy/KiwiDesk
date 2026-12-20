@@ -163,7 +163,7 @@ struct FloatFlagReaderCensusTests {
         for (file, count) in counts.sorted(by: { $0.key < $1.key }) {
             let unlisted =
                 "\(file) reads the float flag \(count)× — ask "
-                + "EffectiveFloat.applies (state-and-layout.md) or "
+                + "EffectiveFloat.applies (state-and-layout-floating.md) or "
                 + "classify and pin it here (#1286)"
             #expect(
                 pinned(file) == count,

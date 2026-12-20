@@ -27,6 +27,15 @@ Show the owner a short version and start on their word.
   itself. Pick the agent the roster names for each
   ([subagents.md](../../rules/subagents.md)); a new agent type
   earns its place only by that file's test.
+- **Include a speed review** (owner, 2026-12-20): at least one
+  `auditor` area that questions the logic for speed. Its brief asks
+  of each path that runs often or that the user waits on: is the
+  work needed at all, is it done more than once, can it wait, be
+  batched or leave the main thread, does one slow app hold up the
+  others, and would a different approach replace it? It asks for
+  these as "measure first" findings (step 4) and lists the open
+  performance issues as already reported. It belongs to a QA period
+  the owner starts, not to every release.
 - **Budget:** at most six agents at once. Audits that need the
   gate slot, a profiler or the owner's desk wait for the
   orchestrator's go; reading audits do not.

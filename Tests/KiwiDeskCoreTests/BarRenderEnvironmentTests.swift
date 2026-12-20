@@ -121,7 +121,7 @@ struct BarRenderEnvironmentTests {
         #expect(reads == 2)
         // The exit arrives through the event flow.
         let core = makeTestCore()
-        core.handle(.appTerminated(pid: pid))
+        core.quitApp(pid)
         _ = BarIconCache.icon(pid: pid)
         #expect(reads == 3)
     }

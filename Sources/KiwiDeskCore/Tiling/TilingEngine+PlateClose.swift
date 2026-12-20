@@ -11,7 +11,7 @@ struct PlateCloseMark: Equatable {
 }
 
 /// The mark's doors; who writes, spends and clears it is
-/// state-and-layout.md's #3876 obligation.
+/// state-and-layout-plates.md's #3876 obligation.
 extension TilingEngine {
     /// How long a close press waits for its sheet. A save sheet
     /// came 0.5 s after the press (TextEdit, 2026-12-13).

@@ -17,17 +17,12 @@ extension JumpPanelController {
         model.newProfileName = { [weak self] typed in
             self?.core.profiles.newProfileName(typed: typed)
         }
-        // Saves the LIVE arrangement — `save_profile`, never
+        // Saves the LIVE arrangement — `saveProfileAsUser`, never
         // Settings' draft commit — and claims the connected screen
         // setup as every save does (#2359 ruling 3). No load: the
         // saved profile is the live one.
-        // A save that does not land keeps the panel open, saying so.
         model.onSaveProfile = { [weak self] name in
-            guard let self, self.core.saveProfileAsUser(name) else {
-                return false
-            }
-            _ = self.dismiss(distrusting: false)
-            return true
+            self?.saveNewProfile(name) ?? false
         }
         model.onKeep = { [weak self, weak model] in
             self?.core.barMenuHooks.keepLayout()
@@ -219,7 +214,7 @@ extension JumpPanelController {
         case .layout(let mode):
             if let space { core.applyLayout(mode, to: space) }
         case .profile(let name):
-            core.loadProfileAsUser(name)
+            loadProfile(name)
         case .visionOff:
             core.setKiwiVision(.off)
         case .vision(lens: nil):
@@ -228,6 +223,35 @@ extension JumpPanelController {
             core.setKiwiVision(.lens(name))
         case .newLens:
             core.barMenuHooks.openSettings(.newLens)
+        }
+    }
+
+    /// Whether `name` landed. A save that did not keeps the panel open
+    /// on its field; one that did closes it, then an alert names a
+    /// profile that kept the screen setup (#4119).
+    func saveNewProfile(_ name: String) -> Bool {
+        var kept: ProfileClaimFailed?
+        do {
+            try core.saveProfileAsUser(name)
+        } catch {
+            core.onLog("profile save failed: \(error)")
+            guard let claim = error as? ProfileClaimFailed else {
+                return false
+            }
+            kept = claim
+        }
+        _ = dismiss(distrusting: false)
+        if let kept { presentFailure(.saved(kept, in: core.profiles)) }
+        return true
+    }
+
+    /// The panel has closed, so a failure is an alert (#4089).
+    func loadProfile(_ name: String) {
+        do {
+            try core.withUserMotion { _ = try core.loadProfile(named: name) }
+        } catch {
+            core.onLog("profile load failed: \(error)")
+            presentFailure(.load(error, in: core.profiles))
         }
     }
 

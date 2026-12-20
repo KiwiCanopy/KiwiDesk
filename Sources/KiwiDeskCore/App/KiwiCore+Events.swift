@@ -85,7 +85,7 @@ extension KiwiCore {
         switch event {
         case .displaysChanged:
             tiler.displaysChanged()
-            borders.displaysChanged()
+            overlaysFollowDisplays()
             // A screen back may show another Space than filed.
             desktopMemory.shownUserSpaces = [:]
             drainHeldScreenCalls()  // #3631: resolve inputs first
@@ -262,14 +262,12 @@ extension KiwiCore {
                 // rebuilds the bars itself.
                 handleTitleChangedForBars(id)
             }
-        case .windowOverlayChanged:
-            // The fold set the flag; the `shouldRetile` pass
-            // redraws the ring and the bar rows it gates (#2173).
-            break
-        case .windowSubroleChanged:
-            // Whether the window may present changed (#1788); the
-            // `shouldRetile` pass re-fits it and redraws the bars,
-            // the ring and the marks.
+        case .appTerminated:
+            reportClosedAtExit(effects)  // #4046
+        case .windowOverlayChanged, .windowSubroleChanged:
+            // The fold set the flag (#2173) or whether the window
+            // may present (#1788); the `shouldRetile` pass re-fits
+            // it and redraws the bars, the ring and the marks.
             break
         case .windowFullscreenChanged:
             // The state fold already flipped the snapshot flag;

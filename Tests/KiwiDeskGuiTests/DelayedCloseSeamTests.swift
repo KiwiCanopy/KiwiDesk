@@ -2,9 +2,10 @@ import Foundation
 import Testing
 
 /// The #2002 delayed-close debt's one-home shape, the fourth of
-/// the #951/#958/#1532 family (state-and-layout.md): one writer
-/// file, one call site per door, and the Space switch inside the
-/// close-return tail's raise branch alone. Behaviour is
+/// the #951/#958/#1532 family
+/// (state-and-layout-focus-distrust.md): one writer file, one call
+/// site per door, and the Space switch inside the close-return
+/// tail's raise branch alone. Behaviour is
 /// `DelayedCloseReturnTests`'; these are the wiring clauses no
 /// fixture can red on.
 @Suite("Delayed-close debt seams (#2002)", .tags(.census))

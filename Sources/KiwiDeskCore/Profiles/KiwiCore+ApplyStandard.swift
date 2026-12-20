@@ -8,7 +8,8 @@ extension KiwiCore {
     /// when taken; repeated Applies accumulate copies — #53).
     /// Spaces planned for the main display follow it, unpinned;
     /// secondary-screen spaces pin to the live fingerprints.
-    /// Returns the saved profile's name.
+    /// Returns the saved profile's name, which a thrown
+    /// `ProfileClaimFailed` carries as its claimant (#4089).
     @discardableResult
     public func applyStandard(
         _ layout: StandardLayout
@@ -51,7 +52,7 @@ extension KiwiCore {
             isStarterSetup: layout.name == StarterSetup.name
         )
         shaping(&saved)
-        try saveProfile(saved)
+        let claim = try landing { try saveProfile(saved) }
         // Saving and adopting a stored profile is its first apply,
         // so owed #1741 and #1752 crossings end here too (#1952).
         adoptAppWide(from: saved)
@@ -60,6 +61,7 @@ extension KiwiCore {
         // authored digit shortcuts for; bind the newcomers
         // additively so ⌃⌥N covers them too (#485).
         topUpDigitShortcuts()
+        _ = try claim.get()
         return name
     }
 }

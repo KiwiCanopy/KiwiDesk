@@ -53,7 +53,8 @@ struct ProfileEditTargetMenu: View {
         .menuIndicator(.hidden)
         // The large face's room matches the header's other chips.
         .controlSize(.large)
-        .fixedSize()
+        .fixedSize(horizontal: false, vertical: true)
+        .help(title)
         // Closed, the menu shows only its VALUE, so VoiceOver
         // heard a name with no noun — name the control, keep the
         // value (#812, the App Rules facet shape).
@@ -74,6 +75,8 @@ struct ProfileEditTargetMenu: View {
             HStack(spacing: 5) {
                 Image(systemName: "square.stack.3d.up")
                 Text(title)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2)
                     .foregroundStyle(SettingsTheme.ink2)

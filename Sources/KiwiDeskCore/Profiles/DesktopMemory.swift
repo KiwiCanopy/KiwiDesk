@@ -212,6 +212,12 @@ final class DesktopMemory {
     var readWindowSpace: @MainActor (WindowID) -> WindowSpaceReading =
         NativeSpaces.windowSpaceReading(of:)
 
+    /// The process that owns each window on any Desktop, a hidden
+    /// app's included: boot's read of who owns a restored filing
+    /// (#4042), pinned empty by `makeTestCore`.
+    var readWindowOwners: @MainActor () -> [WindowID: pid_t] =
+        AXHelper.allNormalWindowOwners
+
     /// Whether any of a Space's members sits off every shown
     /// Desktop — the heal stand-down's read (#2907), live by
     /// default and pinned to false by `makeTestCore`.

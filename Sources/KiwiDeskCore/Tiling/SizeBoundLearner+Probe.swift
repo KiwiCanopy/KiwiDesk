@@ -29,8 +29,8 @@ extension SizeBoundLearner {
         /// Whether the pre-ask frame may serve as the probe's
         /// first observation — a baseline producer beside the
         /// retile gate's verdict, held to the four terms
-        /// state-and-layout.md ▸ #1439 states. Consumed by the
-        /// first issue.
+        /// state-and-layout-size-bounds.md ▸ #1439 states.
+        /// Consumed by the first issue.
         var baselineTrusted: Bool
         /// Issues a settled read has answered (#2758).
         var answeredIssues = 0

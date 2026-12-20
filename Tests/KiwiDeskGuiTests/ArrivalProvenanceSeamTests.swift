@@ -2,8 +2,8 @@ import Foundation
 import Testing
 
 /// The one "was this arrival created" door (#2630,
-/// state-and-layout.md ▸ the #2478 bullet). Every test core keeps
-/// `WindowCreateLedger` closed, so a reader of the ledger beside
+/// state-and-layout-launch-follow.md ▸ the #2478 bullet). Every test
+/// core keeps `WindowCreateLedger` closed, so a reader of the ledger beside
 /// the door, or an unwired consumer, leaves the behaviour suites
 /// green: each needle is pinned by exact count and to its file.
 @Suite("Arrival provenance has one door (#2630)", .tags(.census))

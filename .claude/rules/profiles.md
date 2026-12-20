@@ -683,7 +683,7 @@ The obligations that fall on a change here:
   binding the user gets back in ten seconds
   (`DesktopBindingIdentityTests`).
 - **A per-Desktop record here is a STORE, and which ones may
-  exist is [state-and-layout.md](state-and-layout.md)'s
+  exist is [state-and-layout-spaces.md](state-and-layout-spaces.md)'s
   ▸ "Never store which Space a window holds PER DESKTOP".** That
   rule governs `ProfilePartitioning`, the Space cursor and
   anything keyed by `DesktopKey`, all of which live in this
@@ -902,14 +902,15 @@ arrangement.
 
 The returning-focus memory that sits beside this one
 (`KiwiCore+DesktopFocusMemory.swift`, #1207) is
-[state-and-layout.md](state-and-layout.md)'s — keyed by the
+[state-and-layout-away.md](state-and-layout-away.md)'s — keyed by the
 WindowServer's own native Space id, never by a Desktop number
 read here. `DesktopMemory` also carries the compositor seams the
 away ledger, the heal and the shelf stand-down read through —
-`readCensus` and `readWindowSpace` (#1146), `readOffShown` (#2907)
+`readCensus` and `readWindowSpace` (#1146), `readWindowOwners`
+(#4042), `readOffShown` (#2907)
 and `liveSpaceIsUser` (#2937), [os-private-apis.md](os-private-apis.md)'s
 — which `makeTestCore` pins to "no compositor"
-(`DesktopCensusSeamTests` ▸ `testCorePinsBothDoors`,
+(`DesktopCensusSeamTests` ▸ `testCorePinsEveryDoor`,
 `HealStandDownSeamTests` ▸ `batchReadIsPinned`,
 `ShownUserSpaceSeamTests`); a suite wanting a verdict states it on the instance.
 Every Core read of a display's UUID and of whether the active Space
@@ -938,7 +939,7 @@ this rule was written for (review round 2, 2026-08-18).
 
 And never decide anything from a nil Desktop number: nil means a
 fullscreen/system space AND "no SkyLight", the conflation
-[state-and-layout.md](state-and-layout.md)'s #670 row bans —
+[state-and-layout-sticky-fullscreen.md](state-and-layout-sticky-fullscreen.md)'s #670 row bans —
 the fullscreen verdict is `isUser`, per display
 (`DesktopSnapshot.currentSpaceIsUser(on:)`). `SecondarySwitchTests`
 holds the secondary-switch decision including its nil case.
@@ -1249,7 +1250,7 @@ Standard beside it, read together through
 (#1829). **Give the store no field that answers the same
 question** —
 `ProfilePartitioning` carried one until #1249 (its own rule is
-[state-and-layout.md](state-and-layout.md) ▸ "Never store which
+[state-and-layout-spaces.md](state-and-layout-spaces.md) ▸ "Never store which
 Space a window holds PER DESKTOP"), and the pair shipped the same
 defect three times in one lane: a mirror that has to be moved
 beside a write was moved by two of three writes, then by none, and
@@ -2084,7 +2085,7 @@ incoming arrangement does not name*. The obligations:
   in-place restart all carry it (`HeldSpaceRestartTests` ▸
   `everyCaptureCarriesHolds`); a capture that rebuilds a record
   passes it on. Its keys are a stored cross-version shape
-  (state-and-layout.md; `HeldSpaceRestartRecordTests` ▸
+  (state-and-layout-snapshots.md; `HeldSpaceRestartRecordTests` ▸
   `storedKeysArePinned`), decoded on its own
   (`HeldSpaceRestartRecordTests` ▸
   `unreadableRecordCostsOnlyItself`). `arrangeBootDesk` runs
@@ -2424,6 +2425,17 @@ loaded with it. The obligations:
   format crossing and after a restore, which keeps each set with
   the profile `match` already loads for it
   (`MonitorSetSettleTests`); it never runs per boot.
+- **A door whose profile landed finishes before it says the claim
+  failed (#4072, #4089).** Hold a `ProfileClaimFailed` through
+  `KiwiCore.landing`, run the door's whole tail — the apply, last
+  used, the pins, the default — and throw it last; name what it
+  released (`ProfileLoadFailureTests`). Any other error of a load, a
+  pick or a Settings Save
+  leaves live, the session's renumber and the draft as they were.
+  A GUI surface words the failed claim through `ProfileClaimText`,
+  never inside a "… failed" frame (`ProfileActFailureTests`), and
+  names only an act that claims the setup again: a Save of a profile
+  that is not loaded never does (#4119).
 - **Compare a monitor set through `MonitorSet.matches` or
   `sortedKey`, never `monitors ==`**: a set is an order since
   #3647, so a raw compare misses the same screens in another order
@@ -2466,8 +2478,9 @@ loaded with it. The obligations:
   `KiwiCore+SessionScreenOrder`'s (#3647 ▸ lane 2b)**, read by
   `screenOrder(for:)` for the live profile and by `liveScreenOrder`,
   never by `screenOrder(holding:)`, so a stored draft keeps its own
-  order. Clear it only at an explicit load (`.explicit`, ahead of
-  `loadProfile`'s hand-over), a pick of the connected set, a composed
+  order. A load or pick whose own profile fails puts it back
+  (`handOverConnected`, #4089). Clear it only at an explicit load
+  (`.explicit`, ahead of `loadProfile`'s hand-over), a pick of the connected set, a composed
   apply, the #634 reset and a Save that stored it
   (`clearSessionScreenOrder(ifStoredIn:)`); a monitor-change, wake or
   edit re-apply keeps it. A Save stores it through
@@ -3004,5 +3017,5 @@ One vocabulary across Lua and profile JSON — see
 [config-vocabulary.md](config-vocabulary.md).
 - **A profile apply or a monitor settle is a layout pass the
   motion gate may hold (#804)**: its state lands at once and its
-  retile is owed until the hand rests — state-and-layout.md ▸
+  retile is owed until the hand rests — state-and-layout-passes.md ▸
   Window motion says whose it is.

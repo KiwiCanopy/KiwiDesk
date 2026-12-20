@@ -5,7 +5,7 @@ import Foundation
 /// a fraction of the screen's length, or a length in points that is
 /// the same on every screen. Only
 /// `TilingEngine.maximizedBounds(_:screen:slot:)` turns it into
-/// points (state-and-layout.md ▸ A Maximize length resolves).
+/// points (state-and-layout-bounds.md ▸ A Maximize length resolves).
 ///
 /// Stored as a bare number for a fraction, the spelling every
 /// earlier build wrote, and `{"points": N}` for a length; anything

@@ -53,36 +53,18 @@ extension KiwiCore {
             )
         if effects.removedWindow?.focusLost == true,
             !closeReturnRaiseStandsDown,
-            // A maximized window takes it, a traveler included, which
-            // no `Space.focused` can name (#3035).
-            let next = owedSpace.map({ state.workspaces[$0]?.focused })
-                ?? activeSpace.flatMap(state.maximizedWindow(of:))
-                ?? activeSpace?.focused,
+            let next = closeReturnPick(owed: owedSpace),
             // Belt to the fold's re-pick (#670): never raise a
             // fullscreen fallback — it would switch the user
             // to its Space on a plain window close.
             state.windows[next]?.isFullscreen != true
         {
-            onLog("close-return: raising w\(next.raw)")
-            let removedSlot = effects.removedWindow?.tiledSlot
-            // Inside a switch's re-sync the raise and its restack
-            // wait for the one pass that places the row.
-            afterSwitchResync { [self] in
-                // The owed return's switch, on the raise's branch
-                // alone, takes the one follow-shaped switch: its
-                // retile places the Space and lifts its floats
-                // (#11, #412, #2002).
-                if let owedSpace {
-                    takeBack(facts.ownSwitch)
-                    followSwitch(
-                        to: owedSpace,
-                        focusing: next,
-                        byUser: false
-                    )
-                } else {
-                    focusWindow(next, warp: true)
-                }
-                armCloseReturnRestack(to: next, fromRemovedSlot: removedSlot)
+            if owedSpace == nil, quitsNow(state.windows[next]?.pid) {
+                // The active Space's focus, quitting too: its own
+                // close loses the focus and hands it on (#4002).
+                onLog("close-return: w\(next.raw) is quitting too")
+            } else {
+                raiseCloseReturn(next, facts: facts)
             }
         } else if effects.removedWindow?.focusLost == true,
             !closeReturnRaiseStandsDown
@@ -90,7 +72,6 @@ extension KiwiCore {
             // Nothing to raise: macOS picks (#3932).
             noteEmptiedSpace(closing: effects.removedWindow?.pid)
         }
-        noteEmptiedSpace(afterExit: event)
         // A structural change in a track space (spawn, close) can
         // push a window into an overflow cascade; fix the pile's
         // z-order once it settles (#193, self-gated on track +
@@ -117,5 +98,39 @@ extension KiwiCore {
             movedWithoutFocus: movedWithoutFocus,
             standsDown: closeReturnRaiseStandsDown
         )
+    }
+
+    /// The window a lost focus goes to. A maximized one takes it, a
+    /// traveler included, which no `Space.focused` can name (#3035),
+    /// unless it is quitting: its close then reports no focus loss to
+    /// hand on (#4002). An owed Space is returned to whoever holds its
+    /// focus, since a quitting holder hands it on from there (#2002).
+    private func closeReturnPick(owed: SpaceID?) -> WindowID? {
+        if let owed { return state.workspaces[owed]?.focused }
+        if let maximized = activeSpace.flatMap(state.maximizedWindow(of:)),
+            !quitsNow(state.windows[maximized]?.pid)
+        {
+            return maximized
+        }
+        return activeSpace?.focused
+    }
+
+    private func raiseCloseReturn(_ next: WindowID, facts: CloseReturnFacts) {
+        onLog("close-return: raising w\(next.raw)")
+        let removedSlot = facts.effects.removedWindow?.tiledSlot
+        // Inside a switch's re-sync the raise and its restack wait
+        // for the one pass that places the row.
+        afterSwitchResync { [self] in
+            // The owed return's switch, on the raise's branch alone,
+            // takes the one follow-shaped switch: its retile places
+            // the Space and lifts its floats (#11, #412, #2002).
+            if let owedSpace = facts.owedSpace {
+                takeBack(facts.ownSwitch)
+                followSwitch(to: owedSpace, focusing: next, byUser: false)
+            } else {
+                focusWindow(next, warp: true)
+            }
+            armCloseReturnRestack(to: next, fromRemovedSlot: removedSlot)
+        }
     }
 }

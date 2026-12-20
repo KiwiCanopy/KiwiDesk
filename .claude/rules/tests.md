@@ -129,13 +129,27 @@ bite large test PRs:
     window while that suite stayed green.
   - *the scratch release desk* in `ReleaseCutDesk.swift` — a
     throwaway repository the real release scripts run in, with a
-    fake `gh` (#4101: `CiPassedTests`, `ReleaseCutTests`). State is
-    per instance. Admitted at the **second** consumer on the
+    fake `gh` (#4101: `CiPassedTests`, `ReleaseCutTests`,
+    `CiTreeTestedTests`, `CiTreeTestedWorkflowTests`). State is per
+    instance. Admitted at the **second** consumer on the
     divergence ground: its `gh` refuses any endpoint it does not
     know, and a laxer copy would keep one suite green while
     `ci-passed` asked GitHub the wrong question. Its `git` requires
     a clean exit, a setup check rather than an assertion about the
     subject.
+  - *the stalling command* in `StallStub.swift` — a stub that
+    records its pid and sleeps, for the two prune scripts' timeout
+    suites (#4114). Admitted at the **second** consumer on the
+    divergence ground, with the harm on record: the copy without the
+    pid check stayed green on a round whose stub never ran. So a
+    timeout suite runs its rounds through `firstThatRan`, which
+    retries a missed one with a longer timeout, and judges the stub
+    it answers.
+  - *the blocking poll* in `PollBlocking.swift` — `pollBlocking`, the
+    prune suites' wait for a spawned process (#4114), extracted at the
+    **third** file that polled for one. Its guard counts
+    its own sleeps, as the GUI target's `pollUntil` does: a loaded
+    machine spends a clock guard before the process has started.
   - *the workflow-source reader* in `WorkflowSource.swift` — a
     workflow's YAML with comments stripped and `\`-continuations
     joined. The STRIPPING is the load-bearing part: a suite
@@ -282,6 +296,12 @@ bite large test PRs:
     reaching the branch it named. Stateless: pure builders, no
     assertions, no setup or teardown.
 
+  - *the app quit* in `AppExitFixture.swift` — `KiwiCore.quitApp`,
+    which registers an app's windows and quits it through
+    `EventLoop.appTerminated`. Admitted on the OMISSION ground: a
+    suite folding `.appTerminated` alone over live windows passes on
+    an order production never sends (#4002). Stateless, no
+    assertions.
   - *the hold-glide production fixture* in
     `HoldGlideFixture.swift` — a live `KiwiCore` with a real Lua
     binding body and a real release-reporting registrar, wired so
@@ -712,6 +732,15 @@ slowed — the deadline only bounds a genuine hang. Prove the
 *behavior* by the gap (a short watchdog against a much longer
 sleep), never by a tight wait. New async tests here follow suit.
 
+**In the GUI target, a test that sleeps between its looks takes
+`pollUntil` instead of a guard of its own, and expects its answer.**
+Its guard counts the poll's own sleeps (`PollUntilTests`): one read
+off the clock runs out while other suites hold the main actor, and
+reds a wait that had barely begun (#4123). A run-loop spin holds the
+main actor itself, so its guard may read the clock. A synchronous
+Core test that polls for a process it spawned takes `pollBlocking`
+(`PollBlockingTests`), on the same terms (#4114).
+
 **Where the thing waited on IS an awaitable handle, await it
 rather than polling for its effect.** A wall-clock deadline
 bounds a hang the test caused *and* starvation it did not: under
@@ -920,7 +949,7 @@ read-only `SLSCopyManagedDisplaySpaces` plist read per
 `NativeSpaces.spacesOverride` — the gone classifier's topology,
 which decides nothing on its own while `makeTestCore` pins the
 per-window read to "no compositor" (`DesktopCensusSeamTests` ▸
-`testCorePinsBothDoors`); and, since #930 (2026-09-27), the
+`testCorePinsEveryDoor`); and, since #930 (2026-09-27), the
 test process's own code signature, read once per process when
 the first core is built (`InPlaceRestartState.launchIdentity`:
 `SecCodeCopySelf` and its designated requirement), with

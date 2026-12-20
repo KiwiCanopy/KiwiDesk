@@ -162,7 +162,8 @@ struct StartupSweepWiringTests {
             The sweep's per-chunk fold arms the z-order restore \
             again — dozens of arms per sweep, each one a \
             verified raise sequence that holds the mouse warp \
-            for its span. state-and-layout.md ▸ Arm narrowly.
+            for its span. state-and-layout-raise-order.md ▸ \
+            Arm narrowly.
             """
         )
     }

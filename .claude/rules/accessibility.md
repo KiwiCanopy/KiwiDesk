@@ -83,7 +83,8 @@ editing AX code:
   - **The app the user left lands after the new app's report**
     whenever its read is slower; what that means for the
     close-return raise is
-    [state-and-layout.md](state-and-layout.md)'s.
+    [state-and-layout-raise-order.md](state-and-layout-raise-order.md)'s
+    (#1930).
 
   **A Desktop switch's bulk pass reads off the main actor as
   ONE batch (#2347).** Between two busy Desktops its synchronous
@@ -936,11 +937,11 @@ editing AX code:
   rather than at 1 s — and a sweep-budgeted app later still.
 - **Boot's and the wake replay's layout passes wait for the
   hand to rest (#804)**: their state lands at once, the pass is
-  owed — state-and-layout.md ▸ Window motion says whose it is.
+  owed — state-and-layout-passes.md ▸ Window motion says whose it is.
 - **#309's invisible-helper refusal stays a raised-layer rule.**
   A layer-0 window announced at no drawable size waits until it
   draws, at most `DrawWait.cap`, then is adopted, and is left out of
-  the float raise (state-and-layout.md, #2840, #3828). Ask that
+  the float raise (state-and-layout-focus-handover.md, #2840, #3828). Ask that
   wait through `EventLoop.awaitsDraw`, and judge "drawn" in it and
   in the poll through the one `EventLoop.drawnBounds` and the one
   `FloatDetection.drawsVisibly`, never a size test or a second

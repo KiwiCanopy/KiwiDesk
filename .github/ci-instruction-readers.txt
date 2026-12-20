@@ -15,6 +15,7 @@ CiPathFilterTests
 GateLockHookTests
 InstructionPinTests
 RuleCitationTests
+RuleFileShapeTests
 SubsystemMapParityTests
 VerifyGateParityTests
 WarningGateTests

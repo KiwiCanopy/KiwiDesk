@@ -61,7 +61,7 @@ flowchart TD
    state. macOS **native tabs** surface as one window vanishing
    while another appears at the same frame; `TabReconciler`
    coalesces that pair into a single `.windowRekeyed` — id swapped
-   in place, one slot per group — never a destroy + create (`state-and-layout.md`,
+   in place, one slot per group — never a destroy + create (`state-and-layout-tabs.md`,
    and the tab-reconcile notes in `design-decisions.md`). A
    window's `CGWindowID` is **not** stable.
 3. **`State`** — the reconciled result mutates the flat
