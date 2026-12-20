@@ -15,7 +15,7 @@ extension CellPlateOverlay {
         let at = Self.cocoa(panel.frame)
         let sliding = slides.values.contains { $0.flights[id] != nil }
         guard at != frame || sliding else { return }
-        guard let screen = panel.screen ?? NSScreen.main,
+        guard let screen = panel.screen ?? ScreenList.main,
             let display = screen.kiwiDisplayID,
             let clock = clock(for: display, on: screen)
         else {
