@@ -115,9 +115,23 @@ struct ProfileActFailureTests {
 
         model.claimScreenSetup(["A:100x100"], for: "Target")
 
-        #expect(model.profileWarning != nil)
+        let warning = try #require(model.profileWarning)
+        #expect(warning.contains("“Target” now has this screen setup"))
+        #expect(warning.contains("“Other”"))
+        #expect(!warning.contains("failed"))
         #expect(model.config.spacePins["2"] == slot)
         #expect(!model.isDirty)
+    }
+
+    @Test("a setup pick that did not land still says it failed")
+    func pickFails() throws {
+        let core = try makeSeeded()
+        let model = makeTestModel(core: core)
+        model.reload()
+        try breakTarget(core)
+        model.claimScreenSetup(["A:100x100"], for: "Target")
+        let warning = try #require(model.profileWarning)
+        #expect(warning.hasPrefix("Saving failed: "))
     }
 
     @Test("a Starter restore that landed never reads as failed")
@@ -192,6 +206,61 @@ struct ProfileActFailureTests {
         let failed = try pick(core)
         #expect(failed.map(\.title) == ["Couldn't Load Profile"])
         #expect(failed.first?.message.hasPrefix("Loading failed") == true)
+    }
+
+    /// The alert is modal, so the panel leaves before it shows (#4119).
+    @Test("KiwiHub's Save as New that landed closes, naming the holder")
+    func kiwiHubSaveAsNew() throws {
+        let core = try makeSeeded()
+        let controller = JumpPanelController(core: core)
+        var shown: [ProfileFailure] = []
+        var closedFirst = false
+        controller.presentFailure = { [unowned controller] in
+            closedFirst = controller.presence.leaving
+            shown.append($0)
+        }
+        try lock(core, true)
+        let landed = controller.saveNewProfile("Fresh")
+        try lock(core, false)
+        #expect(landed && closedFirst)
+        #expect(core.profiles.currentName == "Fresh")
+        #expect(shown.map(\.title) == ["Couldn't Update the Other Profile"])
+        let message = try #require(shown.first?.message)
+        #expect(message.contains("“Fresh” was saved"))
+        #expect(message.contains("“Other”"))
+        #expect(!message.contains("failed"))
+
+        // CONTROL: one that works closes and alerts nothing.
+        let second = JumpPanelController(core: core)
+        second.presentFailure = { shown.append($0) }
+        #expect(second.saveNewProfile("Second"))
+        #expect(second.presence.leaving)
+        #expect(shown.count == 1)
+    }
+
+    @Test("KiwiHub's Save as New that did not land says so, no alert")
+    func kiwiHubSaveRefused() throws {
+        let core = try makeSeeded()
+        var starter = try core.profiles.read(name: "Target")
+        starter.isStarterSetup = true
+        try core.profiles.write(starter)
+        let controller = JumpPanelController(core: core)
+        var shown: [ProfileFailure] = []
+        controller.presentFailure = { shown.append($0) }
+        #expect(!controller.saveNewProfile("Target"))
+        #expect(!controller.presence.leaving, "the field stays open")
+        #expect(shown.isEmpty)
+        #expect(core.profiles.currentName == "Other")
+    }
+
+    @Test("Keep's failure names the layout")
+    func keepLayout() {
+        LocalizationManager.shared.select("en")
+        let failure = ProfileFailure.keepLayout(
+            ProfileSaveError.screenCountMismatch(expected: [1], live: 2)
+        )
+        #expect(failure.title == "Couldn't Save Layout")
+        #expect(failure.message.hasPrefix("Saving failed: "))
     }
 
     @Test("Config Issues' Delete alerts")

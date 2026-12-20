@@ -117,6 +117,9 @@ struct MonitorSetClaimSeamTests {
             "KiwiCore+PersistProfile.swift": 4,
             // New Profile… in the New Screen Setup window (#3648).
             "KiwiCore+NewScreenSetup.swift": 1,
+            // KiwiHub's Save as New (#2359), past the command so a
+            // failed claim keeps its type (#4119).
+            "KiwiCore+LayoutPicker.swift": 1,
         ],
         "commitDraft(": [
             // Declaration, and the Settings Save (#4072).

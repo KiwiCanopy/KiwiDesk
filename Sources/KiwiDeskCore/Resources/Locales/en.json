@@ -2423,6 +2423,7 @@
   "profiles.page_gone": "%1$@ is no longer loaded. %2$@, then make your edits again.",
   "profiles.page_moved": "%1$@ was loaded while you were editing %2$@. %3$@, then make your edits again.",
   "profiles.page_moved.unnamed": "%1$@ was loaded while you were editing. %2$@, then make your edits again.",
+  "profiles.pick_failed.setup_kept": "“%1$@” now has this screen setup, but it couldn't be removed from “%2$@”, so either one may load on it. With this setup connected, KiwiDesk tries again the next time you load “%1$@”, or save it while it's loaded. %3$@",
   "profiles.rename": "Rename",
   "profiles.rename.help": "Rename profile",
   "profiles.rename_failed": "Renaming failed: %1$@",

@@ -2426,12 +2426,13 @@ loaded with it. The obligations:
   failed (#4072, #4089).** Hold a `ProfileClaimFailed` through
   `KiwiCore.landing`, run the door's whole tail — the apply, last
   used, the pins, the default — and throw it last; name what it
-  released. Any other error of a load, a pick or a Settings Save
+  released (`ProfileLoadFailureTests`). Any other error of a load, a
+  pick or a Settings Save
   leaves live, the session's renumber and the draft as they were.
   A GUI surface words the failed claim through `ProfileClaimText`,
-  never inside a "… failed" frame (`ProfileLoadFailureTests`,
-  `ProfileActFailureTests`); the Profiles page's pick
-  (`claimScreenSetup`) still owes that wording.
+  never inside a "… failed" frame (`ProfileActFailureTests`), and
+  names only an act that claims the setup again: a Save of a profile
+  that is not loaded never does (#4119).
 - **Compare a monitor set through `MonitorSet.matches` or
   `sortedKey`, never `monitors ==`**: a set is an order since
   #3647, so a raw compare misses the same screens in another order

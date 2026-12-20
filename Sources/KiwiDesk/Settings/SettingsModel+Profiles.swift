@@ -127,18 +127,10 @@ extension SettingsModel {
             }
         } catch {
             core.onLog("profile save failed: \(error)")
+            profileWarning =
+                ProfileFailure.saveMessage(error, in: core.profiles)
             // Only a failed claim let the profile itself land.
-            if let claim = error as? ProfileClaimFailed {
-                profileWarning = ProfileClaimText.saved(
-                    claim,
-                    in: core.profiles
-                )
-            } else {
-                profileWarning = L(
-                    "profiles.save_failed",
-                    "Saving failed: %1$@",
-                    NewerFormatText.detail(error)
-                )
+            guard error is ProfileClaimFailed else {
                 // The draft is neither stored nor live, so it stays
                 // unsaved (#4072).
                 if let starter { lookReachEdits[starter] = starterLook }
