@@ -187,6 +187,12 @@ restated `20...80` satisfies on the day it is written.
   `docs/design-decisions.md` ▸ the panel's object is the DRAFT;
   the popover/alert/sheet split is `docs/ui-patterns.md`'s. Do not
   re-argue either here.
+- **Word a profile act's failure once, in `ProfileFailure` or
+  `ProfileClaimText`** (#4119): Settings puts the sentence on
+  `profileWarning`, and a surface with no line of its own calls
+  `present()`, never its own `NSAlert`. A `ProfileClaimFailed`
+  landed, so it never goes inside a "… failed" frame
+  (`ProfileActFailureTests`); the form is `docs/ui-patterns.md`'s.
 - **A presentation whose content is built from ONE row is handed
   that row** — `.sheet(item:)` / `.popover(item:)` over an
   `Identifiable` request, never `isPresented:` (#843). Drawn at

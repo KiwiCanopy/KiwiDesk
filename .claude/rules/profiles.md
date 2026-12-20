@@ -2429,8 +2429,8 @@ loaded with it. The obligations:
   leaves live, the session's renumber and the draft as they were.
   A GUI surface words the failed claim through `ProfileClaimText`,
   never inside a "… failed" frame (`ProfileLoadFailureTests`,
-  `ProfileActFailureTests`); the Profiles page's pick
-  (`claimScreenSetup`) still owes that wording.
+  `ProfileActFailureTests`), and promises only the retry that door's
+  acts make (#4119).
 - **Compare a monitor set through `MonitorSet.matches` or
   `sortedKey`, never `monitors ==`**: a set is an order since
   #3647, so a raw compare misses the same screens in another order

@@ -864,6 +864,13 @@ and it writes nothing. A sheet that grows a commit button is a
 dialog wearing the wrong chrome; give the commit back to the
 surface that owns it.
 
+A failed act is reported where it was made: on that surface's
+own warning line if it has one and stays open, otherwise in an
+alert with a "Couldn't <Verb> <Object>" title in title case,
+the reason as its message, and one OK button. If part of the
+act landed, the message says first what worked, and the title
+names only the part that didn't.
+
 Two mechanics a sheet owes. **It is hosted where its identity
 is stable for as long as the area is**, never inside a
 `LazyVGrid`'s cards or any other subtree its own presenter can

@@ -1,9 +1,9 @@
 import AppKit
 import KiwiDeskCore
 
-/// What a reader is told about a profile load or delete that did not
-/// go as asked (#4089): Settings shows `message` on its warning line,
-/// KiwiHub and the Config Issues panel the alert.
+/// What a reader is told about a profile act that did not go as asked
+/// (#4089, #4119): Settings shows `message` on its warning line, every
+/// surface without one the alert.
 struct ProfileFailure: Equatable {
     let title: String
     let message: String
@@ -19,10 +19,7 @@ extension ProfileFailure {
     ) -> ProfileFailure {
         if let claim = error as? ProfileClaimFailed {
             return ProfileFailure(
-                title: L(
-                    "profiles.load_failed.setup_kept.title",
-                    "Couldn't Update the Other Profile"
-                ),
+                title: setupKeptTitle,
                 message: ProfileClaimText.loaded(claim, in: profiles)
             )
         }
@@ -31,6 +28,37 @@ extension ProfileFailure {
             message: L(
                 "profiles.load_failed",
                 "Loading failed: %1$@",
+                NewerFormatText.detail(error)
+            )
+        )
+    }
+
+    /// KiwiHub's Save as New, landed while another profile kept the
+    /// screen setup.
+    static func saved(
+        _ claim: ProfileClaimFailed,
+        in profiles: ProfileManager
+    ) -> ProfileFailure {
+        ProfileFailure(
+            title: setupKeptTitle,
+            message: ProfileClaimText.saved(claim, in: profiles)
+        )
+    }
+
+    private static var setupKeptTitle: String {
+        L(
+            "profiles.load_failed.setup_kept.title",
+            "Couldn't Update the Other Profile"
+        )
+    }
+
+    /// Keep, from either Layout menu.
+    static func keepLayout(_ error: any Error) -> ProfileFailure {
+        ProfileFailure(
+            title: L("menu.layout.save_failed.title", "Couldn't Save Layout"),
+            message: L(
+                "profiles.save_failed",
+                "Saving failed: %1$@",
                 NewerFormatText.detail(error)
             )
         )

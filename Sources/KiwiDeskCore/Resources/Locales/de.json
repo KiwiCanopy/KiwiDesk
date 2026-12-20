@@ -2423,6 +2423,7 @@
   "profiles.page_gone": "„%1$@“ ist nicht mehr geladen. Wähle „%2$@“ und nimm deine Änderungen dann erneut vor.",
   "profiles.page_moved": "„%1$@“ wurde geladen, während du „%2$@“ bearbeitet hast. Wähle „%3$@“ und nimm deine Änderungen dann erneut vor.",
   "profiles.page_moved.unnamed": "„%1$@“ wurde während deiner Bearbeitung geladen. Wähle „%2$@“ und nimm deine Änderungen dann erneut vor.",
+  "profiles.pick_failed.setup_kept": "„%1$@“ hat jetzt dieses Bildschirm-Setup, aber es konnte nicht aus „%2$@“ entfernt werden. Deshalb kann dafür das eine oder das andere Profil geladen werden. Ist dieses Setup angeschlossen, versucht KiwiDesk es erneut, wenn du „%1$@“ das nächste Mal lädst oder im geladenen Zustand speicherst. %3$@",
   "profiles.rename": "Umbenennen",
   "profiles.rename.help": "Profil umbenennen",
   "profiles.rename_failed": "Umbenennen fehlgeschlagen: %1$@",

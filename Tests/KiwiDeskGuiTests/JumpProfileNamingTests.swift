@@ -245,15 +245,15 @@ struct JumpProfileNamingTests {
         )
         #expect(
             core.contains(
-                "withUserMotion{execute(\"save_profile\","
-                    + "args:[.string(name)]).isSuccess}"
+                "trywithUserMotion{_=trypersistProfile(named:name,"
+                    + "modes:nil)}"
             )
         )
         let hub = try squashed(
             "Sources/KiwiDesk/Jump/JumpPanelController+View.swift"
         )
         #expect(
-            hub.contains("guardletself,self.core.saveProfileAsUser(name)")
+            hub.contains("self?.saveNewProfile(name)??false")
         )
         #expect(
             hub.contains("self?.core.profiles.newProfileName(typed:typed)")
