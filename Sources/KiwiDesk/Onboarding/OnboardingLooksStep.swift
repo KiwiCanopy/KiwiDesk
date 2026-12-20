@@ -50,13 +50,19 @@ struct OnboardingLooksStep: View {
     }
 
     private func rows(_ live: TilingSettings) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        // The looks' scroller room is the gap to the row under them.
+        VStack(alignment: .leading, spacing: 0) {
             OnboardingLookRow(
                 looks: model.shelfLooks(),
                 live: live,
                 spaceLabels: model.spaceLabels(),
                 pick: pick
             )
+            OnboardingWallpaperRow(
+                model: model,
+                blockedBy: blocked ? blockedCaption : nil
+            )
+            .padding(.bottom, 14)
             OnboardingPaletteRow(
                 palettes: model.shelfPalettes(),
                 live: live,
@@ -76,6 +82,8 @@ struct OnboardingLooksStep: View {
                 model.revertLooks()
             }
             .settingsActionButton()
+            // The wallpaper row names it whole (#4115).
+            .fixedSize()
             .disabled(!model.hasLookChanges || blocked)
             OnboardingContinueButton(model: model) {
                 model.continueAfterLooks()

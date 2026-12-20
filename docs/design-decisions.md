@@ -12553,6 +12553,24 @@ changes nothing and a step left untouched write nothing
 (`OnboardingLooksTests` ▸ `noOpPickWritesNothing`,
 `OnboardingLooksTests` ▸ `untouchedWritesNothing`).
 
+:::unreleased
+A button under the looks sets the picked look's own wallpaper (#4115,
+owner, 2026-12-20). A click on a look or a palette still never sets
+one, and the button sets the picture alone, so a chosen palette stays
+and no look is saved. KiwiDesk keeps no copy of the user's own
+wallpaper, so Revert can't bring it back, and the line beside the
+button says so before the first press of every tour, a replayed one
+included: a wallpaper stored with the look may have been changed by hand
+since. Revert then clears which picture the
+look holds and leaves the screen as it is. Only where the look the tour
+started with had a wallpaper of its own does Revert set that one again,
+after a set macOS is still working on; there a press alone is something
+to undo, and elsewhere it leaves Revert greyed. Where that picture's
+file is missing, Revert restores its name and sets nothing, since sync
+may still bring the file (`TourWallpaperTests`,
+`OnboardingWallpaperTests`).
+:::
+
 Three obligations keep the write honest:
 
 - **It writes what the click changed and nothing else.** The file

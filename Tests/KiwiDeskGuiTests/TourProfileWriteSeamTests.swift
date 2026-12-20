@@ -12,6 +12,7 @@ struct TourProfileWriteSeamTests {
     private static let writes = [
         "core.paintShelf(",
         "core.restoreShelf(",
+        "core.setTourWallpaper(",
         "core.setBarVisibility(",
         "core.restoreBarVisibility(",
     ]
@@ -46,7 +47,7 @@ struct TourProfileWriteSeamTests {
                 )
             }
         }
-        // Non-vacuous: each of the four writes is wired once.
+        // Non-vacuous: each of the five writes is wired once.
         #expect(found == Self.writes.count)
     }
 }

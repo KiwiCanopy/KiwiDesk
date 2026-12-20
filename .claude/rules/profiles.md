@@ -1513,7 +1513,8 @@ whether a look reads applied (`LookWallpaperWearTests` ▸
 folder's `wallpapers/` joins the one `namedWallpapers()` walk, or
 cleanup trashes a picture something still wears; nothing scans for
 a home left out, so that is review's. A picture worn with no saved
-look naming it — the look picker's own-wallpaper wear (#3977) — is
+look naming it — the look picker's own-wallpaper wear (#3977) and the
+tour's wallpaper button (#4115) — is
 kept by the screens the sweep also reads (`shownWallpapers()`,
 never the `namedWallpapers()` walk, which a Remove trashes past), and
 by its grace from the
@@ -2732,7 +2733,12 @@ a restore returns only what a paint can reach
 (`ShelfPaintRoundTripTests` ▸ `revertRoundTripsEveryLook`,
 `ShelfPaintTests` ▸ `restoreTouchesOnlyTheLook`). A restore is
 refused once `currentName` moved (`ShelfPaintTests` ▸
-`restoreSkipsAnotherProfile`). The argument is
+`restoreSkipsAnotherProfile`). The tour's wallpaper button (#4115)
+writes `lookWallpaper` alone through `setTourWallpaper`, in the file
+only where that look is worn there too (`TourWallpaperTests` ▸
+`fileOfAnotherLookIsKept`), and never retiles; a restore that brings a
+picture back sets it again after a set still pending
+(`TourWallpaperTests` ▸ `revertDuringAPendingSet`). The argument is
 `docs/design-decisions.md` ▸ *The tour's look is written through,
 and the tour owns its undo*.
 
