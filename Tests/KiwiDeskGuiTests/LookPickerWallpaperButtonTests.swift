@@ -157,6 +157,7 @@ struct LookPickerWallpaperButtonTests {
     /// "not yet" is read before it ends, not after a guessed sleep.
     @Test("the button says it draws only past its patience")
     func drawingShowsLate() async throws {
+        LocalizationManager.shared.select("en")
         let desk = Desk()
         let model = model(desk.core)
         let hold = Hold()

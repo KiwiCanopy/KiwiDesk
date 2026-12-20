@@ -160,6 +160,7 @@ struct OnboardingWallpaperTests {
 
     @Test("a failure says which half failed, announced once")
     func failuresAreSaid() async {
+        LocalizationManager.shared.select("en")
         let desk = Desk()
         await desk.press()
         await desk.drawn(false)
@@ -181,6 +182,7 @@ struct OnboardingWallpaperTests {
 
     @Test("a slow drawing says so, a quick one does not")
     func cueWaits() async {
+        LocalizationManager.shared.select("en")
         let desk = Desk()
         await desk.press()
         for _ in 0..<20 { await Task.yield() }
@@ -244,6 +246,7 @@ struct OnboardingWallpaperTests {
     /// before it. Only a press already made changes the line.
     @Test("wherever the button can be pressed, the warning shows")
     func warningStandsBesideALiveButton() {
+        LocalizationManager.shared.select("en")
         for returns in [false, true] {
             let line = OnboardingModel.WallpaperLine.replaces(
                 revertReturnsIt: returns
