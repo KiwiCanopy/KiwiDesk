@@ -2,11 +2,9 @@ import KiwiDeskCore
 import SwiftUI
 
 /// Set Look's Wallpaper between the looks and the palettes (#4115),
-/// with what a press does, or how the last one went, beside it. The
-/// row keeps the room of its longest line and of both button labels,
-/// so nothing under it moves. Beside an unsaved Settings draft the
-/// line and its room go: no press is possible then, and the page has
-/// no height for both captions (`OnboardingLooksFitTests`).
+/// with what a press does beside it, in the room of the longest line.
+/// A Settings draft takes the line away: no press is possible then, and
+/// the page can't hold both captions (`OnboardingLooksFitTests`).
 struct OnboardingWallpaperRow: View {
     let model: OnboardingModel
     /// The page's caption on the draft that greys this step.
@@ -113,8 +111,8 @@ struct OnboardingWallpaperRow: View {
         case .replaces(revertReturnsIt: true):
             L(
                 "onboarding.looks.wallpaper.warning_own",
-                "This replaces your wallpaper. %1$@ brings back your "
-                    + "look's own.",
+                "This replaces your wallpaper. %1$@ brings back the "
+                    + "wallpaper of the look you started with.",
                 L("onboarding.looks.revert", "Revert")
             )
         case .isOn: LookPickerText.ownWallpaper(.on, failure: nil)

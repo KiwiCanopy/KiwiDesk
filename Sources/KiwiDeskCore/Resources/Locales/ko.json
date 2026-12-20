@@ -2218,7 +2218,7 @@
   "onboarding.looks.wallpaper.set_failed": "KiwiDesk가 이 디자인의 배경화면을 설정할 수 없습니다.",
   "onboarding.looks.wallpaper.settings_path": "시스템 설정 ▸ 배경화면",
   "onboarding.looks.wallpaper.warning": "현재 배경화면이 대체됩니다. KiwiDesk는 이전 배경화면을 보관하지 않으므로 ‘%1$@’로도 복원되지 않습니다. 다시 사용하려면 %2$@에서 직접 설정하십시오.",
-  "onboarding.looks.wallpaper.warning_own": "현재 배경화면이 대체됩니다. ‘%1$@’를 클릭하면 원래 디자인의 배경화면으로 돌아갑니다.",
+  "onboarding.looks.wallpaper.warning_own": "현재 배경화면이 대체됩니다. ‘%1$@’를 클릭하면 처음에 사용하던 디자인의 배경화면으로 돌아갑니다.",
   "onboarding.progress.axlabel": "초기 설정 진행 상황",
   "onboarding.progress.axvalue": "%2$d단계 중 %1$d단계",
   "onboarding.ready.body": "KiwiDesk가 이제 윈도우를 관리합니다.",

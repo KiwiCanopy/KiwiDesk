@@ -179,6 +179,17 @@ final class LookWallpaperSeams {
     /// The screens that took the live wallpaper since it was worn, by
     /// `wallpaperIdentity`; nil before the first screen report.
     var dressed: Set<String>?
+    /// What the last whole set did, by screen number.
+    var outcomes: [Int: WallpaperSetOutcome] = [:]
+    /// The picture last sent to each screen: macOS shows it 235–480 ms
+    /// later (#3478), and the settings may have moved on by then.
+    var sent: [DisplayID: String] = [:]
+    /// The read-back poll's next look, 40 ms on; a test steps it.
+    var later: (@escaping @MainActor () -> Void) -> Void = { step in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) {
+            MainActor.assumeIsolated { step() }
+        }
+    }
     var trash: (URL) throws -> Void = {
         try FileManager.default.trashItem(at: $0, resultingItemURL: nil)
     }

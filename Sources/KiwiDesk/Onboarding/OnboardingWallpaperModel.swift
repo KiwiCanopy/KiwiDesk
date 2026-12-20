@@ -73,13 +73,13 @@ final class OnboardingWallpaperModel {
             let drawn = await draw(look)
             guard press == current else { return }
             guard let drawn else { return fail(LookFailures.drawing) }
-            let landed = land(drawn) { [weak self] shown in
+            let applies = land(drawn) { [weak self] shown in
                 guard let self, press == current else { return }
                 guard shown else { return fail(Self.setFailed) }
                 drop()
                 landed = look.name
             }
-            if !landed { drop() }
+            if !applies { drop() }
         }
     }
 

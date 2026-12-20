@@ -6,6 +6,8 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+PocketVisibilityCrossing.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LookDrawing.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LookWallpaper*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ShelfPaint.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+TourWallpaper.swift"
   # Commands/ is listed by file, each under the clauses that bind
   # it (#3983); a new or changed verb reaches this file through
   # core-boundaries.md's command bullets.
@@ -1517,9 +1519,9 @@ look naming it — the look picker's own-wallpaper wear (#3977) and the
 tour's wallpaper button (#4115) — is
 kept by the screens the sweep also reads (`shownWallpapers()`,
 never the `namedWallpapers()` walk, which a Remove trashes past), and
-by its grace from the
-last press, which that door restarts because a hash-named file is
-never rewritten; a door that clears or replaces the live
+by its grace from the last press, which `lookWithOwnWallpaper`
+restarts because a hash-named file is never rewritten, so a new such
+door draws through it; a door that clears or replaces the live
 `lookWallpaper` leaves its old picture to the sweep and never
 trashes it eagerly, since another Desktop may still show it
 (`OwnWallpaperWearTests`). A picture KiwiDesk drew is
@@ -2733,12 +2735,16 @@ a restore returns only what a paint can reach
 (`ShelfPaintRoundTripTests` ▸ `revertRoundTripsEveryLook`,
 `ShelfPaintTests` ▸ `restoreTouchesOnlyTheLook`). A restore is
 refused once `currentName` moved (`ShelfPaintTests` ▸
-`restoreSkipsAnotherProfile`). The tour's wallpaper button (#4115)
-writes `lookWallpaper` alone through `setTourWallpaper`, in the file
-only where that look is worn there too (`TourWallpaperTests` ▸
-`fileOfAnotherLookIsKept`), and never retiles; a restore that brings a
-picture back sets it again after a set still pending
-(`TourWallpaperTests` ▸ `revertDuringAPendingSet`). The argument is
+`restoreSkipsAnotherProfile`). Keep the tour's wallpaper button
+(#4115) on `setTourWallpaper`, never `paintShelf`: it writes
+`lookWallpaper` alone (`TourWallpaperTests` ▸ `pictureAlone`), as an
+edit that never repaints live (`TourWallpaperTests` ▸
+`unkeptColoursSurvive`), reaches
+the file only where that look is worn there too
+(`TourWallpaperTests` ▸ `fileOfAnotherLookIsKept`), and owes no
+retile. A restore that brings a picture back must set it again after a
+set still pending (`TourWallpaperTests` ▸ `revertDuringAPendingSet`).
+The argument is
 `docs/design-decisions.md` ▸ *The tour's look is written through,
 and the tour owns its undo*.
 

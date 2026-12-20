@@ -162,11 +162,11 @@ struct TourWallpaperTests {
         let (desk, baseline, own) = try await pictured()
         desk.core.paintShelf(look: nil, palette: try sunset(desk.core))
         desk.shown = [:]
-        desk.sets = []
+        let pending = Pending(desk)
         #expect(desk.core.restoreShelf(baseline))
-        try await Task.sleep(for: .milliseconds(700))
+        pending.poll()
         #expect(desk.live == own)
-        #expect(desk.sets.isEmpty)
+        #expect(pending.waiting.isEmpty)
     }
 
     /// The file stays named, since sync may still bring it; nothing is
@@ -209,9 +209,74 @@ struct TourWallpaperTests {
         pending.land()
         #expect(!core.wallpaperShown(own), "the tour's picture landed")
 
-        while pending.waiting.isEmpty { await Task.yield() }
+        pending.poll()
+        #expect(pending.waiting.count == 1, "the old one, sent again")
         pending.land()
         #expect(core.wallpaperShown(own))
+    }
+
+    /// The look picked in between leaves no picture in the settings to
+    /// wait for; the one macOS is still working on counts.
+    @Test("a look picked before the Revert does not hide the pending set")
+    func pendingSetOutlivesAPick() async throws {
+        let (desk, baseline, own) = try await pictured()
+        let core = desk.core
+        let pending = Pending(desk)
+        let drawn = try #require(
+            await core.lookWithOwnWallpaper(desk.glass)
+        )
+        core.setTourWallpaper(drawn) { _ in }
+        core.paintShelf(look: desk.bundled("Pill"), palette: nil)
+        #expect(desk.live == nil)
+
+        #expect(core.restoreShelf(baseline))
+        pending.land()
+        #expect(!core.wallpaperShown(own), "the tour's picture landed")
+        pending.poll()
+        #expect(pending.waiting.count == 1, "the old one, sent again")
+        pending.land()
+        #expect(core.wallpaperShown(own))
+    }
+
+    /// The poll gives up at about the slowest set measured (#3478); a
+    /// slower one macOS took is no failure.
+    @Test("a set macOS took but shows late is not a failure")
+    func slowSetIsNoFailure() async throws {
+        let desk = try makeDesk()
+        let drawn = try #require(
+            await desk.core.lookWithOwnWallpaper(desk.glass)
+        )
+        let pending = Pending(desk)
+        var heard: [Bool] = []
+        desk.core.setTourWallpaper(drawn) { heard.append($0) }
+        #expect(heard.isEmpty)
+        pending.poll()
+        #expect(heard == [true])
+        #expect(pending.waiting.count == 1, "never landed")
+    }
+
+    /// A profile following the shared look lands the write there, which
+    /// must not paint the stored colours over the live ones.
+    @Test("colours not kept yet survive the press on a shared look")
+    func unkeptColoursSurvive() async throws {
+        let desk = LookDrawingFixture(LookDrawingFixture.wide)
+        let core = desk.core
+        try core.guiConfigStore.save(GuiConfig())
+        _ = core.execute("save_profile", args: [.string("Mine")])
+        core.prepareSharedLook()
+        _ = core.execute("load_profile", args: [.string("Mine")])
+        let mine = try core.profiles.read(name: "Mine")
+        try #require(core.followsSharedLook(mine))
+        try sunset(core).apply(to: &core.tiler.settings)
+        var before = core.tiler.settings
+
+        #expect(try await press("Glass", on: desk))
+
+        before.lookWallpaper = desk.live
+        #expect(desk.live != nil)
+        #expect(core.tiler.settings == before)
+        #expect(try stored(core).lookWallpaper == desk.live)
+        #expect(core.sharedLook?.wallpaper == desk.live)
     }
 
     /// The late set is the Revert's alone: a look picked meanwhile
@@ -228,14 +293,16 @@ struct TourWallpaperTests {
         #expect(core.restoreShelf(baseline))
         core.paintShelf(look: desk.bundled("Pill"), palette: nil)
         pending.land()
-        try await Task.sleep(for: .milliseconds(700))
+        pending.poll()
         #expect(pending.waiting.isEmpty)
     }
 
-    /// Sets that macOS takes but does not show until `land()`.
+    /// Sets that macOS takes but does not show until `land()`, with the
+    /// read-back poll run by hand.
     @MainActor
     private final class Pending {
         private(set) var waiting: [(DisplayID, URL)] = []
+        private var steps: [@MainActor () -> Void] = []
         private let desk: LookDrawingFixture
 
         init(_ desk: LookDrawingFixture) {
@@ -247,6 +314,14 @@ struct TourWallpaperTests {
                     return true
                 }
             )
+            desk.core.lookWallpaperSeams.later = { [unowned self] in
+                steps.append($0)
+            }
+        }
+
+        /// Runs the poll to its end.
+        func poll() {
+            while !steps.isEmpty { steps.removeFirst()() }
         }
 
         func land() {

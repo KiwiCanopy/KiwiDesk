@@ -17,29 +17,26 @@ extension OnboardingModel {
     }
 
     /// The shipped look the live settings wear, its own colours or
-    /// not: one worn whole before one recoloured, then the one whose
-    /// drawing is on.
+    /// not.
     var wornShelfLook: ShelfLook? {
         _ = looksRevision
-        let live = tilingSettings()
-        let worn = shelfLooks().filter { $0.match(live) != .none }
-        return worn.first { $0.match(live) == .applied }
-            ?? worn.first { $0.carriesOwnDrawing(in: live) }
-            ?? worn.first
+        return ShelfLook.worn(in: tilingSettings(), among: shelfLooks())?
+            .look
     }
 
     var wallpaperLine: WallpaperLine {
         guard let look = wornShelfLook else { return .pickFirst }
         let stored = look.carriesOwnDrawing(in: tilingSettings())
+        let replaced = liveBaseline.map(wallpaperReplaced) ?? false
         switch wallpaper.phase {
         case .failed(let reason): return .failed(reason)
         case .rest where stored && wallpaper.landed == look.name:
             return .isOn
         case .rest, .drawing:
-            // A press on the stored drawing changes nothing Revert
-            // could return, so it promises nothing.
+            // A press on the drawing the tour started with changes
+            // nothing Revert could return, so it promises nothing.
             return .replaces(
-                revertReturnsIt: !stored
+                revertReturnsIt: (!stored || replaced)
                     && revertReturnsWallpaper(liveBaseline)
             )
         }

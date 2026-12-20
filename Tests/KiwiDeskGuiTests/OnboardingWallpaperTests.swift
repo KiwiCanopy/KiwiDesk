@@ -75,7 +75,9 @@ struct OnboardingWallpaperTests {
 
         func press() async {
             model.setLookWallpaper()
-            while drawing == nil { await Task.yield() }
+            // A hang guard alone: a few turns reach the drawing.
+            for _ in 0..<1_000 where drawing == nil { await Task.yield() }
+            #expect(drawing != nil, "the press never drew")
         }
 
         /// Ends the drawing and lets the press take it.
@@ -130,6 +132,9 @@ struct OnboardingWallpaperTests {
         await desk.press()
         #expect(!desk.model.hasLookChanges)
         await desk.drawn()
+        // Until macOS shows it, the promise stands beside a live Revert.
+        #expect(desk.model.wallpaper.isDrawing)
+        #expect(desk.model.wallpaperLine == .replaces(revertReturnsIt: true))
         #expect(desk.model.hasLookChanges)
         desk.model.revertLooks()
         #expect(desk.restores == 1)
@@ -210,6 +215,11 @@ struct OnboardingWallpaperTests {
         case .replay: desk.model.beginPresentation(at: .looks)
         case .draft: desk.draftPending = true
         case .profile: desk.baselineLive = false
+        }
+        // The step's own acts drop it at once; the other two are read
+        // when the drawing is done.
+        if ![.draft, .profile].contains(route) {
+            #expect(desk.model.wallpaper.phase == .rest)
         }
         await desk.drawn()
         #expect(desk.sets.isEmpty)
