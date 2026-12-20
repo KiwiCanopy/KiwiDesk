@@ -82,9 +82,11 @@ struct SettingsHeaderBar: View {
                         .foregroundStyle(SettingsTheme.ink)
                         .lineLimit(1)
                         .accessibilityAddTraits(.isHeader)
+                        .layoutPriority(2)
                 }
             } else if !titleYields {
                 identity
+                    .layoutPriority(2)
             }
             HeaderSearch(
                 expanded: $searchExpanded,
@@ -96,7 +98,10 @@ struct SettingsHeaderBar: View {
             )
             .id(destination)
             if showsProfileContext {
+                // Whole while the search field can give, and the first
+                // to shorten after it (#4094).
                 profileChip
+                    .layoutPriority(1)
             }
             // Every page is Advanced's, so it carries the switch too
             // (#2737 ruling 1); the Lua editor is neither root.
