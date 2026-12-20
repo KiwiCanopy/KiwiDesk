@@ -47,6 +47,9 @@ on:
         default: false
         type: boolean
 
+permissions:
+  contents: read
+
 # A superseded PR run is cancelled; a push to main or a release
 # branch always finishes,
 # so every merged commit gets a verdict and the README badge
@@ -67,8 +70,9 @@ jobs:
       run: ${{ steps.filter.outputs.run }}
       light: ${{ steps.filter.outputs.light }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # Both diff bases below are commits on this repo, and a
           # shallow clone would not contain them.
           fetch-depth: 0
@@ -216,7 +220,9 @@ jobs:
     # older macOS.
     runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Select Xcode
         run: |
@@ -289,7 +295,9 @@ jobs:
     name: Test Core
     runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Select Xcode
         run: |
@@ -331,7 +339,9 @@ jobs:
     name: Instruction Readers
     runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Select Xcode
         run: |
@@ -414,7 +424,9 @@ jobs:
     # build silently accepts. #532.
     runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Select Xcode
         run: |

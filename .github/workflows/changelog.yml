@@ -103,7 +103,7 @@ jobs:
       actions: write
     steps:
       - name: Check out main with the token that will push
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           # The token the later `git push` inherits: what fires
@@ -115,7 +115,7 @@ jobs:
       # Read from site/.nvmrc, never a literal — that file is the
       # one Node pin (.claude/rules/site.md), shared with site.yml
       # and a local `nvm use`, and Astro refuses anything older.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         # Shadowed, not inherited: the workflow-level token is a real
         # actor's, and `npm ci` below runs lifecycle scripts from
         # the site's whole dependency tree. `permissions:` cannot
