@@ -644,8 +644,10 @@ synonym:
   `ShortcutsPanelNounTests` asks, per catalog, that the panel's
   own accessibility name is the noun the shortcut opening it
   already uses, and the same of every side of the key panel
-  (#2245). **A panel a shortcut row opens joins that suite's
-  `pairs` in the change that adds it.**
+  (#2245); the last-app opener's row is held to the app strip's
+  name instead (#4097, [gui.md](gui.md) ▸ Strings). **A panel a
+  shortcut row opens joins that suite's `pairs` in the change that
+  adds it.**
 - **window switcher** / **view picker** — the key panel's
   Windows and View sides, which ⌃⌥J and ⌃⌥L open, by their
   VoiceOver names (#2245, #2309); with the shortcuts panel between

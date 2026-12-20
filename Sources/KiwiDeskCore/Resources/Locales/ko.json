@@ -1131,7 +1131,7 @@
   "keybinding.show_shortcuts": "단축키 패널 보기",
   "keybinding.show_view_picker": "보기 선택기 보기",
   "keybinding.show_window_switcher": "윈도우 전환기 보기",
-  "keybinding.show_window_switcher_last_app": "직전 앱의 윈도우 전환기 보기",
+  "keybinding.show_window_switcher_last_app": "최근 사용한 앱 보기",
   "keybinding.shrink_height": "높이 줄이기",
   "keybinding.shrink_width": "너비 줄이기",
   "keybinding.space_back": "공간 기록에서 뒤로 이동",

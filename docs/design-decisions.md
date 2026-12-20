@@ -16606,6 +16606,15 @@ from the live binding. A word mnemonic links only in English, so
 translated rather than kept as English words that read as missing
 translations.
 
+One row is named otherwise (#4097, ui-designer, owner approved
+2026-12-20): `⌥⇥` reads "Show recent apps", for the app strip it
+lands on. By the panel's name it was "Show window switcher for last
+app", long and hard to understand. "Show window switcher" beside it
+still names the panel, and the group above both already says KiwiHub,
+so the name does not repeat it. "Switch to last app" was rejected: it
+hides the panel, and is untrue for a shortcut without a modifier,
+which leaves KiwiHub open.
+
 **One pressed exception rides `⌥⌘`: the Space history on `Tab`
 (#1655, owner ruling 2026-10-09).** Back and Forward through the
 Spaces you visited are pressed, so the rule above sends them to

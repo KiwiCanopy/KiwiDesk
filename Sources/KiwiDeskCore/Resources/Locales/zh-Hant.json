@@ -1131,7 +1131,7 @@
   "keybinding.show_shortcuts": "顯示快速鍵面板",
   "keybinding.show_view_picker": "顯示檢視選擇器",
   "keybinding.show_window_switcher": "顯示視窗切換器",
-  "keybinding.show_window_switcher_last_app": "顯示上一個 App 的視窗切換器",
+  "keybinding.show_window_switcher_last_app": "顯示最近使用的 App",
   "keybinding.shrink_height": "減少高度",
   "keybinding.shrink_width": "減少寬度",
   "keybinding.space_back": "在空間歷史記錄中返回",

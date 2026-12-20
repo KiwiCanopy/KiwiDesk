@@ -1131,7 +1131,7 @@
   "keybinding.show_shortcuts": "显示快捷键面板",
   "keybinding.show_view_picker": "显示视图选择器",
   "keybinding.show_window_switcher": "显示窗口切换器",
-  "keybinding.show_window_switcher_last_app": "显示上一个 App 的窗口切换器",
+  "keybinding.show_window_switcher_last_app": "显示最近使用的 App",
   "keybinding.shrink_height": "减小高度",
   "keybinding.shrink_width": "减小宽度",
   "keybinding.space_back": "在空间历史记录中后退",

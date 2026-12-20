@@ -8922,7 +8922,7 @@ steps the app strip to the next app, as **→** does, and the same
 key with **⇧** steps back (**⇧⌥⇥** by default); **Esc** closes
 KiwiHub.
 It is bound to `⌥⇥` by default, listed under Shortcuts ▸ Built-in ▸
-Show & hide ▸ KiwiHub as **Show window switcher for last app**.
+Show & hide ▸ KiwiHub as **Show recent apps**.
 Over the CLI it is `kiwidesk kiwihub.show_last_app`.
 
 :::unreleased
