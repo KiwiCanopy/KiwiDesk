@@ -150,25 +150,64 @@ struct CiReleaseSweepTests {
         )
     }
 
-    /// The sweep's page, changed by more than its fences.
+    /// The sweep's page, changed by more than its fences. The sweep
+    /// drops an opener whole, so text beside one is invisible to it.
     @Test(
         "a page edit beside the markers runs CI",
         arguments: [
-            (swept + "More.\n", "more than the unreleased markers"),
-            (swept.replacing("Old", with: "New"), "unreleased markers"),
-            (String(swept.dropLast()), "unreleased markers"),
-            (marked.replacing(":::\n", with: ""), "cannot read the pages"),
-            (marked.replacing("unreleased", with: "typo"), "cannot read"),
-            (
-                marked.replacing("thing.\n", with: "thing.\r\n"),
-                "carriage return"
-            ),
+            swept + "More.\n",
+            swept.replacing("Old", with: "New"),
+            String(swept.dropLast()),
+            marked.replacing("unreleased", with: "typo"),
+            marked.replacing("thing.\n", with: "thing.\r\n"),
+            marked.replacing(":::\n", with: ":::\r\n"),
+            marked.replacing("unreleased", with: "unreleased[New]"),
+            marked.replacing("unreleased", with: "unreleased New"),
+            marked.replacing("unreleased", with: "unreleased\0New"),
         ]
     )
-    func pageEditRuns(_ text: String, _ reason: String) throws {
+    func pageEditRuns(_ text: String) throws {
         expectNo(
             try verdict { try $0.write(text, to: "docs/guide.md") },
-            reason
+            "more than fences: docs/guide.md"
+        )
+    }
+
+    /// Text already beside an opener goes with the marker's line.
+    @Test("retiring a marker that carries text runs CI")
+    func labelledMarkerRuns() throws {
+        let desk = try Desk(branch: "other")
+        defer { desk.remove() }
+        try desk.git(["checkout", "-q", "main"])
+        try desk.write(
+            Self.marked.replacing("unreleased", with: "unreleased[Real]"),
+            to: "docs/guide.md"
+        )
+        try desk.commit("labelled")
+        try desk.git(["checkout", "-q", "-b", Self.branch])
+        try desk.write(Self.swept, to: "docs/guide.md")
+        try desk.commit("head")
+        expectNo(try desk.verdict(Self.branch), "more than fences")
+    }
+
+    /// Bare fences alone, yet not the marker's: one left unclosed,
+    /// and one that stays on the page.
+    @Test("a fence the sweep would not retire runs CI")
+    func otherFenceRuns() throws {
+        expectNo(
+            try verdict {
+                try $0.write(
+                    Self.marked.replacing("\n:::\n", with: "\n"),
+                    to: "docs/guide.md"
+                )
+            },
+            "pages after the change"
+        )
+        expectNo(
+            try verdict {
+                try $0.write(Self.swept + ":::\n", to: "docs/guide.md")
+            },
+            "more than the unreleased markers"
         )
     }
 
@@ -179,7 +218,10 @@ struct CiReleaseSweepTests {
         let desk = try Desk(branch: "other")
         defer { desk.remove() }
         try desk.git(["checkout", "-q", "main"])
-        try desk.write(":::unreleased\nA\n", to: "docs/guide.md")
+        try desk.write(
+            Self.marked.replacing("\n:::\n", with: "\n"),
+            to: "docs/guide.md"
+        )
         try desk.commit("malformed")
         try desk.git(["checkout", "-q", "-b", Self.branch])
         try desk.write(Self.swept, to: "docs/guide.md")

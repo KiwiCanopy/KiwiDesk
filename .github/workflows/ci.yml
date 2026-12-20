@@ -16,9 +16,9 @@ name: CI
 # (#487, scripts/protect-main.sh).
 #
 # The list itself lives in .github/ci-ignore.txt — one authority,
-# read by the job below, by CiPathFilterTests and by the
-# verify-gate skill. packaging-and-release.md ("CI") owns when an
-# entry may be added.
+# read by the job below, by scripts/ci-release-only, by
+# CiPathFilterTests and by the verify-gate skill.
+# packaging-and-release.md ("CI") owns when an entry may be added.
 on:
   push:
     branches: [main, release/3.0.0]

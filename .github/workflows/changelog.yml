@@ -393,6 +393,10 @@ jobs:
           if [ "$SYNC_TOKEN_IS_PAT" != "true" ]; then
             gh workflow run ci.yml --ref "$BRANCH" \
               -f filter_paths=true
+            # The merge fires no push either, so main gets no CI
+            # run of its own for the swept docs (#4105).
+            echo "::notice::this PR's merge starts no CI on main —" \
+                 "once it lands, dispatch ci.yml there."
           fi
 
           # Arm auto-merge, so a green release needs no human

@@ -11,8 +11,8 @@ green when the filter skipped every macOS job.
   exit 0  every job in REQUIRED succeeded on the commit, or on the
           nearest first-parent ancestor where ci.yml's own filter
           skipped each commit between. Reading that skip is the
-          proof only ignored paths changed, so no second path
-          matcher exists.
+          proof only ignored paths changed, so this script
+          matches no paths itself.
   exit 1  red, cancelled, unfinished or missing. Prints why and
           the command that would change the answer.
   exit 3  GitHub could not be asked. The caller runs the suite
