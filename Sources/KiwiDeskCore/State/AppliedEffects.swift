@@ -7,6 +7,10 @@ public struct AppliedEffects: Sendable {
     /// Window removal metadata if event destroyed a tracked window.
     var removedWindow: RemovedWindow?
 
+    /// The departed windows an app's exit ended, each owed its
+    /// `window_destroyed` (#4046).
+    var closedAtExit: [StateCoordinator.DepartedWindow] = []
+
     /// Active space focus preceding a focus change (#152, #158), and
     /// the focus a new window's grant took in the active Space (#3024).
     /// Set by those two folds and read only on their own event's arm.

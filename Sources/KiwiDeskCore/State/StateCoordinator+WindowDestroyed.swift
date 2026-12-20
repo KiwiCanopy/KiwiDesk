@@ -9,11 +9,13 @@ extension StateCoordinator {
     ) {
         effects.removedWindow = removalFacts(id)
         titledRulePending[id] = nil
-        hiddenDepartures[id] = nil  // the `.windowHidden` arm re-marks
+        departedOwners[id] = nil  // the `.windowHidden` arm re-marks
         // The holder THIS departure records, marked below once
         // the door has handed to it (#1387); a minimize records
         // nothing and marks nothing.
         var handedTo: WindowID?
+        // A re-key can make a minimized id live past its record.
+        if !wasMinimized { forgetMinimized(id) }
         if wasMinimized {
             // A minimize is no Desktop departure: its maximize ends
             // (#2448).

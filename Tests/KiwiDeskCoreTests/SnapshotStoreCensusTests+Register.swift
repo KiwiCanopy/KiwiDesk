@@ -147,8 +147,12 @@ extension SnapshotStoreCensusTests {
             (.behind, "which window was focused last (#1840); a residue"),
         "state.closedDepartures":
             (.behind, "a close's mark, consumed at the next arrival"),
-        "state.hiddenDepartures":
-            (.behind, "a hide's mark, consumed at the next arrival"),
+        "state.departedOwners":
+            (
+                .behind,
+                "the app of a hidden or vanished window, consumed at "
+                    + "the next arrival (#3822, #4046)"
+            ),
         "state.titledRulePending":
             (
                 .behind,
