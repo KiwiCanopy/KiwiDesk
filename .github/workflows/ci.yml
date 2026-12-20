@@ -205,7 +205,7 @@ jobs:
       ${{ !cancelled() && (needs.changes.result != 'success'
       || needs.changes.outputs.run == 'true') }}
     name: Build, Lint & Test GUI
-    # xcode-27 (macOS 27, a preview image, #1500) with Xcode 27.2,
+    # xcode-27 (macOS 27, #1500) with Xcode 27.2,
     # which the image ships beside its 27.1 default:
     # the toolchain the tree is developed on. The tree needs at
     # least the macOS 26 SDK (NSGlassEffectView, #390) — `if
@@ -236,8 +236,8 @@ jobs:
 
       # The warning ratchet (#1594): swiftc errors on anything
       # but a deprecation, which stays a warning while
-      # AXHelper's `activateIgnoringOtherApps` call is #1170's
-      # to remove — an exemption held live by
+      # `AXHelper.raise` needs `activateIgnoringOtherApps`
+      # (#496) — an exemption held live by
       # `WarningRatchetWorkflowTests`. The debug build alone:
       # the release job takes no ratchet, so a new toolchain's
       # diagnostics can never block a release

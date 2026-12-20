@@ -7,7 +7,8 @@ extension AXHelper {
     /// raises it — the reverse of `raise`'s #496 order, which did not
     /// reach the window with the app's main window on another screen.
     /// False, touching nothing, where `element` no longer names
-    /// `window`.
+    /// `window`. `AXHelper.raise` says why the deprecated
+    /// activation option stays.
     @MainActor
     static func activateThenRaise(
         _ element: AXUIElement,
