@@ -50,12 +50,13 @@ struct LayoutStripGutterTests {
         window.contentView = host
         var last: CGFloat?
         var steady = 0
-        await pollUntil(every: .milliseconds(50)) {
+        let settled = await pollUntil(every: .milliseconds(50)) {
             let now = strip(in: host)?.contentView.bounds.width
             steady = now != nil && now == last ? steady + 1 : 0
             last = now
             return steady >= Self.steadyPolls
         }
+        #expect(settled, "the strip never settled")
         return last
     }
 

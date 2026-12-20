@@ -144,7 +144,7 @@ struct GeneralGateTests {
                 !level.opensAtLogin,
                 reduceMotion: true
             )
-            await pollUntil { !model.autoStartBusy }
+            #expect(await pollUntil { !model.autoStartBusy })
             let refused =
                 model.autoStartApplied == nil
                 && model.autoStart.level == level

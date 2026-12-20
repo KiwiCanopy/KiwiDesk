@@ -64,7 +64,7 @@ struct LoginItemSeamTests {
         model.autoStartLoaded = true
         model.setLoginItem(true, reduceMotion: true)
         #expect(model.autoStartBusy)
-        await pollUntil { !model.autoStartBusy }
+        #expect(await pollUntil { !model.autoStartBusy })
         #expect(written == [true])
         #expect(model.autoStart.level == .atLogin)
     }
@@ -83,7 +83,7 @@ struct LoginItemSeamTests {
             )
         }
         model.refreshAutoStart()
-        await pollUntil { model.autoStartLoaded }
+        #expect(await pollUntil { model.autoStartLoaded })
         #expect(reads == 1)
         #expect(model.autoStart.level == .atLoginWithAutoRestart)
     }

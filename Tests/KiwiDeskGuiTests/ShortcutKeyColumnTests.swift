@@ -52,12 +52,13 @@ struct ShortcutKeyColumnTests {
         var steady = 0
         // Awaited, never a run-loop spin: the page builds its parts
         // in tasks on the main actor this test would otherwise hold.
-        await pollUntil(every: .milliseconds(50)) {
+        let settled = await pollUntil(every: .milliseconds(50)) {
             let now = wells(in: host).map(\.maxX).sorted()
             steady = now == ends && now.count >= least ? steady + 1 : 0
             ends = now
             return steady >= Self.steadyPolls
         }
+        #expect(settled, "the wells never settled")
         return ends
     }
 
