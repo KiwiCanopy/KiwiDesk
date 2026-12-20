@@ -34,8 +34,8 @@ extension KiwiCore {
     }
 
     /// An app that quit, its live windows already closed by the
-    /// event loop (`EventLoop.retireExited`, #4002): its away and
-    /// hidden windows are gone for good (#1146, #3988).
+    /// event loop (`EventLoop.retireExited`, #4002): its
+    /// departed windows are gone for good (#1146, #3988).
     func prepareAppExit(_ pid: pid_t) {
         flushHeldArrivals(ofExitedApp: pid)  // #2630
         retireAwayDebts(ofExitedApp: pid)

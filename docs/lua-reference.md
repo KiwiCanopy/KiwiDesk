@@ -9937,6 +9937,15 @@ return. The `reason` argument says which kind of change fired:
   sixth argument, `desktop`, names the Desktop holding it where
   the Desktop can be read — `nil` on a Mac without SkyLight).
 
+:::unreleased
+Quit an app and each of its windows that had already left as
+`"hidden"`, `"vanished"` or `"minimized"` fires once more, with
+reason `"closed"`. A window that was on another Desktop when
+KiwiDesk started fires it too, with no earlier event. `space` is the
+space the window left, or `""` for one in no space, such as a
+minimized or pocketed window.
+:::
+
 `window_created` also reports `"existing"`: a window that was
 already open when KiwiDesk began managing it — every window found
 when KiwiDesk starts, and, where macOS reports windows opening, a
@@ -9977,10 +9986,10 @@ KiwiDesk.on("window_destroyed",
 
 A fast app that folds its windows before the switch is noticed
 still reports `"vanished"`. A window closed *while its macOS
-Desktop is off-screen* is reported `"closed"` when KiwiDesk next
-reads the Desktops — at the next Desktop switch, or within about
-five seconds while any window is away — so such a window fires
-two destroys, `"vanished"` then `"closed"`. A consumer that
+Desktop is off-screen* and its app keeps running is reported
+`"closed"` when KiwiDesk next reads the Desktops — at the next
+Desktop switch, or within about five seconds while any window is
+away — so such a window fires two destroys, `"vanished"` then `"closed"`. A consumer that
 keeps its own list re-queries on `desktop_change` (the pattern
 in the sketchybar recipe).
 

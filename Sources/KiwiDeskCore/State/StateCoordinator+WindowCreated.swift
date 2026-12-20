@@ -14,7 +14,7 @@ extension StateCoordinator {
         arrivalStamp = nil
         // A hide's return, consumed on every arrival (#3822).
         effects.returnedFromHide =
-            hiddenDepartures.removeValue(forKey: window.id) != nil
+            departedOwners.removeValue(forKey: window.id)?.kind == .hidden
         // A close return is placed as NEW (#1414/#1561): memory,
         // slot and any restore filed over it dropped FIRST, so
         // every reader below sees one fact; consumed on every arrival.
