@@ -37,15 +37,12 @@ struct ExecTestsPruneTmpdirGate {
             try? input.fileHandleForWriting.close()
             holder.waitUntilExit()
         }
-        let deadline = Date().addingTimeInterval(10)
-        var held = false
-        while !held, Date() < deadline {
+        let held = try pollBlocking {
             let probe = try spawn(
                 "/usr/bin/lockf",
                 ["-k", "-t", "0", desk.lock.path, "/usr/bin/true"]
             )
-            held = probe.status == 75
-            if !held { Thread.sleep(forTimeInterval: 0.05) }
+            return probe.status == 75
         }
         #expect(held, "the holder never took the fixture gate")
         let run = try gateLock(desk, wait: "1")
@@ -73,45 +70,69 @@ struct ExecTestsPruneTmpdirGate {
     }
 
     /// `getconf` on PATH stalls and no `TMPDIR` is set, so the
-    /// script hangs resolving its dir; the alarm must end it.
+    /// script hangs resolving its dir, and only the alarm ends it.
+    /// A dry run, since the dir it would resolve is a real one.
     @Test("the timeout alarm ends a stalled sweep")
     func timeoutEndsAStall() throws {
         let desk = try ExecTestsPruneTmpdir.makeDesk()
         defer { desk.remove() }
-        let bin = desk.root.appendingPathComponent("bin")
-        try FileManager.default.createDirectory(
-            at: bin,
-            withIntermediateDirectories: true
-        )
-        let pidFile = desk.root.appendingPathComponent("stall.pid")
-        let stub = bin.appendingPathComponent("getconf")
-        try """
-        #!/bin/sh
-        echo $$ > '\(pidFile.path)'
-        exec sleep 600 > /dev/null 2>&1
-        """.write(to: stub, atomically: true, encoding: .utf8)
-        try FileManager.default.setAttributes(
-            [.posixPermissions: 0o755],
-            ofItemAtPath: stub.path
-        )
-        defer {
-            if let pid = try? String(contentsOf: pidFile, encoding: .utf8)
-                .trimmingCharacters(in: .whitespacesAndNewlines),
-                let value = pid_t(pid)
-            {
-                kill(value, SIGKILL)
+        let ran = try StallStub.firstThatRan(in: desk.root) {
+            stub,
+            timeout in
+            try stub.install(as: "getconf")
+            let started = Date()
+            let run = try spawn(
+                "/usr/bin/env",
+                [
+                    "-u", "TMPDIR",
+                    "PATH=\(stub.root.path):/usr/bin:/bin",
+                    desk.script("prune-tmpdir"), "--timeout", "\(timeout)",
+                ]
+            )
+            let elapsed = Date().timeIntervalSince(started)
+            #expect(elapsed < TimeInterval(timeout) + StallStub.bound)
+            #expect(run.status == SIGALRM, "\(run.stdout)\(run.stderr)")
+        }
+        // The alarm ends the script alone, never its child.
+        try #require(ran, "no timeout outlasted the start").kill()
+    }
+
+    /// The rule both timeout suites stand on (#4114): round 1's stub
+    /// starts late, during round 2, so it is no proof for round 2
+    /// and is killed at the end. Round 3's pid is above any a
+    /// process can hold.
+    @Test("a round whose stub never ran is no proof")
+    func missedRoundIsRetried() throws {
+        let desk = try ExecTestsPruneTmpdir.makeDesk()
+        defer { desk.remove() }
+        let late = Process()
+        late.executableURL = URL(fileURLWithPath: "/bin/sleep")
+        late.arguments = ["\(Int(StallStub.bound))"]
+        var stubs: [StallStub] = []
+        var rounds: [Int] = []
+        let ran = try StallStub.firstThatRan(in: desk.root) {
+            stub,
+            timeout in
+            stubs.append(stub)
+            rounds.append(timeout)
+            try stub.install(as: "getconf")
+            if rounds.count == 2 {
+                try late.run()
+                try Data("\(late.processIdentifier)".utf8)
+                    .write(to: stubs[0].pidFile)
+            } else if rounds.count == 3 {
+                try Data("900000".utf8).write(to: stub.pidFile)
             }
         }
-        let started = Date()
-        let run = try spawn(
-            "/usr/bin/env",
-            [
-                "-u", "TMPDIR", "PATH=\(bin.path):/usr/bin:/bin",
-                desk.script("prune-tmpdir"), "--apply", "--timeout", "1",
-            ]
-        )
-        #expect(Date().timeIntervalSince(started) < 30)
-        #expect(run.status != 0, "\(run.stdout)\(run.stderr)")
-        #expect(desk.exists("TemporaryDirectory.empty"))
+        #expect(ran?.pid == 900_000)
+        #expect(rounds == Array(StallStub.timeouts.prefix(3)))
+        // Left alone, it exits by itself at the bound.
+        try #require(late.processIdentifier != 0)
+        late.waitUntilExit()
+        #expect(late.terminationReason == .uncaughtSignal)
+        let none = StallStub.firstThatRan(in: desk.root) { _, _ in
+            try? FileManager.default.removeItem(at: desk.root)
+        }
+        #expect(none == nil)
     }
 }

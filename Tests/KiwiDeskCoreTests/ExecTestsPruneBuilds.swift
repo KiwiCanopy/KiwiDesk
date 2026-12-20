@@ -227,16 +227,14 @@ struct PruneDesk {
 
     /// Polls until `lockf -t 0` on the fixture lock refuses.
     func waitUntilGateHeld() throws {
-        let deadline = Date().addingTimeInterval(10)
-        while Date() < deadline {
+        let held = try pollBlocking {
             let probe = try spawn(
                 "/usr/bin/lockf",
                 ["-k", "-t", "0", lock.path, "/usr/bin/true"]
             )
-            if probe.status == 75 { return }
-            Thread.sleep(forTimeInterval: 0.05)
+            return probe.status == 75
         }
-        Issue.record("the holder never took the fixture gate")
+        #expect(held, "the holder never took the fixture gate")
     }
 
     func script(_ name: String) -> URL {
