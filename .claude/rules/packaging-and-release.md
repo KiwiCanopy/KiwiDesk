@@ -5,6 +5,7 @@ paths:
   - "scripts/changelog-sync"
   - "scripts/protect-main.sh"
   - "scripts/release.sh"
+  - "scripts/ci-passed"
   - "scripts/bump-version.sh"
   - "scripts/install-hooks.sh"
   - "scripts/update-nix-source.py"
@@ -482,22 +483,37 @@ same failure from memory. A release procedure that is only
 correct when the operator remembers to deviate from it is the
 thing being fixed here.
 
+**The gate takes CI's word for the suite, and only
+`scripts/ci-passed` says what that word is (#4101).** On a pass
+`release.sh` runs `swift build` and the lint locally, after the
+stamp, since the stamped tree itself has met no CI. The script
+reads the suite jobs' own results: the run's conclusion and the
+required `Build, Lint & Test` check are both green when the filter
+skipped every macOS job. A skipped commit passes the question to
+its parent, so `ci.yml`'s filter stays the one path matcher; a
+change that lets a push to `main` skip the suite for any reason but
+ignored paths teaches `ci-passed` that reason in the same change. Red,
+cancelled, unfinished or missing refuses the cut. Only GitHub not
+answering falls back to the whole local gate, so never turn a
+refusal into that exit. A job `ci.yml` gates on the filter joins
+the script's `REQUIRED` in the same change (`CiPassedTests` ▸
+`requiredJobsAreCis`; `ReleaseCutTests` runs both phases on a
+scratch repository).
+
 **Phase B skips its gate only on an exact tree match, and fails
-closed.** A release otherwise runs the gate five times — phase A
-locally, CI on the stamp PR, CI again on `main` post-merge, phase
-B locally, `release.yml` on the tag — and phase B's is the one
-that buys nothing, being the tree CI just verified. So phase A
-records `HEAD^{tree}` and phase B compares against it.
+closed.** Phase A records `HEAD^{tree}` once its gate passed and
+phase B compares against it; on a mismatch phase B runs the same
+gate, CI's answer included, on its own HEAD.
 
 Key the skip on the tree hash and nothing weaker. A version
-match, a timestamp, or "phase B trusts CI" would each skip on a
-tree nothing had verified; a squash merge of only the stamp
+match or a timestamp would skip on a tree nothing had verified; a
+squash merge of only the stamp
 reproduces phase A's tree exactly, and any other commit landing
 between changes the hash so the gate runs. Write no record on a
 `--skip-verify` run — it attests to nothing — and treat a
 missing, empty or unreadable record as "run the gate".
-`ReleaseGateSkipTests` holds that shape and states in its own doc
-comment what a text scan cannot see.
+`ReleaseGateSkipTests` holds that shape, `ReleaseCutTests` what
+both phases then do.
 
 **A version is three integers — no prerelease suffix.** `0.9.0-rc1`
 is valid SemVer and cannot be a `CFBundleVersion`, which takes 1-3
@@ -514,7 +530,8 @@ fails on the far side of the one irreversible step.
 what either copies updates it.** They are the copies where running
 a *stale* gate ships an artifact. `scripts/release.sh` mirrors the
 `verify-gate` skill, which AGENTS.md §3 gives the procedure: the
-skill's single run, release build made unconditional, pinned to
+skill's single run, its tests and release build left to CI's jobs
+when `ci-passed` vouches for them, pinned to
 `SKILL.md` by `VerifyGateParityTests`, which derives the command
 list from it. `release.yml` mirrors ci.yml's test split: it re-runs
 the gate against a pushed tag — the copy that
@@ -977,12 +994,14 @@ is review's.
 (#2106)**:
 `scripts/ci-stamp-only` answers yes only for a `chore/stamp-*`
 branch whose sole change is one `semantic` literal in
-`KiwiDeskVersion.swift`. What gates that tree is downstream —
-`main`'s push CI, `release.sh`'s second run and `release.yml`'s
-test jobs on the tag — so a change that moves one of those owes the
-skip a fresh look. Before the tag, main's push CI is the only run
-that tests the stamped tree, since phase B skips its gate on a tree
-match; that is why the tag tests itself rather than trusting it.
+`KiwiDeskVersion.swift`. Three things gate that tree
+instead, and a change that moves one owes the skip a fresh look:
+`release.sh`'s first run (the commit under the stamp passed CI or
+the suite ran locally, then the local build and lint), its second
+run's gate on any tree the first did not record — main moved under
+the stamp, `--skip-verify`, a hand-made branch — and `release.yml`'s
+test jobs on the tag. On a tree match those jobs are the first full
+suite run the cut waits for, which is why the tag tests itself.
 The `changes` job runs the script from the BASE commit and only
 for this repository's own branches, so neither a PR nor a fork
 judges itself, and a new skip clause joins that script

@@ -285,8 +285,9 @@ struct ProfileSummary: Identifiable {
     var isStarterRow = false
     var id: String { name }
 
-    /// Whether it is this Mac's default for some count.
-    var isDefault: Bool { !defaultCounts.isEmpty }
+    /// Whether it is this Mac's default for some count; a reader of
+    /// one count asks `defaultCounts` (#4091).
+    var isDefaultForAnyCount: Bool { !defaultCounts.isEmpty }
 
     /// Whether it knows `count` screens: its counts are
     /// `Profile.screenCounts`, which names 0 for a profile that knows

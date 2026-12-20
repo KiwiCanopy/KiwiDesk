@@ -64,9 +64,9 @@ struct VerifyGateParityTests {
     ///
     /// Both its lists are scraped by default: the fast inner
     /// loop and the conditional release build. `release.sh` runs
-    /// the release build unconditionally — its own comment
-    /// argues why — so the skill's list is a subset obligation,
-    /// not an equality. `section` narrows the scrape to one
+    /// all of it when CI cannot be asked (`ReleaseCutTests`), so
+    /// the skill's list is a subset obligation, not an equality.
+    /// `section` narrows the scrape to one
     /// `## ` heading's list, which is how the tag's pin
     /// (`ReleaseTestPartitionParityTests`) exempts the release
     /// build structurally instead of by command text.

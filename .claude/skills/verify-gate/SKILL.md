@@ -74,7 +74,8 @@ suite a change runs locally:
   An armed auto-merge lands the PR on that green rerun, with the
   flake issue still open; that is intended.
 - **Run step 2 whole, locally,** when no PR gates the push
-  (`scripts/release.sh`, a direct push), when CI is unavailable,
+  (a direct push; `scripts/release.sh` runs it itself when
+  `scripts/ci-passed` cannot ask CI), when CI is unavailable,
   or when a late red would be expensive — for example right
   before handing the owner a device build. Say in the report
   which of these applied.

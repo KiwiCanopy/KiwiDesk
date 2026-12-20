@@ -21,6 +21,7 @@ extension FrameApplier {
         landed: @escaping @MainActor (Bool) -> Void
     ) {
         pendingResends[id] = nil
+        writtenOrigins[id] = nil
         let band = edgeBand(frame, setSize: true)
         nonisolated(unsafe) let target = element
         let writer = writer

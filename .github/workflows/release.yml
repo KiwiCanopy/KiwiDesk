@@ -48,9 +48,10 @@ env:
   XCODE: /Applications/Xcode_27.2.app
 
 jobs:
-  # The gate scripts/release.sh runs before it will tag, re-run
-  # against the tag itself. That script is the intended way to
-  # cut a release — but a tag can also be pushed by hand,
+  # The whole gate, run against the tag itself. On a release cut
+  # by scripts/release.sh these are the first full suite run the
+  # cut waits for on the stamped tree, since that script takes
+  # CI's word for the commit under the stamp (#4101). And a tag can also be pushed by hand,
   # skipping the gate entirely, and branch protection cannot see
   # tags. A bad merge to main is cheap to fix; a bad tag fans out
   # to Homebrew and the direct download and cannot be unshipped

@@ -246,7 +246,7 @@ struct BatchSizingEngineTests {
         let engine = AnimationEngine()
         var applies: [(frame: CGRect, setSize: Bool)] = []
         engine.apply = { _, frame, setSize in
-            applies.append((frame, setSize))
+            applies.append((frame, setSize.setsSize))
         }
         engine.animate(
             window: WindowID(1),
@@ -277,7 +277,7 @@ struct BatchSizingEngineTests {
         let engine = AnimationEngine()
         var applies: [(frame: CGRect, setSize: Bool)] = []
         engine.apply = { _, frame, setSize in
-            applies.append((frame, setSize))
+            applies.append((frame, setSize.setsSize))
         }
         engine.animate(
             window: WindowID(1),

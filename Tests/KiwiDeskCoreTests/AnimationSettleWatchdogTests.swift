@@ -87,7 +87,7 @@ struct AnimationSettleWatchdogTests {
         engine.onAllAnimationsEnded = { ended = true }
         engine.onWindowSettled = { settledOn[$0] = $1 }
         engine.onAnimationEnd = { animationEnded.append($0) }
-        engine.apply = { applied.append(($0, $1, $2)) }
+        engine.apply = { applied.append(($0, $1, $2.setsSize)) }
         engine.animations[display] = [window: wedge(response: 0.35)]
 
         let seconds = drain(engine)

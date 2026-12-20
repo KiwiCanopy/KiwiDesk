@@ -9,14 +9,20 @@ public enum WindowControl {
     /// Applies frame via size → position → size: apps clamp
     /// whichever attribute is set first against the other's old
     /// value, so setting size on both sides of the move
-    /// converges regardless of direction.
+    /// converges regardless of direction. The writes default to
+    /// this type's own; the frame queues pass counted ones (#4060),
+    /// so the order has this one home.
     public static func setFrame(
         _ frame: CGRect,
-        of element: AXUIElement
+        of element: AXUIElement,
+        size: (CGSize, AXUIElement) -> Void = { setSize($0, of: $1) },
+        position: (CGPoint, AXUIElement) -> Void = {
+            setPosition($0, of: $1)
+        }
     ) {
-        setSize(frame.size, of: element)
-        setPosition(frame.origin, of: element)
-        setSize(frame.size, of: element)
+        size(frame.size, element)
+        position(frame.origin, element)
+        size(frame.size, element)
     }
 
     public static func setPosition(

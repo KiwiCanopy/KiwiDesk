@@ -150,6 +150,7 @@ final class FrameApplier {
     /// Ends window animation and restores EnhancedUserInterface if last.
     func endAnimating(_ id: WindowID) {
         sizeLedRuns[id] = nil
+        writtenOrigins[id] = nil
         guard let pid = animatingPid.removeValue(forKey: id)
         else { return }
         pidCounts[pid, default: 1] -= 1
@@ -166,8 +167,19 @@ final class FrameApplier {
         return sizeLead(id, run: run)
     }
 
-    /// Dispatches frame to target app queue (position-only unless `setSize`).
-    func apply(_ id: WindowID, _ frame: CGRect, setSize: Bool) {
+    /// The origin each animating window's last queued write left
+    /// it at (#4060): a `.flight` frame at that origin writes its
+    /// size alone. Only a write that ends at its origin records
+    /// one, and only while the window animates; a held, dropped,
+    /// size-led or instant write, and an animation's end, clear it.
+    var writtenOrigins: [WindowID: CGPoint] = [:]
+
+    /// Dispatches frame to target app queue as `write` asks; a
+    /// `.flight` frame at the origin this applier last queued for
+    /// the window writes its size alone.
+    func apply(_ id: WindowID, _ frame: CGRect, write: FrameWrite) {
+        let setSize = write.setsSize
+        let lastOrigin = writtenOrigins.removeValue(forKey: id)
         // Ahead of the element guard and the coalescing return: the
         // echo must never precede the stamp (#1254).
         recent.record(id, now: clock())
@@ -184,6 +196,13 @@ final class FrameApplier {
             let pid = animatingPid[id] ?? Self.pid(of: element)
         else { return }
         nonisolated(unsafe) let target = element
+        let sizeOnly =
+            write == .flight && band == nil
+            && lastOrigin == frame.origin
+        // A size-led write may stop short of its origin.
+        if lead == nil, animatingPid[id] != nil {
+            writtenOrigins[id] = frame.origin
+        }
         let alreadyScheduled = pending.put(
             id,
             PendingFrames.Entry(
@@ -191,7 +210,8 @@ final class FrameApplier {
                 frame: frame,
                 setSize: setSize,
                 band: band,
-                lead: lead
+                lead: lead,
+                sizeOnly: sizeOnly
             )
         )
         guard !alreadyScheduled else {
@@ -208,6 +228,8 @@ final class FrameApplier {
             guard let entry = store.take(id) else { return }
             if let lead = entry.lead {
                 lead.write(entry, writer)
+            } else if entry.sizeOnly {
+                writer.setSize(entry.frame.size, entry.element)
             } else if entry.setSize {
                 EdgeBandWrite.write(
                     entry.frame,
@@ -225,6 +247,12 @@ final class FrameApplier {
             // the set's RETURN for a queue that runs late (#1254).
             recent.record(id, now: clock())
         }
+    }
+
+    /// Dispatches a position-only frame, or a whole one where
+    /// `setSize`.
+    func apply(_ id: WindowID, _ frame: CGRect, setSize: Bool) {
+        apply(id, frame, write: setSize ? .whole : .move)
     }
 
     /// How long a cross-screen set waits before its second write.
