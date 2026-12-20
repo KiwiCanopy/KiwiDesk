@@ -740,10 +740,8 @@ on the window says so. The same holds for
 A sticky window moves only where [Sticky Windows](#sticky-windows)
 allows. The same holds for `move_to_space_and_follow`.
 
-:::unreleased
 Where it stays, the call fails with `a sticky window keeps its
 Space`.
-:::
 
 If the target space is shown on **another screen**, a floating
 window is re-anchored onto that screen: it keeps its
@@ -1518,12 +1516,10 @@ windows leave every stored step. When the app comes back, each
 window takes its old place in every step, counted among that
 step's windows, or the end where the step has fewer.
 
-:::unreleased
 Switching tabs, opening a new tab, or closing the active one in
 an app with native tabs (Finder, Terminal) keeps the history too:
 every stored step follows the tab that now stands in the window's
 place.
-:::
 
 A failed or empty undo from a key plays the refusal
 sound when [`set_refusal_sound`](#set_refusal_sound) is on; a
@@ -6937,10 +6933,8 @@ apps leave KiwiDesk state, and apps removed from the list are
 discovered again. Ghostty's quick terminal is a built-in exception:
 only its panel, not normal Ghostty windows, is ignored.
 
-:::unreleased
 A newly ignored app's window that KiwiDesk had parked off-screen for
 a hidden Space comes back on screen.
-:::
 
 A raised Ghostty window with title-bar buttons, such as its
 configuration-error window, is one of Ghostty's own windows and is
@@ -6962,11 +6956,9 @@ of its app's normal windows only when it lists title-bar buttons
 and macOS does not report it as a system dialog, so Spotlight's
 panel on macOS 27 stays ignored.
 
-:::unreleased
 A raised system dialog without title-bar buttons is ignored even
 when its app has a Dock icon, so a menu-bar app's bar stays out of
 KiwiDesk while its Settings window is open.
-:::
 
 Invisible helper windows are ignored automatically: a raised-layer
 window that is fully transparent or sits entirely off-screen (the
@@ -8567,10 +8559,8 @@ a run, and the key starts the shortcut again.
   KiwiDesk's binding wins and the shortcut does not run (measured
   on macOS 27.2.1, #3526).
 
-:::unreleased
 A shortcut that could not be started is refused, with the reason
 in the message.
-:::
 
 **Example:**
 
@@ -8651,7 +8641,6 @@ under **Pocket**.
   row's app, or of the strip's app on its tile, in that app's App
   Rule Space, else in the Space you are on.
 
-:::unreleased
 - **⌘Q** quits the selected row's app, **⌘H** hides it, or shows a
   hidden app without going to it, and **⌘W** closes the selected
   window ([#3951](https://github.com/KiwiCanopy/KiwiDesk/issues/3951)).
@@ -8666,7 +8655,6 @@ under **Pocket**.
   also closes a window on a Desktop no screen shows, without going
   there; one KiwiDesk has not seen on screen since it started is
   closed from its Desktop.
-:::
 
 A window in native full screen is listed, and **Return** shows it
 on its own full-screen Space
@@ -8741,10 +8729,8 @@ A modifier still held from the shortcut that opened KiwiHub, or
 from a step of `kiwihub.show_last_app`, counts for nothing until
 you let it go: **Return** under the **⌥** of **⌥⇥** jumps.
 
-:::unreleased
 Letting go of the shortcut that ran `kiwihub.show_last_app`
 [switches](#kiwihubshow_last_app).
-:::
 
 The `"view"` side is the **view picker**, up to three lines in one
 panel, the current item on each marked ✓.
@@ -8818,11 +8804,9 @@ panel has the keyboard.
   the Space KiwiHub's screen shows and **⌥Return** swaps it with
   yours there.
 
-:::unreleased
 - Inside a Space, **⌘Q**, **⌘H** and **⌘W** quit, hide or close
   as on the window switcher. They do nothing while a Space is
   selected, or while windows ride along.
-:::
 - **⌘Return** picks the window up, or puts it back; picked
   windows ride along while you choose another Space, and
   **Return** drops them there, **⌃Return** drops them and follows
@@ -8883,11 +8867,9 @@ On every side:
 - **Escape** clears the typing, then closes KiwiHub; **⌘W**, a
   click elsewhere or another app taking the keyboard close it too.
 
-:::unreleased
 On the window switcher and the Desktop overview **⌘W** closes a
 window instead, and KiwiHub stays open when a quit, hide or close
 hands the keyboard to another app.
-:::
 
 The switch at the end of the field shows each side's own key,
 read from your shortcuts.
@@ -8925,7 +8907,6 @@ It is bound to `⌥⇥` by default, listed under Shortcuts ▸ Built-in ▸
 Show & hide ▸ KiwiHub as **Show recent apps**.
 Over the CLI it is `kiwidesk kiwihub.show_last_app`.
 
-:::unreleased
 Letting go of the shortcut's modifiers switches to the selected
 window, as macOS's **⌘⇥** does; with several, once the last one is
 let go. With nothing selected it closes KiwiHub. A quick press
@@ -8938,7 +8919,6 @@ KiwiHub stays open, and **Return** switches:
 - where the call holds no modifier (a bare key, a modifier tap, a key
   sequence, the CLI);
 - where KiwiHub was already open.
-:::
 
 ```lua
 KiwiDesk.bind("ctrl+alt+y", function()
@@ -8968,11 +8948,9 @@ Refused, naming the reason: a combo it cannot read; one without
 **cmd** with a digit or with **S**, **,**, **W**, **A**, **C**,
 **V**, **X** or **Z**; and a combo already set for another key.
 
-:::unreleased
 **cmd+Q** and **cmd+H** are refused too, since KiwiHub quits and
 hides with them; a config that sets one gets a Config Issues entry
 naming the key.
-:::
 
 The combos for `"up"`, `"down"`, `"page_up"` and `"page_down"`
 also scroll an open [key sequence](#define_sequence)'s panel, as
@@ -9860,13 +9838,11 @@ focuses, a gesture or a click on the Space Bar, fires no
 `space_change`: the focused Space and every Space on screen stay as
 they were.
 
-:::unreleased
 `layout_change` fires once for each Space whose layout changed,
 whichever way it changed: a layout verb, a profile load, a
 `reload_config` or a Save in Settings. The Space need not be the
 focused one. Setting the layout a Space already has fires none, and
 so does a reload that leaves the layouts as they were.
-:::
 
 `lineup_change` fires when the
 [lineup shown now](#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)
@@ -10054,11 +10030,9 @@ silently.
 A command that is not a non-empty string is refused: `nil` plus
 the message.
 
-:::unreleased
 A command that could not be started is refused the same way, with
 the reason in the message. One skipped as a duplicate (see `dedup`)
 returns `false` and no message, since nothing went wrong.
-:::
 
 **Output cap:** stdout and stderr are each capped at ~1 MB.
 Output beyond the cap is still read (so the child never blocks
@@ -11693,10 +11667,8 @@ sync folder's status. Each issue carries its `source` file, a
 - `lua_overridden`, with the `setting` `init.lua` set that the
   `source` file replaced at the config load.
 
-:::unreleased
 - `kiwihub_key_taken`, with the `chord` and the `key`
   it was set for, because KiwiHub uses that chord itself.
-:::
 
 A shortcut whose `symbol` is no SF Symbol is
 `unknown_shortcut_symbol`, with its `layer`, `chord` and `symbol`.
