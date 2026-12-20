@@ -8,6 +8,7 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Echo.swift"
   - "Sources/KiwiDeskCore/Models/EffectiveSizeBound*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SizeBoundProbe.swift"
+  - "Sources/KiwiDeskCore/App/SizeBoundProbeFlight.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ResizeEvent.swift"
   - "Sources/KiwiDeskCore/Layouts/LayoutContext*.swift"
   - "Sources/KiwiDeskCore/Tiling/FrameApplier+Ledgers.swift"
@@ -150,7 +151,14 @@ family's shared rules and its index.
   wiped the ladder every probe cycle, so "twice in a row" never
   accumulated and the dance re-issued forever
   (`SizeBoundInvalidationTests`,
-  `SizeBoundTransientComplianceTests`). Three obligations
+  `SizeBoundTransientComplianceTests`). **The settle probe is
+  single-flight per window** (#4139): every read answers the
+  newest ask, so two reads of one stale frame — a lagging app
+  behind a hold-glide's asks — count twice and confirm a bound
+  it never had. A path that wants a settled read goes through
+  `scheduleSizeBoundProbe`, which supersedes the pending one,
+  never a direct deferral of `runSizeBoundProbe`
+  (`SizeBoundProbeFlightTests`). Three obligations
   follow. A frame-producing context
   build **threads `sizeBounds`** the way it threads
   `screenNeighbors`, and `travelers` beside them (#3794) —

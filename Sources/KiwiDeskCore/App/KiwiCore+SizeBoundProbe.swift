@@ -61,15 +61,22 @@ extension KiwiCore {
     /// showing compliance — so the overwhelmingly common settle
     /// (a complying window whose echo landed) schedules
     /// nothing.
+    /// Single-flight per window (#4139): every call, a declined
+    /// one included, supersedes a pending read, since each read
+    /// answers the newest ask — two reads of one stale frame
+    /// would count as two observations.
     func scheduleSizeBoundProbe(_ id: WindowID) {
+        let generation = sizeBoundProbes.supersede(id)
         guard
             let current = state.windows[id]?.frame.size,
             tiler.wantsAnswerProbe(id, currentSize: current)
         else { return }
-        DispatchQueue.main.asyncAfter(
-            deadline: .now() + Self.sizeBoundProbeGraceSeconds
-        ) { [weak self] in
-            self?.runSizeBoundProbe(id)
+        sizeBoundProbes.schedule(Self.sizeBoundProbeGraceSeconds) {
+            [weak self] in
+            guard let self,
+                sizeBoundProbes.isCurrent(id, generation)
+            else { return }
+            runSizeBoundProbe(id)
         }
     }
 
