@@ -28,6 +28,8 @@ struct ReleaseCutDesk {
         var jobs: [String: String?]
         /// The filter job's marks that ran; the others show skipped.
         var marks: [String] = []
+        /// The job that lists them.
+        var markedJob = ReleaseCutDesk.filterJob
     }
 
     /// A pull request as GitHub lists it for the commit it landed.
@@ -103,6 +105,7 @@ struct ReleaseCutDesk {
         """
         dir='\(answers.path)'
         [ -f "$dir/down" ] && { echo 'HTTP 502' >&2; exit 1; }
+        [ -f "$dir/torn" ] && trap 'exit 1' EXIT
         case "$1 $2" in
             "auth status") exit 0 ;;
             "issue list") echo 0; exit 0 ;;
@@ -220,7 +223,7 @@ struct ReleaseCutDesk {
                     "status": conclusion == nil
                         ? "in_progress" : "completed",
                     "conclusion": conclusion ?? NSNull(),
-                    "steps": name == Self.filterJob
+                    "steps": name == run.markedJob
                         ? Self.steps(marks: run.marks) : [],
                 ] as [String: Any]
             }
@@ -264,6 +267,11 @@ struct ReleaseCutDesk {
     /// Every later `gh` call fails, as with no network.
     func takeGitHubDown() throws {
         try Data().write(to: answers.appendingPathComponent("down"))
+    }
+
+    /// Fails every request after a readable first part of the answer.
+    func tearAnswers() throws {
+        try Data().write(to: answers.appendingPathComponent("torn"))
     }
 
     /// A run's jobs, with the suite's all ending in `conclusion`.

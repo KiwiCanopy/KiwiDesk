@@ -13,6 +13,20 @@ extension CiInstructionLaneTests {
         filter: String = "",
         changed: [String]
     ) throws -> (run: String, light: String) {
+        let written = try outputs(
+            event: event,
+            filter: filter,
+            changed: changed
+        )
+        return (written["run"] ?? "", written["light"] ?? "")
+    }
+
+    /// Everything the loop writes to GITHUB_OUTPUT, by name.
+    private func outputs(
+        event: String,
+        filter: String = "",
+        changed: [String]
+    ) throws -> [String: String] {
         let yaml = try String(
             contentsOf: repoRoot.appendingPathComponent(
                 ".github/workflows/ci.yml"
@@ -52,12 +66,33 @@ extension CiInstructionLaneTests {
         )
         try #require(run.status == 0, "\(run.stderr)")
         let text = try String(contentsOf: out, encoding: .utf8)
-        func value(_ key: String) -> String {
-            text.split(separator: "\n")
-                .first { $0.hasPrefix("\(key)=") }
-                .map { String($0.dropFirst(key.count + 1)) } ?? ""
+        var written: [String: String] = [:]
+        for line in text.split(separator: "\n") {
+            let parts = line.split(separator: "=", maxSplits: 1)
+            written[String(parts[0])] =
+                parts.count > 1
+                ? String(parts[1]) : ""
         }
-        return (value("run"), value("light"))
+        return written
+    }
+
+    /// `scripts/ci-passed` steps to the parent on this mark alone,
+    /// so no other skip and no full run may carry it (#4012).
+    @Test("only ignored paths alone are marked as ignored")
+    func ignoredIsMarked() throws {
+        let exact = try CiPathFilterTests().entries()
+            .first { !$0.hasSuffix("/**") }
+        let ignored = try #require(exact)
+        let rule = ".claude/rules/gui.md"
+        func mark(_ event: String, _ changed: String...) throws -> String? {
+            try outputs(event: event, changed: changed)["ignored"]
+        }
+        #expect(try mark("push", ignored) == "true")
+        #expect(try mark("pull_request", ignored) == "true")
+        #expect(try mark("push", ignored, rule) == nil)
+        #expect(try mark("pull_request", ignored, rule) == nil)
+        #expect(try mark("pull_request", rule) == nil)
+        #expect(try mark("push", "Sources/KiwiDesk/x.swift") == nil)
     }
 
     @Test("only a pull request or a filtered dispatch takes the lane")

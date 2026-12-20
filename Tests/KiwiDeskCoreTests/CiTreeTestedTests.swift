@@ -82,7 +82,10 @@ struct CiTreeTestedTests {
         arguments: [
             "Build, Lint & Test GUI", "Test Core", "Release Build", "all",
         ],
-        ["skipped", "failure", "cancelled", "missing"]
+        [
+            "skipped", "failure", "cancelled", "timed_out", "unfinished",
+            "missing",
+        ]
     )
     func partialRunIsNo(_ job: String, _ result: String) throws {
         var landed = try Landed()
@@ -91,7 +94,8 @@ struct CiTreeTestedTests {
             if result == "missing" {
                 landed.run.jobs.removeValue(forKey: name)
             } else {
-                landed.run.jobs[name] = .some(result)
+                landed.run.jobs[name] =
+                    .some(result == "unfinished" ? nil : result)
             }
         }
         try landed.desk.answer(
@@ -199,21 +203,48 @@ struct CiTreeTestedTests {
         let parent = try landed.desk.git(["rev-parse", "HEAD^"])
         let green = Desk.Run(jobs: Desk.jobs(suite: "success"))
         try landed.desk.answer(parent, [green])
-        let skipped = Desk.Run(
-            jobs: Desk.jobs(suite: "skipped"),
-            marks: [Desk.passedBefore]
-        )
-        try landed.desk.answer(landed.sha, [skipped])
         try landed.desk.answer(
             landed.sha,
             pulls: [.init(head: landed.head)]
         )
         landed.run.jobs = Desk.jobs(suite: suite)
         try landed.desk.answer(landed.head, [landed.run])
-        let run = try landed.desk.ciPassed()
-        #expect(run.status == status, "\(run.stdout)\(run.stderr)")
-        if status != 0 {
-            #expect(run.stderr.contains("gh workflow run ci.yml"))
+        for marks in [[], [Desk.ignored]] {
+            let skipped = Desk.Run(
+                jobs: Desk.jobs(suite: "skipped"),
+                marks: [Desk.passedBefore] + marks
+            )
+            try landed.desk.answer(landed.sha, [skipped])
+            let run = try landed.desk.ciPassed()
+            #expect(run.status == status, "\(run.stdout)\(run.stderr)")
+            if status != 0 {
+                #expect(run.stderr.contains("gh workflow run ci.yml"))
+            }
         }
+    }
+
+    /// The release stands on an ignored-paths commit above the one
+    /// the pull request answers for, so its tree is that one's.
+    @Test("a skip on ignored paths reaches a trusted commit below it")
+    func ignoredAboveTrustedPasses() throws {
+        let landed = try Landed()
+        defer { landed.desk.remove() }
+        let top = try landed.desk.land("image")
+        for (sha, mark) in [
+            (top, Desk.ignored), (landed.sha, Desk.passedBefore),
+        ] {
+            let skipped = Desk.Run(
+                jobs: Desk.jobs(suite: "skipped"),
+                marks: [mark]
+            )
+            try landed.desk.answer(sha, [skipped])
+        }
+        try landed.desk.answer(
+            landed.sha,
+            pulls: [.init(head: landed.head)]
+        )
+        try landed.desk.answer(landed.head, [landed.run])
+        let run = try landed.desk.ciPassed()
+        #expect(run.status == 0, "\(run.stderr)")
     }
 }

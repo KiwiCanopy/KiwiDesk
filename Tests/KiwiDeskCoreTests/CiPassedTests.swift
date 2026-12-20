@@ -55,6 +55,7 @@ struct CiPassedTests {
             "failure", "cancelled", "timed_out", "unfinished", "one-skipped",
             "one-missing", "filter-failed", "dispatch-skipped", "no-run",
             "pull-request-only", "other-branch-only", "unnamed-skip",
+            "marked-elsewhere",
         ]
     )
     func shortOfAPassRefuses(_ shape: String) throws {
@@ -71,7 +72,9 @@ struct CiPassedTests {
             run.status = "in_progress"
             run.jobs["Test Core"] = .some(nil)
             remedy = "gh run watch "
-        case "one-skipped": run.jobs["Test Core"] = "skipped"
+        case "one-skipped":
+            run.jobs["Test Core"] = "skipped"
+            run.marks = [Desk.ignored]
         case "one-missing": run.jobs["Test Core"] = nil
         case "filter-failed":
             run.jobs = Desk.jobs(suite: "skipped", filter: "failure")
@@ -81,6 +84,10 @@ struct CiPassedTests {
             run.event = "workflow_dispatch"
             run.marks = [Desk.ignored]
         case "unnamed-skip": run.jobs = Desk.jobs(suite: "skipped")
+        case "marked-elsewhere":
+            run.jobs = Desk.jobs(suite: "skipped")
+            run.marks = [Desk.ignored]
+            run.markedJob = "Test Core"
         case "no-run": break
         case "pull-request-only": run.event = "pull_request"
         case "other-branch-only": run.branch = "fix/x"
@@ -134,16 +141,29 @@ struct CiPassedTests {
         #expect(try desk.ciPassed().status == 3)
     }
 
+    /// A list cut off by a failed page is not the list.
+    @Test("an answer gh broke off is no verdict")
+    func tornAnswerIsNoVerdict() throws {
+        let desk = try Desk()
+        defer { desk.remove() }
+        let sha = try desk.git(["rev-parse", "HEAD"])
+        try desk.answer(sha, [.init(jobs: Desk.jobs(suite: "success"))])
+        try desk.tearAnswers()
+        #expect(try desk.ciPassed().status == 3)
+    }
+
     /// No `gh` at all, and an answer that is not the API's.
     @Test("a missing gh and an unreadable answer are no verdict")
     func unusableGhIsNoVerdict() throws {
         let desk = try Desk()
         defer { desk.remove() }
         let sha = try desk.git(["rev-parse", "HEAD"])
-        try Data("<html>".utf8).write(
-            to: desk.answers.appendingPathComponent("runs-\(sha)")
-        )
-        #expect(try desk.ciPassed().status == 3)
+        for answer in ["<html>", #"[{"message": "x"}]"#] {
+            try Data(answer.utf8).write(
+                to: desk.answers.appendingPathComponent("runs-\(sha)")
+            )
+            #expect(try desk.ciPassed().status == 3, "\(answer)")
+        }
         var env = desk.environment
         env["PATH"] = "/usr/bin:/bin"
         let bare = try spawn(

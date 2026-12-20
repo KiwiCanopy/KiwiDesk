@@ -114,10 +114,14 @@ struct CiTreeTestedWorkflowTests {
             )
         )
         #expect(step.contains("GH_TOKEN: ${{ github.token }}"))
+        // What the gates above read their answers off.
+        #expect(try lines(Self.ask).contains("id: tested"))
+        #expect(try lines(Self.compare).contains("id: tree"))
     }
 
     /// The judge is the commit before the push: the pushed one's own
-    /// copy says yes to everything here.
+    /// copy says yes to everything here, and so does its `json.py`,
+    /// which Python would import from the checkout without `-I`.
     @Test("the answer comes from the commit before the push")
     func judgedByTheCommitBefore() throws {
         let desk = try Desk()
@@ -125,6 +129,8 @@ struct CiTreeTestedWorkflowTests {
         let before = try desk.git(["rev-parse", "HEAD"])
         let script = desk.repo.appendingPathComponent("scripts/ci-passed")
         try Data("pass\n".utf8).write(to: script)
+        try Data("raise SystemExit(0)\n".utf8)
+            .write(to: desk.repo.appendingPathComponent("json.py"))
         let sha = try desk.land("change")
         let head = try desk.git(
             ["commit-tree", "HEAD^{tree}", "-p", "HEAD^", "-m", "head"]
