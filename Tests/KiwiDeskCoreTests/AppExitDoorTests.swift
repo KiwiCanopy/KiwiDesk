@@ -1,5 +1,5 @@
+import AppKit
 import ApplicationServices
-import Foundation
 import Testing
 
 @testable import KiwiDeskCore
@@ -22,8 +22,8 @@ struct AppExitDoorTests {
         func invalidate() {}
     }
 
-    static let quitter: pid_t = 900_101
-    static let other: pid_t = 900_102
+    nonisolated static let quitter: pid_t = 900_101
+    nonisolated static let other: pid_t = 900_102
     private let one = SpaceID(1)
 
     private func makeCore() -> KiwiCore {
@@ -158,6 +158,51 @@ struct AppExitDoorTests {
         #expect(core.state.rememberedSpaces[WindowID(1)] == nil)
     }
 
+    /// The queued-notification route reads the same exit.
+    @Test("a notification that finds the app gone closes its windows")
+    func notificationMeetsTheExit() {
+        defer { resetAuthorityOverrides() }
+        let core = makeCore()
+        open(1, pid: Self.quitter, in: core)
+        hostOnHiddenDesktop(core)
+        let loop = core.eventLoop
+        loop.observers[Self.quitter] = ExitObserver()
+        loop.activationPolicy = { _ in nil }
+        loop.processIdentity.runs = { _ in false }
+        loop.handle(
+            kAXWindowCreatedNotification,
+            AXUIElementCreateApplication(Self.quitter),
+            pid: Self.quitter,
+            app: AppRef(bundleID: "com.test.quit", name: "Quit")
+        )
+        #expect(loop.observers[Self.quitter] == nil)
+        #expect(core.crash.rollback.departures.map(\.closed) == [true])
+        #expect(core.state.awayWindows.isEmpty)
+    }
+
+    /// An exiting app can still be listed, its policy `.prohibited`.
+    @Test("a sync that finds the app gone closes its windows")
+    func syncMeetsTheExit() {
+        defer { resetAuthorityOverrides() }
+        let core = makeCore()
+        open(1, pid: Self.quitter, in: core)
+        hostOnHiddenDesktop(core)
+        let loop = core.eventLoop
+        loop.observers[Self.quitter] = ExitObserver()
+        loop.processIdentity.runs = { _ in false }
+        loop.syncObservation(
+            for: RunningApp(
+                pid: Self.quitter,
+                activationPolicy: .prohibited,
+                ref: AppRef(bundleID: "com.test.quit", name: "Quit")
+            ),
+            scanWindowsAtAttach: false
+        )
+        #expect(loop.observers[Self.quitter] == nil)
+        #expect(core.crash.rollback.departures.map(\.closed) == [true])
+        #expect(core.state.awayWindows.isEmpty)
+    }
+
     @Test("the marker ends with the closes, and a let-go sets none")
     func markerEnds() {
         let core = makeCore()
@@ -175,14 +220,85 @@ struct AppExitDoorTests {
         #expect(seen == [Self.quitter, nil])
     }
 
-    /// The focus goes past a sibling that is quitting too. Six, since
-    /// the closes come in no fixed order.
+    /// A handler of a close can let another app go inside the span: a
+    /// float rule it writes reconciles every app.
+    @Test("a detach inside the closes leaves the marker standing")
+    func nestedDetachKeepsTheMarker() {
+        defer { resetAuthorityOverrides() }
+        let core = makeCore()
+        open(1, pid: Self.quitter, in: core)
+        open(2, pid: Self.quitter, in: core)
+        open(3, pid: Self.other, in: core)
+        hostOnHiddenDesktop(core)
+        var reasons: [WindowID: JSONValue] = [:]
+        core.bus.addSink { [weak core] event, data in
+            guard event == .windowDestroyed, let core,
+                case .object(let payload) = data,
+                case .number(let id)? = payload["window_id"]
+            else { return }
+            reasons[WindowID(UInt32(id))] = payload["reason"]
+            if id == 1 {
+                core.eventLoop.detach(pid: Self.other, as: .unmanaged)
+            }
+        }
+        core.eventLoop.appTerminated(pid: Self.quitter)
+        #expect(
+            reasons == [
+                WindowID(1): .string("closed"),
+                WindowID(3): .string("vanished"),
+                WindowID(2): .string("closed"),
+            ]
+        )
+    }
+
+    /// Closed rather than away, the window is on no ledger whose end
+    /// would end these.
+    @Test("a quit forgets its window's Desktop focus")
+    func exitRetiresTheDesktopFocus() {
+        defer { resetAuthorityOverrides() }
+        let core = makeCore()
+        open(1, pid: Self.quitter, in: core)
+        hostOnHiddenDesktop(core)
+        core.desktopMemory.honoredFocus = [one: [4: WindowID(1)]]
+        core.desktopMemory.lastHonoredOn = [4: WindowID(1)]
+        core.eventLoop.appTerminated(pid: Self.quitter)
+        #expect(core.desktopMemory.lastHonoredOn.isEmpty)
+        let honored = core.desktopMemory.honoredFocus.values.flatMap(\.values)
+        #expect(honored.isEmpty)
+    }
+
+    /// A maximized window is picked ahead of the Space's own focus, so
+    /// its close reports no focus loss to hand on.
+    @Test("a quitting maximized window leaves the raise to the survivor")
+    func exitSkipsAQuittingMaximized() {
+        let core = makeCore()
+        open(3, pid: Self.other, in: core)
+        open(10, pid: Self.quitter, in: core)
+        open(11, pid: Self.quitter, in: core)
+        core.state.setFloating(WindowID(3), true)
+        core.state.setFloating(WindowID(10), true)
+        core.state.apply(.windowFocused(WindowID(11)))
+        #expect(core.execute("toggle_maximized").isSuccess)
+        core.state.apply(.windowFocused(WindowID(3)))
+        core.state.apply(.windowFocused(WindowID(10)))
+        let space = core.activeSpace
+        #expect(
+            space.flatMap(core.state.maximizedWindow(of:)) == WindowID(11)
+        )
+        var log: [String] = []
+        core.onLog = { log.append($0) }
+        core.eventLoop.appTerminated(pid: Self.quitter)
+        let raised = log.filter { $0.hasPrefix("close-return: raising") }
+        #expect(raised == ["close-return: raising w3"])
+    }
+
+    /// The focus goes past a sibling that is quitting too.
     @Test("a quit raises no window of the app that quit")
     func exitRaisesNoSibling() {
         let core = makeCore()
         open(3, pid: Self.other, in: core)
         for id in UInt32(10)..<16 { open(id, pid: Self.quitter, in: core) }
-        core.state.apply(.windowFocused(WindowID(15)))
+        core.state.apply(.windowFocused(WindowID(10)))
         var log: [String] = []
         core.onLog = { log.append($0) }
         core.eventLoop.appTerminated(pid: Self.quitter)

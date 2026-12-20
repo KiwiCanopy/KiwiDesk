@@ -31,7 +31,7 @@ extension EventLoop {
                 isIgnored: isIgnored
             )
         else {
-            detach(pid: app.pid, as: .unmanaged)
+            letGo(pid: app.pid)
             return
         }
         attach(
@@ -270,6 +270,20 @@ extension EventLoop {
         onEvent(.appTerminated(pid: pid))
     }
 
+    /// Lets go of an app the loop no longer owns: a running one as
+    /// unmanaged, and one a read found gone as the exit it is, since
+    /// a terminate announced without a pid would not find it again
+    /// once its observer is dropped (#4002).
+    func letGo(pid: pid_t) {
+        if processIdentity.runs(pid) {
+            detach(pid: pid, as: .unmanaged)
+        } else if observers[pid] != nil {
+            retireExited(pid: pid)
+        } else {
+            detach(pid: pid, as: .exited)
+        }
+    }
+
     func detach(pid: pid_t, as detachment: Detachment) {
         // Ahead of the release, which drops the elements.
         if detachment == .unmanaged {
@@ -302,9 +316,15 @@ extension EventLoop {
         lockedRemovals.refused.remove(pid)
         switchReads.forget(pid)
         offMain.departures.forget(pid: pid)
+        // Restored, not cleared: a handler of a close below can detach
+        // another app inside this span.
+        let outer = exitInFlight
         if detachment == .exited { exitInFlight = pid }
-        defer { exitInFlight = nil }
-        for id in Array(elements[pid, default: [:]].keys) {
+        defer { exitInFlight = outer }
+        // By id, so which window hands the focus on never varies.
+        let closing = elements[pid, default: [:]].keys
+            .sorted { $0.raw < $1.raw }
+        for id in closing {
             releaseWindowRegistration(id, pid: pid)
             onEvent(.windowDestroyed(id, wasMinimized: false))
         }

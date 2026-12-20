@@ -103,6 +103,11 @@ extension KiwiCore {
             // Closing the window empties its slot (#2446).
             state.emptyPocket(id)
             forgetBspSplits(of: id)  // its BSP splits (#3672)
+            // Quit while its Desktop is away, it joins no ledger a
+            // prune would end these debts from (#4002).
+            if quitsNow(effects.removedWindow?.pid) {
+                retireAwayDebts(of: id)
+            }
         }
         if reason == .vanished,
             case .hosted(let space, _) = presence

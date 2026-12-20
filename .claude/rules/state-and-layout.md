@@ -1221,7 +1221,9 @@ Contents — one line per `##` section; a new section adds its line:
   pre-fold in `KiwiCore+Events.swift`) — retire what still names
   it through the one `retireAwayDebts(of:)`: the #1207 memory
   and every arrival debt (`AwayLedgerTests` ▸ `pruneRetiresDebts`,
-  `exitRetiresDebts`); a new gone-for-good ender takes the same
+  `exitRetiresDebts`). The gone handler makes the same call for a
+  window its app's quit closes (#4002, `AppExitDoorTests` ▸
+  `exitRetiresTheDesktopFocus`); a new gone-for-good ender takes the same
   call. The departure's space and rank stay in #1207's two
   records, and the three are read together. An
   entry ENDS on the return (the create fold), on a census that
@@ -1243,10 +1245,14 @@ Contents — one line per `##` section; a new section adds its line:
   new exit route takes that door, and an arm of `.appTerminated` that
   reads `state.windows` runs over nothing. A close that must tell a
   quit asks `KiwiCore.quitsNow(_:)`: the gone handler does, so a
-  quit is `closed` whatever the compositor says, and so does the
-  close-return, which raises no window quitting too. A test quits an
-  app through `KiwiCore.quitApp(_:)`, never by folding the event over
-  live windows (`AppExitDoorTests`).
+  window still registered at the quit is `closed` whatever the
+  compositor says, and so does the close-return, which leaves a
+  quitting successor to its own close. A read that finds an
+  observed app whose process no longer runs lets it go through
+  `EventLoop.letGo(pid:)`, which tells an exit from a running app. A
+  test holding a `KiwiCore` quits an app through
+  `KiwiCore.quitApp(_:)`, never by folding the event over live
+  windows (`AppExitDoorTests`).
   **An app's exit ends every departed window of that app, a
   HIDDEN one included (#3988).** Read which through the one
   `StateCoordinator.goneAtExit(of:)`, ahead of the fold, and end

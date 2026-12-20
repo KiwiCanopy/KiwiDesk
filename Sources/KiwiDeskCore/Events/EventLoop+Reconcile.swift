@@ -55,14 +55,7 @@ extension EventLoop {
             )
         else {
             // A read that met the exit files no policy either.
-            let runs = processIdentity.runs(pid)
-            // The observer goes here, so a terminate announced
-            // without a pid would not find this app again (#4002).
-            if !runs, observers[pid] != nil {
-                retireExited(pid: pid)
-            } else {
-                detach(pid: pid, as: runs ? .unmanaged : .exited)
-            }
+            letGo(pid: pid)
             return true
         }
         // A fresh-launch app can refuse the app-level
