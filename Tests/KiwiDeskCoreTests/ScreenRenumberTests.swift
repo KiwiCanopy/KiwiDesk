@@ -71,7 +71,7 @@ struct SessionScreenOrderTests {
     func reach() throws {
         let core = makeCore()
         try loadWork(core)
-        core.setSessionScreenOrder(reversed)
+        core.renumber(reversed)
         #expect(core.liveScreenOrder == reversed)
         let work = try core.profiles.read(name: "Work")
         #expect(core.screenOrder(for: work) == reversed)
@@ -106,7 +106,7 @@ struct SessionScreenOrderTests {
         let splits = { core.state.workspaces.areaSplits }
         #expect(splits()[left.fingerprint] != nil)
         #expect(splits()[right.fingerprint] == nil)
-        core.setSessionScreenOrder(reversed)
+        core.renumber(reversed)
         #expect(splits()[left.fingerprint] == nil)
         #expect(splits()[right.fingerprint]?.areas.count == 2)
     }
@@ -145,7 +145,7 @@ struct SessionScreenOrderTests {
     func save() throws {
         let core = makeCore()
         try loadWork(core)
-        core.setSessionScreenOrder(reversed)
+        core.renumber(reversed)
         try core.persistProfile(named: "Work", modes: nil)
         let work = try core.profiles.read(name: "Work")
         #expect(work.monitorSets.map(\.monitors) == [reversed.fingerprints])
@@ -158,7 +158,7 @@ struct SessionScreenOrderTests {
     func clears() throws {
         let core = makeCore()
         try loadWork(core)
-        core.setSessionScreenOrder(reversed)
+        core.renumber(reversed)
         core.handle(.displaysChanged([left, right]))
         #expect(core.profiles.sessionScreenOrder?.order == reversed)
         try core.loadProfile(named: "Work")
@@ -169,7 +169,7 @@ struct SessionScreenOrderTests {
     func ownedByItsProfile() throws {
         let core = makeCore()
         try loadWork(core)
-        core.setSessionScreenOrder(reversed)
+        core.renumber(reversed)
         let home = Profile(
             name: "Home",
             monitorSets: [MonitorSet(monitors: ["A:400x400", "B:400x400"])],
@@ -191,10 +191,10 @@ struct SessionScreenOrderTests {
     func pickAndResetClear() throws {
         let core = makeCore()
         try loadWork(core)
-        core.setSessionScreenOrder(reversed)
+        core.renumber(reversed)
         try core.claimMonitorSet(["A:400x400", "B:400x400"], for: "Work")
         #expect(core.profiles.sessionScreenOrder == nil)
-        core.setSessionScreenOrder(reversed)
+        core.renumber(reversed)
         _ = core.resetAllSettings(trash: { _ in })
         #expect(core.profiles.sessionScreenOrder == nil)
     }
@@ -203,7 +203,7 @@ struct SessionScreenOrderTests {
     func saveAsNewTakesTheOrder() throws {
         let core = makeCore()
         try loadWork(core)
-        core.setSessionScreenOrder(reversed)
+        core.renumber(reversed)
         try core.persistProfile(named: "Copy", modes: nil)
         let copy = try core.profiles.read(name: "Copy")
         #expect(copy.monitorSets.map(\.monitors) == [reversed.fingerprints])
@@ -217,7 +217,7 @@ struct SessionScreenOrderTests {
     func renameAndDelete() throws {
         let core = makeCore()
         try loadWork(core)
-        core.setSessionScreenOrder(reversed)
+        core.renumber(reversed)
         try core.profiles.rename(from: "Work", to: "Desk")
         #expect(core.profiles.sessionScreenOrder?.profile == "Desk")
         #expect(core.liveScreenOrder == reversed)
@@ -231,7 +231,7 @@ struct SessionScreenOrderTests {
         try loadWork(core)
         try core.persistProfile(named: "Other", modes: nil)
         try core.loadProfile(named: "Work")
-        core.setSessionScreenOrder(reversed)
+        core.renumber(reversed)
         try core.persistProfile(named: "Other", modes: nil)
         #expect(core.profiles.currentName == "Other")
         // Work owns the setup, so Other stores no order to end it.
@@ -319,5 +319,14 @@ struct SessionScreenOrderTests {
             three.monitorSets.map(\.monitors)
                 == [["A:400x400", "B:400x400", "C:400x400"]]
         )
+    }
+}
+
+extension KiwiCore {
+    /// The live profile's override, laid out at once.
+    fileprivate func renumber(_ order: ScreenOrder) {
+        profiles.setSessionScreenOrder(order, for: profiles.currentName)
+        syncAreaSplits()
+        retile()
     }
 }

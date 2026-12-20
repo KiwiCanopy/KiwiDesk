@@ -11,10 +11,11 @@ struct ListedWindow {
     let minimized: Bool
     let role: String
     let subrole: String
-    /// The window's title-bar button where the #2072 escape asks
-    /// it (`needsTitlebarButton`); false elsewhere and where the
-    /// read did not answer.
-    var titlebarButton = false
+    /// The window's title-bar button where the ignore gate asks
+    /// it (`needsTitlebarButton`), false where the read did not
+    /// answer; nil where it was not asked, which the gate reads live
+    /// if the app's policy has flipped since (#4082).
+    var titlebarButton: Bool?
     /// Read only for a window tracked when the read began.
     let tracked: TrackedReading?
     /// Read only for a window untracked when the read began and
@@ -151,11 +152,15 @@ struct ListedWindowReader: @unchecked Sendable {
         let minimized = AXHelper.isMinimized(element)
         let facts = facts(element, listedLayer)
         let layer = listedLayer ?? 0
+        let dialog = FloatDetection.isRaisedSystemDialog(
+            layer: layer,
+            subrole: facts.subrole
+        )
         let asksButton = FloatDetection.needsTitlebarButton(
             layer: layer,
             isAccessory: isAccessory,
             bundleID: app.bundleID,
-            subrole: facts.subrole
+            systemDialog: dialog
         )
         let isTracked = id.map { tracked.contains($0) }
         let button = asksButton ? traits(element, id) : nil
@@ -168,6 +173,7 @@ struct ListedWindowReader: @unchecked Sendable {
                 layer: layer,
                 isAccessory: isAccessory,
                 rules: ignoreRules,
+                systemDialog: dialog,
                 titlebarButton: button?.hasTitlebarButton == true
             )
         // One traits read serves the shadow rule and the escape.
@@ -198,7 +204,7 @@ struct ListedWindowReader: @unchecked Sendable {
             role: facts.role,
             subrole: facts.subrole,
             titlebarButton: asksButton
-                && traitsRead?.hasTitlebarButton == true,
+                ? traitsRead?.hasTitlebarButton == true : nil,
             tracked: reading,
             arrival: arrives
                 ? id.map {

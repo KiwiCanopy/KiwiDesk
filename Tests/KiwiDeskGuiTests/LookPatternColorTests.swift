@@ -31,8 +31,9 @@ struct LookPatternColorTests {
             }
             if inks.litHex(0) != inks.base { tinted.insert(name) }
         }
-        #expect(tinted.isSuperset(of: ["Kiwi 11", "Sakura", "Pill"]))
-        #expect(tinted.isDisjoint(with: ["Glass", "Tiler"]))
+        // Both arms are met: a grey bar and a coloured one.
+        #expect(tinted.contains("Pill"))
+        #expect(tinted.isDisjoint(with: ["Glass", "Tiler", "Sakura"]))
     }
 
     /// The tone beside the window turns with the sky behind it.

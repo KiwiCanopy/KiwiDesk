@@ -33,9 +33,9 @@ extension KiwiCore {
     /// Mirrors the live space set back into `gui.json` after an
     /// authoritative reconcile changed it (a `load_profile`, an
     /// in-effect edit that pruned stale spaces, a `delete_space`
-    /// — #1509), keeping the
-    /// sidecar a faithful copy of live so the cold-boot seed above
-    /// never re-injects a space a profile load dropped (#77).
+    /// — #1509, a draft commit — #4071), keeping the sidecar a
+    /// faithful copy of live so the cold-boot seed above never
+    /// re-injects a space a profile load dropped (#77).
     /// GUI-managed only (no sidecar otherwise); writes the store
     /// directly — NOT `saveGuiConfig`, which would reload the
     /// config mid-command. A no-op when the list already matches.
@@ -50,7 +50,11 @@ extension KiwiCore {
         let live = SpaceID.deduplicated(capturedSpaces.map(\.id))
         guard config.spaces != live else { return }
         config.spaces = live
-        try? guiConfigStore.save(config)
+        do {
+            try guiConfigStore.save(config)
+        } catch {
+            onLog("gui.json keeps its old Space list: \(error)")
+        }
     }
 
     /// Whether the GUI owns the configuration — the ownership

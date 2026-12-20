@@ -163,7 +163,7 @@ struct ProfilesPageSplitTests {
         #expect(card.contains("shownName:Self.starterName"))
         #expect(!card.contains("deleteButton("))
         #expect(!card.contains("renameButton("))
-        #expect(!card.contains("makeDefaultLink("))
+        #expect(!card.contains("makeDefaultControl("))
         #expect(!card.contains("screenSetupsLine("))
     }
 

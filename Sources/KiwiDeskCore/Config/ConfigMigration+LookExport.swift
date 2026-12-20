@@ -15,6 +15,7 @@ extension ConfigMigration {
             (to: 5, step: migratingLookPaceOut),
             (to: 6, step: migratingHandleStampLookExport),
             (to: 7, step: migratingKiwi11Export),
+            (to: 8, step: migratingLookColorsExport),
         ]
 
     /// The 6.3.0 look names and Kiwi 11's solid bar (#3927), one

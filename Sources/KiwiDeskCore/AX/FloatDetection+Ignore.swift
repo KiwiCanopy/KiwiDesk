@@ -58,12 +58,16 @@ extension FloatDetection {
     /// title-bar button is a normal window of that app, not a
     /// launcher or HUD, and escapes (#2072), as Ghostty's does
     /// (#2067); `titlebarButton` is read only where
-    /// `needsTitlebarButton` says one of them decides.
+    /// `needsTitlebarButton` says one of them decides. A raised
+    /// `systemDialog` with no button is a panel whatever its app's
+    /// policy, which an app changes with a Settings window open
+    /// (#4082); Ghostty's is its own entry's.
     public static func shouldIgnore(
         app: AppRef?,
         layer: Int,
         isAccessory: Bool,
         rules: IgnoreRules,
+        systemDialog: Bool,
         titlebarButton: Bool
     ) -> Bool {
         rules.matches(app: app?.listKey)
@@ -71,6 +75,8 @@ extension FloatDetection {
             || layer >= screenSaverLayer
             || layer != 0
                 && (isAccessory && !titlebarButton
+                    || systemDialog && !titlebarButton
+                        && !escapesWithButton(app?.bundleID)
                     || ignoresRaisedWindows(bundleID: app?.bundleID)
                         && !(escapesWithButton(app?.bundleID)
                             && (titlebarButton || layer == modalPanelLayer)))
@@ -91,20 +97,38 @@ extension FloatDetection {
     /// the #2072 escape decides only for an accessory app's raised
     /// window, and for Ghostty's (#2067), and never for a system
     /// dialog, which a launcher draws with buttons — Spotlight's
-    /// panel on macOS 27 (#2239). The one copy of the condition,
-    /// which every reader asks (`TitlebarButtonWiringTests` is the
-    /// census); `subrole` is read only where the rest holds.
+    /// panel on macOS 27 (#2239) — while a regular app's raised
+    /// system dialog is kept for its button alone (#4082). The one
+    /// copy of the condition, which every reader asks
+    /// (`TitlebarButtonWiringTests` is the census).
     public static func needsTitlebarButton(
         layer: Int,
         isAccessory: Bool,
         bundleID: String?,
-        subrole: @autoclosure () -> String
+        systemDialog: Bool
     ) -> Bool {
-        layer != 0 && (isAccessory || escapesWithButton(bundleID))
-            && subrole() != kAXSystemDialogSubrole
+        guard layer != 0 else { return false }
+        if systemDialog {
+            return !isAccessory && !ignoresRaisedWindows(bundleID: bundleID)
+        }
+        return isAccessory || escapesWithButton(bundleID)
     }
 
-    /// Whether ignore classification depends on CGWindow layer lookup.
+    /// Whether a window is a raised `AXSystemDialog`, the gate's
+    /// panel evidence (#2239, #4082); `subrole` is read only for a
+    /// raised layer, so a layer-0 window costs no read.
+    static func isRaisedSystemDialog(
+        layer: Int,
+        subrole: @autoclosure () -> String
+    ) -> Bool {
+        layer != 0 && subrole() == kAXSystemDialogSubrole
+    }
+
+    /// Whether an app's windows are ignored by layer alone. False
+    /// for a regular app though its raised system dialog is ignored
+    /// (#4082): the visible-panel distrust asks this per focus
+    /// report, and a permanent overlay would distrust its app for
+    /// good.
     public static func requiresWindowLayers(
         bundleID: String?,
         isAccessory: Bool
@@ -120,10 +144,12 @@ extension FloatDetection {
         bundleID: String?,
         layer: Int,
         isAccessory: Bool,
+        systemDialog: Bool,
         titlebarButton: Bool
     ) -> Bool {
         guard
             layer >= screenSaverLayer
+                || systemDialog
                 || requiresWindowLayers(
                     bundleID: bundleID,
                     isAccessory: isAccessory
@@ -136,6 +162,7 @@ extension FloatDetection {
             layer: layer,
             isAccessory: isAccessory,
             rules: IgnoreRules(),
+            systemDialog: systemDialog,
             titlebarButton: titlebarButton
         )
     }
@@ -247,13 +274,17 @@ extension FloatDetection {
         guard id.map({ !tracked.contains($0) }) ?? true,
             isPanelBandLayer(layer)
         else { return false }
+        let dialog =
+            id.map {
+                isRaisedSystemDialog(layer: layer, subrole: subrole($0))
+            } == true
         let button =
             id.map {
                 needsTitlebarButton(
                     layer: layer,
                     isAccessory: isAccessory,
                     bundleID: bundleID,
-                    subrole: subrole($0)
+                    systemDialog: dialog
                 ) && titlebarButton($0)
             } == true
         return shouldIgnore(
@@ -261,6 +292,7 @@ extension FloatDetection {
             layer: layer,
             isAccessory: isAccessory,
             rules: IgnoreRules(),
+            systemDialog: dialog,
             titlebarButton: button
         )
     }

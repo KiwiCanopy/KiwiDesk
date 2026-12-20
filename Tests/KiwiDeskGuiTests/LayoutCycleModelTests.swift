@@ -86,15 +86,18 @@ struct LayoutCycleModelTests {
         )
     }
 
-    @Test("an edit lights the draft and a dropped rule half drops it")
+    @Test("an edit lights the draft and a held rule half keeps it")
     func editIsDrafted() throws {
         let model = try makeModel()
         #expect(!model.isDirty)
         model.addCycleMode(.grid)
         #expect(model.config.modeCycle == [.stack, .monocle, .grid])
         #expect(model.isDirty)
-        model.dropRuleHalf()
+        let held = model.heldRuleHalf
+        model.config = model.cleanConfig
         #expect(model.config.modeCycle == [.stack, .monocle])
+        model.restoreRuleHalf(held)
+        #expect(model.config.modeCycle == [.stack, .monocle, .grid])
     }
 
     @Test("edits keep a cycle: never below two, each layout once")

@@ -96,11 +96,6 @@ extension SettingsModel {
 
     /// Sets or clears this Mac's default for the connected count.
     func setCountDefault(_ name: String?) {
-        do {
-            try core.setDefaultProfile(name, count: connectedScreenCount)
-        } catch {
-            profileWarning = NewerFormatText.detail(error)
-        }
-        refreshProfiles()
+        setDefaultProfile(name, count: connectedScreenCount)
     }
 }

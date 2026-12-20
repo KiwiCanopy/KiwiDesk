@@ -11,11 +11,13 @@ description: Layout-aware window border colors based on the
 works standalone out of the box — it follows macOS focus
 automatically.
 
-For layout-aware border colors, subscribe to the `layout_change`
-event and pass the mode name to `borders`:
+For layout-aware border colors, subscribe to `space_change` and
+`layout_change` and pass the mode name to `borders`. A layout can
+change on a Space you are not on, so the handler skips those:
 
 ```lua
-KiwiDesk.on("layout_change", function(space_id, mode)
+local function color_borders(space_id, mode)
+    if space_id ~= KiwiDesk.get_state().active_space then return end
     local colors = {
         bsp       = "0xFFBD93F9",  -- purple
         stack     = "0xFF50FA7B",  -- green
@@ -26,7 +28,10 @@ KiwiDesk.on("layout_change", function(space_id, mode)
     }
     local c = colors[mode] or "0xFFFFFFFF"
     KiwiDesk.exec("borders active_color=" .. c)
-end)
+end
+
+KiwiDesk.on("space_change", color_borders)
+KiwiDesk.on("layout_change", color_borders)
 ```
 
 Install `borders` via Homebrew:

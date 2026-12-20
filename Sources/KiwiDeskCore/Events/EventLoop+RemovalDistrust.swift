@@ -92,12 +92,20 @@ extension EventLoop {
         }
         let arms = spent ?? 0
         guard arms < Self.removalRecheckCap else { return }
+        if queueRemovalRecheck(pid: pid) {
+            removalDistrusted[id]?.arms = arms + 1
+        }
+    }
+
+    /// Owes `pid` one more reconcile on the recheck one-shot — a
+    /// refused removal's, and the second reading a tracked window's
+    /// first ignored one owes (#4082). True where this ask armed it.
+    @discardableResult
+    func queueRemovalRecheck(pid: pid_t) -> Bool {
         let wasIdle = pendingRemovalRecheck.isEmpty
         pendingRemovalRecheck.insert(pid)
-        if wasIdle {
-            removalDistrusted[id]?.arms = arms + 1
-            onRemovalDistrust()
-        }
+        if wasIdle { onRemovalDistrust() }
+        return wasIdle
     }
 
     /// The expected-absence arms (#1145, #1215, #1272). A window an arm

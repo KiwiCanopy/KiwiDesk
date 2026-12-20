@@ -57,6 +57,7 @@ struct AppRuleProcessNameTests {
                 layer: 0,
                 isAccessory: false,
                 rules: IgnoreRules([emulator]),
+                systemDialog: false,
                 titlebarButton: false
             )
         )

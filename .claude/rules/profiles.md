@@ -93,7 +93,13 @@ because two real clients now remove drift — see
   which no base moves, a further one being a ruling of its own.
   Setup's answer alone may move that row to ⌘⇥, in place, through
   `KiwiCore.moveSwitcher(to:)`, and ⌘⇥ is never seeded (#3952,
-  `SwitcherChordTests`)
+  `SwitcherChordTests`). Restore Defaults must keep that row on ⌘⇥
+  while no other action holds the chord, and put it back on ⌥⇥
+  otherwise (#4096): a reader of the restore's seed, another
+  profile's own seed included, takes the page's one resolved chord
+  (`SettingsModel.restoredSwitcherChord`), never ⌥⇥ beside it and
+  never a stored copy of setup's answer
+  (`RestoreSwitcherChordTests`)
   (`WindowSwitcherLastAppSeedTests`, `SizeLayerSeedTests` ▸
   `sizeLayerCarriesOnlySize`, `DefaultKeybindingsTests`,
   `LayoutCycleSeedTests`).
@@ -925,7 +931,7 @@ holds the secondary-switch decision including its nil case.
   merged areas hold a cell, the first area's stays, which a remap
   says through `vanishedLeads` (`LineupWiringTests` ▸
   `runtimeMergeKeepsTheLead`). A Save writes the stored layer alone
-  (`capturedLineups`, inside `buildProfile`), never a
+  (`capturedLineups`, through `liveCapture`), never a
   `define_lineup`, and a GuiConfig built from live carries
   `lineups.stored`, since any apply of one installs it
   (`LineupWiringTests` ▸ `seedCarriesStored`). A Settings Save lays
@@ -1037,7 +1043,7 @@ holds the secondary-switch decision including its nil case.
   `ScrollGestureConfigParityTests`' `globalOnly`; it is never
   simply left out of `ScrollGestureOverride`. A path that rebuilds
   or drops the scroll base the reach table carries — the sidecar,
-  the rule save, a failed rule half's drop — carries such a field
+  the rule save, a held rule half's restore — carries such a field
   over it, since the table holds none (#3505,
   `StepLengthSaveTests`).
 - **A default flip on a leaf the encoder writes WHOLE owes no
@@ -1342,14 +1348,21 @@ reds until it is classified (`NewerFormatWriteRefusalTests`,
 **A newer file LATCHES its store read-only, and says so up front
 (#2324 ruling 2).** The refusal is structure — the
 `ConfigArtifact` and a profile's name — and the GUI narrates it
-(`NewerFormatText`, #96). Each store's newer file raises
+(`NewerFormatText`, #96). An error a user can cause gets an arm in
+`NewerFormatText.detail`, whose fallback names no reason, and every
+caller of it logs the raw error (#3992; the logging is review's).
+Each store's newer file raises
 `ConfigIssue.Kind.newerFormat`, a newer `gui.json` never reading as
 unreadable; a newer profile is `ProfileBrokenCause.newerFormat`,
 whose row greys Delete; and Settings greys every structured
 Save on `KiwiCore.guiConfigWriteLatch()` — greyed from the
 refresh's reading, refused from a fresh one at each commit door
 through `staleDraftReason` and `writeLatchReason`, before any of
-its writes (`NewerFormatLatchTests`, `NewerFormatSaveLatchTests`). A new store with a format joins
+its writes (`NewerFormatLatchTests`, `NewerFormatSaveLatchTests`).
+A Save into the page's profile asks that profile's
+`KiwiCore.profileWriteLatch(_:)` at the same two places, while a
+checklist's other profiles are refused at their own write doors
+(#3993, `NewerProfileSaveLatchTests`). A new store with a format joins
 `storeNewerFormats` and the census in the same change.
 
 ## A corrupt file is overwritten after a copy (#2324 ruling 13)
@@ -2085,7 +2098,7 @@ incoming arrangement does not name*. The obligations:
   `capturedPins`, never `state.workspaces.allSpaces` or
   `spacePins`.** A write recording which Spaces exist, what they
   hold, their modes or their pins — `save_profile` through
-  `buildProfile` (which also drops a caller's modes for a
+  `liveCapture` (which also drops a caller's modes for a
   Space it did not capture), the #1230 record, the sidecar
   mirror, the Settings draft (`overlayLiveProfileState`),
   `guiConfigSeed`, a Settings Save's live net and its modes —
@@ -2123,9 +2136,10 @@ in the profile*. The obligations:
   `commandsMakeTemporary`, `declarationEndsIt`).
 - **No arrangement write takes it.** `capturedSpaces` and
   `capturedPins(alsoOf:)` leave it out beside held Spaces; the
-  whole-live snapshot takes every one and a draft commit the ones
-  its draft lists, which it is about to declare, both through the
-  one `declaredTemporaries(modes:name:)`, which alone decides that
+  whole-live snapshot takes every one through the one
+  `declaredTemporaries(modes:name:)`, and a draft commit the ones
+  its draft lists, which it is about to declare, through
+  `draftCapture`; the first alone decides that
   a whole-live save over a file `ProfileManager.hasFile(named:)`
   finds, readable or not, leaves the standing heal seeds out
   (#3807, `HealSeedSaveTests`); a pin reset an apply or a Save
@@ -2481,7 +2495,12 @@ loaded with it. The obligations:
   renumbered, and refuses any other with `arrangementStored`; route
   Copy… through `storeForNewScreens`, past that refusal (#3644 ▸
   ruling 2026-12-03, `NewScreenSetupKnownCountTests`,
-  `MonitorSetClaimSeamTests`). The window sends no arrangement on
+  `MonitorSetClaimSeamTests`). Refuse a Copy…'s arrangement before
+  its file is written (`NewScreenSetupKnownCountTests` ▸
+  `refusedCopyWritesNothing`), and re-read the pick through
+  `restoreSuggestion()` on a refusal the profile's change under the
+  open window caused, so a retry can succeed (#3992,
+  `NewScreenSetupRefusalTests`). The window sends no arrangement on
   such a count and holds Copy…'s edits apart from Use's
   (`NewScreenSetupKnownCountModelTests`); that it asks
   `newScreenSetupStoresArrangement` rather than `knows(count:)`
@@ -2492,7 +2511,8 @@ loaded with it. The obligations:
   `ProfileManager+Default` alone (`defaultProfile(count:)`,
   `lastProfile(count:)`), never a flag on a profile, never
   through `GuiConfig`. A default is set by `set_default_profile`,
-  the make default link or the New Screen Setup window's checkbox;
+  the make default control, the Screens page's Default profile row
+  or the New Screen Setup window's checkbox;
   no save, delete, claim or settle sets or hands one on. Last used
   is recorded through `KiwiCore.recordLastUsed(named:)` at an
   explicit load, a Profiles page pick and a Save as New alone,
@@ -2502,8 +2522,13 @@ loaded with it. The obligations:
   may be a default, dormant or not, and a reader of the default
   filters by no `knows(count:)`: at a count its profile does not
   know it loads with the suggestion, so a default outlives its
-  arrangement (#3644 ▸ previews ruling 6). Use sets one only
-  through its checkbox. A delete drops its id from both maps
+  arrangement (#3644 ▸ previews ruling 6). A Settings control that
+  names a count sets that one, through
+  `SettingsModel.setDefaultProfile(_:count:)`, never the
+  `set_default_profile` verb, which takes the connected count where
+  none is passed and answers a refusal its caller can drop
+  (#4088, `MakeDefaultCountTests` ▸ `setsTheNamedCount`). Use sets
+  one only through its checkbox. A delete drops its id from both maps
   with no heir. A writer of `machine.json`'s other leaves loads the
   file and overlays them (`GuiConfigStore.save`), or it drops both
   maps.
@@ -2539,9 +2564,18 @@ to are not the same verb. Keep them apart, in both directions:
   through `saveRuleReach`, below.
 - **A Settings Save against the LIVE target = a draft commit.**
   "Save what I edited." It applies and persists the modes of the
-  spaces the draft actually edited and nothing else —
-  `applyProfileScopedState(from:applyingModesFor:)` scoped, and
-  `persistProfile(named:modes:)` writing the draft's modes.
+  spaces the draft actually edited and nothing else, through the
+  one `KiwiCore.commitDraft`. Keep its order: build the profile
+  from the draft (`draftCapture`), write the file, and only then
+  apply the draft live. Put every live change in the step that runs
+  after the write, a renumber's area splits included, so a write that
+  throws leaves the draft unsaved and live alone (#4072,
+  `FailedSaveKeepsDraftTests`, `FailedDraftCommitTests`); never apply
+  first and undo, since the apply has no inverse. What a
+  Save's apply makes live and what the draft's capture says it will
+  must stay equal (`DraftCaptureTests`). Let `commitDraft` mirror
+  the Space list into `gui.json` itself, so no later refusal leaves a
+  deleted Space to the next boot (#4071, `DraftSpaceMirrorTests`).
 
 **The stored-profile Save is the third verb, and it is NOT a
 draft commit.** Editing a stored profile seeds the draft from
@@ -2579,8 +2613,9 @@ rule is written back as stored, and a profile no change reached
 is not rewritten (`RuleReachTableTests` ▸
 `untouchedStaysAsStored`, `RuleReachSaveTests` ▸
 `uneditedWritesNothing`) — and call it BEFORE any `gui.json`
-write in the same Save, since that write reloads the config,
-which re-reads the loaded profile's rules. Its profile writes
+write in the same Save that reloads the config, which re-reads the
+loaded profile's rules (`commitDraft`'s Space mirror reloads
+nothing). Its profile writes
 stay non-adopting (`ProfileManager.write`), so reaching another
 profile never moves `currentName` (#1249). **A rule write from
 outside Settings takes the same door with the `.outside` origin
@@ -2722,11 +2757,25 @@ through the one `staleDraftReason`
 checklist Save the rule families are
 written by `saveRuleReach` alone — `overwriteProfile` keeps the
 stored ones (`writingRules: false`, `OverwriteProfileRulesTests`
-▸ `keepsStoredRules`)
-— a rule write that fails keeps the base half out of the
-globals write (`RuleReachIdentityTests` ▸ `failedReachKeepsBase`),
-and a rule half that landed before a failed tiling write is
-adopted as clean (`storedTilingFailureAdoptsRules`).
+▸ `keepsStoredRules`).
+
+A Save that partly fails keeps what it could not write as unsaved
+edits, from the live, the globals-only and the stored page alike:
+
+- A rule write that fails stops the Save before the globals write
+  (`RuleReachIdentityTests` ▸ `failedReachKeepsBase`), whose config
+  load can switch the profile under the page. The rule edits go back
+  over the baseline, the stored table and the page they were drawn
+  on, never over a fresh read, which lacks the refused profile
+  (`FailedRuleSaveKeepsEditsTests`). Re-read the tables under a
+  standing draft through `rereadRuleReach`, which carries a profile
+  that stopped decoding.
+- A `gui.json` or `bindings.json` write that fails puts its edits
+  back over the reloaded page; where a landed binding loaded another
+  profile, that page keeps its own rules
+  (`FailedGlobalsSaveKeepsEditsTests`).
+- A rule half that landed before a failed tiling write is adopted
+  as clean (`storedTilingFailureAdoptsRules`).
 
 **A layer edit enters the snapshot through the one layer pass
 (#2022).** Lay a layer's delete, rename or membership over the
@@ -2831,12 +2880,14 @@ did not edit (#3987).** The reload resets each Space's mode, so the
 write goes through `saveGuiConfig(_:keepingLiveModesExcept:)`,
 never a bare `loadConfig()` after it, and passes the Spaces whose
 modes it applied — none for a globals-only Save
-(`SettingsSaveKeepsLiveModesTests` ▸ `saveGlobalsKeepsTheTemp`;
-the applied set: `SettingsSaveKeepsLiveModesTests` ▸
-`failedWriteLeavesTheEditToTheFile`). Which Spaces a reload resets
-is one predicate, `configResetsMode`, read by the reset and the
-keep alike. The Lua adoption and a backup restore reload bare: the
-file they wrote is the whole setup, its modes included.
+(`SettingsSaveKeepsLiveModesTests` ▸ `saveGlobalsKeepsTheTemp`,
+and `SettingsSaveKeepsLiveModesTests` ▸ `draftCommitKeepsTheTemp`
+for a Save that commits the profile too). Which Spaces a reload
+resets is one predicate, `configResetsMode`, read by the reset and
+the keep alike. The Lua adoption and a backup restore reload bare:
+the file they wrote is the whole setup, its modes included. So does
+the Lua editor's Save, which writes `init.lua` and is the same
+reload as `reload_config`.
 
 `docs/design-decisions.md` ▸ *A picked layout is session-only*
 owns the product half, including the two residues this

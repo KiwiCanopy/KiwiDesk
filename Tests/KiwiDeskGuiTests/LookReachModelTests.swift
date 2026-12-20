@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 
@@ -134,5 +135,58 @@ struct LookReachModelTests {
         #expect(model.lookReachEdits.isEmpty)
         #expect(try model.core.profiles.read(name: "Home").look == .own)
         #expect(model.lookReachStored["Home"] == false)
+    }
+
+    /// The new profile lands, then takes no second write, so the switch
+    /// handed to it off the Starter is refused (#4071).
+    @Test("a refused switch on a Save as New stays staged")
+    func refusedSwitchStays() throws {
+        let core = makeTestCore()
+        core.onLog = { _ in }
+        try core.saveGuiConfig(GuiConfig(), keepingLiveModesExcept: [])
+        core.handle(
+            .displaysChanged([
+                Display(
+                    id: DisplayID(1),
+                    name: "BUILTIN",
+                    frame: CGRect(x: 0, y: 0, width: 1440, height: 900)
+                )
+            ])
+        )
+        core.seedFirstRunStarterProfile()
+        let starter = try #require(core.profiles.currentName)
+        let model = makeTestModel(core: core)
+        model.coreHold = .running
+        model.reload()
+        let follows = try #require(core.lookReach()[starter] as Bool?)
+        let path = try core.profiles.fileURL(name: "Mine").path
+        func lock(_ locked: Bool) {
+            try? FileManager.default.setAttributes(
+                [.immutable: locked],
+                ofItemAtPath: path
+            )
+        }
+        let prior = core.profiles.onActiveChange
+        core.profiles.onActiveChange = {
+            prior()
+            lock(true)
+        }
+        defer { lock(false) }
+        model.setLookFollows(starter, !follows)
+
+        model.saveAsNewProfile(named: "Mine")
+
+        try #require(core.profiles.currentName == "Mine")
+        #expect(model.profileWarning != nil)
+        #expect(model.lookReachEdits == ["Mine": !follows])
+        #expect(model.isDirty)
+
+        core.profiles.onActiveChange = prior
+        lock(false)
+        model.updateActiveProfile()
+
+        #expect(!model.isDirty)
+        #expect(core.lookReach()["Mine"] == !follows)
+        #expect(core.lookReach()[starter] == follows)
     }
 }

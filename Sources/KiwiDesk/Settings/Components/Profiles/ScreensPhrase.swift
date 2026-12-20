@@ -53,10 +53,20 @@ private func screenRunPieces(
     _ runs: [ClosedRange<Int>]
 ) -> (head: String, last: String) {
     let pieces = runs.map(screenRunText)
-    let head = pieces.dropLast().dropFirst().reduce(pieces[0]) {
+    return (joinedCounts(pieces.dropLast()), pieces[pieces.count - 1])
+}
+
+/// Every count alone, ascending, as a plain list: "1, 2" (#4088).
+@MainActor
+func screenCountList(_ counts: Set<Int>) -> String {
+    joinedCounts(counts.sorted().map(String.init))
+}
+
+@MainActor
+private func joinedCounts(_ pieces: [String]) -> String {
+    pieces.dropFirst().reduce(pieces.first ?? "") {
         L("profiles.screens.list_pair", "%1$@, %2$@", $0, $1)
     }
-    return (head, pieces[pieces.count - 1])
 }
 
 /// One run, bare: "3" or "1–2".

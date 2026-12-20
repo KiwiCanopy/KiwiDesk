@@ -143,8 +143,10 @@ extension KiwiCore {
 
     /// Applies the model's profile-scoped state to the running
     /// core (settings, modes, pins) and re-resolves
-    /// placement — the in-memory half of a profile save; the
-    /// caller persists via `persistProfile(named:)`.
+    /// placement — the in-memory half of a Settings Save, which
+    /// `commitDraft` runs once the file is written. `pins` are the
+    /// draft's pins already projected onto the screens; nil projects
+    /// them in the order live now.
     ///
     /// `applyingModesFor` narrows which spaces have their MODE
     /// re-asserted; nil means every space, which is what a
@@ -157,7 +159,8 @@ extension KiwiCore {
     /// role and the settings are the draft's wholesale.
     public func applyProfileScopedState(
         from config: GuiConfig,
-        applyingModesFor scope: Set<SpaceID>? = nil
+        applyingModesFor scope: Set<SpaceID>? = nil,
+        pins: [SpaceID: String]? = nil
     ) {
         // The engine's cached durations sync via
         // `TilingEngine.settings.didSet`, so the retile below
@@ -200,10 +203,9 @@ extension KiwiCore {
         // on reload (#77). Same reconcile as an explicit
         // `load_profile`; survivors are exactly the set ensured
         // above, so the just-added extras are never pruned. The
-        // sidecar half is closed by the caller — `persist`
-        // rewrites gui.json when the space list changed
-        // (`globalsChanged`) — so the cold-boot seed can't re-add
-        // the dropped space; this path needs no direct mirror.
+        // sidecar half is `commitDraft`'s mirror on a Save, so the
+        // cold-boot seed can't re-add the dropped space; any other
+        // caller writes its own.
         // A held or temporary Space is never in the draft (#1507
         // ruling 5, #1790), so the Save must not read its absence
         // as a deletion.
@@ -227,7 +229,7 @@ extension KiwiCore {
         }
         spacePins = keepingPins(
             of: temporaries.subtracting(inList.union(extra)),
-            over: runtimePins(config.spacePins)
+            over: pins ?? runtimePins(config.spacePins)
         )
         // A fallback pointing outside the edited space list is
         // meaningless — drop it rather than persist a dangling

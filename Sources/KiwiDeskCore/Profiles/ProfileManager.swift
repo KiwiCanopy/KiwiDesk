@@ -151,10 +151,14 @@ public final class ProfileManager {
     }
 
     /// Saves the profile and adopts it. A default is never set here:
-    /// it is a deliberate act alone (#3648).
-    func save(_ profile: Profile) throws {
+    /// it is a deliberate act alone (#3648). `landed` runs between the
+    /// two: a live profile's screens, pins and saved modes are already
+    /// the file's, its name and declared Spaces still the outgoing.
+    func save(_ profile: Profile, landed: () -> Void = {}) throws {
         try NewerFormatOnDisk.refuseProfile(fileURL(name: profile.name))
-        adopt(try write(profile))
+        let written = try write(profile)
+        landed()
+        adopt(written)
         standard = nil
         isDirty = false
     }

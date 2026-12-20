@@ -6,9 +6,9 @@ import CoreGraphics
 /// handles `sizePolicy` (#47) and `BatchSizing` (#45, #593).
 @MainActor
 public final class AnimationEngine {
-    /// Applies interpolated frame to window. `setSize` marks frames
-    /// altering size.
-    public var apply: @MainActor (WindowID, CGRect, Bool) -> Void =
+    /// Applies a frame to a window; `FrameWrite` names what it
+    /// asks for. The one output: every frame passes here (#4060).
+    public var apply: @MainActor (WindowID, CGRect, FrameWrite) -> Void =
         { _, _, _ in }
 
     /// Fired when an animation starts/stops (for `AXEnhancedUserInterface`).
@@ -114,12 +114,12 @@ public final class AnimationEngine {
         }
         guard isEnabled, !reduceMotion() else {
             cancel(window: window)
-            apply(window, target, true)
+            apply(window, target, .whole)
             return
         }
         guard let display = screen.kiwiDisplayID else {
             cancel(window: window)
-            apply(window, target, true)
+            apply(window, target, .whole)
             return
         }
         if var existing = removeAnimation(for: window) {
@@ -143,7 +143,7 @@ public final class AnimationEngine {
                         origin: current.origin,
                         size: target.size
                     ),
-                    true
+                    .whole
                 )
                 animations[display, default: [:]][window] =
                     FrameAnimation(

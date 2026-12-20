@@ -102,7 +102,8 @@ struct RestoreReachShortcutTests {
             let theirs = probe.shippedDefaults(
                 on: base,
                 spaces: travel.spaces,
-                resizeStep: travel.step
+                resizeStep: travel.step,
+                switcher: .seeded
             )
             .filter { !page.contains($0.lua) }
             file.layers = KeyLayerOverride(layers: [

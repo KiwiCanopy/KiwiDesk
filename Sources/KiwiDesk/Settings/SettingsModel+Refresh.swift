@@ -10,8 +10,8 @@ extension SettingsModel {
         // outside Settings moves them; the draft's ticks stay.
         lookReachStored = core.lookReach()
         sidecarExists = core.guiConfigStore.exists
-        writeLatch = core.guiConfigWriteLatch()
         activeProfile = core.profiles.currentName
+        readSaveLatches()
         activeProfileID = core.profiles.currentID
         activeStandard = core.profiles.currentStandard
         activeStandardTitle = core.profiles.currentStandardTitle
@@ -112,6 +112,13 @@ extension SettingsModel {
         }
         bindingReadings = readings
         bindingResolutions = resolutions
+    }
+
+    /// Puts binding edits a Save did not write back over a reloaded
+    /// page, whose readings cover only the stored rows (#4071).
+    func restoreBindings(_ edits: BindingEdits) {
+        edits.apply(to: &config.profileBindings)
+        refreshBindingReadings()
     }
 
     /// Take Core's re-keyed bindings into an UNEDITED draft

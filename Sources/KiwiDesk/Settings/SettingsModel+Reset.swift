@@ -53,22 +53,26 @@ extension SettingsModel {
     }
 
     /// The seed for this config on `base`, the Desktop tier
-    /// included for the Desktops this Mac has now (#2460).
+    /// included for the Desktops this Mac has now (#2460), the
+    /// last-app row on the chord the page keeps (#4096).
     func shippedDefaults(on base: ShortcutBase) -> [KeyBinding] {
         shippedDefaults(
             on: base,
             spaces: config.spaces,
-            resizeStep: config.settings.resizeStep
+            resizeStep: config.settings.resizeStep,
+            switcher: restoredSwitcherChord
         )
     }
 
     /// The seed for a setup of `spaces` and `resizeStep` on `base`:
     /// another profile's own seed, which a restore across profiles
-    /// compares with the page's (#3248).
+    /// compares with the page's (#3248), its last-app row on the
+    /// page's `switcher` chord too.
     func shippedDefaults(
         on base: ShortcutBase,
         spaces: [SpaceID],
-        resizeStep: CGFloat
+        resizeStep: CGFloat,
+        switcher: SwitcherChord
     ) -> [KeyBinding] {
         DefaultKeybindings.bindings(
             spaces: spaces,
@@ -76,6 +80,12 @@ extension SettingsModel {
             base: base,
             undoKey: core.layoutUndoKey
         )
+        .map { row in
+            guard row.lua == KiwiHubSide.lastAppLua else { return row }
+            var kept = row
+            kept.combo = switcher.combo
+            return kept
+        }
             + bindableDesktops.compactMap {
                 DefaultKeybindings.desktopRow($0, base: base)
             }

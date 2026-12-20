@@ -130,6 +130,7 @@ struct FloatRuleTests {
                 layer: 3,
                 isAccessory: false,
                 rules: noRules,
+                systemDialog: false,
                 titlebarButton: false
             )
         )
@@ -144,6 +145,7 @@ struct FloatRuleTests {
                 layer: 0,
                 isAccessory: false,
                 rules: rules,
+                systemDialog: false,
                 titlebarButton: false
             )
         )
@@ -153,6 +155,7 @@ struct FloatRuleTests {
                 layer: 9,
                 isAccessory: true,
                 rules: rules,
+                systemDialog: false,
                 titlebarButton: false
             )
         )
@@ -162,6 +165,7 @@ struct FloatRuleTests {
                 layer: 0,
                 isAccessory: false,
                 rules: rules,
+                systemDialog: false,
                 titlebarButton: false
             )
         )
@@ -185,6 +189,7 @@ struct FloatRuleTests {
                     layer: 0,
                     isAccessory: false,
                     rules: IgnoreRules(),
+                    systemDialog: false,
                     titlebarButton: false
                 )
             )

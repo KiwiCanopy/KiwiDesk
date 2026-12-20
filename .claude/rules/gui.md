@@ -1535,7 +1535,7 @@ sets `SettingsDiffRow.revert` or draws none. **A writer reverting
 state written together reverts it together** — a Space through
 the Space doors, a bar's edge with its per-screen map, a rule with
 its reach through the one `RuleFamilyField` table, held to every
-family beside `dropRuleHalf` and `adoptRuleHalf` by
+family beside `copyRuleHalf` and `adoptRuleHalf` by
 `RuleReachGuiParityTests`, a shortcut binding with the bindings its
 chord moved between, read from the one `BindingRevertSet` the ↺'s
 words read too (#2412, `BindingRevertSetTests`), a gesture row with
@@ -2988,7 +2988,10 @@ constant its setter clamps or parses with, never a literal
 - **A shortcut row's title is a verb phrase saying what pressing
   it does: "Show ‹panel name›" for a panel, using the panel's
   VoiceOver name; "Open" for a window** (#2245,
-  `JumpSideNameTests`, `ShortcutsPanelNounTests`). The pairing of a row with its panel's name
+  `JumpSideNameTests`, `ShortcutsPanelNounTests`), save the window
+  switcher's last-app opener, "Show recent apps", named for the app
+  strip it lands on (#4097), a further one being a ruling of its
+  own. The pairing of a row with its panel's name
   is [config-vocabulary.md](config-vocabulary.md)'s ▸ shortcuts
   panel. Renaming a row leaves the verb INSIDE its panel ("Jump")
   alone.

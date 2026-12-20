@@ -90,6 +90,15 @@ extension NewScreenSetupModel {
         } catch NewScreenSetupRefusal.screensChanged {
             close()
         } catch {
+            core.onLog("new screen setup failed: \(error)")
+            switch error as? NewScreenSetupRefusal {
+            // The profile changed under the window, so the shown
+            // arrangement would be refused again (#3992).
+            case .arrangementInvalid, .arrangementStored:
+                restoreSuggestion()
+            case .noStandard, .screensChanged, nil:
+                break
+            }
             failure = NewScreenSetupWords.failed(error)
         }
     }

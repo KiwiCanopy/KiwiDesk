@@ -121,7 +121,7 @@ extension EventLoop {
             retireExitedObservers()
             return
         }
-        detach(pid: pid, restoreEnhancedUI: false)
+        detach(pid: pid, as: .exited)
         onEvent(.appTerminated(pid: pid))
     }
 
