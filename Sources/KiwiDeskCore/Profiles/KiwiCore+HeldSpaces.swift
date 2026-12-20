@@ -197,6 +197,8 @@ extension KiwiCore {
                 )
                 // Ahead of the drop, which forgets the id (#3821).
                 spaceHistory.lastSwitch.rekey(id, to: origin.name)
+                tiler.rekeyMonocleShown(space: id, to: origin.name)
+                rekeyHonoredFocus(space: id, to: origin.name)
                 forwardWindows(of: id, to: origin.name)
                 tiler.settings.removeSpace(id)
             }
@@ -292,6 +294,8 @@ extension KiwiCore {
         spaceHistory.trails.rekey(source, to: target)  // #1655
         spaceHistory.lastSwitch.rekey(source, to: target)  // #3821
         rekeyTilingToggles(source, to: target)  // #3008
+        tiler.rekeyMonocleShown(space: source, to: target)  // #4001
+        rekeyHonoredFocus(space: source, to: target)  // #4001
         rekeyStackFlips(source, to: target)  // #2771
         rekeySessionRatios(source, to: target, under: origin.arrangement)
         // Its steps name the old id; they cannot validate (#3515).

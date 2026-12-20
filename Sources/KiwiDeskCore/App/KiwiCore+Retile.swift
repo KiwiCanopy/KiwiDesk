@@ -81,6 +81,7 @@ extension KiwiCore {
         let paying = tiler.motionGate.owed != nil
         guard let run = tiler.motionGate.admit(asked) else {
             tiler.meter.add(\.passesHeld)
+            tiler.recordMonocleShown(state: state)  // #4001
             updateBars()
             updateBorders()
             updateStickyMarks()
