@@ -2,11 +2,11 @@ import Foundation
 
 /// The gone reason a `.windowDestroyed` reports (#40), decided
 /// on the compositor's word since #1146, a follow's own departure
-/// excepted (#3052): a window the WindowServer still hosts on a
-/// Desktop nobody shows is `vanished`, one it hosts nowhere is
-/// `closed`. The #40 timer read the PREVIOUS switch for a fast
-/// app's departure (#1207's trace) and stays only where SkyLight
-/// cannot answer.
+/// (#3052) and an app's quit (#4002) excepted: a window the
+/// WindowServer still hosts on a Desktop nobody shows is
+/// `vanished`, one it hosts nowhere is `closed`. The #40 timer
+/// read the PREVIOUS switch for a fast app's departure (#1207's
+/// trace) and stays only where SkyLight cannot answer.
 extension KiwiCore {
     /// The hide arm: the same forgetting as a destroy, since the id
     /// can be reused whether the window closed or its app hid, and
@@ -62,10 +62,15 @@ extension KiwiCore {
         // A trade no departure paid ends its record (#2884).
         if !paid { state.retireTakenRecord(trade?.slot) }
         let spaces = NativeSpaces.allSpaces()
-        let presence = eagerDeparturePresence(
-            of: id,
-            read: gonePresence(of: id, spaces: spaces)
-        )
+        // A quit closes the window for good, though the compositor can
+        // still host it or a switch just ran (#4002).
+        let presence =
+            quitsNow(effects.removedWindow?.pid)
+            ? .gone
+            : eagerDeparturePresence(
+                of: id,
+                read: gonePresence(of: id, spaces: spaces)
+            )
         let reason = WindowGoneReason.classify(
             wasMinimized: wasMinimized,
             presence: presence
@@ -98,6 +103,11 @@ extension KiwiCore {
             // Closing the window empties its slot (#2446).
             state.emptyPocket(id)
             forgetBspSplits(of: id)  // its BSP splits (#3672)
+            // Quit while its Desktop is away, it joins no ledger a
+            // prune would end these debts from (#4002).
+            if quitsNow(effects.removedWindow?.pid) {
+                retireAwayDebts(of: id)
+            }
         }
         if reason == .vanished,
             case .hosted(let space, _) = presence
@@ -129,6 +139,12 @@ extension KiwiCore {
             desktop: desktop
         )
         return reason
+    }
+
+    /// Whether `pid`'s app is the one quitting, its windows closing
+    /// in this span (`EventLoop.exitInFlight`, #4002).
+    func quitsNow(_ pid: pid_t?) -> Bool {
+        pid != nil && pid == eventLoop.exitInFlight
     }
 
     /// A follow's eager departure takes the verb's word over the

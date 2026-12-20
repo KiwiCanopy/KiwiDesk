@@ -283,6 +283,12 @@ bite large test PRs:
     reaching the branch it named. Stateless: pure builders, no
     assertions, no setup or teardown.
 
+  - *the app quit* in `AppExitFixture.swift` — `KiwiCore.quitApp`,
+    which registers an app's windows and quits it through
+    `EventLoop.appTerminated`. Admitted on the OMISSION ground: a
+    suite folding `.appTerminated` alone over live windows passes on
+    an order production never sends (#4002). Stateless, no
+    assertions.
   - *the hold-glide production fixture* in
     `HoldGlideFixture.swift` — a live `KiwiCore` with a real Lua
     binding body and a real release-reporting registrar, wired so

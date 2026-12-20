@@ -84,8 +84,7 @@ extension KiwiCore {
         )
     }
 
-    /// An exiting app's held arrivals, ahead of the fold that drops
-    /// its windows with no destroy of their own.
+    /// An exiting app's held arrivals no window's close settled.
     func flushHeldArrivals(ofExitedApp pid: pid_t) {
         for held in arrivals.held(pid: pid) { flushHeldArrival(held) }
     }

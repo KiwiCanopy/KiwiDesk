@@ -76,23 +76,6 @@ extension KiwiCore {
         if let early { takeBack(early) }
     }
 
-    /// An app exit folded ahead of its windows' removals, which then
-    /// carry no focus loss: the same record.
-    func noteEmptiedSpace(afterExit event: KiwiEvent) {
-        guard case .appTerminated(let pid) = event,
-            desktopYield.exitingFocus == pid
-        else { return }
-        desktopYield.exitingFocus = nil
-        guard
-            !eventLoop.closeReturnRaiseStandsDown(
-                after: event,
-                departedWithDesktop: false,
-                movedWithoutFocus: false
-            )
-        else { return }
-        noteEmptiedSpace(closing: pid)
-    }
-
     /// Ends the record at an honored report, whoever made it, and
     /// keeps one for a hidden window in case the removal it follows
     /// from is still on its way.

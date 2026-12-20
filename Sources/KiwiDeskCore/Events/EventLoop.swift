@@ -159,16 +159,15 @@ public final class EventLoop {
     /// (`sessionDidReturn`, #1285).
     var healQuiet: [pid_t: Set<WindowID>] = [:]
 
-    /// Set for exactly the synchronous span of a Desktop
-    /// follow's eager departure fold (#1023): the third
-    /// close-return stand-down arm reads it, because a
-    /// synthetic removal at t=0 of a switch must not raise the
-    /// origin's successor — the origin is still composited, so
-    /// the on-screen gate passes on timing a real swipe-away
-    /// destroy never has. The fold is synchronous, though a Lua
-    /// handler runs inside it. `host` is the verb's target, filed by
-    /// the gone handler (#3052).
+    /// Set for exactly the synchronous span of a Desktop follow's
+    /// eager departure fold (#1023), a Lua handler's run inside it
+    /// included; `closeReturnRaiseStandsDown` argues its arm. `host`
+    /// is the verb's target, filed by the gone handler (#3052).
     var eagerDepartureInFlight: (window: WindowID, host: SkyLight.SpaceID)?
+    /// The app whose windows `detach` closes because it quit (#4002),
+    /// for that synchronous span alone. Compare it with a window's
+    /// pid, never with nil: a Lua handler runs inside the span.
+    var exitInFlight: pid_t?
     /// Windows the transient filters dropped that spent their one
     /// re-track, per pid (cleared on detach), so a permanent
     /// invisible helper (#309) cannot schedule forever (#675).

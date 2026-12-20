@@ -82,7 +82,7 @@ struct SwitchResyncSeamTests {
         )
         let raise = [
             "afterSwitchResync{[self]iniflet",
-            "owedSpace{takeBack(facts.ownSwitch)",
+            "owedSpace=facts.owedSpace{takeBack(facts.ownSwitch)",
             "followSwitch(to:owedSpace,focusing:next,",
             "byUser:false)}",
             "else{focusWindow(next,warp:true)}",

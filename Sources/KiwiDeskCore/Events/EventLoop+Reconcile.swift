@@ -55,10 +55,7 @@ extension EventLoop {
             )
         else {
             // A read that met the exit files no policy either.
-            detach(
-                pid: pid,
-                as: processIdentity.runs(pid) ? .unmanaged : .exited
-            )
+            letGo(pid: pid)
             return true
         }
         // A fresh-launch app can refuse the app-level
