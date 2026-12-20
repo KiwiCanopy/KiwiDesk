@@ -60,6 +60,13 @@ extension SettingsModel {
                 "profiles.starter.restore_refused",
                 "Only the Starter can be restored."
             )
+        } catch let claim as ProfileClaimFailed {
+            // The Starter was rebuilt and loaded (#4089).
+            profileWarning = ProfileClaimText.loaded(
+                claim,
+                in: core.profiles
+            )
+            core.onLog("Starter restored: \(claim)")
         } catch {
             profileWarning = L(
                 "profiles.starter.restore_failed",

@@ -78,14 +78,6 @@ extension KiwiCore {
         }
     }
 
-    /// Loads the saved profile `name` as the quick menu's row and
-    /// KiwiHub's View side do, as user motion (#804, #2309).
-    public func loadProfileAsUser(_ name: String) {
-        withUserMotion {
-            _ = execute("load_profile", args: [.string(name)])
-        }
-    }
-
     /// Saves the live arrangement as `name` as KiwiHub's Save as
     /// New Profile… does (#2359), as user motion; whether it
     /// landed.
