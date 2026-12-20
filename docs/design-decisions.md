@@ -12553,6 +12553,25 @@ changes nothing and a step left untouched write nothing
 (`OnboardingLooksTests` ▸ `noOpPickWritesNothing`,
 `OnboardingLooksTests` ▸ `untouchedWritesNothing`).
 
+:::unreleased
+A button under the looks sets the picked look's own wallpaper (#4115,
+owner, 2026-12-20). A click on a look or a palette still never sets
+one. The button sets the picture alone, so a chosen palette stays and
+no look is saved. KiwiDesk keeps no copy of the wallpaper it replaces,
+and the line beside the button says so before the press. It says so
+again for each newly picked look and in a replayed tour, since a
+wallpaper stored with the look may have been changed by hand.
+
+What Revert does depends on the look as it stood before the first
+press or paint. Usually it had no wallpaper: Revert clears the stored
+picture and leaves the screen as it is, and a press alone leaves
+Revert greyed. If it had one, Revert sets that picture again, after
+any set macOS is still working on, and a press that replaced it is
+enough to wake Revert. If that picture's file is missing, Revert
+restores its name and sets nothing, since sync may still bring the
+file (`TourWallpaperTests`, `OnboardingWallpaperTests`).
+:::
+
 Three obligations keep the write honest:
 
 - **It writes what the click changed and nothing else.** The file
@@ -13090,8 +13109,7 @@ symbol, so the items are found there too, and its hover text says that
 a copy gets the picture (owner, 2026-12-17, replacing "no badge" of
 2026-12-15). It offers no Remove Wallpaper, as it holds no picture.
 Simple's Look line and the look picker draw no badge. The look
-picker's Wear with Wallpaper is the one exception to the copy: it
-saves none (#3977, below).
+picker's Wear with Wallpaper saves no copy (#3977, below).
 
 **The look picker shows a shipped look and its copy, the user's own
 looks first** (#3966, owner 2026-12-17). After Current come the saved
@@ -13115,8 +13133,8 @@ and saves no copy** (#3977, owner 2026-12-18, after testing a copy).
 ⌥↩ or its button under the key hint draws the look's own picture for
 every screen on each press, sets it as the wallpaper, and wears the
 shipped look; the card stays the shipped look's, and Return still never
-touches the wallpaper. This amends the copy rule above for this button
-alone: a copy looked the same as its shipped look, so it needed hiding,
+touches the wallpaper. This amends the copy rule above for this button:
+a copy looked the same as its shipped look, so it needed hiding,
 and the next press had to find it again. No look names the drawing, so
 the library keeps it while a screen shows it or a home names it, and
 for the sweep's grace after each press. Where a Settings copy holds

@@ -18,13 +18,20 @@ public enum LiveProfileEdit {
     /// the Spaces, their layouts, the fallback and
     /// the live screens' pins, and nothing else.
     case replaceSpaces(SpaceSet)
+    /// A picture for a look already worn (#4115), only where that look
+    /// is worn, in any colours.
+    case lookWallpaper(LookWallpaper, on: ShelfLook)
 
     /// Whether landing the shared look may repaint the live look:
     /// a keep's values are live already, beside pending ones the
-    /// files do not hold, so it may not (#1685).
+    /// files do not hold, so it may not (#1685), and a picture's
+    /// look may be worn in colours not kept yet (#4115).
     var repaintsLiveLook: Bool {
-        if case .kept = self { return false }
-        return true
+        switch self {
+        case .kept, .lookWallpaper: return false
+        case .settings, .addSpace, .removeSpace, .replaceSpaces:
+            return true
+        }
     }
 
     /// Whether the edit moves which Spaces the profile declares,
@@ -32,7 +39,7 @@ public enum LiveProfileEdit {
     var redeclares: Bool {
         switch self {
         case .addSpace, .removeSpace, .replaceSpaces: return true
-        case .settings, .kept: return false
+        case .settings, .kept, .lookWallpaper: return false
         }
     }
 }
@@ -135,6 +142,8 @@ extension Profile {
                 order: monitorSets.order(matching: monitors)
                     ?? ScreenOrder(monitors)
             )
+        case .lookWallpaper(let picture, let look):
+            settings.wear(picture, on: look)
         }
     }
 }
@@ -164,6 +173,8 @@ extension GuiConfig {
             spacePins = set.pins.view(count: set.count)
             fallbackSpace = set.fallbackSpace
             lineups = set.lineups(replacing: lineups)
+        case .lookWallpaper(let picture, let look):
+            settings.wear(picture, on: look)
         }
     }
 }

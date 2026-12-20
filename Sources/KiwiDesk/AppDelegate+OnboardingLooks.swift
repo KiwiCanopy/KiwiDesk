@@ -41,5 +41,25 @@ extension AppDelegate {
                 core.withUserMotion { core.restoreShelf(baseline) }
             }
         }
+        wireOnboardingWallpaper()
+    }
+
+    /// The looks step's wallpaper button (#4115).
+    private func wireOnboardingWallpaper() {
+        onboardingModel.wallpaper.draw = { [weak self] look in
+            await self?.core.lookWithOwnWallpaper(look)
+        }
+        onboardingModel.onSetWallpaper = { [weak self] look, ready in
+            guard let self else { return }
+            onboardingModel.start.writingProfile {
+                core.setTourWallpaper(look, ready: ready)
+            }
+        }
+        onboardingModel.revertReturnsWallpaper = { [weak self] baseline in
+            self?.core.revertReturnsWallpaper(baseline) ?? false
+        }
+        onboardingModel.wallpaperReplaced = { [weak self] baseline in
+            self?.core.hasReplacedWallpaper(of: baseline) ?? false
+        }
     }
 }
