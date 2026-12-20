@@ -240,7 +240,8 @@ Shared automation lives in `/scripts/`, never in dot-folders.
   merge. A change confined to `.github/ci-ignore.txt`'s list skips
   the macOS jobs, and adding to that list needs
   packaging-and-release.md, since the suite is not the only reader
-  of a path.
+  of a path. So does a push to `main` whose own pull request passed
+  that exact tree in full (#4012).
 - `scripts/mutate <spec.json>` proves guards red: commit first,
   it refuses a tree that differs from HEAD and restores every
   mutated file from its own bytes ([tests.md](.claude/rules/tests.md)).

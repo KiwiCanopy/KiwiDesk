@@ -129,8 +129,9 @@ bite large test PRs:
     window while that suite stayed green.
   - *the scratch release desk* in `ReleaseCutDesk.swift` — a
     throwaway repository the real release scripts run in, with a
-    fake `gh` (#4101: `CiPassedTests`, `ReleaseCutTests`). State is
-    per instance. Admitted at the **second** consumer on the
+    fake `gh` (#4101: `CiPassedTests`, `ReleaseCutTests`,
+    `CiTreeTestedTests`, `CiTreeTestedWorkflowTests`). State is per
+    instance. Admitted at the **second** consumer on the
     divergence ground: its `gh` refuses any endpoint it does not
     know, and a laxer copy would keep one suite green while
     `ci-passed` asked GitHub the wrong question. Its `git` requires
