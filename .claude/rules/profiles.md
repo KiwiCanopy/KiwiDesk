@@ -93,7 +93,13 @@ because two real clients now remove drift — see
   which no base moves, a further one being a ruling of its own.
   Setup's answer alone may move that row to ⌘⇥, in place, through
   `KiwiCore.moveSwitcher(to:)`, and ⌘⇥ is never seeded (#3952,
-  `SwitcherChordTests`)
+  `SwitcherChordTests`). Restore Defaults must keep that row on ⌘⇥
+  while no other action holds the chord, and put it back on ⌥⇥
+  otherwise (#4096): a reader of the restore's seed, another
+  profile's own seed included, takes the page's one resolved chord
+  (`SettingsModel.restoredSwitcherChord`), never ⌥⇥ beside it and
+  never a stored copy of setup's answer
+  (`RestoreSwitcherChordTests`)
   (`WindowSwitcherLastAppSeedTests`, `SizeLayerSeedTests` ▸
   `sizeLayerCarriesOnlySize`, `DefaultKeybindingsTests`,
   `LayoutCycleSeedTests`).

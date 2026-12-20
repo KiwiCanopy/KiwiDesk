@@ -18804,6 +18804,18 @@ is written before Continue.
   greyed with the reason, rather than a Yes that does nothing.
 - **The answer wins over an unsaved edit of that row in Settings**,
   as every other shortcut written outside Settings does.
+- **Restore Defaults keeps ⌘⇥ (#4096, ui-designer, owner approved
+  2026-12-20).** Setup offers exactly ⌥⇥ and ⌘⇥, so ⌘⇥ is an answer
+  KiwiDesk asked for, and a restore that undid it would take back a
+  Yes without a word. While the row is on ⌘⇥, ⌘⇥ counts as its
+  default: alone it leaves nothing to restore, and the dialog says in
+  one line that KiwiHub stays there. The chord is read from the row,
+  since a stored copy of the answer could disagree with it. Any other
+  chord on the row goes back to ⌥⇥ like every other default's, and so
+  does a deleted row, or one whose ⌘⇥ another action holds. Keeping
+  whatever chord the row has was rejected, since no other default
+  works that way, and so was a checkbox, which asks again what setup
+  already asked.
 - **The page claims only what the macOS App Switcher lacks**, each
   line checked on macOS 27.3, in plain bullets: pictures and bold
   headings were tried and said less. It calls the thing it replaces
@@ -18811,7 +18823,7 @@ is written before Continue.
   other texts.
 
 (`SwitcherChordTests`, `OnboardingSwitcherTests`,
-`SwitcherMoveDraftTests`.)
+`SwitcherMoveDraftTests`, `RestoreSwitcherChordTests`.)
 :::
 
 **KiwiHub shows the window you are in, greyed, and its app's tile
