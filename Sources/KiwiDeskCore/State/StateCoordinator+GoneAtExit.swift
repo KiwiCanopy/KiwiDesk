@@ -7,8 +7,10 @@ extension StateCoordinator {
     /// neither can be read for sure once the app is gone.
     struct DepartedOwner: Sendable, Equatable {
         /// Why it left: a `vanished` one is named here only where
-        /// the away ledger holds no entry for it.
-        enum Kind: Sendable { case hidden, vanished }
+        /// the away ledger holds no entry for it, and a `restored`
+        /// one left before KiwiDesk restarted, for whatever reason
+        /// (#4042).
+        enum Kind: Sendable { case hidden, vanished, restored }
 
         let pid: pid_t
         let app: String
@@ -35,8 +37,9 @@ extension StateCoordinator {
         let space: SpaceID?
     }
 
-    /// The departed windows `pid`'s exit ends: away, hidden
-    /// and minimized ones, each once, by id. Read before the fold.
+    /// The departed windows `pid`'s exit ends: away, hidden,
+    /// restored and minimized ones, each once, by id. Read before the
+    /// fold.
     func goneAtExit(of pid: pid_t) -> [DepartedWindow] {
         var gone: [WindowID: DepartedWindow] = [:]
         func add(

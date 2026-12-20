@@ -904,10 +904,11 @@ The returning-focus memory that sits beside this one
 WindowServer's own native Space id, never by a Desktop number
 read here. `DesktopMemory` also carries the compositor seams the
 away ledger, the heal and the shelf stand-down read through —
-`readCensus` and `readWindowSpace` (#1146), `readOffShown` (#2907)
+`readCensus` and `readWindowSpace` (#1146), `readWindowOwners`
+(#4042), `readOffShown` (#2907)
 and `liveSpaceIsUser` (#2937), [os-private-apis.md](os-private-apis.md)'s
 — which `makeTestCore` pins to "no compositor"
-(`DesktopCensusSeamTests` ▸ `testCorePinsBothDoors`,
+(`DesktopCensusSeamTests` ▸ `testCorePinsEveryDoor`,
 `HealStandDownSeamTests` ▸ `batchReadIsPinned`,
 `ShownUserSpaceSeamTests`); a suite wanting a verdict states it on the instance.
 Every Core read of a display's UUID and of whether the active Space

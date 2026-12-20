@@ -15,6 +15,7 @@ func pinDesktopReads(_ core: KiwiCore) {
     // suite states a topology override, whose unstated reads stay
     // live (`NativeSpaces.desktopSnapshot`).
     core.desktopMemory.readWindowSpace = { _ in .unavailable }
+    core.desktopMemory.readWindowOwners = { [:] }
     core.desktopMemory.readOffShown = { _ in false }
     core.desktopMemory.liveSpaceIsUser = { _ in true }
     // A raise sequence's AX raises and stacking read (#3826): every
