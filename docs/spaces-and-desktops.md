@@ -129,7 +129,11 @@ Space (`set_fallback_space`), which empties it.
 
 Quit an app while it is hidden and its windows stop counting: a
 held or temporary Space they kept goes away as if they had closed.
-A window hidden before KiwiDesk last restarted still counts.
+
+:::unreleased
+Windows hidden since before KiwiDesk last restarted stop counting
+too.
+:::
 
 Held Spaces come back when KiwiDesk quits and reopens, updates or
 crashes — a window hidden, on another Desktop or still opening

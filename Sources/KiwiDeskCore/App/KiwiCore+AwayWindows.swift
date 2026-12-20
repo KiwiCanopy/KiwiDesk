@@ -181,14 +181,6 @@ extension KiwiCore {
         forgetBspSplits(of: id)  // #3672
     }
 
-    /// The app's exit ends its away and hidden windows (the state
-    /// fold) and what named them (#1146, #3988).
-    func retireAwayDebts(ofExitedApp pid: pid_t) {
-        for id in state.goneAtExit(of: pid) {
-            retireAwayDebts(of: id)
-        }
-    }
-
     private func pruneAwayWindow(_ entry: AwayWindow) {
         let space = state.rememberedSpace(of: entry.id)
         state.forgetGoneForGood(entry.id)

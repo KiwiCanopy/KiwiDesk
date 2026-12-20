@@ -130,6 +130,9 @@ extension KiwiCore {
                 }
             }
         }
+        if reason == .vanished {
+            recordUnledgeredOwner(id, removed: effects.removedWindow)
+        }
         emitWindowDestroyed(
             id,
             app: effects.removedWindow?.app,

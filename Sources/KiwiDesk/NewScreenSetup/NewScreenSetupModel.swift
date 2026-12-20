@@ -47,6 +47,9 @@ final class NewScreenSetupModel: ObservableObject {
     /// read reads the profile's file.
     @Published private(set) var screens: [NewScreenSetupScreen] = []
     @Published var failure: String?
+    /// The answer landed, so its alert's OK closes the window: a
+    /// second press of Copy… would make a second profile (#4089).
+    var closesAfterFailure = false
     /// Copy… or New Profile… waiting on a name.
     @Published var naming = false
     @Published var newName = ""

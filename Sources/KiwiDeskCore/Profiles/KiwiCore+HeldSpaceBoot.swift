@@ -124,7 +124,10 @@ extension KiwiCore {
             else { return nil as WindowID? }
             return entry.key
         }
-        guard !filed.isEmpty else { return }
+        // A pocketed window is in no Space, so only its slot names it.
+        let pocketed = state.pocket.map(\.window)
+            .filter { state.windows[$0] == nil }
+        guard !filed.isEmpty || !pocketed.isEmpty else { return }
         var gone: [WindowID] = []
         for id in filed.sorted(by: { $0.raw < $1.raw }) {
             switch desktopMemory.readWindowSpace(id) {
@@ -136,9 +139,36 @@ extension KiwiCore {
         if !state.unjudgedFilings.isEmpty {
             onLog("restart: held windows could not be judged")
         }
+        recordRestoredOwners(
+            of: filed.filter { !gone.contains($0) } + pocketed
+        )
         guard !gone.isEmpty else { return }
         for id in gone { state.forgetRestoredFiling(of: id) }
         onLog("restart: \(gone.count) held window(s) did not come back")
         retile()
+    }
+
+    /// Names the app of each restored window boot keeps, so its exit
+    /// ends it as it ends a hidden window (#4042). The whole list, once
+    /// per boot, not a read per window: measured 2026-12-20 on macOS 27.3,
+    /// the single-window read answers nothing for a hidden app's
+    /// window and the list still names its owner.
+    private func recordRestoredOwners(of kept: [WindowID]) {
+        // An away entry and a hide name their app already.
+        let unowned = kept.filter {
+            state.awayWindows[$0] == nil && state.departedOwners[$0] == nil
+        }
+        guard !unowned.isEmpty else { return }
+        let owners = desktopMemory.readWindowOwners()
+        for id in unowned {
+            guard let pid = owners[id] else { continue }
+            let app = eventLoop.processIdentity.appAt(pid)?.ref
+            state.departedOwners[id] = .init(
+                pid: pid,
+                app: app?.name ?? AppRef.unnamed,
+                bundleID: app?.bundleID,
+                kind: .restored
+            )
+        }
     }
 }

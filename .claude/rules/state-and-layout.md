@@ -1259,10 +1259,17 @@ Contents — one line per `##` section; a new section adds its line:
   each through the pair a prune takes: `forgetGoneForGood` in the
   `.appTerminated` fold and `retireAwayDebts(of:)` in
   `prepareAppExit` (`HiddenThenQuitTests` ▸
-  `quitEndsTheHiddenDeparture`, `quitEndsTheHiddenSplit`). A new
+  `quitEndsTheHiddenDeparture`, `quitEndsTheHiddenSplit`). Report
+  each to subscribers as one `window_destroyed` `closed`, after the
+  fold, from `AppliedEffects.closedAtExit`; a departure record
+  therefore carries its app's name and bundle id beside the pid
+  (#4046, `DepartedAtExitTests` ▸ `listenerReadsTheEndedState`). A new
   kind of departure that names its app's pid joins that accessor,
-  never a loop beside it; one with no pid, such as a restart's
-  `.restored` filing, is not reached by an exit (#4042).
+  never a loop beside it. A filing that crosses a restart arrives
+  with no pid: name its owner at boot, in `recordRestoredOwners`,
+  under `DepartedOwner.Kind.restored`, and read an arrival as an
+  unhide only from `.hidden` (#4042, `RestoredThenQuitTests` ▸
+  `quitEndsTheFiling`, `arrivalIsNoUnhide`).
   **A reader that takes a census absence as gone first asks
   whether the window is hosted on one of the census's
   `fullScreen` Spaces** (#2930): the census lists user Desktops

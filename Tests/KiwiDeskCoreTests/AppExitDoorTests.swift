@@ -154,7 +154,7 @@ struct AppExitDoorTests {
             )
         )
         #expect(loop.observers[Self.quitter] == nil)
-        #expect(core.state.hiddenDepartures.isEmpty)
+        #expect(core.state.departedOwners.isEmpty)
         #expect(core.state.rememberedSpaces[WindowID(1)] == nil)
     }
 

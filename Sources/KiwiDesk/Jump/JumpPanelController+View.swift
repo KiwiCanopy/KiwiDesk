@@ -219,7 +219,7 @@ extension JumpPanelController {
         case .layout(let mode):
             if let space { core.applyLayout(mode, to: space) }
         case .profile(let name):
-            core.loadProfileAsUser(name)
+            loadProfile(name)
         case .visionOff:
             core.setKiwiVision(.off)
         case .vision(lens: nil):
@@ -228,6 +228,16 @@ extension JumpPanelController {
             core.setKiwiVision(.lens(name))
         case .newLens:
             core.barMenuHooks.openSettings(.newLens)
+        }
+    }
+
+    /// The panel has closed, so a failure is an alert (#4089).
+    func loadProfile(_ name: String) {
+        do {
+            try core.withUserMotion { _ = try core.loadProfile(named: name) }
+        } catch {
+            core.onLog("profile load failed: \(error)")
+            presentFailure(.load(error, in: core.profiles))
         }
     }
 

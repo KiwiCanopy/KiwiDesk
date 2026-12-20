@@ -76,9 +76,20 @@ extension KiwiCore {
         }
         var made: TourCopy?
         if layout.starterTitle != nil, let starter = starterProfileName() {
-            try loadProfile(named: starter)
+            do {
+                try loadProfile(named: starter)
+            } catch let claim as ProfileClaimFailed {
+                // The starter loaded, so the tour started (#4089).
+                onLog("tour: \(claim)")
+            }
         } else {
-            let name = try applyStandard(layout)
+            let name: String
+            do {
+                name = try applyStandard(layout)
+            } catch let claim as ProfileClaimFailed {
+                onLog("tour: \(claim)")
+                name = claim.claimant
+            }
             made = (try? profiles.read(name: name)).map {
                 TourCopy(layout: layout.name, profile: $0)
             }

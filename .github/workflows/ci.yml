@@ -273,7 +273,7 @@ jobs:
       ${{ !cancelled() && (needs.changes.result != 'success'
       || needs.changes.outputs.run == 'true') }}
     name: Build, Lint & Test GUI
-    # xcode-27 (macOS 27, a preview image, #1500) with Xcode 27.2,
+    # xcode-27 (macOS 27, #1500) with Xcode 27.2,
     # which the image ships beside its 27.1 default:
     # the toolchain the tree is developed on. The tree needs at
     # least the macOS 26 SDK (NSGlassEffectView, #390) — `if
@@ -281,6 +281,9 @@ jobs:
     # deployment target is unchanged, so the binary still runs on
     # older macOS.
     runs-on: xcode-27
+    # Bounds a hung job, not its wait for a runner: GitHub starts
+    # the clock when the job does. Every macOS job sets one.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -303,8 +306,8 @@ jobs:
 
       # The warning ratchet (#1594): swiftc errors on anything
       # but a deprecation, which stays a warning while
-      # AXHelper's `activateIgnoringOtherApps` call is #1170's
-      # to remove — an exemption held live by
+      # `AXHelper.raise` needs `activateIgnoringOtherApps`
+      # (#496) — an exemption held live by
       # `WarningRatchetWorkflowTests`. The debug build alone:
       # the release job takes no ratchet, so a new toolchain's
       # diagnostics can never block a release
@@ -356,6 +359,7 @@ jobs:
       || needs.changes.outputs.run == 'true') }}
     name: Test Core
     runs-on: xcode-27
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -400,6 +404,7 @@ jobs:
       && needs.changes.outputs.light == 'true' }}
     name: Instruction Readers
     runs-on: xcode-27
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -485,6 +490,7 @@ jobs:
     # (non-Sendable captures in `@Sendable` closures) the debug
     # build silently accepts. #532.
     runs-on: xcode-27
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

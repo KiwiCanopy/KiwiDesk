@@ -31,6 +31,16 @@ public struct ProfileClaimFailed: Error, CustomStringConvertible {
     }
 }
 
+extension Result where Success == [String], Failure == ProfileClaimFailed {
+    /// The profiles that lost the setup, also where the claim stopped.
+    var released: [String] {
+        switch self {
+        case .success(let released): released
+        case .failure(let claim): claim.released
+        }
+    }
+}
+
 extension KiwiCore {
     /// The live state as a write of `name` records it. `modes` as in
     /// `persistProfile(named:modes:)`.

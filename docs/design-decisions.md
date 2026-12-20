@@ -26049,6 +26049,10 @@ consequences:
 - **`save_profile` and `load_profile` name what they took, and
   why.** A scripted save that changes another file must not do it
   silently.
+- **One locked file blocks nobody else's load (#4089).** A load or
+  save lands although the profile losing the setup can't be written,
+  then says so; stopping it would let that file block every other
+  profile on those screens.
 
 *Amended (#3647): a set changing hands carries no pins.* Pins
 belong to a profile's screen numbers (▸ *A profile numbers its

@@ -99,7 +99,22 @@ extension NewScreenSetupModel {
             case .noStandard, .screensChanged, nil:
                 break
             }
-            failure = NewScreenSetupWords.failed(error)
+            // A failed claim left the profile in use (#4089).
+            if let claim = error as? ProfileClaimFailed {
+                closesAfterFailure = true
+                failure = ProfileClaimText.loaded(claim, in: core.profiles)
+            } else {
+                failure = NewScreenSetupWords.failed(error)
+            }
         }
+    }
+
+    /// The failure alert's end, which both its button and its binding
+    /// report.
+    func dismissFailure() {
+        failure = nil
+        guard closesAfterFailure else { return }
+        closesAfterFailure = false
+        close()
     }
 }

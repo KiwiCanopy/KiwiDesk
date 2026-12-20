@@ -175,6 +175,8 @@ jobs:
     # is built by the toolchain the tree is developed and vetted
     # on (#1500).
     runs-on: xcode-27
+    # Bounds a hung job, not its wait for a runner (ci.yml).
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
@@ -222,6 +224,7 @@ jobs:
     name: Test Core
     needs: gate
     runs-on: xcode-27
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
@@ -260,6 +263,7 @@ jobs:
     # is built by the toolchain the tree is developed and vetted
     # on (#1500).
     runs-on: xcode-27
+    timeout-minutes: 120
     permissions:
       # The draft and its assets — the one write this workflow
       # does. The jobs above run with read only.

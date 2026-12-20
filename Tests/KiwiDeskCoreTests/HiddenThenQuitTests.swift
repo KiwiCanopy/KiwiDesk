@@ -42,7 +42,7 @@ struct HiddenThenQuitTests {
         core.state.workspaces.add(WindowID(20), to: seven)
         core.handle(.windowHidden(WindowID(20)))
         #expect(core.state.rememberedSpaces[WindowID(20)] == .departed(seven))
-        #expect(core.state.hiddenDepartures[WindowID(20)] == quitter)
+        #expect(core.state.departedOwners[WindowID(20)]?.pid == quitter)
         #expect(core.state.departedSlots[WindowID(20)] != nil)
         #expect(!core.spaceHoldsNothing(seven))
         return core
@@ -54,7 +54,7 @@ struct HiddenThenQuitTests {
         core.quitApp(quitter)
         #expect(core.state.rememberedSpaces[WindowID(20)] == nil)
         #expect(core.state.departedSlots[WindowID(20)] == nil)
-        #expect(core.state.hiddenDepartures.isEmpty)
+        #expect(core.state.departedOwners.isEmpty)
         #expect(core.spaceHoldsNothing(seven))
     }
 
@@ -63,7 +63,7 @@ struct HiddenThenQuitTests {
         let core = hiddenInSeven()
         core.quitApp(other)
         #expect(core.state.rememberedSpaces[WindowID(20)] == .departed(seven))
-        #expect(core.state.hiddenDepartures[WindowID(20)] == quitter)
+        #expect(core.state.departedOwners[WindowID(20)]?.pid == quitter)
         #expect(!core.spaceHoldsNothing(seven))
     }
 
