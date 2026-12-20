@@ -1161,10 +1161,8 @@ profile and KiwiVision. `Tab` and `⇧Tab` step through its sides.
 last, that window selected
 ([`kiwihub.show_last_app`](lua-reference.md#kiwihubshow_last_app)).
 
-:::unreleased
 Letting go of `⌥` switches to the selected window, and a quick press
 switches without showing KiwiHub.
-:::
 
 `⌃⌥O` opens KiwiHub's **Desktop overview**, and closes it again.
 While KiwiHub has the keyboard, only a modifier tap set to one of

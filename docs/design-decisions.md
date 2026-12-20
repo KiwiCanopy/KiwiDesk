@@ -2491,7 +2491,6 @@ non-accessory or ignored by name, so the narrowing changed no recorded row
 bundle belt stays for a launcher that shows a Dock icon, which
 the accessory branch never sees.
 
-:::unreleased
 A raised `AXSystemDialog` with no title-bar button is ignored for
 a regular app too (#4082). Activation policy is not a property of
 a window: a menu-bar app that opens its Settings takes a Dock icon
@@ -2508,7 +2507,6 @@ Ghostty's windows keep their own entry's verdict, so its alert at
 the modal-panel level stays managed (#2200). A window let go
 because it became ignored is put back on screen first if it is
 parked: nothing would place it afterwards.
-:::
 
 Above that class sits the **screen-saver level** (#2069): a
 window at CG layer 1000 or above is ignored whatever its app and
@@ -17943,11 +17941,9 @@ has the keyboard and a ⌘Q aimed there must not quit KiwiDesk.
 `JumpPanelControllerTests` pins the arms and
 `PanelHandBackTests` the non-activating show. (#952, #1875)
 
-:::unreleased
 *Amended (#3951, owner 2026-12-17):* on Windows and Desktops ⌘Q,
 ⌘H and ⌘W are the panel's own and act on the selection; ⌘W closes
 KiwiHub on View and Shortcuts alone.
-:::
 
 **The shortcuts sheet is the key panel's middle side (#2246).**
 ⌃⌥J, ⌃⌥K and ⌃⌥L open one panel on its Windows, Shortcuts and
@@ -18168,7 +18164,6 @@ which is why keycaps at rest everywhere was refused (ui-designer,
 pins each language's keycaps, so a catalog edit moving a language
 is a ruling.
 
-:::unreleased
 *Amended (#3951, owner 2026-12-17):* under ⌘ alone, Windows and an
 opened Desktops Space draw a line of their own: ↩ and the ⌘ hints
 in words, the other hints as keycaps, the side switch and Next app
@@ -18177,7 +18172,6 @@ sharing one ⇥.
 *Amended (#3964, owner 2026-12-17):* while letting go of the
 shortcut switches, "Let go of ⌥ to switch" stands in the ↩ hint's
 place, on the ⌘ line too, naming the shortcut's own modifiers.
-:::
 
 **⌥ is Swap here, and ⇧ never means "there" (#2885, owner ruling
 2026-11-01).** ⌥↩ and ⇧⌥↩ both bring the selected window into your
@@ -18661,22 +18655,18 @@ user is watching; it does not focus anything. That is the line:
 recency may order what is shown, never what a blind repeated key
 acts on. So the strip and `focus_app_window` never share an order.
 
-:::unreleased
 *Amended (#3951):* after ⌘Q, ⌘H or ⌘W the list is read again. What
 is gone leaves, what appeared joins its section, and nothing else
 moves, so a key pressed again still acts on the order drawn.
-:::
 The hold-and-release form was ruled out on its costs — ⌘⇥ and
 ⌃⌥J ↩ already flip back in one tap, the release raised a Secure
 Input spike and picked early on a slipped key, it lost ⌥↩ Swap,
 and it was harder to follow with VoiceOver — and on the ruling's
 own line that a pick by recency is a deliberate press.
 
-:::unreleased
 *Superseded (#3964, owner 2026-12-17):* letting go of the last-app
 shortcut picks (▸ *Letting go of the last-app shortcut switches*).
 The strip's order stays as argued here.
-:::
 
 Narrowing to one app squares with #2103's "the switcher orders and
 never filters". That rule keeps a lens from hiding windows the user
@@ -18746,7 +18736,6 @@ every app. That is no blind gesture: each press moves a selection
 drawn before it, and nothing lands until ↩ — releasing ⌥ picks
 nothing, so the hold-and-release form stays ruled out.
 
-:::unreleased
 **Letting go of the last-app shortcut switches (#3964, owner ruling
 2026-12-17, reversing #3135's ruling against hold-and-release).**
 [Rationale] The shortcut sits beside ⌘⇥, and everyone who presses it
@@ -18787,9 +18776,7 @@ a shortcut that itself holds ⌥, which ⌃⌥J still offers, and a slipped
 key switches, as it does in macOS. A shortcut with no modifier keeps
 ↩, for anyone a hold does not suit, VoiceOver users included. The
 Secure Input spike was not measured again.
-:::
 
-:::unreleased
 **Setup asks once who answers ⌘⇥ (#3952, owner rulings
 2026-12-17).** [Rationale] KiwiHub on ⌘⇥ is a shortcut anyone can
 record since #3136, and a new user has no way to learn that. A
@@ -18833,7 +18820,6 @@ is written before Continue.
 
 (`SwitcherChordTests`, `OnboardingSwitcherTests`,
 `SwitcherMoveDraftTests`, `RestoreSwitcherChordTests`.)
-:::
 
 **KiwiHub shows the window you are in, greyed, and its app's tile
 first (#3168, owner rulings 2026-11-10, amending the 2026-10-12
@@ -18905,7 +18891,6 @@ can draw, the latched set within the held one. The footer mirrors
 the panel's split rather than sharing it, so a test holds each hint
 to the press `JumpPanel.key(for:)` reads (`JumpFooterReadingTests`).
 
-:::unreleased
 *Amended (#3951, owner 2026-12-17):* a ⌘ still held from the opener
 counts for ⌘Q, ⌘H and ⌘W.
 
@@ -18967,7 +18952,6 @@ they are the Mac's own chords, and a quit is never a pick.
   ⌘Q and ⌘H as it refuses ⌘W, and a config that set one, in
   `init.lua` or adopted into `gui.json`, gets a Config Issues entry,
   since its key would otherwise stop working without a word.
-:::
 
 **A query never brings the strip in (#3704, owner ruling
 2026-11-27, amending #3168).** [Trade-off] A strip shown on All by
@@ -24311,7 +24295,6 @@ saying, never a word-for-word one.
   Taskbar and one nobody looked at store the same, so both move; any
   bar the user touched stays.
 
-:::unreleased
 - **KiwiOS 09's bar has no outline** (#4080): a plain bar across the
   whole screen edge reads its outline as a frame around the screen
   (`LookCatalogTests` ▸ `fullWidthPlainHasNoOutline`). Whoever wears
@@ -24350,7 +24333,6 @@ saying, never a word-for-word one.
   wallpaper changed by hand. Wear with Wallpaper in the look picker or
   a new copy draws it afresh; a saved copy worn again keeps its files,
   and a screen of a new shape gets the new sky beside an old one.
-:::
 
 A look has one description, shared by the Settings card and the
 tour, Glass's included (`LookDescriptionsTests`).
