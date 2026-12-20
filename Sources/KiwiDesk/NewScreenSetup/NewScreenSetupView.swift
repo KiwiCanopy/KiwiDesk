@@ -39,10 +39,10 @@ struct NewScreenSetupView: View {
             model.failure ?? "",
             isPresented: Binding(
                 get: { model.failure != nil },
-                set: { if !$0 { model.failure = nil } }
+                set: { if !$0 { model.dismissFailure() } }
             )
         ) {
-            Button(L("general.sync.ok", "OK")) { model.failure = nil }
+            Button(L("general.sync.ok", "OK")) { model.dismissFailure() }
         }
         .alert(
             L("footer.save_as_new.title", "Save as new profile"),

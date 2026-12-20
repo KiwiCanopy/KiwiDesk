@@ -203,21 +203,28 @@ extension SettingsModel {
     }
 
     func loadProfile(named name: String) {
-        core.withUserMotion {
-            _ = core.execute(
-                "load_profile",
-                args: [.string(name)]
-            )
+        do {
+            try core.withUserMotion { _ = try core.loadProfile(named: name) }
+        } catch {
+            core.onLog("profile load failed: \(error)")
+            profileWarning =
+                ProfileFailure.load(error, in: core.profiles).message
+            // Only a failed claim let the profile itself load; after
+            // any other error the draft stays (#4089).
+            guard error is ProfileClaimFailed else {
+                return refreshProfiles()
+            }
         }
         reload()
     }
 
     func deleteProfile(named name: String) {
-        core.withUserMotion {
-            _ = core.execute(
-                "delete_profile",
-                args: [.string(name)]
-            )
+        do {
+            try core.withUserMotion { try core.deleteProfile(named: name) }
+        } catch {
+            core.onLog("profile delete failed: \(error)")
+            profileWarning = ProfileFailure.delete(error).message
+            return refreshProfiles()
         }
         reload()
     }

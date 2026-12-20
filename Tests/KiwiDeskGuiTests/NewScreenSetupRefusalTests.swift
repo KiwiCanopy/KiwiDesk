@@ -80,6 +80,41 @@ struct NewScreenSetupRefusalTests {
         #expect(closed)
     }
 
+    /// The answer landed, so the window must not offer it again.
+    @Test("an answer that landed closes the window once its alert ends")
+    func landedAnswerCloses() throws {
+        var closes = 0
+        let model = try editedModel { closes += 1 }
+        let core = model.core
+        try core.profiles.write(
+            Profile(
+                name: "Other",
+                monitorSets: [MonitorSet(monitors: core.liveFingerprints)],
+                spaces: ["1"],
+                spaceModes: [:],
+                settings: TilingSettings()
+            )
+        )
+        let path = try core.profiles.fileURL(name: "Other").path
+        let lock = { (on: Bool) in
+            try FileManager.default.setAttributes(
+                [.immutable: on],
+                ofItemAtPath: path
+            )
+        }
+        try lock(true)
+        defer { try? lock(false) }
+
+        model.primary()
+
+        #expect(model.failure?.contains("“Desk” was loaded") == true)
+        #expect(closes == 0)
+        model.dismissFailure()
+        model.dismissFailure()
+        #expect(model.failure == nil)
+        #expect(closes == 1)
+    }
+
     /// The Profiles page gives Desk another setup of two screens.
     @Test("a count stored meanwhile is read again, and Use works")
     func storedCountRecovers() throws {

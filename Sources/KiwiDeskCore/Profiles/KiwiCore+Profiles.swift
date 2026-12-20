@@ -24,23 +24,17 @@ extension KiwiCore {
     ) -> CommandResponse {
         switch command {
         case "save_profile":
-            return claimingProfileCommand(args) { name in
+            return claimingProfileCommand(args, landed: "saved") { name in
                 // The whole-live snapshot (#1179, #1790).
                 try self.persistProfile(named: name, modes: nil)
             }
         case "load_profile":
-            return claimingProfileCommand(args) { name in
+            return claimingProfileCommand(args, landed: "loaded") { name in
                 try self.loadProfile(named: name)
             }
         case "delete_profile":
             return namedProfileCommand(args) { name in
-                try self.profiles.delete(name: name)
-                // Before the monitor change, which may apply
-                // another profile.
-                self.forgetArrangementSession(.profile(name))
-                self.handleMonitorChange()
-                // A broken profile's issue clears with it.
-                self.refreshConfigIssues()
+                try self.deleteProfile(named: name)
             }
         case "set_default_profile":
             return setDefaultProfileCommand(args)
@@ -63,16 +57,35 @@ extension KiwiCore {
         }
     }
 
+    /// Deletes the profile `name` and settles what is live without
+    /// it; an error leaves the file and the desk as they were.
+    public func deleteProfile(named name: String) throws {
+        try profiles.delete(name: name)
+        // Before the monitor change, which may apply another profile.
+        forgetArrangementSession(.profile(name))
+        handleMonitorChange()
+        // A broken profile's issue clears with it.
+        refreshConfigIssues()
+    }
+
     /// A save or load: answers with the profiles that lost the
-    /// connected combination to it (#1530).
+    /// connected combination to it (#1530). `landed` leads the error
+    /// of one that worked while another profile kept the set (#4089).
     private func claimingProfileCommand(
         _ args: [JSONValue],
+        landed: String,
         _ body: (String) throws -> [String]
     ) -> CommandResponse {
         var released: [String] = []
+        var kept: ProfileClaimFailed?
         let response = namedProfileCommand(args) { name in
-            released = try body(name)
+            do {
+                released = try body(name)
+            } catch let claim as ProfileClaimFailed {
+                kept = claim
+            }
         }
+        if let kept { return .fail("\(landed): \(kept)") }
         guard response.isSuccess,
             let name = args.first?.stringValue
         else { return response }

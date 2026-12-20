@@ -2421,6 +2421,16 @@ loaded with it. The obligations:
   format crossing and after a restore, which keeps each set with
   the profile `match` already loads for it
   (`MonitorSetSettleTests`); it never runs per boot.
+- **A door whose profile landed finishes before it says the claim
+  failed (#4072, #4089).** Hold a `ProfileClaimFailed` through
+  `KiwiCore.landing`, run the door's whole tail — the apply, last
+  used, the pins, the default — and throw it last; name what it
+  released. Any other error of a load, a pick or a Settings Save
+  leaves live, the session's renumber and the draft as they were.
+  A GUI surface words the failed claim through `ProfileClaimText`,
+  never inside a "… failed" frame (`ProfileLoadFailureTests`,
+  `ProfileActFailureTests`); the Profiles page's pick
+  (`claimScreenSetup`) still owes that wording.
 - **Compare a monitor set through `MonitorSet.matches` or
   `sortedKey`, never `monitors ==`**: a set is an order since
   #3647, so a raw compare misses the same screens in another order
@@ -2463,8 +2473,9 @@ loaded with it. The obligations:
   `KiwiCore+SessionScreenOrder`'s (#3647 ▸ lane 2b)**, read by
   `screenOrder(for:)` for the live profile and by `liveScreenOrder`,
   never by `screenOrder(holding:)`, so a stored draft keeps its own
-  order. Clear it only at an explicit load (`.explicit`, ahead of
-  `loadProfile`'s hand-over), a pick of the connected set, a composed
+  order. A load or pick whose own profile fails puts it back
+  (`handOverConnected`, #4089). Clear it only at an explicit load
+  (`.explicit`, ahead of `loadProfile`'s hand-over), a pick of the connected set, a composed
   apply, the #634 reset and a Save that stored it
   (`clearSessionScreenOrder(ifStoredIn:)`); a monitor-change, wake or
   edit re-apply keeps it. A Save stores it through

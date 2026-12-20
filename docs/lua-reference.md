@@ -10660,7 +10660,15 @@ its own.
 When that took the set
 from another profile, the command returns the names and why:
 `{"taken_from": ["Work"], "reason": "…"}`; otherwise it returns
-nothing. The first start after updating, and restoring a
+nothing.
+
+:::unreleased
+Where that other profile's file can't be written, the profile is still
+saved or loaded, and the command returns an error that starts with
+`saved:` or `loaded:` and names the profile that kept the set.
+:::
+
+The first start after updating, and restoring a
 backup, settle every set several profiles hold onto the one that
 loads it today (the alphabetically first). After that, start-up, a
 screen change and a Desktop binding never move a set, so two
