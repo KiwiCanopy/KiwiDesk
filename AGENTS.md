@@ -194,8 +194,8 @@ up to date.
 **File issues through the `file-issue` skill**
 ([.claude/skills/file-issue](.claude/skills/file-issue/SKILL.md)).
 `gh issue create` skips the templates, whose fields are the
-questions a maintainer triages on, so the skill reproduces them and
-sets the Type, Priority, Effort and milestone at filing. Never
+questions a maintainer triages on, so the skill reproduces them, and
+`scripts/file-issue` sets the Type, Priority, Effort and milestone. Never
 apply the retired `bug` / `enhancement` / `documentation` / `feat`
 labels.
 
