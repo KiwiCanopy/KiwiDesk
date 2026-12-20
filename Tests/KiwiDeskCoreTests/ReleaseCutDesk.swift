@@ -174,7 +174,8 @@ struct ReleaseCutDesk {
         return try git(["rev-parse", "HEAD"])
     }
 
-    /// Makes `gh` list `runs` for `sha`, in the order given.
+    /// Makes `gh` list `runs` for `sha`, in the order given, one
+    /// entry to a page, so a reader of the first page alone fails.
     func answer(_ sha: String, _ runs: [Run]) throws {
         var listed: [[String: Any]] = []
         for (index, run) in runs.enumerated() {
@@ -192,9 +193,12 @@ struct ReleaseCutDesk {
                     "conclusion": conclusion ?? NSNull(),
                 ] as [String: Any]
             }
-            try write([["jobs": jobs]], to: "jobs-\(id)")
+            try write(jobs.map { ["jobs": [$0]] }, to: "jobs-\(id)")
         }
-        try write([["workflow_runs": listed]], to: "runs-\(sha)")
+        try write(
+            listed.map { ["workflow_runs": [$0]] },
+            to: "runs-\(sha)"
+        )
     }
 
     private func write(_ value: Any, to name: String) throws {
