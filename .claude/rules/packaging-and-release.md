@@ -916,6 +916,17 @@ local check — off the Build step's. What the ratchet does NOT
 reach is worth stating once: `-Xswiftc` is swiftc's, so
 `Vendor/`'s C stays clang's.
 
+**A workflow runs other people's code only at a commit, with a
+token it states (#4011).** Pin every `uses:` to the full commit SHA
+with its `# vX.Y.Z` beside it, resolved from the action's own
+repository; a tag can be moved by whoever holds that repository, and
+Dependabot bumps the pair. Give each workflow or each of its jobs a
+`permissions:` block. A checkout sets `persist-credentials: false`
+unless a later step pushes, and then it names the `token:` or
+`ssh-key:` it pushes with. `WorkflowSupplyChainTests` holds the
+shapes; that a SHA is the version its comment names, and that a
+checkout keeping a credential really pushes, is review's.
+
 **Every macOS job resolves through `scripts/resolve-packages`,
 right after `Select Xcode` and before any step that would resolve
 on its own (#3591).** A fresh VM clones every dependency, and
