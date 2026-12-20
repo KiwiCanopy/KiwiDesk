@@ -17,6 +17,7 @@ Contents — one line per `##` section; a new section adds its line:
 - The Settings raise tells Core first (#1281)
 - A window that finishes something already begun comes forward
 - Window management starts through one door (#2050)
+- A tour page leads on through one button (#3963)
 - A window that must clear the bars derives its level
 - File layout
 - The settings census (#678, redesign coexistence)
@@ -187,6 +188,14 @@ restated `20...80` satisfies on the day it is written.
   `docs/design-decisions.md` ▸ the panel's object is the DRAFT;
   the popover/alert/sheet split is `docs/ui-patterns.md`'s. Do not
   re-argue either here.
+- **A profile act's failure with no warning line to land on is a
+  `ProfileFailure`, shown through `present()`** (#4119), never a
+  hand-built `NSAlert`; a save, a load or a setup pick that also
+  shows on a line takes its sentence from the same type. The New
+  Screen Setup window's own `.alert` is the exception, since its OK
+  can close the window. When a failure is a line and when an alert is
+  `docs/ui-patterns.md`'s; how a failed claim is worded is
+  [profiles.md](profiles.md)'s.
 - **A presentation whose content is built from ONE row is handed
   that row** — `.sheet(item:)` / `.popover(item:)` over an
   `Identifiable` request, never `isPresented:` (#843). Drawn at
@@ -248,7 +257,7 @@ restated `20...80` satisfies on the day it is written.
 - **A Maximize share's length on a screen is Core's the same way
   (#3460)**: a pop-up length, an overflow line and the Custom unit
   flip read `KiwiCore.maximizeRegion(on:)`, never a `Display`
-  frame; state-and-layout.md ▸ *A Maximize length resolves* owns
+  frame; state-and-layout-bounds.md ▸ *A Maximize length resolves* owns
   the rule (`MaximizeLengthResolutionSeamTests`).
 - **A screen split's floor, legality and names are Core's the same
   way (#3517)**: the Screens editor greys, stops a divider and
@@ -473,7 +482,7 @@ call is made for a CLOSED window too: re-shown, an `NSWindow`
 keeps its number, so the door is handed a number Core no longer
 tracks and answers it rather than refusing — the return takes
 the focus in the fold (#1414; #1380's debt retired with that
-rule), and state-and-layout.md owns where; this tree only makes
+rule), and state-and-layout-away.md owns where; this tree only makes
 the call, and never skips it because the window looks untracked,
 which it cannot tell anyway. The
 argument is *An own act is never a bounce* under "A placement

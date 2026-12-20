@@ -124,8 +124,8 @@ extension KiwiCore {
     /// authority is satisfied by a main display on a
     /// fullscreen/system space AND by SkyLight being unavailable,
     /// which is the conflation #670 bans deciding on
-    /// (state-and-layout.md: the fullscreen verdict is `isUser`,
-    /// never the nil Desktop). Without it, a
+    /// (state-and-layout-sticky-fullscreen.md: the fullscreen
+    /// verdict is `isUser`, never the nil Desktop). Without it, a
     /// fullscreen main display took this arm and force-retiled
     /// where the pre-#888 handler — and `desktopSettle` —
     /// deliberately stand down, and a host without SkyLight

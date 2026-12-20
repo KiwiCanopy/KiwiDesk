@@ -2,7 +2,7 @@ import Foundation
 
 /// A Space's tiling toggle (#3008): session state over the
 /// start-tiled value, read by every placement decision through
-/// `placementMode(of:)` (state-and-layout.md).
+/// `placementMode(of:)` (state-and-layout-spaces.md).
 extension StateCoordinator {
     // `tilingToggles` (true for on; an absent Space follows
     // `tilingStart`) and `tilingStart`, mirrored in by

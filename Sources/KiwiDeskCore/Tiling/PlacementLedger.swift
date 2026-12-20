@@ -1,18 +1,18 @@
 import CoreGraphics
 import Foundation
 
-/// Where KiwiDesk last PUT each window, and when — and when a
-/// focus command last LEFT it (#1161). The focus pipeline's
-/// placement-echo distrust reads it: some apps answer being
-/// placed past a screen edge, or losing focus to our raise, by
-/// focusing themselves — the Android Emulator's Qt shell,
-/// measured 2026-09-05 at 0.7–1.5 s after either — and that
-/// report has the exact shape of a cmd-tab. Age-bounded and
-/// never consumed, like every echo ledger (state-and-layout.md);
-/// written at the two leaves every placement goes through
-/// (`TilingEngine.applyFrame` / `setFrame`), so the retile, the
-/// stash and every App-level placer stamp alike, and RENEWED —
-/// never re-stamped — by a distrust through `renew`, which ends
+/// Where KiwiDesk last PUT each window, and when — and when a focus
+/// command last LEFT it (#1161). The focus pipeline's placement-echo
+/// distrust reads it: some apps answer being placed past a screen edge,
+/// or losing focus to our raise, by focusing themselves — the Android
+/// Emulator's Qt shell, measured 2026-09-05 at 0.7–1.5 s after either —
+/// and that report has the exact shape of a cmd-tab. Age-bounded and
+/// never consumed, like every echo ledger
+/// (state-and-layout-focus-distrust.md); written at the two leaves
+/// every placement goes through (`TilingEngine.applyFrame` /
+/// `setFrame`), so the retile, the stash and every App-level placer
+/// stamp alike, and RENEWED — never re-stamped — by a distrust through
+/// `renew`, which ends
 /// at a ceiling measured from the placement itself. A fifth record
 /// of "where we put it" beside `InstantTargets` (cleared on the
 /// first echo), the animation's target (dead at the settle), the

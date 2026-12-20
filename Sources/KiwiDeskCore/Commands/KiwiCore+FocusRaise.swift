@@ -272,7 +272,8 @@ extension KiwiCore {
         // immediate `runPendingFocusRaise` would then race it.
         // Never gated on `zOrderRestoresInFlight` (#689): the closing
         // re-assert is refused semantically, and a drain-long counter
-        // would skip genuine restacks (state-and-layout.md).
+        // would skip genuine restacks
+        // (state-and-layout-raise-order.md).
         if scrollFocusJumpsSlots(to: id, from: previousFocused)
             || scrollFocusMoveOwesRestore(
                 to: id,

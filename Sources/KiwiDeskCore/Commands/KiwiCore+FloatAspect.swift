@@ -87,7 +87,7 @@ extension KiwiCore {
     /// A key or a pointer in use: a key's writes would land on the
     /// probe, and a frame a hand moves answers nothing. The ruled
     /// answer to the motion gate, since no later pass can re-derive a
-    /// probe (`state-and-layout.md`).
+    /// probe (`state-and-layout-passes.md`).
     private var floatAspectStandsDown: Bool {
         keys.isGliding
             || keys.holdGlide.heldID != nil

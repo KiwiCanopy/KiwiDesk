@@ -58,9 +58,7 @@ extension SettingsModel {
                 renamedSpaces: spaceRenamesToCarry
             )
         } catch {
-            profileWarning = L(
-                "profiles.save_failed",
-                "Saving failed: %1$@",
+            profileWarning = ProfileFailure.savingFailed(
                 NewerFormatText.detail(error)
             )
             core.onLog("profile edit save failed: \(error)")

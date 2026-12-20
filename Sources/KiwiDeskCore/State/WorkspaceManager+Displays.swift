@@ -38,7 +38,8 @@ extension WorkspaceManager {
     /// `display`'s area 0, or — for a screen with no placement
     /// record yet (before any screen is tracked, a fixture) — the
     /// whole screen as area 0: the one fallback a door may take
-    /// after `leadPlacement(of:)` answered nil (state-and-layout.md).
+    /// after `leadPlacement(of:)` answered nil
+    /// (state-and-layout-areas.md).
     public func placementOrWhole(of display: DisplayID) -> PlacementID {
         leadPlacement(of: display) ?? PlacementID(display: display, area: 0)
     }

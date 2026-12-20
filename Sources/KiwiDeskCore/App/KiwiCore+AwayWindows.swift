@@ -8,7 +8,7 @@ import ApplicationServices
 /// the id (the corrective `closed`), and read by Open-or-Focus
 /// `get_state` and a Desktop move — never the Space Bar, which draws the
 /// Desktop in front of the user (#1228). The argument is
-/// state-and-layout.md's.
+/// state-and-layout-away.md's.
 extension KiwiCore {
     /// The cadence the ledger is re-read at while non-empty: a
     /// backstop while WindowServer's destroys reach

@@ -112,6 +112,7 @@ jobs:
     # Same runner and Xcode as ci.yml: the drop is validated by the
     # real suite, on the SDK the tree is built against.
     runs-on: xcode-27
+    timeout-minutes: 60
     env:
       TAG: ${{ needs.check.outputs.tag }}
       # Whether the PR step has the PAT: a step `if:` cannot read a

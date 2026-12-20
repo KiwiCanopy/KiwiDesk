@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// A Maximize share becomes points in ONE place (#3460,
-/// state-and-layout.md ▸ A Maximize length resolves):
+/// state-and-layout-bounds.md ▸ A Maximize length resolves):
 /// `TilingEngine.maximizedBounds(_:screen:slot:)`, against the fill's
 /// own region, which Settings reaches only through
 /// `KiwiCore.maximizeRegion(on:)`. A file in either tree that reads a

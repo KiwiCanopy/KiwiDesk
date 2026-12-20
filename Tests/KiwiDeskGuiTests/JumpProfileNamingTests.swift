@@ -230,9 +230,8 @@ struct JumpProfileNamingTests {
         #expect(booting.naming == nil)
     }
 
-    @Test("the panel saves through save_profile under Core's name rule")
+    @Test("the panel saves the live arrangement under Core's name rule")
     func wiring() throws {
-        // Comments stripped, literals kept: the verb is a literal.
         func squashed(_ path: String) throws -> String {
             let url = SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(path)
@@ -245,15 +244,15 @@ struct JumpProfileNamingTests {
         )
         #expect(
             core.contains(
-                "withUserMotion{execute(\"save_profile\","
-                    + "args:[.string(name)]).isSuccess}"
+                "trywithUserMotion{_=trypersistProfile(named:name,"
+                    + "modes:nil)}"
             )
         )
         let hub = try squashed(
             "Sources/KiwiDesk/Jump/JumpPanelController+View.swift"
         )
         #expect(
-            hub.contains("guardletself,self.core.saveProfileAsUser(name)")
+            hub.contains("self?.saveNewProfile(name)??false")
         )
         #expect(
             hub.contains("self?.core.profiles.newProfileName(typed:typed)")
