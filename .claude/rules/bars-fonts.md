@@ -31,8 +31,8 @@ that builds a system font of its own draws text the setting never
 reaches.
 
 - **A bar text site asks `KiwiShelf.textFont(ofSize:)`, and a
-  count `badgeFont(ofSize:emphasis:)`**, handed the size the
-  section above derives (the look's `forDepth:` ladders, the
+  count `badgeFont(ofSize:emphasis:)`**, handed the size
+  [bars-glyphs.md](bars-glyphs.md) derives (the look's `forDepth:` ladders, the
   content depth) — size from the glyph size, face from the shelf —
   and never `systemFont` or a
   family of its own; an App Font glyph and an app icon never ask

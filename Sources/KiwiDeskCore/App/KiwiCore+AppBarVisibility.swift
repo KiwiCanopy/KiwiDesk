@@ -22,8 +22,8 @@ extension KiwiCore {
 
     /// The verdict per window of `space`'s tiled members and
     /// `floats` — the App Bar's, and `list_windows`' for every
-    /// layout (#2492; bars-app-bar-row.md ▸ the visibility
-    /// verdict's two readers). A tile named in `floats` is judged as a float,
+    /// layout (#2492; bars-app-bar-row.md ▸ the verdict has a
+    /// second reader). A tile named in `floats` is judged as a float,
     /// which is how a floating-mode Space's members are. Monocle
     /// shows one tile: the one its layout put in front is lit, the
     /// rest hidden. In the other non-scrolling layouts a tile

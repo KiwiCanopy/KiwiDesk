@@ -96,6 +96,14 @@ Obligations:
   found no walk pending dropped the fading glyphs, so the device
   showed no fade at all (`SpaceBarStripViewTests` ▸
   `laterPassKeepsTheWalk`).
+- **Reuse a Space item's glyph and badge views slot by slot,
+  and mint a state badge only where it is drawn (#1942).** A
+  switch that changes no app list then mints nothing; a walk and
+  a slot handed another Space re-mint, since a reused glyph would
+  finish motion it never started. `SpaceBarItemReuseTests` ▸
+  `switchKeepsViews` pins one item's subview identity and
+  `SpaceBarItemReuseRenderTests` ▸ `switchMintsNothing` the same
+  through `SpaceBarManager.sync`.
 
 ## A Space wears one marker, drawn after its identifier (#1790)
 

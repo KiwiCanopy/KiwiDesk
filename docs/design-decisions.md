@@ -21681,8 +21681,8 @@ Set aside: a neutral plate with no hue for the drop zone (the
 designer's pick), clear glass over the target (it lenses the window
 beneath, the reason the glass was thinned on 2026-09-25), and clear
 glass tinted 50 % with the focus colour for the ghost, for one plate
-look. This retires the drop zone's thinned glass (bars-glass-tint.md ▸ A
-glass surface is thinned only by a ruling); `drag.set_liquid_glass` now
+look. This retires the drop zone's thinned glass (bars.md ▸ A glass
+surface is thinned only by a ruling); `drag.set_liquid_glass` now
 draws the ghost's glass.
 
 **The ghost's off reaches fresh setups only.** `DragVisual`

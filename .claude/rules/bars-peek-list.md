@@ -118,7 +118,7 @@ and its index.
   and the check alone (`SpaceBarCollapsedPeekTests` ▸
   `pressOnTheChipCloses`). The panel takes
   the mouse but is non-activating and key only for a grown list
-  (below), and hidden from
+  (above), and hidden from
   accessibility (`BarPeekTests` ▸
   `panelTakesClicksWithoutActivating`) — save an empty Pocket's
   state, which no menu twins, so it speaks: its text one element,

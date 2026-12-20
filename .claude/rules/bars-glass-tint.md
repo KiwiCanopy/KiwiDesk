@@ -34,8 +34,9 @@ and its index.
 
 ## A stored Fill becomes a colour on glass in ONE place
 
-The same shape, one subsystem over, and for the same reason it
-was needed there. `GlassTint.apply` clamped the coloured backdrop
+The same shape as [bars-motion.md](bars-motion.md) ▸ The bars
+start motion in one home, one subsystem over, and for the same
+reason it was needed there. `GlassTint.apply` clamped the coloured backdrop
 to `GlassTint.maxAlpha` while `GlassPlate.update` set
 `NSGlassEffectView.tintColor` from the raw Fill beside it — and a
 clamp with an unbounded sibling is not a clamp. Every bundled

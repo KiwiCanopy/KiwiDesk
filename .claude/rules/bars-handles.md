@@ -32,7 +32,8 @@ and its index.
   `hidden` bar has no approach, and a hidden bar whose edge sibling
   shows by HOVER yields, its handle standing aside, while a sibling
   its key pinned leaves it live (#3512, `ShelfKeyRevealHandlesTests`;
-  the Pocket's tab keeps its slot through its own band, ▸ A reveal
+  the Pocket's tab keeps its slot through its own band,
+  [bars-pocket.md](bars-pocket.md) ▸ A reveal
   never brings the pocket; `ShelfHandleStripTests`,
   `ShelfRevealPairTests`; the argument is
   `docs/design-decisions.md` ▸ A shelf can hide). **Place a revealed

@@ -3,7 +3,7 @@ paths:
   - "Sources/KiwiDeskCore/Bar/**"
   # The title-refresh gate's driver lives in App/, and it is the
   # exact site where the drawn/announced split has twice been
-  # reasoned about wrongly — this file must load there too.
+  # reasoned about wrongly — bars-titles.md governs it.
   - "Sources/KiwiDeskCore/App/KiwiCore+BarTitles.swift"
   # Both bars are built per display, and each reads the focus
   # for itself — #1214 shipped that reading wrong twice, in the
@@ -26,8 +26,8 @@ paths:
   # The app-icon reader outside Bar: one icon source (#1901).
   - "Sources/KiwiDeskCore/Animation/SpaceSlideOverlay.swift"
   # The Settings preview asks ShelfArrangement and the hard floor
-  # like the live plan does; a hand placement there is this
-  # file's defect, not gui.md's.
+  # like the live plan does; a hand placement there is
+  # bars-placement.md's defect, not gui.md's.
   - "Sources/KiwiDesk/Settings/HomeCardPlate+ShelfStrip.swift"
   # The Show and Reveal verdict and its readers (#3066).
   - "Sources/KiwiDeskCore/Commands/*SettingEffect*.swift"
@@ -55,7 +55,7 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingSettings+PocketRest.swift"
   # Glass hosts outside Bar/ (#1620, #1621): they take their tint
   # through GlassTint.apply and their stand-down through the gate,
-  # whose obligations live here.
+  # whose obligations the bars-glass-*.md files hold.
   - "Sources/KiwiDeskCore/Tiling/DragOverlay.swift"
   - "Sources/KiwiDeskCore/Tiling/DragMarkerView.swift"
   # The overflow mark (#2235) wears the shelf's look — its glass,
@@ -117,7 +117,7 @@ row its doors fall under, and add the file to each sibling's
 | [titles](bars-titles.md) | a gate on a title refresh, an item's accessibility label |
 | [peek](bars-peek.md) | what a hovered item shows, when it opens, holds or closes, a press in a bar |
 | [peek-list](bars-peek-list.md) | a list a click or key opens, its keys, what picking a row does, the focus check |
-| [space-items](bars-space-items.md) | a glyph's click target, which apps a Space item shows, a Space state's marker, the menu-bar Space mark |
+| [space-items](bars-space-items.md) | a glyph's click target, a window menu on a list anchor, which apps a Space item shows, an item's reused views, a Space state's marker, the menu-bar Space mark |
 | [menus](bars-menus.md) | a menu row, its chord, a view that takes a right-click or a press |
 | [glyphs](bars-glyphs.md) | a glyph's frame, an App Font ligature, a symbol image, a size read off the strip's depth |
 | [fonts](bars-fonts.md) | a text field in a bar, its face, weight or baseline, a chord it draws |
@@ -168,11 +168,3 @@ twice, was a question the user answered twice. The argument is
   draws an app's icon reads it there too, since an app activation
   makes every retained `NSRunningApplication` read again (#1936,
   `AppIconSourceSeamTests`).
-- **Reuse a Space item's glyph and badge views slot by slot,
-  and mint a state badge only where it is drawn (#1942).** A
-  switch that changes no app list then mints nothing; a walk and
-  a slot handed another Space re-mint, since a reused glyph would
-  finish motion it never started. `SpaceBarItemReuseTests` ▸
-  `switchKeepsViews` pins one item's subview identity and
-  `SpaceBarItemReuseRenderTests` ▸ `switchMintsNothing` the same
-  through `SpaceBarManager.sync`.

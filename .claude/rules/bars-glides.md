@@ -23,6 +23,8 @@ paths:
   - "Sources/KiwiDeskCore/Bar/BarMotion+Fade.swift"
   - "Sources/KiwiDeskCore/Bar/GlassBox.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Shelf.swift"
+  - "Sources/KiwiDeskCore/Bar/BarMotion+Morph.swift"
+  - "Sources/KiwiDeskCore/Borders/PocketPlateOverlay+Light.swift"
 ---
 
 # Glides, joins and fades
