@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Did CI run the whole suite green for a commit on main? (#4101)
+
+Usage: scripts/ci-passed <commit>
+
+`release.sh` asks this before it cuts, in place of a local run of
+the suite. The answer is read from the JOBS, never from a run's
+conclusion or the required `Build, Lint & Test` check: both are
+green when the filter skipped every macOS job.
+
+  exit 0  every job in REQUIRED succeeded on the commit, or on the
+          nearest first-parent ancestor where ci.yml's own filter
+          skipped each commit between. Reading that skip is the
+          proof only ignored paths changed, so no second path
+          matcher exists.
+  exit 1  red, cancelled, unfinished or missing. Prints why and
+          the command that would change the answer.
+  exit 3  GitHub could not be asked. The caller runs the suite
+          itself; silence is never a pass.
+"""
+
+import json
+import subprocess
+import sys
+
+WORKFLOW = "ci.yml"
+BRANCH = "main"
+FILTER = "Detect relevant changes"
+# ci.yml's jobs gated on the filter's `run`, held to it by
+# CiPassedTests.
+REQUIRED = [
+    "Build, Lint & Test GUI",
+    "Test Core",
+    "Release Build",
+]
+
+
+class CannotAsk(Exception):
+    pass
+
+
+class Refused(Exception):
+    def __init__(self, why, remedy):
+        super().__init__(why)
+        self.remedy = remedy
+
+
+def ask(path, key):
+    """Every entry under `key`, over all of the endpoint's pages."""
+    command = [
+        "gh", "api", "--paginate", "--slurp",
+        f"repos/{{owner}}/{{repo}}/actions/{path}",
+    ]
+    try:
+        answer = subprocess.run(
+            command, capture_output=True, text=True, timeout=60
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise CannotAsk(error) from error
+    if answer.returncode != 0:
+        raise CannotAsk(answer.stderr.strip())
+    try:
+        return [e for page in json.loads(answer.stdout) for e in page[key]]
+    except (ValueError, KeyError, TypeError) as error:
+        raise CannotAsk(f"unreadable answer: {error!r}") from error
+
+
+def newest_run(sha):
+    runs = [
+        run
+        for run in ask(
+            f"workflows/{WORKFLOW}/runs?head_sha={sha}&per_page=100",
+            "workflow_runs",
+        )
+        if run["event"] in ("push", "workflow_dispatch")
+        and run["head_branch"] == BRANCH
+    ]
+    return max(runs, key=lambda run: run["run_number"], default=None)
+
+
+def ran_suite(sha):
+    """True when the suite passed on `sha`, False when the filter
+    skipped it; raises Refused for anything else."""
+    short = sha[:9]
+    dispatch = f"gh workflow run {WORKFLOW} --ref {BRANCH}"
+    run = newest_run(sha)
+    if run is None:
+        raise Refused(f"no CI run on {BRANCH} for {short}", dispatch)
+    jobs = {
+        job["name"]: job["conclusion"] or job["status"]
+        for job in ask(
+            f"runs/{run['id']}/jobs?filter=latest&per_page=100", "jobs"
+        )
+    }
+    results = [jobs.get(name, "missing") for name in REQUIRED]
+    if all(result == "success" for result in results):
+        return True
+    if run["status"] != "completed":
+        raise Refused(
+            f"CI has not finished on {short}", f"gh run watch {run['id']}"
+        )
+    # Only a push run's filter compared the commit with the one
+    # before it, which is what the step to the parent relies on.
+    if (
+        run["event"] == "push"
+        and jobs.get(FILTER) == "success"
+        and all(result == "skipped" for result in results)
+    ):
+        return False
+    told = ", ".join(
+        f"{name}: {result}" for name, result in zip(REQUIRED, results)
+    )
+    remedy = f"gh run rerun {run['id']}"
+    if "missing" in results or "skipped" in results:
+        remedy = dispatch
+    raise Refused(f"CI did not pass on {short} ({told})", remedy)
+
+
+def git(*arguments):
+    answer = subprocess.run(
+        ["git", *arguments], capture_output=True, text=True
+    )
+    return answer.stdout.strip() if answer.returncode == 0 else None
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit("usage: scripts/ci-passed <commit>")
+    sha = git("rev-parse", "--verify", f"{sys.argv[1]}^{{commit}}")
+    if sha is None:
+        sys.exit(f"ci-passed: no commit {sys.argv[1]}")
+    while not ran_suite(sha):
+        print(f"{sha[:9]}: CI skipped the suite, only ignored paths changed")
+        sha = git("rev-parse", "--verify", f"{sha}^1")
+        if sha is None:
+            sys.exit("ci-passed: no earlier commit ran the suite")
+    print(f"{sha[:9]}: CI passed the whole suite")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except CannotAsk as error:
+        print(f"ci-passed: cannot ask GitHub: {error}", file=sys.stderr)
+        sys.exit(3)
+    except Refused as refusal:
+        print(f"ci-passed: {refusal}", file=sys.stderr)
+        print(f"  to change that: {refusal.remedy}", file=sys.stderr)
+        sys.exit(1)
