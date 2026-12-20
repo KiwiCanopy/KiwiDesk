@@ -183,9 +183,9 @@ extension KiwiCore {
 
     /// `write`, with a claim that failed after the profile landed
     /// held back for the caller to throw last.
-    private func landing(
-        _ write: () throws -> [String]
-    ) throws -> Result<[String], ProfileClaimFailed> {
+    func landing<Answer>(
+        _ write: () throws -> Answer
+    ) throws -> Result<Answer, ProfileClaimFailed> {
         do {
             return .success(try write())
         } catch let failure as ProfileClaimFailed {

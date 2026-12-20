@@ -74,6 +74,41 @@ struct HealSeedNewScreenSetupTests {
         #expect(core.state.workspaces.space(of: WindowID(71)) == seed)
     }
 
+    @Test("Use adds the seed though another profile keeps the setup (#4089)")
+    func failedClaimStillDeclaresTheSeed() throws {
+        let (core, seed) = try desk.soloWithGlasses()
+        try core.profiles.write(
+            Profile(
+                name: "Other",
+                monitorSets: [MonitorSet(monitors: core.liveFingerprints)],
+                spaces: ["1"],
+                spaceModes: [:],
+                settings: TilingSettings()
+            )
+        )
+        let path = try core.profiles.fileURL(name: "Other").path
+        let lock = { (on: Bool) in
+            try FileManager.default.setAttributes(
+                [.immutable: on],
+                ofItemAtPath: path
+            )
+        }
+        try lock(true)
+        defer { try? lock(false) }
+
+        #expect(throws: ProfileClaimFailed.self) {
+            try core.useForNewScreens(
+                named: "Solo",
+                order: core.newScreenSetupOrder(for: "Solo"),
+                alwaysUse: false
+            )
+        }
+
+        let solo = try core.profiles.read(name: "Solo")
+        #expect(solo.declaredSpaces.contains(seed))
+        #expect(core.spacePins[seed] == glasses.fingerprint)
+    }
+
     @Test("Copy… adds the drawn seed to the copy it loads")
     func copyDeclaresTheSeed() throws {
         let (core, seed) = try desk.soloWithGlasses()

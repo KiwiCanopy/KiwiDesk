@@ -47,10 +47,11 @@ struct MotionScopeCensusTests {
         "KiwiDeskCore/App/KiwiCore+SpaceBarClick.swift": 2,
         // Every bar menu row's action.
         "KiwiDeskCore/App/KiwiCore+BarMenus.swift": 1,
-        // The view picker's layout apply (#2229), a profile load
-        // from it or the quick menu (#2309), and its Save as New
+        // The view picker's layout apply (#2229) and its Save as New
         // Profile… (#2359).
-        "KiwiDeskCore/App/KiwiCore+LayoutPicker.swift": 3,
+        "KiwiDeskCore/App/KiwiCore+LayoutPicker.swift": 2,
+        // KiwiHub's profile load (#2309, #4089).
+        "KiwiDesk/Jump/JumpPanelController+View.swift": 1,
         // The quick menu's tiling row (#3008): a resume moves
         // windows.
         "KiwiDesk/AppDelegate+TilingRow.swift": 1,
@@ -77,8 +78,9 @@ struct MotionScopeCensusTests {
         "KiwiDeskCore/Tiling/KiwiCore+Drag.swift": 2,
         "KiwiDeskCore/Tiling/KiwiCore+DragCrossing.swift": 1,
         "KiwiDeskCore/Bar/KiwiCore+SpaceBarDrop.swift": 1,
-        // Config Issues' reload and delete.
-        "KiwiDesk/AppDelegate.swift": 2,
+        // Config Issues' reload and its delete.
+        "KiwiDesk/AppDelegate.swift": 1,
+        "KiwiDesk/ConfigIssuesWindow.swift": 1,
         // The tour's shelf paint and its revert.
         "KiwiDesk/AppDelegate+OnboardingLooks.swift": 2,
         // The tour's bar visibility pick and its revert (#2515).
@@ -227,7 +229,7 @@ struct MotionScopeCensusTests {
         "resetAllSettings", "claimMonitorSet", "commitSharedLook",
         "setAppWide", "rewriteSidecarBindings", "revertUnsavedLive",
         "commitDraft",
-        "restoreStarter",
+        "restoreStarter", "loadProfile", "deleteProfile",
     ]
 
     /// GUI call sites of a motion door left outside the scope on

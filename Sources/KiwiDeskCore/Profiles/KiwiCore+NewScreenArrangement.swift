@@ -97,10 +97,12 @@ extension KiwiCore {
         }
         try profiles.write(profile)
         endSessionArrangement(for: name)
-        let released: [String]
+        // A failed claim left the profile live, so the rest of Use
+        // still runs and the claim is thrown last (#4089).
+        let claim: Result<[String], ProfileClaimFailed>
         if inPlace {
             refitLiveScreenOrder()
-            released = try claimMonitorSet(live, for: name)
+            claim = try landing { try claimMonitorSet(live, for: name) }
             for (seed, _) in seeds {
                 if case .failure(let refusal) = addToProfile(seed) {
                     onLog(
@@ -110,12 +112,12 @@ extension KiwiCore {
                 }
             }
         } else {
-            released = try loadProfile(named: name)
+            claim = try landing { try loadProfile(named: name) }
         }
         if alwaysUse {
             try profiles.setDefault(name: name, count: live.count)
         }
-        return released
+        return try claim.get()
     }
 
     /// The window's Later (#3644 ▸ previews ruling 1): runs `name`

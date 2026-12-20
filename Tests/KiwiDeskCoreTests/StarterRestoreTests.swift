@@ -172,6 +172,37 @@ struct StarterRestoreTests {
         #expect(core.desktopMemory.sessionRatios[away]?[standard] == nil)
     }
 
+    @Test("a restore finishes though another profile keeps the screens")
+    func failedClaimStillRestores() throws {
+        let (core, starter) = try seeded()
+        var other = try core.profiles.read(name: starter)
+        other.name = "Other"
+        other.isStarterSetup = false
+        try core.profiles.write(other)
+        core.recordLastUsed(named: "Other", count: 1)
+        core.appWideLedger.owed = [starter: AppWideSettings()]
+        var captured: [String] = []
+        core.profiles.onCapturedLive = { name, _ in captured.append(name) }
+        let path = try core.profiles.fileURL(name: "Other").path
+        let lock = { (on: Bool) in
+            try FileManager.default.setAttributes(
+                [.immutable: on],
+                ofItemAtPath: path
+            )
+        }
+        try lock(true)
+        defer { try? lock(false) }
+
+        #expect(throws: ProfileClaimFailed.self) {
+            try core.restoreStarter(named: starter)
+        }
+
+        #expect(core.profiles.currentName == starter)
+        #expect(core.profiles.lastProfile(count: 1)?.name == starter)
+        #expect(captured == [starter])
+        #expect(core.appWideLedger.owed == nil)
+    }
+
     @Test("a Starter file that will not read fails, never as a refusal")
     func unreadableFileFails() throws {
         let (core, _) = try seeded()

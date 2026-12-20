@@ -224,16 +224,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         configIssues.model.onReload = { [weak self] in
             self?.core.withUserMotion { self?.core.loadConfig() }
         }
-        // `delete_profile` clears the issue row and badge (#246).
+        // Core's delete clears the issue row and badge (#246).
         configIssues.model.onDeleteProfile = { [weak self] name in
-            self?.core.withUserMotion {
-                _ = self?.core.execute(
-                    "delete_profile",
-                    args: [.string(name)]
-                )
-            }
+            guard let self else { return }
+            configIssues.model.deleteProfile(name, in: core)
             // Keep an already-open dashboard's greyed row in sync (#246).
-            self?.dashboardIfCreated?.refreshProfiles()
+            dashboardIfCreated?.refreshProfiles()
         }
         configIssues.model.onRevealProfile = revealProfile
         core.profiles.onCapturedLive = { [weak self] name, write in
