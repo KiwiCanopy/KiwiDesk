@@ -66,8 +66,15 @@ jobs:
     # It exists to stop the 10x jobs below, so it has to be
     # cheap enough that the trade is never in question.
     runs-on: ubuntu-latest
+    permissions:
+      # The last two are `ci-passed`'s reads.
+      contents: read
+      actions: read
+      pull-requests: read
     outputs:
-      run: ${{ steps.filter.outputs.run }}
+      run: >-
+        ${{ steps.tested.outputs.passed == 'true' && 'false'
+        || steps.filter.outputs.run }}
       light: ${{ steps.filter.outputs.light }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -155,7 +162,8 @@ jobs:
           # light lane (#2712): lint and the suites that read them,
           # listed in .github/ci-instruction-readers.txt. Any other
           # path runs everything, and so does a push: main's push
-          # run stays the full-suite backstop.
+          # run stays the full-suite backstop for a tree no pull
+          # request passed in full.
           light=false
           lane=false
           case "$EVENT" in
@@ -194,8 +202,62 @@ jobs:
             light=false
             break
           done <<< "$changed"
+          if [ "$run" = false ] && [ "$light" = false ]; then
+            echo "ignored=true" >> "$GITHUB_OUTPUT"
+          fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "light=$light" >> "$GITHUB_OUTPUT"
+
+      # A pull_request run tests the head merged with its base at the
+      # time. Its result speaks for the head's own tree only when the
+      # two are the same.
+      - name: Compare the tested tree with the head's
+        id: tree
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          tested="$(git rev-parse --verify 'HEAD^{tree}')"
+          own="$(git rev-parse --verify 'HEAD^2^{tree}')"
+          if [ "$tested" = "$own" ]; then
+            echo "own=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # A squash of an up-to-date, green pull request lands the tree
+      # its run tested, so main need not test it again (#4012). Any
+      # answer but a yes runs everything, and the judge is read from
+      # the commit before the push, like the release check above.
+      - name: Ask whether a pull request passed this tree
+        id: tested
+        if: >-
+          github.event_name == 'push' && github.ref == 'refs/heads/main'
+          && steps.filter.outputs.run == 'true'
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          judge="$(git show "${BEFORE}:scripts/ci-passed" \
+            2>/dev/null || true)"
+          if [ -n "$judge" ] \
+            && timeout 240 python3 -I -c "$judge" \
+              --by-pull-request HEAD; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Marks `scripts/ci-passed` reads off this job by name. A new
+      # reason for main to skip the suite gets a mark of its own.
+      # Gated by `if:`, never `continue-on-error`, which reports a
+      # failed step as a success.
+      - name: Tested tree is the head's own
+        if: steps.tree.outputs.own == 'true'
+        run: "true"
+      - name: Skipped, only ignored paths changed
+        if: steps.filter.outputs.ignored == 'true'
+        run: "true"
+      - name: Skipped, a pull request passed this tree
+        if: steps.tested.outputs.passed == 'true'
+        run: "true"
 
   # Each test target compiles and runs on a runner of its own: `swift
   # test --test-product` builds that target and its dependencies, where
