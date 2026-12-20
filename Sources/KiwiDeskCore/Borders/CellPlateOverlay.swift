@@ -16,19 +16,32 @@ final class CellPlateOverlay {
         let fill: String
     }
 
-    private struct Plate {
+    struct Plate {
         let panel: NSPanel
         let view: CellPlateView
         var spec: Spec
     }
 
-    private var plates: [WindowID: Plate] = [:]
+    /// Written only here and in `CellPlateOverlay+Slide.swift`.
+    var plates: [WindowID: Plate] = [:]
     /// Windows whose plate is mid-motion, by play; `sync` leaves
     /// their frame, and a superseded play's handlers stand down.
     private var playing: [WindowID: Int] = [:]
     private var plays = 0
     /// What the last `sync` wanted, which a landing settles to.
     private var wanted: [WindowID: Spec] = [:]
+    /// Each screen's relayout slides, stepped on its own clock;
+    /// this overlay and its `+Slide` file are the only writers.
+    var slides: [DisplayID: CellPlateSlides] = [:]
+    /// Builds the slides' frame clock on a plate's screen (#4069).
+    var makeFrames:
+        @MainActor (NSScreen, @escaping DisplayLinkDriver.Tick)
+            -> DisplayLinkDriver? = {
+                DisplayLinkDriver(screen: $0, onTick: $1)
+            }
+    var frames: [DisplayID: DisplayLinkDriver] = [:]
+    var slideRound = 0
+    var slideDeadline = DispatchTime(uptimeNanoseconds: 0)
 
     /// Off in `makeTestCore`: no panel orders in during a suite.
     var ordersPanels = true
@@ -56,14 +69,15 @@ final class CellPlateOverlay {
     /// AppKit keeps a visible panel alive after its owner is gone
     /// (#1868).
     isolated deinit {
+        for clock in frames.values { clock.invalidate() }
         for plate in plates.values { plate.panel.orderOut(nil) }
     }
 
     /// Shows a plate for each spec and drops every other, save one
     /// mid-motion, which its landing settles. A shown plate moving
-    /// cells slides there over `slide` seconds where motion plays;
-    /// a new one appears in place.
-    func sync(_ specs: [Spec], slide: TimeInterval = 0) {
+    /// cells rides `slide`, the windows' spring, where motion plays
+    /// (#4069); a new one appears in place.
+    func sync(_ specs: [Spec], slide: Spring? = nil) {
         wanted = Dictionary(
             specs.map { ($0.window, $0) },
             uniquingKeysWith: { a, _ in a }
@@ -72,6 +86,7 @@ final class CellPlateOverlay {
         where wanted[id] == nil && playing[id] == nil {
             plate.panel.orderOut(nil)
             plates[id] = nil
+            cancelSlide(id)
         }
         for spec in wanted.values {
             let shown = plates[spec.window] != nil
@@ -86,9 +101,10 @@ final class CellPlateOverlay {
             }
             plates[spec.window] = plate
             guard playing[spec.window] == nil else { continue }
-            if shown, slide > 0, playsMotion {
-                slideTo(plate.panel, spec.frame, slide)
+            if shown, let slide, playsMotion {
+                slideTo(spec.window, plate.panel, spec.frame, slide)
             } else {
+                cancelSlide(spec.window)
                 place(plate.panel, at: spec.frame)
             }
             if needsOrder { show(plate.panel, over: spec.window) }
@@ -104,6 +120,7 @@ final class CellPlateOverlay {
         flight: TimeInterval
     ) {
         let id = motion.window
+        cancelSlide(id)
         guard playsMotion else {
             onCovered(id)
             return
@@ -180,6 +197,7 @@ final class CellPlateOverlay {
         plates = [:]
         playing = [:]
         wanted = [:]
+        cancelAllSlides()
     }
 
     /// Settles a landed plate to what the last `sync` wanted: at
@@ -221,22 +239,7 @@ final class CellPlateOverlay {
         )
     }
 
-    /// Moves a shown plate to `frame` with the windows' relayout.
-    private func slideTo(
-        _ panel: NSPanel,
-        _ frame: CGRect,
-        _ seconds: TimeInterval
-    ) {
-        let cocoa = Self.cocoa(frame)
-        guard panel.frame != cocoa else { return }
-        animate(
-            seconds,
-            { panel.animator().setFrame(cocoa, display: true) },
-            then: {}
-        )
-    }
-
-    private func place(_ panel: NSPanel, at frame: CGRect) {
+    func place(_ panel: NSPanel, at frame: CGRect) {
         let cocoa = Self.cocoa(frame)
         if panel.frame != cocoa { panel.setFrame(cocoa, display: true) }
     }
@@ -284,7 +287,7 @@ final class CellPlateOverlay {
         return Plate(panel: panel, view: view, spec: spec)
     }
 
-    private static func cocoa(_ ax: CGRect) -> CGRect {
+    static func cocoa(_ ax: CGRect) -> CGRect {
         GeometryUtils.flip(ax, primaryHeight: GeometryUtils.primaryHeight)
     }
 }

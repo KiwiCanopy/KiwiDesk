@@ -61,51 +61,10 @@ private func trackedFixture() -> StateCoordinator {
             restingOn: nil
         )
     }
-    state.setFloating(old, true)
-    state.crossSession.placed.insert(old)
-    state.remember(old, in: SpaceID(1))
-    state.restoredFrames[old] = .init(
-        frame: CGRect(
-            x: 1,
-            y: 2,
-            width: 3,
-            height: 4
-        )
-    )
-    state.stickyReachOverrides[old] = true
-    state.floatFrames[old] = .init(
-        pid: 7,
-        frame: CGRect(x: 5, y: 6, width: 7, height: 8)
-    )
-    state.floatAspects[old] = .init(pid: 7, ratio: 1.5)
-    state.tiledOverRule[old] = 7
-    state.maximizedFloatReturn[old] = .init(
-        pid: 7,
-        frame: CGRect(x: 9, y: 9, width: 9, height: 9)
-    )
-    state.keptIntents[old] = .init(pid: 7, parked: .init(floating: true))
-    state.departedSlots[old] = .init(rank: 0)
-    state.closedDepartures.insert(old)
-    state.departedOwners[old] = .init(
-        pid: 1,
-        app: "Hidden",
-        bundleID: nil,
-        kind: .hidden
-    )
-    state.unjudgedFilings.insert(old)
-    state.titledRulePending[old] = Date(timeIntervalSince1970: 1)
-    state.focusRecency[old] = .init(pid: 7, tick: 1)
-    state.visionFill.drawn.insert(old)
+    state.seedWindowStores(old, pid: 7)
     // A bare id inside a record VALUE (#1387) — the scan's net,
     // not the count's, like `scrollRest`.
     state.departedSlots[WindowID(1)] = .init(rank: 1, handedTo: old)
-    state.awayWindows[old] = AwayWindow(
-        id: old,
-        pid: 1,
-        appName: "Away",
-        appBundleID: nil,
-        nativeSpace: 4
-    )
     return state
 }
 
@@ -120,8 +79,9 @@ private func trackedFixture() -> StateCoordinator {
 /// `departedOwners` (#3822),
 /// `unjudgedFilings` (#1646), `titledRulePending` (#3341),
 /// `focusRecency` (#1840),
-/// `crossSession.placed` (#1385), `visionFill.drawn` (#3064), plus
-/// each space's `windows`, `stackWeights`, `runSizes` (#2709),
+/// `crossSession.placed` (#1385), `visionFill.drawn` (#3064),
+/// `profilePartitioning`'s windows (#1230), plus each space's
+/// `windows`, `stackWeights`, `runSizes` (#2709),
 /// `trackBreaks`,
 /// `handedBreaks` (#1387), `trackWeights`, `runHeads` and
 /// `runTails` (#2235).
@@ -131,7 +91,7 @@ private func trackedFixture() -> StateCoordinator {
 /// clear it. The fixture's `scrollRest` is deliberately NOT
 /// counted: it holds a bare id, not a container, so reflection
 /// never renders it here (see the limitations above).
-private let expectedContainerCount = 27
+private let expectedContainerCount = 28
 
 /// The renderings of every WindowID-keyed container the shared
 /// walker (`idContainers`) finds.

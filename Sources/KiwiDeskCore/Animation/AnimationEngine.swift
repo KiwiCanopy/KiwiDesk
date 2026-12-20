@@ -91,12 +91,9 @@ public final class AnimationEngine {
         return nil
     }
 
-    private var spring: Spring {
-        Spring(
-            response: Double(storedDurationMS) / 1000 * 1.4,
-            dampingFraction: 0.85
-        )
-    }
+    /// The spring every window rides at the current pace; a
+    /// plate's relayout slide rides it too (#4069).
+    var windowSpring: Spring { .window(durationMS: storedDurationMS) }
 
     /// Animates window to target frame on screen (#45, #593,
     /// #599). `sizing` is deliberately NOT derivable from
@@ -155,7 +152,7 @@ public final class AnimationEngine {
                             size: target.size
                         ),
                         to: target,
-                        spring: spring,
+                        spring: windowSpring,
                         sizing: sizing
                     )
             } else {
@@ -164,7 +161,7 @@ public final class AnimationEngine {
                     FrameAnimation(
                         from: current,
                         to: target,
-                        spring: spring,
+                        spring: windowSpring,
                         sizing: sizing
                     )
             }

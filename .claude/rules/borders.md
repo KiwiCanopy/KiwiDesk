@@ -493,6 +493,21 @@ opening and the plate-motion hold; it does not load under
 - **Its motion names its Reduce Motion read at its own site**,
   as every cue's does (below); the file is a ruled entry in
   `BarMotionSeamTests`' `allowed` map.
+- **A plate moving cells in a relayout rides the windows' spring,
+  never a curve or duration of its own** (#4069): take the spring
+  from `AnimationEngine.windowSpring` in the pass that moves the
+  windows, never from a setting, since a pass may run at another
+  pace; step it through `CellPlateSlides` on the plate's own
+  screen's clock; and drop the slide wherever the plate is placed
+  or played instead, or the next tick drags it back. The opening
+  and the cover keep their eased `flight`. It rides the spring's
+  position and size, not the window size channel's step or rate
+  (`SizeStep`), so under a size rate a plate edge may still part
+  from a neighbour's. Its panel resizes through AppKit each tick,
+  as its eased slide did; it is no follower, so the SkyLight move
+  above does not bind it (`CellPlateSlidesTests`,
+  `CellPlateWiringNeedleTests` ▸ `movedPlateSlides`,
+  `placeDropsTheSlide`, `windowsRideTheSharedSpring`).
 - **Its panels order in nowhere in a `makeTestCore` twin**
   (`ordersPanels`), and it orders its panels out in its own
   `isolated deinit` (`OverlayPanelDeinitCensusTests`).

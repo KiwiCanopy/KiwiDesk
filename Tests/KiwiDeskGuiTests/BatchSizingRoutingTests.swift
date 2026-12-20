@@ -154,6 +154,14 @@ struct BatchSizingRoutingTests {
         // through unchanged and promises nothing of its own.
         "KiwiDeskCore/App/KiwiCore+Retile.swift":
             Site(names: 10, promises: 0),
+        // A cell plate's slide (#4069) retargets with the sizing it
+        // already holds, the default. Its panel is drawn at the
+        // spring's own frame, which reads no sizing. Where a pass
+        // opens a window a shrinking plate may overlap the newcomer
+        // until it lands: a drawn panel, not #45's window still
+        // vacating its room.
+        "KiwiDeskCore/Borders/CellPlateSlides.swift":
+            Site(names: 2, promises: 0),
         // The per-dispatch flag the layout setters raise.
         "KiwiDeskCore/App/KiwiCore.swift":
             Site(names: 1, promises: 0),

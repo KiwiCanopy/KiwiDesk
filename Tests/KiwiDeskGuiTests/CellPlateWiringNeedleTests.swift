@@ -90,8 +90,9 @@ struct CellPlateWiringNeedleTests {
 
     /// No test core orders a plate panel, so the slide reaches no
     /// unit test: a plate moving cells slides with the pass's own
-    /// animation verdict, and a shown plate slides rather than
-    /// snaps (#3808).
+    /// animation verdict on the windows' spring (#4069), a shown
+    /// plate slides rather than snaps (#3808), and a play takes the
+    /// plate from its slide.
     @Test("A plate moving cells slides with the windows")
     func movedPlateSlides() throws {
         let retile = try flat(
@@ -110,7 +111,11 @@ struct CellPlateWiringNeedleTests {
             in: "KiwiCore+CellPlates.swift",
             under: "App"
         )
-        #expect(update.contains("slide:animated?flight:0"))
+        #expect(
+            update.contains(
+                "slide:animated?tiler.animation.windowSpring:nil"
+            )
+        )
         let sync = try flat(
             "sync",
             in: "CellPlateOverlay.swift",
@@ -118,10 +123,93 @@ struct CellPlateWiringNeedleTests {
         )
         #expect(
             sync.contains(
-                "ifshown,slide>0,playsMotion{"
-                    + "slideTo(plate.panel,spec.frame,slide)"
+                "ifshown,letslide,playsMotion{"
+                    + "slideTo(spec.window,plate.panel,spec.frame,slide)"
             )
         )
+        let play = try flat(
+            "play",
+            in: "CellPlateOverlay.swift",
+            under: "Borders"
+        )
+        #expect(play.contains("letid=motion.windowcancelSlide(id)"))
+    }
+
+    /// A plate placed instead of slid, or dropped, drops its slide,
+    /// or the next tick drags it back onto the stale flight; so
+    /// does a plate no clock can step, and a stop or a screen
+    /// change drops them all, a screen back under its old id
+    /// taking a new clock (#4069).
+    @Test("A placed plate drops its slide")
+    func placeDropsTheSlide() throws {
+        let sync = try flat(
+            "sync",
+            in: "CellPlateOverlay.swift",
+            under: "Borders"
+        )
+        #expect(
+            sync.contains(
+                "else{cancelSlide(spec.window)"
+                    + "place(plate.panel,at:spec.frame)}"
+            )
+        )
+        #expect(sync.contains("plates[id]=nilcancelSlide(id)"))
+        let slide = try flat(
+            "slideTo",
+            in: "CellPlateOverlay+Slide.swift",
+            under: "Borders"
+        )
+        #expect(slide.contains("cancelSlide(id)place(panel,at:frame)"))
+        let clear = try flat(
+            "clear",
+            in: "CellPlateOverlay.swift",
+            under: "Borders"
+        )
+        #expect(clear.contains("cancelAllSlides()"))
+        let handle = try flat(
+            "handle",
+            in: "KiwiCore+Events.swift",
+            under: "App"
+        )
+        #expect(
+            handle.contains(
+                "case.displaysChanged:tiler.displaysChanged()"
+                    + "overlaysFollowDisplays()"
+            )
+        )
+        let follow = try flat(
+            "overlaysFollowDisplays",
+            in: "KiwiCore+CellPlates.swift",
+            under: "App"
+        )
+        #expect(
+            follow.contains(
+                "borders.displaysChanged()plateOverlay.displaysChanged()"
+            )
+        )
+        let changed = try flat(
+            "displaysChanged",
+            in: "CellPlateOverlay+Slide.swift",
+            under: "Borders"
+        )
+        #expect(changed.contains("landSlides()cancelAllSlides()"))
+    }
+
+    /// The plate's slide and the windows take one spring only if
+    /// the engine's windows take it too (#4069).
+    @Test("The engine's windows ride the shared spring")
+    func windowsRideTheSharedSpring() throws {
+        let animate = try flat(
+            "animate",
+            in: "AnimationEngine.swift",
+            under: "Animation"
+        )
+        let rides =
+            animate.components(
+                separatedBy: "spring:windowSpring,"
+            ).count - 1
+        #expect(rides == 2)
+        #expect(!animate.contains("Spring("))
     }
 
     /// The opening counts a neighbour's gap as its own only if the
