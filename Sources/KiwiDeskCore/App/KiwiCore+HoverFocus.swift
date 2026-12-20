@@ -133,8 +133,8 @@ extension KiwiCore {
             id,
             in: state.workspaces.space(of: id) ?? space
         )
-        let now = tiler.placedFrames(state: base, recording: false)
-        let then = tiler.placedFrames(state: probe, recording: false)
+        let now = tiler.placedFrames(state: base)
+        let then = tiler.placedFrames(state: probe)
         guard Set(now.keys) == Set(then.keys) else { return true }
         return now.contains { window, frame in
             then[window].map { !TilingEngine.close(frame, to: $0) }

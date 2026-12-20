@@ -123,7 +123,9 @@ family's shared rules and its index.
   `noteOwnFront(number:)` alone and retired once focus is
   honored on a tracked window of another app (#1861, `OwnFrontEchoTests`,
   `OwnFrontWiringTests` ▸ `doorHasOneCaller`). A ledger is cleared where
-  its id dies (`forgetGoneWindow`) and rekeyed on a tab switch,
+  its id dies (`forgetGoneWindow`) and rekeyed on a tab switch —
+  the doors `WindowStoreDoorParityTests` drives
+  ([state-and-layout-snapshots.md](state-and-layout-snapshots.md)) —
   and a CONSUMER of the self ledger reads a stamp's liveness
   through `selfRaiseStamp(_:now:)` rather than comparing the stamp
   itself; every raise MINTS its stamp through the one

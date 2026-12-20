@@ -42,10 +42,10 @@ extension TilingEngine {
         // An apply probes past bounds once; the one door (#1055).
         withForcedPass(pass.probes) {
             // The issued set, not the slots (#934), recording what
-            // each scrolled run draws (#2235).
+            // the pass draws (#2235, #4001).
             runCovers = [:]
             cellPlates = [:]
-            let frames = placedFrames(state: state, recordingCovers: true)
+            let frames = placedFrames(state: state, recording: true)
             // The #45 invariant, enforced here because the routing
             // guard counts occurrences, not combinations: a newcomer
             // IS an instant size, so no promise survives one.

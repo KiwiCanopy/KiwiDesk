@@ -14,26 +14,15 @@ extension TilingEngine {
     /// where a window IS takes this; one that CLASSIFIES slots
     /// keeps `calculatedFrames` — `FrameSetReaderCensusTests` is
     /// the register, state-and-layout-plates.md the argument (#934).
-    /// `recording: false` is a what-if reading over a state that
-    /// is not live (#1869): the monocle hold the layout input
-    /// records is put back, so the live engine is left as found.
-    /// `recordingCovers` is the retile's own call (#2235): it files
-    /// what each scrolled run draws in `runCovers`.
+    /// A pure read, so a what-if state (#1869) leaves the live
+    /// engine as found. `recording` is the retile's own call: it
+    /// files what the pass draws — each scrolled run (#2235), the
+    /// plated cells and Monocle's shown member (#4001).
     func placedFrames(
         state: StateCoordinator,
-        recording: Bool = true,
-        recordingCovers: Bool = false
+        recording: Bool = false
     ) -> [WindowID: CGRect] {
-        guard !recording else {
-            return visibleFrames(
-                state: state,
-                placed: true,
-                recordingCovers: recordingCovers
-            )
-        }
-        let held = monocleShownMembers
-        defer { monocleShownMembers = held }
-        return visibleFrames(state: state, placed: true)
+        visibleFrames(state: state, placed: true, recording: recording)
     }
 
     /// One loop for both sets: every visible space laid out on
@@ -41,7 +30,7 @@ extension TilingEngine {
     func visibleFrames(
         state: StateCoordinator,
         placed: Bool,
-        recordingCovers: Bool = false
+        recording: Bool = false
     ) -> [WindowID: CGRect] {
         var frames: [WindowID: CGRect] = [:]
         var platingSeen: Set<WindowID> = []
@@ -57,17 +46,20 @@ extension TilingEngine {
             // scrolls (#2541).
             let plated = CellPlates.applies(to: input.space.mode)
             let cover =
-                recordingCovers || placed && plated
+                recording || placed && plated
                 ? Self.cover(of: input) : nil
-            if recordingCovers { runCovers[input.space.id] = cover }
+            if recording {
+                runCovers[input.space.id] = cover
+                recordMonocleShown(input)
+            }
             var computed = laidOut(
                 input,
                 placed: placed,
                 cover: cover,
-                plates: recordingCovers
+                plates: recording
                     ? { self.cellPlates[input.space.id] = $0 } : nil
             )
-            if recordingCovers, plated {
+            if recording, plated {
                 platingSeen.formUnion(input.tiled)
                 computed = holdingPlateMotion(
                     computed,
@@ -92,7 +84,7 @@ extension TilingEngine {
             // `activeSpace(on:)` already self-heals against.
             frames.merge(computed) { _, new in new }
         }
-        if recordingCovers { sweepPlates(keeping: platingSeen) }
+        if recording { sweepPlates(keeping: platingSeen) }
         return frames
     }
 
@@ -179,9 +171,8 @@ extension TilingEngine {
 
     /// One space's issued frames on `screen`, the window its layout
     /// put in front, the area it fills and the windows it parks off
-    /// the desk — a run's hidden members and Monocle's unshown ones
-    /// — read without recording like
-    /// `placedFrames(state:recording: false)`: the App Bar's
+    /// the desk — a run's hidden members and Monocle's unshown ones:
+    /// the App Bar's
     /// visibility verdict (#2234), which needs only the Space its
     /// bar draws, and the look picker's card (#3719), which hands
     /// in the `settings` that card wears (nil reads the live ones).
@@ -196,8 +187,6 @@ extension TilingEngine {
         usable: CGRect,
         parked: Set<WindowID>
     ) {
-        let held = monocleShownMembers
-        defer { monocleShownMembers = held }
         let input = layoutInput(
             state: state,
             space: space,

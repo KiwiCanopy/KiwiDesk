@@ -55,6 +55,9 @@ extension StateCoordinator {
         if let rank = focusRecency.removeValue(forKey: old) {
             focusRecency[new] = rank
         }
+        // Every profile's record (#1230): a tab switched while
+        // another profile is up is found when this one returns.
+        profilePartitioning.rekey(old, to: new)
         rekeyPocket(old, to: new)
         rekeyVisionFill(old, to: new)
     }

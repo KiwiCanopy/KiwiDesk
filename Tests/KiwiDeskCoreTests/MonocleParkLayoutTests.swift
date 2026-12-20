@@ -263,6 +263,7 @@ struct MonocleParkShownMemberHoldTests {
             core.tiler.layoutInput(state: core.state)?
                 .context.focused == WindowID(2)
         )
+        core.retile()
         // The float takes focus: the anchor follows it, but the
         // context keeps showing the held member.
         core.state.workspaces.focus(WindowID(3), in: space)
@@ -276,6 +277,19 @@ struct MonocleParkShownMemberHoldTests {
             core.tiler.layoutInput(state: core.state)?
                 .context.focused == WindowID(1)
         )
+        // Only a retile files the hold: no read moves it (#4001).
+        _ = core.tiler.placedFrames(state: core.state)
+        _ = core.tiler.calculatedFrames(state: core.state)
+        #expect(core.tiler.monocleShownMembers[space] == WindowID(2))
+        core.retile()
+        #expect(core.tiler.monocleShownMembers[space] == WindowID(1))
+        // A pass the motion gate holds files it too (#804): a float
+        // can take the anchor before the owed pass runs.
+        core.tiler.motionGate.quiescence.buttonsDown = { true }
+        core.state.workspaces.focus(WindowID(2), in: space)
+        core.retile()
+        try #require(core.tiler.motionGate.owed != nil)
+        #expect(core.tiler.monocleShownMembers[space] == WindowID(2))
     }
 }
 

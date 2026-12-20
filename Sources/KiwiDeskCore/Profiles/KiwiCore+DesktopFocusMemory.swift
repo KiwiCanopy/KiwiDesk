@@ -161,6 +161,21 @@ extension KiwiCore {
         }
     }
 
+    /// A renumbered Space, or a held one going home, keeps its
+    /// remembered focus on every Desktop (#4001); its own wins over
+    /// the target's, since its windows come along.
+    func rekeyHonoredFocus(space old: SpaceID, to new: SpaceID) {
+        guard let moved = desktopMemory.honoredFocus.removeValue(forKey: old)
+        else { return }
+        desktopMemory.honoredFocus[new, default: [:]]
+            .merge(moved) { _, own in own }
+    }
+
+    /// A dropped Space's number may come back as another Space.
+    func forgetHonoredFocus(of space: SpaceID) {
+        desktopMemory.honoredFocus[space] = nil
+    }
+
     /// A native-tab re-key (#308) follows in the memory and the
     /// debt alike, or a returning tab carrier is owed a dead id.
     func rekeyDesktopFocus(old: WindowID, new: WindowID) {

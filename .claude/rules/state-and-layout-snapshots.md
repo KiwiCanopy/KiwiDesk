@@ -51,6 +51,14 @@ family's shared rules and its index.
   `floatFrames` (#1675) and the size-bound learner's ledgers
   named as left behind. A Space's session is adopted AFTER its
   membership: re-filing a window drops its weight.
+- **A new window-keyed stored property on `StateCoordinator`,
+  `TilingEngine` or `KiwiCore` joins `WindowStoreDoorParityTests`'
+  register (#4001)** and answers each door — a tab's re-key, a
+  close, an app's exit after a hide, the census prune, the #634
+  reset — or gives its reason there. One wrapped in a type of its
+  own (`PlacementLedger`) is outside the roster: its doors are
+  paired by hand, which review checks
+  ([state-and-layout-focus-distrust.md](state-and-layout-focus-distrust.md)).
 - **A change that widens the quit gather carries what it
   overwrites through `CrashRecovery.stopCarry` (#1864).** Session
   state the next launch owes back because the gather moved the
