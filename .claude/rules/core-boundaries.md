@@ -121,10 +121,13 @@ itself when an eighth is added.
     [profiles.md](profiles.md) first when it** writes a setting, a
     stored family, a profile, a look, a shortcut or a lineup;
     makes, ends, names or places a Space; or reads a screen number
-    or a Desktop. That file's `paths:` names the `Commands/` files
-    its clauses bind one by one, so it loads for no new file: add
-    the file there in the same change (#3983). Nothing scans for a
-    file left out, so that is review's.
+    or a Desktop's number or key. That file loads only for the
+    `Commands/` files its `paths:` match, so a new file may not
+    load it. Add the file there in the same change only where it
+    defines or is the named site of what a clause regulates, or is
+    a caller a clause obliges and no whole-tree guard scans
+    (#3983). Nothing scans for a file left out, so that is
+    review's.
   - **An enum-valued argument names the TYPE, never the values**
     — `.choice("anchor", ScrollingParams.Anchor.self)`.
     `APIChoice` has exactly one initializer and it reads

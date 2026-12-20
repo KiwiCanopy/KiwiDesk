@@ -45,16 +45,14 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ScreenVisibilityArgs.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDisplayCommands.swift"
   # Making, ending, placing and showing a Space.
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMoveAway.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DisplayFocus.swift"
-  - "Sources/KiwiDeskCore/Commands/KiwiCore+LayoutCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+MoveWindow.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCreation.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDeclaredIn.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceLifecycleCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSwitch.swift"
-  - "Sources/KiwiDeskCore/Commands/KiwiCore+SwapBlock.swift"
-  - "Sources/KiwiDeskCore/Commands/KiwiCore+SwapCommand.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+TrackedMoveVerdict.swift"
   # Desktop numbers, keys and the one snapshot.
   - "Sources/KiwiDeskCore/Commands/KiwiCore+AwayMoveVerdict.swift"
