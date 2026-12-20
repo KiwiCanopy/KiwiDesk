@@ -213,6 +213,9 @@ jobs:
     # deployment target is unchanged, so the binary still runs on
     # older macOS.
     runs-on: xcode-27
+    # Bounds a hung job, not its wait for a runner: GitHub starts
+    # the clock when the job does. Every macOS job sets one.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -286,6 +289,7 @@ jobs:
       || needs.changes.outputs.run == 'true') }}
     name: Test Core
     runs-on: xcode-27
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -328,6 +332,7 @@ jobs:
       && needs.changes.outputs.light == 'true' }}
     name: Instruction Readers
     runs-on: xcode-27
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -411,6 +416,7 @@ jobs:
     # (non-Sendable captures in `@Sendable` closures) the debug
     # build silently accepts. #532.
     runs-on: xcode-27
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
 

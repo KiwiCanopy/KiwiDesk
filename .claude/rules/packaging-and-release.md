@@ -844,6 +844,10 @@ as a separate job (#532), required on `main` exactly like
 names both — and when to run it locally as well is decided by
 the `verify-gate` skill, which owns that call.
 
+**A macOS job carries `timeout-minutes`**, since GitHub's default
+lets a hung one hold a runner for 6 h (`XcodePinParityTests` ▸
+`everyJobHasATimeout`).
+
 **Each test target compiles and runs in a job of its own, and a new
 test target joins one of those jobs, in ci.yml and in release.yml,
 in the same change**: `swift
