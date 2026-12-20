@@ -5,9 +5,6 @@ import Testing
 /// timeout (#3186), on `PruneDesk`'s fixture worktrees.
 @Suite("gate-lock prunes on low disk, inside its lock")
 struct ExecTestsPruneBuildsTrigger {
-    /// Far under the stub's 600 s sleep, far over a 1 s deadline.
-    private let stallBound: TimeInterval = 30
-
     /// A trigger moved ahead of gate-lock's own lockf would prune
     /// while another gate step runs.
     @Test("gate-lock never prunes before it holds the gate")
@@ -29,22 +26,36 @@ struct ExecTestsPruneBuildsTrigger {
     /// deadline that killed only the sweep's shell, or waited the
     /// sweep out, would leave the stub running or blow the bound.
     /// Run as if inside the gate, so no `lockf` holds the pipes.
+    ///
+    /// A loaded machine can spend the whole timeout before the stub
+    /// starts, which says nothing about children, so only a sweep
+    /// whose stub ran is judged and a missed one retries with a
+    /// longer timeout (#4100).
     @Test("the timeout stops the whole sweep, children included")
     func timeoutStopsTheSweep() throws {
         let desk = try PruneDesk()
         defer { desk.remove() }
         var env = try desk.stalledEnvironment()
         env["KIWIDESK_GATE_LOCK_HELD"] = "1"
-        let started = Date()
-        let run = try spawn(
-            "/bin/bash",
-            [desk.script("prune-builds").path, "--apply", "--timeout", "1"],
-            environment: env,
-            currentDirectory: desk.repo
-        )
-        #expect(Date().timeIntervalSince(started) < stallBound)
-        #expect(run.status == 124, "\(run.stdout)\(run.stderr)")
-        #expect(try desk.stallEnds(), "a child outlived the sweep")
+        for timeout in [1, 4, 16, 64] {
+            let started = Date()
+            let run = try spawn(
+                "/bin/bash",
+                [
+                    desk.script("prune-builds").path, "--apply",
+                    "--timeout", "\(timeout)",
+                ],
+                environment: env,
+                currentDirectory: desk.repo
+            )
+            let elapsed = Date().timeIntervalSince(started)
+            #expect(elapsed < TimeInterval(timeout) + PruneDesk.stallBound)
+            #expect(run.status == 124, "\(run.stdout)\(run.stderr)")
+            guard desk.stallPid() != nil else { continue }
+            #expect(try desk.stallEnds(), "a child outlived the sweep")
+            return
+        }
+        Issue.record("no timeout outlasted the sweep's start")
     }
 
     /// The wrapper left the caller's process group, so a signal to
@@ -64,6 +75,7 @@ struct ExecTestsPruneBuildsTrigger {
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
         try process.run()
+        defer { if process.isRunning { process.terminate() } }
         try desk.waitUntilStalled()
         let wrapper = process.processIdentifier
         let stub = try #require(desk.stallPid())
@@ -73,7 +85,7 @@ struct ExecTestsPruneBuildsTrigger {
         let started = Date()
         kill(wrapper, SIGTERM)
         process.waitUntilExit()
-        #expect(Date().timeIntervalSince(started) < stallBound)
+        #expect(Date().timeIntervalSince(started) < PruneDesk.stallBound)
         #expect(process.terminationStatus == 124)
         #expect(try desk.stallEnds(), "a child outlived the signal")
     }
@@ -98,6 +110,11 @@ struct ExecTestsPruneBuildsTrigger {
 }
 
 extension PruneDesk {
+    /// The slack a loaded machine gets to start or reap a process;
+    /// added to the longest timeout it stays far under the stub's
+    /// 600 s sleep, so a survivor is never waited out.
+    static let stallBound: TimeInterval = 30
+
     var stallFile: URL { root.appendingPathComponent("stall") }
 
     /// `git` on PATH is a stub that records its pid and sleeps,
@@ -135,7 +152,7 @@ extension PruneDesk {
     }
 
     func waitUntilStalled() throws {
-        let deadline = Date().addingTimeInterval(10)
+        let deadline = Date().addingTimeInterval(Self.stallBound)
         while Date() < deadline {
             if stallPid() != nil { return }
             Thread.sleep(forTimeInterval: 0.05)
@@ -143,11 +160,11 @@ extension PruneDesk {
         Issue.record("the sweep never reached the stub")
     }
 
-    /// Whether the stub is gone within a few seconds; kills a
+    /// Whether the stub is gone within the bound; kills a
     /// survivor so it cannot outlive the test.
     func stallEnds() throws -> Bool {
         let pid = try #require(stallPid(), "the stub never ran")
-        let deadline = Date().addingTimeInterval(5)
+        let deadline = Date().addingTimeInterval(Self.stallBound)
         while Date() < deadline {
             if kill(pid, 0) != 0 { return true }
             Thread.sleep(forTimeInterval: 0.05)
