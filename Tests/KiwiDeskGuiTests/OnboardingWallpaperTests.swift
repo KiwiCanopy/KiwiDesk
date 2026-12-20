@@ -8,6 +8,22 @@ import Testing
 @Suite("Onboarding look wallpaper (#4115)")
 @MainActor
 struct OnboardingWallpaperTests {
+    /// What was announced, named in the turn that spoke it: another
+    /// suite may switch the language across an await.
+    private enum Said: Equatable {
+        case cue, drawingFailed, setFailed
+        case other(String)
+
+        @MainActor init(_ text: String) {
+            switch text {
+            case LookWallpaperDrawingCue.label: self = .cue
+            case LookFailures.drawing: self = .drawingFailed
+            case OnboardingWallpaperModel.setFailed: self = .setFailed
+            default: self = .other(text)
+            }
+        }
+    }
+
     /// A step wearing Glass whose drawings and sets the test answers.
     @MainActor
     private final class Desk {
@@ -15,7 +31,8 @@ struct OnboardingWallpaperTests {
         var live = TilingSettings()
         var draws: [String] = []
         var sets: [String] = []
-        var announced: [String] = []
+        var announced: [Said] = []
+        var lastWords = ""
         var restores = 0
         var draftPending = false
         var baselineLive = true
@@ -41,7 +58,8 @@ struct OnboardingWallpaperTests {
             }
             model.wallpaper.patience = {}
             model.wallpaper.announce = { [unowned self] in
-                announced.append($0)
+                announced.append(Said($0))
+                lastWords = $0
             }
             model.wallpaper.draw = { [unowned self] look in
                 draws.append(look.name)
@@ -160,21 +178,19 @@ struct OnboardingWallpaperTests {
 
     @Test("a failure says which half failed, announced once")
     func failuresAreSaid() async {
-        LocalizationManager.shared.select("en")
         let desk = Desk()
         await desk.press()
         await desk.drawn(false)
-        #expect(desk.model.wallpaperLine == .failed(LookFailures.drawing))
+        #expect(desk.model.wallpaperLine == .failed(desk.lastWords))
         #expect(desk.sets.isEmpty)
         #expect(!desk.model.hasLookChanges)
         await desk.press()
         await desk.drawn()
         desk.shown(false)
-        let refused = OnboardingWallpaperModel.setFailed
-        #expect(desk.model.wallpaperLine == .failed(refused))
+        #expect(desk.model.wallpaperLine == .failed(desk.lastWords))
         #expect(
-            desk.announced.filter { $0 != LookWallpaperDrawingCue.label }
-                == [LookFailures.drawing, refused]
+            desk.announced.filter { $0 != .cue }
+                == [.drawingFailed, .setFailed]
         )
         desk.model.pickLook(desk.look("Pill"))
         #expect(desk.model.wallpaper.phase == .rest)
@@ -182,12 +198,11 @@ struct OnboardingWallpaperTests {
 
     @Test("a slow drawing says so, a quick one does not")
     func cueWaits() async {
-        LocalizationManager.shared.select("en")
         let desk = Desk()
         await desk.press()
         for _ in 0..<20 { await Task.yield() }
         #expect(desk.model.wallpaper.drawingShown)
-        #expect(desk.announced == [LookWallpaperDrawingCue.label])
+        #expect(desk.announced == [.cue])
         await desk.drawn()
         desk.shown(true)
         #expect(!desk.model.wallpaper.drawingShown)
