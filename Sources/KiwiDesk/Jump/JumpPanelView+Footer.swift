@@ -22,7 +22,7 @@ extension JumpPanelView {
                 turnsOff: model.view?.selectionTurnsOff ?? false,
                 naming: model.isNaming,
                 desktops: model.desktops.map {
-                    DesktopsFooterState($0, refusal: model.desktopsRefusal)
+                    DesktopsFooterState($0.state, refusal: $0.refusal)
                 },
                 stripSteps: model.list.snapshot.apps.count > 1,
                 lastAppCombo: model.lastAppCombo,
@@ -44,8 +44,8 @@ extension JumpPanelView {
         case .windows:
             EmptyView()
         case .desktops:
-            if let state = model.desktops, state.isCarrying {
-                DesktopsTray(state: state, icons: model.desktopIcons)
+            if let side = model.desktops, side.state.isCarrying {
+                DesktopsTray(state: side.state, icons: side.icons)
             }
         case .shortcuts:
             if let name = model.shortcuts?.reference?.layerName,

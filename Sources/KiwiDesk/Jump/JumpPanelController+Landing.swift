@@ -55,7 +55,7 @@ extension JumpPanelController {
         model: JumpModel
     ) {
         endLanding()
-        guard let overview = model.desktops?.overview else { return }
+        guard let overview = model.desktops?.state.overview else { return }
         let landing = DesktopsLanding(
             ids: Set(ids),
             target: target,
@@ -84,7 +84,7 @@ extension JumpPanelController {
             DesktopsLanding.uptime() < landing.deadline
         else { return endLanding() }
         model.refreshDesktops()
-        if let overview = model.desktops?.overview,
+        if let overview = model.desktops?.state.overview,
             landing.landed(in: overview)
         {
             endLanding()

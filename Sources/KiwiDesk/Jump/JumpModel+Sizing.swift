@@ -34,6 +34,6 @@ extension JumpModel {
     /// screen (#3570 ▸ Ruling 4) and the grid's header column
     /// (#3602), the field row's before it loads.
     var desktopsContentWidth: CGFloat {
-        desktops?.geometry.preferred ?? room.fieldWidth
+        desktops?.state.geometry.preferred ?? room.fieldWidth
     }
 }

@@ -32,10 +32,12 @@ struct JumpFooterActTests {
                 icons: [:],
                 rowCap: 6
             )
-            model.loadDesktops = { DesktopsStateTests.overview() }
+            model.desktopsDoors.load = { DesktopsStateTests.overview() }
             model.setScope(.desktops)
             model.handle(.openSpace, repeated: false)
-            footer.desktops = model.desktops.map { DesktopsFooterState($0) }
+            footer.desktops = model.desktops.map {
+                DesktopsFooterState($0.state)
+            }
         }
         return footer
     }

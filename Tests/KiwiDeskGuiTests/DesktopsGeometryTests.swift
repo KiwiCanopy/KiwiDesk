@@ -326,7 +326,9 @@ struct DesktopsGeometryTests {
         let sizing = try read("JumpModel+Sizing.swift")
             .replacingOccurrences(of: " ", with: "")
         #expect(
-            sizing.contains("desktops?.geometry.preferred??room.fieldWidth")
+            sizing.contains(
+                "desktops?.state.geometry.preferred??room.fieldWidth"
+            )
         )
         #expect(model.contains("geometry:geometry)"))
     }

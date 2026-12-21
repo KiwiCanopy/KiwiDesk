@@ -102,12 +102,12 @@ struct DesktopsSearchSettleTests {
             icons: [:],
             rowCap: 6
         )
-        model.loadDesktops = { Search.overview() }
-        model.onDesktopsAction = { box.actions.append($0) }
+        model.desktopsDoors.load = { Search.overview() }
+        model.desktopsDoors.act = { box.actions.append($0) }
         model.onDeadKey = { box.beeps += 1 }
         model.setScope(.desktops)
         model.setDesktopsQuery("zzz")
-        let target = try #require(model.desktops?.target(Self.place(2)))
+        let target = try #require(model.desktops?.state.target(Self.place(2)))
         model.clickPlace(Self.place(2), count: 1, modifiers: [], opens: true)
         #expect(box.actions == [.jump(target)])
         #expect(box.beeps == 0)
@@ -175,15 +175,15 @@ struct DesktopsSearchSettleTests {
             icons: [:],
             rowCap: 6
         )
-        model.loadDesktops = { Search.overview() }
+        model.desktopsDoors.load = { Search.overview() }
         model.setScope(.desktops)
         model.setDesktopsQuery("ter")
-        let dimmed = try #require(model.desktops?.target(Self.place(1)))
+        let dimmed = try #require(model.desktops?.state.target(Self.place(1)))
         model.reloadDesktops(selecting: dimmed)
-        #expect(model.desktops?.place == Self.place(3))
-        model.desktops?.select(Self.place(2))
+        #expect(model.desktops?.state.place == Self.place(3))
+        model.desktops?.state.select(Self.place(2))
         model.refreshDesktops()
-        #expect(model.desktops?.place == Self.place(3))
-        #expect(model.desktops?.query == "ter")
+        #expect(model.desktops?.state.place == Self.place(3))
+        #expect(model.desktops?.state.query == "ter")
     }
 }

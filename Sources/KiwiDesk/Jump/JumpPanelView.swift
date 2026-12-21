@@ -164,10 +164,10 @@ struct JumpPanelView: View {
                 )
                 .frame(width: model.sideWidth(for: .shortcuts))
                 .transition(.opacity)
-            } else if model.scope == .desktops, let state = model.desktops {
+            } else if model.scope == .desktops, let side = model.desktops {
                 DesktopsSideView(
-                    state: state,
-                    icons: model.desktopIcons,
+                    state: side.state,
+                    icons: side.icons,
                     onPlace: {
                         model.clickPlace(
                             $0,
@@ -193,7 +193,7 @@ struct JumpPanelView: View {
                         onHoverEnd: { model.endHover($0) }
                     )
                 )
-                .environment(\.desktopsSwell, model.desktopsSwell)
+                .environment(\.desktopsSwell, model.desktops?.swell)
                 .frame(width: model.sideWidth(for: .desktops))
                 .transition(.opacity)
             } else if let view = model.view {

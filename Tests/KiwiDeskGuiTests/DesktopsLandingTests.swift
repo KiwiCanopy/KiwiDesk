@@ -126,17 +126,17 @@ struct DesktopsLandingTests {
             icons: [:],
             rowCap: 6
         )
-        model.loadDesktops = { overview }
+        model.desktopsDoors.load = { overview }
         model.setScope(.desktops)
         let first = DesktopsPlace(screen: 1, desktop: 0, line: 0)
-        model.desktops?.select(window: WindowID(5), in: first)
+        model.desktops?.state.select(window: WindowID(5), in: first)
         model.refuseDesktops("refused")
         overview = Self.landedOverview()
         model.refreshDesktops()
-        let state = try #require(model.desktops)
+        let state = try #require(model.desktops?.state)
         #expect(state.place == first)
         #expect(state.window == WindowID(5))
-        #expect(model.desktopsRefusal == "refused")
+        #expect(model.desktops?.refusal == "refused")
         let landing = DesktopsLanding(
             ids: [WindowID(3)],
             target: try Self.target(DesktopsStateTests.overview()),
@@ -154,15 +154,15 @@ struct DesktopsLandingTests {
             icons: [:],
             rowCap: 6
         )
-        model.loadDesktops = { overview }
+        model.desktopsDoors.load = { overview }
         model.setScope(.desktops)
         model.setDesktopsQuery("App")
         // Space "1" of Desktop 2, which opens nothing by default.
         let away = DesktopsPlace(screen: 1, desktop: 1, line: 0)
-        model.desktops?.select(away)
+        model.desktops?.state.select(away)
         overview = Self.landedOverview()
         model.refreshDesktops()
-        let state = try #require(model.desktops)
+        let state = try #require(model.desktops?.state)
         #expect(state.place == away)
         #expect(state.window == nil)
         #expect(state.query == "App")
@@ -177,7 +177,7 @@ struct DesktopsLandingTests {
             icons: [:],
             rowCap: 6
         )
-        model.loadDesktops = { overview }
+        model.desktopsDoors.load = { overview }
         model.setScope(.desktops)
         model.clickWindow(
             WindowID(5),
@@ -187,13 +187,13 @@ struct DesktopsLandingTests {
         )
         overview = Self.landedOverview()
         model.refreshDesktops()
-        #expect(model.desktops?.carried == [WindowID(5)])
+        #expect(model.desktops?.state.carried == [WindowID(5)])
         let landing = DesktopsLanding(
             ids: [WindowID(3)],
             target: try Self.target(DesktopsStateTests.overview()),
             deadline: 0
         )
-        let state = try #require(model.desktops)
+        let state = try #require(model.desktops?.state)
         #expect(!landing.landed(in: state.overview))
     }
 

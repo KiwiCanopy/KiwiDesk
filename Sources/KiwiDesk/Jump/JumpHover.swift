@@ -83,7 +83,7 @@ extension JumpModel {
 
     /// Whether `place`'s line lists window `id`.
     private func holds(_ place: DesktopsPlace, _ id: WindowID) -> Bool {
-        desktops?.line(place)?.windows.contains { $0.id == id } == true
+        desktops?.state.line(place)?.windows.contains { $0.id == id } == true
     }
 
     /// The pointer left `target`.

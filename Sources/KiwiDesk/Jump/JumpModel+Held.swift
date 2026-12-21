@@ -55,7 +55,7 @@ extension JumpModel {
         case .windows: return list.selection != nil
         case .shortcuts: return false
         case .view: return view?.selected?.isApplicable == true
-        case .desktops: return desktops?.place != nil
+        case .desktops: return desktops?.state.place != nil
         }
     }
 }

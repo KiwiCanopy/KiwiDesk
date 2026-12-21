@@ -24,14 +24,9 @@ final class JumpModel: ObservableObject {
     var shortcutCount: Int?
     /// The scroll the Shortcuts side's keys last asked for.
     @Published var sheetScroll = SheetScroll()
-    /// The Desktops side's reading and selection, fresh (#1229).
-    @Published var desktops: DesktopsState?
-    /// Its windows' app icons, read with it.
-    @Published var desktopIcons: [pid_t: NSImage] = [:]
-    /// The Desktops refusal the footer shows until the next input,
-    /// and what swells for a beat (#3170).
-    @Published var desktopsRefusal: String?
-    @Published var desktopsSwell: DesktopsSwell?
+    /// The Desktops side while it is open, read fresh (#1229).
+    @Published var desktops: DesktopsSide?
+    var desktopsDoors = DesktopsDoors()
     @Published private(set) var commandHeld = false
     @Published private(set) var shiftHeld = false
     /// ⌥ previews Swap here (#2885).
@@ -181,15 +176,8 @@ final class JumpModel: ObservableObject {
     /// landed.
     var onSaveProfile: (String) -> Bool = { _ in true }
     var onKeep: () -> Void = {}
-    /// Reads the whole desk now (#1229).
-    var loadDesktops: () -> DesktopOverview = {
-        DesktopOverview(screens: [], yours: nil)
-    }
+    /// Reads these apps' icons, for the Windows and Desktops sides.
     var loadIcons: (Set<pid_t>) -> [pid_t: NSImage] = { _ in [:] }
-    /// Runs a Desktops pick; the panel closes first.
-    var onDesktopsAction: (DesktopsAction) -> Void = { _ in }
-    /// ⌘, there: Settings ▸ Profiles, whose card binds Desktops.
-    var onDesktopsSettings: () -> Void = {}
     /// ⌘, on the View side: the Settings page of the line.
     var onViewSettings: (ViewPickList.Line, ViewPickList.Item?) -> Void =
         { _, _ in }
@@ -229,7 +217,7 @@ final class JumpModel: ObservableObject {
             case .windows: return list.query
             case .shortcuts: return shortcuts?.query ?? ""
             case .view: return naming?.text ?? view?.query ?? ""
-            case .desktops: return desktops?.query ?? ""
+            case .desktops: return desktops?.state.query ?? ""
             }
         }
         set {
