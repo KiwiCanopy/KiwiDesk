@@ -57,6 +57,9 @@ extension KiwiCore {
         if tiler.dragExemptWindow == id {
             tiler.dragExemptWindow = nil
         }
+        if tiler.maximizeEndedByDrag == id {
+            tiler.maximizeEndedByDrag = nil  // #4001
+        }
         if spaceBarDrop.draggingWindow == id {
             spaceBarDrop.reset()
         }

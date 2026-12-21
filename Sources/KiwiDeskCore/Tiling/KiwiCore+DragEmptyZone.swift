@@ -33,7 +33,7 @@ extension KiwiCore {
         probe.workspaces.add(id, to: destID)
         probe.workspaces.focus(id, in: destID)
         probe.workspaces.activate(destID)
-        return tiler.calculatedFrames(state: probe, recording: false)[id]
+        return tiler.calculatedFrames(state: probe)[id]
     }
 
     /// After a live crossing (#504) the window is its new Space's

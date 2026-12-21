@@ -9,6 +9,9 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+LayoutBounds.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Layout.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+PlacedFrames.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingEngine+MonocleShown.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingEngine+Retile.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Retile.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Maximized.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Areas.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingSettings+Shelf.swift"
@@ -83,6 +86,14 @@ family's shared rules and its index.
   not place: no span, no midpoint, and the painted-strip clamp
   (#242) owns its relationship to a bar. Which files qualify
   lives in that map, not here.
+- **`layoutInput` and every frame read leave the engine as they
+  found it (#4001).** What a pass draws is filed by the pass
+  alone: `placedFrames(state:recording:)` with `recording: true`
+  is the retile's own call; Monocle's shown member is filed only
+  through `recordMonocleShown`, from that branch and from
+  `KiwiCore.retile`'s gate-held branch, so a held pass files the
+  focus before a float can take the anchor; and a new filing site
+  is a pass, never a read (`MonocleParkShownMemberHoldTests`).
 - **A what-if placement hands its settings through, never swaps
   `tiler.settings` (#3719).** `layoutInput`, `layoutBounds(on:for:)`
   and `shelfInput` take an optional `settings:` that

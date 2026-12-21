@@ -49,13 +49,7 @@ struct GestureListRow: View {
 
     var key: GestureKey { entry.key }
 
-    var action: GestureAction? {
-        GestureListEdits.action(
-            of: key,
-            in: model.gestureLayerMap,
-            scope: model.gestureScope
-        )
-    }
+    var action: GestureAction? { model.gestureAction(key) }
 
     var isOpen: Bool { open.contains(entry.id) }
 
@@ -260,29 +254,13 @@ struct GestureListRow: View {
 
     func rekey(to target: GestureKey) {
         clash = nil
-        guard target != key, !others.contains(target) else { return }
-        if action != nil {
-            var map = model.gestureLayerMap
-            guard
-                GestureListEdits.rekey(
-                    key,
-                    to: target,
-                    in: &map,
-                    scope: model.gestureScope
-                )
-            else { return }
-            // The pick moves while the old key still reads (#3225).
-            let (from, to) = (
-                model.gestureReachKey(key), model.gestureReachKey(target)
-            )
-            model.carryPick(.gesture, from: from, to: to)
-            model.gestureLayerMap = map
-        }
+        guard target != key, !others.contains(target),
+            model.rekeyGesture(key, to: target)
+        else { return }
         entry.key = target
     }
 
-    /// A new gesture keeps the keys, and the action only where the
-    /// new gesture takes it; otherwise the row asks for one again.
+    /// Where the action went, the row asks for one again.
     func rekeyInput(to input: GestureInput) {
         let target = GestureKey(input, key.chord)
         clash = nil
@@ -292,20 +270,15 @@ struct GestureListRow: View {
             clash = GestureRefusalWords.taken
             return
         }
-        if let action, action.kindFits(input) {
-            rekey(to: target)
-            return
+        switch model.rekeyGestureInput(
+            key,
+            to: input,
+            shared: sharedReach != nil
+        ) {
+        case .refused: return
+        case .moved: break
+        case .unbound: onUnbound()
         }
-        if action != nil {
-            let reachKey = model.gestureReachKey(key)
-            model.dropGesturePick(reachKey, shared: sharedReach != nil)
-            GestureListEdits.remove(
-                key,
-                in: &model.gestureLayerMap,
-                scope: model.gestureScope
-            )
-        }
-        onUnbound()
         entry.key = target
     }
 }

@@ -35,6 +35,27 @@ struct OnboardingLooksWiringTests {
         )
     }
 
+    /// Their defaults answer "no", so a dropped wire would fail every
+    /// press or leave Revert greyed, unseen by the model's tests.
+    @Test("the wallpaper button is wired to Core (#4115)")
+    func wallpaperIsWired() throws {
+        let wiring = try source("AppDelegate+OnboardingLooks.swift")
+            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        for wire in [
+            "onboardingModel.wallpaper.draw = { [weak self] look in "
+                + "await self?.core.lookWithOwnWallpaper(look) }",
+            "onboardingModel.revertReturnsWallpaper = { [weak self] "
+                + "baseline in "
+                + "self?.core.revertReturnsWallpaper(baseline) ?? false }",
+            "onboardingModel.wallpaperReplaced = { [weak self] baseline "
+                + "in self?.core.hasReplacedWallpaper(of: baseline) "
+                + "?? false }",
+            "wireOnboardingWallpaper() }",
+        ] {
+            #expect(wiring.contains(wire), Comment(rawValue: wire))
+        }
+    }
+
     @Test("every paint re-reads a clean Settings draft")
     func paintFollowsIntoSettings() throws {
         let delegate = try source("AppDelegate.swift")

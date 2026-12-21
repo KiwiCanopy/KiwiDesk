@@ -91,15 +91,7 @@ struct EventLoopWindowLedgerParityTests {
 
     /// The `WindowID`-naming stored properties, by label.
     private func roster(_ loop: EventLoop) -> [String: Any] {
-        var found: [String: Any] = [:]
-        for child in Mirror(reflecting: loop).children {
-            guard let label = child.label else { continue }
-            let type = String(describing: type(of: child.value))
-            guard type.contains("WindowID"), !type.contains("->")
-            else { continue }
-            found[label] = child.value
-        }
-        return found
+        storeRoster(of: loop, naming: "WindowID")
     }
 
     /// A loop whose every registered store names `old` — a frame
@@ -125,31 +117,6 @@ struct EventLoopWindowLedgerParityTests {
         return loop
     }
 
-    /// Whether `value` names `id` anywhere inside it.
-    private func holds(_ value: Any, _ id: WindowID) -> Bool {
-        if let found = value as? WindowID { return found == id }
-        return Mirror(reflecting: value).children.contains {
-            holds($0.value, id)
-        }
-    }
-
-    /// The rendered value a dictionary inside `value` keys by `id`.
-    private func entry(_ value: Any, _ id: WindowID) -> String? {
-        let mirror = Mirror(reflecting: value)
-        if mirror.displayStyle == .dictionary {
-            for child in mirror.children {
-                let pair = Array(Mirror(reflecting: child.value).children)
-                if pair.count == 2, pair[0].value as? WindowID == id {
-                    return String(describing: pair[1].value)
-                }
-            }
-        }
-        for child in mirror.children {
-            if let found = entry(child.value, id) { return found }
-        }
-        return nil
-    }
-
     /// The registered stores a door is owed on.
     private func owed(_ door: Door) -> Set<String> {
         Self.register.subtracting(Self.exempt[door, default: [:]].keys)
@@ -171,7 +138,7 @@ struct EventLoopWindowLedgerParityTests {
         let stores = roster(seeded())
         for name in Self.register {
             #expect(
-                stores[name].map { holds($0, old) } == true,
+                stores[name].map { storeNames($0, old) } == true,
                 "\(name) is not seeded"
             )
         }
@@ -184,7 +151,7 @@ struct EventLoopWindowLedgerParityTests {
         let stores = roster(loop)
         for name in owed(.release) {
             #expect(
-                stores[name].map { holds($0, old) } == false,
+                stores[name].map { storeNames($0, old) } == false,
                 "release leaves \(name) naming the window"
             )
         }
@@ -213,15 +180,15 @@ struct EventLoopWindowLedgerParityTests {
         let after = roster(loop)
         for name in owed(.rekeyDrops) {
             #expect(
-                after[name].map { holds($0, old) } == false,
+                after[name].map { storeNames($0, old) } == false,
                 "the re-key leaves \(name) naming the vanished id"
             )
         }
         for name in owed(.rekeyCarries) {
-            let was = before[name].flatMap { entry($0, old) }
+            let was = before[name].flatMap { storeEntry($0, old) }
             #expect(was != nil, "\(name) has no seeded entry")
             #expect(
-                after[name].flatMap { entry($0, new) } == was,
+                after[name].flatMap { storeEntry($0, new) } == was,
                 "the re-key does not carry \(name)"
             )
         }

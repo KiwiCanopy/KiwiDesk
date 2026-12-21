@@ -29,10 +29,7 @@ extension KiwiCore {
             return true
         }
         guard let press = recentSinglePress,
-            let frame = tiler.placedFrames(
-                state: state,
-                recording: false
-            )[id]
+            let frame = tiler.placedFrames(state: state)[id]
         else { return false }
         return MouseResize.nearEdge(
             press.location,

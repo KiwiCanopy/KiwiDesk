@@ -164,15 +164,19 @@ struct LookPickerWallpaperButtonTests {
         model.select(
             try #require(model.cards.firstIndex { $0.kind == .bundled })
         )
-        var spoken = [String]()
-        model.onAnnounce = { spoken.append($0) }
+        // Compared in the turn that speaks: another suite may switch
+        // the language across an await.
+        var cues = [Bool]()
+        model.onAnnounce = {
+            cues.append($0 == LookWallpaperDrawingCue.label)
+        }
         model.handle(.wearWithWallpaper, repeated: false)
         for _ in 0..<20 { await Task.yield() }
         #expect(model.phase == .drawing && !model.drawingShown)
         hold.release()
         for _ in 0..<20 where !model.drawingShown { await Task.yield() }
         #expect(model.drawingShown)
-        #expect(spoken == [LookWallpaperDrawingCue.label])
+        #expect(cues == [true])
         model.failDrawing("why")
         #expect(!model.drawingShown)
         // A quick one: done before its patience, nothing shown.
@@ -181,9 +185,7 @@ struct LookPickerWallpaperButtonTests {
         hold.release()
         for _ in 0..<20 { await Task.yield() }
         #expect(!model.drawingShown)
-        #expect(
-            spoken.filter { $0 == LookWallpaperDrawingCue.label }.count == 1
-        )
+        #expect(cues.filter { $0 }.count == 1)
     }
 
     @Test("a look without an own drawing answers ⌥↩ with a beep")

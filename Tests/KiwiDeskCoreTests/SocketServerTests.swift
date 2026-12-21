@@ -263,23 +263,22 @@ struct SocketTests {
             ).path
     }
 
-    /// The listener binds asynchronously, so connecting retries
-    /// until it answers. `@concurrent` because a client must
-    /// never be held on the main actor: its reads block, and the
-    /// server it is waiting on processes on the main queue.
+    /// The listener binds asynchronously, off the main queue, so
+    /// connecting retries until it answers. `@concurrent` because a
+    /// client must never be held on the main actor: its reads block,
+    /// and the server it is waiting on processes on the main queue.
     @concurrent private nonisolated static func connect(
         to path: String
     ) async throws -> SocketClient {
-        let deadline = Date().addingTimeInterval(
-            socketConnectHangGuard
-        )
-        while Date() < deadline {
-            if let client = try? SocketClient(path: path) {
-                return client
-            }
-            try await Task.sleep(nanoseconds: 20_000_000)
+        var client: SocketClient?
+        _ = await pollUntil {
+            client = try? SocketClient(path: path)
+            return client != nil
         }
-        throw SocketError.connectFailed("timeout")
+        guard let client else {
+            throw SocketError.connectFailed("timeout")
+        }
+        return client
     }
 
     /// Blocking client work happens off the main actor; the
@@ -294,12 +293,3 @@ struct SocketTests {
         }.value
     }
 }
-
-/// The listener binds on the **main queue**, and swift-testing
-/// runs suites concurrently, so under full-suite load the shared
-/// main actor is starved for seconds and a tight deadline trips
-/// on a connection that landed, just late (#344). Generous by
-/// design: the loop exits the instant the socket answers — ~30 ms
-/// in practice — so a passing run is never slowed and the
-/// deadline only bounds a genuine hang.
-private let socketConnectHangGuard: TimeInterval = 30

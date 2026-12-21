@@ -43,7 +43,7 @@ struct ProfileSpacesSeamTests {
             // and `forgetArrangementSession`, which the delete and
             // the Starter's restore take (#3754).
             "Profiles/KiwiCore+ProfileSpaces.swift": 6,
-            "App/KiwiCore+RekeyEvent.swift": 1,
+            "State/StateCoordinator+Rekey.swift": 1,
             "App/KiwiCore+Reset.swift": 1,
             "Profiles/KiwiCore+ProfileRename.swift": 1,
         ],

@@ -111,7 +111,7 @@ extension KiwiCore {
     /// last sent it (a take-out's held write, #2680), else its live
     /// AX frame, nil for none of these.
     func warpFrame(of id: WindowID) -> CGRect? {
-        let issued = tiler.placedFrames(state: state, recording: false)
+        let issued = tiler.placedFrames(state: state)
         if let frame = issued[id] { return frame }
         if let target = tiler.commandedFrame(of: id) {
             return target

@@ -101,10 +101,7 @@ struct LookCardDeskTests {
         let core = makeCore()
         core.execute("toggle_maximized")
         let live = try liveFrames(core)
-        let slots = core.tiler.calculatedFrames(
-            state: core.state,
-            recording: false
-        )
+        let slots = core.tiler.calculatedFrames(state: core.state)
         // Control: the maximize moves the window off its slot.
         #expect(live[WindowID(1)] != nil)
         #expect(live[WindowID(1)] != slots[WindowID(1)])
