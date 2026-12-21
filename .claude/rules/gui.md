@@ -20,7 +20,7 @@ row its doors fall under, and add the file to each sibling's
 |---|---|
 | [conventions](gui-conventions.md) | a Settings control and its grouping, greying and chips, an edge chooser, the detail panel and sheets, a profile failure, a schematic, a layout story or a gesture picture, a bound or length Core owns, a slider edge Core clamps, a caption; where a Settings file goes; the palette and look libraries |
 | [windows](gui-windows.md) | the activation policy, ⌘W on a key panel and its chords, unsaved edits at a quit, the Settings raise, the update and What's new windows and the status item's marks, starting management, a tour page's button, a window's level over the bars |
-| [census](gui-census.md) | the census's areas, order lists and bespoke containers, a family of rows, a gate resolver, a master's acknowledgement, a surfacing branch |
+| [census](gui-census.md) | the census's areas, order lists and bespoke containers, a family of rows, a gate resolver, a master's acknowledgement, a surfacing branch, a Settings or status-item action and its verb |
 | [census-rows](gui-census-rows.md) | config presence, a live setting's note, Simple and its coverage, a gated string and a command argument, a window-count preview, a hidden label, an override capability, a search hit in a drawer |
 | [home](gui-home.md) | Home's cards and plates, a conflict count or tier, an offer drawer, the save pill's rows, hover on a card or tile, a surfacing branch in the shell, a diff row's ↺ and folds |
 | [layout](gui-layout.md) | the window's width bands and what it sheds, a movable card, a row's shape, a context menu or a focus destination, VoiceOver names, values and headers, a dim's reason, a sideways strip |
