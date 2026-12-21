@@ -395,7 +395,12 @@ bite large test PRs:
   for a display's UUID `desktopMemory.readDisplayUUID`, and for a
   display's current Space `desktopMemory.topology.pinnedCurrentSpace`,
   never a process-wide override of any of them (#4055, #4056, #4156,
-  #4171, `UseCurrentDrawingTests`). Neither a `--filter`
+  #4171, `UseCurrentDrawingTests`). The setting side holds too:
+  an async test clears every `NativeSpaces.*Override` or
+  `WMBridge.*Override` it set before its first `await`, a `defer`
+  being too late, and states a topology on its own core instead
+  (#4171, `AsyncOverrideLeakGuardTests` ▸
+  `noOverrideHeldAcrossAnAwait`). Neither a `--filter`
   run nor a `guard-prover` mutation can reach this class: both
   observe the test on its own, which is the state it passes in. CI's full run on the PR
   is the full run this needs — a PR-gated change leaves it there
