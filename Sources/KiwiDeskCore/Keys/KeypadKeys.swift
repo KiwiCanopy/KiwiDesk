@@ -2,7 +2,7 @@ import Foundation
 
 /// Numeric keypad mappings and digit aliasing to number-row keys
 /// (#1074, `docs/design-decisions.md`,
-/// `.claude/rules/input-and-animation.md`).
+/// `.claude/rules/input-and-animation-keyboard.md`).
 /// Resolves keypad digits to row codes so `KeyCombo`, `SystemShortcuts`,
 /// and Settings stay unified (`KeypadKeysTests`).
 public enum KeypadKeys {

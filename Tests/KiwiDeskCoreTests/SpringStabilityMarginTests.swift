@@ -6,7 +6,7 @@ import Testing
 /// The margin `Spring.maxStableStep` keeps over the *real*
 /// stability bound (#599, pinned for #614).
 ///
-/// `input-and-animation.md` and `Spring`'s own doc comment argue
+/// `input-and-animation-animation.md` and `Spring`'s own doc comment argue
 /// from three measured ratios — a minimum of 1.24× at ζ = 0.5,
 /// 1.57× at the engine's ζ = 0.85, 1.29× at `DeadEndBump`'s
 /// ζ = 0.45 — and conclude from them that the shipped

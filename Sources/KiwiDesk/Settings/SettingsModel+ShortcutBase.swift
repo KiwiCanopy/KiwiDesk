@@ -2,7 +2,7 @@ import KiwiDeskCore
 
 /// The "Shortcuts use" switch's model half (#2460): the switch is
 /// staged into the draft like any recorded chord — Save registers it
-/// (input-and-animation.md ▸ written only from saved files) — and
+/// (input-and-animation-keyboard.md ▸ written only from saved files) — and
 /// the rows it left on `⌃⌥` are read off the draft and the stored
 /// profiles, each with its reason.
 extension SettingsModel {

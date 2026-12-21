@@ -26,7 +26,7 @@ final class AXReadCoalescer {
 
     /// One serial queue per app per lane, so a focus report is
     /// never parked behind that app's frame storm (#1088,
-    /// input-and-animation.md).
+    /// input-and-animation-focus-reports.md).
     private enum Lane: Hashable {
         case frames
         case focus
@@ -38,7 +38,7 @@ final class AXReadCoalescer {
         case frame(WindowID, Kind)
         /// One per APP, never per window: the focus stream is
         /// single-valued, so newest-wins collapses ACROSS
-        /// windows (#1088, input-and-animation.md).
+        /// windows (#1088, input-and-animation-focus-reports.md).
         case focus(pid_t)
         case title(WindowID)
         /// One per app. `reconcileOffMain` is the one caller and
