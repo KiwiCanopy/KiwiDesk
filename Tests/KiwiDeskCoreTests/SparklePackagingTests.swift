@@ -4,8 +4,8 @@ import Testing
 /// `scripts/build-app.sh`'s Sparkle steps, held by ORDER (#874).
 ///
 /// Every one of these is invisible on the machine that runs the
-/// script — `.claude/rules/packaging-and-release.md`'s premise —
-/// and each fails somewhere else entirely:
+/// script — `.claude/rules/packaging-and-release-build.md`'s
+/// premise — and each fails somewhere else entirely:
 ///
 /// - drop the `ditto` and the app launches, then dies on a
 ///   missing `@rpath` framework;

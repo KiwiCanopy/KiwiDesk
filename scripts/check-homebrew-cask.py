@@ -7,7 +7,7 @@ Reads two JSON documents: GitHub's latest published release
 the cask names the release's version or the release is younger
 than the grace period, 1 once the cask has fallen behind, and 2 on
 input it cannot read. Writes nothing: homebrew-cask's autobump is
-the cask's one writer (packaging-and-release.md).
+the cask's one writer (packaging-and-release-publishing.md).
 """
 
 from __future__ import annotations

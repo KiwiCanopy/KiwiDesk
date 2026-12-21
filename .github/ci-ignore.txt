@@ -20,7 +20,7 @@
 # this clause — it filters globs out of the pin set — so read the
 # test, not this sentence, when the two seem to disagree.
 #
-# packaging-and-release.md ("CI") carries the argument and the
+# packaging-and-release-ci-filters.md carries the argument and the
 # cases that have already caught someone out.
 #
 # One entry per line. An entry must be an exact repo-relative path

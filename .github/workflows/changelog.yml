@@ -383,7 +383,7 @@ jobs:
 
           # Start CI by hand when — and only when — nothing
           # else will, which is the `github.token` fallback;
-          # packaging-and-release.md ("CI") carries why. On that
+          # packaging-and-release-workflow-prs.md carries why. On that
           # path every run dispatches, the already-open one
           # included: the push above moved the head, and the
           # checks that count are the ones on it. It cannot

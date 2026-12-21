@@ -4,10 +4,10 @@ import Testing
 /// `scripts/changelog-sync`'s parser is the guard for the release
 /// body (#873): the workflow refuses a body it cannot read rather
 /// than publishing a half-rendered page, and
-/// `.claude/rules/packaging-and-release.md` states that as an
-/// obligation. A guard whose refusals are documented and untested
-/// is the shape that ships inert, so each refusal below is a case
-/// that must actually red.
+/// `.claude/rules/packaging-and-release-release-notes.md` states
+/// that as an obligation. A guard whose refusals are documented
+/// and untested is the shape that ships inert, so each refusal
+/// below is a case that must actually red.
 ///
 /// Driven through `--body <file>`, which parses one body from
 /// disk and touches neither the network nor `gh`. That mode

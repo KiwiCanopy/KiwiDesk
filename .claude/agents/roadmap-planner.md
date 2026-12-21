@@ -27,8 +27,10 @@ file an issue, or open a branch.
   top of your draft.
 - The release tooling, before you propose a branching policy:
   `scripts/release.sh` (which branches it cuts from) and
-  `.claude/rules/packaging-and-release.md`. A policy the
-  tooling cannot cut is a finding, not a plan.
+  `.claude/rules/packaging-and-release-release-cut.md`, and
+  `packaging-and-release-ci.md` for the trigger lists a merge
+  target joins. A policy the tooling cannot cut is a finding, not
+  a plan.
 - Lanes carry no model pick: every lane runs on the session's
   own model (owner ruling 2026-10-09).
 

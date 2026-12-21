@@ -143,7 +143,7 @@ the License displayed on every copy, and each MIT notice wants
 itself in every copy — and a trim of About's links or of the
 bundle keeps them (#1407; how the bundle carries them and
 derives its copyright line is
-`.claude/rules/packaging-and-release.md`'s).
+`.claude/rules/packaging-and-release-build.md`'s).
 
 *About shows the texts itself (#3286, owner, 2026-11-13).* A
 `Link` to a bundled file opened nothing on a packaged build — no
@@ -596,9 +596,9 @@ entry exists to protect, and a stranded downloader cannot be
 recovered.
 
 What the artifact itself then owes is
-`.claude/rules/packaging-and-release.md` ▸ *Every distributable
-artifact needs its OWN ticket*, which owns both the obligation
-and how to verify it.
+`.claude/rules/packaging-and-release-notarization.md` ▸ *Every
+distributable artifact needs its OWN ticket*, which owns both the
+obligation and how to verify it.
 
 ### Background update checks are on, and there is no switch
 

@@ -167,7 +167,8 @@ jobs:
   #
   # No `swift build -c release` here: the release job must keep
   # that compile ahead of any submission or draft — today it is
-  # build-app.sh's first act. packaging-and-release.md argues it.
+  # build-app.sh's first act. packaging-and-release-release-cut.md
+  # argues it.
   test-gui:
     name: Build, Lint & Test GUI
     needs: gate

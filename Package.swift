@@ -34,7 +34,7 @@ let package = Package(
     // Team ID (checked against 2.11.0, the SwiftPM build), so
     // there is no vendor signature to preserve and
     // scripts/build-app.sh signs the whole nest with our
-    // Developer ID. See packaging-and-release.md.
+    // Developer ID. See packaging-and-release-build.md.
     dependencies: [
         .package(
             url: "https://github.com/sparkle-project/Sparkle",

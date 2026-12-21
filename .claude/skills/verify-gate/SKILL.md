@@ -116,6 +116,12 @@ first clears idle worktrees' build output (`scripts/prune-builds`,
 `scripts/lint.sh` prints warnings that are not failures — only
 its **exit code** decides.
 
+**A gate script runs its tests only after its own build
+succeeded** — chain them with `&&` or run the script under
+`set -e`. `swift test --skip-build` after a failed build tests the
+previous binary, so its green says nothing about the new code;
+three lanes read such a run as a pass on 2026-12-21.
+
 **A compiler warning reds CI even though step 1 passes (#1594,
 #1596).** `ci.yml`'s Build and Test steps ratchet
 (`-warnings-as-errors`, deprecations excepted) and step 1 above
@@ -150,7 +156,8 @@ Step 1 keeps its bare command deliberately: `VerifyGateParityTests`
 scrapes it and requires the identical line in `scripts/release.sh`,
 which the ratchet deliberately exempts. `release.yml` verifies the
 tag with ci.yml's parallel split instead of this list
-(`ReleaseTestPartitionParityTests`, packaging-and-release.md).
+(`ReleaseTestPartitionParityTests`,
+packaging-and-release-release-cut.md).
 
 ## Release build — conditional
 

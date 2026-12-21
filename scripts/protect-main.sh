@@ -86,7 +86,7 @@
 # leave the workflow unreported and every such PR stuck on "Expected".
 # A FAILED `changes` job runs them instead, never skips them (#1984).
 # CiPathFilterTests and CiRequiredJobTests keep that shape;
-# packaging-and-release.md ("CI") carries the argument. The CLA
+# packaging-and-release-ci-filters.md carries the argument. The CLA
 # check is safe to require for a different reason: it runs on
 # every pull_request_target with no path filter, so it always
 # reports — except on a PR opened with GITHUB_TOKEN, which fires

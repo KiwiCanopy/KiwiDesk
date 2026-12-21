@@ -6,7 +6,8 @@ import Testing
 
 /// The update window's "everything since your version" merge
 /// (#1542 ruling) and the feed document's growth rules
-/// (packaging-and-release.md ▸ the `kiwidesk:notes` paragraph).
+/// (packaging-and-release-sparkle-feed.md ▸ the `kiwidesk:notes`
+/// paragraph).
 @Suite("Update notes digest (#1542)")
 struct UpdateNotesDigestTests {
     private static func notes(

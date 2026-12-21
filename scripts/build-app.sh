@@ -251,7 +251,7 @@ if ! python3 "$ROOT/scripts/docs-index" --check; then
     exit 1
 fi
 
-# License texts (#1407, packaging-and-release.md). `.txt` so a
+# License texts (#1407, packaging-and-release-build.md). `.txt` so a
 # double-click opens TextEdit; `LicenseDocuments.Document` in the
 # GUI spells the same two names.
 for doc in LICENSE ACKNOWLEDGEMENTS; do
@@ -473,7 +473,7 @@ cat > "$PLIST" <<PLISTEOF
     <key>SUEnableAutomaticChecks</key>
     <true/>
     <!-- No .pkg updates: KiwiDesk ships none, and the feed is
-         unsigned (#3614, packaging-and-release.md). -->
+         unsigned (#3614, packaging-and-release-sparkle-feed.md). -->
     <key>SUAllowsPackageUpdates</key>
     <false/>
     <key>SUPublicEDKey</key>
@@ -533,8 +533,8 @@ fi
 # layout moved on a version bump — and a loop that quietly signs
 # three of four ships an app that fails notarization on the build
 # machine's blind side, which is exactly what
-# packaging-and-release.md ▸ "Every distributable artifact needs
-# its OWN ticket" is about.
+# packaging-and-release-notarization.md ▸ "Every distributable
+# artifact needs its OWN ticket" is about.
 SPARKLE_FW="$FRAMEWORKS/Sparkle.framework"
 # Resolve `Versions/Current` rather than hard-coding `B`: the
 # letter is Sparkle's to change, the symlink is not.
@@ -702,7 +702,7 @@ if [ -n "$NOTARY_PROFILE" ]; then
     # the ticket being physically attached is what buys the
     # offline pass, and only `stapler validate` proves that. For
     # the real download verdict see the quarantine recipe in
-    # .claude/rules/packaging-and-release.md.
+    # .claude/rules/packaging-and-release-notarization.md.
     spctl -a -vvv -t exec "$APP" 2>&1 | sed 's/^/    /'
 fi
 

@@ -4,12 +4,13 @@ import Testing
 @testable import KiwiDesk
 
 /// The window's copy of the feed contract, held to the scripts
-/// that write it (#1542; packaging-and-release.md ▸ the
-/// `kiwidesk:notes` paragraph): the element NAME, the formats it
-/// reads, and the section types it names. Each is read off a real
-/// `appcast-sync` run or the scripts' own tables, never a literal
-/// typed here — a renamed element empties every shipped window,
-/// and a type the window does not name falls back to English.
+/// that write it (#1542; packaging-and-release-sparkle-feed.md ▸
+/// the `kiwidesk:notes` paragraph): the element NAME, the formats
+/// it reads, and the section types it names. Each is read off a
+/// real `appcast-sync` run or the scripts' own tables, never a
+/// literal typed here — a renamed element empties every shipped
+/// window, and a type the window does not name falls back to
+/// English.
 @Suite("Release notes feed parity (#1542)")
 struct ReleaseNotesFeedParityTests {
     private static let root = SourceScan.repoRoot(from: #filePath)

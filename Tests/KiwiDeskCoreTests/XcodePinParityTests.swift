@@ -2,10 +2,11 @@ import Foundation
 import Testing
 
 /// Every workflow selects the one Xcode `release.yml`'s `XCODE`
-/// names (packaging-and-release.md): a green PR stream vouches for
-/// the compiler a release ships with only while the pins agree,
-/// and a bump that edits one file stays green everywhere else. The
-/// per-job walk also holds each macOS job to a timeout of its own.
+/// names (packaging-and-release-ci.md): a green PR stream vouches
+/// for the compiler a release ships with only while the pins
+/// agree, and a bump that edits one file stays green everywhere
+/// else. The per-job walk also holds each macOS job to a timeout
+/// of its own.
 @Suite("Xcode pin parity and macOS job bounds")
 struct XcodePinParityTests {
     private static let fallback = "/Applications/Xcode.app"

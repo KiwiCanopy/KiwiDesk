@@ -17,7 +17,7 @@ import Testing
 /// follows a failed one (`SparklePackagingTests` holds its
 /// ordering), and only a machine that downloaded the artifact
 /// can prove the ticket is attached —
-/// `.claude/rules/packaging-and-release.md` ▸ *Every
+/// `.claude/rules/packaging-and-release-notarization.md` ▸ *Every
 /// distributable artifact needs its OWN ticket*.
 @Suite("Release image location (#968)")
 struct ReleaseImageLocationTests {

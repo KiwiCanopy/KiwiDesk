@@ -51,8 +51,8 @@ carries it (`appcast-sync` copies named keys only).
 Why a parser is the guard rather than a template: a template is a
 suggestion and drifts on the release someone is in a hurry for,
 while the page cannot render a body it cannot read.
-`.claude/rules/packaging-and-release.md` carries the obligation
-and the argument.
+`.claude/rules/packaging-and-release-release-notes.md` carries the
+obligation and the argument.
 
 Needs `gh` (authenticated) for the two release modes; `--body`
 needs nothing. No third-party Python anywhere.
@@ -907,7 +907,7 @@ def parse_release_body(
                 f"no `## {HIGHLIGHTS_HEADING}` block. Every "
                 "published release carries one — see the "
                 "skeleton `scripts/release.sh` prints, and "
-                "`.claude/rules/packaging-and-release.md`."
+                "`.claude/rules/packaging-and-release-release-notes.md`."
             ],
         )
     if not [line for line in lines if line.strip()]:
@@ -962,8 +962,9 @@ def download_url(release: dict) -> str | None:
     the suffixed one exists ONLY when stapling failed; ranking
     would quietly promote it the first time it stood alone, and
     Gatekeeper then tells the downloader the app is damaged.
-    `.claude/rules/packaging-and-release.md` owns that convention
-    and `UnnotarizedSuffixParityTests` guards the spelling."""
+    `.claude/rules/packaging-and-release-notarization.md` owns that
+    convention and `UnnotarizedSuffixParityTests` guards the
+    spelling."""
     assets = release.get("assets")
     if not isinstance(assets, list):
         return None

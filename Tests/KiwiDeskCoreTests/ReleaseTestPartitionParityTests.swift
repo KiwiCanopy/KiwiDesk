@@ -2,10 +2,10 @@ import Foundation
 import Testing
 
 /// `release.yml`'s test jobs are a hand copy of `ci.yml`'s split
-/// (#3108, packaging-and-release.md): one job per test product,
-/// each run in its `ExecTests` partitions. A copy that drifted
-/// would tag a tree a partition never ran on, and the workflow
-/// cannot be exercised before a tag is live.
+/// (#3108, packaging-and-release-release-cut.md): one job per test
+/// product, each run in its `ExecTests` partitions. A copy that
+/// drifted would tag a tree a partition never ran on, and the
+/// workflow cannot be exercised before a tag is live.
 ///
 /// Partitions only, never flags: the release copy deliberately
 /// takes no warning ratchet (#1594), so its arguments differ from

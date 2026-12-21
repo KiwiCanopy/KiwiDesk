@@ -188,7 +188,7 @@ struct AppPlistLocalizationTests {
     /// This is the second copy of the `missing_*` rule (the first
     /// is `validate_locale_files` in `scripts/extract-keys`), it
     /// is in the one language nothing else here scans, and it
-    /// runs on the one machine `packaging-and-release.md` says
+    /// runs on the one machine `packaging-and-release-build.md` says
     /// such a failure is invisible on — a locally built `.app`
     /// would claim a language called `missing_de` while SwiftPM's
     /// `.copy` carried the worksheet into the bundle.

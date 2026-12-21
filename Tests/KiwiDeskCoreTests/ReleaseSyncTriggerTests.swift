@@ -8,7 +8,7 @@ import Testing
 /// protection requires and the PR sits BLOCKED with nothing to
 /// press. `.github/workflows/changelog.yml` must therefore not
 /// depend on that token for anything its landing needs (#1154);
-/// packaging-and-release.md ▸ CI carries the argument.
+/// packaging-and-release-workflow-prs.md carries the argument.
 ///
 /// Every clause here is a coupling breakable by an edit that
 /// breaks nothing else that reports. That is the shape rather

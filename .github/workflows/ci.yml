@@ -18,7 +18,7 @@ name: CI
 # The list itself lives in .github/ci-ignore.txt — one authority,
 # read by the job below, by scripts/ci-release-only, by
 # CiPathFilterTests and by the verify-gate skill.
-# packaging-and-release.md ("CI") owns when an entry may be added.
+# packaging-and-release-ci-filters.md owns when to add an entry.
 on:
   push:
     branches: [main, release/3.0.0]
@@ -31,7 +31,7 @@ on:
   # is just a convenience for re-running without an empty commit.
   #
   # It is also how `changelog.yml` gets CI onto a PR it opened —
-  # packaging-and-release.md ("CI") carries that argument.
+  # packaging-and-release-workflow-prs.md carries that argument.
   workflow_dispatch:
     inputs:
       filter_paths:
@@ -311,12 +311,12 @@ jobs:
       # `WarningRatchetWorkflowTests`. The debug build alone:
       # the release job takes no ratchet, so a new toolchain's
       # diagnostics can never block a release
-      # (packaging-and-release.md ▸ CI).
+      # (packaging-and-release-ci.md).
       #
       # `-Xswiftc` reaches every target swiftc compiles from
       # source, which today is this package's own; Vendor/CLua
       # is clang's and unreached. The Test steps pass the same
-      # -Xswiftc arguments (#1596, packaging-and-release.md ▸
+      # -Xswiftc arguments (#1596, packaging-and-release-ci.md ▸
       # the ratchet; `WarningRatchetWorkflowTests`).
       #
       # `scripts/warning-gate` fails on any warning left in the

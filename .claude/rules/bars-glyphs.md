@@ -71,11 +71,16 @@ sites clipped alike.
   `AppFontGlyphMap.ligature(for:)`, and test a hard-coded ligature
   against that map.** The weekly re-vendor PR is cleared to land
   unlooked when every app NAME draws the glyph it drew before
-  ([packaging-and-release.md](packaging-and-release.md) ▸ CI,
+  ([packaging-and-release-workflow-prs.md](packaging-and-release-workflow-prs.md),
   `AppFontDiffScriptTests`), so a surface drawing a ligature by its
   own spelling would see a restyle land unchecked.
   `LookPlateDeskTests` holds the Settings plate's spelled glyphs to
   the map; a new spelling owes the same, which is review's.
+- **`AppFont` stays free of `NSApp`, an environment object and a
+  live model** (#1740): `kiwidesk look-preview` draws the App Bar
+  art headless, through `AppFont`, and the looks gallery's previews
+  stop the day it reaches for the running app (`CLIPreviewTests`,
+  [gui-cli.md](gui-cli.md) ▸ The CLI's local verbs).
 
 ## A bar image from a symbol name goes through `SymbolImage`
 

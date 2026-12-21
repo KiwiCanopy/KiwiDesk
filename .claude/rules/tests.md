@@ -528,10 +528,9 @@ bite large test PRs:
   about command success/failure still assert the response; never
   remove coverage merely to silence a warning.
 - **Leave no compiler warning in `Tests/`**: the test steps carry
-  the Build step's ratchet (#1596,
-  `WarningRatchetWorkflowTests`; the argument is
-  [packaging-and-release.md](packaging-and-release.md)'s), so run
-  the `verify-gate` skill's local ratchet check before pushing.
+  the Build step's ratchet (#1596, `WarningRatchetWorkflowTests`;
+  argued in [packaging-and-release-ci.md](packaging-and-release-ci.md)),
+  so run the `verify-gate` skill's local ratchet check before pushing.
 - Config/profile shape is pinned by `SettingsCodingTests` — extend
   it when adding a setting (Lua name → JSON key via `CodingKeys`;
   see [config-vocabulary.md](config-vocabulary.md)).
@@ -1056,11 +1055,11 @@ float flags) — plan QA around it.
 **With a Developer ID certificate in the keychain you can stop
 paying that cost**: `./scripts/build-app.sh` (#89, shipped)
 produces a signed `.app` whose code identity is stable across
-rebuilds, so the grant survives. Without one the script falls
-back to ad-hoc and says so — it prints that the grant will reset
-on every rebuild — which leaves you exactly where the paragraph
-above starts. Check the identity line it echoes rather than
-assuming. See [packaging-and-release.md](packaging-and-release.md).
+rebuilds, so the grant survives. Without one the script falls back
+to ad-hoc and says so — it prints that the grant will reset on
+every rebuild — which leaves you exactly where the paragraph above
+starts. Check the identity line it echoes rather than assuming.
+See [packaging-and-release-build.md](packaging-and-release-build.md).
 
 Three env levers exist for device QA, all off by default and all
 read once, the first two at wiring:

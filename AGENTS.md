@@ -240,9 +240,9 @@ Shared automation lives in `/scripts/`, never in dot-folders.
   and push to `main` or a release branch; a red build blocks the
   merge. A change confined to `.github/ci-ignore.txt`'s list skips
   the macOS jobs, and adding to that list needs
-  packaging-and-release.md, since the suite is not the only reader
-  of a path. So does a push to `main` whose own pull request passed
-  that exact tree in full (#4012).
+  packaging-and-release-ci-filters.md, since the suite is not the
+  only reader of a path. So does a push to `main` whose own pull
+  request passed that exact tree in full (#4012).
 - `scripts/mutate <spec.json>` proves guards red, counting only a
   test that failed (#4127): commit first, it refuses a tree that
   differs from HEAD and restores every mutated file from its own
@@ -322,7 +322,7 @@ These apply everywhere, whatever you touch:
 | [localization](.claude/rules/localization.md) | `Localization`, `Resources/Locales`, `scripts/*key*` | Catalogs, `L()`, specifiers, wording |
 | [tests](.claude/rules/tests.md) | `Tests/**` | Fixtures, seams, guard proving |
 | [parity-tests](.claude/rules/parity-tests.md) | hand-mirrored field lists | Reflection parity past two mirrors |
-| [packaging-and-release](.claude/rules/packaging-and-release.md) | `scripts/build-app.sh`, `scripts/release.sh`, `Package.swift`, workflows, `plugins/` | Signing, notarization, releases, CI |
+| [packaging-and-release](.claude/rules/packaging-and-release.md) | `scripts/build-app.sh`, `scripts/release.sh`, `Package.swift`, workflows, `plugins/` | Index of the `packaging-and-release-*.md` files: the build, notarization, the Sparkle feed, the cut, release notes, publishing, local tooling, CI and its filters, workflow PRs |
 | [rule-authoring](.claude/rules/rule-authoring.md) | `.claude/rules/**`, `.claude/agents/**`, `AGENTS.md` | Obligations, not state claims (#614) |
 | [subagents](.claude/rules/subagents.md) | `.claude/agents/**`, `scripts/sync-agents.sh` | Agent roster and authoring |
 | [docs](.claude/rules/docs.md) | `docs/**` | Which doc owns what, design-decisions charter |

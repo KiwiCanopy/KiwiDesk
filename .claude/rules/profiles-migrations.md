@@ -26,7 +26,8 @@ rules and its index.
   compatibility aliases or deprecation layers — a retired verb
   joins `APIReference.retired` (`KiwiShelfRetiredVerbTests`) —
   save `kiwidesk mcp`'s verb and server name, which installed
-  extensions store ([packaging-and-release.md](packaging-and-release.md),
+  extensions store
+  ([packaging-and-release-publishing.md](packaging-and-release-publishing.md),
   `MCPInvocationContractTests`).
 - **A stored value that is renamed owes a one-shot migration**
   in `ConfigMigration`, applied at EVERY reader of that file
