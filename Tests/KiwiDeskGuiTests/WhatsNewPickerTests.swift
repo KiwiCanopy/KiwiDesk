@@ -22,7 +22,7 @@ struct WhatsNewPickerTests {
     /// A census id this build lands on.
     private static func linkedID() throws -> String {
         try #require(
-            SettingsSearchIndex.rows().compactMap(\.key?.id).first
+            SettingsSearchIndex.rows(.noDesktops).compactMap(\.key?.id).first
         )
     }
 
@@ -133,7 +133,10 @@ struct WhatsNewPickerTests {
                 narration: nil,
                 next: nil,
                 menu: menu,
-                showMe: { _ in },
+                showMe: SpotlightShowMe(
+                    landing: { _ in nil },
+                    show: { _ in }
+                ),
                 done: {}
             ).makeWindow().frame.height
         }

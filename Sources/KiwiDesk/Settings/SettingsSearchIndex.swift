@@ -28,35 +28,13 @@ enum SettingsSearchIndex {
     static let indexedTiers: Set<SettingTier> = [
         .atRest, .showMore, .immediate,
     ]
-
-    /// Locale-keyed search index cache.
-    private static var cache = [String: [SettingsSearchIndexRow]]()
-
-    /// The bridge capability, mirrored at model init (#1145):
-    /// this filter cannot reach the core, and the fact is
-    /// process-constant. A changed value (a test scenario)
-    /// drops the cache so the membership moves with it.
-    static var canDriveDesktops = false {
-        didSet {
-            if oldValue != canDriveDesktops { cache = [:] }
-        }
+    private struct CacheKey: Hashable {
+        let locale: String
+        let reach: DesktopCapability
     }
 
-    /// Whether it can move a window to another Desktop, mirrored the
-    /// same way (#3943).
-    static var canMoveToDesktops = false {
-        didSet {
-            if oldValue != canMoveToDesktops { cache = [:] }
-        }
-    }
-
-    /// Whether KiwiDesk can switch Desktops, mirrored the same way
-    /// (#3931).
-    static var canSwitchDesktops = false {
-        didSet {
-            if oldValue != canSwitchDesktops { cache = [:] }
-        }
-    }
+    /// The index, per locale and reach.
+    private static var cache = [CacheKey: [SettingsSearchIndexRow]]()
 
     #if DEBUG
         /// Census rows `indexes` refuses on top of its own
@@ -72,13 +50,15 @@ enum SettingsSearchIndex {
         }
     #endif
 
-    static func rows() -> [SettingsSearchIndexRow] {
-        let locale =
-            LocalizationManager.shared.effectiveLocale
-            ?? "system"
-        if let built = cache[locale] { return built }
-        let built = build()
-        cache[locale] = built
+    static func rows(_ reach: DesktopCapability) -> [SettingsSearchIndexRow] {
+        let key = CacheKey(
+            locale: LocalizationManager.shared.effectiveLocale
+                ?? "system",
+            reach: reach
+        )
+        if let built = cache[key] { return built }
+        let built = build(reach)
+        cache[key] = built
         return built
     }
 
@@ -87,7 +67,7 @@ enum SettingsSearchIndex {
     /// static text, glass-gated rows ask the renderer's own
     /// predicate (#390), and a `[space]` key is an INSTANCE —
     /// reachable as a link, never a result (spec item 11).
-    static func indexes(_ key: SettingKey) -> Bool {
+    static func indexes(_ key: SettingKey, reach: DesktopCapability) -> Bool {
         #if DEBUG
             if refusedOverride.contains(key) { return false }
         #endif
@@ -98,9 +78,7 @@ enum SettingsSearchIndex {
         if placement.hiddenWithoutGlass { return false }
         // Bridge-gated rows hide with their surface (#1145) — a
         // result for one would land on a row nothing draws.
-        if conditions.contains(.desktopBridgeAbsent),
-            !canDriveDesktops
-        {
+        if conditions.contains(.desktopBridgeAbsent), !reach.drive {
             return false
         }
         return true
@@ -127,8 +105,12 @@ enum SettingsSearchIndex {
     /// below macOS 26) — so `claimed` is read off EVERY labelled census
     /// row of the area, never the indexed subset, or the refusal
     /// resurfaces the control as an extra for a row nothing draws.
-    private static func build() -> [SettingsSearchIndexRow] {
-        let all = SettingKey.allCases.filter(indexes)
+    private static func build(
+        _ reach: DesktopCapability
+    ) -> [SettingsSearchIndexRow] {
+        let all = SettingKey.allCases.filter {
+            indexes($0, reach: reach)
+        }
         let ordered =
             SettingsDestination.thisProfile
             + SettingsDestination.wholeApp
@@ -147,6 +129,7 @@ enum SettingsSearchIndex {
                 + extras(
                     in: destination,
                     entries,
+                    reach: reach,
                     claimed: Set(
                         entries.filter {
                             $0.control.key.map(labelled.contains)
@@ -188,9 +171,10 @@ enum SettingsSearchIndex {
     }
 
     /// Whether this Mac draws the catalog control `id`.
-    private static func offers(_ id: String) -> Bool {
-        if moveGatedControls.contains(id) { return canMoveToDesktops }
-        if switchGatedControls.contains(id) { return canSwitchDesktops }
+    private static func offers(_ id: String, reach: DesktopCapability) -> Bool
+    {
+        if moveGatedControls.contains(id) { return reach.move }
+        if switchGatedControls.contains(id) { return reach.switch }
         return true
     }
 
@@ -200,10 +184,11 @@ enum SettingsSearchIndex {
     private static func extras(
         in destination: SettingsDestination,
         _ entries: [SettingsIndexEntry],
+        reach: DesktopCapability,
         claimed: Set<String>
     ) -> [SettingsSearchIndexRow] {
         entries.filter { !claimed.contains($0.control.id) }
-            .filter { offers($0.control.id) }
+            .filter { offers($0.control.id, reach: reach) }
             .map { entry in
                 var path = [destination.title]
                 if let surface =

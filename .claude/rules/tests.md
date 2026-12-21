@@ -392,9 +392,10 @@ bite large test PRs:
   included — pins it on its own core, never through the global.
   For the user-Desktop verdict that is `desktopMemory.userSpaceVerdict`,
   for the active Space's `desktopMemory.readActiveSpaceIsUser`,
-  and for a display's UUID `desktopMemory.readDisplayUUID`, never a
-  process-wide override of any of them (#4055, #4056, #4156, #4171,
-  `UseCurrentDrawingTests`). Neither a `--filter`
+  for a display's UUID `desktopMemory.readDisplayUUID`, and for a
+  display's current Space `desktopMemory.topology.pinnedCurrentSpace`,
+  never a process-wide override of any of them (#4055, #4056, #4156,
+  #4171, `UseCurrentDrawingTests`). Neither a `--filter`
   run nor a `guard-prover` mutation can reach this class: both
   observe the test on its own, which is the state it passes in. CI's full run on the PR
   is the full run this needs — a PR-gated change leaves it there

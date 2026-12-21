@@ -50,6 +50,10 @@ enum WhatsNewFixture {
         coordinator.fetchNext = { _ in nil }
         coordinator.readNext = { _ in .unreadable }
         coordinator.presents = { _ in log.presented += 1 }
+        // What the app wires from the core (#4155).
+        coordinator.landing = {
+            SpotlightLanding.anchor(for: $0, reach: .noDesktops)
+        }
         return (coordinator, record, log)
     }
 
