@@ -36,7 +36,7 @@ struct ScreenEdgeRowsFallbackTests {
         }
         core.state.workspaces.upsertDisplay(main)
         core.state.workspaces.upsertDisplay(dell)
-        model.profileSummaries = [
+        model.profiles.summaries = [
             ProfileSummary(
                 name: "Desk",
                 profileID: .legacy(name: "Desk"),

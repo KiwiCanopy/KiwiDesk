@@ -102,7 +102,8 @@ extension BarMotion {
         )
         clipLayer.masksToBounds = true
         clipLayer.add(clip, forKey: morphKey)
-        // An ancestor of the glass fades, never the glass (bars.md).
+        // An ancestor of the glass fades, never the glass
+        // (bars-glides.md).
         clipLayer.removeAnimation(forKey: morphFadeKey)
         if fadesOut, !opening {
             clipLayer.add(

@@ -10,7 +10,8 @@ import QuartzCore
 /// argument, so the decision is assertable and the read is the
 /// one expression a test cannot reach. The argument, and what
 /// the gate costs the drop ring, are in
-/// `.claude/rules/bars.md` ▸ the bars start motion in one file.
+/// `.claude/rules/bars-motion.md` ▸ the bars start motion in one
+/// home.
 enum BarMotion {
     #if DEBUG
         /// Test seam over the OS read; nil reads the machine. The

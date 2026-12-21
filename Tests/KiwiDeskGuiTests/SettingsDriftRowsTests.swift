@@ -42,7 +42,7 @@ struct SettingsDriftRowsTests {
     private func driftedModel(count: Int = 0) -> SettingsModel {
         let model = makeTestModel()
         model.activeProfile = "Desk"
-        model.profileSummaries = [summary("Desk", count: count)]
+        model.profiles.summaries = [summary("Desk", count: count)]
         model.profileDirty = true
         return model
     }

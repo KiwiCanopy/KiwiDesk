@@ -2153,7 +2153,7 @@ Obligations:
   `PanelGround.frost` in this tree, so that half is review's.
 - **Glass here carries a Fill only by ruling, and only as the
   `tint` parameter's `GlassPaint`** — minted by `GlassTint.paint`
-  alone, nil for an untinted surface (bars.md ▸ A stored Fill
+  alone, nil for an untinted surface (bars-glass-tint.md ▸ A stored Fill
   becomes a colour on glass in ONE place). The ruled surfaces are
   KiwiHub and the cue plates while Core's pure
   `KiwiShelf.panelGround(glassDrawn:reduceTransparency:)` answers
@@ -2246,7 +2246,7 @@ Obligations:
   of `accessibilityReduceTransparency` joins
   `ReduceTransparencySeamTests`' allowed map with its reason,
   and a second gate on the branch cannot. The bars' half is
-  bars.md's, at `LiquidGlassGate`.
+  bars-glass-gate.md's, at `LiquidGlassGate`.
 - **A hosted Core overlay view is an engine picture, not
   chrome** (#1645): a preview may host one — glass and tint
   included — rather than re-draw it, and the host draws no shape
@@ -2338,7 +2338,7 @@ has a guard. An AppKit frame write carries no animation
 argument to name a gate in, so Core cannot take the per-call
 shape below; the bars take the other one tests.md sanctions —
 one home, gated there, routed through by
-`BarMotionSeamTests` ([bars.md](bars.md), #1078). The border
+`BarMotionSeamTests` ([bars-motion.md](bars-motion.md), #1078). The border
 cues are the half no guard reaches, so an obligation is all
 there is — and it is stated in the file that loads where it
 binds, [borders.md](borders.md) ▸ a cue's animation names its

@@ -45,7 +45,7 @@ so they share their decisions rather than mirroring them.
 
 A new `BorderStyle` field owes a look ruling (#1739) — styling
 joins `LookKeys.styling`, anything else `LookKeys.leftOut` with its
-reason; the obligation is [bars.md](bars.md)'s and
+reason; the obligation is [bars-fields.md](bars-fields.md)'s and
 `LookKeysCensusTests` reds an unruled field.
 
 The *product* rulings about these overlays (who gets a ring, why
@@ -581,15 +581,14 @@ the slide back's landing, through the overlay's `afterLeave`, a
 return before it keeping the panel; every order-out drops its hover
 through the one `orderOut(_:on:)` (`PocketPlaceTests` ▸
 `leaveLandsOrReturns`). On a bar edge while it rests it is a shelf
-section, its rules [bars.md](bars.md)'s ▸ The pocket is a shelf
-section.
+section, its rules [bars-pocket.md](bars-pocket.md)'s.
 **A handle rises through the revealer's one approach, never a delay
 or push rule of its own** (#3368): `filePocketApproaches` files it
 as the pocket's `ShelfRevealer.Key` through `Target.along`, the
 approach across its band alone, and the panel hands it the moves
 over itself through `onMove` (`PocketApproachTests` ▸
 `viewIsWired`); what the pocket key shares with the bars and what
-it does not is [bars.md](bars.md)'s. Whether it stands risen is the
+it does not is [bars-handles.md](bars-handles.md)'s. Whether it stands risen is the
 one derivation in `pocketPlateSpecs`, and its rise before then is
 the approach's fill read as a timeline through the one
 `PocketRiseTimeline` — waited, scrubbed, hurried on the tab from
@@ -1061,8 +1060,8 @@ grace pinned by its test, not a reason to reopen.
 
 The cues honour the setting, and nothing holds them to it. The
 bars next door were routed into one home so a scan could watch
-them (#1078, [bars.md](bars.md) ▸ the bars start motion in one
-file); the cues were left where they are, deliberately — they
+them (#1078, [bars-motion.md](bars-motion.md) ▸ the bars start
+motion in one home); the cues were left where they are, deliberately — they
 already stand down, so a conversion would remove no defect and
 buy churn. What that leaves is an obligation with no guard
 behind it, which is exactly why it is written down:

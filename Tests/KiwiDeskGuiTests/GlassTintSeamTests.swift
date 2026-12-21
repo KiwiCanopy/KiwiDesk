@@ -8,17 +8,18 @@ import Testing
 /// `GlassTintCapTests` holds what the cap does; these hold that
 /// the surfaces still go through it, since a clamp proved correct
 /// in a file nothing routes to clamps nothing. It is the shape
-/// [bars.md](../../.claude/rules/bars.md) already imposes on
-/// `BarMotion`: one home, routed through, applied exactly once.
+/// [bars-motion.md](../../.claude/rules/bars-motion.md) already
+/// imposes on `BarMotion`: one home, routed through, applied
+/// exactly once.
 ///
 /// **Scope is `Sources/KiwiDeskCore`, whole**, for
 /// `BarMotionSeamTests`' reason rather than a new one — a glass
-/// surface lands where it lands (`bars.md` calls #1229's overview
-/// panel the next one), and a guard scoped to the directories
+/// surface lands where it lands (`bars-motion.md` calls #1229's
+/// overview panel the next one), and a guard scoped to the directories
 /// glass code occupies today cannot see the one that arrives
-/// outside them. It stops at Core deliberately, and `bars.md`
-/// carries the ruling: a `Sources/KiwiDesk` surface that tints
-/// glass owes this suite a root.
+/// outside them. It stops at Core deliberately, and
+/// `bars-glass-tint.md` carries the ruling: a `Sources/KiwiDesk`
+/// surface that tints glass owes this suite a root.
 ///
 /// **What is NOT here, and why.** An earlier cut policed "the
 /// mint is called only in its home" with a scan. `rendered` is

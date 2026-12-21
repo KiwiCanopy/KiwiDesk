@@ -245,10 +245,10 @@ struct DesktopsGroup: View {
     /// the number it was last seen at.
     var desktopRows: [DesktopRow] {
         ProfilesFamilyRows.desktops(
-            onMain: model.mainDesktops,
-            keys: model.desktopKeys,
-            present: model.presentDesktopKeys,
-            screens: model.desktopScreens,
+            onMain: model.desktops.main,
+            keys: model.desktops.keys,
+            present: model.desktops.presentKeys,
+            screens: model.desktops.screens,
             bindings: model.config.profileBindings
         )
     }
@@ -269,14 +269,14 @@ struct DesktopsGroup: View {
 
     var counts: BindingCounts {
         ProfilesFamilyRows.bindingCounts(
-            profiles: model.profileSummaries,
+            profiles: model.profiles.summaries,
             connected: model.displays.count
         )
     }
 
     var bindingResolver: BindingResolver {
         BindingResolver(
-            model.profileSummaries,
+            model.profiles.summaries,
             resolutions: model.bindingResolutions,
             liveID: model.activeProfileID
         )

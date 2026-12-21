@@ -68,7 +68,7 @@ extension ProfilesSection {
     /// reads "the Starter" (split ruling 3).
     private var verdictName: (String) -> String {
         let starters = Set(
-            model.profileSummaries.filter(\.isBuiltIn).map(\.name)
+            model.profiles.summaries.filter(\.isBuiltIn).map(\.name)
         )
         return { name in
             starters.contains(name)

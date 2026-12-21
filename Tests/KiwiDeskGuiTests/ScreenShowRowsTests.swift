@@ -29,7 +29,7 @@ struct ScreenShowRowsTests {
             core.state.workspaces.removeDisplay(display.id)
         }
         core.state.workspaces.upsertDisplay(wide)
-        model.profileSummaries = [
+        model.profiles.summaries = [
             ProfileSummary(
                 name: "Desk",
                 profileID: .legacy(name: "Desk"),

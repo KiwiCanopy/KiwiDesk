@@ -87,7 +87,7 @@ extension KiwiCore {
             else { return nil }
             let mode = state.workspaces[space]?.mode ?? .bsp
             // A tiling-off Space whose tick hides the bars reads its
-            // Space Bar Hidden (#3008, #3151, bars.md).
+            // Space Bar Hidden (#3008, #3151, bars-space-items.md).
             if icon == .auto,
                 shelfSettings(on: display.id).drawsAtRest(
                     .space,

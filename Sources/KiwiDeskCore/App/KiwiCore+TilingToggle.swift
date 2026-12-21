@@ -150,7 +150,7 @@ extension KiwiCore {
 
     /// Whether the Space `display` shows has tiling off and the
     /// profile hides the bars for it — `shelfSettings(on:)`'s one
-    /// tiling-off read (bars.md).
+    /// tiling-off read (bars-visibility.md).
     func tilingOffHidesShelf(on display: DisplayID) -> Bool {
         tilingOffHides(state.workspaces.activeSpace(on: display))
     }

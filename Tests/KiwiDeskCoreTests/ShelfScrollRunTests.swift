@@ -3,7 +3,8 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// A shelf section scrolls through its one scroll door (bars.md):
+/// A shelf section scrolls through its one scroll door
+/// (bars-overflow.md):
 /// the run view moves alone — every item, and so every per-item
 /// glass, keeps its frame — nothing re-renders, and what a render
 /// derives from the offset is re-read to exactly a render's answer

@@ -200,7 +200,8 @@ extension KiwiCore {
             // (#2973, measured on mpv).
             animated: resizeWritesAnimated && lockedRatio == nil,
             sizing: .allSpringSized,
-            sizeLedFrom: SizeLedRun(anchor: anchor, pressed: keys.isFiring)
+            sizeLedFrom: SizeLedRun(anchor: anchor, pressed: keys.isFiring),
+            latestWins: isGlideWrite  // #3997
         )
         // Record what was just commanded, so a glide frame
         // accumulates from it rather than from an echo that has

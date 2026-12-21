@@ -166,7 +166,8 @@ extension KiwiCore {
                 id,
                 from: target.window.frame,
                 to: moved,
-                animated: false
+                animated: false,
+                latestWins: isGlideWrite  // #3997
             )
         }
         tiler.animation.recordGlideCommanded(id, frame: moved)

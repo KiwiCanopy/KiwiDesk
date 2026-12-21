@@ -31,6 +31,9 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+MenuBarRevealReturn.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+JumpOpenApp.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Launch.swift"
+  - "Sources/KiwiDeskCore/Events/EventLoop+FocusReport*.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopFocusMemory*.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopSettle*.swift"
 ---
 
 # Focus handed over, and raises across Desktops

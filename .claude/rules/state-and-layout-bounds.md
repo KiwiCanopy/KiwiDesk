@@ -76,7 +76,7 @@ family's shared rules and its index.
   `TilingEngine.layoutBounds(on:for:)` (#537), which reserves the
   KiwiShelf strip where a bar draws in that Space's layout or the
   pocket rests (#293, #1517, #1731, #2784; the reservation per
-  edge is bars.md's) so a resize divides its
+  edge is bars-edges.md's) so a resize divides its
   delta by the region the layout filled, not the whole display. Routing
   through `visibleBounds` and then dividing by the display
   passes `VisibleBoundsRoutingTests` and is still the bug —
@@ -153,5 +153,6 @@ family's shared rules and its index.
   `MaximizeLengthFillTests`). A clamp of a typed or parsed value to
   its own range is not a resolution.
 - A new key in the `gap` group owes a look ruling (#1739), as a
-  bar field does — the obligation is [bars.md](bars.md)'s, and
+  bar field does — the obligation is
+  [bars-fields.md](bars-fields.md)'s, and
   `LookKeysCensusTests` reds an unruled key.

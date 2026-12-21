@@ -227,10 +227,11 @@ struct MachineTouchTests {
     /// narrower net. The twins' only legitimate differences are
     /// doc comments, which the normalization strips.
     @Test(
-        "the makeTestCore twins are identical",
+        "the files both test targets copy are identical",
         arguments: [
             MachineTouchTests.coreFactory, "TestCoreTripwires.swift",
             "TestCoreDesktopPins.swift", "TestScratch.swift",
+            "PollUntil.swift",
         ]
     )
     func testCoreTwins(file: String) throws {

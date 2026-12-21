@@ -3,7 +3,7 @@ import Foundation
 /// Monocle's "Maximize windows" (#2976): gaps 0, both bars read as
 /// Hidden and the pocket at `maximizedPocketVisibility` in that
 /// layout (#3523), never a stand-down (`docs/design-decisions.md`,
-/// bars.md).
+/// bars-visibility.md).
 extension TilingSettings {
     /// Whether a Space laid out in `mode` maximizes every window.
     public func maximizesWindows(in mode: LayoutMode) -> Bool {

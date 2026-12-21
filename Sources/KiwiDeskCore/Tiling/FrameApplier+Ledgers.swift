@@ -136,6 +136,13 @@ final class PendingFrames: @unchecked Sendable {
         return false
     }
 
+    /// Whether a set for `id` is scheduled and not yet written.
+    func isWaiting(_ id: WindowID) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return entries[id] != nil
+    }
+
     func take(_ id: WindowID) -> Entry? {
         lock.lock()
         defer { lock.unlock() }

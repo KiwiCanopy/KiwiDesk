@@ -44,13 +44,13 @@ struct MakeDefaultCountTests {
         try core.setDefaultProfile("One", count: 1)
         let model = makeTestModel(core: core)
         model.reload()
-        try #require(model.connectedScreenCount == 1)
+        try #require(model.profiles.connectedScreenCount == 1)
         return (model, core)
     }
 
     private func defaults(_ model: SettingsModel) -> [String: Set<Int>] {
         Dictionary(
-            uniqueKeysWithValues: model.profileSummaries.map {
+            uniqueKeysWithValues: model.profiles.summaries.map {
                 ($0.name, $0.defaultCounts)
             }
         )
@@ -170,11 +170,11 @@ struct MakeDefaultCountTests {
     func disconnectedDefaultStaysListed() throws {
         let (model, _) = try seeded()
         model.setDefaultProfile("Two", count: 3)
-        for row in model.profileSummaries {
+        for row in model.profiles.summaries {
             let choices = DefaultCountChoice.all(
                 for: row,
-                among: model.profileSummaries,
-                connected: model.connectedScreenCount
+                among: model.profiles.summaries,
+                connected: model.profiles.connectedScreenCount
             )
             #expect(choices.map(\.count) == [1, 2, 3])
             let three = try #require(choices.first { $0.count == 3 })
@@ -251,8 +251,8 @@ struct MakeDefaultCountTests {
             try source("ProfilesSection+MakeDefault.swift")
             + source("ProfilesSection+MakeDefaultMenu.swift")
         for needle in [
-            "for:summary,among:model.profileSummaries,"
-                + "connected:model.connectedScreenCount)"
+            "for:summary,among:model.profiles.summaries,"
+                + "connected:model.profiles.connectedScreenCount)"
                 + "ifDefaultCountChoice.offersOne(choices){"
                 + "ifchoices.count==1{"
                 + "makeDefaultLink(summary,count:choices[0].count)"

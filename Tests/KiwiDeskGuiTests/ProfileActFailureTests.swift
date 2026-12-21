@@ -164,7 +164,7 @@ struct ProfileActFailureTests {
         #expect(warning.hasPrefix("Loading failed: "))
         #expect(model.activeProfile == "Other")
         #expect(model.isDirty)
-        #expect(model.brokenProfiles.map(\.name) == ["Target"])
+        #expect(model.profiles.broken.map(\.name) == ["Target"])
     }
 
     @Test("Settings keeps the draft over a refused Delete")
@@ -176,7 +176,7 @@ struct ProfileActFailureTests {
         model.deleteProfile(named: "Other")
         let warning = try #require(model.profileWarning)
         #expect(warning.hasPrefix("Deleting failed: "))
-        #expect(model.profiles.contains("Other"))
+        #expect(model.profiles.names.contains("Other"))
         #expect(model.isDirty)
     }
 

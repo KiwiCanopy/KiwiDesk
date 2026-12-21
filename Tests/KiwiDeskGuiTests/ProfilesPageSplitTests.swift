@@ -145,15 +145,15 @@ struct ProfilesPageSplitTests {
         let page = try squashed("Sections/ProfilesSection.swift")
         #expect(page.contains("profileSectionbuiltInSectionDesktopsGroup"))
         #expect(page.contains("ForEach(orderedSummaries)"))
-        #expect(!page.contains("ForEach(model.profileSummaries)"))
+        #expect(!page.contains("ForEach(model.profiles.summaries)"))
         #expect(
             page.contains(
-                "iforderedSummaries.isEmpty&&model.brokenProfiles.isEmpty"
+                "iforderedSummaries.isEmpty&&model.profiles.broken.isEmpty"
             )
         )
         #expect(
             page.contains(
-                "ProfilesFamilyRows.ownProfiles(model.profileSummaries)"
+                "ProfilesFamilyRows.ownProfiles(model.profiles.summaries)"
             )
         )
         #expect(page.contains("in:orderedSummaries.map(\\.name)"))
@@ -195,13 +195,13 @@ struct ProfilesPageSplitTests {
         core.profiles.recordLastUsed(try #require(written["B"]), count: 2)
         let model = makeTestModel(core: core)
         model.refreshProfiles()
-        let rows = model.profileSummaries.filter(\.isStarterRow)
+        let rows = model.profiles.summaries.filter(\.isStarterRow)
         #expect(rows.map(\.name) == ["B"])
         #expect(
             core.profiles.profileSplit(connected: 0).starter == "B"
         )
         #expect(
-            ProfilesFamilyRows.ownProfiles(model.profileSummaries)
+            ProfilesFamilyRows.ownProfiles(model.profiles.summaries)
                 .map(\.name) == ["Mine"]
         )
     }
@@ -232,7 +232,7 @@ struct ProfilesPageSplitTests {
     func verdictNames() {
         pinEnglish()
         let page = section()
-        page.model.profileSummaries = [
+        page.model.profiles.summaries = [
             summary("Desk"),
             summary("Laptop", builtIn: true, starterRow: true),
             summary("Widescreen + 1", builtIn: true),

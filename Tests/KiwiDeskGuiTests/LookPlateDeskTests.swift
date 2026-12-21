@@ -98,7 +98,8 @@ import UniformTypeIdentifiers
 
     /// An art item measures what `pipBody` draws along the bar —
     /// the art and its padding — so the shelf's plan holds it
-    /// (bars.md ▸ the end inset its layout adds).
+    /// (bars-lengths.md ▸ the end inset its layout
+    /// adds).
     @Test("an art item's length is its art and padding")
     @MainActor
     func artLengthIsDrawn() throws {
