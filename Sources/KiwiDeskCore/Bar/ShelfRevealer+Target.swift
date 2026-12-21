@@ -158,3 +158,23 @@ extension ShelfRevealer {
         }
     }
 }
+
+extension ShelfRevealer {
+    /// Whether any hiding bar sits on `shelf`, which a retracted
+    /// shelf's panel is kept for.
+    func hasTarget(on shelf: ShelfManager.Key) -> Bool {
+        targets.keys.contains { $0.shelf == shelf && !$0.isPocket }
+    }
+
+    /// The bars `edge` draws on `placement` this pass: those shown
+    /// at rest, and each a reveal shows (#761) — the one answer the
+    /// live plan takes.
+    func drawn(_ edge: ShelfEdge, placement: PlacementID) -> Set<ShelfBar> {
+        let shelf = ShelfManager.Key(placement: placement, edge: edge.edge)
+        return edge.drawnAtRest.union(
+            edge.bars.keys.filter {
+                reveal(of: Key(shelf: shelf, bar: $0)).isShown
+            }
+        )
+    }
+}
