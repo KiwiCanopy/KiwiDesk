@@ -8,9 +8,10 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+LookWallpaper*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfPaint.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+TourWallpaper.swift"
-  # Commands/ is listed by file, each under the clauses that bind
-  # it (#3983); a new or changed verb reaches this file through
-  # core-boundaries.md's command bullets.
+  # Commands/ is listed by file, grouped by the clauses that bind
+  # it (#3983), so the index below loads for every command a
+  # sibling binds; core-boundaries.md's command bullets send a new
+  # or changed verb here.
   # Verb names: the ownership scan, retired verbs, stored calls.
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Commands.swift"
   - "Sources/KiwiDeskCore/Commands/Reference/APIReference.swift"
@@ -90,8 +91,8 @@ row its doors fall under, and add the file to each sibling's
 | [starter](profiles-starter.md) | the Starter profile, its tuning, save or restore; a preset, its screens and modes |
 | [desktops](profiles-desktops.md) | a per-Desktop store or its key, a Desktop number, which Desktop is active, a switch handler's snapshot |
 | [bindings](profiles-bindings.md) | a Desktop binding entry, its count and scope, the profile it names, `bindings.json` |
-| [lineups](profiles-lineups.md) | a writer that renames, deletes or merges a Space or an area, or forgets a screen count, and the lineup cells it must rewrite |
-| [migrations](profiles-migrations.md) | a renamed, retired or re-meant stored value, a default flip, a value moving between a profile and app-wide |
+| [lineups](profiles-lineups.md) | a writer that renames, deletes or merges a Space or an area, or forgets a screen count, and the lineup cells it must rewrite; a lineup edit in Settings, its Save and draft baseline, `known_count` |
+| [migrations](profiles-migrations.md) | a renamed, retired or re-meant stored value, a default flip, a value moving between a profile and app-wide; a renamed or retired verb, a verb a Settings row writes into a binding, a new app-wide verb's `persisting:` |
 | [adoption](profiles-adoption.md) | which arrangement is live, an apply in flight, a question about the active profile, where a binding fires, a restore |
 | [files](profiles-files.md) | a config file's format stamp, a newer or corrupt file, the backup bundle, a new store or file, this Mac's own leaves, the sync folder |
 | [looks](profiles-looks.md) | the look library, a look's file, export or wallpaper |

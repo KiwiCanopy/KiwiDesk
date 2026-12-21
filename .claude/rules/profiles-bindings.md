@@ -7,6 +7,7 @@ paths:
   - "Sources/KiwiDeskCore/Config/ConfigMigration+ProfileBinding*.swift"
   - "Sources/KiwiDeskCore/Config/ConfigMigration+ProfileIDs.swift"
   - "Sources/KiwiDeskCore/Config/ConfigMigration+SlotsOntoCounts.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileVerdict.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/Models/DesktopBinding*.swift"
   - "Sources/KiwiDesk/Settings/Components/Profiles/ProfilesFamilyRows.swift"

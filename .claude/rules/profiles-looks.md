@@ -16,7 +16,7 @@ paths:
 Part of [profiles.md](profiles.md), which holds the family's shared
 rules and its index.
 
-## The look library is the palette library's twin (#1684)
+## The look library, its files and the gallery
 
 **The look library is the palette library's twin (#1684) and owes
 the same answers.** A breaking `ShelfLook` or `LookDocument`

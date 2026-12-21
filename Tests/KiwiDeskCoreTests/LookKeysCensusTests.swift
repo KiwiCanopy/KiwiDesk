@@ -85,7 +85,7 @@ struct LookKeysCensusTests {
     /// Every stored look carries these wire paths as data (#2176):
     /// `LookKeys.motion` is derived from `AnimationSettings`' keys,
     /// so only a frozen copy reds a rename, which owes every stored
-    /// look a `ConfigMigration` crossing (profiles-migrations.md). A new field
+    /// look a `ConfigMigration` crossing (profiles-looks.md). A new field
     /// joins here by ruling.
     @Test("the motion wire paths are frozen")
     func motionWirePathsAreFrozen() {

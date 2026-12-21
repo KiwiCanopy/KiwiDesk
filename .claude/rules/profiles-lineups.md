@@ -5,6 +5,14 @@ paths:
   - "Sources/KiwiDeskCore/Config/GuiConfig+ScreenArea*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Lineup*.swift"
   - "Sources/KiwiDeskCore/Commands/LineupReading.swift"
+  - "Sources/KiwiDeskCore/Config/GuiConfig+Spaces.swift"
+  - "Sources/KiwiDeskCore/Profiles/Profile.swift"
+  - "Sources/KiwiDeskCore/Profiles/Profile+Spaces.swift"
+  - "Sources/KiwiDeskCore/Config/LiveProfileEdit.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceLifecycleCommands.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+MonitorSetForget.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+ScreenAreas.swift"
 ---
 
 # Profiles: lineup cells
@@ -12,7 +20,7 @@ paths:
 Part of [profiles.md](profiles.md), which holds the family's shared
 rules and its index.
 
-## A Space or area rename rewrites the lineups (#3821)
+## A writer of a Space or area key rewrites the lineups (#3821)
 
 - **A writer that renames, deletes or merges a Space or an area,
   or forgets a screen count, rewrites the lineups' cells in the same

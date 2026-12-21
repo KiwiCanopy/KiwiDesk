@@ -11,10 +11,14 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceLifecycleCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCreation.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+KeepSettings.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+RuleReachSave.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+TourBars.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+LiveWrite.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+LookReach.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+LiveProfileWrite.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+LookReach.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+SharedLookWrite.swift"
 ---
 
 # Profiles: the profile writes

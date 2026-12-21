@@ -14,6 +14,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopSwitch.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Gather.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+LaunchReach.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/Models/DesktopKey.swift"
 ---
 
 # Profiles: Desktop keys and the active Desktop

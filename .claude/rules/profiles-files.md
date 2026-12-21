@@ -11,6 +11,10 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/ProfileManager+Default.swift"
   - "Sources/KiwiDeskCore/Config/ConfigMigration+MachineLeaves.swift"
   - "Sources/KiwiDeskCore/Config/ConfigMigration+Stamping.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+ConfigArtifacts.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+NewerFormat.swift"
+  - "Sources/KiwiDeskCore/Appearance/PaletteStore.swift"
 ---
 
 # Profiles: config files, backups and sync

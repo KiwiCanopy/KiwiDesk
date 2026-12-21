@@ -10,6 +10,7 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsModel.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+LayerPass.swift"
   - "Sources/KiwiDesk/Settings/SettingsDraftDiff.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+KeptLayout.swift"
 ---
 
 # Profiles: the Settings draft
@@ -17,7 +18,7 @@ paths:
 Part of [profiles.md](profiles.md), which holds the family's shared
 rules and its index.
 
-## One draft, one identity, one encoder (#1393)
+## The draft, its Save and its predicates
 
 **One draft, one identity, one encoder (#1393).** The page a
 draft resolves and encodes against is `SettingsModel.reachPage`,

@@ -19,7 +19,7 @@ paths:
 Part of [profiles.md](profiles.md), which holds the family's shared
 rules and its index.
 
-## A stored value crosses once, at every reader
+## A stored value crosses at every reader, or a ruling says why not
 
 - **Code renames freely; only a stored value needs a crossing
   (#42).** Command names, Lua/CLI verbs and event names take no
