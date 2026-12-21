@@ -266,7 +266,7 @@ extension KiwiCore {
             log: onLog
         )
         try guiConfigStore.save(config)
-        loadConfig(overlaying: nil, keepingModesExcept: edited)
+        loadConfig(.keepingModesExcept(edited))
         recheckHyperKey()  // #3550
     }
 }

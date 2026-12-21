@@ -2,8 +2,8 @@ import Foundation
 
 /// init.lua loading and declarative config globals.
 extension KiwiCore {
-    /// The reload itself; `loadConfig(overlaying:keepingModesExcept:)`
-    /// is its one caller.
+    /// The reload itself; `KiwiCore.reload(keeping:)` is its one
+    /// caller.
     func loadConfigBody(_ kept: [SpaceID: LayoutMode]) {
         // A load may move who owns the setup, which a lens's reach
         // reads (#2103 ruling 40).
@@ -95,7 +95,8 @@ extension KiwiCore {
             try? guiConfigStore.save(guiConfigSeed())
             // The Starter seed's save elects the shared look NOW
             // (#1952), so its crossing must be owed; #1741 has no
-            // legacy file to cross yet and ends at the next load.
+            // legacy file to cross yet and ends at the relaunch's
+            // first profile apply (#4009).
             prepareSharedLook()
         }
         // The starter setup's profile-scoped half is materialized
@@ -130,9 +131,9 @@ extension KiwiCore {
         }
         initDeclaredSpaces = Set(declaredOrder)
         issues.append(contentsOf: typos)
-        // One read for the three readers below; no write lands
-        // between them. A reader ahead of the Lua run, and every
-        // writer after, reads the file itself (#4009).
+        // One read for the load body's three readers below (#4009);
+        // a reader ahead of the Lua run, a profile apply and every
+        // writer read the file themselves.
         let sidecar = guiConfigStore.load()
         // A sidecar that no longer decodes hides the user's rules
         // from the editor and the loader: half-loaded, so shown.

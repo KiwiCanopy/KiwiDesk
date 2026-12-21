@@ -79,7 +79,7 @@ extension KiwiCore {
         // executed original's tiling goes back on top so adopt
         // preserves the live arrangement until it is saved as a
         // profile.
-        loadConfig(overlaying: config, keepingModesExcept: nil)
+        loadConfig(.overlaying(config))
         return (config, dropped)
     }
 }

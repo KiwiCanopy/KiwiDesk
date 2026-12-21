@@ -4,7 +4,7 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// Tests for `KiwiCore.applyStructuredConfig()` (#55 phase 4).
+/// Tests for `KiwiCore.applyStructuredConfig(_:)` (#55 phase 4).
 ///
 /// Double-registration proof: the structured loader calls
 /// `keys.reset()` before re-registering, so managed-block refs

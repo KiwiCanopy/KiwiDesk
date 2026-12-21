@@ -188,9 +188,7 @@ extension KiwiCore {
         // A bare reload is NOT enough: it never pushes the
         // sidecar's `settings`, space modes or pins into the
         // running core, so the restored config is the load's
-        // overlay, on top of the reload's reset. A hand-rolled
-        // prune in its place once dropped gaps, modes, pins and
-        // Main at once, invisible to a test that read files.
+        // overlay, on top of the reload's reset.
         //
         // The restored profiles may predate #1530's one owner per
         // set, and were rewritten at the current format, so the
@@ -200,10 +198,11 @@ extension KiwiCore {
         // restore too (#3989). The load's own hold nests inside.
         holdLayoutSettle()
         defer { releaseLayoutSettle() }
-        loadConfig(
-            overlaying: initLua.leavesSettingsToGui ? bundle.config : nil,
-            keepingModesExcept: nil
-        )
+        if let config = bundle.config, initLua.leavesSettingsToGui {
+            loadConfig(.overlaying(config))
+        } else {
+            loadConfig()
+        }
 
         // Then a profile on top, which is what the cascade means
         // and what a restore is incomplete without.
