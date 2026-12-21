@@ -9,8 +9,9 @@ import SwiftUI
 /// saying why and its shut summary saying the values wait.
 ///
 /// The title labels the checkbox, and the summary is its hint;
-/// the checkbox speaks its own on or off. `help` and `accessory`
-/// sit outside the toggle, so a click on them never flips it.
+/// the checkbox speaks its own on or off. `help` sits right after
+/// the title and `accessory` at the face's trailing edge, both
+/// outside the toggle, so a click on them never flips it.
 struct BehaviourCard<Accessory: View, Children, Options: View>: View {
     /// The options row: its drawer, what its shut row says and its
     /// own `?`. An adopter hands `offReason` exactly while it greys
@@ -99,43 +100,66 @@ struct BehaviourCard<Accessory: View, Children, Options: View>: View {
         return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
     }
 
+    /// The title line — checkbox, `?` 6 pt after the title, then
+    /// the accessory — over the summary, which starts on the
+    /// title's edge (docs/ui-patterns.md ▸ Help & cross-references).
     private var face: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            // The checkbox merges its label into one element, so
-            // the heading trait goes on it, not on the title.
-            Toggle(isOn: $isOn) { label }
-                .toggleStyle(.checkbox)
-                .accessibilityLabel(control.text)
-                .accessibilityHint(summary)
-                .accessibilityAddTraits(.isHeader)
-            if let help {
-                HelpButton(explanation: help, subject: control.text)
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                // The checkbox merges its label into one element, so
+                // the heading trait goes on it, not on the title.
+                Toggle(isOn: $isOn) { label }
+                    .toggleStyle(.checkbox)
+                    .accessibilityLabel(control.text)
+                    .accessibilityHint(summary)
+                    .accessibilityAddTraits(.isHeader)
+                if let help {
+                    HelpButton(explanation: help, subject: control.text)
+                }
+                Spacer(minLength: 8)
+                accessory()
             }
-            Spacer(minLength: 8)
-            accessory()
+            HStack(spacing: 0) {
+                // A hidden twin of the checkbox and symbol sets the
+                // summary on the title's edge at any checkbox width.
+                Toggle(isOn: .constant(false)) { lead }
+                    .toggleStyle(.checkbox)
+                    .hidden()
+                Text(summary)
+                    .font(.caption)
+                    .foregroundStyle(SettingsTheme.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
+            }
         }
     }
 
     private var label: some View {
         HStack(alignment: .center, spacing: 8) {
-            Image(systemName: symbol)
-                .font(.system(size: 16))
-                .foregroundStyle(
-                    isOn ? SettingsTheme.accent : SettingsTheme.ink2
-                )
-                .frame(width: 22)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(control.text)
-                    .font(.headline)
-                    .foregroundStyle(SettingsTheme.ink)
-                    .searchFlashHeader(control)
-                Text(summary)
-                    .font(.caption)
-                    .foregroundStyle(SettingsTheme.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            symbolImage
+            Text(control.text)
+                .font(.headline)
+                .foregroundStyle(SettingsTheme.ink)
+                .searchFlashHeader(control)
         }
+    }
+
+    /// The label's lead before its title: the symbol and its gap.
+    private var lead: some View {
+        HStack(spacing: 8) {
+            symbolImage
+            Color.clear.frame(width: 0, height: 0)
+        }
+    }
+
+    private var symbolImage: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 16))
+            .foregroundStyle(
+                isOn ? SettingsTheme.accent : SettingsTheme.ink2
+            )
+            .frame(width: 22)
+            .accessibilityHidden(true)
     }
 }
 

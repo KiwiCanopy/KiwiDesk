@@ -286,11 +286,12 @@ is selected.
 :::unreleased
 **A feature you switch on is a behaviour card** (#4152 ▸
 Ruling 9). Its face is one native checkbox whose label is a
-16 pt symbol (accent while on), the card's title and a one-line
-summary of what the feature does; the title names the checkbox
-for VoiceOver and the summary is its hint. A `?` and a trailing
-control, such as Automatic floating's "Applies to", sit beside
-the checkbox, outside it. The feature's options open through a
+16 pt symbol (accent while on) and the card's title, with a
+one-line summary of what the feature does under it, on the
+title's edge; the title names the checkbox for VoiceOver and the
+summary is its hint. A `?` sits right after the title and a
+trailing control, such as Automatic floating's "Applies to", at
+the face's trailing edge, both outside the checkbox. The feature's options open through a
 labelled row under a hairline, its shut summary after the title
 ("Glow and unfocused windows · Glow"). The card draws that row
 from the drawer, summary, help and off reason its adopter hands

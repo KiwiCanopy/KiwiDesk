@@ -52,8 +52,18 @@ struct BehaviourCardWiringTests {
         let label = try #require(
             card.range(of: "privatevarlabel:someView{")
         )
-        let labelRun = card[label.upperBound...]
+        let lead = try #require(card.range(of: "privatevarlead:someView{"))
+        let labelRun = card[label.upperBound..<lead.lowerBound]
         #expect(!labelRun.contains("HelpButton("))
+        // The `?` sits right after the title, the accessory at the
+        // trailing edge, and the summary under the line, not in it.
+        #expect(!labelRun.contains("Text(summary)"))
+        let line: String = [
+            "HelpButton(explanation:help,subject:control.text)}",
+            "Spacer(minLength:8)accessory()}",
+        ].joined()
+        #expect(after.contains(line))
+        #expect(after.contains("Text(summary)"))
         // The card never greys or disables itself: its options do.
         #expect(!card.contains(".disabled("))
         #expect(!card.contains("GreyOut("))
