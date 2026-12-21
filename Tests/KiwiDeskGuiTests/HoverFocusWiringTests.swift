@@ -81,7 +81,7 @@ struct HoverFocusWiringTests {
     /// Hover focus and `mouse.follows_focus` cannot loop only
     /// because KiwiDesk moves the pointer with a bare warp, which
     /// posts no mouse event for the rest's monitor to hear
-    /// (input-and-animation.md). A synthesized mouse event —
+    /// (input-and-animation-pointer.md). A synthesized mouse event —
     /// a common way to refresh hover states after a warp — re-arms
     /// the rest from our own move, so neither tree may build or
     /// post one, and the warp stays the one call.

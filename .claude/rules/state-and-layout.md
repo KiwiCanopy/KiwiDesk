@@ -100,8 +100,8 @@ row its doors fall under, and add the file to each sibling's
   on `BatchSizing`; it is named here because every site that can
   break it is in `Commands/`, `Tiling/` or `App/`, while the
   subsystem rule that owns it
-  ([input-and-animation.md](input-and-animation.md)) only loads
-  under `Animation/`.
+  ([input-and-animation-animation.md](input-and-animation-animation.md))
+  does not load for them.
 - An **explicit settings apply must `retile(pass: .apply)`**. The
   engine's "already there" tolerance (±2 pt per edge) absorbs
   AX-echo lag and app-side clamping; un-forced, it swallows a

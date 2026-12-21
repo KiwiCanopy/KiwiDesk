@@ -14,7 +14,7 @@ struct RuleFileShapeTests {
     /// split instead.
     private static let notSplitYet: Set<String> = [
         "accessibility.md", "borders.md", "config-vocabulary.md",
-        "gui.md", "input-and-animation.md", "localization.md",
+        "gui.md", "localization.md",
         "os-private-apis.md", "packaging-and-release.md",
         "site.md", "tests.md",
     ]
