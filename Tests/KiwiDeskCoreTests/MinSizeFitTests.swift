@@ -161,8 +161,8 @@ struct MinSizeFitTests {
 }
 
 /// A screen AppKit never drew. It answers its display number and
-/// name only: its frame is zero, so a reader of anything else
-/// needs a seam of its own (the bounds hook here).
+/// name only: AppKit traps on its frame (#4137), so a reader of
+/// anything else needs a seam of its own (the bounds hook here).
 private final class FakeScreen: NSScreen {
     private let number: UInt32
 

@@ -113,7 +113,6 @@ extension KiwiCore {
                 let other = sibling(onScreenOf: id)
             else { continue }
             tiler.settings.removeSpace(id)
-            spacePins[id] = nil
             forwardWindows(of: id, to: other)
             onLog("temporary space \(id.raw) emptied: deleted")
             retired = true

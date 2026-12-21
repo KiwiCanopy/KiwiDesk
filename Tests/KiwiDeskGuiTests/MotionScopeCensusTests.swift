@@ -204,7 +204,9 @@ struct MotionScopeCensusTests {
             )
         )
         let opens = try #require(
-            arm.range(of: "if window.isSticky || !window.isFloating {")
+            arm.range(
+                of: "if window.isSticky || !window.isFloating && !hasCapture {"
+            )
         )
         let owe = try #require(
             arm.range(

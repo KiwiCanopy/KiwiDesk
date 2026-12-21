@@ -143,7 +143,7 @@ struct TilingOffPlacementSeamTests {
                 "Profiles", "forgetTilingToggles(of: space)"
             ),
             (
-                "moveMembers", "KiwiCore+HeldSpaces.swift", "Profiles",
+                "carryStores", "KiwiCore+HeldSpaces.swift", "Profiles",
                 "rekeyTilingToggles(source, to: target)"
             ),
             (

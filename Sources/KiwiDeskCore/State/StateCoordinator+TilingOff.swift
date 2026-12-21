@@ -31,12 +31,9 @@ extension StateCoordinator {
         tilingToggles[space] = on
     }
 
-    /// Carries a renumbered Space's toggle to its new id.
+    /// Gives `to` the toggle of `from`, none included (#4137).
     mutating func rekeyTilingToggle(_ from: SpaceID, to: SpaceID) {
-        guard let on = tilingToggles.removeValue(forKey: from) else {
-            return
-        }
-        tilingToggles[to] = on
+        tilingToggles[to] = tilingToggles.removeValue(forKey: from)
     }
 
     /// Forgets a dropped Space's toggle.

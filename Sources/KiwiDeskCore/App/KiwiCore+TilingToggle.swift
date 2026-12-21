@@ -211,22 +211,19 @@ extension KiwiCore {
     }
 
     /// A renumbered Space keeps its toggles on every Desktop
-    /// (`moveMembers`, #1655).
+    /// (`carryStores`, #1655). The toggle and the Desktop owning it
+    /// move as one pair, replacing the target's (#4137).
     func rekeyTilingToggles(_ old: SpaceID, to new: SpaceID) {
         state.rekeyTilingToggle(old, to: new)
-        if let owner = desktopMemory.tilingToggleDesktop
-            .removeValue(forKey: old)
-        {
-            desktopMemory.tilingToggleDesktop[new] = owner
-        }
+        desktopMemory.tilingToggleDesktop[new] =
+            desktopMemory.tilingToggleDesktop.removeValue(forKey: old)
         desktopMemory.tilingToggles = desktopMemory.tilingToggles
             .mapValues {
                 var toggles = $0
-                if let on = toggles.removeValue(forKey: old) {
-                    toggles[new] = on
-                }
+                toggles[new] = toggles.removeValue(forKey: old)
                 return toggles
             }
+            .filter { !$0.value.isEmpty }
     }
 
     /// A dropped Space forgets its toggles on every Desktop

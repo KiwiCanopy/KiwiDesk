@@ -9664,7 +9664,9 @@ rather than a setting (owner, 2026-11-01):
 - **It ends where an explicit choice is made.** A load, a config
   reload — which every Settings save of `gui.json` runs — a
   Settings save and `stack.set_stack_position` end every flip,
-  and the Space's override setter ends that Space's; a Desktop
+  and the Space's override setter ends that Space's. A held Space
+  going home replaces its number's flips, and its tiling toggles,
+  with its own, none included (#4137), as its sizes do. A Desktop
   switch, a Desktop binding's load, a mode change and a sizing
   reset keep it. A restart does not carry it (the accepted
   limitation).

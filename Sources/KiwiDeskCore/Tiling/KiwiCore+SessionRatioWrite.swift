@@ -240,7 +240,7 @@ extension KiwiCore {
     }
 
     /// A renumbered Space keeps its sizes under `owner`, the
-    /// arrangement the hold records (`moveMembers`, #1655) — at a
+    /// arrangement the hold records (`carryStores`, #1655) — at a
     /// hold the live one, which `sizingOwner` no longer names once
     /// an apply installs another.
     func rekeySessionRatios(
