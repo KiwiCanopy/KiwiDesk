@@ -163,19 +163,8 @@ final class SettingsModel: ObservableObject {
     /// Dismissible warning from profile actions (e.g. screen overlap).
     @Published var profileWarning: String?
 
-    /// Main screen user Desktops by Mission Control number (#888).
-    @Published var mainDesktops: [Int] = []
-    /// The Desktop the main screen is showing, as a key (#1147) —
-    /// what the *current* badge is decided by. The number below
-    /// cannot decide it: a dormant record and a live Desktop can
-    /// carry the same one, and both rows then claim to be current
-    /// (owner device QA, 2026-09-04).
-    @Published var currentDesktopKey: DesktopKey?
-    /// Active native Space Mission Control number, or nil without SkyLight.
-    @Published var currentDesktop: Int?
-
-    /// Bindable user Desktops snapshot (`KiwiCore.bindableDesktops`, #888).
-    @Published var bindableDesktops: [Int] = []
+    /// The Desktops the last profile refresh read (#4010).
+    @Published var desktops = DesktopTopology()
 
     /// The screen setups a Desktop binding can be scoped to, per
     /// screen count, with their holders (#1609) — Core's list,
@@ -191,20 +180,6 @@ final class SettingsModel: ObservableObject {
     @Published var bindingReadings: [DesktopBinding: BoundReading] = [:]
     @Published var bindingResolutions: BindingResolutions = [:]  // #2324
     @Published var activeProfileID: ProfileID?
-
-    /// Each present Desktop's durable key by its Mission Control
-    /// number (#1147), from the same snapshot as `mainDesktops`;
-    /// a number absent here names no Desktop, so its binding is
-    /// dormant.
-    @Published var desktopKeys: [Int: DesktopKey] = [:]
-    /// Every key the topology answers to (#1147) — Core's
-    /// presence verdict as data.
-    @Published var presentDesktopKeys: Set<DesktopKey> = []
-    /// Each present Desktop's screen name by key (#1438); a
-    /// dormant row reads its record instead.
-    @Published var desktopScreens: [DesktopKey: String] = [:]
-    /// Where each Desktop number a shortcut takes lands (#2792).
-    @Published var desktopLandings: [Int: ScreenLabel] = [:]
 
     /// The Desktop bridge (#1145), read once from the core; gates the
     /// sticky-reach and Desktop cue rows (hide, never grey —

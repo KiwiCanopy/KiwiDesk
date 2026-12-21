@@ -87,7 +87,7 @@ extension SettingsModel {
             kept.combo = switcher.combo
             return kept
         }
-            + bindableDesktops.compactMap {
+            + desktops.bindable.compactMap {
                 DefaultKeybindings.desktopRow($0, base: base)
             }
     }

@@ -132,7 +132,7 @@ extension DesktopsGroup {
     /// an absent one keeps its record, absence never being proof
     /// it is gone (#1147).
     @ViewBuilder private func badges(_ row: DesktopRow) -> some View {
-        if row.key == model.currentDesktopKey {
+        if row.key == model.desktops.currentKey {
             BadgeChip(label: L("desktops.current", "current"))
         }
         if row.isDormant {
@@ -149,7 +149,7 @@ extension DesktopsGroup {
                             + "again if that Desktop comes back."
                     )
                 )
-        } else if !model.mainDesktops.contains(row.number) {
+        } else if !model.desktops.main.contains(row.number) {
             BadgeChip(
                 label: L(
                     "desktops.not_on_main",

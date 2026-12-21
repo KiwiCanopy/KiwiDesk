@@ -52,20 +52,10 @@ extension SettingsModel {
         brokenProfiles = core.profiles.brokenProfiles().map {
             BrokenProfile(name: $0.name, cause: $0.cause)
         }
-        let desktops = NativeSpaces.desktopSnapshot()
-        mainDesktops = desktops.mainDisplayDesktops
-        bindableDesktops = core.bindableDesktops(in: desktops)
-        // The GUI never mints (#1147): it reads the stamps the
-        // Core's own callers wrote, through the snapshot's own
-        // join rather than a second copy of it.
-        desktopKeys = desktops.keysByNumber
-        presentDesktopKeys = desktops.presentKeys
-        desktopScreens = core.desktopScreens(in: desktops)
-        desktopLandings = core.desktopLandings(in: desktops)
-        currentDesktop = desktops.authority
-        currentDesktopKey = desktops.mainCurrentKey
+        let snapshot = NativeSpaces.desktopSnapshot()
+        desktops = DesktopTopology(snapshot, core: core)
         let resolved = core.profileVerdict(
-            activeBinding: core.mainDesktopBinding(in: desktops)
+            activeBinding: core.mainDesktopBinding(in: snapshot)
         )
         profileResolution = ProfileResolution(
             verdict: resolved.verdict,

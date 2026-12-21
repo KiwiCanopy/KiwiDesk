@@ -89,7 +89,7 @@ struct DesktopRowScreenTests {
         #expect(bare.first { $0.key == live }?.screen == nil)
     }
 
-    /// The model's half: `refreshProfiles` fills `desktopScreens`
+    /// The model's half: `refreshProfiles` fills `desktops.screens`
     /// from Core over the snapshot the keys came from, so the
     /// view is handed a name for every present Desktop.
     @Test("the refresh names each present Desktop's screen")
@@ -129,8 +129,8 @@ struct DesktopRowScreenTests {
             )
         )
         model.refreshProfiles()
-        #expect(model.desktopScreens[.identity(stamp)] == "Built-in")
-        #expect(model.desktopKeys[1] == .identity(stamp))
+        #expect(model.desktops.screens[.identity(stamp)] == "Built-in")
+        #expect(model.desktops.keys[1] == .identity(stamp))
     }
 
     /// The view's half, which no model test can see: the card
@@ -151,7 +151,7 @@ struct DesktopRowScreenTests {
             .joined()
         }
         let card = try squashed("DesktopsGroup.swift")
-        #expect(card.contains("screens:model.desktopScreens,"))
+        #expect(card.contains("screens:model.desktops.screens,"))
         let row = try squashed("DesktopsGroup+Row.swift")
         let write = try squashed("DesktopsGroup+Write.swift")
         #expect(write.contains("record.screen=row.screen??record.screen"))

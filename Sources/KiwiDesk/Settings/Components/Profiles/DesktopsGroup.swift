@@ -245,10 +245,10 @@ struct DesktopsGroup: View {
     /// the number it was last seen at.
     var desktopRows: [DesktopRow] {
         ProfilesFamilyRows.desktops(
-            onMain: model.mainDesktops,
-            keys: model.desktopKeys,
-            present: model.presentDesktopKeys,
-            screens: model.desktopScreens,
+            onMain: model.desktops.main,
+            keys: model.desktops.keys,
+            present: model.desktops.presentKeys,
+            screens: model.desktops.screens,
             bindings: model.config.profileBindings
         )
     }

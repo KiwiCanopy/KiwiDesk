@@ -199,7 +199,7 @@ extension DesktopsGroup {
     /// reading, never a re-derived ladder (#1609). Only a live
     /// Desktop on the main screen can fire, so only it says so.
     @ViewBuilder func conflictLine(_ row: DesktopRow) -> some View {
-        if !row.isDormant, model.mainDesktops.contains(row.number),
+        if !row.isDormant, model.desktops.main.contains(row.number),
             let reading = row.binding.flatMap({ model.bindingReadings[$0] }),
             let holder = reading.over
         {

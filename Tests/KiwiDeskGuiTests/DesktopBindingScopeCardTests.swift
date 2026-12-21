@@ -124,10 +124,10 @@ struct DesktopBindingScopeCardTests {
         card.write("Laptop", key: live, slot: .count(1, setup: vision))
         let rows = ProfilesFamilyRows(
             profiles: model.profileSummaries,
-            mainDesktops: model.mainDesktops,
-            desktopKeys: model.desktopKeys,
-            presentKeys: model.presentDesktopKeys,
-            desktopScreens: model.desktopScreens,
+            mainDesktops: model.desktops.main,
+            desktopKeys: model.desktops.keys,
+            presentKeys: model.desktops.presentKeys,
+            desktopScreens: model.desktops.screens,
             bindings: model.config.profileBindings,
             connectedScreens: 1
         )
