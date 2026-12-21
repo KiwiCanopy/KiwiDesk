@@ -79,8 +79,14 @@ struct BehaviourCardWiringTests {
             "isOn:isOn||row.holdsNothing))",
         ].joined()
         #expect(Self.count(row, in: card) == 1)
-        #expect(card.contains("explanation:rowHelp"))
-        #expect(card.contains("[row.help,row.offReason]"))
+        // The `?` reads the one function, ungated at the site.
+        let help: String = [
+            "privatevarrowHelp:String?{Self.rowHelp(help:row.help,",
+            "offReason:row.offReason)}",
+        ].joined()
+        #expect(card.contains(help))
+        let site = "{ifletrowHelp{HelpButton(explanation:rowHelp"
+        #expect(card.contains(site))
         // The `.behaviour` chrome is the card's alone.
         let hits = try SourceScan.censusSources(under: Self.settings)
             .filter {
@@ -139,6 +145,11 @@ struct BehaviourCardWiringTests {
         #expect(Self.count("BehaviourCard(", in: auto) == 1)
         #expect(auto.contains(autoRow))
         #expect(auto.contains(latch))
+        let latchBody: String = [
+            "tileExceptionsOpen=Self.latched(current:tileExceptionsOpen,",
+            "keepingChoice:keepingChoice,hasTileRules:!tileApps.isEmpty)",
+        ].joined()
+        #expect(auto.contains(latchBody))
         // The binding reads the same latch it starts from.
         let getter: String = [
             "get:{Self.exceptionsOpen(chosen:tileExceptionsOpen,",
@@ -205,5 +216,21 @@ struct BehaviourCardWiringTests {
         // The user's own choice wins either way.
         #expect(!open(false, true))
         #expect(open(true, false))
+        // Arrival keeps the choice; another profile drops it.
+        let latch = AppRulesSection.latched
+        #expect(latch(true, true, false))
+        #expect(!latch(true, false, false))
+        #expect(latch(false, false, true))
+        #expect(!latch(false, true, true))
+    }
+
+    @Test("the reason shows exactly as the adopter hands it")
+    @MainActor
+    func reasonIsUngated() {
+        let help = BehaviourCard<EmptyView, Never, EmptyView>.rowHelp
+        #expect(help(nil, nil) == nil)
+        #expect(help(nil, "R") == "R")
+        #expect(help("H", nil) == "H")
+        #expect(help("H", "R") == "H\n\nR")
     }
 }

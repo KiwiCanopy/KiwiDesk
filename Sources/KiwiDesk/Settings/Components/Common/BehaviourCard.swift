@@ -95,8 +95,13 @@ struct BehaviourCard<Accessory: View, Children, Options: View>: View {
 
     /// The row's `?`: its own help, then why the options are grey.
     private var rowHelp: String? {
-        let parts = [row.help, row.offReason]
-            .compactMap { $0 }
+        Self.rowHelp(help: row.help, offReason: row.offReason)
+    }
+
+    /// The adopter's reason is shown exactly as handed: the card
+    /// adds no gate of its own, so the grey decides it alone.
+    static func rowHelp(help: String?, offReason: String?) -> String? {
+        let parts = [help, offReason].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
     }
 

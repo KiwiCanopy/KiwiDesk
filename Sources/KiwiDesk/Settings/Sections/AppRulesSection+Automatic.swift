@@ -45,9 +45,23 @@ extension AppRulesSection {
     }
 
     private func latchExceptions(keepingChoice: Bool) {
-        tileExceptionsOpen = Self.exceptionsOpen(
-            chosen: keepingChoice ? tileExceptionsOpen : nil,
+        tileExceptionsOpen = Self.latched(
+            current: tileExceptionsOpen,
+            keepingChoice: keepingChoice,
             hasTileRules: !tileApps.isEmpty
+        )
+    }
+
+    /// The latch on arrival: the user's choice survives only while
+    /// the profile stays; another profile opens from its own rules.
+    static func latched(
+        current: Bool?,
+        keepingChoice: Bool,
+        hasTileRules: Bool
+    ) -> Bool {
+        exceptionsOpen(
+            chosen: keepingChoice ? current : nil,
+            hasTileRules: hasTileRules
         )
     }
 
