@@ -1302,7 +1302,7 @@
   "kiwishelf.menu_bar_icon.help": "KiwiDesk 在菜单栏中的图标显示什么。%1$@ — Space Bar 在屏幕上时显示 KiwiDesk 标志，在隐藏了 Space Bar 的屏幕上则改为显示空间。%2$@ — 始终显示 KiwiDesk 标志。%3$@ — 显示每个屏幕所在的空间：有图标时显示图标，没有图标时显示名称。%4$@ — 显示这些空间各自所用布局的符号。有多个屏幕时，按屏幕的排列顺序列出每个屏幕的空间，中间以细线分隔：空间 2 和 5 显示为“2 | 5”，%4$@ 也以同样方式显示这两个空间的布局符号。关闭了平铺的空间会加上暂停标记。当前层不是“default”时，其图标排在最前面。",
   "kiwishelf.minimum": "Space Bar 最小长度",
   "kiwishelf.minimum.help": "仅当两个栏合起来比边缘更长时才起作用：Space Bar 会缩短，但至少保留边缘的这么多长度，改由 App Bar 滚动。",
-  "kiwishelf.needs_fill_color": "需要%1$@颜色",
+  "kiwishelf.needs_fill_color": "需要为“%1$@”设置颜色",
   "kiwishelf.on_expand": "为伸缩添加动画",
   "kiwishelf.on_expand.help": "关闭时，切换空间后各栏会立即就位。",
   "kiwishelf.on_reveal": "为出现效果添加动画",
