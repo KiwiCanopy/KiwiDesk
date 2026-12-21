@@ -10,7 +10,11 @@ import Testing
 /// zoomed effective float is fitted clear of the bars — through
 /// the real `.windowResized` arm, with the two stand-downs that
 /// keep the arm from fighting its own echoes or a mouse gesture.
-@Suite("Unsolicited resize correction (#1358)", .serialized)
+@Suite(
+    "Unsolicited resize correction (#1358)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct UnsolicitedResizeTests {
     private let w = WindowID(1)
@@ -59,7 +63,6 @@ struct UnsolicitedResizeTests {
 
     @Test("A zoomed tiled window is put back into its slot")
     func zoomedTiledWindowRetiles() throws {
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let slot = try settled(core, applied: applied)
@@ -76,7 +79,6 @@ struct UnsolicitedResizeTests {
 
     @Test("A resize inside the tolerance is left alone")
     func nearSlotResizeIsLeftAlone() throws {
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let slot = try settled(core, applied: applied)
@@ -89,7 +91,6 @@ struct UnsolicitedResizeTests {
 
     @Test("Our own ask's echo is never corrected")
     func ownEchoStandsDown() throws {
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let slot = try settled(core, applied: applied)
@@ -130,7 +131,6 @@ struct UnsolicitedResizeTests {
 
     @Test("An edge double-click's expand is corrected, not dragged")
     func edgeDoubleClickIsCorrected() throws {
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let slot = try settled(core, applied: applied)
@@ -148,7 +148,6 @@ struct UnsolicitedResizeTests {
 
     @Test("A single click's trailing resize stays the drag's")
     func edgeSingleClickIsAGesture() throws {
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let slot = try settled(core, applied: applied)
@@ -164,10 +163,7 @@ struct UnsolicitedResizeTests {
         #expect(!log.contains { $0.contains(Self.corrected) })
     }
 
-    @Test(
-        "A zoomed float is fitted clear of the bar on its own event",
-        .enabled(if: NSScreen.main != nil)
-    )
+    @Test("A zoomed float is fitted clear of the bar on its own event")
     func zoomedFloatIsFitted() throws {
         // A Space Bar over a floating-mode space, the shape
         // `FloatingModeBarClampTests` paints: the zoom lands the
@@ -228,7 +224,6 @@ struct UnsolicitedResizeTests {
         // The sweep would move nothing here — no painted strip —
         // so the arm must not retile and claim a correction. A
         // bsp space: monocle hosts an App Bar by default.
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         core.state.workspaces.setMode(SpaceID(1), .bsp)
@@ -269,7 +264,6 @@ struct UnsolicitedResizeTests {
         // `calculatedFrames` unions them — which a headless
         // fixture cannot show, since every fake display
         // resolves to the one host screen.
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         _ = try settled(core, applied: applied)
@@ -291,7 +285,6 @@ struct UnsolicitedResizeTests {
 
     @Test("A deferred burst leaves the correction to its trailing pass")
     func deferralStandsTheCorrectionDown() throws {
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let slot = try settled(core, applied: applied)
@@ -315,7 +308,6 @@ struct UnsolicitedResizeTests {
 
     @Test("An app that keeps reverting is corrected twice, then left")
     func revertingAppIsBounded() throws {
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let slot = try settled(core, applied: applied)

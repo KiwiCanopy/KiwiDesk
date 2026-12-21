@@ -11,7 +11,11 @@ import Testing
 /// live arrangement as recorded and the Space's history survives.
 /// Space 1 BSP on a pinned 1200×800 display, `min_window_size`
 /// 300. Skips without a screen.
-@Suite("BSP plate fit: layout undo (#3822)", .serialized)
+@Suite(
+    "BSP plate fit: layout undo (#3822)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct BspPlateFitUndoTests {
     private let one = SpaceID("1")
@@ -100,7 +104,6 @@ struct BspPlateFitUndoTests {
 
     @Test("swap, a close that fits, undo: the swap comes back")
     func closeFitKeepsHistory() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore([1, 2, 3])
         // Window 2 needs 700 pt: plated on the left beside 1 and 3.
         teach(core, w2, axis: "x", floor: 700, asks: [600, 550])
@@ -115,7 +118,6 @@ struct BspPlateFitUndoTests {
 
     @Test("swap, an arrival that fits, undo: the swap comes back")
     func arrivalFitKeepsHistory() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore([1, 3])
         // Window 2 needs 420 pt of a 740 pt column, leaving 1 its 300.
         teach(core, w2, axis: "y", floor: 420, asks: [380, 330])
@@ -132,7 +134,6 @@ struct BspPlateFitUndoTests {
 
     @Test("swap, a hide that fits, undo: the swap comes back")
     func hideFitKeepsHistory() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore([1, 2, 3])
         teach(core, w2, axis: "x", floor: 700, asks: [600, 550])
         #expect(core.execute("swap", args: [.string("right")]).isSuccess)
@@ -150,7 +151,6 @@ struct BspPlateFitUndoTests {
 
     @Test("undo, a close that fits, redo: the swap goes again")
     func closeFitKeepsRedo() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore([1, 2, 3])
         teach(core, w2, axis: "x", floor: 700, asks: [600, 550])
         #expect(core.execute("swap", args: [.string("right")]).isSuccess)
@@ -168,7 +168,6 @@ struct BspPlateFitUndoTests {
 
     @Test("swap, a full-screen exit that fits, undo: the swap comes back")
     func fullscreenExitFitKeepsHistory() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore([1, 2, 3])
         // Window 3 needs 420 pt of a 740 pt column, leaving 1 its 300.
         teach(core, w3, axis: "y", floor: 420, asks: [380, 330])

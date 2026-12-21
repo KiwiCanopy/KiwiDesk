@@ -15,7 +15,11 @@ import Testing
 /// #531 hook; this suite is the other half — bar ON, and the strip
 /// deliberately enormous so the two spans can never be confused
 /// for rounding.
-@Suite("Resize spans read the layout region (#537)", .serialized)
+@Suite(
+    "Resize spans read the layout region (#537)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct LayoutBoundsResizeSeamTests {
     /// A 2000×1000 display with a 400pt Space Bar on `edge`, so
@@ -87,7 +91,6 @@ struct LayoutBoundsResizeSeamTests {
     func keyboardSpanExcludesStrip() {
         // 160pt of the 1600pt region is 0.1 of the ratio; of the
         // 2000pt display it would be 0.08.
-        guard NSScreen.main != nil else { return }
         let core = makeCore(
             bounds: CGRect(x: 0, y: 0, width: 2000, height: 1000),
             edge: "left"
@@ -105,7 +108,6 @@ struct LayoutBoundsResizeSeamTests {
         // (#3672), so its grow lowers that ratio by 40 over the
         // region's 1600, never the display's 2000: 0.175, not
         // 0.18.
-        guard NSScreen.main != nil else { return }
         let core = makeCore(
             bounds: CGRect(x: 0, y: 0, width: 2000, height: 1000),
             edge: "right"
@@ -123,7 +125,6 @@ struct LayoutBoundsResizeSeamTests {
         // slot seeds from the along-axis length, so +10pt stores
         // 0.5 × 1600 + 10 = 810 — against 1010 for the raw
         // display, a value that then outlives the nudge.
-        guard NSScreen.main != nil else { return }
         let core = makeCore(
             bounds: CGRect(x: 0, y: 0, width: 2000, height: 1000),
             edge: "left"
@@ -161,7 +162,6 @@ struct LayoutBoundsResizeSeamTests {
         // window 160pt wider is +0.1 of a 1600pt region, +0.08 of
         // the display. Called directly because that IS the drop
         // entry point (`KiwiCore+Drag` calls this signature).
-        guard NSScreen.main != nil else { return }
         let core = makeCore(
             bounds: CGRect(x: 0, y: 0, width: 2000, height: 1000),
             edge: "left"

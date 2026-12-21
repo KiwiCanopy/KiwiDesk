@@ -172,13 +172,15 @@ struct AnimationSettleWatchdogTests {
         #expect(log.count == 1, "\(log)")
     }
 
-    @Test("No healthy duration trips it, at 30, 60 or 120 Hz")
-    func healthyMotionNeverTrips() {
+    @Test(
+        "No healthy duration trips it, at 30, 60 or 120 Hz",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func healthyMotionNeverTrips() throws {
         // Through `animate`, so this rides the engine's real
         // duration-to-response mapping rather than a copy of it.
-        guard let screen = NSScreen.main,
-            let screenDisplay = screen.kiwiDisplayID
-        else { return }
+        let screen = try #require(NSScreen.main)
+        let screenDisplay = try #require(screen.kiwiDisplayID)
         for durationMS in Self.durations {
             for hz in [30.0, 60.0, 120.0] {
                 let engine = AnimationEngine()

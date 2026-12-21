@@ -83,13 +83,13 @@ struct ZOrderCloseReturnArmTests {
     }
 
     @Test("A multi-slot close-return arms a restore")
-    func closeReturnJumpArmsRestore() {
+    func closeReturnJumpArmsRestore() throws {
         let core = makeCore()
         // Six auto-width slots overflow 1440 pt. The closed
         // window sat at tiled slot 4; the close-return pick is
         // window 1 (slot 0) — a four-slot jump.
         _ = makeSpace(core, windows: 6, focused: 1)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         #expect(!core.pendingZOrderRestore)
         core.armCloseReturnRestack(
             to: WindowID(1),
@@ -101,13 +101,13 @@ struct ZOrderCloseReturnArmTests {
     }
 
     @Test("A distance-2 pick — the minimal jump — arms")
-    func minimalJumpArms() {
+    func minimalJumpArms() throws {
         let core = makeCore()
         // The boundary pin for the `> 1` threshold: distance 2
         // is the smallest jump that must arm, so a widened
         // trigger (`> 2`) reds here and nowhere else.
         _ = makeSpace(core, windows: 6, focused: 4)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.armCloseReturnRestack(
             to: WindowID(4),
             fromRemovedSlot: 1
@@ -123,7 +123,7 @@ struct ZOrderCloseReturnArmTests {
     /// wall; a side edge's wall is the host's screens. Three 300 pt
     /// slots fit, so the third lands over the top pile's window.
     @Test("An adjacent pick arms when another window shows")
-    func adjacentPickArmsWhenAnotherShows() {
+    func adjacentPickArmsWhenAnotherShows() throws {
         let core = makeCore()
         _ = makeSpace(core, windows: 6, focused: 6)
         #expect(
@@ -138,7 +138,7 @@ struct ZOrderCloseReturnArmTests {
                 args: [.number(300)]
             ).isSuccess
         )
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.armCloseReturnRestack(
             to: WindowID(6),
             fromRemovedSlot: 5
@@ -150,10 +150,10 @@ struct ZOrderCloseReturnArmTests {
     /// An overflowing row whose slots show nothing past the focus but
     /// slivers: the pick brought nothing into view worth a restore.
     @Test("An adjacent pick showing only slivers arms nothing")
-    func adjacentPickShowingSliversArmsNothing() {
+    func adjacentPickShowingSliversArmsNothing() throws {
         let core = makeCore()
         _ = makeSpace(core, windows: 6, focused: 3)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.armCloseReturnRestack(
             to: WindowID(3),
             fromRemovedSlot: 2
@@ -164,7 +164,7 @@ struct ZOrderCloseReturnArmTests {
 
     /// A row that fits has no pile for a restore to order.
     @Test("An adjacent pick in a row that fits arms nothing")
-    func adjacentPickInFittingRowArmsNothing() {
+    func adjacentPickInFittingRowArmsNothing() throws {
         let core = makeCore()
         _ = makeSpace(core, windows: 3, focused: 2)
         #expect(
@@ -173,7 +173,7 @@ struct ZOrderCloseReturnArmTests {
                 args: [.number(200)]
             ).isSuccess
         )
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.armCloseReturnRestack(
             to: WindowID(2),
             fromRemovedSlot: 1
@@ -183,7 +183,7 @@ struct ZOrderCloseReturnArmTests {
     }
 
     @Test("A nil removed slot arms nothing")
-    func nilSlotArmsNothing() {
+    func nilSlotArmsNothing() throws {
         let core = makeCore()
         // A closed float or fullscreen member has no tiled slot:
         // no evidence of a jump, same asymmetry as
@@ -192,7 +192,7 @@ struct ZOrderCloseReturnArmTests {
         // sits at the far end (slot 5), so a mutation that
         // defaults a nil slot to 0 would read a jump here.
         _ = makeSpace(core, windows: 6, focused: 6)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.armCloseReturnRestack(
             to: WindowID(6),
             fromRemovedSlot: nil

@@ -249,9 +249,11 @@ struct StackWeightDragTests {
     /// dragged window through — the join this change wires.
     /// Needs a screen for the layout bounds, as the track twin
     /// does.
-    @Test("A height drag on the drop end lands the share")
+    @Test(
+        "A height drag on the drop end lands the share",
+        .enabled(if: NSScreen.main != nil)
+    )
     func dropEndLandsTheShare() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         let space = stackSpace(core)
         let slot = CGRect(x: 1000, y: 25, width: 900, height: 500)

@@ -11,7 +11,11 @@ import Testing
 /// to AppKit's own pass. The shape check gates the follow, never the
 /// layout it reads (#2878 amendment 3). Main-actor spend: one small
 /// window and a few glass places per test.
-@Suite("Glass box layout gate", .serialized)
+@Suite(
+    "Glass box layout gate",
+    .serialized,
+    .enabled(if: AppBarStyle.glassAvailable)
+)
 @MainActor
 struct GlassBoxLayoutGateTests {
     /// Content that counts the layout passes reaching it.
@@ -97,7 +101,7 @@ struct GlassBoxLayoutGateTests {
 
     @Test("A glide to a new size lays the glass out at once")
     func resizingGlideLaysOut() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         let count = layouts(rig) {
             place(rig, x: 10, width: 140.3, animated: true)
@@ -108,7 +112,7 @@ struct GlassBoxLayoutGateTests {
 
     @Test("A plain place leaves the layout to AppKit")
     func plainPlaceDefers() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         let count = layouts(rig) {
             place(rig, x: 10, width: 140.3, animated: false)
@@ -121,7 +125,7 @@ struct GlassBoxLayoutGateTests {
     /// position alone and takes no size.
     @Test("A glide that only moves the box leaves the layout to AppKit")
     func movingGlideDefers() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         let count = layouts(rig) {
             place(rig, x: 120, width: 63, animated: true)
@@ -132,7 +136,7 @@ struct GlassBoxLayoutGateTests {
 
     @Test("A host carrying another animation leaves the layout to AppKit")
     func otherAnimationDefers() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         let fade = CABasicAnimation(keyPath: "opacity")
         fade.duration = 0.4

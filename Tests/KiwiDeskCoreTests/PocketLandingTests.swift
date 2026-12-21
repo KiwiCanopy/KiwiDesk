@@ -9,7 +9,7 @@ import Testing
 /// macOS re-reports focus on the window it left meanwhile: that
 /// re-report must not cancel the raise, while a move to any other
 /// window still does (#2678).
-@Suite("Pocket landing", .serialized)
+@Suite("Pocket landing", .serialized, .enabled(if: NSScreen.main != nil))
 @MainActor
 struct PocketLandingTests {
     private let one = WindowID(1)
@@ -77,7 +77,6 @@ struct PocketLandingTests {
 
     @Test("the left window's re-report leaves the take-out's raise")
     func reReportKeepsTheRaise() async throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         let left = try #require(await takeOut(core))
         refocus(core, left)
@@ -87,7 +86,6 @@ struct PocketLandingTests {
 
     @Test("a move to another window still cancels it")
     func otherMoveCancels() async throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         let left = try #require(await takeOut(core))
         let other = try #require([two, three].first { $0 != left })

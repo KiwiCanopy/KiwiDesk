@@ -17,7 +17,11 @@ import Testing
 ///
 /// The resize half of the seam lives in
 /// `VisibleBoundsResizeSeamTests`.
-@Suite("Injected visible bounds (#531)", .serialized)
+@Suite(
+    "Injected visible bounds (#531)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct VisibleBoundsSeamTests {
     /// Deliberately a shape no real display has: if any layout
@@ -79,10 +83,6 @@ struct VisibleBoundsSeamTests {
 
     @Test("A lone window fills exactly the injected rect")
     func loneWindowFillsInjectedBounds() {
-        // No screen at all means the injected closure is
-        // never consulted (the layout resolves no screen to
-        // pass it), so there is nothing here to assert.
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         spawn(core, count: 1)
         let frames = core.tiler.calculatedFrames(
@@ -93,10 +93,6 @@ struct VisibleBoundsSeamTests {
 
     @Test("The split lands at the injected rect's midpoint")
     func splitFollowsInjectedWidth() {
-        // No screen at all means the injected closure is
-        // never consulted (the layout resolves no screen to
-        // pass it), so there is nothing here to assert.
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.execute(
             "set_mode",
@@ -121,10 +117,6 @@ struct VisibleBoundsSeamTests {
 
     @Test("A rect below 2 * min_window_size scrolls the pair")
     func narrowBoundsScrollThePair() {
-        // No screen at all means the injected closure is
-        // never consulted (the layout resolves no screen to
-        // pass it), so there is nothing here to assert.
-        guard NSScreen.main != nil else { return }
         // 500pt cannot seat two 300pt regions side by side, so
         // BspLayout scrolls them (#2542): the focused window takes
         // the whole width and the other parks at the hide corner

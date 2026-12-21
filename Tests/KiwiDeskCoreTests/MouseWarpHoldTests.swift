@@ -29,7 +29,11 @@ private func makeCore() -> KiwiCore {
 /// never warps late. Split from `MouseFollowsFocusTests` (the
 /// 350-line ceiling); that suite keeps the toggle, eligibility
 /// and pure-geometry pins.
-@Suite("Mouse warp hold (#689)", .serialized)
+@Suite(
+    "Mouse warp hold (#689)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct MouseWarpHoldTests {
     /// #689: a restore in flight used to DROP the warp — since
@@ -39,10 +43,6 @@ struct MouseWarpHoldTests {
     /// last drain ends, staleness-checked.
     @Test("A restore in flight holds the warp, then re-fires it")
     func heldWarpRefiresOnDrainEnd() {
-        // Slot resolution needs a real screen; a screenless
-        // runner must skip, not red (the screen-guard
-        // convention).
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.tiler.settings.mouse.followsFocus = true
         core.state.apply(
@@ -80,10 +80,6 @@ struct MouseWarpHoldTests {
 
     @Test("A held warp whose focus moved on is dropped")
     func staleHeldWarpIsDropped() {
-        // Slot resolution needs a real screen; a screenless
-        // runner must skip, not red (the screen-guard
-        // convention).
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.tiler.settings.mouse.followsFocus = true
         for id in 1...2 {
@@ -123,10 +119,6 @@ struct MouseWarpHoldTests {
     /// sequence's end releases the pointer.
     @Test("An overlapping drain keeps holding the warp")
     func overlappingDrainKeepsHold() {
-        // Slot resolution needs a real screen; a screenless
-        // runner must skip, not red (the screen-guard
-        // convention).
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.tiler.settings.mouse.followsFocus = true
         core.state.apply(
@@ -169,10 +161,6 @@ struct MouseWarpHoldTests {
     /// dropped mid-hold and never warp.
     @Test("Transiently lost focus regained mid-hold still warps")
     func transientFocusLossKeepsHeldWarp() {
-        // Slot resolution needs a real screen; a screenless
-        // runner must skip, not red (the screen-guard
-        // convention).
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.tiler.settings.mouse.followsFocus = true
         for id in 1...2 {
@@ -220,7 +208,6 @@ struct MouseWarpHoldTests {
     /// keyboard nav — the case #689 was filed for) re-fires.
     @Test("A held warp near a fresh press is dropped, not held")
     func mouseMadeIntentIsDroppedAtHoldTime() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.tiler.settings.mouse.followsFocus = true
         core.state.apply(
@@ -279,7 +266,6 @@ struct MouseWarpHoldTests {
     /// reached is mouse-made.
     @Test("A click-made focus report never warps")
     func clickMadeFocusReportDoesNotWarp() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.tiler.settings.mouse.followsFocus = true
         for id in 1...2 {

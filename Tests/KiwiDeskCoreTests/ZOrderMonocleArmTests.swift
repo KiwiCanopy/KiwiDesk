@@ -83,10 +83,10 @@ private func startDummyPan(_ core: KiwiCore) -> Bool {
 @MainActor
 struct ZOrderMonocleArmTests {
     @Test("A monocle focus change arms a restore")
-    func focusChangeArms() {
+    func focusChangeArms() throws {
         let core = makeCore()
         _ = makeMonocleSpace(core, windows: 3, focused: 1)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         #expect(!core.pendingZOrderRestore)
         core.focusWindow(WindowID(2), warp: false)
         #expect(core.pendingZOrderRestore)
@@ -100,10 +100,10 @@ struct ZOrderMonocleArmTests {
     /// 50-400 ms drain (a normal double-target correction or
     /// held focus-nav lands exactly there).
     @Test("A focus change during a running restore still arms")
-    func focusChangeDuringDrainStillArms() {
+    func focusChangeDuringDrainStillArms() throws {
         let core = makeCore()
         _ = makeMonocleSpace(core, windows: 3, focused: 1)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.zOrderRestoresInFlight = 1
         core.focusWindow(WindowID(3), warp: false)
         #expect(core.pendingZOrderRestore)
@@ -116,10 +116,10 @@ struct ZOrderMonocleArmTests {
     /// is ALREADY focused, so the arm refuses it by construction
     /// — with no counter in the way of genuine restores.
     @Test("Re-focusing the focused window arms nothing")
-    func reFocusSameWindowArmsNothing() {
+    func reFocusSameWindowArmsNothing() throws {
         let core = makeCore()
         _ = makeMonocleSpace(core, windows: 3, focused: 2)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.focusWindow(WindowID(2), warp: false)
         #expect(!core.pendingZOrderRestore)
         core.tiler.animation.cancelAll(snapToTargets: false)

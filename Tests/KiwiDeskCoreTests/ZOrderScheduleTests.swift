@@ -122,15 +122,18 @@ struct ZOrderScheduleTests {
         #expect(core.zOrderRaiseEchoes.count == 3)
     }
 
-    @Test("A scrolling swap in an overflowing row arms a restore")
-    func scrollingSwapSchedulesRestore() {
+    @Test(
+        "A scrolling swap in an overflowing row arms a restore",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func scrollingSwapSchedulesRestore() throws {
         let core = makeCore()
         let space = makeSpace(core, windows: 5)
         setMode(core, space, "scrolling")
         core.state.workspaces.focus(WindowID(3), in: space)
         // Five auto-width slots overflow any screen: the ends
         // pin in edge piles whose stacking a swap can scramble.
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         #expect(
             core.execute("swap", args: [.string("right")]).isSuccess
         )
@@ -140,8 +143,11 @@ struct ZOrderScheduleTests {
         #expect(!core.pendingZOrderRestore)
     }
 
-    @Test("An all-visible scrolling swap arms no restore")
-    func visibleScrollingSwapSkipsRestore() {
+    @Test(
+        "An all-visible scrolling swap arms no restore",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func visibleScrollingSwapSkipsRestore() throws {
         let core = makeCore()
         let space = makeSpace(core, windows: 2)
         setMode(core, space, "scrolling")
@@ -152,7 +158,7 @@ struct ZOrderScheduleTests {
             "scroll.set_slot_size",
             args: [.number(200)]
         )
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         #expect(
             core.execute("swap", args: [.string("right")]).isSuccess
         )
@@ -160,10 +166,12 @@ struct ZOrderScheduleTests {
         core.tiler.animation.cancelAll(snapToTargets: false)
     }
 
-    @Test("Stack promote arms the restore after its retile (#153)")
+    @Test(
+        "Stack promote arms the restore after its retile (#153)",
+        .enabled(if: NSScreen.main != nil)
+    )
     func stackPromoteDefersRestore() {
         let core = makeCore()
-        guard NSScreen.main != nil else { return }
         let space = makeSpace(core, windows: 4)
         setMode(core, space, "stack")
         // Settle the cascade at its layout targets so the only
@@ -208,8 +216,11 @@ struct ZOrderScheduleTests {
         #expect(!KiwiCore.framesCascade([WindowID(1): .zero]))
     }
 
-    @Test("A track swap in an overflowing track arms a restore")
-    func trackSwapSchedulesRestore() {
+    @Test(
+        "A track swap in an overflowing track arms a restore",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func trackSwapSchedulesRestore() throws {
         let core = makeCore()
         let space = makeSpace(core, windows: 8)
         // own_track seeds eight separate markers so the cap below
@@ -240,7 +251,7 @@ struct ZOrderScheduleTests {
             args: [.bool(false)]
         )
         core.state.workspaces.focus(WindowID(2), in: space)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         #expect(
             core.execute("swap", args: [.string("down")]).isSuccess
         )
