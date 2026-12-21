@@ -9,8 +9,8 @@ extension ProfilesSection {
     func makeDefaultControl(_ summary: ProfileSummary) -> some View {
         let choices = DefaultCountChoice.all(
             for: summary,
-            among: model.profileSummaries,
-            connected: model.connectedScreenCount
+            among: model.profiles.summaries,
+            connected: model.profiles.connectedScreenCount
         )
         if DefaultCountChoice.offersOne(choices) {
             if choices.count == 1 {

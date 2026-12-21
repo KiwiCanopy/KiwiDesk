@@ -78,7 +78,7 @@ struct SpaceHistoryReachModelTests {
     @Test("the row greys only on a stored one-screen profile")
     func greysOnOneScreen() {
         let model = makeTestModel()
-        model.profileSummaries = [
+        model.profiles.summaries = [
             summary("Laptop", count: 1), summary("Desk", count: 2),
         ]
         #expect(!model.spaceHistoryRunsOnOneScreen)

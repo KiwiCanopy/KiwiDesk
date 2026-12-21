@@ -49,7 +49,7 @@ extension SettingsModel {
     /// the connected screens as one.
     var draftMonitorSets: [MonitorSet] {
         let name = editingProfile ?? core.profiles.currentName
-        let page = profileSummaries.first { $0.name == name }
+        let page = profiles.summaries.first { $0.name == name }
         if let sets = page?.sets, !sets.isEmpty {
             return sets.map { MonitorSet(monitors: $0) }
         }
@@ -61,7 +61,7 @@ extension SettingsModel {
     /// keeps.
     var draftScreenCounts: Set<Int> {
         let name = editingProfile ?? core.profiles.currentName
-        let page = profileSummaries.first { $0.name == name }
+        let page = profiles.summaries.first { $0.name == name }
         if let counts = page?.counts, !counts.isEmpty { return counts }
         return [displays.count]
     }

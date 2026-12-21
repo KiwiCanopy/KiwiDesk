@@ -120,20 +120,13 @@ final class SettingsModel: ObservableObject {
     /// The target's screen numbers and the draft's renumber (#3647).
     @Published var screenNumbering = ScreenNumbering()
     @Published var draftLog = DraftLog()
-    @Published var profiles: [String] = []
+    /// The saved profiles, read per refresh (#4010).
+    @Published var profiles = ProfileLibrary()
     /// `isGuiManaged`, sidecar and latch, read per refresh (#1392).
     @Published var guiManaged = true
     @Published var sidecarExists = true
     @Published var writeLatch: NewerFormatOnDisk?
     @Published var profileLatch: NewerFormatOnDisk?  // #3993
-    /// Saved profiles' rows: setups, screen count, matches (#36).
-    @Published var profileSummaries: [ProfileSummary] = []
-    /// The screen count `profileSummaries` was read against (#3648).
-    @Published var connectedScreenCount = 0
-    /// Every stored screen setup, Core's order (#3324).
-    @Published var knownSetups: [KnownMonitorSet] = []
-    /// Un-decodable profiles, greyed with reveal and delete (#171).
-    @Published var brokenProfiles: [BrokenProfile] = []
     /// The user palettes, the ONE in-memory copy of
     /// `palettes.json` (#805): the shelf draws it and search
     /// matches its names, so neither reads the disk per keystroke,

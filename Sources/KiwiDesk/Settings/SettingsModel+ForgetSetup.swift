@@ -160,7 +160,7 @@ extension SettingsModel {
             // the file.
             if !draftScreenCounts.contains(monitors.count),
                 editingProfile != nil
-                    || monitors.count != connectedScreenCount
+                    || monitors.count != profiles.connectedScreenCount
             {
                 config.settings.dropAreas(count: monitors.count)
                 cleanConfig.settings.dropAreas(count: monitors.count)

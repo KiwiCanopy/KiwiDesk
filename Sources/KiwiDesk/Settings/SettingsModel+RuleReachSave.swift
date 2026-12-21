@@ -73,7 +73,7 @@ extension SettingsModel {
     var profileMenuOrder: [String] {
         let loaded = activeProfile
         let connected = displays.count
-        let rest = profileSummaries.filter { $0.name != loaded }
+        let rest = profiles.summaries.filter { $0.name != loaded }
         let ordered = rest.enumerated().sorted { lhs, rhs in
             let lHere = lhs.element.knows(count: connected)
             let rHere = rhs.element.knows(count: connected)

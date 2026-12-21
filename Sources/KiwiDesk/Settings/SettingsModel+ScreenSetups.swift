@@ -20,7 +20,7 @@ extension SettingsModel {
     /// Whether `name` is a Starter file, which the Profiles page
     /// names by the Starter's one noun.
     func isBuiltIn(_ name: String) -> Bool {
-        profileSummaries.first { $0.name == name }?.isBuiltIn ?? false
+        profiles.summaries.first { $0.name == name }?.isBuiltIn ?? false
     }
 
     /// Gives `monitors` to `name`, taking it from the profile that
@@ -80,7 +80,7 @@ extension SettingsModel {
     /// setups alike.
     func setupLabels(_ sets: [[String]]) -> [String] {
         let known = Set(
-            profileSummaries.flatMap(\.sets).map { $0.sorted() }
+            profiles.summaries.flatMap(\.sets).map { $0.sorted() }
                 + sets.map { $0.sorted() }
                 + [displays.map(\.fingerprint).sorted()]
         )

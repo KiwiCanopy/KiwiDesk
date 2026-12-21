@@ -89,7 +89,7 @@ enum HomeCardContent {
             return ShortcutsSegment.allCases.map(\.title)
                 .joined(separator: " · ")
         case .profiles:
-            let summaries = model.profileSummaries
+            let summaries = model.profiles.summaries
             guard !summaries.isEmpty else {
                 return L(
                     "home.card.profiles.none",

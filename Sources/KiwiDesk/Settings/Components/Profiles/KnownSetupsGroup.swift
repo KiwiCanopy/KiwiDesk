@@ -18,7 +18,7 @@ struct KnownSetupsGroup: View {
             summary: L(
                 "profiles.known.count",
                 "setups: %1$d",
-                model.knownSetups.count
+                model.profiles.knownSetups.count
             )
         ) {
             VStack(alignment: .leading, spacing: 8) {
@@ -33,7 +33,7 @@ struct KnownSetupsGroup: View {
                             .forget
                     )
                 // Core's order (#3374); a rule closes each group.
-                let setups = model.knownSetups
+                let setups = model.profiles.knownSetups
                 ForEach(
                     Array(setups.enumerated()),
                     id: \.element
@@ -59,7 +59,7 @@ struct KnownSetupsGroup: View {
     }
 
     private var caption: String {
-        model.knownSetups.isEmpty
+        model.profiles.knownSetups.isEmpty
             ? L(
                 "profiles.known.empty",
                 "No screen setups remembered yet. A profile remembers "

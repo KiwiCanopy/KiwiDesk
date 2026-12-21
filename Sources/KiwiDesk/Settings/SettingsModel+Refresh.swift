@@ -4,7 +4,7 @@ import KiwiDeskCore
 /// Profile and shortcut refresh operations for SettingsModel (#678 turn 13a).
 extension SettingsModel {
     func refreshProfiles() {
-        profiles = core.profiles.list()
+        profiles.names = core.profiles.list()
         guiManaged = core.isGuiManaged
         // The switches too (#1752): a Keep, a crossing or a switch
         // outside Settings moves them; the draft's ticks stay.
@@ -17,13 +17,13 @@ extension SettingsModel {
         activeStandardTitle = core.profiles.currentStandardTitle
         profileDirty = core.profiles.isDirty
         let defaults = core.profiles.defaultIDs
-        connectedScreenCount = displays.count
+        profiles.connectedScreenCount = displays.count
         let stored = core.profiles.allProfiles()
         let starterRow = core.profiles.starterRow(
             connected: displays.count,
             among: stored
         )
-        profileSummaries = stored.map {
+        profiles.summaries = stored.map {
             profile in
             ProfileSummary(
                 name: profile.name,
@@ -48,8 +48,8 @@ extension SettingsModel {
                 isStarterRow: profile.name == starterRow
             )
         }
-        knownSetups = core.knownMonitorSets()
-        brokenProfiles = core.profiles.brokenProfiles().map {
+        profiles.knownSetups = core.knownMonitorSets()
+        profiles.broken = core.profiles.brokenProfiles().map {
             BrokenProfile(name: $0.name, cause: $0.cause)
         }
         let snapshot = NativeSpaces.desktopSnapshot()
@@ -62,7 +62,7 @@ extension SettingsModel {
             screens: resolved.screens
         )
         bindableSetups = Dictionary(
-            uniqueKeysWithValues: Set(profileSummaries.flatMap(\.counts))
+            uniqueKeysWithValues: Set(profiles.summaries.flatMap(\.counts))
                 .map { ($0, core.monitorSets(count: $0)) }
         )
         adoptRekeyedBindings()

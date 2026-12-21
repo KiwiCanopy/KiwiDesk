@@ -34,12 +34,12 @@ struct DefaultForCountTests {
     @Test("a setup nobody holds binds the default for its count")
     func fallbackReadsTheCount() {
         let (card, model) = DesktopBindingFixture.makeCard()
-        model.profileSummaries = [
+        model.profiles.summaries = [
             summary("A", defaultFor: [1]), summary("B", defaultFor: [2]),
         ]
         #expect(card.fallbackProfile(1) == "A")
         #expect(card.fallbackProfile(2) == "B")
-        model.profileSummaries = [
+        model.profiles.summaries = [
             summary("A", defaultFor: [1]), summary("B", defaultFor: []),
         ]
         #expect(card.fallbackProfile(2) == "A")
@@ -50,7 +50,7 @@ struct DefaultForCountTests {
         _ summaries: [ProfileSummary],
         in model: SettingsModel
     ) throws -> Data {
-        model.profileSummaries = summaries
+        model.profiles.summaries = summaries
         let preview = try #require(
             HomeCardPreview.preview(for: .profiles, model: model)
         )
@@ -71,7 +71,7 @@ struct DefaultForCountTests {
     @Test("Home fills the connected count's default alone")
     func homeFillsOneName() throws {
         let model = makeTestModel(core: makeTestCore())
-        model.connectedScreenCount = 1
+        model.profiles.connectedScreenCount = 1
         let wanted = try chips(
             [summary("A", defaultFor: [1]), summary("B", defaultFor: [])],
             in: model

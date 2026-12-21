@@ -25,7 +25,7 @@ struct SharedLookPointer: View {
     /// where the line says nothing.
     private var follows: Bool? {
         guard model.guiManaged,
-            model.profileSummaries.count > 1,
+            model.profiles.summaries.count > 1,
             let edited = model.editingProfile ?? model.activeProfile
         else { return nil }
         return model.lookFollows[edited]

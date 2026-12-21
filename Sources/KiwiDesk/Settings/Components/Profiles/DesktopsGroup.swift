@@ -269,14 +269,14 @@ struct DesktopsGroup: View {
 
     var counts: BindingCounts {
         ProfilesFamilyRows.bindingCounts(
-            profiles: model.profileSummaries,
+            profiles: model.profiles.summaries,
             connected: model.displays.count
         )
     }
 
     var bindingResolver: BindingResolver {
         BindingResolver(
-            model.profileSummaries,
+            model.profiles.summaries,
             resolutions: model.bindingResolutions,
             liveID: model.activeProfileID
         )

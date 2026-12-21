@@ -123,7 +123,7 @@ struct DesktopBindingScopeCardTests {
         let (card, model) = DesktopBindingFixture.makeCard()
         card.write("Laptop", key: live, slot: .count(1, setup: vision))
         let rows = ProfilesFamilyRows(
-            profiles: model.profileSummaries,
+            profiles: model.profiles.summaries,
             mainDesktops: model.desktops.main,
             desktopKeys: model.desktops.keys,
             presentKeys: model.desktops.presentKeys,

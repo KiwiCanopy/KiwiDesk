@@ -154,7 +154,7 @@ struct LineupsCardTests {
             LineupsCard.groupNote(9, in: model.lineupPlaces) == notConnected
         )
         #expect(LineupsCard.groupNote(1, in: model.lineupPlaces) == nil)
-        model.profileSummaries = [
+        model.profiles.summaries = [
             summary("Desk", [1, 2]), summary("Two", [2]),
         ]
         model.activeProfile = "Desk"

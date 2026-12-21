@@ -54,7 +54,7 @@ enum DesktopBindingFixture {
                 settings: TilingSettings()
             )
         )
-        model.profileSummaries.append(summary)
+        model.profiles.summaries.append(summary)
     }
 
     /// A card over a model with the fixture's profiles, one live
