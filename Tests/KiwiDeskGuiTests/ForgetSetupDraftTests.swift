@@ -239,7 +239,7 @@ struct ForgetSetupDraftTests {
         let root = SourceScan.repoRoot(from: #filePath)
         let app = try SourceScan.strippedSource(
             at: root.appendingPathComponent(
-                "Sources/KiwiDesk/AppDelegate.swift"
+                "Sources/KiwiDesk/AppDelegate+DashboardAdopters.swift"
             )
         )
         // The whole closure body, so a guard beside the call reds.

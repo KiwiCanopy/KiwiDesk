@@ -317,7 +317,9 @@ struct JumpReleasePanelTests {
     func wiring() throws {
         let app = try SourceScan.strippedSource(
             at: SourceScan.repoRoot(from: #filePath)
-                .appendingPathComponent("Sources/KiwiDesk/AppDelegate.swift")
+                .appendingPathComponent(
+                    "Sources/KiwiDesk/AppDelegate+KiwiHub.swift"
+                )
         ).split(whereSeparator: \.isWhitespace).joined()
         #expect(
             app.contains(
