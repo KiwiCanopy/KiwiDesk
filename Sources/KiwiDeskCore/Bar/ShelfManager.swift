@@ -185,31 +185,13 @@ final class ShelfManager {
         guard !holdsRelayout, let shelf = last[key] else { return }
         let sections = [shelf.space?.section, shelf.app?.section]
             .compactMap { $0 }
-        let overlay = overlays[key] ?? ShelfOverlay()
-        overlays[key] = overlay
+        let overlay = overlays[key] ?? makeOverlay(key)
         #if DEBUG
             overlay.ordersPanel = ordersPanels
         #endif
-        overlay.onLeft = { [weak self] in self?.retire(key) }
         overlay.slides = shelf.slides
         overlay.setRevealOrigin(mark: shelf.mark, strip: shelf.strip)
-        overlay.onPress = { [weak self, weak overlay] in
-            // A right-click opens the shelf's menu on its panel.
-            if $1 == .rightMouseDown {
-                self?.peek.noteMenuAnchor(overlay?.panel)
-            }
-            self?.peek.pressed(on: $0, type: $1)
-        }
-        overlay.pocket.onPress = { [weak self] in
-            self?.peek.pressed(on: $0, type: $1)
-        }
         overlay.contextMenus = contextMenus
-        overlay.handle.onMinimum = { [weak self] percent, committed in
-            self?.onMinimum(percent, committed)
-        }
-        overlay.handle.onReset = { [weak self] in
-            self?.onMinimum(KiwiShelf.resetMinimum, true)
-        }
         overlay.show(
             strip: shelf.strip,
             edge: shelf.edge,
@@ -236,6 +218,31 @@ final class ShelfManager {
     /// spares the same way (#3517).
     var leavingPlacements: Set<PlacementID> {
         Set(overlays.filter { $0.value.isLeaving }.map(\.key.placement))
+    }
+
+    /// A new overlay for `key`, filed and wired to this manager
+    /// once (#4018).
+    private func makeOverlay(_ key: Key) -> ShelfOverlay {
+        let overlay = ShelfOverlay()
+        overlays[key] = overlay
+        overlay.onLeft = { [weak self] in self?.retire(key) }
+        overlay.onPress = { [weak self, weak overlay] in
+            // A right-click opens the shelf's menu on its panel.
+            if $1 == .rightMouseDown {
+                self?.peek.noteMenuAnchor(overlay?.panel)
+            }
+            self?.peek.pressed(on: $0, type: $1)
+        }
+        overlay.pocket.onPress = { [weak self] in
+            self?.peek.pressed(on: $0, type: $1)
+        }
+        overlay.handle.onMinimum = { [weak self] percent, committed in
+            self?.onMinimum(percent, committed)
+        }
+        overlay.handle.onReset = { [weak self] in
+            self?.onMinimum(KiwiShelf.resetMinimum, true)
+        }
+        return overlay
     }
 
     /// Drops a shelf that has left the screen, unless a plan wants

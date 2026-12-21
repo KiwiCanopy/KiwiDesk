@@ -203,13 +203,8 @@ struct BarPeekSeamTests {
         )
         #expect(made.contains("ShelfPanel("))
         #expect(made.contains("panel.onPress = {"))
-        let relayout = try #require(
-            SourceScan.declarationBody(
-                after: "func relayout(",
-                in: try Self.source("ShelfManager.swift")
-            )
-        )
-        #expect(relayout.contains("peek.pressed(on:"))
+        // The manager's wiring of each press site to the peek:
+        // `BarPeekPressSiteTests`.
         let pressed = try #require(
             SourceScan.declarationBody(
                 after: "func pressed(on",
