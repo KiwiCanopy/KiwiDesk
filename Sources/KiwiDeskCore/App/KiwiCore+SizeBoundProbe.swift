@@ -61,15 +61,53 @@ extension KiwiCore {
     /// showing compliance — so the overwhelmingly common settle
     /// (a complying window whose echo landed) schedules
     /// nothing.
+    /// Single-flight per window (#4139): every call, a declined
+    /// one included, supersedes a pending read, since each read
+    /// answers the newest ask — two reads of one stale frame
+    /// would count as two observations.
     func scheduleSizeBoundProbe(_ id: WindowID) {
+        let generation = sizeBoundProbes.supersede(id)
         guard
             let current = state.windows[id]?.frame.size,
             tiler.wantsAnswerProbe(id, currentSize: current)
         else { return }
-        DispatchQueue.main.asyncAfter(
-            deadline: .now() + Self.sizeBoundProbeGraceSeconds
-        ) { [weak self] in
-            self?.runSizeBoundProbe(id)
+        sizeBoundProbes.schedule(Self.sizeBoundProbeGraceSeconds) {
+            [weak self] in
+            self?.fireSizeBoundProbe(id, generation, rearms: 0)
+        }
+    }
+
+    /// How often a probe re-arms behind unsettled writes before it
+    /// gives up, each re-arm at most one grace (#4139).
+    static let sizeBoundProbeMaxRearms = 50
+
+    /// Re-arms a probe whose read would overtake our own writes
+    /// (#4139): it reads only once every frame block for the window
+    /// has returned and the grace has passed since the last one.
+    private func fireSizeBoundProbe(
+        _ id: WindowID,
+        _ generation: UInt64,
+        rearms: Int
+    ) {
+        guard sizeBoundProbes.isCurrent(id, generation) else { return }
+        let grace = Self.sizeBoundProbeGraceSeconds
+        let busy = tiler.framesInFlight(id)
+        let age = tiler.secondsSinceSet(id) ?? grace
+        if !busy, age >= grace {
+            runSizeBoundProbe(id)
+            return
+        }
+        guard rearms < Self.sizeBoundProbeMaxRearms else {
+            // A hung app teaches nothing: no bound is assumed.
+            onLog(
+                "size bound probe for window \(id.raw) gave up: "
+                    + "its writes never settled for the grace"
+            )
+            return
+        }
+        sizeBoundProbes.schedule(busy ? grace : grace - age) {
+            [weak self] in
+            self?.fireSizeBoundProbe(id, generation, rearms: rearms + 1)
         }
     }
 

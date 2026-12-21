@@ -223,11 +223,16 @@ extension FrameApplier {
         let recent = recentStamp
         let move = ownWindowMove
         let now = heldNow
+        let inFlight = inFlight
+        // The write stays held across the hop to main, so its count
+        // does too, until the next landing has begun its own (#4139).
         let reschedule: @Sendable (DispatchTime) -> Void = {
             [weak self] later in
+            inFlight.begin(id)
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     self?.releaseHeld(id, at: later)
+                    inFlight.end(id)
                 }
             }
         }
@@ -238,7 +243,9 @@ extension FrameApplier {
         let atRest = own ? false : enhancedUIAtRest(pid)
         let generation = holds.generation(pid)
         let delay = Self.seconds(from: heldNow(), to: deadline)
+        inFlight.begin(id)
         scheduleHeldLanding(queue(for: pid), delay) {
+            defer { inFlight.end(id) }
             switch held.release(id, now: now()) {
             case .write(let entry):
                 if own {

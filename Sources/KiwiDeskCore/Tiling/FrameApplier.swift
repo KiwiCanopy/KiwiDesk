@@ -22,6 +22,8 @@ final class FrameApplier {
     /// (#3266) and a hold-glide's (#3997).
     let latestInstants = PendingFrames()
     let recent = RecentApplies()
+    /// Every frame-queue dispatch joins it (#4139).
+    let inFlight = FramesInFlight()
     let instantTargets = InstantTargets()
     let enhancedUI = EnhancedUIHolds()
     /// Writes the plate slide holds until it lands (#1956).
@@ -224,7 +226,10 @@ final class FrameApplier {
         let clock = clock
         let writer = writer
         let waited = meter.queued()
+        let inFlight = inFlight
+        inFlight.begin(id)
         queue(for: pid).async {
+            defer { inFlight.end(id) }
             waited()
             guard let entry = store.take(id) else { return }
             if let lead = entry.lead {

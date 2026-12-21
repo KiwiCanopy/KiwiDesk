@@ -82,7 +82,10 @@ extension FrameApplier {
             atRest: enhancedUIAtRest(pid),
             instant: true
         )
+        let inFlight = inFlight
+        inFlight.begin(id)
         queue(for: pid).async {
+            defer { inFlight.end(id) }
             waited()
             holds.beginInstant(pid, writer)
             if let entry = latestWins ? store.take(id) : only {
