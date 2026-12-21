@@ -11,6 +11,8 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+StickyMarks.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+OverflowMarks.swift"
   - "Sources/KiwiDeskCore/Layouts/OverflowMark.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+SizeLimitPill*.swift"
 ---
 
 # Borders: the sticky and overflow marks and the refusal pill
