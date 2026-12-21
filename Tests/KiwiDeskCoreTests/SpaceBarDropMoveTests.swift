@@ -80,10 +80,11 @@ struct SpaceBarDropMoveTests {
         #expect(core.spaceBarDrop.draggingWindow == nil)
     }
 
-    @Test("A dragged window is exempt from retile frame apply")
+    @Test(
+        "A dragged window is exempt from retile frame apply",
+        .enabled(if: NSScreen.main != nil)
+    )
     func dragExemptWindowNotReframed() {
-        // Slot geometry needs a real screen (headless CI skips).
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         addWindow(core, 1)
         addWindow(core, 2)

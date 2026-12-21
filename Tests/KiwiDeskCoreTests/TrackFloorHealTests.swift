@@ -178,9 +178,11 @@ struct TrackFloorHealTests {
         return (core, space)
     }
 
-    @Test("A retile plates a learned floor, re-sharing no track")
+    @Test(
+        "A retile plates a learned floor, re-sharing no track",
+        .enabled(if: NSScreen.main != nil)
+    )
     func retilePlatesTheLearnedFloor() throws {
-        guard NSScreen.main != nil else { return }
         let (core, space) = makeCore()
         let w1 = WindowID(1)
         // Teach a corroborated 700 pt floor on w1: two distinct

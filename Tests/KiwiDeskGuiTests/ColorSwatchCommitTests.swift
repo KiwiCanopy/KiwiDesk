@@ -59,7 +59,7 @@ struct ColorSwatchCommitTests {
         let url = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/Common/"
-                    + "ColorField.swift"
+                    + "ColorSwatch.swift"
             )
         let source = try SourceScan.strippedSource(at: url)
             .filter { !$0.isWhitespace }

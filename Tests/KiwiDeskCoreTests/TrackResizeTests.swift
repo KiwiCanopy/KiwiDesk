@@ -203,9 +203,11 @@ struct TrackResizeTests {
         #expect(window0Size >= minSize - 0.0001)
     }
 
-    @Test("Mouse drag across tracks updates track weight")
+    @Test(
+        "Mouse drag across tracks updates track weight",
+        .enabled(if: NSScreen.main != nil)
+    )
     func mouseDragAcross() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         let space = makeTrackSpace(
             core,
@@ -225,9 +227,11 @@ struct TrackResizeTests {
         #expect((weights[WindowID(1)] ?? 1) > 1)
     }
 
-    @Test("Mouse drag along track updates in-track share")
+    @Test(
+        "Mouse drag along track updates in-track share",
+        .enabled(if: NSScreen.main != nil)
+    )
     func mouseDragAlong() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         let space = makeTrackSpace(
             core,

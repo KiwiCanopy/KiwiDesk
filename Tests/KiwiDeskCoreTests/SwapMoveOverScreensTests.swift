@@ -99,8 +99,8 @@ struct SwapMoveOverScreensTests {
     }
 
     @Test("a Scrolling row's window enters the next row at its front")
-    func scrollingMovesOver() {
-        guard let (core, _) = twoScreens("scrolling") else { return }
+    func scrollingMovesOver() throws {
+        let (core, _) = try #require(twoScreens("scrolling"))
         core.execute("set_mode", args: [.string("2"), .string("scrolling")])
         #expect(swap(core, "right").isSuccess)
         #expect(members(core, "1") == ids([11]))
@@ -112,8 +112,8 @@ struct SwapMoveOverScreensTests {
     /// The back is also where any move appends; the front case
     /// above is the one that tells the placement apart.
     @Test("a press toward the start enters at the back")
-    func leftEntersAtTheBack() {
-        guard let (core, _) = twoScreens("scrolling") else { return }
+    func leftEntersAtTheBack() throws {
+        let (core, _) = try #require(twoScreens("scrolling"))
         core.execute("set_mode", args: [.string("2"), .string("scrolling")])
         core.state.workspaces.activate(SpaceID("2"))
         core.state.apply(.windowFocused(WindowID(21)))
@@ -123,8 +123,8 @@ struct SwapMoveOverScreensTests {
     }
 
     @Test("a Monocle row moves over; BSP takes its own spot")
-    func monocleMovesOver() {
-        guard let (core, _) = twoScreens("monocle") else { return }
+    func monocleMovesOver() throws {
+        let (core, _) = try #require(twoScreens("monocle"))
         #expect(swap(core, "right").isSuccess)
         #expect(members(core, "1") == ids([11]))
         #expect(members(core, "2") == ids([21, 22, 12]))
@@ -134,7 +134,7 @@ struct SwapMoveOverScreensTests {
     /// so the press starts from the order's last window.
     @Test("Track along its own track moves over")
     func trackAlongMovesOver() throws {
-        guard let (core, _) = twoScreens("track") else { return }
+        let (core, _) = try #require(twoScreens("track"))
         core.execute("track.set_axis", args: [.string("horizontal")])
         let last = try #require(members(core, "1")?.last)
         core.state.apply(.windowFocused(last))
@@ -146,7 +146,7 @@ struct SwapMoveOverScreensTests {
 
     @Test("Track across tracks keeps the trade")
     func trackAcrossTrades() throws {
-        guard let (core, _) = twoScreens("track") else { return }
+        let (core, _) = try #require(twoScreens("track"))
         core.execute("track.set_axis", args: [.string("vertical")])
         let last = try #require(members(core, "1")?.last)
         core.state.apply(.windowFocused(last))
@@ -157,8 +157,8 @@ struct SwapMoveOverScreensTests {
     }
 
     @Test("a press across a Scrolling row keeps the trade")
-    func crossAxisTrades() {
-        guard let (core, _) = twoScreens("scrolling") else { return }
+    func crossAxisTrades() throws {
+        let (core, _) = try #require(twoScreens("scrolling"))
         core.execute(
             "scroll.set_orientation_override",
             args: [.string("1"), .string("vertical")]
@@ -169,9 +169,8 @@ struct SwapMoveOverScreensTests {
     }
 
     @Test("an empty Space on the next screen takes the window")
-    func emptyTargetTakesIt() {
-        guard let (core, _) = twoScreens("scrolling", emptyMain: true)
-        else { return }
+    func emptyTargetTakesIt() throws {
+        let (core, _) = try #require(twoScreens("scrolling", emptyMain: true))
         #expect(swap(core, "right").isSuccess)
         #expect(members(core, "1") == ids([11]))
         #expect(members(core, "3") == ids([12]))
@@ -180,8 +179,8 @@ struct SwapMoveOverScreensTests {
     }
 
     @Test("a swap naming its window moves no focus")
-    func namedSwapStays() {
-        guard let (core, _) = twoScreens("scrolling") else { return }
+    func namedSwapStays() throws {
+        let (core, _) = try #require(twoScreens("scrolling"))
         core.execute("set_mode", args: [.string("2"), .string("scrolling")])
         #expect(swap(core, "right", origin: WindowID(12)).isSuccess)
         #expect(members(core, "2") == ids([12, 21, 22]))
@@ -193,7 +192,7 @@ struct SwapMoveOverScreensTests {
     /// move-over would send it alone.
     @Test("a sticky window falls back to the trade")
     func stickyTrades() throws {
-        guard let (core, _) = twoScreens("scrolling") else { return }
+        let (core, _) = try #require(twoScreens("scrolling"))
         var sticky = try #require(core.state.windows[WindowID(12)])
         sticky.stickyScope = .display
         core.state.windows.upsert(sticky)
@@ -206,7 +205,7 @@ struct SwapMoveOverScreensTests {
     /// which refuses; nothing moves.
     @Test("a global sticky window is refused by the trade")
     func globalStickyRefused() throws {
-        guard let (core, _) = twoScreens("scrolling") else { return }
+        let (core, _) = try #require(twoScreens("scrolling"))
         var sticky = try #require(core.state.windows[WindowID(12)])
         sticky.stickyScope = .global
         core.state.windows.upsert(sticky)
@@ -218,8 +217,8 @@ struct SwapMoveOverScreensTests {
     /// Pinned on the instance's seams, never the process-global
     /// override `FullscreenStandDownTests` holds.
     @Test("a screen on a full-screen Space refuses the move")
-    func fullScreenRefuses() {
-        guard let (core, main) = twoScreens("scrolling") else { return }
+    func fullScreenRefuses() throws {
+        let (core, main) = try #require(twoScreens("scrolling"))
         core.desktopMemory.readDisplayUUID = { $0 == main ? "FS" : "U" }
         core.desktopMemory.shownUserSpaces = ["FS": false, "U": true]
         let refused = swap(core, "right")

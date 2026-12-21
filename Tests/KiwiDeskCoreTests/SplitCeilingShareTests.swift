@@ -50,9 +50,11 @@ struct SplitCeilingShareTests {
         #expect(spans.reduce(0, +) == 800)
     }
 
-    @Test("The issued frames carry the slack; the slots do not")
+    @Test(
+        "The issued frames carry the slack; the slots do not",
+        .enabled(if: NSScreen.main != nil)
+    )
     func wiredIntoIssuedFrames() throws {
-        guard NSScreen.main != nil else { return }
         let directory =
             testTemporaryDirectory
             .appendingPathComponent(

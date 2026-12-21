@@ -1,7 +1,7 @@
 import CoreGraphics
 
 /// A system-wide reader of key events joining the one keyboard tap
-/// (input-and-animation.md), each with its own mask. Declared in
+/// (input-and-animation-keyboard.md), each with its own mask. Declared in
 /// precedence order: the tap asks each live consumer in turn, a
 /// swallowing one first, and a listen-only one hears every event
 /// in its mask, swallowed or not.

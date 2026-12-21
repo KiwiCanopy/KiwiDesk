@@ -95,9 +95,8 @@ struct BspPlateFitEventTests {
         return core
     }
 
-    @Test("a new window's arrival fits")
+    @Test("a new window's arrival fits", .enabled(if: NSScreen.main != nil))
     func createdArrivalFits() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore([1])
         core.windowCreates.isLive = true
         core.windowCreates.noteCreated(w2, at: core.wallClock())
@@ -105,9 +104,8 @@ struct BspPlateFitEventTests {
         #expect(plated(core).isEmpty)
     }
 
-    @Test("a Desktop reveal fits nothing")
+    @Test("a Desktop reveal fits nothing", .enabled(if: NSScreen.main != nil))
     func revealDoesNotFit() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore([1, 2])
         // Window 2 left with its Desktop: departed, no mark.
         core.state.apply(.windowDestroyed(w2, wasMinimized: false))
@@ -116,9 +114,11 @@ struct BspPlateFitEventTests {
         #expect(plated(core) == [w2])
     }
 
-    @Test("a window shown again after a close fits as an open")
+    @Test(
+        "a window shown again after a close fits as an open",
+        .enabled(if: NSScreen.main != nil)
+    )
     func closeReturnFits() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore([1, 2])
         // Window 2 closed: the gone handler's mark, then its return.
         core.state.apply(.windowDestroyed(w2, wasMinimized: false))
@@ -128,42 +128,40 @@ struct BspPlateFitEventTests {
         #expect(plated(core).isEmpty)
     }
 
-    @Test("a re-track with no create route fits nothing")
+    @Test(
+        "a re-track with no create route fits nothing",
+        .enabled(if: NSScreen.main != nil)
+    )
     func unreportedDoesNotFit() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore([1])
         core.windowCreates.isLive = false
         core.handle(.windowCreated(window(2)))
         #expect(plated(core) == [w2])
     }
 
-    @Test("a close fits")
+    @Test("a close fits", .enabled(if: NSScreen.main != nil))
     func closeFits() {
-        guard NSScreen.main != nil else { return }
         let core = trio()
         core.handle(.windowDestroyed(w3, wasMinimized: false))
         #expect(plated(core).isEmpty)
     }
 
-    @Test("a minimize fits")
+    @Test("a minimize fits", .enabled(if: NSScreen.main != nil))
     func minimizeFits() {
-        guard NSScreen.main != nil else { return }
         let core = trio()
         core.handle(.windowDestroyed(w3, wasMinimized: true))
         #expect(plated(core).isEmpty)
     }
 
-    @Test("a hide fits")
+    @Test("a hide fits", .enabled(if: NSScreen.main != nil))
     func hideFits() {
-        guard NSScreen.main != nil else { return }
         let core = trio()
         core.handle(.windowHidden(w3))
         #expect(plated(core).isEmpty)
     }
 
-    @Test("a return from a minimize fits")
+    @Test("a return from a minimize fits", .enabled(if: NSScreen.main != nil))
     func unminimizeFits() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore([1, 2])
         core.state.apply(.windowDestroyed(w2, wasMinimized: true))
         core.windowCreates.isLive = true
@@ -171,9 +169,11 @@ struct BspPlateFitEventTests {
         #expect(plated(core).isEmpty)
     }
 
-    @Test("a return from a hide fits, and spends its mark")
+    @Test(
+        "a return from a hide fits, and spends its mark",
+        .enabled(if: NSScreen.main != nil)
+    )
     func unhideFits() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore([1, 2])
         core.state.apply(.windowHidden(w2))
         #expect(core.state.departedOwners[w2] != nil)
@@ -183,9 +183,8 @@ struct BspPlateFitEventTests {
         #expect(core.state.departedOwners[w2] == nil)
     }
 
-    @Test("a float's close fits nothing")
+    @Test("a float's close fits nothing", .enabled(if: NSScreen.main != nil))
     func floatCloseDoesNotFit() {
-        guard NSScreen.main != nil else { return }
         let core = trio()
         core.state.setFloating(w3, true)
         // Unfitted: window 1 beside 2 alone, still plated.
@@ -212,9 +211,8 @@ struct BspPlateFitEventTests {
         #expect(core.state.departedOwners.isEmpty)
     }
 
-    @Test("leaving full screen fits")
+    @Test("leaving full screen fits", .enabled(if: NSScreen.main != nil))
     func fullscreenExitFits() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore([1, 2])
         #expect(plated(core) == [w2])
         core.state.apply(.windowFullscreenChanged(w2, isFullscreen: true))
@@ -222,9 +220,11 @@ struct BspPlateFitEventTests {
         #expect(plated(core).isEmpty)
     }
 
-    @Test("a reconcile's float flip fits, either way")
+    @Test(
+        "a reconcile's float flip fits, either way",
+        .enabled(if: NSScreen.main != nil)
+    )
     func floatFlipFits() {
-        guard NSScreen.main != nil else { return }
         let core = trio()
         core.handle(.windowFloatChanged(w3, isFloating: true))
         #expect(plated(core).isEmpty)
@@ -234,9 +234,8 @@ struct BspPlateFitEventTests {
         #expect(plated(back).isEmpty)
     }
 
-    @Test("an app's exit fits")
+    @Test("an app's exit fits", .enabled(if: NSScreen.main != nil))
     func appExitFits() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore([1, 2])
         let other = ManagedWindow(id: w3, pid: 2, appName: "B")
         core.state.apply(.windowCreated(other))
@@ -245,9 +244,11 @@ struct BspPlateFitEventTests {
         #expect(plated(core).isEmpty)
     }
 
-    @Test("a Space not placed as BSP fits nothing")
+    @Test(
+        "a Space not placed as BSP fits nothing",
+        .enabled(if: NSScreen.main != nil)
+    )
     func otherLayoutFitsNothing() {
-        guard NSScreen.main != nil else { return }
         let core = trio()
         core.state.workspaces.withSpace(one) { $0.mode = .stack }
         core.handle(.windowDestroyed(w3, wasMinimized: false))

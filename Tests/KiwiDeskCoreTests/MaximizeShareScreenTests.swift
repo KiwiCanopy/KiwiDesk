@@ -92,14 +92,14 @@ struct MaximizeShareScreenTests {
         #expect(shape(wide)?.anchor == .inPlace)
     }
 
-    /// A host with no screen has no main screen to read; it passes
-    /// vacuously there, as headless CI never is.
-    @Test("A Space no screen holds reads the main screen's shape")
-    func unplacedReadsTheMainScreen() {
+    /// Skipped without a screen: there is no main screen to read.
+    @Test(
+        "A Space no screen holds reads the main screen's shape",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func unplacedReadsTheMainScreen() throws {
         let core = makeTestCore()
-        guard let main = ScreenList.mainOrFirst?.kiwiDisplayID else {
-            return
-        }
+        let main = try #require(ScreenList.mainOrFirst?.kiwiDisplayID)
         core.state.workspaces.upsertDisplay(
             Display(
                 id: main,

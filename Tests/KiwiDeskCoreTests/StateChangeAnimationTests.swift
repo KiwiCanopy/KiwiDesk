@@ -110,9 +110,11 @@ struct StateChangeAnimationTests {
         )
     }
 
-    @Test("floating follows on_state_change, not on_relayout")
+    @Test(
+        "floating follows on_state_change, not on_relayout",
+        .enabled(if: NSScreen.main != nil)
+    )
     func floatOnFollowsItsToggle() {
-        guard NSScreen.main != nil else { return }
         for on in [true, false] {
             let core = makeCore()
             addWindow(core, 1)
@@ -127,9 +129,11 @@ struct StateChangeAnimationTests {
         }
     }
 
-    @Test("tiling back animates the window, not its neighbour")
+    @Test(
+        "tiling back animates the window, not its neighbour",
+        .enabled(if: NSScreen.main != nil)
+    )
     func floatOffSplitsTheToggles() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.execute("set_mode", args: [.string("1"), .string("bsp")])
         addWindow(core, 1)
@@ -144,9 +148,11 @@ struct StateChangeAnimationTests {
         #expect((applies()[WindowID(2)] ?? 0) == 0)
     }
 
-    @Test("maximizing follows on_state_change")
+    @Test(
+        "maximizing follows on_state_change",
+        .enabled(if: NSScreen.main != nil)
+    )
     func maximizeFollowsItsToggle() {
-        guard NSScreen.main != nil else { return }
         for on in [true, false] {
             let core = makeCore()
             core.execute(
@@ -165,9 +171,11 @@ struct StateChangeAnimationTests {
         }
     }
 
-    @Test("a detected float keeps on_relayout")
+    @Test(
+        "a detected float keeps on_relayout",
+        .enabled(if: NSScreen.main != nil)
+    )
     func detectedFloatKeepsRelayout() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         addWindow(core, 1)
         addWindow(core, 2)
@@ -181,9 +189,11 @@ struct StateChangeAnimationTests {
         #expect((applies()[WindowID(1)] ?? 0) >= 1)
     }
 
-    @Test("a focus that ends a maximize follows on_state_change")
+    @Test(
+        "a focus that ends a maximize follows on_state_change",
+        .enabled(if: NSScreen.main != nil)
+    )
     func focusEndedMaximizeFollowsItsToggle() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.execute("set_mode", args: [.string("1"), .string("bsp")])
         addWindow(core, 1)
@@ -222,9 +232,11 @@ struct StateChangeAnimationTests {
 
     /// A follow's re-point names two windows (#3063): each follows
     /// `on_state_change`, an unnamed one the pass's toggle.
-    @Test("every window a pass names follows on_state_change")
+    @Test(
+        "every window a pass names follows on_state_change",
+        .enabled(if: NSScreen.main != nil)
+    )
     func everyNamedWindowFollows() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         for raw: UInt32 in 1...3 { addWindow(core, raw) }
         core.tiler.settings.animations.onStateChange = true
@@ -241,9 +253,11 @@ struct StateChangeAnimationTests {
 
     /// The newcomer is never the state change: it follows the
     /// pass's toggle, never `on_state_change`.
-    @Test("a newcomer named as the state change follows the pass")
+    @Test(
+        "a newcomer named as the state change follows the pass",
+        .enabled(if: NSScreen.main != nil)
+    )
     func newcomerIsNoStateChange() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         addWindow(core, 1)
         core.tiler.settings.animations.onStateChange = false
@@ -257,9 +271,11 @@ struct StateChangeAnimationTests {
         #expect((applies()[WindowID(1)] ?? 0) >= 1)
     }
 
-    @Test("a held pass replays its state change")
+    @Test(
+        "a held pass replays its state change",
+        .enabled(if: NSScreen.main != nil)
+    )
     func heldPassKeepsTheWindow() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.execute("set_mode", args: [.string("1"), .string("bsp")])
         addWindow(core, 1)
@@ -282,9 +298,11 @@ struct StateChangeAnimationTests {
         #expect((applies()[WindowID(2)] ?? 0) == 0)
     }
 
-    @Test("a newcomer's spring promises nothing for the state change")
+    @Test(
+        "a newcomer's spring promises nothing for the state change",
+        .enabled(if: NSScreen.main != nil)
+    )
     func newcomerSpringIsInstantSized() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.execute("set_mode", args: [.string("1"), .string("bsp")])
         addWindow(core, 1)
@@ -305,9 +323,11 @@ struct StateChangeAnimationTests {
 
     /// The OS focus report path (a click, ⌘-Tab), beside the
     /// commanded focus `focusEndedMaximizeFollowsItsToggle` drives.
-    @Test("a focus report that ends a maximize follows its toggle")
+    @Test(
+        "a focus report that ends a maximize follows its toggle",
+        .enabled(if: NSScreen.main != nil)
+    )
     func reportEndedMaximizeFollowsItsToggle() {
-        guard NSScreen.main != nil else { return }
         for on in [true, false] {
             let core = makeCore()
             core.execute(

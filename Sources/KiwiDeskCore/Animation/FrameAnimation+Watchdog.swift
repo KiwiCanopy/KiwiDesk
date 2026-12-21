@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 
 /// Settle watchdog policy and non-finite rescue for `FrameAnimation`
-/// (#611, #599, `.claude/rules/input-and-animation.md`).
+/// (#611, #599, `.claude/rules/input-and-animation-animation.md`).
 extension FrameAnimation {
     /// Settle watchdog bounds (`slowestHealthySettleIsPinned`,
     /// #611, #511). Bound formula:

@@ -80,7 +80,7 @@ extension AppDelegate {
         alert.alertStyle = .warning
         alert.messageText = L(
             "looks.link_failed",
-            "Couldn't add this look"
+            "Couldn't Add This Look"
         )
         alert.informativeText = reason
         NSApp.activate()

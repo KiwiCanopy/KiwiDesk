@@ -12,6 +12,8 @@ public struct LineupHistory: Sendable, Equatable {
 
     /// The current lineup's name, nil where none is fully shown.
     public private(set) var current: String?
+    /// The current lineup's cells, slot to Space, as last settled.
+    public private(set) var currentCells: [String: String] = [:]
     /// The lineups left, newest first, never `current`.
     public private(set) var left: [String] = []
     /// The lineup a lineup verb showed last: among several fully
@@ -25,11 +27,19 @@ public struct LineupHistory: Sendable, Equatable {
         lastShown = name
     }
 
-    /// `name` is the current lineup now; true where that changed.
-    /// The one it replaces, if any, becomes the newest left.
+    /// `name` is the current lineup now, with `cells`; true where
+    /// either changed (#4117). Only a new name moves the trail: the
+    /// one it replaces, if any, becomes the newest left.
     @discardableResult
-    public mutating func settle(current name: String?) -> Bool {
-        guard name != current else { return false }
+    public mutating func settle(
+        current name: String?,
+        cells: [String: String]
+    ) -> Bool {
+        guard name != current else {
+            guard cells != currentCells else { return false }
+            currentCells = cells
+            return true
+        }
         if let name { left.removeAll { $0 == name } }
         if let previous = current {
             left.removeAll { $0 == previous }
@@ -39,6 +49,7 @@ public struct LineupHistory: Sendable, Equatable {
             }
         }
         current = name
+        currentCells = cells
         return true
     }
 

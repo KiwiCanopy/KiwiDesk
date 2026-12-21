@@ -62,9 +62,11 @@ struct SettleWorkShareTests {
     /// second, and the settle's re-issuing pass sends both again —
     /// the duplicate #1964 measures. The `> 0` clauses pin today's
     /// re-send, not a requirement: #1964's fix moves them.
-    @Test("the settle's own pass fills the share")
+    @Test(
+        "the settle's own pass fills the share",
+        .enabled(if: NSScreen.main != nil)
+    )
     func settleFillsTheShare() async throws {
-        guard NSScreen.main != nil else { return }
         let (core, meter) = makeCore()
         core.execute("focus_space", args: [.string("2")])
         let switched = meter.snapshot(reset: false).counts
@@ -115,9 +117,11 @@ struct SettleWorkShareTests {
     /// A settle the motion gate holds issues nothing inside its
     /// scope; it is counted as held so the run can tell a skewed
     /// share from a settle that sent nothing.
-    @Test("a held settle is counted as held, its work as nobody's")
+    @Test(
+        "a held settle is counted as held, its work as nobody's",
+        .enabled(if: NSScreen.main != nil)
+    )
     func heldSettleIsCounted() async throws {
-        guard NSScreen.main != nil else { return }
         let (core, meter) = makeCore()
         core.tiler.motionGate.schedule = { _, _ in }
         core.execute("focus_space", args: [.string("2")])
@@ -134,9 +138,11 @@ struct SettleWorkShareTests {
 
     /// A settle that pays a held debt runs that debt's work too, so
     /// it is counted as merged.
-    @Test("a settle that pays a held debt is counted as merged")
+    @Test(
+        "a settle that pays a held debt is counted as merged",
+        .enabled(if: NSScreen.main != nil)
+    )
     func mergedSettleIsCounted() async throws {
-        guard NSScreen.main != nil else { return }
         let (core, meter) = makeCore()
         let quiet = core.tiler.motionGate.quiescence
         core.tiler.motionGate.schedule = { _, _ in }

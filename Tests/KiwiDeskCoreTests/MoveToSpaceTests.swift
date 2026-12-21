@@ -107,10 +107,11 @@ struct MoveToSpaceTests {
         )
     }
 
-    @Test("A space switch re-asserts the layout after settling")
+    @Test(
+        "A space switch re-asserts the layout after settling",
+        .enabled(if: NSScreen.main != nil)
+    )
     func spaceSwitchReassertsLayout() async throws {
-        // Slot geometry needs a real screen (headless CI skips).
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         // Every frame either pass issues, instant or animated,
         // reaches the applier's sink (#930).
