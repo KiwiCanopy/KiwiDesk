@@ -31,7 +31,10 @@ extension FrameApplier {
             atRest: enhancedUIAtRest(pid),
             instant: true
         )
+        let inFlight = inFlight
+        inFlight.begin(id)
         queue(for: pid).async {
+            defer { inFlight.end(id) }
             holds.beginInstant(pid, writer)
             let same = writer.windowID(target) == id
             if same {
