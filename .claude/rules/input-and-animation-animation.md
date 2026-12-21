@@ -2,6 +2,9 @@
 paths:
   - "Sources/KiwiDeskCore/Animation/**"
   - "Sources/KiwiDeskCore/Tiling/FrameApplier*.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+AnimationPace*.swift"
+  - "Sources/KiwiDeskCore/OS/DisplayLink*.swift"
 ---
 
 # Animation: the engine, springs and settling

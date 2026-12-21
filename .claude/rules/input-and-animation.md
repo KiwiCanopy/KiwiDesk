@@ -21,6 +21,8 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/DragCrossingCoordinator*.swift"
   - "Sources/KiwiDeskCore/Tiling/MouseResize*.swift"
   - "Sources/KiwiDeskCore/Tiling/ModifierGrabGeometry*.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/OS/DisplayLink*.swift"
 ---
 
 # Input & animation

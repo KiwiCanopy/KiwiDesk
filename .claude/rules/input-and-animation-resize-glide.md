@@ -6,6 +6,11 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+FloatMove*.swift"
   - "Sources/KiwiDeskCore/Animation/GlideCommandedBase*.swift"
   - "Sources/KiwiDeskCore/Animation/AnimationEngine+CommandedBase*.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+HoldGlide*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+SizeLimitPill*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ResizeRefusals*.swift"
+  - "Sources/KiwiDeskCore/Commands/ResizeRefusal.swift"
 ---
 
 # Input: the held resize glide

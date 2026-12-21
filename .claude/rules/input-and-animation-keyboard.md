@@ -2,6 +2,9 @@
 paths:
   - "Sources/KiwiDeskCore/Keys/**"
   - "Sources/KiwiDeskCore/OS/HyperKeyRemap*.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+HyperKey*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+HyperTakeOver*.swift"
 ---
 
 # Input: the keyboard, hotkeys and Hyper

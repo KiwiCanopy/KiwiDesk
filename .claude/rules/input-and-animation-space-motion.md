@@ -5,6 +5,10 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/FrameApplier*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSlide*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceTransition*.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+BriefPocket*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSwitch.swift"
+  - "Sources/KiwiDeskCore/Commands/SpaceSwitchCue*.swift"
 ---
 
 # Animation: drawn Space and pocket motion

@@ -7,6 +7,12 @@ paths:
   - "Sources/KiwiDeskCore/Events/HostNaturalScrolling*.swift"
   - "Sources/KiwiDeskCore/Events/MouseTracker*.swift"
   - "Sources/KiwiDeskCore/Events/PointerTap*.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+Gestures.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ScrollGestureSettings*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+GestureRunner*.swift"
+  - "Sources/KiwiDeskCore/Config/GestureInput*.swift"
+  - "Sources/KiwiDeskCore/Config/ScrollGestureConfig*.swift"
 ---
 
 # Input: scroll and trackpad gestures
