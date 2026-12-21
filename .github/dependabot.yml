@@ -67,8 +67,8 @@ updates:
 # Sparkle is the update channel itself, so a bump moves the signing
 # nest scripts/build-app.sh walks and sits under the permanent
 # `SUFeedURL`/`SUPublicEDKey` contract (#874,
-# packaging-and-release.md). That is a change to make deliberately,
-# with a device check, not one to find waiting on a Monday. A
-# second SPM dependency in `Package.swift` therefore re-opens this
-# exclusion rather than inheriting it — that argument is Sparkle's
-# alone.
+# packaging-and-release-sparkle-feed.md). That is a change to make
+# deliberately, with a device check, not one to find waiting on a
+# Monday. A second SPM dependency in `Package.swift` therefore
+# re-opens this exclusion rather than inheriting it — that argument
+# is Sparkle's alone.

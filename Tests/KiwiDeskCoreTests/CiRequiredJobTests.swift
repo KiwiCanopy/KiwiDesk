@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// `ci.yml` splits the test targets across jobs behind one required
-/// context (packaging-and-release.md ▸ CI). What stays green without
+/// context (packaging-and-release-ci.md ▸ CI). What stays green without
 /// this: a test target no job builds, a test job whose red no check
 /// reads, and a skipped job passing the check with nothing run
 /// (#1984).

@@ -1,10 +1,11 @@
 import Foundation
 
 /// One version's notes as `scripts/appcast-sync` writes them into
-/// the feed (#1542). The growth rules are packaging-and-release.md
-/// ▸ the `kiwidesk:notes` paragraph: unknown keys are ignored, an
-/// unknown section type is shown under its `title`, and an
-/// unknown format or malformed document reads as nil.
+/// the feed (#1542). The growth rules are
+/// packaging-and-release-sparkle-feed.md ▸ the `kiwidesk:notes`
+/// paragraph: unknown keys are ignored, an unknown section type
+/// is shown under its `title`, and an unknown format or malformed
+/// document reads as nil.
 struct ReleaseNotes: Decodable, Equatable {
     /// The item element's qualified name — Sparkle's key in
     /// `SUAppcastItem.propertiesDictionary`. Permanent from the

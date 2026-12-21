@@ -71,7 +71,7 @@ sites clipped alike.
   `AppFontGlyphMap.ligature(for:)`, and test a hard-coded ligature
   against that map.** The weekly re-vendor PR is cleared to land
   unlooked when every app NAME draws the glyph it drew before
-  ([packaging-and-release.md](packaging-and-release.md) ▸ CI,
+  ([packaging-and-release-workflow-prs.md](packaging-and-release-workflow-prs.md),
   `AppFontDiffScriptTests`), so a surface drawing a ligature by its
   own spelling would see a restyle land unchecked.
   `LookPlateDeskTests` holds the Settings plate's spelled glyphs to

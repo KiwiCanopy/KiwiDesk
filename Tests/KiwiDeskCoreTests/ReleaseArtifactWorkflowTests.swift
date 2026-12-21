@@ -46,7 +46,7 @@ import Testing
 /// `scripts/build-app.sh` owns the staple and the rename
 /// (`SparklePackagingTests` holds its ordering), and only a
 /// machine that downloaded the artifact can prove the rest —
-/// `.claude/rules/packaging-and-release.md` ▸ *Every
+/// `.claude/rules/packaging-and-release-notarization.md` ▸ *Every
 /// distributable artifact needs its OWN ticket*.
 @Suite("Release artifact workflow (#968)")
 struct ReleaseArtifactWorkflowTests {

@@ -25,7 +25,9 @@ paths:
 
 # Packaging, signing & release
 
-Canonical for this subsystem (AGENTS.md §5 indexes it).
+Canonical for this subsystem (AGENTS.md §5 indexes it). This
+file holds the family's shared rules and the index of its
+siblings below.
 
 ## Which file owns this door
 

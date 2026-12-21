@@ -9,7 +9,8 @@
 # every clause below; DerivedData is reported, never touched. Never
 # removes a worktree or a branch. Anything else that deletes build
 # output in a worktree calls this script; the build tools' temp-dir
-# leftovers are scripts/prune-tmpdir's (packaging-and-release.md).
+# leftovers are scripts/prune-tmpdir's
+# (packaging-and-release-local-tooling.md).
 #
 #   1. The gate is free: --apply takes gate-lock's lock with
 #      `lockf -t 0` and holds it for the whole sweep, or runs

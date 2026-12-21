@@ -196,7 +196,7 @@ them, as `scripts/docs-index` does. `DocsIndexDriftTests` ▸
 `sweepChangesNothing` proves ahead of the release, on each docs
 change, that the sweep leaves the index alone; the sync PR itself
 skips the suites and runs `Build site` (#4105;
-packaging-and-release.md ("CI") says when). The first draft spelled
+packaging-and-release-ci-filters.md says when). The first draft spelled
 the fence rule twice with different coverage, which would have
 redded the site build on a `~~~`-fenced EXAMPLE with the diagnosis
 "the plugin stopped running".
@@ -522,12 +522,13 @@ template is a suggestion that drifts on the release someone is in
 a hurry for; refusing is what keeps the shape identical across
 releases, and it fails the workflow loudly instead of rendering a
 half-page. From 2.0.0 it also holds the typed grammar
-`packaging-and-release.md` states — a title outside the four
-types, a type repeated or out of order, prose under a type, and a
-Before you update paragraph that is misplaced, repeated or empty.
-Each of those refusals is pinned by `ChangelogParserTests`, which
-also pins the bodies that must NOT be refused — a guard that
-rejects legitimate input gets switched off.
+`packaging-and-release-release-notes.md` states — a title outside
+the four types, a type repeated or out of order, prose under a
+type, and a Before you update paragraph that is misplaced,
+repeated or empty. Each of those refusals is pinned by
+`ChangelogParserTests`, which also pins the bodies that must NOT
+be refused — a guard that rejects legitimate input gets switched
+off.
 
 **Check a draft before publishing it**, with
 `scripts/changelog-sync --body <file>`: a draft has no tag, so
@@ -659,11 +660,12 @@ why they must not be split.
 **It is served at the site root because every KiwiDesk build ever
 shipped says so.** `SUFeedURL` is baked into each bundle's
 `Info.plist`, and an installed copy reads that URL and no other.
-So this is not a page that can be moved, renamed or routed
-through a redirect someone later prunes: moving it strands every
-user who has not already updated, silently and permanently.
-`.claude/rules/packaging-and-release.md` owns that permanence and
-what an item must satisfy before it appears in the feed.
+So this is not a page that can be moved, renamed or routed through
+a redirect someone later prunes: moving it strands every user who
+has not already updated, silently and permanently.
+`.claude/rules/packaging-and-release-sparkle-feed.md` owns that
+permanence and what an item must satisfy before it appears in the
+feed.
 
 **The guard that the feed is actually served lives on THIS
 gate, and it has to.** `site/**` is on `.github/ci-ignore.txt`,

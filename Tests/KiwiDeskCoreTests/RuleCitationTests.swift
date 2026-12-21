@@ -98,7 +98,7 @@ struct RuleCitationTests {
         for (file, text) in try ruleDocuments() {
             for raw in Self.backticked(text) {
                 // `./scripts/build-app.sh` is how AGENTS.md and
-                // packaging-and-release.md cite these, so the
+                // the packaging rule files cite these, so the
                 // prefix test has to see past the `./` — six live
                 // citations were invisible without this, one of
                 // them added by the commit that shipped me.

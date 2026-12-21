@@ -105,32 +105,31 @@ fails on the far side of the one irreversible step.
 `ScriptStampTests` holds the accepted shape.
 
 **Its verification gate has two ship-grade copies, and a change to
-what either copies updates it.** They are the copies where running
-a *stale* gate ships an artifact. `scripts/release.sh` mirrors the
+what either copies updates it.** They are the copies where running a
+*stale* gate ships an artifact. `scripts/release.sh` mirrors the
 `verify-gate` skill, which AGENTS.md §3 gives the procedure: the
 skill's single run, its tests and release build left to CI's jobs
-when `ci-passed` vouches for them, pinned to
-`SKILL.md` by `VerifyGateParityTests`, which derives the command
-list from it. `release.yml` mirrors ci.yml's test split: it re-runs
-the gate against a pushed tag — the copy that
-catches a tag pushed by hand, which never met the script's (#487;
-branch protection cannot see tags, so the workflow is the only gate
-such a tag passes) — as a hand copy of ci.yml's parallel split
-(#3108): a `gate` job for the cheap refusals, one test job per test
-product with both its `ExecTests` partitions, the skill's other
-fast-loop steps in a test job, and the release job `needs:` the
-gate and every test job, unconditionally.
-`ReleaseTestPartitionParityTests` holds those shapes, the partitions
-to ci.yml's and the products to `Package.swift` — partitions only,
-never flags, so the ratchet difference below stays legal — and
-refuses the ratchet on the tag path. Keep it a copy: a
-`workflow_call` share renames ci.yml's required checks to
+when `ci-passed` vouches for them, pinned to `SKILL.md` by
+`VerifyGateParityTests`, which derives the command list from it.
+`release.yml` mirrors ci.yml's test split: it re-runs the gate
+against a pushed tag — the copy that catches a tag pushed by hand,
+which never met the script's (#487; branch protection cannot see
+tags, so the workflow is the only gate such a tag passes) — as a
+hand copy of ci.yml's parallel split (#3108): a `gate` job for the
+cheap refusals, one test job per test product with both its
+`ExecTests` partitions, the skill's other fast-loop steps in a test
+job, and the release job `needs:` the gate and every test job,
+unconditionally. `ReleaseTestPartitionParityTests` holds those
+shapes, the partitions to ci.yml's and the products to
+`Package.swift` — partitions only, never flags, so the ratchet
+difference ([packaging-and-release-ci.md](packaging-and-release-ci.md))
+stays legal — and refuses the ratchet on the tag path. Keep it a
+copy: a `workflow_call` share renames ci.yml's required checks to
 "caller / job", and the two must differ (strict Xcode, no ratchet,
 the vetted SHA, no `changes` filter). Extend those suites before
 shipping a further copy, and at a *third* ship-grade copy weigh one
-sealed verify script every copy calls over another scanner (the
-same past-two-mirrors escalation parity-tests.md applies to field
-lists).
+sealed verify script every copy calls over another scanner (the same
+past-two-mirrors escalation parity-tests.md applies to field lists).
 
 The tag's test jobs carry one named exemption: no `swift build -c
 release`. The obligation it leans on — **the release job must keep

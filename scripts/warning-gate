@@ -5,7 +5,7 @@
 # the exemption is never a second list. `-warnings-as-errors`
 # cannot promote an isolation a type inherits from an SDK class
 # (`NSView`), so those reach the output as warnings and would
-# land green (packaging-and-release.md ▸ the ratchet).
+# land green (packaging-and-release-ci.md ▸ the ratchet).
 #
 # Only Swift diagnostics count: Vendor/'s C is clang's, which
 # the ratchet does not reach. A warning inside a macro such as

@@ -109,7 +109,7 @@ climbs again. Record the new numbers there afterwards, with the
 date and the machine, and with the compile numbers beside them:
 frontend CPU per test module and the top type-check bodies (step
 7). When this is owed, and what a regression then costs a release,
-is packaging-and-release.md's.
+is packaging-and-release-release-cut.md's.
 
 ## 6. Rank tests by cost, serially
 

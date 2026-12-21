@@ -16,11 +16,12 @@ image is a separate piece of signed code from the app inside it:
 notarizing the app does not cover the `.dmg` carrying it, so
 `--notarize --dmg` submits **twice** and staples each.
 
-Like the `Bundle.module` trap below, the build machine is the one
-place the failure is invisible — a locally-built image carries no
-`com.apple.quarantine` attribute, so it mounts and runs perfectly
-here and only says "KiwiDesk is damaged and can't be opened"
-after a real download.
+Like the `Bundle.module` trap in
+[packaging-and-release.md](packaging-and-release.md), the build
+machine is the one place the failure is invisible — a
+locally-built image carries no `com.apple.quarantine` attribute,
+so it mounts and runs perfectly here and only says "KiwiDesk is
+damaged and can't be opened" after a real download.
 
 **`spctl` is not the check.** `spctl --assess` is satisfied by an
 *online* notarization lookup, so it answers `accepted` for an

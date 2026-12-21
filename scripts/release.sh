@@ -147,7 +147,8 @@ if [ "$LOCAL" != "$REMOTE" ]; then
 fi
 
 # The Discord post cannot be edited, so the image is on main before
-# the cut (packaging-and-release.md); HEAD is origin/main here.
+# the cut (packaging-and-release-release-cut.md); HEAD is
+# origin/main here.
 IMAGE="site/public/releases/$VERSION.png"
 if [ "$NO_IMAGE" -eq 1 ]; then
     echo "!! --no-image: cutting $TAG WITHOUT a release image" >&2
@@ -540,7 +541,7 @@ The rules:
 
   Voice:  docs/design-decisions.md
           -> Release notes are written for the person installing
-  Form:   .claude/rules/packaging-and-release.md
+  Form:   .claude/rules/packaging-and-release-release-notes.md
   Draft:  python3 scripts/changelog-sync --body <file> --tag $TAG
   Check:  python3 scripts/changelog-sync --release $TAG --check
 --------------------------------------------------------------

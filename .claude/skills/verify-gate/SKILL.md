@@ -150,7 +150,8 @@ Step 1 keeps its bare command deliberately: `VerifyGateParityTests`
 scrapes it and requires the identical line in `scripts/release.sh`,
 which the ratchet deliberately exempts. `release.yml` verifies the
 tag with ci.yml's parallel split instead of this list
-(`ReleaseTestPartitionParityTests`, packaging-and-release.md).
+(`ReleaseTestPartitionParityTests`,
+packaging-and-release-release-cut.md).
 
 ## Release build — conditional
 

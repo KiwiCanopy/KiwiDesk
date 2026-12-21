@@ -12,7 +12,7 @@ STATUS=0
 
 # Refuse a commit made while HEAD is `main`: changes reach it
 # through a PR only, and this says so before the commit is written
-# (packaging-and-release.md ▸ Git hooks). Override a genuinely
+# (packaging-and-release-local-tooling.md ▸ Git hooks). Override a genuinely
 # intended one with KIWIDESK_ALLOW_MAIN_COMMIT=1, which names the
 # rule you skip; `--no-verify` takes the checks below with it.
 BRANCH="$(git symbolic-ref --quiet --short HEAD || echo "")"

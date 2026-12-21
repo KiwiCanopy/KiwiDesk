@@ -12,7 +12,7 @@ import Testing
 ///
 /// Two-sided by construction. The positive clause alone passes
 /// on a workflow that ratchets EVERYTHING, which is the change
-/// packaging-and-release.md refuses: a new toolchain's
+/// packaging-and-release-ci.md refuses: a new toolchain's
 /// diagnostics must never be able to red a release.
 @Suite("Compiler-warning ratchet (#1594)", .tags(.census))
 struct WarningRatchetWorkflowTests {
@@ -164,7 +164,7 @@ struct WarningRatchetWorkflowTests {
     }
 
     /// The test steps pass the Build step's `-Xswiftc` arguments
-    /// (#1596; the argument is packaging-and-release.md's). Read
+    /// (#1596; the argument is packaging-and-release-ci.md's). Read
     /// off the Build step rather than restated, so an argument
     /// added there is owed here too.
     @Test("The test steps ratchet with the Build step's flags")
@@ -194,7 +194,7 @@ struct WarningRatchetWorkflowTests {
     /// The exemption, and why it is a clause rather than a
     /// comment: a ratchet on the release build would let a
     /// toolchain bump block a tag push, which
-    /// packaging-and-release.md argues against and #1501
+    /// packaging-and-release-ci.md argues against and #1501
     /// deferred.
     @Test("The release build takes no ratchet")
     func releaseStepIsExempt() throws {
@@ -210,7 +210,7 @@ struct WarningRatchetWorkflowTests {
                 """
                 the release build must not ratchet (\(spelling)): \
                 a new toolchain's diagnostics would block a \
-                release (packaging-and-release.md)
+                release (packaging-and-release-ci.md)
                 """
             )
         }

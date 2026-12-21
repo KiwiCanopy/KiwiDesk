@@ -2,9 +2,9 @@ import Foundation
 import Testing
 
 /// The license texts the bundle carries and the copyright line it
-/// declares (#1407, packaging-and-release.md ▸ Building the .app)
-/// — `SparklePackagingTests`' sibling. Every failure here is
-/// invisible on the build machine, so the script's ORDER and
+/// declares (#1407, packaging-and-release-build.md ▸ Building the
+/// .app) — `SparklePackagingTests`' sibling. Every failure here
+/// is invisible on the build machine, so the script's ORDER and
 /// REFUSAL are pinned, the copyright derivation is RUN against
 /// the real `LICENSE`, and `ACKNOWLEDGEMENTS` is held verbatim
 /// against every third-party component the tree declares.

@@ -16,9 +16,9 @@ reaches people who did not ask to read anything.
 - `docs/design-decisions.md` ▸ *Release notes are written for
   the person installing* — the editorial rule, its test, and the
   worked before/after. Canonical; this file keeps no second copy.
-- `.claude/rules/packaging-and-release.md` ▸ the release body's
-  form, the parser contract, and *curate the draft, then
-  publish*.
+- `.claude/rules/packaging-and-release-release-notes.md` ▸ the
+  release body's form, the parser contract, and *curate the draft,
+  then publish*.
 - `.claude/rules/site.md` — what happens to the block after
   publication, which is why a mistake is expensive.
 - The live draft under `plan/` (`highlights-<version>.md`), if
@@ -44,8 +44,8 @@ reaches people who did not ask to read anything.
    mechanisms. Each bullet then goes under exactly one of the
    typed sections, and the story that spans them goes in the
    summary. The types, their order and the "Before you update"
-   paragraph are ruled in `packaging-and-release.md` and the
-   design-decisions entry above.
+   paragraph are ruled in `packaging-and-release-release-notes.md`
+   and the design-decisions entry above.
    **A bullet announces the change, never the state.** It reads
    as what is different after the update — "now …", "no longer
    …", "New: …" — because the reader holds the version they had
@@ -108,17 +108,16 @@ reaches people who did not ask to read anything.
    and `PATCH_PROSE_MAX_CHARS`, since What's new may show it
    above older rows (`--body <file> --tag <tag>` checks the
    cap). The grammar is
-   `packaging-and-release.md`'s, the argument
+   `packaging-and-release-release-notes.md`'s, the argument
    `docs/design-decisions.md` ▸ *What's new leads with a
    spotlight*.
-6. **Carry the sponsor paragraph above the block**, verbatim
-   from the previous release's body (`gh release view <tag>`),
-   leaving out that body's `![KiwiDesk …]` image line: the draft
-   already opens with this release's, which `release.yml` writes
-   and the paste keeps above the block,
-   so the whole draft pastes as the release body;
-   `packaging-and-release.md` owns the body's shape and where
-   the paragraph reaches.
+6. **Carry the sponsor paragraph above the block**, verbatim from
+   the previous release's body (`gh release view <tag>`), leaving
+   out that body's `![KiwiDesk …]` image line: the draft already
+   opens with this release's, which `release.yml` writes and the
+   paste keeps above the block, so the whole draft pastes as the
+   release body; `packaging-and-release-release-notes.md` owns the
+   body's shape and where the paragraph reaches.
 7. **Keep the Sources table current** — outside the block, since
    the parser refuses issue numbers inside it. It is how the
    next reader traces a bullet back.
@@ -201,8 +200,8 @@ window*; what the site does with it is `.claude/rules/site.md` ▸
 ## Non-goals
 
 - **Whether to publish, and in what order channels open** —
-  `packaging-and-release.md` and the design decision it cites.
-  Never publish; you draft and validate.
+  `packaging-and-release-release-notes.md` and the design decision
+  it cites. Never publish; you draft and validate.
 - **The generated file and the update feed** — `site-engineer`.
 - **The prose rules for `docs/`** — `docs-steward`. A release
   note is not a doc page.
