@@ -7,6 +7,8 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+LineupHistory.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LayoutChange.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Emitters.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ShownSpaceLayout.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+DisplayAreaCommands.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ScrollSpaceStep.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LaunchFollow.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+DelayedCloseReturn.swift"
@@ -48,6 +50,13 @@ family's shared rules and its index.
   `focusSpacesShown`, `UnchangedSwitchEventTests` ▸
   `lineupOverTheSameSpaces`), and so does the history visit, which
   is review's.
+  A door that rearranges the Spaces without switching — a split, a
+  screen made whole, a reload — runs through
+  `sendingSpaceChangeIfRearranged`, which sends one `space_change`
+  where `ShownSpaceLayout` moved and its own work sent none; that
+  check too stays at the door (#4116,
+  `SpaceArrangementEventTests`). Nothing scans for a door left
+  outside it, so a new one is review's.
   A door that activates a Space and wants `lineup_change` after
   its `space_change` runs its retile inside
   `holdingLineupSettle`, never a flag of its own, and settles at

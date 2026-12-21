@@ -9841,6 +9841,17 @@ end)
 | `window_moved_to_space` | `window_id`, `app`, `from`, `to`, `bundle_id` |
 | `layer_change` | `from`, `to` (layer names, `default` included; fires only when the layer actually changed) |
 
+:::unreleased
+A Space bar redraws on `space_change`, `focus_change`,
+`monitor_change`, `desktop_change`, `window_created`,
+`window_destroyed` and `window_moved_to_space`; `lineup_change` is
+for a client that shows the lineup. Splitting a screen with
+[`set_display_areas`](#set_display_areas), making it whole again,
+or a reload of `init.lua` that rearranges the Spaces on screen — a
+Space's area, the shown Spaces or their order — fires one
+`space_change`; the same split again fires none.
+:::
+
 Switching to what is already shown, by a Space or lineup verb that
 focuses, a gesture or a click on the Space Bar, fires no
 `space_change`: the focused Space and every Space on screen stay as
