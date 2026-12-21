@@ -48,8 +48,9 @@ off, which only one instance owns at a time.
    any document it restores stays the owner's. Run it on an empty
    macOS Desktop, so the owner's own windows stay where they are.
 4. `scripts/test-desk cli <command>` runs any CLI verb on the desk's
-   socket, through the CLI of the KiwiDesk running on the root. A bare `KiwiDesk <command>` without the variable talks to
-   the owner's socket.
+   socket, through the CLI of the KiwiDesk running on the root. A
+   bare `KiwiDesk <command>` without the variable talks to the
+   owner's socket.
 5. `scripts/test-desk down` quits every KiwiDesk on the root and
    closes, unsaved, only the TextEdit windows `windows` recorded
    (#3883). It quits TextEdit only when the desk launched it and no

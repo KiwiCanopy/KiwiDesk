@@ -4,12 +4,11 @@ import Testing
 /// `scripts/test-desk cli` drives the KiwiDesk running on the test
 /// desk, a bundle swapped in mid-run too (#4173), on
 /// `TestDeskStub`'s stub bundles: each runs `cat`, so the CLI's
-/// output is the file it is handed. Serialized: the script's
-/// pointer file is one per `$TMPDIR`.
-@Suite("test-desk cli drives the KiwiDesk on the desk", .serialized)
+/// output is the file it is handed.
+@Suite("test-desk cli drives the KiwiDesk on the desk")
 struct ExecTestsTestDeskCli {
-    /// A swap that removed the folder `up` opened leaves only the
-    /// running bundle to answer.
+    /// The bundle `up` opened stays on disk with a CLI that fails,
+    /// so only the running bundle can answer.
     @Test("a bundle swapped in mid-run answers the CLI")
     func swappedBundleAnswers() throws {
         let desk = try TestDeskStub()
@@ -17,7 +16,7 @@ struct ExecTestsTestDeskCli {
         let pid = try desk.launch("swapped", home: desk.deskRoot)
         let alive = try desk.runs(pid)
         try #require(alive)
-        try FileManager.default.removeItem(at: desk.bundle("mine"))
+        try desk.breakBundle("mine")
         let run = try desk.cli([try note(desk)])
         #expect(run.status == 0, "\(run.stderr)")
         #expect(run.stdout == Self.text, "\(run.stdout)")
@@ -37,7 +36,8 @@ struct ExecTestsTestDeskCli {
         #expect(run.stdout == Self.text, "\(run.stdout)")
         try FileManager.default.removeItem(at: desk.bundle("mine"))
         let gone = try desk.cli([try note(desk)])
-        #expect(gone.status != 0, "another home's KiwiDesk answered")
+        #expect(gone.status != 0, "\(gone.stderr)")
+        #expect(gone.stdout != Self.text, "another home's KiwiDesk answered")
     }
 
     private static let text = "test desk note\n"

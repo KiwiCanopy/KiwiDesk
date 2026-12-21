@@ -80,7 +80,7 @@ desk_bundle() {  # the bundle running on the desk, else the one `up` opened
     local pid
     pid=$(on_root "$(root_dir)" | head -1)
     if [ -n "$pid" ]; then
-        ps -o command= -p "$pid" | sed "s|/$EXE.*\$||"
+        ps -o command= -p "$pid" | sed "s|/$EXE\$||"
     else
         get mine
     fi

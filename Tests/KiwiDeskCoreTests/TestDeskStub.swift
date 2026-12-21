@@ -123,22 +123,37 @@ struct TestDeskStub {
         open: String,
         exported: String?
     ) throws -> ScriptRun {
-        let pointer = testTemporaryDirectory.appendingPathComponent(
-            "kiwidesk-test-desk.root"
-        )
+        // The pointer lives in this stub's own TMPDIR, so suites on
+        // other stubs run beside it (#4173).
+        let pointer = root.appendingPathComponent("kiwidesk-test-desk.root")
         try Data(deskRoot.utf8).write(to: pointer)
-        defer { try? FileManager.default.removeItem(at: pointer) }
         let script = scriptFixtureRepoRoot()
             .appendingPathComponent("scripts/test-desk").path
-        // spawn() clears KIWIDESK_HOME, so the shell exports it.
-        let line =
-            exported == nil
-            ? "shift; exec /bin/bash \"$@\""
-            : "export KIWIDESK_HOME=\"$1\"; shift; exec /bin/bash \"$@\""
+        // spawn() pins TMPDIR and clears KIWIDESK_HOME, so the shell
+        // exports both.
+        let line = """
+            export TMPDIR="$1"
+            [ -n "$2" ] && export KIWIDESK_HOME="$2"
+            shift 2; exec /bin/bash "$@"
+            """
         return try spawn(
             "/bin/bash",
-            ["-c", line, "desk", exported ?? "", script] + args,
+            ["-c", line, "desk", root.path + "/", exported ?? "", script]
+                + args,
             environment: environment(open)
+        )
+    }
+
+    /// Makes bundle `name`'s executable fail with status 3.
+    func breakBundle(_ name: String) throws {
+        let exe = bundle(name).appendingPathComponent(
+            "Contents/MacOS/KiwiDesk"
+        )
+        try FileManager.default.removeItem(at: exe)
+        try Data("#!/bin/sh\nexit 3\n".utf8).write(to: exe)
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o755],
+            ofItemAtPath: exe.path
         )
     }
 

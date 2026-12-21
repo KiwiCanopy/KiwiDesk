@@ -3,9 +3,8 @@ import Testing
 
 /// `scripts/test-desk down` stops whatever runs on the test desk and
 /// checks the owner's KiwiDesk is back (#4029), on `TestDeskStub`'s
-/// stub bundles. Serialized: the script's pointer file is one per
-/// `$TMPDIR`.
-@Suite("test-desk down brings the owner's KiwiDesk back", .serialized)
+/// stub bundles.
+@Suite("test-desk down brings the owner's KiwiDesk back")
 struct ExecTestsTestDeskDown {
     /// A rebuilt bundle swapped in mid-run is not the one `up` named,
     /// and would keep the owner's from opening. `up` records the
