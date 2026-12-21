@@ -138,7 +138,7 @@ struct SpaceReadSeamGuardTests {
                 bridge: 1,
             ],
             "currentSpace": [
-                "NativeSpaces.swift": 2, topology: 2, skyLight: 1,
+                "NativeSpaces.swift": 3, topology: 2, skyLight: 1,
             ],
             "mainDisplayUUID": [
                 "NativeSpaces+Desktop.swift": 1, topology: 3,
@@ -147,9 +147,11 @@ struct SpaceReadSeamGuardTests {
         ]
         let os = Self.core.appendingPathComponent("OS")
         for (read, expected) in homes {
+            // A call or a reference, bare or through the type.
             let regex = try NSRegularExpression(
-                pattern: "(?:NativeSpaces\\.|(?<![.A-Za-z0-9_]))"
-                    + read + "\\("
+                pattern: "(?<![A-Za-z0-9_.])"
+                    + "(?:(?:NativeSpaces|Self|self)\\.)?"
+                    + read + "(?![A-Za-z0-9_])"
             )
             var found: [String: Int] = [:]
             for file in try SourceScan.censusSources(under: os) {

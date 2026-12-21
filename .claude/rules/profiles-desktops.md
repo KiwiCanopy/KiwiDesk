@@ -117,10 +117,10 @@ is handling a switch and will ask more than one question, from
 answer — never from the global `activeSpaceNumber()`.
 `DesktopAuthorityRoutingTests`' `allowed` map is the one copy
 of who may name the global read, and it holds exactly the
-snapshot's fallback: a main
-display the topology cannot name (shared mode's synthetic
-managed-display identifier, no SkyLight, no display-UUID
-symbol), where the global number IS the main screen's.
+snapshot's fallback: a main display the topology cannot name
+(shared mode's synthetic managed-display identifier, no
+SkyLight, no display-UUID symbol), where the global number IS
+the main screen's.
 
 The two functions are the same shape, the same type and the
 same answer on every single-display machine — they diverge only
