@@ -237,6 +237,11 @@ enum NewScreenSetupWords {
         )
     }
 
+    /// The failure alert's title (#4018, `docs/ui-patterns.md`).
+    static var failedTitle: String {
+        L("new_screen_setup.failed.title", "Couldn't Set Up the Screens")
+    }
+
     static func failed(_ error: Error) -> String {
         switch error as? NewScreenSetupRefusal {
         case .arrangementStored:

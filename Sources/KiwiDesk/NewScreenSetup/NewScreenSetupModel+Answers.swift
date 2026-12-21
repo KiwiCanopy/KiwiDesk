@@ -102,9 +102,12 @@ extension NewScreenSetupModel {
             // A failed claim left the profile in use (#4089).
             if let claim = error as? ProfileClaimFailed {
                 closesAfterFailure = true
-                failure = ProfileClaimText.loaded(claim, in: core.profiles)
+                failure = ProfileFailure.load(claim, in: core.profiles)
             } else {
-                failure = NewScreenSetupWords.failed(error)
+                failure = ProfileFailure(
+                    title: NewScreenSetupWords.failedTitle,
+                    message: NewScreenSetupWords.failed(error)
+                )
             }
         }
     }
