@@ -266,7 +266,7 @@ extension KiwiCore {
             }
             return .ok(.string("reloading"))
         case "open_settings":
-            // The window is the GUI's; no window moves (#4184).
+            // The GUI's own window; names no tracked window (#4184).
             uiBridge.onOpenSettings()
             return .ok()
         case ServiceManager.prepareRestartCommand:
