@@ -1302,6 +1302,7 @@
   "kiwishelf.menu_bar_icon.help": "KiwiDesk 在選單列中的圖像顯示什麼。%1$@ — Space Bar 在螢幕上時顯示 KiwiDesk 標誌，在隱藏了 Space Bar 的螢幕上則改為顯示空間。%2$@ — 一律顯示 KiwiDesk 標誌。%3$@ — 顯示每個螢幕所在的空間：有圖像時顯示圖像，沒有圖像時顯示名稱。%4$@ — 顯示這些空間各自所用佈局的符號。有多個螢幕時，依螢幕的排列順序列出每個螢幕的空間，中間以細線分隔：空間 2 和 5 顯示為「2 | 5」，%4$@ 也以同樣方式顯示這兩個空間的佈局符號。關閉了並排的空間會加上暫停標記。作用中層不是「default」時，其圖像排在最前面。",
   "kiwishelf.minimum": "Space Bar 最小長度",
   "kiwishelf.minimum.help": "只有在兩個列合起來比邊緣更長時才有作用：Space Bar 會縮短，但至少保留邊緣的這麼多長度，改由 App Bar 捲動。",
+  "kiwishelf.needs_fill_color": "需要%1$@顏色",
   "kiwishelf.on_expand": "為伸縮加上動畫",
   "kiwishelf.on_expand.help": "關閉時，切換空間後各列會立即就定位。",
   "kiwishelf.on_reveal": "為出現效果加上動畫",

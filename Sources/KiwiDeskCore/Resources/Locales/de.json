@@ -1302,6 +1302,7 @@
   "kiwishelf.menu_bar_icon.help": "Was das Symbol von KiwiDesk in der Menüleiste zeigt. %1$@ — das KiwiDesk-Logo, solange die Space Bar auf dem Bildschirm ist, und auf jedem Bildschirm, auf dem sie ausgeblendet ist, stattdessen den Space. %2$@ — immer das KiwiDesk-Logo. %3$@ — den Space, auf dem jeder Bildschirm gerade ist: sein Symbol, sonst seinen Namen. %4$@ — das Piktogramm des Layouts, das jeder dieser Spaces verwendet. Bei mehreren Bildschirmen listet es den Space jedes Bildschirms in der Reihenfolge auf, in der die Bildschirme angeordnet sind, mit einer dünnen Linie dazwischen: Die Spaces 2 und 5 erscheinen als „2 | 5“, und %4$@ zeigt die Layout-Piktogramme dieser beiden Spaces genauso. Ein Space mit ausgeschalteter Kachelung erhält ein Pausezeichen. Ist eine andere Ebene als „default“ aktiv, steht ihr Symbol vorne.",
   "kiwishelf.minimum": "Space-Bar-Minimum",
   "kiwishelf.minimum.help": "Wirkt erst, wenn beide Leisten zusammen länger als die Kante sind: Die Space Bar schrumpft, behält aber mindestens so viel von der Kante, und stattdessen scrollt die App Bar.",
+  "kiwishelf.needs_fill_color": "Braucht eine Farbe für „%1$@“",
   "kiwishelf.on_expand": "Ausdehnung animieren",
   "kiwishelf.on_expand.help": "Ist es aus, stehen die Leisten beim Wechseln der Spaces sofort an ihrem Platz.",
   "kiwishelf.on_reveal": "Erscheinen animieren",

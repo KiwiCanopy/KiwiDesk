@@ -1302,6 +1302,7 @@
   "kiwishelf.menu_bar_icon.help": "Cosa mostra l'icona di KiwiDesk nella barra dei menu. %1$@: il logo di KiwiDesk finché la Space Bar è sullo schermo e, su ogni schermo in cui è nascosta, lo spazio al suo posto. %2$@: sempre il logo di KiwiDesk. %3$@: lo spazio in cui si trova ogni schermo, con la sua icona, altrimenti il nome. %4$@: il simbolo del layout che usa ciascuno di quegli spazi. Con più schermi, elenca lo spazio di ogni schermo nell'ordine in cui sono disposti gli schermi, separati da una linea sottile: gli spazi 2 e 5 appaiono come «2 | 5», e %4$@ mostra allo stesso modo i simboli di layout di quei due spazi. Uno spazio con l'affiancamento disattivato aggiunge un segno di pausa. Mentre è attivo un livello diverso da «default», la sua icona viene per prima.",
   "kiwishelf.minimum": "Minimo della Space Bar",
   "kiwishelf.minimum.help": "Conta solo quando le due barre insieme sono più lunghe del bordo: la Space Bar si restringe, ma conserva almeno questa parte del bordo, e a scorrere è invece la App Bar.",
+  "kiwishelf.needs_fill_color": "Richiede un colore di %1$@",
   "kiwishelf.on_expand": "Anima l'espansione",
   "kiwishelf.on_expand.help": "Disattivo: le barre vanno al loro posto all'istante quando cambi spazio.",
   "kiwishelf.on_reveal": "Anima la comparsa",
