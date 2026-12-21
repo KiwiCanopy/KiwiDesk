@@ -8,7 +8,8 @@ import SwiftUI
 struct LookPickerWallpaperButton: View {
     @ObservedObject var model: LookPickerModel
     let own: LookOwnWallpaper
-    @State private var hovered = false
+    /// The pointer is over it; the phase gate is read per draw.
+    @State private var pointerOver = false
 
     var body: some View {
         VStack(spacing: Self.lineGap) {
@@ -22,17 +23,18 @@ struct LookPickerWallpaperButton: View {
                 .font(.system(size: 15))
                 .padding(.horizontal, 14)
                 .frame(height: Self.height)
-                .background(.foreground.opacity(hovered ? 0.1 : 0), in: shape)
-                .overlay(shape.strokeBorder(.foreground.opacity(0.7)))
-                .contentShape(shape)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(
+                LookWallpaperButtonStyle(
+                    hovered: pointerOver && model.phase == .browsing
+                )
+            )
             .focusable(false)
             // A press while drawing does nothing, and the button dims
             // only once the drawing runs long, so a quick one never
             // flashes it (#3977 ▸ Ruling 2026-12-18).
             .opacity(model.drawingShown ? Self.dimmed : 1)
-            .onHover { hovered = $0 && model.phase == .browsing }
+            .onHover { pointerOver = $0 }
             .accessibilityRespondsToUserInteraction(model.phase != .drawing)
             .accessibilityHint(LookPickerText.replacesWallpaper)
             .accessibilityValue(line)
@@ -51,8 +53,6 @@ struct LookPickerWallpaperButton: View {
         }
         .padding(.top, Self.gap)
     }
-
-    private var shape: Capsule { Capsule() }
 
     private var label: String {
         model.drawingShown
