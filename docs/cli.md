@@ -678,6 +678,12 @@ kiwidesk shortcut.name_sequence_key ctrl+alt+space w Windows macwindow
 kiwidesk shortcut.remove_sequence_key ctrl+alt+space w,h
 ```
 
+:::unreleased
+A JSON list in place of the arguments, in either verb, is the bound
+command's argument list:
+`kiwidesk shortcut.set ctrl+alt+h focus '["left"]'`.
+:::
+
 `shortcut.list_groups` lists the shortcut groups a binding's `group`
 can name: the built-in tokens and the groups your shortcuts make
 ([`shortcut.list_groups`](lua-reference.md#shortcutlist_groups)).
@@ -858,9 +864,8 @@ every lens with why it cannot turn on.
 | | `track.set_new_window_position` | placement¹ (default `first`) — where within the new_window choice |
 | Spawn | `set_new_window_placement_override` | space id, placement¹ (not track spaces — they follow `track.set_new_window`) |
 
-`focus_spaces` takes one Space per argument and names no focus;
-the Lua form, with the focus it may name, is
-[focus_spaces](lua-reference.md#focus_spaces).
+`focus_spaces` takes one Space per argument; the form that names
+a focus is [focus_spaces](lua-reference.md#focus_spaces).
 
 :::unreleased
 The Spaces as one JSON list may be followed by the Space that takes

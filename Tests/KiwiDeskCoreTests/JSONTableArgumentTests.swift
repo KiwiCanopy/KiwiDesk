@@ -204,6 +204,15 @@ struct JSONTableArgumentTests {
         ) { "\($0.lineups.effective.map(\.name))" }
     }
 
+    @Test("define_lens text that is no JSON object keeps its refusal")
+    func lensRefusal() {
+        let reply = makeTestCore().execute(
+            "kiwivision.define_lens",
+            args: [.string("{name: Writing}")]
+        )
+        #expect(reply.error?.hasPrefix("not a lens: ") == true)
+    }
+
     private static let wide = Display(
         id: DisplayID(903_998),
         name: "Wide",

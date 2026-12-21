@@ -90,9 +90,16 @@ extension KiwiCore {
             }
             return .ok()
         }
-        guard let table = args.first?.objectValue,
-            let data = try? JSONEncoder().encode(JSONValue.object(table))
-        else {
+        // Text that is no JSON object gets the decoder's refusal.
+        let data: Data?
+        if let table = args.first?.objectValue {
+            data = try? JSONEncoder().encode(JSONValue.object(table))
+        } else if case .string(let text)? = args.first {
+            data = Data(text.utf8)
+        } else {
+            data = nil
+        }
+        guard let data else {
             return .fail("expected a lens table with a name")
         }
         var lens: VisionLens

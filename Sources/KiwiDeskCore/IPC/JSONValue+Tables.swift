@@ -3,6 +3,8 @@ import Foundation
 /// A command's table argument, whichever door it came through: an
 /// object or array as Lua hands it, or the same table written as JSON
 /// text, as the CLI, the socket and MCP pass every argument (#3998).
+/// For command arguments only: a reader of a stored file or a Lua
+/// global matches the case, since those decoders stay strict.
 extension JSONValue {
     /// The table this value carries, or the JSON object its text
     /// spells; nil for anything else.

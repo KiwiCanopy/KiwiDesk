@@ -129,7 +129,7 @@ extension APIReference {
         ),
         "set_display_areas": APIRecord(
             "Splits a screen into areas of these point sizes, whole "
-                + "with none; Lua may pass rects.",
+                + "with none; a list of rects works too.",
             .text("display"),
             .choice("direction", ScreenAreaCut.Axis.self, optional: true),
             .integer("sizes", optional: true)

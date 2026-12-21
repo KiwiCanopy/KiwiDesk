@@ -1,7 +1,6 @@
 import Foundation
 
-/// `set_mode`: a Space's layout, as the CLI and Lua set it. Split from
-/// the dispatch switch at the file ceiling.
+/// `set_mode`: a Space's layout, as the CLI and Lua set it.
 extension KiwiCore {
     func setMode(
         _ args: [JSONValue]
