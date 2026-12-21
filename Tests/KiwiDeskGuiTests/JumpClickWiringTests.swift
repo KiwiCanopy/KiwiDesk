@@ -44,10 +44,10 @@ struct JumpClickWiringTests {
     func liftReadsTheSelection() throws {
         let panel =
             try Self.squashed("JumpPanelView.swift")
-            + Self.squashed("JumpPanelView+List.swift")
+            + Self.squashed("JumpModel+DrawnRows.swift")
         #expect(
             panel.contains(
-                "isLifted:JumpHover.lifts(.row(index),hover:model.hover,"
+                "JumpHover.lifts(.row(index),hover:hover,"
                     + "selected:index==list.selection,clickable:true)"
             )
         )
@@ -55,7 +55,7 @@ struct JumpClickWiringTests {
         // ⇧'s and ⌥'s line follow the one derived row (#2808).
         #expect(
             panel.contains(
-                "letacted=JumpHover.actedRow(hover:model.hover,"
+                "letacted=JumpHover.actedRow(hover:hover,"
                     + "selection:list.selection)"
             )
         )
@@ -76,11 +76,14 @@ struct JumpClickWiringTests {
     /// Each view draws its lift on `isLifted` and nothing else.
     @Test("each view draws the lift on its flag")
     func viewsDrawTheLift() throws {
-        for file in ["JumpRowView.swift", "JumpLayoutTile.swift"] {
+        for (file, flag) in [
+            ("JumpRowView.swift", "drawn.isLifted"),
+            ("JumpLayoutTile.swift", "isLifted"),
+        ] {
             let source = try Self.squashed(file)
-            let branch = source.range(of: "}elseifisLifted{")
+            let branch = source.range(of: "}elseif\(flag){")
             let fill = source.range(of: ".fill(paint.rowHover)")
-            #expect(source.occurrences(of: "}elseifisLifted{") == 1)
+            #expect(source.occurrences(of: "}elseif\(flag){") == 1)
             #expect(
                 source.occurrences(of: ".fill(paint.rowHover)") == 1
             )

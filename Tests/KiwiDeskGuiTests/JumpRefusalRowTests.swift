@@ -186,9 +186,9 @@ struct JumpRefusalRowTests {
         option: Bool = false,
         command: Bool = false,
         number: Int? = 1
-    ) -> JumpRowView {
+    ) -> JumpRowFacts {
         let match = JumpSearch.matches([entry()], query: "")[0]
-        return JumpRowView(
+        return JumpRowFacts(
             match: match,
             icon: nil,
             isSelected: owns,
@@ -199,9 +199,7 @@ struct JumpRefusalRowTests {
             shiftHeld: shift,
             optionHeld: option,
             wayHere: nil,
-            refusal: JumpRowRefusal(swap: "Can't be swapped", move: "Sticky"),
-            onActivate: { _ in },
-            pickModifiers: { [] }
+            refusal: JumpRowRefusal(swap: "Can't be swapped", move: "Sticky")
         )
     }
 

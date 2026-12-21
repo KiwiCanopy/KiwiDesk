@@ -5,14 +5,14 @@ import SwiftUI
 /// match bold, "Launch" or "Reopen" on the right, and its
 /// ⌘ number while ⌘ is held. It draws the window row's metrics, fill
 /// and hover, so the two sections read as one list.
-struct JumpAppRowView: View {
+/// What one Applications row draws, and all it compares (#4016).
+struct JumpAppRowDrawn: Equatable {
     let match: JumpAppMatch
     let icon: NSImage?
     let isSelected: Bool
     var isLifted = false
-    /// The ⌘ number this row takes, nil from row 10 on.
-    let number: Int?
-    let commandHeld: Bool
+    /// The digit chord shown while ⌘ is held, nil otherwise.
+    var digit: String?
     /// ⌘↩ acts on this row now: its label names it
     /// (`JumpModel.namesNewWindow`, #3769).
     var namesNewWindow = false
@@ -21,23 +21,33 @@ struct JumpAppRowView: View {
     var pulsing = false
     /// The app is still there after ⌘Q (#3951).
     var stays: String?
+}
+
+struct JumpAppRowView: View, Equatable {
+    let drawn: JumpAppRowDrawn
     let onActivate: (JumpPick) -> Void
     let pickModifiers: () -> NSEvent.ModifierFlags
     var onHover: () -> Void = {}
     var onHoverEnd: () -> Void = {}
 
+    /// The drawn value alone, as `JumpRowView`'s.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.drawn == rhs.drawn
+    }
+
     @Environment(\.kiwiDeskReduceMotion)
     private var reduceMotion
     @Environment(\.kiwiHubPaint) private var paint
 
-    private var showsNumber: Bool { commandHeld && number != nil }
     private var titleInk: AnyShapeStyle {
-        if isSelected { return AnyShapeStyle(paint.selectionInk) }
-        if isLifted, let ink = paint.hoverInk { return AnyShapeStyle(ink) }
+        if drawn.isSelected { return AnyShapeStyle(paint.selectionInk) }
+        if drawn.isLifted, let ink = paint.hoverInk {
+            return AnyShapeStyle(ink)
+        }
         return AnyShapeStyle(.primary)
     }
     private var secondaryInk: AnyShapeStyle {
-        isSelected
+        drawn.isSelected
             ? AnyShapeStyle(paint.selectionInkSecondary)
             : AnyShapeStyle(.secondary)
     }
@@ -48,15 +58,15 @@ struct JumpAppRowView: View {
         } label: {
             content.kiwiHubRowInk(
                 paint,
-                selected: isSelected,
-                lifted: isLifted
+                selected: drawn.isSelected,
+                lifted: drawn.isLifted
             )
         }
         .buttonStyle(.plain)
         .focusable(false)
-        .accessibilityLabel(JumpAppText.spoken(match.app))
-        .accessibilityValue(stays ?? "")
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityLabel(JumpAppText.spoken(drawn.match.app))
+        .accessibilityValue(drawn.stays ?? "")
+        .accessibilityAddTraits(drawn.isSelected ? .isSelected : [])
         .accessibilityAction(named: Text(JumpAppText.newWindowAction)) {
             onActivate(.newWindow)
         }
@@ -68,14 +78,14 @@ struct JumpAppRowView: View {
     private var content: some View {
         HStack(spacing: JumpRowView.spacing) {
             Group {
-                if let icon {
+                if let icon = drawn.icon {
                     Image(nsImage: icon).resizable()
                 } else {
                     Color.clear
                 }
             }
             .frame(width: JumpRowView.iconSize, height: JumpRowView.iconSize)
-            Text(JumpTitle.marked(match.app.name, match.range))
+            Text(JumpTitle.marked(drawn.match.app.name, drawn.match.range))
                 .font(.body)
                 .foregroundStyle(titleInk)
                 .lineLimit(1)
@@ -90,8 +100,8 @@ struct JumpAppRowView: View {
                 .foregroundStyle(secondaryInk)
                 .lineLimit(1)
                 .layoutPriority(1)
-            if showsNumber, let number {
-                Text(verbatim: JumpRowView.digitChord(number, false, false))
+            if let digit = drawn.digit {
+                Text(verbatim: digit)
                     .font(.callout.monospacedDigit())
                     .foregroundStyle(secondaryInk)
                     .fixedSize()
@@ -100,7 +110,7 @@ struct JumpAppRowView: View {
         }
         .animation(
             reduceMotion ? nil : .easeOut(duration: 0.15),
-            value: [showsNumber, namesNewWindow]
+            value: [drawn.digit != nil, drawn.namesNewWindow]
         )
         .padding(.horizontal, JumpRowView.padding)
         .frame(height: JumpRowView.height)
@@ -109,30 +119,30 @@ struct JumpAppRowView: View {
     }
 
     @ViewBuilder private var trailing: some View {
-        if let refusal {
+        if let refusal = drawn.refusal {
             JumpRefusalView(
                 text: refusal,
-                pulsing: pulsing && !reduceMotion
+                pulsing: drawn.pulsing && !reduceMotion
             )
         } else {
             Text(
-                stays
-                    ?? (namesNewWindow
+                drawn.stays
+                    ?? (drawn.namesNewWindow
                         ? JumpAppText.rowNewWindow
-                        : JumpAppText.state(match.app))
+                        : JumpAppText.state(drawn.match.app))
             )
             .fixedSize()
         }
     }
 
     @ViewBuilder private var selection: some View {
-        if isSelected || isLifted {
+        if drawn.isSelected || drawn.isLifted {
             RoundedRectangle(
                 cornerRadius: KeyPanelStyle.selectionRadius,
                 style: .continuous
             )
             .fill(
-                paint.fill(isSelected ? paint.selection : paint.rowHover)
+                paint.fill(drawn.isSelected ? paint.selection : paint.rowHover)
             )
         }
     }

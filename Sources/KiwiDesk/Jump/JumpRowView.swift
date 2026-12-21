@@ -4,40 +4,8 @@ import SwiftUI
 /// One Jump to window row (#1875 ▸ Rows): the app's icon, the
 /// title with its match bold, and the trailing column — its Space,
 /// the way here under ⇧ or ⌥, and its ⌘ number while ⌘ is held.
-struct JumpRowView: View {
-    let match: JumpSearch.Match
-    let icon: NSImage?
-    let isSelected: Bool
-    /// The pointer lifts this row, grey (#2365).
-    var isLifted = false
-    /// The row ⇧ acts on (`JumpHover.actedRow`, #2808).
-    let ownsShift: Bool
-    /// The row ⌥ acts on, by the same rule (#2885).
-    var ownsOption = false
-    /// The ⌘ number this row takes, nil from row 10 on.
-    let number: Int?
-    let commandHeld: Bool
-    /// ⌘↩ acts on this row now: its label names it, as ⇧ and ⌥
-    /// name their picks (`JumpModel.namesNewWindow`, #3769).
-    var namesNewWindow = false
-    let shiftHeld: Bool
-    var optionHeld = false
-    /// The current Space, drawn after the arrow; nil where ⇧
-    /// changes nothing on this row.
-    let wayHere: JumpRowText.Place?
-    /// The current Space, where Swap here trades this row's window
-    /// across Spaces; nil where it trades none (#2885).
-    var waySwap: JumpRowText.Place?
-    /// What ⌥ and ⇧ say in place of the route where their pick
-    /// would refuse the row (#2885).
-    var refusal = JumpRowRefusal()
-    /// A refused press on this row: its reason swells once.
-    var pulsing = false
-    /// The app or the window is still there after ⌘Q or ⌘W (#3951).
-    var stays: String?
-    /// A refused press showed this row's reason, which stays while
-    /// the modifier is held, whichever row the pointer lifts.
-    var revealed = false
+struct JumpRowView: View, Equatable {
+    let drawn: JumpRowDrawn
     let onActivate: (JumpPick) -> Void
     /// The modifiers a click picks by: those held now, less any
     /// still held from the opener (`JumpModel.pickModifiers`).
@@ -45,6 +13,12 @@ struct JumpRowView: View {
     /// The pointer moved over this row.
     var onHover: () -> Void = {}
     var onHoverEnd: () -> Void = {}
+
+    /// The drawn value alone: the closures read the model live
+    /// through the row's index, so a skipped body keeps working ones.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.drawn == rhs.drawn
+    }
 
     @Environment(\.kiwiDeskReduceMotion)
     private var reduceMotion
@@ -70,49 +44,18 @@ struct JumpRowView: View {
     /// instead (#2792).
     static let titleMinWidth: CGFloat = 120
 
-    private var showsNumber: Bool { commandHeld && number != nil }
     /// One selection ink in both modes, measured on each mode's fill.
     private var titleInk: AnyShapeStyle {
-        if isSelected { return AnyShapeStyle(paint.selectionInk) }
-        if isLifted, let ink = paint.hoverInk { return AnyShapeStyle(ink) }
+        if drawn.isSelected { return AnyShapeStyle(paint.selectionInk) }
+        if drawn.isLifted, let ink = paint.hoverInk {
+            return AnyShapeStyle(ink)
+        }
         return AnyShapeStyle(.primary)
     }
     private var secondaryInk: AnyShapeStyle {
-        isSelected
+        drawn.isSelected
             ? AnyShapeStyle(paint.selectionInkSecondary)
             : AnyShapeStyle(.secondary)
-    }
-    /// ⇧ alone acts on one row (`ownsShift`); ⇧⌘ reaches every
-    /// numbered row through its digit, so each shows its way here.
-    var showsWayHere: Bool {
-        shiftHeld && !optionHeld && wayHere != nil
-            && (ownsShift || (commandHeld && number != nil))
-    }
-    /// ⌥ or ⇧⌥ draws the two-way route on its one row.
-    var showsWaySwap: Bool {
-        optionHeld && waySwap != nil
-            && (ownsOption || (commandHeld && number != nil))
-    }
-    /// The reason the held modifier's pick would refuse this row,
-    /// on the row it speaks for — ⇧⌘ on every numbered row, as its
-    /// way here.
-    var shownRefusal: String? {
-        // ⌥⌘ and ⇧⌘ reach every numbered row through its digit.
-        let digit = commandHeld && number != nil
-        let speaks = digit || revealed
-        if optionHeld { return ownsOption || speaks ? refusal.swap : nil }
-        // ⌘↩'s refusal, on the row its press revealed (#3704).
-        if !shiftHeld, revealed, let reason = refusal.act ?? refusal.newWindow
-        {
-            return reason
-        }
-        guard shiftHeld, ownsShift || speaks else { return nil }
-        return refusal.move
-    }
-    /// The route ⌥ draws where it has one, else ⇧'s.
-    private var swapRoute: Bool { optionHeld && waySwap != nil }
-    private var showsRoute: Bool {
-        swapRoute ? showsWaySwap : showsWayHere
     }
 
     var body: some View {
@@ -123,18 +66,20 @@ struct JumpRowView: View {
         } label: {
             content.kiwiHubRowInk(
                 paint,
-                selected: isSelected,
-                lifted: isLifted
+                selected: drawn.isSelected,
+                lifted: drawn.isLifted
             )
         }
         .buttonStyle(.plain)
         // The panel's keys move the list and the field keeps the
         // focus; a row taking it drew a focus ring on row 1.
         .focusable(false)
-        .accessibilityLabel(JumpRowText.spoken(match.entry))
-        .accessibilityValue(stays ?? "")
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .modifier(MoveHereAction(entry: match.entry, run: onActivate))
+        .accessibilityLabel(JumpRowText.spoken(drawn.match.entry))
+        .accessibilityValue(drawn.stays ?? "")
+        .accessibilityAddTraits(drawn.isSelected ? .isSelected : [])
+        .modifier(
+            MoveHereAction(entry: drawn.match.entry, run: onActivate)
+        )
         .onContinuousHover { phase in
             if case .active = phase { onHover() } else { onHoverEnd() }
         }
@@ -143,7 +88,7 @@ struct JumpRowView: View {
     private var content: some View {
         HStack(spacing: Self.spacing) {
             iconView
-            Text(JumpTitle.attributed(match))
+            Text(JumpTitle.attributed(drawn.match))
                 .font(.body)
                 .foregroundStyle(titleInk)
                 .lineLimit(1)
@@ -152,15 +97,15 @@ struct JumpRowView: View {
             Spacer(minLength: 12)
             // The state mark stays put under ⇧, ⌥ and a refusal.
             HStack(spacing: 8) {
-                JumpRowMarkGlyph(entry: match.entry)
+                JumpRowMarkGlyph(entry: drawn.match.entry)
                 trailing
             }
             .font(.callout)
             .foregroundStyle(secondaryInk)
             .lineLimit(1)
             .layoutPriority(1)
-            if showsNumber, let number {
-                Text(verbatim: Self.digitChord(number, shiftHeld, optionHeld))
+            if let digit = drawn.digit {
+                Text(verbatim: digit)
                     .font(.callout.monospacedDigit())
                     .foregroundStyle(secondaryInk)
                     .fixedSize()
@@ -173,8 +118,9 @@ struct JumpRowView: View {
         .animation(
             reduceMotion ? nil : .easeOut(duration: 0.15),
             value: [
-                showsNumber, showsRoute, shownRefusal != nil,
-                namesNewWindow, stays != nil,
+                drawn.digit != nil, drawn.route?.expanded == true,
+                drawn.refusal != nil, drawn.namesNewWindow,
+                drawn.stays != nil,
             ]
         )
         .padding(.horizontal, Self.padding)
@@ -184,7 +130,7 @@ struct JumpRowView: View {
     }
 
     @ViewBuilder private var iconView: some View {
-        if let icon {
+        if let icon = drawn.icon {
             Image(nsImage: icon)
                 .resizable()
                 .frame(width: Self.iconSize, height: Self.iconSize)
@@ -194,15 +140,15 @@ struct JumpRowView: View {
     }
 
     @ViewBuilder private var trailing: some View {
-        let place = JumpRowText.place(of: match.entry)
-        if let reason = shownRefusal {
+        let place = JumpRowText.place(of: drawn.match.entry)
+        if let reason = drawn.refusal {
             JumpRefusalView(
                 text: reason,
-                pulsing: pulsing && !reduceMotion
+                pulsing: drawn.pulsing && !reduceMotion
             )
-        } else if let stays {
+        } else if let stays = drawn.stays {
             Text(stays).fixedSize()
-        } else if namesNewWindow {
+        } else if drawn.namesNewWindow {
             Text(JumpAppText.rowNewWindow).fixedSize()
         } else {
             route(place)
@@ -213,12 +159,12 @@ struct JumpRowView: View {
     private func route(_ place: JumpRowText.Place?) -> some View {
         // One view whichever route it draws, so ⌥ re-frames the
         // route in place rather than swapping the column.
-        if let target = swapRoute ? waySwap : wayHere {
+        if let route = drawn.route {
             JumpWayHereView(
                 source: place,
-                here: target,
-                expanded: showsRoute,
-                frame: swapRoute
+                here: route.here,
+                expanded: route.expanded,
+                frame: route.swaps
                     ? JumpRowText.waySwapFrame : JumpRowText.wayHereFrame
             )
         } else if let place {
@@ -227,13 +173,13 @@ struct JumpRowView: View {
     }
 
     @ViewBuilder private var selection: some View {
-        if isSelected {
+        if drawn.isSelected {
             RoundedRectangle(
                 cornerRadius: KeyPanelStyle.selectionRadius,
                 style: .continuous
             )
             .fill(paint.fill(paint.selection))
-        } else if isLifted {
+        } else if drawn.isLifted {
             RoundedRectangle(
                 cornerRadius: KeyPanelStyle.selectionRadius,
                 style: .continuous

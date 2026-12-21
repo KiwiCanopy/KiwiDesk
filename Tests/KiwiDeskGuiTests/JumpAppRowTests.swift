@@ -226,9 +226,10 @@ struct JumpAppRowTests {
         let list = try squash("JumpPanelView+List.swift")
         #expect(list.contains("ForEach(0..<list.rowCount,id:\\.self)"))
         #expect(list.contains("ids:Array(0..<model.list.rowCount)"))
+        let drawn = try squash("JumpModel+DrawnRows.swift")
         #expect(
-            list.contains(
-                "ifletapp=list.appRow(index){appRow(index,app,acted:acted)}"
+            drawn.contains(
+                "ifletapp=list.appRow(index){return.app("
             )
         )
     }

@@ -73,8 +73,8 @@ struct JumpSwapFooterTests {
             JumpSearch.matches([entry], query: "").first
         )
         let here = JumpRowText.Place(glyph: nil, text: "Space 2")
-        func row(owns: Bool, shift: Bool, option: Bool) -> JumpRowView {
-            JumpRowView(
+        func row(owns: Bool, shift: Bool, option: Bool) -> JumpRowFacts {
+            JumpRowFacts(
                 match: match,
                 icon: nil,
                 isSelected: owns,
@@ -85,9 +85,7 @@ struct JumpSwapFooterTests {
                 shiftHeld: shift,
                 optionHeld: option,
                 wayHere: here,
-                waySwap: here,
-                onActivate: { _ in },
-                pickModifiers: { [] }
+                waySwap: here
             )
         }
         let swap = row(owns: true, shift: true, option: true)
