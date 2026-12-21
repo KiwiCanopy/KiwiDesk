@@ -16,6 +16,9 @@ struct TestCoreSpaceReadPinTests {
     func topologyPinStaysOnItsCore() {
         let pinned = makeTestCore()
         let other = makeTestCore()
+        // Its own empty topology, so no override a parallel suite
+        // holds process-wide can answer for it (#4171).
+        other.desktopMemory.topology.pinnedSpaces = []
         pinned.desktopMemory.topology.pinnedSpaces = [
             NativeSpace(
                 id: 904_171,
