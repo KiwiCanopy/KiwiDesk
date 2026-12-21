@@ -5,6 +5,12 @@ paths:
   - "scripts/bump-version.sh"
   - ".github/workflows/release.yml"
   - ".github/workflows/ci.yml"
+  - "Sources/KiwiDeskCore/App/KiwiDeskVersion*.swift"
+  - ".claude/skills/verify-gate/SKILL.md"
+  - "scripts/build-app.sh"
+  - "scripts/changelog-sync"
+  - "scripts/discord-announce"
+  - "scripts/check-site-tokens.py"
 ---
 
 # Packaging: cutting a release

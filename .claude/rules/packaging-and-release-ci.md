@@ -4,6 +4,9 @@ paths:
   - ".github/workflows/release.yml"
   - "scripts/resolve-packages"
   - "scripts/protect-main.sh"
+  - ".github/workflows/**"
+  - "scripts/warning-gate"
+  - ".claude/skills/verify-gate/SKILL.md"
 ---
 
 # Packaging: CI jobs, the Xcode pin and the warning ratchet

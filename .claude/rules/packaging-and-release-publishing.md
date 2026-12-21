@@ -9,6 +9,10 @@ paths:
   - ".github/workflows/claude-plugin.yml"
   - ".github/workflows/looks-schema.yml"
   - ".github/workflows/release-announce.yml"
+  - "scripts/discord-announce"
+  - "Sources/KiwiDesk/MCP/MCPTools*.swift"
+  - ".github/workflows/changelog.yml"
+  - "Sources/KiwiDesk/MCP/MCPDesktopExtension*.swift"
 ---
 
 # Packaging: what advances after publication

@@ -4,6 +4,10 @@ paths:
   - ".github/workflows/site.yml"
   - "scripts/ci-release-only"
   - "scripts/ci-passed"
+  - ".github/ci-ignore.txt"
+  - ".github/ci-instruction-readers.txt"
+  - "scripts/protect-main.sh"
+  - "scripts/ci-instruction-filter"
 ---
 
 # Packaging: what a change runs in CI

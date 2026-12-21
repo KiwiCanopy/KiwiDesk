@@ -2,6 +2,9 @@
 paths:
   - "scripts/build-app.sh"
   - "Package.swift"
+  - "scripts/read-plist-key"
+  - "Vendor/**"
+  - "Sources/KiwiDesk/LicenseDocuments*.swift"
 ---
 
 # Packaging: building and signing the `.app`

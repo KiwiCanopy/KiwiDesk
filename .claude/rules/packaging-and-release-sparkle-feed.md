@@ -5,6 +5,10 @@ paths:
   - ".github/workflows/release.yml"
   - ".github/workflows/changelog.yml"
   - ".github/workflows/nix.yml"
+  - "scripts/sparkle-public-key.js"
+  - "Sources/KiwiDesk/Updates/ReleaseNotes*.swift"
+  - "Sources/KiwiDesk/Updates/UpdateNotes*.swift"
+  - "Sources/KiwiDesk/Updates/WhatsNewFeed*.swift"
 ---
 
 # Packaging: the Sparkle feed, its keys and signature

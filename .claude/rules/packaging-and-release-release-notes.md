@@ -2,6 +2,10 @@
 paths:
   - "scripts/changelog-sync"
   - ".github/workflows/changelog.yml"
+  - "scripts/spotlight-setting-ids.txt"
+  - "Sources/KiwiDesk/Updates/UpdateNotes*.swift"
+  - ".github/workflows/release.yml"
+  - "scripts/release.sh"
 ---
 
 # Packaging: the release body and its highlights

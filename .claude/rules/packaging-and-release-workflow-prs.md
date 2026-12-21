@@ -3,6 +3,10 @@ paths:
   - ".github/workflows/app-font.yml"
   - ".github/workflows/changelog.yml"
   - "scripts/protect-main.sh"
+  - "scripts/app-font-diff"
+  - "scripts/update-app-font.sh"
+  - "Sources/KiwiDeskCore/Bar/AppFont*.swift"
+  - ".github/workflows/ci.yml"
 ---
 
 # Packaging: workflows that open PRs
