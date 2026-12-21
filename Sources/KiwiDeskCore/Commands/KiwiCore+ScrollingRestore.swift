@@ -144,7 +144,7 @@ extension KiwiCore {
         let offsetBefore = activeSpace?.scrollRest?.offset
         let previousUnraised = leftWindowOwesRaise(previous)
         return { [self] in
-            afterSwitchResync { [self] in
+            afterResync { [self] in
                 armArrivalScrollMove(
                     id,
                     from: previous,

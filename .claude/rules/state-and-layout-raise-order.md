@@ -17,7 +17,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ResetLayoutSizing.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+CloseReturn*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+DelayedCloseReturn.swift"
-  - "Sources/KiwiDeskCore/App/KiwiCore+SwitchResync.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ResyncFold.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+TeardownRaise.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Settle.swift"
   - "Sources/KiwiDeskCore/App/TeardownRestack.swift"
@@ -129,10 +129,10 @@ family's shared rules and its index.
   the call site. Arming *before* the retile lets the settle
   callback consume the restore off the pre-mutation frames
   (#153). A Desktop switch's re-sync folds `handle`'s event
-  retiles into one pass (`foldingSwitchResync`), so work in the
+  retiles into one pass (`foldingResync`), so work in the
   handler's tail that must follow its retile — an arm, the
-  close-return raise — goes through `afterSwitchResync`, never
-  beside it (`SwitchResyncFoldTests`, `SwitchResyncSeamTests`).
+  close-return raise — goes through `afterResync`, never
+  beside it (`ResyncFoldTests`, `ResyncFoldSeamTests`).
   Nothing scans for a mutation that forgot to arm, so
   each new one owes its own arm deliberately — three have now
   shipped without one (#150, #153, #674).

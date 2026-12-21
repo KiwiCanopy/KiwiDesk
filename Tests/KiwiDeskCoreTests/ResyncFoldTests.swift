@@ -14,7 +14,7 @@ import Testing
 /// (#531).
 @Suite("A Desktop switch's re-sync is one pass", .serialized)
 @MainActor
-struct SwitchResyncFoldTests {
+struct ResyncFoldTests {
     private let ids = [WindowID(1), WindowID(2), WindowID(3)]
 
     private func makeCore() -> (KiwiCore, WorkMeter) {
@@ -47,7 +47,7 @@ struct SwitchResyncFoldTests {
     func foldRunsOnePass() {
         let (core, meter) = makeCore()
         var passesDuring = -1
-        core.foldingSwitchResync {
+        core.foldingResync {
             departAll(core)
             passesDuring = meter.snapshot(reset: false).counts.retiles
         }
@@ -68,15 +68,15 @@ struct SwitchResyncFoldTests {
     @Test("A fold with no structural event runs no pass")
     func emptyFoldRunsNothing() {
         let (core, meter) = makeCore()
-        core.foldingSwitchResync {}
+        core.foldingResync {}
         #expect(meter.snapshot(reset: false).counts.retiles == 0)
     }
 
     @Test("A nested fold folds into the outer one")
     func nestedFoldJoinsTheOuter() {
         let (core, meter) = makeCore()
-        core.foldingSwitchResync {
-            core.foldingSwitchResync { departAll(core) }
+        core.foldingResync {
+            core.foldingResync { departAll(core) }
             #expect(meter.snapshot(reset: false).counts.retiles == 0)
         }
         #expect(meter.snapshot(reset: false).counts.retiles == 1)
@@ -89,14 +89,14 @@ struct SwitchResyncFoldTests {
     func afterPassWorkFollowsThePass() {
         let (core, meter) = makeCore()
         var passesSeen: [Int] = []
-        core.foldingSwitchResync {
-            core.afterSwitchResync {
+        core.foldingResync {
+            core.afterResync {
                 passesSeen.append(meter.snapshot(reset: false).counts.retiles)
             }
             departAll(core)
         }
-        core.foldingSwitchResync {
-            core.afterSwitchResync {
+        core.foldingResync {
+            core.afterResync {
                 passesSeen.append(meter.snapshot(reset: false).counts.retiles)
             }
         }
@@ -107,7 +107,7 @@ struct SwitchResyncFoldTests {
     func afterPassRunsNowUnfolded() {
         let (core, _) = makeCore()
         var ran = false
-        core.afterSwitchResync { ran = true }
+        core.afterResync { ran = true }
         #expect(ran)
     }
 
@@ -117,7 +117,7 @@ struct SwitchResyncFoldTests {
     @Test("The event loop's seam reaches the fold")
     func eventLoopSeamIsWired() {
         let (core, meter) = makeCore()
-        core.eventLoop.foldsSwitchResync { departAll(core) }
+        core.eventLoop.foldsResync { departAll(core) }
         #expect(meter.snapshot(reset: false).counts.retiles == 1)
     }
 }

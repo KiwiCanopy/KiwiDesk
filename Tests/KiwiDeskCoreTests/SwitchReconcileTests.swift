@@ -91,7 +91,7 @@ struct SwitchReconcileTests {
         loop.switchReads.scheduleBound = { _, work in
             box.bounds.append(work)
         }
-        loop.foldsSwitchResync = { body in
+        loop.foldsResync = { body in
             box.folds += 1
             box.inFold = true
             body()

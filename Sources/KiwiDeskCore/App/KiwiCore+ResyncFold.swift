@@ -3,7 +3,7 @@ import Foundation
 /// What a Desktop switch's re-sync owes once it ends: one pass
 /// for the event retiles it folded, then the work that must follow
 /// that pass, in the order it was owed.
-struct SwitchResyncBatch {
+struct ResyncFold {
     var owesRetile = false
     var afterPass: [@MainActor () -> Void] = []
 }
@@ -19,12 +19,12 @@ extension KiwiCore {
     /// places the row (#153). The pass is the switch's own, so
     /// the motion gate never holds it (#804) and it snaps like
     /// `handleDesktopChange`'s.
-    func foldingSwitchResync(_ body: () -> Void) {
-        guard switchResync == nil else { return body() }
-        switchResync = SwitchResyncBatch()
+    func foldingResync(_ body: () -> Void) {
+        guard resyncFold == nil else { return body() }
+        resyncFold = ResyncFold()
         body()
-        let batch = switchResync ?? SwitchResyncBatch()
-        switchResync = nil
+        let batch = resyncFold ?? ResyncFold()
+        resyncFold = nil
         if batch.owesRetile {
             tiler.motionGate.exemptingSwitch {
                 retile(animated: false, pass: .event)
@@ -35,16 +35,16 @@ extension KiwiCore {
 
     /// Folds an event retile into the running re-sync, if one
     /// runs; false asks the caller to retile now.
-    func foldIntoSwitchResync() -> Bool {
-        guard switchResync != nil else { return false }
-        switchResync?.owesRetile = true
+    func foldIntoResync() -> Bool {
+        guard resyncFold != nil else { return false }
+        resyncFold?.owesRetile = true
         return true
     }
 
     /// Runs `work` now, or after the running re-sync's pass.
-    func afterSwitchResync(_ work: @escaping @MainActor () -> Void) {
-        if switchResync != nil {
-            switchResync?.afterPass.append(work)
+    func afterResync(_ work: @escaping @MainActor () -> Void) {
+        if resyncFold != nil {
+            resyncFold?.afterPass.append(work)
         } else {
             work()
         }

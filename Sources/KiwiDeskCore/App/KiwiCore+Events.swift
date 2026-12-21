@@ -311,7 +311,7 @@ extension KiwiCore {
         }
         if willRetile, followed != true, !sentAway {
             // A Desktop switch's re-sync takes one pass at its end.
-            if !foldIntoSwitchResync() {
+            if !foldIntoResync() {
                 // The user's own close or open runs now (#2187).
                 withAppActMotion(
                     event,
