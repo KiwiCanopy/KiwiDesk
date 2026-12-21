@@ -79,7 +79,7 @@ struct MotionScopeCensusTests {
         "KiwiDeskCore/Tiling/KiwiCore+DragCrossing.swift": 1,
         "KiwiDeskCore/Bar/KiwiCore+SpaceBarDrop.swift": 1,
         // Config Issues' reload and its delete.
-        "KiwiDesk/AppDelegate.swift": 1,
+        "KiwiDesk/AppDelegate+DashboardAdopters.swift": 1,
         "KiwiDesk/ConfigIssuesWindow.swift": 1,
         // The tour's shelf paint and its revert.
         "KiwiDesk/AppDelegate+OnboardingLooks.swift": 2,

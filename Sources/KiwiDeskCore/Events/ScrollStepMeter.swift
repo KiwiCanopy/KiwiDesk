@@ -44,7 +44,7 @@ public struct ScrollStepMeter: Sendable {
 
     /// The axis a trackpad gesture's last step took; nil before the
     /// first and for a wheel. The one
-    /// reading of a swipe's axis (input-and-animation.md).
+    /// reading of a swipe's axis (input-and-animation-gestures.md).
     public var firedHorizontal: Bool? { horizontal }
 
     public init(longSwipes: Bool, length: Double) {

@@ -12,7 +12,11 @@ import Testing
 /// `TilingEngine.retile` consults it — and only where it may
 /// (never forced, never for a moved slot, never after the
 /// event flow staled the ledger).
-@Suite("Retile bound skip (#677)", .serialized)
+@Suite(
+    "Retile bound skip (#677)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct RetileBoundSkipTests {
     private let w = WindowID(1)
@@ -73,7 +77,6 @@ struct RetileBoundSkipTests {
 
     @Test("The confirming retile places; the next is silent")
     func confirmingRetilePlacesThenSkips() throws {
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let (target, _) = try learnBound(
@@ -107,7 +110,6 @@ struct RetileBoundSkipTests {
 
     @Test("Force still re-issues past a learned bound")
     func forceStillIssues() throws {
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         _ = try learnBound(core, applied: applied)
@@ -127,7 +129,6 @@ struct RetileBoundSkipTests {
         // reissue lacks, the probe, is `SpaceSwitchReissueTests`'.
         // The window sits at its placed frame first, so an event
         // pass has nothing to issue and only the re-issue does.
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         _ = try learnBound(core, applied: applied)
@@ -146,7 +147,6 @@ struct RetileBoundSkipTests {
 
     @Test("A moved slot still issues")
     func movedSlotStillIssues() throws {
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         _ = try learnBound(core, applied: applied)
@@ -181,7 +181,6 @@ struct RetileBoundSkipTests {
         // WITHOUT changing its size, so the size axes are all
         // explained by the bound and only the position check
         // forces the re-issue.
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         _ = try learnBound(core, applied: applied)

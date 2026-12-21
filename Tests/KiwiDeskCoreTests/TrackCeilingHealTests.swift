@@ -200,9 +200,11 @@ struct TrackCeilingHealTests {
         #expect(core.tiler.sizeBound(for: w1)?.maxWidth == 500)
     }
 
-    @Test("A retile hands a fixed-size window's surplus to its neighbour")
+    @Test(
+        "A retile hands a fixed-size window's surplus to its neighbour",
+        .enabled(if: NSScreen.main != nil)
+    )
     func retileHealsToLearnedCeiling() throws {
-        guard NSScreen.main != nil else { return }
         let (core, space) = makeCore()
         let w1 = WindowID(1)
         let w2 = WindowID(2)
@@ -233,12 +235,14 @@ struct TrackCeilingHealTests {
         #expect(!log.contains { $0.contains("re-shared") })
     }
 
-    @Test("A grow of a track at its ceiling is refused and cued")
+    @Test(
+        "A grow of a track at its ceiling is refused and cued",
+        .enabled(if: NSScreen.main != nil)
+    )
     func growAtCeilingIsRefused() throws {
         // Scrolling's rule (#1055) one layout over: admitted, the
         // write would land and the next retile's heal un-write
         // it, wordless.
-        guard NSScreen.main != nil else { return }
         let (core, space) = makeCore()
         let w1 = WindowID(1)
         teachFixedWidth(core, w1)

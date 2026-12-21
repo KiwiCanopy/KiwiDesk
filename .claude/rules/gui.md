@@ -1596,7 +1596,7 @@ window (#678 item 18: `SettingsWindowController` stamps
 `OwnWindowTilingSeamTests`' map is the one copy of who may;
 the engine-side obligation this creates — own windows
 discriminate per window, and a new one is chrome by default —
-is in [input-and-animation.md](input-and-animation.md), which
+is in [input-and-animation-pointer.md](input-and-animation-pointer.md), which
 owns the `Events/` lane that enforces it), floatable if they
 say so, and hand-draggable either way. What
 it sheds as it narrows, and in what order, is
@@ -2162,7 +2162,7 @@ Obligations:
   variant, the inks and KiwiHub's paint from `PanelGlass`'s ground
   under the live Reduce transparency (`PanelGlassTests`), each
   plate on an `ActiveGlassPanel` whose rim is glass's alone
-  (#2569; input-and-animation.md for Core's plates); otherwise
+  (#2569; input-and-animation-space-motion.md for Core's plates); otherwise
   they hand `tint` nil,
   as does every surface no ruling names. Never reach for
   `Glass.tint(_:)`: it is a **dimmer** — measured 2026-09-07, a

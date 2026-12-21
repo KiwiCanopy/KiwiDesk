@@ -36,6 +36,13 @@ bite large test PRs:
   equal `minX` with midYs exactly `OverlapStack.offset` (40 pt,
   vertical-only) apart; a scroll's is one window across the
   region and the rest parked at the hide corner.
+- **A test that needs a screen skips without one** — gate it with
+  `.enabled(if: NSScreen.main != nil)` on the `@Test`, or on the
+  `@Suite` when every test needs one, and `try #require` what it
+  reads: an `NSScreen` or `ScreenList` binding, and a helper's
+  answer that is nil or false without a screen. A `guard` on any
+  of them that returns bare passes having checked nothing (#4035,
+  `ScreenGuardCensusTests` ▸ `noEmptyPass`).
 - **A WindowServer read on a per-retile path answers from a
   `makeTestCore` seam, never live in every fixture** (#1868). A
   live read is a round trip whose replies slow by orders of

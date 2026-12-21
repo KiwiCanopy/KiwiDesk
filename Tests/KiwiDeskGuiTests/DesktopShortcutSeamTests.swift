@@ -20,7 +20,7 @@ struct DesktopShortcutSeamTests {
             ),
             (
                 "self?.dashboardIfCreated?.adoptShortcutAdd(rows)",
-                "Sources/KiwiDesk", "AppDelegate.swift"
+                "Sources/KiwiDesk", "AppDelegate+DashboardAdopters.swift"
             ),
             (
                 "onShortcutsAdded(rows)",

@@ -29,7 +29,7 @@ struct PointerTapDelivery: Sendable {
 /// ACTIVE, at `.cgSessionEventTap`, because a grab must swallow
 /// the press or the app under the pointer clicks too; it asks for
 /// the Accessibility-class `PostEvent` service alone
-/// (input-and-animation.md). It runs on its own thread: every
+/// (input-and-animation-pointer.md). It runs on its own thread: every
 /// pointer event on the Mac waits on the callback, which does no
 /// AX, no window lookup and no main-actor hop. The decision is
 /// `PointerTapRouter`'s; consumers hear it on the main queue.

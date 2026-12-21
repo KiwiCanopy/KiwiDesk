@@ -75,7 +75,7 @@ struct TouchReaderSeamTests {
     }
 
     /// The tap callback's one input beside the event and the
-    /// snapshot (input-and-animation.md): the reader writes it, the
+    /// snapshot (input-and-animation-gestures.md): the reader writes it, the
     /// tap reads it, and no third site may.
     @Test("the finger count has one writer and one reader")
     func fingerCountIsTheReaders() throws {

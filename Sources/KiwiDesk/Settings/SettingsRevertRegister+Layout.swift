@@ -1,10 +1,41 @@
 import KiwiDeskCore
 
-/// The revert register's settings writers, part 3 (#792): one
-/// per model-path key, written against its census id and held to
-/// it by `SettingsRevertRegisterTests`.
+/// The revert register's writers for the layouts (#792): one per
+/// model-path key, written against its census id and held to it by
+/// `SettingsRevertRegisterTests`.
 extension SettingsRevertRegister {
-    static let settings3: [SettingKey: RevertWriter] = [
+    static let layout: [SettingKey: RevertWriter] = [
+        .layout(.bspStrategy): .leaf(\.settings.bsp.strategy),
+        .layout(.bspSplitRatioH): .leaf(\.settings.bsp.splitRatioH),
+        .layout(.bspSplitRatioV): .leaf(\.settings.bsp.splitRatioV),
+        .layout(.bspNewWindowPlacement):
+            .leaf(\.settings.bsp.newWindowPlacement),
+        .layout(.stackMasterCount): .leaf(\.settings.stack.masterCount),
+        .layout(.stackMasterRatio): .leaf(\.settings.stack.masterRatio),
+        .layout(.stackMasterOrientation):
+            .leaf(\.settings.stack.masterOrientation),
+        .layout(.stackStackPosition): .leaf(\.settings.stack.stackPosition),
+        .layout(.stackNewWindowPlacement):
+            .leaf(\.settings.stack.newWindowPlacement),
+        .layout(.stackFillWhenAlone): .leaf(\.settings.stack.fillWhenAlone),
+        .layout(.scrollingOrientation):
+            .leaf(\.settings.scrolling.orientation),
+        .layout(.scrollingAnchor): .leaf(\.settings.scrolling.anchor),
+        .layout(.scrollingSlotSizeUnit): .leaf(\.settings.scrolling.slotSize),
+        .layout(.scrollingSlotSizeValue): .leaf(\.settings.scrolling.slotSize),
+        .layout(.scrollingSlotSizeCount): .leaf(\.settings.scrolling.slotSize),
+        .layout(.scrollingNewWindowPlacement):
+            .leaf(\.settings.scrolling.newWindowPlacement),
+        .layout(.scrollingFillWhenAlone):
+            .leaf(\.settings.scrolling.fillWhenAlone),
+        .layout(.gridType): .leaf(\.settings.grid.type),
+        .layout(.gridSplitDirection): .leaf(\.settings.grid.splitDirection),
+        .layout(.gridFillEmptyCells): .leaf(\.settings.grid.fillEmptyCells),
+        .layout(.gridAutoSize): .leaf(\.settings.grid.autoSize),
+        .layout(.gridColumnWeights):
+            .leaf(\.settings.grid.columnWeights),
+        .layout(.gridRowWeights): .leaf(\.settings.grid.rowWeights),
+        .layout(.gridColumns): .leaf(\.settings.grid.columns),
         .layout(.gridRows): .leaf(\.settings.grid.rows),
         .layout(.gridNewWindowPlacement):
             .leaf(\.settings.grid.newWindowPlacement),
@@ -152,63 +183,5 @@ extension SettingsRevertRegister {
                 \.autoTracks,
                 key: { SpaceID($0) }
             ),
-        // A bar's own Show clears its areas' Show (#3517 ruling
-        // 32), so the two go back together.
-        .layoutAppBar(.monocleAppBarVisibility): .all([
-            .leaf(\.settings.monocle.appBar.visibility),
-            .leaf(\.settings.monocle.appBar.visibilityOverride),
-        ]),
-        .layoutAppBar(.monocleAppBarActiveIndicator):
-            .leaf(\.settings.monocle.appBar.activeIndicator),
-        .layoutAppBar(.monocleAppBarTitleCap):
-            .leaf(\.settings.monocle.appBar.titleCap),
-        .layoutAppBar(.monocleAppBarGroupAdjacentWindows):
-            .leaf(\.settings.monocle.appBar.groupAdjacentWindows),
-        .layoutAppBar(.scrollingAppBarVisibility): .all([
-            .leaf(\.settings.scrolling.appBar.visibility),
-            .leaf(\.settings.scrolling.appBar.visibilityOverride),
-        ]),
-        .layoutAppBar(.scrollingAppBarActiveIndicator):
-            .leaf(\.settings.scrolling.appBar.activeIndicator),
-        .layoutAppBar(.scrollingAppBarTitleCap):
-            .leaf(\.settings.scrolling.appBar.titleCap),
-        .layoutAppBar(.scrollingAppBarGroupAdjacentWindows):
-            .leaf(\.settings.scrolling.appBar.groupAdjacentWindows),
-        .spaceBar(.spaceBarReserve): .leaf(\.settings.spaceBarStyle.reserve),
-        // A bar's own Show clears its areas' Show (#3517 ruling
-        // 32), so the two go back together.
-        .spaceBar(.spaceBarVisibility): .all([
-            .leaf(\.settings.spaceBarStyle.visibility),
-            .leaf(\.settings.spaceBarStyle.visibilityOverride),
-        ]),
-        .spaceBar(.spaceBarActiveIndicator):
-            .leaf(\.settings.spaceBarStyle.activeIndicator),
-        .spaceBar(.spaceBarHideEmpty):
-            .leaf(\.settings.spaceBarStyle.hideEmpty),
-        .spaceBar(.spaceBarGroupAdjacent):
-            .leaf(\.settings.spaceBarStyle.groupAdjacentWindows),
-        .spaceBar(.spaceBarShowFrontApp):
-            .leaf(\.settings.spaceBarStyle.showFrontApp),
-        .spaceBar(.spaceBarSpringDelay):
-            .leaf(\.settings.spaceBarStyle.springDelay),
-        .spaceBar(.spaceBarInactiveContent):
-            .leaf(\.settings.spaceBarStyle.inactiveContent),
-        .spaceBar(.spaceBarItemLabel):
-            .leaf(\.settings.spaceBarStyle.itemLabel),
-        .spaceBar(.spaceBarGlyphSpan):
-            .leaf(\.settings.spaceBarStyle.glyphSpan),
-        .spaceBar(.spaceBarGlyphGap): .leaf(\.settings.spaceBarStyle.glyphGap),
-        .spaceBar(.spaceBarFrontAppTitleCap):
-            .leaf(\.settings.spaceBarStyle.frontAppTitleCap),
-        .spaceBar(.spaceBarActiveDimFactor):
-            .leaf(\.settings.spaceBarStyle.activeDimFactor),
-        .spaceBar(.spaceBarStickyBadge):
-            .leaf(\.settings.spaceBarStyle.stickyBadge),
-        .spaceBar(.spaceBarFocusedItemColor):
-            .leaf(\.settings.spaceBarStyle.focusedItemColor),
-        .spaceBar(.spaceBarFocusedHighlightColor):
-            .leaf(\.settings.spaceBarStyle.focusedHighlightColor),
-        .spaces(.spaceIcon):
-            .entry(\.settings.spaceIcons, key: { SpaceID($0) }),
     ]
 }

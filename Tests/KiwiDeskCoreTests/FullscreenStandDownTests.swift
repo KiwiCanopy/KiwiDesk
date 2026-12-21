@@ -154,10 +154,7 @@ struct FullscreenStandDownTests {
         #expect(core.appBars.shownStrips.isEmpty)
     }
 
-    @Test(
-        "The inactive-space stash skips a fullscreen window",
-        .enabled(if: NSScreen.main != nil)
-    )
+    @Test("The inactive-space stash skips a fullscreen window")
     func stashSkipsFullscreen() throws {
         let screen = try #require(NSScreen.main)
         // A floating member of an inactive space is captured on
@@ -233,11 +230,10 @@ struct FullscreenStandDownTests {
     }
 
     @Test("Both per-display bars hide on a fullscreen space")
-    func perDisplayBarsHide() {
+    func perDisplayBarsHide() throws {
         let core = makeCore()
-        guard let screen = NSScreen.screens.first,
-            let display = screen.kiwiDisplay
-        else { return }
+        let screen = try #require(NSScreen.screens.first)
+        let display = try #require(screen.kiwiDisplay)
         core.state.apply(.displaysChanged([display]))
         core.state.apply(.windowCreated(makeWindow(w1)))
         core.state.apply(.windowCreated(makeWindow(w2)))

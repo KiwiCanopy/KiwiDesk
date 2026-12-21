@@ -71,7 +71,8 @@ struct NewScreenSetupRefusalTests {
         model.primary()
 
         let failure = try #require(model.failure)
-        #expect(failure.hasPrefix("The profile changed while"))
+        #expect(failure.title == "Couldn't Set Up the Screens")
+        #expect(failure.message.hasPrefix("The profile changed while"))
         #expect(!closed)
         #expect(!model.isEdited)
         #expect(model.arrangement[gone] == nil)
@@ -107,7 +108,10 @@ struct NewScreenSetupRefusalTests {
 
         model.primary()
 
-        #expect(model.failure?.contains("“Desk” was loaded") == true)
+        // The load landed: the title names only the claim (#4119).
+        #expect(model.failure?.title == "Couldn't Update the Other Profile")
+        let said = model.failure?.message ?? ""
+        #expect(said.contains("“Desk” was loaded"))
         #expect(closes == 0)
         model.dismissFailure()
         model.dismissFailure()
@@ -125,7 +129,9 @@ struct NewScreenSetupRefusalTests {
 
         model.primary()
 
-        #expect(model.failure == NewScreenSetupWords.arrangementStored)
+        #expect(
+            model.failure?.message == NewScreenSetupWords.arrangementStored
+        )
         #expect(!closed)
         #expect(model.storesArrangement)
 

@@ -15,7 +15,8 @@ import Testing
 /// this suite proves the echo channels thread it.
 @Suite(
     "Size-bound transient compliance (#1049)",
-    .serialized
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
 )
 @MainActor
 struct SizeBoundTransientComplianceTests {
@@ -46,7 +47,6 @@ struct SizeBoundTransientComplianceTests {
 
     @Test("The snap-back pattern confirms and stops the dance")
     func snapBackConfirmsAndStops() throws {
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         // The severed applier never stamps; every echo below is

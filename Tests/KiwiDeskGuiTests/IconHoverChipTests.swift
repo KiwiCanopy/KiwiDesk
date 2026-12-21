@@ -26,7 +26,7 @@ struct IconHoverChipTests {
 
     @Test("the chip rests at nothing, and the icon affordance takes it")
     func chipRestsAtNothing() throws {
-        let rows = try source("Components/Common/SettingsRows.swift")
+        let rows = try source("Components/Common/HoverAffordances.swift")
         let chip = body(of: "iconHoverChip", in: rows)
         // The rest and lift are theme tokens — which ones is a
         // tuning — and a glyph-only chip takes no edge: no passive
@@ -51,7 +51,7 @@ struct IconHoverChipTests {
     /// the fill switches between them and the edge strokes.
     @Test("the button chip tier names the tokens and the edge")
     func buttonTierNamesTokens() throws {
-        let raw = try source("Components/Common/SettingsRows.swift")
+        let raw = try source("Components/Common/HoverAffordances.swift")
         let rows = squashed(raw)
         let tier = squashed(body(of: "hoverHighlight", in: raw))
         for needle in [
@@ -79,7 +79,7 @@ struct IconHoverChipTests {
     /// tuning. A row whose click changes nothing holds flat.
     @Test("a full-row entry rests at nothing and lifts on a token")
     func rowLiftsOneRestStep() throws {
-        let rows = try source("Components/Common/SettingsRows.swift")
+        let rows = try source("Components/Common/HoverAffordances.swift")
         let row = body(of: "rowHoverHighlight", in: rows)
         #expect(
             squashed(row).contains(
@@ -148,7 +148,7 @@ struct IconHoverChipTests {
     /// take the one words ladder, and the checklist greys a follower.
     @Test("the affordance, trash words and follower grey are wired")
     func wiringIsWired() throws {
-        let rows = try source("Components/Common/SettingsRows.swift")
+        let rows = try source("Components/Common/HoverAffordances.swift")
         #expect(
             body(of: "iconButtonAffordance", in: rows).contains(
                 "resting: resting"

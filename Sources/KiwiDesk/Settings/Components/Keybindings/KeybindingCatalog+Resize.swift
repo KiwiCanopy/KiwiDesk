@@ -5,19 +5,18 @@ extension KeybindingCatalog {
     /// Window-size and float presets for shortcuts view (#56, #58).
     static func resizeAndFloat(step: Int) -> [NavCommand] {
         ResizeRow.allCases.map { resizeRow($0, step: step) }
-            + [
-                resetSizes, undoLayout, redoLayout,
-                maximize,
-                maximizeHeight,
-                maximizeWidth,
-                toggleFloating,
-                toggleTiling,
-                toggleSticky,
-                pocket,
-                pocketWindow,
-                pocketList,
-            ]
+            + stepFreeCommands.filter {
+                !offResizePage.contains($0.lua)
+            }
     }
+
+    /// The step-free commands `resizeAndFloat` leaves out (#4018).
+    static let offResizePage = Set(
+        [
+            makeFloating, toggleDisplaySticky, makeSticky,
+            makeDisplaySticky, makeUnsticky, openSettings, showLookPicker,
+        ].map(\.lua)
+    )
 
     /// Step-independent floating and sticky commands — THE one
     /// copy (review 2026-08-10): the import classifier's label map

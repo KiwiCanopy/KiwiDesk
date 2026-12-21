@@ -7,7 +7,7 @@ import AppKit
 /// `stillRadius` of the last rest is not travel; a mouse press
 /// spends an armed dwell (#3344). KiwiDesk's own warp posts no
 /// mouse event, and a rest carries the focus its move armed with
-/// (input-and-animation.md).
+/// (input-and-animation-pointer.md).
 @MainActor
 public final class PointerRest {
     /// How long the pointer rests before the consumer is asked —

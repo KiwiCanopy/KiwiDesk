@@ -105,9 +105,8 @@ struct DragEmptyPlacementZoneTests {
     }
 
     @Test func emptySecondScreenShowsTheSlotTheDropGives() throws {
-        guard let screen = ScreenList.all.first,
-            let id = screen.kiwiDisplayID
-        else { return }
+        let screen = try #require(ScreenList.all.first)
+        let id = try #require(screen.kiwiDisplayID)
         let other = DisplayID(900_611)
         let core = pinned(makeTestCore(), id: id)
         core.state.workspaces.assign(SpaceID("1"), to: id)
@@ -187,9 +186,8 @@ struct DragEmptyPlacementZoneTests {
     /// stays on the slot it took.
     @Test(arguments: [false, true])
     func crossingKeepsTheZone(withSticky: Bool) throws {
-        guard let screen = ScreenList.all.first,
-            let id = screen.kiwiDisplayID
-        else { return }
+        let screen = try #require(ScreenList.all.first)
+        let id = try #require(screen.kiwiDisplayID)
         let other = DisplayID(900_612)
         let core = pinned(makeTestCore(), id: id)
         core.state.workspaces.assign(SpaceID("1"), to: id)
@@ -255,9 +253,8 @@ struct DragEmptyPlacementZoneTests {
     /// left drops the window there, so the zone leaves the slot the
     /// crossing gave it.
     @Test func crossingBackShowsNone() throws {
-        guard let screen = ScreenList.all.first,
-            let id = screen.kiwiDisplayID
-        else { return }
+        let screen = try #require(ScreenList.all.first)
+        let id = try #require(screen.kiwiDisplayID)
         let other = DisplayID(900_613)
         let core = pinned(makeTestCore(), id: id)
         core.execute("set_gap_global", args: [.number(40)])
