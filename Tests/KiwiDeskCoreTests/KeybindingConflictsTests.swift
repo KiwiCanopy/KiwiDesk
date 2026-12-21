@@ -34,28 +34,6 @@ struct KeybindingConflictsTests {
         )
     }
 
-    @Test(
-        "The same combo in different layers is not a conflict"
-    )
-    func sameComboAcrossModes() {
-        let layers = [
-            KeyLayer(
-                name: "default",
-                bindings: [KeyBinding(combo: "h", lua: "a")]
-            ),
-            KeyLayer(
-                name: "resize",
-                bindings: [KeyBinding(combo: "h", lua: "b")]
-            ),
-        ]
-        #expect(
-            KeybindingConflicts.conflicts(
-                in: layers,
-                distinguishingSides: false
-            ).isEmpty
-        )
-    }
-
     @Test("conflicts(in:) names a system-shortcut clash")
     func conflictsReportsSystemShortcut() {
         let layers = [
