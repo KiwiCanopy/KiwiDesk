@@ -141,4 +141,82 @@ struct AppActMotionTests {
         #expect(desk.issued.isEmpty)
         #expect(desk.owed)
     }
+
+    // One app's reconcile folds its windows into one pass (#4017,
+    // V1-13); that pass still moves as the act it answers.
+
+    @Test("A hide's folded pass after a press runs once, now")
+    func foldedHideRunsOnceNow() throws {
+        let desk = try Desk()
+        let meter = WorkMeter(now: { 0 })
+        desk.core.tiler.meter = meter
+        desk.core.foldingResync(.reconcile) {
+            desk.core.handle(.windowHidden(WindowID(1)))
+            desk.core.handle(.windowHidden(WindowID(2)))
+        }
+        #expect(meter.snapshot(reset: false).counts.retiles == 1)
+        #expect(desk.issued.contains(WindowID(3)))
+        #expect(!desk.owed)
+    }
+
+    @Test("A hide's folded pass with no press waits for the hand")
+    func foldedUnpressedHideWaits() throws {
+        let desk = try Desk()
+        desk.pressAge = LaunchFollowIntent.pressGrace + 1
+        desk.core.foldingResync(.reconcile) {
+            desk.core.handle(.windowHidden(WindowID(1)))
+            desk.core.handle(.windowHidden(WindowID(2)))
+        }
+        #expect(desk.issued.isEmpty)
+        #expect(desk.owed)
+    }
+
+    /// Held for the hand, the folded pass still names the window
+    /// it opens with, as the per-event retile did.
+    @Test("A folded background arrival's held pass names it")
+    func foldedArrivalIsNamed() throws {
+        let desk = try Desk()
+        let window = desk.arrival(9)
+        desk.frontmost = window.pid + 1
+        desk.core.foldingResync(.reconcile) {
+            desk.core.handle(.windowHidden(WindowID(2)))
+            desk.core.handle(.windowCreated(window))
+        }
+        let owed = desk.core.tiler.motionGate.owed
+        #expect(owed?.newlyCreatedWindow == window.id)
+        #expect(desk.issued.isEmpty)
+    }
+
+    @Test("A folded launch after a press lays out once, now")
+    func foldedFrontmostLaunchRunsNow() throws {
+        let desk = try Desk()
+        let meter = WorkMeter(now: { 0 })
+        desk.core.tiler.meter = meter
+        let first = desk.arrival(8)
+        let newest = desk.arrival(9)
+        desk.frontmost = first.pid
+        desk.core.foldingResync(.reconcile) {
+            desk.core.handle(.windowCreated(first))
+            desk.core.handle(.windowCreated(newest))
+        }
+        #expect(meter.snapshot(reset: false).counts.retiles == 1)
+        #expect(desk.issued.contains(newest.id))
+        #expect(!desk.owed)
+    }
+
+    /// A reconcile applied inside a Desktop switch's re-sync is the
+    /// switch's: its pass snaps past the hand (#804).
+    @Test("A reconcile folded into a switch takes the switch's pass")
+    func reconcileInsideSwitchSnaps() throws {
+        let desk = try Desk()
+        desk.pressAge = LaunchFollowIntent.pressGrace + 1
+        desk.core.foldingResync(.desktopSwitch) {
+            desk.core.foldingResync(.reconcile) {
+                desk.core.handle(.windowHidden(WindowID(1)))
+                desk.core.handle(.windowHidden(WindowID(2)))
+            }
+        }
+        #expect(desk.issued.contains(WindowID(3)))
+        #expect(!desk.owed)
+    }
 }

@@ -128,11 +128,17 @@ family's shared rules and its index.
   when the retile belongs to the command dispatcher rather than
   the call site. Arming *before* the retile lets the settle
   callback consume the restore off the pre-mutation frames
-  (#153). A Desktop switch's re-sync folds `handle`'s event
-  retiles into one pass (`foldingResync`), so work in the
-  handler's tail that must follow its retile — an arm, the
-  close-return raise — goes through `afterResync`, never
-  beside it (`ResyncFoldTests`, `ResyncFoldSeamTests`).
+  (#153). A Desktop switch's re-sync, and one app's reconcile
+  (#4017), fold `handle`'s event retiles into one pass
+  (`foldingResync`), so work in the handler's tail that must
+  follow its retile — an arm, the close-return raise — goes
+  through `afterResync`, never beside it (`ResyncFoldTests`,
+  `ResyncFoldSeamTests`). An apply of one app's listed windows
+  goes through `foldsResync(.reconcile)`, and a fold's pass owes
+  what the per-event retiles it replaces carried: the press they
+  answer and the newest arrival (`AppActMotionTests`). The
+  synchronous `reconcile(` calls outside the off-main read stay
+  unfolded; folding one is a ruling's to decide (#4017).
   Nothing scans for a mutation that forgot to arm, so
   each new one owes its own arm deliberately — three have now
   shipped without one (#150, #153, #674).

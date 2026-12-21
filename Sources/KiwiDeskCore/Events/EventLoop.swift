@@ -11,8 +11,8 @@ import ApplicationServices
 @MainActor
 public final class EventLoop {
     public var onEvent: @MainActor (KiwiEvent) -> Void = { _ in }
-    /// Folds a Desktop switch's re-sync (`foldingResync`).
-    var foldsResync: @MainActor (() -> Void) -> Void = { $0() }
+    /// Folds a re-sync into one pass (`foldingResync`).
+    var foldsResync: @MainActor (ResyncKind, () -> Void) -> Void = { $1() }
 
     /// Fired when an app reports an ignored panel (Ghostty's quick
     /// terminal, VoiceOver's control process) as its focused

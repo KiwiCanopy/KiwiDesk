@@ -310,17 +310,12 @@ extension KiwiCore {
             payLaunchFollow($0.0, into: $0.1)
         }
         if willRetile, followed != true, !sentAway {
-            // A Desktop switch's re-sync takes one pass at its end.
-            if !foldIntoResync() {
-                // The user's own close or open runs now (#2187).
-                withAppActMotion(
-                    event,
-                    effects: effects,
-                    reason: goneReason
-                ) {
-                    retile(newlyCreatedWindow: newlyCreatedWindow)
-                }
-            }
+            eventRetile(
+                event,
+                effects: effects,
+                reason: goneReason,
+                newlyCreatedWindow: newlyCreatedWindow
+            )
             arrivalArm?()
         } else if crossedScreenCover(event, before: preEventFrame) {
             // Every reader of the verdict, since no retile runs

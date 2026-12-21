@@ -289,24 +289,29 @@ extension EventLoop {
         let stale =
             switchReads.applying
             && switchReads.answeredSince(pid, reading.readStarted ?? started)
-        let answered =
-            stale
-            || reconcile(
-                pid: pid,
-                app: app,
-                coalesceTabs: coalesceTabs,
-                prefetched: PrefetchedWindows(
-                    elements: reading.elements,
-                    trackedAtRead: tracked,
-                    windows: reading.windows,
-                    layers: reading.layers,
-                    writesAtRead: writesAtRead,
-                    policy: reading.policy,
-                    hidden: reading.hidden,
-                    listRead: reading.listRead,
-                    readStarted: reading.readStarted ?? started
+        // One app's windows land as one pass, not one each
+        // (#4017, V1-13); a switch's fold already holds it.
+        var answered = stale
+        if !stale {
+            foldsResync(.reconcile) {
+                answered = reconcile(
+                    pid: pid,
+                    app: app,
+                    coalesceTabs: coalesceTabs,
+                    prefetched: PrefetchedWindows(
+                        elements: reading.elements,
+                        trackedAtRead: tracked,
+                        windows: reading.windows,
+                        layers: reading.layers,
+                        writesAtRead: writesAtRead,
+                        policy: reading.policy,
+                        hidden: reading.hidden,
+                        listRead: reading.listRead,
+                        readStarted: reading.readStarted ?? started
+                    )
                 )
-            )
+            }
+        }
         // A skipped list met an unhide: what waited is owed by a
         // read that lists, the parked one or a fresh one (#2027).
         if !answered {

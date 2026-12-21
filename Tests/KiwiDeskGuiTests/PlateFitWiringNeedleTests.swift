@@ -92,7 +92,7 @@ struct PlateFitWiringNeedleTests {
         // Gated on the verdict, so a deferred retile fits nothing.
         let fit = handle.range(of: "ifwillRetile{fitPlates(after:event,")
         let retile = handle.range(
-            of: "retile(newlyCreatedWindow:newlyCreatedWindow)"
+            of: "eventRetile(event,effects:effects,reason:goneReason,"
         )
         #expect(leaving != nil && fold != nil && fit != nil)
         #expect(retile != nil)

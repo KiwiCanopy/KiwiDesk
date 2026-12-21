@@ -144,7 +144,7 @@ extension EventLoop {
         }
         switchReads.batch =
             batch.reads.values.allSatisfy(\.applied) ? nil : batch
-        foldsResync {
+        foldsResync(.desktopSwitch) {
             // The batch's own fold reveals; a straggler's lone apply
             // is an ordinary late read.
             switchReads.applying = paysFold

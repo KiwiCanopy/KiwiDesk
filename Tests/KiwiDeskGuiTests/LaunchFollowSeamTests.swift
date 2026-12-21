@@ -342,7 +342,7 @@ struct LaunchFollowSeamTests {
             body.range(of: "if willRetile, followed != true, !sentAway {")
         )
         let retile = try #require(
-            body.range(of: "retile(newlyCreatedWindow:")
+            body.range(of: "eventRetile(")
         )
         #expect(pay.lowerBound < gate.lowerBound)
         #expect(gate.lowerBound < retile.lowerBound)

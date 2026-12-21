@@ -1,15 +1,16 @@
 import Foundation
 import Testing
 
-/// The Desktop switch's wirings no unit test reaches: the
-/// notification handler that runs the re-sync is private to the
-/// event loop, and the Settings refresh rides a workspace
-/// notification no fixture posts. `ResyncFoldTests` holds
-/// what the fold does; this holds that the switch still takes it,
+/// The re-sync fold's wirings no unit test reaches: the
+/// notification handler that runs a Desktop switch's re-sync is
+/// private to the event loop, one app's reconcile applies behind
+/// an off-main read (#4017), and the Settings refresh rides a
+/// workspace notification no fixture posts. `ResyncFoldTests`
+/// holds what the fold does; this holds that both still take it,
 /// and that Settings re-renders after the switch's turn rather
 /// than inside it. Each needle is pinned by exact count to its
 /// file: a second fold site is harmless, zero is the lag back.
-@Suite("The Desktop switch's re-sync stays folded", .tags(.census))
+@Suite("A re-sync stays folded", .tags(.census))
 struct ResyncFoldSeamTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
@@ -18,18 +19,29 @@ struct ResyncFoldSeamTests {
         // The switch's batch applies its reads through the seam
         // (#2347).
         (
-            "foldsResync {",
+            "foldsResync(.desktopSwitch) {",
             "Sources/KiwiDeskCore", ["EventLoop+SwitchReconcile.swift": 1]
+        ),
+        // One app's reconcile applies its read through it too
+        // (#4017, V1-13).
+        (
+            "foldsResync(.reconcile) {",
+            "Sources/KiwiDeskCore", ["EventLoop+ReconcileOffMain.swift": 1]
         ),
         // Bootstrap wires the seam to the fold.
         (
-            "self.foldingResync(body)",
+            "self.foldingResync(kind, body)",
             "Sources/KiwiDeskCore", ["KiwiCore+Bootstrap.swift": 1]
         ),
         // The event retile asks the fold before it retiles.
         (
-            "!foldIntoResync()",
-            "Sources/KiwiDeskCore", ["KiwiCore+Events.swift": 1]
+            "eventRetile(",
+            "Sources/KiwiDeskCore",
+            ["KiwiCore+Events.swift": 1, "KiwiCore+ResyncFold.swift": 1]
+        ),
+        (
+            "!foldIntoResync(",
+            "Sources/KiwiDeskCore", ["KiwiCore+ResyncFold.swift": 1]
         ),
         // The close-return raise, its track arm and a new window's
         // scrolling arm (#3024) wait for the fold's one pass.
@@ -94,6 +106,20 @@ struct ResyncFoldSeamTests {
             source.contains(
                 "afterResync{[self]in"
                     + "scheduleTrackZOrderRestoreIfOverflowing()}"
+            )
+        )
+    }
+
+    /// The fold wraps the reconcile itself, not a call beside it
+    /// (#4017).
+    @Test("one app's reconcile applies inside its fold")
+    func reconcileIsInsideTheFold() throws {
+        let source = try Self.squeezed(
+            "Sources/KiwiDeskCore/Events/EventLoop+ReconcileOffMain.swift"
+        )
+        #expect(
+            source.contains(
+                "foldsResync(.reconcile){answered=reconcile(pid:pid,"
             )
         )
     }
