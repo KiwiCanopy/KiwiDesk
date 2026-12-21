@@ -238,7 +238,10 @@ extension FrameApplier {
         let atRest = own ? false : enhancedUIAtRest(pid)
         let generation = holds.generation(pid)
         let delay = Self.seconds(from: heldNow(), to: deadline)
+        let inFlight = inFlight
+        inFlight.begin(id)
         scheduleHeldLanding(queue(for: pid), delay) {
+            defer { inFlight.end(id) }
             switch held.release(id, now: now()) {
             case .write(let entry):
                 if own {

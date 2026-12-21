@@ -115,3 +115,9 @@ family's shared rules and its index.
   whatever frame it carries, so a late echo of an earlier park
   can vouch for a corner the window has left until the next
   pass that moves it (`StashOutgoingOnlyTests`).
+- **Every frame-queue dispatch joins the in-flight count**
+  (#4139): `inFlight.begin(id)` at dispatch, `defer {
+  inFlight.end(id) }` inside the block, so the settle probe never
+  reads past a write the app has not yet performed. Count blocks,
+  not writes; the EUI toggle's block writes no frame and stays out
+  (`FramesInFlightCensusTests`, `FramesInFlightTests`).

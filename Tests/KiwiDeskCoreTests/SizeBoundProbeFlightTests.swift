@@ -114,6 +114,42 @@ struct SizeBoundProbeFlightTests {
         #expect(core.tiler.sizeBound(for: w) != nil)
     }
 
+    /// The read never overtakes our own unsent writes (#4139): a
+    /// probe due while a frame block is in flight re-arms unread.
+    @Test("A probe waits for the window's writes to return")
+    func probeWaitsForWrites() throws {
+        guard NSScreen.main != nil else { return }
+        let probe = Probe()
+        let (core, _) = try makeCore(probe: probe, answer: stale)
+        let inFlight = core.tiler.applier.inFlight
+        core.retile()
+        inFlight.begin(w)
+        core.scheduleSizeBoundProbe(w)
+        probe.drain()
+        probe.drain()
+        #expect(probe.reads == 0)
+        #expect(probe.owed.count == 1)
+        inFlight.end(w)
+        probe.drain()
+        #expect(probe.reads == 1)
+    }
+
+    /// A hung app teaches nothing: past the cap the probe gives up
+    /// unread rather than reading a frame our asks never reached.
+    @Test("A probe behind a hung app gives up unread")
+    func hungAppGivesUp() throws {
+        guard NSScreen.main != nil else { return }
+        let probe = Probe()
+        let (core, _) = try makeCore(probe: probe, answer: stale)
+        core.retile()
+        core.tiler.applier.inFlight.begin(w)
+        core.scheduleSizeBoundProbe(w)
+        for _ in 0...KiwiCore.sizeBoundProbeMaxRearms { probe.drain() }
+        #expect(probe.owed.isEmpty)
+        #expect(probe.reads == 0)
+        #expect(core.tiler.candidateSizeBound(for: w) == nil)
+    }
+
     @Test("An app that caught up seeds nothing")
     func caughtUpAppSeedsNothing() throws {
         guard NSScreen.main != nil else { return }

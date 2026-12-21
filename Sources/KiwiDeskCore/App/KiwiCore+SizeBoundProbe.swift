@@ -73,10 +73,41 @@ extension KiwiCore {
         else { return }
         sizeBoundProbes.schedule(Self.sizeBoundProbeGraceSeconds) {
             [weak self] in
-            guard let self,
-                sizeBoundProbes.isCurrent(id, generation)
-            else { return }
+            self?.fireSizeBoundProbe(id, generation, rearms: 0)
+        }
+    }
+
+    /// How often a probe re-arms behind in-flight writes before it
+    /// gives up: ~30 s of grace (#4139).
+    static let sizeBoundProbeMaxRearms = 50
+
+    /// Re-arms a probe whose read would overtake our own writes
+    /// (#4139): it reads only once every frame block for the window
+    /// has returned and the grace has passed since the last one.
+    private func fireSizeBoundProbe(
+        _ id: WindowID,
+        _ generation: UInt64,
+        rearms: Int
+    ) {
+        guard sizeBoundProbes.isCurrent(id, generation) else { return }
+        let grace = Self.sizeBoundProbeGraceSeconds
+        let busy = tiler.framesInFlight(id)
+        let age = tiler.secondsSinceSet(id) ?? grace
+        if !busy, age >= grace {
             runSizeBoundProbe(id)
+            return
+        }
+        guard rearms < Self.sizeBoundProbeMaxRearms else {
+            // A hung app teaches nothing: a bound is learned.
+            onLog(
+                "size bound probe for window \(id.raw) gave up: "
+                    + "writes still in flight"
+            )
+            return
+        }
+        sizeBoundProbes.schedule(busy ? grace : grace - age) {
+            [weak self] in
+            self?.fireSizeBoundProbe(id, generation, rearms: rearms + 1)
         }
     }
 

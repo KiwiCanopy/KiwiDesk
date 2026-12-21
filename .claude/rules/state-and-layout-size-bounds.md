@@ -220,3 +220,6 @@ family's shared rules and its index.
   the pending one, never a direct deferral of
   `runSizeBoundProbe` (`SizeBoundProbeFlightTests`,
   `SizeBoundGateNeedleTests` ▸ `probeRunsOnlyFromItsSchedule`).
+  The read also waits for the window's frame blocks to return
+  and the grace past the last; past ~30 s it gives up unread,
+  since a hung app teaches nothing.

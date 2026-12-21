@@ -134,7 +134,15 @@ struct SizeBoundGateNeedleTests {
             in: "KiwiCore+SizeBoundProbe.swift",
             under: "App"
         )
-        #expect(schedule.contains("runSizeBoundProbe(id)"))
-        #expect(schedule.contains("sizeBoundProbes.isCurrent("))
+        #expect(schedule.contains("sizeBoundProbes.supersede(id)"))
+        #expect(schedule.contains("fireSizeBoundProbe("))
+        let fire = try SourceScan.functionBody(
+            of: "fireSizeBoundProbe",
+            in: "KiwiCore+SizeBoundProbe.swift",
+            under: "App"
+        )
+        #expect(fire.contains("runSizeBoundProbe(id)"))
+        #expect(fire.contains("sizeBoundProbes.isCurrent("))
+        #expect(fire.contains("tiler.framesInFlight(id)"))
     }
 }
