@@ -9,6 +9,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+BriefPocket*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSwitch.swift"
   - "Sources/KiwiDeskCore/Commands/SpaceSwitchCue*.swift"
+  - "Sources/KiwiDeskCore/Config/SpaceTransition*.swift"
 ---
 
 # Animation: drawn Space and pocket motion

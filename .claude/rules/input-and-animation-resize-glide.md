@@ -10,7 +10,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+HoldGlide*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SizeLimitPill*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ResizeRefusals*.swift"
-  - "Sources/KiwiDeskCore/Commands/ResizeRefusal.swift"
+  - "Sources/KiwiDeskCore/Commands/ResizeRefusal*.swift"
 ---
 
 # Input: the held resize glide

@@ -23,12 +23,15 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/ModifierGrabGeometry*.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/OS/DisplayLink*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Gestures.swift"
 ---
 
 # Input & animation
 
-Canonical for this subsystem (AGENTS.md §5 indexes it). When
-editing here:
+Canonical for this subsystem (AGENTS.md §5 indexes it), as a
+family: this file holds the rules that bind every edit here, and
+each sibling below holds one topic and loads only for the files its
+`paths:` name. When editing here:
 
 - Hotkeys use the **Carbon API** (`RegisterEventHotKey`); the one
   keyboard tap is `KeyboardTap`
