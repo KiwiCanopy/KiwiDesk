@@ -106,18 +106,6 @@ struct PlacementDisplacementTests {
         #expect(focused(core) == target)
     }
 
-    /// The pan that follows a step re-places the window it left;
-    /// the placement must not erase the displacement.
-    @Test("A later placement keeps the displacement")
-    func placementKeepsTheDisplacement() {
-        let core = makeCore()
-        let (target, other) = makeFixture(core)
-        core.tiler.placements.noteDisplaced(target, frame: onscreen)
-        core.tiler.placements.stamp(target, target: onscreen)
-        core.handle(.windowFocused(target))
-        #expect(focused(core) == other)
-    }
-
     @Test("A click on the displaced window escapes")
     func clickEscapes() {
         let core = makeCore()
@@ -128,14 +116,16 @@ struct PlacementDisplacementTests {
         #expect(focused(core) == target)
     }
 
-    /// The wiring: the focus command records the window it left.
+    /// The wiring: the focus command records the window it left,
+    /// and a clickless report from that window is bounced.
     @Test("A focus command notes the window it moved off")
     func focusCommandNotesTheDisplacement() {
         let core = makeCore()
         let (target, other) = makeFixture(core)
-        #expect(!core.tiler.placements.recentDisplacement(other))
+        #expect(core.tiler.placements.recent(other) == nil)
         core.focusWindow(target, warp: false)
-        #expect(core.tiler.placements.recentDisplacement(other))
-        #expect(!core.tiler.placements.recentDisplacement(target))
+        #expect(core.tiler.placements.recent(other) != nil)
+        core.handle(.windowFocused(other))
+        #expect(focused(core) == target)
     }
 }

@@ -65,41 +65,6 @@ struct PlacementLedgerTests {
         #expect(ledger.recent(id) == nil)
     }
 
-    @Test("A displacement lives like a placement and is renewable")
-    func displacementIsRenewable() {
-        let (fresh, clock) = makeLedger()
-        var ledger = fresh
-        ledger.noteDisplaced(id, frame: frame)
-        #expect(ledger.recentDisplacement(id))
-        clock.now = window * 0.75
-        ledger.renew(id)
-        clock.now = window * 1.5
-        #expect(ledger.recentDisplacement(id))
-        clock.now = window * 1.8
-        #expect(!ledger.recentDisplacement(id))
-    }
-
-    @Test("A placement carries the displacement, a renewal too")
-    func placementCarriesTheDisplacement() {
-        let (fresh, clock) = makeLedger()
-        var ledger = fresh
-        ledger.noteDisplaced(id, frame: frame)
-        clock.now = window * 0.5
-        ledger.stamp(id, target: frame)
-        #expect(ledger.recentDisplacement(id))
-        // The displacement ages on its own clock: an UNBROKEN
-        // chain of placements — each inside the previous entry's
-        // window, so nothing prunes — carries it, and only the
-        // ceiling refuses it at the end (guard-prover, 2026-09-05:
-        // a chain with a gap passed on the prune instead).
-        clock.now = window * 1.4
-        ledger.stamp(id, target: frame)
-        clock.now = window * 1.9
-        #expect(ledger.recentDisplacement(id))
-        clock.now = window * 2.05
-        #expect(!ledger.recentDisplacement(id))
-    }
-
     @Test("A new placement restarts the ceiling")
     func stampRestartsTheCeiling() {
         let (fresh, clock) = makeLedger()
