@@ -64,7 +64,8 @@ struct TestCoreSpaceReadPinTests {
         one = SpaceTopology()
         one.pinnedDesktopNumber = 1
         pins.append(one)
-        #expect(pins.allSatisfy(\.isPinned))
+        let everyPinCounts = pins.allSatisfy { $0.isPinned }
+        #expect(everyPinCounts)
         #expect(!SpaceTopology().isPinned)
         let labels = Set(
             Mirror(reflecting: SpaceTopology()).children.compactMap(\.label)
