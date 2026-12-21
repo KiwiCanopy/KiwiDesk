@@ -10,7 +10,7 @@ struct ChipTierCallSiteTests {
     /// The tier definitions themselves, which are the one place the
     /// arguments are spelled. Keyed on the file's name, so a call
     /// added elsewhere in it would be exempt too.
-    private let tierHome = "SettingsRows.swift"
+    private let tierHome = "HoverAffordances.swift"
 
     private func sources() throws -> [(name: String, text: String)] {
         let root = SourceScan.repoRoot(from: #filePath)
