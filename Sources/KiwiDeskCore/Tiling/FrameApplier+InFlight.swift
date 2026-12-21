@@ -10,7 +10,7 @@ final class FramesInFlight: Sendable {
         initialState: [:]
     )
 
-    /// At dispatch, on the main actor.
+    /// At dispatch, before the block can run; any thread.
     func begin(_ id: WindowID) {
         counts.withLock { $0[id, default: 0] += 1 }
     }

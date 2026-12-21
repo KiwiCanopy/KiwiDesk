@@ -225,4 +225,4 @@ family's shared rules and its index.
   a waiting probe re-arms without superseding and gives up
   unread, logged, at `KiwiCore.sizeBoundProbeMaxRearms`
   (`SizeBoundProbeFlightTests` ▸ `probeWaitsForWrites`,
-  `hungAppGivesUp`).
+  `probeWaitsOutTheGrace`, `hungAppGivesUp`).
