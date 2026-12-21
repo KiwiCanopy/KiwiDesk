@@ -151,14 +151,7 @@ family's shared rules and its index.
   wiped the ladder every probe cycle, so "twice in a row" never
   accumulated and the dance re-issued forever
   (`SizeBoundInvalidationTests`,
-  `SizeBoundTransientComplianceTests`). **The settle probe is
-  single-flight per window** (#4139): every read answers the
-  newest ask, so two reads of one stale frame — a lagging app
-  behind a hold-glide's asks — count twice and confirm a bound
-  it never had. A path that wants a settled read goes through
-  `scheduleSizeBoundProbe`, which supersedes the pending one,
-  never a direct deferral of `runSizeBoundProbe`
-  (`SizeBoundProbeFlightTests`). Three obligations
+  `SizeBoundTransientComplianceTests`). Three obligations
   follow. A frame-producing context
   build **threads `sizeBounds`** the way it threads
   `screenNeighbors`, and `travelers` beside them (#3794) —
@@ -219,3 +212,11 @@ family's shared rules and its index.
   fallback — cosmetic, self-correcting); geometry never may.
   The ladder is `SizeBoundLearnerTests`; the
   overlay half is [borders-ring.md](borders-ring.md)'s pin row.
+- **The settle probe is single-flight per window** (#4139):
+  every read answers the newest ask, so two reads of one stale
+  frame — a lagging app behind a hold-glide's asks — count twice
+  and confirm a bound it never had. A path that wants a settled
+  read goes through `scheduleSizeBoundProbe`, which supersedes
+  the pending one, never a direct deferral of
+  `runSizeBoundProbe` (`SizeBoundProbeFlightTests`,
+  `SizeBoundGateNeedleTests` ▸ `probeRunsOnlyFromItsSchedule`).

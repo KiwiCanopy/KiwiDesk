@@ -93,6 +93,7 @@ struct SizeBoundProbeFlightTests {
         #expect(probe.owed.count == burst)
         probe.drain()
         #expect(probe.reads == 1)
+        #expect(core.tiler.candidateSizeBound(for: w) != nil)
         #expect(core.tiler.sizeBound(for: w) == nil)
     }
 
@@ -119,7 +120,9 @@ struct SizeBoundProbeFlightTests {
         let probe = Probe()
         let (core, _) = try makeCore(probe: probe) { $0 }
         ask(core)
+        #expect(probe.owed.count == burst)
         probe.drain()
+        #expect(probe.reads == 1)
         #expect(core.tiler.candidateSizeBound(for: w) == nil)
         #expect(core.tiler.sizeBound(for: w) == nil)
     }

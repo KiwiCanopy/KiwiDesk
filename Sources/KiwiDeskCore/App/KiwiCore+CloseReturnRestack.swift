@@ -88,6 +88,7 @@ extension KiwiCore {
         }
         tiler.forgetMonocleShown(id)
         tiler.clearInstantTarget(id)
+        sizeBoundProbes.forget(id)
         cancelDrag(id)
         dragOverlay.hideAll()
     }

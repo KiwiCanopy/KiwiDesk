@@ -34,7 +34,7 @@ public final class KiwiCore {
     let plateOverlay = CellPlateOverlay()  // #3808
     let strandDetector = StrandDetector()
     let sizeBoundProbes = SizeBoundProbeFlight()  // #4139
-    var configLoading = false  // init.lua runs (#3122, #3805)
+    var configLoading = false  // init.lua runs: no app opened, #3122
     public let mouse = MouseTracker()
     public let profiles: ProfileManager
     public let crash: CrashRecovery
