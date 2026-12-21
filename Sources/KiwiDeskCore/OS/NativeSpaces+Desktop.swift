@@ -213,17 +213,4 @@ extension NativeSpaces {
         return displayUUID(for: DisplayID(CGMainDisplayID()))
     }
 
-    /// Captures topology snapshot determining authority (#888):
-    /// an unpinned `SpaceTopology`'s, the live WindowServer's. Core
-    /// reads it per core, through `DesktopMemory.topology` (#4171).
-    #if DEBUG
-        public static func desktopSnapshot() -> DesktopSnapshot {
-            SpaceTopology().desktopSnapshot()
-        }
-
-        /// Mission Control number of the active main Desktop (#888).
-        public static func activeDesktopNumber() -> Int? {
-            SpaceTopology().activeDesktopNumber()
-        }
-    #endif
 }

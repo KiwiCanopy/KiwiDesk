@@ -389,24 +389,25 @@ bite large test PRs:
   set is the sixth: a suite that sets one and then suspends leaves
   its answer live for every test that runs in the gap, synchronous
   ones included, so a test that depends on the answer — nil
-  included — pins it on its own core, never through the global.
-  For the user-Desktop verdict that is `desktopMemory.userSpaceVerdict`,
-  for the active Space's `desktopMemory.readActiveSpaceIsUser`,
-  for a display's UUID `desktopMemory.readDisplayUUID`, for a
-  display's current Space `desktopMemory.topology.pinnedCurrentSpace`,
-  and for the main display's UUID
-  `desktopMemory.topology.pinnedMainUUID`, never a process-wide
-  override of any of them (#4055, #4056, #4156, #4171,
-  `UseCurrentDrawingTests`). The setting side holds too: an async
-  test clears every process-wide override Core declares that it
-  set, before any `await` that follows the set — a `defer` runs too
-  late — and a topology goes on its own core instead (#4171,
-  `AsyncOverrideLeakGuardTests` ▸ `noOverrideHeldAcrossAnAwait`;
-  the fourth and fifth classes' overrides keep their own rules). On
-  the reading side, neither a `--filter` run nor a `guard-prover`
-  mutation can reach this class: both observe the test on its own,
-  which is the state it passes in. CI's full run on the PR
-  is the full run this needs — a PR-gated change leaves it there
+  included — pins it on its own core, or on the `SpaceTopology`
+  value it reads, never through the global. For the user-Desktop
+  verdict that is `desktopMemory.userSpaceVerdict`, for the active
+  Space's `desktopMemory.readActiveSpaceIsUser`, for a display's
+  UUID `desktopMemory.readDisplayUUID`, for a display's current
+  Space `desktopMemory.topology.pinnedCurrentSpace`, and for the
+  main display's UUID `desktopMemory.topology.pinnedMainUUID`,
+  never a process-wide override of any of them (#4055, #4056,
+  #4156, #4171, `UseCurrentDrawingTests`). The setting side holds
+  too: an async test clears every process-wide override Core
+  declares that it set, before any `await` that follows the set —
+  a `defer` runs too late — and a topology goes on its own core
+  instead (#4171, `AsyncOverrideLeakGuardTests` ▸
+  `noOverrideHeldAcrossAnAwait`; the fourth and fifth classes'
+  overrides keep their own rules). On the reading side, neither a
+  `--filter` run nor a `guard-prover` mutation can reach this
+  class: both observe the test on its own, which is the state it
+  passes in. CI's full run on the PR is the full run this needs —
+  a PR-gated change leaves it there
   (the `verify-gate` skill owns when a local one is owed).
 - **A test asserting localized output pins the locale first.**
   `L()` routes through `LocalizationManager.shared`, whose

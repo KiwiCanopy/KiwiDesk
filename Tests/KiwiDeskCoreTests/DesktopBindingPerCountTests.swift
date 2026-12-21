@@ -336,7 +336,7 @@ struct DesktopBindingPerCountTests {
         )
         var log: [String] = []
         core.onLog = { log.append($0) }
-        let live = NativeSpaces.desktopSnapshot
+        let live = core.desktopMemory.topology.desktopSnapshot
         core.applyDesktopBinding(in: live(), cause: .event)
         #expect(core.profiles.currentName == "Laptop")
         #expect(!log.contains { $0.contains("no longer exist") })
