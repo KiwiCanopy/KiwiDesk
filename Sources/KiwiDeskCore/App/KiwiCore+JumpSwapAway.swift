@@ -177,7 +177,7 @@ extension KiwiCore {
                     + "\(home.raw), w\(mine.raw) "
                     + (left.isSuccess
                         ? "filed with no slot traded"
-                        : "did not leave — \(left.error ?? "")")
+                        : "did not leave")
             )
             if !left.isSuccess {
                 cueWindowAction(.cannotSwapHiddenDesktop, on: mine)
