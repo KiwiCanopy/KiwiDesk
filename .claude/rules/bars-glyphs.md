@@ -80,7 +80,7 @@ sites clipped alike.
 ## A bar image from a symbol name goes through `SymbolImage`
 
 A bar or bar-menu image built from a symbol name the site did not
-spell goes through `SymbolImage.named`; [borders.md](borders.md)
+spell goes through `SymbolImage.named`; [borders-marks.md](borders-marks.md)
 ▸ A symbol name reaches AppKit through `SymbolImage` owns the rule.
 
 ## An item's content is sized to the content depth, never the thickness

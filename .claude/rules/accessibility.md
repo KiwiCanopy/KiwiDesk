@@ -433,7 +433,7 @@ editing AX code:
 - **A WindowServer window create or destroy only WAKES the AX
   path (#1877); it never tracks, files or removes a window.**
   KiwiVision's look for the sharing picker hears both too, and
-  touches no window either ([borders.md](borders.md), #3968). A
+  touches no window either ([borders-vision.md](borders-vision.md), #3968). A
   destroy also notes the departure an in-flight reading must not
   adopt from, which changes only where `track` reads from. A
   create runs one wake sweep after a 300 ms grace, once per grace

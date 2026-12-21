@@ -5,7 +5,7 @@ import AppKit
 /// triggers — `updateBorders` ends in `updateVision` — so a focus
 /// change, a retile and an own key window re-stack it with the
 /// ring, and the target's WindowServer reorder event re-stacks it
-/// once the ring has re-ordered (borders.md ▸ KiwiVision).
+/// once the ring has re-ordered (borders-vision.md ▸ KiwiVision).
 extension KiwiCore {
     /// Whether KiwiVision is on.
     public var kiwiVisionIsOn: Bool { vision.isOn }
@@ -69,10 +69,10 @@ extension KiwiCore {
             }
             setAppWide(persisting: false) { $0.visionClearWallpaper = on }
         case "kiwivision.set_never_dimmed":
-            // A Lua table arrives as one array; the CLI's words as
-            // separate strings.
+            // One list, as a Lua table or JSON; else one argument
+            // per app.
             var values = args
-            if args.count == 1, case .array(let list) = args[0] {
+            if args.count == 1, let list = args[0].arrayValue {
                 values = list
             }
             let apps = values.compactMap(\.stringValue)

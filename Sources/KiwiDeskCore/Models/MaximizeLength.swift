@@ -59,7 +59,7 @@ public enum MaximizeLength: Equatable, Hashable, Sendable {
         if let number = value.numberValue {
             return fractionRange.contains(number) ? .fraction(number) : nil
         }
-        if case .object(let table) = value {
+        if let table = value.objectValue {
             guard table.count == 1, let points = table["points"]?.numberValue
             else { return nil }
             return length(points)

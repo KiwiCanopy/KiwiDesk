@@ -521,6 +521,19 @@ keeps what it captures, and so does a Settings Save for a setting
 the live profile stores; any other value lasts until a profile
 load or a config reload sets it again, or until KiwiDesk quits.
 
+:::unreleased
+A command that takes a table or a list from Lua also takes it as
+one argument of JSON text: a per-edge gap, a list of Spaces, layouts
+or apps, a gesture split, a shortcut's arguments, an area's rects.
+An argument that does not start with `{` or `[` keeps its own
+reading.
+
+```bash
+kiwidesk set_gap_global '{"top":4,"bottom":4,"left":8,"right":8}'
+kiwidesk set_mode_cycle '["bsp","stack","monocle"]'
+```
+:::
+
 `focus_space_previous`, `focus_space_next`, `focus_space_back`,
 `focus_space_forward` and `set_space_history` step through the
 Spaces by their order and by the ones you visited
@@ -664,6 +677,12 @@ kiwidesk shortcut.set_sequence_key ctrl+alt+space w,h focus left
 kiwidesk shortcut.name_sequence_key ctrl+alt+space w Windows macwindow
 kiwidesk shortcut.remove_sequence_key ctrl+alt+space w,h
 ```
+
+:::unreleased
+A JSON list in place of the arguments, in either verb, is the bound
+command's argument list:
+`kiwidesk shortcut.set ctrl+alt+h focus '["left"]'`.
+:::
 
 `shortcut.list_groups` lists the shortcut groups a binding's `group`
 can name: the built-in tokens and the groups your shortcuts make
@@ -845,9 +864,13 @@ every lens with why it cannot turn on.
 | | `track.set_new_window_position` | placement¹ (default `first`) — where within the new_window choice |
 | Spawn | `set_new_window_placement_override` | space id, placement¹ (not track spaces — they follow `track.set_new_window`) |
 
-`focus_spaces` takes one Space per argument and names no focus;
-the Lua form, with the focus it may name, is
-[focus_spaces](lua-reference.md#focus_spaces).
+`focus_spaces` takes one Space per argument; the form that names
+a focus is [focus_spaces](lua-reference.md#focus_spaces).
+
+:::unreleased
+The Spaces as one JSON list may be followed by the Space that takes
+the focus: `kiwidesk focus_spaces '["4","3"]' 3`.
+:::
 
 `define_lineup` takes a name, its cells as a JSON object and,
 optionally, its options as one:
@@ -942,11 +965,15 @@ input held with keys — `drag`, `hover_move`, `wheel`, `swipe2`,
 (`focus|walk|swap|display|track|space|layout`), `move|resize` or Lua, and
 `gesture.unbind <input> <keys>` turns one off, a default included;
 `""` holds no keys
-([`gesture.bind`](lua-reference.md#gesturebind)). The CLI passes
-every argument as a string, so a table of directions is Lua's
-alone. `modifier_drag.set_move`, `modifier_drag.set_resize` and
+([`gesture.bind`](lua-reference.md#gesturebind)).
+`modifier_drag.set_move`, `modifier_drag.set_resize` and
 `trackpad_gesture.bind` are retired and fail naming
 `gesture.bind`.
+
+:::unreleased
+A table of directions goes as JSON text, as every table argument
+does ([Commands](#commands)).
+:::
 
 `scroll_gesture.set_pan` and `scroll_gesture.set_space_step` are
 retired and fail naming `gesture.bind`.

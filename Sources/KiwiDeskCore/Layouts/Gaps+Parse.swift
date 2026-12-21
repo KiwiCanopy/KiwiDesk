@@ -11,7 +11,7 @@ extension Gaps {
         if let size = value?.numberValue {
             return .uniform(CGFloat(size))
         }
-        guard case .object(let table)? = value else { return nil }
+        guard let table = value?.objectValue else { return nil }
         func read(_ key: String) -> CGFloat {
             CGFloat(table[key]?.numberValue ?? 10)
         }

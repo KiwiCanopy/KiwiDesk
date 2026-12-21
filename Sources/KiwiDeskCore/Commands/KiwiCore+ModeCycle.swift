@@ -47,15 +47,15 @@ extension KiwiCore {
     }
 
     /// `set_mode_cycle({...})`: the list the cycle walks, in order
-    /// — at least two layouts, each once — as one Lua table or, from
-    /// the CLI, one argument per layout. Writes the BASE, so a
+    /// — at least two layouts, each once — as one list (a Lua table
+    /// or its JSON) or one argument per layout. Writes the BASE, so a
     /// profile's own override still wins: a config load resets
     /// it, and where Settings owns the config every re-apply of
     /// `gui.json` (a profile apply, a rule write) puts the stored
     /// list back.
     func setModeCycle(_ args: [JSONValue]) -> CommandResponse {
         let items: [JSONValue]
-        if case .array(let list)? = args.first, args.count == 1 {
+        if let list = args.first?.arrayValue, args.count == 1 {
             items = list
         } else {
             items = args

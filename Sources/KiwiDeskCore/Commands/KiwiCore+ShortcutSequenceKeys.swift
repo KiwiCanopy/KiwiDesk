@@ -22,7 +22,7 @@ extension KiwiCore {
             return .fail("expected a command")
         }
         let given: [JSONValue]
-        if args.count == 4, case .array(let list) = args[3] {
+        if args.count == 4, let list = args[3].arrayValue {
             given = list
         } else {
             given = Array(args.dropFirst(3))

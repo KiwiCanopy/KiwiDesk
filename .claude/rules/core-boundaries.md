@@ -87,8 +87,8 @@ itself when an eighth is added.
   again in the probe, which reads the sink before any lifecycle
   runs.
 - **The API surface describes itself, and an enum's values are
-  READ rather than typed (#1033).** Seven obligations, all on
-  `Commands/`:
+  READ rather than typed (#1033).** Eight obligations, on
+  `Commands/` and every reader of a command's arguments:
   - **A new command owes a record** in the matching
     `Commands/Reference/APIRecords+*` table — group, arguments,
     one-line summary. `APIRecordCensusTests` holds the record
@@ -146,6 +146,12 @@ itself when an eighth is added.
     naming two or more cases of a decoder enum — its vocabularies
     are derived from the records, so its reach is the records
     that are filled, which that suite states.
+  - **A command argument taking a table or a list reads it through
+    `JSONValue.objectValue` / `arrayValue`**, so the CLI, the
+    socket and MCP reach it as JSON text (#3998). A reader of a
+    stored file or a Lua global matches the case, since those
+    decoders stay strict (`JSONTableDecoderScanTests`, whose
+    `allowed` map names the rest).
   - **A catalogued command is one `execute` RECOGNISES** (#1009,
     `CommandDispatchReachTests`). Every other guard here checks
     the catalogue against itself — `dispatchable` is derived

@@ -36,7 +36,7 @@ plan states the pocket by `pocketRests` alone**, never
 `pocketStands`, so a drag, a play or the list moves no bar (#2793,
 `PocketShelfWiringTests` ▸ `severalKeepsTheSlot`,
 `dragStandsThePocket`; where it stands then is
-[borders.md](borders.md)'s ▸ The pocket rides the bar pass). Only a
+[borders-pocket.md](borders-pocket.md)'s ▸ The pocket rides the bar pass). Only a
 write to the Show may move a bar, since it is a Settings act
 (#2978 ruling 4).
 Obligations:

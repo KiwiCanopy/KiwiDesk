@@ -93,6 +93,50 @@ struct GateLockHookTests {
         #expect(try rewrite("grep -n \"swift test\" x") == nil)
     }
 
+    /// A heredoc body is text a command writes, not a step it runs;
+    /// a heavy step after the closing delimiter still is (#4175).
+    @Test("a heredoc body never queues, a step after it does")
+    func heredocBodyIsNotAStep() throws {
+        for command in [
+            "cat > t.sh <<'E'\nswift test --filter X\nE",
+            "cat > t.sh <<E\ncd x && swift build\nE\necho ok",
+            "cat <<-E > t.sh\n\tswift test\n\tE",
+            "cat <<A > a; cat <<B > b\nswift test\nA\nswift build\nB",
+            "cat <<\\E > t.sh\nswift test\nE",
+            "cat <<E'OF' > t.sh\nswift test\nEOF",
+            "cd . && cat > r.sh <<'E'\nswift test\nE\ngit add .",
+            "cat > ./r.sh <<'E'\nswift test\nE\nfind . -name r.sh",
+            "git commit -m \"$(cat <<'E'\nswift test\nE\n)\"",
+        ] {
+            #expect(try rewrite(command) == nil, "\(command)")
+        }
+        // A shell runs its heredoc, and a false opener hides nothing.
+        for command in [
+            "cat > t.sh <<'E'\necho hi\nE\nswift test",
+            "cat <<E > t.sh\nswift test\nE\ncd x && swift build",
+            "cat <<-E > t.sh\n\tx\n\tE\nswift test",
+            "cat <<A > a; cat <<B > b\nx\nA\ny\nB\nswift test",
+            "cat <<<x\nswift test",
+            "bash <<'E'\nswift test\nE",
+            "cd x && sh -s <<E\nswift build\nE",
+            "cat <<'E' | bash\nswift test\nE",
+            "{ cat <<'E'\nswift test\nE\n} | bash",
+            "cat <<E > r.sh\nswift test\nE\nbash r.sh",
+            "cat <<E > r.sh\nswift test\nE\nchmod +x r.sh && ./r.sh",
+            "cat <<E | $SHELL\nswift test\nE",
+            "cat <<E > r.sh\nswift test\nE\n. ./r.sh",
+            "cat <<E > r.sh\nswift test\nE\nnice -n 5 ./r.sh",
+            "cat <<E > r.sh\nswift test\nE\ncommand . r.sh",
+            "cat <<E > r.sh\nswift test\nE\ncd x;. r.sh",
+            "source /dev/stdin <<E\nswift test\nE",
+            "grep -n '<<E' f\nswift test",
+            "echo $((1<<2))\nswift test",
+            "# note <<E\nswift test",
+        ] {
+            #expect(try rewrite(command) != nil, "\(command)")
+        }
+    }
+
     /// Permission rules judge the REWRITTEN command, so the hook
     /// approves a plain step itself — and nothing a shell could
     /// chain, expand or redirect, which a text rule on the wrapped

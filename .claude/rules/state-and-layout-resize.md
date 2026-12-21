@@ -335,7 +335,7 @@ family's shared rules and its index.
   sized in `retile(userResized:)`, and the ask's provenance lives
   on `SizeBoundLearner.Ask` (#3809).** On an ask KiwiDesk makes
   itself the ring and the marks follow the window
-  ([borders.md](borders.md) ▸ the tick row owns the render), while
+  ([borders-ring.md](borders-ring.md) ▸ the tick row owns the render), while
   a resize the user drives keeps its leading ring, bounce and
   pill. The set rides `MotionGate.Owed` like `stateChange`, so a
   held CLI resize keeps it, and a later pass re-sending the same

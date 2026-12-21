@@ -4,7 +4,7 @@ import AppKit
 /// (#2275): each overlay family registers the windows it wants
 /// under its own `Consumer`, the watch requests their union, and
 /// an event's frames and hides fan out at once, in `Consumer`
-/// declaration order (borders.md ▸ KiwiVision). Its restack is
+/// declaration order (borders-vision.md ▸ KiwiVision). Its restack is
 /// owed to `atTurnEnd` and paid there once per window, in the same
 /// order, skipping a consumer whose hide landed since (#2659).
 @MainActor

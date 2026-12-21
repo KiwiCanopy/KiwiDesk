@@ -99,7 +99,7 @@ struct KiwiVisionLensWiringTests {
 
     /// The live blur and dark doors hand their `(for:)` twin the
     /// live look, so the plate and the Settings picture of the
-    /// lens on read one door (borders.md ▸ the blur door).
+    /// lens on read one door (borders-vision.md ▸ the blur door).
     @Test("the live doors hand the one door the live look")
     func liveDoorsDelegate() throws {
         let core = try Self.squashed(

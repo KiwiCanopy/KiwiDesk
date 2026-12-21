@@ -10,7 +10,7 @@ import Testing
 /// the run loop pumped for WindowServer to apply them. AppKit's
 /// cached frame is not read here: the moved event that updates it
 /// needs an `NSApp` event loop a test does not run, and no
-/// decision reads that cache (borders.md).
+/// decision reads that cache (borders-ring-panel.md).
 @Suite("Border ring panel moves, live", .serialized)
 @MainActor
 struct BorderPanelMoveLiveTests {
