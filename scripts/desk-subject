@@ -1,0 +1,40 @@
+#!/bin/bash
+# Builds the desk tools' window subject (#4203): scripts/desk-subject.swift
+# compiled into a bundle the run owns, so no check drives one of the
+# owner's apps.
+#
+# Usage: scripts/desk-subject <out.app> <bundle-id>
+#
+# A bundle that already holds an executable is kept: a desk builds
+# its subject once and deletes it with its own root. The bundle is
+# never named KiwiDesk.app, which the desk tools stop by name.
+set -uo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd -P)"
+APP="${1:?out.app}"; ID="${2:?bundle id}"
+NAME="$(basename "$APP" .app)"
+EXE="$APP/Contents/MacOS/$NAME"
+if [ "$NAME" = KiwiDesk ]; then
+    echo "desk-subject: never name it KiwiDesk.app" >&2; exit 1
+fi
+[ -x "$EXE" ] && exit 0
+mkdir -p "$APP/Contents/MacOS" || exit 1
+cat > "$APP/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>$ID</string>
+    <key>CFBundleName</key><string>$NAME</string>
+    <key>CFBundleExecutable</key><string>$NAME</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+</dict>
+</plist>
+PLIST
+if ! swiftc -Onone -o "$EXE" "$HERE/desk-subject.swift" 2> "$APP.log"; then
+    echo "desk-subject: the subject did not compile; see $APP.log" >&2
+    rm -rf "$APP"; exit 1
+fi
+rm -f "$APP.log"
+codesign -f -s - "$APP" >/dev/null 2>&1 \
+    || { echo "desk-subject: could not sign $APP" >&2; exit 1; }

@@ -1,11 +1,13 @@
 import Foundation
 
 /// A test desk made of stub bundles, for `scripts/test-desk down`
-/// (#4029) and `cli` (#4173): each `KiwiDesk.app` runs an ad-hoc
-/// signed copy of `cat`, so the script finds and stops it as it
-/// would the app. `open`, `defaults` and `osascript` are fakes on
-/// `PATH`; no real KiwiDesk, defaults suite or TextEdit is touched.
-/// `prev` is the owner's bundle, `mine` the one `up` opened.
+/// (#4029), `cli` (#4173) and `windows` (#4203): each
+/// `KiwiDesk.app` runs an ad-hoc signed copy of `cat`, so the script
+/// finds and stops it as it would the app. `open` and `defaults` are
+/// fakes on `PATH`; no real KiwiDesk, defaults suite or app is
+/// touched. `prev` is the owner's bundle, `mine` the one `up`
+/// opened. `windows` finds `subject(at:reporting:)`'s stub already
+/// built, so it never compiles the real subject.
 struct TestDeskStub {
     let root: URL
     private var bin: URL { root.appendingPathComponent("bin") }
@@ -33,7 +35,6 @@ struct TestDeskStub {
         deskRoot = root.appendingPathComponent("desk").path
         for (name, text) in [
             ("open", Self.fakeOpen), ("defaults", "#!/bin/sh\nexit 0\n"),
-            ("osascript", "#!/bin/sh\nexit 1\n"),
         ] {
             let tool = bin.appendingPathComponent(name)
             try Data(text.utf8).write(to: tool)
@@ -118,6 +119,11 @@ struct TestDeskStub {
         try script(["cli"] + args, open: "run", exported: nil)
     }
 
+    /// `scripts/test-desk windows <count>` on this desk.
+    func windows(_ count: Int) throws -> ScriptRun {
+        try script(["windows", "\(count)"], open: "run", exported: nil)
+    }
+
     private func script(
         _ args: [String],
         open: String,
@@ -144,12 +150,69 @@ struct TestDeskStub {
 
     /// Makes bundle `name`'s executable fail with status 3.
     func breakBundle(_ name: String) throws {
-        let exe = bundle(name).appendingPathComponent(
-            "Contents/MacOS/KiwiDesk"
+        try write(bundle(name), "KiwiDesk", "#!/bin/sh\nexit 3\n")
+    }
+
+    /// Makes bundle `name`'s CLI answer `get_state` with `ids` as the
+    /// windows the desk tracks.
+    func tracks(_ name: String, _ ids: [Int]) throws {
+        let list = ids.map { "{\"id\": \($0)}" }
+            .joined(separator: ", ")
+        try write(
+            bundle(name),
+            "KiwiDesk",
+            "#!/bin/sh\necho '{\"windows\": [\(list)]}'\n"
         )
-        try FileManager.default.removeItem(at: exe)
-        try Data("#!/bin/sh\nexit 3\n".utf8).write(to: exe)
-        try FileManager.default.setAttributes(
+    }
+
+    /// A stub subject at `dir/KDSubject.app`: it writes `ids` to its
+    /// `--report` file (no file at all when nil), then lives on under
+    /// its own path, as the built subject would.
+    @discardableResult
+    func subject(at dir: URL, reporting ids: [Int]?) throws -> URL {
+        let app = dir.appendingPathComponent("KDSubject.app")
+        let lines = (ids ?? []).map { "\($0)\\n" }.joined()
+        let report =
+            ids == nil
+            ? ""
+            : "while [ \"$#\" -gt 1 ]; do\n"
+                + "  [ \"$1\" = --report ] && printf '\(lines)' > \"$2\"\n"
+                + "  shift\ndone\n"
+        try write(
+            app,
+            "KDSubject",
+            "#!/bin/bash\n\(report)"
+                + "exec -a \"$0\" /bin/sleep \(Self.stubLife)\n"
+        )
+        return app
+    }
+
+    /// Starts the subject at `app` through the fake `open`, as
+    /// `windows` does; returns its pid.
+    func launchSubject(_ app: URL) throws -> pid_t {
+        let before = opened.count
+        let run = try spawn(
+            bin.appendingPathComponent("open").path,
+            ["-n", "-a", app.path, "--args", "--windows", "1"],
+            environment: environment("run")
+        )
+        guard run.status == 0, opened.count == before + 1 else {
+            throw CocoaError(.executableLoad)
+        }
+        return opened[before]
+    }
+
+    /// Writes `text` as bundle `app`'s executable `name`.
+    private func write(_ app: URL, _ name: String, _ text: String) throws {
+        let exe = app.appendingPathComponent("Contents/MacOS/\(name)")
+        let files = FileManager.default
+        try? files.removeItem(at: exe)
+        try files.createDirectory(
+            at: exe.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try Data(text.utf8).write(to: exe)
+        try files.setAttributes(
             [.posixPermissions: 0o755],
             ofItemAtPath: exe.path
         )
@@ -198,25 +261,29 @@ struct TestDeskStub {
     /// short enough that one a dead suite left soon ends.
     private static let stubLife = 120
 
-    /// Stands in for open(1): starts the bundle's executable with its
-    /// `--env` pairs. The stub reads a `sleep`, so it ends by itself
-    /// should the suite die before `remove()`. A brief one outlives
-    /// the script's first look and ends inside its 1 s settle.
+    /// Stands in for open(1): starts the bundle's executable, named
+    /// for the bundle, with its `--env` pairs and its `--args`. A stub
+    /// reads a `sleep`, so it ends by itself should the suite die
+    /// before `remove()`. A brief one outlives the script's first look
+    /// and ends inside its 1 s settle.
     private static let fakeOpen = #"""
         #!/bin/bash
         echo "${KIWIDESK_HOME-}" >> "$STUB_DIR/homes"
-        envs=()
-        while [ "$#" -gt 1 ]; do
+        envs=(); app=""; args=()
+        while [ "$#" -gt 0 ]; do
             case "$1" in
             --env) envs+=("$2"); shift 2 ;;
-            *) shift ;;
+            -a) app="$2"; shift 2 ;;
+            --args) shift; args=("$@"); break ;;
+            -*) shift ;;
+            *) app="$1"; shift ;;
             esac
         done
+        exe="$app/Contents/MacOS/$(basename "$app" .app)"
         life=\#(stubLife)
         case "$STUB_OPEN" in none) exit 0 ;; brief) life=0.6 ;; esac
         sleep "$life" < /dev/null 2> /dev/null \
-            | env "${envs[@]}" "$1/Contents/MacOS/KiwiDesk" \
-            > /dev/null 2>&1 &
+            | env "${envs[@]}" "$exe" "${args[@]}" > /dev/null 2>&1 &
         echo "$!" >> "$STUB_DIR/opened"
         """#
 }

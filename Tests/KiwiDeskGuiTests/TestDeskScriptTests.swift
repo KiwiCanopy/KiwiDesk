@@ -41,6 +41,33 @@ struct TestDeskScriptTests {
         }
     }
 
+    /// The desk tools open only the subject a run builds (#4203): a
+    /// stock app holds the owner's documents, and AppleScript's word
+    /// on its windows is what misreported one. Needles are spelled in
+    /// pieces so a scan of this file never matches them.
+    @Test(
+        "no desk tool drives one of the owner's apps",
+        arguments: [
+            "scripts/test-desk",
+            ".claude/skills/measure-work/scripts/fixture-desk.sh",
+        ]
+    )
+    func drivesNoOwnerApp(path: String) throws {
+        let text = try String(
+            contentsOf: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent(path),
+            encoding: .utf8
+        )
+        // A gutted read would pass every needle below.
+        #expect(text.contains("desk-subject"), "\(path)")
+        for needle in [
+            "osa" + "script", "Text" + "Edit", "Script " + "Editor",
+            "com.apple." + "textedit", "com.apple." + "scripteditor",
+        ] {
+            #expect(!text.contains(needle), "\(path) names \(needle)")
+        }
+    }
+
     /// A bundle with an id and a feed, which an updater takes.
     private static func fedBundle() throws -> Bundle {
         let app = testTemporaryDirectory.appendingPathComponent(
