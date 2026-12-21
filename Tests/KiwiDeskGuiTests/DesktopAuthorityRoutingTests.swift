@@ -2,8 +2,8 @@ import Foundation
 import Testing
 
 /// A binding, profile or Desktop-memory path reads the active
-/// Desktop from `NativeSpaces.activeDesktopNumber()` — the MAIN
-/// display's — never the global `activeSpaceNumber()` (#888).
+/// Desktop from `desktopMemory.topology.activeDesktopNumber()` — the
+/// MAIN display's — never the global `activeSpaceNumber()` (#888).
 ///
 /// **Why this needs a guard rather than a doc comment.** The two
 /// functions have the same shape, the same return type and the
@@ -43,15 +43,13 @@ struct DesktopAuthorityRoutingTests {
     /// authority. **This map is the exemption list** — the
     /// `profiles-desktops.md` row and the function's own doc comment carry
     /// the obligation and point here for the files.
-    private let allowed: [String: Int] = [
-        // The declaration, and the one sanctioned caller: the
-        // snapshot's public fallback for a main display the
-        // topology cannot name (shared mode's synthetic
-        // identifier, no SkyLight, no display-UUID symbol),
-        // where the global number IS the main display's.
-        "OS/NativeSpaces.swift": 1,
-        "OS/NativeSpaces+Desktop.swift": 1,
-    ]
+    ///
+    /// Its one entry is the declaration and the one sanctioned
+    /// caller: the snapshot's fallback for a main display the
+    /// topology cannot name (shared mode's synthetic identifier, no
+    /// SkyLight, no display-UUID symbol), where the global number IS
+    /// the main display's (#4171 moved both).
+    private let allowed: [String: Int] = ["OS/SpaceTopology.swift": 2]
 
     @Test("Only the allowlisted files read the global number")
     func globalReadsStayInsideTheAllowlist() throws {
@@ -74,7 +72,8 @@ struct DesktopAuthorityRoutingTests {
             let unlisted =
                 "\(file) names activeSpaceNumber \(count) "
                 + "time(s); a binding, profile or Desktop-memory "
-                + "path takes NativeSpaces.activeDesktopNumber() "
+                + "path takes desktopMemory.topology"
+                + ".activeDesktopNumber() "
                 + "— the main display's — or justify and re-pin "
                 + "the count here (#888)"
             #expect(

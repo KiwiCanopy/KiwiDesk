@@ -167,8 +167,8 @@ struct ShownUserSpaceSeamTests {
             // topology override.
             #expect(
                 source.contains(
-                    "core.desktopMemory.readDesktops = {\n"
-                        + "        statesNoTopology\n"
+                    "core.desktopMemory.readDesktops = { [unowned core] in\n"
+                        + "        statesNoTopology(core)\n"
                         + "            ? DesktopSnapshot("
                 ),
                 "\(twin)"
@@ -179,10 +179,10 @@ struct ShownUserSpaceSeamTests {
             #expect(factory.contains("pinDesktopReads(core)"), "\(twin)")
         }
         // Every `desktopSnapshot` read in Core goes through the
-        // seam, its default the one left; `activeDesktopNumber()`,
-        // which reads it unqualified, is outside this needle.
+        // seam, its default the one left (#4171).
+        #expect(try sites(of: "NativeSpaces.desktopSnapshot").isEmpty)
         #expect(
-            try sites(of: "NativeSpaces.desktopSnapshot")
+            try sites(of: "topology.desktopSnapshot()")
                 == ["DesktopMemory.swift": 1]
         )
         #expect(

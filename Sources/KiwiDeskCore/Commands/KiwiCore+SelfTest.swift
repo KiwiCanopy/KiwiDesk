@@ -8,7 +8,7 @@ extension KiwiCore {
         let context = PrivatePathContext(
             ownWindow: PrivatePathContext.firstOwnWindow,
             census: { [self] in
-                desktopMemory.readCensus(NativeSpaces.allSpaces())
+                desktopMemory.readCensus(desktopMemory.topology.allSpaces())
             },
             spaceOfWindow: { [self] id in
                 desktopMemory.readWindowSpace(id)

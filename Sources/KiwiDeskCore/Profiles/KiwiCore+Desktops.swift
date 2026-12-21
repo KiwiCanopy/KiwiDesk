@@ -92,7 +92,7 @@ extension KiwiCore {
     /// restore the new Desktop's Space, and notify subscribers.
     ///
     /// The Desktop that counts is the MAIN display's (#888,
-    /// `NativeSpaces.activeDesktopNumber`). With "Displays have
+    /// `SpaceTopology.activeDesktopNumber`). With "Displays have
     /// separate Spaces" on, a swipe on a secondary display fires
     /// this handler too — that arm reconciles and retiles the
     /// arrived windows and moves THAT display onto the Space its

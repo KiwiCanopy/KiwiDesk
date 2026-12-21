@@ -226,13 +226,13 @@ public final class KiwiCore {
     let cueHooks = CueHooks()
     /// The last native Desktop switch; focus during it changes no space.
     var lastDesktopSwitch: Date = .distantPast
-
     /// The WindowServer window reads, all pinned by `makeTestCore`: the
-    /// Desktop raise gate's on-screen flag and shown host (#1345/#1410),
-    /// and the front-to-back windows, one door by census (#1788).
+    /// raise gate's on-screen flag and shown host (#1345/#1410), and
+    /// the front-to-back windows, one door by census (#1788).
     var windowIsOnScreen: (WindowID) -> Bool? = FloatDetection.isOnScreen
-    var windowIsOnShownDesktop: (WindowID) -> Bool? =
-        NativeSpaces.isOnShownDesktop
+    lazy var windowIsOnShownDesktop: (WindowID) -> Bool? = { [unowned self] in
+        NativeSpaces.isOnShownDesktop($0, reading: desktopMemory.topology)
+    }
     var frontStack: @MainActor () -> [FrontWindow] = liveFrontStack
     /// A move verb's departures, claimed at the vanish (#1345).
     var desktopMoveDepartures: [WindowID: Date] = [:]
