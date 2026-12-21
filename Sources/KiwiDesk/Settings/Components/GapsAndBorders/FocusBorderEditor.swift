@@ -33,25 +33,57 @@ struct FocusBorderEditor: View {
     }
 
     var body: some View {
-        // The header `?` is the gate's live anchor (#527): every
-        // help affordance inside the greyed block is dead, so the
-        // why-off explanation must live outside it.
-        SettingsSection(
+        // The options row's `?` is the gate's live anchor while
+        // the border is off (#527): the help inside the greyed
+        // drawer is dead.
+        BehaviourCard(
             SettingsCatalog.gapsAndBorders.focusBorder,
-            caption: L(
+            symbol: "rectangle.inset.filled",
+            summary: L(
                 "border.caption",
                 "Outlines the focused window so it stands out "
                     + "in a gapped layout."
             ),
-            help: blockReason.map(GapsBordersGateHelp.sentence)
+            isOn: style.enabled
         ) {
-            Toggle(
-                L("border.enabled", "Show focus border"),
-                isOn: style.enabled
-            )
-            controls.modifier(
-                GreyOut(active: blockReason != nil, help: blockHelp)
-            )
+            SettingsDisclosure(
+                SettingsCatalog.gapsAndBorders.focusBorderOptions,
+                chrome: .behaviour,
+                summary: optionsSummary
+            ) {
+                controls.modifier(
+                    GreyOut(active: blockReason != nil, help: blockHelp)
+                )
+            } accessory: {
+                if let help = blockReason.map(GapsBordersGateHelp.sentence) {
+                    HelpButton(
+                        explanation: help,
+                        subject: SettingsCatalog.gapsAndBorders
+                            .focusBorderOptions.control.text
+                    )
+                }
+            }
+        }
+    }
+
+    private var optionsSummary: String {
+        Self.optionsSummary(
+            glow: style.wrappedValue.glow,
+            unfocused: style.wrappedValue.unfocusedEnabled
+        )
+    }
+
+    /// What the shut options row says of its two switches (#1028).
+    static func optionsSummary(glow: Bool, unfocused: Bool) -> String {
+        switch (glow, unfocused) {
+        case (true, true):
+            return L("border.options.glow_unfocused", "Glow, unfocused")
+        case (true, false):
+            return L("border.options.glow", "Glow")
+        case (false, true):
+            return L("border.options.unfocused", "Unfocused")
+        case (false, false):
+            return L("border.options.off", "Off")
         }
     }
 
@@ -62,6 +94,10 @@ struct FocusBorderEditor: View {
                 "Show border on unfocused windows"
             ),
             isOn: style.unfocusedEnabled
+        )
+        .searchAnchored(
+            SettingsCatalog.gapsAndBorders.focusBorderOptions.children
+                .unfocused
         )
         Divider()
         // A noun phrase like its true siblings (Width, Corners),
@@ -78,6 +114,10 @@ struct FocusBorderEditor: View {
                 "border.glow.a11y",
                 "Soft glow around the focus border"
             )
+        )
+        .searchAnchored(
+            SettingsCatalog.gapsAndBorders.focusBorderOptions.children
+                .glow
         )
         // Glow effect is the pair's parent; Auto's own well then
         // greys only (#4152 ▸ Ruling 11).
@@ -108,7 +148,15 @@ struct FocusBorderEditor: View {
                     range: 1...20,
                     autoAtZero: true
                 )
+                .searchAnchored(
+                    SettingsCatalog.gapsAndBorders.focusBorderOptions.children
+                        .glowSize
+                )
             }
+            .searchAnchored(
+                SettingsCatalog.gapsAndBorders.focusBorderOptions.children
+                    .glowSizeAuto
+            )
         }
     }
 }

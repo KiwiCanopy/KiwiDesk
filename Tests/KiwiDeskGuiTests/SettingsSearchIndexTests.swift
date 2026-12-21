@@ -200,7 +200,10 @@ struct SettingsSearchIndexTests {
                 // gone (the sticky reach row is bridge-gated and
                 // unindexed here); 19 with #1799's mark; 15 since
                 // #2797 retired the four drag Border/Fill rows.
-                .gapsAndBorders: 15,
+                // 10 since #4152: the four focus border options
+                // sit behind the card's drawer, and its switch is
+                // labelled by the card's title, so lands on it.
+                .gapsAndBorders: 10,
                 // The bar cards' open rows are anchor-less by the
                 // #277 ruling (#1517); 19 by #1535, #1689, #1683
                 // and #1725, 13 since #2507: Fine-tuning's four
@@ -258,8 +261,10 @@ struct SettingsSearchIndexTests {
                 // 4 since #1022: the one `app_rules.add_rule`
                 // action became two, one picker per rule, because
                 // a row can no longer be a no-op — a new census
-                // row landing; 7 since #2173's card.
-                .appRules: 7,
+                // row landing; 7 since #2173's card. 5 since #4152:
+                // the Tile list and its add sit behind the card's
+                // Exceptions drawer.
+                .appRules: 5,
                 // 3 since #1250: the eight Advanced rows gained
                 // their catalog anchors so a hit opens the
                 // drawer; language, appearance and the login

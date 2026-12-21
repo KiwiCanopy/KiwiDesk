@@ -1,32 +1,77 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// App Rules ▸ Automatic floating (#2173): the checkbox on top, and
-/// the Tile list it gates — its exceptions — below it.
+/// App Rules ▸ Automatic floating (#2173), a behaviour card
+/// (#4152 ▸ Ruling 9): the switch on its face, and the Tile list it
+/// gates — its exceptions — behind its options row.
 extension AppRulesSection {
     var automaticList: some View {
-        SettingsSection(
+        BehaviourCard(
             SettingsCatalog.appRules.automaticList,
-            caption: AutoFloatWords.caption
+            symbol: "macwindow.on.rectangle",
+            summary: AutoFloatWords.title,
+            isOn: $model.config.floatAutomatically,
+            help: AutoFloatWords.help
         ) {
-            AutoFloatToggleRow(model: model, showsReach: showsReach)
-            if !automaticOn, !tileApps.isEmpty {
-                Text(AutoFloatWords.offNote)
-                    .font(.caption)
-                    .foregroundStyle(SettingsTheme.ink3)
+            if showsReach, let reading = model.autoFloatReach() {
+                RuleReachControl(
+                    model: model,
+                    family: .autoFloat,
+                    app: RuleReachTable<Bool>.floatAutomaticallyKey,
+                    subject: AutoFloatWords.cardTitle,
+                    reading: reading,
+                    value: AutoFloatWords.value(
+                        model.config.floatAutomatically
+                    )
+                )
             }
-            Divider()
-            HStack(spacing: 6) {
-                Text(AutoFloatWords.tileTitle)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .accessibilityAddTraits(.isHeader)
+        } options: {
+            SettingsDisclosure(
+                SettingsCatalog.appRules.tileExceptions,
+                chrome: .behaviour,
+                isExpanded: tileExceptionsExpansion,
+                summary: AutoFloatWords.exceptionCount(tileApps.count)
+            ) {
+                tileExceptions
+            } accessory: {
                 HelpButton(
                     explanation: AutoFloatWords.tileHelp,
                     subject: AutoFloatWords.tileTitle
                 )
             }
-            .padding(.top, 4)
+        }
+    }
+
+    /// Open on arrival while a Tile rule exists, then the user's.
+    private var tileExceptionsExpansion: Binding<Bool> {
+        Binding(
+            get: {
+                Self.exceptionsOpen(
+                    chosen: tileExceptionsOpen,
+                    rules: tileApps.count
+                )
+            },
+            set: { tileExceptionsOpen = $0 }
+        )
+    }
+
+    /// The user's own choice once made; until then open while a
+    /// Tile rule exists, since config presence expands the surface.
+    static func exceptionsOpen(chosen: Bool?, rules: Int) -> Bool {
+        chosen ?? (rules > 0)
+    }
+
+    /// Greyed row by row while the switch is off: an app's identity
+    /// and the add, never the trash or the reach, which still act
+    /// for other profiles.
+    @ViewBuilder private var tileExceptions: some View {
+        if !automaticOn, !tileApps.isEmpty {
+            Text(AutoFloatWords.offNote)
+                .font(.caption)
+                .foregroundStyle(SettingsTheme.ink3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        VStack(alignment: .leading, spacing: 8) {
             ForEach(tileApps, id: \.self) { app in
                 AppRuleTileRow(
                     model: model,
@@ -39,17 +84,23 @@ extension AppRulesSection {
                 .rowAnchored(Self.anchor(.tile, app))
                 Divider()
             }
-            AppSelector(
-                role: .tile,
-                name: $newTileApp,
-                exclude: Set(tileApps),
-                guessed: { model.core.guessedFloatApps() },
-                onCommit: addTile
-            )
-            .modifier(
-                GreyOut(active: !automaticOn, help: AutoFloatWords.offNote)
-            )
         }
+        .searchAnchored(
+            SettingsCatalog.appRules.tileExceptions.children.tileList
+        )
+        AppSelector(
+            role: .tile,
+            name: $newTileApp,
+            exclude: Set(tileApps),
+            guessed: { model.core.guessedFloatApps() },
+            onCommit: addTile
+        )
+        .modifier(
+            GreyOut(active: !automaticOn, help: AutoFloatWords.offNote)
+        )
+        .searchAnchored(
+            SettingsCatalog.appRules.tileExceptions.children.addTile
+        )
     }
 
     private var automaticOn: Bool { gates.automaticFloats }
@@ -81,44 +132,6 @@ extension AppRulesSection {
             FloatGuess.normalizedRule($0) == app
         }
         returningTileRow = neighbour
-    }
-}
-
-/// The Automatic floating checkbox and its "Applies
-/// to" — a leading checkbox like every on/off (#2439).
-struct AutoFloatToggleRow: View {
-    @ObservedObject var model: SettingsModel
-    let showsReach: Bool
-
-    var body: some View {
-        HStack(
-            alignment: .firstTextBaseline,
-            spacing: SettingsMetrics.appRuleColumnSpacing
-        ) {
-            Toggle(
-                AutoFloatWords.title,
-                isOn: $model.config.floatAutomatically
-            )
-            .toggleStyle(.checkbox)
-            HelpButton(
-                explanation: AutoFloatWords.help,
-                subject: AutoFloatWords.title
-            )
-            if showsReach, let reading = model.autoFloatReach() {
-                RuleReachControl(
-                    model: model,
-                    family: .autoFloat,
-                    app: RuleReachTable<Bool>.floatAutomaticallyKey,
-                    subject: AutoFloatWords.title,
-                    reading: reading,
-                    value: AutoFloatWords.value(
-                        model.config.floatAutomatically
-                    )
-                )
-            }
-            Spacer(minLength: 0)
-        }
-        .font(.callout)
     }
 }
 
@@ -192,12 +205,22 @@ struct AppRuleTileRow: View {
 /// the checklist. Computed per read (#1311).
 @MainActor
 enum AutoFloatWords {
-    static var caption: String {
-        L(
-            "app_rules.auto_list.caption",
-            "Like many apps’ Settings and About windows, and menu-bar "
-                + "apps without a Dock icon."
-        )
+    static var cardTitle: String {
+        SettingsCatalog.appRules.automaticList.text
+    }
+
+    /// The shut options row's count of Tile rules.
+    static func exceptionCount(_ count: Int) -> String {
+        switch count {
+        case 0: return L("app_rules.tile_exceptions.none", "None")
+        case 1: return L("app_rules.tile_exceptions.one", "1 app")
+        default:
+            return L(
+                "app_rules.tile_exceptions.many",
+                "%1$d apps",
+                count
+            )
+        }
     }
 
     static var title: String {

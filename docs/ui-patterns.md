@@ -283,6 +283,21 @@ strip because its master and drawer set every layout's at once
 settings census and one `LayoutCard` renders whichever layout
 is selected.
 
+:::unreleased
+**A feature you switch on is a behaviour card** (#4152 ▸
+Ruling 9). Its face is one native checkbox whose label is a
+16 pt symbol (accent while on), the card's title and a one-line
+summary of what the feature does; the title names the checkbox
+for VoiceOver and the summary is its hint. A `?` and a trailing
+control, such as Automatic floating's "Applies to", sit beside
+the checkbox, outside it. The feature's options open through a
+labelled row under a hairline, its shut summary after the title
+("Glow and unfocused windows · Glow"). While the feature is off
+the options grey and the row stays live, carrying the `?` that
+says why. `BehaviourCard` draws it and `BehaviourCardWiringTests`
+holds it; the cards are Focus border and Automatic floating.
+:::
+
 ## Shared visual language
 
 :::unreleased

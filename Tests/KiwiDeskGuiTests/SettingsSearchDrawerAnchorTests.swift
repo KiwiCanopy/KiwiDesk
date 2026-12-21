@@ -51,6 +51,14 @@ struct SettingsSearchDrawerAnchorTests {
                 ]
             ),
             (
+                .gapsAndBorders, "Gaps & Borders", .focusBorder,
+                [SettingsCatalog.gapsAndBorders.focusBorderOptions]
+            ),
+            (
+                .appRules, "App Rules", .automaticFloating,
+                [SettingsCatalog.appRules.tileExceptions]
+            ),
+            (
                 .bars, "Bars & Pocket", .kiwishelf,
                 [
                     SettingsCatalog.bars.kiwishelfEach,
@@ -231,9 +239,10 @@ struct SettingsSearchDrawerAnchorTests {
     /// search hit lands on the control only where the section
     /// hides it) — a `.showMore` row lands on its own control,
     /// breadcrumb the destination alone, and an `.atRest` row
-    /// carries none; since #1473 every row of both cards is at
-    /// rest, so the clause holds the second arm alone until a
-    /// disclosure returns. Read with the bridge present so the
+    /// carries none. Since #4152 the focus border's options sit
+    /// behind its behaviour card's drawer, so they land with the
+    /// drawer in the breadcrumb, and its switch, labelled by the
+    /// card's title, lands on the card. Read with the bridge present so the
     /// sticky reach row is indexed. The drag rows are two switches
     /// at rest, each its own label key, since #2797.
     @Test("a Gaps & Borders row lands on its own control")
@@ -258,12 +267,18 @@ struct SettingsSearchDrawerAnchorTests {
             for key in held {
                 let row = rows.first { $0.key == key }
                 let hidden = key.placement.tier == .showMore
+                let onCard = key == .borders(.borderEnabled)
                 #expect(
-                    (row?.anchor.anchor != nil) == hidden,
+                    (row?.anchor.anchor != nil) == (hidden || onCard),
                     Comment(rawValue: key.id)
                 )
+                let drawer = SettingsCatalog.gapsAndBorders
+                    .focusBorderOptions.control.text
                 #expect(
-                    row?.path == ["Gaps & Borders"],
+                    row?.path
+                        == (hidden
+                            ? ["Gaps & Borders", drawer]
+                            : ["Gaps & Borders"]),
                     Comment(rawValue: key.id)
                 )
             }

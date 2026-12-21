@@ -334,6 +334,12 @@ struct GapsAndBordersControls: Sendable {
         "border.title",
         "Focus border"
     )
+    /// The focus border card's options (#4152 ▸ Ruling 9).
+    let focusBorderOptions = SettingsDrawer(
+        "border.options",
+        "Glow and unfocused windows",
+        children: FocusBorderOptionControls()
+    )
     /// The sticky and floating windows' card: both marks'
     /// switches and sticky's Desktop reach (#1799).
     let stickyWindows = SettingsControl(

@@ -102,6 +102,7 @@ struct SettingsAnchorPairingTests {
     func containerHalvesNameOneControl() throws {
         for name in [
             "SettingsSection.swift", "SettingsDisclosure.swift",
+            "BehaviourCard.swift",
         ] {
             let file = try #require(
                 try SourceScan.censusSources(under: settingsDir)

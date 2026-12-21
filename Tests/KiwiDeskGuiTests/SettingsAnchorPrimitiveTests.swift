@@ -129,6 +129,10 @@ struct SettingsAnchorPrimitiveTests {
         // #1741: the collapsible section card is a container
         // shape, the section's plate beside the drawer's reveal.
         "SettingsCollapsibleSection.swift",
+        // #4152: the behaviour card is the section's sibling, and
+        // the hoisted markers' mount is shared by both.
+        "BehaviourCard.swift",
+        "SettingsCardAnchoring.swift",
     ]
 
     @Test("the split halves stay inside the container shapes")
@@ -227,7 +231,7 @@ struct SettingsAnchorPrimitiveTests {
     private let hoistKeyFiles: Set<String> = [
         "SettingsReveal.swift",
         "SettingsDisclosure.swift",
-        "SettingsSection.swift",
+        "SettingsCardAnchoring.swift",
     ]
 
     @Test("the hoisted-reveal key stays inside its shapes")

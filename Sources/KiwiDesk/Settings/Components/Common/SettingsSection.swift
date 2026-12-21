@@ -96,14 +96,7 @@ struct SettingsSection<Content: View>: View {
                 }
             }
         }
-        // Hoisted scroll markers for nested search anchors (#610).
-        .overlayPreferenceValue(HoistedRevealAnchorsKey.self) {
-            anchors in
-            revealMarkers(anchors)
-        }
-        .transformPreference(HoistedRevealAnchorsKey.self) {
-            $0 = []
-        }
+        .hoistsNestedRevealAnchors()
     }
 
     /// The card's plate, or none for a group inside a card that
@@ -123,24 +116,6 @@ struct SettingsSection<Content: View>: View {
     }
 
     private var plateShape: some View { SettingsCardPlate() }
-
-    private func revealMarkers(
-        _ anchors: [SettingsControl]
-    ) -> some View {
-        VStack(spacing: 0) {
-            ForEach(anchors, id: \.id) { target in
-                Color.clear
-                    .frame(width: 0, height: 0)
-                    .searchScrollAnchor(target)
-            }
-        }
-        .frame(
-            maxWidth: .infinity,
-            maxHeight: .infinity,
-            alignment: .top
-        )
-        .allowsHitTesting(false)
-    }
 
     /// Header view with search flash highlighting (#277).
     @ViewBuilder private var flashedHeader: some View {
