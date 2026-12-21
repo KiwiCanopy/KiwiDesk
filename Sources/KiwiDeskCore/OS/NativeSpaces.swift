@@ -182,10 +182,13 @@ public enum NativeSpaces {
         spaces.first { $0.id == id }?.isUser ?? true
     }
 
-    /// Whether active native space is a user desktop (`isUser`, #670).
-    public static func activeSpaceIsUser() -> Bool {
-        guard let id = activeSpaceID() else { return true }
-        return isUserSpace(id, in: allSpaces())
+    /// Whether active native space is a user desktop (`isUser`, #670),
+    /// in a core's `topology` (#4171).
+    public static func activeSpaceIsUser(
+        reading topology: SpaceTopology
+    ) -> Bool {
+        guard let id = topology.activeSpaceID() else { return true }
+        return isUserSpace(id, in: topology.allSpaces())
     }
 
     /// Whether space on display is a user desktop; a screen no
@@ -261,17 +264,6 @@ public enum NativeSpaces {
             window.raw,
             connection: connection
         )
-    }
-
-    /// Mission Control number of active space (#888).
-    public static func activeSpaceNumber() -> Int? {
-        #if DEBUG
-            if let override = activeDesktopNumberOverride {
-                return override
-            }
-        #endif
-        guard let id = activeSpaceID() else { return nil }
-        return number(of: id, in: allSpaces())
     }
 
     /// C signature of CGDisplayCreateUUIDFromDisplayID, which

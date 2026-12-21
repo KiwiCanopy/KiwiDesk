@@ -195,11 +195,17 @@ public struct DesktopSnapshot: Sendable {
 
 /// Active-desktop authority and queries for Desktop bindings (#888).
 extension NativeSpaces {
-    /// Whether the screen `uuid` shows a user Desktop now, read
-    /// from the WindowServer; true where it names no Space there.
-    public static func liveSpaceIsUser(_ uuid: String) -> Bool {
-        guard let id = currentSpace(displayUUID: uuid) else { return true }
-        return isUserSpace(id, in: allSpaces())
+    /// Whether the screen `uuid` shows a user Desktop now, read from
+    /// the core's `topology` (#4171); true where it names no Space
+    /// there.
+    public static func liveSpaceIsUser(
+        _ uuid: String,
+        reading topology: SpaceTopology
+    ) -> Bool {
+        guard let id = topology.currentSpace(displayUUID: uuid) else {
+            return true
+        }
+        return isUserSpace(id, in: topology.allSpaces())
     }
 
     /// UUID of the main display (with menu bar) (review 2026-08-18).
@@ -212,45 +218,17 @@ extension NativeSpaces {
         return displayUUID(for: DisplayID(CGMainDisplayID()))
     }
 
-    /// Captures topology snapshot determining authority (#888).
-    public static func desktopSnapshot() -> DesktopSnapshot {
-        let spaces = allSpaces()
-        let uuid = mainDisplayUUID()
-        let current = [String: SkyLight.SpaceID](
-            spaces.filter(\.isCurrent).map {
-                ($0.displayUUID, $0.id)
-            },
-            uniquingKeysWith: { first, _ in first }
-        )
-        let mainCurrent =
-            uuid.flatMap { current[$0] } ?? activeSpaceID()
-        let authority: Int? = {
-            #if DEBUG
-                if let override = activeDesktopNumberOverride {
-                    return override
-                }
-            #endif
-            guard let uuid, let id = current[uuid] else {
-                return activeSpaceNumber()
-            }
-            return number(of: id, in: spaces)
-        }()
-        return DesktopSnapshot(
-            authority: authority,
-            mainUUID: uuid,
-            mainCurrentSpace: mainCurrent,
-            currentSpaces: current,
-            spaces: spaces
-        )
-    }
+    /// Captures topology snapshot determining authority (#888):
+    /// an unpinned `SpaceTopology`'s, the live WindowServer's. Core
+    /// reads it per core, through `DesktopMemory.topology` (#4171).
+    #if DEBUG
+        public static func desktopSnapshot() -> DesktopSnapshot {
+            SpaceTopology().desktopSnapshot()
+        }
 
-    /// Mission Control number of the active main Desktop (#888).
-    public static func activeDesktopNumber() -> Int? {
-        #if DEBUG
-            if let override = activeDesktopNumberOverride {
-                return override
-            }
-        #endif
-        return desktopSnapshot().authority
-    }
+        /// Mission Control number of the active main Desktop (#888).
+        public static func activeDesktopNumber() -> Int? {
+            SpaceTopology().activeDesktopNumber()
+        }
+    #endif
 }

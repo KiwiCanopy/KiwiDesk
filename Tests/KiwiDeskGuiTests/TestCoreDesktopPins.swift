@@ -37,8 +37,8 @@ func pinDesktopReads(_ core: KiwiCore) {
         return live
     }
     core.desktopMemory.readActiveSpaceIsUser = { true }
-    core.desktopMemory.readDesktops = {
-        statesNoTopology
+    core.desktopMemory.readDesktops = { [unowned core] in
+        statesNoTopology(core)
             ? DesktopSnapshot(
                 authority: nil,
                 mainUUID: nil,
@@ -46,7 +46,7 @@ func pinDesktopReads(_ core: KiwiCore) {
                 currentSpaces: [:],
                 spaces: []
             )
-            : NativeSpaces.desktopSnapshot()
+            : core.desktopMemory.topology.desktopSnapshot()
     }
     // The Displays arrangement (#2756): no screens to read, and a
     // write that never reaches the host's screens.
@@ -95,10 +95,13 @@ func pinDesktopReads(_ core: KiwiCore) {
     core.keyCodeTyping = { KeyCombo.keyCodes[$0] }
 }
 
-/// Whether a suite states none of the topology overrides the live
-/// Desktop reading takes, so `pinDesktopReads` hands it no reading.
-private var statesNoTopology: Bool {
-    NativeSpaces.spacesOverride == nil
+/// Whether a suite states no topology, on its core or through a
+/// process-wide override the live reading takes, so
+/// `pinDesktopReads` hands it no reading (#4171).
+@MainActor
+private func statesNoTopology(_ core: KiwiCore) -> Bool {
+    !core.desktopMemory.topology.isPinned
+        && NativeSpaces.spacesOverride == nil
         && NativeSpaces.activeSpaceIDOverride == nil
         && NativeSpaces.activeDesktopNumberOverride == nil
         && NativeSpaces.mainDisplayUUIDOverride == nil

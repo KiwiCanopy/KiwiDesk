@@ -91,7 +91,7 @@ extension JumpPanelController {
         // or Custom), never hide or invent one — safe for a
         // read-only glance, and a layer switch re-reads the sheet
         // (#820, #2246).
-        let desktops = NativeSpaces.desktopSnapshot()
+        let desktops = core.desktopReading()
         let reference = ShortcutsReferenceBuilder.build(
             layer: layer,
             // Every live Space, so a temporary or held Space's
