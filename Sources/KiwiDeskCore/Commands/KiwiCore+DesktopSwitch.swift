@@ -180,10 +180,8 @@ extension KiwiCore {
         }
     }
 
-    /// The deferred body, split out so the check is provable
-    /// synchronously: the resolver and space overrides are
-    /// process-global, and a test may not hold them across a
-    /// suspension (`DesktopSwitchGuardTests`' arrangement note).
+    /// The deferred body, split out so a test calls the check
+    /// directly; `DesktopSwitchVerifyWiringTests` holds the call.
     func verifyDesktopSwitch(
         to target: DesktopTarget,
         verb: String

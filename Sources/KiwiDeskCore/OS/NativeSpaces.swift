@@ -27,11 +27,6 @@ public enum NativeSpaces {
     public static func currentSpace(
         displayUUID: String
     ) -> SkyLight.SpaceID? {
-        #if DEBUG
-            if let override = currentSpaceOverride {
-                return override(displayUUID)
-            }
-        #endif
         guard let cid = SkyLight.connection,
             let currentSpace = SkyLight.displayCurrentSpace
         else { return nil }
@@ -240,9 +235,6 @@ public enum NativeSpaces {
         /// `mainDisplayUUIDOverride` AND `activeSpaceIDOverride`
         /// (review 2026-08-18).
         public static nonisolated(unsafe) var activeDesktopNumberOverride: Int?
-        /// Override for per-display pointer verification (#1023).
-        public static nonisolated(unsafe) var currentSpaceOverride:
-            ((String) -> SkyLight.SpaceID?)?
         public static nonisolated(unsafe) var spacesOverride: [NativeSpace]?
         public static nonisolated(unsafe) var activeSpaceIDOverride:
             SkyLight.SpaceID?

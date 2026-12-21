@@ -112,7 +112,6 @@ func pinTwoDisplays(_ core: KiwiCore) {
 func resetAuthorityOverrides() {
     NativeSpaces.activeDesktopNumberOverride = nil
     NativeSpaces.activeSpaceIDOverride = nil
-    NativeSpaces.currentSpaceOverride = nil
     NativeSpaces.spacesOverride = nil
     NativeSpaces.mainDisplayUUIDOverride = nil
 }
