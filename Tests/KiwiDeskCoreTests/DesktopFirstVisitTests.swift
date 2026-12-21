@@ -31,7 +31,7 @@ struct DesktopFirstVisitTests {
                 authorityDisplay(2, "B", x: 100),
             ]
         )
-        pinTwoDisplays()
+        pinTwoDisplays(core)
         return core
     }
 

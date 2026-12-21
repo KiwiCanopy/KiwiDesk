@@ -19,8 +19,8 @@ struct DesktopOverviewAreaTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
         let core = makeAuthorityCore()
+        pinTwoDisplays(core)
         let wide = Display(
             id: DisplayID(2),
             name: "B",

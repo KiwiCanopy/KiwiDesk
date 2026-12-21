@@ -65,7 +65,7 @@ struct ReplugDesk {
         // hand, since an await would let another suite reset the
         // process-wide overrides.
         core.timings.monitorSettleDelay = .seconds(60)
-        connect(docked: false)
+        connect(core, docked: false)
         let ids = Self.spaces.map { SpaceID($0) }
         var runtime = [SpaceID("Comms"): builtIn.fingerprint]
         for (name, key) in pins { runtime[SpaceID(name)] = key }
@@ -120,7 +120,7 @@ struct ReplugDesk {
         order: Order = .desktopFirst,
         during: () throws -> Void = {}
     ) throws {
-        connect(docked: true)
+        connect(core, docked: true)
         let screens = { core.handle(.displaysChanged([builtIn, lg])) }
         switch order {
         case .screensFirst:
@@ -147,13 +147,13 @@ struct ReplugDesk {
 
     /// Traced: an unplug sends the display report alone.
     func unplug(_ core: KiwiCore) {
-        connect(docked: false)
+        connect(core, docked: false)
         core.handle(.displaysChanged([builtIn]))
         core.settleMonitorChange()
     }
 
     /// Points every machine read at the docked or undocked desk.
-    func connect(docked: Bool) {
+    func connect(_ core: KiwiCore, docked: Bool) {
         func desktop(_ index: Int, _ display: String) -> NativeSpace {
             authoritySpace(
                 UInt64(50 + index),
@@ -173,8 +173,8 @@ struct ReplugDesk {
                 [desktop(0, "UUID-B"), desktop(2, "UUID-LG")]
             }
         // macOS names no gone screen's UUID.
-        NativeSpaces.displayUUIDOverride = { id in
-            id == DisplayID(1) ? "UUID-B" : docked ? "UUID-LG" : nil
+        core.desktopMemory.readDisplayUUID = { [builtIn] id in
+            id == builtIn.id ? "UUID-B" : docked ? "UUID-LG" : nil
         }
         let lgMain = docked && topology != .secondary
         NativeSpaces.mainDisplayUUIDOverride = lgMain ? "UUID-LG" : "UUID-B"

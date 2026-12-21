@@ -42,6 +42,9 @@ struct DesktopBindingScreenTests {
                 frame: CGRect(x: 100, y: 0, width: 100, height: 100)
             )
         )
+        core.desktopMemory.readDisplayUUID = { id in
+            id == DisplayID(1) ? "UUID-A" : "UUID-B"
+        }
         return core
     }
 
@@ -49,16 +52,12 @@ struct DesktopBindingScreenTests {
         NativeSpaces.spacesOverride = spaces
         NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
         NativeSpaces.activeSpaceIDOverride = current
-        NativeSpaces.displayUUIDOverride = { id in
-            id == DisplayID(1) ? "UUID-A" : "UUID-B"
-        }
     }
 
     private func reset() {
         NativeSpaces.spacesOverride = nil
         NativeSpaces.mainDisplayUUIDOverride = nil
         NativeSpaces.activeSpaceIDOverride = nil
-        NativeSpaces.displayUUIDOverride = nil
     }
 
     private func desk(
@@ -146,19 +145,20 @@ struct DesktopBindingScreenTests {
     func unnamedDisplayKeepsTheScreen() {
         defer { reset() }
         pin(twoScreens(), current: 10)
-        NativeSpaces.displayUUIDOverride = { _ in nil }
         let core = makeCore()
+        core.desktopMemory.readDisplayUUID = { _ in nil }
+        // A name the live screen would replace, were it named.
         core.desktopBindings = [
             .identity(stampB): DesktopBinding(
                 profile: "Work",
                 desktop: 2,
-                screen: "LG UltraFine"
+                screen: "Old Monitor"
             )
         ]
         _ = core.stampedDesktopSnapshot()
         #expect(
             core.desktopBindings[.identity(stampB)]?.screen
-                == "LG UltraFine"
+                == "Old Monitor"
         )
     }
 

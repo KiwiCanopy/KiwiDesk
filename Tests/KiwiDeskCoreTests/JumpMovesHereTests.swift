@@ -29,12 +29,12 @@ struct JumpMovesHereTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { name in
             bridge && name == "CopyManagedDisplaySpacesOperation"
                 ? FakeCopyManagedDisplaySpaces.self : nil
         }
         let core = makeTestCore()
+        pinTwoDisplays(core)
         for space in ["1", "2"] {
             core.state.workspaces.ensureSpace(SpaceID(space))
         }

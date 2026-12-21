@@ -33,7 +33,7 @@ struct SecondaryDisplaySpaceTests {
                 authorityDisplay(2, "B", x: 100),
             ]
         )
-        pinTwoDisplays()
+        pinTwoDisplays(core)
         for id in [SpaceID(1), SpaceID(2)] {
             core.state.workspaces.ensureSpace(id)
             core.state.workspaces.assign(id, to: DisplayID(1))

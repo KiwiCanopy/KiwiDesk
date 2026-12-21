@@ -81,9 +81,10 @@ struct DesktopFollowTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { bridgeClasses[$0] }
-        return makeTestCore()
+        let core = makeTestCore()
+        pinTwoDisplays(core)
+        return core
     }
 
     private func teardown() {

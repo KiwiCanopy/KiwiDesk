@@ -22,9 +22,9 @@ struct DesktopOverviewTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
         PositionalDisplays.mainIDOverride = { DisplayID(1) }
         let core = makeAuthorityCore()
+        pinTwoDisplays(core)
         connectAuthority(
             core,
             [

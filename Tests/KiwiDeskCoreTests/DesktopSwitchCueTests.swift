@@ -95,9 +95,9 @@ struct DesktopSwitchCueTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         let core = makeTestCore()
+        pinTwoDisplays(core)
         core.wallClock = { self.at }
         core.state.workspaces.upsertDisplay(
             Display(

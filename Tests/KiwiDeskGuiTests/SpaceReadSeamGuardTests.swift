@@ -13,7 +13,7 @@ import Testing
 /// reds as surely as a stray elsewhere. A needle matches the
 /// QUALIFIED name with no identifier character after it, so a
 /// point-free `.flatMap(NativeSpaces.displayUUID)` counts as a read
-/// while `displayUUIDOverride` does not. Residue: `OS/`'s own reads
+/// while `displayUUIDResolution` does not. Residue: `OS/`'s own reads
 /// (`SpaceTopology` reaching the statics) and a read through another
 /// API for the same fact are outside the scan; the stand-down's
 /// verdict body is held by `ShownUserSpaceSeamTests`.

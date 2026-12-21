@@ -39,9 +39,9 @@ struct DesktopFocusPaymentTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { _ in nil }
         let core = makeAuthorityCore()
+        pinTwoDisplays(core)
         core.desktopMemory.readActiveSpaceIsUser = { true }
         core.desktopMemory.readWindowSpace = { _ in .hosted(10) }
         connectAuthority(

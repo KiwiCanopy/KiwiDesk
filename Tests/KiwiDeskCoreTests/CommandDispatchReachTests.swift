@@ -148,7 +148,6 @@ struct CommandDispatchReachTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
     }
 
     private func unpin() {
@@ -161,6 +160,7 @@ struct CommandDispatchReachTests {
         pinMachine()
         defer { unpin() }
         let core = makeTestCore()
+        pinTwoDisplays(core)
         let names = APIReference.dispatchable.filter {
             !Self.exempt.contains($0)
         }
@@ -242,6 +242,7 @@ struct CommandDispatchReachTests {
         pinMachine()
         defer { unpin() }
         let core = makeTestCore()
+        pinTwoDisplays(core)
         let probes = [
             "no_such_verb",
             "app_bar.set_no_such_field",

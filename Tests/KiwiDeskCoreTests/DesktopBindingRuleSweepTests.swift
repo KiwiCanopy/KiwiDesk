@@ -32,13 +32,13 @@ struct DesktopBindingRuleSweepTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
                 .appendingPathComponent("kiwi-sweep-\(UUID().uuidString)")
         )
+        pinTwoDisplays(core)
         core.state.workspaces.upsertDisplay(
             Display(
                 id: DisplayID(1),

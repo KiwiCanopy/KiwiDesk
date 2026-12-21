@@ -31,7 +31,6 @@ struct DesktopAlreadyShownTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
     }
 
     @Test("The stand-down reports switched: false, and says why")
@@ -39,6 +38,7 @@ struct DesktopAlreadyShownTests {
         pinTopology()
         defer { resetAuthorityOverrides() }
         let core = makeTestCore()
+        pinTwoDisplays(core)
 
         let outcome = core.switchDesktop(
             to: shownTarget(),
@@ -88,6 +88,7 @@ struct DesktopAlreadyShownTests {
         pinTopology()
         defer { resetAuthorityOverrides() }
         let core = makeTestCore()
+        pinTwoDisplays(core)
         let box = Box()
         core.onLog = { box.lines.append($0) }
 

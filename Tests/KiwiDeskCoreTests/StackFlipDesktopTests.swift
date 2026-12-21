@@ -61,8 +61,9 @@ struct StackFlipDesktopTests {
         let core = try core()
         let display = DisplayID(1)
         core.state.workspaces.assign("1", to: display)
-        NativeSpaces.displayUUIDOverride = { $0 == display ? "UUID-A" : nil }
-        defer { NativeSpaces.displayUUIDOverride = nil }
+        core.desktopMemory.readDisplayUUID = {
+            $0 == display ? "UUID-A" : nil
+        }
         show(core, ["UUID-A": 20, "UUID-B": 30])
         #expect(core.shownDesktop(of: "1") == .shown(20))
         #expect(core.execute(verb).isSuccess)
