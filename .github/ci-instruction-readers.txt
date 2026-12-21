@@ -11,6 +11,7 @@
 #
 # One suite type name per line.
 
+ChromeScanRootsTests
 CiPathFilterTests
 GateLockHookTests
 InstructionPinTests
