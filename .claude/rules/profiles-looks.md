@@ -20,7 +20,8 @@ the same answers.** A breaking `ShelfLook` or `LookDocument`
 change bumps `LookDocument.currentFormat` for `looks.json` AND
 `SetupBundle.currentFormat`, which carries `[ShelfLook]` inline,
 and rules the `LookExport` sidecar deliberately, as the palette
-sidecar above was. Since #1740 that file states its `format`
+sidecar in [profiles-files.md](profiles-files.md) was. Since
+#1740 that file states its `format`
 (`LookDocument.currentFormat` when written) and carries its credit
 beside the body: `LookStore.importLook(data:)` is its one reader,
 refusing a newer file and crossing an older one in memory through

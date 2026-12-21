@@ -22,7 +22,7 @@ struct ScreenRenumberTests {
 
 /// The session override's reach: the live profile on the setup it
 /// was made on, never a stored profile's own order, and cleared only
-/// where profiles.md says.
+/// where profiles-monitor-sets.md says.
 @Suite("The session screen order (#3647)", .serialized)
 @MainActor
 struct SessionScreenOrderTests {

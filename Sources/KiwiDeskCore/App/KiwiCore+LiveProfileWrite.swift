@@ -14,7 +14,7 @@ public typealias LiveProfileWrite =
 /// Delete, `create_space`/`delete_space` with `profile`, and
 /// Settings ▸ Spaces' add button — `keep_settings` (#1685), and
 /// the tour's replace of the Spaces and its Revert (#3294).
-/// The draft policy that answers it is profiles.md's.
+/// The draft policy that answers it is profiles-writes.md's.
 extension KiwiCore {
     /// `edit` lands in the live profile's file, non-adopting, then
     /// reaches an open draft through `onLiveProfileWritten`, which

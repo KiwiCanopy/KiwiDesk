@@ -6,7 +6,7 @@ import Testing
 /// each runs the static crossing before its write (#2978, #3792),
 /// the adoption's load having crossed nothing. A hand list, not
 /// derived from `SyncWriterCensusTests`: a new `gui.json` writer
-/// reachable while not GUI-managed joins it (profiles.md).
+/// reachable while not GUI-managed joins it (profiles-migrations.md).
 @Suite("Pocket crossing precedes each gui.json write (#3792)")
 struct PocketCrossingOrderTests {
     private static let sites = [

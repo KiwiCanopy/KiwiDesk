@@ -188,7 +188,8 @@ change here:
   gather, a drop, a rider, a restore, `set_mode` or a Desktop move
   naming a new id — declares. `actPlacement` is the rule's one home,
   which `landingDisplay` reads too, so a gate names the screen the
-  Space lands on. The #1994 net below keeps placing what no door
+  Space lands on. The #1994 net in
+  [profiles-screens.md](profiles-screens.md) keeps placing what no door
   pinned, on main.
 - **An unlisted mode in a sparse preset follows the screen.**
   `StandardLayout.mode(of:on:)` answers a space the map does not

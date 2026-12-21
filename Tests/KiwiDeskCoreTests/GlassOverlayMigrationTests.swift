@@ -7,8 +7,8 @@ import Testing
 /// filled from the switch's agreement** (#1620/#1621). A file below
 /// the floor carries neither; absent, both decode ON, so a user who
 /// had the one Liquid Glass row off would open Settings to it
-/// reading "differ" on a plain upgrade (profiles.md ▸ absence was a
-/// stored value).
+/// reading "differ" on a plain upgrade (profiles-migrations.md ▸
+/// absence was a stored value).
 ///
 /// Fixtures are the ENCODER's output with the two leaves taken out,
 /// never hand-written JSON (a hand fixture proves a step against

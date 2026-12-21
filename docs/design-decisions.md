@@ -4030,7 +4030,7 @@ is small: no file-local crossing EXISTS — the fraction that
 would redraw the old picture is `(f·along + gap) / (along +
 gap)`, a function of the screen's length a profile does not
 know — so the trade is a shift of at most `(1 − f)·gap` on
-every screen, stated here so profiles.md's "meaning changes
+every screen, stated here so profiles-migrations.md's "meaning changes
 under the same key" clause (#1354) is answered on both of its
 bounds: every stored value moves by under one inner gap, and
 the old reading was the defect. One representation stays:
@@ -8726,7 +8726,7 @@ meant. The test is the six together, never per file: a user with
 untouched lengths and a 500 ms slide keeps every value. A
 `gui.json` that already stores the `animations` group has crossed,
 and is never moved. This re-defaults a leaf the encoder writes
-whole, which profiles.md ▸ *A default flip on a leaf the encoder
+whole, which profiles-migrations.md ▸ *A default flip on a leaf the encoder
 writes WHOLE owes no step (#1359)* bounds: the stored values cannot
 tell "never touched" from "deliberately chose 150 and 300", so no
 stored signal keeps a deliberate choice. The owner accepts moving
@@ -8742,7 +8742,7 @@ one file, so none can see the six together, and one step per file
 would move a mixed user's half. The check runs where #3237's
 adoption already brings them together
 (`AppWideLedger.crossingValue(for:)`), the ruled shape for a
-per-profile value moving app-wide (profiles.md ▸ *A per-profile
+per-profile value moving app-wide (profiles-migrations.md ▸ *A per-profile
 value moving app-wide crosses by ADOPTION*), on the migrated bytes
 that adoption captures; a restored backup from before the group
 crosses through the same adoption, its capture kept across the
@@ -19906,7 +19906,7 @@ tells a deliberate off apart, so a user who chose off gets on
 once and turns it off again. A profile's override is sparse, so
 its false is a choice and stays. That is an exception to the
 rule that a whole-encoded default flip owes no re-default without
-a stored signal (`.claude/rules/profiles.md`, #1359), taken by
+a stored signal (`.claude/rules/profiles-migrations.md`, #1359), taken by
 owner ruling, at this one cost.
 
 **Amended (#1873, owner 2026-11-16): a long swipe's later steps

@@ -16,7 +16,7 @@ struct GlobalRuleBase {
     var floatAutomatically = FloatGuess.enabledByDefault
     /// The live profile's `float_automatically` override as last
     /// resolved, so the verb re-resolves without a file read
-    /// (profiles.md, #1245). Not a base: a profile apply writes it.
+    /// (profiles-adoption.md, #1245). Not a base: a profile apply writes it.
     var liveFloatAutomatically: Bool?
 
     /// The guess `float_automatically` and the resolved Tile rules

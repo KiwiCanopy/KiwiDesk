@@ -81,7 +81,7 @@ rather than the row it names makes the user search again. So:
   drives the rows through their verbs.
 - **A row that writes a stored setting goes through its setter,
   then the one `writeThroughLiveProfile` door**, whose draft
-  policy is [profiles.md](profiles.md)'s (`BarMenuRowsTests` ▸
+  policy is [profiles-writes.md](profiles-writes.md)'s (`BarMenuRowsTests` ▸
   `discSetsTheSpan`). A session value — a Layout pick, the
   divider's reset — takes the setter alone, as its other doors
   do.

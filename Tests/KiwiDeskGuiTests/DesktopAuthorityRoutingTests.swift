@@ -41,7 +41,7 @@ struct DesktopAuthorityRoutingTests {
     /// Every file allowed to name `activeSpaceNumber` directly,
     /// with today's exact count and the reason it is outside the
     /// authority. **This map is the exemption list** — the
-    /// `profiles.md` row and the function's own doc comment carry
+    /// `profiles-desktops.md` row and the function's own doc comment carry
     /// the obligation and point here for the files.
     private let allowed: [String: Int] = [
         // The declaration, and the one sanctioned caller: the

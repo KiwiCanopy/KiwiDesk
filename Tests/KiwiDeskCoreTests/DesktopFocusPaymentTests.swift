@@ -135,7 +135,7 @@ struct DesktopFocusPaymentTests {
     /// The owe reads the snapshot's MAIN-display Space, threaded
     /// from the handler's one reading — never the global active
     /// Space, which under separate Spaces can be a secondary
-    /// screen's (profiles.md ▸ thread the value).
+    /// screen's (profiles-desktops.md ▸ thread the value).
     @Test("the owe reads the snapshot's main Space, not the global one")
     func oweReadsTheSnapshotsMainSpace() {
         let (core, _) = makeCore()

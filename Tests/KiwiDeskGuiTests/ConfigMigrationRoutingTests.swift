@@ -21,7 +21,7 @@ import Testing
 /// Known limit: the `fileShapes` needle and a `readers` entry
 /// guard each other, but their JOINT absence — a new shape the
 /// scan was never told about — is invisible, the scan-level
-/// twin of profiles.md's never-joined-store class (#945
+/// twin of profiles-files.md's never-joined-store class (#945
 /// prover).
 @Suite("Config migration routing", .tags(.census))
 struct ConfigMigrationRoutingTests {
@@ -66,7 +66,7 @@ struct ConfigMigrationRoutingTests {
         // is not a file shape here, routing a markerless root
         // would misroute, and the ruling — a breaking
         // ColorPalette schema change must rule the sidecar
-        // deliberately — lives in profiles.md's bump paragraph
+        // deliberately — lives in profiles-files.md's bump paragraph
         // (#945 review).
         "Appearance/PaletteStore.swift": true,
         "Appearance/LookStore.swift": true,

@@ -18,7 +18,7 @@ extension ConfigMigration {
     static let paceGroupMarker = "on_window_swap"
 
     /// The lengths a profile file carries, read from its MIGRATED
-    /// bytes (profiles.md: a key a step rewrites is read after it),
+    /// bytes (profiles-migrations.md: a key a step rewrites is read after it),
     /// nil when it carries none.
     static func legacyPace(
         inProfile data: Data

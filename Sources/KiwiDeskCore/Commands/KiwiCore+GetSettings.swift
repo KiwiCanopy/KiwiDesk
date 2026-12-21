@@ -3,7 +3,7 @@ import Foundation
 /// `get_settings` (#2782): the live keep document, or the leaf a
 /// JSON Pointer names in it — the ids `keep_settings` takes. It
 /// diffs nothing, so it never says whether a value is saved; that
-/// would make it a reader profiles.md rules.
+/// would make it a reader profiles-change-report.md rules.
 extension KiwiCore {
     public nonisolated static let getSettingsCommand = "get_settings"
 

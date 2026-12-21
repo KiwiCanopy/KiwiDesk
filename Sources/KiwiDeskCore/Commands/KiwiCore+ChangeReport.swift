@@ -128,7 +128,7 @@ extension KiwiCore {
     /// The one reading of both sides a report judges against, taken
     /// once: the stored profile is read only here, and only where a
     /// leaf is to be judged — a caller holding leaves, never the
-    /// switch path (profiles.md ▸ A change report reads one
+    /// switch path (profiles-change-report.md ▸ A change report reads one
     /// judgement, beside #1245).
     /// `judgingRules` reads the rule snapshot — every profile and
     /// `gui.json` — only where a rule leaf is judged.

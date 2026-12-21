@@ -123,9 +123,10 @@ the same three answers or argues a different one — and since
 (`ShelfLook.colors`): `looks.json`, a bundle's `looks` and the
 `LookExport` sidecar.
 
-The format bumps above are the obligation the format integers
-rest on: `<=` is decoder tolerance rather than a compatibility
-shim, so an older config or backup is accepted — which is right,
+The format bumps above, and the look library's in
+[profiles-looks.md](profiles-looks.md), are the obligation the
+format integers rest on: `<=` is decoder tolerance rather than a
+compatibility shim, so an older config or backup is accepted — which is right,
 and which silently becomes a lie the first time a `GuiConfig`,
 `Profile` or `ColorPalette` field is renamed. §5 actively
 encourages that rename, so the bump is the reader's

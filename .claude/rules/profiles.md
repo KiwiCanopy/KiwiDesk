@@ -68,7 +68,37 @@ paths:
 
 # Profiles & config ownership
 
-Canonical for this subsystem (AGENTS.md §5 indexes it).
+Canonical for this subsystem (AGENTS.md §5 indexes it), as a
+family: this file holds the rules that bind every edit here, and
+each sibling below holds one topic and loads only for the files its
+`paths:` name.
+
+## Which file owns this door
+
+Read the sibling before you add or change a door of its kind. A
+sibling loads only for a file its `paths:` match. A new file may
+match none, or only some of those that bind it, and so may an
+existing file that starts doing what a sibling governs. Find every
+row its doors fall under, and add the file to each sibling's
+`paths:` that misses it in the same change.
+
+| File | Read it before you touch |
+|---|---|
+| [keymap](profiles-keymap.md) | a seeded shortcut or gesture row, a keymap base, a keybinding layer, a key sequence, a Restore Defaults over a reach family |
+| [starter](profiles-starter.md) | the Starter profile, its tuning, save or restore; a preset, its screens and modes |
+| [desktops](profiles-desktops.md) | a per-Desktop store or its key, a Desktop number, which Desktop is active, a switch handler's snapshot |
+| [bindings](profiles-bindings.md) | a Desktop binding entry, its count and scope, the profile it names, `bindings.json` |
+| [lineups](profiles-lineups.md) | a writer that renames, deletes or merges a Space or an area, or forgets a screen count, and the lineup cells it must rewrite |
+| [migrations](profiles-migrations.md) | a renamed, retired or re-meant stored value, a default flip, a value moving between a profile and app-wide |
+| [adoption](profiles-adoption.md) | which arrangement is live, an apply in flight, a question about the active profile, where a binding fires, a restore |
+| [files](profiles-files.md) | a config file's format stamp, a newer or corrupt file, the backup bundle, a new store or file, this Mac's own leaves, the sync folder |
+| [looks](profiles-looks.md) | the look library, a look's file, export or wallpaper |
+| [screens](profiles-screens.md) | a screen left with no Space, a Space left with no screen, a door that changes no screen, the screen-count settle, a merge or split of areas |
+| [space-holds](profiles-space-holds.md) | a Space a switch holds, its order, return and restart; a temporary Space |
+| [change-report](profiles-change-report.md) | what a command reports it changed, a keep, a revert, a look verb's paint |
+| [monitor-sets](profiles-monitor-sets.md) | a monitor set's claim, match or removal, a screen number a user types or a profile stores, a count's default |
+| [writes](profiles-writes.md) | Keep, a Settings Save, the look switch, the tour's writes, a write of the live profile from outside Settings |
+| [drafts](profiles-drafts.md) | the Settings draft: its page, a partly failed Save, the layer pass, saved modes, the "Edited" predicate |
 
 ## Profiles own tiling, plus sparse behavior overrides
 
@@ -109,7 +139,8 @@ because two real clients now remove drift — see
   through a `KiwiCore` facade, never re-publicize them.
 - `read(name:)` is the public load-for-edit primitive
   (path-traversal guarded, touches no in-memory state — it does
-  rewrite the FILE when a migration applies, see below).
+  rewrite the FILE when a migration applies, see
+  [profiles-migrations.md](profiles-migrations.md)).
 - `save()` **adopts** (sets `currentName`, clears dirty), so an
   edit-without-activating path must be a separate, non-adopting
   write — never overload `save()`.

@@ -85,7 +85,7 @@ enum ViewPickText {
 
     /// The one line under the field: what ↩ writes, and that the
     /// new profile then holds these screens — a save claims the
-    /// connected screen setup (#2359 ruling 3, profiles.md).
+    /// connected screen setup (#2359 ruling 3, profiles-monitor-sets.md).
     static func savesAs(_ name: String) -> String {
         L(
             "view_picker.profile.saves_holding",

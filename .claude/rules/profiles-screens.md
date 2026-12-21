@@ -50,7 +50,8 @@ space is healed*. The obligations:
   (`HealSeedSaveTests` ▸ `repinnedSeedIsSaved`,
   `movedSeedIsSaved`). A pin
   reset — a re-dock onto the live profile's own set, a config
-  reload — keeps the seed's pin, since it is temporary (below),
+  reload — keeps the seed's pin, since it is temporary
+  ([profiles-space-holds.md](profiles-space-holds.md)),
   so the seed stays on its screen in its own layout
   (`EmptyDisplayHealTests` ▸ `reapplyReusesTheSeed`); the ledger's
   reuse re-pins a seed that lost its pin, a held one's included,
@@ -67,13 +68,14 @@ space is healed*. The obligations:
   BESIDE it rather than pulling it back over their placement
   (`EmptyDisplayHealTests` ▸ `declaredSeedRetires`).
 - **The seed is a temporary Space from birth (#3802).**
-  `isTemporary` does not exempt it, so every #1790 obligation
-  below reaches it: no arrangement write takes it, a pin reset
+  `isTemporary` does not exempt it, so every #1790 obligation in
+  [profiles-space-holds.md](profiles-space-holds.md) reaches it:
+  no arrangement write takes it, a pin reset
   keeps its pin, a switch or an unplug holds it while it has
   windows, and an empty one deletes itself
   (`HealSeedTemporaryTests`). It joins a profile only by a
   deliberate act: a `save_profile` that creates the profile
-  (#3807, below), Settings ▸ Spaces' add, or the New Screen
+  (#3807, profiles-space-holds.md), Settings ▸ Spaces' add, or the New Screen
   Setup window's Use and Copy…, which add the seed the
   window drew (`NewScreenSetupScreen.seed`, read through the one
   `newScreenSetupScreens`) — into the file ahead of a load,
