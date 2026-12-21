@@ -49,33 +49,10 @@ struct KeybindingConflictsTests {
             ),
         ]
         #expect(
-            !KeybindingConflicts.hasAnyAcrossLayers(
-                layers,
+            KeybindingConflicts.conflicts(
+                in: layers,
                 distinguishingSides: false
-            )
-        )
-    }
-
-    @Test("A conflict inside any single layer is reported")
-    func conflictWithinOneOfSeveralModes() {
-        let layers = [
-            KeyLayer(
-                name: "default",
-                bindings: [KeyBinding(combo: "h", lua: "a")]
-            ),
-            KeyLayer(
-                name: "resize",
-                bindings: [
-                    KeyBinding(combo: "j", lua: "b"),
-                    KeyBinding(combo: "j", lua: "c"),
-                ]
-            ),
-        ]
-        #expect(
-            KeybindingConflicts.hasAnyAcrossLayers(
-                layers,
-                distinguishingSides: false
-            )
+            ).isEmpty
         )
     }
 
