@@ -108,7 +108,7 @@ struct AnimationSettleWatchdogTests {
         // enough to be a blip rather than a dead session.
         #expect(seconds > 4 && seconds < 7, "fired at \(seconds)s")
         // The rescue is only useful if it says it happened —
-        // input-and-animation.md writes that as an obligation
+        // input-and-animation-animation.md writes that as an obligation
         // ("report both nets through `AnimationEngine.onLog`"),
         // and every other assertion here would hold on a silent
         // watchdog.

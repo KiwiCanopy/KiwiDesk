@@ -15,7 +15,7 @@ protocol ScrollTapHandle: AnyObject {
 /// An ACTIVE tap, because a gesture must swallow the scroll or
 /// the window under the pointer scrolls too; it needs the
 /// Accessibility grant alone — no Input Monitoring — which the
-/// device build verified (input-and-animation.md). It runs on its
+/// device build verified (input-and-animation-gestures.md). It runs on its
 /// own thread: every scroll on the Mac waits on the callback, and
 /// the main actor can block on a slow app's AX reply for seconds.
 /// The decision is `ScrollGestureRouter`'s; consumers hear it on

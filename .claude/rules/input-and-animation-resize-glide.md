@@ -81,7 +81,9 @@ family's shared rules and its index.
     by hand). That bound is spent in SIMULATED frame time,
     accumulated from frames actually delivered, so a starved
     main queue cannot age a hold it never ticked — the same
-    idiom the #611 bullet below states for the animation
+    idiom the #611 bullet in
+    [input-and-animation-animation.md](input-and-animation-animation.md)
+    states for the animation
     watchdog. It differs from that bullet in owing a SECOND
     net: the watchdog's clock is the animation's own
     integration, while the glide's is a `DisplayLink` bound to
@@ -122,7 +124,8 @@ family's shared rules and its index.
   file inherits two behaviours at once — write instantly, AND
   stand per-frame work down. Springing a glide frame smooths an
   already-smooth signal and generates the #611 retarget storm
-  below deliberately — a changed target every frame is what the
+  ([input-and-animation-animation.md](input-and-animation-animation.md))
+  deliberately — a changed target every frame is what the
   watchdog cannot tell from a long drag — so writing instantly is
   a safety property, not only feel. **Every glide write is also
   latest-wins** (#3997): pass `latestWins` through `retile` or

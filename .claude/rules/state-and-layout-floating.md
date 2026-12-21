@@ -372,7 +372,7 @@ family's shared rules and its index.
   TRUNCATED, which is #933's own rule
   ([state-and-layout-resize.md](state-and-layout-resize.md)) at the other end and was
   missing on the grow side; route it through `cueResizeRefusal`
-  like every other (input-and-animation.md's funnel rule), which
+  like every other (input-and-animation-resize-glide.md's funnel rule), which
   is also what ends a held glide at the wall instead of pilling
   per frame.
   The keyboard resize itself is symmetric with pinned edges, and

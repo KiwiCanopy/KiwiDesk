@@ -22,7 +22,11 @@ family's shared rules and its index.
   obligations are the bullets immediately below:
   - **One tap, scroll-only.** A mask widened past `.scrollWheel`
     asks macOS for more than the gesture needs; the other taps are
-    the keyboard tap and the pointer tap below (`ScrollTapSeamTests`
+    the keyboard tap
+    ([input-and-animation-keyboard.md](input-and-animation-keyboard.md))
+    and the pointer tap
+    ([input-and-animation-pointer.md](input-and-animation-pointer.md))
+    (`ScrollTapSeamTests`
     for one tap per file and each one mask constant,
     `ScrollSampleTests` for the scroll constant's value).
   - **The tap installs on its own thread and decides there.**

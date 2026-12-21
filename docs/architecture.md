@@ -173,7 +173,7 @@ flowchart TD
    permission — or, for a shortcut that keeps a modifier's side or
    sits on a chord macOS answers first (`MacOSChords`), a modifier
    tap or a key sequence, one keyboard tap;
-   `input-and-animation.md`), **`IPC`** (CLI /
+   `input-and-animation-keyboard.md`), **`IPC`** (CLI /
    external) or **`Lua`** (VM bridge) originates the intent.
 2. **`Commands`** — dispatches the `set_*` verb. The verb
    vocabulary is one-to-one with the profile JSON keys

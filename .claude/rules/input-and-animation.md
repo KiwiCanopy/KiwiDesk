@@ -29,7 +29,9 @@ Canonical for this subsystem (AGENTS.md §5 indexes it). When
 editing here:
 
 - Hotkeys use the **Carbon API** (`RegisterEventHotKey`); the one
-  keyboard tap is `KeyboardTap` below (`docs/design-decisions.md` ▸
+  keyboard tap is `KeyboardTap`
+  ([input-and-animation-keyboard.md](input-and-animation-keyboard.md);
+  `docs/design-decisions.md` ▸
   *Left and right modifiers are told apart by one keyboard tap*).
   Mouse presses are read through `NSEvent` monitors, save the
   keyboard tap's listen-only mouse-down, which ends a modifier
@@ -38,7 +40,8 @@ editing here:
   an open key sequence (#1871), which must be decided on that
   thread with the keys; both stay on the keyboard tap, never the
   pointer tap. A press that must be SWALLOWED goes through the
-  pointer tap below.
+  pointer tap
+  ([input-and-animation-pointer.md](input-and-animation-pointer.md)).
 - **A gesture reader learns Hyper only from the one `HyperHold`,
   at its chord build (#3407).** Hyper is a Carbon F18 layer, never
   an event flag, so the scroll tap, the pointer tap and the touch
@@ -68,3 +71,22 @@ editing here:
   (#804)**, and the motion gate reads mouse quiet and buttons
   through seams `makeTestCore` pins — state-and-layout-passes.md ▸
   Window motion says whose it is.
+
+## Which file owns this door
+
+Read the sibling before you add or change a door of its kind. A
+sibling loads only for a file its `paths:` match. A new file may
+match none, or only some of those that bind it, and so may an
+existing file that starts doing what a sibling governs. Find every
+row its doors fall under, and add the file to each sibling's
+`paths:` that misses it in the same change.
+
+| File | Read it before you touch |
+|---|---|
+| [keyboard](input-and-animation-keyboard.md) | the keyboard tap and its consumers, a hotkey registration, the running hotkey table, a menu row's Carbon twin, a keypad digit, the Hyper remap and its re-check, a chord's admissibility |
+| [pointer](input-and-animation-pointer.md) | the pointer tap and its consumers, hover focus, a press on KiwiDesk's own window, own windows told apart per window, a grab, drag or mouse resize |
+| [gestures](input-and-animation-gestures.md) | the scroll-wheel tap, a scroll gesture, the trackpad reader and its gestures |
+| [focus-reports](input-and-animation-focus-reports.md) | a `.windowFocused` emitter, resolving a window from a notification, a process identity |
+| [resize-glide](input-and-animation-resize-glide.md) | a held resize or float-move chord, its glide, tally, refusal and release |
+| [animation](input-and-animation-animation.md) | the animation engine, an animation length or its Reduce Motion gate, the spring, the settle watchdog, a shrinking axis, a frame write |
+| [space-motion](input-and-animation-space-motion.md) | a Space switch's drawn slide, a screen-sized panel, pocketing's drawn motion, the applier's held writes |
