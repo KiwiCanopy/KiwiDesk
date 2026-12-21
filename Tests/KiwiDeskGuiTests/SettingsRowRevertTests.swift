@@ -152,7 +152,7 @@ struct SettingsRowRevertTests {
         LocalizationManager.shared.select("en")
         let model = makeTestModel()
         model.activeProfile = "Desk"
-        model.profileSummaries = [
+        model.profiles.summaries = [
             ProfileSummary(
                 name: "Desk",
                 profileID: .legacy(name: "Desk"),

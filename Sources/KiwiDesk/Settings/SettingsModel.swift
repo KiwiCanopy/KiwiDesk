@@ -46,18 +46,8 @@ final class SettingsModel: ObservableObject {
     @Published var nav = SettingsNavigation()
     /// App-wide appearance choice; stored in `AppearancePreference` (#678).
     @Published var appearance: AppearanceChoice = .system
-    /// Live auto-start status, refreshed before first paint (#678).
-    @Published var autoStart = AutoStartStatus(
-        level: .atLogin,
-        unavailable: nil,
-        requiresApproval: false
-    )
-    /// False until initial async read lands; controls pending state.
-    @Published var autoStartLoaded = false
-    /// Write in flight; disables driving auto-start rows.
-    @Published var autoStartBusy = false
-    /// Last adopted OS auto-start level for live-apply confirmation.
-    @Published var autoStartApplied: AutoStartLevel?
+    /// The auto-start row's status and progress (#4010).
+    @Published var autoStart = AutoStartState()
     /// Token guarding confirmation fade against rapid changes.
     var autoStartFlashToken = 0
     /// Active navigation destination screen, or nil for Home grid (#678).
@@ -130,20 +120,13 @@ final class SettingsModel: ObservableObject {
     /// The target's screen numbers and the draft's renumber (#3647).
     @Published var screenNumbering = ScreenNumbering()
     @Published var draftLog = DraftLog()
-    @Published var profiles: [String] = []
+    /// The saved profiles, read per refresh (#4010).
+    @Published var profiles = ProfileLibrary()
     /// `isGuiManaged`, sidecar and latch, read per refresh (#1392).
     @Published var guiManaged = true
     @Published var sidecarExists = true
     @Published var writeLatch: NewerFormatOnDisk?
     @Published var profileLatch: NewerFormatOnDisk?  // #3993
-    /// Saved profiles' rows: setups, screen count, matches (#36).
-    @Published var profileSummaries: [ProfileSummary] = []
-    /// The screen count `profileSummaries` was read against (#3648).
-    @Published var connectedScreenCount = 0
-    /// Every stored screen setup, Core's order (#3324).
-    @Published var knownSetups: [KnownMonitorSet] = []
-    /// Un-decodable profiles, greyed with reveal and delete (#171).
-    @Published var brokenProfiles: [BrokenProfile] = []
     /// The user palettes, the ONE in-memory copy of
     /// `palettes.json` (#805): the shelf draws it and search
     /// matches its names, so neither reads the disk per keystroke,
@@ -163,19 +146,8 @@ final class SettingsModel: ObservableObject {
     /// Dismissible warning from profile actions (e.g. screen overlap).
     @Published var profileWarning: String?
 
-    /// Main screen user Desktops by Mission Control number (#888).
-    @Published var mainDesktops: [Int] = []
-    /// The Desktop the main screen is showing, as a key (#1147) —
-    /// what the *current* badge is decided by. The number below
-    /// cannot decide it: a dormant record and a live Desktop can
-    /// carry the same one, and both rows then claim to be current
-    /// (owner device QA, 2026-09-04).
-    @Published var currentDesktopKey: DesktopKey?
-    /// Active native Space Mission Control number, or nil without SkyLight.
-    @Published var currentDesktop: Int?
-
-    /// Bindable user Desktops snapshot (`KiwiCore.bindableDesktops`, #888).
-    @Published var bindableDesktops: [Int] = []
+    /// The Desktops the last profile refresh read (#4010).
+    @Published var desktops = DesktopTopology()
 
     /// The screen setups a Desktop binding can be scoped to, per
     /// screen count, with their holders (#1609) — Core's list,
@@ -191,20 +163,6 @@ final class SettingsModel: ObservableObject {
     @Published var bindingReadings: [DesktopBinding: BoundReading] = [:]
     @Published var bindingResolutions: BindingResolutions = [:]  // #2324
     @Published var activeProfileID: ProfileID?
-
-    /// Each present Desktop's durable key by its Mission Control
-    /// number (#1147), from the same snapshot as `mainDesktops`;
-    /// a number absent here names no Desktop, so its binding is
-    /// dormant.
-    @Published var desktopKeys: [Int: DesktopKey] = [:]
-    /// Every key the topology answers to (#1147) — Core's
-    /// presence verdict as data.
-    @Published var presentDesktopKeys: Set<DesktopKey> = []
-    /// Each present Desktop's screen name by key (#1438); a
-    /// dormant row reads its record instead.
-    @Published var desktopScreens: [DesktopKey: String] = [:]
-    /// Where each Desktop number a shortcut takes lands (#2792).
-    @Published var desktopLandings: [Int: ScreenLabel] = [:]
 
     /// The Desktop bridge (#1145), read once from the core; gates the
     /// sticky-reach and Desktop cue rows (hide, never grey —

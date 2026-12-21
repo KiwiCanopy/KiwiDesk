@@ -107,7 +107,7 @@ extension SettingsModel {
     /// (#3867).
     var lineupProfileCounts: Set<Int>? {
         let name = guiManaged ? editingProfile ?? activeProfile : activeProfile
-        return profileSummaries.first { $0.name == name }?.counts
+        return profiles.summaries.first { $0.name == name }?.counts
     }
 
     /// The Space each connected area shows now, under the draft's

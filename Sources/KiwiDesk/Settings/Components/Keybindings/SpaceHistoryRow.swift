@@ -85,7 +85,7 @@ extension SettingsModel {
     /// profile shares, so it never greys.
     var spaceHistoryRunsOnOneScreen: Bool {
         guard let name = editingProfile,
-            let summary = profileSummaries.first(where: { $0.name == name })
+            let summary = profiles.summaries.first(where: { $0.name == name })
         else { return false }
         return !summary.counts.contains {
             SpaceHistoryKind.choiceMatters(screens: $0)

@@ -9,7 +9,7 @@ import SwiftUI
 extension ProfilesSection {
     @ViewBuilder var builtInSection: some View {
         if let starter = ProfilesFamilyRows.starterRow(
-            model.profileSummaries
+            model.profiles.summaries
         ) {
             SettingsSection(SettingsCatalog.profiles.builtIn) {
                 starterRow(starter)

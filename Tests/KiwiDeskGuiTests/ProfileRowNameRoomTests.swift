@@ -64,8 +64,8 @@ struct ProfileRowNameRoomTests {
             badged ? [1] : [],
             [["Fixture A:2560x1440"], ["Built-in Retina Display:1728x1117"]]
         )
-        model.profileSummaries = [summary, row("Dual", [2], [])]
-        model.connectedScreenCount = 1
+        model.profiles.summaries = [summary, row("Dual", [2], [])]
+        model.profiles.connectedScreenCount = 1
         model.activeProfile = badged ? name : "Dual"
         model.guiManaged = true
         model.lookReachStored = ownLook ? [name: false] : [:]

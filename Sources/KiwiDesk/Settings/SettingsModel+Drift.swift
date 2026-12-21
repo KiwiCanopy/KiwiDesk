@@ -36,9 +36,9 @@ extension SettingsModel {
             // save — a binding put it here, or a pick moved the set
             // away — so it is no unsaved change (#1530).
             let fitsCount =
-                profileSummaries.first { $0.name == name }?
+                profiles.summaries.first { $0.name == name }?
                 .matchesConnectedCount ?? false
-            let ownedElsewhere = profileSummaries.contains {
+            let ownedElsewhere = profiles.summaries.contains {
                 $0.name != name && $0.matchesLive
             }
             if fitsCount, ownedElsewhere { return nil }

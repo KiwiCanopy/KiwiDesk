@@ -9,7 +9,7 @@ extension SettingsHeaderBar {
         SettingsSearchContext(
             editingStoredProfile: model.editingStoredProfile,
             spaces: model.config.spaces.map(\.raw),
-            profiles: model.profileSummaries.map(\.name),
+            profiles: model.profiles.summaries.map(\.name),
             appRules: SpaceRuleRows.apps(model.config).sorted(),
             palettes: model.userPalettes.map(\.name)
         )

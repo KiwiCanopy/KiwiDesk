@@ -36,18 +36,16 @@ struct DesktopNumberWiringTests {
             "Sources/KiwiDesk/Settings/Components/Keybindings/"
                 + "ShortcutsFamilyRows+Draft.swift"
         )
-        #expect(draft.contains("landings:model.desktopLandings"))
+        #expect(draft.contains("landings:model.desktops.landings"))
         let hub = try Self.squashed(
             "Sources/KiwiDesk/Jump/JumpPanelController+Shortcuts.swift"
         )
         #expect(hub.contains("landings:core.desktopLandings(in:desktops),"))
-        let refresh = try Self.squashed(
-            "Sources/KiwiDesk/Settings/SettingsModel+Refresh.swift"
+        let topology = try Self.squashed(
+            "Sources/KiwiDesk/Settings/DesktopTopology.swift"
         )
         #expect(
-            refresh.contains(
-                "desktopLandings=core.desktopLandings(in:desktops)"
-            )
+            topology.contains("landings:core.desktopLandings(in:snapshot)")
         )
     }
 

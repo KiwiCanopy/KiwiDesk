@@ -89,7 +89,7 @@ enum HomeCardContent {
             return ShortcutsSegment.allCases.map(\.title)
                 .joined(separator: " · ")
         case .profiles:
-            let summaries = model.profileSummaries
+            let summaries = model.profiles.summaries
             guard !summaries.isEmpty else {
                 return L(
                     "home.card.profiles.none",
@@ -133,7 +133,7 @@ enum HomeCardContent {
                 "Set up and control KiwiDesk with your own AI app"
             )
         case .general:
-            if model.autoStart.level != .off {
+            if model.autoStart.status.level != .off {
                 return L(
                     "home.card.general.subtitle",
                     "%1$@ · starts at login",
