@@ -148,7 +148,7 @@ bite large test PRs:
   - *the blocking poll* in `PollBlocking.swift` — `pollBlocking`, the
     prune and mutate suites' wait for a spawned process (#4114),
     extracted at the **third** file that polled for one. Its guard counts
-    its own sleeps, as the GUI target's `pollUntil` does: a loaded
+    its own sleeps, as `pollUntil` does: a loaded
     machine spends a clock guard before the process has started.
   - *the workflow-source reader* in `WorkflowSource.swift` — a
     workflow's YAML with comments stripped and `\`-continuations
@@ -243,6 +243,10 @@ bite large test PRs:
     the divergence-weakens-a-guard basis the closing paragraph
     below names. The admission gate therefore has two grounds, not
     one — state both when weighing a further one.
+  - *the async poll* in `PollUntil.swift` — `pollUntil`, one copy per
+    test target under `testCoreTwins`' register (#4134), admitted on
+    the **divergence** ground: a drifted copy would put the clock
+    guard back in one target only.
   - *test scratch* in `TestScratch.swift` —
     `testTemporaryDirectory`, the run's private temp root, and
     `makeScratchDefaults`, both named by the run's pid, removed
@@ -717,29 +721,30 @@ notice it breaking.
 
 ## Async tests: a generous hang-guard, never a tight deadline (#344)
 
-A test that waits on something it holds no handle to — a socket
-connect (`SocketTests`) —
-and then awaits its **main-actor callback** cannot use a
+A test that waits on something it holds no handle to, such as a
+**main-actor callback**, cannot use a
 sub-second or few-second poll deadline. swift-testing runs suites
 concurrently, so under full-suite load the shared main actor is
 starved for seconds and the tight deadline trips spuriously (the
 callback landed, just late) while the suite passes in isolation.
 
-Each such wait takes one generous hang-guard named in its own
-suite (`socketConnectHangGuard`, 30 s): the poll
-exits the instant the condition holds, so a passing run is never
-slowed — the deadline only bounds a genuine hang. Prove the
-*behavior* by the gap (a short watchdog against a much longer
-sleep), never by a tight wait. New async tests here follow suit.
+**A test that sleeps between its looks takes `pollUntil` and
+expects its answer, never a clock deadline of its own.** Its guard
+counts the poll's own sleeps (`PollUntilTests`): one read off the
+clock runs out while other suites hold the main actor, and reds a
+wait that had barely begun (#4123, #4134). The poll exits the
+instant the condition holds, so a passing run is never slowed. A
+poll **off** the main actor for something that lands **on** it
+passes a `sleep` that also takes a main-actor turn
+(`await MainActor.run {}`), since its own sleeps finish on time while
+the main actor starves; show first that the condition needs the main
+actor. A run-loop spin holds the main actor itself, so its guard may
+read the clock. A synchronous Core test that polls for a process it
+spawned takes `pollBlocking` (`PollBlockingTests`), on the same terms
+(#4114).
 
-**In the GUI target, a test that sleeps between its looks takes
-`pollUntil` instead of a guard of its own, and expects its answer.**
-Its guard counts the poll's own sleeps (`PollUntilTests`): one read
-off the clock runs out while other suites hold the main actor, and
-reds a wait that had barely begun (#4123). A run-loop spin holds the
-main actor itself, so its guard may read the clock. A synchronous
-Core test that polls for a process it spawned takes `pollBlocking`
-(`PollBlockingTests`), on the same terms (#4114).
+Prove the *behavior* by the gap (a short watchdog against a much
+longer sleep), never by a tight wait.
 
 **Where the thing waited on IS an awaitable handle, await it
 rather than polling for its effect.** A wall-clock deadline

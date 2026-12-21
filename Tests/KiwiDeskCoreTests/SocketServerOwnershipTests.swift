@@ -9,22 +9,11 @@ import Testing
 @Suite("Socket ownership (#1881)", .serialized)
 @MainActor
 struct SocketServerOwnershipTests {
-    /// The listener binds asynchronously and exposes no handle, so
-    /// a wait polls under one generous hang guard (tests.md, #344).
-    private let hangGuard: TimeInterval = 30
-
     private func throwawayPath() -> String {
         testTemporaryDirectory
             .appendingPathComponent(
                 "kiwi-own-\(UUID().uuidString.prefix(8)).sock"
             ).path
-    }
-
-    private func waitUntil(_ condition: () -> Bool) async {
-        let deadline = Date().addingTimeInterval(hangGuard)
-        while !condition(), Date() < deadline {
-            try? await Task.sleep(for: .milliseconds(10))
-        }
     }
 
     @Test("a stale file is no live socket and is replaced")
@@ -35,8 +24,7 @@ struct SocketServerOwnershipTests {
         let server = SocketServer(path: path)
         try server.start()
         defer { server.stop() }
-        await waitUntil { SocketServer.isLive(path) }
-        #expect(SocketServer.isLive(path))
+        #expect(await pollUntil { SocketServer.isLive(path) })
     }
 
     /// A long home folder must read as what it is, never as
@@ -57,7 +45,7 @@ struct SocketServerOwnershipTests {
         let first = SocketServer(path: path)
         try first.start()
         defer { first.stop() }
-        await waitUntil { SocketServer.isLive(path) }
+        #expect(await pollUntil { SocketServer.isLive(path) })
         let second = SocketServer(path: path)
         #expect(throws: SocketServer.SocketInUse.self) {
             try second.start()
@@ -81,7 +69,6 @@ struct SocketServerOwnershipTests {
             return (attributes?[.posixPermissions] as? NSNumber)?
                 .intValue
         }
-        await waitUntil { mode() == 0o600 }
-        #expect(mode() == 0o600)
+        #expect(await pollUntil { mode() == 0o600 })
     }
 }
