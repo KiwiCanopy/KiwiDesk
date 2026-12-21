@@ -2609,6 +2609,7 @@
   "search.places": "Creato da te",
   "search.result_ax": "%1$@, in %2$@",
   "search.result_value_ax": "%1$@, %2$@",
+  "segmented_picker.symbol_help": "%1$@ (%2$@)",
   "settings.applies_at_once": "Le modifiche si applicano subito, in tutti i profili.",
   "settings.bindings_save.no_sidecar": "Le associazioni delle Scrivanie non sono state salvate: gui.json non esiste ancora.",
   "settings.bindings_save.unreadable": "Le associazioni delle Scrivanie non sono state salvate: non è stato possibile leggere gui.json.",

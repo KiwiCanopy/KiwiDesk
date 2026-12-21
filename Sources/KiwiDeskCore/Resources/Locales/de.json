@@ -2609,6 +2609,7 @@
   "search.places": "Von dir erstellt",
   "search.result_ax": "%1$@, in %2$@",
   "search.result_value_ax": "%1$@, %2$@",
+  "segmented_picker.symbol_help": "%1$@ (%2$@)",
   "settings.applies_at_once": "Änderungen gelten sofort, in jedem Profil.",
   "settings.bindings_save.no_sidecar": "Die Schreibtisch-Verknüpfungen wurden nicht gespeichert: gui.json existiert noch nicht.",
   "settings.bindings_save.unreadable": "Die Schreibtisch-Verknüpfungen wurden nicht gespeichert: gui.json konnte nicht gelesen werden.",

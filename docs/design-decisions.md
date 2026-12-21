@@ -18025,6 +18025,27 @@ demand rather than printed. The panel's ceiling rises from 452 to
 ceiling for Windows and View alone since #3570 (▸ the shortcuts
 sheet entry's amendment).
 
+:::unreleased
+*Amended (#4168, owner ruling 2026-12-21, `ui-designer`
+consulted): the side switch draws symbols only, in every
+language.* Each segment shows its side's symbol
+(`ShortcutsReferenceBuilder.sideSymbol(_:)`), never its title, so
+the switch keeps one fixed width however long a locale's titles
+run: with a fifth side coming, German or Russian titles took
+about half the field row and cut long search text early. The
+field's prompt already names the side, so the panel still says
+where you are. The title is the segment's tooltip, with its
+chord where one is bound ("Windows (⌃⌥J)"), and stays its
+VoiceOver name. Holding ⌘ still shows every side's chord in its
+segment, in a width reserved for the wider of symbol and chord;
+the pointer no longer rolls one segment to its chord, since that
+would hide the symbol the user is hovering to learn
+(`ui-designer`). No option brings titles back. Rejected: titles
+that collapse to symbols while typing, and a selected side that
+keeps its title, which both change the switch's width under the
+eye (#1229, #3570); and a "…" overflow menu, which hides sides.
+:::
+
 **The key panel never takes activation, so there is none to
 hand back.** The one panel ⌃⌥J, ⌃⌥K and ⌃⌥L open is a
 non-activating panel (#1875): it takes the keyboard while the

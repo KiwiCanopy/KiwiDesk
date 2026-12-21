@@ -2609,6 +2609,7 @@
   "search.places": "你创建的",
   "search.result_ax": "%2$@ 中的 %1$@",
   "search.result_value_ax": "%1$@，%2$@",
+  "segmented_picker.symbol_help": "%1$@（%2$@）",
   "settings.applies_at_once": "立即生效，适用于所有描述文件。",
   "settings.bindings_save.no_sidecar": "桌面关联未保存：gui.json 尚不存在。",
   "settings.bindings_save.unreadable": "桌面关联未保存：无法读取 gui.json。",

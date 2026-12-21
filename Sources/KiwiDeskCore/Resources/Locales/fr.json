@@ -2609,6 +2609,7 @@
   "search.places": "Créé par vous",
   "search.result_ax": "%1$@, dans %2$@",
   "search.result_value_ax": "%1$@, %2$@",
+  "segmented_picker.symbol_help": "%1$@ (%2$@)",
   "settings.applies_at_once": "Les modifications s'appliquent immédiatement, dans tous les profils.",
   "settings.bindings_save.no_sidecar": "Les associations de bureau n'ont pas été enregistrées : gui.json n'existe pas encore.",
   "settings.bindings_save.unreadable": "Les associations de bureau n'ont pas été enregistrées : gui.json n'a pas pu être lu.",
