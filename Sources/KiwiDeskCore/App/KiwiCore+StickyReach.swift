@@ -81,7 +81,7 @@ extension KiwiCore {
     /// window, the read `handleWindowGone` pays a moment later.
     func stickyReachAwaitsCarry(_ id: WindowID) -> Bool {
         guard stickyReachCarried().contains(id) else { return false }
-        let spaces = NativeSpaces.allSpaces()
+        let spaces = desktopMemory.topology.allSpaces()
         let presence = gonePresence(of: id, spaces: spaces)
         guard case .hosted(let space, false) = presence,
             let host = spaces.first(where: { $0.id == space }),
@@ -118,7 +118,7 @@ extension KiwiCore {
     /// settle (the profiles-desktops.md snapshot-threading shape).
     func refreshStickyReach() {
         guard canDriveDesktops else { return }
-        refreshStickyReach(spaces: NativeSpaces.allSpaces())
+        refreshStickyReach(spaces: desktopMemory.topology.allSpaces())
     }
 
     /// Carries every enabled sticky window onto the CURRENT

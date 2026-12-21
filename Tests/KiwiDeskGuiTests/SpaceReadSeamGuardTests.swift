@@ -74,6 +74,40 @@ struct SpaceReadSeamGuardTests {
         )
     }
 
+    /// The topology reads go through the core's own
+    /// `DesktopMemory.topology` (#4171): a static read outside `OS/`,
+    /// in Core or the GUI, reads the host past a test's pin.
+    @Test(
+        "the topology reads stay behind the core's topology",
+        arguments: [
+            "allSpaces", "activeSpaceID", "currentSpace",
+            "mainDisplayUUID", "desktopSnapshot", "activeDesktopNumber",
+        ]
+    )
+    func topologyHasOneDoor(read: String) throws {
+        let regex = try NSRegularExpression(
+            pattern: "NativeSpaces\\.\(read)(?![A-Za-z0-9_])"
+        )
+        var strays: [String] = []
+        for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
+            let base = Self.root.appendingPathComponent(tree)
+            let files = try SourceScan.censusSources(under: base)
+            #expect(files.count > 50, "\(tree) scanned nothing")
+            for file in files {
+                let path = file.path
+                guard !path.contains("/Sources/KiwiDeskCore/OS/")
+                else { continue }
+                let text = try SourceScan.strippedSource(at: file)
+                let hits = regex.numberOfMatches(
+                    in: text,
+                    range: NSRange(text.startIndex..., in: text)
+                )
+                if hits > 0 { strays.append(file.lastPathComponent) }
+            }
+        }
+        #expect(strays.isEmpty, "static \(read) read in \(strays)")
+    }
+
     /// A deletion from BOTH twins is otherwise silent: the
     /// twins-identical scan sees only a one-sided one.
     @Test("makeTestCore pins both reads")

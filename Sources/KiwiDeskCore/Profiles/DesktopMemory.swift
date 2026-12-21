@@ -247,11 +247,17 @@ final class DesktopMemory {
     var readActiveSpaceIsUser: @MainActor () -> Bool =
         NativeSpaces.activeSpaceIsUser
 
+    /// Core's one door to the WindowServer's Space topology, this
+    /// core's alone; a test pins it here, never process-wide (#4171).
+    var topology = SpaceTopology()
+
     /// Core's one Desktop reading — `stampedDesktopSnapshot`'s, whose
     /// filed verdicts hang on it, and every query's. `makeTestCore`
     /// pins it to no reading unless a suite states a topology
     /// override; a fixture's unstated reads stay live.
-    var readDesktops: () -> DesktopSnapshot = NativeSpaces.desktopSnapshot
+    lazy var readDesktops: () -> DesktopSnapshot = { [unowned self] in
+        topology.desktopSnapshot()
+    }
 
     /// The apps a no-follow Desktop move's one reap still owes a
     /// reconcile (#2888).

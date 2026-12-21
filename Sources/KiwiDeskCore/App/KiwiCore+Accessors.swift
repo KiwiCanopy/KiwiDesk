@@ -143,6 +143,13 @@ extension KiwiCore {
         }
     }
 
+    /// This core's Desktop reading, a whole Space enumeration per
+    /// call: the GUI's one door to the topology (#4171), which a
+    /// test pins per core.
+    public func desktopReading() -> DesktopSnapshot {
+        desktopMemory.readDesktops()
+    }
+
     /// Every attached display by the SkyLight UUID a topology
     /// reading names it with, through
     /// `DesktopMemory.readDisplayUUID` (#3442).

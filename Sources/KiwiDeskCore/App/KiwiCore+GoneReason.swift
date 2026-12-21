@@ -61,7 +61,7 @@ extension KiwiCore {
         }
         // A trade no departure paid ends its record (#2884).
         if !paid { state.retireTakenRecord(trade?.slot) }
-        let spaces = NativeSpaces.allSpaces()
+        let spaces = desktopMemory.topology.allSpaces()
         // A quit closes the window for good, though the compositor can
         // still host it or a switch just ran (#4002).
         let presence =
@@ -255,7 +255,7 @@ extension KiwiCore {
     /// vanished window: the two reads `handleWindowGone` pays a
     /// moment later anyway.
     func windowIsOnFullscreenSpace(_ id: WindowID) -> Bool {
-        let spaces = NativeSpaces.allSpaces()
+        let spaces = desktopMemory.topology.allSpaces()
         let presence = gonePresence(of: id, spaces: spaces)
         guard case .hosted(let space, _) = presence else { return false }
         return !NativeSpaces.isUserSpace(space, in: spaces)

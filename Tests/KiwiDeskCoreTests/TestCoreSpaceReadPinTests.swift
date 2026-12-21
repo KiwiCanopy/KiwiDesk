@@ -9,7 +9,7 @@ import Testing
 /// sitting on a user Desktop; `SpaceReadSeamGuardTests`
 /// holds its text, and a test pins the verdict on its own core
 /// (#4156).
-@Suite("Test-core display-UUID pin")
+@Suite("Test-core display-UUID and topology pins")
 @MainActor
 struct TestCoreSpaceReadPinTests {
     @Test("a stated display-UUID override answers through the pin")
@@ -22,5 +22,27 @@ struct TestCoreSpaceReadPinTests {
         NativeSpaces.displayUUIDOverride = { _ in "UUID-PIN" }
         defer { NativeSpaces.displayUUIDOverride = nil }
         #expect(core.desktopMemory.readDisplayUUID(display) == "UUID-PIN")
+    }
+
+    /// A topology pinned on one core answers that core's reading,
+    /// the GUI's door included, and no other core's (#4171).
+    @Test("a core's topology pin answers its own reading alone")
+    func topologyPinStaysOnItsCore() {
+        let pinned = makeTestCore()
+        let other = makeTestCore()
+        pinned.desktopMemory.topology.pinnedSpaces = [
+            NativeSpace(
+                id: 904_171,
+                displayUUID: "UUID-PIN",
+                isCurrent: true,
+                isUser: true,
+                identity: nil
+            )
+        ]
+        pinned.desktopMemory.topology.pinnedMainUUID = "UUID-PIN"
+        #expect(pinned.desktopMemory.readDesktops().authority == 1)
+        #expect(pinned.desktopReading().mainCurrentSpace == 904_171)
+        #expect(!other.desktopMemory.topology.isPinned)
+        #expect(other.desktopMemory.readDesktops().spaces.isEmpty)
     }
 }

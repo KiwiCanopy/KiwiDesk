@@ -189,7 +189,7 @@ extension KiwiCore {
         verb: String
     ) {
         guard
-            let current = NativeSpaces.currentSpace(
+            let current = desktopMemory.topology.currentSpace(
                 displayUUID: target.displayIdentifier
             ),
             current != target.space

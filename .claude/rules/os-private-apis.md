@@ -459,5 +459,12 @@ Every one of the following binds whoever touches them:
   ▸ `waitsForTheHandOver`, `newerHandOverStops`,
   `appInFrontKeepsTheDesktop`, `pickedWindowKeepsTheKey`,
   `silenceKeepsTheDebt`; `DesktopYieldSeamTests` ▸ `giveBackIsWired`).
+- **Core reads the Space topology through its own
+  `desktopMemory.topology`, never a static `NativeSpaces` reader
+  (#4171)**, and the GUI through `KiwiCore.desktopReading()`. A
+  test pins a topology on its own core, since a process-wide pin
+  leaks into every suite that runs while it is held
+  (`SpaceReadSeamGuardTests` ▸ `topologyHasOneDoor`,
+  `TestCoreSpaceReadPinTests` ▸ `topologyPinStaysOnItsCore`).
 - No Accessibility trust is needed for any bridge operation
   (#889 item 2); do not add a permission prompt for one.

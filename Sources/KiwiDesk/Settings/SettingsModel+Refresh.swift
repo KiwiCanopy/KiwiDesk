@@ -52,7 +52,7 @@ extension SettingsModel {
         profiles.broken = core.profiles.brokenProfiles().map {
             BrokenProfile(name: $0.name, cause: $0.cause)
         }
-        let snapshot = NativeSpaces.desktopSnapshot()
+        let snapshot = core.desktopReading()
         desktops = DesktopTopology(snapshot, core: core)
         let resolved = core.profileVerdict(
             activeBinding: core.mainDesktopBinding(in: snapshot)
