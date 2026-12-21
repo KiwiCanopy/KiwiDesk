@@ -7,7 +7,7 @@ import Testing
 /// trigger is a new round trip and owes its ruling here. And the
 /// SkyLight orders WindowServer ignores for an AppKit panel stay
 /// unresolved in both trees, so the no-op cannot return as an
-/// optimisation (borders.md).
+/// optimisation (borders-ring-panel.md).
 @Suite("Border ring order census (#1962)", .tags(.census))
 struct BorderOrderCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
@@ -201,7 +201,7 @@ struct BorderOrderCensusTests {
     /// The #1959 hold is armed in one door, the switch's own
     /// retile, which knows whether the switch un-parks its anchor;
     /// a second switch path arming its own would hold a ring with
-    /// nothing to arrive (borders.md).
+    /// nothing to arrive (borders-ring-panel.md).
     @Test("one door arms the ring's arrival hold")
     func arrivalHoldHasOneDoor() throws {
         let sites = try SourceScan.identifierSites(

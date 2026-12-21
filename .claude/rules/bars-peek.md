@@ -50,7 +50,7 @@ and its index.
   `coreWiresTheHeader`). **Whether a list sets an app's own pocket
   windows apart is asked of the one `BarPeekSource.keysPocketWindows`**,
   which the peek and its VoiceOver menu both read, splitting through
-  the one `pocketRowOwners` (#2923, borders.md ▸ The pocket rides
+  the one `pocketRowOwners` (#2923, borders-pocket.md ▸ The pocket rides
   the bar pass; `PocketListKeyedTests`). No bar view registers
   the system tooltip the peek replaced
   (`BarPeekSeamTests` ▸ `noBarTooltip`).

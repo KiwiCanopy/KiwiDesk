@@ -7,7 +7,7 @@ import Testing
 /// windows, the watch requests the union, and an event fans out by
 /// phase — frames, restacks, hides — in `Consumer` order, the
 /// mark ahead of the ring and KiwiVision's plate after it
-/// (borders.md ▸ KiwiVision).
+/// (borders-vision.md ▸ KiwiVision).
 @Suite("WindowServer watch")
 @MainActor
 struct WindowServerWatchTests {

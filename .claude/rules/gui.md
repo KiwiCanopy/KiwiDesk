@@ -2408,7 +2408,7 @@ its corner — is a `ComposedSymbol` in Core's one table, named
 in AppKit, never two symbols stacked at a call site** (#3284). A
 SwiftUI surface handed a symbol name it did not spell draws it
 through `GlyphImage`; the AppKit half is
-[borders.md](borders.md)'s (`SymbolNameDoorTests`),
+[borders-marks.md](borders-marks.md)'s (`SymbolNameDoorTests`),
 and the symbol suites check a composed glyph's two parts
 (`ShortcutSymbolFloorTests`, `ComposedSymbolTests`). **A KiwiHub
 side's symbol is the one `ShortcutsReferenceBuilder.sideSymbol(_:)`**,

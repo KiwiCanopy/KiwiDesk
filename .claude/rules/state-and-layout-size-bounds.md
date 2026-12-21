@@ -210,4 +210,4 @@ family's shared rules and its index.
   additionally trust an UNCONFIRMED candidate (the overlay pin's
   fallback — cosmetic, self-correcting); geometry never may.
   The ladder is `SizeBoundLearnerTests`; the
-  overlay half is [borders.md](borders.md)'s pin row.
+  overlay half is [borders-ring.md](borders-ring.md)'s pin row.

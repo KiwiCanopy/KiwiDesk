@@ -1,6 +1,6 @@
 import Foundation
 
-/// The two ring settle passes (borders.md ▸ Two settle passes):
+/// The two ring settle passes (borders-ring-panel.md ▸ Two settle passes):
 /// visibility early, geometry late, each on its own deferred key.
 /// Both re-stack every ring, which a steady retile no longer does
 /// (#1925).
