@@ -9,9 +9,8 @@ import Testing
 /// PowerPoint's slide show. The bar push leaves it where its
 /// app put it, and a screen showing one in FRONT stands the
 /// shelf down as a native-fullscreen Space does. An extension of
-/// this suite, not a second one: every case holds the
-/// process-global `currentSpaceIsUserOverride` (see the suite's
-/// header).
+/// this suite, not a second one: cases pin process-global
+/// display reads (see the suite's header).
 extension FullscreenStandDownTests {
     private static let show = WindowID(1)
 
@@ -74,7 +73,7 @@ extension FullscreenStandDownTests {
         core.tiler.settings.spaceBarStyle.visibility = .always
         core.tiler.settings.barEdge = .top
         core.tiler.settings.kiwishelf.thickness = 40
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         core.tiler.placements.forgetAll()
         return core
@@ -83,7 +82,6 @@ extension FullscreenStandDownTests {
     @Test("The bar push neither moves nor stamps a covering float")
     func pushLeavesACoveringFloat() throws {
         let screen = try #require(screenFrame)
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         // The negative twin first: one edge short of covering,
         // the same window IS pushed and stamped, so the
         // assertions below cannot pass on an inert fixture.
@@ -110,7 +108,6 @@ extension FullscreenStandDownTests {
     @Test("A presentation in FRONT stands the shelf down")
     func presentationInFrontStandsShelfDown() throws {
         let screen = try #require(screenFrame)
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let core = try #require(makeShelfCore(frame: screen))
         // Another window in front of the show — the presenter
         // view, or the editor after a cmd-tab — keeps the shelf.
@@ -132,7 +129,6 @@ extension FullscreenStandDownTests {
     @Test("A titled float covering its screen is no show")
     func titledFloatKeepsTheShelf() throws {
         let screen = try #require(screenFrame)
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let core = try #require(
             makeShelfCore(frame: screen, subrole: "AXStandardWindow")
         )
@@ -157,7 +153,6 @@ extension FullscreenStandDownTests {
     @Test("A neighbour screen's show overscanning in stays out")
     func neighbourOverscanIsNotInFront() throws {
         let screen = try #require(screenFrame)
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let core = try #require(makeShelfCore(frame: screen))
         // The device's two-screen shape: the presenter view on
         // the neighbour screen overscans 1 pt into this one and
@@ -174,7 +169,6 @@ extension FullscreenStandDownTests {
     @Test("A show animating open re-reads the shelf as it covers")
     func coverCrossingReReadsTheShelf() throws {
         let screen = try #require(screenFrame)
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         // Where the focus report found PowerPoint's show on the
         // device: mid-animation, short of every edge.
         let opening = screen.insetBy(dx: 8, dy: 5)
@@ -197,7 +191,6 @@ extension FullscreenStandDownTests {
     @Test("A resize onto the cover re-reads the shelf too")
     func resizeCrossingReReadsTheShelf() throws {
         let screen = try #require(screenFrame)
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let core = try #require(
             makeShelfCore(frame: screen.insetBy(dx: 8, dy: 5))
         )
@@ -219,7 +212,6 @@ extension FullscreenStandDownTests {
     func presentationKeepsTheDesktopCueAway() throws {
         let screen = try #require(screenFrame)
         defer {
-            NativeSpaces.currentSpaceIsUserOverride = nil
             resetAuthorityOverrides()
         }
         let core = try #require(makeShelfCore(frame: screen))

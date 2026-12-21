@@ -81,7 +81,7 @@ struct EmptyDisplayHealSeamTests {
         for (file, count) in found.sorted(by: { $0.key < $1.key }) {
             let unlisted =
                 "\(file) \(subject) \(count)× — a new site owes "
-                + "profiles.md ▸ #1175 and an entry here"
+                + "profiles-screens.md ▸ #1175 and an entry here"
             #expect(allowed[file] == count, Comment(rawValue: unlisted))
         }
         for (file, expected) in allowed {

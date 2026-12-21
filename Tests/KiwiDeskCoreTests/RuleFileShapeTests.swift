@@ -16,14 +16,12 @@ struct RuleFileShapeTests {
         "accessibility.md", "borders.md", "config-vocabulary.md",
         "gui.md", "input-and-animation.md", "localization.md",
         "os-private-apis.md", "packaging-and-release.md",
-        "profiles.md", "site.md", "tests.md",
+        "site.md", "tests.md",
     ]
 
     /// The files that open with a contents list (#4021); a split
     /// retires the entry with its `notSplitYet` one.
-    private static let owesContents: Set<String> = [
-        "gui.md", "profiles.md",
-    ]
+    private static let owesContents: Set<String> = ["gui.md"]
 
     private var repoRoot: URL {
         URL(fileURLWithPath: #filePath)

@@ -195,7 +195,7 @@ restated `20...80` satisfies on the day it is written.
   Screen Setup window's own `.alert` is the exception, since its OK
   can close the window. When a failure is a line and when an alert is
   `docs/ui-patterns.md`'s; how a failed claim is worded is
-  [profiles.md](profiles.md)'s.
+  [profiles-monitor-sets.md](profiles-monitor-sets.md)'s.
 - **A presentation whose content is built from ONE row is handed
   that row** — `.sheet(item:)` / `.popover(item:)` over an
   `Identifiable` request, never `isPresented:` (#843). Drawn at
@@ -2503,7 +2503,7 @@ comparison joins with its reason). Its picker's rows wrap a long
 name, as the key sequence action picker's line above says (#3877).
 
 **An app's Pocket key row is read through
-`PocketAppLuaArg.bundleID(of:)` alone** — profiles.md ▸ *A verb
+`PocketAppLuaArg.bundleID(of:)` alone** — profiles-migrations.md ▸ *A verb
 the GUI writes into a stored binding* owns the obligation.
 
 ## A KiwiHub list wraps on a fresh press only (#2897)

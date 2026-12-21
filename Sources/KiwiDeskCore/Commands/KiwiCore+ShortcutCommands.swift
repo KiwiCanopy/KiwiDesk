@@ -97,7 +97,7 @@ extension KiwiCore {
         }
         // Judged across the base and every profile, since a shared
         // row reaches them all: never a second chord for an action
-        // (profiles.md ▸ one chord per layer), never a chord taken.
+        // (profiles-keymap.md ▸ one chord per layer), never a chord taken.
         let wanted = KeyBinding(combo: chord, lua: lua)
         for row in Self.rows(of: table, layer: layer)
         where NavigationChords.sameAction(row, wanted) {
@@ -197,7 +197,7 @@ extension KiwiCore {
     /// Why `chord` is not free in `layer` — a row or a key
     /// sequence's leader holds it in the base or a profile — nil
     /// where it is free. Judged across them all, since a shared
-    /// write reaches every profile (profiles.md ▸ one chord per
+    /// write reaches every profile (profiles-keymap.md ▸ one chord per
     /// layer).
     static func chordTaken(
         _ chord: String,

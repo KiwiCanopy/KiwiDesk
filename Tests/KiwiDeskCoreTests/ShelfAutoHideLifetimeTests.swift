@@ -35,7 +35,7 @@ struct ShelfAutoHideLifetimeTests {
         settings.barEdge = .top
         settings.spaceBarStyle.visibility = .auto
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return (core, display.id)
     }
@@ -46,7 +46,6 @@ struct ShelfAutoHideLifetimeTests {
     )
     func keptBetweenReveals() throws {
         let (core, display) = try #require(makeCore())
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         _ = core.execute("space_bar.toggle_reveal", args: [])
         let shown = try #require(
             core.shelves.overlayForTesting(display, edge: .top)
@@ -69,7 +68,6 @@ struct ShelfAutoHideLifetimeTests {
     )
     func menuHoldsItsShelf() throws {
         let (core, display) = try #require(makeCore())
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         _ = core.execute("space_bar.toggle_reveal", args: [])
         let key = ShelfManager.Key(
             placement: PlacementID(display: display, area: 0),

@@ -191,7 +191,7 @@ extension KiwiCore {
     /// candidate, which is what this answered before #1230.
     ///
     /// Answered from adoption state, never from the file — this
-    /// runs inside `handleDesktopChange` (#1245, profiles.md).
+    /// runs inside `handleDesktopChange` (#1245, profiles-adoption.md).
     ///
     /// Asking the profile rather than the live set is belt AND
     /// braces. #1230's own prune-on-switch means the live set

@@ -5,7 +5,7 @@ import Foundation
 /// leaf as `false`, the panel from the two bars' agreement, by
 /// PATH — a profile root's `settings` and a bundle root's
 /// `profiles[].settings`. The argument is design-decisions'
-/// (#1369) and the obligation profiles.md's.
+/// (#1369) and the obligation profiles-migrations.md's.
 extension ConfigMigration {
     static let glassLeafKey = "liquid_glass"
     /// Spelled here rather than derived: a historical step keeps

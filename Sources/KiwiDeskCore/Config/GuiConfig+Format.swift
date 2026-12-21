@@ -33,7 +33,7 @@ extension GuiConfig {
     /// **7 (#2265)**: KiwiHub's sides open through `kiwihub.show`,
     /// so a stored `show_*` panel call is renamed. A number the
     /// release branch holds and main does not — kept above main's
-    /// at each sync (profiles.md ▸ A long-lived release branch).
+    /// at each sync (profiles-files.md ▸ A long-lived release branch).
     ///
     /// **8 (#2309)**: the layouts side became View before release,
     /// so a stored `kiwihub.show("layouts")` is renamed. Above

@@ -79,7 +79,7 @@ struct ShownUserSpaceSeamTests {
         let body = try #require(
             SourceScan.declarationBody(
                 after: "public static func currentSpaceIsUser(\n"
-                    + "        display: DisplayID,",
+                    + "        uuid: String?,",
                 in: source
             )
         )

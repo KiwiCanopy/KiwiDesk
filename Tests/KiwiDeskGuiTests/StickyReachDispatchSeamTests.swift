@@ -85,7 +85,7 @@ struct StickyReachDispatchSeamTests {
             body.range(of: "stampStickyReachInFlight(")
         )
         #expect(switchStamp.upperBound <= flightStamp.lowerBound)
-        // And it takes the verb's ONE reading (profiles.md): the
+        // And it takes the verb's ONE reading (profiles-desktops.md): the
         // behaviour suites seed the same topology into the live
         // read, so only the shape can hold this.
         #expect(body.contains("in: target.spaces"))

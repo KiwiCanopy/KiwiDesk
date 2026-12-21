@@ -62,8 +62,8 @@ struct SettingsDraftDiff {
     /// Three readers: the Settings Save's partial apply, the
     /// unsaved-changes popover's rows, and the keep's baseline
     /// move (`SettingsModel+KeptLayout`).
-    /// `.claude/rules/profiles.md` ▸ "The two profile writes"
-    /// argues why they must not each derive their own.
+    /// `.claude/rules/profiles-drafts.md` ▸ "Edited" is one
+    /// predicate argues why they must not each derive their own.
     ///
     /// Dense on both sides through `GuiConfig.modes(for:)`, so
     /// the sparse encoding's omitted `.bsp` resolves in one

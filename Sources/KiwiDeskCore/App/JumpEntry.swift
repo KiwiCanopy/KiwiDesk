@@ -20,7 +20,7 @@ public struct JumpEntry: Sendable, Equatable {
         case shown
         /// Up on a Desktop no screen shows; `desktop` is its
         /// Mission Control number, counted across screens (#3103)
-        /// — a label only (profiles.md), nil where no reading
+        /// — a label only (profiles-desktops.md), nil where no reading
         /// named it.
         case away(desktop: Int?)
         case minimized

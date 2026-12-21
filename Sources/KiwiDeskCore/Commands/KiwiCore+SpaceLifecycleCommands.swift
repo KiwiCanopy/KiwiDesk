@@ -119,7 +119,6 @@ extension KiwiCore {
         // keeps it faithful or the cold-boot seed re-injects
         // the space (#1509).
         syncGuiSpacesToLive()
-        spacePins[space] = nil
         lineups.rewrite { $0.removeSpace(space) }
         if fallbackSpace == space { fallbackSpace = nil }
         var refusal: ProfileScopeRefusal?

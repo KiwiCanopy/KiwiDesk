@@ -45,7 +45,7 @@ public struct GuiConfig: Codable, Equatable, Sendable {
     /// on one entry. `virtualSpaces` accepts that in memory
     /// because a wrong answer heals at the next departure; once
     /// persisted it does not, so the encoder drops them
-    /// (profiles.md ▸ "Never carry the `.number` fallback's
+    /// (profiles-desktops.md ▸ "Never carry the `.number` fallback's
     /// collision into a PERSISTED map"). Stored in
     /// `machine.json`, never `gui.json` (`machineLocalFields`).
     public var desktopSpaces: [DesktopKey: SpaceID] = [:]

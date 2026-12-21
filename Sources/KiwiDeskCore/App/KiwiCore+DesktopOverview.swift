@@ -131,7 +131,7 @@ extension KiwiCore {
     }
 
     /// The profile a Desktop's binding loads, picked by the one
-    /// gate (profiles.md ▸ readers follow the pick); nil where none
+    /// gate (profiles-bindings.md ▸ readers follow the pick); nil where none
     /// is bound or the binding stands aside.
     private func boundProfileLabel(
         of native: SkyLight.SpaceID,

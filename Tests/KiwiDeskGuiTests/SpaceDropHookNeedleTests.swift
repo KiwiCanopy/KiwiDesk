@@ -5,7 +5,7 @@ import Testing
 /// #1827): the drop forgets the Space's history and owes a
 /// temporary or held Space's shortcuts; the held go-home arms that
 /// clear the hold before forwarding owe the shortcuts by hand; the
-/// renumber carries the history to the new number.
+/// renumber and the go-home carry the history to the new number.
 @Suite("Space drop hooks (#1655, #1827)")
 struct SpaceDropHookNeedleTests {
     @Test("the one Space drop forgets and owes")
@@ -23,7 +23,7 @@ struct SpaceDropHookNeedleTests {
     @Test("a held renumber carries the history")
     func renumberRekeys() throws {
         let body = try SourceScan.functionBody(
-            of: "moveMembers",
+            of: "carryStores",
             in: "KiwiCore+HeldSpaces.swift",
             under: "Profiles"
         )

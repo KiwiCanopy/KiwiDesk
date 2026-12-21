@@ -262,7 +262,7 @@ public final class ProfileManager {
     /// Records that `profile` is the layout now live, and whether
     /// it describes the hardware it landed on (#36).
     ///
-    /// `apply(profile:)`'s and no one else's — profiles.md ▸
+    /// `apply(profile:)`'s and no one else's — profiles-adoption.md ▸
     /// "Whose arrangement is live" (#1249).
     func becameLive(_ profile: Profile, fits: Bool) {
         adopt(profile)

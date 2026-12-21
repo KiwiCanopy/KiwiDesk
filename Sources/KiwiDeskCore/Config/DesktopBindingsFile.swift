@@ -59,7 +59,7 @@ public struct DesktopBindingsFile: Codable, Equatable, Sendable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(format, forKey: .format)
         // Unlike the Space memory, a `.number` key persists: it is a
-        // number the user declared (profiles.md ▸ the `.number`
+        // number the user declared (profiles-desktops.md ▸ the `.number`
         // fallback).
         try container.encode(profileBindings, forKey: .profileBindings)
     }

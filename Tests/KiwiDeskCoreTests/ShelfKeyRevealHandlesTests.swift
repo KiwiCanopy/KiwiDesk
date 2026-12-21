@@ -82,7 +82,7 @@ struct ShelfKeyRevealHandlesTests {
         settings.monocle.appBar.visibility = .auto
         settings.kiwishelf.revealTimeout = 0
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         let timers = Timers()
         let pointer = Pointer()
         let reveal = core.shelves.reveal
@@ -113,7 +113,6 @@ struct ShelfKeyRevealHandlesTests {
     )
     func keyPinKeepsTheSibling() throws {
         let rig = try #require(rig())
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         #expect(
             rig.core.execute("space_bar.toggle_reveal", args: []).isSuccess
         )
@@ -136,7 +135,6 @@ struct ShelfKeyRevealHandlesTests {
     )
     func hoverOpensBesideThePin() throws {
         let rig = try #require(rig())
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         #expect(
             rig.core.execute("space_bar.toggle_reveal", args: []).isSuccess
         )
@@ -160,7 +158,6 @@ struct ShelfKeyRevealHandlesTests {
     )
     func secondPressHidesItsOwn() throws {
         let rig = try #require(rig())
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         for verb in ["app_bar", "space_bar", "space_bar"] {
             #expect(
                 rig.core.execute("\(verb).toggle_reveal", args: [])
@@ -179,7 +176,6 @@ struct ShelfKeyRevealHandlesTests {
     )
     func pocketKeepsItsSlot() throws {
         let rig = try #require(rig())
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let display = rig.shelf.display
         let rest = try #require(rig.core.pocketPlate.specs[display])
         #expect(rig.core.pocketPlace(on: display) == .handle)

@@ -4,7 +4,7 @@ import Testing
 /// Every write to a layer's rows, in both trees, is classified: it
 /// takes `NavigationChords`, is driven by
 /// `NavigationChordWriterTests`, or says why it cannot give a
-/// navigation action a second chord (#1807, profiles.md ▸ A
+/// navigation action a second chord (#1807, profiles-keymap.md ▸ A
 /// navigation action holds one chord per layer). A new writer reds
 /// here until it is classified.
 ///
@@ -14,7 +14,7 @@ import Testing
 /// view writes through a holder named anything, every file declaring
 /// a writable `[KeyBinding]` holder (`@Binding`, `Binding<…>`,
 /// `inout`). A write through `.layers =` or a `KeyLayer(` built with
-/// rows is outside both scans (profiles.md).
+/// rows is outside both scans (profiles-keymap.md).
 @Suite("Layer row writer census (#1807)", .tags(.census))
 struct LayerRowWriterCensusTests {
     private static let root = SourceScan.repoRoot(from: #filePath)

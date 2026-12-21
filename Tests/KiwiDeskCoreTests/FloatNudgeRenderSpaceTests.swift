@@ -52,7 +52,7 @@ struct FloatNudgeRenderSpaceTests {
         settings.borderStyle.enabled = true
         settings.borderStyle.width = 4
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         return core
     }
 
@@ -93,7 +93,6 @@ struct FloatNudgeRenderSpaceTests {
         .enabled(if: NSScreen.main != nil)
     )
     func smallSteps() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let core = try #require(makeCore())
         core.execute("make_sticky")
         let region = try arrive(core)
@@ -124,7 +123,6 @@ struct FloatNudgeRenderSpaceTests {
         .enabled(if: NSScreen.main != nil)
     )
     func traveler() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let core = try #require(makeCore())
         core.execute("make_sticky")
         try stopsAtTheShownBar(core)
@@ -135,7 +133,6 @@ struct FloatNudgeRenderSpaceTests {
         .enabled(if: NSScreen.main != nil)
     )
     func pocketWindow() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let core = try #require(makeCore())
         core.execute("toggle_pocket_window")
         try stopsAtTheShownBar(core)

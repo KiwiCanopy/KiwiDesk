@@ -162,7 +162,7 @@ public final class PaletteStore {
     /// envelope, no format — and deliberately outside the
     /// migration census (#945 review): a breaking `ColorPalette`
     /// schema change must rule the sidecar deliberately
-    /// (profiles.md's bump paragraph) — #1517's shelf keys are
+    /// (profiles-files.md's bump paragraph) — #1517's shelf keys are
     /// rewritten here, in memory, since the file never is.
     public func importPalette(from url: URL) throws -> ColorPalette {
         guard let data = try? Data(contentsOf: url),

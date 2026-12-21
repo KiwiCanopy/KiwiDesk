@@ -96,16 +96,14 @@ func authorityTopology(
 }
 
 /// Pins every machine read a two-display fixture can reach: which
-/// display is main, how a `DisplayID` maps to a SkyLight UUID,
-/// and the per-display user-space verdict (#670's seam, which the
-/// bar-sync arm consults).
+/// display is main and how a `DisplayID` maps to a SkyLight UUID.
+/// The user-space verdict is the core's own (#4056).
 @MainActor
 func pinTwoDisplays() {
     NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
     NativeSpaces.displayUUIDOverride = { id in
         id == DisplayID(1) ? "UUID-A" : "UUID-B"
     }
-    NativeSpaces.currentSpaceIsUserOverride = { _ in true }
 }
 
 /// Clears every override the #888 suites may have set.
@@ -114,7 +112,6 @@ func resetAuthorityOverrides() {
     NativeSpaces.activeDesktopNumberOverride = nil
     NativeSpaces.activeSpaceIDOverride = nil
     NativeSpaces.activeSpaceIsUserOverride = nil
-    NativeSpaces.currentSpaceIsUserOverride = nil
     NativeSpaces.currentSpaceOverride = nil
     NativeSpaces.spacesOverride = nil
     NativeSpaces.mainDisplayUUIDOverride = nil

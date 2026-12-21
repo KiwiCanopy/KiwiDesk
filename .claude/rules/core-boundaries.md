@@ -118,12 +118,14 @@ itself when an eighth is added.
     otherwise is listed under the wrong kind, on the actions page
     included, and is review's.
   - **A new command, or one that gains such an act, reads
-    [profiles.md](profiles.md) first when it** writes a setting, a
-    stored family, a profile, a look, a shortcut or a lineup;
-    makes, ends, names or places a Space; or reads a screen number
-    or a Desktop's number or key. That file loads only for the
-    `Commands/` files its `paths:` match, so a new file may not
-    load it. Add the file there in the same change only where it
+    [profiles.md](profiles.md)'s *Which file owns this door*
+    table first when it** writes a setting, a stored family, a
+    profile, a look, a shortcut or a lineup; makes, ends, names or
+    places a Space; or reads a screen number or a Desktop's number
+    or key. That family loads only for the `Commands/` files its
+    `paths:` match, so a new file may not load it. Add the file to
+    the `paths:` of each sibling whose clause binds it, in the same
+    change, only where it
     defines or is the named site of what a clause regulates, or is
     a caller a clause obliges and no whole-tree guard scans
     (#3983). Nothing scans for a file left out, so that is

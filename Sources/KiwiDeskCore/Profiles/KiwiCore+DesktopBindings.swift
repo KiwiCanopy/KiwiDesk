@@ -114,7 +114,7 @@ extension KiwiCore {
         // overlays live profile state (spaces, pins, modes,
         // settings), and persisting it here would materialize the
         // running layout into gui.json on a Desktop switch, with
-        // no user Save. Neither of profiles.md's two ruled
+        // no user Save. Neither of profiles-writes.md's two ruled
         // profile writes is that (code review, 2026-09-04).
         guard isGuiManaged else { return }
         var live = GuiConfig()

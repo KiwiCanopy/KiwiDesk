@@ -71,7 +71,7 @@ struct BarReserveCoreTests {
         settings.barEdge = .top
         settings.kiwishelf.thickness = 40
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return (core, space, screen)
     }
@@ -84,7 +84,6 @@ struct BarReserveCoreTests {
         let (free, freeSpace, screen) = try #require(
             makeCore(mode: .floating, spaceReserves: false)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         // The bar still draws: shown is not reserved.
         let painted = try #require(free.spaceBars.shownStrips.first)
         #expect(painted.strip.height > 0)
@@ -113,7 +112,6 @@ struct BarReserveCoreTests {
         let (core, space, screen) = try #require(
             makeCore(mode: .monocle, spaceReserves: false, window: nil)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         #expect(core.appBars.shownStrips.isEmpty)
         let strip = try #require(core.spaceBars.shownStrips.first)
         #expect(
@@ -154,7 +152,6 @@ struct BarReserveCoreTests {
         let (core, _, _) = try #require(
             makeCore(mode: .bsp, spaceReserves: false)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let meter = WorkMeter(now: { 0 })
         core.tiler.meter = meter
         #expect(
@@ -202,7 +199,6 @@ struct BarReserveCoreTests {
                 floating: true
             )
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let strip = try #require(core.spaceBars.shownStrips.first)
         let meter = WorkMeter(now: { 0 })
         core.tiler.meter = meter

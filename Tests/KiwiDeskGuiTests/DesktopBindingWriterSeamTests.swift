@@ -7,7 +7,7 @@ import Testing
 /// A Desktop binding's entry list is written through the
 /// record's own algebra — `bind`, `unbind`, `rename` on
 /// `DesktopBinding` — and never by a hand edit of `entries`
-/// beside a call site (#1436, #1609, profiles.md). The GUI's slot
+/// beside a call site (#1436, #1609, profiles-bindings.md). The GUI's slot
 /// write shipped as such a hand copy and could drop a pick on a
 /// record holding two entries of one count.
 @Suite("Desktop binding writer seam (#1436)", .tags(.census))

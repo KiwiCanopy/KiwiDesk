@@ -68,7 +68,7 @@ extension KeybindingCatalog {
     /// swap cannot merge two lenses' chords, each label following
     /// only where the catalog wrote it. A stale row for a new
     /// name, in a layer that holds the renamed lens's own, is
-    /// dropped, so no lens gains a second chord (profiles.md ▸ one
+    /// dropped, so no lens gains a second chord (profiles-keymap.md ▸ one
     /// chord per navigation action).
     static func renameLenses(
         in layers: [KeyLayer],

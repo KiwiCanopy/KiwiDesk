@@ -8,7 +8,7 @@ import KiwiDeskCore
 /// dropped. The map is the selected layer's and the seeds those of
 /// that layer on the draft's shortcut base (#3444, #3535), one
 /// required `GestureSeedScope` as every default row's writer takes
-/// it (profiles.md). Pure, so the card and its tests share one copy.
+/// it (profiles-keymap.md). Pure, so the card and its tests share one copy.
 enum GestureListEdits {
     /// The inputs a card offers: the device's, and only those a front
     /// fires, since an affordance for a channel that does not exist

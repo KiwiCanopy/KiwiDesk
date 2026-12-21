@@ -56,7 +56,7 @@ struct FloatingModeBarClampTests {
         core.tiler.settings.spaceBarStyle.visibility = .always
         core.tiler.settings.barEdge = .top
         core.tiler.settings.kiwishelf.thickness = 40
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return core
     }
@@ -85,7 +85,6 @@ struct FloatingModeBarClampTests {
         let core = try #require(
             makeBarredCore(mode: .floating, frame: frame)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         // `#require`, not `if let`: a fixture that painted no bar
         // would make the assertion below pass vacuously, which is
         // the whole thing this suite exists to rule out.
@@ -124,7 +123,6 @@ struct FloatingModeBarClampTests {
         let core = try #require(
             makeBarredCore(mode: .floating, frame: frame)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let painted = try #require(strip(core))
 
         core.clampFloatsClearOfBars()
@@ -162,7 +160,6 @@ struct FloatingModeBarClampTests {
                 )
             )
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let home = try #require(
             core.state.workspaces.space(of: Self.window)
         )
@@ -209,7 +206,6 @@ struct FloatingModeBarClampTests {
         let core = try #require(
             makeBarredCore(mode: .floating, frame: frame)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         _ = try #require(strip(core))
 
         // The negative twin first, so the assertion below cannot
@@ -242,7 +238,6 @@ struct FloatingModeBarClampTests {
         let core = try #require(
             makeBarredCore(mode: .floating, frame: frame)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let painted = try #require(strip(core))
 
         // The drop is where the user meets this: nothing retiles
@@ -280,7 +275,6 @@ struct FloatingModeBarClampTests {
         let core = try #require(
             makeBarredCore(mode: .bsp, frame: frame)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         _ = try #require(strip(core))
 
         core.clampFloatsClearOfBars()

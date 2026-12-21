@@ -11,7 +11,7 @@ import Testing
 /// named, this one pins the authority the profile store files
 /// FOR — `ProfileManager.currentName`, which the store kept a
 /// hand-mirror of until the pair shipped one defect three times.
-/// The obligations are profiles.md ▸ "Whose arrangement is
+/// The obligations are profiles-adoption.md ▸ "Whose arrangement is
 /// live"; these are the clauses that hold them.
 @Suite("The live profile name has one authority (#1249)", .tags(.census))
 struct ProfileAuthoritySeamTests {
@@ -62,7 +62,7 @@ struct ProfileAuthoritySeamTests {
     /// The two verbs that move the live profile name belong to
     /// the two apply doors, each at the end of its own body —
     /// whoever moves the name moves the Spaces with it (#1249,
-    /// profiles.md ▸ "Whose arrangement is live").
+    /// profiles-adoption.md ▸ "Whose arrangement is live").
     ///
     /// Scoped to the DOOR'S BODY rather than to its file, which
     /// is the trade this clause exists to make: both doors live

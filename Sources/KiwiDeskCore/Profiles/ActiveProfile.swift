@@ -3,7 +3,7 @@ import Foundation
 /// The active profile: its name, and the Spaces it declares.
 ///
 /// ONE value rather than two fields, so no writer can move the
-/// name and leave the Spaces behind — profiles.md ▸ "Whose
+/// name and leave the Spaces behind — profiles-adoption.md ▸ "Whose
 /// arrangement is live" and "Answer a Desktop switch from
 /// adoption state" (#1249, #1245).
 ///

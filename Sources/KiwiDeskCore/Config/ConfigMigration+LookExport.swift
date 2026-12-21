@@ -2,7 +2,7 @@ import Foundation
 
 /// The exported look file crosses in MEMORY (#1740): it is never
 /// rewritten, so no stamp ends its crossing, as the palette
-/// sidecar's shelving (profiles.md). Each entry lifts a file below
+/// sidecar's shelving (profiles-looks.md). Each entry lifts a file below
 /// `to` with the step that renamed a look path at that format; a
 /// `LookDocument.currentFormat` bump owes an entry lifting to it
 /// (`LookExportStepsCensusTests`).

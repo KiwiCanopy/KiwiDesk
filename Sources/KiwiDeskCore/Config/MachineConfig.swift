@@ -115,7 +115,7 @@ public struct MachineConfig: Codable, Equatable, Sendable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(format, forKey: .format)
         // A `.number` key names no Desktop once persisted
-        // (profiles.md ▸ the `.number` fallback, #1230).
+        // (profiles-desktops.md ▸ the `.number` fallback, #1230).
         try container.encode(
             desktopSpaces.filter { $0.key.isIdentity },
             forKey: .desktopSpaces
