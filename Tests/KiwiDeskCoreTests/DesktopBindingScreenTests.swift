@@ -147,17 +147,18 @@ struct DesktopBindingScreenTests {
         pin(twoScreens(), current: 10)
         let core = makeCore()
         core.desktopMemory.readDisplayUUID = { _ in nil }
+        // A name the live screen would replace, were it named.
         core.desktopBindings = [
             .identity(stampB): DesktopBinding(
                 profile: "Work",
                 desktop: 2,
-                screen: "LG UltraFine"
+                screen: "Old Monitor"
             )
         ]
         _ = core.stampedDesktopSnapshot()
         #expect(
             core.desktopBindings[.identity(stampB)]?.screen
-                == "LG UltraFine"
+                == "Old Monitor"
         )
     }
 
