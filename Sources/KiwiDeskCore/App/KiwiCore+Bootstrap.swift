@@ -250,9 +250,9 @@ extension KiwiCore {
         eventLoop.onEvent = { [weak self] event in
             self?.handle(event)
         }
-        eventLoop.foldsSwitchResync = { [weak self] body in
+        eventLoop.foldsResync = { [weak self] kind, body in
             guard let self else { return body() }
-            self.foldingSwitchResync(body)
+            self.foldingResync(kind, body)
         }
         eventLoop.switchReads.onApplied = { [weak self] in
             guard let self, self.eventLoop.switchReads.barsOwed

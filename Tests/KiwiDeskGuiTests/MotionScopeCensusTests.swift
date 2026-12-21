@@ -144,12 +144,20 @@ struct MotionScopeCensusTests {
             found == ["KiwiDeskCore/App/KiwiCore+MotionCause.swift": 5]
         )
         // The app-act attribution has one door and one caller,
-        // the event retile (#2187).
+        // the event retile (#2187); a folded pass reaches the
+        // same door by its press (#4017).
         let acts = try Self.counts(of: "withAppActMotion(")
         #expect(
             acts == [
                 "KiwiDeskCore/App/KiwiCore+MotionCause.swift": 1,
-                "KiwiDeskCore/App/KiwiCore+Events.swift": 1,
+                "KiwiDeskCore/App/KiwiCore+ResyncFold.swift": 1,
+            ]
+        )
+        let presses = try Self.counts(of: "withAppActPress(")
+        #expect(
+            presses == [
+                "KiwiDeskCore/App/KiwiCore+MotionCause.swift": 2,
+                "KiwiDeskCore/App/KiwiCore+ResyncFold.swift": 1,
             ]
         )
         // The gate's reading is wired once, to the one fold.

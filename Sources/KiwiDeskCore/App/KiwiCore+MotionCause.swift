@@ -41,13 +41,16 @@ extension KiwiCore {
         reason: WindowGoneReason?,
         _ body: () -> Void
     ) {
-        guard
-            let pressedAt = appActPress(
-                event,
-                effects: effects,
-                reason: reason
-            )
-        else { return body() }
+        withAppActPress(
+            appActPress(event, effects: effects, reason: reason),
+            body
+        )
+    }
+
+    /// Runs `body` as immediate user motion answering the press
+    /// made at `pressedAt`, or as it stands when nil (#2187).
+    func withAppActPress(_ pressedAt: Date?, _ body: () -> Void) {
+        guard let pressedAt else { return body() }
         tiler.applier.motion.with(
             .user(pressedAt: pressedAt, late: false),
             body

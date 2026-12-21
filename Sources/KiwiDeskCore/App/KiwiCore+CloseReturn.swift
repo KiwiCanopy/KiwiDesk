@@ -83,7 +83,7 @@ extension KiwiCore {
         // focus re-raise of the very anchor the stand-down
         // refused — the next mutation's arm heals the pile.
         if willRetile, !closeReturnRaiseStandsDown {
-            afterSwitchResync { [self] in
+            afterResync { [self] in
                 scheduleTrackZOrderRestoreIfOverflowing()
             }
         }
@@ -120,7 +120,7 @@ extension KiwiCore {
         let removedSlot = facts.effects.removedWindow?.tiledSlot
         // Inside a switch's re-sync the raise and its restack wait
         // for the one pass that places the row.
-        afterSwitchResync { [self] in
+        afterResync { [self] in
             // The owed return's switch, on the raise's branch alone,
             // takes the one follow-shaped switch: its retile places
             // the Space and lifts its floats (#11, #412, #2002).

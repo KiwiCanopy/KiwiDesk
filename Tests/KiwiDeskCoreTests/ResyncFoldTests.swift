@@ -12,9 +12,9 @@ import Testing
 /// the window that left until they ended (device probe,
 /// 2026-10-10). Passes read off an injected meter; display pinned
 /// (#531).
-@Suite("A Desktop switch's re-sync is one pass", .serialized)
+@Suite("A re-sync is one pass", .serialized)
 @MainActor
-struct SwitchResyncFoldTests {
+struct ResyncFoldTests {
     private let ids = [WindowID(1), WindowID(2), WindowID(3)]
 
     private func makeCore() -> (KiwiCore, WorkMeter) {
@@ -47,7 +47,7 @@ struct SwitchResyncFoldTests {
     func foldRunsOnePass() {
         let (core, meter) = makeCore()
         var passesDuring = -1
-        core.foldingSwitchResync {
+        core.foldingResync(.desktopResync) {
             departAll(core)
             passesDuring = meter.snapshot(reset: false).counts.retiles
         }
@@ -68,15 +68,15 @@ struct SwitchResyncFoldTests {
     @Test("A fold with no structural event runs no pass")
     func emptyFoldRunsNothing() {
         let (core, meter) = makeCore()
-        core.foldingSwitchResync {}
+        core.foldingResync(.desktopResync) {}
         #expect(meter.snapshot(reset: false).counts.retiles == 0)
     }
 
     @Test("A nested fold folds into the outer one")
     func nestedFoldJoinsTheOuter() {
         let (core, meter) = makeCore()
-        core.foldingSwitchResync {
-            core.foldingSwitchResync { departAll(core) }
+        core.foldingResync(.desktopResync) {
+            core.foldingResync(.desktopResync) { departAll(core) }
             #expect(meter.snapshot(reset: false).counts.retiles == 0)
         }
         #expect(meter.snapshot(reset: false).counts.retiles == 1)
@@ -85,18 +85,21 @@ struct SwitchResyncFoldTests {
     /// The close-return raise and the z-order arms ride the
     /// after-pass list, so they act on the row the pass placed
     /// (#153) — and still run when the fold owed no pass.
-    @Test("After-pass work runs after the one pass")
-    func afterPassWorkFollowsThePass() {
+    @Test(
+        "After-pass work runs after the one pass",
+        arguments: [ResyncKind.desktopResync, .reconcile]
+    )
+    func afterPassWorkFollowsThePass(kind: ResyncKind) {
         let (core, meter) = makeCore()
         var passesSeen: [Int] = []
-        core.foldingSwitchResync {
-            core.afterSwitchResync {
+        core.foldingResync(kind) {
+            core.afterResync {
                 passesSeen.append(meter.snapshot(reset: false).counts.retiles)
             }
             departAll(core)
         }
-        core.foldingSwitchResync {
-            core.afterSwitchResync {
+        core.foldingResync(kind) {
+            core.afterResync {
                 passesSeen.append(meter.snapshot(reset: false).counts.retiles)
             }
         }
@@ -107,7 +110,7 @@ struct SwitchResyncFoldTests {
     func afterPassRunsNowUnfolded() {
         let (core, _) = makeCore()
         var ran = false
-        core.afterSwitchResync { ran = true }
+        core.afterResync { ran = true }
         #expect(ran)
     }
 
@@ -117,7 +120,23 @@ struct SwitchResyncFoldTests {
     @Test("The event loop's seam reaches the fold")
     func eventLoopSeamIsWired() {
         let (core, meter) = makeCore()
-        core.eventLoop.foldsSwitchResync { departAll(core) }
+        core.eventLoop.foldsResync(.desktopResync) { departAll(core) }
         #expect(meter.snapshot(reset: false).counts.retiles == 1)
+    }
+
+    /// A reconcile's pass keeps the newest arrival and the
+    /// earliest press its events carried (#4017).
+    @Test("A fold notes the newest arrival and the earliest press")
+    func foldNotesArrivalAndPress() {
+        var fold = ResyncFold(kind: .reconcile)
+        let early = Date(timeIntervalSince1970: 10)
+        let middle = Date(timeIntervalSince1970: 15)
+        let late = Date(timeIntervalSince1970: 20)
+        fold.note(arrival: WindowID(7), press: middle)
+        fold.note(arrival: WindowID(8), press: early)
+        fold.note(arrival: WindowID(9), press: late)
+        fold.note(arrival: nil, press: nil)
+        #expect(fold.newlyCreatedWindow == WindowID(9))
+        #expect(fold.pressedAt == early)
     }
 }

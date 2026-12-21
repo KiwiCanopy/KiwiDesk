@@ -61,8 +61,8 @@ public final class KiwiCore {
     /// (#672): while raised, `handle` skips its structural retile
     /// and the raiser runs one after lowering it.
     var defersEventRetiles = false
-    /// A Desktop switch's re-sync, folded alike (`+SwitchResync`).
-    var switchResync: SwitchResyncBatch?
+    /// A re-sync folded into one pass (`+ResyncFold`).
+    var resyncFold: ResyncFold?
     /// A z-order restore is waiting for the current animations
     /// to settle (`runPendingZOrderRestore`).
     var pendingZOrderRestore = false
