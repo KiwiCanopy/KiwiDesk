@@ -1,0 +1,123 @@
+---
+paths:
+  - "Sources/KiwiDeskCore/Commands/ChangeReport.swift"
+  - "Sources/KiwiDeskCore/Commands/KeepJudge*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+AppRuleCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ChangeReport.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ConfigStatus.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+GetSettings.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Keep*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Revert*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+UnsavedLive.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+LookCommands.swift"
+---
+
+# Profiles: the change report
+
+Part of [profiles.md](profiles.md), which holds the family's shared
+rules and its index.
+
+## A change report reads one judgement (#1685)
+
+`kiwidesk mcp` learns what a command changed, and whether it is
+still unkept, from Core's change report alone. The argument is
+`docs/design-decisions.md` ▸ *Whether a setting lasts is not a
+fact about its command*. The obligations:
+
+- **Answer where a leaf would be kept, why it cannot be, and
+  whether it already is through the one `KeepJudge`** — the
+  report and `keep_settings` both read it, so a keep and the
+  report it follows never disagree (`ChangeReportTests`,
+  `KeepSettingsEdgeTests`).
+- **A store latch that refuses a keep is judged in `KeepJudge`
+  from a reading taken before the write, never re-derived after
+  it (#2490)** — `KeepJudge.latch(of:)` maps each owner to the
+  files its write lands in, so the report says `newer_format`
+  before the keep runs and `not_written` stays a write that truly
+  failed (`ConfigStatusTests` ▸ `sharedLookLeafNamesTheLatch`). A
+  new refusal reason joins the judge the same way.
+- **A value a verb changes live is reported only where the keep
+  document carries it** (`KiwiCore.keepDocument`'s roots). A new
+  live store a verb writes joins one of those roots, or its verb
+  reports nothing and the AI app is never told the change is
+  unkept; nothing scans for a store left out, so that is
+  review's. Every root is also user-readable through
+  `get_settings` (#2782, `GetSettingsCommandTests` ▸
+  `wholeDocument`), so a new root carries a stored or Lua-named
+  shape, never an internal one.
+- **A keep moves nothing live.** Its edit lands the shared look
+  without repainting the live one (`LiveProfileEdit.repaintsLiveLook`),
+  so a look leaf the keep did not name stays pending rather than
+  taking the stored value (`KeepSettingsEdgeTests` ▸
+  `partialKeepKeepsOthersLive`), and its rule write passes
+  `saveRuleReach` the `.outside` origin, which leaves the rules as
+  live holds them and registers only the shortcuts — which have no
+  live layer — from the files (`AppRuleKeepTests` ▸
+  `partialKeepMovesNothingLive`).
+- **Judge a leaf against the stored profile, read once per
+  judgement and only where a caller holds leaves, and against the
+  rule snapshot only where a rule leaf is judged — built over that
+  same read (`ruleReachSnapshot(reading:)`).** A rule leaf's owner is read off the reach the
+  keep's write takes (`RuleReachTable.keepIsShared`), never off
+  the file's raw keys, so the report and the keep agree
+  (`AppRuleKeepTests` ▸ `leftOutRuleIsShared`). The stored
+  values are no adoption state — #1245's rule answers a question
+  about the live profile from `ActiveProfile` because the switch
+  path asks it; a change report asks only for an MCP session or
+  a CLI call, which asks for every command to carry a setter's
+  note (#3066), so `keepJudge` reads the file once — only where
+  the call touched a leaf — and every verdict of that answer
+  takes that one read. `look.current` is the second such
+  MCP-time reader, through `liveWearsSharedLook`; a new reader on
+  the switch path answers from adoption state instead.
+  Settings' **Live, not saved** rows (#2262) and `revert_settings`
+  (the bullet below) are the ruled readers that diff the settings
+  root itself. A reader that diffs live against what an install
+  starts from says nothing about saved or stored, feeds no keep
+  or revert, and is no reader of that shape: the exported log's
+  header (#3214, `ProblemReportRootsTests`). The rows:
+  `unsavedLiveSettings`
+  judges each leaf through the same `KeepJudge` and hands Settings
+  its leaves by keep id (`UnsavedLiveSettings.leaves`); a row's
+  Keep takes its ids from there alone, never derived in the GUI,
+  and writes through `keepUnsavedLive`, the verb's own typed
+  `keep(paths:)` (#2368, `SettingsLiveKeepTests`). Settings asks it
+  again wherever the live settings or the draft's baseline can have
+  moved — which is review's, the rows' freshness alone riding on it
+  — never per render (`UnsavedLiveSettingsTests`,
+  `SettingsLiveRowsTests` ▸ `wiringReadsTheVerdict`). A further
+  reader of that shape, beyond these two, is a ruling here.
+  The config load's Lua-override rows (#3615) are a ruled third
+  reader: they take `keepJudge` once per load, only where a leaf
+  qualifies, and read from it the owner alone, to send a shared
+  look or shared rules leaf to `gui.json`; every other row names
+  the store the load re-applied, read off
+  `reapplyActiveProfileState`'s answer, never where a keep would
+  land, which differs on a Lua-owned load
+  (`LuaOverrideIssueTests`, `LuaOverrideGuiManagedTests`).
+- **A revert puts back only what that reading names (#2411).**
+  `revert_settings` reads the same `unsavedLiveLeaves` judgement,
+  and Settings hands it the reading's own keep ids, never ids
+  derived in the GUI. It applies the named leaves alone, the way
+  their setters do — the settings, each reverted sizing leaf's
+  session shadow through `clearSessionShadows`, an explicit retile,
+  the sticky carry — and never through `applyProfileScopedState`
+  or a profile re-apply, which would end a standing temporary
+  layout (#1179); it answers what landed from a fresh judgement
+  after the apply. An open draft takes it as a session-only write,
+  through `adoptLiveWrite`'s policy (`RevertSettingsTests` ▸
+  `otherLeavesStay`,
+  `RevertSettingsApplyTests` ▸ `sizingShadowDrops`,
+  `SettingsLiveRevertTests` ▸ `revertIsWired`). A new
+  `SessionRatios` field joins `sizingShadows`
+  (`RevertSettingsApplyTests` ▸ `everyFieldHasAnEntry`).
+- **A look verb paints live only (#1685).** `look.apply` writes no
+  file; a wear that must also WRITE takes `writeThroughLiveProfile`
+  as the tour's paint does, never a grown `wearLook`, and a verb
+  that changes `looks.json` tells an open Settings through
+  `onLookLibraryChanged` (`LookCommandsTests`).
+- **The look announces itself through one settle (#3924).** Never
+  emit `look_change` from a setter or a wear door: the write to
+  `tiler.settings` schedules `settleLook`, which alone emits, and a
+  boot holds it until `finishBoot` (`LookChangeEventTests`,
+  `LookChangeBootWiringTests`).

@@ -1,0 +1,53 @@
+---
+paths:
+  - "Sources/KiwiDeskCore/Config/Lineup*.swift"
+  - "Sources/KiwiDeskCore/Config/GuiConfig+Lineups.swift"
+  - "Sources/KiwiDeskCore/Config/GuiConfig+ScreenArea*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Lineup*.swift"
+  - "Sources/KiwiDeskCore/Commands/LineupReading.swift"
+---
+
+# Profiles: lineup cells
+
+Part of [profiles.md](profiles.md), which holds the family's shared
+rules and its index.
+
+## A Space or area rename rewrites the lineups (#3821)
+
+- **A writer that renames, deletes or merges a Space or an area,
+  or forgets a screen count, rewrites the lineups' cells in the same
+  write (#3821 rulings 16, 17)**, so a Space keeps at most one cell,
+  no cell names a gone Space or area, and a lineup's `focus` names
+  one of its own cells or none — a merge moves it to the surviving
+  area, a dropped cell clears it and never passes it on, and
+  restoring that cell restores it (ruling 23): the live store through
+  `LineupStore.rewrite`, which reaches the stored and the declared
+  lineups alike, and the files through `GuiConfig`'s rename, remove,
+  restore and `apply(_ remap:)`, `Profile.unpinUnlisted`,
+  `LiveProfileEdit` and `Profile.forgetArrangement`. A new writer of
+  a Space or area key joins one of those doors and earns a case in
+  `LineupWriterTests` or `ScreenAreaRemapParityTests` ▸
+  `lineupsTakeTheMerge`; nothing scans for one left out. Where both
+  merged areas hold a cell, the first area's stays, which a remap
+  says through `vanishedLeads` (`LineupWiringTests` ▸
+  `runtimeMergeKeepsTheLead`). A Save writes the stored layer alone
+  (`capturedLineups`, through `liveCapture`), never a
+  `define_lineup`, and a GuiConfig built from live carries
+  `lineups.stored`, since any apply of one installs it
+  (`LineupWiringTests` ▸ `seedCarriesStored`). A Settings Save lays
+  the draft's lineups over live's through `[Lineup].rebased`, part by
+  part, so a merge or a deletion since the draft opened stands in
+  every icon, cell and focus the draft left alone
+  (`LineupRebaseTests`). What the draft's lineups diff, revert and
+  save against is the baseline carried along the draft's logged Space
+  renames, lineup renames and area merges (`GuiConfig.carrying`,
+  `DraftLog`), never a pairing guessed from list positions
+  (`LineupBaselineTests`); a Settings edit of a cell or a focus
+  goes through `Lineup.setCell` / `setFocus`, and a rename through
+  `GuiConfig.renameLineup`, which its shortcuts and gestures follow
+  (`LineupCellWriterTests`, `LineupRenameTests`). A lineup's
+  `known_count` marks a count and never refuses one or gates its
+  showing (#3867 ruling): judge it against the profile whose
+  lineups the surface lists — Settings' edit target, Core's live
+  profile — and read no profile as nothing to mark
+  (`LineupsCardTests`, `LineupCommandTests`).
