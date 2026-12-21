@@ -95,6 +95,8 @@ extension SnapshotStoreCensusTests {
             (.behind, "the size-bound learner (#677) — a residue"),
         "tiler.boundLearner.probes":
             (.behind, "the size-bound learner (#1439) — a residue"),
+        "sizeBoundProbes.generations":
+            (.behind, "a settle probe's flight; a restart reprobes (#4139)"),
         "state.workspaces.order":
             (.behind, "declared by the config at load"),
         "state.workspaces.referenced":
