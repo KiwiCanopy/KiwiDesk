@@ -130,7 +130,9 @@ struct ResyncFoldTests {
     func foldNotesArrivalAndPress() {
         var fold = ResyncFold(kind: .reconcile)
         let early = Date(timeIntervalSince1970: 10)
+        let middle = Date(timeIntervalSince1970: 15)
         let late = Date(timeIntervalSince1970: 20)
+        fold.note(arrival: WindowID(7), press: middle)
         fold.note(arrival: WindowID(8), press: early)
         fold.note(arrival: WindowID(9), press: late)
         fold.note(arrival: nil, press: nil)

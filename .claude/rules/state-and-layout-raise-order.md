@@ -136,9 +136,10 @@ family's shared rules and its index.
   `ResyncFoldSeamTests`). An apply of one app's listed windows
   goes through `foldsResync(.reconcile)`, and a fold's pass owes
   what the per-event retiles it replaces carried: the press they
-  answer and the newest arrival (`AppActMotionTests`). The
-  synchronous `reconcile(` calls outside the off-main read stay
-  unfolded; folding one is a ruling's to decide (#4017).
+  answer and the newest arrival (`AppActMotionTests`). A
+  synchronous `reconcile(` — the AX notification arms, the heal,
+  the launch reach, `reconcileAll`, the boot scan — folds only on
+  a ruling (#4017).
   Nothing scans for a mutation that forgot to arm, so
   each new one owes its own arm deliberately — three have now
   shipped without one (#150, #153, #674).
