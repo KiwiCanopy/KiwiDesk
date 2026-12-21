@@ -100,10 +100,10 @@ struct StickyReachDispatchStampTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        NativeSpaces.activeSpaceIsUserOverride = true
         pinTwoDisplays()
         WMBridge.classResolverOverride = resolver
         let core = makeAuthorityCore()
+        core.desktopMemory.readActiveSpaceIsUser = { true }
         connectAuthority(
             core,
             [
