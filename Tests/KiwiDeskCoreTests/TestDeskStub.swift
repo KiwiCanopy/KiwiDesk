@@ -123,24 +123,22 @@ struct TestDeskStub {
         open: String,
         exported: String?
     ) throws -> ScriptRun {
-        // The pointer lives in this stub's own TMPDIR, so suites on
-        // other stubs run beside it (#4173).
+        // The pointer lives in this stub's own scratch folder, so
+        // suites on other stubs run beside it (#4173).
         let pointer = root.appendingPathComponent("kiwidesk-test-desk.root")
         try Data(deskRoot.utf8).write(to: pointer)
         let script = scriptFixtureRepoRoot()
             .appendingPathComponent("scripts/test-desk").path
-        // spawn() pins TMPDIR and clears KIWIDESK_HOME, so the shell
-        // exports both.
+        // spawn() clears KIWIDESK_HOME, so the shell exports it.
         let line = """
-            export TMPDIR="$1"
-            [ -n "$2" ] && export KIWIDESK_HOME="$2"
-            shift 2; exec /bin/bash "$@"
+            [ -n "$1" ] && export KIWIDESK_HOME="$1"
+            shift; exec /bin/bash "$@"
             """
         return try spawn(
             "/bin/bash",
-            ["-c", line, "desk", root.path + "/", exported ?? "", script]
-                + args,
-            environment: environment(open)
+            ["-c", line, "desk", exported ?? "", script] + args,
+            environment: environment(open),
+            scratch: root
         )
     }
 
