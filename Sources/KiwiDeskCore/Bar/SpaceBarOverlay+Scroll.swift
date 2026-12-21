@@ -55,7 +55,8 @@ extension SpaceBarOverlay {
         moveRun(to: scrollOffset + delta, animated: false)
     }
 
-    /// The section's one scroll door (bars.md): moves the run to
+    /// The section's one scroll door (bars-overflow.md): moves the run
+    /// to
     /// `target`, clamped, and re-reads what the last render derived
     /// from the offset — drop targets, fades, counts, the drawn
     /// content, a scrolling front segment, hover — never

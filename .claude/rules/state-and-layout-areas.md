@@ -30,6 +30,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDisplayCommands.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+ScreenSlot.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopAreaSpaces*.swift"
 ---
 
 # Screen areas

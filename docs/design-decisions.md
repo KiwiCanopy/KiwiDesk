@@ -23843,7 +23843,8 @@ not decoration in either case.
 
 The engineering half — one home, `BarMotion`, and the guards
 that keep the bars routed through it — is
-`.claude/rules/bars.md` ▸ the bars start motion in one file.
+`.claude/rules/bars-motion.md` ▸ the bars start motion in one
+home.
 
 **Three bar motions play under Reduce Motion: a hidden shelf's
 reveal, its mark's hover growth, and the shelf's expand** (owner

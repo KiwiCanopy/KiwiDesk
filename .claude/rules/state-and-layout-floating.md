@@ -37,6 +37,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SwapFloatTrade.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Events.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+GoneReason.swift"
+  - "Sources/KiwiDeskCore/Events/EventLoop+FloatVerdict*.swift"
+  - "Sources/KiwiDeskCore/Events/EventLoop+Queries*.swift"
 ---
 
 # Tiled or floating, and where a float sits

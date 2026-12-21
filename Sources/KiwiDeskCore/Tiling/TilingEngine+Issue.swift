@@ -13,7 +13,8 @@ extension TilingEngine {
         pass: RetilePass,
         animated: Bool,
         isNew: Bool,
-        sizing promised: BatchSizing
+        sizing promised: BatchSizing,
+        latestWins: Bool
     ) {
         guard let current = state.windows[id]?.frame
         else { return }
@@ -123,7 +124,8 @@ extension TilingEngine {
                 },
             isNewWindow: isNew,
             sizing: changing && stateChangeSprings
-                ? .allSpringSized : promised
+                ? .allSpringSized : promised,
+            latestWins: latestWins
         )
         boundLearner.recordAsk(
             id,

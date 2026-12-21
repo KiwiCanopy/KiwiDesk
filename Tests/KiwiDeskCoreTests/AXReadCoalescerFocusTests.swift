@@ -13,7 +13,7 @@ import Testing
 ///
 /// The first clause pumps by hand; the second runs the REAL
 /// queues — the lane is the property, and no override can see
-/// it — under a generous hang guard (tests.md).
+/// it — under `pollUntil`'s hang guard (tests.md).
 @Suite("AX read coalescer — focus (#1088)")
 @MainActor
 struct AXReadCoalescerFocusTests {
@@ -67,30 +67,16 @@ struct AXReadCoalescerFocusTests {
         #expect(pump.work.isEmpty)
     }
 
-    /// The lane clause's hang guard (tests.md): a `Date()`
-    /// deadline poll rather than an awaited handle, because a
-    /// task-group watchdog racing a never-completing main-actor
-    /// await never resumed under swift-testing — the guard's
-    /// first shape hung a mutated run for 16 minutes instead of
-    /// redding it (guard-prover, 2026-09-22). Generous: a passing
-    /// run exits the instant the focus read lands.
-    private static let laneHangGuard: TimeInterval = 30
-
     @MainActor
     private final class Landing {
         var focus = false
         var frame = false
     }
 
-    private func wait(
-        until landed: @escaping @MainActor () -> Bool
-    ) async {
-        let deadline = Date().addingTimeInterval(Self.laneHangGuard)
-        while !landed(), Date() < deadline {
-            try? await Task.sleep(for: .milliseconds(10))
-        }
-    }
-
+    /// Polls rather than awaiting a handle: a task-group watchdog
+    /// racing a never-completing main-actor await never resumed under
+    /// swift-testing, and hung a mutated run for 16 minutes instead
+    /// of redding it (guard-prover, 2026-09-22).
     @Test("A focus read is not parked behind a frame storm")
     func focusReadRidesItsOwnLane() async {
         // A frame read held open on the app's frame lane; the
@@ -116,11 +102,11 @@ struct AXReadCoalescerFocusTests {
         coalescer.requestFocus(element: elementB, pid: pid) { _ in
             landing.focus = true
         }
-        await wait { landing.focus }
-        #expect(landing.focus, "the focus read waited behind the frame read")
+        let focused = await pollUntil { landing.focus }
+        #expect(focused, "the focus read waited behind the frame read")
         #expect(!landing.frame, "the held frame read delivered")
         gate.signal()
-        await wait { landing.frame }
-        #expect(landing.frame, "the released frame read never landed")
+        let released = await pollUntil { landing.frame }
+        #expect(released, "the released frame read never landed")
     }
 }

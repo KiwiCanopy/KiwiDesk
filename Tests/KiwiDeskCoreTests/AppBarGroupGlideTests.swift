@@ -108,7 +108,8 @@ struct AppBarGroupGlideTests {
     }
 
     /// A boxed glass run keeps each item's glass with its view, so
-    /// a collapse moves no view between glasses (bars.md, #1315);
+    /// a collapse moves no view between glasses (bars-glides.md,
+    /// #1315);
     /// only the CONTENT travels — a folded member leaves its glass
     /// at once, and a released one takes its glass when it lands.
     @Test("A boxed glass run moves content, never a glass")

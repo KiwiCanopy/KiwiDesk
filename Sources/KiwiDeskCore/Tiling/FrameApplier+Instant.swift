@@ -31,7 +31,7 @@ extension FrameApplier {
         writtenOrigins[id] = nil  // the next spring frame is whole
         issued(id, frame)
         pendingResends[id] = resend && setSize ? frame : nil
-        // A newer ask: a waiting grab frame never lands after it.
+        // A newer ask: a waiting merged frame never lands after it.
         if !latestWins { _ = latestInstants.take(id) }
         let band = edgeBand(frame, setSize: setSize)
         let run = sizeLedRuns[id]
@@ -59,6 +59,13 @@ extension FrameApplier {
             band: band,
             lead: lead
         )
+        // Ahead of the merge: a frame merged into a waiting set owes
+        // its own resend, the waiting one's being stale (#3997).
+        if pendingResends[id] != nil {
+            scheduleResend(crossScreenResendDelay) { [weak self] in
+                self?.resendIfCurrent(id, frame, run: run)
+            }
+        }
         if latestWins, latestInstants.put(id, asked) {
             meter.add(\.framesCoalesced)
             return
@@ -94,11 +101,6 @@ extension FrameApplier {
             }
             holds.endInstant(pid, writer)
             recent.record(id, now: clock())  // as `apply`, #1254
-        }
-        if pendingResends[id] != nil {
-            scheduleResend(crossScreenResendDelay) { [weak self] in
-                self?.resendIfCurrent(id, frame, run: run)
-            }
         }
     }
 }

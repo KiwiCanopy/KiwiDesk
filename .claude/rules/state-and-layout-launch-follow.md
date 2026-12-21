@@ -23,6 +23,9 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+WindowServer.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Events.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+FocusEvents.swift"
+  - "Sources/KiwiDeskCore/Events/EventLoop+BootBudget*.swift"
+  - "Sources/KiwiDeskCore/Events/EventLoop+ProcessIdentity*.swift"
+  - "Sources/KiwiDeskCore/Events/ProcessIdentity+Table*.swift"
 ---
 
 # Following an opened app, and its window ring

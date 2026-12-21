@@ -26,6 +26,7 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+DragRelocate.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+WindowCreated.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+FloatPlacement.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+SpaceDisplays*.swift"
 ---
 
 # Moving a window to a Space, screen or Desktop

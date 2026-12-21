@@ -39,7 +39,7 @@ extension KiwiCore {
     }
 
     /// The app's File ▸ New Window, pressed through AX. Offered
-    /// from state alone (bars.md), so an app with no such row
+    /// from state alone (bars-menus.md), so an app with no such row
     /// refuses at perform time with a cue rather than greying;
     /// greyed for KiwiDesk itself, as Quit is.
     private func newWindowRow(_ app: ManagedWindow) -> BarMenuRow {

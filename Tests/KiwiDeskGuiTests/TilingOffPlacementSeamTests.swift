@@ -108,7 +108,8 @@ struct TilingOffPlacementSeamTests {
     }
 
     /// The shelf's tiling-off read has one home, the shelf's
-    /// settings door (#3151, bars.md; its readers are
+    /// settings door (#3151, bars-visibility.md; its
+    /// readers are
     /// `TilingOffBarsHiddenSeamTests`'); the mirror has one writer.
     @Test("the shelf read and the mirror keep their sites")
     func singleSites() throws {

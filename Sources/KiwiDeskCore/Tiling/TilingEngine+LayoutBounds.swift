@@ -49,7 +49,7 @@ extension TilingEngine {
     /// `screen` — its area's where the screen is split, else the
     /// screen's — and whether the Pocket rests there: in a split
     /// screen's lead area alone, where the shelf draws it (#3517,
-    /// bars.md). Every carve of a Space's bounds takes it.
+    /// bars-areas.md). Every carve of a Space's bounds takes it.
     func shelfInput(
         for space: SpaceID,
         on screen: NSScreen,

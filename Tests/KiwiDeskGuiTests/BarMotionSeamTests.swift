@@ -15,7 +15,7 @@ import Testing
 /// `paths:` front matter, which was strictly weaker in both
 /// directions: a path line deleted there un-guarded a file
 /// silently (guard-prover), and a bar surface landing in a
-/// directory that front matter does not name — `bars.md` calls
+/// directory that front matter does not name — `bars-motion.md` calls
 /// #1229's overview panel the next one — was never scanned at
 /// all. Measured 2026-09-06, every needle below occurs in
 /// exactly four files Core-wide, so scanning all of it costs one

@@ -9,7 +9,7 @@ import Testing
 @Suite("Handle stamp table (#3409)")
 struct HandleStampTableTests {
     /// The step spells the paint as history; a new `bundledPaint`
-    /// entry owes a crossing of its own (bars.md).
+    /// entry owes a crossing of its own (bars-fields.md).
     @Test("the step's paint is the one bundledPaint entry")
     func paintIsBundledPaint() {
         #expect(

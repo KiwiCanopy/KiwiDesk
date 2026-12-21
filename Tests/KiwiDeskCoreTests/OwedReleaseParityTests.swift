@@ -61,6 +61,30 @@ struct OwedReleaseParityTests {
         }
     }
 
+    /// The #677 bound placement re-runs the engine after the main
+    /// pass (#3997 review): each engine call forwards the pass's
+    /// own requests, or the placement's writes drop them.
+    @Test("Every engine pass in retile forwards the pass's requests")
+    func everyEnginePassForwards() throws {
+        let source = try slice(
+            "App/KiwiCore+Retile.swift",
+            from: "if paying {",
+            to: "private func"
+        )
+        let calls = source.components(separatedBy: "tiler.retile(")
+            .dropFirst()
+            .map { $0.components(separatedBy: ")\n").first ?? "" }
+        #expect(calls.count >= 2)
+        for (index, call) in calls.enumerated() {
+            for field in ["stateChange", "userResized", "latestWins"] {
+                #expect(
+                    call.contains("\(field): \(field)"),
+                    "engine pass \(index) drops \(field)"
+                )
+            }
+        }
+    }
+
     /// The text of `file` between `start` and the next `end`.
     private func slice(
         _ file: String,

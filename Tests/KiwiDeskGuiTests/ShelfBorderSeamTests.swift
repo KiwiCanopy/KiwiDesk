@@ -4,7 +4,8 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// The shelf's border is painted in ONE place (#1679, bars.md):
+/// The shelf's border is painted in ONE place (#1679,
+/// bars-strokes.md):
 /// `ShelfBorder.paint` is the only Core reader of the drawn width,
 /// and inside `Bar/` the only layer-border writes beside it are the
 /// active indicator's. A rim drawn beside the painter would skip

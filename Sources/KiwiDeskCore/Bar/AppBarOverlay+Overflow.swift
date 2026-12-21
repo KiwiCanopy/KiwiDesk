@@ -91,7 +91,8 @@ extension AppBarOverlay {
         moveRun(to: target, animated: true)
     }
 
-    /// The section's one scroll door (bars.md): moves `itemRun` to
+    /// The section's one scroll door (bars-overflow.md): moves
+    /// `itemRun` to
     /// `target`, clamped, and re-reads what the last render derived
     /// from the offset — fades, counts, the drawn content, hover —
     /// never re-rendering; the shelf re-lays only where that moved

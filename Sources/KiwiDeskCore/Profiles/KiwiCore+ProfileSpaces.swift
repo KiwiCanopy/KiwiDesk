@@ -237,7 +237,7 @@ extension KiwiCore {
         // (`moveWindow` re-establishes focus for exactly this
         // reason). Restoring the profile's arrangement must not
         // cost the focus ring its anchor or destroy the one-deep
-        // close-return candidate (bars.md, borders.md), so they
+        // close-return candidate (borders.md), so they
         // are captured and re-asserted around the moves.
         let heldFocus = state.workspaces.lastFocused
         let heldCandidate = state.workspaces.focusReturnCandidate

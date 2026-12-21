@@ -27,6 +27,8 @@ extension TilingEngine {
     /// follows `on_state_change`, springs its size where no
     /// newcomer shares the pass, and its park and stash return
     /// slide.
+    /// `latestWins` is `KiwiCore.retile`'s, on the layout loop's
+    /// instant writes only (#3997).
     public func retile(
         state: StateCoordinator,
         animated: Bool = true,
@@ -34,7 +36,8 @@ extension TilingEngine {
         newlyCreatedWindow: WindowID? = nil,
         sizing: BatchSizing = .mayInstantSize,
         stateChange: Set<WindowID> = [],
-        userResized: Set<WindowID> = []
+        userResized: Set<WindowID> = [],
+        latestWins: Bool = false
     ) {
         guard
             let screen = ScreenList.mainOrFirst
@@ -75,7 +78,8 @@ extension TilingEngine {
                     pass: pass,
                     animated: animated,
                     isNew: id == newlyCreatedWindow,
-                    sizing: promised
+                    sizing: promised,
+                    latestWins: latestWins
                 )
             }
             stashInactive(

@@ -70,7 +70,7 @@ extension KiwiCore {
                     drawn: content.drawn
                 )
                 let spaceState = spaceMarker(of: id)
-                // Tiling off wins the slot (#3008, bars.md).
+                // Tiling off wins the slot (#3008, bars-space-items.md).
                 item.marker =
                     isTilingOff(id)
                     ? .tilingOff(beside: spaceState)

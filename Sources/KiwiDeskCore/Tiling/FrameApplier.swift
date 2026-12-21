@@ -18,7 +18,8 @@ final class FrameApplier {
     /// Per-app frame queues, made by `queue(for:)`.
     var queues: [pid_t: DispatchQueue] = [:]
     private let pending = PendingFrames()
-    /// The grab's waiting instant sets, one per window (#3266).
+    /// The waiting latest-wins sets, one per window: a grab's
+    /// (#3266) and a hold-glide's (#3997).
     let latestInstants = PendingFrames()
     let recent = RecentApplies()
     let instantTargets = InstantTargets()
@@ -295,6 +296,14 @@ final class FrameApplier {
         guard pendingResends[id] == frame, animatingPid[id] == nil,
             !resendStandsDown(id)
         else { return }
+        // A merged set still waits: resending now would retire it
+        // and land the pair as one write (#3997).
+        if latestInstants.isWaiting(id) {
+            scheduleResend(crossScreenResendDelay) { [weak self] in
+                self?.resendIfCurrent(id, frame, run: run)
+            }
+            return
+        }
         sizeLedRuns[id] = run
         applyInstant(id, frame, setSize: true)
     }
