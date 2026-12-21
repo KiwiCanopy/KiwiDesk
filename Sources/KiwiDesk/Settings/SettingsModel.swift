@@ -46,18 +46,8 @@ final class SettingsModel: ObservableObject {
     @Published var nav = SettingsNavigation()
     /// App-wide appearance choice; stored in `AppearancePreference` (#678).
     @Published var appearance: AppearanceChoice = .system
-    /// Live auto-start status, refreshed before first paint (#678).
-    @Published var autoStart = AutoStartStatus(
-        level: .atLogin,
-        unavailable: nil,
-        requiresApproval: false
-    )
-    /// False until initial async read lands; controls pending state.
-    @Published var autoStartLoaded = false
-    /// Write in flight; disables driving auto-start rows.
-    @Published var autoStartBusy = false
-    /// Last adopted OS auto-start level for live-apply confirmation.
-    @Published var autoStartApplied: AutoStartLevel?
+    /// The auto-start row's status and progress (#4010).
+    @Published var autoStart = AutoStartState()
     /// Token guarding confirmation fade against rapid changes.
     var autoStartFlashToken = 0
     /// Active navigation destination screen, or nil for Home grid (#678).

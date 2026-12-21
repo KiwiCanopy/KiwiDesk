@@ -133,7 +133,7 @@ enum HomeCardContent {
                 "Set up and control KiwiDesk with your own AI app"
             )
         case .general:
-            if model.autoStart.level != .off {
+            if model.autoStart.status.level != .off {
                 return L(
                     "home.card.general.subtitle",
                     "%1$@ · starts at login",
