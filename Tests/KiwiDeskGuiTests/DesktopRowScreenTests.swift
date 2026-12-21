@@ -96,7 +96,6 @@ struct DesktopRowScreenTests {
     func refreshNamesTheScreens() {
         defer {
             NativeSpaces.spacesOverride = nil
-            NativeSpaces.mainDisplayUUIDOverride = nil
             NativeSpaces.activeSpaceIDOverride = nil
         }
         let stamp = DesktopIdentity(raw: "STAMP-A")
@@ -108,7 +107,6 @@ struct DesktopRowScreenTests {
                 identity: stamp
             )
         ]
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
         NativeSpaces.activeSpaceIDOverride = 10
         let model = makeTestModel(
             core: makeTestCore(
@@ -120,6 +118,7 @@ struct DesktopRowScreenTests {
             )
         )
         model.core.desktopMemory.readDisplayUUID = { _ in "UUID-A" }
+        model.core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         model.core.state.workspaces.upsertDisplay(
             Display(
                 id: DisplayID(1),

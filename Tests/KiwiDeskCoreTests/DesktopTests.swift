@@ -183,20 +183,21 @@ struct StashCornerTests {
 @MainActor
 struct DesktopBindingTests {
     private func makeCore() -> KiwiCore {
-        pinDesktops()
-        return makeTestCore(
+        let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
                 .appendingPathComponent(
                     "kiwi-core-\(UUID().uuidString)"
                 )
         )
+        pinDesktops(core)
+        return core
     }
 
     /// Three unstamped Desktops on one screen, the second
     /// current — so every number this suite binds names a real
     /// Desktop and every key it files under is `.number`.
-    private func pinDesktops() {
+    private func pinDesktops(_ core: KiwiCore) {
         NativeSpaces.spacesOverride = (10...12).map {
             NativeSpace(
                 id: $0,
@@ -204,13 +205,12 @@ struct DesktopBindingTests {
                 isCurrent: $0 == 11
             )
         }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.activeSpaceIDOverride = 11
     }
 
     private func resetDesktops() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.mainDisplayUUIDOverride = nil
         NativeSpaces.activeSpaceIDOverride = nil
     }
 

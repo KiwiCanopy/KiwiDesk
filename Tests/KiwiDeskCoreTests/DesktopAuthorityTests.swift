@@ -18,23 +18,24 @@ struct DesktopAuthorityTests {
     @Test("The active Desktop is the main display's current one")
     func mainAnswers() {
         defer { resetAuthorityOverrides() }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        var topology = SpaceTopology()
+        topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        #expect(NativeSpaces.activeDesktopNumber() == 1)
+        #expect(topology.activeDesktopNumber() == 1)
         // A secondary display's swipe moves the answer nowhere.
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 21
         )
-        #expect(NativeSpaces.activeDesktopNumber() == 1)
+        #expect(topology.activeDesktopNumber() == 1)
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 21
         )
-        #expect(NativeSpaces.activeDesktopNumber() == 2)
+        #expect(topology.activeDesktopNumber() == 2)
     }
 
     @Test("An unresolvable main display falls back to the global read")
@@ -45,19 +46,21 @@ struct DesktopAuthorityTests {
         // global active space answers. `activeSpaceIDOverride` is
         // pinned because that fallback reads it — unpinned, this
         // fixture would reach the live WindowServer.
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-X"
+        var topology = SpaceTopology()
+        topology.pinnedMainUUID = "UUID-X"
         NativeSpaces.activeSpaceIDOverride = 20
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        #expect(NativeSpaces.activeDesktopNumber() == 3)
+        #expect(topology.activeDesktopNumber() == 3)
     }
 
     @Test("A fullscreen Desktop on the main display is nil")
     func fullscreenIsNil() {
         defer { resetAuthorityOverrides() }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        var topology = SpaceTopology()
+        topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.spacesOverride = [
             authoritySpace(10, display: "UUID-A"),
             authoritySpace(
@@ -68,7 +71,7 @@ struct DesktopAuthorityTests {
             ),
             authoritySpace(20, display: "UUID-B", current: true),
         ]
-        #expect(NativeSpaces.activeDesktopNumber() == nil)
+        #expect(topology.activeDesktopNumber() == nil)
     }
 
     /// The snapshot answers the authority AND the per-display
@@ -79,12 +82,13 @@ struct DesktopAuthorityTests {
     @Test("One snapshot carries the authority and every display")
     func snapshotIsOneReading() {
         defer { resetAuthorityOverrides() }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        var topology = SpaceTopology()
+        topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
-        let snapshot = NativeSpaces.desktopSnapshot()
+        let snapshot = topology.desktopSnapshot()
         #expect(snapshot.authority == 2)
         #expect(snapshot.mainUUID == "UUID-A")
         #expect(snapshot.currentSpaces["UUID-A"] == 11)
@@ -107,7 +111,8 @@ struct DesktopAuthorityTests {
         // SkyLight lists the SECONDARY display first, so the main
         // display's Desktops are 3 and 4 — the case a positional
         // answer would get wrong.
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        var topology = SpaceTopology()
+        topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.spacesOverride = [
             authoritySpace(20, display: "UUID-B", current: true),
             authoritySpace(21, display: "UUID-B"),
@@ -115,7 +120,7 @@ struct DesktopAuthorityTests {
             authoritySpace(11, display: "UUID-A"),
         ]
         #expect(
-            NativeSpaces.desktopSnapshot().mainDisplayDesktops
+            topology.desktopSnapshot().mainDisplayDesktops
                 == [3, 4]
         )
     }
@@ -126,14 +131,15 @@ struct DesktopAuthorityTests {
     @Test("An unnameable main display offers every Desktop")
     func unnameableMainOffersEverything() {
         defer { resetAuthorityOverrides() }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-X"
+        var topology = SpaceTopology()
+        topology.pinnedMainUUID = "UUID-X"
         NativeSpaces.activeSpaceIDOverride = 10
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
         #expect(
-            NativeSpaces.desktopSnapshot().mainDisplayDesktops
+            topology.desktopSnapshot().mainDisplayDesktops
                 == [1, 2, 3, 4]
         )
     }
@@ -155,7 +161,8 @@ struct DesktopAuthorityTests {
     @Test("A fullscreen space is not an offered Desktop")
     func fullscreenIsNotOffered() {
         defer { resetAuthorityOverrides() }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        var topology = SpaceTopology()
+        topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.spacesOverride = [
             authoritySpace(10, display: "UUID-A", current: true),
             authoritySpace(
@@ -167,7 +174,7 @@ struct DesktopAuthorityTests {
             authoritySpace(20, display: "UUID-B", current: true),
         ]
         #expect(
-            NativeSpaces.desktopSnapshot().mainDisplayDesktops
+            topology.desktopSnapshot().mainDisplayDesktops
                 == [1, 2]
         )
     }
@@ -186,14 +193,15 @@ struct DesktopAuthorityTests {
     @Test("Every user Desktop is bindable, not the main one's")
     func userDesktopsSpanEveryScreen() {
         defer { resetAuthorityOverrides() }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        var topology = SpaceTopology()
+        topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.spacesOverride = [
             authoritySpace(20, display: "UUID-B", current: true),
             authoritySpace(21, display: "UUID-B"),
             authoritySpace(10, display: "UUID-A", current: true),
             authoritySpace(11, display: "UUID-A"),
         ]
-        let snapshot = NativeSpaces.desktopSnapshot()
+        let snapshot = topology.desktopSnapshot()
         #expect(snapshot.userDesktops == [1, 2, 3, 4])
         #expect(snapshot.mainDisplayDesktops == [3, 4])
     }
@@ -214,14 +222,15 @@ struct DesktopAuthorityTests {
     @Test("A fullscreen space is not a bindable Desktop")
     func fullscreenIsNotBindable() {
         defer { resetAuthorityOverrides() }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        var topology = SpaceTopology()
+        topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.spacesOverride = [
             authoritySpace(10, display: "UUID-A", current: true),
             authoritySpace(99, display: "UUID-B", isUser: false),
             authoritySpace(20, display: "UUID-B", current: true),
         ]
         #expect(
-            NativeSpaces.desktopSnapshot().userDesktops == [1, 2]
+            topology.desktopSnapshot().userDesktops == [1, 2]
         )
     }
 
@@ -231,7 +240,8 @@ struct DesktopAuthorityTests {
     @Test("The user-space verdict answers per display")
     func verdictIsPerDisplay() {
         defer { resetAuthorityOverrides() }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        var topology = SpaceTopology()
+        topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.spacesOverride = [
             authoritySpace(
                 99,
@@ -241,7 +251,7 @@ struct DesktopAuthorityTests {
             ),
             authoritySpace(20, display: "UUID-B", current: true),
         ]
-        let snapshot = NativeSpaces.desktopSnapshot()
+        let snapshot = topology.desktopSnapshot()
         #expect(!snapshot.currentSpaceIsUser(on: "UUID-A"))
         #expect(snapshot.currentSpaceIsUser(on: "UUID-B"))
         // An unknown display counts as user: standing down needs

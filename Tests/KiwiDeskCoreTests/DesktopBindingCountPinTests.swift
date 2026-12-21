@@ -58,7 +58,7 @@ struct DesktopBindingCountPinTests {
         )
     }
 
-    private func pinTopology() {
+    private func pinTopology(_ core: KiwiCore) {
         NativeSpaces.spacesOverride = [
             NativeSpace(
                 id: 11,
@@ -67,13 +67,12 @@ struct DesktopBindingCountPinTests {
                 identity: stamp
             )
         ]
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.activeSpaceIDOverride = 11
     }
 
     private func reset() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.mainDisplayUUIDOverride = nil
         NativeSpaces.activeSpaceIDOverride = nil
     }
 
@@ -162,8 +161,8 @@ struct DesktopBindingCountPinTests {
     @Test("the verb files one entry per count the profile knows")
     func verbFilesEveryKnownCount() throws {
         defer { reset() }
-        pinTopology()
         let core = makeCore()
+        pinTopology(core)
         connect(core, 1)
         try core.profiles.save(profile("Desk", counts: [1, 2]))
         core.execute(
@@ -179,8 +178,8 @@ struct DesktopBindingCountPinTests {
     @Test("an entry fires only at its own count")
     func gateHoldsTheCount() throws {
         defer { reset() }
-        pinTopology()
         let core = makeCore()
+        pinTopology(core)
         connect(core, 1)
         let desk = try core.profiles.write(profile("Desk", counts: [1, 2]))
         let binding = DesktopBinding(
@@ -207,8 +206,8 @@ struct DesktopBindingCountPinTests {
     @Test("an unpinned entry answers for its profile's counts")
     func unpinnedFollowsUntilPinned() throws {
         defer { reset() }
-        pinTopology()
         let core = makeCore()
+        pinTopology(core)
         connect(core, 1)
         _ = try core.profiles.write(profile("Desk", counts: [1]))
         let binding = DesktopBinding(profiles: ["Desk"], desktop: 1)
@@ -246,8 +245,8 @@ struct DesktopBindingCountPinTests {
     @Test("an other-count refusal names the profile once, by its file")
     func otherCountCensusMerges() throws {
         defer { reset() }
-        pinTopology()
         let core = makeCore()
+        pinTopology(core)
         connect(core, 1)
         let desk = try core.profiles.write(
             profile("Desk", counts: [2, 3])

@@ -51,15 +51,14 @@ struct DesktopStampingTests {
         body()
     }
 
-    private func pin(_ spaces: [NativeSpace]) {
+    private func pin(_ core: KiwiCore, _ spaces: [NativeSpace]) {
         NativeSpaces.spacesOverride = spaces
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.activeSpaceIDOverride = spaces.first?.id
     }
 
     private func reset() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.mainDisplayUUIDOverride = nil
         NativeSpaces.activeSpaceIDOverride = nil
     }
 
@@ -86,8 +85,8 @@ struct DesktopStampingTests {
     @Test("a stamp is dispatched, and not claimed until it lands")
     func stampsWithoutClaiming() throws {
         defer { reset() }
-        pin([space(1), space(4)])
         let core = makeCore()
+        pin(core, [space(1), space(4)])
         withBridge {
             let snapshot = core.stampedDesktopSnapshot()
             #expect(Written.values.count == 2)
@@ -113,8 +112,8 @@ struct DesktopStampingTests {
     @Test("a Desktop that already carries one is left alone")
     func stampedDesktopIsNotRewritten() {
         defer { reset() }
-        pin([space(1, identity: DesktopIdentity(raw: "KEEP"))])
         let core = makeCore()
+        pin(core, [space(1, identity: DesktopIdentity(raw: "KEEP"))])
         withBridge {
             let snapshot = core.stampedDesktopSnapshot()
             #expect(Written.values.isEmpty)
@@ -130,8 +129,8 @@ struct DesktopStampingTests {
     @Test("a non-user space is never stamped")
     func nonUserSpaceIsNeverStamped() {
         defer { reset() }
-        pin([space(1), space(9, isUser: false)])
         let core = makeCore()
+        pin(core, [space(1), space(9, isUser: false)])
         withBridge {
             _ = core.stampedDesktopSnapshot()
             #expect(Written.values.count == 1)
@@ -143,8 +142,8 @@ struct DesktopStampingTests {
     @Test("without the bridge nothing is written")
     func noBridgeNoWrite() {
         defer { reset() }
-        pin([space(1), space(4)])
         let core = makeCore()
+        pin(core, [space(1), space(4)])
         Written.reset()
         WMBridge.classResolverOverride = { _ in nil }
         defer { WMBridge.classResolverOverride = nil }
@@ -159,8 +158,8 @@ struct DesktopStampingTests {
     @Test("a stamp that did not land is attempted once, then dropped")
     func unlandedStampIsNotRetried() {
         defer { reset() }
-        pin([space(1)])
         let core = makeCore()
+        pin(core, [space(1)])
         var logged: [String] = []
         core.onLog = { logged.append($0) }
         withBridge {
@@ -184,8 +183,8 @@ struct DesktopStampingTests {
     @Test("a settle's reading writes no stamp")
     func settleReadingStampsNothing() {
         defer { reset() }
-        pin([space(1)])
         let core = makeCore()
+        pin(core, [space(1)])
         withBridge {
             core.settlingReturns { #expect(Written.values.isEmpty) }
             #expect(Written.values.isEmpty)
@@ -199,8 +198,8 @@ struct DesktopStampingTests {
     @Test("a stamp that lands is confirmed, not condemned")
     func landedStampIsConfirmed() {
         defer { reset() }
-        pin([space(1)])
         let core = makeCore()
+        pin(core, [space(1)])
         withBridge {
             _ = core.stampedDesktopSnapshot()
             #expect(core.desktopMemory.stampAttempts == [1])

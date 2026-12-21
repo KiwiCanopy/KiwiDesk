@@ -210,11 +210,6 @@ extension NativeSpaces {
 
     /// UUID of the main display (with menu bar) (review 2026-08-18).
     public static func mainDisplayUUID() -> String? {
-        #if DEBUG
-            if let override = mainDisplayUUIDOverride {
-                return override
-            }
-        #endif
         return displayUUID(for: DisplayID(CGMainDisplayID()))
     }
 

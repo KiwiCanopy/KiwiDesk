@@ -96,12 +96,13 @@ func authorityTopology(
     ]
 }
 
-/// Pins every machine read a two-display fixture can reach: which
-/// display is main, and how `core` maps a `DisplayID` to a SkyLight
-/// UUID (#4171). The user-space verdict is the core's own (#4056).
+/// Pins every machine read a two-display fixture can reach on
+/// `core`: which display is main, and how a `DisplayID` maps to a
+/// SkyLight UUID (#4171). The user-space verdict is the core's own
+/// (#4056).
 @MainActor
 func pinTwoDisplays(_ core: KiwiCore) {
-    NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+    core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
     core.desktopMemory.readDisplayUUID = { id in
         id == DisplayID(1) ? "UUID-A" : "UUID-B"
     }
@@ -113,14 +114,15 @@ func resetAuthorityOverrides() {
     NativeSpaces.activeDesktopNumberOverride = nil
     NativeSpaces.activeSpaceIDOverride = nil
     NativeSpaces.spacesOverride = nil
-    NativeSpaces.mainDisplayUUIDOverride = nil
 }
 
-/// A snapshot over the pinned topology, for the readers that take
+/// A snapshot over the pinned topology, read through `core`'s pins
+/// (an unpinned topology without one), for the readers that take
 /// one (#1230's `virtualSpaceTarget`). Sets `spacesOverride`, so
 /// the caller's `resetAuthorityOverrides()` clears it.
 @MainActor
 func authoritySnapshot(
+    _ core: KiwiCore? = nil,
     mainCurrent: UInt64 = 10,
     secondaryCurrent: UInt64 = 20
 ) -> DesktopSnapshot {
@@ -128,5 +130,6 @@ func authoritySnapshot(
         mainCurrent: mainCurrent,
         secondaryCurrent: secondaryCurrent
     )
-    return NativeSpaces.desktopSnapshot()
+    return (core?.desktopMemory.topology ?? SpaceTopology())
+        .desktopSnapshot()
 }

@@ -46,12 +46,15 @@ struct SecondaryDisplaySpaceTests {
         return core
     }
 
-    private func snapshot(secondaryCurrent: UInt64) -> DesktopSnapshot {
+    private func snapshot(
+        _ core: KiwiCore,
+        secondaryCurrent: UInt64
+    ) -> DesktopSnapshot {
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: secondaryCurrent
         )
-        return NativeSpaces.desktopSnapshot()
+        return core.desktopMemory.topology.desktopSnapshot()
     }
 
     /// The arriving Desktop has no memory, so it takes a Space of
@@ -62,7 +65,7 @@ struct SecondaryDisplaySpaceTests {
         let core = makeCore()
         // Display B shows Space 3 while on its first Desktop.
         core.state.workspaces.show(SpaceID(3), on: DisplayID(2))
-        let arriving = snapshot(secondaryCurrent: 21)
+        let arriving = snapshot(core, secondaryCurrent: 21)
         core.moveSwitchedDisplaySpaces(
             DisplaySwitch(
                 changed: ["UUID-B"],
@@ -86,7 +89,7 @@ struct SecondaryDisplaySpaceTests {
         defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.state.workspaces.show(SpaceID(4), on: DisplayID(2))
-        let arriving = snapshot(secondaryCurrent: 21)
+        let arriving = snapshot(core, secondaryCurrent: 21)
         core.moveSwitchedDisplaySpaces(
             DisplaySwitch(
                 changed: ["UUID-B"],
@@ -109,7 +112,7 @@ struct SecondaryDisplaySpaceTests {
     func picksOnlyItsOwnDisplaysSpaces() {
         defer { resetAuthorityOverrides() }
         let core = makeCore()
-        let arriving = snapshot(secondaryCurrent: 21)
+        let arriving = snapshot(core, secondaryCurrent: 21)
         core.moveSwitchedDisplaySpaces(
             DisplaySwitch(
                 changed: ["UUID-B"],
@@ -130,7 +133,7 @@ struct SecondaryDisplaySpaceTests {
     func mainDisplayIsSkipped() {
         defer { resetAuthorityOverrides() }
         let core = makeCore()
-        let arriving = snapshot(secondaryCurrent: 20)
+        let arriving = snapshot(core, secondaryCurrent: 20)
         core.moveSwitchedDisplaySpaces(
             DisplaySwitch(
                 changed: ["UUID-A"],
@@ -158,7 +161,7 @@ struct SecondaryDisplaySpaceTests {
                 PlacementID(display: DisplayID(2), area: 0)
             ] == nil
         )
-        let arriving = snapshot(secondaryCurrent: 21)
+        let arriving = snapshot(core, secondaryCurrent: 21)
         core.moveSwitchedDisplaySpaces(
             DisplaySwitch(
                 changed: ["UUID-B"],

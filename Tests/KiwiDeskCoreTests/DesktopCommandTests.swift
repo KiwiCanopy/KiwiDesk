@@ -64,7 +64,7 @@ struct DesktopCommandTests {
         let core = makeCore()
         defer { teardown() }
         _ = core
-        let snapshot = NativeSpaces.desktopSnapshot()
+        let snapshot = core.desktopMemory.topology.desktopSnapshot()
         #expect(
             KiwiCore.desktopTarget(number: 2, in: snapshot)
                 == .init(

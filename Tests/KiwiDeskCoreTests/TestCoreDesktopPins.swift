@@ -101,7 +101,6 @@ private func statesNoTopology(_ core: KiwiCore) -> Bool {
         && NativeSpaces.spacesOverride == nil
         && NativeSpaces.activeSpaceIDOverride == nil
         && NativeSpaces.activeDesktopNumberOverride == nil
-        && NativeSpaces.mainDisplayUUIDOverride == nil
 }
 
 /// `pinDesktopReads`' per-process memo of each display's UUID.

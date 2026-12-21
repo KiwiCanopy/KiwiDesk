@@ -25,7 +25,7 @@ struct DesktopBindingApplyOnWriteTests {
         )
     }
 
-    private func pinTopology() {
+    private func pinTopology(_ core: KiwiCore) {
         NativeSpaces.spacesOverride = [
             NativeSpace(
                 id: 11,
@@ -34,7 +34,7 @@ struct DesktopBindingApplyOnWriteTests {
                 identity: stamp
             )
         ]
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.activeSpaceIDOverride = 11
     }
 
@@ -52,15 +52,14 @@ struct DesktopBindingApplyOnWriteTests {
 
     private func reset() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.mainDisplayUUIDOverride = nil
         NativeSpaces.activeSpaceIDOverride = nil
     }
 
     @Test("rebinding the current Desktop loads the profile at the write")
     func rebindAppliesAtTheWrite() throws {
         defer { reset() }
-        pinTopology()
         let core = makeTestCore()
+        pinTopology(core)
         connectScreen(core)
         try core.guiConfigStore.save(GuiConfig())
         core.loadConfig()
@@ -84,8 +83,8 @@ struct DesktopBindingApplyOnWriteTests {
     @Test("a write before the engine starts loads nothing")
     func pausedBootDefers() throws {
         defer { reset() }
-        pinTopology()
         let core = makeTestCore()
+        pinTopology(core)
         connectScreen(core)
         try core.guiConfigStore.save(GuiConfig())
         #expect(core.lua == nil)

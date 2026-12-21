@@ -20,8 +20,10 @@ struct ScreenChangeBaselineTests {
         return core
     }
 
-    private func current() throws -> DesktopKey {
-        try #require(NativeSpaces.desktopSnapshot().mainCurrentKey)
+    private func current(_ core: KiwiCore) throws -> DesktopKey {
+        try #require(
+            core.desktopMemory.topology.desktopSnapshot().mainCurrentKey
+        )
     }
 
     /// The user swipes the built-in, alone, to another Desktop.
@@ -48,9 +50,9 @@ struct ScreenChangeBaselineTests {
         let desk = ReplugDesk(topology: .mainOwnDesktop)
         defer { desk.reset() }
         let core = try docked(desk)
-        let lgDesktop = try current()
+        let lgDesktop = try current(core)
         desk.connect(core, docked: false)
-        let builtIn = try current()
+        let builtIn = try current(core)
         core.handle(.displaysChanged([desk.builtIn]))
         #expect(core.monitorSettlePending)
         #expect(core.desktopMemory.virtualSpaces[lgDesktop] == "Code")
@@ -75,7 +77,7 @@ struct ScreenChangeBaselineTests {
         desk.connect(core, docked: false)
         core.handle(.displaysChanged([desk.builtIn]))
         swipe()
-        let arrived = try current()
+        let arrived = try current(core)
         var loaded = false
         let sink = core.bus.addSink { event, _ in
             guard event == .spaceChange, !loaded else { return }
@@ -112,8 +114,8 @@ struct ScreenChangeBaselineTests {
             core.handle(.displaysChanged([desk.lg]))
         }
         desk.connect(core, docked: false)
-        let before = NativeSpaces.desktopSnapshot()
-        let left = try current()
+        let before = core.desktopMemory.topology.desktopSnapshot()
+        let left = try current(core)
         core.onNewScreenSetup = { _, _ in swipe() }
         core.handle(.displaysChanged([desk.builtIn]))
         if !sameCount { core.settleMonitorChange() }
@@ -154,7 +156,7 @@ struct ScreenChangeBaselineTests {
         defer { desk.reset() }
         let core = try docked(desk)
         desk.connect(core, docked: false)
-        let reading = NativeSpaces.desktopSnapshot()
+        let reading = core.desktopMemory.topology.desktopSnapshot()
         core.handle(.displaysChanged([desk.builtIn]))
         #expect(core.lastDesktop == reading.mainCurrentKey)
         #expect(
