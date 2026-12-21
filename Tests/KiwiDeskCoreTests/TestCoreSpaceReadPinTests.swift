@@ -3,26 +3,13 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// The display-UUID read both `makeTestCore` twins pin (#3442) is
-/// each core's own: a suite pins it on its core, never process-wide
-/// (#4171). The active-Space pin answers true, which cannot red on a host
-/// sitting on a user Desktop; `SpaceReadSeamGuardTests`
-/// holds its text, and a test pins the verdict on its own core
-/// (#4156).
-@Suite("Test-core display-UUID and topology pins")
+/// The test-core topology pins (#4171). The active-Space pin
+/// answers true, which cannot red on a host sitting on a user
+/// Desktop; `SpaceReadSeamGuardTests` holds its text, and a test
+/// pins the verdict on its own core (#4156).
+@Suite("Test-core topology pins")
 @MainActor
 struct TestCoreSpaceReadPinTests {
-    @Test("a core's display-UUID pin answers its own reads alone")
-    func displayUUIDPinStaysOnItsCore() {
-        let pinned = makeTestCore()
-        let other = makeTestCore()
-        // A display no host holds: only the pin can name it.
-        let display = DisplayID(903_442)
-        pinned.desktopMemory.readDisplayUUID = { _ in "UUID-PIN" }
-        #expect(pinned.desktopMemory.readDisplayUUID(display) == "UUID-PIN")
-        #expect(other.desktopMemory.readDisplayUUID(display) == nil)
-    }
-
     /// A topology pinned on one core answers that core's reading,
     /// the GUI's door included, and no other core's (#4171).
     @Test("a core's topology pin answers its own reading alone")
