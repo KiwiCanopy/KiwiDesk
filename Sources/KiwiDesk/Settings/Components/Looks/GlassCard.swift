@@ -1,12 +1,13 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// The Finish group (#3514): the Fill and "Tint KiwiHub and
-/// plates", which need no glass, then the one Liquid Glass switch
-/// over both bars and KiwiHub (#1307) with the "Fill fade" it
-/// greys (#2569, #2593), and the sheen's own row last (#1644); the
-/// Fill, the tint row and the sheen alone show below macOS 26. The
-/// open group of Colors & glass (#2389).
+/// The Finish group (#3514): the Fill with "Tint KiwiHub and
+/// plates" in its well, which need no glass, then the one Liquid
+/// Glass switch over both bars and KiwiHub (#1307) with the "Fill
+/// fade" in its well (#2569, #2593, #4152 ▸ Ruling 11), and the
+/// sheen's own row last, outside any well (#1644); the Fill, the
+/// tint row and the sheen alone show below macOS 26. The open
+/// group of Colors & glass (#2389).
 struct GlassCard: View {
     @ObservedObject var model: SettingsModel
     /// The same OS value the glass surfaces read live (#1374);
@@ -31,17 +32,20 @@ struct GlassCard: View {
             // (gui.md).
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Self.rows, id: \.id) { key in
-                    if key.isColourRow {
-                        // The Fill: a colour row, outside the
-                        // Reduce-transparency grey (it tints the
-                        // bars without glass too).
-                        ColorsAndGlassRows(model: model, keys: [key])
-                    } else {
-                        row(key).modifier(GreyOut(active: greyed(key)))
-                    }
-                    reasonCaption(for: key)
-                    if Self.showsSystemPointer(key) {
-                        GlassSystemPointer()
+                    if !Self.sitsInWell(key) {
+                        if key.isColourRow {
+                            // The Fill: a colour row, outside the
+                            // Reduce-transparency grey (it tints
+                            // the bars without glass too).
+                            ColorsAndGlassRows(model: model, keys: [key])
+                        } else {
+                            row(key).modifier(GreyOut(active: greyed(key)))
+                        }
+                        reasonCaption(for: key)
+                        if Self.showsSystemPointer(key) {
+                            GlassSystemPointer()
+                        }
+                        well(under: key)
                     }
                 }
             }
@@ -65,6 +69,80 @@ struct GlassCard: View {
         (reduceTransparency && !key.placement.exemptFromContainerGate)
             || (Self.followsTheFill(key) && !shelf.hasFill)
             || (Self.followsTheSwitch(key) && switchOff)
+    }
+
+    /// The row whose well `key` sits in (#4152 ▸ Ruling 11): the
+    /// setting directly above it that it depends on. The Fill's
+    /// second follower, the fade, sits under the switch instead
+    /// and names the Fill in a caption.
+    static func wellParent(_ key: SettingKey) -> SettingKey? {
+        switch key {
+        case .kiwishelf(.tintHubAndPlates): .kiwishelf(.fillColor)
+        case .kiwishelf(.fillFade): .colours(.liquidGlassMaster)
+        default: nil
+        }
+    }
+
+    /// Whether `key` is drawn in its parent's well rather than at
+    /// the top level: only while that parent is drawn on this Mac.
+    static func sitsInWell(_ key: SettingKey) -> Bool {
+        wellParent(key).map(rows.contains) ?? false
+    }
+
+    /// The rows in `parent`'s well, in census order.
+    static func wellRows(under parent: SettingKey) -> [SettingKey] {
+        rows.filter { wellParent($0) == parent }
+    }
+
+    /// Whether `parent` leaves its whole well idle: a Fill with no
+    /// colour, or the switch off or greyed.
+    private func leavesWellIdle(_ parent: SettingKey) -> Bool {
+        switch parent {
+        case .kiwishelf(.fillColor): !shelf.hasFill
+        case .colours(.liquidGlassMaster): switchOff || greyed(parent)
+        default: false
+        }
+    }
+
+    /// The well under `parent`, each row greyed alone by any second
+    /// setting it waits on, which its caption names.
+    @ViewBuilder private func well(under parent: SettingKey) -> some View {
+        let keys = Self.wellRows(under: parent)
+        if !keys.isEmpty {
+            DependentWell(greyed: leavesWellIdle(parent)) {
+                ForEach(keys, id: \.id) { key in
+                    row(key).modifier(GreyOut(active: greyed(key)))
+                    if let needs = Self.needsCaption(
+                        for: key,
+                        hasFill: shelf.hasFill
+                    ) {
+                        NeedsCaption(text: needs)
+                    }
+                }
+            }
+        }
+    }
+
+    /// The caption a row in a well takes while the Fill, which is
+    /// not its well's parent, leaves it idle.
+    static func needsCaption(
+        for key: SettingKey,
+        hasFill: Bool
+    ) -> String? {
+        guard followsTheFill(key),
+            wellParent(key) != .kiwishelf(.fillColor),
+            !hasFill
+        else { return nil }
+        return needsFill
+    }
+
+    /// "Needs a Fill color", the Fill named by its key.
+    static var needsFill: String {
+        L(
+            "kiwishelf.needs_fill_color",
+            "Needs a %1$@ color",
+            L("kiwishelf.color.fill", "Fill")
+        )
     }
 
     /// The rows a Fill with no colour leaves idle (#2569 ▸ "No

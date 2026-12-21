@@ -11528,6 +11528,34 @@ a stale page's, one with sync questions open (their baseline is
 the other Mac's value), and one whose edits the decoder refuses
 over live.
 
+### A dependent row sits in a well under its parent (#4152)
+
+**[Rationale]**
+
+A row that only acts while the row above it is on used to be
+indented 20 pt under it, in two places, and flat everywhere else.
+The indent put the dependent's label off the shared column while
+its control stayed on it, so the eye read a misaligned row rather
+than a relationship, and it said nothing about a row waiting on two
+settings at once. The owner picked a sunken well from prototypes of
+four styles (2026-12-21): the parent's dependents sit together on a
+plate under it, the plate greys as a whole with the parent, and
+every control in it stays on the shared label column, the well
+narrowing the column by exactly its own padding.
+
+A well is drawn only where the parent sits directly above its
+dependents in the same card. Where the parent is elsewhere, a well
+would point at nothing, so the row stays flat and greys with a
+caption naming what it waits for. A second wait greys the row
+alone with that caption rather than a well inside the well: nested
+plates read as a hierarchy the settings do not have. A disclosure's
+content is already a sunken plate, so a well there draws none. No
+connector lines: lines belong to the key-sequence tree, where they
+draw a real branching, and on a settings card they would compete
+with the hairlines between groups. The pattern itself is
+`docs/ui-patterns.md` ▸ *A dependent row sits in a well under its
+parent*.
+
 ### A row's revert writes its one key back through a register (#792)
 
 **[Rationale]**

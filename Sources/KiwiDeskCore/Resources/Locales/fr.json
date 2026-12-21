@@ -1424,7 +1424,6 @@
   "kiwivision.lens.other.caption": "Quand vous basculez vers une app qui n'est pas dans la lentille « %1$@ ».",
   "kiwivision.lens.other.help": "macOS vous laisse toujours basculer vers n'importe quelle app. Une fenêtre vers laquelle vous basculez reste voilée un instant avec le rappel affiché dessus, puis redevient nette ; un clic sur la fenêtre la rend nette immédiatement.",
   "kiwivision.lens.other.needs_delay": "Réglez « %1$@ » au-dessus de 0 pour afficher un rappel.",
-  "kiwivision.lens.other.needs_keep_focus": "Activez « %1$@ » pour utiliser ces options.",
   "kiwivision.lens.panel.caption": "Tant que la lentille « %1$@ » est activée, ces apps restent nettes : %2$@.",
   "kiwivision.lens.reach.caption": "Les dispositions intégrées incluent toujours toutes les lentilles.",
   "kiwivision.lens.reach.none": "Dispositions intégrées uniquement",

@@ -1424,7 +1424,6 @@
   "kiwivision.lens.other.caption": "当你切换到不在镜头“%1$@”中的 App 时。",
   "kiwivision.lens.other.help": "macOS 仍然允许你切换到任何 App。你切换到的窗口会显示提醒并短暂保持朦胧，然后变清晰；点按该窗口会让它立即变清晰。",
   "kiwivision.lens.other.needs_delay": "将“%1$@”设为大于 0 才会显示提醒。",
-  "kiwivision.lens.other.needs_keep_focus": "打开“%1$@”才能使用这些选项。",
   "kiwivision.lens.panel.caption": "镜头“%1$@”开启时，以下 App 保持清晰：%2$@。",
   "kiwivision.lens.reach.caption": "内置布局始终包含所有镜头。",
   "kiwivision.lens.reach.none": "仅内置布局",

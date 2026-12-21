@@ -6,6 +6,14 @@ enum SettingsMetrics {
     /// (#94, #95, #864). Shorten labels rather than widening this number.
     static let labelColumn: CGFloat = 210
 
+    /// Padding of a dependent-row well around its rows (#4152 ▸
+    /// Ruling 11). A row in a well reads a label column this much
+    /// narrower, so its control stays on the shared axis.
+    static let dependentWellInset: CGFloat = 10
+
+    /// Corner radius of a dependent-row well.
+    static let dependentWellRadius: CGFloat = 10
+
     /// Gutter around destination pane scrolling content.
     static let paneInset: CGFloat = 16
 

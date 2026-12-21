@@ -1424,7 +1424,6 @@
   "kiwivision.lens.other.caption": "當你切換到不在鏡頭「%1$@」中的 App 時。",
   "kiwivision.lens.other.help": "macOS 仍然允許你切換到任何 App。你切換到的視窗會顯示提醒並短暫保持朦朧，然後變清晰；按一下該視窗會讓它立即變清晰。",
   "kiwivision.lens.other.needs_delay": "將「%1$@」設為大於 0 才會顯示提醒。",
-  "kiwivision.lens.other.needs_keep_focus": "開啟「%1$@」才能使用這些選項。",
   "kiwivision.lens.panel.caption": "鏡頭「%1$@」開啟時，以下 App 會保持清晰：%2$@。",
   "kiwivision.lens.reach.caption": "內建佈局一律包含所有鏡頭。",
   "kiwivision.lens.reach.none": "僅內建佈局",

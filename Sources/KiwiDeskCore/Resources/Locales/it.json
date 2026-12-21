@@ -1424,7 +1424,6 @@
   "kiwivision.lens.other.caption": "Quando passi a un'app che non è nella lente «%1$@».",
   "kiwivision.lens.other.help": "macOS ti lascia comunque passare a qualsiasi app. Una finestra a cui passi resta velata per un momento con il promemoria sopra, poi diventa nitida; un clic sulla finestra la rende subito nitida.",
   "kiwivision.lens.other.needs_delay": "Imposta «%1$@» sopra 0 per mostrare un promemoria.",
-  "kiwivision.lens.other.needs_keep_focus": "Attiva «%1$@» per usare queste opzioni.",
   "kiwivision.lens.panel.caption": "Finché la lente «%1$@» è attiva, restano nitide: %2$@.",
   "kiwivision.lens.reach.caption": "I layout integrati includono sempre tutte le lenti.",
   "kiwivision.lens.reach.none": "Solo layout integrati",

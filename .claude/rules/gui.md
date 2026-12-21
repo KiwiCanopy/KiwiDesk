@@ -106,6 +106,15 @@ restated `20...80` satisfies on the day it is written.
   `SettingsColorSurfaceTests`, whose allow-list is the one copy
   of who may. Structure (is it drawn, how wide, how round) stays
   with its feature; only the tint moves.
+- **A row that depends on the row directly above it in the same
+  card goes in that row's `DependentWell`, never under a leading
+  indent** (#4152 ▸ Ruling 11). Read the label column from
+  `\.settingsLabelColumn` inside it, never a width of your own, so
+  the control keeps the shared axis (`DependentWellAxisTests`);
+  never nest a well, a disclosure's content counting as one; name a
+  second wait in a `NeedsCaption` outside the row's grey. A new
+  well site joins `DependentWellWiringTests`; which rows take one
+  is `docs/ui-patterns.md`'s.
 - **An edge chooser lists Left · Top · Bottom · Right** (owner,
   2026-10-29, #2766) — the Dock's spatial Left · Bottom · Right
   with Top added, never clockwise from Top: it takes `AppBarOptions.edgeOrder` or

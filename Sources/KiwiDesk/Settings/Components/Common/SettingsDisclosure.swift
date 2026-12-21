@@ -123,6 +123,8 @@ struct SettingsDisclosure<Content: View, Accessory: View>: View {
             VStack(alignment: .leading, spacing: 8) {
                 content()
             }
+            // Already sunken: a dependent well here draws no plate.
+            .environment(\.isInsideDependentWell, true)
             .frame(
                 maxWidth: .infinity,
                 alignment: .leading

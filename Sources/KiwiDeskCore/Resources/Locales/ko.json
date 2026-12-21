@@ -1424,7 +1424,6 @@
   "kiwivision.lens.other.caption": "렌즈 ‘%1$@’에 없는 앱으로 전환할 때.",
   "kiwivision.lens.other.help": "macOS에서는 여전히 어떤 앱으로든 전환할 수 있습니다. 전환한 윈도우는 알림 문구가 표시된 채 잠시 흐릿하게 유지된 후 선명해지며, 윈도우를 클릭하면 바로 선명해집니다.",
   "kiwivision.lens.other.needs_delay": "알림 문구를 표시하려면 ‘%1$@’을(를) 0보다 크게 설정하십시오.",
-  "kiwivision.lens.other.needs_keep_focus": "이 옵션을 사용하려면 ‘%1$@’을(를) 켜십시오.",
   "kiwivision.lens.panel.caption": "렌즈 ‘%1$@’이(가) 켜져 있는 동안 선명하게 유지되는 앱: %2$@.",
   "kiwivision.lens.reach.caption": "내장 레이아웃에는 항상 모든 렌즈가 포함됩니다.",
   "kiwivision.lens.reach.none": "내장 레이아웃만",

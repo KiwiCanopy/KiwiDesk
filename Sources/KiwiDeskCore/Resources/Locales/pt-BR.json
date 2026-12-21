@@ -1424,7 +1424,6 @@
   "kiwivision.lens.other.caption": "Quando você muda para um app que não está na lente “%1$@”.",
   "kiwivision.lens.other.help": "O macOS ainda deixa você mudar para qualquer app. Uma janela para a qual você muda fica velada por um momento com o lembrete sobre ela e depois fica nítida; um clique na janela a deixa nítida na hora.",
   "kiwivision.lens.other.needs_delay": "Ajuste “%1$@” acima de 0 para mostrar um lembrete.",
-  "kiwivision.lens.other.needs_keep_focus": "Ative “%1$@” para usar estas opções.",
   "kiwivision.lens.panel.caption": "Enquanto a lente “%1$@” está ativada, permanecem nítidos: %2$@.",
   "kiwivision.lens.reach.caption": "Layouts integrados sempre incluem todas as lentes.",
   "kiwivision.lens.reach.none": "Apenas layouts integrados",

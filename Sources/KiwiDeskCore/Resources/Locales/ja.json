@@ -1424,7 +1424,6 @@
   "kiwivision.lens.other.caption": "レンズ「%1$@」にないアプリに切り替えたとき。",
   "kiwivision.lens.other.help": "macOSでは引き続きどのアプリにも切り替えられます。切り替え先のウインドウは、リマインダーが表示された状態でしばらくかすんだままになり、その後くっきり表示されます。ウインドウをクリックすると、すぐにくっきり表示されます。",
   "kiwivision.lens.other.needs_delay": "リマインダーを表示するには、「%1$@」を0より大きくしてください。",
-  "kiwivision.lens.other.needs_keep_focus": "これらを使うには、「%1$@」をオンにしてください。",
   "kiwivision.lens.panel.caption": "レンズ「%1$@」がオンの間、くっきり表示のまま: %2$@。",
   "kiwivision.lens.reach.caption": "内蔵のレイアウトには、常にすべてのレンズが含まれます。",
   "kiwivision.lens.reach.none": "内蔵のレイアウトのみ",

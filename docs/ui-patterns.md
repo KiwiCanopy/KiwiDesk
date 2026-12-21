@@ -1435,6 +1435,35 @@ return). Greying reads as "not right now"; hiding reads as
 "gone". Precedent: the scroll-duration row, gated by
 `onScrolling` (`LayoutDefaultsGates`).
 
+**A dependent row sits in a well under its parent** (#4152 ▸
+Ruling 11). Where a row depends on the row directly above it in
+the same card, it goes in a `DependentWell`: a sunken plate with
+`SettingsMetrics.dependentWellInset` padding and
+`dependentWellRadius` corners, which greys as a whole with its
+parent. Its controls stay on the shared label column, because the
+well narrows `settingsLabelColumn` by exactly its own padding. The
+Fill's Tint row, the Liquid Glass switch's Fill fade, Long swipes'
+Step length, a lens's Clear after and Reminder, and every
+`AutoGatedGroup`'s gated rows take one. Four rules shape it:
+
+- **A well never sits inside a well.** A disclosure's content
+  counts as one already, so a `DependentWell` there or inside
+  another well draws no plate and only greys.
+- **A second wait is a caption, not a second well.** A row in a
+  well that also waits on a setting other than its parent greys
+  alone and takes a `NeedsCaption` naming that setting while it
+  holds ("Needs a Fill color" under Fill fade), in the caption face
+  and tertiary ink, outside the row's grey.
+- **A row whose parent is not directly above** (another card,
+  another page, a combination such as every bar's Show) stays
+  flat and greys with a caption naming the parent; where the
+  parent is on another page, the caption is a `CrossReferenceRow`.
+- **No indent and no connector line.** The well replaces the
+  20 pt dependent indent; lines stay in the key-sequence tree.
+
+A card's title is its word alone, with no symbol (#4152 ▸ Ruling
+8): `SettingsSection` takes none.
+
 **One deliberate exception: the floating save pill vanishes at
 zero.** Save and Revert live in a dark pill floating over the
 content column — the unsaved count with the edit target's name
