@@ -138,7 +138,7 @@ struct SyncStoppedMarkTests {
     @Test("the landing is the search's own landing for the row")
     func landingMatchesTheSearch() throws {
         let row = try #require(
-            SettingsSearchIndex.rows().first {
+            SettingsSearchIndex.rows(.noDesktops).first {
                 $0.key == .general(.syncFolder)
             }
         )

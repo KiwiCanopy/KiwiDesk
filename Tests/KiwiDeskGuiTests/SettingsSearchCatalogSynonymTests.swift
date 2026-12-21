@@ -191,7 +191,7 @@ struct SettingsSearchCatalogSynonymTests {
         pinEnglish()
         defer { reset() }
         let row = try #require(
-            SettingsSearchIndex.rows().first {
+            SettingsSearchIndex.rows(.noDesktops).first {
                 $0.key == .general(.advancedExportLog)
             }
         )

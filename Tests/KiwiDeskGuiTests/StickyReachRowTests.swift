@@ -32,25 +32,27 @@ struct StickyReachRowTests {
         )
     }
 
-    /// The capability-PRESENT branch of the search filter — the
-    /// mirrors are pinned false everywhere else, so without
-    /// this the true side is exercised by nothing (#1145
-    /// review). Process-global: sets the static and resets.
+    /// The capability-PRESENT branch of the search filter — every
+    /// other suite indexes with no Desktop reach, so without this
+    /// the true side is exercised by nothing (#1145 review).
     @Test("the search index carries the row when the bridge is up")
     @MainActor
     func searchIndexesTheRowWithTheBridge() {
-        let before = SettingsSearchIndex.canDriveDesktops
-        defer { SettingsSearchIndex.canDriveDesktops = before }
-        SettingsSearchIndex.canDriveDesktops = false
+        let bridged = SettingsSearchIndex.Reach(
+            drive: true,
+            move: false,
+            switch: false
+        )
         #expect(
             !SettingsSearchIndex.indexes(
-                .borders(.stickyDesktopReach)
+                .borders(.stickyDesktopReach),
+                reach: .noDesktops
             )
         )
-        SettingsSearchIndex.canDriveDesktops = true
         #expect(
             SettingsSearchIndex.indexes(
-                .borders(.stickyDesktopReach)
+                .borders(.stickyDesktopReach),
+                reach: bridged
             )
         )
     }

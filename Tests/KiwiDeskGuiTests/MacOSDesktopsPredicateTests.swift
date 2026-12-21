@@ -121,9 +121,9 @@ struct MacOSDesktopsPredicateTests {
 /// door to a capability the Mac has none of (guard-prover,
 /// 2026-09-04).
 ///
-/// Main-actor spend (tests.md): two index builds over the
-/// catalog, each dropping the locale-keyed cache through the
-/// `canDriveDesktops` setter. No source scan, no filesystem walk.
+/// Main-actor spend (tests.md): one index build over the catalog
+/// per reach asked, cached per locale and reach. No source scan,
+/// no filesystem walk.
 @MainActor
 @Suite("macOS Desktops search reachability")
 struct MacOSDesktopsSearchTests {
@@ -134,10 +134,17 @@ struct MacOSDesktopsSearchTests {
         ]
     }
 
-    private func indexedDoors() -> Set<String> {
-        Set(
-            SettingsSearchIndex.rows()
-                .compactMap(\.anchor.anchor)
+    private func indexedDoors(
+        move: Bool,
+        switch switches: Bool
+    ) -> Set<String> {
+        let reach = SettingsSearchIndex.Reach(
+            drive: false,
+            move: move,
+            switch: switches
+        )
+        return Set(
+            SettingsSearchIndex.rows(reach).compactMap(\.anchor.anchor)
         )
         .intersection(doorIDs())
     }
@@ -145,32 +152,19 @@ struct MacOSDesktopsSearchTests {
     @Test("the section is offered only where it leads somewhere")
     func doorsFollowTheCapability() {
         LocalizationManager.shared.select("en")
-        let before = SettingsSearchIndex.canDriveDesktops
-        let moved = SettingsSearchIndex.canMoveToDesktops
-        let switched = SettingsSearchIndex.canSwitchDesktops
-        defer {
-            SettingsSearchIndex.canMoveToDesktops = moved
-            SettingsSearchIndex.canDriveDesktops = before
-            SettingsSearchIndex.canSwitchDesktops = switched
-        }
-
         // No bridge: the moves drawer follows the move alone (#3943).
-        SettingsSearchIndex.canDriveDesktops = false
-        SettingsSearchIndex.canMoveToDesktops = true
-        SettingsSearchIndex.canSwitchDesktops = true
         #expect(
-            indexedDoors() == doorIDs(),
+            indexedDoors(move: true, switch: true) == doorIDs(),
             "both names are search rows where a window can move"
         )
         // Switching by key alone (#3931) draws the section and no
         // moves drawer.
-        SettingsSearchIndex.canMoveToDesktops = false
         #expect(
-            indexedDoors() == [SettingsCatalog.shortcuts.desktopsSection.id]
+            indexedDoors(move: false, switch: true)
+                == [SettingsCatalog.shortcuts.desktopsSection.id]
         )
-        SettingsSearchIndex.canSwitchDesktops = false
         #expect(
-            indexedDoors().isEmpty,
+            indexedDoors(move: false, switch: false).isEmpty,
             Comment(
                 rawValue: "a name indexed on a Mac that draws "
                     + "no section lands on nothing"
@@ -191,16 +185,17 @@ struct MacOSDesktopsSearchTests {
     @Test("the switch cue is indexed only where its section draws")
     func cueFollowsTheBridge() {
         LocalizationManager.shared.select("en")
-        let before = SettingsSearchIndex.canDriveDesktops
-        defer { SettingsSearchIndex.canDriveDesktops = before }
-        func indexed() -> Bool {
-            SettingsSearchIndex.rows().contains {
+        func indexed(drive: Bool) -> Bool {
+            let reach = SettingsSearchIndex.Reach(
+                drive: drive,
+                move: false,
+                switch: false
+            )
+            return SettingsSearchIndex.rows(reach).contains {
                 $0.key == .shortcuts(.desktopCue)
             }
         }
-        SettingsSearchIndex.canDriveDesktops = true
-        #expect(indexed())
-        SettingsSearchIndex.canDriveDesktops = false
-        #expect(!indexed())
+        #expect(indexed(drive: true))
+        #expect(!indexed(drive: false))
     }
 }

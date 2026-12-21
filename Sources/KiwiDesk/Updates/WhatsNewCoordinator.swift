@@ -35,6 +35,10 @@ final class WhatsNewCoordinator {
     /// back (#2038 ruling ▸ handoff); the app sets it once, with
     /// `endsTrail` beside it.
     var showsInSettings: (WhatsNewTrail) -> Void = { _ in }
+    /// Where a spotlight row's census id lands on this Mac, nil
+    /// where it does not (#4155); the app sets it once from the
+    /// core. Nil until then: no row offers "Show me".
+    var landing: (String?) -> SettingsAnchor? = { _ in nil }
     /// Takes the trail's banner down without answering it — the
     /// window it leads back to is in front again or answered.
     var endsTrail: () -> Void = {}
@@ -182,7 +186,7 @@ final class WhatsNewCoordinator {
                 narration: narration,
                 next: next?.current(at: now()),
                 menu: WhatsNewMenu(releases, owed: true),
-                showMe: { [weak self] in self?.showMe($0) }
+                showMe: spotlightShowMe
             ) { [weak self] in
                 self?.answered()
             }
@@ -242,7 +246,7 @@ final class WhatsNewCoordinator {
             narration: nil,
             next: next?.current(at: now()),
             menu: WhatsNewMenu(releases, owed: false),
-            showMe: { [weak self] in self?.showMe($0) }
+            showMe: spotlightShowMe
         ) { [weak self] in
             self?.browseClosed()
         }
@@ -264,6 +268,14 @@ final class WhatsNewCoordinator {
         presents(controller)
     }
 
+    /// The rows' "Show me": this coordinator's landing and hand-off.
+    private var spotlightShowMe: SpotlightShowMe {
+        SpotlightShowMe(
+            landing: { [weak self] in self?.landing($0) },
+            show: { [weak self] in self?.showMe($0) }
+        )
+    }
+
     /// "Show me" (#2038 ruling ▸ handoff): What's new hides
     /// unanswered and Settings lands on the row, carrying the way
     /// back. A row this build cannot land on draws no link, so
@@ -273,7 +285,7 @@ final class WhatsNewCoordinator {
             let trail = WhatsNewTrail(
                 spotlight: window.shown.digest?.spotlight ?? [],
                 picked: entry,
-                landing: SpotlightLanding.anchor(for:),
+                landing: landing,
                 back: { [weak self, weak window] in
                     if let window { self?.front(window) }
                 },

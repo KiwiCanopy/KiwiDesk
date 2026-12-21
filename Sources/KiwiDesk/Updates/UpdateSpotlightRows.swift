@@ -59,10 +59,7 @@ struct UpdateSpotlightRow: View {
     /// The hand-off, where this window offers one and this build
     /// lands on the setting.
     private var link: (() -> Void)? {
-        guard let showMe, SpotlightLanding.anchor(for: row.setting) != nil
-        else { return nil }
-        let entry = entry
-        return { showMe(entry) }
+        showMe?.link(for: entry)
     }
 
     var body: some View {

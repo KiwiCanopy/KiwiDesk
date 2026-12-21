@@ -169,6 +169,9 @@ final class SettingsModel: ObservableObject {
     /// `KiwiCore.canDriveDesktops`' ruling). A test flips it.
     var canDriveDesktops: Bool
     var canMoveToDesktops: Bool  // its move rows (#3943)
+    /// What search offers on this Mac, read once from the core
+    /// (#4155). A test pins it.
+    var searchReach: SettingsSearchIndex.Reach
 
     /// Transient warning for newly introduced keybinding conflicts.
     @Published var keybindingWarning: String?
@@ -293,10 +296,7 @@ final class SettingsModel: ObservableObject {
         self.preferences = preferences
         self.canDriveDesktops = core.canDriveDesktops
         self.canMoveToDesktops = core.canMoveToDesktops
-        // Process-constant, mirrored for the search filter (#1145).
-        SettingsSearchIndex.canDriveDesktops = core.canDriveDesktops
-        SettingsSearchIndex.canMoveToDesktops = core.canMoveToDesktops
-        SettingsSearchIndex.canSwitchDesktops = core.canSwitchDesktops
+        self.searchReach = SettingsSearchIndex.Reach(core: core)
         self.macChecklistTicks = Self.storedTicks(in: preferences)
         self.appearance = AppearancePreference.read(from: preferences)
         self.settingsRoot = SettingsRootPreference.read(from: preferences)

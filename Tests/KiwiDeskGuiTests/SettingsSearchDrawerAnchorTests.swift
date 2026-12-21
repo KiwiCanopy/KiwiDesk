@@ -122,12 +122,13 @@ struct SettingsSearchDrawerAnchorTests {
     /// join breaks.
     private func indexedRows(
         in destination: SettingsDestination,
-        _ container: SettingsContainer
+        _ container: SettingsContainer,
+        reach: SettingsSearchIndex.Reach = .noDesktops
     ) -> [SettingKey] {
         SettingKey.allCases.filter {
             $0.placement.area == destination.area
                 && $0.placement.container == container
-                && SettingsSearchIndex.indexes($0)
+                && SettingsSearchIndex.indexes($0, reach: reach)
         }
     }
 
@@ -190,7 +191,7 @@ struct SettingsSearchDrawerAnchorTests {
     func drawerHitsOpenTheirDrawer() {
         pinEnglish()
         defer { reset() }
-        let rows = SettingsSearchIndex.rows()
+        let rows = SettingsSearchIndex.rows(.noDesktops)
         for (destination, title, container, drawers)
             in filledDrawers
         {
@@ -239,14 +240,20 @@ struct SettingsSearchDrawerAnchorTests {
     func gapsAndBordersRowsCarryAnchors() {
         pinEnglish()
         defer { reset() }
-        let before = SettingsSearchIndex.canDriveDesktops
-        defer { SettingsSearchIndex.canDriveDesktops = before }
-        SettingsSearchIndex.canDriveDesktops = true
-        let rows = SettingsSearchIndex.rows()
+        let bridged = SettingsSearchIndex.Reach(
+            drive: true,
+            move: true,
+            switch: true
+        )
+        let rows = SettingsSearchIndex.rows(bridged)
         for container in [
             SettingsContainer.focusBorder, .stickyWindows, .dragAndDrop,
         ] {
-            let held = indexedRows(in: .gapsAndBorders, container)
+            let held = indexedRows(
+                in: .gapsAndBorders,
+                container,
+                reach: bridged
+            )
             #expect(!held.isEmpty, Comment(rawValue: "\(container)"))
             for key in held {
                 let row = rows.first { $0.key == key }
@@ -279,17 +286,17 @@ struct SettingsSearchDrawerAnchorTests {
         defer { SettingsSearchIndex.refusedOverride = [] }
         let top = SettingsCatalog.gapsAndBorders.gapsPerEdge
             .children.edgeTop.id
-        let before = SettingsSearchIndex.rows().first {
+        let before = SettingsSearchIndex.rows(.noDesktops).first {
             $0.anchor.anchor == top
         }
         #expect(before?.key == .gaps(.outerTop))
         SettingsSearchIndex.refusedOverride = [.gaps(.outerTop)]
-        let after = SettingsSearchIndex.rows().filter {
+        let after = SettingsSearchIndex.rows(.noDesktops).filter {
             $0.anchor.anchor == top
         }
         #expect(after.isEmpty, Comment(rawValue: "\(after.map(\.id))"))
         let glass = SettingsCatalog.colors.liquidGlassGroup.id
-        let glassRow = SettingsSearchIndex.rows().first {
+        let glassRow = SettingsSearchIndex.rows(.noDesktops).first {
             $0.anchor.anchor == glass
         }
         #expect((glassRow != nil) == AppBarStyle.glassAvailable)
@@ -302,7 +309,7 @@ struct SettingsSearchDrawerAnchorTests {
     func barRowsLandOnTheirOwnBar() {
         pinEnglish()
         defer { reset() }
-        let rows = SettingsSearchIndex.rows()
+        let rows = SettingsSearchIndex.rows(.noDesktops)
         let space = rows.first {
             $0.key == .spaceBar(.spaceBarActiveIndicator)
         }

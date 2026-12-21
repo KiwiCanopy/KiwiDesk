@@ -47,6 +47,8 @@ struct SettingsSearchPlace: Identifiable, Equatable {
 
 /// In-memory search evaluation context.
 struct SettingsSearchContext {
+    /// What this Mac can do with Desktops (#4155).
+    var reach = SettingsSearchIndex.Reach.noDesktops
     var editingStoredProfile = false
     var spaces: [String] = []
     var profiles: [String] = []
@@ -117,7 +119,7 @@ enum SettingsSearch {
                 editingStoredProfile: context.editingStoredProfile
             )
         }
-        let rows = SettingsSearchIndex.rows()
+        let rows = SettingsSearchIndex.rows(context.reach)
         return reachable.flatMap { destination in
             var out: [SettingsSearchResult] = []
             let retired = SettingsSearchSynonyms.destinationTerms(

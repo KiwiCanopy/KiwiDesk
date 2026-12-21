@@ -68,22 +68,40 @@ struct WhatsNewTrail {
 }
 
 /// Where a spotlight row's census id lands (#2038): the search
-/// row that id indexes, so "Show me" lands as the search would —
-/// page, surface, the control flashed. Nil where this build does
-/// not know the id or does not index it: the link is dropped.
+/// row that id indexes on a Mac of `reach`, so "Show me" lands as
+/// the search would — page, surface, the control flashed. Nil
+/// where this build does not know the id or does not index it:
+/// the link is dropped.
 @MainActor
 enum SpotlightLanding {
-    static func anchor(for id: String?) -> SettingsAnchor? {
+    static func anchor(
+        for id: String?,
+        reach: SettingsSearchIndex.Reach
+    ) -> SettingsAnchor? {
         guard let id else { return nil }
-        return SettingsSearchIndex.rows().first { $0.key?.id == id }?
-            .anchor
+        return SettingsSearchIndex.rows(reach)
+            .first { $0.key?.id == id }?.anchor
     }
 }
 
 /// A spotlight row's "Show me" (#2038): the ONE seam the row
-/// calls; what it does with the window is the caller's.
-typealias SpotlightShowMe =
-    @MainActor (UpdateNotesDigest.SpotlightEntry) -> Void
+/// calls; what it does with the window is the caller's. `landing`
+/// is the coordinator's, so a row asks the same question the
+/// trail does (#4155).
+struct SpotlightShowMe {
+    let landing: @MainActor (String?) -> SettingsAnchor?
+    let show: @MainActor (UpdateNotesDigest.SpotlightEntry) -> Void
+
+    /// The row's link: nil where its setting lands nowhere here.
+    @MainActor
+    func link(
+        for entry: UpdateNotesDigest.SpotlightEntry
+    ) -> (() -> Void)? {
+        guard landing(entry.row.setting) != nil else { return nil }
+        let show = show
+        return { show(entry) }
+    }
+}
 
 private struct SpotlightShowMeKey: EnvironmentKey {
     static let defaultValue: SpotlightShowMe? = nil

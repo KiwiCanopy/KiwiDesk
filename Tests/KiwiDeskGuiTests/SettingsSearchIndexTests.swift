@@ -31,14 +31,14 @@ struct SettingsSearchIndexTests {
     func indexTotality() {
         pinEnglish()
         defer { reset() }
-        let rows = SettingsSearchIndex.rows()
+        let rows = SettingsSearchIndex.rows(.noDesktops)
         let byKey = Dictionary(
             grouping: rows.compactMap(\.key),
             by: { $0 }
         )
         for key in SettingKey.allCases {
             let count = byKey[key]?.count ?? 0
-            if SettingsSearchIndex.indexes(key) {
+            if SettingsSearchIndex.indexes(key, reach: .noDesktops) {
                 #expect(
                     count == 1,
                     "\(key.id): \(count) rows"
@@ -57,7 +57,7 @@ struct SettingsSearchIndexTests {
     func surfacelessTiersExcluded() {
         pinEnglish()
         defer { reset() }
-        for row in SettingsSearchIndex.rows() {
+        for row in SettingsSearchIndex.rows(.noDesktops) {
             guard let key = row.key else { continue }
             #expect(
                 SettingsSearchIndex.indexedTiers.contains(
@@ -77,7 +77,7 @@ struct SettingsSearchIndexTests {
         for key in SettingKey.allCases
         where key.text.label == .dynamic {
             #expect(
-                !SettingsSearchIndex.indexes(key),
+                !SettingsSearchIndex.indexes(key, reach: .noDesktops),
                 Comment(rawValue: key.id)
             )
         }
@@ -97,7 +97,7 @@ struct SettingsSearchIndexTests {
         #expect(!instanced.isEmpty)
         for key in instanced {
             #expect(
-                !SettingsSearchIndex.indexes(key),
+                !SettingsSearchIndex.indexes(key, reach: .noDesktops),
                 Comment(rawValue: key.id)
             )
         }
@@ -118,7 +118,7 @@ struct SettingsSearchIndexTests {
         }
         #expect(!gated.isEmpty)
         let indexed = Set(
-            SettingsSearchIndex.rows().compactMap(\.key)
+            SettingsSearchIndex.rows(.noDesktops).compactMap(\.key)
         )
         for key in gated {
             #expect(
@@ -137,7 +137,7 @@ struct SettingsSearchIndexTests {
     func anchorsUniquePerDestination() {
         pinEnglish()
         defer { reset() }
-        let rows = SettingsSearchIndex.rows()
+        let rows = SettingsSearchIndex.rows(.noDesktops)
         for destination in SettingsDestination.allCases {
             let anchors = rows.filter {
                 $0.destination == destination
@@ -175,7 +175,7 @@ struct SettingsSearchIndexTests {
         // are INDEXED follows `AppBarStyle.glassAvailable`, so
         // counting them would pin this host's macOS answer
         // (`liquidGlassRowsFollowAvailability` owns that axis).
-        let anchorless = SettingsSearchIndex.rows()
+        let anchorless = SettingsSearchIndex.rows(.noDesktops)
             .filter { $0.key != nil && $0.anchor.anchor == nil }
             .filter {
                 !($0.key?.placement.gate?.runtimeConditions
@@ -278,7 +278,7 @@ struct SettingsSearchIndexTests {
     func modeTabsIndexed() {
         pinEnglish()
         defer { reset() }
-        let tabAnchors = SettingsSearchIndex.rows()
+        let tabAnchors = SettingsSearchIndex.rows(.noDesktops)
             .filter { $0.key == nil }
             .compactMap(\.anchor.anchor)
         for mode in LayoutMode.placementTabs {
@@ -301,7 +301,7 @@ struct SettingsSearchIndexTests {
         for key in SettingKey.allCases
         where !SettingsSearchSynonyms.terms(for: key).isEmpty {
             #expect(
-                SettingsSearchIndex.indexes(key),
+                SettingsSearchIndex.indexes(key, reach: .noDesktops),
                 Comment(rawValue: key.id)
             )
         }
