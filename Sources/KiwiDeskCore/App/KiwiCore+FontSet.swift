@@ -4,13 +4,13 @@ import AppKit
 /// one observer forgets what `BarFont` read, then re-draws both
 /// bars, whose refresh re-derives the missing-family issue. Wired
 /// in `start()` and retired in `stop()`, symmetric like Reduce
-/// transparency; the token lives on `AppBarManager`
+/// transparency; the token lives on `ShelfManager`
 /// (`fontSetObserver`) and the handler body is named so a test can
 /// drive it without the notification.
 extension KiwiCore {
     func wireFontSet() {
         retireFontSet()
-        appBars.fontSetObserver = NotificationCenter.default.addObserver(
+        shelves.fontSetObserver = NotificationCenter.default.addObserver(
             forName: NSFont.fontSetChangedNotification,
             object: nil,
             queue: .main
@@ -20,9 +20,9 @@ extension KiwiCore {
     }
 
     func retireFontSet() {
-        guard let token = appBars.fontSetObserver else { return }
+        guard let token = shelves.fontSetObserver else { return }
         NotificationCenter.default.removeObserver(token)
-        appBars.fontSetObserver = nil
+        shelves.fontSetObserver = nil
     }
 
     /// The observer body: what the fonts were, forgotten; then the
