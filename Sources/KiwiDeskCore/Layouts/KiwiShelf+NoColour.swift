@@ -17,9 +17,11 @@ extension KiwiShelf {
     /// brings it back: Settings' "No Color".
     public static func cleared(_ hex: String) -> String {
         guard let rgba = HexColor.parse(hex) else { return "#00000000" }
-        let bytes = [rgba.red, rgba.green, rgba.blue].map {
-            String(format: "%02X", Int(($0 * 255).rounded()))
-        }
-        return "#" + bytes.joined() + "00"
+        return HexColor.RGBA(
+            red: rgba.red,
+            green: rgba.green,
+            blue: rgba.blue,
+            alpha: 0
+        ).hexString(alwaysAlpha: true)
     }
 }

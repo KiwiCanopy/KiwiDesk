@@ -3,24 +3,15 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// The two `DesktopMemory` reads both `makeTestCore` twins pin
-/// (#3442) still answer a suite's stated override: the display UUID
-/// over its per-process memo, the active Space over its pinned true.
-/// That the active pin answers true with no topology cannot red on a
-/// host sitting on a user Desktop, which answers true live;
-/// `SpaceReadSeamGuardTests` holds that pin's text instead.
-@Suite("Test-core display-UUID and active-Space pins")
+/// The display-UUID read both `makeTestCore` twins pin (#3442) still
+/// answers a suite's stated override over its per-process memo. The
+/// active-Space pin answers true, which cannot red on a host
+/// sitting on a user Desktop; `SpaceReadSeamGuardTests`
+/// holds its text, and a test pins the verdict on its own core
+/// (#4156).
+@Suite("Test-core display-UUID pin")
 @MainActor
 struct TestCoreSpaceReadPinTests {
-    @Test("a stated active-Space override answers through the pin")
-    func activeSpaceDefaultsToUser() {
-        let core = makeTestCore()
-        #expect(core.desktopMemory.readActiveSpaceIsUser())
-        NativeSpaces.activeSpaceIsUserOverride = false
-        defer { NativeSpaces.activeSpaceIsUserOverride = nil }
-        #expect(!core.desktopMemory.readActiveSpaceIsUser())
-    }
-
     @Test("a stated display-UUID override answers through the pin")
     func displayUUIDTakesTheOverride() {
         let core = makeTestCore()

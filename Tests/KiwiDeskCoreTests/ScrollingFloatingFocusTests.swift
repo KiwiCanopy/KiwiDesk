@@ -91,10 +91,12 @@ struct ScrollingFloatingFocusTests {
         #expect(offset == area.width - rowLength)
     }
 
-    @Test("Focusing a floating window does not pan home")
+    @Test(
+        "Focusing a floating window does not pan home",
+        .enabled(if: NSScreen.main != nil)
+    )
     @MainActor
     func floatingFocusEndToEnd() {
-        guard NSScreen.main != nil else { return }
         let directory =
             testTemporaryDirectory
             .appendingPathComponent(

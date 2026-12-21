@@ -180,7 +180,7 @@ extension KiwiCore {
 
     /// The direction a step of `sign` runs: along the axis the
     /// meter's last step took, never a second reading of the travel
-    /// (input-and-animation.md), else the delta's larger one.
+    /// (input-and-animation-gestures.md), else the delta's larger one.
     static func direction(
         of delta: CGVector,
         sign: Int,

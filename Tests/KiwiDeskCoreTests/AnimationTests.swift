@@ -136,11 +136,13 @@ struct AnimationEngineTests {
         #expect(AnimationEngine().reduceMotion() == false)
     }
 
-    @Test("Reduce Motion flipping on tears down an in-flight anim")
-    func reduceMotionCancelsInFlight() {
-        guard let screen = NSScreen.main,
-            let display = screen.kiwiDisplayID
-        else { return }
+    @Test(
+        "Reduce Motion flipping on tears down an in-flight anim",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func reduceMotionCancelsInFlight() throws {
+        let screen = try #require(NSScreen.main)
+        let display = try #require(screen.kiwiDisplayID)
         let engine = AnimationEngine()
         var applies: [(frame: CGRect, setSize: Bool)] = []
         engine.apply = { _, frame, setSize in
@@ -215,17 +217,20 @@ struct AnimationEngineSizingTests {
     /// frame — so the slide masks it. This is the legacy policy
     /// kept as a Lua escape hatch; the default is smooth per-tick
     /// (below).
-    @Test("A pure grow under .midSlide resizes once, mid-flight")
+    @Test(
+        "A pure grow under .midSlide resizes once, mid-flight",
+        .enabled(if: NSScreen.main != nil)
+    )
     func pureGrowResizesAtHalfway() throws {
         let from = CGRect(x: 10, y: 20, width: 400, height: 300)
         let to = CGRect(x: 10, y: 20, width: 900, height: 800)
-        guard
-            let applies = recordApplies(
+        let applies = try #require(
+            recordApplies(
                 from: from,
                 to: to,
                 policy: .midSlide
             )
-        else { return }
+        )
         #expect(applies.last?.frame == to)
         #expect(applies.last?.setSize == true)
         // The grow lands before the final settle frame.
@@ -237,12 +242,14 @@ struct AnimationEngineSizingTests {
     /// a size-set on many frames (per-tick, since `sizeRateHz` is
     /// nil) instead of one at halfway — the buttery grow. It still
     /// lands exactly on the settle frame.
-    @Test("A pure grow under the smooth default resizes per tick")
+    @Test(
+        "A pure grow under the smooth default resizes per tick",
+        .enabled(if: NSScreen.main != nil)
+    )
     func pureGrowSmoothInterpolates() throws {
         let from = CGRect(x: 10, y: 20, width: 400, height: 300)
         let to = CGRect(x: 10, y: 20, width: 900, height: 800)
-        guard let applies = recordApplies(from: from, to: to)
-        else { return }
+        let applies = try #require(recordApplies(from: from, to: to))
         #expect(applies.last?.frame == to)
         #expect(applies.last?.setSize == true)
         // Many size-sets across the grow, not a single mid-slide
@@ -253,12 +260,14 @@ struct AnimationEngineSizingTests {
     /// A shrinking window takes its target size on the first
     /// frame — mid-flight overlap clears at once — then never
     /// resizes again until the exact settle frame.
-    @Test("A pure shrink resizes on the first frame")
+    @Test(
+        "A pure shrink resizes on the first frame",
+        .enabled(if: NSScreen.main != nil)
+    )
     func pureShrinkResizesImmediately() throws {
         let from = CGRect(x: 10, y: 20, width: 900, height: 800)
         let to = CGRect(x: 10, y: 20, width: 400, height: 300)
-        guard let applies = recordApplies(from: from, to: to)
-        else { return }
+        let applies = try #require(recordApplies(from: from, to: to))
         #expect(applies.first?.setSize == true)
         #expect(applies.first?.frame.size == to.size)
         #expect(applies.last?.frame == to)
@@ -268,17 +277,21 @@ struct AnimationEngineSizingTests {
     /// A throttle below the tick clock emits fewer size-sets than
     /// per-tick, exercising the engine's `sizeElapsed` carry-over
     /// (nil-default tests never drive it), yet still lands exact.
-    @Test("A throttled grow emits fewer size-sets than per-tick")
+    @Test(
+        "A throttled grow emits fewer size-sets than per-tick",
+        .enabled(if: NSScreen.main != nil)
+    )
     func throttledGrowEmitsFewer() throws {
         let from = CGRect(x: 10, y: 20, width: 400, height: 300)
         let to = CGRect(x: 10, y: 20, width: 900, height: 800)
-        guard let perTick = recordApplies(from: from, to: to),
-            let throttled = recordApplies(
+        let perTick = try #require(recordApplies(from: from, to: to))
+        let throttled = try #require(
+            recordApplies(
                 from: from,
                 to: to,
                 rateHz: 25  // well below the 120 Hz tick clock
             )
-        else { return }
+        )
         let perTickSets = perTick.filter(\.setSize).count
         let throttledSets = throttled.filter(\.setSize).count
         #expect(throttledSets < perTickSets)
@@ -289,11 +302,13 @@ struct AnimationEngineSizingTests {
     /// per-window held size / throttle state, and the window still
     /// lands exactly on the *new* target — never stranded by the
     /// interrupt (the failure that reverted per-tick before #47).
-    @Test("A retarget mid-grow still lands on the exact new target")
+    @Test(
+        "A retarget mid-grow still lands on the exact new target",
+        .enabled(if: NSScreen.main != nil)
+    )
     func retargetMidGrowLandsExact() throws {
-        guard let screen = NSScreen.main,
-            let display = screen.kiwiDisplayID
-        else { return }
+        let screen = try #require(NSScreen.main)
+        let display = try #require(screen.kiwiDisplayID)
         let engine = AnimationEngine()
         var applies: [(frame: CGRect, setSize: Bool)] = []
         engine.apply = { _, frame, setSize in

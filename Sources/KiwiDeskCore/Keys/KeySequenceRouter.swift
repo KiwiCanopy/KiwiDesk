@@ -5,7 +5,7 @@ import Foundation
 /// each key-down does to it (#1871). Pure: the keyboard tap holds
 /// one behind its lock and decides on its own thread, so the first
 /// key after a leader can never reach the front app
-/// (input-and-animation.md).
+/// (input-and-animation-keyboard.md).
 struct KeySequenceRouter: Sendable {
     /// What a key-down did. `swallows` says whether the front app
     /// is kept from it.

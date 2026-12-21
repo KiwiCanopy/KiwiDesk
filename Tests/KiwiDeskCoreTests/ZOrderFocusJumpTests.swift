@@ -87,12 +87,12 @@ struct ZOrderFocusJumpTests {
     // MARK: - The focus jump
 
     @Test("A focus jump in an overflowing row arms a restore")
-    func focusJumpSchedulesRestore() {
+    func focusJumpSchedulesRestore() throws {
         let core = makeCore()
         // Six auto-width slots overflow 1440 pt: both ends pin in
         // edge piles whose stacking a multi-slot jump staled.
         _ = makeSpace(core, windows: 6, focused: 1)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         #expect(!core.pendingZOrderRestore)
         core.focusWindow(WindowID(5), warp: false)
         // Armed, and deferred to the pan settle — not consumed
@@ -107,10 +107,10 @@ struct ZOrderFocusJumpTests {
     /// it anyway would bury the float layer until the next genuine
     /// focus event on every scrolling focus step.
     @Test("A single-slot step in the same row arms nothing")
-    func singleSlotStepSkipsRestore() {
+    func singleSlotStepSkipsRestore() throws {
         let core = makeCore()
         _ = makeSpace(core, windows: 6, focused: 3)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.focusWindow(WindowID(4), warp: false)
         #expect(!core.pendingZOrderRestore)
         core.tiler.animation.cancelAll(snapToTargets: false)
@@ -122,7 +122,7 @@ struct ZOrderFocusJumpTests {
     /// every host and a pile needs a wall; three 300 pt slots fit,
     /// so the third lands over the pile's window.
     @Test("A step that brings another window into view arms")
-    func stepShowingAnotherArms() {
+    func stepShowingAnotherArms() throws {
         let core = makeCore()
         _ = makeSpace(core, windows: 6, focused: 3)
         for (verb, value) in [
@@ -132,7 +132,7 @@ struct ZOrderFocusJumpTests {
         ] {
             #expect(core.execute(verb, args: [value]).isSuccess)
         }
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.focusWindow(WindowID(4), warp: false)
         #expect(core.pendingZOrderRestore)
         core.tiler.animation.cancelAll(snapToTargets: false)
@@ -141,7 +141,7 @@ struct ZOrderFocusJumpTests {
     /// The gate arm: an all-visible row has no piles, so nothing
     /// overlaps and even a jump scrambles no stacking.
     @Test("A focus jump in an all-visible row arms nothing")
-    func visibleRowJumpSkipsRestore() {
+    func visibleRowJumpSkipsRestore() throws {
         let core = makeCore()
         _ = makeSpace(core, windows: 3, focused: 1)
         // 3 × 200 pt plus gaps fits the pinned 1440 pt viewport
@@ -154,7 +154,7 @@ struct ZOrderFocusJumpTests {
                 args: [.number(200)]
             ).isSuccess
         )
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.focusWindow(WindowID(3), warp: false)
         #expect(!core.pendingZOrderRestore)
         core.tiler.animation.cancelAll(snapToTargets: false)
@@ -166,10 +166,10 @@ struct ZOrderFocusJumpTests {
     /// is ALREADY focused, so the jump distance is zero and the
     /// arm refuses it by construction.
     @Test("Re-focusing the focused window arms nothing")
-    func reFocusingTheSameWindowArmsNothing() {
+    func reFocusingTheSameWindowArmsNothing() throws {
         let core = makeCore()
         _ = makeSpace(core, windows: 6, focused: 3)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.focusWindow(WindowID(3), warp: false)
         #expect(!core.pendingZOrderRestore)
         core.tiler.animation.cancelAll(snapToTargets: false)
@@ -182,10 +182,10 @@ struct ZOrderFocusJumpTests {
     /// constantly. Gating on the counter dropped every second
     /// jump's restack (owner device QA, 2026-08-02).
     @Test("A jump during a running restore still arms one")
-    func jumpDuringRestoreStillArms() {
+    func jumpDuringRestoreStillArms() throws {
         let core = makeCore()
         _ = makeSpace(core, windows: 6, focused: 1)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.zOrderRestoresInFlight = 1
         core.focusWindow(WindowID(5), warp: false)
         #expect(core.pendingZOrderRestore)
@@ -196,10 +196,10 @@ struct ZOrderFocusJumpTests {
     // MARK: - The bar drop
 
     @Test("A bar-item drop in an overflowing row arms a restore")
-    func barDropSchedulesRestore() {
+    func barDropSchedulesRestore() throws {
         let core = makeCore()
         let space = makeSpace(core, windows: 6, focused: 1)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         #expect(!core.pendingZOrderRestore)
         core.moveBarItem(space: space, from: 0, to: 4)
         #expect(
@@ -214,7 +214,7 @@ struct ZOrderFocusJumpTests {
     /// The gate arm again, on the drop path: a row that fits
     /// reorders without scrambling any stacking.
     @Test("A bar-item drop in an all-visible row arms nothing")
-    func visibleRowDropSkipsRestore() {
+    func visibleRowDropSkipsRestore() throws {
         let core = makeCore()
         let space = makeSpace(core, windows: 2, focused: 1)
         #expect(
@@ -223,7 +223,7 @@ struct ZOrderFocusJumpTests {
                 args: [.number(200)]
             ).isSuccess
         )
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.moveBarItem(space: space, from: 0, to: 1)
         #expect(
             core.state.workspaces[space]?.windows.first
@@ -238,7 +238,7 @@ struct ZOrderFocusJumpTests {
     /// space the user is not in and leave the dropped row stale
     /// either way.
     @Test("A drop on an inactive space's bar arms nothing")
-    func inactiveSpaceDropSkipsRestore() {
+    func inactiveSpaceDropSkipsRestore() throws {
         let core = makeCore()
         let space = makeSpace(core, windows: 6, focused: 1)
         // The ACTIVE space must itself be a scrolling row that
@@ -266,7 +266,7 @@ struct ZOrderFocusJumpTests {
         )
         core.state.workspaces.focus(WindowID(7), in: "2")
         #expect(core.state.workspaces["2"]?.windows.count == 6)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.moveBarItem(space: space, from: 0, to: 4)
         // The reorder itself still lands — only the restack is
         // withheld.

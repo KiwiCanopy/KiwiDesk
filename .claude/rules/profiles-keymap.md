@@ -217,7 +217,7 @@ rules and its index.
   Finder, Preview, Safari and PowerPoint against a register that
   stayed green (#1098). The check is necessary and not
   sufficient; enumerate the apps too. What the register must carry, and how to enumerate
-  a base, is [input-and-animation.md](input-and-animation.md)'s;
+  a base, is [input-and-animation-keyboard.md](input-and-animation-keyboard.md)'s;
   the product argument is `docs/design-decisions.md` ▸ "Size is
   not a positional verb" (`SizeLayerSeedTests`).
 

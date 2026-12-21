@@ -50,7 +50,7 @@ family's shared rules and its index.
   pocket in and out — is named on its pass through
   `retile(stateChange:)`, never by a pass-wide `animated:` (#2676).**
   The pocket's window parks and returns in one write, its motion
-  drawn by the brief pocket (input-and-animation.md ▸ Pocketing's
+  drawn by the brief pocket (input-and-animation-space-motion.md ▸ Pocketing's
   motion is DRAWN too).
   The named windows alone follow `animations.on_state_change` and
   spring their size where no newcomer shares the pass; their

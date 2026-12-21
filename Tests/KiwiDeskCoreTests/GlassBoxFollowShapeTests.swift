@@ -8,7 +8,11 @@ import Testing
 /// nothing and the landing settle repairs the frame (#2878 ruling
 /// amendment, 2026-11-14). Main-actor spend: one small window and
 /// one glass layout per test.
-@Suite("Glass box follow shape", .serialized)
+@Suite(
+    "Glass box follow shape",
+    .serialized,
+    .enabled(if: AppBarStyle.glassAvailable)
+)
 @MainActor
 struct GlassBoxFollowShapeTests {
     @MainActor
@@ -83,7 +87,7 @@ struct GlassBoxFollowShapeTests {
 
     @Test("The measured shape passes")
     func measuredShapePasses() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         #expect(try rig.targets()?.isEmpty == false)
     }
@@ -91,7 +95,7 @@ struct GlassBoxFollowShapeTests {
     /// The glass is a pair view, so the pair clause refuses it.
     @Test("A glass that does not fill its host takes no follow")
     func unfilledGlassRefuses() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         let wider = CALayer()
         wider.bounds = CGRect(x: 0, y: 0, width: 200, height: 30)
@@ -100,7 +104,7 @@ struct GlassBoxFollowShapeTests {
 
     @Test("A tree with no private layer takes no follow")
     func viewBackedOnlyRefuses() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         let plain = NSView(frame: rig.host.bounds)
         plain.wantsLayer = true
@@ -110,7 +114,7 @@ struct GlassBoxFollowShapeTests {
 
     @Test("A pair view off the host's size takes no follow")
     func unmatchedPairViewRefuses() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         let short = NSView(frame: CGRect(x: 0, y: 0, width: 50, height: 30))
         short.wantsLayer = true
@@ -120,7 +124,7 @@ struct GlassBoxFollowShapeTests {
 
     @Test("A glass whose content is off its size takes no follow")
     func shortContentRefuses() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         let content = try #require(GlassPlate.contentChain(rig.glass).last)
         content.frame = CGRect(x: 0, y: 0, width: 50, height: 30)
@@ -129,7 +133,7 @@ struct GlassBoxFollowShapeTests {
 
     @Test("A box-sized layer off its origin takes no follow")
     func offsetLayerRefuses() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         try stray(in: rig, origin: CGPoint(x: 3, y: 0))
         #expect(try rig.targets() == nil)
@@ -137,7 +141,7 @@ struct GlassBoxFollowShapeTests {
 
     @Test("A box-sized layer anchored off its origin takes no follow")
     func centredLayerRefuses() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         try stray(in: rig, anchor: CGPoint(x: 0.5, y: 0.5))
         #expect(try rig.targets() == nil)
@@ -176,7 +180,7 @@ struct GlassBoxFollowShapeTests {
 
     @Test("A follow copies the host's own curve, length and start")
     func followCopiesTheHostClock() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         let host = try hostAnimation("bounds", on: rig)
         #expect(
@@ -201,7 +205,7 @@ struct GlassBoxFollowShapeTests {
 
     @Test("A host animation other than its bounds takes no follow")
     func otherAnimationTakesNoFollow() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         _ = try hostAnimation("opacity", on: rig)
         #expect(

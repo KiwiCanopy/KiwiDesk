@@ -100,10 +100,7 @@ struct SpaceReadSeamGuardTests {
             let squeezed = source.filter { !$0.isWhitespace }
             #expect(
                 squeezed.contains(
-                    "core.desktopMemory.readActiveSpaceIsUser={"
-                        + "statesNoTopology"
-                        + "&&NativeSpaces.activeSpaceIsUserOverride==nil"
-                        + "?true"
+                    "core.desktopMemory.readActiveSpaceIsUser={true}"
                 ),
                 "\(twin) misses the active-Space pin"
             )

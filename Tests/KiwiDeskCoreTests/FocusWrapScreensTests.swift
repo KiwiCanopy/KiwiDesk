@@ -46,7 +46,11 @@ private func window(
 /// `NSScreen` backs, holding Space 1, and the host's main screen on
 /// its right, holding Spaces 2 and 3. The landing resolves the main
 /// screen's slots, so a screenless runner skips.
-@Suite("Focus wrap across screens (#2493)", .serialized)
+@Suite(
+    "Focus wrap across screens (#2493)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct FocusWrapScreensTests {
     private let left = DisplayID(9_999)
@@ -84,8 +88,8 @@ struct FocusWrapScreensTests {
     }
 
     @Test("past the last window focus lands on the next screen")
-    func hopsToTheNextScreen() {
-        guard let core = twoScreens() else { return }
+    func hopsToTheNextScreen() throws {
+        let core = try #require(twoScreens())
         #expect(right(core))
         #expect(core.state.workspaces.activeSpace == SpaceID("2"))
         // The window nearest the entering edge: the left one.
@@ -95,8 +99,8 @@ struct FocusWrapScreensTests {
     /// #3755: a swap past the last window trades with the window
     /// focus would land on there, and focus follows it.
     @Test("past the last window a swap trades across screens")
-    func swapTradesAcrossScreens() {
-        guard let core = twoScreens() else { return }
+    func swapTradesAcrossScreens() throws {
+        let core = try #require(twoScreens())
         #expect(core.navigate([.string("right")], swapping: true).isSuccess)
         #expect(
             core.state.workspaces[SpaceID("1")]?.windows
@@ -111,8 +115,8 @@ struct FocusWrapScreensTests {
     }
 
     @Test("past the last screen focus wraps back to the first")
-    func wrapsBackAround() {
-        guard let core = twoScreens() else { return }
+    func wrapsBackAround() throws {
+        let core = try #require(twoScreens())
         core.state.apply(.windowFocused(WindowID(12)))
         #expect(right(core))
         core.state.apply(.windowFocused(WindowID(22)))
@@ -122,8 +126,8 @@ struct FocusWrapScreensTests {
     }
 
     @Test("a screen showing no window is skipped")
-    func emptyScreenIsSkipped() {
-        guard let core = twoScreens(emptyMain: true) else { return }
+    func emptyScreenIsSkipped() throws {
+        let core = try #require(twoScreens(emptyMain: true))
         #expect(right(core))
         // Nothing to land on there: the wrap stays on this screen.
         #expect(core.state.workspaces.activeSpace == SpaceID("1"))
@@ -133,8 +137,8 @@ struct FocusWrapScreensTests {
     /// A third screen past the empty one: two screens cannot tell
     /// "skip it" from "stop at it", since both end in the wrap.
     @Test("an empty screen between is passed over")
-    func emptyMiddleIsPassedOver() {
-        guard let core = twoScreens(emptyMain: true) else { return }
+    func emptyMiddleIsPassedOver() throws {
+        let core = try #require(twoScreens(emptyMain: true))
         let far = DisplayID(9_998)
         let farFrame = CGRect(x: 1440, y: 25, width: 1440, height: 875)
         let frames = core.tiler.displayFrames()
@@ -150,8 +154,8 @@ struct FocusWrapScreensTests {
     }
 
     @Test("This screen keeps a key on an empty Space")
-    func thisScreenEmptySpaceStays() {
-        guard let core = twoScreens() else { return }
+    func thisScreenEmptySpaceStays() throws {
+        let core = try #require(twoScreens())
         core.state.workspaces.assign(SpaceID("4"), to: left)
         core.state.workspaces.activate(SpaceID("4"))
         core.execute("set_focus_wrap", args: [.string("this_screen")])
@@ -160,8 +164,8 @@ struct FocusWrapScreensTests {
     }
 
     @Test("This screen never leaves the screen")
-    func thisScreenStays() {
-        guard let core = twoScreens() else { return }
+    func thisScreenStays() throws {
+        let core = try #require(twoScreens())
         core.execute("set_focus_wrap", args: [.string("this_screen")])
         #expect(right(core))
         #expect(core.state.workspaces.activeSpace == SpaceID("1"))
@@ -169,16 +173,16 @@ struct FocusWrapScreensTests {
     }
 
     @Test("Off stops at the screen edge")
-    func offStops() {
-        guard let core = twoScreens() else { return }
+    func offStops() throws {
+        let core = try #require(twoScreens())
         core.execute("set_focus_wrap", args: [.string("off")])
         #expect(!right(core))
         #expect(core.state.workspaces.activeSpace == SpaceID("1"))
     }
 
     @Test("a Scrolling row walks its whole order before it crosses")
-    func scrollingWalksItsOrder() {
-        guard let core = twoScreens() else { return }
+    func scrollingWalksItsOrder() throws {
+        let core = try #require(twoScreens())
         core.execute(
             "set_mode",
             args: [.string("1"), .string("scrolling")]
@@ -192,8 +196,8 @@ struct FocusWrapScreensTests {
     }
 
     @Test("a Scrolling Space is entered at its end of order")
-    func scrollingLandsAtItsEnd() {
-        guard let core = twoScreens() else { return }
+    func scrollingLandsAtItsEnd() throws {
+        let core = try #require(twoScreens())
         core.execute(
             "set_mode",
             args: [.string("2"), .string("scrolling")]
@@ -203,8 +207,8 @@ struct FocusWrapScreensTests {
     }
 
     @Test("an empty Space still crosses to the next screen")
-    func emptySpaceHops() {
-        guard let core = twoScreens() else { return }
+    func emptySpaceHops() throws {
+        let core = try #require(twoScreens())
         core.state.workspaces.assign(SpaceID("4"), to: left)
         core.state.workspaces.activate(SpaceID("4"))
         #expect(right(core))
@@ -216,8 +220,8 @@ struct FocusWrapScreensTests {
     /// lands (#2493): live, the key reaches Space 2's window; with an
     /// ignored panel latched in front, #1336's sentence answers.
     @Test("the preflight passes an empty Space's hop, not a panel's")
-    func preflightPassesTheHop() {
-        guard let core = twoScreens() else { return }
+    func preflightPassesTheHop() throws {
+        let core = try #require(twoScreens())
         core.state.workspaces.assign(SpaceID("4"), to: left)
         core.state.workspaces.activate(SpaceID("4"))
         core.frontmostPIDProvider = { 1 }
@@ -236,7 +240,7 @@ struct FocusWrapScreensTests {
     /// slot (#2235): a hop entering past them lands on a shown one.
     @Test("a hop never lands on a window a run hides")
     func hopSkipsHiddenRunMembers() throws {
-        guard let core = twoScreens() else { return }
+        let core = try #require(twoScreens())
         for id in UInt32(23)...26 {
             core.state.workspaces.activate(SpaceID("2"))
             core.state.apply(.windowCreated(window(id, x: 740)))

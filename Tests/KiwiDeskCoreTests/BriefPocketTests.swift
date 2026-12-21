@@ -9,7 +9,7 @@ import Testing
 /// `on_state_change` and never under Reduce Motion; the window parks
 /// at once, and a take-out's one write waits for the plate to land.
 /// Its placement settings, `pocket.edge` and `pocket.position`.
-@Suite("Brief pocket", .serialized)
+@Suite("Brief pocket", .serialized, .enabled(if: NSScreen.main != nil))
 @MainActor
 struct BriefPocketTests {
     private let one = WindowID(1)
@@ -73,7 +73,6 @@ struct BriefPocketTests {
 
     @Test("pocketing plays the pocket and parks the window at once")
     func pocketingPlays() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         let applies = countApplies(core)
         #expect(core.execute("pocket").isSuccess)
@@ -85,7 +84,6 @@ struct BriefPocketTests {
     /// The play takes the stored placement and the gated looks.
     @Test("the play wears the stored placement and the gated looks")
     func requestWiring() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         // Reduce transparency on, glass stored on: the gated looks
         // differ from the stored ones.
@@ -124,7 +122,6 @@ struct BriefPocketTests {
 
     @Test("taking out plays the pocket and holds the one write")
     func takeOutPlaysAndHolds() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         #expect(core.execute("pocket").isSuccess)
         core.briefPocket.end()
@@ -148,7 +145,6 @@ struct BriefPocketTests {
 
     @Test("off under the toggle or Reduce Motion: nothing plays or holds")
     func gated() {
-        guard NSScreen.main != nil else { return }
         for (toggle, plays) in [(false, true), (true, false)] {
             let core = raisingCore(plays: plays)
             core.tiler.settings.animations.onStateChange = toggle
@@ -170,7 +166,6 @@ struct BriefPocketTests {
     /// Read off the raise's own stamp: state focus moves at once.
     @Test("pocketing raises the next window once the play ends")
     func putInRaiseWaits() async {
-        guard NSScreen.main != nil else { return }
         let core = raisingCore()
         core.deferred.sleep = { _ in }
         #expect(core.execute("pocket").isSuccess)
@@ -184,7 +179,6 @@ struct BriefPocketTests {
 
     @Test("taking out raises the window once the plate flies")
     func takeOutRaiseWaits() async {
-        guard NSScreen.main != nil else { return }
         let core = raisingCore()
         core.deferred.sleep = { _ in }
         #expect(core.execute("pocket").isSuccess)
@@ -201,7 +195,6 @@ struct BriefPocketTests {
     /// behind the window it came out over.
     @Test("taking out raises as the window lands, not at the play's end")
     func takeOutRaisesAtLanding() async {
-        guard NSScreen.main != nil else { return }
         let core = raisingCore()
         core.deferred.sleep = { _ in }
         #expect(core.execute("pocket").isSuccess)
@@ -229,7 +222,6 @@ struct BriefPocketTests {
 
     @Test("a press before the play ends takes the waiting hand-off over")
     func secondPressReplaces() async {
-        guard NSScreen.main != nil else { return }
         let core = raisingCore()
         core.deferred.sleep = { _ in }
         #expect(core.execute("pocket").isSuccess)
@@ -250,7 +242,6 @@ struct BriefPocketTests {
     /// state focus goes there at the press, so the pass pans to it.
     @Test("pocketing moves state focus to where it came out at once")
     func stateFocusLeadsTheRaise() async {
-        guard NSScreen.main != nil else { return }
         let core = raisingCore()
         let two = WindowID(2)
         core.deferred.sleep = { _ in }
@@ -277,7 +268,6 @@ struct BriefPocketTests {
 
     @Test("a focus moved before the play ends keeps its window")
     func movedFocusDrops() async {
-        guard NSScreen.main != nil else { return }
         let core = raisingCore()
         core.deferred.sleep = { _ in }
         #expect(core.execute("pocket").isSuccess)
@@ -301,7 +291,6 @@ struct BriefPocketTests {
 
     @Test("a Space switch before the play ends drops the raise")
     func movedSpaceDrops() async {
-        guard NSScreen.main != nil else { return }
         let core = raisingCore()
         let flight = Flight()
         core.deferred.sleep = { _ in

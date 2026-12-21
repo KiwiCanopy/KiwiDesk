@@ -77,7 +77,9 @@ struct SpaceDropHookNeedleTests {
     @Test("the app hands a drop to an open draft")
     func appWiresTheDrop() throws {
         let url = SourceScan.repoRoot(from: #filePath)
-            .appendingPathComponent("Sources/KiwiDesk/AppDelegate.swift")
+            .appendingPathComponent(
+                "Sources/KiwiDesk/AppDelegate+DashboardAdopters.swift"
+            )
         let source = try SourceScan.strippedSource(at: url)
             .split(whereSeparator: \.isWhitespace).joined()
         #expect(

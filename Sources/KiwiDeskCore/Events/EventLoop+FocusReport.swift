@@ -33,7 +33,7 @@ extension EventLoop {
     ///
     /// The id comes from the tracked map and a tracked window's
     /// report rides one off-main frame read, delivered by
-    /// `deliverFocusReport` (#1088, input-and-animation.md). An
+    /// `deliverFocusReport` (#1088, input-and-animation-focus-reports.md). An
     /// untracked id still asks: the #21 classification needs
     /// the panel's id. The reconcile beside both is the #21
     /// destroy net, its list read off the main actor (#1930): a

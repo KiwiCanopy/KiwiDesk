@@ -91,12 +91,12 @@ struct StickyReachCarryTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        NativeSpaces.activeSpaceIsUserOverride = true
         pinTwoDisplays()
         WMBridge.classResolverOverride = { name in
             bridge ? bridgeClasses[name] : nil
         }
         let core = makeAuthorityCore()
+        core.desktopMemory.readActiveSpaceIsUser = { true }
         connectAuthority(
             core,
             [

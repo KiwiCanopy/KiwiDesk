@@ -76,7 +76,7 @@ editing AX code:
     (`ArrivalAdoptionTests` ▸ `closedDuringTheReadIsNotAdopted`,
     `serverDestroyedDuringTheReadIsNotAdopted`).
   - **A late report is judged at delivery**, by the gates
-    [input-and-animation.md](input-and-animation.md)'s delivery
+    [input-and-animation-focus-reports.md](input-and-animation-focus-reports.md)'s delivery
     clause owns; an untracked window waits for a reconcile begun
     after its event — the one parked behind a read in flight,
     else that read, else a fresh one.
@@ -305,7 +305,7 @@ editing AX code:
   inside every `runModal()` session, with the action that
   opened the panel still suspended on the stack. Reading
   `isOwnProcess` here is not the per-window widening
-  [input-and-animation.md](input-and-animation.md) bans: a run
+  [input-and-animation-pointer.md](input-and-animation-pointer.md) bans: a run
   loop mode is a property of this process's main run loop,
   which every own window shares, and what each of them then
   does with a delivered notification is still decided per
@@ -467,7 +467,7 @@ editing AX code:
   ≤ 0 never attaches (#1785).** The raw running-app list has no
   entry that could adopt a LaunchServices child — listed with
   pid -1, the measurement is
-  [input-and-animation.md](input-and-animation.md)'s — and an
+  [input-and-animation-focus-reports.md](input-and-animation-focus-reports.md)'s — and an
   observer keyed on -1 names every such process at once.
   `liveApps` adds each window owner the list lacks, resolved by
   the WindowServer's pid through `ProcessIdentity.appAt`, and
@@ -568,7 +568,7 @@ editing AX code:
   `ProcessIdentitySeamTests` ▸ `trackAsksTheVerdict`,
   `reconcileReasksAfterTheSweep`, `tabRekeySkipsShadows`). What a
   focus report naming a shadow does is
-  [input-and-animation.md](input-and-animation.md)'s.
+  [input-and-animation-focus-reports.md](input-and-animation-focus-reports.md)'s.
 - **A bulk pass asks the WindowServer before it asks AX
   (#1037).** Every bulk pass — `reconcileAll` (the config
   reload's and a rule install's) and the Desktop switch's batch

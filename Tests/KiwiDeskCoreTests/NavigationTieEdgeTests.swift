@@ -153,10 +153,13 @@ struct NavigationTieEdgeTests {
 
     /// Both floats sit inside the band the hop enters with — the
     /// leaving window's slot, inset by the outer gap — so they tie.
-    @Test("A hop onto floats only keeps the nearest by position")
-    func hopOntoFloatsKeepsTheScore() {
+    @Test(
+        "A hop onto floats only keeps the nearest by position",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func hopOntoFloatsKeepsTheScore() throws {
         let core = makeCore()
-        guard twoScreens(core) else { return }
+        try #require(twoScreens(core))
         core.state.workspaces.activate(SpaceID("2"))
         core.state.apply(
             .windowCreated(
@@ -180,10 +183,12 @@ struct NavigationTieEdgeTests {
         #expect(core.state.workspaces.lastFocused == WindowID(21))
     }
 
-    @Test("A hop back onto a screen returns where it came from")
-    func hopReturns() {
-        guard let main = ScreenList.all.first?.kiwiDisplayID
-        else { return }
+    @Test(
+        "A hop back onto a screen returns where it came from",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func hopReturns() throws {
+        let main = try #require(ScreenList.all.first?.kiwiDisplayID)
         let core = makeCore()
         core.tiler.displayFrames = {
             [(self.left, Self.leftFrame), (main, Self.mainFrame)]
