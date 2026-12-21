@@ -28,8 +28,9 @@ struct SettingsColorSurfaceTests {
     }
 
     /// The colour well. `ColorSwatch` is its only other
-    /// constructor and is private to `HexColorField`'s own file,
-    /// so this one needle covers every editable colour.
+    /// constructor, built by `HexColorField` alone
+    /// (`swatchIsBuiltByTheFieldAlone`), so this needle covers every
+    /// editable colour.
     private let well = "HexColorField("
 
     /// The files that may contain one, each with its reason. The
@@ -47,6 +48,23 @@ struct SettingsColorSurfaceTests {
             "a role group's colour: writes its ticked rows, binds "
             + "no setting of its own (#1857)",
     ]
+
+    /// `ColorSwatch` is internal since it left `ColorField.swift`
+    /// (#4018); a well built from it directly would escape the scan
+    /// above.
+    @Test("only the colour field builds a swatch")
+    func swatchIsBuiltByTheFieldAlone() throws {
+        var sites: [String: Int] = [:]
+        for file in try SourceScan.censusSources(under: settingsDir) {
+            let source = SourceScan.stripComments(
+                try String(contentsOf: file, encoding: .utf8)
+            )
+            let hits =
+                source.components(separatedBy: "ColorSwatch(").count - 1
+            if hits > 0 { sites[file.lastPathComponent] = hits }
+        }
+        #expect(sites == ["ColorField.swift": 1])
+    }
 
     @Test("every colour well lives in Colors & glass")
     func colorWellsAreConfinedToTheColoursArea() throws {
@@ -204,9 +222,12 @@ struct SettingsColorSurfaceTests {
         // and the commit rule into `ColorField+Commit` (#2691),
         // each taking the flag as a parameter; the exclusion is
         // by that role, so a FOURTH file appearing here should
-        // be read as a call site until shown otherwise.
+        // be read as a call site until shown otherwise. The
+        // swatch split out of `ColorField` with its parameters
+        // (#4018).
         let plumbing: Set<String> = [
             "ColorField.swift",
+            "ColorSwatch.swift",
             "ColorField+AutomaticMenu.swift",
             "ColorField+Commit.swift",
         ]

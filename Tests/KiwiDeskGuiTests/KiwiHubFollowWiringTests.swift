@@ -99,7 +99,7 @@ struct KiwiHubFollowWiringTests {
 
     @Test("the tap's fire reaches the panel's own door")
     func fireReachesThePanel() throws {
-        let app = try source("Sources/KiwiDesk/AppDelegate.swift")
+        let app = try source("Sources/KiwiDesk/AppDelegate+KiwiHub.swift")
         let hook = try body(
             after: "core.keys.onKiwiHubFollow =",
             in: app

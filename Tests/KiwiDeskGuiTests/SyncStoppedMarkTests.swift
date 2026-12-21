@@ -196,10 +196,13 @@ struct SyncStoppedWiringTests {
     @Test("the sync status reaches the status item")
     func statusReachesTheItem() throws {
         let text = try Self.source("Sources/KiwiDesk/AppDelegate.swift")
+        let adopters = try Self.source(
+            "Sources/KiwiDesk/AppDelegate+DashboardAdopters.swift"
+        )
         let body = try #require(
             SourceScan.declarationBody(
                 after: "core.sync.onStatusChange =",
-                in: text
+                in: adopters
             )
         )
         #expect(body.contains("statusItem?.syncStatusChanged()"))

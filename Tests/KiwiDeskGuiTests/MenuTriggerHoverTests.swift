@@ -154,7 +154,7 @@ struct MenuTriggerHoverTests {
         let url = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/Common/"
-                    + "SettingsRows.swift"
+                    + "HoverAffordances.swift"
             )
         let rows = SourceScan.stripComments(
             try String(contentsOf: url, encoding: .utf8)
