@@ -151,6 +151,16 @@ struct ShortcutsColumnKeysTests {
         #expect(model.plannedColumns.columns.count == 1)
     }
 
+    /// A layer switch reloads the sheet; its columns follow.
+    @Test("a reload plans the new sheet")
+    func reloadPlans() {
+        let model = model(cap: 300)
+        #expect(model.plannedColumns.columns.count == 3)
+        model.shortcutsDoors.load = { nil }
+        model.reloadShortcuts()
+        #expect(model.plannedColumns.columns.isEmpty)
+    }
+
     @Test("↑ ↓ and the Page keys scroll the one shared scroll view")
     func keysScroll() {
         let model = model(cap: 300)

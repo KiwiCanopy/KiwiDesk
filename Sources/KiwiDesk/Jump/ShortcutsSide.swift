@@ -6,6 +6,7 @@ import KiwiDeskCore
 /// the first plan after entering sets and typing holds, and the
 /// scroll its keys last asked for (#4016 ▸ Ruling).
 struct ShortcutsSide {
+    /// Changed only through `JumpModel.editSheet`, which plans it.
     var sheet: ShortcutsSheet
     var columns = ShortcutsColumnPlan.empty
     var count: Int?

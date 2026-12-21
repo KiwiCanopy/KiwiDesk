@@ -246,7 +246,6 @@ final class JumpModel: ObservableObject {
             shortcuts = ShortcutsSide(
                 sheet: ShortcutsSheet(reference: shortcutsDoors.load())
             )
-            planShortcuts()
         }
         // ⇥ or a side switch discards a carry (#1229).
         desktops = nil
@@ -254,10 +253,7 @@ final class JumpModel: ObservableObject {
         // Every side switch lands Windows as a fresh open (#3769).
         list.rest()
         view?.setQuery("")
-        if shortcuts != nil {
-            shortcuts?.sheet.setQuery("")
-            planShortcuts()
-        }
+        editSheet { $0.setQuery("") }
         self.scope = scope
         restPointer()
         onScopeChange()

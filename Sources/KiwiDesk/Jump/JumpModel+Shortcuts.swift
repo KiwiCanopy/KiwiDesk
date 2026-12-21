@@ -19,15 +19,13 @@ extension JumpModel {
         guard let old = shortcuts?.sheet else { return }
         var fresh = ShortcutsSheet(reference: shortcutsDoors.load())
         fresh.setQuery(old.query)
-        shortcuts?.sheet = fresh
-        planShortcuts()
+        editSheet { $0 = fresh }
         onResultsChange()
     }
 
     func setShortcutQuery(_ query: String) {
         guard shortcuts != nil else { return }
-        shortcuts?.sheet.setQuery(query)
-        planShortcuts()
+        editSheet { $0.setQuery(query) }
         onResultsChange()
         onAnnounce(shortcutsSpoken)
     }
@@ -62,10 +60,20 @@ extension JumpModel {
         )
     }
 
+    /// The one door a sheet change goes through: it changes the
+    /// open side's sheet, then plans it, so no change leaves a stale
+    /// plan.
+    func editSheet(_ change: (inout ShortcutsSheet) -> Void) {
+        guard var side = shortcuts else { return }
+        change(&side.sheet)
+        shortcuts = side
+        planShortcuts()
+    }
+
     /// Lays the sheet out again for what it shows now: across the
     /// column count the side opened with, which the first plan after
     /// entering sets and typing never changes (#3570 ▸ Ruling 5).
-    func planShortcuts() {
+    private func planShortcuts() {
         guard let sheet = shortcuts?.sheet else { return }
         guard let shown = sheet.shown, !shown.isEmpty else {
             shortcuts?.columns = .empty

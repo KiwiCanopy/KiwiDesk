@@ -251,7 +251,7 @@ struct JumpFooterReadingTests {
                 #expect(
                     head.contains(
                         "modifiers:model.heldModifiers,"
-                            + "heldNow:model.pressedModifiers,"
+                            + "heldNow:model.input.pressedModifiers,"
                     ),
                     "\(file)"
                 )

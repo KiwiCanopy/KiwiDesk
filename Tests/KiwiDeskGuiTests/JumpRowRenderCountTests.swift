@@ -8,7 +8,7 @@ import Testing
 /// How many KiwiHub rows one input change re-renders (#4016 ▸
 /// V5-16): a row is mounted `.equatable()` on its drawn value
 /// (`JumpRowRenderSeamTests`), so the rows whose value changes are
-/// the rows whose body runs. Before, every change ran all 11.
+/// the rows whose body runs.
 @MainActor
 @Suite("KiwiHub rows re-rendered per input change")
 struct JumpRowRenderCountTests {
@@ -114,9 +114,10 @@ struct JumpRowRenderCountTests {
 
     /// The panel observes the model whole, so a write it publishes
     /// re-runs the panel's body; held keys and the pointer's lift
-    /// live on `JumpInput` instead and publish nothing there.
+    /// live on `JumpInput` and publish nothing there
+    /// (`JumpPanelInputTrackingTests` pins the panel body itself).
     @Test("a held key or a hover move publishes nothing on the model")
-    func inputSkipsThePanel() {
+    func inputPublishesNothingOnTheModel() {
         let model = Self.model()
         var published = 0
         let watch = model.objectWillChange.sink { published += 1 }
@@ -127,5 +128,16 @@ struct JumpRowRenderCountTests {
         model.noteModifiers([])
         #expect(published == 0)
         watch.cancel()
+    }
+
+    /// An Applications row compares its icon by identity, so the
+    /// cache must hand one object per app or every event redraws
+    /// every app row.
+    @Test("an app row's icon is one object per app")
+    func appIconIsStable() {
+        let first = AppIconCache.shared.icon(forBundleID: "com.apple.finder")
+        let again = AppIconCache.shared.icon(forBundleID: "com.apple.finder")
+        let same = first === again
+        #expect(same)
     }
 }

@@ -18,7 +18,11 @@ struct JumpRowRenderSeamTests {
     func rowsObserveNothing() throws {
         for file in ["JumpRowView.swift", "JumpAppRowView.swift"] {
             let row = try Self.squashed(file)
-            for needle in ["@ObservedObject", "@Bindable", "model."] {
+            let needles = [
+                "@ObservedObject", "@Bindable", "@EnvironmentObject",
+                "model.", "JumpInput", "input.",
+            ]
+            for needle in needles {
                 #expect(!row.contains(needle), "\(file): \(needle)")
             }
         }
@@ -59,11 +63,14 @@ struct JumpRowRenderSeamTests {
             "model.optionHeld", "model.pressedModifiers",
             "model.staleModifiers", "model.heldModifiers",
             "model.hover", "model.drawnRows(", "model.namesNewWindow(",
+            "model.pickModifiers(", "model.rowFacts(",
         ]
         for needle in needles {
-            // A whole name: `model.hoverRow(` is the door, not a read.
+            // A name needle counts whole: `model.hoverRow(` is the
+            // door, not a read of `model.hover`.
+            let whole = needle.last?.isLetter == true
             let reads = panel.components(separatedBy: needle).dropFirst()
-                .filter { !($0.first?.isLetter ?? false) }
+                .filter { !whole || !($0.first?.isLetter ?? false) }
             #expect(reads.isEmpty, "\(needle)")
         }
         // The views that do read them are mounted from the body.

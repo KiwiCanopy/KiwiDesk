@@ -1,10 +1,6 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// One Applications row (#3704): the app's icon, its name with the
-/// match bold, "Launch" or "Reopen" on the right, and its
-/// ⌘ number while ⌘ is held. It draws the window row's metrics, fill
-/// and hover, so the two sections read as one list.
 /// What one Applications row draws, and all it compares (#4016).
 struct JumpAppRowDrawn: Equatable {
     let match: JumpAppMatch
@@ -23,6 +19,10 @@ struct JumpAppRowDrawn: Equatable {
     var stays: String?
 }
 
+/// One Applications row (#3704): the app's icon, its name with the
+/// match bold, "Launch" or "Reopen" on the right, and its
+/// ⌘ number while ⌘ is held. It draws the window row's metrics, fill
+/// and hover, so the two sections read as one list.
 struct JumpAppRowView: View, Equatable {
     let drawn: JumpAppRowDrawn
     let onActivate: (JumpPick) -> Void

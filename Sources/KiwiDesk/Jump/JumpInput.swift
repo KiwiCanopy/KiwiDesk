@@ -4,7 +4,7 @@ import Observation
 /// KiwiHub's per-event input: the modifiers held and the item the
 /// pointer lifts (#4016 ▸ Ruling). Observed per property, so a change
 /// redraws only the bodies that read it; `JumpPanelView`'s body reads
-/// none (`JumpRowRenderSeamTests`). `JumpModel` alone writes it.
+/// none (`JumpPanelInputTrackingTests`).
 @MainActor
 @Observable
 final class JumpInput {
