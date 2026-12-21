@@ -7,6 +7,9 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/FrameApplier.swift"
   - "Sources/KiwiDeskCore/Tiling/FrameApplier+Hold.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSlide.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Resize.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ResizeFloating.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+FloatMove.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceTransition.swift"
   # The mouse gestures live in Tiling/; a grab feeds the drag
   # pipeline these rules govern (#4007).
@@ -492,9 +495,10 @@ editing here:
     `ModifierGrabWiringTests` ▸ `echoesAreLeftOut`,
     `lateEchoIsLeftOut`). **A grab's frames are latest-wins per
     window; never one queued set per pointer event** (#3266): the
-    grab's one `applyFrame` passes `latestWins`, and every other
-    write to the window, instant or spring, retires a waiting grab
-    frame at its entry point
+    grab's one `applyFrame` passes `latestWins`, and every write
+    to the window without it, instant or spring, retires a waiting
+    grab frame at its entry point; a glide write merges instead
+    (#3997)
     (`ModifierGrabLatestWinsTests`). A grab in flight reads as a
     held button
     through `MouseTracker.leftButtonHeld` and `anyButtonHeld`, so a
@@ -710,7 +714,13 @@ editing here:
   already-smooth signal and generates the #611 retarget storm
   below deliberately — a changed target every frame is what the
   watchdog cannot tell from a long drag — so writing instantly is
-  a safety property, not only feel.
+  a safety property, not only feel. **Every glide write is also
+  latest-wins** (#3997): pass `latestWins` through `retile` or
+  `applyFrame` from the glide-step read (`resizeIsGlideWrite`, or
+  `isGlideWrite` where the float paths sample it), never from the
+  instant decision, which an aspect-locked press also reaches.
+  Without it an app slower than the display queues one set per
+  frame and keeps moving after the release (`GlideLatestWinsTests`).
 
   **What each path measures from is what made this conditional,
   and the floating one needed a record built for it.** A tiled

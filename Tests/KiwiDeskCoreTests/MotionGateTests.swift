@@ -156,6 +156,20 @@ struct MotionGateTests {
         #expect(desk.gate.owed?.sizing == .mayInstantSize)
     }
 
+    /// A glide's merged writes survive only a merge with another
+    /// glide pass: any other pass keeps retiring what waits (#3997).
+    @Test(
+        "Owed passes merge writes only when both asked",
+        arguments: [(true, true), (true, false), (false, true)]
+    )
+    func owedLatestWinsNeedsBoth(older: Bool, newer: Bool) throws {
+        let desk = try Desk()
+        desk.stillFor = 0
+        desk.core.retile(latestWins: older)
+        desk.core.retile(latestWins: newer)
+        #expect(desk.gate.owed?.latestWins == (older && newer))
+    }
+
     /// The retile that pays a debt lays out what was owed: a held
     /// re-issue still forces frames the paying event pass would
     /// skip as already in place.
