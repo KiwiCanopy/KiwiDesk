@@ -3,7 +3,7 @@ import Testing
 
 @testable import KiwiDesk
 
-/// In KiwiHub, rows fill and tiles ring (#3210, gui.md): a tile —
+/// In KiwiHub, rows fill and tiles ring (#3210, gui-kiwihub.md): a tile —
 /// the app strip's, a layout tile, a Desktops icon — marks its
 /// selection with a 2 pt `paint.selection` ring and draws in its
 /// unselected inks, while a row keeps the solid selection fill.

@@ -8,7 +8,7 @@ import Testing
 /// The Colours & Animations picture draws the sheen as the live
 /// surfaces do (#1644): Core's ramp on the focused ring, the bar
 /// highlight and border and the drag borders, from the draft's
-/// `border.sheen`, at `.panel` only (gui.md ▸ #753).
+/// `border.sheen`, at `.panel` only (gui-conventions.md ▸ #753).
 @MainActor
 @Suite("Palette scene sheen (#1644)")
 struct PaletteSceneSheenTests {

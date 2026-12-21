@@ -86,7 +86,7 @@ struct LuaBindingRowTests {
             row.contains("ShortcutSymbolPicker.lua(binding.symbol,name:name)")
         )
         // One picker for every symbol field (#3162): `</>` for none,
-        // and it speaks the symbol it shows (gui.md, #812).
+        // and it speaks the symbol it shows (gui-layout.md, #812).
         let picker = try Self.source("Lua/ShortcutSymbolPicker.swift")
         #expect(
             picker.contains(

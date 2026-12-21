@@ -4,7 +4,7 @@ import Testing
 /// The Profiles row's screen-setup line is DRAWN (#1530): a
 /// surfacing branch ends in an `if` inside a `body`, which every
 /// behaviour suite passes whether or not it was written
-/// (gui.md ▸ consulting a resolver is not drawing what it
+/// (gui-census.md ▸ consulting a resolver is not drawing what it
 /// answered). Needles are keyed on use sites over stripped source.
 @Suite("Profiles screen-setup line is wired (#1530)")
 struct ScreenSetupWiringTests {

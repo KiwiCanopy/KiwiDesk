@@ -247,7 +247,7 @@ struct ScreenAreaEditor: View {
     }
 
     /// Asks for focus to land once the editor redraws: the button
-    /// pressed may be gone (gui.md ▸ the keyboard path).
+    /// pressed may be gone (gui-layout.md ▸ the keyboard path).
     private func landFocus() { landing = true }
 
     /// The first enabled Split button, else Rename…, both drawn

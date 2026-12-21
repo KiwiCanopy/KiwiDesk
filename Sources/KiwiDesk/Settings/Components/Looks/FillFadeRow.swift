@@ -8,7 +8,8 @@ struct FillFadeRow: View {
 
     static var label: String { L("kiwishelf.fill_fade", "Fill fade") }
 
-    /// Core's range, never a band of the GUI's own (gui.md, #1359).
+    /// Core's range, never a band of the GUI's own
+    /// (gui-conventions.md, #1359).
     static let range: ClosedRange<Double> =
         Double(
             KiwiShelf.fillFadeRange.lowerBound

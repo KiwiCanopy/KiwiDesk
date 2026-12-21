@@ -133,7 +133,7 @@ final class SpaceReorder: ObservableObject {
 }
 
 /// A Space row's drag handle (#68). Cursor changes use `set()`,
-/// never push/pop (gui.md): hover enter/exit and drag start/end
+/// never push/pop (gui-swiftui.md): hover enter/exit and drag start/end
 /// interleave in ways a stack cannot balance — a mid-drag exit
 /// would pop the closed hand. While a drag is live, hover stops
 /// driving the cursor; `hoveredHandle` keeps the drag-start handle,

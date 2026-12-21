@@ -129,7 +129,7 @@ struct SpaceAssignmentChip: View {
         // derived from the container's foreground, and this chip
         // renders inside two overflow popovers as well as the
         // card, so the faintest kind dimmed further wherever an
-        // ancestor set one (gui.md ▸ prefer a concrete ink).
+        // ancestor set one (gui-colour.md ▸ prefer a concrete ink).
         .foregroundStyle(
             isUnpinned
                 ? AnyShapeStyle(SettingsTheme.ink2)

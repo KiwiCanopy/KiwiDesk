@@ -6,7 +6,7 @@ import Testing
 
 /// A bar slider edge Core also clamps is DERIVED from the Core
 /// constant, and every consumer reads the one home (#1359,
-/// gui.md ▸ the GUI curates).
+/// gui-conventions.md ▸ A slider edge Core also clamps).
 ///
 /// A restated floor of 30 shipped for two months over a Core
 /// floor of 20, and the gap was a legal stored value the GUI

@@ -1,0 +1,212 @@
+---
+paths:
+  - "Sources/KiwiDesk/Jump/**"
+  - "Sources/KiwiDesk/LookPicker/LookPickerController*.swift"
+  - "Sources/KiwiDesk/Shortcuts/ShortcutsSheetView*.swift"
+  - "Sources/KiwiDesk/PanelScale*.swift"
+  - "Sources/KiwiDesk/PanelEntrance*.swift"
+  - "Sources/KiwiDesk/AppDelegate+KiwiHub*.swift"
+---
+
+# GUI: KiwiHub's marks, keys, size and picks
+
+Part of [gui.md](gui.md), which holds the
+family's shared rules and its index.
+
+## In KiwiHub, rows fill and tiles ring (#3210)
+
+- **In KiwiHub, rows fill and tiles ring (#3210).** A list row — a
+  Windows row, a Desktops line — takes the solid `paint.selection`
+  fill for its selection, as native lists do. A tile — the app strip,
+  a layout tile, a Desktops icon — takes a 2 pt `paint.selection`
+  ring with no fill over its unselected inks, and the ring alone
+  while it is also under the pointer
+  (`KiwiHubTileSelectionTests` ▸ `tilesRing`, `rowsFill`). A
+  tile's hover on a filled row — the selection's whole fill, never
+  a drop target's tint — lifts in the row's selection ink, never
+  `rowHover` (#3264, `KiwiHubTileSelectionTests` ▸
+  `filledLineHover`). KiwiHub's
+  tiles are an owner exception to #3042: on a bare row the pointer
+  lifts them with `paint.rowHover`, never `hoverEdge` or
+  `hoverRise`. A resting
+  plate on a tile, such as All's plate, takes a neutral fill that is
+  no hover colour, and a tile's window count wears the shelf's group
+  badge, tinted or not, as the Space Bar's does (owner, 2026-11-20;
+  `KiwiHubTileSelectionTests` ▸ `stripPlatesAreNeutral`,
+  `KiwiHubBadgeTests`). An item
+  in use — a current view chip, the shown Desktop's title — takes a
+  filled check circle in its own ink, never the accent, and a chip's
+  name goes semibold over the width every chip reserves; the
+  #3042 exception and the mark are review's, save the shown
+  Desktop's check, which names no accent (`DesktopTitleHoverTests`
+  ▸ `checkKeepsItsInk`). **A Desktop's title under the pointer is
+  the owner's exception to the lift (#3484):** it rings its
+  Desktop's card — a column with separate Spaces, a row with
+  shared Desktops (#3602) — with a thin `paint.selection` stroke,
+  lighter than a selected tile's 2 pt ring, and draws no ground of
+  its own
+  (`DesktopTitleHoverTests` ▸ `cardRings`, `rowRings`,
+  `titleStaysPlain`). **In the shared-Desktop grid a row header
+  draws the Desktop's own facts** — its title, ✓ and profile — from
+  Core's `DesktopOverview.Row`, never from one column's card, and
+  the geometry sizes the header from the same row (#3602,
+  `DesktopOverviewRowTests` ▸ `sharedRows`,
+  `DesktopsGridGeometryTests` ▸ `headerReadsTheRow`).
+
+## A KiwiHub list wraps on a fresh press only (#2897)
+
+**A KiwiHub list's one-row or one-item step goes through
+`JumpList.stepped` with `wrap: !repeated`, and Page Up / Page
+Down never wrap.** The held flag comes from the panel's
+`onKey`, which carries `NSEvent.isARepeat`, never from a re-read
+of `NSApp.currentEvent`; keep `JumpModel.handle(_:repeated:)`
+free of a default, so a new key path must state it. A new list — the
+Desktop list included — takes the same door
+(`JumpListTests`, `JumpScopeModelTests` ▸
+`viewWrapsOnAFreshPress`, `JumpPanelEventTests` ▸
+`controllerPassesTheRepeat`); the argument is
+`docs/design-decisions.md` ▸ *A KiwiHub list wraps on a fresh
+press and stops on a held key*.
+
+**Under a query a KiwiHub side's keys land only where the side
+does not dim** (#3135, #2309, #3624): a step filters on the one
+predicate the side dims by, and a step from a dimmed selection
+lands on the nearest undimmed item in its direction, wrapping
+through `JumpList.stepped` (`DesktopsSearchTests` ▸ `matchOnly`,
+`DesktopsSearchSettleTests` ▸ `offStopSteps`). Each side rules its
+own click: the strip and the View side refuse a dimmed item, and
+the Desktops side takes one, a click there being an act on a place
+(`DesktopsSearchSettleTests` ▸ `clickSkipsTheBeep`).
+
+## KiwiHub sizes in the rect it fits (#3570)
+
+**A KiwiHub width, height or place is asked of `JumpPanelRoom`,
+built from the rect the panel fits — a screen's clear area or a
+screen area's (#3572) — never of `NSScreen` beside it**, and a
+side's size rule is `JumpPanelRoom.fit(of:)`, never a scope test
+of its own (`JumpPanelRoomTests`). A refit sizes around the field
+row's opening anchor, never the frame's left edge, so the panel's
+top never moves on ⇥ (`JumpPanelShapeTests` ▸ `refitHoldsTheAnchor`),
+and the field row rides the panel's edges with no animation of its
+own (`JumpFieldRowTests`);
+a side's rendered width and height stay inside its own limits
+(`JumpPanelCeilingTests`). A metric the Shortcuts column plan
+estimates is read from `ShortcutsSheetView`'s statics the drawing
+uses, never a literal beside them (`ShortcutsSheetEstimateTests`).
+
+## A key panel grows in on its layer (#3203)
+
+**Scale a key panel's content through `PanelScale`, on its host
+view's layer, never with a SwiftUI `scaleEffect` on a view that
+contains a scroll.** A SwiftUI scale re-rounds the scroll's clip on
+each frame, so a list drifts while the panel opens and ends off its
+rest (0.5–2.9 pt in a hosted render and 4.4 pt on a device, both
+2026-11-11), and a late scroll back shows as a jump. A new panel
+with an entrance calls `PanelPresence.enter(_:)` once its window has
+its opening size, ahead of ordering it in, and adds its own case:
+`PanelScaleTests` ▸ `listStandsStill` and `PanelScaleTests` ▸
+`controllerEnters` hold KiwiHub alone.
+
+## The app strip's back key follows its opener (#3135)
+
+**The Windows side's back key is derived from the last-app opener's
+live binding, or the chord that opened KiwiHub, through the one
+`JumpKey.back(of:hyperHeld:)` — the opener's chord with ⇧, a ✦
+opener's only while Hyper is held — and passed at both of `JumpPanel`'s key doors,
+never a chord spelled in `JumpKey` and never a binding row of its
+own** (owner, 2026-11-09; `JumpStripTests`, `JumpStripModelTests` ▸
+`stripWiring`). It is matched ahead of ⇥ and the Lua alternatives,
+so neither can shadow it. Report it as `kiwiHubBack` whatever the
+chord, and let `KeybindingManager.takeBackChord` alone decide whether
+the keyboard tap takes it ahead of macOS; a taken press returns
+through `deliverBackChord` (#3136, `KiwiHubFollowWiringTests`,
+`MacOSChordHoldTests` ▸ `backKey`).
+
+## A KiwiHub pick asks Core at the press (#2885)
+
+**Every Windows-side pick — a key, a click, a digit, a VoiceOver
+action — goes through `JumpModel.pick`, never `onPick` beside it**,
+save ⌘↩ on a strip tile with no row, which takes the tile's own
+`JumpModel.newWindow(tile:)` door and asks Core the same way
+(#3704, `JumpNewWindowModelTests`),
+so a pick Core refuses at the press stays in the panel with its
+reason, its sound through Core's one `soundPanelRefusal` door and
+its words, and one Core lets through reaches the verb, whose pill
+answers a change since. The press reads Core's `swapRefusal` /
+`moveHereRefusal`, never the snapshot's block, and a row draws its
+reason from the snapshot's `JumpEntry` blocks, which Core derives
+from the verbs' own verdicts (`SwapBlock`, `moveHereVerdict`) —
+never a gate re-spelled in the GUI (`JumpRefusalRowTests` ▸
+`controllerWiring`, `pressAsksCore`; `RefusalCueSeamTests` ▸
+`noSoundOnlyCue`). **Which pick a Windows chord makes — ↩, a row
+click, a ⌘ digit — is read from `JumpPick.of` alone (#2931, #3704),
+the digits reading it with ⌘ set aside, never a modifier test beside
+it; a ↩ chord it answers nil for is
+`JumpKey.dead`, the system beep wired in the controller, and never
+a refusal (`JumpChordTableTests`). **An Applications row (#3704)
+takes the same door**: its ↩ asks Core's `openAppRefusal` and opens
+through `KiwiCore.openApp`, its other picks are dead chords, and
+its rows rank through Core's `JumpSearch.nameMatch` alone, never a
+matcher of the GUI's own (`JumpAppRowTests`). Read the installed
+apps on a KiwiHub path only through `InstalledApps.scanned`, which
+never starts the scan (#3276, `JumpAppRowTests` ▸ `wiring`).
+
+**A KiwiHub pick — ↩, a ⌘ digit or a click, on any side — reads its
+modifiers through `JumpModel.pickModifiers`, never
+`NSEvent.modifierFlags` or an event's flags beside it, and every
+door that opens KiwiHub or steps its strip latches what is held
+through `JumpModel.latchOpener`** (#3168): a modifier still held
+from the opener counts for nothing until it is let go, so ↩ under
+the ⌥ of ⌥⇥ jumps. The built-in ← → take the same read, so they
+step under the opener's ⌥ as ↑ ↓ do (`JumpStaleModifierTests` ▸ `arrowsUnderTheOpener`).
+⌘Q, ⌘H and ⌘W are the one exception: read a ⌘ still held from the
+opener as held, and any other stale modifier as let go (#3951,
+`JumpActKeyTests` ▸ `heldFromTheOpener`). A new
+opener door or a new pick reader joins
+`JumpStaleModifierTests` ▸ `wiring`.
+
+**Letting go of the last-app shortcut picks through
+`JumpModel.noteRelease` and `landRelease` alone, on the keys of
+`firingCombo`** (#3964). A step that leaves KiwiHub open and does
+more than move the selection or step the strip by key keeps it open:
+answer `JumpKey.keepsOpen` for a key, say a refusal through
+`noteRefusal`, and call `stayOpen` from any other door; a move never
+does (`JumpReleaseTests` ▸ `staysOpen`, `movesKeepWaiting`). Read the
+keys again wherever a release can go unheard: before the panel takes
+the keyboard, which it then never does (`neverTakesTheKeys`), as it
+becomes key and as it draws (`JumpReleasePanelTests`). Hyper has no event
+flag, so take its release from `HyperPhase.letGo`, never from the end
+of its hold (`LetGoHooksTests`). Between
+`noteRelease` and `landRelease`, let through a press made before the
+let-go and drop one made after it, at both key doors
+(`JumpRelease.isLate`, `JumpReleasePanelTests` ▸
+`keysBehindTheLetGo`, `typingBehindTheLetGo`). The argument is
+`docs/design-decisions.md` ▸ *Letting go of the last-app shortcut
+switches*.
+
+## A KiwiHub footer hint lights from the key map (#3667)
+
+**A footer hint lights where `JumpKey` reads the held keys as the
+press its own written chord names, and that press acts** — a
+Desktops hint through its `DesktopsHint` chord, a Windows pick
+through `JumpPick`, the opener through `JumpKey.isOpener` and
+`isBack` — never a modifier test beside them; a bare key lights
+only as ↩'s pick. **A hint reads the set its key's press reads
+in `JumpPanel.key(for:)`** (#3677): the latched `modifiers` where
+the key is in `JumpKey.picks`, is Esc or is a built-in ← →, the footer's
+`now`, ⌃ counted, otherwise; both sets come from one
+`noteModifiers` call, and every footer mount passes both
+(`JumpFooterReadingTests` ▸ `readsAsThePanel`, `mountsPassBoth`).
+**The side switch is the last hint on every side**, lit wherever
+`JumpKey` reads Tab as a side step, so a hint added after it takes
+its light. A line fits on every state in
+`JumpFooter.fittingStates`, a state the model can reach joining it
+(`JumpFooterReadingTests` ▸ `modelStatesAreFitted`), and the
+Windows line sheds by `JumpFooterSlot.Role`, never by position
+(`JumpFooterLitTests`). **Under ⌘ alone, Windows and an opened
+Desktops Space draw `JumpFooter.commandLine` instead: light a hint
+for ⌘Q, ⌘H or ⌘W where Core's `jumpActRefusal` lets it act, and
+keep the line fitting in every shipped language** (#3951,
+`JumpFooterActTests` ▸ `lighting`, `fits`). The argument is
+`docs/design-decisions.md` ▸ *The footer lights one hint*, as
+amended by #3667, and the opener latch's #3677 amendment.

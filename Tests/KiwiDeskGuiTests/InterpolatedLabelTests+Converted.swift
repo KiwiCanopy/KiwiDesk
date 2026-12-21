@@ -55,7 +55,7 @@ extension InterpolatedLabelTests {
     /// `%1$@` twice, and that was backed out: `placeholder_drift` compares a
     /// multiset, so a repeat makes a stylistic second mention mandatory in
     /// every language and fails a translation that pronominalises it;
-    /// `gui.md` ▸ Strings bans it.
+    /// `gui-strings.md` ▸ Strings bans it.
     static let converted: [String: Int] = [
         "app_rules.float.help": 1,  // the Tile row (#2975)
         // The Starter's refusal names Save as New Profile… (#3644).

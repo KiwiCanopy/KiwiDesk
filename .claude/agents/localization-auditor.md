@@ -25,7 +25,7 @@ every other file is translation-owned.
 - `docs/localization-naming.md` — which names stay English in which
   locale family, and why. Canonical for terminology.
 - `docs/translating.md` — the translator workflow.
-- `.claude/rules/gui.md` (Strings) — the call-site authoring rules,
+- `.claude/rules/gui-strings.md` — the call-site authoring rules,
   since nearly every `L()` site lives in the GUI tree.
 
 ## Two modes

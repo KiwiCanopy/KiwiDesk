@@ -2,7 +2,7 @@ import KiwiDeskCore
 import SwiftUI
 
 /// Opens a Lua binding's body in the editor popover, keyed by the
-/// binding's id (gui.md, #843).
+/// binding's id (gui-conventions.md, #843).
 struct LuaEditRequest: Identifiable, Equatable {
     let id: UUID
 }

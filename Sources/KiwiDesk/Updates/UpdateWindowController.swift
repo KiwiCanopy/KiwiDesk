@@ -21,7 +21,7 @@ final class UpdateWindowController: NSObject, NSWindowDelegate {
     }
 
     /// Shows the window and brings KiwiDesk forward: the window
-    /// finishes what the user began (gui.md ▸ comes forward).
+    /// finishes what the user began (gui-windows.md ▸ comes forward).
     func present() {
         let window = self.window ?? makeWindow()
         self.window = window

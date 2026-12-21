@@ -8,6 +8,7 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Echo.swift"
   - "Sources/KiwiDeskCore/Models/EffectiveSizeBound*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SizeBoundProbe.swift"
+  - "Sources/KiwiDeskCore/App/SizeBoundProbeFlight.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ResizeEvent.swift"
   - "Sources/KiwiDeskCore/Layouts/LayoutContext*.swift"
   - "Sources/KiwiDeskCore/Tiling/FrameApplier+Ledgers.swift"
@@ -211,3 +212,17 @@ family's shared rules and its index.
   fallback — cosmetic, self-correcting); geometry never may.
   The ladder is `SizeBoundLearnerTests`; the
   overlay half is [borders-ring.md](borders-ring.md)'s pin row.
+- **The settle probe is single-flight per window** (#4139):
+  every read answers the newest ask, so two reads of one stale
+  frame — a lagging app behind a hold-glide's asks — count twice
+  and confirm a bound it never had. A path that wants a settled
+  read goes through `scheduleSizeBoundProbe`, which supersedes
+  the pending one, never a direct deferral of
+  `runSizeBoundProbe` (`SizeBoundProbeFlightTests`,
+  `SizeBoundGateNeedleTests` ▸ `probeRunsOnlyFromItsSchedule`).
+  A settled read waits on `tiler.framesInFlight` and the grace
+  past the last return, never reading past an in-flight block;
+  a waiting probe re-arms without superseding and gives up
+  unread, logged, at `KiwiCore.sizeBoundProbeMaxRearms`
+  (`SizeBoundProbeFlightTests` ▸ `probeWaitsForWrites`,
+  `probeWaitsOutTheGrace`, `hungAppGivesUp`).

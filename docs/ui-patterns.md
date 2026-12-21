@@ -879,7 +879,8 @@ is stable for as long as the area is**, never inside a
 tear down (the rule `SettingsView` follows for the one discard
 dialog), and it is presented by `item:` over an `Identifiable`
 request — the rule for any presentation whose content is built
-from one row, stated as that in `.claude/rules/gui.md`. Its
+from one row, stated as that in
+`.claude/rules/gui-conventions.md`. Its
 **one dismissal answers Return and Escape both**: a `Button`
 carries only one shortcut, so `.defaultAction` rides the
 visible Done and Escape is a second, hidden button carrying
@@ -1161,8 +1162,8 @@ keyboard section. One builder feeds all of them through a
 single seam, so the routes cannot disagree; a surface adding a
 row menu gets every route by taking the seam, and a row in the
 family must be focusable so the chord has a target. (#845; the
-seam and its guard are engineering-side, `.claude/rules/gui.md`
-▸ the keyboard path.)
+seam and its guard are engineering-side,
+`.claude/rules/gui-layout.md` ▸ the keyboard path.)
 
 **Every animation KiwiDesk's own chrome plays honours Reduce
 Motion**, the Settings window, the setup tour and both bars

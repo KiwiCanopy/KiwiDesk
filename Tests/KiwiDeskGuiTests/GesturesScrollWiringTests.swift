@@ -53,7 +53,7 @@ struct GesturesScrollWiringTests {
 
     /// The row asks the census gate, greys the checkbox alone, and
     /// draws its caption beside the row rather than inside the grey
-    /// (gui.md ▸ a dim is not a sentence).
+    /// (gui-layout.md ▸ a dim is not a sentence).
     @Test("Long swipes greys with its reason outside the grey")
     func longSwipesGreysWithItsReason() throws {
         let row = Self.squash(try Self.source("GestureLongSwipesRow.swift"))

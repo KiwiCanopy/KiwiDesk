@@ -4,7 +4,7 @@ import Foundation
 /// each connected screen with the Spaces it shows, where each Space
 /// comes from, and which Spaces follow the main screen instead. The
 /// window asks these rather than resolving a placement of its own
-/// (gui.md ▸ a preview asks the engine).
+/// (gui-conventions.md ▸ a preview asks the engine).
 extension KiwiCore {
     /// The connected screens as the window draws them for `name`
     /// (nil: the Standard) in `order`: each one's number, whether

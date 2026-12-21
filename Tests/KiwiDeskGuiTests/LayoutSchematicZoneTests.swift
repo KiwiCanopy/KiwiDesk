@@ -23,7 +23,8 @@ import Testing
 /// `masterCount` windows are the master zone), so the assertion
 /// is the schematic's zones against the engine's own split of the
 /// schematic's own array — a copy of the rule written here would
-/// drift on the day the rule moved, which is the failure gui.md's
+/// drift on the day the rule moved, which is the failure
+/// gui-conventions.md's
 /// "a preview that claims engine behaviour asks the engine" names.
 ///
 /// Split from both suites above rather than added to either: each

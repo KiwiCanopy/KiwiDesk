@@ -81,8 +81,8 @@ struct SpaceCustomizeButtonTests {
         )
     }
 
-    /// Named, so valued in the same change (gui.md ▸ the
-    /// keyboard path): the label replaces nothing the badge said.
+    /// Named, so valued in the same change (gui-layout.md ▸
+    /// the keyboard path): the label replaces nothing the badge said.
     /// The chain is matched whole, up to the builder's closing
     /// brace, so a trailing modifier that hides the button reds;
     /// it costs reordering the chain, which edits this needle.

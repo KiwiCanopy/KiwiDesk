@@ -47,7 +47,7 @@ enum ViewPickText {
     }
 
     /// Why New Lens… greys where `init.lua` owns the setup and
-    /// defines its lenses (gui.md: grey, don't hide).
+    /// defines its lenses (gui-conventions.md: grey, don't hide).
     static var newLensLuaOwned: String {
         L("view_picker.vision.new_lens_lua", "Lenses come from init.lua")
     }

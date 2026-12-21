@@ -36,7 +36,7 @@ and its index.
   alignment note by asking it too
   (`ShelfArrangement.spaceBarMoves`), never by arithmetic of
   their own: a picture that places the bars by hand can claim a
-  placement the engine does not make (gui.md, #702). The same
+  placement the engine does not make (gui-conventions.md, #702). The same
   holds for the corner of a split pair: the preview gives it to
   the first of `barEdges(space:app:)`, as `ShelfGeometry.strips`
   does (`BarsPreviewCornerTests`). The Space

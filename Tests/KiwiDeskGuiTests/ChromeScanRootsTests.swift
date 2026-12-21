@@ -29,4 +29,37 @@ struct ChromeScanRootsTests {
             }
         )
     }
+
+    /// The gui siblings whose guards scan every chrome tree: a root
+    /// none of their `paths:` names is scanned there, but their
+    /// rules never load for an edit in it (#3983).
+    private static let siblingsOverEveryRoot = [
+        "gui-conventions.md", "gui-home.md", "gui-layout.md",
+        "gui-colour.md",
+    ]
+
+    @Test("every root loads the siblings its guards bind")
+    func siblingsLoadInEveryRoot() throws {
+        let rules = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent(".claude/rules")
+        for name in Self.siblingsOverEveryRoot {
+            let text = try String(
+                contentsOf: rules.appendingPathComponent(name),
+                encoding: .utf8
+            )
+            let front = text.components(separatedBy: "\n---")[0]
+            let entries = Set(
+                front.components(separatedBy: "\n").map {
+                    $0.trimmingCharacters(in: .whitespaces)
+                }
+            )
+            try #require(entries.contains("paths:"), "\(name)")
+            for root in ChromeScanRoots.paths {
+                #expect(
+                    entries.contains("- \"\(root)/**\""),
+                    "\(name) never loads in \(root)"
+                )
+            }
+        }
+    }
 }

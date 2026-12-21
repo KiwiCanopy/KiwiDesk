@@ -17,7 +17,7 @@ import Testing
 /// Two of those are surfacing branches, which is why they are
 /// guarded rather than trusted: a branch that stops being written
 /// leaves every count and every offer-set assertion above it
-/// green (`gui.md` ▸ a view drawing off a resolved answer owes a
+/// green (`gui-census.md` ▸ a view drawing off a resolved answer owes a
 /// needle naming the BRANCH).
 @Suite("Gaps & Borders panel")
 @MainActor

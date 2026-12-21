@@ -19,4 +19,9 @@ extension TilingEngine {
     func secondsSinceSet(_ id: WindowID) -> TimeInterval? {
         applier.secondsSinceSet(id)
     }
+
+    /// Whether a frame block for the window has not yet run (#4139).
+    func framesInFlight(_ id: WindowID) -> Bool {
+        applier.inFlight.isBusy(id)
+    }
 }

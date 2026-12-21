@@ -4,7 +4,7 @@ import Testing
 @testable import KiwiDesk
 
 /// Window management starts through one door that asks the
-/// stored press (#2050, gui.md ▸ one door). A source scan, since
+/// stored press (#2050, gui-windows.md ▸ one door). A source scan, since
 /// the door and its callers live in `AppDelegate`, which no test
 /// constructs.
 @Suite("Start Tiling wiring (#2050)", .tags(.census))

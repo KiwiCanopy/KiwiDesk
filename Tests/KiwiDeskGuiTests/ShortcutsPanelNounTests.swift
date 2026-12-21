@@ -7,7 +7,7 @@ import Testing
 /// `.claude/rules/config-vocabulary.md` ▸ shortcuts panel). The
 /// pairing covers every panel a shortcut row shows: each side of
 /// KiwiHub, whose row reads "Show" and that side's VoiceOver name
-/// (#2245, `.claude/rules/gui.md` ▸ a row's title). The switcher's
+/// (#2245, `.claude/rules/gui-strings.md` ▸ a row's title). The switcher's
 /// last-app opener alone names the app strip it lands on: "Show
 /// recent apps", held to that strip's name (#4097, owner
 /// 2026-12-20).

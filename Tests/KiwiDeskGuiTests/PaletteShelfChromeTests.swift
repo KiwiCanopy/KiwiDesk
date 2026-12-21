@@ -187,7 +187,7 @@ struct PaletteShelfChromeTests {
     /// `.secondary` is HIERARCHICAL — derived from the enclosing
     /// foreground — so one container-level `foregroundStyle` on
     /// the new card would silently retint the shelf's greys.
-    /// Concrete inks instead, which is gui.md's rule and the
+    /// Concrete inks instead, which is gui-colour.md's rule and the
     /// reason these three files were converted with the card.
     @Test("no hierarchical grey survives in the shelf")
     func tilesUseConcreteInks() throws {

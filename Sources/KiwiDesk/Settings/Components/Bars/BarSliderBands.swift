@@ -2,7 +2,7 @@ import CoreGraphics
 import KiwiDeskCore
 
 /// The bar cards' slider bands where Core clamps one edge
-/// (#1359, gui.md): that edge is DERIVED from the Core constant,
+/// (#1359, gui-conventions.md): that edge is DERIVED from the Core constant,
 /// the other is the GUI's curation, Lua open beyond it.
 /// `BarSliderBandTests` holds both the derivation and that every
 /// consumer reads from here.

@@ -14,7 +14,7 @@ import Testing
 /// A presence scan (`OwnPidQueueNeedleTests`' polarity):
 /// deleting the default reds; the gate's semantics live in the
 /// behavioral suite.
-@Suite("Size-bound gate needle (#677)")
+@Suite("Size-bound gate needle (#677)", .tags(.census))
 struct SizeBoundGateNeedleTests {
     @Test("The gate defaults to the applier's echo grace")
     func gateDefaultsToEchoGrace() throws {
@@ -109,5 +109,40 @@ struct SizeBoundGateNeedleTests {
                 ).count - 1
             #expect(stamps == 2, "\(function) stamps \(stamps)×")
         }
+    }
+
+    /// The settle probe is single-flight (#4139): a read deferred
+    /// anywhere but `scheduleSizeBoundProbe` skips the supersede,
+    /// and two reads of one stale frame confirm a false bound.
+    @Test("Only the single-flight schedule runs the settle probe")
+    func probeRunsOnlyFromItsSchedule() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+        let sites = try SourceScan.identifierSites(
+            of: "runSizeBoundProbe(",
+            under: root.appendingPathComponent("Sources")
+        )
+        // The declaration and the one call.
+        #expect(sites.count == 2, "\(sites.map(\.site))")
+        #expect(
+            sites.allSatisfy {
+                $0.file.lastPathComponent
+                    == "KiwiCore+SizeBoundProbe.swift"
+            }
+        )
+        let schedule = try SourceScan.functionBody(
+            of: "scheduleSizeBoundProbe",
+            in: "KiwiCore+SizeBoundProbe.swift",
+            under: "App"
+        )
+        #expect(schedule.contains("sizeBoundProbes.supersede(id)"))
+        #expect(schedule.contains("fireSizeBoundProbe("))
+        let fire = try SourceScan.functionBody(
+            of: "fireSizeBoundProbe",
+            in: "KiwiCore+SizeBoundProbe.swift",
+            under: "App"
+        )
+        #expect(fire.contains("runSizeBoundProbe(id)"))
+        #expect(fire.contains("sizeBoundProbes.isCurrent("))
+        #expect(fire.contains("tiler.framesInFlight(id)"))
     }
 }

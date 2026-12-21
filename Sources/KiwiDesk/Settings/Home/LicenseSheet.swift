@@ -83,7 +83,7 @@ struct LicenseTextView: NSViewRepresentable {
 
 /// The text view's setup, and its find chords: the hidden main
 /// menu has no Find item, so the view takes ⌘F, ⌘G and ⇧⌘G itself,
-/// through the find bar's own actions (gui.md ▸ SwiftUI traps).
+/// through the find bar's own actions (gui-swiftui.md).
 @MainActor
 enum LicenseTextFinding {
     static func scrollableTextView() -> NSScrollView {

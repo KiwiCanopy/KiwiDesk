@@ -118,7 +118,7 @@ struct ShortcutGroupField: View {
     }
 
     /// The label replaced the menu's own announcement, so the
-    /// current group is given back (gui.md, #812).
+    /// current group is given back (gui-layout.md, #812).
     private var spokenGroup: String { naming.shown(group) }
 
     private var axLabel: String {

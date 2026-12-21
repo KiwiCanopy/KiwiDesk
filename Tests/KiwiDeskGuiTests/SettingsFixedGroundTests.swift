@@ -12,8 +12,8 @@ import Testing
 /// hierarchical greys land near-white or near-black by the
 /// WINDOW's appearance while the ground never moves, so on
 /// these families they are banned outright — on mode-varying
-/// surfaces they self-invert and gui.md's "prefer a concrete
-/// ink" stays a preference. A CONTROL whose ink is picked from
+/// surfaces they self-invert and gui-colour.md's "prefer a
+/// concrete ink" stays a preference. A CONTROL whose ink is picked from
 /// the appearance is the same defect from the other side, and
 /// the second arm here — picked by AppKit, or by a mode-varying
 /// token the site names itself (#1198; `docs/ui-patterns.md`
@@ -35,8 +35,8 @@ import Testing
 /// to reach them would ban an ambient ink across whole files
 /// whose ground does move with the appearance, which the
 /// argument above does not support. The ink those three put on
-/// their plates is review's (gui.md states it as the obligation
-/// it is).
+/// their plates is review's (gui-colour.md states it as the
+/// obligation it is).
 @Suite("Settings fixed-ground inks", .tags(.census))
 struct SettingsFixedGroundTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
@@ -99,7 +99,7 @@ struct SettingsFixedGroundTests {
     /// carries the obligation — which means a `.plain` control
     /// that states no ink inherits the ambient `.primary` and
     /// reproduces the collapse unseen by either arm. That one is
-    /// review's, and gui.md states it as the obligation it is.
+    /// review's, and gui-colour.md states it as the obligation it is.
     @Test("no ambient-inked control on a fixed-dark ground")
     func fixedGroundsBanAmbientButtonInk() throws {
         let needles = [
