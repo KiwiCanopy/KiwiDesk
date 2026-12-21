@@ -8,9 +8,7 @@ import Testing
 /// line leaves both green (the gui-windows.md #1011 lesson: a suite
 /// reading what the body declares cannot see what it is wired
 /// to, so the wiring gets a guard of its own). A scan rather
-/// than an await, deliberately: awaiting the real 600 ms task
-/// would hold the process-global `currentSpaceOverride` across a
-/// suspension, which the command suites' arrangement forbids.
+/// than an await: the real task waits 600 ms before it runs.
 @Suite("Desktop switch verify wiring (#1023)")
 struct DesktopSwitchVerifyWiringTests {
     @Test("The deferred closure calls the verify body")

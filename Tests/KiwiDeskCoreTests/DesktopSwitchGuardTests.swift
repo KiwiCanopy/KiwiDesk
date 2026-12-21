@@ -257,18 +257,18 @@ struct DesktopSwitchGuardTests {
         )
         // The display never left space 10 — the set was dropped
         // somewhere past the bridge.
-        NativeSpaces.currentSpaceOverride = { _ in 10 }
+        core.desktopMemory.topology.pinnedCurrentSpace = { _ in 10 }
         core.verifyDesktopSwitch(to: target, verb: "focus_desktop")
         #expect(box.lines.contains { $0.contains("did not land") })
         // A pointer that DID move stays quiet — the check names
         // failure, never narrates success.
         box.lines = []
-        NativeSpaces.currentSpaceOverride = { _ in 11 }
+        core.desktopMemory.topology.pinnedCurrentSpace = { _ in 11 }
         core.verifyDesktopSwitch(to: target, verb: "focus_desktop")
         #expect(box.lines.isEmpty)
         // An unanswerable read stays quiet too: nil means "no
         // SkyLight", not "the switch failed".
-        NativeSpaces.currentSpaceOverride = { _ in nil }
+        core.desktopMemory.topology.pinnedCurrentSpace = { _ in nil }
         core.verifyDesktopSwitch(to: target, verb: "focus_desktop")
         #expect(box.lines.isEmpty)
     }
