@@ -4,7 +4,7 @@ import Foundation
 /// nothing already names — a live Space, a window that will come
 /// back to a Space of that number, or a declaration a later apply
 /// re-creates. The empty-display heal and a Space chip's New Space
-/// both take it here (profiles.md ▸ A minted Space avoids every
+/// both take it here (profiles-space-holds.md ▸ A minted Space avoids every
 /// name).
 extension KiwiCore {
     func mintedSpaceNumber() -> SpaceID {

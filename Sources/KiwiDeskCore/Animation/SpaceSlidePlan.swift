@@ -9,7 +9,7 @@ enum SpaceSlidePlan {
     /// The spring response the fades below are tuned against, in
     /// ms: a stored `space.slide_duration` (#2524) is read as a
     /// share of it, so retuning it re-means every stored value
-    /// (profiles.md, #1931).
+    /// (profiles-migrations.md, #1931).
     static let baseResponseMS = 300
 
     /// The plates fade in over the windows shown now. Fixed, never

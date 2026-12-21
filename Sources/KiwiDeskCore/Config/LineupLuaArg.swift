@@ -29,7 +29,7 @@ public enum LineupLuaArg {
     /// `layer` with every binding of `old`, sequence end keys
     /// included, showing `new`, its catalogue label following. A row
     /// a deleted `new` left behind gives way where `old` has one, so
-    /// an action keeps one chord (profiles.md).
+    /// an action keeps one chord (profiles-keymap.md).
     static func renamed(
         in layer: KeyLayer,
         from old: String,

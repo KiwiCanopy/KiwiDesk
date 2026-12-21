@@ -49,7 +49,7 @@ struct ShelfRevealVerbPairTests {
         settings.monocle.appBar.visibility = app
         settings.kiwishelf.revealTimeout = 0
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return (core, display.id)
     }
@@ -71,7 +71,6 @@ struct ShelfRevealVerbPairTests {
             let (core, display) = try #require(
                 makeCore(space: values.0, app: values.1)
             )
-            defer { NativeSpaces.currentSpaceIsUserOverride = nil }
             var lines: [String] = []
             core.onLog = { lines.append($0) }
             for bar in order {

@@ -68,7 +68,7 @@ extension KiwiCore {
     /// settles an owed motion crossing (`settleSharedMotion`).
     func adoptSharedLook(from profile: Profile) {
         // Owed first: an apply runs on every Desktop swipe, and the
-        // two reads after it touch the disk (profiles.md, #1245).
+        // two reads after it touch the disk (profiles-adoption.md, #1245).
         guard sharedLookLedger.owed || sharedLookLedger.motionOwed,
             isGuiManaged, profiles.list().contains(profile.name)
         else { return }

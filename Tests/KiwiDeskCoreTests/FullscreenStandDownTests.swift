@@ -8,20 +8,13 @@ import Testing
 // #670 stand-down: split from FullscreenExemptionTests.swift for
 // the file-size ceiling, and again into
 // FullscreenStandDownTests+BarTitles.swift -- an EXTENSION, not
-// a second suite, on purpose.
+// a second suite, so this file's tests stay serialized together.
 //
-// A test that pins the process-global `isUser` DEBUG overrides
-// (`activeSpaceIsUserOverride`, `currentSpaceIsUserOverride`)
-// joins this suite rather than opening its own, because two
-// suites race each other under parallel testing. Files may be
-// split freely; suites may not.
-//
-// One other holder exists and is not this suite:
-// `DesktopAuthorityFixture.pinTwoDisplays` sets both overrides
-// for the Desktop-authority suites. It is on the honour system
-// -- nothing guards the rule above -- so a THIRD holder is the
-// point at which to stop adding one and give the pair a seam
-// that cannot be held twice.
+// `activeSpaceIsUserOverride` is process-global and other suites
+// set it too: serializing here does not stop one of them
+// overwriting it mid-test, until #4156 moves it per core. The
+// per-screen verdict is the core's own
+// (`desktopMemory.userSpaceVerdict`, #4056).
 // (`activeDesktopNumberOverride` has its own pre-existing users;
 // no stand-down test reads the space number.)
 
@@ -38,7 +31,7 @@ private func makeWindow(_ id: WindowID) -> ManagedWindow {
 
 /// The stand-down half: the user-space verdict and the surfaces
 /// it gates (both bars, the 600 ms native-switch settle).
-/// Serialized: the DEBUG overrides are process-global.
+/// Serialized: its tests share process-global DEBUG overrides.
 @Suite(
     "Fullscreen space stand-down (#670)",
     .serialized,
@@ -48,8 +41,8 @@ private func makeWindow(_ id: WindowID) -> ManagedWindow {
 struct FullscreenStandDownTests {
     // Not private: the bar-title half of this suite lives in
     // `FullscreenStandDownTests+BarTitles.swift`, an extension
-    // rather than a second suite — the overrides below are
-    // process-global, and only one suite may serialize them.
+    // rather than a second suite, so both halves serialize
+    // together.
     func makeCore() -> KiwiCore {
         makeTestCore(
             configDirectory:
@@ -262,14 +255,13 @@ struct FullscreenStandDownTests {
             "set_mode",
             args: [.string(spaceID.raw), .string("monocle")]
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
 
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         #expect(!core.appBars.shownStrips.isEmpty)
         #expect(!core.spaceBars.shownDisplays.isEmpty)
 
-        NativeSpaces.currentSpaceIsUserOverride = { _ in false }
+        core.desktopMemory.userSpaceVerdict = { _ in false }
         core.updateBars()
         #expect(core.appBars.shownStrips.isEmpty)
         #expect(core.spaceBars.shownDisplays.isEmpty)

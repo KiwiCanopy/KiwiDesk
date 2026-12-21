@@ -3,7 +3,7 @@ import Testing
 
 /// An arrangement WRITE reads `capturedSpaces`, never the full live
 /// list, so no Keep, Save, sidecar or partitioning record captures
-/// a held Space (#1507 ruling 5, profiles.md) or a temporary one
+/// a held Space (#1507 ruling 5, profiles-space-holds.md) or a temporary one
 /// (#1790). Scoped to where
 /// arrangement writes live — Core's `Profiles/`, the GUI config
 /// seam and the Settings model — every other reader of the live

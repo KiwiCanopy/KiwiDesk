@@ -132,7 +132,7 @@ extension KiwiCore {
     ///
     /// No apply runs, so where the pick is the CONNECTED set the
     /// live profile's #36 fit is re-judged here: it fits exactly
-    /// when it is the claimant (profiles.md ▸ "Let the apply judge
+    /// when it is the claimant (profiles-adoption.md ▸ "Let the apply judge
     /// the #36 fit" — a caller whose verdict differs says why), and
     /// then adopts the set's pins as the monitor-change exact arm
     /// does, or its next save would overwrite them with live's.

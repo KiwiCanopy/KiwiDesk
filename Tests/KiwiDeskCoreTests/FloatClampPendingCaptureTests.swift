@@ -39,7 +39,7 @@ struct FloatClampPendingCaptureTests {
         core.tiler.settings.spaceBarStyle.visibility = .always
         core.tiler.settings.barEdge = .top
         core.tiler.settings.kiwishelf.thickness = 40
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return core
     }
@@ -59,7 +59,6 @@ struct FloatClampPendingCaptureTests {
             height: 300
         )
         let core = try #require(makeBarredCore(frame: under))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let painted = try #require(
             core.spaceBars.shownStrips.first?.1,
             "no bar painted — the clause would pass vacuously"
@@ -89,7 +88,6 @@ struct FloatClampPendingCaptureTests {
             height: 300
         )
         let core = try #require(makeBarredCore(frame: clear))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let painted = try #require(
             core.spaceBars.shownStrips.first?.1,
             "no bar painted — the clause would pass vacuously"
@@ -129,7 +127,6 @@ struct FloatClampPendingCaptureTests {
         )
         let core = try #require(makeBarredCore(frame: clear))
         defer {
-            NativeSpaces.currentSpaceIsUserOverride = nil
             core.tiler.animation.cancelAll(snapToTargets: false)
         }
         let painted = try #require(

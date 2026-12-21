@@ -230,9 +230,8 @@ final class DesktopMemory {
     var liveSpaceIsUser: (String) -> Bool = NativeSpaces.liveSpaceIsUser
 
     #if DEBUG
-        /// The whole user-Desktop verdict per display, asked ahead of
-        /// every other read. A test pins it per core, where the
-        /// process-wide override leaks between suites (#4055).
+        /// A test's pin of the whole user-Desktop verdict per
+        /// display, asked ahead of the filed and live reads (#4056).
         var userSpaceVerdict: (@MainActor (DisplayID) -> Bool)?
     #endif
 

@@ -121,7 +121,7 @@ struct InstantDurationMigrationTests {
 
     /// #3237's capture reads the migrated bytes, so a 0 is adopted
     /// as the switch off at the default length, never as the floor
-    /// (profiles.md).
+    /// (profiles-migrations.md).
     @Test("the app-wide capture reads the crossed length")
     func captureReadsTheCrossing() throws {
         let data = try legacy(profile(format: 36), format: 36)

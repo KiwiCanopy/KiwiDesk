@@ -384,9 +384,8 @@ bite large test PRs:
   ones included, so a test that depends on the answer — nil
   included — pins it on its own core, never through the global.
   For the user-Desktop verdict that is `desktopMemory.userSpaceVerdict`,
-  not `NativeSpaces.currentSpaceIsUserOverride` (#4055,
-  `UseCurrentDrawingTests`); the tests still on the global move
-  under #4056. Neither a `--filter`
+  never a process-wide override of it (#4055, #4056,
+  `UseCurrentDrawingTests`). Neither a `--filter`
   run nor a `guard-prover` mutation can reach this class: both
   observe the test on its own, which is the state it passes in. CI's full run on the PR
   is the full run this needs — a PR-gated change leaves it there
@@ -530,7 +529,7 @@ bite large test PRs:
   see [config-vocabulary.md](config-vocabulary.md)).
 - A renamed stored value owes a one-shot migration and a test
   that reds without it, at every reader of that file shape — see
-  [profiles.md](profiles.md).
+  [profiles-migrations.md](profiles-migrations.md).
 - Mirrored field lists need a forget-proof parity test — see
   [parity-tests.md](parity-tests.md).
 

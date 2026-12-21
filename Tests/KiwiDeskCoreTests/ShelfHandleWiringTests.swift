@@ -17,7 +17,6 @@ struct ShelfHandleWiringTests {
         let screen = try #require(NSScreen.screens.first)
         let display = try #require(screen.kiwiDisplay)
         let core = makeTestCore()
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.tiler.visibleBounds = { _ in screen.frame }
         core.state.apply(.displaysChanged([display]))
         core.resolveSpaceDisplays(mainID: display.id)
@@ -30,7 +29,7 @@ struct ShelfHandleWiringTests {
         settings.appBarStyle.setEdge(.top)
         settings.monocle.appBar.visibility = .auto
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         let key = ShelfManager.Key(
             placement: PlacementID(display: display.id, area: 0),
@@ -51,7 +50,6 @@ struct ShelfHandleWiringTests {
         let screen = try #require(NSScreen.screens.first)
         let display = try #require(screen.kiwiDisplay)
         let core = makeTestCore()
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.tiler.visibleBounds = { _ in screen.frame }
         core.state.apply(.displaysChanged([display]))
         core.state.apply(
@@ -75,7 +73,7 @@ struct ShelfHandleWiringTests {
         settings.appBarStyle.setEdge(.top)
         settings.monocle.appBar.visibility = .auto
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         let key = ShelfRevealer.Key(
             shelf: ShelfManager.Key(
@@ -119,7 +117,6 @@ struct ShelfHandleWiringTests {
         let screen = try #require(NSScreen.screens.first)
         let display = try #require(screen.kiwiDisplay)
         let core = makeTestCore()
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.tiler.visibleBounds = { _ in screen.frame }
         core.state.apply(.displaysChanged([display]))
         core.state.apply(
@@ -145,7 +142,7 @@ struct ShelfHandleWiringTests {
         settings.kiwishelf.alignment = .center
         settings.kiwishelf.order = .spacesFirst
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         let shelf = ShelfManager.Key(
             placement: PlacementID(display: display.id, area: 0),
@@ -190,7 +187,6 @@ struct ShelfHandleWiringTests {
         let screen = try #require(NSScreen.screens.first)
         let display = try #require(screen.kiwiDisplay)
         let core = makeTestCore()
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.tiler.visibleBounds = { _ in screen.frame }
         core.state.apply(.displaysChanged([display]))
         core.state.apply(
@@ -216,7 +212,7 @@ struct ShelfHandleWiringTests {
         settings.monocle.maximizeWindows = true
         settings.kiwishelf.maximizedVisibility = .auto
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         #expect(core.maximizedHoverBars(on: display.id) == [.space, .app])
         core.updateBars()
         // Both hover bars rest as handles over the window.

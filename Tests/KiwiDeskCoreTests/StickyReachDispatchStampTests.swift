@@ -170,7 +170,7 @@ struct StickyReachDispatchStampTests {
         )
     }
 
-    /// The stamp classifies off the verb's ONE reading (profiles.md):
+    /// The stamp classifies off the verb's ONE reading (profiles-desktops.md):
     /// a target whose reading names no screen stamps nothing, even
     /// while the live topology still holds two displays — a stamp
     /// re-reading `NativeSpaces.allSpaces()` would stamp w1 w2 here.

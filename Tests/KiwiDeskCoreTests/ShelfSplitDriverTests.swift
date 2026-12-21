@@ -50,7 +50,7 @@ struct ShelfSplitDriverTests {
         // test's end, so it would draw cut on screen meanwhile.
         settings.kiwishelf.liquidGlass = false
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return (core, display.id)
     }
@@ -63,7 +63,6 @@ struct ShelfSplitDriverTests {
         let (core, display) = try #require(
             makeCore(space: .top, app: .bottom)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let top = try #require(
             core.shelves.overlayForTesting(display, edge: .top)
         )
@@ -99,7 +98,6 @@ struct ShelfSplitDriverTests {
         let (core, display) = try #require(
             makeCore(space: .top, app: .bottom)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         // The band's floor: `updateBars()` derives the glide from
         // the setting, so a fixture pins what the path reads.
         core.setAppWide(persisting: false) {
@@ -138,7 +136,6 @@ struct ShelfSplitDriverTests {
         let (core, display) = try #require(
             makeCore(space: .top, app: .top)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.setAppWide(persisting: false) {
             $0.animationExpandDurationMS = 500
         }

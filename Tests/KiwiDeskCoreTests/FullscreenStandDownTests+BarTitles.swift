@@ -5,11 +5,7 @@ import Testing
 @testable import KiwiDeskCore
 
 // The #670 stand-down as the two bar-title paths see it. Split
-// from `FullscreenStandDownTests.swift` at the §2.1 hard ceiling,
-// and deliberately an EXTENSION rather than a second suite: the
-// `isUser` DEBUG overrides these tests pin are process-global, so
-// a second suite would race the first under parallel testing.
-// Same suite, same serialization.
+// from `FullscreenStandDownTests.swift` at the §2.1 hard ceiling.
 
 private let barWindow = WindowID(1)
 
@@ -50,17 +46,16 @@ extension FullscreenStandDownTests {
         )
         core.tiler.settings.barEdge = .top
         core.tiler.settings.spaceBarStyle.showFrontApp = false
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
 
         // A user desktop schedules, so the negative below cannot
         // pass by the fixture simply never qualifying.
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         core.deferred.cancel(.barTitleRefresh)
         core.handleTitleChangedForBars(barWindow)
         #expect(core.deferred.task(for: .barTitleRefresh) != nil)
 
-        NativeSpaces.currentSpaceIsUserOverride = { _ in false }
+        core.desktopMemory.userSpaceVerdict = { _ in false }
         core.updateBars()
         core.deferred.cancel(.barTitleRefresh)
         core.handleTitleChangedForBars(barWindow)
@@ -75,11 +70,8 @@ extension FullscreenStandDownTests {
     /// `frontWindow` on the way into `SpaceBarManager.Bar` left
     /// both green while the Space Bar half of the refresh died
     /// (mutation, 2026-08-20).
-    ///
-    /// It lives here rather than beside the gate's suite because
-    /// driving the real `updateBars` reaches
-    /// `currentSpaceIsUser`, and a test that pins that override
-    /// belongs to this one serialized suite — unpinned, it reds
+    /// Driving the real `updateBars` reaches the user-Desktop
+    /// verdict, so the test pins it on its core: unpinned, it reds
     /// on a dev machine whenever a fullscreen window is front.
     @Test("The Space Bar driver arms the gate through its bar")
     func spaceBarTitleRefreshStandsDown() {
@@ -97,9 +89,8 @@ extension FullscreenStandDownTests {
         // it stays silent here only because no App Bar is ever
         // painted in this fixture, so the arm below is the
         // Space Bar's.
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
 
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         core.deferred.cancel(.barTitleRefresh)
         core.handleTitleChangedForBars(barWindow)
@@ -110,7 +101,7 @@ extension FullscreenStandDownTests {
         core.handleTitleChangedForBars(WindowID(999))
         #expect(core.deferred.task(for: .barTitleRefresh) == nil)
 
-        NativeSpaces.currentSpaceIsUserOverride = { _ in false }
+        core.desktopMemory.userSpaceVerdict = { _ in false }
         core.updateBars()
         core.deferred.cancel(.barTitleRefresh)
         core.handleTitleChangedForBars(barWindow)

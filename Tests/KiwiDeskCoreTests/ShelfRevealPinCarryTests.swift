@@ -46,7 +46,7 @@ struct ShelfRevealPinCarryTests {
             "set_mode",
             args: [.string(space.raw), .string("monocle")]
         )
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return (core, display.id, space)
     }
@@ -75,7 +75,6 @@ struct ShelfRevealPinCarryTests {
     )
     func pinSurvivesABarlessPass() throws {
         let (core, display, space) = try #require(makeCore())
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let key = appKey(display)
         #expect(core.execute("app_bar.toggle_reveal", args: []).isSuccess)
         #expect(core.shelves.reveal.reveal(of: key) == .pinned(until: nil))

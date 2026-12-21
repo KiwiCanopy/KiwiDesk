@@ -43,7 +43,7 @@ struct ShelfPanelInertTests {
         settings.spaceBarStyle.visibility = .always
         settings.scrolling.appBar.visibility = .always
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return (core, display.id)
     }
@@ -54,7 +54,6 @@ struct ShelfPanelInertTests {
     )
     func defaultTwinHoldsNoPanel() throws {
         let (core, display) = try #require(makeCore())
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         // The bars did render: the count below is not vacuous.
         #expect(core.spaceBars.shownOverlay(on: display) != nil)
         #expect(core.appBars.shownOverlay(on: display) != nil)
@@ -74,7 +73,6 @@ struct ShelfPanelInertTests {
     )
     func optInDrawsThePanel() throws {
         let (core, display) = try #require(makeCore(draws: true))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         #expect(core.shelves.orderedPanelCount == 1)
         let shelf = try #require(core.shelves.overlayForTesting(display))
         _ = shelf.hide(animated: false)

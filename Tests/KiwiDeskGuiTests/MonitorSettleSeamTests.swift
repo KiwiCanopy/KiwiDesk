@@ -4,7 +4,7 @@ import Testing
 /// The #1612 settle's wiring no fixture reaches: a Space Bar draws
 /// only on a real screen, so the bars' refresh at the report is
 /// pinned here, beside the census of the doors that supersede a
-/// pending settle (profiles.md ▸ "A screen-count change settles").
+/// pending settle (profiles-screens.md ▸ "A screen-count change settles").
 @Suite("Monitor settle seam (#1612)", .tags(.census))
 struct MonitorSettleSeamTests {
     private static let core = SourceScan.repoRoot(from: #filePath)

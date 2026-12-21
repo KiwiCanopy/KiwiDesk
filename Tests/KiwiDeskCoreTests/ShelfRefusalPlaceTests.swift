@@ -18,7 +18,6 @@ struct ShelfRefusalPlaceTests {
         let screen = try #require(NSScreen.screens.first)
         let display = try #require(screen.kiwiDisplay)
         let core = makeTestCore()
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.tiler.visibleBounds = { _ in screen.frame }
         core.state.apply(.displaysChanged([display]))
         core.resolveSpaceDisplays(mainID: display.id)
@@ -33,7 +32,7 @@ struct ShelfRefusalPlaceTests {
         settings.appBarStyle.setEdge(.bottom)
         settings.monocle.appBar.visibility = .auto
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         #expect(core.focusedWindowID == nil)
         let area = try #require(
@@ -97,19 +96,18 @@ struct ShelfRefusalPlaceTests {
         let screen = try #require(NSScreen.screens.first)
         let display = try #require(screen.kiwiDisplay)
         let core = makeTestCore()
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.tiler.visibleBounds = { _ in screen.frame }
         core.state.apply(.displaysChanged([display]))
         core.resolveSpaceDisplays(mainID: display.id)
         var settings = core.tiler.settings
         settings.spaceBarStyle.visibility = .always
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         #expect(
             core.shelfRevealCommand(.space).error
                 == "the Space Bar is set to always"
         )
-        NativeSpaces.currentSpaceIsUserOverride = { _ in false }
+        core.desktopMemory.userSpaceVerdict = { _ in false }
         #expect(
             core.shelfRevealCommand(.space).error
                 == "bars stay hidden while a window fills the screen"
