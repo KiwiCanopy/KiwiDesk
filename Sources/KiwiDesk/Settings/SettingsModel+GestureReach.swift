@@ -1,7 +1,6 @@
 import KiwiDeskCore
 
-/// Which profiles a gesture binding reaches (#3225). A re-keyed row
-/// carries its reach through `carryPick`, as a sequence does.
+/// Which profiles a gesture binding reaches (#3225).
 extension SettingsModel {
     /// The checklist of a gesture row, keyed by
     /// `LayerGestureKey.spelling`; nil without a checklist.
@@ -21,6 +20,76 @@ extension SettingsModel {
     func dropGesturePick(_ key: String, shared: Bool) {
         reachEdits.reach[.gesture]?[key] = nil
         recordRemoval(.gesture, key, shared ? .here : .everywhere)
+    }
+}
+
+/// A gesture row's re-key on the selected layer (#4010). The row keeps
+/// its place and its words; the draft's half is here.
+extension SettingsModel {
+    /// Moves what `key` binds to `target`, its reach along, and records
+    /// no removal, which would strand `key` in a listed profile. True
+    /// also where `key` binds nothing yet; false, writing nothing,
+    /// where `target` already binds something.
+    func rekeyGesture(_ key: GestureKey, to target: GestureKey) -> Bool {
+        var map = gestureLayerMap
+        guard gestureAction(key) != nil else { return true }
+        guard
+            GestureListEdits.rekey(
+                key,
+                to: target,
+                in: &map,
+                scope: gestureScope
+            )
+        else { return false }
+        // The pick moves while the old key still reads (#3225).
+        carryPick(
+            .gesture,
+            from: gestureReachKey(key),
+            to: gestureReachKey(target)
+        )
+        gestureLayerMap = map
+        return true
+    }
+
+    enum GestureInputRekey: Equatable {
+        /// The action moved along.
+        case moved
+        /// The new gesture binds nothing: it had no action, or lost one
+        /// it can't take.
+        case unbound
+        /// Another row holds the keys; nothing changed.
+        case refused
+    }
+
+    /// A new gesture for `key` keeps the keys, and the action only
+    /// where `input` takes it. `shared`: another profile holds the row
+    /// (`dropGesturePick`).
+    func rekeyGestureInput(
+        _ key: GestureKey,
+        to input: GestureInput,
+        shared: Bool
+    ) -> GestureInputRekey {
+        guard let action = gestureAction(key) else { return .unbound }
+        if action.kindFits(input) {
+            let target = GestureKey(input, key.chord)
+            return rekeyGesture(key, to: target) ? .moved : .refused
+        }
+        dropGesturePick(gestureReachKey(key), shared: shared)
+        GestureListEdits.remove(
+            key,
+            in: &gestureLayerMap,
+            scope: gestureScope
+        )
+        return .unbound
+    }
+
+    /// What `key` binds on the selected layer, nil for a pending row.
+    func gestureAction(_ key: GestureKey) -> GestureAction? {
+        GestureListEdits.action(
+            of: key,
+            in: gestureLayerMap,
+            scope: gestureScope
+        )
     }
 }
 

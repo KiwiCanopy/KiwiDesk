@@ -10,8 +10,6 @@ import SwiftUI
 /// ruling 15), and the line under that says how it stands.
 struct SyncAcrossMacsRow: View {
     @ObservedObject var model: SettingsModel
-    @State private var folder: URL?
-    @State private var follows = false
     @State private var refusal: SyncRefusal?
     @State private var request: SyncCompareRequest?
     /// A copy into an empty folder: one side, so one question.
@@ -20,6 +18,10 @@ struct SyncAcrossMacsRow: View {
     /// A copy's failure, shown once its sheet has gone: an alert
     /// raised while the sheet closes is dropped.
     @State private var pendingFailure: SyncRefusal?
+
+    /// Read from the model, so a reset reaches the open row (#4010).
+    private var folder: URL? { model.syncFolder }
+    private var follows: Bool { model.syncFollows }
 
     private enum Pick: Hashable { case none, iCloud, chosen, choose }
 
@@ -64,11 +66,7 @@ struct SyncAcrossMacsRow: View {
             }
         }
         .searchAnchored(SettingsCatalog.general.syncAcrossMacs)
-        .onAppear {
-            folder = model.syncFolder
-            follows = model.syncFollows
-            refresh()
-        }
+        .onAppear(perform: refresh)
         .sheet(item: $request, onDismiss: showFailure) { request in
             SyncCompareSheet(
                 request: request,
@@ -153,7 +151,6 @@ struct SyncAcrossMacsRow: View {
         Binding(
             get: { follows && folder != nil },
             set: { on in
-                follows = on
                 model.syncFollows = on
                 if on { offerCompareIfDiverged() }
             }
@@ -231,16 +228,10 @@ struct SyncAcrossMacsRow: View {
         store(url)
     }
 
-    /// A chosen folder is followed from the start (ruling 15); one
-    /// that already holds another setup opens Compare and Copy with
-    /// Keep the Folder's as its default.
+    /// A folder that already holds another setup opens Compare and
+    /// Copy with Keep the Folder's as its default.
     private func store(_ url: URL?) {
-        if url != nil {
-            follows = true
-            SyncFolderLocation.storeFollows(true, in: model.preferences)
-        }
-        model.syncFolder = url
-        folder = url
+        model.chooseSyncFolder(url)
         refresh()
         offerCompareIfDiverged()
     }

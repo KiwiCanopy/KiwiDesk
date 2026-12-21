@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import KiwiDeskCore
 
 /// A folder as KiwiDesk names it, for the row and the sheet:
@@ -43,13 +44,23 @@ enum SyncFolderDisplay {
 
 /// Compare and Copy's doors into Core (#2324 slice 2).
 extension SettingsModel {
-    /// This Mac's sync folder, kept in the model's preferences.
-    var syncFolder: URL? {
-        get { SyncFolderLocation.stored(in: preferences) }
-        set {
-            SyncFolderLocation.store(newValue, in: preferences)
-            applySyncFollowing()
+    /// This Mac's sync folder, kept in the model's preferences;
+    /// `chooseSyncFolder` writes it.
+    var syncFolder: URL? { SyncFolderLocation.stored(in: preferences) }
+
+    /// Remembers `url` and follows it from the start (#2324 ruling
+    /// 15); nil forgets the folder and leaves the switch as it was.
+    /// Both values land before following restarts, so the old folder
+    /// is never followed on the way.
+    func chooseSyncFolder(_ url: URL?) {
+        // Neither preference is published, and before tiling starts
+        // `applySyncFollowing` publishes nothing either (#4010).
+        objectWillChange.send()
+        if url != nil {
+            SyncFolderLocation.storeFollows(true, in: preferences)
         }
+        SyncFolderLocation.store(url, in: preferences)
+        applySyncFollowing()
     }
 
     /// Whether this Mac keeps its folder in step on its own
@@ -57,6 +68,7 @@ extension SettingsModel {
     var syncFollows: Bool {
         get { SyncFolderLocation.follows(in: preferences) }
         set {
+            objectWillChange.send()
             SyncFolderLocation.storeFollows(newValue, in: preferences)
             applySyncFollowing()
         }

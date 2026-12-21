@@ -121,7 +121,7 @@ extension GeneralSection {
                 ),
                 role: .destructive
             ) {
-                model.resetAllSettings()
+                model.resetAllSettings(trash: KiwiCore.moveToTrash)
             }
             // `spaces.delete_confirm.cancel`, not
             // `discard.cancel`: most catalogs translate the
