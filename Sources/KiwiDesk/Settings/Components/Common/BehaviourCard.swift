@@ -1,20 +1,34 @@
+import KiwiDeskCore
 import SwiftUI
 
 /// A feature you switch on, as a card (#4152 ▸ Ruling 9): a
 /// checkbox whose label is a symbol, the card's title and a line
 /// on what the feature does, then its options behind a labelled
-/// disclosure row. The options grey while the feature is off; the
-/// row itself stays live, so a shut drawer still opens (#527).
+/// row the card draws. The adopter greys the options while the
+/// feature is off; the row itself stays live (#527), its `?`
+/// saying why and its shut summary saying the values wait.
 ///
 /// The title labels the checkbox, and the summary is its hint;
 /// the checkbox speaks its own on or off. `help` and `accessory`
 /// sit outside the toggle, so a click on them never flips it.
-struct BehaviourCard<Accessory: View, Options: View>: View {
+struct BehaviourCard<Accessory: View, Children, Options: View>: View {
+    /// The options row: its drawer, what its shut row says and its
+    /// own `?`, to which `offReason` is added while the feature is
+    /// off.
+    struct OptionsRow {
+        let drawer: SettingsDrawer<Children>
+        let summary: String
+        var isExpanded: Binding<Bool>? = nil
+        var help: String? = nil
+        var offReason: String? = nil
+    }
+
     private let control: SettingsControl
     private let symbol: String
     private let summary: String
     @Binding private var isOn: Bool
     private let help: String?
+    private let row: OptionsRow
     @ViewBuilder private let accessory: () -> Accessory
     @ViewBuilder private let options: () -> Options
 
@@ -24,6 +38,7 @@ struct BehaviourCard<Accessory: View, Options: View>: View {
         summary: String,
         isOn: Binding<Bool>,
         help: String? = nil,
+        row: OptionsRow,
         @ViewBuilder accessory: @escaping () -> Accessory,
         @ViewBuilder options: @escaping () -> Options
     ) {
@@ -32,6 +47,7 @@ struct BehaviourCard<Accessory: View, Options: View>: View {
         self.summary = summary
         self._isOn = isOn
         self.help = help
+        self.row = row
         self.accessory = accessory
         self.options = options
     }
@@ -39,7 +55,21 @@ struct BehaviourCard<Accessory: View, Options: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             face
-            options()
+            SettingsDisclosure(
+                row.drawer,
+                chrome: .behaviour,
+                isExpanded: row.isExpanded,
+                summary: Self.rowSummary(row.summary, isOn: isOn)
+            ) {
+                options()
+            } accessory: {
+                if let rowHelp {
+                    HelpButton(
+                        explanation: rowHelp,
+                        subject: row.drawer.control.text
+                    )
+                }
+            }
         }
         .padding(SettingsMetrics.sectionPlateInset)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -49,12 +79,30 @@ struct BehaviourCard<Accessory: View, Options: View>: View {
         .reportsSectionFrame(control)
     }
 
+    /// While off, the shut row's values are not in effect, and it
+    /// says so (gui.md ▸ Config presence expands the surface).
+    static func rowSummary(_ summary: String, isOn: Bool) -> String {
+        isOn
+            ? summary
+            : L("behaviour_card.idle", "%1$@ (not in effect)", summary)
+    }
+
+    /// The row's `?`: its own help, then why it is grey while off.
+    private var rowHelp: String? {
+        let parts = [row.help, isOn ? nil : row.offReason]
+            .compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
+    }
+
     private var face: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
+            // The checkbox merges its label into one element, so
+            // the heading trait goes on it, not on the title.
             Toggle(isOn: $isOn) { label }
                 .toggleStyle(.checkbox)
                 .accessibilityLabel(control.text)
                 .accessibilityHint(summary)
+                .accessibilityAddTraits(.isHeader)
             if let help {
                 HelpButton(explanation: help, subject: control.text)
             }
@@ -76,7 +124,6 @@ struct BehaviourCard<Accessory: View, Options: View>: View {
                 Text(control.text)
                     .font(.headline)
                     .foregroundStyle(SettingsTheme.ink)
-                    .accessibilityAddTraits(.isHeader)
                     .searchFlashHeader(control)
                 Text(summary)
                     .font(.caption)
@@ -94,6 +141,7 @@ extension BehaviourCard where Accessory == EmptyView {
         summary: String,
         isOn: Binding<Bool>,
         help: String? = nil,
+        row: OptionsRow,
         @ViewBuilder options: @escaping () -> Options
     ) {
         self.init(
@@ -102,6 +150,7 @@ extension BehaviourCard where Accessory == EmptyView {
             summary: summary,
             isOn: isOn,
             help: help,
+            row: row,
             accessory: { EmptyView() },
             options: options
         )

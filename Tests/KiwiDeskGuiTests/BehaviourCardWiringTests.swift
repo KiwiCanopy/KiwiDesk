@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 
 @testable import KiwiDesk
@@ -8,7 +9,7 @@ import Testing
 /// a native checkbox labelled by the card's title, its options
 /// behind a disclosure row that stays live while they grey, and
 /// the shut row saying what the options hold.
-@Suite("Behaviour card wiring (#4152)")
+@Suite("Behaviour card wiring (#4152)", .tags(.census))
 struct BehaviourCardWiringTests {
     private static let settings = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent("Sources/KiwiDesk/Settings/")
@@ -26,10 +27,12 @@ struct BehaviourCardWiringTests {
     @Test("the face is a native checkbox named by the title")
     func faceIsACheckbox() throws {
         let card = try Self.squashed("Components/Common/BehaviourCard.swift")
-        let toggle =
-            "Toggle(isOn:$isOn){label}.toggleStyle(.checkbox)"
-            + ".accessibilityLabel(control.text)"
-            + ".accessibilityHint(summary)"
+        let toggle: String = [
+            "Toggle(isOn:$isOn){label}.toggleStyle(.checkbox)",
+            ".accessibilityLabel(control.text)",
+            ".accessibilityHint(summary)",
+            ".accessibilityAddTraits(.isHeader)",
+        ].joined()
         #expect(Self.count(toggle, in: card) == 1)
         // The `?` and the accessory follow the toggle, never inside
         // its label, so a click on them never flips it.
@@ -47,26 +50,59 @@ struct BehaviourCardWiringTests {
         #expect(!card.contains("GreyOut("))
     }
 
-    @Test("each adopter draws the card and its options row")
-    func adoptersTakeTheCard() throws {
-        for (path, drawer) in [
-            (
-                "Components/GapsAndBorders/FocusBorderEditor.swift",
-                "SettingsCatalog.gapsAndBorders.focusBorderOptions,"
-            ),
-            (
-                "Sections/AppRulesSection+Automatic.swift",
-                "SettingsCatalog.appRules.tileExceptions,"
-            ),
-        ] {
-            let source = try Self.squashed(path)
-            #expect(Self.count("BehaviourCard(", in: source) == 1, "\(path)")
-            #expect(
-                source.contains("SettingsDisclosure(" + drawer),
-                "\(path)"
-            )
-            #expect(source.contains("chrome:.behaviour"), "\(path)")
-        }
+    @Test("the card draws its own options row")
+    func cardOwnsTheRow() throws {
+        let card = try Self.squashed("Components/Common/BehaviourCard.swift")
+        let row: String = [
+            "SettingsDisclosure(row.drawer,chrome:.behaviour,",
+            "isExpanded:row.isExpanded,",
+            "summary:Self.rowSummary(row.summary,isOn:isOn))",
+        ].joined()
+        #expect(Self.count(row, in: card) == 1)
+        #expect(card.contains("explanation:rowHelp"))
+        #expect(card.contains("isOn?nil:row.offReason"))
+        // The `.behaviour` chrome is the card's alone.
+        let hits = try SourceScan.censusSources(under: Self.settings)
+            .filter {
+                ((try? SourceScan.strippedSource(at: $0)) ?? "")
+                    .filter { !$0.isWhitespace }
+                    .contains("chrome:.behaviour")
+            }
+            .map(\.lastPathComponent)
+        #expect(hits == ["BehaviourCard.swift"])
+    }
+
+    @Test("each adopter hands the card its row's facts")
+    func adoptersHandTheRow() throws {
+        let border = try Self.squashed(
+            "Components/GapsAndBorders/FocusBorderEditor.swift"
+        )
+        let borderRow: String = [
+            "row:.init(drawer:SettingsCatalog.gapsAndBorders",
+            ".focusBorderOptions,summary:optionsSummary,",
+            "offReason:blockReason.map(GapsBordersGateHelp.sentence))",
+        ].joined()
+        #expect(Self.count("BehaviourCard(", in: border) == 1)
+        #expect(border.contains(borderRow))
+        let auto = try Self.squashed(
+            "Sections/AppRulesSection+Automatic.swift"
+        )
+        let autoRow: String = [
+            "row:.init(drawer:SettingsCatalog.appRules.tileExceptions,",
+            "summary:AutoFloatWords.exceptionCount(tileApps.count),",
+            "isExpanded:tileExceptionsExpansion,",
+            "help:AutoFloatWords.tileHelp,",
+            "offReason:AutoFloatWords.offNote)",
+        ].joined()
+        // Latched on arrival, from the resolver.
+        let latch: String = [
+            ".onAppear{tileExceptionsOpen=Self.exceptionsOpen(",
+            "chosen:tileExceptionsOpen,",
+            "hasTileRules:gates.hasTileRules)}",
+        ].joined()
+        #expect(Self.count("BehaviourCard(", in: auto) == 1)
+        #expect(auto.contains(autoRow))
+        #expect(auto.contains(latch))
     }
 
     @Test("the options row draws its summary after its title")
@@ -77,10 +113,26 @@ struct BehaviourCardWiringTests {
         #expect(wrapper.contains("summaryInline:chrome==.behaviour"))
     }
 
+    @Test("a shut row says its values wait while the feature is off")
+    @MainActor
+    func idleSummary() {
+        LocalizationManager.shared.select("en")
+        defer { LocalizationManager.shared.select(nil) }
+        typealias Card = BehaviourCard<
+            EmptyView, SettingsNoChildren, EmptyView
+        >
+        #expect(Card.rowSummary("Glow", isOn: true) == "Glow")
+        #expect(
+            Card.rowSummary("Glow", isOn: false)
+                == "Glow (not in effect)"
+        )
+    }
+
     @Test("the focus border's shut row names its two switches")
     @MainActor
     func focusBorderSummary() {
         LocalizationManager.shared.select("en")
+        defer { LocalizationManager.shared.select(nil) }
         let say = FocusBorderEditor.optionsSummary
         #expect(say(true, true) == "Glow, unfocused")
         #expect(say(true, false) == "Glow")
@@ -88,23 +140,24 @@ struct BehaviourCardWiringTests {
         #expect(say(false, false) == "Off")
     }
 
-    @Test("the exceptions row counts its Tile rules")
+    @Test("the Tile instead row counts its rules, count last")
     @MainActor
     func exceptionCount() {
         LocalizationManager.shared.select("en")
+        defer { LocalizationManager.shared.select(nil) }
         #expect(AutoFloatWords.exceptionCount(0) == "None")
-        #expect(AutoFloatWords.exceptionCount(1) == "1 app")
-        #expect(AutoFloatWords.exceptionCount(3) == "3 apps")
+        #expect(AutoFloatWords.exceptionCount(1) == "Apps: 1")
+        #expect(AutoFloatWords.exceptionCount(3) == "Apps: 3")
     }
 
-    @Test("the exceptions open on arrival once a Tile rule exists")
+    @Test("Tile instead opens on arrival once a Tile rule exists")
     @MainActor
     func exceptionsOpenOnArrival() {
         let open = AppRulesSection.exceptionsOpen
-        #expect(!open(nil, 0))
-        #expect(open(nil, 2))
+        #expect(!open(nil, false))
+        #expect(open(nil, true))
         // The user's own choice wins either way.
-        #expect(!open(false, 2))
-        #expect(open(true, 0))
+        #expect(!open(false, true))
+        #expect(open(true, false))
     }
 }

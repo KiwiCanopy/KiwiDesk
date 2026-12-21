@@ -26,6 +26,8 @@ struct SettingsCatalogArgumentTests {
         // `.gapsPerAxis` — the same values, hoisted so the six
         // `GapRow`s can reach the children tersely.
         "GapsEditor.swift: perEdge",
+        // #4152: hand-offs pinned by `BehaviourCardWiringTests`.
+        "BehaviourCard.swift: row.drawer",
         "GapsEditor.swift: perAxis",
         // The two role groups share one card view (#1857), which
         // takes its control from `ColorRole.control` — the
@@ -232,13 +234,11 @@ struct SettingsCatalogArgumentTests {
         // 112-118 #2103, #1870, #2103 v2; 119 #1869, 120 #2258, 121 #2312, 122
         // #2103, 123 #2379, 125 #2417, 126 #2237, 129 #761, 130 Show & hide,
         // 131 #2389, 132 #2497, 134 #2524, 141 #2507, 144 #2601. 142 #2593.
-        // 144 #2655 macOS Desktops, 148 #2654 Hyper key and layers,
-        // 149 #2676 Animate float, 152 #2680 the Pocket card, its
-        // Edge and Position rows, 153 #2678 its Holds row, 154
-        // #2941 its add row, 155 #2971 the scroll step's row, 161
-        // #3062's Maximize card and rows, 162 its drawer, 164 #2447,
+        // 144 #2655, 148 #2654, 149 #2676, 152 #2680 (Pocket card,
+        // Edge, Position), 153 #2678, 154 #2941, 155 #2971, 161
+        // #3062 (Maximize card and rows), 162 its drawer, 164 #2447,
         // 165 #3088, 166 #1871, 167 #3064, 170 #3184, 166 #3199, 163 #3294,
-        #expect(direct.values.reduce(0, +) == 184)  // 178 #3821, 184 #4152
+        #expect(direct.values.reduce(0, +) == 182)  // 178 #3821, 182 #4152
         // One parameterized layout-mode mount, not six literal
         // ones: turn 10's strip mounts the SELECTED layout's card
         // and nothing else, so the six anchor ids come from

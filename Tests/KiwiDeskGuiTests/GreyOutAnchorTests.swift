@@ -35,7 +35,7 @@ struct GreyOutAnchorTests {
         // sentence while it is off — outside the greyed block.
         (
             "FocusBorderEditor.swift",
-            "let help = blockReason.map(GapsBordersGateHelp.sentence)",
+            "offReason: blockReason.map(GapsBordersGateHelp.sentence)",
             1
         ),
         // Colors & glass (#678 Phase 3). Every gate on this

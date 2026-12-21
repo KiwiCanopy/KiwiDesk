@@ -261,10 +261,10 @@ struct SettingsSearchIndexTests {
                 // 4 since #1022: the one `app_rules.add_rule`
                 // action became two, one picker per rule, because
                 // a row can no longer be a no-op — a new census
-                // row landing; 7 since #2173's card. 5 since #4152:
+                // row landing; 7 since #2173's card. 4 since #4152:
                 // the Tile list and its add sit behind the card's
-                // Exceptions drawer.
-                .appRules: 5,
+                // Tile instead drawer, and its switch lands on it.
+                .appRules: 4,
                 // 3 since #1250: the eight Advanced rows gained
                 // their catalog anchors so a hit opens the
                 // drawer; language, appearance and the login

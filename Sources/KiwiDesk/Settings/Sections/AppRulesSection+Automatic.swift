@@ -11,7 +11,14 @@ extension AppRulesSection {
             symbol: "macwindow.on.rectangle",
             summary: AutoFloatWords.title,
             isOn: $model.config.floatAutomatically,
-            help: AutoFloatWords.help
+            help: AutoFloatWords.help,
+            row: .init(
+                drawer: SettingsCatalog.appRules.tileExceptions,
+                summary: AutoFloatWords.exceptionCount(tileApps.count),
+                isExpanded: tileExceptionsExpansion,
+                help: AutoFloatWords.tileHelp,
+                offReason: AutoFloatWords.offNote
+            )
         ) {
             if showsReach, let reading = model.autoFloatReach() {
                 RuleReachControl(
@@ -26,39 +33,29 @@ extension AppRulesSection {
                 )
             }
         } options: {
-            SettingsDisclosure(
-                SettingsCatalog.appRules.tileExceptions,
-                chrome: .behaviour,
-                isExpanded: tileExceptionsExpansion,
-                summary: AutoFloatWords.exceptionCount(tileApps.count)
-            ) {
-                tileExceptions
-            } accessory: {
-                HelpButton(
-                    explanation: AutoFloatWords.tileHelp,
-                    subject: AutoFloatWords.tileTitle
-                )
-            }
+            tileExceptions
+        }
+        // Latched once, so deleting the last rule never shuts the
+        // drawer under the pointer.
+        .onAppear {
+            tileExceptionsOpen = Self.exceptionsOpen(
+                chosen: tileExceptionsOpen,
+                hasTileRules: gates.hasTileRules
+            )
         }
     }
 
-    /// Open on arrival while a Tile rule exists, then the user's.
     private var tileExceptionsExpansion: Binding<Bool> {
         Binding(
-            get: {
-                Self.exceptionsOpen(
-                    chosen: tileExceptionsOpen,
-                    rules: tileApps.count
-                )
-            },
+            get: { tileExceptionsOpen ?? gates.hasTileRules },
             set: { tileExceptionsOpen = $0 }
         )
     }
 
     /// The user's own choice once made; until then open while a
     /// Tile rule exists, since config presence expands the surface.
-    static func exceptionsOpen(chosen: Bool?, rules: Int) -> Bool {
-        chosen ?? (rules > 0)
+    static func exceptionsOpen(chosen: Bool?, hasTileRules: Bool) -> Bool {
+        chosen ?? hasTileRules
     }
 
     /// Greyed row by row while the switch is off: an app's identity
@@ -211,34 +208,29 @@ enum AutoFloatWords {
 
     /// The shut options row's count of Tile rules.
     static func exceptionCount(_ count: Int) -> String {
-        switch count {
-        case 0: return L("app_rules.tile_exceptions.none", "None")
-        case 1: return L("app_rules.tile_exceptions.one", "1 app")
-        default:
-            return L(
-                "app_rules.tile_exceptions.many",
-                "%1$d apps",
-                count
-            )
-        }
+        count == 0
+            ? L("app_rules.tile_exceptions.none", "None")
+            : L("app_rules.tile_exceptions.many", "Apps: %1$d", count)
     }
 
     static var title: String {
         L(
             "app_rules.auto_float",
-            "Float fixed-size and menu-bar app windows"
+            "Floats windows that can’t be resized, and windows of "
+                + "menu-bar apps."
         )
     }
 
     static var help: String {
         L(
             "app_rules.auto_float.help",
-            "KiwiDesk’s guess is usually right. Where it is wrong for "
-                + "an app, add the app to %1$@ below.\n\n"
-                + "Turn it off and only your "
-                + "Float rules float a window. Dialogs, sheets and "
-                + "panels float either way.",
-            L("app_rules.tile", "Tile instead")
+            "KiwiDesk’s guess is usually right: it floats many apps’ "
+                + "Settings and About windows, and the windows of "
+                + "menu-bar apps without a Dock icon. Where it is wrong "
+                + "for an app, add the app to %1$@.\n\n"
+                + "Turn it off and only your Float rules float a "
+                + "window. Dialogs, sheets and panels float either way.",
+            L("app_rules.tile_exceptions", "Tile instead")
         )
     }
 
@@ -256,7 +248,9 @@ enum AutoFloatWords {
         )
     }
 
-    static var tileTitle: String { L("app_rules.tile", "Tile instead") }
+    static var tileTitle: String {
+        SettingsCatalog.appRules.tileExceptions.control.text
+    }
 
     static var tileHelp: String {
         L(

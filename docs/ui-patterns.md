@@ -292,9 +292,11 @@ for VoiceOver and the summary is its hint. A `?` and a trailing
 control, such as Automatic floating's "Applies to", sit beside
 the checkbox, outside it. The feature's options open through a
 labelled row under a hairline, its shut summary after the title
-("Glow and unfocused windows · Glow"). While the feature is off
-the options grey and the row stays live, carrying the `?` that
-says why. `BehaviourCard` draws it and `BehaviourCardWiringTests`
+("Glow and unfocused windows · Glow"). The card draws that row
+from the drawer, summary, help and off reason its adopter hands
+it. While the feature is off the options grey, the shut summary
+adds "(not in effect)", and the row stays live, its `?` adding
+why. `BehaviourCard` draws it and `BehaviourCardWiringTests`
 holds it; the cards are Focus border and Automatic floating.
 :::
 

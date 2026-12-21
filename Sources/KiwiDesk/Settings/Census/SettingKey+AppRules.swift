@@ -87,8 +87,9 @@ extension AppRulesKey {
         case .spaceRuleDelete, .floatRuleDelete, .tileRuleDelete:
             return .dynamic
         case .floatAutomatically:
+            // Its card's title labels the switch (#4152 ▸ Ruling 9).
             return .text(
-                "app_rules.auto_float",
+                "app_rules.auto_list.title",
                 help: "app_rules.auto_float.help"
             )
         case .tileRules:

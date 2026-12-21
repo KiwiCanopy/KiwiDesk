@@ -33,6 +33,10 @@ struct AppRulesGates {
         }
     }
 
+    /// Whether the profile holds a Tile rule, which opens Automatic
+    /// floating's Tile instead row on arrival (#4152).
+    var hasTileRules: Bool { !config.tileRules.isEmpty }
+
     /// Whether the profile declares a Space to open an app in.
     var hasSpaces: Bool {
         inertReason(for: .appRules(.appRules)) != .noSpaces

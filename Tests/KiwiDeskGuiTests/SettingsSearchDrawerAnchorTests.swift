@@ -267,7 +267,7 @@ struct SettingsSearchDrawerAnchorTests {
             for key in held {
                 let row = rows.first { $0.key == key }
                 let hidden = key.placement.tier == .showMore
-                let onCard = key == .borders(.borderEnabled)
+                let onCard = SettingsSearchJoinTests.cardSwitches[key] != nil
                 #expect(
                     (row?.anchor.anchor != nil) == (hidden || onCard),
                     Comment(rawValue: key.id)

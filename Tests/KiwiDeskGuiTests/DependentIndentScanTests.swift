@@ -6,10 +6,10 @@ import Testing
 /// is how the retired 20 pt indent was spelled, so every one left is
 /// registered here with its count and what it indents instead.
 ///
-/// Scope: `.padding(.leading, <number…>)` with a literal first
-/// operand. A padding through a named token (`captionIndent`,
-/// `shortcutTextIndent`) is not seen; those tokens name their job,
-/// and review owns a token reused as a dependent indent.
+/// Scope: `.padding(.leading, <number…>)` and its `[.leading]`
+/// spelling, with a literal amount. Not seen, and review's: a
+/// named token (`captionIndent`, `shortcutTextIndent`, which name
+/// their job), `EdgeInsets`, `.horizontal` and an `.offset(x:)`.
 @Suite("Dependent rows take a well, not an indent (#4152)", .tags(.census))
 struct DependentIndentScanTests {
     private static let settings = URL(fileURLWithPath: #filePath)
@@ -38,7 +38,7 @@ struct DependentIndentScanTests {
     ]
 
     private static let pattern =
-        #"\.padding\(\s*\.leading\s*,\s*\d"#
+        #"\.padding\(\s*\[?\s*\.leading\s*\]?\s*,\s*\d"#
 
     @Test("every literal leading padding is registered")
     func noDependentIndent() throws {

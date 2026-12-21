@@ -11614,6 +11614,11 @@ caption's job moved onto the control. The options go behind a
 labelled row with their state after its title, so a shut card
 still answers what it holds, and the row stays live while they
 grey, since its `?` is where the reason for the grey is read.
+The card draws that row itself, so every card's off state says
+the same two things: its `?` adds why the options grey, and its
+shut summary says their values are not in effect. The switch
+takes the card's title as its census label, so VoiceOver, search
+and the card name one thing, and a search hit lands on the card.
 
 KiwiVision is no behaviour card: it is a mode you enter, not a
 feature that stays on. The two pointer features wait for the
@@ -27261,8 +27266,8 @@ may have it on).
 :::unreleased
 *Amended* (#4152 ▸ Ruling 9): the card is a behaviour card. The
 checkbox is its face, the guess's wording its summary, and the
-Tile list sits behind its **Exceptions** row, open on arrival
-while a Tile rule exists (▸ *A feature you switch on is a
+Tile list sits behind its **Tile instead** row, open on arrival
+while a Tile rule exists and then left as the user sets it (▸ *A feature you switch on is a
 behaviour card*).
 :::
 

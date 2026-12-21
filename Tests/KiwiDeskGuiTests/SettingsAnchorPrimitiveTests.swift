@@ -252,6 +252,27 @@ struct SettingsAnchorPrimitiveTests {
         )
     }
 
+    /// Each card shape mounts the hoisted markers once, or a hit on
+    /// a `scrollHoisted` drawer inside it has no scroll target.
+    @Test("card shapes mount the hoisted markers")
+    func cardShapesMountTheHoist() throws {
+        for path in [
+            "Components/Common/SettingsSection.swift",
+            "Components/Common/BehaviourCard.swift",
+        ] {
+            let source = try SourceScan.strippedSource(
+                at: SourceScan.repoRoot(from: #filePath)
+                    .appendingPathComponent("Sources/KiwiDesk/Settings/")
+                    .appendingPathComponent(path)
+            )
+            let hits =
+                source.components(
+                    separatedBy: ".hoistsNestedRevealAnchors()"
+                ).count - 1
+            #expect(hits == 1, Comment(rawValue: path))
+        }
+    }
+
     /// #610 must stay reached-for, the same floor
     /// `thePrimitiveStaysReachedFor` holds for `searchAnchored`.
     /// The id-pairing guard the old count check also did is now

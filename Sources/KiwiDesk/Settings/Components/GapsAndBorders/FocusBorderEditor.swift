@@ -33,9 +33,6 @@ struct FocusBorderEditor: View {
     }
 
     var body: some View {
-        // The options row's `?` is the gate's live anchor while
-        // the border is off (#527): the help inside the greyed
-        // drawer is dead.
         BehaviourCard(
             SettingsCatalog.gapsAndBorders.focusBorder,
             symbol: "rectangle.inset.filled",
@@ -44,25 +41,16 @@ struct FocusBorderEditor: View {
                 "Outlines the focused window so it stands out "
                     + "in a gapped layout."
             ),
-            isOn: style.enabled
+            isOn: style.enabled,
+            row: .init(
+                drawer: SettingsCatalog.gapsAndBorders.focusBorderOptions,
+                summary: optionsSummary,
+                offReason: blockReason.map(GapsBordersGateHelp.sentence)
+            )
         ) {
-            SettingsDisclosure(
-                SettingsCatalog.gapsAndBorders.focusBorderOptions,
-                chrome: .behaviour,
-                summary: optionsSummary
-            ) {
-                controls.modifier(
-                    GreyOut(active: blockReason != nil, help: blockHelp)
-                )
-            } accessory: {
-                if let help = blockReason.map(GapsBordersGateHelp.sentence) {
-                    HelpButton(
-                        explanation: help,
-                        subject: SettingsCatalog.gapsAndBorders
-                            .focusBorderOptions.control.text
-                    )
-                }
-            }
+            controls.modifier(
+                GreyOut(active: blockReason != nil, help: blockHelp)
+            )
         }
     }
 
@@ -88,18 +76,6 @@ struct FocusBorderEditor: View {
     }
 
     @ViewBuilder private var controls: some View {
-        Toggle(
-            L(
-                "border.unfocused_enabled",
-                "Show border on unfocused windows"
-            ),
-            isOn: style.unfocusedEnabled
-        )
-        .searchAnchored(
-            SettingsCatalog.gapsAndBorders.focusBorderOptions.children
-                .unfocused
-        )
-        Divider()
         // A noun phrase like its true siblings (Width, Corners),
         // NOT the "Show X" family — that family gates an element,
         // this toggles a trait (#358); and the verb form was
@@ -158,5 +134,17 @@ struct FocusBorderEditor: View {
                     .glowSizeAuto
             )
         }
+        Divider()
+        Toggle(
+            L(
+                "border.unfocused_enabled",
+                "Show border on unfocused windows"
+            ),
+            isOn: style.unfocusedEnabled
+        )
+        .searchAnchored(
+            SettingsCatalog.gapsAndBorders.focusBorderOptions.children
+                .unfocused
+        )
     }
 }
