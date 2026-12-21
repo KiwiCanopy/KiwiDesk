@@ -37,10 +37,10 @@ struct DesktopFocusMemoryTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        NativeSpaces.activeSpaceIsUserOverride = true
         pinTwoDisplays()
         WMBridge.classResolverOverride = { _ in nil }
         let core = makeAuthorityCore()
+        core.desktopMemory.readActiveSpaceIsUser = { true }
         // Every window lives on Desktop 1 (native 10) unless a
         // test says otherwise.
         core.desktopMemory.readWindowSpace = { _ in .hosted(10) }

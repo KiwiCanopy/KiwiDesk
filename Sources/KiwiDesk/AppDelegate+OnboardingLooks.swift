@@ -49,6 +49,9 @@ extension AppDelegate {
         onboardingModel.wallpaper.draw = { [weak self] look in
             await self?.core.lookWithOwnWallpaper(look)
         }
+        onboardingModel.wallpaper.isShown = { [weak self] in
+            self?.core.showsLiveWallpaper() ?? false
+        }
         onboardingModel.onSetWallpaper = { [weak self] look, ready in
             guard let self else { return }
             onboardingModel.start.writingProfile {

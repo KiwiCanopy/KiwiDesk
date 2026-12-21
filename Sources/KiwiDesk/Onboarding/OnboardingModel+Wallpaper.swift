@@ -11,7 +11,8 @@ extension OnboardingModel {
         /// A press replaces the wallpaper, and Revert returns it where
         /// the look the tour started with had one.
         case replaces(revertReturnsIt: Bool)
-        /// A press in this tour set it.
+        /// A press in this tour set it, and the screens showed it when
+        /// the step last read them (`refreshLooks`).
         case isOn
         case failed(String)
     }
@@ -30,7 +31,9 @@ extension OnboardingModel {
         let replaced = liveBaseline.map(wallpaperReplaced) ?? false
         switch wallpaper.phase {
         case .failed(let reason): return .failed(reason)
-        case .rest where stored && wallpaper.landed == look.name:
+        case .rest
+        where stored && wallpaper.landed == look.name
+            && wallpaper.stillShown:
             return .isOn
         case .rest, .drawing:
             // A press on the drawing the tour started with changes

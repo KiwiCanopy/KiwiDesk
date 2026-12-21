@@ -184,11 +184,6 @@ public enum NativeSpaces {
 
     /// Whether active native space is a user desktop (`isUser`, #670).
     public static func activeSpaceIsUser() -> Bool {
-        #if DEBUG
-            if let override = activeSpaceIsUserOverride {
-                return override
-            }
-        #endif
         guard let id = activeSpaceID() else { return true }
         return isUserSpace(id, in: allSpaces())
     }
@@ -242,7 +237,6 @@ public enum NativeSpaces {
         /// `mainDisplayUUIDOverride` AND `activeSpaceIDOverride`
         /// (review 2026-08-18).
         public static nonisolated(unsafe) var activeDesktopNumberOverride: Int?
-        public static nonisolated(unsafe) var activeSpaceIsUserOverride: Bool?
         /// Override for per-display pointer verification (#1023).
         public static nonisolated(unsafe) var currentSpaceOverride:
             ((String) -> SkyLight.SpaceID?)?
