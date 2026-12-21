@@ -318,7 +318,7 @@ These apply everywhere, whatever you touch:
 | [input-and-animation](.claude/rules/input-and-animation.md) | `Keys`, `Events`, `Animation`, frame applier, Space slide, and the files its family's `paths:` list | Index of the `input-and-animation-*.md` files: keyboard, pointer, gestures, focus reports, resize glide, animation, drawn motion |
 | [bars](.claude/rules/bars.md) | `Bar`, bar drivers, shelf layouts, glass hosts | Index of the `bars-*.md` files: KiwiShelf, App Bar, Space Bar, reveal, peek, glass |
 | [borders](.claude/rules/borders.md) | `Borders`, `Vision`, and the files its family's `paths:` list | Index of the `borders-*.md` files: ring, ring panel, marks, cell plate, pocket, KiwiVision |
-| [gui](.claude/rules/gui.md) | `Sources/KiwiDesk` | Settings conventions, theming, VoiceOver, windows |
+| [gui](.claude/rules/gui.md) | `Sources/KiwiDesk` | Index of the `gui-*.md` files: Settings conventions, census, Home, layout and keyboard, colour and glass, Shortcuts, KiwiHub, windows, SwiftUI traps, strings, the CLI |
 | [localization](.claude/rules/localization.md) | `Localization`, `Resources/Locales`, `scripts/*key*` | Catalogs, `L()`, specifiers, wording |
 | [tests](.claude/rules/tests.md) | `Tests/**` | Fixtures, seams, guard proving |
 | [parity-tests](.claude/rules/parity-tests.md) | hand-mirrored field lists | Reflection parity past two mirrors |

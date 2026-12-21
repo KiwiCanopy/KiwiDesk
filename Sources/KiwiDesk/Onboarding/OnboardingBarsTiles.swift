@@ -5,7 +5,7 @@ import SwiftUI
 /// row's tile chrome: a name, a one-line caption and a still
 /// picture of a screen's top edge — a full bar, the handle an auto
 /// bar leaves (#3360, #3492), or nothing. No reveal plays here
-/// (gui.md ▸ a schematic draws one frame).
+/// (gui-conventions.md ▸ a schematic draws one frame).
 struct OnboardingBarsTiles: View {
     /// The visibility every bar shares; nil marks no tile.
     let selected: ShelfVisibility?

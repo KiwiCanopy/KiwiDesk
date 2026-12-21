@@ -114,7 +114,7 @@ struct SimpleSpaceCard: View {
         .contentShape(Rectangle())
         .onHover { inside in
             faceHovered = inside
-            // `set()`, never push/pop (gui.md ▸ SwiftUI traps); a
+            // `set()`, never push/pop (gui-swiftui.md); a
             // drag keeps its closed hand over another card.
             guard reorder.dragged == nil else { return }
             (inside ? NSCursor.pointingHand : .arrow).set()

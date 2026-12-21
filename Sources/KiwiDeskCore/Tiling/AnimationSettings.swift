@@ -37,7 +37,7 @@ public struct AnimationSettings: Sendable, Equatable, Codable {
     public var onReveal = true
 
     /// The band every spring duration clamps to, and the one a
-    /// control's edges derive from (gui.md, #1359).
+    /// control's edges derive from (gui-conventions.md, #1359).
     public static let durationBand = 50...1000
     /// The expand's band (owner, 2026-09-30): below half a second
     /// it barely reads on a decelerating curve.

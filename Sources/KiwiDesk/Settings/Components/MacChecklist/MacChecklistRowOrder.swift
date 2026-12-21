@@ -89,7 +89,7 @@ enum MacChecklistLink: Hashable {
 
 /// The ONE home of the count (#1365): essentials only, derived
 /// from the order list so the N beside a visible list is that
-/// list's rows (`gui.md` ▸ Home). `verdicts` is the one value —
+/// list's rows (`gui-home.md` ▸ Home). `verdicts` is the one value —
 /// the card face draws it and `done` counts it — so the face
 /// cannot show a row the count does not. A row is done when
 /// macOS answers `.set`, or when it would not answer and the

@@ -5,7 +5,7 @@ import SwiftUI
 /// setting per profile, never per binding, with its "Applies to",
 /// on the gesture rows' columns.
 /// It greys, never hides, while no two-finger swipe runs the pan,
-/// and its reason is drawn outside the grey (gui.md ▸ a dim is not
+/// and its reason is drawn outside the grey (gui-layout.md ▸ a dim is not
 /// a sentence).
 struct GestureLongSwipesRow: View {
     @ObservedObject var model: SettingsModel

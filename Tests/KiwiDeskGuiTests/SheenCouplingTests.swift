@@ -116,8 +116,8 @@ struct SheenCouplingTests {
             SourceScan.callArguments(of: "SettingsSlider(", in: source)
         )
         #expect(slider.contains("origin: 0"))
-        // The band is Core's, read rather than restated (gui.md
-        // #1359): both ends name `sheenRange`, no literal.
+        // The band is Core's, read rather than restated
+        // (gui-conventions.md #1359): both ends name `sheenRange`, no literal.
         let range = try #require(
             slider.components(separatedBy: "range:").dropFirst().first?
                 .components(separatedBy: "step:").first

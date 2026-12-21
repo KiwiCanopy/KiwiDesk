@@ -13,7 +13,8 @@ import Testing
 /// with the appearance and is the hover-wash idiom), and the
 /// hierarchical greys `.secondary`/`.tertiary` on MODE-VARYING
 /// surfaces — those derive from the ambient ink and self-invert;
-/// gui.md's "prefer a concrete ink" stays a preference there.
+/// gui-colour.md's "prefer a concrete ink" stays a preference
+/// there.
 /// On a FIXED-dark ground they are a defect class (near-white in
 /// dark mode's ambient, near-black in light's, on chrome that
 /// never changes), so the fixed-ground file set bans them

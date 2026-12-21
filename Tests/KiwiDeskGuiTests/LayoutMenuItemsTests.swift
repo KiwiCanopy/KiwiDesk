@@ -52,8 +52,8 @@ struct LayoutMenuItemsTests {
     }
 
     /// Simple's menu takes its face as a parameter of Advanced's own
-    /// component, so the card draws no layout menu of its own (gui.md
-    /// ▸ Config presence expands the surface).
+    /// component, so the card draws no layout menu of its own
+    /// (gui-census-rows.md ▸ Config presence expands the surface).
     @Test("the card hands the menu its face")
     func cardHandsTheFace() throws {
         let root = SourceScan.repoRoot(from: #filePath)

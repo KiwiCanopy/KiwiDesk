@@ -5,7 +5,7 @@ import KiwiDeskCore
 /// what a pick does. Moves go through Core's overview doors, which
 /// pick the verb from a fresh reading of the Desktops; Move here
 /// and Swap here ask Core at the press, as the Windows side does
-/// (gui.md ▸ A KiwiHub pick asks Core at the press).
+/// (gui-kiwihub.md ▸ A KiwiHub pick asks Core at the press).
 extension JumpPanelController {
     func wireDesktops(_ model: JumpModel) {
         model.loadDesktops = { [weak self] in

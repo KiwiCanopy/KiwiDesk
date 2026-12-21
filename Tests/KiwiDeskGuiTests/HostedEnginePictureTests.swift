@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// **A hosted Core overlay view is an engine picture** (#1645,
-/// gui.md ▸ This tree draws glass through one modifier). This
+/// gui-colour.md ▸ This tree draws glass through one modifier). This
 /// tree's own glass is untinted chrome through `glassChrome(in:)`;
 /// a Core view it hosts may carry the engine's tinted glass,
 /// because it IS the surface the product draws. The SwiftUI glass

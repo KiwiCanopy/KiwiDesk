@@ -14,8 +14,12 @@ concrete alternative; the caller writes the SwiftUI.
 
 ## Read before you answer
 
-- `.claude/rules/gui.md` — the north-star, the settled conventions
-  and the file layout. Canonical; everything below routes to it.
+- `.claude/rules/gui.md` — the north-star, and an index of the
+  `gui-*.md` files. For a Settings surface read
+  `gui-conventions.md` (the settled conventions and the file
+  layout), `gui-layout.md` (width, the keyboard path, VoiceOver)
+  and `gui-colour.md`, and every other sibling the index names for
+  it. Canonical; everything below routes to them.
 - `docs/ui-patterns.md` — the shared control conventions (help
   affordance, control choice, row tiers). Reuse one before coining
   one.
@@ -40,7 +44,7 @@ Weigh, in this order:
 1. **Does the panel remove a decision, or move it?** The best
    answer is often a better default plus no control at all.
 2. **Is the grouping by topic?** A gate sits directly above what it
-   gates. Grouping by widget type is a smell (`gui.md` carves out
+   gates. Grouping by widget type is a smell (`gui-conventions.md` carves out
    the one exception).
 3. **Grey, don't hide** — but know which one applies. A control
    that would work in another mode stays visible and dimmed; an

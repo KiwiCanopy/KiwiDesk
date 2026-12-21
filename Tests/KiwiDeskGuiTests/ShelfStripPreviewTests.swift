@@ -6,7 +6,8 @@ import Testing
 @testable import KiwiDesk
 
 /// The Bars preview draws the live shelf's placement (#1517,
-/// gui.md ▸ a preview claiming engine behaviour asks the engine):
+/// gui-conventions.md ▸ a preview claiming engine behaviour asks
+/// the engine):
 /// its arithmetic, not its pixels, is what a regression moves —
 /// runs cut at their slots, one plate under both, and the Space
 /// section held at Core's hard floor.

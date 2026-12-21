@@ -72,7 +72,7 @@ and its index.
   rows without activating KiwiDesk (`OverflowMarkClickTests` ▸
   `keysOnTheList`). **A key-capable panel in Core takes no chord
   and hands none on**: Core cannot reach `MainMenu.performPanelChord`
-  (gui.md ▸ a non-activating key panel), so `performKeyEquivalent`
+  (gui-windows.md ▸ a non-activating key panel), so `performKeyEquivalent`
   swallows every chord while it is key, a ⌘Q aimed at the app
   beneath never quitting KiwiDesk (`OverflowMarkClickTests` ▸
   `chordIsSwallowed`); `PanelChordTests` ▸ `coreKeyPanelsSwallow`

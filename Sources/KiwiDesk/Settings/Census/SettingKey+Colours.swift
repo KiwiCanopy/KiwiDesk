@@ -319,7 +319,7 @@ extension ColoursKey {
             return .none
         // Labelled by their group (#2389): the two wells share
         // the drawn "Ticked rows", so the search join lands each
-        // on its own group's title instead (gui.md ▸ #1250).
+        // on its own group's title instead (gui-census-rows.md ▸ #1250).
         case .accentPaint:
             return .text(
                 "colors.accent.title",

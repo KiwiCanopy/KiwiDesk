@@ -7,7 +7,7 @@ import Testing
 /// The minimum window size master and its per-layout rows (#2237):
 /// what the master WRITES, what each axis SHOWS while layouts
 /// differ, and that the master's `?`, its "Mixed" and the drawer's
-/// hold-open all read the one verdict (gui.md ▸ A master whose
+/// hold-open all read the one verdict (gui-census.md ▸ A master whose
 /// followers disagree).
 @MainActor
 @Suite("The minimum window size master")

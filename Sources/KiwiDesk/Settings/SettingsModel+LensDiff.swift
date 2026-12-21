@@ -3,7 +3,7 @@ import KiwiDeskCore
 /// The save pill's rows for the lens page's draft (#2103): a lens
 /// added, deleted, renamed or edited, and each saved profile it
 /// newly reaches or leaves out. Every reason the pill counts owes a
-/// row here (gui.md ▸ the save pill).
+/// row here (gui-home.md ▸ the save pill).
 extension SettingsModel {
     func lensDiffRows() -> [SettingsDiffRow] {
         guard let edits = reachEdits.lenses else { return [] }

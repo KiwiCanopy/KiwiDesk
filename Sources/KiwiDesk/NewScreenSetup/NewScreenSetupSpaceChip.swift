@@ -72,7 +72,7 @@ struct NewScreenSetupSpaceChip: View {
         }
         .menuStyle(.borderlessButton)
         // AppKit draws the title in the control font, so the size
-        // is the control's, never a `.font` (gui.md ▸ #3415).
+        // is the control's, never a `.font` (gui-swiftui.md ▸ #3415).
         .controlSize(.small)
         .neutralMenuLabel()
         .fixedSize()

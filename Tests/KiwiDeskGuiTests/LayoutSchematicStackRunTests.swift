@@ -5,10 +5,10 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// The Stack preview's zone asks the engine's run (#2235, gui.md
-/// #702): the incoming window takes the focus, so the run shows it
-/// wherever it lands, and every other window waits on an edge
-/// slot rather than past it.
+/// The Stack preview's zone asks the engine's run (#2235,
+/// gui-conventions.md #702): the incoming window takes the focus,
+/// so the run shows it wherever it lands, and every other window
+/// waits on an edge slot rather than past it.
 ///
 /// Main-actor spend: geometry over a view fixture, no AppKit
 /// measurement, no source scan.

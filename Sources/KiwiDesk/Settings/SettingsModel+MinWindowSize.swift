@@ -2,7 +2,7 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The minimum window size master and its per-layout rows (#2237).
-/// The master is a ruled acknowledging home (gui.md ▸ A master
+/// The master is a ruled acknowledging home (gui-census.md ▸ A master
 /// whose followers disagree): it answers its `?` and its "Mixed"
 /// readout from `minSizeShared(_:)` alone, never a census gate.
 extension SettingsModel {

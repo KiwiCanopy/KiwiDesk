@@ -168,7 +168,7 @@ struct LayoutSchematicScaleTests {
     /// in this file.
     ///
     /// Scoped to the whole Settings tree rather than to the
-    /// Layouts directory: `Common/` is where gui.md sends a
+    /// Layouts directory: `Common/` is where gui-conventions.md sends a
     /// primitive shared across component areas, so a re-added
     /// `SchematicPair` would most naturally land exactly where a
     /// Layouts-only scan cannot see it.

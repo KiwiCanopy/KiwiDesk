@@ -121,8 +121,8 @@ struct ShortcutsPanelScrollTests {
         )
     }
 
-    /// A scroller hidden by ruling spells `.never` (gui.md ▸ the
-    /// #2901 section), so `.hidden` is held to its one older site,
+    /// A scroller hidden by ruling spells `.never` (gui-layout.md ▸
+    /// the #2901 section), so `.hidden` is held to its one older site,
     /// whose intent for a mouse user is open (#3413 follow-up).
     @Test("no other view spells a hide as .hidden")
     func hiddenIsHeld() throws {

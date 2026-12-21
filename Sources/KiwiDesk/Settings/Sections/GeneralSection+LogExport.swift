@@ -29,7 +29,7 @@ extension GeneralSection {
                 .children.exportLog.text
         ) {
             HStack(spacing: 6) {
-                // Always drawn, faded when idle (gui.md ▸ grey,
+                // Always drawn, faded when idle (gui-conventions.md ▸ grey,
                 // don't hide).
                 ProgressView()
                     .controlSize(.small)

@@ -82,7 +82,7 @@ struct UpdateReminderTests {
     }
 
     /// The row still states its enablement from the updater
-    /// (gui.md ▸ every row states `isEnabled`).
+    /// (gui-swiftui.md ▸ every row states `isEnabled`).
     @Test("a pending row is still greyed when the updater refuses")
     func pendingRowFollowsTheUpdater() {
         let (controller, updater) = controller()

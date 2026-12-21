@@ -106,7 +106,7 @@ extension HomeSurfacingTests {
         "Settings/SettingsFloatingPanel.swift": [
             // The gesture is declared in the view that takes
             // the preview as an already-built child, never in
-            // the one that constructs it (gui.md ▸ responsive
+            // the one that constructs it (gui-layout.md ▸ responsive
             // width). Moving `@GestureState` up is a one-line
             // edit that reintroduces a per-frame rebuild of a
             // draft diff and a schematic, and nothing but this

@@ -5,7 +5,7 @@ import Testing
 /// proves the arm (`isScheduled`) and `DesktopSwitchGuardTests`
 /// the body (`verifyDesktopSwitch`), but neither can see whether
 /// the deferred closure still CALLS the body — deleting that one
-/// line leaves both green (the gui.md #1011 lesson: a suite
+/// line leaves both green (the gui-windows.md #1011 lesson: a suite
 /// reading what the body declares cannot see what it is wired
 /// to, so the wiring gets a guard of its own). A scan rather
 /// than an await, deliberately: awaiting the real 600 ms task

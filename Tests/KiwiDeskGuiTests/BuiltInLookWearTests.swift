@@ -8,7 +8,7 @@ import Testing
 /// of one wears it too: a reader of `StandardLayout.settings(sizes:)`
 /// in the GUI paints the look over it through `LookBody.worn(over:)`
 /// or draws colours and gaps the applied built-in will not have
-/// (profiles-writes.md, gui.md #702).
+/// (profiles-writes.md, gui-conventions.md #702).
 @Suite("Built-in look wear (#1752)", .tags(.census))
 struct BuiltInLookWearTests {
     private static let root = SourceScan.repoRoot(from: #filePath)

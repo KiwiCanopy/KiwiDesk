@@ -145,7 +145,7 @@ struct DesktopBindingScopeCardTests {
     }
 
     /// A scope moved under an unchanged name still owes the
-    /// unsaved list its row (gui.md: every reason the pill shows).
+    /// unsaved list its row (gui-home.md: every reason the pill shows).
     @Test("a scope-only edit is a diff row naming its screens")
     func scopeOnlyEditIsDiffed() {
         LocalizationManager.shared.select("en")

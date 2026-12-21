@@ -14,7 +14,7 @@ import Testing
 ///
 /// Read off the view's own properties rather than a rendered
 /// frame: the branch lives inside a `body`, which every other
-/// guard in this tree passes straight over (gui.md's surfacing
+/// guard in this tree passes straight over (gui-census.md's surfacing
 /// -branch lesson). `@MainActor` because they are `View`
 /// properties, and `.serialized` because the strings are matched
 /// in English through the process-wide `LocalizationManager`.

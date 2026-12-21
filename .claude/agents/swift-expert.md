@@ -20,8 +20,8 @@ not decide KiwiDesk policy; the rule files do.
   an explicit setting or the tools-version default.
 - `AGENTS.md` §2 — in particular §2.4 (flat and readable beats
   deep generics) and §2.6 (the actor split).
-- `.claude/rules/gui.md` when the question is SwiftUI; it owns the
-  traps this codebase has already paid for.
+- `.claude/rules/gui-swiftui.md` when the question is SwiftUI; it
+  owns the traps this codebase has already paid for.
 - `.claude/rules/core-boundaries.md` when the answer crosses the
   Core→GUI seam.
 

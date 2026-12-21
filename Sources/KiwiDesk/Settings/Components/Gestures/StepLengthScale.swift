@@ -4,8 +4,9 @@ import KiwiDeskCore
 /// The Step length slider's curve (#3505, owner 2026-11-19): a
 /// track position 0…1 mapped onto mm on a log scale, so each
 /// stretch of track changes the step by the same ratio. The low
-/// edge is Core's clamp (`ScrollGestureBase.stepLengthRange`, gui.md
-/// derived-edge rule); 20 mm is the GUI's curation, Lua open to 60.
+/// edge is Core's clamp (`ScrollGestureBase.stepLengthRange`,
+/// gui-conventions.md derived-edge rule); 20 mm is the GUI's
+/// curation, Lua open to 60.
 enum StepLengthScale {
     /// The slider's span in mm.
     static let range: ClosedRange<Double> =

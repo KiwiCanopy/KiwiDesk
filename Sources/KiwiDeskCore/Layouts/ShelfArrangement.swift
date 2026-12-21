@@ -3,7 +3,7 @@ import CoreGraphics
 /// Where the bars sit along the shelf's edge (#1517) — the ONE
 /// placement rule: the live bars take their segments from it and
 /// the Settings preview and alignment note ask it, so no picture
-/// states a placement the engine does not make (gui.md, #702).
+/// states a placement the engine does not make (gui-conventions.md, #702).
 ///
 /// A lone bar spans the edge and sits where `alignment` puts it.
 /// Two bars are one joined plate of two sections in `order`,

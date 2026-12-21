@@ -422,7 +422,7 @@ why they are here rather than beside the views:
   "Слева"), a usual abbreviation (es "Izq.") — and never reuses the
   single-key word `shortcuts.hyper_key.*` agrees in; VoiceOver
   speaks the run as those key names, so the short form costs no
-  meaning (gui.md ▸ A sided chord, `ChordGlyphsWidthTests`). The
+  meaning (gui-shortcuts.md ▸ A sided chord, `ChordGlyphsWidthTests`). The
   frame glues its word to the run, no space before `%1$@` (owner,
   2026-11-19, #3487, `ChordGlyphsWidthTests`). A sided key spoken
   alone ("Right ⌘, press twice") takes `shortcuts.hyper_key.*`,
@@ -444,7 +444,7 @@ why they are here rather than beside the views:
   label key anywhere, so three locales invented a name each.
   Interpolated, `placeholder_drift` holds the anchor in every
   catalog forever. This is an obligation on the **English
-  author**, so it is repeated in [gui.md](gui.md) ▸ Strings,
+  author**, so it is repeated in [gui-strings.md](gui-strings.md) ▸ Strings,
   which is the file that loads while you are writing the call
   site. A label may sit beside a count in one frame: the guard
   counts the label-bearing ARGUMENTS against `%N$@` alone, so

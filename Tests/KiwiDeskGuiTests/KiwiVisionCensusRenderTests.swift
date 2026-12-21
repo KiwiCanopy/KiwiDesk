@@ -7,7 +7,7 @@ import Testing
 /// The KiwiVision page against the census (#2103). Both cards walk
 /// their order lists; Dim and Blur sit under a Reduce-transparency
 /// container gate that exempts the dim, read from the environment
-/// at the card (gui.md ▸ accessibility greys are container gates).
+/// at the card (gui-census.md ▸ accessibility greys are container gates).
 @Suite("KiwiVision render ↔ census parity")
 struct KiwiVisionCensusRenderTests {
     private static let root = SourceScan.repoRoot(from: #filePath)

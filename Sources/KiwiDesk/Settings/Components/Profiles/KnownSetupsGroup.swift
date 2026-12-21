@@ -51,7 +51,7 @@ struct KnownSetupsGroup: View {
         }
     }
 
-    /// A rule between a card's groups (gui.md ▸ Colour).
+    /// A rule between a card's groups (gui-colour.md ▸ Colour).
     private var groupRule: some View {
         SettingsTheme.hairlineSubtle
             .frame(height: 1)
@@ -82,7 +82,7 @@ struct KnownSetupsGroup: View {
                 forgetButton(setup, label: label)
             }
             // The greyed ✕'s reason, its own element outside the
-            // dim (gui.md ▸ a dim is not a sentence).
+            // dim (gui-layout.md ▸ a dim is not a sentence).
             if setup.isConnected {
                 Text(Self.connectedReason)
                     .font(.caption)

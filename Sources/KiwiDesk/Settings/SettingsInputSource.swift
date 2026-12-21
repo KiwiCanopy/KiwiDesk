@@ -2,8 +2,8 @@ import AppKit
 
 /// What is driving the navigation happening right now — the one
 /// input-source reading the shell's focus statements share
-/// (#991). The argument is `.claude/rules/gui.md` ▸ the keyboard
-/// path.
+/// (#991). The argument is `.claude/rules/gui-layout.md` ▸ the
+/// keyboard path.
 enum SettingsInputSource {
     /// Whether the event macOS is dispatching is one that would
     /// have moved focus on its own.

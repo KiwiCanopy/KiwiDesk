@@ -4,7 +4,7 @@ import KiwiDeskCore
 /// stored entry changed, named by its gesture and keys. A re-key
 /// writes two keys together — the old one left, the new one bound
 /// to the same action — so it narrates as ONE row naming both,
-/// whose ↺ takes both back (gui.md ▸ A diff row's ↺). A move is
+/// whose ↺ takes both back (gui-home.md ▸ A diff row's ↺). A move is
 /// read from the map, a key that lost an action beside one that
 /// gained it, so a row deleted and another added with that action
 /// reads as a move too — its ↺ still takes back exactly what

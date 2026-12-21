@@ -14,7 +14,7 @@ import Testing
 /// argument, which `_words()` strips before judging residue and
 /// which never reaches a catalog at all. That is what
 /// `general.login_item.managed_by_service` does, and this is the
-/// guard `gui.md` ▸ "a GATED string's audience" cites: without
+/// guard `gui-census-rows.md` ▸ "a GATED string's audience" cites: without
 /// it the specifier can be typed back into the frame and every
 /// suite stays green (guard-prover, #1071 finding 2).
 ///

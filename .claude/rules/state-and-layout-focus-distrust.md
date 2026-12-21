@@ -219,7 +219,7 @@ family's shared rules and its index.
   GUI raise of an own window takes so its report arrives that way
   (#1281, `PlacementIntentTests`) — a raise CORE starts (hover
   focus, #1869) commands the focus itself and asks the GUI only
-  for the front, once that focus moved, which is gui.md's ▸ "A raise
+  for the front, once that focus moved, which is gui-windows.md's ▸ "A raise
   Core starts" (`HoverFocusOwnWindowTests`): the command for a tracked
   window; a CLOSED one — re-shown under the number it kept —
   arrives as a return from a close, which the fold grants the

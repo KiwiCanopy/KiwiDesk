@@ -124,7 +124,7 @@ private func runSocketCommand(
     if command == APIReference.socketOnlyCommand {
         // A closed stdout or stderr must cost a write error, never
         // the process (#2870). Here, not in `subscribe`, which tests
-        // call: the ignore is process-wide (gui.md, the CLI's verbs).
+        // call: the ignore is process-wide (gui-cli.md).
         signal(SIGPIPE, SIG_IGN)
         return CLIEventStream.subscribe(rest)
     }

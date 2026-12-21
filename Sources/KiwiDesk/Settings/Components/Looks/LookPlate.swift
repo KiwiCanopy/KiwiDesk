@@ -5,7 +5,7 @@ import SwiftUI
 /// Finder, Safari and Mail, three windows at its gaps, the focused
 /// one in its ring — on its own ground (`LookGround`). The look tile,
 /// Simple's Look line, onboarding and `kiwidesk preview` draw it;
-/// headless, per gui.md ▸ The CLI's local verbs.
+/// headless, per gui-cli.md ▸ The CLI's local verbs.
 struct LookPlate: View {
     /// The draft with the look painted on.
     let settings: TilingSettings

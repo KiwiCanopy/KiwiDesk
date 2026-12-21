@@ -29,7 +29,8 @@ import Testing
 /// inline, and the scan would still pass if the sort itself broke.
 /// `@MainActor` because `HomeCardPreview` is: reading its cap off
 /// the main actor traps the runner rather than failing an
-/// expectation (gui.md ▸ a live preview that takes a window count).
+/// expectation (gui-census-rows.md ▸ a live preview that takes a
+/// window count).
 @MainActor
 @Suite("Home profile chips")
 struct HomeCardProfileChipsTests {
