@@ -14,7 +14,7 @@ extension ProfilesSection {
             L("profiles.broken.title", "Couldn't load")
         )
         .padding(.top, 4)
-        ForEach(model.brokenProfiles) { broken in
+        ForEach(model.profiles.broken) { broken in
             brokenRow(broken)
         }
     }
@@ -24,7 +24,7 @@ extension ProfilesSection {
     func neighbourBrokenAfter(_ name: String) -> String? {
         DeletionFocus.neighbour(
             after: name,
-            in: model.brokenProfiles.map(\.name)
+            in: model.profiles.broken.map(\.name)
         )
     }
 

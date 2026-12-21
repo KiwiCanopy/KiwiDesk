@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
 
-/// Global toggles (animation, sleep/wake, mouse resize, placement
-/// override) — the fall-through for commands with no layout prefix.
+/// Global toggles (animation, mouse resize, placement override)
+/// — the fall-through for commands with no layout prefix.
 /// Split out of `KiwiCore+LayoutCommands` for file size.
 extension KiwiCore {
     func settingsCommand(
@@ -17,16 +17,6 @@ extension KiwiCore {
                 return .expected(MouseResizeMode.self)
             }
             tiler.settings.mouseResize = mode
-        case "enable_wake_restore":
-            guard let enabled = args.first?.boolValue else {
-                return .fail("expected boolean")
-            }
-            sleepWake.isEnabled = enabled
-        case "set_wake_restore_delay":
-            guard let ms = args.first?.intValue else {
-                return .fail("expected milliseconds")
-            }
-            sleepWake.restoreDelayMS = max(0, ms)
         case "set_space_icon":
             // Optional recognition icon per space (#68) — an
             // SF Symbol name, emoji, or single character (the
@@ -39,24 +29,6 @@ extension KiwiCore {
             }
             tiler.settings.spaceIcons[SpaceID(space)] =
                 icon.isEmpty ? nil : icon
-        case "set_fallback_space":
-            // The explicit rehome target (#68): where windows
-            // land when a profile switch drops their space. An
-            // empty id clears back to the order-derived
-            // fallback. Captured into the profile on save.
-            guard let raw = args.first?.stringValue else {
-                return .fail("expected space id")
-            }
-            if raw.isEmpty {
-                fallbackSpace = nil
-                return .ok()
-            }
-            guard
-                state.workspaces[SpaceID(raw)] != nil
-            else {
-                return .fail("unknown space: \(raw)")
-            }
-            fallbackSpace = SpaceID(raw)
         case "set_new_window_placement_override":
             guard let space = args.first?.stringValue else {
                 return .fail("expected space id and placement")

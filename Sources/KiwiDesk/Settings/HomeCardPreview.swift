@@ -50,7 +50,7 @@ enum HomeCardPreview {
         _ model: SettingsModel
     ) -> some View {
         let summaries = ProfilesFamilyRows.orderedProfiles(
-            model.profileSummaries
+            model.profiles.summaries
         )
         let visible = OverflowSplit.shown(
             of: summaries.count,

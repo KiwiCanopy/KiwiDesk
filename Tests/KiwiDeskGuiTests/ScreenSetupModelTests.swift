@@ -127,9 +127,9 @@ struct ScreenSetupModelTests {
         let model = makeTestModel(core: core)
         model.refreshProfiles()
         model.claimScreenSetup(["A:100x100"], for: "Home")
-        let work = model.profileSummaries.first { $0.name == "Work" }
+        let work = model.profiles.summaries.first { $0.name == "Work" }
         #expect(work?.isDormant == true)
-        let home = model.profileSummaries.first { $0.name == "Home" }
+        let home = model.profiles.summaries.first { $0.name == "Home" }
         #expect(home?.sets.count == 2)
     }
 

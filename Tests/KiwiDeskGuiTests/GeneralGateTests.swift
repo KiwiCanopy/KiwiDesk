@@ -135,8 +135,8 @@ struct GeneralGateTests {
                 gates.inertReason(for: .general(.startAtLogin))
                 != nil
             let model = makeTestModel()
-            model.autoStart = before
-            model.autoStartLoaded = true
+            model.autoStart.status = before
+            model.autoStart.loaded = true
             if !registerable {
                 model.writeLoginItem = { _ in before }
             }
@@ -144,10 +144,10 @@ struct GeneralGateTests {
                 !level.opensAtLogin,
                 reduceMotion: true
             )
-            #expect(await pollUntil { !model.autoStartBusy })
+            #expect(await pollUntil { !model.autoStart.busy })
             let refused =
-                model.autoStartApplied == nil
-                && model.autoStart.level == level
+                model.autoStart.applied == nil
+                && model.autoStart.status.level == level
             #expect(
                 inert == refused,
                 Comment(

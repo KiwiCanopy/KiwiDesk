@@ -57,7 +57,7 @@ struct ProfileLoadButton: View {
     /// mismatch — Core's gate says the same.
     private var fitsScreens: Bool {
         guard !model.displays.isEmpty,
-            let summary = model.profileSummaries.first(where: {
+            let summary = model.profiles.summaries.first(where: {
                 $0.name == name
             })
         else { return true }

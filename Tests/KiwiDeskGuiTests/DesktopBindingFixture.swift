@@ -54,7 +54,7 @@ enum DesktopBindingFixture {
                 settings: TilingSettings()
             )
         )
-        model.profileSummaries.append(summary)
+        model.profiles.summaries.append(summary)
     }
 
     /// A card over a model with the fixture's profiles, one live
@@ -70,10 +70,10 @@ enum DesktopBindingFixture {
             )
         )
         for summary in profiles { add(summary, to: model) }
-        model.mainDesktops = [1]
-        model.desktopKeys = [1: live]
-        model.presentDesktopKeys = [live, .number(1)]
-        model.desktopScreens = [live: "Built-in"]
+        model.desktops.main = [1]
+        model.desktops.keys = [1: live]
+        model.desktops.presentKeys = [live, .number(1)]
+        model.desktops.screens = [live: "Built-in"]
         return (DesktopsGroup(model: model), model)
     }
 }

@@ -4,7 +4,7 @@ import KiwiDeskCore
 /// Profile and shortcut refresh operations for SettingsModel (#678 turn 13a).
 extension SettingsModel {
     func refreshProfiles() {
-        profiles = core.profiles.list()
+        profiles.names = core.profiles.list()
         guiManaged = core.isGuiManaged
         // The switches too (#1752): a Keep, a crossing or a switch
         // outside Settings moves them; the draft's ticks stay.
@@ -17,13 +17,13 @@ extension SettingsModel {
         activeStandardTitle = core.profiles.currentStandardTitle
         profileDirty = core.profiles.isDirty
         let defaults = core.profiles.defaultIDs
-        connectedScreenCount = displays.count
+        profiles.connectedScreenCount = displays.count
         let stored = core.profiles.allProfiles()
         let starterRow = core.profiles.starterRow(
             connected: displays.count,
             among: stored
         )
-        profileSummaries = stored.map {
+        profiles.summaries = stored.map {
             profile in
             ProfileSummary(
                 name: profile.name,
@@ -48,31 +48,21 @@ extension SettingsModel {
                 isStarterRow: profile.name == starterRow
             )
         }
-        knownSetups = core.knownMonitorSets()
-        brokenProfiles = core.profiles.brokenProfiles().map {
+        profiles.knownSetups = core.knownMonitorSets()
+        profiles.broken = core.profiles.brokenProfiles().map {
             BrokenProfile(name: $0.name, cause: $0.cause)
         }
-        let desktops = NativeSpaces.desktopSnapshot()
-        mainDesktops = desktops.mainDisplayDesktops
-        bindableDesktops = core.bindableDesktops(in: desktops)
-        // The GUI never mints (#1147): it reads the stamps the
-        // Core's own callers wrote, through the snapshot's own
-        // join rather than a second copy of it.
-        desktopKeys = desktops.keysByNumber
-        presentDesktopKeys = desktops.presentKeys
-        desktopScreens = core.desktopScreens(in: desktops)
-        desktopLandings = core.desktopLandings(in: desktops)
-        currentDesktop = desktops.authority
-        currentDesktopKey = desktops.mainCurrentKey
+        let snapshot = NativeSpaces.desktopSnapshot()
+        desktops = DesktopTopology(snapshot, core: core)
         let resolved = core.profileVerdict(
-            activeBinding: core.mainDesktopBinding(in: desktops)
+            activeBinding: core.mainDesktopBinding(in: snapshot)
         )
         profileResolution = ProfileResolution(
             verdict: resolved.verdict,
             screens: resolved.screens
         )
         bindableSetups = Dictionary(
-            uniqueKeysWithValues: Set(profileSummaries.flatMap(\.counts))
+            uniqueKeysWithValues: Set(profiles.summaries.flatMap(\.counts))
                 .map { ($0, core.monitorSets(count: $0)) }
         )
         adoptRekeyedBindings()

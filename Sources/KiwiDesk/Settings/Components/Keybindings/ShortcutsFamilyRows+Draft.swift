@@ -18,9 +18,9 @@ extension ShortcutsFamilyRows {
             icons: model.config.settings.spaceIcons,
             liveOnly: model.liveOnlyShortcutSpaces,
             desktops: KeybindingCatalog.desktopOffer(
-                live: model.bindableDesktops,
+                live: model.desktops.bindable,
                 bindings: bindings,
-                landings: model.desktopLandings,
+                landings: model.desktops.landings,
                 movable: model.canMoveToDesktops
             ),
             resizeStep: Int(model.config.settings.resizeStep),

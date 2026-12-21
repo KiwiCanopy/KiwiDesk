@@ -100,7 +100,7 @@ struct ForgetSetupDraftTests {
             )
         }
         #expect(model.isDirty)
-        #expect(model.knownSetups.map(\.monitors) == [Self.ac])
+        #expect(model.profiles.knownSetups.map(\.monitors) == [Self.ac])
         #expect(model.draftMonitorSets.map(\.monitors) == [Self.ac])
     }
 
@@ -195,7 +195,7 @@ struct ForgetSetupDraftTests {
         defer { LocalizationManager.shared.select(nil) }
         let (model, _) = try seeded()
         let connected = try #require(
-            model.knownSetups.first { $0.isConnected }
+            model.profiles.knownSetups.first { $0.isConnected }
         )
         model.forgetSetup(connected)
         #expect(
@@ -214,7 +214,7 @@ struct ForgetSetupDraftTests {
         defer { LocalizationManager.shared.select(nil) }
         let (model, _) = try seeded()
         let other = try #require(
-            model.knownSetups.first { !$0.isConnected }
+            model.profiles.knownSetups.first { !$0.isConnected }
         )
         model.confirmingSetupForget(other)
         let pending = try #require(model.pendingDiscard)

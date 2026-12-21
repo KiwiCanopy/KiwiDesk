@@ -168,7 +168,7 @@ extension DesktopsGroup {
     /// (#3648), else its first profile. A default that does not know
     /// the count is passed over, since no binding can name it there.
     func fallbackProfile(_ count: Int) -> String? {
-        let peers = model.profileSummaries.filter { $0.knows(count: count) }
+        let peers = model.profiles.summaries.filter { $0.knows(count: count) }
         let fallback = peers.first { $0.defaultCounts.contains(count) }
         return (fallback ?? peers.first)?.name
     }
@@ -199,7 +199,7 @@ extension DesktopsGroup {
     /// reading, never a re-derived ladder (#1609). Only a live
     /// Desktop on the main screen can fire, so only it says so.
     @ViewBuilder func conflictLine(_ row: DesktopRow) -> some View {
-        if !row.isDormant, model.mainDesktops.contains(row.number),
+        if !row.isDormant, model.desktops.main.contains(row.number),
             let reading = row.binding.flatMap({ model.bindingReadings[$0] }),
             let holder = reading.over
         {
