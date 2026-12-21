@@ -11,7 +11,11 @@ import os
 /// lags behind them — owes one read after its last ask, since every
 /// read answers the newest ask and two reads of one stale frame would
 /// confirm a bound the app never had.
-@Suite("Settle probe single-flight (#4139)", .serialized)
+@Suite(
+    "Settle probe single-flight (#4139)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct SizeBoundProbeFlightTests {
     private let w = WindowID(1)
@@ -88,7 +92,6 @@ struct SizeBoundProbeFlightTests {
 
     @Test("A burst of asks owes one read, which only seeds")
     func burstOwesOneRead() throws {
-        guard NSScreen.main != nil else { return }
         let probe = Probe()
         let (core, _) = try makeCore(probe: probe, answer: stale)
         ask(core)
@@ -103,7 +106,6 @@ struct SizeBoundProbeFlightTests {
     /// read seeds and re-asks, and the re-ask's own read confirms.
     @Test("A refusal past the burst is still learned")
     func refusalPastTheBurstIsLearned() throws {
-        guard NSScreen.main != nil else { return }
         let probe = Probe()
         let (core, _) = try makeCore(probe: probe, answer: stale)
         ask(core)
@@ -120,7 +122,6 @@ struct SizeBoundProbeFlightTests {
     /// probe due while a frame block is in flight re-arms unread.
     @Test("A probe waits for the window's writes to return")
     func probeWaitsForWrites() throws {
-        guard NSScreen.main != nil else { return }
         let probe = Probe()
         let (core, _) = try makeCore(probe: probe, answer: stale)
         let inFlight = core.tiler.applier.inFlight
@@ -140,7 +141,6 @@ struct SizeBoundProbeFlightTests {
     /// sooner re-arms for the rest of it, unread.
     @Test("A probe waits out the grace past the last write")
     func probeWaitsOutTheGrace() throws {
-        guard NSScreen.main != nil else { return }
         let probe = Probe()
         let (core, _) = try makeCore(probe: probe, answer: stale)
         let now = OSAllocatedUnfairLock<TimeInterval>(initialState: 100)
@@ -163,7 +163,6 @@ struct SizeBoundProbeFlightTests {
     /// unread rather than reading a frame our asks never reached.
     @Test("A probe behind a hung app gives up unread")
     func hungAppGivesUp() throws {
-        guard NSScreen.main != nil else { return }
         let probe = Probe()
         let (core, _) = try makeCore(probe: probe, answer: stale)
         core.retile()
@@ -177,7 +176,6 @@ struct SizeBoundProbeFlightTests {
 
     @Test("An app that caught up seeds nothing")
     func caughtUpAppSeedsNothing() throws {
-        guard NSScreen.main != nil else { return }
         let probe = Probe()
         let (core, _) = try makeCore(probe: probe) { $0 }
         ask(core)
