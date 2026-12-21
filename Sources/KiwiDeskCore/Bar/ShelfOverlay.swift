@@ -159,8 +159,7 @@ final class ShelfOverlay {
         pocket mount: ShelfPocketPiece.Mount? = nil
     ) {
         arrived = []
-        guard !sections.isEmpty, strip.width >= 1, strip.height >= 1
-        else {
+        guard BarStrip.draws(items: sections, strip: strip) else {
             hide(animated: true)
             return
         }

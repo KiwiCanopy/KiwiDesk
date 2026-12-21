@@ -175,6 +175,8 @@ extension KiwiCore {
         }
         state.workspaces.removeSpace(space)
         state.temporaryArmed.remove(space)
+        // Or an apply keeps a pruned temporary Space's (#4138).
+        spacePins[space] = nil
         forgetTilingToggles(of: space)  // #3008
         spaceHistory.trails.forget(space)  // #1655
         spaceHistory.lastSwitch.forget(space)  // #3821

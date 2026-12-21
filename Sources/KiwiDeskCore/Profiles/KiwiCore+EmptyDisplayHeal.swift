@@ -116,7 +116,6 @@ extension KiwiCore {
                 })?.id
             else { continue }
             healedSpaces[fingerprint] = nil
-            spacePins[seed] = nil
             tiler.settings.removeSpace(seed)
             // Nothing to forward: the one Space drop (#1177).
             forwardWindows(of: seed, to: other)

@@ -79,6 +79,18 @@ func runPythonScript(
     )
 }
 
+/// `environment`, or this process's, as a script's child gets it:
+/// its temp files in the run's root (#2518), whatever `environment`
+/// says, and never a developer's exported test desk (#3121).
+func scriptChildEnvironment(
+    _ environment: [String: String]? = nil
+) -> [String: String] {
+    var child = environment ?? ProcessInfo.processInfo.environment
+    child["TMPDIR"] = testTemporaryDirectory.path + "/"
+    child["KIWIDESK_HOME"] = nil
+    return child
+}
+
 /// Spawns any executable and drains both pipes — the primitive
 /// `runPythonScript` is a thin wrapper over.
 ///
@@ -89,9 +101,6 @@ func runPythonScript(
 /// whatever is on the other end. A `bash` copy beside a `python3`
 /// copy would be exactly the "undrained pipe, missed `stderr`"
 /// drift `.claude/rules/tests.md` names.
-///
-/// The child's `TMPDIR` is always the run's root, whatever
-/// `environment` says (#2518).
 @discardableResult
 func spawn(
     _ launchPath: String,
@@ -102,13 +111,7 @@ func spawn(
     let process = Process()
     process.executableURL = URL(fileURLWithPath: launchPath)
     process.arguments = arguments
-    // A child's own temp files land in the run's root (#2518).
-    var childEnvironment =
-        environment ?? ProcessInfo.processInfo.environment
-    childEnvironment["TMPDIR"] = testTemporaryDirectory.path + "/"
-    // A developer's exported test desk never reaches a child (#3121).
-    childEnvironment["KIWIDESK_HOME"] = nil
-    process.environment = childEnvironment
+    process.environment = scriptChildEnvironment(environment)
     if let currentDirectory {
         process.currentDirectoryURL = currentDirectory
     }

@@ -80,10 +80,11 @@ extension KiwiCore {
         // park/restore cycle to ride: apply directly, dropping
         // any stale capture so a restore can't fight the frame.
         // A non-flagged window bound for a floating-MODE space
-        // (#498) also applies directly — the direct write predates
-        // the restore pass delivering such a member's seed
-        // (#1178), and stands.
-        if window.isSticky || !window.isFloating {
+        // (#498) also applies directly, unless it has a pending
+        // capture: that is its only way back from the corner, so
+        // it is translated, as a float's is (#4137).
+        let hasCapture = tiler.stashOriginal(id) != nil
+        if window.isSticky || !window.isFloating && !hasCapture {
             // Re-derived from the window's Space when paid (#2628).
             if oweAmbientWrite(.reanchor, for: id) { return false }
             tiler.forgetStash(id)

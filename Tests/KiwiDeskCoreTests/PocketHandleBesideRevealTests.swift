@@ -61,6 +61,19 @@ struct PocketHandleBesideRevealTests {
         #expect(core.shelves.reveal.fills[rig.key] != nil)
     }
 
+    @Test("a pass with no display keeps no pocket band (#4018)")
+    func noDisplayClearsTheBand() throws {
+        let (rig, _) = try rig()
+        defer { BarMotion.reducedOverride = nil }
+        let core = rig.core
+        try #require(core.pocketPlate.markBands[rig.display] != nil)
+        for gone in core.state.workspaces.allDisplays.map(\.id) {
+            core.state.workspaces.removeDisplay(gone)
+        }
+        core.updateBars()
+        #expect(core.pocketPlate.markBands.isEmpty)
+    }
+
     @Test("the handle rests in its slot band, and a reveal moves it not")
     func revealLeavesTheHandle() throws {
         let (rig, bar) = try rig()

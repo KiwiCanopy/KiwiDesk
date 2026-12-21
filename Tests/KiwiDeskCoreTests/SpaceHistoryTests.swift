@@ -89,6 +89,20 @@ struct SpaceHistoryTests {
         #expect(history.entries(under: key).list == ["2", "14", "3"])
     }
 
+    /// A held Space going home: both numbers may be in one trail
+    /// (#4137). The cursor on either merged entry stands on the one
+    /// that is left.
+    @Test("a renumber onto a visited Space merges neighbours")
+    func rekeyMerges() {
+        for (cursor, kept) in [(0, 0), (1, 1), (2, 1), (3, 2)] {
+            var history = trail(["1", "3", "5", "2"])
+            history.move(under: key, to: cursor)
+            history.rekey("5", to: "3")
+            #expect(history.entries(under: key).list == ["1", "3", "2"])
+            #expect(history.entries(under: key).cursor == kept)
+        }
+    }
+
     @Test("a dropped Space leaves the trail, the cursor kept")
     func forget() {
         var history = trail(["2", "6", "2", "3"])

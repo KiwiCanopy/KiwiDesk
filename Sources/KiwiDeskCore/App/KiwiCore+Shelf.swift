@@ -64,6 +64,9 @@ extension KiwiCore {
             overflowMarks.standingDown = []
             updateOverflowMarks()
             pocketPlate.standingDown = []
+            // No shelf files a band or a strip this pass (#4018).
+            pocketPlate.markBands = [:]
+            pocketPlate.barStrips = [:]
             updatePocketPlate(slots: [:])
             return
         }

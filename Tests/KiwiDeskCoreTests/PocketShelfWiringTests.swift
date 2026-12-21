@@ -108,6 +108,19 @@ struct PocketShelfWiringTests {
         #expect(core.pocketPlate.specs[display] == nil)
     }
 
+    @Test("a pass with no display keeps no pocket strip (#4018)")
+    func noDisplayClearsThePocket() throws {
+        let (core, display) = try makeCore()
+        core.pocketPlate.dragging = one
+        core.updateBars()
+        #expect(core.pocketPlate.barStrips[display] != nil)
+        for gone in core.state.workspaces.allDisplays.map(\.id) {
+            core.state.workspaces.removeDisplay(gone)
+        }
+        core.updateBars()
+        #expect(core.pocketPlate.barStrips.isEmpty)
+    }
+
     @Test("under Several the drag finds the pocket in its slot")
     func severalKeepsTheSlot() throws {
         let (core, display) = try makeCore()

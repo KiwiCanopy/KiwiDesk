@@ -169,7 +169,7 @@ struct SessionRatioSeamTests {
         #expect(
             try body(
                 "Profiles/KiwiCore+HeldSpaces.swift",
-                after: "private func moveMembers("
+                after: "private func carryStores("
             ).contains(
                 "rekeySessionRatios(source, to: target, "
                     + "under: origin.arrangement)"

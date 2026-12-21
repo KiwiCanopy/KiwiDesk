@@ -189,16 +189,14 @@ extension KiwiCore {
                     state.refileAway(of: window, to: origin.name)
                 }
                 oweShortcutDrop(id)  // its hold ended (#1827)
-                // Its sizes go home with it (#2921).
-                rekeySessionRatios(
-                    id,
-                    to: origin.name,
-                    under: origin.arrangement
-                )
+                // Either Space's windows may lose their tiling here;
+                // the resolve re-anchors these slots to the screen.
+                let tiles =
+                    state.tilingToggles[id]
+                    ?? state.tilingStart.startsTiled(origin.name)
+                if !tiles { seedSlotsBeforeTilingOff([id, origin.name]) }
                 // Ahead of the drop, which forgets the id (#3821).
-                spaceHistory.lastSwitch.rekey(id, to: origin.name)
-                tiler.rekeyMonocleShown(space: id, to: origin.name)
-                rekeyHonoredFocus(space: id, to: origin.name)
+                carryStores(of: id, to: origin.name, for: origin)
                 forwardWindows(of: id, to: origin.name)
                 tiler.settings.removeSpace(id)
             }
@@ -260,7 +258,6 @@ extension KiwiCore {
                 continue
             }
             tiler.settings.removeSpace(id)
-            spacePins[id] = nil
             // Still held, so its sizes' owner is its origin (#2921).
             forwardWindows(of: id, to: other)
             endHold(of: id)
@@ -291,6 +288,24 @@ extension KiwiCore {
         }
         // Every remembered window, a hidden app's included (#1669).
         state.renameRememberedSpace(source, to: target)
+        carryStores(of: source, to: target, for: origin)
+        // Its steps name the old id; they cannot validate (#3515).
+        layoutHistory.history.clear(source)
+        heldScreenCalls = heldScreenCalls.map {  // #3631
+            guard case .pin(source, let arg) = $0 else { return $0 }
+            return .pin(target, arg)
+        }
+    }
+
+    /// Hands `target` every session store of `source`, for a
+    /// renumber and a go-home alike. Sizes, toggles and flips replace
+    /// the target's, absence included (#4137); visits and remembered
+    /// focus merge; a Monocle hold replaces where there is one.
+    private func carryStores(
+        of source: SpaceID,
+        to target: SpaceID,
+        for origin: HeldOrigin
+    ) {
         spaceHistory.trails.rekey(source, to: target)  // #1655
         spaceHistory.lastSwitch.rekey(source, to: target)  // #3821
         rekeyTilingToggles(source, to: target)  // #3008
@@ -298,11 +313,5 @@ extension KiwiCore {
         rekeyHonoredFocus(space: source, to: target)  // #4001
         rekeyStackFlips(source, to: target)  // #2771
         rekeySessionRatios(source, to: target, under: origin.arrangement)
-        // Its steps name the old id; they cannot validate (#3515).
-        layoutHistory.history.clear(source)
-        heldScreenCalls = heldScreenCalls.map {  // #3631
-            guard case .pin(source, let arg) = $0 else { return $0 }
-            return .pin(target, arg)
-        }
     }
 }

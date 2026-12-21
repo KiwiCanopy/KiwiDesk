@@ -20,6 +20,9 @@ bite large test PRs:
   A fixture needing a topology the host lacks feeds fake screens
   through `ScreenList.override`; a fake answers its display
   number and name, never a frame (#4005, `MinSizeFitTests`).
+  A fixture driving a reader `VisibleBoundsRoutingTests.allowed` exempts
+  also gives its fakes `frame` and `visibleFrame`: AppKit traps on an
+  undrawn screen's (#4137, `HeldSpaceHomecomingTests`).
   `makeTestModel()` seeds its draft's Spaces from those host
   screens, and a display upserted after it re-seeds nothing, so a
   fixture that reasons about the Space list pins `config.spaces`

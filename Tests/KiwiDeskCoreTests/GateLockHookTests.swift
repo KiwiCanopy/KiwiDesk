@@ -58,6 +58,31 @@ struct GateLockHookTests {
         #expect(try rewrite("scripts/warning-gate true") == nil)
     }
 
+    /// A prefix runs the step all the same, so it queues all the
+    /// same; the normal check judges it (#4142).
+    @Test("a step behind a command prefix is queued too")
+    func prefixedStepsAreQueued() throws {
+        for command in [
+            "env K=1 swift test", "env -i K=1 swift build",
+            "nice swift test", "nice -n 5 swift test",
+            "time swift test", "/usr/bin/time -l swift test",
+            "command swift test", "exec swift test",
+            "env -u FOO swift test", "env -C dir swift build",
+            "/usr/bin/time -o t swift test", "nohup swift test",
+            "xcrun swift build", "caffeinate -i swift test",
+            "cd x && env K=1 nice swift test --filter A",
+        ] {
+            let wrapped = try #require(
+                try rewrite(command),
+                "gate-hook let `\(command)` run unqueued"
+            )
+            #expect(wrapped.hasSuffix("gate-lock bash -c '\(command)'"))
+            #expect(try decision(command) == nil, "\(command)")
+        }
+        #expect(try rewrite("env | grep swift") == nil)
+        #expect(try rewrite("time make") == nil)
+    }
+
     @Test("a queued command is never queued twice")
     func alreadyLockedPassesThrough() throws {
         #expect(try rewrite("scripts/gate-lock swift test") == nil)
@@ -91,6 +116,69 @@ struct GateLockHookTests {
         }
     }
 
+    /// A leading wait is the caller's wait for the slot; inside the
+    /// wrapper it would set the gated command's own variable and
+    /// leave the gate on its default (#4140).
+    @Test("a leading gate wait reaches the wrapper, and only that")
+    func leadingWaitReachesTheWrapper() throws {
+        let lifted = try #require(
+            try rewrite("KIWIDESK_GATE_WAIT=60 swift test")
+        )
+        #expect(lifted.hasPrefix("KIWIDESK_GATE_WAIT=60 "), "\(lifted)")
+        #expect(lifted.hasSuffix("gate-lock bash -c 'swift test'"))
+        #expect(
+            try decision("KIWIDESK_GATE_WAIT=60 swift test") == "allow"
+        )
+        #expect(try message("KIWIDESK_GATE_WAIT=60 swift test") == nil)
+        for command in [
+            "KIWIDESK_GATE_WAIT=1h swift test",
+            "cd x && KIWIDESK_GATE_WAIT=60 swift test",
+            "FOO=1 KIWIDESK_GATE_WAIT=60 swift test",
+            "export KIWIDESK_GATE_WAIT=60; swift test",
+            "KIWIDESK_GATE_WAIT=60 && swift test",
+            "KIWIDESK_GATE_WAIT=60 ; swift test",
+        ] {
+            let kept = try #require(try rewrite(command), "\(command)")
+            #expect(!kept.hasPrefix("KIWIDESK"), "\(command)")
+            #expect(
+                try message(command)?.contains("had no effect") == true,
+                "\(command)"
+            )
+        }
+        for name in ["KIWIDESK_GATE_DIR=/x", "KIWIDESK_GATE_LOCK_HELD=1"] {
+            let kept = try #require(try rewrite("\(name) swift test"))
+            #expect(!kept.hasPrefix("KIWIDESK"), "\(name)")
+        }
+    }
+
+    /// A chained edit or setup waits for the slot too, which the
+    /// caller would not guess from the step it can see.
+    @Test("a command of more than one step is told it queues whole")
+    func compoundCommandIsTold() throws {
+        for command in [
+            "swift test | tail", "cd x && swift test",
+            "swift test\ngit status", "swift test <<E\nx\nE",
+            "swift test &",
+        ] {
+            #expect(
+                try message(command)?.contains("whole command") == true,
+                "\(command)"
+            )
+        }
+        for command in [
+            "swift test", "swift test --filter 'A|B'",
+            "FOO=1 swift build", "KIWIDESK_GATE_WAIT=60 swift test",
+            "swift test 2>&1", "swift test > out",
+        ] {
+            #expect(try message(command) == nil, "\(command)")
+        }
+        // Naming the variable is not setting it.
+        #expect(
+            try message("grep KIWIDESK_GATE_WAIT f; swift test")?
+                .contains("had no effect") == false
+        )
+    }
+
     /// The rewritten command, or nil when the hook passes the
     /// call through. The rest of the tool input must survive.
     private func rewrite(_ command: String) throws -> String? {
@@ -111,7 +199,21 @@ struct GateLockHookTests {
         try hookOutput(command)?["permissionDecision"] as? String
     }
 
+    /// The hook's note to the caller, nil when it has none.
+    private func message(_ command: String) throws -> String? {
+        try fullOutput(command)?["systemMessage"] as? String
+    }
+
     private func hookOutput(
+        _ command: String
+    ) throws -> [String: Any]? {
+        guard let output = try fullOutput(command) else { return nil }
+        return try #require(
+            output["hookSpecificOutput"] as? [String: Any]
+        )
+    }
+
+    private func fullOutput(
         _ command: String
     ) throws -> [String: Any]? {
         let event: [String: Any] = [
@@ -138,13 +240,10 @@ struct GateLockHookTests {
         )
         #expect(run.status == 0, "\(run.stderr)")
         guard !run.stdout.isEmpty else { return nil }
-        let output = try #require(
+        return try #require(
             try JSONSerialization.jsonObject(
                 with: Data(run.stdout.utf8)
             ) as? [String: Any]
-        )
-        return try #require(
-            output["hookSpecificOutput"] as? [String: Any]
         )
     }
 }
