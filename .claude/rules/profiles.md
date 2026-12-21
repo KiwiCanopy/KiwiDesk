@@ -64,6 +64,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopSwitch.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Gather.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+LaunchReach.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+GuiSpaces.swift"
 ---
 
 # Profiles & config ownership

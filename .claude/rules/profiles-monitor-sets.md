@@ -13,6 +13,9 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Diagnostics.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ScreenVisibilityArgs.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDisplayCommands.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDesk/Settings/SettingsModel+Profiles.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+SpaceRename.swift"
 ---
 
 # Profiles: monitor sets and screen numbers

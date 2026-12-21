@@ -21,6 +21,10 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Shortcut*.swift"
   - "Sources/KiwiDeskCore/Commands/SequenceKeyEdit.swift"
   - "Sources/KiwiDeskCore/Commands/ShortcutCall.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+StarterSeed.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+RestoreReach.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+SwitcherRestore.swift"
 ---
 
 # Profiles: the seeded keymap and its layers

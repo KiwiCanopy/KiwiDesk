@@ -6,6 +6,9 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/LookReference.swift"
   - "Sources/KiwiDeskCore/Config/ConfigMigration+Look*.swift"
   - "Sources/KiwiDeskCore/Config/ConfigMigration+ProfileLook.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/Appearance/LookDocument.swift"
+  - "Sources/KiwiDeskCore/Appearance/LookStore.swift"
 ---
 
 # Profiles: the look library

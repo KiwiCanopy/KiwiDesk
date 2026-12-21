@@ -6,6 +6,10 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RuleReachSave.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+SavedModes.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+KeepLayouts.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDesk/Settings/SettingsModel.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+LayerPass.swift"
+  - "Sources/KiwiDesk/Settings/SettingsDraftDiff.swift"
 ---
 
 # Profiles: the Settings draft

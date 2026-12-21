@@ -6,6 +6,9 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/StandardLayout*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ApplyStandard.swift"
   - "Sources/KiwiDeskCore/Profiles/ProfileManager+Own.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+StarterSeed.swift"
+  - "Sources/KiwiDesk/Settings/Components/Profiles/ProfilesFamilyRows.swift"
 ---
 
 # Profiles: the starter setup and presets

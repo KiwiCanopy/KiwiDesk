@@ -11,6 +11,8 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopBindings.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+Desktops.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDisplayCommands.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/Tiling/KiwiCore+SessionRatioWrite.swift"
 ---
 
 # Profiles: whose arrangement is live
