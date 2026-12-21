@@ -13,11 +13,12 @@ import Foundation
 // **Every suite built on this pins the whole machine surface.**
 // A `handleDesktopChange` fixture reaches `CGMainDisplayID`,
 // `CGDisplayCreateUUIDFromDisplayID` and SkyLight's per-display
-// reads on top of the space topology, so `pinTwoDisplays()` sets
-// all of them: a fixture that pinned only the spaces was
-// deterministic by luck — unknown ids count as user (#670) — and
-// would have started reading the developer's real desks the day
-// that default changed (review, 2026-08-18).
+// reads on top of the space topology, so `pinTwoDisplays(core)`
+// sets all of them, the display-UUID read on that core: a fixture
+// that pinned only the spaces was deterministic by luck — unknown
+// ids count as user (#670) — and would have started reading the
+// developer's real desks the day that default changed (review,
+// 2026-08-18).
 
 @MainActor
 func makeAuthorityCore() -> KiwiCore {
