@@ -25,7 +25,7 @@ import Testing
 /// suite. That is the shipped defect reproducing, and it is the
 /// same failure `LayoutSchematicCountTests` was red-proofed
 /// against: a substring a scan can find while the branch beside
-/// it answers nothing (gui.md, the live-preview clause). The
+/// it answers nothing (gui-census-rows.md, the live-preview clause). The
 /// producers are `internal` and `static` for that reason, and
 /// every branch is driven below.
 ///

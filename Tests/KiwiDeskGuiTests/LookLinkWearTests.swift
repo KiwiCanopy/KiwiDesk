@@ -126,7 +126,8 @@ struct LookLinkWearTests {
         // No Export or Share row beside them.
         #expect(!source.contains("L(\"looks.export"))
         #expect(!source.contains("L(\"looks.share"))
-        // One write for both roots (gui.md ▸ shares its one write).
+        // One write for both roots (gui-census-rows.md ▸ shares its
+        // one write).
         #expect(source.contains("model.deleteUserLook(look.name)"))
         #expect(source.contains("model.renameUserLook(from:old,to:name)"))
         let shelf = try SourceScan.censusSources(under: root)

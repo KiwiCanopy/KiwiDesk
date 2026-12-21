@@ -3,7 +3,7 @@ import AppKit
 /// The section divider's grip (#1517, ruling 15): a strip over
 /// the divider line, live only while the shelf is full. Dragging
 /// it moves the Space Bar minimum; a double-click resets it. The
-/// cursor is set, never pushed (gui.md).
+/// cursor is set, never pushed (gui-swiftui.md).
 @MainActor
 final class ShelfDividerHandle: NSView {
     /// A minimum the drag reached; `committed` on the release.

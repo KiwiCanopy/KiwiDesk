@@ -6,7 +6,7 @@ extension GestureListRow {
     /// with the pop-up's chevrons, the row's icon column carrying the
     /// glyph, over a menu whose items wear their glyphs under
     /// headings. VoiceOver names it and speaks its value, which a
-    /// custom label would otherwise drop (gui.md ▸ a name replaces
+    /// custom label would otherwise drop (gui-layout.md ▸ a name replaces
     /// the announcement).
     var gesturePicker: some View {
         Menu {

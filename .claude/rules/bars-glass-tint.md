@@ -208,6 +208,6 @@ Obligations:
   `GlassTintSeamTests` scans Core alone — that half is review's
   until someone widens the roots. KiwiHub's selection fills read a
   `GlassPaint` for its axis alone and draw no Fill colour
-  ([gui.md](gui.md) ▸ `KiwiHubPaint.fill`). Which SwiftUI surfaces wear the
-  Fill, and through what, is [gui.md](gui.md)'s — ▸ This tree
+  ([gui-colour.md](gui-colour.md) ▸ `KiwiHubPaint.fill`). Which SwiftUI surfaces wear the
+  Fill, and through what, is [gui-colour.md](gui-colour.md)'s — ▸ This tree
   draws glass through one modifier.

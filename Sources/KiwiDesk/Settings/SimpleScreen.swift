@@ -42,7 +42,7 @@ struct SimpleScreen: View {
             model.nav.convergePending = false
         }
         // A row or tile removed under the pointer sends no leave, so
-        // a hover must not outlive the page (gui.md ▸ SwiftUI traps).
+        // a hover must not outlive the page (gui-swiftui.md).
         .onDisappear { model.nav.simpleHover = nil }
     }
 

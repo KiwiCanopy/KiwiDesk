@@ -11,7 +11,8 @@ import Testing
 /// mount, the guards and the pill's offset alike. A sheet needs no
 /// *offer* set, because a panel is one shared surface deciding per
 /// destination while a sheet is per call site. What it does need is
-/// a census of those call sites: gui.md states both mechanics
+/// a census of those call sites: gui-conventions.md states both
+/// mechanics
 /// repo-wide, and before this suite they were guarded only for two
 /// hardcoded paths, so sheet #2 forgot both silently (architect
 /// review, 2026-08-17).
@@ -92,7 +93,7 @@ struct SheetPresentationSeamTests {
                         + "`allowed` — a sheet's host must be a "
                         + "view whose identity outlives its "
                         + "opener, which is a decision rather than "
-                        + "a detail (gui.md ▸ a picture whose "
+                        + "a detail (gui-conventions.md ▸ a picture whose "
                         + "object is not the draft)"
                 )
             )
@@ -182,7 +183,7 @@ struct SheetPresentationSeamTests {
     /// sheet holds no text field — so on a Mac with Keyboard
     /// navigation off there may be nothing in it holding focus, the
     /// exact "correct, always drawn, and reachable by nobody"
-    /// shape gui.md's keyboard section records. A hidden button
+    /// shape gui-layout.md's keyboard section records. A hidden button
     /// carrying `.keyboardShortcut(.cancelAction)` is
     /// focus-independent. A `Button` may carry one shortcut, which
     /// rules out a second modifier on the SAME button and not a

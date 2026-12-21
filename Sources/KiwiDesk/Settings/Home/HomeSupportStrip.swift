@@ -56,7 +56,7 @@ struct HomeSupportStrip: View {
     }
 
     // Hoisted out of `body`: a `+`-joined literal inside a builder
-    // is the type-checker shape gui.md warns about.
+    // is the type-checker shape gui-swiftui.md warns about.
     private var discordCaption: String {
         L(
             "home.support.discord.caption",
@@ -81,7 +81,7 @@ struct HomeSupportStrip: View {
 
     /// One line while it fits; below that the links wrap to a
     /// second, trailing line — a narrow window sheds no control
-    /// (gui.md ▸ Responsive width).
+    /// (gui-layout.md ▸ Responsive width).
     private var footer: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {

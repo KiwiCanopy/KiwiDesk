@@ -104,8 +104,8 @@ struct ShortcutBaseSwitchModelTests {
         #expect(model.config.shortcutBase == .standard)
     }
 
-    /// The surfacing branches only a scan sees (gui.md): the row in
-    /// the card, its staging, its greys and the list under it.
+    /// The surfacing branches only a scan sees (gui-census.md): the
+    /// row in the card, its staging, its greys and the list under it.
     @Test("the switch, its greys and the list are wired")
     func wiring() throws {
         let root = SourceScan.repoRoot(from: #filePath)

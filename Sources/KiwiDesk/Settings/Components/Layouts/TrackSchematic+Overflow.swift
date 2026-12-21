@@ -74,7 +74,7 @@ extension TrackSchematic {
             (size.height - g * CGFloat(max(0, shown - 1)))
                 / CGFloat(max(1, shown))
         )
-        // The engine's own run (`ZoneRun`, gui.md #702), over
+        // The engine's own run (`ZoneRun`, gui-conventions.md #702), over
         // floors a hair under the row so exactly `shown` fit.
         let floors = Array(repeating: rowH - 0.01, count: n)
         let run = ZoneRun.resolve(

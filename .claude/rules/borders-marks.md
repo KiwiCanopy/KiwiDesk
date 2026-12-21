@@ -106,7 +106,8 @@ site taking only names it knows are plain symbols joins
 `SymbolNameDoorTests`' `allowed` map with its reason. Where a
 composed glyph sits and how its badge draws is
 `ComposedSymbol.layout`'s, which the GUI's SwiftUI twin reads too;
-the SwiftUI half of the rule is [gui.md](gui.md)'s.
+the SwiftUI half of the rule is
+[gui-shortcuts.md](gui-shortcuts.md)'s.
 
 ## A state's colour paints its symbol, never the glass or a disc
 

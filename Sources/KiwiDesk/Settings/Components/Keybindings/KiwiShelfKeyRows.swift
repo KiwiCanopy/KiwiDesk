@@ -21,7 +21,7 @@ struct KiwiShelfKeyRows: View {
     }
 
     /// The row, and outside its grey the live pointer to where its
-    /// bar is set (gui.md ▸ a dim is not a sentence).
+    /// bar is set (gui-layout.md ▸ a dim is not a sentence).
     private func row(_ key: SettingKey) -> some View {
         let inert = Self.inert(key, model.config.settings)
         return VStack(alignment: .leading, spacing: 4) {

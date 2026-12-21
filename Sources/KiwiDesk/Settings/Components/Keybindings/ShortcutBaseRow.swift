@@ -5,8 +5,9 @@ import SwiftUI
 /// in the shortcut rows' shape (`SpaceHistoryRow`): two named peers,
 /// neither an "off", in the recorder column. Greyed on `⌃⌥` with its
 /// reason while no key is set, since the key field above turns it on
-/// (gui.md ▸ Grey, don't hide); live while the base is `✦` with the
-/// key cleared, as the way back. Under it, the rows left on `⌃⌥`.
+/// (gui-conventions.md ▸ Grey, don't hide); live while the base is
+/// `✦` with the key cleared, as the way back. Under it, the rows
+/// left on `⌃⌥`.
 struct ShortcutBaseRow: View {
     @ObservedObject var model: SettingsModel
     /// Why the switch is inert, from the card's gate resolver.

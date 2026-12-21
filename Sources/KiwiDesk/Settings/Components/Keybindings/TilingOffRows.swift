@@ -22,7 +22,7 @@ struct TilingOffRows<Key: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            // A rule between a card's groups (gui.md ▸ Colour).
+            // A rule between a card's groups (gui-colour.md ▸ Colour).
             SettingsTheme.hairlineSubtle
                 .frame(height: 1)
                 .padding(.vertical, 4)
@@ -69,7 +69,7 @@ struct TilingOffRows<Key: View>: View {
     }
 
     /// A hide row, and outside its grey the live pointer to where
-    /// its cause is set (gui.md ▸ a dim is not a sentence).
+    /// its cause is set (gui-layout.md ▸ a dim is not a sentence).
     @ViewBuilder private func hideRow(
         _ census: SettingKey,
         key: String,

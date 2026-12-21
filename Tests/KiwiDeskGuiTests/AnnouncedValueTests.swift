@@ -3,7 +3,7 @@ import Testing
 
 /// A control that is NAMED with `.accessibilityLabel` owes its
 /// VALUE back with `.accessibilityValue` (#812; the rule is
-/// gui.md ▸ the keyboard path, and the shipped instance was the
+/// gui-layout.md ▸ the keyboard path, and the shipped instance was the
 /// App Rules facet menus, #678 turn 20a rule 3).
 ///
 /// `.accessibilityLabel` replaces what VoiceOver derived, and

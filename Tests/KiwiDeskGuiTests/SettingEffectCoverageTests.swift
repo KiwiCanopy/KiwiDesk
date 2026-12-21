@@ -15,7 +15,7 @@ import Testing
 struct SettingEffectCoverageTests {
     /// Each gate resolver's answered keys, `resolved` and
     /// `resolvedElsewhere`, which each area's gate suite pins to its
-    /// census gates (gui.md, the census-gate convergence).
+    /// census gates (gui-census.md, the census-gate convergence).
     private static let resolvers: [Set<SettingKey>] = [
         BarsGates.resolved.union(BarsGates.resolvedElsewhere),
         LayoutDefaultsGates.resolved.union(

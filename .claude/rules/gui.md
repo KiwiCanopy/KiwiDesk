@@ -78,7 +78,10 @@ the same change that creates it**, and one that renders a
 as well. A moved or renamed directory reds rather than going
 quiet: `ChromeScanRootsTests` checks the shared list once for
 every guard reading it, and a guard declaring its own roots
-carries its own root-coverage check.
+carries its own root-coverage check. A new root also joins the
+`paths:` of every sibling whose guards scan each chrome tree, or
+their rules never load there: `ChromeScanRootsTests` ▸
+`siblingsLoadInEveryRoot` names them and holds each.
 
 `ChromeScanRoots` is the ONE list of which trees draw the app's
 own chrome, and a guard that scans chrome reads it rather than

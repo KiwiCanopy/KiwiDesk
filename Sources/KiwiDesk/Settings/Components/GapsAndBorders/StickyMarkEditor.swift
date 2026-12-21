@@ -82,7 +82,7 @@ struct StickyMarkEditor: View {
     /// Hoisted out of `body` for the type-checker: a
     /// `+`-concatenated literal inside a `ViewBuilder` is the
     /// shape that compiles here and dies on the slower CI runner
-    /// (gui.md, SwiftUI traps).
+    /// (gui-swiftui.md).
     private static var markHelp: String {
         L(
             "sticky.mark.help",

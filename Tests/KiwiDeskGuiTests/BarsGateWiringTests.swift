@@ -188,7 +188,7 @@ struct BarsGateWiringTests {
 
     /// Every runtime-gated bars row is answered by `BarsGates` or
     /// named as answered elsewhere, and the two sets are disjoint
-    /// (gui.md, the census-gate convergence).
+    /// (gui-census.md, the census-gate convergence).
     @Test("every runtime-gated bars row is resolved")
     func runtimeGatesAreResolved() {
         let gated = Set(

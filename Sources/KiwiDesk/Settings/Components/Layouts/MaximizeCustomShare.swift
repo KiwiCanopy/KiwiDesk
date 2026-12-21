@@ -206,7 +206,7 @@ struct MaximizeCustomPopover: View {
 
     private var spokenName: String {
         // The number is the field's and the arrows' value, never
-        // the name's (gui.md ▸ a named control is valued).
+        // the name's (gui-layout.md ▸ a named control is valued).
         L(
             "layout_defaults.maximize.custom.ax",
             "%1$@, custom size",

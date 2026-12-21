@@ -155,7 +155,8 @@ struct LuaEditorTab: View {
     }
 }
 
-/// Monospaced text editor wrapped around NSTextView (`gui.md`, #812).
+/// Monospaced text editor wrapped around NSTextView
+/// (`gui-layout.md`, #812).
 struct LuaSourceEditor: NSViewRepresentable {
     @Binding var text: String
     /// What VoiceOver calls the text.
@@ -193,7 +194,7 @@ struct LuaSourceEditor: NSViewRepresentable {
         textView.isAutomaticSpellingCorrectionEnabled = false
         textView.string = text
         // An AppKit view re-earns what SwiftUI gives free
-        // (gui.md, #812). The FILENAME verbatim, not a new noun:
+        // (gui-layout.md, #812). The FILENAME verbatim, not a new noun:
         // a translatable third name for the config file is
         // Family C drift (localization audit 2026-08-24).
         textView.setAccessibilityLabel(spokenName)

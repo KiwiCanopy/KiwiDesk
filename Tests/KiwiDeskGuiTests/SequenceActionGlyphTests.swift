@@ -5,7 +5,7 @@ import Testing
 
 /// The action menu's catalogue rows wear the Shortcuts catalogue's
 /// glyph for their command (#3283): the menu owns no symbol of its
-/// own (gui.md #2670), and both callers — a gesture row and a key
+/// own (gui-shortcuts.md #2670), and both callers — a gesture row and a key
 /// sequence's end key — share the one row builder, so one wiring
 /// covers both. A command with no glyph keeps the empty column.
 ///

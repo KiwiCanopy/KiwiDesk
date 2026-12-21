@@ -269,7 +269,7 @@ family's shared rules and its index.
   binding hears the press, with nothing said (#1126, measured
   2026-09-03) — save what `SystemShortcut.answer(on:)`
   answers for the row's press path, a leader, a step key, a
-  sided row and a `MacOSChords` row being the keyboard tap's ([gui.md](gui.md) ▸ the tier
+  sided row and a `MacOSChords` row being the keyboard tap's ([gui-home.md](gui-home.md) ▸ the tier
   bullet, #3239, #3311). **Judge a row and a step key by that one
   rule, through the path `KeybindingConflicts` stamps from
   `KeyboardTapArming`, never a second verdict**, and move a case

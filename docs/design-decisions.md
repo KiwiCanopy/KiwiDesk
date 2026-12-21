@@ -2076,7 +2076,7 @@ typed into a user's `init.lua` and stored in their profiles, so a
 rename is a breaking change for every config that spells it and,
 for a stored key, a `ConfigMigration` crossing. A synonym is not
 worth that. A source identifier follows the page it names
-(`.claude/rules/gui.md` ▸ File layout) and stops at the same
+(`.claude/rules/gui-conventions.md` ▸ File layout) and stops at the same
 line: a stored or spelled identity keeps its spelling.
 
 **A retired noun stays findable.** People still arrive typing
@@ -11367,8 +11367,8 @@ live binding at a time. And a row in the family must be able to
 hold focus at all, which is a separate claim from offering the
 menu: the assignment chip offered every channel and had no Tab
 stop until it took `.focusable()`. The seam, its guard and the
-engineering obligations live in `.claude/rules/gui.md` ▸ the
-keyboard path; the chord itself is stated once in code
+engineering obligations live in `.claude/rules/gui-layout.md` ▸
+the keyboard path; the chord itself is stated once in code
 (`ContextShortcut.swift`, needled) and once for users (the guide).
 (#845; owner ruling 2026-08-23, recorded on the issue.)
 
@@ -12850,7 +12850,7 @@ undo:
   essential is set, and a second count puts two numbers on one
   card face. Nor does a habit take a "got it" checkbox that
   counts — a pledge is not a fact, and a count built partly on
-  pledges is a card that is not an answer (gui.md ▸ Home).
+  pledges is a card that is not an answer (gui-home.md ▸ Home).
   `MacChecklistProgress` is the one home of the count; the card
   face and the section header both read it. The card face draws the
   essentials as the rows' own ticks — the filled check and the
@@ -12862,7 +12862,7 @@ undo:
 - **Detected rows are chips, not controls; the self-tick is the
   FALLBACK.** macOS answers these rows, so the tick is not the
   user's to toggle, and greying a checkbox would say "switch
-  something on and I act" (gui.md ▸ grey, don't hide) about a
+  something on and I act" (gui-conventions.md ▸ grey, don't hide) about a
   thing nothing in KiwiDesk switches. Where a read comes back
   in a shape this build does not know, the row turns into a
   native checkbox with a caption that says so — never a false
@@ -13037,7 +13037,7 @@ beside a working link is worse than the browser's own error page.
 KiwiDesk cannot see what an AI app has configured without reading
 another app's files, so the AI page offers setup and claims no
 state: no "configured" line, and a fixed Home subtitle — the one
-card that is not an answer (gui.md ▸ Home), since a status built
+card that is not an answer (gui-home.md ▸ Home), since a status built
 on a guess is wrong exactly when it is read. Nor is there a
 KiwiDesk switch: configuring the AI app is the activation, that
 app's per-server switch is the off, and a KiwiDesk gate would stop
@@ -14597,7 +14597,7 @@ it supports.
 VoiceOver headings rotor is the same "cannot find it as one"
 complaint on the channel no number of points can answer — so
 `.isHeader` goes on the style's button, where it reaches the one
-drawer built outside the wrapper too. (gui.md requires it of a
+drawer built outside the wrapper too. (gui-layout.md requires it of a
 title component, and a drawer title is one.)
 
 **A collapsible container that is a peer of the page's sections
@@ -16804,7 +16804,7 @@ first time the user edits a row.
 
 **Without a Hyper key the switch is drawn greyed on `⌃⌥`,** since
 the setting that turns it on sits directly above it in the same
-card (gui.md ▸ Grey, don't hide). Clearing the key while rows are
+card (gui-conventions.md ▸ Grey, don't hide). Clearing the key while rows are
 on `✦` moves nothing back silently: the rows dim in place, and
 while the base is `✦` the switch stays live as the way back.
 
@@ -24110,7 +24110,7 @@ drawer derive from it: Thickness, whose value drives Auto glyph
 size and Auto font size. No drawer holds one row, which is why the
 App Bar card's title length stays open. This is a depth tier —
 tuning a user rarely touches — and not a grouping by widget type,
-which gui.md ▸ group by topic forbids: a choice that is set once
+which gui-conventions.md ▸ group by topic forbids: a choice that is set once
 and a number that is nudged once are different depths of the same
 topic.
 
@@ -24695,7 +24695,7 @@ that change. Neither keeps a hidden copy of what it replaces: a
 kept last-own copy would be stored state no surface shows, so an
 own look survives only through the library, which the prompt
 offers to write first. The prompt is a sheet with commits by this
-ruling (gui.md ▸ A picture whose object is NOT the draft): it
+ruling (gui-conventions.md ▸ A picture whose object is NOT the draft): it
 shows both looks, which a dialog cannot.
 
 **The switch writes at once, and only over a clean draft** (owner,
@@ -27226,7 +27226,7 @@ rule, that its base profile makes. The row stays listed so the
 rule can be restored, and it draws as an absence: an em dash,
 since "Automatic" or "None" would be a value named after the
 absence. The dash says nothing aloud, so the menu speaks a word
-instead (`.claude/rules/gui.md`). With no Spaces declared there
+instead (`.claude/rules/gui-census-rows.md`). With no Spaces declared there
 is nothing to open in; the Space picker greys and the card points
 at where to declare one.
 

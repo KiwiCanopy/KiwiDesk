@@ -8,7 +8,7 @@ import Testing
 /// feature, same `macOS 26` line, different call — so a second
 /// `#available` spelled at a call site is how the two halves of
 /// one idea come to disagree, and
-/// [gui.md](../../.claude/rules/gui.md) writes that as an
+/// [gui-colour.md](../../.claude/rules/gui-colour.md) writes that as an
 /// obligation. Without this suite the obligation had nothing
 /// behind it and a second spelling shipped green (ui-designer).
 @Suite("SwiftUI glass routing (#1295)", .tags(.census))
@@ -17,8 +17,8 @@ struct GlassChromeSeamTests {
     private static let home = "GlassChrome.swift"
 
     /// The platform's glass spellings. More than the one this
-    /// tree uses, deliberately: gui.md's obligation is about a
-    /// second `#available` branch, not about one function, so a
+    /// tree uses, deliberately: gui-colour.md's obligation is about
+    /// a second `#available` branch, not about one function, so a
     /// surface reaching for a sibling API is the same violation
     /// and was invisible to a single-needle scan (guard-prover).
     ///

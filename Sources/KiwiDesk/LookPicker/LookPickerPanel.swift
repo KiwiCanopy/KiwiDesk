@@ -31,7 +31,7 @@ final class LookPickerPanel: NSPanel {
 
     /// While key, its own ⌘ chords first (⌘S), then the File and
     /// Edit chords handed on (⌘W, the field's edit chords), any
-    /// other chord a KiwiDesk menu holds swallowed (gui.md, #2246).
+    /// other chord a KiwiDesk menu holds swallowed (gui-windows.md, #2246).
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         guard holdsKeys, event.type == .keyDown,
             event.modifierFlags.contains(.command)

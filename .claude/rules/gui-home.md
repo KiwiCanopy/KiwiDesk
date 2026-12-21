@@ -212,8 +212,8 @@ must keep:
   `hoverEdge` and `hoverRise(_:in:)`, no fill change
   (`HoverRiseAdoptionTests`; `docs/ui-patterns.md` ▸ *Hover confirms
   custom hit areas* names the surfaces), KiwiHub's tiles excepted
-  (▸ *In KiwiHub, rows fill and tiles ring*). The pointer still never
-  replaces a marked stroke: selection's colour and weight win, and a
+  ([gui-kiwihub.md](gui-kiwihub.md) ▸ *In KiwiHub, rows fill and
+  tiles ring*). The pointer still never replaces a marked stroke: selection's colour and weight win, and a
   selected stroke stays heavier than `hoverEdgeStroke`. `hoverEdge` is
   a neutral of its own, apart from `accent` by `ColorVision`'s
   separation floor in both appearances

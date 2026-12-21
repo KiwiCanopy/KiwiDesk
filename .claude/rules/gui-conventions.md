@@ -322,7 +322,8 @@ restated `20...80` satisfies on the day it is written.
   glosses that would later duplicate it. A caption's job is to
   label what's shown, not to teach — with two carve-outs, named
   here so the rules are not read as contradicting:
-  `LiveSettingNote` (#3218, below), and **a
+  `LiveSettingNote` (#3218,
+  [gui-census-rows.md](gui-census-rows.md)), and **a
   schematic's caption also carries whatever its one frame cannot
   denote.** That is the one-frame bullet above, and it is not
   licence to gloss: it applies where the picture is the

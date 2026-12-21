@@ -137,8 +137,8 @@ The rule that needs no guessing:
   accessibility flag is read from `@Environment` at the card**
   — the Motion card under Reduce Motion, the Liquid Glass card
   under Reduce transparency (#1418) — never through a resolver
-  or a shared accessor, for the reason "The Reduce Motion gate"
-  below gives: an indirection the seam scan cannot follow hides
+  or a shared accessor, for the reason [gui.md](gui.md) ▸ The Reduce
+  Motion gate gives: an indirection the seam scan cannot follow hides
   readers. What pins it instead of a `resolved` register is the
   pair of needles such a card owes in the same change —
   `GreyOutParityTests` for the dim and `GreyOutAnchorTests` for
@@ -257,9 +257,10 @@ key a needle on the site that USES the value (a bare
 hand-rolled), and strip comments before matching, or a comment
 quoting a deleted key stands in for the call site.
 
-Where the value is already arithmetic, the paragraph below on
-live previews owns which half a scan is for; a branch that was
-never written at all is what it cannot see.
+Where the value is already arithmetic, the paragraph on live
+previews in [gui-census-rows.md](gui-census-rows.md) owns which
+half a scan is for; a branch that was never written at all is
+what it cannot see.
 
 `ColorsAndGlassGates` is deliberately NOT one of these resolvers
 and is not the regression the rule names: it answers no census

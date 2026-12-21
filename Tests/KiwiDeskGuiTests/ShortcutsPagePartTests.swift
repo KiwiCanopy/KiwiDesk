@@ -15,7 +15,8 @@ struct ShortcutsPagePartTests {
     /// Every catalog control declared for the page, drawers' children
     /// included, names a part. Which part is review's: a second table
     /// of right answers would be one more hand copy of
-    /// `catalogOwners` (gui.md ▸ the Shortcuts page's lazy parts).
+    /// `catalogOwners` (gui-shortcuts.md ▸ the Shortcuts page's lazy
+    /// parts).
     @Test("every catalog control names its part")
     func catalogControlsHaveParts() {
         let expander = Self.expander()

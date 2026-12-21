@@ -44,7 +44,7 @@ struct CustomLuaBannerStateTests {
 
     /// The shell draws the banner off that state, and the banner
     /// picks its sentence off the flag — a surfacing branch every
-    /// state test above stays green without (gui.md ▸ Home).
+    /// state test above stays green without (gui-home.md ▸ Home).
     @Test("the banner is wired to the sidecar state")
     func bannerIsWired() throws {
         let root = SourceScan.repoRoot(from: #filePath)

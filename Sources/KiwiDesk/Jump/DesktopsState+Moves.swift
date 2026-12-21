@@ -169,7 +169,7 @@ extension DesktopsState {
     }
 
     /// One step from `index` through KiwiHub's one list step
-    /// (gui.md ▸ #2897): a fresh press wraps, a held key and a page
+    /// (gui-kiwihub.md ▸ #2897): a fresh press wraps, a held key and a page
     /// stop at the end; nil where nothing moved.
     static func step(
         _ index: Int,

@@ -11,7 +11,7 @@ import Testing
 struct StickyReachRowTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
 
-    /// gui.md's `surfacingBranchesAreDrawn` class: a source
+    /// gui-census.md's `surfacingBranchesAreDrawn` class: a source
     /// needle, since a GUI suite cannot reach the live bridge.
     @Test("the sticky-reach row is drawn behind the capability")
     func settingsRowSurfaces() throws {

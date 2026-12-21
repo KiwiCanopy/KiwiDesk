@@ -4,7 +4,7 @@ import Testing
 @testable import KiwiDesk
 
 /// A gesture picture moves only while hovered (#1726; #3281
-/// retired the first-visit play; gui.md ▸ "A gesture picture is
+/// retired the first-visit play; gui-conventions.md ▸ "A gesture picture is
 /// not a schematic"): the picture's state is written on hover
 /// alone, nothing in the part animates or starts on its own, and
 /// the retired play's names stay out.

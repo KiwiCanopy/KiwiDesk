@@ -84,7 +84,7 @@ struct OverrideGapsRowTests {
     }
 
     /// One master row and one comparison for every `Gaps` editor
-    /// (gui.md ▸ the gap masters, #1383).
+    /// (gui-census.md ▸ the gap masters, #1383).
     @Test("the gaps row shares the Gaps & Borders masters")
     func gapsRowSharesTheMasters() throws {
         let row = try Self.source("OverrideGapsRow.swift")

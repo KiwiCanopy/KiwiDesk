@@ -175,7 +175,7 @@ struct LayoutCycleList: View {
 
     /// The Spaces list's handle (`SpacesSection+Drag`), locked to
     /// the vertical axis by reading the pointer's y alone; cursor
-    /// changes use `set()`, never push/pop (gui.md).
+    /// changes use `set()`, never push/pop (gui-swiftui.md).
     private func handle(_ mode: LayoutMode) -> some View {
         Image(systemName: "line.3.horizontal")
             .foregroundStyle(SettingsTheme.ink2)

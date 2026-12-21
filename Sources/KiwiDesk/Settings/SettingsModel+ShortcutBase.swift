@@ -15,7 +15,7 @@ extension SettingsModel {
 
     /// Whether the draft holds anything on Hyper — a row or the
     /// base — which holds the Modifier keys card open on arrival
-    /// with no key set (config presence, gui.md).
+    /// with no key set (config presence, gui-census-rows.md).
     var draftUsesHyper: Bool {
         config.shortcutBase == .hyper
             || config.layers.contains {
