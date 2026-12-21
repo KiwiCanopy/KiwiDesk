@@ -56,7 +56,9 @@ family's shared rules and its index.
   where `ShownSpaceLayout` moved and its own work sent none; that
   check too stays at the door (#4116,
   `SpaceArrangementEventTests`). Nothing scans for a door left
-  outside it, so a new one is review's.
+  outside it, so a new one is review's. A `lineup_change` judge
+  compares the name and the cells through `LineupHistory.settle`,
+  never the name alone (#4117, `LineupRedefineEventTests`).
   A door that activates a Space and wants `lineup_change` after
   its `space_change` runs its retile inside
   `holdingLineupSettle`, never a flag of its own, and settles at

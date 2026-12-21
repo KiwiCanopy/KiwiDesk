@@ -9877,6 +9877,12 @@ makes, may fire it first. A
 fires none, so a `space_change` callback that wants every Space
 on screen reads [get_state](#get_state)'s per-Space `shown`.
 
+:::unreleased
+`lineup_change` also fires when the lineup shown now keeps its name
+but its `cells` change, such as when it is defined again with other
+cells; the same cells again fire none.
+:::
+
 `look_change` fires when the look on screen changes, whichever way
 it changed. Its Lua arguments are `name`, `worn`, `colors` and
 `style`, as [`look.current`](#lookcurrent) returns them; `name` and
