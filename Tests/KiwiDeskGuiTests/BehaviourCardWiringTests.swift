@@ -61,7 +61,7 @@ struct BehaviourCardWiringTests {
         ].joined()
         #expect(Self.count(row, in: card) == 1)
         #expect(card.contains("explanation:rowHelp"))
-        #expect(card.contains("isOn?nil:row.offReason"))
+        #expect(card.contains("[row.help,row.offReason]"))
         // The `.behaviour` chrome is the card's alone.
         let hits = try SourceScan.censusSources(under: Self.settings)
             .filter {
@@ -73,6 +73,20 @@ struct BehaviourCardWiringTests {
         #expect(hits == ["BehaviourCard.swift"])
     }
 
+    /// Every card's switch is in `SettingsSearchJoinTests`'
+    /// register, so a third card cannot ship outside it.
+    @Test("every card joins the switch register")
+    @MainActor
+    func everyCardIsRegistered() throws {
+        let adopters = try SourceScan.censusSources(under: Self.settings)
+            .filter { $0.lastPathComponent != "BehaviourCard.swift" }
+            .map { try SourceScan.strippedSource(at: $0) }
+            .map { Self.count("BehaviourCard(", in: $0) }
+            .reduce(0, +)
+        #expect(adopters > 0)
+        #expect(adopters == SettingsSearchJoinTests.cardSwitches.count)
+    }
+
     @Test("each adopter hands the card its row's facts")
     func adoptersHandTheRow() throws {
         let border = try Self.squashed(
@@ -80,9 +94,8 @@ struct BehaviourCardWiringTests {
         )
         let borderRow: String = [
             "row:.init(drawer:SettingsCatalog.gapsAndBorders",
-            ".focusBorderOptions,summary:optionsSummary,",
-            "holdsNothing:!style.wrappedValue.glow",
-            "&&!style.wrappedValue.unfocusedEnabled,",
+            ".focusBorderOptions,summary:optionsSummary.text,",
+            "holdsNothing:optionsSummary.holdsNothing,",
             "offReason:blockReason.map(GapsBordersGateHelp.sentence))",
         ].joined()
         #expect(Self.count("BehaviourCard(", in: border) == 1)
@@ -96,17 +109,23 @@ struct BehaviourCardWiringTests {
             "isExpanded:tileExceptionsExpansion,",
             "holdsNothing:tileApps.isEmpty,",
             "help:AutoFloatWords.tileHelp,",
-            "offReason:AutoFloatWords.offNote)",
+            "offReason:automaticOn?nil:AutoFloatWords.offNote)",
         ].joined()
         // Latched on arrival, from the resolver.
         let latch: String = [
-            ".onAppear{tileExceptionsOpen=Self.exceptionsOpen(",
-            "chosen:tileExceptionsOpen,",
-            "hasTileRules:gates.hasTileRules)}",
+            ".onAppear{latchExceptions(keepingChoice:true)}",
+            ".onChange(of:model.editingProfile??model.activeProfile){",
+            "latchExceptions(keepingChoice:false)}",
         ].joined()
         #expect(Self.count("BehaviourCard(", in: auto) == 1)
         #expect(auto.contains(autoRow))
         #expect(auto.contains(latch))
+        // The binding reads the same latch it starts from.
+        let getter: String = [
+            "get:{Self.exceptionsOpen(chosen:tileExceptionsOpen,",
+            "hasTileRules:!tileApps.isEmpty)}",
+        ].joined()
+        #expect(auto.contains(getter))
     }
 
     @Test("the options row draws its summary after its title")
@@ -138,10 +157,14 @@ struct BehaviourCardWiringTests {
         LocalizationManager.shared.select("en")
         defer { LocalizationManager.shared.select(nil) }
         let say = FocusBorderEditor.optionsSummary
-        #expect(say(true, true) == "Glow, unfocused")
-        #expect(say(true, false) == "Glow")
-        #expect(say(false, true) == "Unfocused")
-        #expect(say(false, false) == "Off")
+        let rows = [
+            say(true, true), say(true, false),
+            say(false, true), say(false, false),
+        ]
+        let texts = rows.map(\.text)
+        let idle = rows.map(\.holdsNothing)
+        #expect(texts == ["Glow, unfocused", "Glow", "Unfocused", "Off"])
+        #expect(idle == [false, false, false, true])
     }
 
     @Test("the Tile instead row counts its rules, count last")

@@ -13,8 +13,8 @@ import SwiftUI
 /// sit outside the toggle, so a click on them never flips it.
 struct BehaviourCard<Accessory: View, Children, Options: View>: View {
     /// The options row: its drawer, what its shut row says and its
-    /// own `?`, to which `offReason` is added while the feature is
-    /// off. `holdsNothing` says the summary already reads as unset.
+    /// own `?`. An adopter hands `offReason` exactly while it greys
+    /// the options, and `holdsNothing` when the summary reads unset.
     struct OptionsRow {
         let drawer: SettingsDrawer<Children>
         let summary: String
@@ -92,9 +92,9 @@ struct BehaviourCard<Accessory: View, Children, Options: View>: View {
             : L("behaviour_card.idle", "%1$@ (not in effect)", summary)
     }
 
-    /// The row's `?`: its own help, then why it is grey while off.
+    /// The row's `?`: its own help, then why the options are grey.
     private var rowHelp: String? {
-        let parts = [row.help, isOn ? nil : row.offReason]
+        let parts = [row.help, row.offReason]
             .compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
     }

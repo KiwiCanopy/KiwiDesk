@@ -18,7 +18,7 @@ extension AppRulesSection {
                 isExpanded: tileExceptionsExpansion,
                 holdsNothing: tileApps.isEmpty,
                 help: AutoFloatWords.tileHelp,
-                offReason: AutoFloatWords.offNote
+                offReason: automaticOn ? nil : AutoFloatWords.offNote
             )
         ) {
             if showsReach, let reading = model.autoFloatReach() {
@@ -36,14 +36,19 @@ extension AppRulesSection {
         } options: {
             tileExceptions
         }
-        // Latched once, so deleting the last rule never shuts the
-        // drawer under the pointer.
-        .onAppear {
-            tileExceptionsOpen = Self.exceptionsOpen(
-                chosen: tileExceptionsOpen,
-                hasTileRules: gates.hasTileRules
-            )
+        // Latched on arrival, so deleting the last rule never shuts
+        // the drawer under the pointer; another profile arrives anew.
+        .onAppear { latchExceptions(keepingChoice: true) }
+        .onChange(of: model.editingProfile ?? model.activeProfile) {
+            latchExceptions(keepingChoice: false)
         }
+    }
+
+    private func latchExceptions(keepingChoice: Bool) {
+        tileExceptionsOpen = Self.exceptionsOpen(
+            chosen: keepingChoice ? tileExceptionsOpen : nil,
+            hasTileRules: !tileApps.isEmpty
+        )
     }
 
     private var tileExceptionsExpansion: Binding<Bool> {
@@ -51,7 +56,7 @@ extension AppRulesSection {
             get: {
                 Self.exceptionsOpen(
                     chosen: tileExceptionsOpen,
-                    hasTileRules: gates.hasTileRules
+                    hasTileRules: !tileApps.isEmpty
                 )
             },
             set: { tileExceptionsOpen = $0 }

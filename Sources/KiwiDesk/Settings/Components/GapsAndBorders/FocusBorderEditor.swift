@@ -44,9 +44,8 @@ struct FocusBorderEditor: View {
             isOn: style.enabled,
             row: .init(
                 drawer: SettingsCatalog.gapsAndBorders.focusBorderOptions,
-                summary: optionsSummary,
-                holdsNothing: !style.wrappedValue.glow
-                    && !style.wrappedValue.unfocusedEnabled,
+                summary: optionsSummary.text,
+                holdsNothing: optionsSummary.holdsNothing,
                 offReason: blockReason.map(GapsBordersGateHelp.sentence)
             )
         ) {
@@ -56,24 +55,31 @@ struct FocusBorderEditor: View {
         }
     }
 
-    private var optionsSummary: String {
+    private var optionsSummary: (text: String, holdsNothing: Bool) {
         Self.optionsSummary(
             glow: style.wrappedValue.glow,
             unfocused: style.wrappedValue.unfocusedEnabled
         )
     }
 
-    /// What the shut options row says of its two switches (#1028).
-    static func optionsSummary(glow: Bool, unfocused: Bool) -> String {
+    /// What the shut options row says of its two switches (#1028),
+    /// and whether that says nothing is set (#4152).
+    static func optionsSummary(
+        glow: Bool,
+        unfocused: Bool
+    ) -> (text: String, holdsNothing: Bool) {
         switch (glow, unfocused) {
         case (true, true):
-            return L("border.options.glow_unfocused", "Glow, unfocused")
+            return (
+                L("border.options.glow_unfocused", "Glow, unfocused"),
+                false
+            )
         case (true, false):
-            return L("border.options.glow", "Glow")
+            return (L("border.options.glow", "Glow"), false)
         case (false, true):
-            return L("border.options.unfocused", "Unfocused")
+            return (L("border.options.unfocused", "Unfocused"), false)
         case (false, false):
-            return L("border.options.off", "Off")
+            return (L("border.options.off", "Off"), true)
         }
     }
 
