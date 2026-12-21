@@ -131,7 +131,7 @@ struct JumpPanelShapeTests {
             command: Bool,
             shift: Bool
         ) -> Bool {
-            JumpRowView(
+            JumpRowFacts(
                 match: match,
                 icon: nil,
                 isSelected: selected,
@@ -139,9 +139,7 @@ struct JumpPanelShapeTests {
                 number: number,
                 commandHeld: command,
                 shiftHeld: shift,
-                wayHere: here,
-                onActivate: { _ in },
-                pickModifiers: { [] }
+                wayHere: here
             ).showsWayHere
         }
         #expect(shows(selected: true, number: 1, command: false, shift: true))

@@ -42,7 +42,7 @@ struct JumpStripView: View {
             isSelected: selected,
             isLifted: JumpHover.lifts(
                 .tile(index),
-                hover: model.hover,
+                hover: model.input.hover,
                 selected: selected,
                 clickable: !dimmed
             ),

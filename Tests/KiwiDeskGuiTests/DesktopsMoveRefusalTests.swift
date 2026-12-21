@@ -79,14 +79,14 @@ struct DesktopsMoveRefusalTests {
             icons: [:],
             rowCap: 6
         )
-        model.loadDesktops = { DesktopsStateTests.overview() }
+        model.desktopsDoors.load = { DesktopsStateTests.overview() }
         model.setScope(.desktops)
         JumpPanelController(core: core).perform(
             action,
             in: DesktopOverview(screens: [], yours: window),
             model: model
         )
-        return (model.desktopsRefusal, cues)
+        return (model.desktops?.refusal, cues)
     }
 
     @Test("a pocket window that is out, on every route to a Desktop")

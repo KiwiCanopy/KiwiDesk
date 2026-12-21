@@ -278,7 +278,7 @@ struct JumpScopeSwitch: View {
             spokenLabel: JumpScope.switchName,
             reservesWeight: true,
             hints: model.chords,
-            showsHints: model.commandHeld,
+            showsHints: model.input.commandHeld,
             spokenHint: LayoutPickText.chordHint,
             selection: Binding(
                 get: { model.scope },

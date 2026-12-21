@@ -75,7 +75,10 @@ struct JumpSideNameTests {
         // Titles only: every chord stands in while ⌘ is held (#1229).
         let squashed = chrome.split(whereSeparator: \.isWhitespace)
             .joined()
-        #expect(squashed.occurrences(of: "showsHints:model.commandHeld") == 1)
+        #expect(
+            squashed.occurrences(of: "showsHints:model.input.commandHeld")
+                == 1
+        )
         // VoiceOver hears the chord in the panel's own frame, as
         // the layout tiles speak theirs.
         #expect(

@@ -168,7 +168,7 @@ struct JumpFieldRowTests {
             rowCap: 9,
             sheetCap: 200
         )
-        model.loadShortcuts = {
+        model.shortcutsDoors.load = {
             ShortcutsReference(
                 layerName: KeyLayer.defaultName,
                 controls: (1...4).map { group in

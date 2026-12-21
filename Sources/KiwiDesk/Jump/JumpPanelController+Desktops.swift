@@ -8,21 +8,21 @@ import KiwiDeskCore
 /// (gui-kiwihub.md ▸ A KiwiHub pick asks Core at the press).
 extension JumpPanelController {
     func wireDesktops(_ model: JumpModel) {
-        model.loadDesktops = { [weak self] in
+        model.desktopsDoors.load = { [weak self] in
             guard let self else {
                 return DesktopOverview(screens: [], yours: nil)
             }
             return self.core.desktopOverview(on: self.hubArea)
         }
         model.loadIcons = { Self.icons(for: $0) }
-        model.onDesktopsAction = { [weak self, weak model] action in
+        model.desktopsDoors.act = { [weak self, weak model] action in
             guard let self, let model,
-                let overview = model.desktops?.overview
+                let overview = model.desktops?.state.overview
             else { return }
             self.perform(action, in: overview, model: model)
         }
         // ⌘, opens Profiles, whose Desktops card binds them.
-        model.onDesktopsSettings = { [weak self] in
+        model.desktopsDoors.openSettings = { [weak self] in
             guard let self, self.dismiss(distrusting: false) else { return }
             self.core.barMenuHooks.openSettings(.profiles)
         }

@@ -14,22 +14,26 @@ enum DesktopsSwell: Equatable {
 /// does. Sound and VoiceOver stay on `onRefuse`.
 extension JumpModel {
     func refuseDesktops(_ text: String, swelling swell: DesktopsSwell?) {
-        desktopsRefusal = text
-        desktopsSwell = swell
+        desktops?.refusal = text
+        desktops?.swell = swell
         noteRefusal(text)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             [weak self] in
-            if self?.desktopsSwell == swell { self?.desktopsSwell = nil }
+            guard self?.desktops?.swell == swell else { return }
+            self?.desktops?.swell = nil
         }
     }
 
     /// Swells the line a refusal of no window names.
     func refuseDesktops(_ text: String) {
-        refuseDesktops(text, swelling: desktops?.place.map { .place($0) })
+        refuseDesktops(
+            text,
+            swelling: desktops?.state.place.map { .place($0) }
+        )
     }
 
     /// Ends a shown refusal; the next input calls it first.
     func endDesktopsRefusal() {
-        if desktopsRefusal != nil { desktopsRefusal = nil }
+        if desktops?.refusal != nil { desktops?.refusal = nil }
     }
 }

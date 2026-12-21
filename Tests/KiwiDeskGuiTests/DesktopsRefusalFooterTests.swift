@@ -20,7 +20,7 @@ struct DesktopsRefusalFooterTests {
             icons: [:],
             rowCap: 6
         )
-        model.loadDesktops = { overview }
+        model.desktopsDoors.load = { overview }
         model.setScope(.desktops)
         return model
     }
@@ -55,12 +55,12 @@ struct DesktopsRefusalFooterTests {
         model.onRefuse = { spoken.append($0) }
         model.handle(.step(1), repeated: false)
         model.handle(.openSpace, repeated: false)
-        #expect(model.desktopsRefusal == "This Space has no windows")
+        #expect(model.desktops?.refusal == "This Space has no windows")
         #expect(spoken == ["This Space has no windows"])
         let place = DesktopsPlace(screen: 1, desktop: 0, line: 1)
-        #expect(model.desktopsSwell == .place(place))
+        #expect(model.desktops?.swell == .place(place))
         model.handle(.step(-1), repeated: false)
-        #expect(model.desktopsRefusal == nil)
+        #expect(model.desktops?.refusal == nil)
     }
 
     @Test("a click ends a refusal too")
@@ -68,14 +68,14 @@ struct DesktopsRefusalFooterTests {
         let model = model()
         model.handle(.step(1), repeated: false)
         model.handle(.openSpace, repeated: false)
-        #expect(model.desktopsRefusal != nil)
+        #expect(model.desktops?.refusal != nil)
         model.clickPlace(
             DesktopsPlace(screen: 1, desktop: 0, line: 0),
             count: 1,
             modifiers: [],
             opens: false
         )
-        #expect(model.desktopsRefusal == nil)
+        #expect(model.desktops?.refusal == nil)
     }
 
     @Test("a carry block swells the window's icon")
@@ -83,8 +83,8 @@ struct DesktopsRefusalFooterTests {
         let model = model(Self.blocked())
         model.handle(.openSpace, repeated: false)
         model.handle(.pickUp, repeated: false)
-        #expect(model.desktopsSwell == .window(WindowID(30)))
-        #expect(model.desktopsRefusal != nil)
+        #expect(model.desktops?.swell == .window(WindowID(30)))
+        #expect(model.desktops?.refusal != nil)
     }
 
     @Test("the footer state carries the refusal it draws")
@@ -92,19 +92,23 @@ struct DesktopsRefusalFooterTests {
         let model = model()
         model.handle(.step(1), repeated: false)
         model.handle(.openSpace, repeated: false)
-        let state = try #require(model.desktops)
+        let state = try #require(model.desktops?.state)
         let footer = DesktopsFooterState(
             state,
-            refusal: model.desktopsRefusal
+            refusal: model.desktops?.refusal
         )
-        #expect(footer.refusal == model.desktopsRefusal)
+        #expect(footer.refusal == model.desktops?.refusal)
         let source = try SourceScan.blankedSource(
             at: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(
                     "Sources/KiwiDesk/Jump/JumpPanelView+Footer.swift"
                 )
         ).split(whereSeparator: \.isWhitespace).joined()
-        #expect(source.contains("refusal:model.desktopsRefusal"))
+        #expect(
+            source.contains(
+                "DesktopsFooterState($0.state,refusal:$0.refusal)"
+            )
+        )
         let chrome = try SourceScan.blankedSource(
             at: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(
@@ -122,7 +126,7 @@ struct DesktopsRefusalFooterTests {
     func pickUpUnlitWhenRefused() throws {
         let model = model(Self.blocked())
         model.handle(.openSpace, repeated: false)
-        let state = try #require(model.desktops)
+        let state = try #require(model.desktops?.state)
         var footer = JumpFooter(
             scope: .desktops,
             modifiers: .command,
@@ -145,15 +149,15 @@ struct DesktopsRefusalFooterTests {
         let place = DesktopsPlace(screen: 1, desktop: 1, line: 1)
         let target = try #require(state.target(place))
         model.reloadDesktops(selecting: target)
-        #expect(model.desktops?.place == place)
-        #expect(model.desktops?.isCarrying == false)
+        #expect(model.desktops?.state.place == place)
+        #expect(model.desktops?.state.isCarrying == false)
         // A search typed before the drop stays (#3165); a target it
         // dims gives way to its match (#3624).
         model.setDesktopsQuery("Safari")
         model.reloadDesktops(selecting: target)
-        #expect(model.desktops?.query == "Safari")
+        #expect(model.desktops?.state.query == "Safari")
         #expect(
-            model.desktops?.place
+            model.desktops?.state.place
                 == DesktopsPlace(screen: 1, desktop: 1, line: 0)
         )
     }

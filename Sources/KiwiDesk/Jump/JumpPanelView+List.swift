@@ -29,7 +29,7 @@ extension JumpPanelView {
                             icon: model.icons[yours.pid]
                         )
                     }
-                    rows
+                    JumpRowsList(model: model)
                 }
                 .padding(.horizontal, KeyPanelStyle.selectionInset)
             }
@@ -37,138 +37,7 @@ extension JumpPanelView {
         }
     }
 
-    var rows: some View {
-        let list = model.list
-        let here = JumpRowText.here(of: list.snapshot)
-        let acted = JumpHover.actedRow(
-            hover: model.hover,
-            selection: list.selection
-        )
-        // Eager: a lazy stack left a row below the fold unbuilt, so
-        // the selection's scroll found no row to reach.
-        return VStack(spacing: 0) {
-            ForEach(0..<list.rowCount, id: \.self) { index in
-                // One scroll target with its header, so a selection
-                // landing on a section's first row brings the header
-                // into view with it.
-                VStack(spacing: 0) {
-                    if let section = list.section(at: index) {
-                        sectionHeader(section)
-                    }
-                    if let app = list.appRow(index) {
-                        appRow(index, app, acted: acted)
-                    } else {
-                        row(
-                            index,
-                            list.results[index],
-                            here: here,
-                            acted: acted
-                        )
-                    }
-                }
-                .id(index)
-            }
-        }
-    }
-
-    func row(
-        _ index: Int,
-        _ match: JumpSearch.Match,
-        here: JumpRowText.Place?,
-        acted: Int?
-    ) -> some View {
-        let list = model.list
-        let entry = match.entry
-        // A trade inside one Space, or with a window not here, has
-        // no route to here to draw.
-        let snapshot = list.snapshot
-        let trades =
-            entry.swapsHere && snapshot.swapsInHere
-            && entry.space != snapshot.here
-        return JumpRowView(
-            match: match,
-            icon: model.icons[match.entry.pid],
-            isSelected: index == list.selection,
-            isLifted: JumpHover.lifts(
-                .row(index),
-                hover: model.hover,
-                selected: index == list.selection,
-                clickable: true
-            ),
-            ownsShift: index == acted,
-            ownsOption: index == acted,
-            number: JumpList.number(ofRow: index),
-            commandHeld: model.commandHeld,
-            namesNewWindow: index == acted
-                && model.namesNewWindow(entry.pid),
-            shiftHeld: model.shiftHeld,
-            optionHeld: model.optionHeld,
-            wayHere: entry.movesHere && here != nil ? here : nil,
-            waySwap: trades ? here : nil,
-            refusal: refusal(index, entry),
-            pulsing: model.refusedRow == index,
-            stays: model.acts.stuck(on: JumpActTarget(entry))
-                .map(JumpActText.stays),
-            revealed: model.revealedRow == index,
-            onActivate: { pick in
-                model.clickRow(index, pick: pick)
-            },
-            pickModifiers: { model.pickModifiers(NSEvent.modifierFlags) },
-            onHover: {
-                model.hoverRow(index, pointer: model.currentPointer())
-            },
-            onHoverEnd: { model.endHover(.row(index)) }
-        )
-    }
-
-    /// An Applications row (#3704): its ⌘ number runs on from the
-    /// windows', and ↩ or a click opens the app.
-    func appRow(
-        _ index: Int,
-        _ app: JumpAppMatch,
-        acted: Int?
-    ) -> some View {
-        let list = model.list
-        return JumpAppRowView(
-            match: app,
-            icon: AppIconCache.shared.icon(forBundleID: app.app.bundleID),
-            isSelected: index == list.selection,
-            isLifted: JumpHover.lifts(
-                .row(index),
-                hover: model.hover,
-                selected: index == list.selection,
-                clickable: true
-            ),
-            number: JumpList.number(ofRow: index),
-            commandHeld: model.commandHeld,
-            namesNewWindow: index == acted && model.namesNewWindow(nil),
-            refusal: model.revealedRow == index
-                ? model.acts.refusal.map(JumpActText.refused)
-                    ?? model.appRefusal.map(JumpAppText.refused) : nil,
-            pulsing: model.refusedRow == index,
-            stays: model.acts.stuck(on: .app(app.app.bundleID))
-                .map(JumpActText.stays),
-            onActivate: { pick in model.clickRow(index, pick: pick) },
-            pickModifiers: { model.pickModifiers(NSEvent.modifierFlags) },
-            onHover: {
-                model.hoverRow(index, pointer: model.currentPointer())
-            },
-            onHoverEnd: { model.endHover(.row(index)) }
-        )
-    }
-
-    /// The row's reasons, ⌘↩'s on the row its refused press
-    /// revealed (#3704).
-    private func refusal(_ index: Int, _ entry: JumpEntry) -> JumpRowRefusal {
-        var refusal = JumpRowRefusal(entry: entry)
-        if model.revealedRow == index {
-            refusal.newWindow = model.appRefusal.map(JumpAppText.refused)
-            refusal.act = model.acts.refusal.map(JumpActText.refused)
-        }
-        return refusal
-    }
-
-    func sectionHeader(_ section: JumpList.Section) -> some View {
+    static func sectionHeader(_ section: JumpList.Section) -> some View {
         Text(JumpRowText.header(section))
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.secondary)
@@ -202,4 +71,70 @@ extension JumpPanelView {
         return min(content(rows: rows, headers: headers), cap)
             + 2 * listPadding
     }
+}
+
+/// The Windows side's rows under their section headers. Its own view,
+/// so a held modifier or the pointer's lift redraws the rows and never
+/// the panel; each row then skips its body unless its drawn value
+/// changed (#4016, `JumpRowRenderSeamTests`).
+struct JumpRowsList: View {
+    @ObservedObject var model: JumpModel
+
+    var body: some View {
+        let list = model.list
+        let drawn = model.drawnRows()
+        // Eager: a lazy stack left a row below the fold unbuilt, so
+        // the selection's scroll found no row to reach.
+        return VStack(spacing: 0) {
+            ForEach(0..<list.rowCount, id: \.self) { index in
+                // One scroll target with its header, so a selection
+                // landing on a section's first row brings the header
+                // into view with it.
+                VStack(spacing: 0) {
+                    if let section = list.section(at: index) {
+                        JumpPanelView.sectionHeader(section)
+                    }
+                    row(index, drawn[index])
+                }
+                .id(index)
+            }
+        }
+    }
+
+    /// Mounted `.equatable()`: a row whose drawn value is unchanged
+    /// skips its body (#4016, `JumpRowRenderSeamTests`).
+    @ViewBuilder
+    func row(_ index: Int, _ drawing: JumpRowDrawing) -> some View {
+        switch drawing {
+        case .window(let drawn):
+            JumpRowView(
+                drawn: drawn,
+                onActivate: { pick in
+                    model.clickRow(index, pick: pick)
+                },
+                pickModifiers: {
+                    model.pickModifiers(NSEvent.modifierFlags)
+                },
+                onHover: {
+                    model.hoverRow(index, pointer: model.currentPointer())
+                },
+                onHoverEnd: { model.endHover(.row(index)) }
+            )
+            .equatable()
+        case .app(let drawn):
+            JumpAppRowView(
+                drawn: drawn,
+                onActivate: { pick in model.clickRow(index, pick: pick) },
+                pickModifiers: {
+                    model.pickModifiers(NSEvent.modifierFlags)
+                },
+                onHover: {
+                    model.hoverRow(index, pointer: model.currentPointer())
+                },
+                onHoverEnd: { model.endHover(.row(index)) }
+            )
+            .equatable()
+        }
+    }
+
 }

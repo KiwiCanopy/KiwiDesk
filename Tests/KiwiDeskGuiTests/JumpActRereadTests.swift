@@ -26,7 +26,7 @@ struct JumpActRereadTests {
         )
         model.currentPointer = { .zero }
         model.onRefuse = { _ in box.refused += 1 }
-        model.loadDesktops = {
+        model.desktopsDoors.load = {
             box.reads += 1
             return box.overview
         }
@@ -61,14 +61,14 @@ struct JumpActRereadTests {
         model.handle(.openSpace, repeated: false)
         model.handle(.act(.close), repeated: false)
         model.handle(.pickUp, repeated: false)
-        #expect(model.desktops?.isCarrying == true)
+        #expect(model.desktops?.state.isCarrying == true)
         let before = box.reads
         box.gone = true
         model.settleActs()
         #expect(box.reads == before)
         // The watch goes on until the read is made.
         #expect(!model.acts.isIdle)
-        model.desktops?.cancelCarry()
+        model.desktops?.state.cancelCarry()
         model.settleActs()
         #expect(box.reads == before + 1)
         #expect(model.acts.isIdle)
@@ -82,11 +82,11 @@ struct JumpActRereadTests {
         let model = model(box)
         model.setScope(.desktops)
         model.handle(.openSpace, repeated: false)
-        #expect(model.desktops?.window != nil)
+        #expect(model.desktops?.state.window != nil)
         box.overview = Self.overview(["2"])
         model.refreshDesktops()
-        #expect(model.desktops?.window == nil)
-        #expect(model.desktops?.place != nil)
+        #expect(model.desktops?.state.window == nil)
+        #expect(model.desktops?.state.place != nil)
     }
 
     @Test("a Space that moved up a line stays selected")
@@ -95,8 +95,8 @@ struct JumpActRereadTests {
         box.overview = Self.overview(["1", "2", "3"])
         let model = model(box)
         model.setScope(.desktops)
-        let first = try #require(model.desktops?.place)
-        model.desktops?.select(
+        let first = try #require(model.desktops?.state.place)
+        model.desktops?.state.select(
             window: WindowID(20),
             in: DesktopsPlace(
                 screen: first.screen,
@@ -106,8 +106,8 @@ struct JumpActRereadTests {
         )
         box.overview = Self.overview(["2", "3"])
         model.refreshDesktops()
-        #expect(model.desktops?.window == WindowID(20))
-        #expect(model.desktops?.selectedLine?.space == "2")
+        #expect(model.desktops?.state.window == WindowID(20))
+        #expect(model.desktops?.state.selectedLine?.space == "2")
     }
 
     private static func overview(_ spaces: [String]) -> DesktopOverview {
