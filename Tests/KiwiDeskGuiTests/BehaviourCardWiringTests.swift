@@ -24,6 +24,15 @@ struct BehaviourCardWiringTests {
         s.components(separatedBy: needle).count - 1
     }
 
+    /// Every spelling that builds a card: a call, `.init(` or an
+    /// explicit generic argument, whitespace aside.
+    private static func constructions(in source: String) -> Int {
+        let s = source.filter { !$0.isWhitespace }
+        return ["BehaviourCard(", "BehaviourCard.init(", "BehaviourCard<"]
+            .map { count($0, in: s) }
+            .reduce(0, +)
+    }
+
     @Test("the face is a native checkbox named by the title")
     func faceIsACheckbox() throws {
         let card = try Self.squashed("Components/Common/BehaviourCard.swift")
@@ -81,7 +90,7 @@ struct BehaviourCardWiringTests {
         let adopters = try SourceScan.censusSources(under: Self.settings)
             .filter { $0.lastPathComponent != "BehaviourCard.swift" }
             .map { try SourceScan.strippedSource(at: $0) }
-            .map { Self.count("BehaviourCard(", in: $0) }
+            .map { Self.constructions(in: $0) }
             .reduce(0, +)
         #expect(adopters > 0)
         #expect(adopters == SettingsSearchJoinTests.cardSwitches.count)
