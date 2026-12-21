@@ -7,7 +7,9 @@ Reads the hook's JSON on stdin. A Bash command running a heavy
 step in command position is rewritten to run WHOLE under the
 wrapper (`gate-lock bash -c '<original>'`), so a pipeline keeps
 its exit code and `cd x && swift test` locks the test rather
-than the `cd`. Anything else, or a command already naming
+than the `cd`; a leading `KIWIDESK_GATE_WAIT=<seconds>` moves in
+front of the wrapper, and a command that is more than one step
+is told it queues whole. Anything else, or a command already naming
 gate-lock, prints nothing and passes through unchanged.
 
 A git command that discards uncommitted work is snapshotted
@@ -40,6 +42,49 @@ HEAVY = re.compile(
 # shell could expand, chain or redirect. The release scripts push
 # and sign, so they queue but keep the normal check.
 PLAIN = re.compile(r"swift (?:build|test)(?: [A-Za-z0-9_./:=,-]+)*")
+
+# A leading `KIWIDESK_GATE_WAIT=<seconds>` is the caller's wait for
+# the slot, so it goes in front of the wrapper (#4140). Only there:
+# another assignment binds to its own command, and a lifted
+# KIWIDESK_GATE_DIR or KIWIDESK_GATE_LOCK_HELD would jump the queue.
+# The next word must start a command, never an operator.
+LEADING_WAIT = re.compile(
+    r"\s*KIWIDESK_GATE_WAIT=(\d+)[ \t]+(?=[^\s;&|()<>])"
+)
+SETS_WAIT = re.compile(r"\bKIWIDESK_GATE_WAIT=")
+
+WHOLE = (
+    "gate-hook: this whole command waits for the gate slot and runs"
+    " inside it, not only its swift/release step. Run edits, git and"
+    " setup as their own call; put a long script in a file. Wait"
+    " longer with a leading KIWIDESK_GATE_WAIT=<seconds>."
+)
+NO_EFFECT = (
+    "gate-hook: KIWIDESK_GATE_WAIT had no effect here; only a leading"
+    " KIWIDESK_GATE_WAIT=<seconds>, before the whole command, reaches"
+    " the gate."
+)
+
+
+def single_step(command: str) -> bool:
+    """One simple command: no chain, pipe, subshell, heredoc or
+    second line outside quotes. A redirect stays one step."""
+    if "\n" in command.strip():
+        return False
+    try:
+        lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+        lexer.whitespace_split = True
+        tokens = list(lexer)
+    except ValueError:
+        return False
+    for token in tokens:
+        if not set(token) <= set("();<>|&"):
+            continue
+        if "<<" in token or set(token) & set("();|"):
+            return False
+        if token in ("&", "&&"):
+            return False
+    return True
 
 
 def main() -> int:
@@ -81,9 +126,14 @@ def main() -> int:
     wrapper = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "gate-lock"
     )
+    prefix = ""
+    lifted = LEADING_WAIT.match(command)
+    if lifted:
+        prefix = f"KIWIDESK_GATE_WAIT={lifted.group(1)} "
+        command = command[lifted.end():]
     updated = dict(tool_input)
     updated["command"] = (
-        f"{shlex.quote(wrapper)} bash -c {shlex.quote(command)}"
+        f"{prefix}{shlex.quote(wrapper)} bash -c {shlex.quote(command)}"
     )
     output = {
         "hookEventName": "PreToolUse",
@@ -95,8 +145,13 @@ def main() -> int:
             "plain gate step, queued behind scripts/gate-lock"
         )
     result = {"hookSpecificOutput": output}
-    if note:
-        result["systemMessage"] = note
+    notes = [note] if note else []
+    if not single_step(command):
+        notes.append(WHOLE)
+    if SETS_WAIT.search(command):
+        notes.append(NO_EFFECT)
+    if notes:
+        result["systemMessage"] = "\n".join(notes)
     json.dump(result, sys.stdout)
     return 0
 

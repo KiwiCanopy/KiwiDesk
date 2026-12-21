@@ -11,7 +11,8 @@
 # scripts/gate-hook; a human in a terminal types this prefix.
 #
 # Each turn appends an acquire and a release line beside the lock
-# (kiwidesk-gate.log), and a wait that ran out a giveup line: the
+# (kiwidesk-gate.log), and a wait that ran out a giveup line, each
+# but the release with the limit the wait ran under: the
 # record a change to the one-slot design is judged on. A restart or
 # three idle days clear it. Reading it: hold is slot time, the
 # prune included; a bare prune-builds --apply shows only as others'
@@ -40,7 +41,10 @@ if [ "${KIWIDESK_GATE_LOCK_HELD:-}" = 1 ]; then
     exec "$@"
 fi
 
-WAIT="${KIWIDESK_GATE_WAIT:-1800}"
+# Twice the hour that three waiters at a median hold and one long
+# batch took on a busy night's log (#4140); unbounded, a hung
+# holder would stall every session unseen.
+WAIT="${KIWIDESK_GATE_WAIT:-7200}"
 
 if ! /usr/bin/lockf -k -s -t 0 "$LOCK" true; then
     echo "==> gate busy ($(cat "$HOLDER" 2>/dev/null ||
@@ -70,6 +74,7 @@ esac
 [ -n "$KIND" ] || KIND="$(basename -- "$1" | tr ' ' '-')"
 WHO="pid=$$ kind=$KIND tree=$(basename -- "$PWD" | tr ' ' '-')"
 export KIWIDESK_GATE_LOG="$LOG" KIWIDESK_GATE_WHO="$WHO"
+export KIWIDESK_GATE_LIMIT="$WAIT"
 export KIWIDESK_GATE_ASKED
 KIWIDESK_GATE_ASKED="$(date +%s)"
 
@@ -79,6 +84,7 @@ export KIWIDESK_GATE_HOLDER="$PWD pid $$ since $(date +%T)"
     'printf "%s\n" "$KIWIDESK_GATE_HOLDER" > "$0"
      now="$(date +%s)"
      echo "$now acquire $KIWIDESK_GATE_WHO" \
+         "limit=$KIWIDESK_GATE_LIMIT" \
          "wait=$((now - KIWIDESK_GATE_ASKED))" \
          2> /dev/null >> "$KIWIDESK_GATE_LOG" || true
      "$KIWIDESK_GATE_PRUNE" --apply --timeout 180 \
@@ -98,7 +104,8 @@ if [ -n "$TOOK" ]; then
     echo "$NOW release $WHO hold=$((NOW - TOOK))" \
         2> /dev/null >> "$LOG" || true
 elif [ "$STATUS" -eq 75 ]; then
-    echo "$NOW giveup $WHO wait=$((NOW - KIWIDESK_GATE_ASKED))" \
+    echo "$NOW giveup $WHO limit=$WAIT" \
+        "wait=$((NOW - KIWIDESK_GATE_ASKED))" \
         2> /dev/null >> "$LOG" || true
     echo "==> gate still busy after ${WAIT}s; gave up" >&2
 fi
