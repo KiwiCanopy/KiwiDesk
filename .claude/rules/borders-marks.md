@@ -12,7 +12,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+OverflowMarks.swift"
   - "Sources/KiwiDeskCore/Layouts/OverflowMark.swift"
   - "Sources/KiwiDeskCore/Borders/FloatingStyle*.swift"
-  - "Sources/KiwiDeskCore/Borders/BorderManager.swift"
+  - "Sources/KiwiDeskCore/Borders/BorderManager*.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+SizeLimitPill*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfPill*.swift"

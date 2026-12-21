@@ -190,7 +190,7 @@ row its doors fall under, and add the file to each sibling's
 | File | Read it before you touch |
 |---|---|
 | [ring](borders-ring.md) | the frame an overlay renders and its writers, a ring slot, tiling off, the own-key-window seam, the ring's drawing, the sheen, a window stroke |
-| [ring-panel](borders-ring-panel.md) | how a ring's panel is ordered, moved, sized, held and settled: the settle passes, an instant lead, the switch path, the arrival after a switch, a state change's hold, a suppressed echo; a sticky mark's stacking |
+| [ring-panel](borders-ring-panel.md) | how a ring's panel is ordered, moved, sized, held and settled: the settle passes, an instant lead, the switch path, the arrival after a switch, a state change's hold, a suppressed echo; a mark panel's stacking and moves |
 | [marks](borders-marks.md) | the sticky and overflow marks, a cue's pop room, the refusal pill and its announcement, a symbol name reaching AppKit, a state's colour; a mark panel's stacking and moves are [ring-panel](borders-ring-panel.md)'s |
 | [cell-plate](borders-cell-plate.md) | the cell plate, its opening, slide and stand-in |
 | [pocket](borders-pocket.md) | the pocket plate, its handle, drop and place, riding the bar pass |

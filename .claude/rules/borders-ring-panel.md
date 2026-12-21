@@ -15,6 +15,7 @@ paths:
   - "Sources/KiwiDeskCore/OS/SkyLightWindowEvent*.swift"
   - "Sources/KiwiDeskCore/Borders/StickyMark*.swift"
   - "Sources/KiwiDeskCore/Borders/OverflowMark*.swift"
+  - "Sources/KiwiDeskCore/Borders/InertBorderBackend*.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceTransition*.swift"
 ---

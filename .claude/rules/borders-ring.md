@@ -13,7 +13,6 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/WindowStroke.swift"
   - "Sources/KiwiDeskCore/Tiling/DragVisual.swift"
   - "Sources/KiwiDeskCore/Borders/BorderGeometry*.swift"
-  - "Sources/KiwiDeskCore/Borders/InertBorderBackend*.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+TilingToggle*.swift"
 ---
