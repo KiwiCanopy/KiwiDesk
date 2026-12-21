@@ -21,6 +21,7 @@ struct DependentWellWiringTests {
     }
 
     @Test("each Glass follower sits in the well of the row above")
+    @MainActor
     func glassWellParents() {
         let fill = SettingKey.kiwishelf(.fillColor)
         let master = SettingKey.colours(.liquidGlassMaster)
@@ -47,12 +48,23 @@ struct DependentWellWiringTests {
         let fade = SettingKey.kiwishelf(.fillFade)
         let tint = SettingKey.kiwishelf(.tintHubAndPlates)
         #expect(
-            GlassCard.needsCaption(for: fade, hasFill: false)
+            GlassCard.needsCaption(for: fade, hasFill: false, wellIdle: false)
                 == "Needs a Fill color"
         )
-        #expect(GlassCard.needsCaption(for: fade, hasFill: true) == nil)
+        #expect(
+            GlassCard.needsCaption(for: fade, hasFill: true, wellIdle: false)
+                == nil
+        )
+        // One wait at a time: the switch off names nothing more.
+        #expect(
+            GlassCard.needsCaption(for: fade, hasFill: false, wellIdle: true)
+                == nil
+        )
         // The tint's one wait is its well's parent: no caption.
-        #expect(GlassCard.needsCaption(for: tint, hasFill: false) == nil)
+        #expect(
+            GlassCard.needsCaption(for: tint, hasFill: false, wellIdle: false)
+                == nil
+        )
     }
 
     @Test("the card draws the wells and the caption")
@@ -60,15 +72,18 @@ struct DependentWellWiringTests {
         let card = try Self.squashed("Components/Looks/GlassCard.swift")
         #expect(card.contains("if!Self.sitsInWell(key){"))
         #expect(card.contains("well(under:key)"))
-        #expect(
-            card.contains("DependentWell(greyed:leavesWellIdle(parent))")
-        )
+        #expect(card.contains("letidle=leavesWellIdle(parent)"))
+        #expect(card.contains("DependentWell(greyed:idle)"))
         #expect(
             card.contains(
-                "ifletneeds=Self.needsCaption(for:key,hasFill:"
-                    + "shelf.hasFill){NeedsCaption(text:needs)}"
+                "NeedsCaption(text:Self.needsCaption(for:key,hasFill:"
+                    + "shelf.hasFill,wellIdle:idle))"
             )
         )
+        // The pointer row follows the well, never splits it off.
+        let well = try #require(card.range(of: "well(under:key)"))
+        let pointer = try #require(card.range(of: "GlassSystemPointer()"))
+        #expect(well.lowerBound < pointer.lowerBound)
         #expect(card.contains("case.kiwishelf(.fillColor):!shelf.hasFill"))
         #expect(
             card.contains(
@@ -96,9 +111,11 @@ struct DependentWellWiringTests {
         #expect(
             drawer.contains(
                 "VStack(alignment:.leading,spacing:8){content()}"
-                    + ".environment(\\.isInsideDependentWell,true)"
+                    + ".wellInterior()"
             )
         )
+        // Its own padding would pay the inset twice.
+        #expect(!drawer.contains(".padding(10)"))
     }
 
     @Test("Long swipes and Keep focus hold their rows in wells")
@@ -107,7 +124,11 @@ struct DependentWellWiringTests {
             "Components/Gestures/GestureStepLengthRow.swift"
         )
         #expect(step.contains("DependentWell(greyed:reason!=nil,help:help){"))
-        #expect(!step.contains(".padding(.leading"))
+        // The well is placed at the gesture text edge, its row
+        // inside carrying no indent of its own.
+        #expect(
+            step.contains("}.padding(.leading,GestureListRow.textIndent)")
+        )
         let lens = try Self.squashed(
             "Components/KiwiVision/KiwiVisionLensOtherAppsCard.swift"
         )

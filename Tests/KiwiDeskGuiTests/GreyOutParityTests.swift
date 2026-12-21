@@ -91,7 +91,7 @@ struct GreyOutParityTests {
         ),
         (
             "FocusBorderEditor.swift",
-            "active: glowAutoReason != nil",
+            "greyed: glowAutoReason != nil",
             1
         ),
         (

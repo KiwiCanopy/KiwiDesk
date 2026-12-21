@@ -8,7 +8,7 @@ import SwiftUI
 /// It sits in a well under the checkbox and greys with it, never
 /// hiding, while Long swipes is off or greyed (#4152 ▸ Ruling 11);
 /// the checkbox above is its cause, so it draws no caption of its
-/// own.
+/// own. Only `GestureListCard` places it, under that checkbox.
 struct GestureStepLengthRow: View {
     @ObservedObject var model: SettingsModel
 
@@ -18,9 +18,12 @@ struct GestureStepLengthRow: View {
     }
 
     var body: some View {
+        // The well starts under Long swipes' own start, leaving the
+        // gesture columns a clean gutter (ui-designer, 2026-12-21).
         DependentWell(greyed: reason != nil, help: help) {
             control
         }
+        .padding(.leading, GestureListRow.textIndent)
         .searchAnchored(
             SettingsCatalog.shortcuts.gestures.children.stepLength
         )

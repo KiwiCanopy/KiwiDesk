@@ -54,9 +54,12 @@ enum SettingsMetrics {
     /// Gap between a native checkbox and its label.
     static let checkboxLabelGap: CGFloat = 2
 
-    /// Label column inside `OverrideChrome` aligned to the shared axis (#95).
-    static let overrideLabelColumn: CGFloat =
-        labelColumn - (2 * overrideRowInset + checkboxWidth)
+    /// Label column inside `OverrideChrome` aligned to the shared axis
+    /// (#95): the inherited column less the chrome's own lead, so a
+    /// narrowing above it (a well's) still holds.
+    static func overrideLabelColumn(in outer: CGFloat) -> CGFloat {
+        outer - (2 * overrideRowInset + checkboxWidth)
+    }
 
     /// Destination icon square tile (#678).
     static let sidebarTile: CGFloat = 22

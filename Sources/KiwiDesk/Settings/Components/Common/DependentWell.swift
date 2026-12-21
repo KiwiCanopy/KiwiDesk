@@ -12,22 +12,18 @@ struct DependentWell<Content: View>: View {
     var help: String = ""
     @ViewBuilder let content: Content
     @Environment(\.isInsideDependentWell) private var nested
-    @Environment(\.settingsLabelColumn) private var labelColumn
 
     var body: some View {
         if nested {
             rows.modifier(GreyOut(active: greyed, help: help))
         } else {
+            // The plate stays outside the grey: it is what ties idle
+            // rows to their parent (ui-designer, 2026-12-21).
             rows
-                .environment(
-                    \.settingsLabelColumn,
-                    Self.innerColumn(labelColumn)
-                )
-                .environment(\.isInsideDependentWell, true)
-                .padding(SettingsMetrics.dependentWellInset)
+                .modifier(GreyOut(active: greyed, help: help))
+                .wellInterior()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(plate)
-                .modifier(GreyOut(active: greyed, help: help))
         }
     }
 
@@ -51,6 +47,31 @@ struct DependentWell<Content: View>: View {
     }
 }
 
+/// The inside of a sunken plate — a well's or a disclosure's: the
+/// well padding, the label column narrowed by it so controls keep
+/// the shared axis, and the flag that stops a nested plate.
+private struct WellInterior: ViewModifier {
+    @Environment(\.settingsLabelColumn) private var labelColumn
+
+    func body(content: Content) -> some View {
+        content
+            .environment(
+                \.settingsLabelColumn,
+                DependentWell<EmptyView>.innerColumn(labelColumn)
+            )
+            .environment(\.isInsideDependentWell, true)
+            .padding(SettingsMetrics.dependentWellInset)
+    }
+}
+
+extension View {
+    /// Lays this content out as a sunken plate's inside
+    /// (`WellInterior`); the caller draws the plate.
+    func wellInterior() -> some View {
+        modifier(WellInterior())
+    }
+}
+
 private struct InsideDependentWellKey: EnvironmentKey {
     static let defaultValue = false
 }
@@ -66,15 +87,18 @@ extension EnvironmentValues {
 
 /// The caption under a row in a well that waits on a second setting
 /// besides the well's parent (#4152 ▸ Ruling 11): the caption face
-/// in tertiary ink, outside the row's grey so it stays readable.
-/// Shown only while that setting leaves the row idle.
+/// in tertiary ink. It is the row's sibling inside the well, shown
+/// only while the well is live and that setting leaves the row idle,
+/// so one wait is named at a time; nil draws nothing.
 struct NeedsCaption: View {
-    let text: String
+    let text: String?
 
     var body: some View {
-        Text(text)
-            .font(.caption)
-            .foregroundStyle(SettingsTheme.ink3)
-            .fixedSize(horizontal: false, vertical: true)
+        if let text {
+            Text(text)
+                .font(.caption)
+                .foregroundStyle(SettingsTheme.ink3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

@@ -28,7 +28,6 @@ struct KiwiVisionLensOtherAppsCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 DependentWell(greyed: !lens.keepFocus) {
                     delayRow
-                        .modifier(GreyOut(active: !lens.keepFocus))
                     reminderRow
                         .modifier(GreyOut(active: !remindsAtAll))
                     if lens.keepFocus, lens.clearDelay <= 0 {

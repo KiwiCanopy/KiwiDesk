@@ -52,8 +52,12 @@ struct GesturesHoverDelayWiringTests {
         )
         #expect(row.contains("$model.config.settings.mouse.hoverFocusDelayMS"))
         #expect(
-            row.contains(".disabled(!model.config.settings.mouse.hoverFocus)")
+            row.contains(
+                "DependentWell(greyed: "
+                    + "!model.config.settings.mouse.hoverFocus)"
+            )
         )
+        #expect(!row.contains(".padding(.leading"))
         let hides = try NSRegularExpression(
             pattern: "\\bif\\b[^\\n{]*mouse\\.hoverFocus\\b"
         )

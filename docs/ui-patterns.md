@@ -285,6 +285,11 @@ is selected.
 
 ## Shared visual language
 
+:::unreleased
+**A section title is its word alone, with no symbol** (#4152 ▸
+Ruling 8): `SettingsSection` takes none.
+:::
+
 **A section or disclosure title is sentence case** —
 "Drag & drop", "Move windows", not "Drag & Drop" (R5, #406),
 which is
@@ -748,7 +753,10 @@ above). Rows read the column from the
 environment (`\.settingsLabelColumn`), and `OverrideChrome`
 narrows it once (`overrideLabelColumn`, paying for its trailing
 OVERRIDE checkbox), so a shared row dropped into override chrome
-lands on the plain rows' control axis by construction. A numeric
+lands on the plain rows' control axis by construction. A
+`DependentWell` and a disclosure's sunken content narrow it the
+same way, by their own padding, and override chrome narrows from
+whatever it inherits. A numeric
 stepper is an **editable monospaced field** plus arrows — a
 value embedded in the label string ("Columns: 3") or a plain
 readout beside arrows reads as passive, so the value is a real
@@ -1435,34 +1443,35 @@ return). Greying reads as "not right now"; hiding reads as
 "gone". Precedent: the scroll-duration row, gated by
 `onScrolling` (`LayoutDefaultsGates`).
 
+:::unreleased
 **A dependent row sits in a well under its parent** (#4152 ▸
 Ruling 11). Where a row depends on the row directly above it in
 the same card, it goes in a `DependentWell`: a sunken plate with
 `SettingsMetrics.dependentWellInset` padding and
-`dependentWellRadius` corners, which greys as a whole with its
-parent. Its controls stay on the shared label column, because the
-well narrows `settingsLabelColumn` by exactly its own padding. The
-Fill's Tint row, the Liquid Glass switch's Fill fade, Long swipes'
-Step length, a lens's Clear after and Reminder, and every
-`AutoGatedGroup`'s gated rows take one. Four rules shape it:
+`dependentWellRadius` corners. While the parent leaves them idle
+the rows grey as a whole and the plate stays, since the plate is
+what ties them to their parent. Its controls stay on the shared
+label column (▸ *Row layout & alignment*). Each site is held by
+`DependentWellWiringTests`; the worked cases are the Fill's Tint
+row and Long swipes' Step length. Four rules shape it:
 
-- **A well never sits inside a well.** A disclosure's content
-  counts as one already, so a `DependentWell` there or inside
-  another well draws no plate and only greys.
+- **A well never draws a plate inside a plate.** A disclosure's
+  content is already sunken, so a `DependentWell` there or inside
+  another well draws none and only greys.
 - **A second wait is a caption, not a second well.** A row in a
   well that also waits on a setting other than its parent greys
-  alone and takes a `NeedsCaption` naming that setting while it
-  holds ("Needs a Fill color" under Fill fade), in the caption face
-  and tertiary ink, outside the row's grey.
+  alone and takes a `NeedsCaption` naming that setting ("Needs a
+  Fill color" under Fill fade), in the caption face and tertiary
+  ink. It shows only while the well itself is live, so one wait is
+  named at a time, nearest first.
 - **A row whose parent is not directly above** (another card,
   another page, a combination such as every bar's Show) stays
   flat and greys with a caption naming the parent; where the
   parent is on another page, the caption is a `CrossReferenceRow`.
-- **No indent and no connector line.** The well replaces the
-  20 pt dependent indent; lines stay in the key-sequence tree.
-
-A card's title is its word alone, with no symbol (#4152 ▸ Ruling
-8): `SettingsSection` takes none.
+- **No indent and no connector line.** A dependent row takes a
+  well, never a leading indent; lines stay in the key-sequence
+  tree.
+:::
 
 **One deliberate exception: the floating save pill vanishes at
 zero.** Save and Revert live in a dark pill floating over the

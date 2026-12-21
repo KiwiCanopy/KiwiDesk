@@ -135,19 +135,20 @@ extension GesturesPart {
         }
     }
 
-    /// How long the pointer rests first (#2379): indented under the
-    /// switch it depends on, greyed — never hidden — while it is off.
+    /// How long the pointer rests first (#2379): in a well under the
+    /// switch it depends on, greyed — never hidden — while it is off
+    /// (#4152 ▸ Ruling 11).
     var hoverDelayRow: some View {
-        StepperRow(
-            label: L("behavior.mouse.hover_focus_delay", "Hover delay"),
-            value: $model.config.settings.mouse.hoverFocusDelayMS,
-            in: Self.hoverDelayRange,
-            step: 50,
-            suffix: L("behavior.mouse.milliseconds", "ms")
-        )
-        .fixedSize()
-        .disabled(!model.config.settings.mouse.hoverFocus)
-        .padding(.leading, 20)
+        DependentWell(greyed: !model.config.settings.mouse.hoverFocus) {
+            StepperRow(
+                label: L("behavior.mouse.hover_focus_delay", "Hover delay"),
+                value: $model.config.settings.mouse.hoverFocusDelayMS,
+                in: Self.hoverDelayRange,
+                step: 50,
+                suffix: L("behavior.mouse.milliseconds", "ms")
+            )
+            .fixedSize()
+        }
         .searchAnchored(
             SettingsCatalog.shortcuts.gestures.children.hoverFocusDelay
         )

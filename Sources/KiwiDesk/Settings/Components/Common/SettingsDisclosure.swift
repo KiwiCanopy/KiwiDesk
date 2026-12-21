@@ -123,13 +123,13 @@ struct SettingsDisclosure<Content: View, Accessory: View>: View {
             VStack(alignment: .leading, spacing: 8) {
                 content()
             }
-            // Already sunken: a dependent well here draws no plate.
-            .environment(\.isInsideDependentWell, true)
+            // Already sunken: a well here draws no plate, and the
+            // controls keep the shared axis (#4152 ▸ Ruling 11).
+            .wellInterior()
             .frame(
                 maxWidth: .infinity,
                 alignment: .leading
             )
-            .padding(10)
             .background(
                 RoundedRectangle(
                     cornerRadius:

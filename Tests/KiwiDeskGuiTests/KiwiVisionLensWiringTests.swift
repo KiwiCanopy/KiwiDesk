@@ -109,7 +109,8 @@ struct KiwiVisionLensWiringTests {
         #expect(core.contains("kiwiVisionShowsDark(for:visionLook)"))
     }
 
-    /// Clear after and the Reminder grey through `GreyOut`, which
+    /// Clear after and the Reminder grey through `GreyOut` (the well
+    /// carries Clear after's), which
     /// dims the row: a bare `.disabled` leaves a field showing only
     /// its placeholder looking live.
     @Test("Other apps' gated rows dim, not only disable")
@@ -117,9 +118,8 @@ struct KiwiVisionLensWiringTests {
         let card = try Self.squashed(
             Self.dir + "KiwiVisionLensOtherAppsCard.swift"
         )
-        #expect(
-            card.contains("delayRow.modifier(GreyOut(active:!lens.keepFocus))")
-        )
+        // Clear after greys with its well (`DependentWellWiringTests`).
+        #expect(card.contains("DependentWell(greyed:!lens.keepFocus){"))
         #expect(
             card.contains(
                 "reminderRow.modifier(GreyOut(active:!remindsAtAll))"

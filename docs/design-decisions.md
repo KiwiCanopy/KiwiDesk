@@ -11532,16 +11532,19 @@ over live.
 
 **[Rationale]**
 
-A row that only acts while the row above it is on used to be
-indented 20 pt under it, in two places, and flat everywhere else.
+:::unreleased
+A row that only acts while the row above it is on was indented
+under it — 20 pt for Hover delay, to the checkbox's label edge for
+Step length — and flat everywhere else.
 The indent put the dependent's label off the shared column while
 its control stayed on it, so the eye read a misaligned row rather
 than a relationship, and it said nothing about a row waiting on two
-settings at once. The owner picked a sunken well from prototypes of
-four styles (2026-12-21): the parent's dependents sit together on a
-plate under it, the plate greys as a whole with the parent, and
-every control in it stays on the shared label column, the well
-narrowing the column by exactly its own padding.
+settings at once. The owner picked a sunken well from clickable
+prototypes (2026-12-21): the parent's dependents sit together on a
+plate under it, the rows grey with the parent while the plate
+stays to tie them to it, and every control in it stays on the
+shared label column, the well narrowing the column by exactly its
+own padding.
 
 A well is drawn only where the parent sits directly above its
 dependents in the same card. Where the parent is elsewhere, a well
@@ -11555,6 +11558,7 @@ draw a real branching, and on a settings card they would compete
 with the hairlines between groups. The pattern itself is
 `docs/ui-patterns.md` ▸ *A dependent row sits in a well under its
 parent*.
+:::
 
 ### A row's revert writes its one key back through a register (#792)
 
@@ -21524,6 +21528,13 @@ a Liquid Glass header they read as glass's; each switch now sits
 directly above what it greys, and below macOS 26 the group reads
 Fill, tint, sheen. The switch keeps the name Liquid Glass, with
 what the glass covers in a caption under it.
+
+:::unreleased
+*Amended* (#4152 ▸ Ruling 11): the tint sits in the Fill's well
+and the fade in the switch's, the fade naming the Fill in a
+`NeedsCaption` while the switch is on and the Fill has none — ▸
+*A dependent row sits in a well under its parent*.
+:::
 
 Two consequences bind future work. **A destination's title is a
 search key, so content moving out moves the title with it.**
