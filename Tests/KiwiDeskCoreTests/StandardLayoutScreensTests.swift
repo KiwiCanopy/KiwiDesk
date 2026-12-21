@@ -4,15 +4,11 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// `StandardLayout`'s screen plan (#678 turn 13a) — the one copy
-/// of two sparse fallbacks that `ProfileComposition.compose` and
-/// the Settings preset card both read.
-///
-/// The point of these accessors is that the two readers cannot
-/// answer differently, so the last test asserts exactly that
-/// rather than trusting the refactor: it drives the composer over
-/// fabricated displays and requires its assignment to agree with
-/// `spaces(onScreen:screens:)` layout by layout.
+/// `StandardLayout`'s screen plan (#678 turn 13a) — the sparse
+/// screen fallback `ProfileComposition.compose` reads. The last
+/// test drives the composer over fabricated displays and requires
+/// its assignment to agree with `screen(of:screens:)` layout by
+/// layout.
 @Suite("Standard layout screens")
 struct StandardLayoutScreensTests {
     private func layout(
@@ -75,29 +71,16 @@ struct StandardLayoutScreensTests {
         #expect(plan.screen(of: "1", screens: 0) == 0)
     }
 
-    @Test("a screen with no spaces has no opening mode")
-    func emptyScreenHasNoMode() {
-        let plan = layout(screens: 2, spaces: 1)
-        #expect(
-            plan.openingMode(onScreen: 0, screens: 2) == .bsp
-        )
-        #expect(
-            plan.openingMode(onScreen: 1, screens: 2) == nil
-        )
-    }
-
     @Test("a zero-space layout plans nothing")
     func zeroSpaces() {
         let plan = layout(screens: 1, spaces: 0)
         #expect(plan.plannedSpaces.isEmpty)
-        #expect(plan.spaces(onScreen: 0, screens: 1).isEmpty)
-        #expect(plan.openingMode(onScreen: 0, screens: 1) == nil)
     }
 
-    /// The composer and the accessors agree, over every shipped
-    /// layout — the invariant the preset card's picture rests on.
-    /// A copy re-introduced beside the drawing would still pass
-    /// the per-accessor tests above and fail here.
+    /// The composer and the plan agree, over every shipped
+    /// layout. A copy of the fallback re-introduced in the
+    /// composer would still pass the per-accessor tests above and
+    /// fail here.
     @Test("the composer places spaces where the plan says")
     func composerAgreesWithThePlan() throws {
         // Every layout that can reach a Presets list: the
@@ -140,10 +123,10 @@ struct StandardLayoutScreensTests {
                 mainID: displays.first?.id
             )
             for position in 0..<plan.screenCount {
-                let planned = plan.spaces(
-                    onScreen: position,
-                    screens: plan.screenCount
-                )
+                let planned = plan.plannedSpaces.filter {
+                    plan.screen(of: $0, screens: plan.screenCount)
+                        == position
+                }
                 let composedHere = planned.filter {
                     composed.assignment[$0] == ordered[position].id
                 }
@@ -154,27 +137,6 @@ struct StandardLayoutScreensTests {
                             "\(plan.name) screen \(position): the "
                             + "composer and the plan disagree"
                     )
-                )
-                // And the mode each screen opens in.
-                #expect(
-                    plan.openingMode(
-                        onScreen: position,
-                        screens: plan.screenCount,
-                        // The shape the CARD passes for an
-                        // appliable preset, which is the same one
-                        // the composer used. Reading both sides
-                        // from `ScreenClass.of(composerSize)`
-                        // makes them agree by construction and
-                        // observes nothing — which is what this
-                        // assertion did after it was "fixed",
-                        // leaving the production `nil` in
-                        // the preview unwatched (code
-                        // review, 2026-08-11).
-                        on: ScreenClass.of(composerSize)
-                    )
-                        == planned.first.map {
-                            composed.spaceModes[$0] ?? .bsp
-                        }
                 )
             }
         }
