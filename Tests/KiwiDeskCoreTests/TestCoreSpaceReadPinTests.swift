@@ -46,7 +46,9 @@ struct TestCoreSpaceReadPinTests {
     }
 
     /// `isPinned` is a hand list of the pins a snapshot reads; a pin
-    /// it missed would hand its core no reading (#4171).
+    /// it missed would hand its core no reading (#4171). The label
+    /// census reds a new pin until it joins `isPinned` and this list;
+    /// `pinnedCurrentSpace` stays out, since no snapshot reads it.
     @Test("each snapshot pin alone counts as a stated topology")
     func everySnapshotPinCounts() {
         var pins: [SpaceTopology] = []
@@ -64,5 +66,14 @@ struct TestCoreSpaceReadPinTests {
         pins.append(one)
         #expect(pins.allSatisfy(\.isPinned))
         #expect(!SpaceTopology().isPinned)
+        let labels = Set(
+            Mirror(reflecting: SpaceTopology()).children.compactMap(\.label)
+        )
+        #expect(
+            labels == [
+                "pinnedSpaces", "pinnedActiveSpace", "pinnedMainUUID",
+                "pinnedDesktopNumber", "pinnedCurrentSpace",
+            ]
+        )
     }
 }

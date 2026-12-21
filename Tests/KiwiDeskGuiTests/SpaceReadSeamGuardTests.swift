@@ -86,7 +86,7 @@ struct SpaceReadSeamGuardTests {
             "NativeSpaces\\.mainDisplayUUID",
             "NativeSpaces\\.desktopSnapshot",
             "NativeSpaces\\.activeDesktopNumber",
-            "SpaceTopology\\(", "extension NativeSpaces",
+            "SpaceTopology(\\.init)?\\(", "extension NativeSpaces",
         ]
     )
     func topologyHasOneDoor(read: String) throws {
@@ -117,6 +117,51 @@ struct SpaceReadSeamGuardTests {
             }
         }
         #expect(strays.isEmpty, "static \(read) read in \(strays)")
+    }
+
+    /// Inside `OS/`, a direct topology read lives only where it is
+    /// declared, in `SpaceTopology` and in the self-test's live
+    /// probes: a helper deriving from the topology takes a
+    /// `reading: SpaceTopology` and never reads the statics (#4171).
+    @Test("OS/ reads the topology directly only at its homes")
+    func osReadsHaveRuledHomes() throws {
+        let topology = "SpaceTopology.swift"
+        let skyLight = "SkyLight+SelfTest.swift"
+        let bridge = "WMBridge+SelfTest.swift"
+        let homes: [String: [String: Int]] = [
+            "allSpaces": [
+                "NativeSpaces.swift": 1, topology: 4, skyLight: 3,
+                bridge: 1,
+            ],
+            "activeSpaceID": [
+                "NativeSpaces.swift": 1, topology: 4, skyLight: 1,
+                bridge: 1,
+            ],
+            "currentSpace": [
+                "NativeSpaces.swift": 2, topology: 2, skyLight: 1,
+            ],
+            "mainDisplayUUID": [
+                "NativeSpaces+Desktop.swift": 1, topology: 3,
+                "NativeSpaces+SelfTest.swift": 1, skyLight: 1,
+            ],
+        ]
+        let os = Self.core.appendingPathComponent("OS")
+        for (read, expected) in homes {
+            let regex = try NSRegularExpression(
+                pattern: "(?:NativeSpaces\\.|(?<![.A-Za-z0-9_]))"
+                    + read + "\\("
+            )
+            var found: [String: Int] = [:]
+            for file in try SourceScan.censusSources(under: os) {
+                let text = try SourceScan.strippedSource(at: file)
+                let count = regex.numberOfMatches(
+                    in: text,
+                    range: NSRange(text.startIndex..., in: text)
+                )
+                if count > 0 { found[file.lastPathComponent] = count }
+            }
+            #expect(found == expected, "\(read) read at \(found)")
+        }
     }
 
     /// A deletion from BOTH twins is otherwise silent: the

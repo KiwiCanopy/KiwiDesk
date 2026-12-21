@@ -195,9 +195,9 @@ public struct DesktopSnapshot: Sendable {
 
 /// Active-desktop authority and queries for Desktop bindings (#888).
 extension NativeSpaces {
-    /// Whether the screen `uuid` shows a user Desktop now, read
-    /// from the WindowServer; true where it names no Space there.
-    /// In a core's `topology` (#4171).
+    /// Whether the screen `uuid` shows a user Desktop now, read from
+    /// the core's `topology` (#4171); true where it names no Space
+    /// there.
     public static func liveSpaceIsUser(
         _ uuid: String,
         reading topology: SpaceTopology

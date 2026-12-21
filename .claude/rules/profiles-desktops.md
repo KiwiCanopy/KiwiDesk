@@ -114,9 +114,10 @@ active Desktop from its core's
 **`desktopMemory.topology.activeDesktopNumber()`** — or, when it
 is handling a switch and will ask more than one question, from
 `desktopMemory.readDesktops()`, whose `authority` is the same
-answer — never from the global `activeSpaceNumber()`. `DesktopAuthorityRoutingTests`'
-`allowed` map is the one copy of who may name the global read,
-and it holds exactly the snapshot's public fallback: a main
+answer — never from the global `activeSpaceNumber()`.
+`DesktopAuthorityRoutingTests`' `allowed` map is the one copy
+of who may name the global read, and it holds exactly the
+snapshot's fallback: a main
 display the topology cannot name (shared mode's synthetic
 managed-display identifier, no SkyLight, no display-UUID
 symbol), where the global number IS the main screen's.
