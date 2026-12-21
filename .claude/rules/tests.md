@@ -532,6 +532,11 @@ bite large test PRs:
   [profiles-migrations.md](profiles-migrations.md).
 - Mirrored field lists need a forget-proof parity test — see
   [parity-tests.md](parity-tests.md).
+- **A fixture whose test spawns a process that can outlive it ends
+  that process in its teardown, whatever the test's outcome**: a
+  failing run, or a parent that died first, otherwise leaves it
+  running for hours (#4162, `ExecTestsGateLockStop` ▸
+  `removalEndsOrphans`).
 
 ## What a change owes, and what a test must earn to be removed
 

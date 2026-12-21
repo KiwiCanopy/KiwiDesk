@@ -118,6 +118,24 @@ struct ExecTestsGateLockStop {
         #expect(turns(desk).isEmpty, "\(turns(desk))")
     }
 
+    /// A gate-lock killed mid-run leaves `lockf` and its command
+    /// behind; the desk's removal ends them (#4162).
+    @Test("removing the desk ends what a killed gate-lock left")
+    func removalEndsOrphans() throws {
+        let desk = try PruneDesk()
+        defer { desk.remove() }
+        let gate = try start(
+            desk,
+            "echo $$ > child; while :; do sleep 0.1; done"
+        )
+        defer { if gate.isRunning { gate.terminate() } }
+        let command = try #require(pid_t(try waitFor(desk, "child")))
+        kill(gate.processIdentifier, SIGKILL)
+        gate.waitUntilExit()
+        desk.remove()
+        #expect(ends(command), "the command outlived the desk")
+    }
+
     /// A background command's stdin is /dev/null unless named: the
     /// release script asks its questions there.
     @Test("the gated command keeps its stdin")
