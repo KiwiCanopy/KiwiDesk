@@ -27,12 +27,13 @@ final class JumpModel: ObservableObject {
     /// The Desktops side while it is open, read fresh (#1229).
     @Published var desktops: DesktopsSide?
     var desktopsDoors = DesktopsDoors()
-    @Published private(set) var commandHeld = false
-    @Published private(set) var shiftHeld = false
-    /// ⌥ previews Swap here (#2885).
-    @Published private(set) var optionHeld = false
-    /// ⇧⌥⌘⌃ held now, stale or not, for Tab's and the opener's hints.
-    @Published private(set) var pressedModifiers: NSEvent.ModifierFlags = []
+    /// The held modifiers and the pointer's lift, which only the
+    /// bodies that draw them read (#4016).
+    let input = JumpInput()
+    var commandHeld: Bool { input.commandHeld }
+    var shiftHeld: Bool { input.shiftHeld }
+    var optionHeld: Bool { input.optionHeld }
+    var pressedModifiers: NSEvent.ModifierFlags { input.pressedModifiers }
     /// Bumped each time the panel becomes key; the field focuses.
     @Published private(set) var fieldFocusRequests = 0
 
@@ -53,12 +54,10 @@ final class JumpModel: ObservableObject {
     /// Where the pointer last moved, so a row sliding under a
     /// still pointer lifts nothing (#2229).
     private var lastPointer: CGPoint
-    /// The item the pointer lifts, grey; never the selection
-    /// (#2365).
-    @Published private(set) var hover: JumpHover?
+    var hover: JumpHover? { input.hover }
 
     func clearHover() {
-        if hover != nil { hover = nil }
+        if input.hover != nil { input.hover = nil }
     }
 
     /// A key, a re-rank or a side switch slides items under a still
@@ -73,7 +72,7 @@ final class JumpModel: ObservableObject {
     func noteHover(_ target: JumpHover, pointer: CGPoint) {
         if pointer != lastPointer {
             lastPointer = pointer
-            if hover != target { hover = target }
+            if hover != target { input.hover = target }
         } else if hover != target {
             clearHover()
         }
@@ -87,7 +86,7 @@ final class JumpModel: ObservableObject {
         inside container: JumpHover?
     ) {
         if pointer == lastPointer, hover == container {
-            hover = target
+            input.hover = target
         } else {
             noteHover(target, pointer: pointer)
         }
@@ -283,13 +282,11 @@ final class JumpModel: ObservableObject {
         list.select(index)
         self.pick(index, pick)
     }
-    /// Modifiers still held from the chord that opened or stepped
-    /// the panel: none counts for a pick until it is let go (#3168).
-    @Published private(set) var staleModifiers: NSEvent.ModifierFlags = []
+    var staleModifiers: NSEvent.ModifierFlags { input.staleModifiers }
 
     /// The opener or a step fired with `flags` held.
     func latchOpener(_ flags: NSEvent.ModifierFlags) {
-        staleModifiers = flags.intersection(
+        input.staleModifiers = flags.intersection(
             [.shift, .option, .command, .control]
         )
         noteModifiers(flags)
@@ -297,18 +294,19 @@ final class JumpModel: ObservableObject {
 
     func noteModifiers(_ held: NSEvent.ModifierFlags) {
         // A modifier let go is fresh from then on.
-        staleModifiers.formIntersection(held)
+        let stale = staleModifiers.intersection(held)
+        if stale != staleModifiers { input.staleModifiers = stale }
         let pressed = held.intersection(
             [.shift, .option, .command, .control]
         )
-        if pressed != pressedModifiers { pressedModifiers = pressed }
+        if pressed != pressedModifiers { input.pressedModifiers = pressed }
         let flags = pickModifiers(held)
         let command = flags.contains(.command)
         let shift = flags.contains(.shift)
         let option = flags.contains(.option)
-        if command != commandHeld { commandHeld = command }
-        if shift != shiftHeld { shiftHeld = shift }
-        if option != optionHeld { optionHeld = option }
+        if command != commandHeld { input.commandHeld = command }
+        if shift != shiftHeld { input.shiftHeld = shift }
+        if option != optionHeld { input.optionHeld = option }
         if !shift, !option, !command, revealedRow != nil {
             revealedRow = nil
         }

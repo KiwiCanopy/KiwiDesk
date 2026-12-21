@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import KiwiDeskCore
 import Testing
 
@@ -109,5 +110,22 @@ struct JumpRowRenderCountTests {
     func unrelatedWriteReachesNone() {
         let model = Self.model()
         #expect(Self.changed(model) { $0.chords = [.view: "⌥V"] } == 0)
+    }
+
+    /// The panel observes the model whole, so a write it publishes
+    /// re-runs the panel's body; held keys and the pointer's lift
+    /// live on `JumpInput` instead and publish nothing there.
+    @Test("a held key or a hover move publishes nothing on the model")
+    func inputSkipsThePanel() {
+        let model = Self.model()
+        var published = 0
+        let watch = model.objectWillChange.sink { published += 1 }
+        model.noteModifiers(.option)
+        model.noteModifiers([.command, .shift])
+        model.noteHover(.row(4), pointer: CGPoint(x: 1, y: 1))
+        model.clearHover()
+        model.noteModifiers([])
+        #expect(published == 0)
+        watch.cancel()
     }
 }

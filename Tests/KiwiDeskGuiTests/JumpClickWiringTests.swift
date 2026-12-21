@@ -51,7 +51,7 @@ struct JumpClickWiringTests {
                     + "selected:index==list.selection,clickable:true)"
             )
         )
-        #expect(panel.contains("hover:model.hover,onApply:"))
+        #expect(panel.contains("input:model.input,onApply:"))
         // ⇧'s and ⌥'s line follow the one derived row (#2808).
         #expect(
             panel.contains(
@@ -64,7 +64,7 @@ struct JumpClickWiringTests {
         let side = try Self.squashed("JumpViewSide.swift")
         #expect(
             side.contains(
-                "JumpHover.lifts(.item(item.pick),hover:hover,"
+                "JumpHover.lifts(.item(item.pick),hover:input.hover,"
                     + "selected:isSelected(line,index),"
             )
         )

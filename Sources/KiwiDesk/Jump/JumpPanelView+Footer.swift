@@ -2,9 +2,12 @@ import KiwiDeskCore
 import SwiftUI
 
 /// KiwiHub's footer row: the side's buttons at its edges and its
-/// key hints between them.
-extension JumpPanelView {
-    var footer: some View {
+/// key hints between them. Its own view, so the held modifiers it
+/// lights redraw it and never the panel (#4016).
+struct JumpPanelFooter: View {
+    @ObservedObject var model: JumpModel
+
+    var body: some View {
         let selected = model.list.selected?.entry
         // An app row has no window to move or swap (#3704).
         let opens = model.selectionOpens

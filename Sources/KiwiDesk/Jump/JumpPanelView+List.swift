@@ -29,7 +29,7 @@ extension JumpPanelView {
                             icon: model.icons[yours.pid]
                         )
                     }
-                    rows
+                    JumpRowsList(model: model)
                 }
                 .padding(.horizontal, KeyPanelStyle.selectionInset)
             }
@@ -37,7 +37,50 @@ extension JumpPanelView {
         }
     }
 
-    var rows: some View {
+    static func sectionHeader(_ section: JumpList.Section) -> some View {
+        Text(JumpRowText.header(section))
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, JumpRowView.padding)
+            .padding(.bottom, 3)
+            .frame(height: Self.headerHeight, alignment: .bottom)
+    }
+
+    /// The list's height: what its rows take, up to `rowCap` rows.
+    var listHeight: CGFloat {
+        Self.listHeight(
+            rows: model.list.drawnRows,
+            headers: model.list.sectionCount,
+            rowCap: model.rowCap
+        )
+    }
+
+    static func content(rows: Int, headers: Int) -> CGFloat {
+        CGFloat(rows) * JumpRowView.height
+            + CGFloat(headers) * headerHeight
+    }
+
+    static func listHeight(
+        rows: Int,
+        headers: Int,
+        rowCap: Int
+    ) -> CGFloat {
+        let cap = CGFloat(rowCap) * JumpRowView.height
+        return min(content(rows: rows, headers: headers), cap)
+            + 2 * listPadding
+    }
+}
+
+/// The Windows side's rows under their section headers. Its own view,
+/// so a held modifier or the pointer's lift redraws the rows and never
+/// the panel; each row then skips its body unless its drawn value
+/// changed (#4016, `JumpRowRenderSeamTests`).
+struct JumpRowsList: View {
+    @ObservedObject var model: JumpModel
+
+    var body: some View {
         let list = model.list
         let drawn = model.drawnRows()
         // Eager: a lazy stack left a row below the fold unbuilt, so
@@ -49,7 +92,7 @@ extension JumpPanelView {
                 // into view with it.
                 VStack(spacing: 0) {
                     if let section = list.section(at: index) {
-                        sectionHeader(section)
+                        JumpPanelView.sectionHeader(section)
                     }
                     row(index, drawn[index])
                 }
@@ -94,38 +137,4 @@ extension JumpPanelView {
         }
     }
 
-    func sectionHeader(_ section: JumpList.Section) -> some View {
-        Text(JumpRowText.header(section))
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .accessibilityAddTraits(.isHeader)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, JumpRowView.padding)
-            .padding(.bottom, 3)
-            .frame(height: Self.headerHeight, alignment: .bottom)
-    }
-
-    /// The list's height: what its rows take, up to `rowCap` rows.
-    var listHeight: CGFloat {
-        Self.listHeight(
-            rows: model.list.drawnRows,
-            headers: model.list.sectionCount,
-            rowCap: model.rowCap
-        )
-    }
-
-    static func content(rows: Int, headers: Int) -> CGFloat {
-        CGFloat(rows) * JumpRowView.height
-            + CGFloat(headers) * headerHeight
-    }
-
-    static func listHeight(
-        rows: Int,
-        headers: Int,
-        rowCap: Int
-    ) -> CGFloat {
-        let cap = CGFloat(rowCap) * JumpRowView.height
-        return min(content(rows: rows, headers: headers), cap)
-            + 2 * listPadding
-    }
 }

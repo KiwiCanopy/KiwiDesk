@@ -76,7 +76,7 @@ struct JumpPanelView: View {
             // never the side's width ahead of the glide (#3570).
             scopeContent.frame(minWidth: 0, maxWidth: .infinity)
             PanelDivider()
-            footer
+            JumpPanelFooter(model: model)
         }
         // The side's own name, which its shortcut row shows (#2245).
         .accessibilityElement(children: .contain)
@@ -183,7 +183,7 @@ struct JumpPanelView: View {
                     onDrop: { model.dropWindows($0, on: $1) },
                     onSettings: { model.handle(.settings, repeated: false) },
                     pointer: DesktopsPointer(
-                        hover: model.hover,
+                        input: model.input,
                         onHover: {
                             model.hoverDesktops(
                                 $0,
@@ -200,8 +200,7 @@ struct JumpPanelView: View {
                 JumpViewSide(
                     list: view,
                     settings: model.settings,
-                    commandHeld: model.commandHeld,
-                    hover: model.hover,
+                    input: model.input,
                     onApply: { model.clickItem($0) },
                     onHover: {
                         model.hoverItem($0, pointer: model.currentPointer())

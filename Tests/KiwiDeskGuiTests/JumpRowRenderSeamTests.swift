@@ -40,4 +40,34 @@ struct JumpRowRenderSeamTests {
             }
         }
     }
+
+    /// The panel's own body: its file, the naming caption and the
+    /// list's frame, up to the rows' own view.
+    private static func panelBody() throws -> String {
+        let list = try squashed("JumpPanelView+List.swift")
+        let frame =
+            list.components(separatedBy: "structJumpRowsList").first ?? ""
+        return try squashed("JumpPanelView.swift")
+            + squashed("JumpPanelView+Naming.swift") + frame
+    }
+
+    @Test("the panel's body reads no held key and no pointer lift")
+    func panelReadsNoInput() throws {
+        let panel = try Self.panelBody()
+        let needles = [
+            "input.", "model.commandHeld", "model.shiftHeld",
+            "model.optionHeld", "model.pressedModifiers",
+            "model.staleModifiers", "model.heldModifiers",
+            "model.hover", "model.drawnRows(", "model.namesNewWindow(",
+        ]
+        for needle in needles {
+            // A whole name: `model.hoverRow(` is the door, not a read.
+            let reads = panel.components(separatedBy: needle).dropFirst()
+                .filter { !($0.first?.isLetter ?? false) }
+            #expect(reads.isEmpty, "\(needle)")
+        }
+        // The views that do read them are mounted from the body.
+        #expect(panel.contains("JumpRowsList(model:model)"))
+        #expect(panel.contains("JumpPanelFooter(model:model)"))
+    }
 }
