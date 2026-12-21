@@ -70,7 +70,8 @@ struct SettingsSearchJoinTests {
                 key.text.label == .key(cardKey),
                 Comment(rawValue: key.id)
             )
-            let row = SettingsSearchIndex.rows().first { $0.key == key }
+            let row = SettingsSearchIndex.rows(.noDesktops)
+                .first { $0.key == key }
             #expect(
                 row?.anchor.anchor != nil,
                 Comment(rawValue: key.id)
