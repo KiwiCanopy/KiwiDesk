@@ -161,7 +161,7 @@ struct StructuredConfigTests {
         core.state.appRules = [
             "shouldsurvive": SpaceID("1")
         ]
-        core.applyStructuredConfig()
+        core.applyStructuredConfig(core.guiConfigStore.load())
         // Structured loader must be a no-op — state unchanged.
         #expect(
             core.state.appRules["shouldsurvive"]

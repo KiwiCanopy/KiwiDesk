@@ -28,6 +28,18 @@ extension KiwiCore {
         return RestoreFollow(left: active, space: landed, window: focused)
     }
 
+    /// The tail every whole-arrangement apply shares (#4009): the
+    /// Spaces onto their screens, the retile with its Space event,
+    /// following a restore where one is owed, then the sticky carry,
+    /// whose home-screen read rests on that topology (#1145). What
+    /// differs — the structured overrides before it, the adoption
+    /// and the bars after it (#1249, #1790) — stays at each door.
+    func finishArrangementApply(pass: RetilePass, follow: RestoreFollow?) {
+        resolveSpaceDisplays()
+        retileFollowing(follow, pass: pass)
+        refreshStickyReach()
+    }
+
     /// The apply's own pass, landing where an owed follow goes. The
     /// landing Space is made active ahead of the pass, so the pass
     /// draws it once rather than parking the window the restore

@@ -87,7 +87,7 @@ struct GuiSpaceReconcileTests {
         try core.guiConfigStore.save(
             config(spaces: [SpaceID("7"), SpaceID("8")])
         )
-        core.seedGuiSpaces()
+        core.seedGuiSpaces(core.guiConfigStore.load())
         #expect(core.state.workspaces[SpaceID("7")] != nil)
         #expect(core.state.workspaces[SpaceID("8")] != nil)
         // Seeded ahead of the core's default space, in list order
@@ -104,7 +104,7 @@ struct GuiSpaceReconcileTests {
         try core.guiConfigStore.save(
             config(spaces: [SpaceID("7")])
         )
-        core.seedGuiSpaces()
+        core.seedGuiSpaces(core.guiConfigStore.load())
         #expect(core.state.workspaces[SpaceID("live")] != nil)
         #expect(core.state.workspaces[SpaceID("7")] != nil)
     }

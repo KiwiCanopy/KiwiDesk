@@ -2,7 +2,8 @@ import Foundation
 
 /// init.lua loading and declarative config globals.
 extension KiwiCore {
-    /// The reload itself; `loadConfig(keeping:)` is its one caller.
+    /// The reload itself; `loadConfig(overlaying:keepingModesExcept:)`
+    /// is its one caller.
     func loadConfigBody(_ kept: [SpaceID: LayoutMode]) {
         // A load may move who owns the setup, which a lens's reach
         // reads (#2103 ruling 40).
@@ -58,13 +59,10 @@ extension KiwiCore {
             }
             configLoadIssues = issues
             refreshConfigIssues()
-            // The reset above changed the scroll inputs and the
-            // tail that would configure them is not reached: the
-            // defaults, the profile's override dropped with the
-            // rest of its state on this branch.
-            applyGestures(profile: nil, scrollProfile: nil)
-            applySpaceHistory(profile: nil)
-            applyFocusWrap(profile: nil)
+            // The tail that would resolve the behaviour families is
+            // not reached: their defaults, the profile's overrides
+            // dropped with the rest of its state on this branch.
+            applyBehaviorOverrides(base: nil, profile: nil)
             return
         }
         lua = fresh
@@ -132,11 +130,13 @@ extension KiwiCore {
         }
         initDeclaredSpaces = Set(declaredOrder)
         issues.append(contentsOf: typos)
+        // One read for the three readers below; no write lands
+        // between them. A reader ahead of the Lua run, and every
+        // writer after, reads the file itself (#4009).
+        let sidecar = guiConfigStore.load()
         // A sidecar that no longer decodes hides the user's rules
         // from the editor and the loader: half-loaded, so shown.
-        if guiConfigStore.exists, !guiConfigIsNewer,
-            guiConfigStore.load() == nil
-        {
+        if guiConfigStore.exists, !guiConfigIsNewer, sidecar == nil {
             issues.append(unreadableSidecarIssue)
         }
         // Two mutually exclusive config owners (#55, O7):
@@ -153,12 +153,12 @@ extension KiwiCore {
         let luaSet: JSONValue
         if isGuiManaged {
             luaSet = luaRunDocument
-            applyStructuredConfig()
+            applyStructuredConfig(sidecar)
             // Seed GUI-only spaces before the active profile
             // (below) or a monitor change ensures its own on
             // top — a bare sidecar space would otherwise never
             // enter live and would drop on reload (#77).
-            seedGuiSpaces()
+            seedGuiSpaces(sidecar)
         } else {
             applyConfigGlobals(from: fresh)
             captureLuaKeybindings(from: fresh)
