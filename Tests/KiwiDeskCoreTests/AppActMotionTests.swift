@@ -210,7 +210,7 @@ struct AppActMotionTests {
     func reconcileInsideSwitchSnaps() throws {
         let desk = try Desk()
         desk.pressAge = LaunchFollowIntent.pressGrace + 1
-        desk.core.foldingResync(.desktopSwitch) {
+        desk.core.foldingResync(.desktopResync) {
             desk.core.foldingResync(.reconcile) {
                 desk.core.handle(.windowHidden(WindowID(1)))
                 desk.core.handle(.windowHidden(WindowID(2)))

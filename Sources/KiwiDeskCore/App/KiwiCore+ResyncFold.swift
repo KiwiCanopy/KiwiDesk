@@ -3,7 +3,7 @@ import Foundation
 /// Which re-sync a fold stands for (#4017, V1-13).
 enum ResyncKind {
     /// A Desktop switch's bulk re-sync: its pass snaps.
-    case desktopSwitch
+    case desktopResync
     /// One app's reconcile (⌘H, unhide, a launch's listed
     /// windows): its pass moves as the act it answers.
     case reconcile
@@ -57,7 +57,7 @@ extension KiwiCore {
 
     private func runFoldedPass(_ batch: ResyncFold) {
         switch batch.kind {
-        case .desktopSwitch:
+        case .desktopResync:
             tiler.motionGate.exemptingSwitch {
                 retile(animated: false, pass: .event)
             }

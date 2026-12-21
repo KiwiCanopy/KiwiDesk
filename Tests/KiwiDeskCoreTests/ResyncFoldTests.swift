@@ -47,7 +47,7 @@ struct ResyncFoldTests {
     func foldRunsOnePass() {
         let (core, meter) = makeCore()
         var passesDuring = -1
-        core.foldingResync(.desktopSwitch) {
+        core.foldingResync(.desktopResync) {
             departAll(core)
             passesDuring = meter.snapshot(reset: false).counts.retiles
         }
@@ -68,15 +68,15 @@ struct ResyncFoldTests {
     @Test("A fold with no structural event runs no pass")
     func emptyFoldRunsNothing() {
         let (core, meter) = makeCore()
-        core.foldingResync(.desktopSwitch) {}
+        core.foldingResync(.desktopResync) {}
         #expect(meter.snapshot(reset: false).counts.retiles == 0)
     }
 
     @Test("A nested fold folds into the outer one")
     func nestedFoldJoinsTheOuter() {
         let (core, meter) = makeCore()
-        core.foldingResync(.desktopSwitch) {
-            core.foldingResync(.desktopSwitch) { departAll(core) }
+        core.foldingResync(.desktopResync) {
+            core.foldingResync(.desktopResync) { departAll(core) }
             #expect(meter.snapshot(reset: false).counts.retiles == 0)
         }
         #expect(meter.snapshot(reset: false).counts.retiles == 1)
@@ -87,7 +87,7 @@ struct ResyncFoldTests {
     /// (#153) — and still run when the fold owed no pass.
     @Test(
         "After-pass work runs after the one pass",
-        arguments: [ResyncKind.desktopSwitch, .reconcile]
+        arguments: [ResyncKind.desktopResync, .reconcile]
     )
     func afterPassWorkFollowsThePass(kind: ResyncKind) {
         let (core, meter) = makeCore()
@@ -120,7 +120,7 @@ struct ResyncFoldTests {
     @Test("The event loop's seam reaches the fold")
     func eventLoopSeamIsWired() {
         let (core, meter) = makeCore()
-        core.eventLoop.foldsResync(.desktopSwitch) { departAll(core) }
+        core.eventLoop.foldsResync(.desktopResync) { departAll(core) }
         #expect(meter.snapshot(reset: false).counts.retiles == 1)
     }
 

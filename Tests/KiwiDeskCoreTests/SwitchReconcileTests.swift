@@ -93,7 +93,7 @@ struct SwitchReconcileTests {
         }
         loop.foldsResync = { kind, body in
             // One app's own reconcile fold is not the switch's.
-            guard kind == .desktopSwitch else { return body() }
+            guard kind == .desktopResync else { return body() }
             box.folds += 1
             box.inFold = true
             body()

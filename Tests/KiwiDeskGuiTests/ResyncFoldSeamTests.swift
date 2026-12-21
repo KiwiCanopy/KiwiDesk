@@ -19,7 +19,7 @@ struct ResyncFoldSeamTests {
         // The switch's batch applies its reads through the seam
         // (#2347).
         (
-            "foldsResync(.desktopSwitch) {",
+            "foldsResync(.desktopResync) {",
             "Sources/KiwiDeskCore", ["EventLoop+SwitchReconcile.swift": 1]
         ),
         // One app's reconcile applies its read through it too
