@@ -12,12 +12,21 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+OverlayLeads.swift"
   - "Sources/KiwiDeskCore/Tiling/WindowStroke.swift"
   - "Sources/KiwiDeskCore/Tiling/DragVisual.swift"
+  - "Sources/KiwiDeskCore/Borders/BorderGeometry*.swift"
+  - "Sources/KiwiDeskCore/Borders/InertBorderBackend*.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+TilingToggle*.swift"
 ---
 
 # Borders: the focus ring, its frame and its drawing
 
 Part of [borders.md](borders.md), which holds the
 family's shared rules and its index.
+
+A new `BorderStyle` field owes a look ruling (#1739) — styling
+joins `LookKeys.styling`, anything else `LookKeys.leftOut` with its
+reason; the obligation is [bars-fields.md](bars-fields.md)'s and
+`LookKeysCensusTests` reds an unruled field.
 
 ## One type owns "which frame does an overlay render"
 
@@ -49,7 +58,7 @@ frame is the leading truth — every other channel trails it, by
 | `follow(.animationTick)` | always applies — it *is* the truth. One correction (#677): when the animation's target re-asks a size the app has twice refused, the tick renders the commanded origin at the learned answer (`SizePin`, computed by `TilingEngine.animationSizePin` — from the confirmed bound, or provisionally from the first refusal's candidate, because a render self-corrects at settle while geometry must stay confirmed-only), because the window performs our position sets and refuses the size — `FollowSizePinTests`. A second (#3809): on an ask KiwiDesk made itself, draw each axis at `min(commanded, observed)` at the commanded origin, the pin outranking it, only through `FollowSource.followed`, which the instant lead shares; a new window overlay takes `followedSize` beside `commandedFrame` in `wireOverlayLeads`, never a size read of its own (`FollowWindowTests`, `FollowWindowWiringTests` ▸ `ownAskFollowsWindow`, `FollowWindowCensusTests` ▸ `overlaysTakeTheSize`). Which asks are a user's is [state-and-layout-resize.md](state-and-layout-resize.md)'s (*A door running a user's resize retile*) |
 | `follow(.axEcho)` | stands down (#594), and also while WindowServer-tracked (#285) |
 | `reconcile` (WS bounds re-read) | stands down (#594) |
-| `sync` (`updateBorders()` / `updateStickyMarks()`) | geometry stands down (#596); create, recolor and retire still run, and so does re-order where the section below says it does (#1925) |
+| `sync` (`updateBorders()` / `updateStickyMarks()`) | geometry stands down (#596); create, recolor and retire still run, and so does re-order where [borders-ring-panel.md](borders-ring-panel.md) says it does (#1925) |
 
 `sync` is the easy one to miss, because it reads as a rebuild
 rather than a move — its spec frame is `state.windows[id]?.frame`,

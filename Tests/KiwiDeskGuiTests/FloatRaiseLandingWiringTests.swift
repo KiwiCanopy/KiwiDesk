@@ -23,7 +23,8 @@ struct FloatRaiseLandingWiringTests {
     /// After the focus hand-back, so nothing the landing does can
     /// separate the ring from its window again, and through the
     /// watch's fan-out, so every overlay consumer re-stacks in the
-    /// reorder event's order (borders-vision.md ▸ KiwiVision).
+    /// reorder event's order (borders-ring-panel.md, and
+    /// borders-vision.md ▸ KiwiVision).
     @Test("The landing re-stacks through the watch after focusing")
     func landingRestacksTheRing() throws {
         let landing = try SourceScan.functionBody(

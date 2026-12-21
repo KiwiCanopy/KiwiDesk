@@ -1,9 +1,9 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Borders/**"
-  # The settle passes (borders-ring-panel.md) are driven from App/, not Borders/ —
-  # scoping this file to Borders/ alone would mean it never loads
-  # for the exact file where someone would re-merge the two keys.
+  # The settle passes (borders-ring-panel.md) are driven from App/,
+  # not Borders/; the family lists them so the two keys' clause
+  # loads where someone would re-merge them.
   - "Sources/KiwiDeskCore/App/KiwiCore+Borders.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+BorderSettle.swift"
   - "Sources/KiwiDeskCore/App/DropSettleBurst.swift"
@@ -33,6 +33,8 @@ paths:
   - "Sources/KiwiDeskCore/Vision/**"
   - "Sources/KiwiDeskCore/App/KiwiCore+Vision*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+WindowServerWakeUp.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+DeadEndCue*.swift"
 ---
 
 # Focus ring & sticky mark overlays
@@ -45,11 +47,6 @@ overlay families — the focus ring (#278) and the sticky mark
 (#414) — track the same windows through the channels the
 table in [borders-ring.md](borders-ring.md) lists,
 so they share their decisions rather than mirroring them.
-
-A new `BorderStyle` field owes a look ruling (#1739) — styling
-joins `LookKeys.styling`, anything else `LookKeys.leftOut` with its
-reason; the obligation is [bars-fields.md](bars-fields.md)'s and
-`LookKeysCensusTests` reds an unruled field.
 
 The *product* rulings about these overlays (who gets a ring, why
 the ring draws on an AppKit panel, why a fullscreen window gets
@@ -194,7 +191,7 @@ row its doors fall under, and add the file to each sibling's
 |---|---|
 | [ring](borders-ring.md) | the frame an overlay renders and its writers, a ring slot, tiling off, the own-key-window seam, the ring's drawing, the sheen, a window stroke |
 | [ring-panel](borders-ring-panel.md) | how a ring's panel is ordered, moved, sized, held and settled: the settle passes, an instant lead, the switch path, the arrival after a switch, a state change's hold, a suppressed echo; a sticky mark's stacking |
-| [marks](borders-marks.md) | the sticky and overflow marks, a cue's pop room, the refusal pill, a symbol name reaching AppKit, a state's colour |
+| [marks](borders-marks.md) | the sticky and overflow marks, a cue's pop room, the refusal pill and its announcement, a symbol name reaching AppKit, a state's colour; a mark panel's stacking and moves are [ring-panel](borders-ring-panel.md)'s |
 | [cell-plate](borders-cell-plate.md) | the cell plate, its opening, slide and stand-in |
 | [pocket](borders-pocket.md) | the pocket plate, its handle, drop and place, riding the bar pass |
 | [vision](borders-vision.md) | KiwiVision's plate, its ordering, fades, mask, lenses and blur |

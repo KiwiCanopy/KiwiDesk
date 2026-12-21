@@ -13,6 +13,10 @@ paths:
   - "Sources/KiwiDeskCore/App/DeferredTasks.swift"
   - "Sources/KiwiDeskCore/OS/WindowServerWatch.swift"
   - "Sources/KiwiDeskCore/OS/SkyLightWindowEvent*.swift"
+  - "Sources/KiwiDeskCore/Borders/StickyMark*.swift"
+  - "Sources/KiwiDeskCore/Borders/OverflowMark*.swift"
+  # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceTransition*.swift"
 ---
 
 # Borders: the ring's panel, its moves, holds and settles
