@@ -89,6 +89,7 @@ struct DesktopBindingPerCountTests {
     /// visible.
     private func seeded(screens: Int) throws -> KiwiCore {
         let core = makeCore()
+        pinTopology(core)
         connect(core, screens)
         for profile in [
             profile("Laptop", screens: 1),
@@ -106,7 +107,6 @@ struct DesktopBindingPerCountTests {
     func verbAddsAndReplaces() throws {
         defer { reset() }
         let core = try seeded(screens: 1)
-        pinTopology(core)
         bind(core, "Laptop")
         bind(core, "Dual")
         #expect(
@@ -133,7 +133,6 @@ struct DesktopBindingPerCountTests {
     func gatePicksTheFit() throws {
         defer { reset() }
         let core = try seeded(screens: 1)
-        pinTopology(core)
         bind(core, "Dual")
         bind(core, "Laptop")
         #expect(core.profiles.currentName == "Laptop")
@@ -157,7 +156,6 @@ struct DesktopBindingPerCountTests {
     func noFitStandsAside() throws {
         defer { reset() }
         let core = try seeded(screens: 3)
-        pinTopology(core)
         bind(core, "Laptop")
         bind(core, "Dual")
         let binding = try #require(
@@ -189,7 +187,6 @@ struct DesktopBindingPerCountTests {
     func gatePrefersTheLiveProfile() throws {
         defer { reset() }
         let core = try seeded(screens: 1)
-        pinTopology(core)
         core.desktopBindings[.identity(stamp)] = DesktopBinding(
             entries: [
                 .init(name: "Laptop", count: 1),
@@ -218,7 +215,6 @@ struct DesktopBindingPerCountTests {
     func unreadableAndWaiting() throws {
         defer { reset() }
         let core = try seeded(screens: 1)
-        pinTopology(core)
         let ghosts = DesktopBinding(
             profiles: ["Gone", "Also gone"],
             desktop: 1
@@ -247,7 +243,6 @@ struct DesktopBindingPerCountTests {
     func readersFollowThePick() throws {
         defer { reset() }
         let core = try seeded(screens: 1)
-        pinTopology(core)
         bind(core, "Dual")
         bind(core, "Laptop")
         #expect(core.isProfileInEffect("Laptop"))
@@ -271,7 +266,6 @@ struct DesktopBindingPerCountTests {
     func renameFollowsTheList() throws {
         defer { reset() }
         let core = try seeded(screens: 1)
-        pinTopology(core)
         bind(core, "Laptop")
         bind(core, "Dual")
         var stored = GuiConfig()
@@ -327,7 +321,6 @@ struct DesktopBindingPerCountTests {
     func liveProfileIsNotReread() throws {
         defer { reset() }
         let core = try seeded(screens: 1)
-        pinTopology(core)
         bind(core, "Laptop")
         #expect(core.profiles.currentName == "Laptop")
         try FileManager.default.removeItem(
